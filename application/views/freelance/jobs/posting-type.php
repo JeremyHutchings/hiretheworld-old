@@ -1,3 +1,4 @@
+<? $address = $this->auth_user->address(); ?>
 <div class="span-24 box container" id="posting-type">
   <div class="boxContent">
 
@@ -15,10 +16,10 @@
             <div class="posting-level-bottom"></div>
 
             <div class="features">
-              <? if( $this->auth_user->loggedIn() ): ?>
-                <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Job</a>
-              <? else: ?>
+              <? if( !$this->auth_user->loggedIn() || empty($address->country) ): ?>
                 <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Job</a>
+              <? else: ?>
+                <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Job</a>
               <? endif ?>
             </div>
           </li>
@@ -45,7 +46,7 @@
               <li>Faster Process</li>
               <li>More Applicants</li>
             </ul>
-            <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
+            <? if( count( $this->auth_user->paymentMethods('active') ) === 0  || empty($address->country)): ?>
               <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Job</a>
             <? else: ?>
               <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Job</a>

@@ -1,4 +1,5 @@
 <? $budgetType = $job->budgetType(); $budgetType = $budgetTypeObj->load( $budgetType ); ?>
+<? $address = $this->auth_user->address(); ?>
 <div class="span-24 box container" id="account-info">
   <div class="boxContent">
 
@@ -11,35 +12,41 @@
         <? endif ?>
       </div>
 
-      <? if( !$this->auth_user->loggedIn() ) : ?>
-        <p class="prepend-top span-23">It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your job.</p>
-        <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>
-        <p>Check out our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.</p>
+      <? if( !$this->auth_user->loggedIn() || empty($address->country)) : ?>
+        <? if( !$this->auth_user->loggedIn()) : ?>
+          <p class="prepend-top span-23">It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your job.</p>
+          <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>
+          <p>Check out our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.</p>
+        <? endif ?>
+
         <? if( $total == 0 ): ?>
           <div class="span-12 prepend-top append-bottom">
             <?= form_label('First & Last Name', 'cardOwner') // TODO jquery to add asterisk if field is required ?>
             <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required account-info nosave') ) ?>
           </div>
         <? endif ?>
-        <div class="span-12 append-bottom">
-          <?= form_label('Email', 'email') ?>
-          <?= form_input( array('name'=>'email', 'class'=>'required account-info cc-info email nosave', 'id'=>'email') ) ?>
-        </div>
 
-        <div class="span-12 append-bottom">
-          <?= form_label('Username', 'user_name') ?>
-          <?= form_input('user_name', '', 'class="required account-info nosave" id="user_name" maxlength="20"') ?>
-        </div>
+        <? if( !$this->auth_user->loggedIn()) : ?>
+          <div class="span-12 append-bottom">
+            <?= form_label('Email', 'email') ?>
+            <?= form_input( array('name'=>'email', 'class'=>'required account-info cc-info email nosave', 'id'=>'email') ) ?>
+          </div>
 
-        <div class="span-12 append-bottom">
-          <?= form_label('Password', 'password') ?>
-          <?= form_password('password', '', 'class="required account-info nosave" id="password"') ?>
-        </div>
+          <div class="span-12 append-bottom">
+            <?= form_label('Username', 'user_name') ?>
+            <?= form_input('user_name', '', 'class="required account-info nosave" id="user_name" maxlength="20"') ?>
+          </div>
 
-        <div class="span-12 append-bottom">
-          <?= form_label('Retype Password', 'confirm_password') ?>
-          <?= form_password('confirm_password', '', 'class="required nosave" id="confirm_password"') ?>
-        </div>
+          <div class="span-12 append-bottom">
+            <?= form_label('Password', 'password') ?>
+            <?= form_password('password', '', 'class="required account-info nosave" id="password"') ?>
+          </div>
+
+          <div class="span-12 append-bottom">
+            <?= form_label('Retype Password', 'confirm_password') ?>
+            <?= form_password('confirm_password', '', 'class="required nosave" id="confirm_password"') ?>
+          </div>
+        <? endif ?>
 
         <? if( $total == 0 ): ?>
           <div class="span-12 append-bottom">
