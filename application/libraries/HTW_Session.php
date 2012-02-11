@@ -618,7 +618,36 @@ class HTW_Session extends CI_Session
     // - implementation to be determined by interaction with includes/main.php
   }
 
-  // --------------------------------------------------------------------
+  /**
+   * Set a fallr to display to the user
+   * Only one fallr is allowed at a time so any previously set fallrs will be removed
+   *
+   * @access    public
+   * @param     string icon type for fallr to display
+   * @param     string the message to display in the fallr
+   * @param     string a js object represeting the buttons for the fallr to display
+   * @return    void
+   */
+  function set_fallr($icon, $msg, $buttons = null)
+  {
+    if(empty($buttons))
+      $this->set_userdata('fallr_message', array('icon' => $icon, 'message' => $msg));
+    else
+      $this->set_userdata('fallr_message', array('icon' => $icon, 'message' => $msg, 'buttons' => $buttons));
+  }
+
+  /**
+   * Gets the fallr to display to the user and clears the value
+   *
+   * @access    public
+   * @return    array 'icon' => icon type for fallr to display, 'message' => the message for the fallr to display, 'buttons' => the buttons for the fallr to display
+   */
+  function get_fallr()
+  {
+    $ret = $this->userdata('fallr_message');
+    $this->unset_userdata('fallr_message');
+    return $ret;
+  }
 
   /**
    * Add event notifications to be pushed to the analytics services
