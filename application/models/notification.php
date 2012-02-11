@@ -306,73 +306,88 @@ class Notification extends BaseModel
     '1' => array(
       'parent'  => '1',
       'email' => 'emails/private-message',
-      'link'  => 'messages'
+      'link'  => 'messages',
+      'label' => 'Received Private Message'
     ),
     '2' => array(
       'parent'  => '10',
-      'email' => 'emails/new-candidate'
+      'email' => 'emails/new-candidate',
+      'label' => 'New Candidate'
     ),
     '3' => array(
       'parent'  => '2',
       'email' => 'emails/payment-method-added',
-      'link'  => 'financials/payments'
+      'link'  => 'financials/payments',
+      'label' => 'Payment Method Added'
     ),
     '4' => array(
       'parent'  => '2',
       'link'  => 'financials',
-      'email' => 'emails/no-payment-method'
+      'email' => 'emails/no-payment-method',
+      'label' => 'Payment Method Missing'
     ),
     '5' => array(
       'parent'  => '2',
       'email' => 'emails/payment-method-deleted',
-      'link'  => 'financials/payments'
+      'link'  => 'financials/payments',
+      'label' => 'Payment Method Removed'
     ),
     '6' => array(
       'parent'  => '2',
       'email' => 'emails/payment-method-verified',
-      'link'  => 'financials/payments'
+      'link'  => 'financials/payments',
+      'label' => 'Payment Method Verified'
     ),
     '7' => array(
       'parent'  => '2',
       'email' => 'emails/credit-sent',
-      'link'  => 'financials'
+      'link'  => 'financials',
+      'label' => 'Credit Transfer Sent'
     ),
     '8' => array(
       'parent'  => '2',
       'email' => 'emails/credit-received',
-      'link'  => 'financials'
+      'link'  => 'financials',
+      'label' => 'Credit Transfer Received'
     ),
     '9' => array(
       'parent'  => '2',
       'link'  => 'financials',
-      'email' => 'emails/payment-received'
+      'email' => 'emails/payment-received',
+      'label' => 'Payment Received'
     ),
     '10' => array(
       'parent'  => '2',
       'email' => 'emails/withdrawal-saved',
-      'link'  => 'financials/withdrawals'
+      'link'  => 'financials/withdrawals',
+      'label' => 'Withdrawal Method Added'
     ),
     '11' => array(
       'parent'  => '2',
       'email' => 'emails/withdrawal-deleted',
-      'link'  => 'financials/withdrawals'
+      'link'  => 'financials/withdrawals',
+      'label' => 'Withdrawal Method Deleted'
     ),
     '12' => array(
       'parent'  => '2',
       'email' => 'emails/withdrawal-request',
-      'link'  => 'financials'
+      'link'  => 'financials',
+      'label' => 'Withdrawal Requested'
     ),
     '13' => array(
       'parent'  => '8',
-      'email' => 'emails/assignment-started'
+      'email' => 'emails/assignment-started',
+      'label' => 'Project Started'
     ),
     '14' => array(
       'parent'  => '9',
-      'email' => 'emails/assignment-end'
+      'email' => 'emails/assignment-end',
+      'label' => 'Project Ended'
     ),
     '15' => array(
       'parent'  => '19',
-      'email' => 'emails/contest-complete'
+      'email' => 'emails/contest-complete',
+      'label' => 'Contest Completed'
     ),
     '16' => array(
       'parent'  => '15'/*,
@@ -380,24 +395,29 @@ class Notification extends BaseModel
     ),
     '17' => array(
       'parent'  => '7',
-      'email' => 'emails/message-received'
+      'email' => 'emails/message-received',
+      'label' => 'Project Message Received'
     ),
     '18' => array(
       'parent'  => '6',
-      'email' => 'emails/application-rejected'
+      'email' => 'emails/application-rejected',
+      'label' => 'Application Rejected'
     ),
     '19' => array(
       'parent'  => '7',
-      'email' => 'emails/comment-on-contract'
+      'email' => 'emails/comment-on-contract',
+      'label' => 'Comment for Job'
     ),
     '20' => array(
       'parent'  => '4',
-      'email' => 'emails/job-invitation'
+      'email' => 'emails/job-invitation',
+      'label' => 'Job Invitation'
     ),
     '21' => array(
       'parent'  => '2',
       'link'  => 'financials',
-      'email' => 'emails/payment-failed'
+      'email' => 'emails/payment-failed',
+      'label' => 'Payment Failed'
     ),
     '22' => array(
       'parent'  => '2',
@@ -406,71 +426,85 @@ class Notification extends BaseModel
     ),
     '23' => array(
       'parent'  => '16',
-      'email' => 'emails/files-confirmed-designer'
+      'email' => 'emails/files-confirmed-designer',
+      'label' => 'Files Confirmed - Designer'
     ),
     '24' => array(
       'parent'  => '21',
-      'email' => 'emails/files-confirmed-owner'
+      'email' => 'emails/files-confirmed-owner',
+      'label' => 'Files Confirmed - Owner'
     ),
     '25' => array(
       'parent'  => '20',
-      'email' => 'emails/files-uploaded'
+      'email' => 'emails/files-uploaded',
+      'label' => 'Contest Final Files Uploaded'
     ),
     '26' => array(
       'parent'  => '18',
-      'email' => 'emails/wrapup-comment-for-owner'
+      'email' => 'emails/wrapup-comment-for-owner',
+      'label' => 'Message From Winning Designer'
     ),
     '27' => array(
       'parent'  => '15',
-      'email' => 'emails/wrapup-comment-for-designer'
+      'email' => 'emails/wrapup-comment-for-designer',
+      'label' => 'Comment on Your Winning Entry'
     ),
     '28' => array(
       'parent'  => '2',
       'email' => 'emails/contest-published',
+      'label' => 'Contest Published'
     ),
     '29' => array(
       'parent'  => '17',
       'email' => 'emails/designer-wins',
+      'label' => 'Designer Chosen As Winner'
     ),
     '30' => array(
       'parent'  => '1',
       'email' => 'emails/password-change',
-      'link'  => '/profile'
+      'link'  => '/profile',
+      'label' => 'Password Change'
     ),
     '31' => array(
       'parent'  => '1',
       'email' => 'emails/password-reset',
-      'link'  => '/profile'
+      'link'  => '/profile',
+      'label' => 'Password Reset'
     ),
     '32' => array(
       'parent'  => '2',
       'email' => 'emails/payment-method-primary',
       'link'  => 'financials/payments',
+      'label' => 'Payment Method Change'
     ),
     '33' => array(
       'parent'  => '11',
       'email' => 'emails/job-invitation-accepted',
+      'label' => 'Project Invitation Accepted'
     ),
     '34' => array(
       'parent'  => '12',
-      'email'   => 'emails/message-received',
+      'email'   => 'emails/message-received'
     ),
     '35' => array(
       'parent'  => '15',
       'email' => 'emails/comment-for-designer',
+      'label' => 'Comment on Your Entry'
     ),
     '36' => array(
       'parent'  => '18',
       'email' => 'emails/comment-for-owner',
+      'label' => 'Comment on Your Contest'
     ),
     '37' => array(
       'parent'  => '27',
       'email' => 'emails/batch-projects',
-      'days'  => true,
+      'label' => 'Batch Projects',
+      'days'  => true
     ),
     '38' => array(
       'parent'  => '12',
-      'email' => 'emails/comment-on-contract',
+      'email' => 'emails/comment-on-contract'
     ),
     '39' => array(
       'parent'  => '9',
@@ -479,46 +513,57 @@ class Notification extends BaseModel
     '40' => array(
       'parent'  => '3',
       'email' => 'emails/job-offer',
+      'label' => 'Project Offer'
     ),
     '41' => array(
       'parent'  => '13',
       'email' => 'emails/job-offer-rejected',
+      'label' => 'Project Offer Rejected'
     ),
     '42' => array(
       'parent'  => '31',
       'email' => 'emails/vt-pitch-new',
+      'label' => 'vt-pitch-new'
     ),
     '43' => array(
       'parent'  => '31',
       'email' => 'emails/vt-entry-new',
+      'label' => 'vt-entry-new'
     ),
     '44' => array(
       'parent'  => '31',
       'email' => 'emails/vt-pitch-replied',
+      'label' => 'vt-pitch-replied'
     ),
     '45' => array(
       'parent'  => '31',
       'email' => 'emails/vt-entry-approved',
+      'label' => 'vt-entry-approved'
     ),
     '46' => array(
       'parent'  => '31',
       'email' => 'emails/vt-entry-declined',
+      'label' => 'Payment Method Missing'
     ),
     '47' => array(
       'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
+      'label' => 'vt-weekly-bonus'
     ),
     '48' => array(
       'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
+      'label' => 'vt-weekly-bonus'
     ),
     '49' => array(
       'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
+      'label' => 'vt-weekly-bonus'
     ),
     '50' => array(
       'parent'  => '5',
       'email' => 'emails/job-criteria-change',
+      'label' => 'Modified Job Description'
     ),
     '51' => array(
       'label' => 'Contest Draft Saved',
@@ -530,23 +575,27 @@ class Notification extends BaseModel
     '52' => array(
       'parent'  => '25',
       'email' => 'emails/admin-delete-job',
+      'label' => 'Admin Delete Job - Owner'
     ),
     '53' => array(
       'parent'  => '19',
       'email' => 'emails/contest-complete-early',
+      'label' => 'Contest Closed Early'
     ),
     '54' => array(
       'parent'  => '25',
       'email' => 'emails/admin-delete-job-freelance',
+      'label' => 'Admin Delete Job - Freelancer'
     ),
     '55' => array(
       'parent'  => '24',
       'email' => 'emails/newsletter',
+      'label' => 'Newsletter'
     ),
     '56' => array(
       'parent'  => '2',
       'email' => 'emails/payment-method-auto',
-      'link'  => 'financials/payments',
+      'link'  => 'financials/payments'
     ),
 
     '57' => array(
@@ -554,15 +603,18 @@ class Notification extends BaseModel
       'parent'  => 'v',
       'email' => 'emails/vt-entry-upload-failed',
       'user'  => 'p',
-      'default' => true
+      'default' => true,
+      'label' => 'Payment Method Missing'
     ),
     '58' => array(
       'parent' => '10',
       'email' => 'emails/job-bid-changed',
+      'label' => 'New Job Bid'
     ),
     '59' => array(
       'parent' => '6',
       'email' => 'emails/application-restored',
+      'label' => 'Application Restored'
     ),
     '60' => array(
       'parent' => '30'
@@ -580,6 +632,11 @@ class Notification extends BaseModel
   {
     parent::__construct();
     $this->_table = 'notifications';
+  }
+
+  function getNotifications()
+  {
+    return self::$_NOTIFICATIONS;
   }
 
   /**

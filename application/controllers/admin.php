@@ -1771,4 +1771,27 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
+
+  function simulation()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('notification', 'notification', true);
+
+      $data['notifications'] = $this->notification->getNotifications();
+
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/simulation';
+      $data['page'] = 'simulation';
+      $data['assets'] = get_assets('admin/simulation');
+      $data['page_title'] = 'Administrator Panel &raquo; Simulation';
+      $data['page_description'] = 'Simulate Events';
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      //$this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      //redirect('users/login');
+    }
+  }
 }
