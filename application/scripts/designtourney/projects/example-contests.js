@@ -20,7 +20,7 @@ $('document').ready(function() {
     });
 
   $('input:checkbox').change(function() {
-
+    var values ='';
     if($(this).attr('name')=='all'){
       if($(this).is(':checked')){
         values='all/';
@@ -28,14 +28,13 @@ $('document').ready(function() {
             $(this).prop("checked", false);
         });
       }else{
-        values='logo-webpage-stationery-other/'
+        values='logo-webpage-stationery-other/';
         $.each($("input[name='designs[]']"), function() {
             $(this).prop("checked", true);
         });
       }
     }else{
       $("input[name='all']:checked").prop("checked", false);
-      var values ='';
       $.each($("input[name='designs[]']:checked"), function() {
           values+=$(this).val()+'-';
       });
@@ -69,4 +68,4 @@ $('document').ready(function() {
     });
   });
 
-})
+});
