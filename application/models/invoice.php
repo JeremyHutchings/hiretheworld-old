@@ -18,8 +18,10 @@ class Invoice extends BaseModel
   var $created;
   /** @var datetime modification time of invoice */
   var $modified;
-  /** @var integer user account this invoice applies to */
+  /** @var integer source user account this invoice applies to */
   var $user_id;
+  /** @var integer secondary user account this invoice applies to */
+  var $secondary_user_id;
   /** @var integer system project sub-account this invoice applies to */
   var $project_id;
   /** @var integer action description */

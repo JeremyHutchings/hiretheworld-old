@@ -1194,6 +1194,7 @@ class Assignments extends CI_Controller
 
           $this->invoice->clear();
           $this->invoice->setRawAmount($this->assignment, $amount);
+          $this->invoice->secondary_user_id = $this->assignment->provider_id;
           $this->invoice->action = Invoice::$_ACTION['fr_e payment'];
           $this->invoice->note = $note;
           $this->invoice->status = Ledger::$_STATUS['pending'];
@@ -1351,6 +1352,7 @@ class Assignments extends CI_Controller
 
         $this->invoice->clear();
         $this->invoice->setRawAmount($this->assignment, $amount);
+        $this->invoice->secondary_user_id = $this->assignment->provider_id;
         $this->invoice->action = Invoice::$_ACTION['fr_f_payment'];
         $this->invoice->note = $note;
         $this->invoice->status = Ledger::$_STATUS['proposed'];
@@ -1976,6 +1978,7 @@ class Assignments extends CI_Controller
 
             $this->invoice->clear();
             $this->invoice->setRawAmount($this->assignment, $amount);
+            $this->invoice->secondary_user_id = $this->assignment->provider_id;
             $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
             $this->invoice->note = $note;
             $this->invoice->status = Ledger::$_STATUS['completed'];
@@ -2042,6 +2045,7 @@ class Assignments extends CI_Controller
 
             $this->invoice->clear();
             $this->invoice->setRawAmount($this->assignment, $amount);
+            $this->invoice->secondary_user_id = $this->assignment->provider_id;
             $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
             $this->invoice->note = $note;
             $this->invoice->status = Ledger::$_STATUS['pending'];
