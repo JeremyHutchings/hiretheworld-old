@@ -110,33 +110,33 @@ class File extends BaseModel
       'convert'	=> true
     ),
     array(
-      'id'=>12,
-      'purpose'=>'idea_contest_brief_files',
-      'code'=>'icbf',
-      'bucket'=>'dt-projects-files'
+      'id'      => 12,
+      'purpose' => 'idea_contest_brief_files',
+      'code'    => 'icbf',
+      'bucket'  => 'dt-projects-files'
     ),
     array(
-      'id'=>13,
-      'purpose'=>'design_contest_entries',
-      'code'=>'dce',
-      'bucket'=>'dt-contest-entries',
-      'thumb_bucket'=>'dt-contest-entries/thumbs',
-      'small_thumb_bucket'=>'dt-contest-entries/thumbs/small',
-      'convert'=>true
+      'id'      => 13,
+      'purpose' => 'design_contest_entries',
+      'code'    => 'dce',
+      'bucket'  => 'dt-contest-entries',
+      'thumb_bucket' => 'dt-contest-entries/thumbs',
+      'small_thumb_bucket' => 'dt-contest-entries/thumbs/small',
+      'convert' => true
     ),
     array(
-      'id'=>14,
-      'purpose'=>'avatar',
-      'code'=>'avatar',
-      'bucket'=>'avatars',
-      'thumb_bucket'=>'avatars/thumbs',
-      'convert'=>true
+      'id'      => 14,
+      'purpose' => 'avatar',
+      'code'    => 'avatar',
+      'bucket'  => 'avatars',
+      'thumb_bucket' => 'avatars/thumbs',
+      'convert' => true
     ),
     array(
-      'id'=>15,
-      'purpose'=>'design_contest_contracts',
-      'code'=>'dt-contract',
-      'bucket'=>'projects-contracts'
+      'id'      => 15,
+      'purpose' => 'design_contest_contracts',
+      'code'    => 'dt-contract',
+      'bucket'  => 'projects-contracts'
     )
   );
 
@@ -151,7 +151,7 @@ class File extends BaseModel
   );
 
   static $_LOG_TYPES = array(
-    'wrapup_files_uploaded' => 220,   //Wrapup files have been uploaded. Project id and entry id in message text
+    'wrapup_files_uploaded' => 220   //Wrapup files have been uploaded. Project id and entry id in message text
   );
 
   /**
@@ -188,76 +188,6 @@ class File extends BaseModel
   }
 
   /**
-   * Adds a watermark to the image
-   *
-   * @param string $type : Type of watermark to add to the image
-   * @param string $size : Watermark the fullsize image, thumbnail or both
-   */
-  public function watermark($type, $size='both')
-  {
-    if($size == 'both')
-    {
-      $this->watermark($type, 'thumb');
-      $size = 'normal';
-    }
-
-    if($size == 'normal')
-      $bucket = $this->type()->bucket;
-    else if($size == 'thumb')
-      $bucket = $this->type()->thumb_bucket;
-    else
-      return 'Not a supported size';
-
-    $CI = &get_instance();
-    $CI->load->library('s3');
-
-    $image = $this->s3->getObject($this->hashed_name, $bucket);
-    file_put_contents('./application/tmp/'.$this->hashed_name, $image);
-
-    $config['image_library'] = 'gd2';
-    $config['source_image'] = './application/tmp/'.$this->hashed_name;
-    $config['wm_overlay_path'] = './application/files/' . $type . '.png';
-    $config['wm_type'] = 'overlay';
-    $config['wm_opacity'] = '100';
-    $config['quality'] = 100;
-
-    $CI->load->library('image_lib');
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    $CI->image_lib->watermark();
-
-    $contents = file_get_contents('./application/tmp/'.$this->hashed_name);
-    $filetype = $this->get_mime_by_info('./application/tmp/'.$this->hashed_name);
-    $CI->s3->putObject($this->hashed_name, $contents, $bucket, 'authenticated-read', $filetype, null, true);
-    unlink('./application/tmp/'.$this->hashed_name);
-  }
-
-  private function convert_to_png($file)
-  {
-    $ci = &get_instance();
-    $ci->load->library('image_lib');
-    $ci->image_lib->clear();
-    $config['quality'] = 100;
-    $config['source_image'] = $file;
-
-    $ci->image_lib->initialize($config);
-    $ci->image_lib->convert();
-    unlink( $file );
-  }
-
-  /**
-  * overwriting the CI function to use PHP's native finfo
-  * stuff.
-  */
-  public function get_mime_by_info($file)
-  {
-    $finfo = finfo_open(FILEINFO_MIME_TYPE);
-    $mime_type = finfo_file($finfo, realpath($file));
-    finfo_close($finfo);
-    return $mime_type;
-  }
-
-  /**
    * generates proper link to the file based on it's current status.
    * For confirmed files it will be a link to S3 bucket, for others a link to HTW temp folder
    * 
@@ -277,6 +207,12 @@ class File extends BaseModel
       return site_url('/application/tmp/').$name;
   }
 
+  /**
+   * returns a link to the thumbnail image for the current file
+   * 
+   * @param  {sting} $thumbBucketName : set this parameter if we need to use a non-default bucket
+   * @return {string}
+   */
   public function thumb($thumbBucketName = null)
   {
     $ci = & get_instance();
@@ -346,6 +282,153 @@ class File extends BaseModel
     if( !$user_id ) return false;
 
     return ( $user_id == $this->owner_id );
+  }
+
+  /**
+  * overwriting the CI function to use PHP's native finfo stuff.
+  */
+  public function get_mime_by_info($file)
+  {
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mime_type = finfo_file($finfo, realpath($file));
+    finfo_close($finfo);
+    return $mime_type;
+  }
+
+  /**
+   * converts an image to png format
+   * 
+   * @param  {string} $file : file name of the image to be processed
+   * @return {void}
+   */
+  private function convert_to_png($file)
+  {
+    $ci = &get_instance();
+    $ci->load->library('image_lib');
+    $ci->image_lib->clear();
+    $config['quality'] = 100;
+    $config['source_image'] = $file;
+
+    $ci->image_lib->initialize($config);
+    $ci->image_lib->convert();
+    unlink( $file );
+  }
+
+  /**
+   * Adds a watermark to the image
+   *
+   * @param string $type : Type of watermark to add to the image
+   * @param string $size : Watermark the fullsize image, thumbnail or both
+   */
+  public function watermark($type, $size='both')
+  {
+    if($size == 'both')
+    {
+      $this->watermark($type, 'thumb');
+      $size = 'normal';
+    }
+
+    if($size == 'normal')
+      $bucket = $this->type()->bucket;
+    else if($size == 'thumb')
+      $bucket = $this->type()->thumb_bucket;
+    else
+      return 'Not a supported size';
+
+    $CI = &get_instance();
+    $CI->load->library('s3');
+
+    $image = $this->s3->getObject($this->hashed_name, $bucket);
+    file_put_contents(self::$_UPLOAD_PATH.$this->hashed_name, $image);
+
+    $config['image_library'] = 'gd2';
+    $config['source_image'] = self::$_UPLOAD_PATH.$this->hashed_name;
+    $config['wm_overlay_path'] = './application/files/' . $type . '.png';
+    $config['wm_type'] = 'overlay';
+    $config['wm_opacity'] = '100';
+    $config['quality'] = 100;
+
+    $CI->load->library('image_lib');
+    $CI->image_lib->clear();
+    $CI->image_lib->initialize($config);
+    $CI->image_lib->watermark();
+
+    $contents = file_get_contents(self::$_UPLOAD_PATH.$this->hashed_name);
+    $filetype = $this->get_mime_by_info(self::$_UPLOAD_PATH.$this->hashed_name);
+    $CI->s3->putObject($this->hashed_name, $contents, $bucket, 'authenticated-read', $filetype, null, true);
+    unlink(self::$_UPLOAD_PATH.$this->hashed_name);
+  }
+
+  public function createThumb($size = 190, $watermark_image = null, $thumbBucketName = null)
+  {
+    $CI = &get_instance();
+    $CI->load->library('s3');
+    $CI->load->library('image_lib');
+
+    if( $this->in_bucket == 1 )
+    {
+      $content = $CI->s3->getObject($this->hashed_name, $this->type()->bucket);
+      $location = self::$_UPLOAD_PATH.$this->hashed_name;
+      file_put_contents($location, $content);
+    }
+    else
+      $location = self::$_UPLOAD_PATH.$this->hashed_name;
+
+    $thumb = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
+    // Resizes image to 190px max on height or width while maintaining aspect ratio
+    unset($image_config);
+    $image_config['image_library'] = 'gd2';
+    $image_config['quality'] = 100;
+    $image_config['source_image'] = $location;
+    $image_config['new_image'] = $thumb;
+    $image_config['width'] = $size;
+    $image_config['height'] = $size;
+    $image_config['maintain_ratio'] = true;
+
+    // Overlays the resized image onto a blank background
+    if($watermark_image != null)
+    {
+      unset($watermark_config);
+      $watermark_config['quality'] = 100;
+      $watermark_config['source_image'] = $watermark_image;
+      $watermark_config['wm_overlay_path'] = $thumb;
+      $watermark_config['wm_opacity'] = 100;
+      $watermark_config['wm_vrt_alignment'] = 'middle';
+      $watermark_config['wm_hor_alignment'] = 'center';
+      $watermark_config['new_image'] = $thumb;
+    }
+
+    if(!empty($thumbBucketName))
+      $bucketname = $this->type()->$thumbBucketName;
+    else
+      $bucketname = $this->type()->thumb_bucket;
+
+    $CI->image_lib->clear();
+    $CI->image_lib->initialize($image_config);
+    $success = false;
+    if($CI->image_lib->resize())
+    {
+      if($watermark_image != null)
+      {
+        $CI->image_lib->clear();
+        $CI->image_lib->initialize($watermark_config);
+        $CI->image_lib->image_overlay();
+      }
+      $objectdata = file_get_contents($image_config['new_image']);
+      $content_type = $this->get_mime_by_info($image_config['new_image']);
+
+      if($CI->s3->putObject($this->hashed_name, $objectdata, $bucketname, 'authenticated-read', $content_type, null, true))
+        $success = true;
+    }
+
+    if($success)
+      unlink($thumb);
+
+    if( $this->in_bucket == 1 )
+        unlink($location);
+
+    return $success;
+    // @todo: create a small thumbnail for sidebar portfolio section
   }
 
   /**
@@ -493,38 +576,39 @@ class File extends BaseModel
    */
   public static function bulkUpload($field, $source, $purpose, $allowedTypes = '*')
   {
-      $file_array = $_FILES[$field];
-      $response_list = array(
-        'success' => array(),
-        'file'    => array(
-          'link'    => array(),
-          'id'      => array(),
-          'name'    => array()
-        )
+    $file_array = $_FILES[$field];
+    $response_list = array(
+      'success' => array(),
+      'file'    => array(
+        'link'    => array(),
+        'id'      => array(),
+        'name'    => array()
+      )
+    );
+
+    for ($i = 0; $i < count($file_array['tmp_name']); $i++)
+    {
+      // Give it a name not likely to already exist!
+      $pseudo_field_name = '_psuedo_'. $field .'_'. $i;
+      // Mimick the file
+      $_FILES[$pseudo_field_name] = array(
+         'name' => $file_array['name'][$i],
+         'size' => $file_array['size'][$i],
+         'type' => $file_array['type'][$i],
+         'tmp_name' => $file_array['tmp_name'][$i],
+         'error' => $file_array['error'][$i]
       );
-      for ($i = 0; $i < count($file_array['tmp_name']); $i++)
-         {
-            // Give it a name not likely to already exist!
-            $pseudo_field_name = '_psuedo_'. $field .'_'. $i;
-            // Mimick the file
-            $_FILES[$pseudo_field_name] = array(
-               'name' => $file_array['name'][$i],
-               'size' => $file_array['size'][$i],
-               'type' => $file_array['type'][$i],
-               'tmp_name' => $file_array['tmp_name'][$i],
-               'error' => $file_array['error'][$i]
-            );
-            $ci = & get_instance();
-            $ci->load->model('file');
+      $ci = & get_instance();
+      $ci->load->model('file');
 
-            $response = $ci->file->upload($pseudo_field_name, $source, $purpose, $allowedTypes);
-            $response_list['success'][] = $response['success'];
-            $response_list['file']['link'][] = $response['file']['link'];
-            $response_list['file']['id'][] = $response['file']['id'];
-            $response_list['file']['name'][] = $response['file']['name'];
-
-         }
-         return $response_list;
+      $response = $ci->file->upload($pseudo_field_name, $source, $purpose, $allowedTypes);
+      $response_list['success'][] = $response['success'];
+      $response_list['file']['link'][] = $response['file']['link'];
+      $response_list['file']['id'][] = $response['file']['id'];
+      $response_list['file']['name'][] = $response['file']['name'];
+    }
+    
+    return $response_list;
   }
 
   /**
@@ -637,12 +721,6 @@ class File extends BaseModel
     return $this->save();
   }
 
-  public function validateChild()
-  {
-    $valid = true;
-    return $valid;
-  }
-
   public function htw_files( $contest_type )
   {
     $files = array();
@@ -655,78 +733,6 @@ class File extends BaseModel
   public function belongsTo( $contest )
   {
     return $this->db->where( 'project_id', $contest->id )->where( 'id', $this->id )->get('files')->num_rows() == 1;
-  }
-
-  public function createThumb($size = 190, $watermark_image = null, $thumbBucketName = null)
-  {
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    $CI->load->library('image_lib');
-
-    if( $this->in_bucket == 1 )
-    {
-      $content = $CI->s3->getObject($this->hashed_name, $this->type()->bucket);
-      $location = self::$_UPLOAD_PATH.$this->hashed_name;
-      file_put_contents($location, $content);
-    }
-    else
-      $location = self::$_UPLOAD_PATH.$this->hashed_name;
-
-    $thumb = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
-    // Resizes image to 190px max on height or width while maintaining aspect ratio
-    unset($image_config);
-    $image_config['image_library'] = 'gd2';
-    $image_config['quality'] = 100;
-    $image_config['source_image'] = $location;
-    $image_config['new_image'] = $thumb;
-    $image_config['width'] = $size;
-    $image_config['height'] = $size;
-    $image_config['maintain_ratio'] = true;
-
-    // Overlays the resized image onto a blank background
-    if($watermark_image != null)
-    {
-      unset($watermark_config);
-      $watermark_config['quality'] = 100;
-      $watermark_config['source_image'] = $watermark_image;
-      $watermark_config['wm_overlay_path'] = $thumb;
-      $watermark_config['wm_opacity'] = 100;
-      $watermark_config['wm_vrt_alignment'] = 'middle';
-      $watermark_config['wm_hor_alignment'] = 'center';
-      $watermark_config['new_image'] = $thumb;
-    }
-
-    if(!empty($thumbBucketName))
-      $bucketname = $this->type()->$thumbBucketName;
-    else
-      $bucketname = $this->type()->thumb_bucket;
-
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($image_config);
-    $success = false;
-    if($CI->image_lib->resize())
-    {
-      if($watermark_image != null)
-      {
-        $CI->image_lib->clear();
-        $CI->image_lib->initialize($watermark_config);
-        $CI->image_lib->image_overlay();
-      }
-      $objectdata = file_get_contents($image_config['new_image']);
-      $content_type = $this->get_mime_by_info($image_config['new_image']);
-
-      if($CI->s3->putObject($this->hashed_name, $objectdata, $bucketname, 'authenticated-read', $content_type, null, true))
-        $success = true;
-    }
-
-    if($success)
-      unlink($thumb);
-
-    if( $this->in_bucket == 1 )
-        unlink($location);
-
-    return $success;
-    // @todo: create a small thumbnail for sidebar portfolio section
   }
 
   /**
@@ -845,5 +851,11 @@ class File extends BaseModel
       return 'ppt.png';
     else
       return '_blank.png';
+  }
+
+  public function validateChild()
+  {
+    $valid = true;
+    return $valid;
   }
 }
