@@ -1,3 +1,5 @@
+SET FOREIGN_KEY_CHECKS = 0;
+
 DROP TABLE IF EXISTS `ledger`;
 DROP TABLE IF EXISTS `invoices`;
 
@@ -15,12 +17,13 @@ CREATE TABLE `invoices` (
   `amt_tax` DECIMAL(9,2)  NOT NULL DEFAULT 0 COMMENT 'amount charged as tax',
   `amt_total` DECIMAL(9,2)  NOT NULL DEFAULT 0 COMMENT 'total amount',
   `status` INTEGER  NOT NULL DEFAULT 0 COMMENT 'transaction status of invoice',
-  `payment_transaction_id` INTEGER DEFAULT NULL COMMENT 'associated payment transaction id',
+  `payment_transaction_id` bigint(20) DEFAULT NULL COMMENT 'associated payment transaction id',
   `payment_id` INTEGER DEFAULT NULL COMMENT 'corresponding id in payments table',
   PRIMARY KEY (`id`),
   KEY `user_id` (`user_id`),
   KEY `project_id` (`project_id`),
-  CONSTRAINT `invoices_project_id` FOREIGN KEY (`project_id`) REFERENCES `projects` (`project_id`) ON DELETE SET NULL ON UPDATE CASCADE
+  CONSTRAINT `invoices_project_id` FOREIGN KEY (`project_id`) REFERENCES `projects` (`project_id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `invoices_payment_transaction_id` FOREIGN KEY `invoices_payment_transaction_id` (`payment_transaction_id`) REFERENCES `ledger` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='system generated invoices (for users)';
 
 
@@ -50,4 +53,6 @@ CREATE TABLE `ledger` (
   CONSTRAINT `ledger_invoice_id` FOREIGN KEY (`invoice_id`) REFERENCES `invoices` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `ledger_parent_id` FOREIGN KEY (`parent_id`) REFERENCES `ledger` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='ledger for recording transactions';
+
+SET FOREIGN_KEY_CHECKS = 1;
 
