@@ -49,6 +49,10 @@
   text-decoration: underline !important;
 }
 
+.workroom a.action:hover {
+  text-decoration: none !important;
+}
+
 img.badge {
   position: relative;
   z-index: 10;

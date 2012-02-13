@@ -1,6 +1,7 @@
 <? $this->load->view('freelance/assignments/payments_summary'); ?>
 <div class="span-17 prepend-1 append-1">
   <form id="payment-form" action="<?= site_url('freelance/assignments/processPayment') ?>" method="post">
+    <div id="job-type" class="hidden"><?= $assignment->job()->type ?></div>
     <?= form_hidden('source_id', $assignment->id, 'class="forget"') ?>
     <?= form_hidden('receiver', '', 'class="forget"') ?>
     <?= form_hidden('tax-rate', $assignment->taxRate()) ?>
@@ -14,19 +15,18 @@
     </div>
 
     <div class="span-15 prepend-top last">
-      <?= form_label('Total Amount:', '', array('class'=>'span-4 last align-right')) ?>
+      <?= form_label('Amount to Release:', '', array('class'=>'span-4 last align-right')) ?>
       <span class="required-spacer-dollar-sign">*</span>
       <span class="dollar-sign">$</span>
       <div class="span-10">
         <?= form_input('amount','','class="required number" autocomplete=off') ?>
-        <div class="unpaid-warning hidden"><span>Warning: This amount exceeds the remaining budget for this project.  The unpaid amount is <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($ledger->diff_todate->raw - $ledger->pending->raw - $ledger->escrow_payment_overlap->raw - $ledger->proposed_employer->raw) ?></span></span></div>
+        <div class="unpaid-warning hidden"><span><b>Warning</b>: This amount exceeds the remaining budget for this project.</span></div>
         <div class="hint">minimum payment amount is $1.00</div>
+        <span class="unpaid-warning-amount hidden" id="unpaid-warning-amount"><?= money($ledger->diff_todate->raw - $ledger->pending->raw - $ledger->escrow_payment_overlap->raw - $ledger->proposed_employer->raw) ?></span>
       </div>
     </div>
 
-    <hr class="span-7 prepend-1" />
-
-    <div class="span-15 last">
+    <div class="span-15 last hidden">
       <?= form_label('Freelancer Amount:', '', array('class'=>'span-4 last align-right')) ?>
       <span class="required-spacer-dollar-sign">*</span>
       <span class="dollar-sign">$</span>
@@ -45,14 +45,15 @@
       <span class="span-2-5 align-right bold" id="tax-amount"><?= money(0) ?></span>
     </div>
 
-    <div class="span-15 prepend-top last fee-tax-detail<?= ($assignment->taxRate() > 0) ? '' : ' hidden' ?>">
+    <div class="span-15 prepend-top last fee-tax-detail hidden">
       <span class="span-4 last align-right">+ Fee + Tax:</span>
       <span class="span-2-5 align-right bold" id="fee-tax-amount"><?= money(0) ?></span>
       <a href="#" class="span-2-5 align-right" id="fee-tax-detail">(details)</a>
     </div>
+
     <hr class="span-7 prepend-1" />
 
-    <div class="span-15 append-bottom last">
+    <div class="span-15 append-bottom last hidden">
       <span class="span-4 last align-right">Total Charged:</span>
       <span class="span-2-5 align-right bold" id="total-amount"><?= money(0) ?></span>
     </div>
@@ -65,9 +66,9 @@
 
     <? if (!$this->auth_user->isAdministrator()): ?>
       <div class="span-15 prepend-top last">
-        <?= form_label('Your Password:', '', array('class'=>'span-4 last align-right required')) ?>
-        <span class="required-spacer">*</span>
-        <?= form_password('password','', 'class="forget required"') ?>
+        <?= form_label($this->auth_user->securityQuestion()->question, 'answer', array('class'=>'span-4 last align-right required')) ?>
+        <span style="color: red; float: left; margin-right: 20px;"> *</span>
+        <?= form_password('answer','', 'class="forget required"') ?>
       </div>
 
       <div class="span-15 last agree">

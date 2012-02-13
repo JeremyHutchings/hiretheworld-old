@@ -58,7 +58,7 @@ class Scripts extends CI_Controller {
     {
       $this->user->load( $user );
       if( ledger::userBalance($this->user->id) != 0 )
-        echo '<a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->user_name.'</a> : '. ledger::userBalance($this->user->id).'<br />'; 
+        echo '<a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->user_name.'</a> : '. ledger::userBalance($this->user->id).'<br />';
     }
   }
 
@@ -70,7 +70,7 @@ class Scripts extends CI_Controller {
     {
       $this->user->load( $user );
       if( $this->user->balance() != 0 )
-        echo '<a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->user_name.'</a> : '. $this->user->balance().'<br />'; 
+        echo '<a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->user_name.'</a> : '. $this->user->balance().'<br />';
     }
   }
 
@@ -85,7 +85,7 @@ class Scripts extends CI_Controller {
     $this->load->model('projectwinner', 'winner');
     $this->load->library('operation');
     $contests = $this->project->db->where('start_date IS NOT NULL', null)->where('refunded',0)->get('dt_projects')->result();
-    $p_index = 0; 
+    $p_index = 0;
     $w_index = 0;
     $wp_index = 0;
     $wt_index = 0;
@@ -101,7 +101,7 @@ class Scripts extends CI_Controller {
         if( $payment_method->num_rows > 0 )
           $this->payment_method->load($payment_method->row());
         else
-          $this->payment_method->makeExternal($this->project->owner()); 
+          $this->payment_method->makeExternal($this->project->owner());
 
         $payment_method = $this->payment_method;
       }
@@ -112,7 +112,7 @@ class Scripts extends CI_Controller {
       foreach( $this->project->winners() as $winner )
       {
         $wt_index++;
-        $this->winner->load($winner); 
+        $this->winner->load($winner);
         if( $this->operation->payDCWinner( $this->winner ) )
           $w_index++;
         else
@@ -134,7 +134,7 @@ class Scripts extends CI_Controller {
   }
 
   /*
-  * Read all the job postings and make records in the 
+  * Read all the job postings and make records in the
   * ledger table
   */
   function j2l()
@@ -142,13 +142,13 @@ class Scripts extends CI_Controller {
     $this->load->model('job');
     $this->load->library('operation');
     $jobs = $this->job->db->where('publish_date IS NOT NULL', null)->where('budget_type_id > ',7)->get('fr_jobs')->result();
-    
+
     $j_index = 0;
     $j_total = 0;
     foreach( $jobs as $job )
     {
       $this->job->load( $job );
-      $this->job->initialize( $this->job->budget_type_id ); 
+      $this->job->initialize( $this->job->budget_type_id );
       $payment_method = $this->job->owner()->primaryPaymentMethod();
       if( !$payment_method->exists() )
       {
@@ -157,7 +157,7 @@ class Scripts extends CI_Controller {
         if( $payment_method->num_rows > 0 )
           $this->payment_method->load($payment_method->row());
         else
-          $this->payment_method->makeExternal($this->job->owner()); 
+          $this->payment_method->makeExternal($this->job->owner());
 
         $payment_method = $this->payment_method;
       }
@@ -192,7 +192,7 @@ class Scripts extends CI_Controller {
         if( $payment_method->num_rows > 0 )
           $this->payment_method->load($payment_method->row());
         else
-          $this->payment_method->makeExternal($this->assignment->job()->owner()); 
+          $this->payment_method->makeExternal($this->assignment->job()->owner());
 
         $payment_method = $this->payment_method;
       }
@@ -244,7 +244,7 @@ class Scripts extends CI_Controller {
 
   /*
   * Transfer all withdrawals to the ledger model
-  * 
+  *
   */
   function w2l()
   {
@@ -281,7 +281,7 @@ class Scripts extends CI_Controller {
     echo $w_index .' out of '.$t_index.' was recorded';
   }
 
-  /* 
+  /*
   * Add credit to accounts to balance things like refunded contests
   *
   *
@@ -289,7 +289,7 @@ class Scripts extends CI_Controller {
   function fixCredits()
   {
     $this->load->model('ledger');
-    $credits = array( 
+    $credits = array(
       array('amount'=>180, 'user_id'=>2008, 'note'=>'Prize for refunded contest Holistic Hount'),
       array('amount'=>20, 'user_id'=>2078, 'note'=>'Prize for refunded contest SqueezeEase Therapy'),
       array('amount'=>1.05,'user_id'=>2743, 'note'=>'Credit card payment to verify payment method'),
@@ -325,12 +325,34 @@ class Scripts extends CI_Controller {
     echo ledger::balance($user_id);
   }
 
-  function completeTransfer()
+  function createSecurityQuestions()
   {
-    $this->load->model_only('ledger');
-    if( ledger::completeTransfer() )
-      echo 'done';
-    else
-      echo 'error'; 
+    $this->load->model('htw_user', 'user');
+    $this->load->model('securityquestion', 'sq');
+    $users = $this->user->db->order_by('id')->get('users')->result();
+    $i = 0;
+    foreach ($users as $user)
+    {
+      $i++;
+      $this->user->load( $user );
+
+      if(
+          !$this->user->securityQuestion()->exists() and
+          ( count( $this->user->withdrawalMethods() ) > 0 or
+            count( $this->user->paymentMethods() ) > 0
+          )
+        )
+      {
+        $this->sq->question = 'What is your password';
+        $this->sq->answer = $this->user->password;
+        $this->sq->user_id = $this->user->id;
+        $this->sq->date = date('Y-m-d H:i:s');
+        $this->sq->deleted = 0;
+        $this->sq->save();
+        $this->sq->clear();
+      }
+    }
+    echo 'processed '.$i.' users';
   }
+
 }

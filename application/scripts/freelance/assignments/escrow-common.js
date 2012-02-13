@@ -1,5 +1,9 @@
 $(function()
 {
+  // check job type on load
+  var job_type = $('#job-type');
+  job_type = (job_type.length) ? job_type.html() : false;
+
   // round to two decimal places (use this to be consistent with how
   // the application handles fractions internally
   function round2(value)
@@ -16,6 +20,12 @@ $(function()
   // warn if total_charge > unpaid amount
   function warn_unpaid(amount)
   {
+    // don't need to warn if not fixed
+    if (job_type != 'f')
+    {
+      return;
+    }
+
     var unpaid_amount = $('#unpaid-warning-amount').html();
     unpaid_amount = unpaid_amount.replace(/[^\d\.]+/g, '');
 
@@ -140,7 +150,7 @@ $(function()
   // show unpaid warning if it is available (only happens on approval pages)
   if ($('.unpaid-warning:visible').length)
   {
-    feedbackPlacement($('.unpaid-warning'), $('#total-charge'), 'reminder');
+    feedbackPlacement($('.unpaid-warning'), $('#escrow-amount'), 'reminder');
   }
 
   // initialize memo counters
@@ -164,6 +174,11 @@ $(function()
   $('a#btn-submit').live('click',function(ev) {
     ev.preventDefault();
     $(this).closest('form').submit();
+  });
+
+  // prevent default for href=#
+  $('a.action.disabled[href="#"]').click(function() {
+    return false;
   });
 
 });

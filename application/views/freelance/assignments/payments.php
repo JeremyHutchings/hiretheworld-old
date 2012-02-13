@@ -6,8 +6,8 @@
         <th class="t-date">Date</th>
         <th class="t-description">Description</th>
         <th class="t-action">Action</th>
-        <th class="t-money">Escrow In</th>
-        <th class="t-money">Paid Out</th>
+        <th class="t-money">Deposited</th>
+        <th class="t-money">Released</th>
         <th class="t-expand">&nbsp;</th>
         <th class="t-filler">&nbsp;</th>
       </tr>';
@@ -22,14 +22,17 @@
           $modified = $invoice->modified;
           $note = $invoice->_html->note;
 
-          $action_field = '';
           $action = '';
           $action_icon = '';
+          $action_field = '';
           $action2 = '';
           $action2_icon = '';
+          $action2_field = '';
 
           $escrow_amount = 0;
           $paid_amount = 0;
+
+          $hide_expand = false;
 
           $action_type = 'undefined';
           if ($invoice->isAction('fr_escrow'))
@@ -37,7 +40,7 @@
             $action_type = 'Escrow';
             $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : ' deposit';
             $action_approve = 'Fund Escrow';
-            $action_cancel = 'Cancel Escrow Request';
+            $action_cancel = 'Cancel';
             $action_final = 'Escrow';
             $action_final .= ($invoice->isAction('rel_freelancer')) ? ' request' : ' deposit';
           }
@@ -46,12 +49,12 @@
             $action_type = 'Release';
             $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
             $action_approve = 'Release Escrow';
-            $action_cancel = 'Cancel Release Request';
+            $action_cancel = 'Cancel';
             $action_final = 'Release';
             $action_final .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
           }
 
-          $description_action = $action_type . ' of ' . money($invoice->rawTotal());
+          $description_action = money($invoice->rawTotal()) . ' ' . $action_type;
 
           $description = '<div class="description-action">' . $description_action . '</div>';
           $description .= '<div class="description-note">' . $note . '</div>';
@@ -74,8 +77,10 @@
                 }
                 elseif ($invoice->isAction('flag_disputed'))
                 {
+                  $action2_field = $action_field;
                   $action_field = '';
-                  $action = 'Disputed';
+
+                  $action = 'Dispute Raised';
                   $action_icon = 'pending';
                 }
                 else
@@ -91,8 +96,11 @@
 
                 if ($invoice->isAction('flag_disputed'))
                 {
-                  $action2 = 'Disputed';
-                  $action2_icon = 'pending';
+                  $action2_field = $action_field;
+                  $action_field = '';
+
+                  $action = 'Disputed Raised';
+                  $action_icon = 'pending';
                 }
 
               }
@@ -104,7 +112,15 @@
               $action .= ($invoice->isAction('rel_freelancer')) ? 'approved' : 'successful';
               $action_icon = 'ok';
 
-              $action2 = 'pending <a href="#" id="pending-help" class="zenhelp" title="HiretheWorld processes payments less than $10 every 8 hours."></a>';
+              if ($invoice->isAction('flag_final'))
+              {
+                $action2 = 'pending <a href="#" id="final-payment-help" class="zenhelp" title="The final payment will be transferred to your account after giving the employer feedback."></a>';
+              }
+              else
+              {
+                $action2 = 'pending <a href="#" id="pending-help" class="zenhelp" title="HiretheWorld processes payments less than $10 every 8 hours."></a>';
+              }
+
               $action2_icon = 'pending';
 
               break;
@@ -181,6 +197,8 @@
               {
                 $action_href = 'href="' . site_url("invoice/{$invoice->payment_id}") . '"';
                 $action = "<a $action_href>$action</a>";
+
+                $hide_expand = true;
               }
 
               break;
@@ -203,6 +221,10 @@
             $action_class = "class = \"icon-{$action2_icon}-small\"";
             $action_field .= "<strong $action_class>$action2</strong>";
           }
+          elseif (!empty($action2_field))
+          {
+            $action_field .= $action2_field;
+          }
 
           $escrow_amount_field = (empty($escrow_amount)) ? '&nbsp;' : money($escrow_amount);
           $paid_amount_field = (empty($paid_amount)) ? '&nbsp;' : money($paid_amount);
@@ -217,9 +239,16 @@
                 $details = array();
 
                 // show detail lines
-                $details[] = array('Payment to Freelancer', $invoice->amt_freelancer);
-                $details[] = array('HiretheWorld fee', $invoice->amt_htw);
-                $details[] = array('Taxes', $invoice->amt_tax);
+                if ($this->auth_user->owns($job))
+                {
+                  $details[] = array('Taxes', $invoice->amt_tax);
+                  $hide_expand |= ($invoice->amt_tax == 0);
+                }
+                else
+                {
+                  $details[] = array('Paid to You', $invoice->amt_freelancer);
+                  $details[] = array('HiretheWorld fee', $invoice->amt_htw);
+                }
 
                 foreach ($details as $detail)
                 {
@@ -242,7 +271,7 @@
           <td class="t-action"><?= $action_field ?></td>
           <td class="t-money"><?= $escrow_amount_field ?></td>
           <td class="t-money"><?= $paid_amount_field ?></td>
-          <td class="t-expand"><img src="<?= site_url("application/images/icon/expand.png") ?>" class="expand-button"><img src="<?= site_url("application/images/icon/collapse.png") ?>" class="collapse-button hidden"></td>
+          <td class="t-expand<?= ($hide_expand) ? ' hidden' : '' ?>"><img src="<?= site_url("application/images/icon/expand.png") ?>" class="expand-button"><img src="<?= site_url("application/images/icon/collapse.png") ?>" class="collapse-button hidden"></td>
         </tr>
       <?
         } // foreach ($transaction_pairs)

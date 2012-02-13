@@ -18,8 +18,10 @@ class Invoice extends BaseModel
   var $created;
   /** @var datetime modification time of invoice */
   var $modified;
-  /** @var integer user account this invoice applies to */
+  /** @var integer source user account this invoice applies to */
   var $user_id;
+  /** @var integer secondary user account this invoice applies to */
+  var $secondary_user_id;
   /** @var integer system project sub-account this invoice applies to */
   var $project_id;
   /** @var integer action description */
@@ -136,7 +138,11 @@ class Invoice extends BaseModel
       $payment = $ci->load->model_temp('payment', true);
       $systemProject = $ci->load->model_temp('SystemProject');
 
-      if ($this->isAction('fr_payment'))
+      if
+      (
+        $this->isAction('fr_payment') ||
+        ($this->isAction('fr_escrow') && $this->isAction('flag_final_released'))
+      )
       {
         // per-invoice payments
         $assignment = $systemProject->project_factory($this->project_id);
@@ -149,6 +155,7 @@ class Invoice extends BaseModel
         $payment->type = payment::$_TYPES['assignment'];
         $payment->note = 'freelance released payments';
         $payment->funded = 1;
+        $payment->in_ledger = 1;
 
         $payment->save();
 

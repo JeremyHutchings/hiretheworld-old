@@ -43,6 +43,9 @@ class Entry extends BaseModel
   /** @var string */
   var $disclaimer;
 
+  var $is_winner;
+  var $winner_rank;
+
   /** @var integer */
   var $group_id;
 
@@ -128,10 +131,11 @@ class Entry extends BaseModel
     $index = '_designer_'.$this->designer_id.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      if ( $this->project()->isType( 'dt_project' ) )
-        $this->$index = $this->getRelatedModel( 'dt_user', 'designer_id' );
-      if ( $this->project()->isType( 'idea_contest' ) )
-        $this->$index = $this->getRelatedModel( 'it_user', 'designer_id' );
+      // if ( $this->project()->isType( 'dt_project' ) )
+      //   $this->$index = $this->getRelatedModel( 'dt_user', 'designer_id' );
+      // if ( $this->project()->isType( 'idea_contest' ) )
+      //   $this->$index = $this->getRelatedModel( 'it_user', 'designer_id' );
+      $this->$index = $this->getRelatedModel( 'dt_user', 'designer_id' );
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -196,19 +200,6 @@ class Entry extends BaseModel
   public function name()
   {
     return $this->id.$this->extension;
-  }
-
-  /**
-   * Returns the prize rank of this entry, given that this entry has won.
-   * Gives an error if this entry is not found in dt_projects_winners.
-   *
-   * @return integer
-   *
-   * @deprecated use rank() instead
-   */
-  public function prizeRank()
-  {
-    return $this->db->select('dt_projects_winners.prize_rank')->from('dt_projects_winners')->where(array('dt_projects_winners.entry_id'=>$this->id))->get()->row()->prize_rank;
   }
 
   /**
@@ -372,17 +363,7 @@ class Entry extends BaseModel
    */
   public function project()
   {
-    $index = '_project_'.$this->project_id;
-    $name = $index.'_model';
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $CI = &get_instance();
-      $CI->load->model('project', $name, true);
-      $CI->$name->read( $this->project_id );
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('project', 'project_id');
   }
 
   /**
@@ -411,15 +392,7 @@ class Entry extends BaseModel
    */
   public function isWinner()
   {
-    $index = '_is_winner_'.$this->id.'_'.$this->project_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $result = $this->db->select('prize_rank')->from('dt_projects_winners')->where( array('entry_id'=>$this->id, 'project_id'=>$this->project_id) )->get();
-      $this->_custom_vars[$index] = true;
-      $this->$index = ($result->num_rows() == 1)? $result->row()->prize_rank: 0;
-    }
-    return $this->$index;
-
+    return $this->is_winner;
   }
 
   /**

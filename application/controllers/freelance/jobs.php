@@ -221,9 +221,16 @@ class Jobs extends CI_Controller {
       // If there actually is a job that corresponds to their cookies, then display a message ...
       if( $this->job->exists() and !$step and !$clear_cookie )
       {
-        $message = 'We have found a saved draft job for you. Would you like to continue editing it? <a href="'.site_url('freelance/jobs/create/?step='.$cookie_job->step, true).'" class="action" >Yes</a>';
-        $message .= '<a href="'.site_url('freelance/jobs/create/?clear_old_job=1', true).'" class="action silver">No</a>';
-        $this->session->set_usermsg(5, $message);
+        $message = "<strong>We've saved the last project description you were working on. Would you like to continue editing it?</strong>";
+        $buttons = json_encode
+        (
+          array
+          (
+            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('freelance/jobs/create/?clear_old_job=1', true).'"'),
+            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.site_url('freelance/jobs/create/?step='.$cookie_job->step, true).'"')
+          )
+        );
+        $this->session->set_fallr('info', $message, $buttons);
       }
     }
 
@@ -260,7 +267,7 @@ class Jobs extends CI_Controller {
 
     $total = $this->job->amount() - $balance_credit;
 
-    // If we have to also charge for the deopsit, then add it
+    // If we have to also charge for the deposit, then add it
     // to the amount
     $this->load->model('budget_types', 'budgetType', true);
     $this->budgetType->read( $this->job->budget_type_id );
@@ -552,6 +559,9 @@ class Jobs extends CI_Controller {
       $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
     }
 
+    // deposit amount is used to determine how much to transfer into
+    // the employer's default account
+    $deposit_amount = 0;
 
     if( $this->auth_user->owns( $this->job ) )
     {
@@ -570,10 +580,13 @@ class Jobs extends CI_Controller {
 
         $amount = $this->job->amount() - $balance_credit;
 
-        // If we have to also charge for the deopsit, then add it
+        // If we have to also charge for the deposit, then add it
         // to the amount
         if( $this->budgetType->amount() > $this->job->adminFee() )
+        {
           $amount += $this->budgetType->deposit;
+          $deposit_amount += $this->budgetType->deposit;
+        }
 
         // We're not editing a job posting
         $editing = false;
@@ -655,6 +668,15 @@ class Jobs extends CI_Controller {
         $this->payment->funded = 1;
         $this->payment->note = 'Credit card payment';
         $this->payment->save();
+
+        if ($deposit_amount > 0)
+        {
+          // TEMPORARY! create a ledger row for the payment to fund the
+          // verification amount into the user's default account
+          $this->load->model_only('Ledger');
+          Ledger::transfer($deposit_amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], $this->job->owner_id, null);
+        }
+
       }
 
       // If there is a paymentMethod that the user paid with
@@ -680,11 +702,13 @@ class Jobs extends CI_Controller {
         $this->job->publish_date = $date;
         $this->job->status = job::$_STATUS['pending'];
         $this->job->save();
-        if( ( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 ) 
+        if( ( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 )
         or !$paymentConfident )
           $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
 
         $this->session->set_usermsg(2, 'Congratulations on posting a new job! Your job posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your job has been approved, it will appear on the <a href="'. site_url('browse/OPEN').'" target="_blank">Find Work</a> page. Should your job require any changes before being approved, we will contact you.');
+
+        $this->session->add_event('Post Project', array('Category' => $this->job->subcategory()->category()->name, 'Subcategory' => $this->job->subcategory()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
       }
       else
       {
