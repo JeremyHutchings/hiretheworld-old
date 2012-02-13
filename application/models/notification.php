@@ -76,7 +76,6 @@ class Notification extends BaseModel
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-
         'email_forced' => true
       ),
       '4' => array(
@@ -84,7 +83,6 @@ class Notification extends BaseModel
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-
         'email_forced' => true
       ),
       '5' => array(
@@ -216,7 +214,6 @@ class Notification extends BaseModel
         'group'         => '5',
         'user'         => 'c',
         'default'      => true,
-
         'email_forced' => true
       ),
       '20' => array(
@@ -299,7 +296,12 @@ class Notification extends BaseModel
       // This one is for all VC notifications. We're forcing all VC related notifications for now
       '31' => array(
         'email_forced'  => true
+      ),
+      '32' => array(
+        'label' => 'Password Notifications',
+        'email_forced'  => true
       )
+
     );
   /** @var static array Notification events description */
   static $_NOTIFICATIONS = array(
@@ -389,10 +391,7 @@ class Notification extends BaseModel
       'email' => 'emails/contest-complete',
       'label' => 'Contest Completed'
     ),
-    '16' => array(
-      'parent'  => '15'/*,
-      'email' => 'emails/new-entries'*/,
-    ),
+    '16' => array(),
     '17' => array(
       'parent'  => '7',
       'email' => 'emails/message-received',
@@ -419,11 +418,7 @@ class Notification extends BaseModel
       'email' => 'emails/payment-failed',
       'label' => 'Payment Failed'
     ),
-    '22' => array(
-      'parent'  => '2',
-      //'email' => 'emails/verification-sent',
-      //'link'  => 'financials/payments'
-    ),
+    '22' => array(),
     '23' => array(
       'parent'  => '16',
       'email' => 'emails/files-confirmed-designer',
@@ -460,13 +455,13 @@ class Notification extends BaseModel
       'label' => 'Designer Chosen As Winner'
     ),
     '30' => array(
-      'parent'  => '1',
+      'parent'  => '32',
       'email' => 'emails/password-change',
       'link'  => '/profile',
       'label' => 'Password Change'
     ),
     '31' => array(
-      'parent'  => '1',
+      'parent'  => '32',
       'email' => 'emails/password-reset',
       'link'  => '/profile',
       'label' => 'Password Reset'
@@ -482,10 +477,7 @@ class Notification extends BaseModel
       'email' => 'emails/job-invitation-accepted',
       'label' => 'Project Invitation Accepted'
     ),
-    '34' => array(
-      'parent'  => '12',
-      'email'   => 'emails/message-received'
-    ),
+    '34' => array(),
     '35' => array(
       'parent'  => '15',
       'email' => 'emails/comment-for-designer',
@@ -502,14 +494,8 @@ class Notification extends BaseModel
       'label' => 'Batch Projects',
       'days'  => true
     ),
-    '38' => array(
-      'parent'  => '12',
-      'email' => 'emails/comment-on-contract'
-    ),
-    '39' => array(
-      'parent'  => '9',
-      'email' => 'emails/assignment-end'
-    ),
+    '38' => array(),
+    '39' => array(),
     '40' => array(
       'parent'  => '3',
       'email' => 'emails/job-offer',
@@ -618,10 +604,6 @@ class Notification extends BaseModel
     ),
     '60' => array(
       'parent' => '30'
-    ),
-    '61' => array(
-      'parent' => '14',
-      'email'  => 'emails/assignment-started'
     )
   );
   /** @var static array */
@@ -1241,7 +1223,7 @@ class Notification extends BaseModel
     $data['sender'] = $application->provider();
     $data['source_id'] = $application->id;
     $data['body'] = $application->provider()->displayName().' has accepted your invitation for '.$application->job()->title;
-    $data['subject'] = 'Job Invitation Accepted';
+    $data['subject'] = 'Project Invitation Accepted';
     $application->logClassMessage(Candidate::$_LOG_TYPES['invitation_accepted'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('33', 'freelance', $data);
   }
@@ -1317,7 +1299,7 @@ class Notification extends BaseModel
     $data['sender'] = $application->job()->owner();
     $data['source_id'] = $job->id;
     $data['body'] = 'You have been offered the job '.$job->title;
-    $data['subject'] = 'Job Offer';
+    $data['subject'] = 'Project Offer';
     $application->logClassMessage(Candidate::$_LOG_TYPES['job_offer_sent'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('40', 'freelance', $data);
   }
@@ -1353,7 +1335,7 @@ class Notification extends BaseModel
     $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
     $data['subject'] = 'Contract Started';
     $data['user'] = $assignment->client();
-    $this->event('61', 'freelance', $data);
+    $this->event('13', 'freelance', $data);
   }
 
   public function assignmentEnded($assignment, $commentText)
@@ -1367,7 +1349,7 @@ class Notification extends BaseModel
     $data['body'] = 'Contract '.$provider_title.' has ended';
     $data['subject'] = 'Contract "'.$provider_title.'" Ended';
     $assignment->logClassMessage(Assignment::$_LOG_TYPES['assignment_ended'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
-    $this->event('39', 'freelance', $data);
+    $this->event('14', 'freelance', $data);
 
     $data['user'] = $assignment->provider();
     $data['ratings'] = $assignment->feedbackRatings('provider');
@@ -1439,6 +1421,7 @@ class Notification extends BaseModel
     $data['body'] = 'Contest Started';
     $data['subject'] = 'Contest Started';
     $data['contest_name'] = $project->name;
+    $data['from'] = 'evan@hiretheworld.com';
 
     //Pre-event log already handled as 50004
 
@@ -1466,8 +1449,8 @@ class Notification extends BaseModel
     $data['comment'] = $comment;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
-    $data['body'] = 'Comment on your Contest';
-    $data['subject'] = 'Comment on Your Contest';
+    $data['body'] = 'Message from Winning Designer';
+    $data['subject'] = 'Message from Winning Designer';
     $comment->logClassMessage(Comment::$_LOG_TYPES['wrapup_comment_to_owner'], json_encode(array('contest_id' => $data['project']->id, 'entry_id' => $entry->id)));
     $this->event('26', $entry->project()->site(), $data);
   }
@@ -1696,8 +1679,9 @@ class Notification extends BaseModel
     $data['user'] = $project->owner();
     $data['project'] = $project;
     $data['source_id'] = $project->id;
-    $data['subject'] = 'Saved contest draft';
+    $data['subject'] = 'Saved Contest Draft';
     $data['body'] = 'You have saved '.$project->name.' as a draft.';
+    $data['from'] = 'evan@hiretheworld.com';
     $project->logClassMessage(Project::$_STATUS['Draft']);
     $this->event('51', $project->site(), $data );
   }
@@ -1706,7 +1690,7 @@ class Notification extends BaseModel
   {
     $data['user'] = $user;
     $data['job'] = $job;
-    $data['subject'] = 'Job posting deleted';
+    $data['subject'] = 'Job Posting Deleted';
     $job->logClassMessage(Job::$_LOG_TYPES['admin_delete']);
     if( $toOwner )
     {

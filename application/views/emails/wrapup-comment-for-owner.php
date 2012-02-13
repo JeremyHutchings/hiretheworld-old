@@ -1,7 +1,7 @@
-<h3>Comment on Your Contest</h3>
+<h3>Message from Winning Designer</h3>
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  There has been a comment by <?= $designer->_html->displayName() ?> in the wrap up section of your "<?= $project->_html->name ?>" contest:
+  There has been a comment from <?= $designer->_html->displayName() ?> in the wrap up section of your "<?= $project->_html->name ?>" contest:
 </p>
 <p>
   <?= nl2br($comment->body) ?>

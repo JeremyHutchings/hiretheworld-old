@@ -1,4 +1,4 @@
-<h3>Your contest is almost ready!</h3>
+<h3>Hello and thanks for visiting HiretheWorld!</h3>
 <? if( isset($user->first_name) ): ?>
   <p>Hello <?= $user->_html->first_name ?>,</p>
 <? else: ?>

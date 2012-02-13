@@ -1,7 +1,7 @@
 <h3>Files Uploaded by Contractor</h3>
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  The winning applicant for the "<?= $project->_html->name ?>" contest has uploaded the final files.
+  The winning applicant for the "<?= $project->_html->name ?>" contest has uploaded the final design files. Once you're sure the files meet your expectations, please check off the "I approve these files" box and press continue.
 </p>
 <p>
   Please click the link below to log in and download your files:

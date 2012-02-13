@@ -1,5 +1,8 @@
-<h3>Job Offer Declined</h3>
+<h3>Project Offer Declined</h3>
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  <?= $sender->_html->displayName() ?> has rejected your hiring offer for the job "<?= $job->_html->title ?>".
+  <?= $sender->_html->displayName() ?> has declined your hiring offer for the project "<?= $job->_html->title ?>".
+</p>
+<p>
+  Click <a href="<?= site_url('') ?>">here</a> to send them a message.
 </p>

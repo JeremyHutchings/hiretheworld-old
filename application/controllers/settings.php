@@ -210,6 +210,8 @@ class Settings extends CI_Controller {
     }
 
     $notifications = $this->input->post('notifications');
+    print_r($notifications);
+    exit();
 
     if( $this->input->post('notification_days') )
     {
