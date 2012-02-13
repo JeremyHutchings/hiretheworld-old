@@ -1,4 +1,8 @@
 $(function(){
+  // check job type on load
+  var job_type = $('#job-type');
+  job_type = (job_type.length) ? job_type.html() : false;
+
   $('input.rating').rating({
     required: true,
     callback: function(value, link) {
@@ -11,9 +15,9 @@ $(function(){
     ignore: "",
     rules:
     {
-      'password':
+      'answer':
       {
-        remote: $('#base_url').val()+'validate/password/'
+        remote: $('#base_url').val()+'validate/securityAnswer/'
       },
       'amount':
       {
@@ -26,9 +30,9 @@ $(function(){
     },
     messages:
     {
-      'password':
+      'answer':
       {
-        remote: 'Invalid password'
+        remote: 'Wrong answer'
       },
       'amount':
       {
@@ -97,11 +101,17 @@ $(function(){
 
     validator.element($('input[name="amount"]').val(amount));
     var subtotal = amount + unapproved + inescrow;
-    var tax = subtotal * fee_rate * tax_rate;
+    var tax = (amount + unapproved) * fee_rate * tax_rate;
     var total_charge = subtotal + tax;
 
     $('#tax').html('$' + tax.toFixed(2));
     $('#total-charge').html('$' + total_charge.toFixed(2));
+
+    // don't need to warn if not fixed
+    if (job_type != 'f')
+    {
+      return;
+    }
 
     // warn if total_charge > unpaid amount
     var unpaid_amount = $('input[name="amount-unpaid-warn"]').val();

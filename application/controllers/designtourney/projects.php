@@ -1172,6 +1172,7 @@ class Projects extends CI_Controller {
                 $noTweet = true;
               }
 
+              $this->session->add_event('Start Design Contest', array('Contest Type' => $this->project->getContestTypeName(), 'Total Value' => $this->project->amount()));
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/20646268-running-a-design-contest-step-by-step-guide" target="_blank">best practices</a>!');
             }
           break;
@@ -1933,14 +1934,22 @@ class Projects extends CI_Controller {
       {
         $link = '';
         if( $contest_cookie->step <= 2 or !isset( $contest_cookie->step ) )
-          $link = '<a href="'.site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=2', true).'" title="Design Brief" class="action">Yes</a>';
+          $link = site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=2', true);
         elseif( $contest_cookie->step == 3 )
-          $link = '<a href="'.site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=3', true).'" title="Design Contest Details" class="action">Yes</a>';
+          $link = site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=3', true);
         elseif( $contest_cookie->step == 4 )
-          $link = '<a href="'.site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=4', true).'" title="Start Your Contest" class="action">Yes</a>';
+          $link = site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=4', true);
 
-        $link .= '<a href="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'" title="Start all over" class="action silver">No</a>';
-        $this->session->set_usermsg(5, 'You have a draft contest saved with us. Would you like to continue with that one? '.$link);
+        $message = "<strong>We've saved the last project description you were working on. Would you like to continue editing it?</strong>";
+        $buttons = json_encode
+        (
+          array
+          (
+            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'"'),
+            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.$link.'"')
+          )
+        );
+        $this->session->set_fallr('info', $message, $buttons);
       }
     }
 
@@ -2028,6 +2037,55 @@ class Projects extends CI_Controller {
     }
 
     $this->load->view('includes/main', $data);
+  }
+
+  function exampleContests( $type = 'all', $page_number = 1 )
+  {
+    $this->load->model('entry', 'entry', true);
+    $this->load->library('pagination');
+
+    $filter = array();
+    $types=explode('-',$type);
+    foreach ($types as $name) {
+      switch ($name) {
+        case 'logo':
+          $filter[]='1';
+          break;
+        case 'webpage':
+          $filter[]='33';
+          break;
+        case 'stationery':
+          $filter[]='13';
+          break;
+        case 'other':
+          $filter = array_merge($filter, array('17','18','9','11','34','7','15','35'));
+          break;
+      }
+    }
+    $data['filter']=$filter;
+
+    $projPerPage = 10;
+
+    $config['per_page'] = 1;
+    $config['uri_segment'] = 5;
+    $config['total_rows'] = ceil($this->project->countExampleProjects($data['filter'])/$projPerPage);
+    $config['base_url'] = site_url('graphic-design/examples/'.$type);
+    $this->pagination->initialize($config);
+
+    if($page_number>$config['total_rows'])
+      $page_number=$config['total_rows'];
+
+    $data['projects'] = $this->project->exampleProjects($data['filter'], $projPerPage, ($page_number-1) * $projPerPage);
+    $data['page_num']=$page_number;
+    $data['projectObject'] = $this->project;
+    $data['entryObject'] = $this->entry;
+    $data['page'] = 'view';
+    $data['view'] = 'projects/example-design-contests';
+    $data['assets'] = get_assets('projects/exampleContests');
+    $data['page_title'] = 'Example Contest Entries';
+    $data['page_description'] = '';
+    $this->load->view('includes/main', $data);
+
   }
 
 /**********************************************************

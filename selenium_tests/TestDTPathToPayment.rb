@@ -77,9 +77,9 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     browse_to_new_project
 
-    assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:id => 'fallr'].displayed?
 
-    click $driver[:link_text => 'Yes']
+    click $driver[:link_text => 'YES, that\'s awesome!']
 
     # These assertions make sure the stuff for the first page is still all there
     first_page_asserts
@@ -470,7 +470,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[1]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo"
 
     browse_to_new_project
-    click $driver[:link_text => 'Yes']
+    click $driver[:link_text => 'YES, that\'s awesome!']
 
     # These assertions make sure the stuff for the first page is still all there
     first_page_asserts
@@ -493,7 +493,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[1]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo"
     browse_to_new_project
-    click $driver[:link_text => 'Yes']
+    click $driver[:link_text => 'YES, that\'s awesome!']
 
     # These assertions make sure the stuff for the first page is still all there
     first_page_asserts
@@ -508,7 +508,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     first_page_asserts 'all-styles'
 
     browse_to_new_project
-    click $driver[:link_text => 'Yes']
+    click $driver[:link_text => 'YES, that\'s awesome!']
 
     assert_equal 'true', $driver[:id => 'no-pref'][:checked]
   end

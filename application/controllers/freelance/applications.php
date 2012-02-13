@@ -11,7 +11,7 @@ class Applications extends CI_Controller
 {
   // minimum amount to fund immediately from payment method without
   // queuing to pending (may be set to 0)
-  static $_MIN_IMMEDIATE_AMOUNT = 20;
+  static $_MIN_IMMEDIATE_AMOUNT = 10;
 
   function __construct()
   {
@@ -840,7 +840,9 @@ class Applications extends CI_Controller
           $this->load->model('notification', 'notification', true);
           $this->notification->assignmentStarted($this->application->assignment());
           $this->notification->assignmentStartedOwner($this->application->assignment());
-          if( $this->application->terms()->upfront_payment > 0 )
+
+          // only freelance has upfront payments (for now)
+          if (($this->application->terms()->upfront_payment > 0) && ($this->job->type == 'f'))
           {
             $this->load->model_only('Ledger');
 
@@ -864,7 +866,7 @@ class Applications extends CI_Controller
             $this->invoice->setStatus($status);
             $this->invoice->save();
 
-            $this->session->set_usermsg(2, 'Escrow has been successfully funded with ' . money($amounts->total));
+            $this->session->set_usermsg(2, 'Escrow has been successfully funded with ' . money($amounts->raw));
 
             $this->load->model('notification', 'notification', true);
             $this->notification->fundEscrow($assignment, $amounts->total);
