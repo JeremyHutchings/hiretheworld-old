@@ -101,6 +101,12 @@ class File extends BaseModel
       'purpose'=>'idea_contest_brief_files',
       'code'=>'icbf',
       'bucket'=>'dt-projects-files'
+    ),
+    array(
+      'id'=>13,
+      'purpose'=>'workdiary_files',
+      'code'=>'wdf',
+      'bucket'=>'work-diary-files'
     )
   );
 

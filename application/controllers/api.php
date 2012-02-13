@@ -94,7 +94,25 @@ Email='.$this->auth_user->email_address;
 
   public function post()
   {
-    var_dump($this->input->post());
-    exit;
+    $this->load->model('workdiary');
+    //$this->workdiary->read($this->input->post('id'));
+
+    $this->workdiary->populate($this->input->post());
+    $this->workdiary->id = 0; // @TODO add global-to-local id sync here
+    $this->workdiary->save();
+
+    // Save file if necessary
+    if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
+    {
+      $this->load->model('file');
+      $ret = $this->file->upload('attachment', $this->workdiary, 'wdf', '*', false);
+    }
+
+    $ret = array(
+      'success'   => true,
+      'global_id' => $this->workdiary->id
+    );
+
+    $this->load->view('ajax-response', array('data' => json_encode($ret)));
   }
 }
