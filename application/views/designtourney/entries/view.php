@@ -10,7 +10,7 @@
     </h2>
 
     <? $name = strtolower($project->projectType()->_html->name) ?>
-    <? if( $entry->rank() ): ?>
+    <? if( $entry->isWinner() ): ?>
       <? $ratingDescription = 'Best '.$name.' design' ?>
     <? elseif( $entry->rating == 5 ): ?>
       <? $ratingDescription = 'Amazing '.$name.' design' ?>

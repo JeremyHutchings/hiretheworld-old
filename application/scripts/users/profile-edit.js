@@ -33,6 +33,13 @@ function updateSection(section, name, id) {
     zenhelp();
 
     skillEditCSS(true);
+    if(section.find("input[type=text]:not(.hidden)").length > 0)
+    {
+      section.find("input[type=text]:not(.hidden)").first().focus();
+      section.find("input[type=text]:not(.hidden)").first().focus();
+    }
+    else if(section.find("textarea:not(.hidden)").length > 0)
+      section.find("textarea:not(.hidden)").first().focus();
 
     $('a.btn-submit-'+name).click(function(ev){
       ev.preventDefault();

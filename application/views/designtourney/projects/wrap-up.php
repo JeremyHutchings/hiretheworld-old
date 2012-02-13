@@ -358,7 +358,7 @@
                           <? $entry_numbers = $comment->entry_numbers(); ?>
                           <? $entries = $project->getEntryByNumber($entry_numbers); ?>
                           <? $usernames = $comment->usernames(); ?>
-                          <? $users = $project->getValidUsers($usernames); ?>
+                          <? $users = htw_user::getValidUsers($usernames); ?>
                           <?= nl2br(username_urls(entry_urls(auto_link($comment->_html->body,'url',true), $entries), $users)) ?>
                         </div>
                       </div>

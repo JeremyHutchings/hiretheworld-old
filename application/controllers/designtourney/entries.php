@@ -378,6 +378,8 @@ class Entries extends CI_Controller {
         $this->project->save();
       }
       $this->entry->setWinner($this->input->post('prize_rank'));
+      $this->project->updateEntriesRanks();
+      
       $budgetType = $this->project->budgetType();
       $data['project'] = $this->project;
       $data['minimum_prize'] = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];

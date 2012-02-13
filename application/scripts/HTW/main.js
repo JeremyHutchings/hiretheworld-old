@@ -35,6 +35,25 @@ function checkUserMsgs() {
   });
 }
 
+/* This function spits out the value of a query string parameter, given its name */
+function getParameterByName(name) {
+  var match = RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+  return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
+}
+
+function checkLoginStatus( popup, p_window ) {
+  if( popup.closed ) {
+    p_window.location.reload();
+  } 
+  else
+    setTimeout(function(){ checkLoginStatus(popup, p_window); }, 500);
+}
+
+function closeWindow() {
+ if( getParameterByName( 'fb_login' ) )
+   window.close();
+}
+
 /*
  * Hide the top nav header messages dropdown
  */
@@ -115,6 +134,37 @@ function displaySystemMessage() {
     var id = $(this).parents('div.system-message-container').attr('id');
     var url = $('#base_url').val()+'users/closeSystemMessage/';
     $.post(url + id);
+  });
+}
+
+/*
+ * Displays any fallrs which have been set
+ */
+function displayFallr() {
+  var fallrInfo = JSON.parse($('#fallr-message').html());
+
+  if(!fallrInfo)
+    return;
+
+  if(!fallrInfo.buttons)
+    fallrInfo.buttons = {'cancel' : { text : 'Close' }};
+  else
+    fallrInfo.buttons = JSON.parse(fallrInfo.buttons);
+
+  for(button in fallrInfo.buttons)
+  {
+    if(fallrInfo.buttons[button].onclick)
+    {
+      fallrInfo.buttons[button].onclick = new Function(fallrInfo.buttons[button].onclick);
+    }
+  }
+
+  $.fallr('show', {
+    icon    : fallrInfo['icon'],
+    position: 'center',
+    width   : '350px',
+    content : fallrInfo['message'],
+    buttons : fallrInfo['buttons']
   });
 }
 
@@ -260,12 +310,12 @@ function moneyFormat(amount, currency)
   var sign = (amount < 0) ? '-' : '';
   var abs = Math.abs(amount).toFixed(2);
   var amntString = parseInt(abs) + '';
-  var j = ((j = amntString.length) > 3) ? j % 3 : 0; 
+  var j = ((j = amntString.length) > 3) ? j % 3 : 0;
 
   //construct the string
-  var money = sign 
-              + currency 
-              + (j ? amntString.substr(0, j) + ',' : '') 
+  var money = sign
+              + currency
+              + (j ? amntString.substr(0, j) + ',' : '')
               + amntString.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + ',')
               + '.'
               + Math.abs(abs - amntString).toFixed(2).slice(2);
@@ -278,6 +328,8 @@ function moneyFormat(amount, currency)
 $(function() {
   displayNotificationMessage();
   displaySystemMessage();
+  displayFallr();
+  closeWindow();
 
   $('a#confirm-email').live('click', function(ev) {
     confirmEmail();
@@ -410,6 +462,17 @@ $(function() {
       show: 'mouseover',
       hide: 'mouseout'
     });
+  });
+
+  // Event handler for clicking facebook-login buttons
+  // anywhere
+  $('.fb-login').click(function(ev) {
+    ev.preventDefault();
+    var url = $(this).attr('href');
+    var size = "width=200,heigh=300,scrollbars=yes";
+    
+    var popup = window.open(url, 'Facebook Login', size);
+    setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
   });
 
 });
