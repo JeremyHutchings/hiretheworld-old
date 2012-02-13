@@ -69,7 +69,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'email_forced' => true,
-        'tip'          => 'You send or receive payments, or make changes to my payment & withdrawal methods <br/><em>This option is manditory.</em>'
+        'tip'          => 'You send or receive payments, or make changes to my payment & withdrawal methods <br/><em>This option is mandatory.</em>'
       ),
       '3' => array(
         'label'        => 'Job Offer',
@@ -139,7 +139,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'email_forced' => true,
-        'tip'          => 'You have new applicants for your job. This will be sent only once a day.<br/><em>This option is manditory.</em>'
+        'tip'          => 'You have new applicants for your job. This will be sent only once a day.<br/><em>This option is mandatory.</em>'
       ),
       '11' => array(
         'label'        => 'Job Invitation Accepted',
@@ -183,7 +183,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'email_forced' => true,
-        'tip'          => 'The employer has commented on one of your entries.<br/><em>This option is manditory.</em>'
+        'tip'          => 'The employer has commented on one of your entries.<br/><em>This option is mandatory.</em>'
       ),
       '16' => array(
         'label'        => 'Files Confirmed',
@@ -226,7 +226,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'email_forced' => true,
-        'tip'          => 'Your winning designer has uploaded the final files for your contest.<br/><em>This option is manditory.</em>'
+        'tip'          => 'Your winning designer has uploaded the final files for your contest.<br/><em>This option is mandatory.</em>'
       ),
       '21' => array(
         'label'        => 'Files Confirmed',
@@ -548,7 +548,7 @@ class Notification extends BaseModel
       'email' => 'emails/payment-method-auto',
       'link'  => 'financials/payments',
     ),
-    
+
     '57' => array(
       'label' => 'Entry Upload Failed',
       'parent'  => 'v',
