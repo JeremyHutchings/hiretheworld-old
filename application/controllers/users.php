@@ -50,7 +50,7 @@ class Users extends CI_Controller {
     {
       redirect('users/signup');
     }
-    
+
     $data['user_name'] = '';
     $data['email_address'] = '';
     $data['selected_user_type'] = false;
@@ -126,16 +126,16 @@ class Users extends CI_Controller {
     redirect();
   }
 
-  /** 
+  /**
   * fbLogin
-  * This function is only here to serve as a redirect to 
+  * This function is only here to serve as a redirect to
   * the proper facebook url
   *
   */
   public function fbLogin()
   {
     redirect( $this->facebook->getLoginUrl() );
-    exit; 
+    exit;
   }
 
   /**
@@ -151,12 +151,12 @@ class Users extends CI_Controller {
     {
       $changed_array = array();
       $fb_user = $this->session->userdata('fb_data');
-      $fb_user = (object) $fb_user['me']; 
+      $fb_user = (object) $fb_user['me'];
       $info = array( 'fb_id'=>$fb_user->id, 'first_name'=>$fb_user->first_name, 'last_name'=>$fb_user->last_name );
-      
+
       if( !empty( $fb_user->username ) )
         $info['user_name'] = $fb_user->username;
-      
+
       // If there is already an account here with the same email address or facebook id, then continue.
       if( $this->auth_user->read(array('email_address'=>$fb_user->email)) or $this->auth_user->read( array('fb_id'=>$fb_user->id) ) )
       {
@@ -165,15 +165,15 @@ class Users extends CI_Controller {
           $this->auth_user->first_name = $fb_user->first_name;
         if( empty($this->auth_user->last_name) )
           $this->auth_user->last_name = $fb_user->last_name;
-        
+
         // If their facebook email is different than their HTW email, change it and add it to the change array
         if( $this->auth_user->email_address != $fb_user->email )
         {
           $this->auth_user->email_address = $fb_user->email;
           $changed_array[] = 'email_address';
         }
-        $this->auth_user->save(); 
- 
+        $this->auth_user->save();
+
         $this->session->set_userdata('auth_user_id', $this->auth_user->id);
       }
       // If the username already exists, then make one from their other information
@@ -223,7 +223,7 @@ class Users extends CI_Controller {
 
           $this->session->set_usermsg( 2, $change_msg );
         }
-       
+
         redirect('home/blank?fb_login=true', true);
       }
       else
@@ -350,6 +350,13 @@ class Users extends CI_Controller {
     // sanity check: the login page should not be shown if the user is already logged in
     if ($this->auth_user->loggedIn())
     {
+      $login_action = $this->input->get('login_action');
+      if ($login_action == 'vanilla')
+      {
+        redirect('forum');
+        exit;
+      }
+
       $this->session->clear_usermsg();
       redirect('home');
       exit;
@@ -1797,7 +1804,7 @@ class Users extends CI_Controller {
         $this->securityquestion->date = date('Y-m-d H:i:s');
         $this->securityquestion->save();
       }
-      
+
       $params = array();
       foreach( $_POST as $key => $value) $params[$key] = $this->input->post($key);
       $paymentMethod = $this->auth_user->addPaymentMethod($params);
@@ -2014,7 +2021,7 @@ class Users extends CI_Controller {
         $this->securityquestion->date = date('Y-m-d H:i:s');
         $this->securityquestion->save();
       }
-      
+
       $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
       $this->withdrawalMethod->populate($this->input);
       $this->withdrawalMethod->user_id = $this->auth_user->id;
@@ -2368,7 +2375,7 @@ class Users extends CI_Controller {
       elseif( !empty( $fb_address->state ) and $fb_address->state != $address->state )
       {
         $address->state = $fb_address->state;
-        $changed_array[] = 'state'; 
+        $changed_array[] = 'state';
       }
       $address->user_id = $this->auth_user->id;
       if( $address->country()->exists() and $address->save() )
