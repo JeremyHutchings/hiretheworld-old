@@ -698,6 +698,56 @@ class Project extends BaseProject
   }
 
   /**
+   * Returns the example completed projects of the types given
+   *
+   * @param array $typeIDs contest type ids
+   * @param int $limit the number of contest objects in the array
+   * @param int $offset for pagination
+   * @return array :stdClass
+   */
+  public function exampleProjects( $typeIds = null, $limit = null, $offset = 0 )
+  {
+    if(is_null($typeIds) or empty($typeIds))
+      $typeIds=array('1','33','13','17','18','9','11','34','7','15','35');
+
+    return $this->db->select('dt_projects.*, (select count(*) from dt_entries where dt_entries.project_id = dt_projects.id) cnt')
+        ->where(array('dt_projects.status' => 4, 'dt_projects.deleted' => 0, 'dt_projects.refunded' => 0, 'dt_projects.mkt_material' => 1))
+        ->where_in('dt_projects.project_type_id',$typeIds)
+    ->where('dt_projects.id NOT IN (
+        SELECT projects_features.source_id
+        FROM projects_features
+        JOIN features_available ON features_available.id = projects_features.feature_id
+        WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN( \'see\', \'nda\'))')
+    ->limit( $limit, $offset )->group_by('dt_projects.id')
+    ->order_by('start_date', 'DESC')->get('dt_projects')->result();
+
+  }
+
+  /**
+   * Returns the number of example completed projects of the types given
+   *
+   * @param array $typeIDs contest type ids
+   * @return array :stdClass
+   */
+  public function countExampleProjects( $typeIds = null)
+  {
+    if(is_null($typeIds) or empty($typeIds))
+      $typeIds=array('1','33','13','17','18','9','11','34','7','15','35');
+
+    return $this->db->select('count(*) cnt')
+    ->join('dt_projects_winners','dt_projects_winners.project_id = dt_projects.id')
+        ->where(array('dt_projects.status' => 4, 'dt_projects.deleted' => 0, 'dt_projects.refunded' => 0, 'dt_projects.mkt_material' => 1))
+        ->where_in('dt_projects.project_type_id',$typeIds)
+    ->where('dt_projects.id NOT IN (
+        SELECT projects_features.source_id
+        FROM projects_features
+        JOIN features_available ON features_available.id = projects_features.feature_id
+        WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN( \'see\', \'nda\'))')
+    ->get('dt_projects')->row()->cnt;
+
+  }
+
+  /**
    * Returns the featured contests for a contest type
    *
    * @param string $projectType contest type
@@ -896,7 +946,7 @@ class Project extends BaseProject
   /**
    * returns entries for a project. Maybe be filtered by 'rated' or 'unrated',
    * userid, and any custom conditions. results  by prize_rank, rating,
-   *
+
    * @param mixed $filter specify rated or unrated entries only
    * @param int $page specify offset from page 1 (1 page = 40 entries (12 entries for closed contests));
    *    defaults to 1
@@ -2379,7 +2429,29 @@ class Project extends BaseProject
     return $this->db->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->get('dt_entries')->result();
   }
 
+  /**
+   * Retrieves all entries ordered by top rated/winner first with max 1 entry per user
+   *
+   * @access public
+   * @param void
+   * @return array : stdClass (dt_entries)
+   */
+  public function getUniqueEntries($limit = 4)
+  {
 
+    $query = 'SELECT u.user_name, e1.*
+      FROM users u, dt_entries e1
+      WHERE u.id = e1.designer_id AND e1.project_id='.$this->id.' AND e1.deleted=0 AND e1.withdrawn=0
+      AND e1.winner_rank IN
+      (SELECT MIN(e2.winner_rank) FROM dt_entries e2
+      WHERE e1.project_id = e2.project_id AND e1.designer_id = e2.designer_id)
+      GROUP BY u.user_name, e1.winner_rank
+      ORDER BY winner_rank ASC
+
+      LIMIT '.$limit;
+
+      return $this->db->query($query)->result();
+  }
 
   public function site()
   {
