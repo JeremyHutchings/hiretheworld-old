@@ -1,1 +1,0 @@
-UPDATE dt_project_types SET NAME = 'Packaging' WHERE id=18;
