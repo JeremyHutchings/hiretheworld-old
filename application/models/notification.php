@@ -578,12 +578,7 @@ class Notification extends BaseModel
       'email' => 'emails/newsletter',
       'label' => 'Newsletter'
     ),
-    '56' => array(
-      'parent'  => '2',
-      'email' => 'emails/payment-method-auto',
-      'link'  => 'financials/payments'
-    ),
-
+    '56' => array(),
     '57' => array(
       'label' => 'Entry Upload Failed',
       'parent'  => 'v',
@@ -1413,7 +1408,7 @@ class Notification extends BaseModel
     $this->event('29', $entry->project()->site(), $data);
   }
 
-  public function published($project)
+  public function published($project, $attach = true)
   {
     $data['user'] = $project->owner();
     $data['project'] = $project;
@@ -1422,7 +1417,8 @@ class Notification extends BaseModel
     $data['subject'] = 'Contest Started';
     $data['contest_name'] = $project->name;
     $data['from'] = 'evan@hiretheworld.com';
-
+    if($attach)
+      $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     //Pre-event log already handled as 50004
 
     $this->event('28', $project->site(), $data);
@@ -1682,6 +1678,7 @@ class Notification extends BaseModel
     $data['subject'] = 'Saved Contest Draft';
     $data['body'] = 'You have saved '.$project->name.' as a draft.';
     $data['from'] = 'evan@hiretheworld.com';
+    $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     $project->logClassMessage(Project::$_STATUS['Draft']);
     $this->event('51', $project->site(), $data );
   }

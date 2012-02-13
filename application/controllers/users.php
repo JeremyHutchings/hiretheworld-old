@@ -1844,46 +1844,6 @@ class Users extends CI_Controller {
     }
   }
 
-  public function verifyPaymentMethod()
-  {
-    $this->load->model('paymentmethod', 'paymentMethod', true);
-    $this->paymentMethod->read($this->input->post('id'));
-    if( $this->auth_user->owns($this->paymentMethod) )
-    {
-      if( $this->paymentMethod->verify($this->input->post('verification_amount')) )
-      {
-        $this->load->model('payment', 'payment', true);
-        $this->payment->amount = $this->paymentMethod->verification_amount;
-        $this->payment->source_id = $this->paymentMethod->id;
-        $this->payment->date = $this->paymentMethod->date;
-        $this->payment->type = payment::$_TYPES['payment method'];
-        $this->payment->site = $this->config->item('sites')->hiretheworld;
-        $this->payment->save();
-
-        $this->load->model('notification', 'notification', true);
-        $this->notification->paymentMethodVerified($this->paymentMethod);
-        $this->session->set_usermsg(2, 'Your payment method has been successfully verified.');
-        $data['data'] = true;
-      }
-      else
-      {
-        // don't count blank tries
-        if ($this->input->post('verification_amount'))
-        {
-          $this->paymentMethod->tried++;
-          $this->paymentMethod->save();
-        }
-        $data['data'] = false;
-      }
-      $this->load->view('ajax-response', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in first.');
-      redirect('users/login');
-    }
-  }
-
   public function choosePrimaryPaymentMethod($id)
   {
     $this->load->model('paymentmethod', 'paymentMethod', true);

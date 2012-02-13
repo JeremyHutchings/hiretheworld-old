@@ -126,6 +126,8 @@ class Projects extends CI_Controller {
     // First time we are saving a brand new project
     if( !$this->project->exists() and $this->input->post('save-brief') )
     {
+      $status = $this->project->status;
+
       $this->project->saved = date('Y-m-d H:i:s');
       $this->project->project_type_id = $this->input->post('project_type_id');
       $this->project->initializeProject( $this->project->project_type_id );
@@ -144,6 +146,13 @@ class Projects extends CI_Controller {
       $cookie_object->step = 2;
       $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
       setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
+
+      if($status != project::$_STATUS['Draft'])
+      {
+        $this->load->model('notification', 'notification', true);
+        $this->notification->savedContestDraft($this->project);
+      }
+
     }
 
     if( $this->project->exists() )
@@ -1109,13 +1118,14 @@ class Projects extends CI_Controller {
           case 'publish':
             if( !$this->project->published() )
             {
+              $status = $this->project->status;
               $this->project->start_date = date('Y-m-d H:i:s');
               $this->project->status = project::$_STATUS['Open'];
               $this->project->save();
               $this->project->saveFeatures(null, null, $date);
               $this->project->savePrizes(null, $date);
               $this->payment->note = 'Payment to start Design Contest "'.$this->project->name.'"';
-              $this->notification->published($this->project);
+              $this->notification->published($this->project, $status == project::$_STATUS['Draft']);
 
         //More specific contest start message. Not meaningful yet, but if we want
         //A designtourney specific creation message, the type is here already.
@@ -1817,37 +1827,6 @@ class Projects extends CI_Controller {
 
       $this->project->last_rated = date('Y-m-d H:i:s');
       $this->project->save();
-
-      // Now that the project is saved, let's make sure it's
-      // a complete project before we try to auto-verify
-      // the payment method that was used to start it.
-      if( $this->project->status('Complete') )
-      {
-        // get the paymentMethod that was used to start this project.
-        $this->load->model('systemproject', 'systemProject');
-        $this->systemProject->read_job( config_item('sites')->designtourney, $this->project->id );
-        $paymentMethod = $this->systemProject->paymentMethod( 'initial', false );
-
-        // Now if the payment method is unverified and the user does not have
-        // another verified primary payment methods, then let's mark this one
-        // a primary verified payment method and notify them.
-        if( $paymentMethod->is('unverified') and !$paymentMethod->owner()->hasVerifiedPaymentMethod() )
-        {
-          $paymentMethod->markPrimaryVerified();
-          $this->load->model('notification', 'notification', true);
-          $this->notification->paymentMethodAuto($paymentMethod);
-        }
-
-        // If the user does have another verified primary payment method,
-        // then let's just mark this as verified ( but not primary ), and let
-        // them know that this card's also verified.
-        elseif( $paymentMethod->owner()->hasVerifiedPaymentMethod() )
-        {
-          $paymentMethod->markVerified();
-          $this->load->model('notification', 'notification', true);
-          $this->notification->paymentMethodVerified($paymentMethod, true);
-        }
-      }
 
       redirect('designtourney/projects/wrap-up/'.$this->project->id.'/#prize-'.$this->projectWinner->prize_rank, true);
     }

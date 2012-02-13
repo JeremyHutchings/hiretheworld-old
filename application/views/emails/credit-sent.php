@@ -1,12 +1,8 @@
 <h3>Credit Transfer Sent</h3>
-<p>Hello <?= $user->_html->first_name ?>,	</p>
+<p>Hello <?= $user->_html->first_name ?>, </p>
 <? if( $payment->is(payment::$_TYPES['assignment']) or $payment->is(payment::$_TYPES['freelance final payment']) ): ?>
   <p>
     You just sent a payment of <?= money($payment->amount($user)) ?> to <?= $payment->source()->provider()->_html->displayName() ?> for "<?= $payment->source()->application()->_html->provider_title ?>".
-  </p>
-<? else: ?>
-  <p>
-    You just sent a refund of <?= money($payment->amount($user)) ?> to <?= $payment->source()->job()->owner()->_html->displayName() ?> for "<?= $payment->source()->application()->_html->provider_title ?>".
   </p>
 <? endif ?>
 <? if( !$payment->funded and $user->owns($payment->source()->job()) ): ?>
