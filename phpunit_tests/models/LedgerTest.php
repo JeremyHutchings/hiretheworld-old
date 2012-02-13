@@ -38,10 +38,11 @@ class LedgerTest extends CIUnit_TestCase
     parent::__construct('Ledger model');
 
     // flag to run tests that have already been validated
-    $this->testAll = true;
+    $this->testAll = false;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger');
+    $this->CI->load->model('Invoice');
   }
 
   /**
@@ -59,10 +60,14 @@ class LedgerTest extends CIUnit_TestCase
 
     // Declare globals so all the test functions below can use them
     global $ledger;
+    global $invoice;
 
     // Do not mock the class under test
     $ledger = $this->CI->Ledger;
     $ledger->clear();
+
+    $invoice = $this->CI->Invoice;
+    $invoice->clear();
   }
 
   /**
@@ -1181,6 +1186,41 @@ class LedgerTest extends CIUnit_TestCase
 
     }
 
+  }
+
+  /**
+   * test fundUser invoice interaction
+   */
+  public function testFundUser_invoices()
+  {
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'invoices' => __CLASS__ .'/invoices',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    global $ledger;
+    global $invoice;
+
+    // check to see that fundUser creates an appropriate invoice
+    $amount = 12.34;
+    $transaction_ids = Ledger::fundUser($amount, 1, true);
+    $this->assertTrue(is_array($transaction_ids), "expected transaction ids");
+
+    $invoice->read(1003);
+    $this->assertEquals(null, $invoice->user_id, "user_id should be in secondary_user_id field");
+    $this->assertEquals(1, $invoice->secondary_user_id, "user_id should be in secondary_user_id field");
+    $this->assertTrue($invoice->isAction('subsystem_payment'), "payment subsystem");
+    $this->assertTrue($invoice->isAction('rel_system'), "system generated invoice");
+    $this->assertEquals($amount, $invoice->amt_freelancer);
+    $this->assertEquals(0, $invoice->amt_htw);
+    $this->assertEquals(0, $invoice->amt_tax);
+    $this->assertEquals($amount, $invoice->amt_total);
+    $this->assertEquals(Ledger::$_STATUS['external'], $invoice->status, "system invoice status should be external");
+    $this->assertEquals(3, $invoice->payment_transaction_id, "payment transaction id should be the fundUser transaction id");
   }
 
   /**
