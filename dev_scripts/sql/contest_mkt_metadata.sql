@@ -62,7 +62,7 @@ CREATE TABLE `mkt_metadata_niches_types` (
 COMMENT = 'List of marketing niche types';
 
 
-
+/*
 CREATE OR REPLACE VIEW `mkt_metadata_contest_summary` AS
   SELECT
   mkt_metadata_contest.id,
@@ -105,7 +105,7 @@ CREATE OR REPLACE VIEW `mkt_metadata_job_summary` AS
   WHERE fr_candidates.status >= 6
   GROUP BY fr_candidates.job_id
 ;
-
+*/
 /*
 create or replace view `mkt_metadata_freelancer_summary` as
   select
@@ -136,15 +136,16 @@ WHERE mkt_material = 1;
   Change the old mkt_material flag in dt_projects from a flag to say
   if the contest was good mkt material, to be a flag that just says if we've looked
   at it and decided if it's good mkt material or not.
-*/
+
 UPDATE `dt_projects` SET `mkt_material` = 1 WHERE `mkt_material` IS NOT NULL;
 UPDATE `dt_projects` SET `mkt_material` = 0 WHERE `mkt_material` IS NULL;
 ALTER TABLE `dt_projects` CHANGE COLUMN `mkt_material` `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
-
+*/
 /*
   Create a mkt material flag in fr_jobs table to say if we've looked at the job
   and decided if it is good mkt material.
 */
+ALTER TABLE `dt_projects` ADD `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
 ALTER TABLE `fr_jobs` ADD `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
 
 /*

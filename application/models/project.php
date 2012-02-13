@@ -673,28 +673,28 @@ class Project extends BaseProject
    */
   public function mktProjects( $projectType, $limit=5 )
   {
-    if( $projectType == 'website' )
-    {
-      return $this->db->select('contest_id as id, mkt_metadata_contest_summary.name, owner_id, project_type_id')
-         ->join('dt_project_types', 'mkt_metadata_contest_summary.project_type_id = dt_project_types.id', 'inner')
-         ->where('dt_project_types.name', 'web page')
-         ->where('mkt_metadata_contest_summary.contest_id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
-         ->where('mkt_metadata_contest_summary.deleted', 0)
-         ->order_by('start_date', 'desc')
-         ->limit($limit)
-         ->get('mkt_metadata_contest_summary')
-         ->result();
-    }
+    // if( $projectType == 'website' )
+    // {
+    //   return $this->db->select('contest_id as id, mkt_metadata_contest_summary.name, owner_id, project_type_id')
+    //      ->join('dt_project_types', 'mkt_metadata_contest_summary.project_type_id = dt_project_types.id', 'inner')
+    //      ->where('dt_project_types.name', 'web page')
+    //      ->where('mkt_metadata_contest_summary.contest_id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
+    //      ->where('mkt_metadata_contest_summary.deleted', 0)
+    //      ->order_by('start_date', 'desc')
+    //      ->limit($limit)
+    //      ->get('mkt_metadata_contest_summary')
+    //      ->result();
+    // }
 
-    return $this->db->select('contest_id as id, mkt_metadata_contest_summary.name, owner_id, project_type_id')
-         ->join('dt_project_types', 'mkt_metadata_contest_summary.project_type_id = dt_project_types.id', 'inner')
-         ->where('dt_project_types.name', $projectType)
-         ->where('mkt_metadata_contest_summary.contest_id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
-         ->where('mkt_metadata_contest_summary.deleted', 0)
-         ->order_by('start_date', 'desc')
-         ->limit($limit)
-         ->get('mkt_metadata_contest_summary')
-         ->result();
+    // return $this->db->select('contest_id as id, mkt_metadata_contest_summary.name, owner_id, project_type_id')
+    //      ->join('dt_project_types', 'mkt_metadata_contest_summary.project_type_id = dt_project_types.id', 'inner')
+    //      ->where('dt_project_types.name', $projectType)
+    //      ->where('mkt_metadata_contest_summary.contest_id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
+    //      ->where('mkt_metadata_contest_summary.deleted', 0)
+    //      ->order_by('start_date', 'desc')
+    //      ->limit($limit)
+    //      ->get('mkt_metadata_contest_summary')
+    //      ->result();
   }
 
   /**
