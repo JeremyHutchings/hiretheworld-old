@@ -54,6 +54,10 @@ class Operation
     $invoice->user_id = $contest->owner_id;
     $invoice->project_id = $global_project_id;
     $invoice->note = 'Design Contest fee for "'.$contest->name.'"';
+    $invoice->action = Invoice::$_ACTION['subsystem_dc'] | Invoice::$_ACTION['rel_employer'] | Invoice::$_ACTION['dc_payment'];
+    $invoice->amt_total = $contest->amount();
+    $invoice->amt_tax = $contest->tax();
+    $invoice->amt_htw = $contest->tourneyCharge();
     $invoice->setCreated();
     $invoice->save();
 
@@ -95,6 +99,11 @@ class Operation
     if( !ledger::fundProject($contest->amount(), $contest->owner_id, $global_project_id, null, 'Payment to start design contest '.$contest->name, $invoice->id, null, true, $payment_info) )
     {
       ledger::reverseTransactionIds( $transaction_ids );
+
+      // Set the fail flag for the invoice
+      $invoice->action |= Invoice::$_ACTION['flag_fail'];
+      $invoice->save();
+
       return array('status' => false,'confidence' => false);
     }
     else
@@ -102,6 +111,7 @@ class Operation
       // And put the prize amounts back in the project account
       $amount = $contest->combinedPrizeAmounts() - $contest->combinedPrizeAmounts() * project::$_TOURNEY_PERCENT;
       $transaction_ids += ledger::addCredits($amount, $contest->owner_id, $global_project_id, null, 'Transfering prizes to the project account');
+
 
       $confidence = $system_project->paymentConfidenceFromLedger( $global_project_id, config_item('sites')->designtourney, $transaction_ids);
 
@@ -193,6 +203,7 @@ class Operation
     $invoice->user_id = $contest->owner_id;
     $invoice->project_id = $global_project_id;
     $invoice->note = 'Design Contest fee for "'.$contest->name.'"';
+    $invoice->action = Invoice::$_ACTION['dc_e_payment'];
     $invoice->setCreated();
     $invoice->save();
 
@@ -207,8 +218,15 @@ class Operation
       $tax += $feature['price'] * $contest->taxRate();
       $amount += $feature['price'];
     }
+
+    $invoice->amt_total = $amount + $tax;
+    $invoice->amt_tax = $tax;
+    $invoice->amt_htw = $amount;
+    $invoice->save();
+
     $total += $tax;
 
+    
     // Transfer the features tax from the project account to HTW
     if( $tax > 0 )
         $transaction_ids += ledger::transfer( $tax, $contest->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, null, ledger::$_TYPE['taxes'], null, null, 'Features tax for '.$contest->name, $invoice->id );
@@ -250,38 +268,52 @@ class Operation
     $invoice->user_id = $contest->owner_id;
     $invoice->project_id = $global_project_id;
     $invoice->note = 'Design Contest fee for "'.$contest->name.'"';
+    $invoice->action = Invoice::$_ACTION['dc_e_payment'];
     $invoice->setCreated();
     $invoice->save();
 
     $total = 0;
     $tax = 0;
+    $com = 0;
 
     // Transfer each prize amount from the project account to HTW
     foreach( $prizes as $prize )
     {
       if( is_numeric($prize) )
       {
-        $new_amount = abs($prize) - $prize->amount * project::$_TOURNEY_PERCENT;
-        $total += $prize; // ?
+        $com += abs($prize) * project::$_TOURNEY_PERCENT;
+        $new_amount = abs($prize) - $prize * project::$_TOURNEY_PERCENT;
+        $total += $new_amount;
         $transaction_ids += ledger::transfer( $new_amount , $contest->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, null, ledger::$_TYPE['prize'], null, null, 'Prize for '.$contest->name, $invoice->id );
         $tax += $prize * $contest->taxRate();
       }
-    }           
+    }
+
+    $invoice->amt_total = ($total + $tax);
+    $invoice->amt_tax = $tax;
+    $invoice->amt_htw = $total * project::$_TOURNEY_PERCENT;
+    $invoice->save();
+    
+	// Transfer the commision from the project to HTW
+    if( $com > 0 )
+    	$transaction_ids += ledger::transfer( $com, $contest->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, null, ledger::$_TYPE['commission'], null, null, 'Commission for '.$contest->name, $invoice->id );
 
     // Transfer the features tax from the project account to HTW
     if( $tax > 0 )
         $transaction_ids += ledger::transfer( $tax, $contest->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, null, ledger::$_TYPE['taxes'], null, null, 'Features tax for '.$contest->name, $invoice->id );
 
     // Now fund the project account with the total amount for the prizes + the tax
-    if( !ledger::fundProject( ($total+$tax) , $contest->owner_id, $global_project_id, null, 'Payment to add prizes to design contest ' . $contest->name, $invoice->id, null, true, $payment_info) )
+    if( !ledger::fundProject( ($total+$tax+$com) , $contest->owner_id, $global_project_id, null, 'Payment to add prizes to design contest ' . $contest->name, $invoice->id, null, true, $payment_info) )
     {
       ledger::reverseTransactionIds( $transaction_ids );
+
+      // Failed
+      $invoice->action |= Invoice::$_ACTION['flag_fail'];
       return false;
     }
     else
     {
-      $amount = $total - $total * project::$_TOURNEY_PERCENT;
-      $transaction_ids += ledger::addCredits($amount, $contest->owner_id, $global_project_id, null, 'Transfering prizes to the project account');
+      $transaction_ids += ledger::addCredits($total, $contest->owner_id, $global_project_id, null, 'Transfering prizes to the project account');
 
       return true;
     }
@@ -300,6 +332,7 @@ class Operation
   public function payDCWinner( $projectWinner, $hold_funds = true )
   {
     $ledger = $this->ci->load->model_temp('ledger');
+    $invoice = $this->ci->load->model_temp('invoice');
     $prize = $projectWinner->project()->prize( $projectWinner->prize_rank )->amount;
 
     // Deduct the commision from the prize
@@ -309,22 +342,58 @@ class Operation
     $contest = $projectWinner->project();
     $global_project_id = $projectWinner->project()->project_get_project_id();
 
+
     // If we're holding funds, it's because the designer will still have to provide feedback.
     // In this case, we'll transfer from the contest holder's project account to the freelancer's
     // project account.
     if( $hold_funds )
     {
-      if( !ledger::transferProject($designer_id, $prize, $owner_id, $global_project_id, Ledger::$_TYPE['prize'], null, 'Prize transfer for design contest '.$contest->name, null, null, true, false) )
+      if( !Ledger::transferProject($designer_id, $prize, $owner_id, $global_project_id, Ledger::$_TYPE['prize'], null, 'Prize transfer for design contest '.$contest->name, null, null, true, false) )
+      {
         return false;
+      }
       else
-        return ledger::transfer( $prize, $designer_id, $global_project_id, ledger::$_TYPE['prize'], null, $designer_id, $global_project_id, ledger::$_TYPE['default'], null, null, 'Convert prize to cash for '.$contest->name );
+      {
+        // Generate the incoice
+        $invoice->clear();
+        $invoice->setModified();
+        $invoice->setCreated();
+        $invoice->user_id = $designer_id;
+        $invoice->project_id = $global_project_id;
+        $invoice->note = 'Prize transfer for design contest ' . $contest->name;
+        $invoice->amt_total = $prize;
+        $invoice->action =  Invoice::$_ACTION['subsystem_dc'] | Invoice::$_ACTION['flag_final'] | Invoice::$_ACTION['rel_system'];
+        $invoice->save();
+
+        $transaction_ids = Ledger::transfer( $prize, $designer_id, $global_project_id, Ledger::$_TYPE['prize'], null, $designer_id, $global_project_id, Ledger::$_TYPE['default'], null, null, 'Convert prize to cash for '.$contest->name );
+        if($transaction_ids === false)
+        {
+          $invoice->action |= Invoice::$_ACTION['flag_fail'];
+          $invoice->save();
+        }
+
+        return $transaction_ids;
+      }
     }
     else
     {
-      if( !ledger::withdrawProject($prize, $designer_id, $global_project_id, null, 'Releasing prize for design contest '.$contest->name) )
+      if( !Ledger::withdrawProject($prize, $designer_id, $global_project_id, null, 'Releasing prize for design contest '.$contest->name) )
+      {
         return false;
+      }
       else
+      {
+        // Update the invoice
+        
+        $invoice->read( array('secondary_user_id'=>$designer_id, 'project_id'=>$global_project_id) ); 
+        $invoice = Invoice::getInvoice($designer_id, $global_project_id);
+        $invoice->note = 'Releasing prize for design contest ' . $contest->name;
+        $invoice->action = Invoice::$_ACTION['subsystem_dc'] | Invoice::$_ACTION['rel_system'] | Invoice::$_ACTION['flag_final_released'];
+        $invoice->setModified();
+        $invoice->save();
+
         return true;
+      }
     }
   }
 

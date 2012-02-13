@@ -104,8 +104,14 @@ class Invoice extends BaseModel
     'fr_f_escrow'           => 0x02100001,  // freelancer created escrow request
     'fr_f_payment'          => 0x02100002,  // freelancer created payment request
     'fr_e_escrow'           => 0x02200001,  // employer initiated escrow funding
-    'fr_e payment'          => 0x02200002,  // employer initiated payment
+    'fr_e_payment'          => 0x02200002,  // employer initiated payment
     'fr_final_payment'      => 0x02240002,  // final payment
+
+    // Design contest constants
+    'dc_payment'            => 0x00000001,
+    'dc_e_payment'          => 0x01200001,
+    'dc_final_released'     => 0x01480000,
+    'dc_final_pending'      => 0x01440000,
   );
 
   /**
@@ -496,6 +502,37 @@ class Invoice extends BaseModel
 
     }
 
+  }
+
+  /**
+   * get an invoice based on user id and project id
+   * 
+   * @param  integer $user_id    [description]
+   * @param  integer $project_id [description]
+   * @return Invoice Model
+   */
+  public static function getInvoice($user_id, $project_id)
+  {
+    $self = new self;
+
+    $ci = &get_instance();
+    $invoice = $ci->db->where(array('project_id'=>$project_id, 'user_id'=>$user_id))->get('invoices')->row();
+
+    $self->load($invoice);
+
+    return $self;
+  }
+
+  /**
+   * [userInvoices description]
+   * @param  [type] $start_date [description]
+   * @param  [type] $end_date   [description]
+   * @return [type]
+   */
+  public static function userInvoices($user_id, $start_date, $end_date)
+  {
+    $ci = &get_instance();
+    return $ci->db->where(array('user_id'=>$user_id,'created <='=>$end_date, 'created >='=> $start_date))->get('invoices')->result();
   }
 
   /**

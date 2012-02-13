@@ -1195,7 +1195,7 @@ class Assignments extends CI_Controller
           $this->invoice->clear();
           $this->invoice->setRawAmount($this->assignment, $amount);
           $this->invoice->secondary_user_id = $this->assignment->provider_id;
-          $this->invoice->action = Invoice::$_ACTION['fr_e payment'];
+          $this->invoice->action = Invoice::$_ACTION['fr_e_payment'];
           $this->invoice->note = $note;
           $this->invoice->status = Ledger::$_STATUS['pending'];
           $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;

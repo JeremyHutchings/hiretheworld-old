@@ -16,6 +16,8 @@ class Users extends CI_Controller {
     $this->load->helper( array('form', 's3_auth') );
     $this->load->library('form_validation');
     $this->load->model('htw_user', 'user', true);
+
+    $this->output->enable_profiler(TRUE);
   }
 
   public function index()
@@ -1718,7 +1720,10 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('notification', 'notification', true);
-      $this->load->model('payment', 'payment', true);
+      $this->load->model('ledger', 'ledger', true);
+      $this->load->model('invoice', 'invoice', true);
+      $this->load->model('SystemProject', 'systemproject', true);
+
       if( !$start_date = $this->input->post('start_date') )
       {
         $start_date = date('Y-m-d H:i:s', strtotime('-1 month 12:00 AM'));
@@ -1735,12 +1740,14 @@ class Users extends CI_Controller {
       }
       unset($method);
       $data['withdrawal_methods'] = prepare_for_dropdown($withdrawal_methods, 'name', 'type');
-      $data['financials'] = $this->auth_user->financials($start_date, $end_date);
+      //$data['financials'] = $this->auth_user->financials($start_date, $end_date);
+      $data['financials'] = Invoice::userInvoices($this->auth_user->id, $start_date, $end_date);
       $data['start_date'] = $start_date;
       $data['filter_tab'] = 'activities';
       $data['sidebar']    = '';
       $data['end_date'] = $end_date;
-      $data['financialObject'] = $this->payment;
+      $data['financialObject'] = $this->invoice;
+      $data['projectObject'] = $this->systemproject;
       $data['page_title'] = 'Financials &raquo; Activities';
       $data['page_description'] = '';
       $data['assets'] = get_assets('users/financials');

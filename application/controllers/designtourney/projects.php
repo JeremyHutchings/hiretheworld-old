@@ -2136,6 +2136,12 @@ class Projects extends CI_Controller {
       }
       if( $provider_rating )
       {
+        // Move funds from Employer Project account into Client's project account
+        $this->load->library('operation');
+
+        // Pay but hold the funs
+        $this->operation->payDCWinner($this->projectWinner, true);
+
         $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_client'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
         $this->load->model('notification', 'notification', true);
         $this->notification->filesConfirmOwner($this->projectWinner);
@@ -2145,7 +2151,11 @@ class Projects extends CI_Controller {
         // Only pay the winner, if the project has not been refuned
         if( !$this->project->refunded )
         {
-          $this->project->payWinner($this->projectWinner->prize_rank);
+          // This winner has provided feedback
+          // realease the funs
+          $this->load->library('operation');
+          $this->operation->payDCWinner($this->projectWinner, false);
+
           $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_provider'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
           $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
         }

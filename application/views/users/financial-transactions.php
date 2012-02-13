@@ -22,44 +22,80 @@
       <th class="span-4">Date</th>
       <th class="span-2">Ref #</th>
       <th class="span-9">Description</th>
-      <th class="span-3">Amount</th>
+      <th class="span-3">Credit</th>
+      <th class="span-3">Debit</th>
     </tr>
-    <? foreach( $financials as $financial ): $financial = $financialObject->load($financial) ?>
+    <?
+      $total_credit = 0;
+      $total_debit = 0;
+    ?>
+    <? foreach( $financials as $financial ): $financial = $financialObject->load($financial); ?>
+      <?
+        $credit = 0;
+        $debit = 0;
+
+        if( $financial->isAction('fr_e_payment') || $financial->isAction('dc_e_payment') )
+        {
+          $debit = $financial->amt_total;
+          $total_debit += $debit;
+          $credit = 0;
+        }
+        else
+        {
+          $credit = $financial->amt_total;
+          $total_credit += $credit;
+          $debit = 0;
+        }
+        $projectObject->read($financial->project_id);
+      ?>
       <tr>
-        <td><?= format($financial->date) ?></td>
+        <td><?= format($financial->created) ?></td>
         <td>
-          <? if ( $this->auth_user->getsDebitedFor( $financial ) and !$financial->is('withdrawal') ): ?>
-            <a href="<?= site_url('invoice/'.$financial->id) ?>"><?= $financial->id ?></a>
+          <? //if ( $this->auth_user->getsDebitedFor( $financial ) and !$financial->is('withdrawal') ): ?>
+          <? if( !$financial->isAction('rel_system') ): ?>
+            <a href="<?= site_url('invoice/' . $financial->id) ?>"><?= $financial->id ?></a>
           <? else: ?>
             <?= $financial->id ?>
           <? endif ?>
         </td>
-        <td><?= financial_description( $financial,$this->auth_user ) ?></td>
-        <td class="<?= ($financial->funded)? '' : 'not-funded' ?>">
-          <?= money($financial->amount($this->auth_user)) ?>
+        <td>
+          <? if( $projectObject->project_type == 2 ) : ?>
+            <a href="<?= site_url('designtourney/project/view/' . $projectObject->project_job_id ) ?>"><?= $financial->note ?></a>
+          <? elseif( $projectObject->project_type == 3 ) : ?>
+            <a href="<?= site_url('freelance/jobs/view/' . $projectObject->project_job_id ) ?>"><?= $financial->note ?></a>
+          <? else : ?>
+            <?= $financial->note ?>
+          <? endif ?>
+        </td>
+        <td>
+          <?= money($credit) ?>
         </td> 
+        <td>
+          <?= money($debit); ?>
+        </td>
       </tr>
     <? endforeach ?>
   </table>
   <div class="span-18 last">
     <div class="span-8 prepend-10 last text-right">
       <h4 class="alt">Statement Period <?= format($start_date,'M j, Y') ?> to <?= format($end_date,'M j, Y') ?></h4>
+      <? $summary = ledger::summaryByDate($this->auth_user->id, $start_date, $end_date); ?>
       <table class="statement">
         <tr>
           <th>Previous Balance</th>
-          <td><?= money($this->auth_user->balance($start_date)) ?></td>
+          <td><?= money($summary->balance) ?></td>
         </tr>
         <tr>
           <th>Credits</th>
-          <td><?= money($this->auth_user->totalCredits($start_date,$end_date)) ?></td>
+          <td><?= money($total_credit) ?></td>
         </tr>
         <tr>
           <th>Debits</th>
-          <td><?= money($this->auth_user->totalDebits($start_date,$end_date)) ?></td>
+          <td><?= money($total_debit) ?></td>
         </tr>
         <tr>
           <th>Balance</th>
-          <td><?= money($this->auth_user->balance($end_date, null)) ?></td>
+          <td><?= money($total_credit - $total_debit) ?></td>
         </tr>
       </table>
     </div>

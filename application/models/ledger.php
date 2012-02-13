@@ -376,6 +376,20 @@ class Ledger extends BaseModel
   }
 
   /**
+   * get total account summary by date
+   * 
+   * @return mixed object|false
+   */
+  public static function summaryByDate($user_id = false, $start_date = null, $end_date = null, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
+  {
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $parent_id, $exclude_attr);
+    $db->where(array('modified >=' => $start_date, 'modified <=' => $end_date));
+    $summary = self::groupBySummaryHelper($db, null, null, true);
+    
+    return ( count($summary) )  ? $summary[0] : false;
+  }
+
+  /**
    * get the total account balance for an account
    *
    * See method summary() for parameter definitions.  Returns the
