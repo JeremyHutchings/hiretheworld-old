@@ -78,7 +78,7 @@ class HTW_User extends BaseModel
    * @var {integer} current status of the user (online/offline/away, etc...). Refers to self::$_STATUS
    * @access public
    */
-  public $status;
+  public $work_status;
   /**
    * @var {integer} ID of the assignment this user is currently working on
    * @access public
@@ -124,32 +124,32 @@ class HTW_User extends BaseModel
   );
 
   static $_LOG_TYPES = array(
-      'new_user'                      => 10,  //New user account has been created
-      'user_confirmed'                => 11,  //User account confirmed
-      'new_user_fb'                   => 12,  //New user account from facebook created
-      'new_private_message'           => 20,  //User has received a new private message
-      'password_changed'              => 50,  //Password Changed
-      'password_reset'                => 51,  //Password Reset
-      'change_email_attempt'          => 55,  //User is attempting to change their email. New email in message text
-      'email_changed'                 => 56,  //User has successfully changed their email. New email in message text
-      'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation. New email in message text
-      'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
-    );
+    'new_user'                      => 10,  //New user account has been created
+    'user_confirmed'                => 11,  //User account confirmed
+    'new_user_fb'                   => 12,  //New user account from facebook created
+    'new_private_message'           => 20,  //User has received a new private message
+    'password_changed'              => 50,  //Password Changed
+    'password_reset'                => 51,  //Password Reset
+    'change_email_attempt'          => 55,  //User is attempting to change their email. New email in message text
+    'email_changed'                 => 56,  //User has successfully changed their email. New email in message text
+    'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation. New email in message text
+    'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
+  );
 
-    static $_PROFILE_SECTIONS = array(
-      //'links'      => '5',
-      'education'  => '4',
-      'employment' => '3',
-      'skills'     => '2',
-      'about'      => '1'
-    );
+  static $_PROFILE_SECTIONS = array(
+    //'links'      => '5',
+    'education'  => '4',
+    'employment' => '3',
+    'skills'     => '2',
+    'about'      => '1'
+  );
 
-    static $_PRIVACY_LEVELS = array(
-      'only_me'              => 1,
-      'people_I_work_with'   => 2,
-      'hiretheworld_members' => 3,
-      'everyone'             => 4
-    );
+  static $_PRIVACY_LEVELS = array(
+    'only_me'              => 1,
+    'people_I_work_with'   => 2,
+    'hiretheworld_members' => 3,
+    'everyone'             => 4
+  );
 
   /**
    * constructor

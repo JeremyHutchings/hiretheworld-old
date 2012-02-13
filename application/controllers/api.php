@@ -81,7 +81,7 @@ Email='.$this->auth_user->email_address;
   }
 
   /**
-   * returns all the records of a given type available to the current user\
+   * returns all the records of a given type available to the current user
    * 
    * @param  string $className : type of records to return
    * 
@@ -92,9 +92,9 @@ Email='.$this->auth_user->email_address;
     
   }
 
-  public function test()
+  public function post()
   {
-    echo 'zhopa';
+    var_dump($this->input->post());
     exit;
   }
 }
