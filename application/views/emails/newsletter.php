@@ -39,7 +39,7 @@
             <tr>
             <td>
               <a href="#" style="border:none"><img src="<?= site_url('application/images').'activate-contractor-images-2-short.png' ?>" alt="" width="280" height="170" /></a>
-            </td><td>
+            </td><td style=" font-family: Arial, sans-serif">
               <h3>All New Messaging System</h3>
               <p>
                 Our new applicant management interface makes it easier than ever to browse our network of talented professionals. The new layout ensures all the information you need is just a click away.
