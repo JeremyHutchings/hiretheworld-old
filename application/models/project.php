@@ -716,18 +716,6 @@ class Project extends BaseProject
             ->limit( $limit, $offset )
             ->order_by('start_date', 'DESC')->get('dt_projects')->result();
 
-
-    // return $this->db->select('dt_projects.*, (select count(*) from dt_entries where dt_entries.project_id = dt_projects.id) cnt')
-    //     ->where(array('dt_projects.status' => 4, 'dt_projects.deleted' => 0, 'dt_projects.refunded' => 0, 'dt_projects.mkt_material' => 1))
-    //     ->where_in('dt_projects.project_type_id',$typeIds)
-    // ->where('dt_projects.id NOT IN (
-    //     SELECT projects_features.source_id
-    //     FROM projects_features
-    //     JOIN features_available ON features_available.id = projects_features.feature_id
-    //     WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN( \'see\', \'nda\'))')
-    // ->limit( $limit, $offset )->group_by('dt_projects.id')
-    // ->order_by('start_date', 'DESC')->get('dt_projects')->result();
-
   }
 
   /**

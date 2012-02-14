@@ -136,16 +136,15 @@ WHERE mkt_material = 1;
   Change the old mkt_material flag in dt_projects from a flag to say
   if the contest was good mkt material, to be a flag that just says if we've looked
   at it and decided if it's good mkt material or not.
-
+*/
 UPDATE `dt_projects` SET `mkt_material` = 1 WHERE `mkt_material` IS NOT NULL;
 UPDATE `dt_projects` SET `mkt_material` = 0 WHERE `mkt_material` IS NULL;
 ALTER TABLE `dt_projects` CHANGE COLUMN `mkt_material` `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
-*/
+
 /*
   Create a mkt material flag in fr_jobs table to say if we've looked at the job
   and decided if it is good mkt material.
 */
-ALTER TABLE `dt_projects` ADD `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
 ALTER TABLE `fr_jobs` ADD `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
 
 /*
@@ -309,26 +308,14 @@ INSERT INTO `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_n
 (516, 17, 1),
 (1292, 17, 1),
 (1191, 17, 1),
-(1191, 17, 1),
-(1191, 17, 1),
-(1191, 17, 1),
 -- Print Design
 (947, 18, 1),
-(947, 18, 1),
-(947, 18, 1),
-(947, 18, 1),
-(947, 18, 1),
 -- Packaging Design
-(583, 19, 1),
-(583, 19, 1),
-(583, 19, 1),
-(583, 19, 1),
 (583, 19, 1),
 -- Realtors &amp; Realty
 (177, 20, 1),
 (192, 20, 1),
 (1292, 20, 1),
-(1191, 20, 1),
 (1191, 20, 1),
 -- Music
 (136, 21, 1)
@@ -350,7 +337,7 @@ WHERE `mkt_material_checked` = 0;
 
 /*
   Script for returning the 5 most recent mkt material contests highlighting (name, niche, owner, winning entry, prize, number of entries)
-*/
+
 SELECT
 `contest_id`,
 `name`,
@@ -367,9 +354,9 @@ ORDER BY `start_date` DESC
 LIMIT 5
 ;
 
-/*
+
   Script for returning the 5 most recent mkt material jobs highlighting (name, niche budget, type, applicants)
-*/
+
 SELECT
 `job_id`,
 `title`,
@@ -382,3 +369,4 @@ FROM `mkt_metadata_job_summary`
 ORDER BY `publish_date` DESC
 LIMIT 4
 ;
+*/
