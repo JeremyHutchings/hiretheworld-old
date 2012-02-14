@@ -182,11 +182,6 @@
                 $paid_amount = $invoice->rawTotal();
               }
 
-              if ($invoice->isAction('rel_system'))
-              {
-                $action2 = '(by system)';
-              }
-
               if ($invoice->isAction('flag_final') && (!$invoice->isAction('flag_final_released')))
               {
                 $action2 = 'waiting for feedback';

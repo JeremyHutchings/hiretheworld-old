@@ -2405,7 +2405,7 @@ class Projects extends CI_Controller {
     $this->load->library('pagination');
 
     $filter = array();
-    $types=explode('-',$type);
+    $types=explode('-', $type);
     foreach ($types as $name) {
       switch ($name) {
         case 'logo':
