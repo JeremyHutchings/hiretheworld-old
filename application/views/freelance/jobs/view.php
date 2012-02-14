@@ -37,7 +37,7 @@
           <img src="<?= site_url('application/images/flags/'.$country->_uri->flag()) ?>" alt="" title="<?= $country->_html->name ?>" />
           <?= $country->_html->name ?>
         </div>
-        <div class="span-2">Feedback:</div>
+        <div class="span-2">Rating:</div>
         <div class="span-4 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
         <div class = "span-6">
           <div class="span-2">Spent:</div>

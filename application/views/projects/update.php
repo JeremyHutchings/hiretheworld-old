@@ -258,7 +258,8 @@
   </div>
 </div>
 <? if ($this->auth_user->exists()): ?>
-  <div id="filters-sidebar">
+  <div id="filters-sidebar" class="span-4 last">
+    <?= form_open('edit-filter-form') ?>
       <div class="span-4 last" id="default-filters">
         <h4 class="span-4 last"><b>Default Filters</b></h4>
             <?
@@ -294,7 +295,6 @@
         <span class="span-4 last"><a href="<?= site_url('browse/DESIGN') ?>" id="DESIGN">Design Contests</a></span>
         <span class="span-4 last"><a href="<?= site_url('browse/FREELANCE') ?>" id="FREELANCE">Projects</a></span>
       </div>
-    <?= form_open('edit-filter-form') ?>
       <div class="span-4 last" id="user-filters">
         <h4 class="span-4 last"><b>Custom Filters</b></h4>
         <?
@@ -352,6 +352,9 @@
           }
         ?>
       </div>
+      <div class="span-4 prepend-top">
+        <? $this->load->view('announcements/menshealth'); ?>
+      </div>
       <div id="user-filters-rename" class="span-4 last hidden">
         <?= form_input('filter_name', '', 'class="span-4" maxlength="60"') ?>
         <div class="span-4">
@@ -362,10 +365,18 @@
     <?= form_close() ?>
   </div>
 <? else: ?>
-  <div class="span-4 last" id="user-filters">
-    <div class="logged-out-spacer"></div>
-    <a class="action wrap span-3" href="<?= site_url("designtourney/projects/new") ?>">Start Your<br>Contest Now</a>
+  <div class="logged-out-spacer"></div>
+  <div class="span-4 append-bottom last" id="default-filters">
+    <h4 class="span-4 last"><b>Default Filters</b></h4>
+    <span class="span-4 last"><a href="<?= site_url('browse/OPEN') ?>" id="OPEN">All</a></span>
+    <span class="span-4 last"><a href="<?= site_url('browse/DESIGN') ?>" id="DESIGN">Design Contests</a></span>
+    <span class="span-4 last"><a href="<?= site_url('browse/FREELANCE') ?>" id="FREELANCE">Projects</a></span>
+  </div>
+  <div class="span-4 prepend-top last" id="user-filters">
     <a class="action wrap span-3" href="<?= site_url("freelance/jobs/create") ?>">Post Your<br>Job Now</a>
+    <div class="span-4 prepend-top">
+      <? $this->load->view('announcements/menshealth'); ?>
+    </div>
   </div>
 <? endif ?>
 <!-- END CONTENT -->

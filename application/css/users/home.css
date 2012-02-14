@@ -48,6 +48,7 @@
   padding-left: 30px;
   clear: both;
   margin: 0px;
+  margin-bottom: 20px;
   font-size: 0.9em;
   padding-bottom: 2px;
   height: 41px;
@@ -57,6 +58,10 @@
   padding-left: 0px;
   padding-top: 0px;
   padding-right: 30px;
+}
+
+.contract-title .username {
+  font-weight: bold;
 }
 
 .contract a {
@@ -73,4 +78,9 @@
   left: 27px;
   top: 23px;
   z-index: 998;
+}
+
+.contract .action-container {
+  height: 20px;
+  margin-top: 2px;
 }
