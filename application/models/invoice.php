@@ -194,13 +194,13 @@ class Invoice extends BaseModel
   {
     if (isset(self::$_ACTION[$type]))
     {
-      $action = $this->action & ~self::$_ACTION['enumeration_mask'];
-      $enumeration = $this->action & self::$_ACTION['enumeration_mask'];
+      $enumeration = $action & self::$_ACTION['enumeration_mask'];
+      $action = $action & ~self::$_ACTION['enumeration_mask'];
 
-      $action_bits = self::$_ACTION[$type] & ~self::$_ACTION['enumeration_mask'];
       $action_enum = self::$_ACTION[$type] & self::$_ACTION['enumeration_mask'];
+      $action_bits = self::$_ACTION[$type] & ~self::$_ACTION['enumeration_mask'];
 
-      return ((($action & $action_bits) == $action_bits) && $action_bits) || ($enumeration == $action_enum);
+      return ($enumeration == $action_enum) || ((($action & $action_bits) == $action_bits) && $action_bits);
     }
 
     return false;
