@@ -28,7 +28,7 @@
 </div>
 <div id='projects'>
   <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
-  <? foreach($projects as $project): $numEntries = $project->cnt; $project = $projectObject->load($project) ?>
+  <? foreach($projects as $project): $numEntries = $project->entryCount; $project = $projectObject->load($project) ?>
       <div class="span-24">
       <? $entries = $project->getUniqueEntries(); ?>
       <? foreach ($entries as $key => $value): ?>

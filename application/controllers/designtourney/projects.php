@@ -2067,7 +2067,7 @@ class Projects extends CI_Controller {
     $projPerPage = 10;
 
     $config['per_page'] = 1;
-    $config['uri_segment'] = 5;
+    $config['uri_segment'] = 4;
     $config['total_rows'] = ceil($this->project->countExampleProjects($data['filter'])/$projPerPage);
     $config['base_url'] = site_url('graphic-design/examples/'.$type);
     $this->pagination->initialize($config);
@@ -2090,11 +2090,20 @@ class Projects extends CI_Controller {
 
   public function sendNewsletter()
   {
-    $data['contests'] = $this->project->newsletterContests();
+    $this->load->model('entry', 'entry', true);
+    $this->load->model('job', 'job', true);
+    $this->load->helper('email');
+    $data['contests'] = $this->project->exampleProjects(null,2);
     $data['jobs'] = $this->project->newsletterJobs(4);
+    $data['entryObject'] = $this->entry;
+    $data['jobObject'] = $this->job;
+    $data['newsletter'] = true;
     $data['view'] = 'emails/newsletter';
-    $data['exclude_header'] = true;
-    $data['exclude_footer'] = true;
+
+    $data['user']->email_address = 'jordon.phillips@hiretheworld.com';
+    $data['subject'] = 'Newsletter';
+    sendEmail($data, false);
+
     $this->load->view('emails/email', $data);
   }
 

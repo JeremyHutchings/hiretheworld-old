@@ -705,21 +705,28 @@ class Project extends BaseProject
    * @param int $offset for pagination
    * @return array :stdClass
    */
-  public function exampleProjects( $typeIds = null, $limit = null, $offset = 0 )
+  public function exampleProjects( $typeIds = null, $limit = null, $offset = 0, $exclude = -1 )
   {
     if(is_null($typeIds) or empty($typeIds))
       $typeIds=array('1','33','13','17','18','9','11','34','7','15','35');
+    return $this->db->select('dt_projects.*, (select count(*) from dt_entries where dt_entries.project_id = dt_projects.id) entryCount')
+            ->join('mkt_metadata_contest', 'dt_projects.id=mkt_metadata_contest.contest_id')
+            ->where_in('dt_projects.project_type_id',$typeIds)
+            ->where_not_in('dt_projects.id',$exclude)
+            ->limit( $limit, $offset )
+            ->order_by('start_date', 'DESC')->get('dt_projects')->result();
 
-    return $this->db->select('dt_projects.*, (select count(*) from dt_entries where dt_entries.project_id = dt_projects.id) cnt')
-        ->where(array('dt_projects.status' => 4, 'dt_projects.deleted' => 0, 'dt_projects.refunded' => 0, 'dt_projects.mkt_material' => 1))
-        ->where_in('dt_projects.project_type_id',$typeIds)
-    ->where('dt_projects.id NOT IN (
-        SELECT projects_features.source_id
-        FROM projects_features
-        JOIN features_available ON features_available.id = projects_features.feature_id
-        WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN( \'see\', \'nda\'))')
-    ->limit( $limit, $offset )->group_by('dt_projects.id')
-    ->order_by('start_date', 'DESC')->get('dt_projects')->result();
+
+    // return $this->db->select('dt_projects.*, (select count(*) from dt_entries where dt_entries.project_id = dt_projects.id) cnt')
+    //     ->where(array('dt_projects.status' => 4, 'dt_projects.deleted' => 0, 'dt_projects.refunded' => 0, 'dt_projects.mkt_material' => 1))
+    //     ->where_in('dt_projects.project_type_id',$typeIds)
+    // ->where('dt_projects.id NOT IN (
+    //     SELECT projects_features.source_id
+    //     FROM projects_features
+    //     JOIN features_available ON features_available.id = projects_features.feature_id
+    //     WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN( \'see\', \'nda\'))')
+    // ->limit( $limit, $offset )->group_by('dt_projects.id')
+    // ->order_by('start_date', 'DESC')->get('dt_projects')->result();
 
   }
 
@@ -735,15 +742,9 @@ class Project extends BaseProject
       $typeIds=array('1','33','13','17','18','9','11','34','7','15','35');
 
     return $this->db->select('count(*) cnt')
-    ->join('dt_projects_winners','dt_projects_winners.project_id = dt_projects.id')
-        ->where(array('dt_projects.status' => 4, 'dt_projects.deleted' => 0, 'dt_projects.refunded' => 0, 'dt_projects.mkt_material' => 1))
-        ->where_in('dt_projects.project_type_id',$typeIds)
-    ->where('dt_projects.id NOT IN (
-        SELECT projects_features.source_id
-        FROM projects_features
-        JOIN features_available ON features_available.id = projects_features.feature_id
-        WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN( \'see\', \'nda\'))')
-    ->get('dt_projects')->row()->cnt;
+    ->join('mkt_metadata_contest', 'dt_projects.id=mkt_metadata_contest.contest_id')
+            ->where_in('dt_projects.project_type_id',$typeIds)
+            ->get('dt_projects')->row()->cnt;
 
   }
 
@@ -782,24 +783,13 @@ class Project extends BaseProject
       ->result();
   }
 
-  public function newsletterContests( $limit=5 )
-  {
-    return $this->db->select('contest_id, name, niche_name, user_name as winner_name, owner_id, prize_amount, count(dt_entries.project_id) as num_entries')
-      ->join('dt_entries', 'mkt_metadata_contest_summary.contest_id = dt_entries.project_id', 'inner')
-      ->where('dt_entries.deleted', 0)
-      ->group_by('dt_entries.project_id')
-      ->order_by('start_date', 'desc')
-      ->limit($limit)
-      ->get('mkt_metadata_contest_summary')
-      ->result();
-  }
-
   public function newsletterJobs( $limit=4 )
   {
-    return $this->db->select('job_id, title, publish_date, niche_name, num_applicants, budget, type')
-      ->order_by('publish_date')
+    return $this->db->select('fr_jobs.*')
+      ->join('mkt_metadata_job', 'fr_jobs.id=mkt_metadata_job.job_id')
+      ->order_by('fr_jobs.publish_date')
       ->limit($limit)
-      ->get('mkt_metadata_job_summary')
+      ->get('fr_jobs')
       ->result();
   }
 

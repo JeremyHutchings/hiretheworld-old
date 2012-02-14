@@ -1,93 +1,115 @@
-<table border="1">
-  <div class="newsletter">
-    <div class="header">
-      <tr>
-        <td>
-          <h1>Header goes here</h1>
-        </td>
-      </tr>
-    </div>
+<table>
     <tr>
-      <td>
-        <p> Hi *|EMAIL|*, </p>
+      <td style="padding-bottom:20px">
+      <table><tr>
+      <td width="500" style=" font-family: Arial, sans-serif">
+        Hi *|EMAIL|*,
         <p>
           It's been a while, but we're back this month with amazing new features, highlighting recent contests and projects, and our hottest freelancers!
         </p>
+        <p>Thanks,<br/>
+          HiretheWorld team</p>
+      </td>
+      <td bgcolor="#dfdfdf">
+      <table border="0" cellpadding="10" cellspacing="0"> <tr><td bgcolor="#fafafa" height="130" style=" font-family: Arial, sans-serif">
+      <p style="font-weight:bold; margin-top:20; line-height:0%;">In This Newsletter:</p>
+      <p>New Features</p>
+      <p>Recent Design Contests</p>
+      <p>Recent Projects</p>
+      </td></tr></table></td>
+      </tr></table>
       </td>
     </tr>
-    <div class="new_features">
       <tr>
-        <th><h2> New Features</h2></th>
+        <td bgcolor="#dfdfdf" height="30" style="font-size:18px; font-weight:bold; font-family: Arial, sans-serif" >New Features</td>
       </tr>
-      <tr>
-        <td>
-          <h3>Manage Applicants Even Easier</h3>
-          <p>
-            With completely revamping our process for hiring freelancers, we've made some major improvements in our goal to make using HiretheWorld as easy and efficent as possible.
-          </p>
-          <p><a href=<?= site_url('freelance/jobs/create') ?> ><strong>Post A Project Now!</strong></a></p>
-          <h3>All New Messaging System</h3>
-          <p>
-            Our new applicant management interface makes it easier than ever to browse our network of talented professionals. The new layout ensures all the information you need is just a click away.
-          </p>
-          <p>
-            One of the new tools available to help you manage your applicants is the chat window, which allows you to monitor multiple conversations in one screen.
-          </p>
-          <p><a href=<?= site_url('freelance/jobs/create') ?> ><strong>Post A Project Now!</strong></a></p>
-        </td>
-      </tr>
-    </div>
-    <div class="mkt_contest">
-      <tr>
-        <th><h2> Recent Design Contests </h2></th>
-      </tr>
-      <? foreach( $contests as $contest ): ?>
-        <tr>
+      <tr><td>
+        <table cellpadding="10"><tr>
           <td>
-            <?= "$".$contest->prize_amount." ".$contest->niche_name." Design Contest with ".$contest->num_entries." designs: " ?>
-            <a href=<?= site_url('designtourney/project/' . url_title($contest->name) . '/entries/' . $contest->contest_id)?> ><?= $contest->name ?></a><br />
+            <a href="#" style="border:none"><img src="<?= site_url('application/images').'activate-contractor-images-1-short.png' ?>" alt="" width="280" height="170" /></a>
           </td>
-        </tr>
-      <? endforeach ?>
-    </div>
-    <div class="mkt_jobs">
-      <tr>
-        <th><h2> Recent Projects </h2></th>
-      </tr>
-      <? foreach( $jobs as $job ): ?>
-        <tr>
-          <td>
-            <? if( !empty($job->niche_name) ): ?>
-              <?= "In ".$job->niche_name.": " ?>
-            <? else: ?>
-              <?= "In General: " ?>
-            <? endif ?>
-            <? if( $job->type == 'h'): ?>
-              <?= "$".$job->budget."/hour" ?>
-            <? elseif( $job->type == 'p'): ?>
-              <?= "$".$job->budget."/unit" ?>
-            <? else: ?>
-              <?= "$".$job->budget ?>
-            <? endif ?>
-            <?= " Job with ".$job->num_applicants." applicants" ?>
-            <a href=<?= site_url('freelance/jobs/view/'.$job->job_id) ?> ><?= $job->title ?></a>
+            <td style=" font-family: Arial, sans-serif">
+              <h3>Manage Applicants Even Easier</h3>
+              <p>
+                With completely revamping our process for hiring freelancers, we've made some major improvements in our goal to make using HiretheWorld as easy and efficent as possible.
+              </p>
+              <p><a href="#" style="color:#0978be; text-decoration:none">Learn More</a></p>
+            </td></tr>
+            <tr><td colspan=2><hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:1px; margin-top:0" /></td></tr>
+            <tr>
+            <td>
+              <a href="#" style="border:none"><img src="<?= site_url('application/images').'activate-contractor-images-2-short.png' ?>" alt="" width="280" height="170" /></a>
+            </td><td>
+              <h3>All New Messaging System</h3>
+              <p>
+                Our new applicant management interface makes it easier than ever to browse our network of talented professionals. The new layout ensures all the information you need is just a click away.
+              </p>
+              <p>
+                One of the new tools available to help you manage your applicants is the chat window, which allows you to monitor multiple conversations in one screen.
+              </p>
+              <p><a href="#" style="color:#0978be; text-decoration:none">Learn More</a></p>
             </td>
           </tr>
-      <? endforeach ?>
-    </div>
-    <tr>
-      <td>
-        <p> Thanks, <br />
-            The HiretheWorld Team
-        </p>
-      </td>
-    </tr>
-    <div class="footer">
+        </table>
+      </td></tr>
       <tr>
-        <td>
-          <h1>Footer goes here</h1>
-        </td>
+        <td bgcolor="#dfdfdf" height="30" style="font-size:18px; font-weight:bold; font-family: Arial, sans-serif"> Recent Design Contests</td>
+      </tr><tr><td style="padding-top:20px">
+      <table>
+      <? $title = '<tr>' ?>
+      <? $desc = '<tr>' ?>
+      <? $imageTab = '<tr>' ?>
+      <? $winnerDesc = '<tr>' ?>
+      <? foreach( $contests as $contest ): ?>
+        <? $project = $this->project->load($contest) ?>
+          <? $title=$title.'<td align="center" style=" font-family: Arial, sans-serif">
+            <a href="'.site_url('designtourney/project/' . url_title($project->name) . '/entries/' . $project->id).'" style="color:#0978be; text-decoration:none; font-weight:bold">'.$project->name.'</a></td>' ?>
+            <? $desc=$desc.'<td align="center" style=" font-family: Arial, sans-serif">$'.$project->combinedPrizeAmounts()." ".$project->type()." Design Contest with ".$project->numberOfEntries()." designs</td>" ?>
+            <? $entry = $project->getUniqueEntries(1); ?>
+            <? $winner = $entry[0]->user_name; ?>
+            <? $entry = $entryObject->load($entry[0]); ?>
+             <? $container = $this->config->item('container_bucket'); ?>
+             <? $image = get_link($container, $project->thumbsBucket().'/'.$entry->name()); ?>
+             <? $imageTab=$imageTab.'<td align="center" style=" font-family: Arial, sans-serif">
+             <a class="image_preview" href="'.site_url('designtourney/project').url_title($project->name).'/'.$project->id.'">
+              <img src="'.$image.'" width ="200" height ="200" alt="Winner!"style="border:none"/>
+             </a></td>' ?>
+             <? $winnerDesc=$winnerDesc.'<td align="center" style=" font-family: Arial, sans-serif">Winning Entry by <a href="'.site_url('profile').$winner .'" style="color:#0978be">'.$winner.'</a></td>' ?>
+      <? endforeach ?>
+      <?= $title.'</tr>' ?>
+      <?= $desc.'</tr>' ?>
+      <?= $imageTab.'</tr>' ?>
+      <?= $winnerDesc.'</tr>' ?>
+      </table>
+      </td></tr>
+      <tr><td align="right" style="padding-top:20px; padding-bottom:20px">
+        <a href=<?= site_url('designtourney/projects/new') ?> ><img src="<?= site_url('application/images').'design-contest-static.png' ?>" style="border:none" alt="Start a Design Contest"/></a>
+      </td></tr>
+      <tr>
+        <td bgcolor="#dfdfdf" height="30" style="font-size:18px; font-weight:bold; font-family: Arial, sans-serif">Recent Projects</td>
       </tr>
-    </div>
-  </div>
+      <tr>
+        <td style=" font-family: Arial, sans-serif"><p>Check out these recent projects posted on HiretheWorld:</p></td>
+      </tr>
+      <? $rowColor = 0 ?>
+     <? foreach( $jobs as $job ): ?>
+     <? $jobObject = $this->job->load($job) ?>
+        <tr>
+          <td height = "30" bgcolor="<?=($rowColor ? "#ffffff" : "#b0e0ff") ?>" style=" font-family: Arial, sans-serif">
+            <a href=<?= site_url('freelance/jobs/view/'.$jobObject->id) ?> style="color:#0978be; text-decoration:none">
+            <?= "In ".$jobObject->subcategory()->name.": " ?>
+            <? if($jobObject->type() == 'Fixed Budget'): ?>
+              <?='$'.$jobObject->budget ?>
+            <? else: ?>
+              <?= $jobObject->budget() ?>
+            <? endif ?>
+            <?= " Job with ".$jobObject->numberOfCandidates()." applicants" ?>
+            <?= $jobObject->title ?></a>
+            </td>
+          </tr>
+          <? $rowColor = 1-$rowColor ?>
+      <? endforeach ?>
+      <tr><td align="right" style="padding-top:20px; padding-bottom:20px">
+        <a href=<?= site_url('freelance/jobs/create') ?> ><img src="<?= site_url('application/images').'post-project-static.png' ?>"style="border:none" alt="Post a Project"/></a>
+      </td></tr>
 </table>

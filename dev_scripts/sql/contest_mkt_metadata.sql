@@ -209,6 +209,14 @@ INSERT INTO `mkt_metadata_contest`
 (42)
 ;
 
+INSERT INTO `mkt_metadata_job`
+(job_id) VALUES
+(588),
+(595),
+(594),
+(612)
+;
+
 /*
   Assign a niche to all the mkt ready contests
 */
