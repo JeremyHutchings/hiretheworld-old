@@ -555,7 +555,12 @@ class Applications extends CI_Controller
       $ret = array('success' => true);
     }
 
-    if( $ret['success'] and ($this->input->post('bid') != null or $this->input->post('upfront_payment') != null or $this->input->post('delivery') != '') )
+    $terms = $this->application->terms();
+
+    $bid = $this->input->post('bid');
+    $upfront = $this->input->post('upfront_payment');
+    $delivery = $this->input->post('delivery');
+    if( $ret['success'] and ( !empty($bid) or !empty($upfront) or !empty($delivery) ) and ($this->input->post('bid') != $term->bid or $this->input->post('upfront_payment') != $term->upfront_payment or $this->input->post('delivery') != $term->delivery) )
     {
       if( $this->auth_user->hasApplied($this->job) )
       {
@@ -577,19 +582,21 @@ class Applications extends CI_Controller
             if( $this->input->post('delivery') !== '' )
                $terms['delivery'] = $this->input->post('delivery');
 
-            $this->application->changeTerms($terms, $this->comment);
 
-            $ret = array(
-              'success' => true,
-              'bid' => $this->application->bid(),
-              'upfront_payment' => $this->application->upfrontPayment(),
-              'delivery' => $this->application->delivery(),
-              'payment' => $this->application->terms()->upfront_payment,
-              'raw_bid' => $this->application->terms()->bid,
-              'raw_upfront_percent' => round(($this->application->terms()->upfront_payment / $this->application->terms()->bid) * 100),
-              'raw_upfront_payment' => $this->application->terms()->upfront_payment,
-              'raw_delivery' => $this->application->terms()->delivery
-            );
+            if($this->application->changeTerms($terms, $this->comment))
+            {
+              $ret = array(
+                'success' => true,
+                'bid' => $this->application->bid(),
+                'upfront_payment' => $this->application->upfrontPayment(),
+                'delivery' => $this->application->delivery(),
+                'payment' => $this->application->terms()->upfront_payment,
+                'raw_bid' => $this->application->terms()->bid,
+                'raw_upfront_percent' => round(($this->application->terms()->upfront_payment / $this->application->terms()->bid) * 100),
+                'raw_upfront_payment' => $this->application->terms()->upfront_payment,
+                'raw_delivery' => $this->application->terms()->delivery
+              );
+            }
           }
           else
             $ret = array(

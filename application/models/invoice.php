@@ -38,6 +38,8 @@ class Invoice extends BaseModel
   var $amt_total;
   /** @var integer status of invoice (follows ledger transaction status) */
   var $status;
+  /** @var integer id of associated ledger row containing payment */
+  var $payment_transaction_id;
   /** @var integer id of corresponding payment record */
   var $payment_id;
 
@@ -60,7 +62,7 @@ class Invoice extends BaseModel
   //   B  -
   //   C  -
   //   D  -
-  //   E  -
+  //   E  - direct payment
   //   F  - failed
   //   0  - disputed
   //   1  - dispute resolved
@@ -73,6 +75,7 @@ class Invoice extends BaseModel
   //   8E - subsystem enumeration:
   //        - 1 : contest
   //        - 2 : freelance
+  //        - 7e: payments
   //        - 7f: withdrawals
   static $_ACTION = array(
     'undefined'             => 0x00000000,  // unknown reason for the invoice
@@ -82,6 +85,7 @@ class Invoice extends BaseModel
     // subsystem constants
     'subsystem_dc'          => 0x01000000,  // design contests
     'subsystem_fr'          => 0x02000000,  // freelance
+    'subsystem_payment'     => 0x7e000000,  // payments
     'subsystem_withdrawal'  => 0x7f000000,  // withdrawals
 
     // relationship constants
@@ -90,6 +94,7 @@ class Invoice extends BaseModel
     'rel_system'            => 0x00400000,  // system
 
     // flags
+    'flag_direct_payment'   => 0x00004000,  // direct payment (vs. queued)
     'flag_fail'             => 0x00008000,  // invoice failed
     'flag_disputed'         => 0x00010000,  // disputed payment requests
     'flag_resolved'         => 0x00020000,  // dispute resolved
@@ -128,8 +133,8 @@ class Invoice extends BaseModel
   /**
    * override save method
    *
-   * If there the status is complete, and the payment_id field is null,
-   * create a new payment record
+   * If the status is complete, and the payment_id field is null, create
+   * a new payment record
    */
   public function save()
   {
@@ -155,24 +160,28 @@ class Invoice extends BaseModel
         // per-invoice payments
         $assignment = $systemProject->project_factory($this->project_id);
 
-        $payment->clear();
-        $payment->source_id = $assignment->id;
-        $payment->site = config_item('sites')->freelance;
-        $payment->amount = $this->rawTotal();
-        $payment->date = $this->created;
-        $payment->type = payment::$_TYPES['assignment'];
-        $payment->note = 'freelance released payments';
-        $payment->funded = 1;
-        $payment->in_ledger = 1;
+        if (!empty($assignment))
+        {
+          $payment->clear();
+          $payment->source_id = $assignment->id;
+          $payment->site = config_item('sites')->freelance;
+          $payment->amount = $this->rawTotal();
+          $payment->date = $this->created;
+          $payment->type = payment::$_TYPES['assignment'];
+          $payment->note = 'freelance released payments';
+          $payment->funded = 1;
+          $payment->in_ledger = 1;
 
-        $payment->save();
+          $payment->save();
 
-        // force funded
-        $payment->funded = 1;
-        $payment->save();
+          // force funded
+          $payment->funded = 1;
+          $payment->save();
 
-        $this->payment_id = $payment->id;
-        $assignment = null;
+          $this->payment_id = $payment->id;
+          $assignment = null;
+        }
+
       }
 
       // free memory because we're running in a loop
@@ -307,6 +316,31 @@ class Invoice extends BaseModel
   }
 
   /**
+   * populate with payment
+   * (doesn't save)
+   */
+  public function payment($user_id, $amount, $transaction_id)
+  {
+    $this->setCreated();
+    $this->setModified();
+
+    $this->user_id = null;
+    $this->secondary_user_id = $user_id;
+    $this->project_id = null;
+    $this->action = self::$_ACTION['subsystem_payment'] | self::$_ACTION['rel_system'];
+    $this->note = 'charge to payment method';
+
+    $this->amt_freelancer = $amount;
+    $this->amt_htw = 0;
+    $this->amt_tax = 0;
+    $this->amt_total = $amount;
+
+    $this->status = Ledger::$_STATUS['external'];
+    $this->payment_transaction_id = $transaction_id;
+    $this->payment_id = 0;
+  }
+
+  /**
    * populate with withdrawal
    * (doesn't save)
    */
@@ -316,6 +350,7 @@ class Invoice extends BaseModel
     $this->setModified();
 
     $this->user_id = $user_id;
+    $this->secondary_user_id = null;
     $this->project_id = null;
     $this->action = self::$_ACTION['subsystem_withdrawal'];
     $this->note = 'withdrawal';
@@ -480,6 +515,11 @@ class Invoice extends BaseModel
    * with invoice lines in the ledger.  If the ledger does NOT contain
    * any lines in the pending state that are NOT cancelled, completed,
    * or reversed, then the invoice should be marked as completed.
+   *
+   * Even though the ledger model's completeTransfer function sets the
+   * invoice status to completed if the associated payment method was
+   * successfully charged, this method should be retained to handle
+   * any unexpected cases.
    */
   public static function refreshPending()
   {
