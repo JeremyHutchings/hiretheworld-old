@@ -1,4 +1,4 @@
-<?
+<?php
 /**
  * Tasks 
  * 
@@ -313,7 +313,7 @@ class Tasks extends CI_Controller {
     echo '<pre>';
     $this->load->model('vt_contest', 'contest', true);
     $this->load->model('vt_entry', 'entry', true);
-    $this->load->model('vt_user','vt_user', true);
+    $this->load->model('vt_user', 'vt_user', true);
     $date = date('Y-m-d', strtotime('Yesterday Midnight'));
     
     $entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
@@ -365,7 +365,7 @@ class Tasks extends CI_Controller {
       foreach($sharesResults as $shares)
       {
         $this->vt_user->read($shares->user_id);
-        $this->vt_user->saveShareRank($this->contest->id,$rank,$date);
+        $this->vt_user->saveShareRank($this->contest->id, $rank, $date);
         $rank++;
       }
     }
