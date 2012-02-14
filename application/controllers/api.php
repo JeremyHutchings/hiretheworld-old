@@ -95,25 +95,39 @@ Email='.$this->auth_user->email_address;
 
   public function post()
   {
-    $this->load->model('workdiary');
-    //$this->workdiary->read($this->input->post('id'));
+    $ret = new response();
 
-    $this->workdiary->populate($this->input->post());
-    $this->workdiary->id = 0; // @TODO add global-to-local id sync here
-    $this->workdiary->save();
-
-    // Save file if necessary
-    if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
+    // We don't allow to post an object of unknown type.
+    // For now it's not allowed to post anything but WorkDiary records
+    // @todo : we need more sophisticated algorythm of checking API permissions 
+    $modelClass = $this->input->post('class');
+    if( !empty($modelClass) and strtolower($modelClass) == 'workdiary' ) 
     {
-      $this->load->model('file');
-      $ret = $this->file->upload('attachment', $this->workdiary, 'wdf', '*', false);
+      $this->load->model($modelClass);      
+
+      $recordId = $this->input->post('id');
+
+      // @todo : have to check user's permissions on this specific record.
+//      if( !empty($recordId) ) 
+//        $this->$modelClass->read($recordId);
+      
+      $this->$modelClass->populate($this->input->post());
+      if( empty($recordId) ) $this->$modelClass->id = 0;
+      $this->$modelClass->save();
+
+      // Save files if necessary
+      if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
+      {
+        $this->load->model('file');
+        // @todo : IMPORTANT! Here we have to handle any type of models. 
+        // Currently the file type is hardcoded to 'wdf' - 'work_diary_files'
+        $res = $this->file->upload('attachment', $this->$modelClass, 'wdf', '*', false);
+      }
+
+      $ret->success = true;
+      $ret->global_id = $this->$modelClass->id;
     }
 
-    $ret = array(
-      'success'   => true,
-      'global_id' => $this->workdiary->id
-    );
-
-    $this->load->view('ajax-response', array('data' => json_encode($ret)));
+    $this->load->view('ajax-response', array('data' => $ret->toJSON()));
   }
 }

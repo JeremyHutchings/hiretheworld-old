@@ -5,32 +5,25 @@
  */
 class response
 {
-  protected $success = false;
   protected $content = array();
 
   public function __construct($values = array())
   {
     $this->populate($values);
+    $this->content['success'] = false;
   }
 
   public function populate($values)
   {
     if( !is_array($values) ) return;
-
-    if( isset($values['success']) ) 
-      $this->success = $values['success'];
-
-    foreach( $valuse as $key => $value )
-    {
-      if( $key == 'success' ) continue;
+    foreach( $values as $key => $value )
       $this->content[$key] = $value;
-    }
   }
 
   public function clear()
   {
     $this->content = array();
-    $this->success = false;
+    $this->content['success'] = false;
   }
 
   public function __get($key)
@@ -54,9 +47,14 @@ class response
   public function __unset($key)
   {
     if( $key == 'success' )
-      $this->success = false;
+      $this->content['success'] = false;
     elseif( isset($this->content[$key]) )
       unset($this->content[$key]);
+  }
+
+  public function toJSON()
+  {
+    return json_encode($this->content);
   }
 }
 
