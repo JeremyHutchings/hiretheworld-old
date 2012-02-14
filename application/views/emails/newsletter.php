@@ -26,7 +26,7 @@
       <tr><td>
         <table cellpadding="10"><tr>
           <td>
-            <a href="#" style="border:none"><img src="<?= site_url('application/images').'activate-contractor-images-1-short.png' ?>" alt="" width="280" height="170" /></a>
+            <a href="#" style="border:none"><img src="http://www.hiretheworld.com/application/images/activate-contractor-images-1-short.png" alt="" width="280" height="170" /></a>
           </td>
             <td style=" font-family: Arial, sans-serif">
               <h3>Manage Applicants Even Easier</h3>
@@ -38,7 +38,7 @@
             <tr><td colspan=2><hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:1px; margin-top:0" /></td></tr>
             <tr>
             <td>
-              <a href="#" style="border:none"><img src="<?= site_url('application/images').'activate-contractor-images-2-short.png' ?>" alt="" width="280" height="170" /></a>
+              <a href="#" style="border:none"><img src="http://www.hiretheworld.com/application/images/activate-contractor-images-2-short.png" alt="" width="280" height="170" /></a>
             </td><td style=" font-family: Arial, sans-serif">
               <h3>All New Messaging System</h3>
               <p>
@@ -63,7 +63,7 @@
       <? foreach( $contests as $contest ): ?>
         <? $project = $this->project->load($contest) ?>
           <? $title=$title.'<td align="center" style=" font-family: Arial, sans-serif">
-            <a href="'.site_url('designtourney/project/' . url_title($project->name) . '/entries/' . $project->id).'" style="color:#0978be; text-decoration:none; font-weight:bold">'.$project->name.'</a></td>' ?>
+            <a href="http://www.hiretheworld.com/designtourney/project/' . url_title($project->name) . '/entries/' . $project->id.'" style="color:#0978be; text-decoration:none; font-weight:bold">'.$project->name.'</a></td>' ?>
             <? $desc=$desc.'<td align="center" style=" font-family: Arial, sans-serif">$'.$project->combinedPrizeAmounts()." ".$project->type()." Design Contest with ".$project->numberOfEntries()." designs</td>" ?>
             <? $entry = $project->getUniqueEntries(1); ?>
             <? $winner = $entry[0]->user_name; ?>
@@ -71,10 +71,10 @@
              <? $container = $this->config->item('container_bucket'); ?>
              <? $image = get_link($container, $project->thumbsBucket().'/'.$entry->name()); ?>
              <? $imageTab=$imageTab.'<td align="center" style=" font-family: Arial, sans-serif">
-             <a class="image_preview" href="'.site_url('designtourney/project').url_title($project->name).'/'.$project->id.'">
+             <a class="image_preview" href="http://www.hiretheworld.com/designtourney/project/'.url_title($project->name).'/'.$project->id.'">
               <img src="'.$image.'" width ="200" height ="200" alt="Winner!"style="border:none"/>
              </a></td>' ?>
-             <? $winnerDesc=$winnerDesc.'<td align="center" style=" font-family: Arial, sans-serif">Winning Entry by <a href="'.site_url('profile').$winner .'" style="color:#0978be">'.$winner.'</a></td>' ?>
+             <? $winnerDesc=$winnerDesc.'<td align="center" style=" font-family: Arial, sans-serif">Winning Entry by <a href="http://www.hiretheworld.com/profile/'.$winner .'" style="color:#0978be">'.$winner.'</a></td>' ?>
       <? endforeach ?>
       <?= $title.'</tr>' ?>
       <?= $desc.'</tr>' ?>
@@ -83,7 +83,7 @@
       </table>
       </td></tr>
       <tr><td align="right" style="padding-top:20px; padding-bottom:20px">
-        <a href=<?= site_url('designtourney/projects/new') ?> ><img src="<?= site_url('application/images').'design-contest-static.png' ?>" style="border:none" alt="Start a Design Contest"/></a>
+        <a href='http://www.hiretheworld.com/designtourney/projects/new'><img src="http://www.hiretheworld.com/application/images/design-contest-static.png" style="border:none" alt="Start a Design Contest"/></a>
       </td></tr>
       <tr>
         <td bgcolor="#dfdfdf" height="30" style="font-size:18px; font-weight:bold; font-family: Arial, sans-serif">Recent Projects</td>
@@ -96,7 +96,7 @@
      <? $jobObject = $this->job->load($job) ?>
         <tr>
           <td height = "30" bgcolor="<?=($rowColor ? "#ffffff" : "#b0e0ff") ?>" style=" font-family: Arial, sans-serif">
-            <a href=<?= site_url('freelance/jobs/view/'.$jobObject->id) ?> style="color:#0978be; text-decoration:none">
+            <a href=<?= 'http://www.hiretheworld.com/freelance/jobs/view/'.$jobObject->id ?> style="color:#0978be; text-decoration:none">
             <?= "In ".$jobObject->subcategory()->name.": " ?>
             <? if($jobObject->type() == 'Fixed Budget'): ?>
               <?='$'.$jobObject->budget ?>
@@ -110,6 +110,6 @@
           <? $rowColor = 1-$rowColor ?>
       <? endforeach ?>
       <tr><td align="right" style="padding-top:20px; padding-bottom:20px">
-        <a href=<?= site_url('freelance/jobs/create') ?> ><img src="<?= site_url('application/images').'post-project-static.png' ?>"style="border:none" alt="Post a Project"/></a>
+        <a href="http://www.hiretheworld.com/freelance/jobs/create"><img src="http://www.hiretheworld.com/application/images/post-project-static.png"style="border:none" alt="Post a Project"/></a>
       </td></tr>
 </table>

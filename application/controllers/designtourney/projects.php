@@ -2090,17 +2090,25 @@ class Projects extends CI_Controller {
 
   public function sendNewsletter()
   {
-    $this->load->model('entry', 'entry', true);
-    $this->load->model('job', 'job', true);
-    $this->load->helper('email');
-    $data['contests'] = $this->project->exampleProjects(null,2);
-    $data['jobs'] = $this->project->newsletterJobs(4);
-    $data['entryObject'] = $this->entry;
-    $data['jobObject'] = $this->job;
-    $data['newsletter'] = true;
-    $data['view'] = 'emails/newsletter';
+    if( ENVIRONMENT == 'production' )
+    {
+      redirect('home');
+      exit;
+    }
+    else
+    {
+      $this->load->model('entry', 'entry', true);
+      $this->load->model('job', 'job', true);
+      $this->load->helper('email');
+      $data['contests'] = $this->project->exampleProjects(null,2);
+      $data['jobs'] = $this->project->newsletterJobs(4);
+      $data['entryObject'] = $this->entry;
+      $data['jobObject'] = $this->job;
+      $data['newsletter'] = true;
+      $data['view'] = 'emails/newsletter';
 
-    $this->load->view('emails/email', $data);
+      $this->load->view('emails/email', $data);
+    }
   }
 
 /**********************************************************
