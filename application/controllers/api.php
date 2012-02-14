@@ -10,10 +10,11 @@
 class Api extends CI_Controller
 {
 
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
+    $this->load->helper('api');
   }
 
 /* DO NOT REFORMAT text output of this function
@@ -41,14 +42,14 @@ Email='.$this->auth_user->email_address;
     $this->session->set_usermsg($code, $msg);
   }
 
-  function avatar($username, $size = 120)
+  public function avatar($username, $size = 120)
   {
     $this->load->model( 'htw_user', 'user', true );
     $this->user->readFromUsername($username);
     return $this->user->avatar($size);
   }
 
-  function get_link($folder, $file)
+  public function get_link($folder, $file)
   {
     $this->load->helper('s3_auth');
     echo get_link($this->config->item('container_bucket'), $folder.'/'.$file);
