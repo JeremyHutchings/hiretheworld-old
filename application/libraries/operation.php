@@ -91,7 +91,7 @@ class Operation
     if( $adjustment > 0 )
     {
       $transaction_ids += ledger::addDiscount($adjustment, $contest->owner_id, $global_project_id, null, 'Discount for promo code '.$contest->promoCode()->code, $invoice->id);
-      $transaction_ids += ledger::useDiscount($adjustment, $contest->owner_id, $global_project_id, null, 'Convert Discount to cash');
+      $transaction_ids += ledger::useDiscount($adjustment, $contest->owner_id, $global_project_id, null, 'Convert Discount to cash', $invoice->id);
     }
 
     // Transfer the tax from the project account to HTW
@@ -186,7 +186,7 @@ class Operation
     {
       // Mark the invoice as completed
       $invoice->status = Ledger::$_STATUS['completed'];
-      $invoice->save()
+      $invoice->save();
 
       return true;
     }
@@ -380,6 +380,8 @@ class Operation
       // Generate the invoice
       $invoice->clear();
       $invoice->setModified();
+      if( !empty( $projectWinner->confirmed ) )
+        $invoice->created = $projectWinner->confirmed;
       $invoice->setCreated();
       $invoice->secondary_user_id = $designer_id;
       $invoice->project_id = $global_project_id;
@@ -387,6 +389,7 @@ class Operation
       $invoice->amt_total = $prize;
       $invoice->amt_freelancer = $prize;
       $invoice->action =  Invoice::$_ACTION['dc_final_pending'];
+      $invoice->status = Ledger::$_STATUS['pending'];
       $invoice->save();
 
       if( !Ledger::transferProject($designer_id, $prize, $owner_id, $global_project_id, Ledger::$_TYPE['prize'], null, 'Prize transfer for design contest '.$contest->name, null, null, true, false) )
@@ -405,6 +408,8 @@ class Operation
           $invoice->save();
           return false;
         }
+        $invoice->status = Ledger::$_STATUS['completed'];
+        $invoice->save();
         return true;
       }
     }
@@ -419,12 +424,16 @@ class Operation
         // Update the invoice
         
         $invoice->read( array('secondary_user_id'=>$designer_id, 'project_id'=>$global_project_id) ); 
-        $invoice->note = 'Releasing prize for design contest ' . $contest->name;
-        $invoice->action = Invoice::$_ACTION['dc_final_released'];
-        $invoice->setModified();
-        $invoice->save();
+        if( $invoice->exists() )
+        {
+          $invoice->note = 'Releasing prize for design contest ' . $contest->name;
+          $invoice->action = Invoice::$_ACTION['dc_final_released'];
+          $invoice->setModified();
+          $invoice->save();
 
-        return true;
+          return true;
+        }
+        return false;
       }
     }
   }
