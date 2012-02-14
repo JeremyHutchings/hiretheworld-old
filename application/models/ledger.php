@@ -864,6 +864,41 @@ class Ledger extends BaseModel
   }
 
   /**
+   * get affected invoices
+   *
+   * See method ledgerFilter for parameter definitions.  Note that
+   * $currency defaults to false (instead of null) to indicate that we
+   * intend to include all currencies.
+   *
+   * This method has an extra parameter: an optional array of
+   * transaction ids to filter on.
+   *
+   * Return array of affected invoices.
+   *
+   * @return mixed array|false
+   */
+  public static function invoices($user_id = false, $project_id = false, $type = false, $status = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null, $transaction_ids = false)
+  {
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, false, $attr, $invoice_id, $parent_id, $exclude_attr);
+    if (is_array($transaction_ids))
+    {
+      $db->where_in('transaction_id', $transaction_ids);
+    }
+
+    $results = $db->distinct()->select('invoice_id')->get()->result();
+
+    if (count($results))
+    {
+      $ci = &get_instance();
+      $ci->load->helper('array');
+
+      return extract_subelements_from_array($results, 'invoice_id');
+    }
+
+    return false;
+  }
+
+  /**
    * list matching transactions
    *
    * See method ledgerFilter for parameter definitions.
@@ -1394,6 +1429,10 @@ class Ledger extends BaseModel
    * balanced pair (over two transactions) tagged wih the appropriate
    * payment method id.
    *
+   * Create a system-generated invoice for every call to fundUser.  If
+   * an invoice_id is passed into the system, update that invoice with
+   * the payment transaction id.
+   *
    * Return a list of transaction ids or false on error.  Return false
    * if $amount <= 0 or empty($payment_method)
    *
@@ -1432,6 +1471,8 @@ class Ledger extends BaseModel
     }
     self::pushTransactions($transaction_ids, $transaction_id);
 
+    $payment_transaction_id = $transaction_id;
+
     $self->readTransaction($transaction_id);
     $self->status = self::$_STATUS['external'];
     $self->save();
@@ -1457,13 +1498,38 @@ class Ledger extends BaseModel
     $self->payment_method_id = $payment_method_id;
     $self->save();
 
-    // patch status to completed (unless the status is external)
     $ci = &get_instance();
+
+    // patch status to completed (unless the status is external)
     $status = $ci->db->set('status', self::$_STATUS['completed'])->where_in('transaction_id', $transaction_ids)->where('status', self::$_STATUS['undefined'])->update($self->_table);
     if (!$status)
     {
       // @TODO: same special handling as above...
       return false;
+    }
+
+    if (!empty($user_id))
+    {
+      // record funding operation as a transaction, and patch existing
+      // invoice if necessary
+      $invoice = $ci->load->model_temp('Invoice', true);
+
+      // create an invoice for the transaction
+      $invoice->payment($user_id, $amount, $payment_transaction_id);
+      $invoice->action |= (empty($invoice_id)) ? 0 : Invoice::$_ACTION['flag_direct_payment'];
+      $invoice->save();
+
+      // patch the invoice id specified and also set its status to
+      // completed
+      if (!empty($invoice_id))
+      {
+        $invoice->read($invoice_id);
+        $invoice->setModified();
+        $invoice->status = self::$_STATUS['completed'];
+        $invoice->payment_transaction_id = $payment_transaction_id;
+        $invoice->save();
+      }
+
     }
 
     return $transaction_ids;
