@@ -99,6 +99,7 @@ class Invoice extends BaseModel
     // freelance separated constants
     'fr_escrow'             => 0x00000001,  // escrow
     'fr_payment'            => 0x00000002,  // payment
+    'fr_posting'            => 0x00000004,  // job posting
 
     // freelance combined constants
     'fr_f_escrow'           => 0x02100001,  // freelancer created escrow request
@@ -106,6 +107,7 @@ class Invoice extends BaseModel
     'fr_e_escrow'           => 0x02200001,  // employer initiated escrow funding
     'fr_e_payment'          => 0x02200002,  // employer initiated payment
     'fr_final_payment'      => 0x02240002,  // final payment
+    'fr_posting_payment'    => 0x02200004,
 
     // Design contest constants
     'dc_payment'            => 0x00000001,

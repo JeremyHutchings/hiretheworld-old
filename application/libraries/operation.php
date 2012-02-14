@@ -458,13 +458,23 @@ class Operation
     if( $job->adminFee() > 0 )
     {
       $budgetType->read( $job->budget_type_id );
+
       // There is going to be an invoice for this operation, so lets
       // create that invoice
       $invoice->setModified();
       $invoice->user_id = $job->owner_id;
       $invoice->project_id = $global_project_id;
-      $invoice->note = 'Job Posting fee for "'.$job->title.'"';
+      $invoice->note = 'Fee for posting Freelance Job "'.$job->name.'"';
+      $invoice->action = Invoice::$_ACTION['fr_posting_payment'];
+      $invoice->amt_total = $job->adminFee() + $job->tax();
+      $invoice->amt_tax = $job->tax();
+      $invoice->amt_htw = $job->adminFee();
+      if( !empty( $job->publish_date ) )
+        $invoice->created = $job->publish_date;
+      $invoice->setCreated();
+      $invoice->status = Ledger::$_STATUS['pending'];
       $invoice->save();
+
       $transaction_ids += ledger::transfer( $job->adminFee(), $job->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, null, ledger::$_TYPE['fees'], null, null, 'Listing fee for '.$job->title, $invoice->id );
     }
 
@@ -488,6 +498,12 @@ class Operation
       if( !$fund_transaction_ids = ledger::fundProject($amount, $job->owner_id, $global_project_id, null, 'Payment to post freelance job '.$job->title, $invoice->id, null, true, $payment_info) )
       {
         ledger::reverseTransactionIds( $transaction_ids );
+
+        if( $invoice->exists() )
+        {
+          $invoice->status = Ledger::$_STATUS['flag_fail'];
+          $invoice->save();
+        }
         return false;
       }
       else
@@ -496,10 +512,22 @@ class Operation
         {
           $transaction_ids += $fund_transaction_ids;
           ledger::reverseTransactionIds( $transaction_ids );
+          if( $invoice->exists() )
+          {
+            $invoice->status = Ledger::$_STATUS['flag_fail'];
+            $invoice->save();
+          }
           return false;
         }
         else
+        {
+          if( $invoice->exists() )
+          {
+            $invoice->status = Ledger::$_STATUS['completed'];
+            $invoice->save();
+          }
           return true;
+        }
       }
     }
     return true;
@@ -519,6 +547,20 @@ class Operation
     $total = $withdrawal->amount;
     $transaction_ids = array();
 
+    // There is going to be an invoice for this operation, so lets
+    // create that invoice
+    $invoice->setModified();
+    $invoice->user_id = $withdrawal->user_id;
+    $invoice->note = 'Withdrawing money to "'.$withdrawal->method()->credentials().'"';
+    $invoice->action = Invoice::$_ACTION['subsystem_withdrawal'] | invoice::$_ACTION['rel_system'];
+    $invoice->amt_total = $total;
+    $invoice->amt_htw = $fee;
+    if( !empty( $withdrawal->date ) )
+      $invoice->created = $withdrawal->date;
+    $invoice->setCreated();
+    $invoice->status = Ledger::$_STATUS['pending'];
+    $invoice->save();
+
     // Transfer the withdrawal fee from user's HTW acccount to HTW
     if( $fee > 0 )
       $transaction_ids += ledger::transfer( $fee, $withdrawal->user_id, null, ledger::$_TYPE['default'], null, null, null, ledger::$_TYPE['fees'], null, null, 'Withdrawal fee for '.$method->name() );
@@ -529,9 +571,14 @@ class Operation
       if( !ledger::withdrawUser( $total, $method, null, 'Withdrawal to '.$method->credentials() ) )
       {
         ledger::reverseTransactionIds( $transaction_ids );
+        
+        $invoice->status = Ledger::$_STATUS['flag_fail'];
+        $invoice->save();
         return false;
       }
     }
+    $invoice->status = Ledger::$_STATUS['completed'];
+    $invoice->save();
     return true;
   }
 
