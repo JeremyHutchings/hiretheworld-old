@@ -1090,7 +1090,7 @@ class Job extends BaseProject
       foreach( $skills as $skill )
       {
         $skill = trim($skill);
-        if( $skill != '' && !in_array($skill,$addedSkills))
+        if( $skill != '' && !in_array($skill, $addedSkills))
         {
           $CI->skill->clear();
           $CI->skill->readByName( $skill );
