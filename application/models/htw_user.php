@@ -172,7 +172,7 @@ class HTW_User extends BaseModel
   public static function getValidUsers($usernames)
   {
     $ci = &get_instance();
-    return (empty($usernames)) ? array() : $ci->db->where_in('user_name',$usernames)->order_by('LENGTH(user_name) DESC')->get('users')->result();
+    return (empty($usernames)) ? array() : $ci->db->where_in('user_name', $usernames)->order_by('LENGTH(user_name) DESC')->get('users')->result();
   }
 
   /**
