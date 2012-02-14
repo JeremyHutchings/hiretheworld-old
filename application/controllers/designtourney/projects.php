@@ -2088,7 +2088,7 @@ class Projects extends CI_Controller {
 
   }
 
-  public function sendNewsletter()
+  public function sendNewsletter($target='employer')
   {
     if( ENVIRONMENT == 'production' )
     {
@@ -2099,12 +2099,31 @@ class Projects extends CI_Controller {
     {
       $this->load->model('entry', 'entry', true);
       $this->load->model('job', 'job', true);
+      $this->load->model('htw_user', 'user', true);
       $this->load->helper('email');
+
+      if($target=='employer'){
+        $data['jobs'] = array();
+        $jobs = $this->job->get(array('private' => 0));  //$this->project->newsletterJobs(4);
+        $i=0;
+        foreach ($jobs as $value) {
+          if($i==4)
+            break;
+          $job = $this->job->load($value);
+          if(count($job->candidates('finalized'))>0){
+            array_push($data['jobs'], $value);
+            $i++;
+          }
+        }
+      }
+      else
+        $data['jobs'] = $this->job->get(array('status' => 'open', 'private' => 0), null, 4);
+
       $data['contests'] = $this->project->exampleProjects(null,2);
-      $data['jobs'] = $this->project->newsletterJobs(4);
       $data['entryObject'] = $this->entry;
       $data['jobObject'] = $this->job;
       $data['newsletter'] = true;
+      $data['target'] = $target;
       $data['view'] = 'emails/newsletter';
 
       $this->load->view('emails/email', $data);

@@ -95,16 +95,29 @@
      <? foreach( $jobs as $job ): ?>
      <? $jobObject = $this->job->load($job) ?>
         <tr>
-          <td height = "30" bgcolor="<?=($rowColor ? "#ffffff" : "#b0e0ff") ?>" style=" font-family: Arial, sans-serif">
+          <td valign="middle" height = "30" bgcolor="<?=($rowColor ? "#ffffff" : "#b0e0ff") ?>" style="font-family: Arial, sans-serif">
             <a href=<?= 'http://www.hiretheworld.com/freelance/jobs/view/'.$jobObject->id ?> style="color:#0978be; text-decoration:none">
-            <?= "In ".$jobObject->subcategory()->name.": " ?>
-            <? if($jobObject->type() == 'Fixed Budget'): ?>
-              <?='$'.$jobObject->budget ?>
+            <? if($target=='employer'): ?>
+              <? $freelancer = $jobObject->candidates('finalized') ?>
+              <? $freelancer = $this->user->read($freelancer[0]->provider_id) ?>
+              <?='<img src="'.$freelancer->avatar(50).'" alt="" style="border: 0; vertical-align:middle"/>' ?>
+              <?=$freelancer->user_name.' made ' ?>
+              <? if($jobObject->type() == 'Fixed Budget'): ?>
+                <?='$'.$jobObject->budget ?>
+              <? else: ?>
+                <?= $jobObject->budget() ?>
+              <? endif ?>
+              <?=' doing '.$jobObject->subcategory()->name.': '.$jobObject->title ?>
             <? else: ?>
-              <?= $jobObject->budget() ?>
+              <?= "In ".$jobObject->subcategory()->name.": " ?>
+              <? if($jobObject->type() == 'Fixed Budget'): ?>
+                <?='$'.$jobObject->budget ?>
+              <? else: ?>
+                <?= $jobObject->budget() ?>
+              <? endif ?>
+              <?= " Job with ".$jobObject->numberOfCandidates()." applicants" ?>
+              <?= $jobObject->title ?></a>
             <? endif ?>
-            <?= " Job with ".$jobObject->numberOfCandidates()." applicants" ?>
-            <?= $jobObject->title ?></a>
             </td>
           </tr>
           <? $rowColor = 1-$rowColor ?>

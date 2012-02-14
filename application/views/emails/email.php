@@ -49,7 +49,7 @@
           </div>
           <? if($newsletter): ?>
             <table><tr><td width="750" align="center">
-              <a href="*|LIST:SUBSCRIBE|*" style="color:#000001; font-size:80%; font-family: Arial, sans-serif">Subscribe</a> | <a href="*|UNSUB|*" style="color:#000001; font-size:80%; font-family: Arial, sans-serif">Unsubscribe</a> | <a href="http://www.hiretheworld.com" style="color:#000001; font-size:80%; font-family: Arial, sans-serif">HiretheWorld.com</a>
+              <a href="*|LIST:SUBSCRIBE|*" style="color:#000001; font-size:80%; font-family: Arial, sans-serif">Subscribe</a> | <a href="*|UNSUB|*" style="color:#000001; font-size:80%; font-family: Arial, sans-serif">Unsubscribe</a> | <a href="*|FORWARD|*" style="color:#000001; font-size:80%; font-family: Arial, sans-serif">Forward to a Friend</a> | <a href="http://www.hiretheworld.com" style="color:#000001; font-size:80%; font-family: Arial, sans-serif">HiretheWorld.com</a>
             </td></tr></table>
           <? else: ?>
             <p><em>This message was sent automatically. Please do not reply to this message.</em><br/>
