@@ -597,7 +597,7 @@ abstract class BaseProject extends BaseModel
       // Delete all the features that are not going to be saved
       if( is_array( $combined_features ) and count( $combined_features ) > 0)
       {
-        $this->db->where( array('source_id'=>$this->id, 'site'=>$site) )->where_in('feature_id',$combined_features);
+        $this->db->where( array('source_id'=>$this->id, 'site'=>$site) )->where_in('feature_id', $combined_features);
         $this->db->delete('projects_features');
       }
     }

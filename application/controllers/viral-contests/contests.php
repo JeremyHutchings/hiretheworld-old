@@ -7,7 +7,7 @@
  */
 class Contests extends CI_Controller
 {
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->config->setSite('viral_contests');
@@ -18,7 +18,7 @@ class Contests extends CI_Controller
     $this->_fb_img = 'https://s3.amazonaws.com/htw/static/mens-health.jpg';
   }
   
-  function index()
+  public function index()
   {
     $data['view'] = 'contests/list';
     $data['assets'] = get_assets('contests/index');
@@ -31,7 +31,7 @@ class Contests extends CI_Controller
     $this->load->view('includes/main', $data);
   }
 
-  function validateIdentifier()
+  public function validateIdentifier()
   {
     if ( $this->contest->validIdentifier($this->input->post('identifier'), $this->input->post('contest_id')) )
       $data['response'] = true;
@@ -41,7 +41,7 @@ class Contests extends CI_Controller
     $this->load->view('ajax-response', $data);
   }
   
-  function newContest()
+  public function newContest()
   {
     if ( $this->auth_user->loggedIn() )
     {
@@ -59,7 +59,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function create($type)
+  public function create($type)
   {
     if ( $this->auth_user->loggedIn() )
     {
@@ -117,7 +117,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function add()
+  public function add()
   {
     $config['upload_path'] = './application/tmp/';
     $config['max_size'] = '102400';
@@ -165,7 +165,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function preview($id)
+  public function preview($id)
   {
     $this->contest->read( $id );
     if( $this->auth_user->owns( $this->contest ) )
@@ -187,7 +187,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function removeFile($file_id)
+  public function removeFile($file_id)
   {
     if ( $this->auth_user->loggedIn() )
     {
@@ -223,7 +223,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function payment($id)
+  public function payment($id)
   {
     $this->contest->read( $id );
     if ( $this->auth_user->owns( $this->contest ) )
@@ -259,7 +259,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function pay($id, $type = "credit card", $purpose = 'publish')
+  public function pay($id, $type = "credit card", $purpose = 'publish')
   {
     $this->contest->read($id);
     if( $this->auth_user->owns($this->contest) or $type == "paypal" )
@@ -393,7 +393,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function brief($id)
+  public function brief($id)
   {
     if ( is_numeric($id) )
     {
@@ -447,7 +447,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function rankAnalytics()
+  public function rankAnalytics()
   {
     $this->contest->read( $this->input->get('id') );
     $start_date = $this->contest->date('ul', 'Y-m-d');
@@ -473,7 +473,7 @@ class Contests extends CI_Controller
    * Gives the share statistics for the logged in user
    * @return ajax 
    */
-  function shareAnalytics()
+  public function shareAnalytics()
   {  
     $this->contest->read( $this->input->get('id') );
 
@@ -493,7 +493,7 @@ class Contests extends CI_Controller
         while( $time <= date("Y-m-d", strtotime($this->input->get('end'))) )
         {
           $formatted_date = date('M j, Y', strtotime($time));
-          $values['total'] = $this->contest->shares( $this->auth_user->id , $time, 'total' ) + $prev_total;
+          $values['total'] = $this->contest->shares( $this->auth_user->id, $time, 'total' ) + $prev_total;
           $values['fb'] = $this->contest->shares( $this->auth_user->id, $time, 'facebook.com' );
           $values['tw'] = $this->contest->shares( $this->auth_user->id, $time, 'twitter.com' );
           $values['lin'] = $this->contest->shares( $this->auth_user->id, $time, 'linkedin.com' );
@@ -510,12 +510,12 @@ class Contests extends CI_Controller
     }
   }
 
-  function videoAnalytics()
+  public function videoAnalytics()
   {
     $this->contest->read( $this->input->get('id') );
     if($this->contest->exists())
     {
-      $this->load->model('vt_entry' , 'entry', true);
+      $this->load->model('vt_entry', 'entry', true);
       $entries = $this->auth_user->videos($this->contest);
       $result = array();
 
@@ -546,7 +546,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function viewAnalytics()
+  public function viewAnalytics()
   {
     $this->contest->read( $this->input->get('id') );
     $time = date("Y-m-d", strtotime($this->input->get('start')));
@@ -570,7 +570,7 @@ class Contests extends CI_Controller
     $this->load->view('ajax-response', $data);
   }
 
-  function entries($id, $page = 1, $bad_identifier = false)
+  public function entries($id, $page = 1, $bad_identifier = false)
   {
     if ( $bad_identifier )
     {
@@ -652,7 +652,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function getEntryList($id, $page)
+  public function getEntryList($id, $page)
   {
     $this->contest->read($id);
     if ( $this->contest->is('available') )
@@ -673,7 +673,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function join($id)
+  public function join($id)
   {
     if ( $this->auth_user->loggedIn() )
     {
@@ -706,7 +706,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function submitPitch($id)
+  public function submitPitch($id)
   {
     if ( !$this->auth_user->loggedIn() )
     {
@@ -763,7 +763,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function uploadEntry($id)
+  public function uploadEntry($id)
   {
     if ( !$this->auth_user->loggedIn() )
     {
@@ -828,7 +828,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function processPitch()
+  public function processPitch()
   {
     $this->contest->read($this->input->post('contest_id'));
     if ( $this->auth_user->hasJoined($this->contest) )
@@ -872,7 +872,7 @@ class Contests extends CI_Controller
 		}
   }
 
-	function approvePitches($id)
+	public function approvePitches($id)
 	{
 		$this->contest->read($id);
 		if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')))
@@ -901,7 +901,7 @@ class Contests extends CI_Controller
 		}
 	}
 	
-	function processReply()
+	public function processReply()
 	{
 		$this->load->model('pitch', 'pitch', true);
 		$this->pitch->read( $this->input->post('id') );
@@ -923,7 +923,7 @@ class Contests extends CI_Controller
 		}
 	}
 
-  function approveVideos($id)
+  public function approveVideos($id)
   {
     $this->contest->read($id);
     if ( $this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')) )
@@ -952,7 +952,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function leaderboards($id)
+  public function leaderboards($id)
   {
     $this->contest->read($id);
     if ( !$this->contest->is('available') )
@@ -963,7 +963,7 @@ class Contests extends CI_Controller
     $data['page'] = 'leaderboards';
     $this->load->model('vt_user', 'user', true);
     $this->load->model('vt_prize', 'prize', true);
-    $this->load->model('vt_entry' , 'entry', true);
+    $this->load->model('vt_entry', 'entry', true);
     $data['contest'] = $this->contest;
     $data['contestShares'] = $this->contest->sharesByDate(date('Y-m-d'), true);
     $data['min_share_date'] = $this->contest->getMinimumShareDate();
@@ -987,7 +987,7 @@ class Contests extends CI_Controller
     $this->load->view('includes/main', $data);
   }
 
-  function myPitches($id)
+  public function myPitches($id)
   {
     $this->contest->read($id);
     if ( !$this->contest->is('available') )
@@ -1027,7 +1027,8 @@ class Contests extends CI_Controller
       redirect('users/login/');
     }
   }
-  function withdrawPitch()
+
+  public function withdrawPitch()
   {
     $this->load->model('pitch', 'pitch', true);
     $this->pitch->read( $this->input->post('id') );
@@ -1044,7 +1045,8 @@ class Contests extends CI_Controller
       redirect('users/login/');
     }
   }
-  function withdrawEntry()
+
+  public function withdrawEntry()
   {
     $this->load->model('vt_entry', 'entry', true);
     $this->entry->read( $this->input->post('id') );
@@ -1061,7 +1063,8 @@ class Contests extends CI_Controller
       redirect('users/login/');
     }
   }
-  function clientAnalytics($id)
+
+  public function clientAnalytics($id)
   {
     $this->contest->read($id);
     if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')))

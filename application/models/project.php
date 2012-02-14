@@ -1,4 +1,4 @@
-<?
+<?php
 /**
  * the project model
  *
@@ -711,7 +711,7 @@ class Project extends BaseProject
 
     return $this->db->select('dt_projects.*, (select count(*) from dt_entries where dt_entries.project_id = dt_projects.id) cnt')
         ->where(array('dt_projects.status' => 4, 'dt_projects.deleted' => 0, 'dt_projects.refunded' => 0, 'dt_projects.mkt_material' => 1))
-        ->where_in('dt_projects.project_type_id',$typeIds)
+        ->where_in('dt_projects.project_type_id', $typeIds)
     ->where('dt_projects.id NOT IN (
         SELECT projects_features.source_id
         FROM projects_features
@@ -734,9 +734,9 @@ class Project extends BaseProject
       $typeIds=array('1','33','13','17','18','9','11','34','7','15','35');
 
     return $this->db->select('count(*) cnt')
-    ->join('dt_projects_winners','dt_projects_winners.project_id = dt_projects.id')
+    ->join('dt_projects_winners', 'dt_projects_winners.project_id = dt_projects.id')
         ->where(array('dt_projects.status' => 4, 'dt_projects.deleted' => 0, 'dt_projects.refunded' => 0, 'dt_projects.mkt_material' => 1))
-        ->where_in('dt_projects.project_type_id',$typeIds)
+        ->where_in('dt_projects.project_type_id', $typeIds)
     ->where('dt_projects.id NOT IN (
         SELECT projects_features.source_id
         FROM projects_features
@@ -2731,7 +2731,7 @@ class Project extends BaseProject
    */
   public function getEntryByNumber($entry_numbers)
   {
-    return (empty($entry_numbers)) ? array() : $this->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number',$entry_numbers)->get('dt_entries')->result();
+    return (empty($entry_numbers)) ? array() : $this->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number', $entry_numbers)->get('dt_entries')->result();
   }
 
   public function validateChild()
