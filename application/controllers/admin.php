@@ -1772,11 +1772,63 @@ class Admin extends CI_Controller {
     }
   }
 
-  function simulation()
+  function simulation($post = '', $id = 1)
   {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('notification', 'notification', true);
+
+      if($post == 'AJAX')
+      {
+        $data['id'] = $id;
+        $this->load->view('admin/simulation/email/form', $data);
+        return;
+      }
+
+      $id = $this->input->post('id');
+      if($post == 'email' && !empty($id))
+      {
+        $data['email_address'] = $this->input->post('email_address');
+        if($id == '1')
+        {
+          $receiver = new BaseModel;
+          $sender = new BaseModel;
+          $message = new BaseModel;
+          $receiver->first_name = $this->input->post('fname');
+          $sender->user_name = $this->input->post('uname');
+          $message->subject = $this->input->post('subject');
+          $message->body = $this->input->post('body');
+          $message->id = $this->input->post('mid');
+          $data['user'] = $receiver;
+          $data['sender'] = $sender;
+          $data['message'] = $message;
+          $data['subject'] = 'You Have Received a New Private Message';
+        }
+        elseif($id == '2')
+        {
+          $user = new BaseModel;
+          $user->first_name = $this->input->post('fname');
+
+          $candidate = new BaseModel;
+          $job = new BaseModel;
+
+          $candidate->display_name = function() { echo $this->input->post('uname'); };
+
+          $job->title = $this->input->post('title');
+          $job->id = $this->input->post('jid');
+
+          $data['user'] = $user;
+          $data['candidate'] = $candidate;
+          $data['job'] = $job;
+          $data['subject'] = 'New Candidate for "'.$job->title.'"';
+        }
+
+        $data['view'] = notification::$_NOTIFICATIONS[$id]['email'];
+        $this->session->set_usermsg(1, 'Email Sent');
+        $this->load->helper('email');
+        sendEmail($data);
+        redirect('admin/simulation');
+      }
 
       $data['notifications'] = $this->notification->getNotifications();
 
@@ -1790,8 +1842,8 @@ class Admin extends CI_Controller {
     }
     else
     {
-      //$this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      //redirect('users/login');
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
     }
   }
 }
