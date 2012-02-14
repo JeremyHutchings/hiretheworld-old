@@ -152,24 +152,28 @@ class Invoice extends BaseModel
         // per-invoice payments
         $assignment = $systemProject->project_factory($this->project_id);
 
-        $payment->clear();
-        $payment->source_id = $assignment->id;
-        $payment->site = config_item('sites')->freelance;
-        $payment->amount = $this->rawTotal();
-        $payment->date = $this->created;
-        $payment->type = payment::$_TYPES['assignment'];
-        $payment->note = 'freelance released payments';
-        $payment->funded = 1;
-        $payment->in_ledger = 1;
+        if (!empty($assignment))
+        {
+          $payment->clear();
+          $payment->source_id = $assignment->id;
+          $payment->site = config_item('sites')->freelance;
+          $payment->amount = $this->rawTotal();
+          $payment->date = $this->created;
+          $payment->type = payment::$_TYPES['assignment'];
+          $payment->note = 'freelance released payments';
+          $payment->funded = 1;
+          $payment->in_ledger = 1;
 
-        $payment->save();
+          $payment->save();
 
-        // force funded
-        $payment->funded = 1;
-        $payment->save();
+          // force funded
+          $payment->funded = 1;
+          $payment->save();
 
-        $this->payment_id = $payment->id;
-        $assignment = null;
+          $this->payment_id = $payment->id;
+          $assignment = null;
+        }
+
       }
 
       // free memory because we're running in a loop

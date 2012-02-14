@@ -1190,8 +1190,9 @@ class LedgerTest extends CIUnit_TestCase
 
   /**
    * test fundUser invoice interaction
+   * - test automatic invoice generation only
    */
-  public function testFundUser_invoices()
+  public function testFundUser_invoices_01()
   {
     ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
@@ -1221,6 +1222,34 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals($amount, $invoice->amt_total);
     $this->assertEquals(Ledger::$_STATUS['external'], $invoice->status, "system invoice status should be external");
     $this->assertEquals(3, $invoice->payment_transaction_id, "payment transaction id should be the fundUser transaction id");
+  }
+
+  /**
+   * test fundUser invoice interaction
+   * - test automatic invoice generation and invoice update
+   */
+  public function testFundUser_invoices_02()
+  {
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'invoices' => __CLASS__ .'/invoices',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    global $ledger;
+    global $invoice;
+
+    // check to see that fundUser updates the specified invoice
+    $amount = 12.34;
+    $transaction_ids = Ledger::fundUser($amount, 1, true, null, null, 1001);
+    $this->assertTrue(is_array($transaction_ids), "expected transaction ids");
+
+    $invoice->read(1001);
+    $this->assertEquals(Ledger::$_STATUS['completed'], $invoice->status);
+    $this->assertEquals(3, $invoice->payment_transaction_id);
   }
 
   /**
