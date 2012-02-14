@@ -517,6 +517,11 @@ class Invoice extends BaseModel
    * with invoice lines in the ledger.  If the ledger does NOT contain
    * any lines in the pending state that are NOT cancelled, completed,
    * or reversed, then the invoice should be marked as completed.
+   *
+   * Even though the ledger model's completeTransfer function sets the
+   * invoice status to completed if the associated payment method was
+   * successfully charged, this method should be retained to handle
+   * any unexpected cases.
    */
   public static function refreshPending()
   {

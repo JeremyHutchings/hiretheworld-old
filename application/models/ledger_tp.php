@@ -651,16 +651,16 @@ class Ledger_TP extends Ledger
         self::pushTransactions($transaction_ids, $last_transaction_ids);
 
         // make a list of payment method ids that were successfully
-        // processed, with the row id the payment method succeeded at
+        // processed, with the row id the payment method paid at
 
         // make a list of invoice ids that were successfully processed
-        if (!property_exists($pending, 'succeeded'))
+        if (!property_exists($pending, 'paid'))
         {
-          $pending->succeeded = array();
+          $pending->paid = array();
         }
 
         $payment_transaction_id = current($last_transaction_ids);
-        $pending->succeeded[$payment_method_id] = $payment_transaction_id;
+        $pending->paid[$payment_method_id] = $payment_transaction_id;
 
         // $amount successfully charged
         $amount = 0;
@@ -713,6 +713,14 @@ class Ledger_TP extends Ledger
     $self = new self;
     $ci = &get_instance();
     $status = $ci->db->set('status', self::$_STATUS['completed'])->where_in('transaction_id', $transaction_ids)->update($self->_table);
+
+    // for every transaction that was patched to completed, extract the
+    // affected invoice ids so that we can mark them as completed later
+    $invoices = Ledger::invoices(false, false, false, self::$_STATUS['completed'], false, false, false, null, $transaction_ids);
+    if ($invoices)
+    {
+      $pending->succeeded = $invoices;
+    }
 
     return ($status) ? $transaction_ids : false;
   }
@@ -1071,7 +1079,7 @@ class Ledger_TP extends Ledger
    *
    * Update invoices if the transaction succeeded with the completed
    * status, and the ledger transaction id that the associated payment
-   * method succeeded at.
+   * method paid at.
    *
    * @param object
    * @return void
@@ -1085,26 +1093,50 @@ class Ledger_TP extends Ledger
       return;
     }
 
-    $invoices = &$pending->invoices;
-    $succeeded = &$pending->succeeded;
+    $invoices = $pending->invoices;
+    $succeeded = $pending->succeeded;
+    $paid = (property_exists($pending, 'paid')) ? $pending->paid : array();
 
     $ci = &get_instance();
     $invoice = $ci->load->model_temp('Invoice', true);
 
-    foreach ($succeeded as $payment_method_id => $payment_transaction_id)
+    // set all completed invoices
+    $completed = array();
+    foreach ($succeeded as $invoice_id)
+    {
+      $completed[$invoice_id] = true;
+    }
+
+    // set all invoices with payment transaction ids (may overlap with
+    // $succeeded)
+    foreach ($paid as $payment_method_id => $payment_transaction_id)
     {
       if (isset($invoices[$payment_method_id]))
       {
         foreach ($invoices[$payment_method_id] as $invoice_id)
         {
-          $invoice->read($invoice_id);
-          $invoice->setModified();
-          $invoice->action |= Invoice::$_ACTION['rel_system'];
-          $invoice->status = self::$_STATUS['completed'];
-          $invoice->payment_transaction_id = $payment_transaction_id;
-          $invoice->save();
+          // if the payment method id was paid, the element value will
+          // be the transaction id where the payment was processed
+          $completed[$invoice_id] = $payment_transaction_id;
         }
 
+      }
+
+    }
+
+    // update invoices
+    foreach ($completed as $invoice_id => $payment_transaction_id)
+    {
+      if ((!empty($invoice_id)) && (!empty($payment_transaction_id)))
+      {
+        $payment_transaction_id = ($payment_transaction_id === true) ? null : $payment_transaction_id;
+
+        $invoice->read($invoice_id);
+        $invoice->setModified();
+        $invoice->action |= Invoice::$_ACTION['rel_system'];
+        $invoice->status = self::$_STATUS['completed'];
+        $invoice->payment_transaction_id = $payment_transaction_id;
+        $invoice->save();
       }
 
     }

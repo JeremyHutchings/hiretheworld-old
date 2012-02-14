@@ -850,6 +850,41 @@ class Ledger extends BaseModel
   }
 
   /**
+   * get affected invoices
+   *
+   * See method ledgerFilter for parameter definitions.  Note that
+   * $currency defaults to false (instead of null) to indicate that we
+   * intend to include all currencies.
+   *
+   * This method has an extra parameter: an optional array of
+   * transaction ids to filter on.
+   *
+   * Return array of affected invoices.
+   *
+   * @return mixed array|false
+   */
+  public static function invoices($user_id = false, $project_id = false, $type = false, $status = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null, $transaction_ids = false)
+  {
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, false, $attr, $invoice_id, $parent_id, $exclude_attr);
+    if (is_array($transaction_ids))
+    {
+      $db->where_in('transaction_id', $transaction_ids);
+    }
+
+    $results = $db->distinct()->select('invoice_id')->get()->result();
+
+    if (count($results))
+    {
+      $ci = &get_instance();
+      $ci->load->helper('array');
+
+      return extract_subelements_from_array($results, 'invoice_id');
+    }
+
+    return false;
+  }
+
+  /**
    * list matching transactions
    *
    * See method ledgerFilter for parameter definitions.
