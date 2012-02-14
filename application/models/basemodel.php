@@ -199,13 +199,13 @@ class BaseModel extends CI_Model
    *
    * @return object if object is created, otherwise false
    */
-  protected function readFirstRow( $conditions )
+  public function readFirstRow( $conditions, $force = false )
   {
     $this->clear();
 
     $filters = $this->prepareFilters( $conditions );
     $query = $this->db->where( $filters['filter'] )->get( $this->_table );
-    if( $query and $query->num_rows() === 1)
+    if( $force or $query and $query->num_rows() === 1)
     {
       $this->populate( $query->row_array() );
       return $this;

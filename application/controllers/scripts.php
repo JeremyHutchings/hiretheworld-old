@@ -85,6 +85,7 @@ class Scripts extends CI_Controller {
     $this->load->model('projectwinner', 'winner');
     $this->load->library('operation');
     $contests = $this->project->db->where('start_date IS NOT NULL', null)->where('refunded',0)->get('dt_projects')->result();
+    //$contests = $this->project->db->where('id', 495)->get('dt_projects')->result();
     $p_index = 0;
     $w_index = 0;
     $wp_index = 0;
@@ -105,10 +106,14 @@ class Scripts extends CI_Controller {
 
         $payment_method = $this->payment_method;
       }
-      if( $this->operation->startNewDC( $this->project, $payment_method->id ) )
+      $ret = $this->operation->startNewDC( $this->project, $payment_method->id );
+      if( $ret['status'] == true )
         $p_index++;
       else
+      {
         echo 'Project id '.$this->project->id.' Was not Recorded. <br />';
+        exit;
+      }
       foreach( $this->project->winners() as $winner )
       {
         $wt_index++;

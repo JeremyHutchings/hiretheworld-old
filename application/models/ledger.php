@@ -3673,7 +3673,7 @@ class Ledger extends BaseModel
       // charge profile
       $status = true; // debugging on development
       
-      if( $payment_method->type()->code != 'PP' )
+      if( !$ci->input->get('forced') and !$payment_method->external and $payment_method->type()->code != 'PP' )
       {
         $status = $payment_method->chargeProfile($amount);
       }

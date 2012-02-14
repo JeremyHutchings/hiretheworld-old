@@ -682,7 +682,7 @@ class SystemProject extends BaseModel
    * @param  array[integer] $transaction_ids
    * @return double
    */
-  public function paymentConfidenceFromLedger($project_id, $project_type, $transaction_ids)
+  public function paymentConfidenceFromLedger($project_id, $transaction_ids)
   {
     $ci = & get_instance();
     $query = $ci->db->where_in('transaction_id', $transaction_ids)
@@ -692,15 +692,15 @@ class SystemProject extends BaseModel
 
     if( $query->num_rows() == 1 )
     {
-      $ci->load->model_only('paymentmethod');
-      $this->paymentmethod->read($query->row()->payment_method_id);
+      $paymentmethod = $ci->load->model_temp('paymentmethod');
+      $paymentmethod->read($query->row()->payment_method_id);
 
-      if( $this->paymentmethod->exists() and $this->paymentmethod->type()->code != 'PP' )
+      if( $paymentmethod->exists() and $paymentmethod->type()->code != 'PP' )
       {
         // Read the systemProject based on the child id and the project type
         // In order to understand this bit, you need to know how the project
         // hierarchy works ( or talk to Samson, because he's awesome ).
-        $paymentConfidence = $this->read_job($project_type, $project_id)->savePaymentMethod($this->paymentmethod);
+        $paymentConfidence = $this->read($project_id)->savePaymentMethod($paymentmethod);
         return ($paymentConfidence > 0.80);
       }
       // If paypal then the payment is confident

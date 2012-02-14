@@ -52,7 +52,7 @@ $autoload['packages'] = array();
 |	$autoload['libraries'] = array('database', 'session', 'xmlrpc');
 */
 
-$autoload['libraries'] = array('session','history','database','facebook','config','carabiner','firephp');
+$autoload['libraries'] = array('session','history','database','facebook','config','carabiner');
 
 /*
 | -------------------------------------------------------------------
