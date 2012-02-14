@@ -38,7 +38,7 @@ class LedgerTest extends CIUnit_TestCase
     parent::__construct('Ledger model');
 
     // flag to run tests that have already been validated
-    $this->testAll = false;
+    $this->testAll = true;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger');
@@ -1194,7 +1194,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testFundUser_invoices_01()
   {
-    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1230,7 +1230,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testFundUser_invoices_02()
   {
-    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1250,6 +1250,106 @@ class LedgerTest extends CIUnit_TestCase
     $invoice->read(1001);
     $this->assertEquals(Ledger::$_STATUS['completed'], $invoice->status);
     $this->assertEquals(3, $invoice->payment_transaction_id);
+  }
+
+  /**
+   * test fundUser invoice interaction
+   * - test automatic invoice update for batched transactions with
+   *   invoices
+   */
+  public function testFundUser_invoices_03a()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'invoices' => __CLASS__ .'/invoices',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    global $ledger;
+    global $invoice;
+
+    // check to see that fundUser updates the specified invoice
+    $amount = 12.34;
+
+    $transaction_ids = Ledger::pendingTransfer($amount, 1, null, null, 1, 99, null, null, null, 1001);
+    $transaction_ids = Ledger::pendingTransfer($amount, 1, null, null, 2, 99, null, null, null, 1001);
+    $transaction_ids = Ledger::pendingTransfer($amount, 2, null, null, 1, 99, null, null, null, 1002);
+    $transaction_ids = Ledger::pendingTransfer($amount, 2, null, null, 2, 99, null, null, null);
+
+    $transaction_ids += Ledger::completeTransfer();
+
+    $expected = array(
+      1001 => array(Ledger::$_STATUS['completed'], 11),
+      1002 => array(Ledger::$_STATUS['completed'], 15),
+      1003 => array(Ledger::$_STATUS['external'], 11),
+      1004 => array(Ledger::$_STATUS['external'], 15),
+    );
+
+    foreach ($expected as $invoice_id => $data)
+    {
+      $status = $data[0];
+      $payment_transaction_id = $data[1];
+
+      $invoice->read($invoice_id);
+
+      $this->assertTrue($invoice->isAction('rel_system'), 'action should have rel_system');
+      $this->assertEquals($status, $invoice->status, "status should match at invoice $invoice_id");
+      $this->assertEquals($payment_transaction_id, $invoice->payment_transaction_id, "payment_transaction_id should match at invoice $invoice_id");
+    }
+
+  }
+
+  /**
+   * test fundUser invoice interaction
+   * - test automatic invoice update for batched transactions with
+   *   invoices
+   */
+  public function testFundUser_invoices_03b()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'invoices' => __CLASS__ .'/invoices',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    global $ledger;
+    global $invoice;
+
+    // check to see that fundUser updates the specified invoice
+    $amount = 12.34;
+
+    $transaction_ids = Ledger::pendingTransfer($amount, 1, null, null, 1, 99, null, null, null, 1001);
+    $transaction_ids = Ledger::pendingTransfer($amount, 1, null, null, 2, 99, null, null, null, 1002);
+    $transaction_ids = Ledger::pendingTransfer($amount, 2, null, null, 1, 99, null, null, null);
+    $transaction_ids = Ledger::pendingTransfer($amount, 2, null, null, 2, 99, null, null, null);
+
+    $transaction_ids += Ledger::completeTransfer();
+
+    $expected = array(
+      1001 => array(Ledger::$_STATUS['completed'], 11),
+      1002 => array(Ledger::$_STATUS['completed'], 11),
+      1003 => array(Ledger::$_STATUS['external'], 11),
+      1004 => array(Ledger::$_STATUS['external'], 15),
+    );
+
+    foreach ($expected as $invoice_id => $data)
+    {
+      $status = $data[0];
+      $payment_transaction_id = $data[1];
+
+      $invoice->read($invoice_id);
+
+      $this->assertTrue($invoice->isAction('rel_system'), 'action should have rel_system');
+      $this->assertEquals($status, $invoice->status, "status should match at invoice $invoice_id");
+      $this->assertEquals($payment_transaction_id, $invoice->payment_transaction_id, "payment_transaction_id should match at invoice $invoice_id");
+    }
+
   }
 
   /**

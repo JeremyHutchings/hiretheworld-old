@@ -109,6 +109,9 @@ class Ledger_TP extends Ledger
       return false;
     }
 
+    // update invoices
+    self::updateInvoices($pending);
+
     // return transaction ids, but any reversal of these transactions
     // should also unset the 'completed' flag from any pending
     // transactions in the list
@@ -124,6 +127,7 @@ class Ledger_TP extends Ledger
    * - pairs: raw transaction pairs data
    * - route: source user, source project id, target user, payment method => ...
    * - charges: user, payment method => amount
+   * - invoices: payment method => array(invoice ids)
    * target project id => balance
    */
   private static function pendingTransferRoutes($user_id = false, $project_id = false, $currency = null)
@@ -138,6 +142,7 @@ class Ledger_TP extends Ledger
     // multi-dimensional array of transaction routes and charges
     $xroute = array();
     $charges = array();
+    $invoices = array();
 
     $transaction_pairs = self::listTransactionPairs($transaction_ids);
     foreach ($transaction_pairs as $transaction_id => $transaction_pair)
@@ -216,12 +221,25 @@ class Ledger_TP extends Ledger
       }
 
       $charges[$source->user_id][$source->payment_method_id] += $source->debit;
+
+      // $invoices
+      if ((!empty($source->payment_method_id)) && (!empty($source->invoice_id)))
+      {
+        if (!isset($invoices[$source->payment_method_id]))
+        {
+          $invoices[$source->payment_method_id] = array();
+        }
+
+        $invoices[$source->payment_method_id][$source->invoice_id] = $source->invoice_id;
+      }
+
     }
 
     return (object)array(
       'pairs' => $transaction_pairs,
       'route' => $xroute,
-      'charges' => $charges
+      'charges' => $charges,
+      'invoices' => $invoices,
     );
   }
 
@@ -632,6 +650,18 @@ class Ledger_TP extends Ledger
         }
         self::pushTransactions($transaction_ids, $last_transaction_ids);
 
+        // make a list of payment method ids that were successfully
+        // processed, with the row id the payment method succeeded at
+
+        // make a list of invoice ids that were successfully processed
+        if (!property_exists($pending, 'succeeded'))
+        {
+          $pending->succeeded = array();
+        }
+
+        $payment_transaction_id = current($last_transaction_ids);
+        $pending->succeeded[$payment_method_id] = $payment_transaction_id;
+
         // $amount successfully charged
         $amount = 0;
       }
@@ -1034,6 +1064,51 @@ class Ledger_TP extends Ledger
     }
 
     return $transaction_ids;
+  }
+
+  /**
+   * update invoices
+   *
+   * Update invoices if the transaction succeeded with the completed
+   * status, and the ledger transaction id that the associated payment
+   * method succeeded at.
+   *
+   * @param object
+   * @return void
+   */
+  private static function updateInvoices($pending)
+  {
+    if (!property_exists($pending, 'succeeded'))
+    {
+      // no payment methods succeeded so we don't have to update any
+      // invoices
+      return;
+    }
+
+    $invoices = &$pending->invoices;
+    $succeeded = &$pending->succeeded;
+
+    $ci = &get_instance();
+    $invoice = $ci->load->model_temp('Invoice', true);
+
+    foreach ($succeeded as $payment_method_id => $payment_transaction_id)
+    {
+      if (isset($invoices[$payment_method_id]))
+      {
+        foreach ($invoices[$payment_method_id] as $invoice_id)
+        {
+          $invoice->read($invoice_id);
+          $invoice->setModified();
+          $invoice->action |= Invoice::$_ACTION['rel_system'];
+          $invoice->status = self::$_STATUS['completed'];
+          $invoice->payment_transaction_id = $payment_transaction_id;
+          $invoice->save();
+        }
+
+      }
+
+    }
+
   }
 
   /**
