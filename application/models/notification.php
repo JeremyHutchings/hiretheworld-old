@@ -309,70 +309,60 @@ class Notification extends BaseModel
       'parent'  => '1',
       'email' => 'emails/private-message',
       'link'  => 'messages',
-      'label' => 'Received Private Message',
-      'subject' => ''
+      'label' => 'Received Private Message'
     ),
     '2' => array(
       'parent'  => '10',
       'email' => 'emails/new-candidate',
-      'label' => 'New Candidate',
-      'subject' => ''
+      'label' => 'New Candidate'
     ),
     '3' => array(
       'parent'  => '2',
       'email' => 'emails/payment-method-added',
       'link'  => 'financials/payments',
-      'label' => 'Payment Method Added',
-      'subject' => ''
+      'label' => 'Payment Method Added'
     ),
     '4' => array(
       'parent'  => '2',
       'link'  => 'financials',
       'email' => 'emails/no-payment-method',
-      'label' => 'Payment Method Missing',
-      'subject' => ''
+      'label' => 'Payment Method Missing'
     ),
     '5' => array(
       'parent'  => '2',
       'email' => 'emails/payment-method-deleted',
       'link'  => 'financials/payments',
-      'label' => 'Payment Method Removed',
-      'subject' => ''
+      'label' => 'Payment Method Removed'
     ),
     '6' => array(
       'parent'  => '2',
       'email' => 'emails/payment-method-verified',
       'link'  => 'financials/payments',
-      'label' => 'Payment Method Verified',
-      'subject' => ''
+      'label' => 'Payment Method Verified'
     ),
     '7' => array(
       'parent'  => '2',
       'email' => 'emails/credit-sent',
       'link'  => 'financials',
       'label' => 'Credit Transfer Sent',
-      'subject' => ''
     ),
     '8' => array(
       'parent'  => '2',
       'email' => 'emails/credit-received',
       'link'  => 'financials',
-      'label' => 'Credit Transfer Received',
-      'subject' => ''
+      'label' => 'Credit Transfer Received'
     ),
     '9' => array(
       'parent'  => '2',
       'link'  => 'financials',
       'email' => 'emails/payment-received',
-      'label' => 'Payment Received',
-      'subject' => ''
+      'label' => 'Payment Received'
     ),
     '10' => array(
       'parent'  => '2',
       'email' => 'emails/withdrawal-saved',
       'link'  => 'financials/withdrawals',
-      'label' => 'Withdrawal Method Added',
-      'subject' => ''
+      'label' => 'Withdrawal Method Added'
     ),
     '11' => array(
       'parent'  => '2',

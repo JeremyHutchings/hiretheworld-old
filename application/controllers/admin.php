@@ -1789,11 +1789,13 @@ class Admin extends CI_Controller {
       if($post == 'email' && !empty($id))
       {
         $data['email_address'] = $this->input->post('email_address');
+        $this->load->model('simulationfunctions', 'SimulationFunctions', true);
+
         if($id == '1')
         {
-          $receiver = new BaseModel;
-          $sender = new BaseModel;
-          $message = new BaseModel;
+          $receiver = new SimulationFunctions;
+          $sender = new SimulationFunctions;
+          $message = new SimulationFunctions;
           $receiver->first_name = $this->input->post('fname');
           $sender->user_name = $this->input->post('uname');
           $message->subject = $this->input->post('subject');
@@ -1806,13 +1808,13 @@ class Admin extends CI_Controller {
         }
         elseif($id == '2')
         {
-          $user = new BaseModel;
+          $user = new SimulationFunctions;
           $user->first_name = $this->input->post('fname');
 
-          $candidate = new BaseModel;
-          $job = new BaseModel;
+          $candidate = new SimulationFunctions;
+          $job = new SimulationFunctions;
 
-          $candidate->display_name = function() { echo $this->input->post('uname'); };
+          $candidate->name = $this->input->post('uname');
 
           $job->title = $this->input->post('title');
           $job->id = $this->input->post('jid');
@@ -1821,6 +1823,90 @@ class Admin extends CI_Controller {
           $data['candidate'] = $candidate;
           $data['job'] = $job;
           $data['subject'] = 'New Candidate for "'.$job->title.'"';
+        }
+        elseif($id == '3')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $card = new SimulationFunctions;
+          $card->type = $this->input->post('ctype');
+          $card->identifier = $this->input->post('identifier');
+          $card->inprogress = $this->input->post('inprogress');
+
+          $data['user'] = $user;
+          $data['paymentMethod'] = $card;
+          $data['subject'] = 'Payment Method Added';
+        }
+        elseif($id == '4')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $data['user'] = $user;
+          $data['balance'] = $this->input->post('balance');
+          $data['subject'] = 'Please set up your payment method.';
+        }
+        elseif($id == '5')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $card = new SimulationFunctions;
+          $card->type = $this->input->post('ctype');
+          $card->identifier = $this->input->post('identifier');
+          $card->inprogress = $this->input->post('inprogress');
+
+          $data['user'] = $user;
+          $data['paymentMethod'] = $card;
+          $data['subject'] = 'Payment Method Removed';
+        }
+        elseif($id == '6')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $card = new SimulationFunctions;
+          $card->identifier = $this->input->post('identifier');
+
+          $data['user'] = $user;
+          $data['paymentMethod'] = $card;
+          $data['subject'] = 'Payment Method Verified';
+        }
+        elseif($id == '7')
+        {
+          // Not Implemented
+          $data['subject'] = 'Credit Transfer Sent';
+        }
+        elseif($id == '8')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $payment = new SimulationFunctions;
+          $payment->amount = $this->input->post('amount');
+          $payment->owner_name = $this->input->post('sdname');
+          $payment->provider_title = $this->input->post('ptitle');
+          $payment->provider_name = $this->input->post('pdname');
+
+          $data['user'] = $user;
+          $data['payment'] = $payment;
+          $data['subject'] = 'Credit Transfer Received';
+        }
+        elseif($id == '9')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $card = new SimulationFunctions;
+          $card->type = $this->input->post('ctype');
+          $card->identifier = $this->input->post('identifier');
+          $card->inprogress = $this->input->post('inprogress');
+
+          $data['user'] = $user;
+          $data['paymentMethod'] = $card;
+          $data['balance'] = $this->input->post('balance');
+          $data['subject'] = 'Payment Received. Thank you!';
         }
 
         $data['view'] = notification::$_NOTIFICATIONS[$id]['email'];
@@ -1847,3 +1933,4 @@ class Admin extends CI_Controller {
     }
   }
 }
+?>
