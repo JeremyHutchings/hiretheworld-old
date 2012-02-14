@@ -559,7 +559,9 @@ class HTW_User extends BaseModel
    *
    * @param mixed $params : Can be string or array
    *
-   * @return boolean
+   * Returns payment method object on success or false on failure.
+   *
+   * @return mixed object|boolean
    */
   public function addPaymentMethod($params, $amount = null)
   {
@@ -1161,6 +1163,10 @@ class HTW_User extends BaseModel
    */
   public function debits($start_date, $end_date, $funded = null, $include_withdrawal = true)
   {
+    // pre-process the date so that it's something we expect
+    $start_date = date('Y-m-d', strtotime($start_date));
+    $end_date = date('Y-m-d', strtotime($end_date));
+
     $start_date .= ' 00:00:00';
     $end_date .= ' 23:59:59';
     $index = '_debits_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;

@@ -789,5 +789,16 @@ abstract class BaseProject extends BaseModel
       $amount += $feature['price'];
     return $amount;
   }
+  
+  /** 
+   * See superclass definition
+   * In addition, clear all the fields 
+   * that start with _project_
+   */
+  public function clear()
+  {
+    parent::clear();
+    $this->_project_id = null; 
+  }
 
 }

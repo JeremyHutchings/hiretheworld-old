@@ -11,7 +11,6 @@
  * @subpackage Contract
  * @todo verification of documentation
  */
-
 // project model depends on the BaseProject model
 $CI = & get_instance();
 $CI->load->model_only('BaseProject');
@@ -776,10 +775,8 @@ class Assignment extends BaseProject
    */
   public function project_get_date()
   {
-    $date = empty($this->end_date)? $this->start_date : $this->end_date;
-    if(empty($date)) 
-      return $this->job()->project_get_date();
-    return $date;
+    $date = (empty($this->end_date)) ? $this->start_date : $this->end_date;
+    return (empty($date)) ? $this->job()->project_get_date() : $date;
   }
 
   /**
