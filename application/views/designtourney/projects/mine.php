@@ -36,9 +36,9 @@
         <? endif ?>
       </ul>
       <? if($user_type == 'client'): ?>
-        <a href="/designtourney/projects/new" class="action-tab">Start a Contest</a>
+        <a href="/designtourney/projects/new" class="action-tab right">Start a Contest</a>
       <? else: ?>
-        <a class="action-tab" href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" title="Browse Contests">Browse Contests</a>
+        <a class="action-tab right" href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" title="Browse Contests">Browse Contests</a>
       <? endif ?>
 
     </div>
@@ -68,7 +68,7 @@
           }
 
           else
-            $link = site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id );
+            $link = site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/'.$project->id );
         ?>
         <tr>
           <td class="span-7">
@@ -101,7 +101,7 @@
               <tr>
                 <td><?= money($project->combinedPrizeAmounts()) ?></td>
                 <td>
-                  <?= $project->numberOfEntries() ?>
+                  <?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?>
                 </td>
                 <td><?= ( !$project->published() ) ? '-' : format($project->start_date,'M j, Y') ?></td>
                 <td class = "last-child">
@@ -110,8 +110,8 @@
               </tr>
 
               <tr>
-                <td class = "action last-child" colspan = '3'> </td>
-                <td class = "action last-child">
+                <td class = "action-td last-child" colspan = '3'> </td>
+                <td class = "action-td last-child">
                 <?
                   $ret = '';
                   if($user_type == 'client')
@@ -147,7 +147,7 @@
                     }
                   }
                 ?>
-                <? if (!empty($ret)) : ?>
+                <? if( !empty($ret) ): ?>
                   <a class="action yellow tiny" href="<?= $link ?>"><?= $ret ?></a>
                 <? endif ?>
                 </td>

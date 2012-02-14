@@ -12,16 +12,16 @@ function updateView( data ) {
     $('.tax').html('Tax: ' + data.job.tax + '<br />');
   }
   if( data.user ) {
-    $('.existing-credits').html('Existing Credits: ' + data.user.existing_credits ); 
+    $('.existing-credits').html('Existing Credits: ' + data.user.existing_credits );
   }
 }
 
 // This function saves the job posting
 // if we are past the first step or
-// if there exists text for at least one required 
+// if there exists text for at least one required
 // field
 function saveJob( next_action, force_next_action ) {
-  var url = $('#base_url').val() + 'freelance/jobs/save';
+  var url = $('#job-form').attr('action');
   var save = false;
 
   if( $('input[name="step"]').val() > 1 )
@@ -40,9 +40,9 @@ function saveJob( next_action, force_next_action ) {
       dataType: 'json',
       success: function( data ){
         if( data.response === true ) {
-          updateView( data ); 
+          updateView( data );
           if( next_action != null )
-            eval( next_action ); 
+            eval( next_action );
         }
         else {
           if( force_next_action )
@@ -55,35 +55,51 @@ function saveJob( next_action, force_next_action ) {
     });
   }
   else if( force_next_action ) {
-    eval( next_action ); 
+    eval( next_action );
   }
 }
 
 function setRequired() {
   $('input.required, select.required, textarea.required').each(function() {
-    $(this).prev('label').append('<span style="color: red;"> *</span>');
+    if (!/\*/i.test($(this).siblings('label').children('span').text())) {
+      $(this).siblings('label').append('<span style="color: red;"> *</span>');
+    }
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   });
 }
 
 function unsetRequired() {
   $('input.required, select.required, textarea.required').each(function() {
-    $('span', $(this).prev('label')).remove();
+    $('span', $(this).siblings('label')).remove();
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
-  }); 
+  });
+}
+
+function fillCountryCode(oSel)
+{
+  var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
+  $.getJSON(url, function(country){
+  $('#country_code').val(country.country_code);
+  });
 }
 
 $(function() {
-  $('#job-form').validate({
+  $('form#job-form').validate({
     rules: {
+      budget_general: {
+        min: function(element) {
+          var job_type = $('#choose_job_type').val();
+          return (job_type == 'f') ? 10 : 5;
+        }
+      },
       user_name: {
-        remote: $('#base_url').val() + 'validate/username' 
+        remote: $('#base_url').val() + 'validate/username'
       },
       email: {
-        remote: $('#base_url').val() + 'validate/unique/email_address/current_user' 
+        remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
       },
       confirm_password: {
-        equalTo: $('input[name="password"]') 
+        equalTo: $('form#job-form input[name="password"]')
       },
       number: {
         minlength: 4,
@@ -111,7 +127,7 @@ $(function() {
         maxlength: 'This phone number is too long'
       },
       user_name: {
-        remote: 'This username already exists' 
+        remote: 'This username already exists'
       }
     },
     errorPlacement: function(error, element) {
@@ -150,11 +166,11 @@ $(function() {
   // setting up the smart dropdowns and skills autocomplete
   $('select[name="category_id"]').change(function(ev) {
     var category_id = $(this).val();
-    
+
     // If they pick Design ( category_id 25 ), then display the consider contest banner
     if( category_id == 25 )
     {
-      $('#consider-contest').show('fast'); 
+      $('#consider-contest').show('fast');
     }
     else
     {
@@ -215,6 +231,8 @@ $(function() {
     });
   });
 
+  $('select[name="category_id"]').change();
+
   // hiding advanced options and making it toggle on click
   $('#advanced_options_toggle').click(function(ev) {
     ev.preventDefault();
@@ -255,11 +273,11 @@ $(function() {
   $('input.dateISO').click(function() {
     $('#choose').attr('checked', true);
   });
-  
+
   // When the datepicker changes, set the date to the proper
   // hidden field
   $('input.dateISO#chosen_start_date').change(function(ev) {
-    $('input[name="estimated_start_date"]').val( $(this).val() ); 
+    $('input[name="estimated_start_date"]').val( $(this).val() );
   });
 
   // When we choose immediate for start date, then put (NULL)
@@ -273,18 +291,6 @@ $(function() {
     if( $(this).is(':checked') )
       $('input[name="estimated_start_date"]').val( $('#chosen_start_date').val() );
       $('input.dateISO#chosen_start_date').focus();
-  });
-
-  // selecting options under job types clicks on appropriate job type radio
-  $('div#job_types').find('input.price').click(function() {
-    $(this).parents('li.job_type').children('input[type="radio"]').click().change();
-    $('.price').not($(this)).val('');
-  });
-
-  // selecting options under job types clicks on appropriate job type radio
-  $('div#job_types').find('select').click(function() {
-    $(this).parents('li.job_type').children('input[type="radio"]').click().change();
-    $('.price').not('#hourly_budget').val('');
   });
 
   // checking search engine box autoselects public radio button
@@ -302,9 +308,9 @@ $(function() {
   // setting up the page by clicking on "checked" radioboxes and initiating a dummy category dropdown change
   $('select[name="category_id"]').change();
   $('input[type="radio"]:checked').click();
-  
+
   // event handler for the price breakdown link
-  $('#price-breakdown-link').click(function(ev) { 
+  $('#price-breakdown-link').click(function(ev) {
     ev.preventDefault();
   });
 
@@ -328,22 +334,55 @@ $(function() {
 
 
   // Every time something inside the job form changes, save the changes
-  // unless there is a nosave class on the field 
+  // unless there is a nosave class on the field
   $('input:not(.nosave), textarea:not(.nosave), select:not(.nosave)', '#job-form').change(function(ev) {
-    saveJob(); 
+    saveJob();
   });
 
-  // insert the budget into the hidden field 
-  $('.price').change(function(ev) {
+  // insert the budget into the hidden field
+  $('input.price').change(function(ev) {
     $('input[name="budget"]').val( $(this).val() );
   });
 
   // Adding validation for budget fields
   // When the radio button is checked
-  $('input[type="radio"][name="type"]').change(function(ev) {
-    $('.price, .job_type select').removeClass('required notok ').qtip('destroy').prev('label').removeClass('notok');
-    $('.price, .job_type select', $(this).parent()).addClass('required ');
+  $('select[id="choose_job_type"]').change(function(ev) {
+    var element = $('ul.job_type');
+        $('div.price').show();
+    switch ($(this).val()) {
+      case 'h':
+        element = $('div.hourly');
+        list_element = $('li.hourly');
+        pricing_text = 'rate per hour?';
+        break;
+      case 'f':
+        element = $('div.fixed');
+        list_element = $('li.fixed');
+        pricing_text = 'total budget?';
+        break;
+      case 'p':
+        element = $('div.per_unit');
+        list_element = $('li.per_unit');
+        pricing_text = 'per-unit price?';
+        break;
+      default:
+        $('div.price').hide();
+        list_element = $('li.job_type');
+        pricing_text = 'money?';
+        break;
+    }
+    $('.job_type select').removeClass('required').qtip('destroy');
+    $('div.job_type').hide();
+    element.find('select.job_type').addClass('required');
+    $('label[for="budget"]').html("What is your " + pricing_text);
+
+    $('li.job_type').children('label').addClass('hint');
+    list_element.children('label').removeClass('hint');
+    element.show();
   });
+
+  $('select[id="choose_job_type"]').change();
+
   $('input[type="radio"][name="now_or_later"]').change(function(ev) {
     if ($(this).val() == 1)
       $('input#chosen_start_date').removeClass('required notok').qtip('destroy').prev('label').removeClass('notok');
@@ -379,13 +418,13 @@ $(function() {
     var next_url = $(this).attr('href');
     $('input[name="budget_type_id"]').val( $(this).attr('id') );
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    saveJob( 'window.location.href = "'+next_url+'";' ); 
+    saveJob( 'window.location.href = "'+next_url+'";' );
   });
 
 
   //event handler for post My Job button
   // This function will register the user
-  // and then post the job ( if payment is zero 
+  // and then post the job ( if payment is zero
   // or payment is successfully processed )
   $('#account-info .confirm').click( function(ev) {
     ev.preventDefault();
@@ -416,9 +455,9 @@ $(function() {
             // Create the payment form and submit it
             for( i = 0; i < payment_collection.length; i++ ) {
               new_element = $( payment_collection[i] ).clone( true );
-              payment_form.append( new_element ); 
+              payment_form.append( new_element );
             }
-            // Add the selected values to the country and province for the payment 
+            // Add the selected values to the country and province for the payment
             $('select[name="countryCode"]', payment_form).val ( $('select[name="countryCode"]', '#account-info').val() );
             $('select[name="provinceCode"]', payment_form).val ( $('select[name="provinceCode"]', '#account-info').val() );
             $('select[name="expMonth"]', payment_form).val ( $('select[name="expMonth"]', '#account-info').val() );
@@ -430,7 +469,7 @@ $(function() {
       });
     }
     else {
-      $.modal.close(); 
+      $.modal.close();
     }
   });
 
@@ -456,14 +495,14 @@ $(function() {
         var label = '<label for="state">State / Province</label>';
         var input = $('<input type="text" name="state" class="account-info" />');
         // If the country is not CA or US, then we need to add a provinceCode
-        // With the value of -- for beanstream 
+        // With the value of -- for beanstream
         var provinceCode = $('<input type="hidden" name="provinceCode" value="--" class="cc-info" />');
         $('#province').append(label);
         $('#province').append(input);
         $('#province').append(provinceCode);
       }
       $('#province').show();
-    });  
+    });
   });
 
   // Building the phone number from the
@@ -501,19 +540,24 @@ $(function() {
     saveJob();
     $.fallr('show', { content: content } );
   });
-  
-  $('.help').qtip({
-    content: $('.help').next('.help-content').html(),
-    style: {
-      classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
-    },
-    position: {
-      my: 'left center',
-      at: 'right center'
-    },
-    show: 'mouseover',
-    hide: 'mouseout'
+
+  // Display help tooltips on hover for controls that have the .help class
+  // Fetch tooltip content from the next element with a .help-content class
+  $('.help').each(function(index){
+    $(this).qtip({
+      content: $(this).next('.help-content').html(),
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'left center',
+        at: 'right center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
   });
+
   // This is only to set up validation on budget fields
   $('input[type="radio"][name="type"]:checked').change();
 
@@ -536,7 +580,11 @@ $(function() {
       delay: 100
     }
   });
-  
+
+  $('#countryCode').change(function(ev) {
+    ev.preventDefault();
+    fillCountryCode($('#countryCode').val());
+  });
 
   // Click handler for closing the consider design contest box
   $('#consider-contest #close').click(function(ev) {

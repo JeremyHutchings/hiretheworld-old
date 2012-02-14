@@ -5,19 +5,25 @@
  * This class manages the table of uploaded files (attachments).
  *
  * @package HTW
- * @todo verification of documentation
  */
 class File extends BaseModel
 {
   // db attributes;
-  var $id;
-  var $project_id;
-  var $name;
-  var $hashed_name;
-  var $type;
-  var $date;
-  var $deleted;
-  var $source_id;
+  public $id;
+  public $project_id;
+  public $name;
+  public $hashed_name;
+  public $type;
+  public $date;
+  public $deleted;
+  public $source_id;
+  public $in_bucket;
+  public $temp_path;
+  public $owner_id;
+  public $mime_type;
+
+  static $_SIZE_LIMIT = 51200; // 50 MB
+  static $_UPLOAD_PATH = './application/tmp/';
 
   // Any NON-DB Attribute MUST start with _
   static $_TYPES = array(
@@ -31,7 +37,8 @@ class File extends BaseModel
       'id'=>2,
       'purpose'=>'vt_contest_brief_logo',
       'code'=>'vcbl',
-      'bucket'=>'vt-contests-logos'
+      'bucket'=>'vt-contests-logos',
+      'convert'=>true
     ),
     array(
       'id'=>3,
@@ -68,7 +75,7 @@ class File extends BaseModel
       'purpose'=>'messages_files',
       'code'=>'mf',
       'bucket'=>'messages-files'
-    ),      
+    ),
     array(
       'id'=>9,
       'purpose'=>'comment_files',
@@ -85,7 +92,9 @@ class File extends BaseModel
       'id'=>11,
       'purpose'=>'portfolio_files',
       'code'=>'pf',
-      'bucket'=>'porfolio-images'
+      'bucket'=>'portfolio-images',
+      'thumb_bucket'=>'portfolio-images/thumbs',
+      'convert'=>true
     ),
     array(
       'id'=>12,
@@ -99,9 +108,14 @@ class File extends BaseModel
     array(
       'id'=>1,
       'contest_type'=>2,
-      'name'=>'certified-freelancer.jpg',
-      'type'=>3
+      'name'=>'htw_logo.ai',
+      'type'=>3,
+      'in_bucket'=>true
     )
+  );
+
+  static $_LOG_TYPES = array(
+    'wrapup_files_uploaded' => 220,   //Wrapup files have been uploaded. Project id and entry id in message text
   );
 
   var $_table;
@@ -111,19 +125,32 @@ class File extends BaseModel
     $this->_table = 'files';
   }
 
-  /**
-   * call parent::populate
-   *
-   * @param object|array $input
-   */
-
   public function link()
   {
     $ci = & get_instance();
     $ci->load->helper('s3_auth');
-    if ( $this->hashed_name )
-      return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$this->hashed_name);
-    return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$this->name);
+
+    if( $this->hashed_name ) $name = $this->hashed_name;
+    else $name = $this->name;
+
+    if( $this->in_bucket )
+      return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$name);
+    else
+      return site_url('/application/tmp/').$name;
+  }
+
+  public function thumb()
+  {
+    $ci = & get_instance();
+    $ci->load->helper('s3_auth');
+
+    if( $this->hashed_name ) $name = $this->hashed_name;
+    else $name = $this->name;
+
+    if( $this->in_bucket )
+      return get_link(config_item('container_bucket'), $this->type()->thumb_bucket.'/'.$name);
+    else
+      return site_url('/application/tmp/thumb_').$name;
   }
 
   /**
@@ -138,60 +165,183 @@ class File extends BaseModel
     foreach( self::$_TYPES as $type)
     {
       $type = (object)$type;
-      if ( $param== $type->id or $param == $type->code or $param == $type->purpose )
+      if ( $param == $type->id or $param == $type->code or $param == $type->purpose )
         return $type;
     }
     return false;
   }
 
-  public function save( $file_data = null, $authenticated = true )
+  /**
+   * uploads the file passed along with the form data
+   */
+  public function upload($field, $source, $purpose, $allowedTypes = '*', $autoRelease = true)
   {
-    if( isset($file_data) )
+    $this->clear();
+
+    $config = array(
+      'upload_path'   => self::$_UPLOAD_PATH,
+      'max_size'      => self::$_SIZE_LIMIT,
+      'encrypt_name'  => true,
+      'allowed_types' => $allowedTypes
+    );
+
+    $ci = &get_instance();
+    $ci->load->library('upload', $config);
+    $ci->load->helper('file');
+
+    if( !$ci->upload->do_upload($field) )
     {
+      $response = array(
+        'success' => false,
+        'error'   => 'file-upload',
+        'file'    => null,
+        'message' => $ci->upload->display_errors()
+      );
+    }
+    else
+    {
+      $file_data = $this->upload->data();
+
+      if( is_object($source) ) $sourceId = $source->getPK();
+      else $sourceId = $source;
+
+      // Sometimes we need a temporary file to stay on the HTW server
+      // a bit longer so that the application could perform an extra operation on it
+      // (i.e. create a thumbnail). Since files are being uploaded to S3 asynchronously
+      // we cannot guarantee that the file will stay in the temporary folder for a certain
+      // time unless we explicitly tell it to stay: in_bucket = 2
+      // If we do that, we must release the file after we done with it by using 'release()' method.
+      if( $autoRelease ) $this->in_bucket = 0;
+      else $this->in_bucket = 2;
+
+      $this->type = $this->type($purpose)->id;
+      $this->source_id = $sourceId;
+      $this->owner_id = $this->auth_user->id;
+      $this->date = date('Y-m-d H:i:s');
       $this->name = $file_data['orig_name'];
       $this->hashed_name = $file_data['file_name'];
-
-      $ci = &get_instance();
-      $ci->load->library('s3');
-
-      $ci->load->helper('file');
-      $permission = $authenticated ? 'authenticated-read' : 'public-read';
-
-      // increase the memory limit by (n) times the file upload size
-      // - n > 1: currently 3 because memory is not handled very
-      //   efficiently
-      $file_size = filesize($file_data['full_path']);
-      $memory_limit = ini_get('memory_limit');
-      if (preg_match('/(\d+)M/u', $memory_limit, $matches))
+      $this->temp_path = $file_data['full_path'];
+      $this->mime_type = get_mime_by_info( $this->temp_path );
+      if( $this->mime_type === false )
+        unset( $this->mime_type );
+      
+      // IF we're dealing with an image that's not a png, 
+      // and the type wants us to convert it, then convert it to png
+      if( $this->isImage() and !empty( $this->type()->convert ) and $this->type()->convert === true and $this->hashed_name !== $file_data['raw_name'].'.png' )
       {
-        $memory_limit = $matches[1] * 1024 * 1024;
+        convert_to_png($file_data['full_path']);
+        $this->temp_path = $file_data['file_path'].$file_data['raw_name'].'.png';
+        $this->hashed_name = $file_data['raw_name'].'.png';
       }
+      $this->save();
 
-      $old_memory_limit = $memory_limit;
-      $memory_limit += ($file_size * 3);
-      ini_set('memory_limit', $memory_limit);
+      // @todo: remove when two-step-file-upload goes live
+      if( $autoRelease ) $this->saveToS3();
 
-      // buffer file in memory to pass into the s3 library
-      $contents = file_get_contents($file_data['full_path']);
-      $file_type = get_mime_by_extension($file_data['full_path']);
-      if ($ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $permission, $file_type, null, true))
-      {
-        // restore old memory limit to make sure we don't leak
-        ini_set('memory_limit', $old_memory_limit);
-
-        unlink($file_data['full_path']);
-        $this->date = date('Y-m-d H:i:s');
-        return parent::save();
-      }
-
-      // restore old memory limit to make sure we don't leak
-      ini_set('memory_limit', $old_memory_limit);
+      $response = array(
+        'success' => true,
+        'file'    => array(
+          'link'    => $this->link(),
+          'id'      => $this->id,
+          'name'    => $this->name
+        )
+      );
     }
-    elseif ( $this->exists() )
+
+    return $response;
+  }
+
+  /**
+   * uploads the file passed along with the form data
+   */
+  public static function bulkUpload($field, $source, $purpose, $allowedTypes = '*')
+  {
+      $file_array = $_FILES[$field];
+      $response_list = array(
+        'success' => array(),
+        'file'    => array(
+          'link'    => array(),
+          'id'      => array(),
+          'name'    => array()
+        )
+      );
+      for ($i = 0; $i < count($file_array['tmp_name']); $i++)
+         {
+            // Give it a name not likely to already exist!
+            $pseudo_field_name = '_psuedo_'. $field .'_'. $i;
+            // Mimick the file
+            $_FILES[$pseudo_field_name] = array(
+               'name' => $file_array['name'][$i],
+               'size' => $file_array['size'][$i],
+               'type' => $file_array['type'][$i],
+               'tmp_name' => $file_array['tmp_name'][$i],
+               'error' => $file_array['error'][$i]
+            );
+            $ci = & get_instance();
+            $ci->load->model('file');
+
+            $response = $ci->file->upload($pseudo_field_name, $source, $purpose, $allowedTypes);
+            $response_list['success'][] = $response['success'];
+            $response_list['file']['link'][] = $response['file']['link'];
+            $response_list['file']['id'][] = $response['file']['id'];
+            $response_list['file']['name'][] = $response['file']['name'];
+
+         }
+         return $response_list;
+  }
+
+  /**
+   * releases the file maknig it available for the S3 sending process
+   */
+  public function release()
+  {
+    $this->in_bucket = 0;
+    $this->save();
+    $this->saveToS3();
+  }
+
+  /**
+   * saves the file to S3
+   */
+  public function saveToS3( $authenticated = true )
+  {
+    $ret = false;
+    $ci = &get_instance();
+    $ci->load->library('s3');
+    $ci->load->helper('file');
+
+    $permission = $authenticated ? 'authenticated-read' : 'public-read';
+
+    // increase the memory limit by (n) times the file upload size
+    // - n > 1: currently 3 because memory is not handled very
+    //   efficiently
+    $file_size = filesize($this->temp_path);
+    $memory_limit = ini_get('memory_limit');
+    if( preg_match('/(\d+)M/u', $memory_limit, $matches) )
     {
-      return parent::save();
+      $memory_limit = $matches[1] * 1024 * 1024;
     }
-    return false;
+
+    $old_memory_limit = $memory_limit;
+    $memory_limit += ($file_size * 3);
+    ini_set('memory_limit', $memory_limit);
+
+    // buffer file in memory to pass into the s3 library
+    $contents = file_get_contents($this->temp_path);
+    $file_type = get_mime_by_info($this->temp_path);
+    $ret = $ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $permission, $file_type, null, true);
+
+    if( $ret )
+    {
+      unlink($this->temp_path);
+      $this->in_bucket = 1;
+      $ret = $this->save();
+    }
+
+    // restore old memory limit to make sure we don't leak
+    ini_set('memory_limit', $old_memory_limit);
+
+    return $ret;
   }
 
   public function source()
@@ -204,23 +354,28 @@ class File extends BaseModel
     }
   }
 
+  public function ownedBy($user)
+  {
+    if( is_object($user) ) $user_id = $user->id;
+    else $user_id = $user;
+
+    return ( $user_id == $this->owner_id );
+  }
+
   public function delete($deleteFromS3 = false)
   {
+    // We can not delete a non-existing record
+    if( !$this->exists() ) return false;
+
     $this->deleted = 1;
-    
-    if ( $deleteFromS3 == true ) {
+
+    if ( $deleteFromS3 == true )
+    {
       $ci = &get_instance();
       $ci->load->library('s3');
-      if( $this->s3->deleteObject($this->hashed_name, $this->type()->bucket) )
-      {
-        return $this->save();
-      }
+      $ci->s3->deleteObject($this->hashed_name, $this->type()->bucket);
     }
-    else 
-    {
-      return $this->save();
-    }
-    // Tried to delete from s3, failed. Save as deleted anyway.
+
     return $this->save();
   }
 
@@ -242,5 +397,159 @@ class File extends BaseModel
   public function belongsTo( $contest )
   {
     return $this->db->where( 'project_id', $contest->id )->where( 'id', $this->id )->get('files')->num_rows() == 1;
+  }
+
+  public function createThumb()
+  {
+    $CI = &get_instance();
+    $CI->load->helper('file');
+    $CI->load->library('s3');
+
+    if( $this->in_bucket == 1 )
+    {
+      $content = $CI->s3->getObject($this->hashed_name, $this->type()->bucket);
+      $location = self::$_UPLOAD_PATH.$this->hashed_name;
+      file_put_contents($location, $content);
+    }
+    else
+      $location = self::$_UPLOAD_PATH.$this->hashed_name;
+
+    $thumb = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
+    // Resizes image to 190px max on height or width while maintaining aspect ratio
+    unset($config);
+    $config['image_library'] = 'gd2';
+    $config['quality'] = 100;
+    $config['source_image'] = $location;
+    $config['maintain_ratio'] = true;
+    $config['new_image'] = $thumb;
+    $config['width'] = 190;
+    $config['height'] = 190;
+    if( create_thumb($config, $this->hashed_name, $this->type()->thumb_bucket) )
+    {
+      unlink($thumb);
+      if( $this->in_bucket == 1 )
+        unlink( $location );
+      return true;
+    }
+    if( $this->in_bucket == 1 )
+      unlink( $location );
+    return false;
+    // @todo: create a small thumbnail for sidebar portfolio section
+  }
+
+  /**
+  * returns true if the mime_type of this file is image
+  *
+  */
+  public function isImage()
+  {
+    return ( strstr( $this->mime_type, 'image' ) !== false  );
+  }
+  /**
+   * returns a CSS icon class associated with this file's type
+   */
+  public function iconClass()
+  {
+    $extension = strtolower(substr(strrchr($this->name, '.'), 1));
+
+    switch( strtolower(trim($extension)) )
+    {
+      case 'xls':
+      case 'xlsx':
+        return 'icon-file-excel';
+      case 'doc':
+      case 'docx':
+        return 'icon-file-word';
+      case 'ai':
+        return 'icon-file-illustrator';
+      case 'psd':
+        return 'icon-file-photoshop';
+      case 'pdf':
+        return 'icon-file-pdf';
+      case 'txt':
+      case 'rtf':
+        return 'icon-file-text';
+      case 'zip':
+        return 'icon-file-zip';
+      case 'rar':
+        return 'icon-file-rar';
+      case 'mp3':
+        return 'icon-file-mp3';
+      default:
+        return 'icon-file-generic';
+    }
+  }
+
+  /**
+  * returns the icon image for the file's mime type
+  *
+  */
+  public function iconImage()
+  {
+    if( strstr( $this->mime_type, 'postscript') !== false )
+    if(strstr( $this->link(), '.ai' ) !== false)
+    return 'ai.png';
+    else
+    return 'eps.png';
+    elseif( strstr( $this->mime_type, 'photoshop' ) !== false )
+      return 'psd.png';
+    elseif( strstr( $this->mime_type, 'pdf' ) !== false )
+      return 'pdf.png';
+    elseif( strstr( $this->mime_type, 'dxf' ) !== false)
+      return 'dxf.png';
+    elseif( strstr( $this->mime_type, 'dwg' ) !== false)
+      return 'dwg.png';
+    elseif( strstr( $this->mime_type, 'tga' ) !== false )
+      return 'tga.png';
+    elseif( strstr( $this->mime_type, 'bmp' ) !== false )
+      return 'bmp.png';
+    elseif( strstr( $this->mime_type, 'tiff' ) !== false )
+      return 'tiff.png';
+    elseif( strstr( $this->mime_type, 'rtf' ) !== false )
+      return 'rtf.png';
+    elseif( strstr( $this->mime_type, 'css' ) !== false )
+      return 'css.png';
+    elseif( strstr( $this->mime_type, 'text' ) !== false )
+      return 'txt.png';
+    elseif( strstr( $this->mime_type, 'xml' ) !== false )
+      return 'xml.png';
+    elseif( strstr( $this->mime_type, 'java' ) !== false )
+      return 'java.png';
+    elseif( strstr( $this->mime_type, 'zip' ) !== false )
+      return 'zip.png';
+    elseif( strstr( $this->mime_type, 'tgz' ) !== false )
+      return 'tgz.png';
+    elseif( strstr( $this->mime_type, 'apple-diskimage' ) !== false )
+      return 'dmg.png';
+    elseif( strstr( $this->mime_type, 'x-rar-compressed' ) !== false )
+      return 'rar.png';
+    elseif( strstr( $this->mime_type, 'mp3' ) !== false )
+      return 'mp3.png';
+    elseif( strstr( $this->mime_type, 'mp4' ) !== false )
+      return 'mp4.png';
+    elseif( strstr( $this->mime_type, 'mpeg' ) !== false )
+      return 'mpg.png';
+    elseif( strstr( $this->mime_type, 'avi' ) !== false )
+      return 'avi.png';
+    elseif( strstr( $this->mime_type, 'flv' ) !== false )
+      return 'flv.png';
+     elseif( strstr( $this->mime_type, 'wav' ) !== false )
+      return 'wav.png';
+    elseif( strstr( $this->mime_type, 'aac' ) !== false )
+      return 'aac.png';
+    elseif( strstr( $this->mime_type, 'aiff' ) !== false )
+      return 'aiff.png';
+    elseif( strstr( $this->mime_type, 'msword' ) !== false or strstr( $this->mime_type, 'wordprocessingml.document') !== false )
+      return 'doc.png';
+    elseif( strstr( $this->mime_type, 'spreadsheetml.sheet' ) !== false or strstr( $this->mime_type, 'excel' ) !== false ) {
+      if(strstr( $this->link(), '.xlsx' ) !== false)
+        return 'xlsx.png';
+      else
+        return 'xls.png';
+    }
+    elseif( strstr( $this->mime_type, 'powerpoint' ) !== false )
+      return 'ppt.png';
+    else
+      return '_blank.png';
   }
 }

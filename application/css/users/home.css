@@ -15,10 +15,6 @@
   bottom: 0;
   right: 0;
 }
-#dashboard .portalFoot {
-  padding: 10px 25px 10px 15px;
-  height: inherit;
-}
 #dashboard .divider {
   padding: 0 10px;
   color: black;
@@ -31,13 +27,28 @@
 #dashboard ul {
   list-style-type: none;
 }
-
+#dashboard h3 {
+  font-weight: normal;
+}
+#dashboard .frame.choose-role {
+  float: left;
+  display: block;
+  width: 250px;
+  margin-right: 20px;
+}
+#dashboard .frame.choose-role .action {
+  width: 150px;
+  font-size: 140%;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
 
 .contract {
   display: block;
   padding-left: 30px;
   clear: both;
   margin: 0px;
+  margin-bottom: 20px;
   font-size: 0.9em;
   padding-bottom: 2px;
   height: 41px;
@@ -49,6 +60,10 @@
   padding-right: 30px;
 }
 
+.contract-title .username {
+  font-weight: bold;
+}
+
 .contract a {
   text-decoration: none;
   font-size: 1em;
@@ -58,9 +73,14 @@
   text-decoration: underline;
 }
 
-.contract .approval_badge {
+.contract .badge {
   position: absolute;
   left: 27px;
   top: 23px;
-  z-index: 999;
+  z-index: 998;
+}
+
+.contract .action-container {
+  height: 20px;
+  margin-top: 2px;
 }

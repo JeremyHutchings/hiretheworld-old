@@ -8,18 +8,18 @@
  */
 class Ajax extends CI_Controller {
 
-	function __construct()
-	{
-		parent::__construct();	
+  function __construct()
+  {
+    parent::__construct();
     $this->config->setSite('hiretheworld');
-	}
-  
+  }
+
   function withdrawalFee($type = null)
   {
     if( isset($type) )
     {
       $this->load->model('withdrawal', 'withdrawal', true);
-      $data['data'] = $this->withdrawal->fee($type); 
+      $data['data'] = $this->withdrawal->fee($type);
     }
     else
       $data['data'] = json_encode(false);
@@ -58,18 +58,18 @@ class Ajax extends CI_Controller {
   {
     $this->load->model('entry', 'entry', true);
     $this->load->helper('s3_auth');
-		if( $ajax )
+    if( $ajax )
     {
-			$container = $this->config->item('container_bucket');
+      $container = $this->config->item('container_bucket');
       $entries = $this->entry->featured($start, $end);
       $featured_entries = array();
       foreach($entries as $entry)
       {
         $this->entry = $this->entry->load($entry);
         $bucket = $this->entry->project()->thumbsBucket();
-				$rel = get_link($container, $bucket.'/'.$this->entry->name());
-        $featured_entry = new stdClass(); 
-        $featured_entry->link = HTW.'designtourney/project/'.url_title($this->entry->project()->name).'/entries/'.$this->entry->project()->id;
+        $rel = get_link($container, $bucket.'/'.$this->entry->name());
+        $featured_entry = new stdClass();
+        $featured_entry->link = HTW.'designtourney/project/'.url_title($this->entry->project()->name).'/'.$this->entry->project()->id;
         $featured_entry->image = $rel;
         $featured_entry->num_entries = $this->entry->project()->numberOfEntries();
         $featured_entry->project_name = $this->entry->project()->name;
@@ -78,21 +78,21 @@ class Ajax extends CI_Controller {
       $data['data'] = json_encode($featured_entries);
       $this->load->view('ajax-response', $data);
     }
-	}
+  }
   function mailChimpSubscribe()
   {
     $this->load->library('MCAPI');
     $listID = htw_user::$_MAILING_LIST_ID['htw'];
     $email_address = $this->input->post('MERGE0');
-    
+
     $this->mcapi->listSubscribe( $listID, $email_address, array( 'SOURCELOC' => $this->input->post('SOURCELOC') ), true);
-    
+
     if ( $this->mcapi->errorCode )
       $data['response'] = false;
      else
       $data['response'] = true;
      $data['data'] = json_encode($data);
-     
+
      $this->output->set_header('Access-Control-Allow-Origin: *');
      $this->output->set_header('Access-Control-Allow-Methods: POST');
      $this->output->set_header('Access-Control-Allow-Headers: X-Requested-With');
@@ -106,12 +106,15 @@ class Ajax extends CI_Controller {
     {
       $this->load->library('form_validation');
 
-      $email = $this->input->post('email');
+      if( $this->input->post('email') )
+        $email = $this->input->post('email');
+      else
+        $email = $this->input->post('email_address');
       if( $this->form_validation->email( $email ) )
       {
         if( $this->db->where( "email_address = '".$email."'" )->from('users')->get()->num_rows() == 0 )
         {
-          $this->auth_user->email_address = $this->input->post('email');
+          $this->auth_user->email_address = $email;
           if( $this->input->post('organization_name') )
             $this->auth_user->company_name = $this->input->post('organization_name');
 
@@ -121,10 +124,10 @@ class Ajax extends CI_Controller {
           $data['message'] = 'This email address is in use. If you own this address, please <a href="'.site_url('users/login/').'"><strong>log in</strong></a> to continue';
       }
       else
-        $data['message'] = 'Invalid email address. Make sure the spelling is correct'; 
+        $data['message'] = 'Invalid email address. Make sure the spelling is correct';
     }
 
-    // If the user has not completed his contact information, 
+    // If the user has not completed his contact information,
     // but they've submitted a credit card, let's get that info
     // from their credit card and fill the database with it
     if( $this->auth_user->loggedIn() )
@@ -146,7 +149,7 @@ class Ajax extends CI_Controller {
           if( $this->input->post('state') )
             $this->auth_user->address()->state = $this->input->post('state');
           elseif( $this->input->post('provinceCode') )
-            $this->auth_user->address()->state = $this->input->post('provinceCode'); 
+            $this->auth_user->address()->state = $this->input->post('provinceCode');
         }
         $this->auth_user->save();
         if( !$this->auth_user->address()->country()->exists() )
@@ -155,7 +158,7 @@ class Ajax extends CI_Controller {
         $this->auth_user->address()->user_id = $this->auth_user->id;
         if( $this->country->exists() )
           $this->auth_user->address()->save();
-      } 
+      }
       elseif( !$this->auth_user->hasCompleted('company') and $source == 'paypal' )
       {
         $this->load->model('country');
@@ -171,7 +174,7 @@ class Ajax extends CI_Controller {
           $this->auth_user->address()->save();
       }
     }
-    
+
     $data['response'] = $this->auth_user->exists();
     $data['data'] = json_encode( $data );
     $this->load->view('ajax-response', $data);
@@ -185,7 +188,7 @@ class Ajax extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $balance_credit = $this->auth_user->balance(null, true, true);
-      if ( $balance_credit <= 0 ) 
+      if ( $balance_credit <= 0 )
         $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
     }
     else
@@ -195,7 +198,7 @@ class Ajax extends CI_Controller {
       $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
-    $this->paypal_lib->add_field('return', HTW.'designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+    $this->paypal_lib->add_field('return', HTW.'designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
     $this->paypal_lib->add_field('cancel_return', HTW.'designtourney/projects/new/'.$this->project->id);
     $this->paypal_lib->add_field('notify_url', HTW.'designtourney/projects/pay/'.$this->project->id.'/paypal/publish'); // <-- IPN url
 
@@ -208,36 +211,18 @@ class Ajax extends CI_Controller {
     $this->paypal_lib->add_field('nonote', '1');
 
     $data['response'] = true;
-    $data['paypal_form'] = $this->paypal_lib->paypal_form(); 
+    $data['paypal_form'] = $this->paypal_lib->paypal_form();
     $data['data'] = json_encode( $data );
     $this->load->view('ajax-response', $data);
 
   }
 
-  public function confirmEmail()
+  public function form()
   {
     $this->load->helper('form');
-    $this->load->view('users/confirm-email');
-  }
-
-  public function completeContact()
-  {
-    $this->load->model('country', 'country', 'true');
-    $countries = $this->country->all('object', array('name'=>'ASC'));
-    $temp[''] = 'Select One';
-
-    foreach($countries as $country)
-      $temp[$country->id] = $country->name;
-
-    $data['countries'] = $temp;
-    $this->load->helper('form');
-    if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
-    {
-      $this->load->model('province', 'province', true);
-      $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
-      $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
-    }
-    $this->load->view('users/complete-contact', $data);
+    $formName = $this->input->get('form_name');
+    if( empty($formName) ) $formName = $this->input->post('form_name');
+    $this->load->view($formName);
   }
 
   // Remove the file from the files table
@@ -254,5 +239,15 @@ class Ajax extends CI_Controller {
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
   }
-}	
+
+  // Returns the country code for a country and feeds it to javascript
+  public function countryCode($code)
+  {
+    $this->load->model('country');
+    $this->country->readByCode($code);
+    $this->country->country_code = preg_replace( "/\D/", "", $this->country->country_code );
+    $data['data'] = json_encode($this->country);
+    $this->load->view('ajax-response', $data);
+  }
+}
 ?>

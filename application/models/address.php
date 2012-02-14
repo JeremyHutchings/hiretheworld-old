@@ -26,8 +26,10 @@ class Address extends BaseModel
   var $country_id;
   /** @var string */
   var $phone_number;
-  /** @var string */
+  /** @var date */
   var $date;
+  /** @var date */
+  var $change_date;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -61,7 +63,7 @@ class Address extends BaseModel
     {
       if( is_null($date) ) $date = date('Y-m-d H:i:s');
 
-      $res = $this->db->where( array('user_id'=>$userId, 'date <='=>$date) )->order_by('date', 'desc')->limit(1)->get('addresses');//
+      $res = $this->db->where( array('user_id'=>$userId, 'date <='=>$date) )->order_by('change_date', 'desc')->limit(1)->get('addresses');//
       if ($res->num_rows()>0)
       {
         $this->load($res->row());
@@ -71,6 +73,16 @@ class Address extends BaseModel
 
     $this->clear();
     return false;
+  }
+
+  /**
+   * returns an instance of the user model object for the address owner
+   *
+   * @return object
+   */
+  public function user()
+  {
+    return $this->getRelatedModel('htw_user', 'user_id');
   }
 
   /**
@@ -157,6 +169,9 @@ class Address extends BaseModel
   {
     if ($this->validate())
     {
+      // Remember the date this record was updated
+      $this->change_date = date('Y-m-d H:i:s');
+
       if($this->exists())
       {
         return $this->update();
@@ -169,20 +184,22 @@ class Address extends BaseModel
           $active_address = $active_address->row();
           if (($this->country_id != $active_address->country_id) || ($this->state != $active_address->state))
           {
-            $this->create();
+            $this->date = date('Y-m-d H:i:s');
+            return $this->create();
           }
           else
           {
             $this->id = $active_address->id;
-            $this->update();
+            return $this->update();
           }
         }
         else
         {
-          $this->create();
+          return $this->create();
         }
       }
     }
+    return false;
   }
 
   /**
@@ -192,7 +209,7 @@ class Address extends BaseModel
    */
   protected function create()
   {
-    $this->date = (empty($this->date)) ? date('Y-m-d H:i:s') : $this->date;
+    $this->date = (empty($this->date)) ? $this->user()->registration_date : $this->date;
     return parent::create();
   }
 

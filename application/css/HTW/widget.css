@@ -11,7 +11,7 @@
   /*border: 1px solid #e5e6e6;*/
   border: 1px solid #dedede;
   margin-bottom: 1.5em;
-  
+
   -webkit-border-radius: 5px;
   -moz-border-radius: 5px;
   border-radius: 5px;
@@ -175,12 +175,12 @@
   vertical-align: middle;
 }
 
-.widget .widget-dropdown a.number 
+.widget .widget-dropdown a.number
 {
   text-decoration: none;
 }
 
-.widget .widget-dropdown a.number:hover 
+.widget .widget-dropdown a.number:hover
 {
   text-decoration: underline;
 }
@@ -261,4 +261,61 @@
   top: 16px;
   left: -8px;
   background: #fff url('/application/images/dashboard/help-widget-arrow.png') no-repeat 100% 50%;
+}
+
+.widget.announcement {
+  background-color: #91D4FE;
+  -webkit-border-radius: 0;
+  -khtml-border-radius: 0;
+  -moz-border-radius: 0;
+  border-radius: 0;
+  width: 169px;
+}
+.widget.announcement h4 {
+  background-color: #0978BE;
+  color: #fff;
+  font-weight: bold;
+  padding: 10px;
+}
+.widget.announcement p,
+.widget.announcement ul {
+  margin-left: 6px;
+  margin-right: 6px;
+  padding: 0px;
+}
+.widget.announcement li {
+  background-image: url('/application/images/checkmark.png');
+  background-repeat: no-repeat;
+  padding-left: 25px;
+  display: inline-block;
+  margin-bottom: 10px;
+  vertical-align: top;
+}
+
+.widget.announcement.menshealth {
+  background-image: url('/application/images/sidebar/mens-health-sidebar-bg.png');
+  background-position: 0% 100%;
+  background-repeat: no-repeat;
+  height:500px;
+}
+
+.widget.announcement.menshealth a.action {
+  padding: 10px 20px 10px 20px;
+  position: relative;
+  top: 150px;
+}
+
+.widget.announcement.menshealth h5{
+  padding-top:10px;
+  margin-bottom:10px;
+  font-weight: bolder;
+  font-size:180%;
+  text-align:center;
+  color:#0978BE;
+}
+
+.widget.announcement.menshealth p{;
+  font-size:120%;
+  color:#0978BE;
+  line-height: 25px;
 }

@@ -1,24 +1,16 @@
 <div id="content" itemscope="itemscope" itemType="http://schema.org/CreativeWork" >
   <div id="entry-page" class="container">
     <? $this->load->view('projects/header') ?>
-
     <h2>
       <span itemprop="genre"><?= $entry->project()->projectType()->_html->name ?> Design </span> by
-      <a rel="author" href="<?= site_url('freelancer-profile/'.$entry->designer()->_uri->user_name) ?>">
+      <a rel="author" href="<?= site_url('profile/'.$entry->designer()->_uri->user_name) ?>">
         <span itemprop="author"><?= $entry->designer()->_html->user_name ?></span>
       </a>
+      - Entry No. <?= $entry->number ?>
     </h2>
 
-    <? if( $this->auth_user->owns($entry->project()) or $this->auth_user->owns($entry) ): ?>
-      <div class="span-6 append-1 append-bottom">
-        <a href="#formcomment-form" id="message-designer" class="action">Send Private Message</a>
-        <?= form_hidden('receiver_id',$entry->designer()->id) ?>
-        <?= form_hidden('receiver_name',$entry->designer()->displayName())  ?>
-      </div>
-    <? endif ?>
-
     <? $name = strtolower($project->projectType()->_html->name) ?>
-    <? if( $entry->rank() ): ?>
+    <? if( $entry->isWinner() ): ?>
       <? $ratingDescription = 'Best '.$name.' design' ?>
     <? elseif( $entry->rating == 5 ): ?>
       <? $ratingDescription = 'Amazing '.$name.' design' ?>
@@ -39,7 +31,7 @@
 
     <? if(!empty($entry->description)): ?>
       <h5><?= $entry->project()->projectType()->_html->name ?> Description:</h5>
-      <p><span itemprop="dsecription"><?= $entry->_html->description ?></span></p>
+      <p><span itemprop="description"><?= $entry->_html->description ?></span></p>
     <? endif ?>
 
     <? if(!empty($entry->disclaimer)): ?>
@@ -47,16 +39,14 @@
       <p><?= nl2br($entry->_html->disclaimer) ?></p>
     <? endif ?>
 
-    <? if( !$entry->project()->winnersSelected() ): ?>
+    <? if( !$entry->project()->winnersSelected() or $this->auth_user->isAdministrator() ): ?>
       <div class="discussion-div span-24 last">
         <?= $entry_discussion ?>
       </div>
-    <? endif ?>
-
-    <? if( $entry->project()->winnersSelected() ): ?>
+    <? else: ?>
       <h3 class="align-center center">Want a unique <?= $name ?> design like this one?</h3>
       <div class="span-18 prepend-2 center last">
-        <a class="action span-18 prepend-3 large" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now!</a>
+        <a class="action span-18 prepend-3 large" href="<?= site_url('designtourney/projects/new') . '?pti=' . $project->projectType()->id . '&amp;step=2' ?>">Get Your Perfect <?= ($name=='custom' ? ucwords($name).' Design' : ucwords($name) ) ?> Now!</a>
       </div>
     <? endif ?>
   </div>

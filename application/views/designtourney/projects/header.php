@@ -17,7 +17,7 @@
       <?= form_upload('attachment') ?><br />
       <span class="hint">File size should be less than 50 MB.</span>
     </div>
-    <?= form_hidden('receiver_name',$project->owner()->_html->displayName()) ?>
+    <?= form_hidden('receiver_name',$project->owner()->displayName()) ?>
     <?= form_hidden('receiver_id',$project->owner()->id) ?>
     <?= form_hidden('ajax','1') ?>
   </form>
@@ -27,10 +27,10 @@
 <div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
 
   <? // HIDDEN FIELDS ?>
-  <input type="hidden" id="page_number" value="<?= isset($page_number)? $page_number : '1'?>" />
+  <input type="hidden" name="page_number" id="page_number" value="<?= isset($page_number)? $page_number : '1'?>" />
   <input type="hidden" name="project_id" value="<?= $project->id ?>" />
   <? if( $page == 'entries' ): ?>
-    <input type="hidden" id="uri" value="project/<?= url_title($project->name) ?>/entries/<?= $project->id ?>" />
+    <input type="hidden" id="uri" value="project/<?= url_title($project->name) .'/'. $project->id ?>" />
   <? elseif( $page == 'rating' ): ?>
     <input type="hidden" id="uri" value="entries/rate/<?= $project->id ?>" />
     <?= form_hidden('rating','1') ?>
@@ -47,8 +47,9 @@
     <h1 itemprop="name"><?= $project->_html->name ?></h1>
     <div class = "span-16">Held by:
     <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
-      <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$project->owner()->_uri->user_name) ?>">
+      <a itemprop="url" rel="author" href="<?= site_url('profile/'.$project->owner()->_uri->user_name) ?>">
         <span itemprop="name"><?= $project->owner()->_html->displayName() ?></span></a>
+    </span>
     </div>
     <!--
     <a href="#" class="icon-facebook span-3">Share on Facebook</a>
@@ -114,7 +115,7 @@
           <td>
             <?= money( $project->combinedPrizeAmounts(),true) ?>
           </td>
-          <td><?= $project->numberOfEntries() ?></td>
+          <td><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></td>
           <? if( $project->ended() ): ?>
           <td><?= dateShort($project->end_date()) ?></td>
           <? else: ?>
@@ -147,7 +148,13 @@
             <? endif ?>
           </td>
           <td></td>
-          <td></td>
+          <td><? if( $project->extended ): ?>
+                <a href="#" id="contest-extension">Contest Extended!</a>
+                <div class="hidden" id="contest-extension-content">
+                <p>The contest holder has purchased a 5 days extension!</p>
+              </div>
+              <? endif ?>
+          </td>
           <td class = "last-child"></td>
         </tr>
       </tbody>
@@ -155,54 +162,11 @@
   </div>
   <? endif ?>
 
-  <? // SUBNAVIGATION ?>
-  <ul id="tabs" class="buttons dark-grey">
-    <li class="first <?= ($page== 'brief')? 'current' : '' ?>">
-      <a href="<?= site_url('designtourney/project/'.url_title($project->name).'/brief/'.$project->id) ?>">Read Brief</a>
-    </li>
-    <? if( $this->project->published() ): ?>
-      <? if( $this->auth_user->owns($project) and !$project->ended() ) $show_rate_entries = true; else $show_rate_entries = false; ?>
-
-      <li class="<?= (!$show_rate_entries) ? 'last' : '' ?> <?= ($page== 'entries') ? 'current' : '' ?>">
-        <a href="<?= site_url('designtourney/project/'.url_title($project->name).'/entries/'.$project->id) ?>">View Entries</a>
-      </li>
-
-      <? if( $show_rate_entries ): ?>
-      <li class="last <?= ($page == 'rating') ? 'current' : '' ?>">
-        <a href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Rate Entries</a>
-      </li>
-      <? endif ?>
-    <? endif ?>
-  </ul>
-
-  <? // CALL-TO-ACTION BUTTONS ?>
-  <? if( $this->project->published() ): ?>
-    <? // CONTEST OWNER ?>
-    <? if( $this->auth_user->owns($project) ): ?>
-      <? if( $project->ended()): ?>
-        <? if( $this->project->winnersSelected() ): ?>
-          <a class="action-tab <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
-        <? else: ?>
-          <a class="action-tab <?= ($page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Complete Wrap Up</a>
-        <? endif ?>
-      <? endif ?>
-      <? if( !$project->winnersSelected() ): ?>
-        <a class="action-tab <?= ($page == 'addons') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrade Contest</a>
-      <? endif ?>
-
-    <? else: ?>
-      <? // CONTEST WINNER ?>
-      <? if( $project->ended() and $this->auth_user->mustCompleteWrapUp($project) ): ?>
-        <a class="action-tab <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
-
-      <? // OTHER USERS ?>
-      <? elseif( !$project->ended() ): ?>
-        <a class="action-tab <?= ($page == 'add') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/add/'.$project->id) ?>">Submit an Entry</a>
-      <? endif ?>
-    <? endif ?>
-    <? if( !$this->auth_user->loggedIn()): ?>
-      <a href="<?= site_url('designtourney/projects/new') ?>" class="action-tab">Start Your Contest Now!</a>
-    <? endif ?>
-  <? endif ?>
   <div id="statsContainer" class = "hidden"></div>
+  <? if ($this->session->userdata('canVote'.$project->id) and ($this->project->owner()->id != $this->auth_user->id) and $page == 'entries'): ?>
+    <div class="important span-24 prepend-top">
+      <p>Thanks for helping me choose a winner! Browse the entries below and tell me which ones you like by clicking on the green "thumbs up" icon. You can then leave your name so I know who likes what. Thanks again!</p>
+    </div>
+  <? endif ?>
+  <? $this->load->view('projects/default-brief'); ?>
 </div>

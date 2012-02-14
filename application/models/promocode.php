@@ -1,11 +1,11 @@
 <?
 /**
- * the campaign model
+ * the promo-code model
  *
- * This class manages the table of campaigns.
+ * This class manages the table of promo-codes.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
+ * @subpackage Financials
  * @todo verification of documentation
  */
 class PromoCode extends BaseModel
@@ -121,7 +121,7 @@ class PromoCode extends BaseModel
    */
   public function readByProject($project)
   {
-    if( is_object($project) ) $project_id = $project->getPk();
+    if( is_object($project) ) $project_id = $project->getPK();
     else $project_id = $project;
 
     $this->clear();
@@ -145,10 +145,10 @@ class PromoCode extends BaseModel
       return false;
     }
 
-    if( is_object($user) ) $user_id = $user->getPk();
+    if( is_object($user) ) $user_id = $user->getPK();
     else $user_id = $user;
 
-    if( is_object($project) ) $project_id = $project->getPk();
+    if( is_object($project) ) $project_id = $project->getPK();
     else $project_id = $project;
 
     if( !empty($project_id) ) $conditions = array('project_id' => $project_id, 'site_id' => $site);

@@ -244,7 +244,7 @@ class Projects extends CI_Controller
         if (!$this->auth_user->hasCompleted('company'))
         {
           $this->session->set_usermsg(1, 'Your contest brief is looking great! Please fill in your contact info so that you can be notified when applicants enter your contest!');
-          $this->history->push( 'users/contactInformation/');
+          $this->history->push('settings');
         }
       }
         redirect();
@@ -366,7 +366,7 @@ class Projects extends CI_Controller
     {
       if( !$this->auth_user->canView($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
       {
-        $this->session->set_usermsg(9, 'You must be logged in as a contractor or this contest\'s employer to view the entries. If you have not registered, please sign up.');
+        $this->session->set_usermsg(9, 'You must be logged in as a contractor or this contest\'s employer to view the entries. If you have not signed up, please sign up.');
         redirect('users/login');  // checked message and aware of problems
       }
       elseif( $this->project->has('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
@@ -635,7 +635,7 @@ class Projects extends CI_Controller
     $this->checkType();
     if( !$this->auth_user->canView($this->project) )
     {
-      $this->session->set_usermsg(9, 'You must be logged in as a contractor or this contest\'s employer to view the brief. If you have not registered, please sign up.');
+      $this->session->set_usermsg(9, 'You must be logged in as a contractor or this contest\'s employer to view the brief. If you have not signed up, please sign up.');
       redirect('users/login');
     }
     elseif( $this->project->has('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
@@ -671,6 +671,7 @@ class Projects extends CI_Controller
       $this->load->view('includes/main', $data);
     }
   }
+  
   function statistics($project_id)
   {
     $this->project->read($project_id);
@@ -814,7 +815,7 @@ class Projects extends CI_Controller
             $this->payment->note = 'Payment to start Idea Contest "'.$this->project->name.'"';
             $this->notification->published($this->project);
 
-            $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">best practices</a>!');
+            $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/20646268-running-a-design-contest-step-by-step-guide" target="_blank">best practices</a>!');
       }
         break;
         case 'features':

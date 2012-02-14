@@ -54,9 +54,9 @@ class Admin extends CI_Controller {
         $start_date = strtotime('-30 days', now());
       else
         $start_date = strtotime($start_date);
-       
+
       $start_date = date('Y-m-d', $start_date);
-      
+
       if( is_null($end_date) )
         $end_date = date('Y-m-d');
       else
@@ -110,7 +110,7 @@ class Admin extends CI_Controller {
   /**
    * prepareSortOrder
    *
-   * fetches sort order settings from the filters 
+   * fetches sort order settings from the filters
    *
    * @param {array} &$filter : an original filter array
    * @param {array} &$data : a data array optionally containing default sort parameters
@@ -129,7 +129,7 @@ class Admin extends CI_Controller {
       if( !empty($filter['sort_order']) ) $data['sort_order'] = $filter['sort_order'];
       unset( $filter['sort_order'] );
     }
-    
+
     return array($data['sort_by'] => $data['sort_order']);
   } // prepareSortOrder
 
@@ -203,7 +203,7 @@ class Admin extends CI_Controller {
       self::preparePagination($data);
 
       // @todo: filter text
-      $filterText = ''; 
+      $filterText = '';
 
       $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
       $data['categories'] = prepare_for_dropdown($this->category->all(1), 'name', 'id');
@@ -212,8 +212,8 @@ class Admin extends CI_Controller {
       $listUsed = $this->promoCode->getUsed();
       $listAll = $this->promoCode->all();
 
-      foreach( $listAll as $cur ) 
-        if( isset($listUsed[$cur->id]) ) 
+      foreach( $listAll as $cur )
+        if( isset($listUsed[$cur->id]) )
           $promoCodes[] = (object) array('id' => $cur->id, 'name' => $cur->code);
 
       $data['promo_codes'] = prepare_for_dropdown($promoCodes, 'name', 'id');
@@ -223,8 +223,13 @@ class Admin extends CI_Controller {
       $data['userObject'] = $this->user;
       $data['assets'] = get_assets('admin/users-list');
       $data['page'] = 'listUsers';
-      
+
       $data['users'] = $this->user->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
+
+      foreach( $data['users'] as $key => $value )
+      {
+        $data['notifications'][$key] = $this->db->query("select sum(if(wants_email = 1, 1, 0)) subscribed, count(*) total from users_settings where user_id=".$value->id)->row(0);
+      }
 
       if( $method === 'export' )
       {
@@ -270,7 +275,7 @@ class Admin extends CI_Controller {
       $data['filter'] = $filter;
 
       // If there is a user name in filters, search for the users first
-      if( isset($filter['user_name']) )
+      if( is_array($filter['user_name']) and !empty($filter['user_name']['like']) )
       {
         $usersFilter = array( 'user_name' => $filter['user_name'] );
         unset($filter['user_name']);
@@ -279,7 +284,7 @@ class Admin extends CI_Controller {
         $filter['user_id'] = array();
         foreach( $users as $user ) $filter['user_id'][] = $user->id;
       }
-      
+
       // For status filters we need only keys
       if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
 
@@ -303,7 +308,7 @@ class Admin extends CI_Controller {
       $data['recordObject'] = $this->paymentmethod;
       $data['assets'] = get_assets('admin/users-list');
       $data['page'] = 'listPaymentMethods';
-      
+
       $data['records'] = $this->paymentmethod->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
 
       if( $method === 'export' )
@@ -343,13 +348,13 @@ class Admin extends CI_Controller {
         $filter = $this->input->get();
       else
         $filter = $this->input->post();
-      
+
       // Save filters to the view data variable before we make any changes
       $data['filter'] = $filter;
       if ( isset($filter['campaign_id']) and empty($filter['campaign_id']) ) unset($filter['campaign_id']);
-      
+
       // Parse 'deleted and/or live' filter
-      $deleted = ''; 
+      $deleted = '';
       if( isset($filter['deleted']) and !isset($filter['live']) ) $deleted = 1;
       elseif( !isset($filter['deleted']) and isset($filter['live']) ) $deleted = 0;
 
@@ -357,7 +362,7 @@ class Admin extends CI_Controller {
       unset($filter['live']);
 
       if( is_numeric($deleted) ) $filter['deleted'] = $deleted;
-      
+
       // For status filters we need only keys
       if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
 
@@ -374,11 +379,11 @@ class Admin extends CI_Controller {
       }
       $data['total_pages'] = $this->job->count($filter)/20;
       self::preparePagination($data);
-      
+
       // Get the list
       $data['jobs'] = $this->job->get($filter, $sortBy, 20, ($data['page_number']-1)*20);
       $data['jobObject'] = $this->job;
-      
+
       $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
 
       $data['assets'] = get_assets('admin/jobs');
@@ -413,13 +418,13 @@ class Admin extends CI_Controller {
         $filter = $this->input->get();
       else
         $filter = $this->input->post();
-      
+
       // Save filters to the view data variable before we make any changes
       $data['filter'] = $filter;
       if ( isset($filter['campaign_id']) and empty($filter['campaign_id']) ) unset($filter['campaign_id']);
-      
+
       // Parse 'deleted and/or live' filter
-      $deleted = ''; 
+      $deleted = '';
       if( isset($filter['deleted']) and !isset($filter['live']) ) $deleted = 1;
       elseif( !isset($filter['deleted']) and isset($filter['live']) ) $deleted = 0;
 
@@ -427,7 +432,7 @@ class Admin extends CI_Controller {
       unset($filter['live']);
 
       if( is_numeric($deleted) ) $filter['deleted'] = $deleted;
-      
+
       // For status filters we need only keys
       if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
 
@@ -444,11 +449,11 @@ class Admin extends CI_Controller {
       }
       $data['total_pages'] = $this->project->count($filter)/20;
       self::preparePagination($data);
-      
+
       // Get the list
       $data['projects'] = $this->project->get($filter, $sortBy, 20, ($data['page_number']-1)*20);
       $data['projectObject'] = $this->project;
-      
+
       $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
 
       $data['assets'] = get_assets('admin/jobs');
@@ -488,14 +493,14 @@ class Admin extends CI_Controller {
 
       $this->load->helper('form');
       $this->load->library('reports');
-      
+
       // Get data for the given time period
       $data['campaigns'] = $this->reports->summaryCampaigns($all, $startDate, $endDate);
-      
+
       $data['start_date'] = $startDate;
       $data['end_date'] = $endDate;
       $data['allow_no_dates'] = true;
-      
+
       $data['assets'] = get_assets('admin/campaigns');
       $data['view'] = 'admin/wrapper';
       $data['view_page'] = 'admin/campaigns';
@@ -511,6 +516,37 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   } // campaigns
+
+  /**
+   * notifications
+   *
+   * email subscription for system notifications statistics page
+   */
+  function notifications()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->helper('form');
+      $this->load->library('reports');
+
+      // Get data for the given time period
+      $data['notifications'] = $this->reports->notifications();
+
+      $data['assets'] = get_assets('admin/notifications');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/notifications';
+      $data['page'] = 'notifications';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Notifications';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // notifications
 
   /**
    * promoCodes
@@ -722,6 +758,7 @@ class Admin extends CI_Controller {
       if( $this->withdrawal->exists() )
       {
         $this->withdrawal->status = withdrawal::$_STATUS['Processed'];
+        $this->withdrawal->logClassMessage(Withdrawal::$_LOG_TYPES['withdrawal_processed'], json_encode(array('user_id' => $this->withdrawal->user_id, 'method_id' => $this->withdrawal->method()->name(), 'amount' => $this->withdrawal->amount)));
         $this->withdrawal->save();
       }
       redirect('admin/withdrawals');
@@ -782,7 +819,7 @@ class Admin extends CI_Controller {
       $data['fr']['weekly_income'] = 0;
       $data['fr']['daily_income'] = 0;
 
-      $payments = $this->db->query("SELECT payments.* FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id WHERE payments.type in (1, 7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+      $payments = $this->db->query("SELECT payments.*, fr_jobs.owner_id owner_id FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id join fr_jobs on fr_jobs.id = fr_assignments.job_id WHERE payments.type in (1, 7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 //      $payments = $this->db->query("SELECT payments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 //      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 
@@ -795,10 +832,15 @@ class Admin extends CI_Controller {
         $data['fr'][$subcategory->id]['cogs'] = 0;
         $data['fr'][$subcategory->id]['income'] = 0;
         $data['fr'][$subcategory->id]['tax'] = 0;
+        $data['fr'][$subcategory->id]['spendings'] = 0;
       }
       $count = 0;
       foreach( $payments as $payment )
       {
+        $spendings = 0;
+        if( ($payment->owner_id == 49) or ($payment->owner_id == 3476) or ($payment->owner_id == 5787) )
+          $spendings = $payment->amount;
+
         $this->payment = $this->payment->load($payment);
         $assignment = $this->payment->source();
         $revenue = $this->payment->amount;
@@ -814,12 +856,14 @@ class Admin extends CI_Controller {
         $data['fr'][$subcategoryId]['cogs'] += $cogs;
         $data['fr'][$subcategoryId]['income'] += $income;
         $data['fr'][$subcategoryId]['tax'] += $tax;
+        $data['fr'][$subcategoryId]['spendings'] += $spendings;
 
         $data['fr']['transactions'] += $transactions;
         $data['fr']['revenue'] += $revenue;
         $data['fr']['cogs'] += $cogs;
         $data['fr']['income'] += $income;
         $data['fr']['tax'] += $tax;
+        $data['fr']['spendings'] += $spendings;
       }
 
       //Sort the Subcategories by highest revenue -> lowest revenue
@@ -856,11 +900,13 @@ class Admin extends CI_Controller {
       $data['dt']['cogs'] = 0;
       $data['dt']['income'] = 0;
       $data['dt']['tax'] = 0;
+      $data['dt']['spendings'] = 0;
       $data['ic']['revenue'] = 0;
       $data['ic']['transactions'] = 0;
       $data['ic']['cogs'] = 0;
       $data['ic']['income'] = 0;
       $data['ic']['tax'] = 0;
+      $data['ic']['spendings'] = 0;
 
       $data['dt']['monthly_income'] = 0;
       $data['dt']['weekly_income'] = 0;
@@ -1064,7 +1110,7 @@ class Admin extends CI_Controller {
       }
 
       $testYear = date('Y');
-      for( $i = $testYear - 5; $i <= $testYear; $i++ ) 
+      for( $i = $testYear - 5; $i <= $testYear; $i++ )
         $years[$i] = $i;
 
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
@@ -1374,7 +1420,7 @@ class Admin extends CI_Controller {
       $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
-      for( $i = $testYear - 5; $i <= $testYear; $i++ ) 
+      for( $i = $testYear - 5; $i <= $testYear; $i++ )
         $years[$i] = $i;
 
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
@@ -1436,7 +1482,7 @@ class Admin extends CI_Controller {
       $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
-      for( $i = $testYear - 5; $i <= $testYear; $i++ ) 
+      for( $i = $testYear - 5; $i <= $testYear; $i++ )
         $years[$i] = $i;
 
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
@@ -1491,7 +1537,7 @@ class Admin extends CI_Controller {
       $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
-      for( $i = $testYear - 5; $i <= $testYear; $i++ ) 
+      for( $i = $testYear - 5; $i <= $testYear; $i++ )
         $years[$i] = $i;
 
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
@@ -1522,9 +1568,9 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
-  
+
   /**
-   * Upload function: uploads a file to the static bucket on s3 
+   * Upload function: uploads a file to the static bucket on s3
    *
    * Given a file, check to see if it exists on s3
    * if it exists, rename the file and try again
@@ -1553,7 +1599,7 @@ class Admin extends CI_Controller {
         {
           $file = $this->upload->data();
           $contents = file_get_contents($file['full_path']);
-          $ext = get_mime_by_extension($file['full_path']);
+          $ext = get_mime_by_info($file['full_path']);
           $raw_name = strtolower($file['raw_name']);
           $orig_name = strtolower($file['raw_name']);
           $file_ext = strtolower($file['file_ext']);
@@ -1570,7 +1616,7 @@ class Admin extends CI_Controller {
             else
             {
               $contents = file_get_contents($file['full_path']);
-              $ext = get_mime_by_extension($file['full_path']);
+              $ext = get_mime_by_info($file['full_path']);
               $this->s3->putObject($raw_name.$file_ext, $contents, $bucket, 'public-read', $ext, null, true);
               unlink($file['full_path']);
               $container = $this->config->item('container_bucket');
@@ -1614,7 +1660,7 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
-    
+
   function affiliates()
   {
     if( $this->auth_user->isAdministrator() )
@@ -1638,7 +1684,7 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
-  
+
   function userDetails($id)
   {
     if( $this->auth_user->isAdministrator() )
@@ -1665,7 +1711,7 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
-  
+
   function payUser($user_id, $project_id)
   {
     if( $this->auth_user->isAdministrator() )
@@ -1674,9 +1720,9 @@ class Admin extends CI_Controller {
       $this->load->model('project', 'project', true);
       $this->project->read($project_id);
       $this->user->read($user_id);
-      $this->user->pay($this->project); 
+      $this->user->pay($this->project);
       $this->session->set_usermsg(2, 'Payment recorded in the database. Don\'t forget to submit the actual payment in PayPal!');
-      redirect('admin/userDetails/'.$this->user->id); 
+      redirect('admin/userDetails/'.$this->user->id);
     }
     else
     {
@@ -1684,7 +1730,7 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
- 
+
   function surveys($excel = false)
   {
     if( $this->auth_user->isAdministrator() )
@@ -1724,5 +1770,5 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
-  }  
+  }
 }

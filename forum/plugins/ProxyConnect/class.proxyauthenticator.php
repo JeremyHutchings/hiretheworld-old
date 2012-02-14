@@ -409,7 +409,7 @@ class Gdn_ProxyAuthenticator extends Gdn_Authenticator implements Gdn_IHandshake
 
       // Get the contents of the Authentication Url (timeout 5 seconds);
       @session_write_close();
-      $Response = ProxyRequest($ForeignIdentityUrl, 5);
+      $Response = ProxyRequest($ForeignIdentityUrl, 5, 5);
 
       if ($Response) {
 
@@ -428,27 +428,6 @@ class Gdn_ProxyAuthenticator extends Gdn_Authenticator implements Gdn_IHandshake
          }
 
          if ($Result) {
-            // DAVID: check for Access and redirect to / if we don't have access
-            if ( ! ArrayValue('Access', $Result) )
-            {
-               if (preg_match('/^.+?\/api\//', $ForeignIdentityUrl, $matches))
-               {
-                  $url = $matches[0] . 'set_usermsg/4/' . urlencode('You do not have access to the forum');
-                  $Response = ProxyRequest($url, 1);
-               }
-
-               if (preg_match('/(^.+?)\/api\//', $ForeignIdentityUrl, $matches))
-               {
-                  // go to hardcoded login page with forced redirect to this URI
-                  // - replicates vanilla forum behaviour
-                  header('Location: ' . $matches[1] . '/users/login/?redirect=' . urlencode($_SERVER['REQUEST_URI']));
-               }
-
-               // always exit if we don't have access
-               exit();
-            }
-            // end DAVID:
-
             $ReturnArray = array(
                'Email'        => ArrayValue('Email', $Result),
                'Name'         => ArrayValue('Name', $Result),

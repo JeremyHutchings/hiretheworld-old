@@ -1,4 +1,4 @@
-<?
+<?php
 class Tasks extends CI_Controller {
 
   function __construct()
@@ -82,7 +82,7 @@ class Tasks extends CI_Controller {
     foreach ($user_ids as $user_id)
     {
       $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 100, 50004); //This is the object_type and message_type for new jobs/contests subscriptions
-      if (count($logEntries))
+      if( count($logEntries) )
       {
         // load each user individually
         $this->HTW_User->read($user_id);
@@ -105,6 +105,36 @@ class Tasks extends CI_Controller {
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Batch Subscriptions Cron Complete';
     sendEmail($data, false);
+  }
+
+  /**
+   * process files pending S3 upload
+   */
+  function sendFilesToS3($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    redirect('files/sendToS3');
+  }
+
+  /**
+   * process ledger pending transactions
+   */
+  function processLedgerPendingTransactions($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->model_only('Ledger');
+    Ledger::completeTransfer();
+
+    $this->load->model_only('Invoice');
+    Invoice::refreshPending();
+
+    echo 'done';
   }
 
 }

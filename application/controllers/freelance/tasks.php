@@ -1,4 +1,4 @@
-<?
+<?php
 /**
  * Tasks
  *
@@ -203,6 +203,36 @@ class Tasks extends CI_Controller {
     $data['user']->email_address = 'crons@hiretheworld.com';
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Batch Subscriptions Cron Complete';
+    sendEmail($data, false);
+  }
+
+  /*
+  * This function closes jobs that have reached their expiry
+  *
+  *
+  */
+  function expireJobs($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+    $this->load->model('job');
+    $conditions['status'] = job::$_STATUS['open'];
+    $conditions['expiry_date <='] = date('Y-m-d H:i:s');
+    $conditions['deleted'] = 0;
+    $jobs = $this->job->get($conditions);
+    $processed_objects = 0;
+    foreach( $jobs as $job )
+    {
+      $this->job->load($job);
+      $this->job->initialize( $this->job->budget_type_id );
+      $this->job->closePosting();
+      $processed_objects++;
+    }
+    $data['processed_objects'] = $processed_objects;
+    $data['user']->email_address = 'crons@hiretheworld.com';
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Expire Jobs Cron Complete';
     sendEmail($data, false);
   }
 }

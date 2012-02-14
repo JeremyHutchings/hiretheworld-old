@@ -83,12 +83,20 @@ function shorten($url)
 
 function url_cleanup($url)
 {
-  $url = explode('.',$url);
-  if( count($url) >= 2 )
-    $url = $url[ count( $url )-2 ].'.'.$url[ count($url)-1 ];
+  if( !empty( $url ) )
+  {
+    $url = parse_url( $url );
+    $url = $url['host'];
+
+    $url = explode('.',$url);
+    if( count($url) >= 2 )
+      $url = $url[ count( $url )-2 ].'.'.$url[ count($url)-1 ];
+    else
+      $url = implode('.',$url);
+    return $url; 
+  }
   else
-    $url = implode('.',$url);
-  return $url; 
+    return '';
 }
 
 /** 
@@ -165,4 +173,55 @@ function correct_url($address)
         return '';
     }
 }
+
+/**
+ * Searches a comment for any number preceded by a hashtag, and uses the passed in array of entry objects 
+ * to automatically turn it into a link to the entry, and adds the toolip class for the image preview hover.
+ * The comment must contain the same entry numbers as in the array passed in
+ *
+ * @param string $comment , array $entries
+ * @return string $comment
+ */
+function entry_urls($comment, $entries) 
+{
+  $CI =& get_instance();
+  $entryObject = $CI->load->model_temp('entry', true);
+
+  foreach ($entries as $entry) 
+  {
+    $entry = $entryObject->load($entry);
+    $bucket = $entry->project()->thumbsBucket();
+    $container = $CI->config->item('container_bucket');
+    $rel = get_link($container,$bucket.'/'.$entry->name());
+    $rel_small = get_link($container,$entry->project()->thumbsBucket('small').'/'.$entry->name());
+
+    $comment = preg_replace("/#".$entry->number."/", "<a class='tooltip-comment' href=".site_url('designtourney/entries/view/'.$entry->id).">#".$entry->number."</a> <div class='tooltip'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment, 1);
+  }
+
+  return $comment;
+}
+
+/**
+ * Searches a comment for any string (username), and uses the passed in array of user objects to automatically turn it into a link to the user profile
+ * The comment must contain the same usernames as in the array passed in
+ *
+ * @param string $comment , array $users
+ * @return string $comment
+ */
+function username_urls($comment, $users) 
+{
+  $md5 = array();
+  foreach ($users as $user)
+  {
+    $md5['@' . md5($user->user_name)] = "<a href=".site_url('profile/'.$user->user_name).">@".$user->user_name."</a>";
+  }
+
+  foreach ($users as $user)
+  {
+    $comment = preg_replace("/@".$user->user_name."\b/ui", '@' . md5($user->user_name), $comment);
+  }
+
+  return str_replace(array_keys($md5), array_values($md5), $comment);
+} 
+
 ?>

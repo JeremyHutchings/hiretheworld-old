@@ -1,0 +1,59 @@
+div#account-info p {
+  margin: 0.5em 0;
+}
+
+div#account-info label {
+  float: left;
+  width: 200px;
+  text-align: right;
+  margin-top: 5px;
+}
+
+div#account-info div.pmi label {
+  width: 300px;
+}
+div#account-info div.pmi input {
+  width: 20px;
+}
+
+div#account-info input {
+  width: 266px;
+}
+
+div#account-info select {
+  width: 294px;
+}
+
+div#account-info input[name="state"] {
+  margin-right: 10px;
+}
+
+div#account-info .country-code {
+  width: 43px;
+}
+div#account-info .area-code {
+  width: 43px;
+}
+div#account-info .local-number {
+  width: 118px;
+}
+
+div#account-info div.country-code,
+div#account-info div.area-code,
+div#account-info div.local-number {
+  font-size: 9px;
+  margin: 1px 5px 1px 30px;
+  float: left;
+}
+
+div#account-info p.hint {
+  margin: 0 5px 10px 160px;
+}
+
+div#account-info #address2 {
+  margin-left: 160px;
+}
+
+.recaptcha {
+  margin: 0 0 10px 204px;
+}

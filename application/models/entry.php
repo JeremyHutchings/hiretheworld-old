@@ -27,6 +27,10 @@ class Entry extends BaseModel
   /** @var integer */
   var $deleted;
   /** @var integer */
+  var $withdrawn;
+  /** @var integer */
+  var $old_withdrawn;
+  /** @var integer */
   var $private;
   /** @var integer */
   var $total_vote;
@@ -38,6 +42,9 @@ class Entry extends BaseModel
   var $date;
   /** @var string */
   var $disclaimer;
+
+  var $is_winner;
+  var $winner_rank;
 
   /** @var integer */
   var $group_id;
@@ -124,10 +131,11 @@ class Entry extends BaseModel
     $index = '_designer_'.$this->designer_id.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      if ( $this->project()->isType( 'dt_project' ) )
-        $this->$index = $this->getRelatedModel( 'dt_user', 'designer_id' );
-      if ( $this->project()->isType( 'idea_contest' ) )
-        $this->$index = $this->getRelatedModel( 'it_user', 'designer_id' );
+      // if ( $this->project()->isType( 'dt_project' ) )
+      //   $this->$index = $this->getRelatedModel( 'dt_user', 'designer_id' );
+      // if ( $this->project()->isType( 'idea_contest' ) )
+      //   $this->$index = $this->getRelatedModel( 'it_user', 'designer_id' );
+      $this->$index = $this->getRelatedModel( 'dt_user', 'designer_id' );
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -195,47 +203,16 @@ class Entry extends BaseModel
   }
 
   /**
-   * Returns the prize rank of this entry, given that this entry has won.
-   * Gives an error if this entry is not found in dt_projects_winners.
-   *
-   * @return integer
-   *
-   * @deprecated use rank() instead
-   */
-  public function prizeRank()
-  {
-    return $this->db->select('dt_projects_winners.prize_rank')->from('dt_projects_winners')->where(array('dt_projects_winners.entry_id'=>$this->id))->get()->row()->prize_rank;
-  }
-
-  /**
    * Takes in the original file, $original, creates and saves a thumbnail versions of it.
    *
    * @param string $original : The name of the original file
    */
   public function createThumb($original)
   {
-    $CI = &get_instance();
-    $CI->load->library('image_lib');
-    $CI->load->library('s3');
-    $CI->load->helper('file');
-
-
     $folder_path = pathinfo($original);
-
-    /*$folder_path = explode('/', $original);
-    array_pop($folder_path);
-    $folder_path = implode('/', $folder_path);*/
 
     $thumb = $folder_path['dirname'].'/'.$folder_path['filename'].'_thumb.'.$folder_path['extension'];
     $wmthumb = $folder_path['dirname'].'/'.$folder_path['filename'].'_watermark_thumb.'.$folder_path['extension'];
-    //$folder_path = $folder_path['dirname'];
-    /*
-    $thumb = explode('/', $original);
-    $thumb = array_pop($thumb);
-    $thumb = explode('.', $thumb);
-    $thumb[0] = $thumb[0].'_thumb';
-    $thumb = implode('.', $thumb);
-    $thumb = $folder_path.'/'.$thumb;*/
 
     // Resizes image to 350px max on height or width while maintaining aspect ratio
     unset($config);
@@ -246,25 +223,18 @@ class Entry extends BaseModel
     $config['new_image'] = $thumb;
     $config['width'] = 350;
     $config['height'] = 350;
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    $CI->image_lib->resize();
 
     // Overlays the resized image onto a blank background (350x350)
-    unset($config);
-    $config['quality'] = 100;
-    $config['source_image'] = './application/files/entry.png';
-    $config['wm_overlay_path'] = $thumb;
-    $config['wm_opacity'] = 100;
-    $config['wm_vrt_alignment'] = 'middle';
-    $config['wm_hor_alignment'] = 'center';
-    $config['new_image'] = $wmthumb;
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    $CI->image_lib->image_overlay();
+    unset($watermark_config);
+    $watermark_config['quality'] = 100;
+    $watermark_config['source_image'] = './application/files/entry.png';
+    $watermark_config['wm_overlay_path'] = $thumb;
+    $watermark_config['wm_opacity'] = 100;
+    $watermark_config['wm_vrt_alignment'] = 'middle';
+    $watermark_config['wm_hor_alignment'] = 'center';
+    $watermark_config['new_image'] = $wmthumb;
 
-    $contents = file_get_contents($wmthumb);
-    if( $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket(), 'authenticated-read', get_mime_by_extension($thumb), null, true) )
+    if( create_thumb($config, $this->name(), $this->project()->thumbsBucket(), $watermark_config) )
     {
       unlink($thumb);
     }
@@ -277,13 +247,9 @@ class Entry extends BaseModel
     $config['new_image'] = $thumb;
     $config['width'] = 100;
     $config['height'] = 100;
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    $CI->image_lib->resize();
 
     // Final tmp file cleanup
-    $contents = file_get_contents($thumb);
-    if( $return = $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket('small' ), 'authenticated-read', get_mime_by_extension($thumb), null, true) )
+    if( create_thumb($config, $this->name(), $this->project()->thumbsBucket('small')) )
     {
       unlink($thumb);
       unlink($wmthumb);
@@ -310,7 +276,7 @@ class Entry extends BaseModel
     $file_data['file_name'] = $this->name();
     $file_data['orig_name'] = $this->name();
     $file_data['full_path'] = './application/tmp/'.$this->name(); // The temporarily stored image
-    $file_data['file_type'] = get_mime_by_extension('./application/tmp/'.$this->name());
+    $file_data['file_type'] = get_mime_by_info('./application/tmp/'.$this->name());
 
     $this->portfolio->clear();
     /* TODO: If possible, save the portfolio item only if image file save succeeds.
@@ -319,12 +285,22 @@ class Entry extends BaseModel
     $this->portfolio->title = $this->project()->name;
     $this->portfolio->category = $CI->category->id; // the 'Design' category
     $this->portfolio->description = 'The winning entry of the contest \''.$this->project()->name.'\', automatically added to portfolio upon winning.';
-    $this->portfolio->url = site_url('designtourney/project/'.url_title($this->project()->name).'/entries/'.$this->project()->id);
+    $this->portfolio->url = site_url('designtourney/project/'.url_title($this->project()->name).'/'.$this->project()->id);
     $this->portfolio->ddate = date('Y-m-d');
     $this->portfolio->save();
     $this->file->type = $this->file->type('pf')->id;
     $this->file->source_id = $this->portfolio->id;
-    $this->file->save($file_data, true);
+    $this->file->owner_id = $this->entry->designer_id;
+    $this->file->date = date('Y-m-d H:i:s');
+    $this->file->name = $this->name();
+    $this->file->hashed_name = $this->name();
+    $this->file->temp_path = $file_data['full_path'];
+    $this->file->in_bucket = 0;
+    $this->file->mime_type = get_mime_by_info( $file_data['full_path']);
+
+    $this->file->save();
+    $this->portfolio->file()->createThumb();
+    $this->file->saveToS3(true);
   }
   /**
    * Adds a watermark to the big image and small image files of this entry.
@@ -358,9 +334,10 @@ class Entry extends BaseModel
     $CI->image_lib->watermark();
 
     $contents = file_get_contents('./application/tmp/'.$this->name());
-    $filetype = get_mime_by_extension('./application/tmp/'.$this->name());
+    $filetype = get_mime_by_info('./application/tmp/'.$this->name());
     $CI->s3->putObject($this->name(), $contents, $bucket, 'authenticated-read', $filetype, null, true);
     unlink('./application/tmp/'.$this->name());
+
     //small image//
     unset($config);
     $CI->image_lib->clear();
@@ -376,7 +353,6 @@ class Entry extends BaseModel
 
     $contents = file_get_contents('./application/tmp/'.$this->name());
     $CI->s3->putObject($this->name(), $contents, $bucket_small, 'authenticated-read', $filetype, null, true);
-    //small image//
     unlink('./application/tmp/'.$this->name());
   }
 
@@ -387,17 +363,7 @@ class Entry extends BaseModel
    */
   public function project()
   {
-    $index = '_project_'.$this->project_id;
-    $name = $index.'_model';
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $CI = &get_instance();
-      $CI->load->model('project', $name, true);
-      $CI->$name->read( $this->project_id );
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('project', 'project_id');
   }
 
   /**
@@ -426,15 +392,7 @@ class Entry extends BaseModel
    */
   public function isWinner()
   {
-    $index = '_is_winner_'.$this->id.'_'.$this->project_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $result = $this->db->select('prize_rank')->from('dt_projects_winners')->where( array('entry_id'=>$this->id, 'project_id'=>$this->project_id) )->get();
-      $this->_custom_vars[$index] = true;
-      $this->$index = ($result->num_rows() == 1)? $result->row()->prize_rank: 0;
-    }
-    return $this->$index;
-
+    return $this->is_winner;
   }
 
   /**

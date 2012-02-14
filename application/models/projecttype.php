@@ -17,6 +17,8 @@ class ProjectType extends BaseModel
   /** @var string */
   var $name;
   /** @var string */
+  var $hash_tag;
+  /** @var string */
   var $description;
   /** @var float */
   var $minimum_price;
@@ -39,17 +41,7 @@ class ProjectType extends BaseModel
    */
   function category()
   {
-    $index = '_category_'.$this->category_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = & get_instance();
-      $CI->load->model('category', $name, true);
-      $CI->$name->read( $this->category_id );
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('category', 'category_id');
   }
 
   /**
@@ -97,10 +89,10 @@ class ProjectType extends BaseModel
     }
     return $this->$index;
   }
-  
+
   /**
    * Returns whether the project type is printed
-   * 
+   *
    * @return boolean
    */
   public function isPrintedType()
@@ -109,7 +101,7 @@ class ProjectType extends BaseModel
        strtolower($this->name) == 'clothing' ||
        strtolower($this->name) == 'stationery' ||
        strtolower($this->name) == 'book cover' ||
-       strtolower($this->name) == 'package graphics');
+       strtolower($this->name) == 'packaging');
   }
 
 	public function validateChild()

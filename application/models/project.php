@@ -1,4 +1,4 @@
-<?
+<?php
 /**
  * the project model
  *
@@ -67,10 +67,16 @@ class Project extends BaseProject
   var $status;
   /** @var integer */
   var $promo_code_id;
-  /** @var @todo not found in DB */
-  var $refunded;
   /** @var integer */
   var $deleted;
+  /** @var integer */
+  var $refunded;
+  /** @var string */
+  var $owner_url;
+  /** @var string */
+  var $owner_url_title;
+  /** @var string */
+  var $owner_url_page_redirect;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -103,6 +109,20 @@ class Project extends BaseProject
     3 => 'Unique project_type_name Design Wanted for company_name',
     4 => 'New project_type_name Design for company_name',
     5 => 'project_type_name Design Needed for Exciting New Company company_name'
+  );
+  // All log types for this model
+  /** @var static array **/
+  static $_LOG_TYPES = array(
+    'new_project'                 => 10,    //New Contest has been made
+    'feature_upgrade'             => 100,   //Contest owner has bought some feature upgrades. Fallback message type for feature upgrades
+    'paid_extension'              => 101,   //Contest owner has bought an extension (succeeds feature_upgrade)
+    'higher_total_prizes'         => 102,   //Contest owner has bought a prize increase (succeed feature_upgrade)
+    'new_entries'                 => 110,   //Contest has received new entries
+    'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
+    'contest_closed'              => 200,   //Contest has closed naturally
+    'contest_closed_early'        => 201,   //Contest owner has closed contest early
+    'all_winners_selected'        => 211,   //All winning entries have been selected (not used yet)
+    'contest_complete'            => 240    //Contest Complete.
   );
 
   /** dt_projects constructor */
@@ -376,6 +396,24 @@ class Project extends BaseProject
   }
 
   /**
+  * Returns true if the project has specific styles associated with it
+  * If all the possible styles are selected for this project,
+  * then it translates to "I don't have any preferences"
+  *
+  */
+  public function hasStylePrefs()
+  {
+    $index = '_project_has_style_prefs_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $num_project_styles = count( $this->styles() );
+      $num_styles = $this->db->count_all('dt_styles');
+      $this->_custom_vars[$index] = ( $num_project_styles > 0 and $num_project_styles < $num_styles );
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
    * Checks if the project has $style and returns 'true' if it does contain $style.
    *
    * @param style object $style : Using the id of this object to check if project has this style
@@ -396,7 +434,7 @@ class Project extends BaseProject
 
   public function saveFeatures($paid_features = null, $free_features = null, $date = null )
   {
-    parent::saveFeatures(config_item('sites')->designtourney, $paid_features, $free_features, $date); 
+    parent::saveFeatures(config_item('sites')->designtourney, $paid_features, $free_features, $date);
   }
 
   /**
@@ -606,9 +644,9 @@ class Project extends BaseProject
     }
     return $this->_custom_vars[$index];
   }
-  
+
    /** Get idea contest brief files **/
-  
+
   public function ideaFiles()
   {
     $index = '_project_files_'.$this->id;
@@ -656,6 +694,56 @@ class Project extends BaseProject
       ->limit($limit)
       ->get('dt_projects')
       ->result();
+  }
+
+  /**
+   * Returns the example completed projects of the types given
+   *
+   * @param array $typeIDs contest type ids
+   * @param int $limit the number of contest objects in the array
+   * @param int $offset for pagination
+   * @return array :stdClass
+   */
+  public function exampleProjects( $typeIds = null, $limit = null, $offset = 0 )
+  {
+    if(is_null($typeIds) or empty($typeIds))
+      $typeIds=array('1','33','13','17','18','9','11','34','7','15','35');
+
+    return $this->db->select('dt_projects.*, (select count(*) from dt_entries where dt_entries.project_id = dt_projects.id) cnt')
+        ->where(array('dt_projects.status' => 4, 'dt_projects.deleted' => 0, 'dt_projects.refunded' => 0, 'dt_projects.mkt_material' => 1))
+        ->where_in('dt_projects.project_type_id', $typeIds)
+    ->where('dt_projects.id NOT IN (
+        SELECT projects_features.source_id
+        FROM projects_features
+        JOIN features_available ON features_available.id = projects_features.feature_id
+        WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN( \'see\', \'nda\'))')
+    ->limit( $limit, $offset )->group_by('dt_projects.id')
+    ->order_by('start_date', 'DESC')->get('dt_projects')->result();
+
+  }
+
+  /**
+   * Returns the number of example completed projects of the types given
+   *
+   * @param array $typeIDs contest type ids
+   * @return array :stdClass
+   */
+  public function countExampleProjects( $typeIds = null)
+  {
+    if(is_null($typeIds) or empty($typeIds))
+      $typeIds=array('1','33','13','17','18','9','11','34','7','15','35');
+
+    return $this->db->select('count(*) cnt')
+    ->join('dt_projects_winners', 'dt_projects_winners.project_id = dt_projects.id')
+        ->where(array('dt_projects.status' => 4, 'dt_projects.deleted' => 0, 'dt_projects.refunded' => 0, 'dt_projects.mkt_material' => 1))
+        ->where_in('dt_projects.project_type_id', $typeIds)
+    ->where('dt_projects.id NOT IN (
+        SELECT projects_features.source_id
+        FROM projects_features
+        JOIN features_available ON features_available.id = projects_features.feature_id
+        WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN( \'see\', \'nda\'))')
+    ->get('dt_projects')->row()->cnt;
+
   }
 
   /**
@@ -835,7 +923,7 @@ class Project extends BaseProject
   /**
    * returns entries for a project. Maybe be filtered by 'rated' or 'unrated',
    * userid, and any custom conditions. results  by prize_rank, rating,
-   *
+
    * @param mixed $filter specify rated or unrated entries only
    * @param int $page specify offset from page 1 (1 page = 40 entries (12 entries for closed contests));
    *    defaults to 1
@@ -853,10 +941,10 @@ class Project extends BaseProject
     $winners_selected = $this->winnersSelected();
     $sort_sql =
       array(
-        'rating'   => 'isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.rating desc, dt_entries.position asc',
-        'number'   => 'dt_entries.deleted asc, dt_entries.number asc',
-        'newest'   => 'dt_entries.deleted asc, dt_entries.date desc',
-        'feedback' => 'dt_entries.deleted asc, total desc'
+        'rating'   => 'isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc',
+        'number'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.number asc',
+        'newest'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.date desc',
+        'feedback' => 'dt_entries.deleted asc, dt_entries.withdrawn asc, total desc'
       );
     if ( !isset($user) )
     {
@@ -869,12 +957,12 @@ class Project extends BaseProject
       $this->db->select('IF(`dt_entries`.`designer_id` = '.$user->id.', `dt_entries`.`rating` + 1, "0") as isMine', false);
       $this->db->select('IF(`dt_projects_winners`.`prize_rank` is not null, `dt_projects_winners`.`prize_rank`, "0") as prizeRank', false);
       $this->db->select('IF(`dt_entries`.`rating` = -1, "1", "0") as notInterested', false);
-      $this->db->order_by('prizeRank desc, isMine desc, dt_entries.deleted asc , notInterested asc, dt_entries.number desc ');
+      $this->db->order_by('prizeRank desc, isMine desc, dt_entries.deleted asc, dt_entries.withdrawn asc, notInterested asc, dt_entries.number desc ');
     }
     else
     {
       $this->db->select('IF(`dt_entries`.`rating` = -1, "1", "0") as notInterested', false);
-      $this->db->order_by('dt_entries.deleted asc , notInterested asc, dt_entries.number desc ');
+      $this->db->order_by('dt_entries.deleted asc, dt_entries.withdrawn asc, notInterested asc, dt_entries.number desc ');
     }
 
     if( $filter == 'unrated' )
@@ -1074,6 +1162,7 @@ class Project extends BaseProject
               JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
               JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id`
                 WHERE `categories`.`type` = '. $this->projectType()->category()->type .'
+                  AND dt_entries.deleted = 0
                   GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 
@@ -1092,6 +1181,7 @@ class Project extends BaseProject
               JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
               JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id`
                 WHERE `categories`.`type` = '. $this->projectType()->category()->type .'
+                  AND dt_entries.deleted = 0
                   GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 
@@ -1207,7 +1297,7 @@ class Project extends BaseProject
    */
   public function amount( $include_tax = true, $include_adjustments = true)
   {
-    $amount = $this->combinedPrizeAmounts() + $this->adminFee() + $this->featuresFee();
+    $amount = $this->combinedPrizeAmounts() + $this->adminFee() + $this->featuresFee() + $this->extensionFee();
     if( $include_tax )
       $amount += $this->tax();
     if( $include_adjustments )
@@ -1222,6 +1312,11 @@ class Project extends BaseProject
    */
   public function combinedPrizeAmounts()
   {
+    if (!$this->exists())
+    {
+      return 0;
+    }
+
     return $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
@@ -1323,7 +1418,7 @@ class Project extends BaseProject
       $date = $this->start_date;
     else
       $date = date('Y-m-d H:i:s');
-    
+
     return parent::taxRate( $date, $state );
   }
 
@@ -1449,7 +1544,7 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns 'true' if there are any files uploaded by any of the contest winners of this project. 
+   * Returns 'true' if there are any files uploaded by any of the contest winners of this project.
    *
    * @return boolean
    */
@@ -1459,8 +1554,8 @@ class Project extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->db->select('COUNT(*) cnt')->from('files')->join('dt_projects_winners', 'files.source_id = dt_projects_winners.id')->where('files.type = 6 AND dt_projects_winners.project_id = '.$this->id);
-      
-      if( !is_null($user_id) ) 
+
+      if( !is_null($user_id) )
         $this->db->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_entries.designer_id' => $user_id) );
 
       $result = $this->db->get()->row()->cnt;
@@ -1501,6 +1596,47 @@ class Project extends BaseProject
     return $this->$index;
   }
 
+  /**
+   * calculates marketing ranks for this contest's entries.
+   * Gives a rating to the best entry for each designer based on the prize rank and entry star rating.
+   * Does not use the same designer more than once except if he has several winning entries.
+   *
+   * @return void
+   */
+  public function updateEntriesRanks()
+  {
+    // Set rank for all the entries to the number of designers in this contest + 1
+    $defaultRank = $this->db->query("select count(distinct designer_id) cnt from dt_entries where project_id=?", array($this->id))->row()->cnt;
+    $defaultRank = $defaultRank + 1;
+    $this->db->query('update dt_entries set is_winner = 0, winner_rank = ? where project_id=?', array($defaultRank, $this->id));
+
+    // Find best entries. One top-rated entry for each participating designer
+    $query = '
+      select u.entry_id, u.is_winner, @num := @num+1 rownum from (
+      select e1.designer_id, max(e1.id) entry_id,
+             e1.rating+if(w1.id is null, 0, 5/w1.prize_rank) rank,
+             if(w1.id is null, 0, 1) is_winner
+        from dt_entries e1
+        left join dt_projects_winners w1 on w1.entry_id = e1.id and w1.project_id = e1.project_id
+       where e1.deleted=0 and e1.withdrawn=0 and e1.project_id = ?
+         and e1.rating+if(w1.id is null, 0, 5/w1.prize_rank) in
+            (select max(e2.rating+if(w2.id is null, 0, 5/w2.prize_rank))
+               from dt_entries e2
+               left join dt_projects_winners w2 on w2.entry_id = e2.id and w2.project_id = e2.project_id
+              where e1.project_id = e2.project_id and e1.designer_id = e2.designer_id
+                and ifnull(w1.id,0)=ifnull(w2.id, 0) and e2.deleted=0 and e2.withdrawn=0)
+            group by e1.designer_id, e1.rating+if(w1.id is null, 0, 5/w1.prize_rank)
+       order by 3 desc) u';
+
+    $this->db->query('set @num := 0');
+    $res = $this->db->query($query, array($this->id))->result();
+
+    // Set rank for qualified entries
+    foreach( $res as $cur )
+    {
+      $this->db->query('update dt_entries set is_winner = ?, winner_rank = ? where id = ?', array($cur->is_winner, $cur->rownum, $cur->entry_id));
+    }
+  }
 
   public function numberOfWinners($prize_rank = null)
   {
@@ -1672,6 +1808,61 @@ class Project extends BaseProject
     {
       return 0;
     }
+  }
+
+  /**
+   * returns the detailed feedback score for the given user on the current project
+   *
+   * @param {id} $user_id : the owner id of this project or the project winner's user id
+   *
+   * @return array
+   */
+  public function feedback( $user_id, $source_id )
+  {
+    if( !$this->exists() )
+      return false;
+    $ratings = array();
+    if( $this->owner_id == $user_id )
+      $user_type = 'client';
+    else
+      $user_type = 'provider';
+    $CI = &get_instance();
+    $this->load->model('projectwinner', 'projectwinner');
+    $CI->load->model('comment', 'comment', true);
+    $CI->load->model('htw_user', 'user', true);
+    foreach($this->winners() as $winner)
+    {
+      $CI->projectwinner->read($winner->id);
+      if ( $user_type == 'client' or $user_id == $this->projectwinner->entry()->designer_id ) // This is to filter out entries that do not belong to the provider from showing up
+      {
+        $rating->designer_id = $CI->projectwinner->entry()->designer_id;
+        $CI->user->read($rating->designer_id);
+        $rating->user_name = $CI->user->user_name;
+        $rating->score = rating::average(false, $user_id, null, $this->projectwinner->id, $this->id);
+        $rating->comment = $CI->comment->feedbackComments($this->projectwinner->id, $user_type);
+        if (is_object($rating->comment)) $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
+        else $rating->comment = null; // if it is not an object, then there is no comments for this rating, so return null
+        /*
+           if the current stdClass object $rating..
+           1. has a score bigger than 0 and the designer is already in the array, this means that a previous feedback entry has been added for this designer. Since the designer can only have one rating, the previous $rating in the array must have a score of 0, so replace it.
+           2. if the score is bigger than 0 and the designer is not in the array, it should be added to the $ratings array.
+           3. if the score is 0, but the designer is not in the array, then $rating should be added to the $ratings array as a placeholder for this designer.
+        */
+        $designer_pos = self::designer_array_search($rating->designer_id, $ratings);
+        if ( !empty($rating->score) and ($designer_pos !== false) ) // case 1
+          $ratings[$designer_pos] = $rating;
+        else if ($designer_pos === false) // case 2 and 3
+          $ratings[] = $rating;
+        unset($rating);
+      }
+    }
+    if ( count($ratings) < 1) // If winners have not been chosen
+    {
+      $rating->score = 0; // Sets a 0-scored rating
+      $ratings[] = $rating; // Set one feedback display for each prize
+      unset($rating);
+    }
+    return $ratings;
   }
 
   /**
@@ -1874,11 +2065,17 @@ class Project extends BaseProject
    *
    * @return array : stdClass (comments)
    */
-  public function comments()
+  public function comments($deleted = 0)
   {
     if( !isset($this->_custom_vars['_comments']) )
     {
-      $this->_comments = $this->db->select('comments.*')->from('comments')->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id')->where( array('dt_projects_comments.project_id'=>$this->id, 'comments.deleted'=>0) )->order_by('comments.date', 'desc')->get()->result();
+      $conditions = array('dt_projects_comments.project_id'=>$this->id);
+      if (empty($deleted) )
+      {
+        $conditions['comments.deleted'] = 0;
+      }
+
+      $this->_comments = $this->db->select('comments.*')->from('comments')->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id')->where($conditions)->order_by('comments.date', 'desc')->get()->result();
       $this->_custom_vars['_comments'] = true;
     }
     return $this->_comments;
@@ -2036,6 +2233,22 @@ class Project extends BaseProject
   }
 
   /**
+   * Gets the contest type name from the database
+   *
+   * @param void
+   * @return string contest type name
+   */
+  public function getContestTypeName()
+  {
+    $query = 'SELECT pt.`name` FROM categories c
+        INNER JOIN dt_project_types pt ON pt.category_id = c.id
+        INNER JOIN dt_projects p ON p.project_type_id = pt.id
+          WHERE p.id = ' . $this->id ;
+
+    return $this->db->query($query)->row()->name;
+  }
+
+  /**
    * returns a CSS class with a background icon indicating this contest's type
    *
    * @return {string}
@@ -2095,6 +2308,20 @@ class Project extends BaseProject
     }
   }
 
+  public function type()
+  {
+    return $this->projectType()->name;
+  }
+
+  public function name()
+  {
+    return $this->projectType()->name.' '.$this->getContestTypeString();
+  }
+
+  public function budget()
+  {
+    return money($this->combinedPrizeAmounts());
+  }
 
   /**
    * If $status is set, return 'true' if $status matches this project's status.
@@ -2125,6 +2352,7 @@ class Project extends BaseProject
   {
     $this->status = self::$_STATUS['Complete'];
     $this->save();
+    $this->updateEntriesRanks();
   }
 
   public function filesRequired()
@@ -2168,7 +2396,7 @@ class Project extends BaseProject
    */
   public function getAllEntries()
   {
-    $this->db->order_by('isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.rating desc, dt_entries.position asc');
+    $this->db->order_by('isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc');
     $this->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
 
     $this->db->select('dt_entries.*, users.user_name as designer');
@@ -2178,7 +2406,29 @@ class Project extends BaseProject
     return $this->db->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->get('dt_entries')->result();
   }
 
+  /**
+   * Retrieves all entries ordered by top rated/winner first with max 1 entry per user
+   *
+   * @access public
+   * @param void
+   * @return array : stdClass (dt_entries)
+   */
+  public function getUniqueEntries($limit = 4)
+  {
 
+    $query = 'SELECT u.user_name, e1.*
+      FROM users u, dt_entries e1
+      WHERE u.id = e1.designer_id AND e1.project_id='.$this->id.' AND e1.deleted=0 AND e1.withdrawn=0
+      AND e1.winner_rank IN
+      (SELECT MIN(e2.winner_rank) FROM dt_entries e2
+      WHERE e1.project_id = e2.project_id AND e1.designer_id = e2.designer_id)
+      GROUP BY u.user_name, e1.winner_rank
+      ORDER BY winner_rank ASC
+
+      LIMIT '.$limit;
+
+      return $this->db->query($query)->result();
+  }
 
   public function site()
   {
@@ -2236,7 +2486,7 @@ class Project extends BaseProject
       elseif( $date->days > 0 )
         return $ret;
 
-      else 
+      else
         return '0';
     }
   }
@@ -2397,12 +2647,91 @@ class Project extends BaseProject
 
   public function has( $code )
   {
-    return parent::has( $code, config_item('sites')->designtourney ); 
+    return parent::has( $code, config_item('sites')->designtourney );
   }
 
   public function features($type, $date = null)
   {
     return parent::features($type, config_item('sites')->designtourney, $date);
+  }
+
+  /**
+  * Gives the budget type name for the budget type id
+  *
+  * @param int
+  * @return string
+  */
+  public function getBudgetNameFromID($id = null)
+  {
+    $id = (is_null($id)) ? $this->budget_type_id : $id;
+    return $this->db->select('name')->from('budget_types')->where('id', $id)->get()->row();
+  }
+
+  /**
+  * Set the project featured status to true if the budget type is Pro
+  *
+  * @return bool
+  */
+  public function project_get_featured()
+  {
+    return $this->getBudgetNameFromID()->name == 'Pro';
+  }
+
+  /**
+  * Set the project highlight status to true if the budget type is Pro
+  *
+  * @return bool
+  */
+  public function project_get_display()
+  {
+    return $this->getBudgetNameFromID()->name == 'Pro';
+  }
+
+ /**
+  * Checks to see if the project is in it's last day before it ends.
+  * @return bool
+  */
+  public function inLastDay()
+  {
+    $end_date = $this->end_date();
+    $date = diff($end_date);
+
+    if( $date->days == 0 && $date->hours < 24)
+    {
+      return true;
+    }
+    return false;
+  }
+
+  /** Returns true if the designer's entry is in the array. Used in the feedback function only. For displaying purposes.
+   *
+   * @param integer $designer_id
+   * @param array $ratings
+   *
+   * @return integer | boolean
+   */
+  private function designer_array_search($designer_id, $ratings)
+  {
+    if (!empty($designer_id))
+    {
+      for ($i=0; $i<count($ratings); $i++)
+      {
+        if ($designer_id == $ratings[$i]->designer_id) return $i;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Performs a database query to return all the rows corresponding to $entry_numbers
+   * Exludes deleted entries
+   *
+   * @param array $entry_numbers
+   * @return array of stdObject
+   */
+  public function getEntryByNumber($entry_numbers)
+  {
+    return (empty($entry_numbers)) ? array() : $this->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number', $entry_numbers)->get('dt_entries')->result();
   }
 
   public function validateChild()
