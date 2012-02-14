@@ -368,255 +368,219 @@ class Notification extends BaseModel
       'parent'  => '2',
       'email' => 'emails/withdrawal-deleted',
       'link'  => 'financials/withdrawals',
-      'label' => 'Withdrawal Method Deleted',
-      'subject' => ''
+      'label' => 'Withdrawal Method Deleted'
     ),
     '12' => array(
       'parent'  => '2',
       'email' => 'emails/withdrawal-request',
       'link'  => 'financials',
-      'label' => 'Withdrawal Requested',
-      'subject' => ''
+      'label' => 'Withdrawal Requested'
     ),
     '13' => array(
       'parent'  => '8',
       'email' => 'emails/assignment-started',
-      'label' => 'Project Started',
-      'subject' => ''
+      'label' => 'Project Started'
     ),
     '14' => array(
       'parent'  => '9',
       'email' => 'emails/assignment-end',
-      'label' => 'Project Ended',
-      'subject' => ''
+      'label' => 'Project Ended'
     ),
     '15' => array(
       'parent'  => '19',
       'email' => 'emails/contest-complete',
-      'label' => 'Contest Completed',
-      'subject' => ''
+      'label' => 'Contest Completed'
     ),
-    '16' => array(),
+    '16' => array(
+      'parent'  => '8',
+      'email' => 'emails/assignment-started',
+      'label' => 'Project Started - Owner'
+    ),
     '17' => array(
       'parent'  => '7',
       'email' => 'emails/message-received',
-      'label' => 'Project Message Received',
-      'subject' => ''
+      'label' => 'Project Message Received'
     ),
     '18' => array(
       'parent'  => '6',
       'email' => 'emails/application-rejected',
-      'label' => 'Application Rejected',
-      'subject' => ''
+      'label' => 'Application Rejected'
     ),
     '19' => array(
       'parent'  => '7',
       'email' => 'emails/comment-on-contract',
-      'label' => 'Comment for Job',
-      'subject' => ''
+      'label' => 'Comment for Job'
     ),
     '20' => array(
       'parent'  => '4',
       'email' => 'emails/job-invitation',
-      'label' => 'Job Invitation',
-      'subject' => ''
+      'label' => 'Job Invitation'
     ),
     '21' => array(
       'parent'  => '2',
       'link'  => 'financials',
       'email' => 'emails/payment-failed',
-      'label' => 'Payment Failed',
-      'subject' => ''
+      'label' => 'Payment Failed'
     ),
     '22' => array(),
     '23' => array(
       'parent'  => '16',
       'email' => 'emails/files-confirmed-designer',
-      'label' => 'Files Confirmed - Designer',
-      'subject' => ''
+      'label' => 'Files Confirmed - Designer'
     ),
     '24' => array(
       'parent'  => '21',
       'email' => 'emails/files-confirmed-owner',
-      'label' => 'Files Confirmed - Owner',
-      'subject' => ''
+      'label' => 'Files Confirmed - Owner'
     ),
     '25' => array(
       'parent'  => '20',
       'email' => 'emails/files-uploaded',
-      'label' => 'Contest Final Files Uploaded',
-      'subject' => ''
+      'label' => 'Contest Final Files Uploaded'
     ),
     '26' => array(
       'parent'  => '18',
       'email' => 'emails/wrapup-comment-for-owner',
-      'label' => 'Message From Winning Designer',
-      'subject' => ''
+      'label' => 'Message From Winning Designer'
     ),
     '27' => array(
       'parent'  => '15',
       'email' => 'emails/wrapup-comment-for-designer',
-      'label' => 'Comment on Your Winning Entry',
-      'subject' => ''
+      'label' => 'Comment on Your Winning Entry'
     ),
     '28' => array(
       'parent'  => '2',
       'email' => 'emails/contest-published',
-      'label' => 'Contest Published',
-      'subject' => ''
+      'label' => 'Contest Published'
     ),
     '29' => array(
       'parent'  => '17',
       'email' => 'emails/designer-wins',
-      'label' => 'Designer Chosen As Winner',
-      'subject' => ''
+      'label' => 'Designer Chosen As Winner'
     ),
     '30' => array(
       'parent'  => '32',
       'email' => 'emails/password-change',
       'link'  => '/profile',
-      'label' => 'Password Change',
-      'subject' => ''
+      'label' => 'Password Change'
     ),
     '31' => array(
       'parent'  => '32',
       'email' => 'emails/password-reset',
       'link'  => '/profile',
-      'label' => 'Password Reset',
-      'subject' => ''
+      'label' => 'Password Reset'
     ),
     '32' => array(
       'parent'  => '2',
       'email' => 'emails/payment-method-primary',
       'link'  => 'financials/payments',
-      'label' => 'Payment Method Change',
-      'subject' => ''
+      'label' => 'Payment Method Change'
     ),
     '33' => array(
       'parent'  => '11',
       'email' => 'emails/job-invitation-accepted',
-      'label' => 'Project Invitation Accepted',
-      'subject' => ''
+      'label' => 'Project Invitation Accepted'
     ),
     '34' => array(),
     '35' => array(
       'parent'  => '15',
       'email' => 'emails/comment-for-designer',
-      'label' => 'Comment on Your Entry',
-      'subject' => ''
+      'label' => 'Comment on Your Entry'
     ),
     '36' => array(
       'parent'  => '18',
       'email' => 'emails/comment-for-owner',
-      'label' => 'Comment on Your Contest',
-      'subject' => ''
+      'label' => 'Comment on Your Contest'
     ),
     '37' => array(
       'parent'  => '27',
       'email' => 'emails/batch-projects',
       'label' => 'Batch Projects',
-      'days'  => true,
-      'subject' => ''
+      'days'  => true
     ),
     '38' => array(),
     '39' => array(),
     '40' => array(
       'parent'  => '3',
       'email' => 'emails/job-offer',
-      'label' => 'Project Offer',
-      'subject' => ''
+      'label' => 'Project Offer'
     ),
     '41' => array(
       'parent'  => '13',
       'email' => 'emails/job-offer-rejected',
-      'label' => 'Project Offer Rejected',
-      'subject' => ''
+      'label' => 'Project Offer Rejected'
     ),
     '42' => array(
       'parent'  => '31',
       'email' => 'emails/vt-pitch-new',
-      'label' => 'vt-pitch-new',
-      'subject' => ''
+      'label' => 'vt-pitch-new'
     ),
     '43' => array(
       'parent'  => '31',
       'email' => 'emails/vt-entry-new',
-      'label' => 'vt-entry-new',
-      'subject' => ''
+      'label' => 'vt-entry-new'
     ),
     '44' => array(
       'parent'  => '31',
       'email' => 'emails/vt-pitch-replied',
-      'label' => 'vt-pitch-replied',
-      'subject' => ''
+      'label' => 'vt-pitch-replied'
     ),
     '45' => array(
       'parent'  => '31',
       'email' => 'emails/vt-entry-approved',
-      'label' => 'vt-entry-approved',
-      'subject' => ''
+      'label' => 'vt-entry-approved'
     ),
     '46' => array(
       'parent'  => '31',
       'email' => 'emails/vt-entry-declined',
-      'label' => 'Payment Method Missing',
-      'subject' => ''
+      'label' => 'vt-entry-declined'
     ),
     '47' => array(
       'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
-      'label' => 'vt-weekly-bonus',
-      'subject' => ''
+      'label' => 'vt-weekly-bonus'
     ),
     '48' => array(
       'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
-      'label' => 'vt-weekly-bonus',
-      'subject' => ''
+      'label' => 'vt-weekly-bonus'
     ),
     '49' => array(
       'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
-      'label' => 'vt-weekly-bonus',
-      'subject' => ''
+      'label' => 'vt-weekly-bonus'
     ),
     '50' => array(
       'parent'  => '5',
       'email' => 'emails/job-criteria-change',
-      'label' => 'Modified Job Description',
-      'subject' => ''
+      'label' => 'Modified Job Description'
     ),
     '51' => array(
       'label' => 'Contest Draft Saved',
       'parent'  => '0',
       'email' => 'emails/draft-reminder',
       'user'  => 'c',
-      'default' => true,
-      'subject' => ''
+      'default' => true
     ),
     '52' => array(
       'parent'  => '25',
       'email' => 'emails/admin-delete-job',
-      'label' => 'Admin Delete Job - Owner',
-      'subject' => ''
+      'label' => 'Admin Delete Job - Owner'
     ),
     '53' => array(
       'parent'  => '19',
       'email' => 'emails/contest-complete-early',
-      'label' => 'Contest Closed Early',
-      'subject' => ''
+      'label' => 'Contest Closed Early'
     ),
     '54' => array(
       'parent'  => '25',
       'email' => 'emails/admin-delete-job-freelance',
-      'label' => 'Admin Delete Job - Freelancer',
-      'subject' => ''
+      'label' => 'Admin Delete Job - Freelancer'
     ),
     '55' => array(
       'parent'  => '24',
       'email' => 'emails/newsletter',
-      'label' => 'Newsletter',
-      'subject' => ''
+      'label' => 'Newsletter'
     ),
     '56' => array(),
     '57' => array(
@@ -624,25 +588,20 @@ class Notification extends BaseModel
       'parent'  => 'v',
       'email' => 'emails/vt-entry-upload-failed',
       'user'  => 'p',
-      'default' => true,
-      'label' => 'Payment Method Missing',
-      'subject' => ''
+      'default' => true
     ),
     '58' => array(
       'parent' => '10',
       'email' => 'emails/job-bid-changed',
-      'label' => 'New Job Bid',
-      'subject' => ''
+      'label' => 'New Job Bid'
     ),
     '59' => array(
       'parent' => '6',
       'email' => 'emails/application-restored',
-      'label' => 'Application Restored',
-      'subject' => ''
+      'label' => 'Application Restored'
     ),
     '60' => array(
-      'parent' => '30',
-      'subject' => ''
+      'parent' => '30'
     )
   );
   /** @var static array */
@@ -933,7 +892,7 @@ class Notification extends BaseModel
         return site_url('freelance/jobs/applicants/'.$ci->$name->job_id);
       break;
       case '13':
-      case '61':  // Assignment Started
+      case '16':  // Assignment Started
         return site_url('freelance/assignments/view/'.$this->source_id);
       break;
       case '14':  // Assignment Ended and feedback wanted
@@ -1374,7 +1333,7 @@ class Notification extends BaseModel
     $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
     $data['subject'] = 'Contract Started';
     $data['user'] = $assignment->client();
-    $this->event('13', 'freelance', $data);
+    $this->event('16', 'freelance', $data);
   }
 
   public function assignmentEnded($assignment, $commentText)

@@ -1,14 +1,14 @@
 <?= form_label('Receiver First Name:', 'fname', array('class' => 'span-8')) ?>
 <?= form_input($data = array('name' => 'fname','id' => 'fname')); ?>
 <br />
-<?= form_label('Sender Username:', 'uname', array('class' => 'span-8')) ?>
+<?= form_label('Job Owner Name:', 'uname', array('class' => 'span-8')) ?>
 <?= form_input($data = array('name' => 'uname','id' => 'uname')); ?>
 <br />
-<?= form_label('Message Subject:', 'subject', array('class' => 'span-8')) ?>
-<?= form_input($data = array('name' => 'subject','id' => 'subject')); ?>
+<?= form_label('Job Title:', 'title', array('class' => 'span-8')) ?>
+<?= form_input($data = array('name' => 'title','id' => 'title')); ?>
 <br />
-<?= form_label('Message Body:', 'body', array('class' => 'span-8')) ?>
-<?= form_input($data = array('name' => 'body','id' => 'body')); ?>
+<?= form_label('Message:', 'msg', array('class' => 'span-8')) ?>
+<?= form_input($data = array('name' => 'msg','id' => 'msg')); ?>
 <br />
-<?= form_label('Message ID:', 'mid', array('class' => 'span-8')) ?>
-<?= form_input($data = array('name' => 'mid','id' => 'mid')); ?>
+<?= form_label('Job ID:', 'jid', array('class' => 'span-8')) ?>
+<?= form_input($data = array('name' => 'jid','id' => 'jid')); ?>

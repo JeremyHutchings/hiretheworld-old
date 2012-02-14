@@ -1776,6 +1776,7 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
+
       $this->load->model('notification', 'notification', true);
 
       if($post == 'AJAX')
@@ -1908,6 +1909,567 @@ class Admin extends CI_Controller {
           $data['balance'] = $this->input->post('balance');
           $data['subject'] = 'Payment Received. Thank you!';
         }
+        elseif($id == '10')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $withdrawalMethod = new SimulationFunctions;
+          $withdrawalMethod->name = $this->input->post('wname');
+          $withdrawalMethod->credentials = $this->input->post('credentials');
+
+          $data['user'] = $user;
+          $data['withdrawalMethod'] = $withdrawalMethod;
+          $data['subject'] = 'Withdrawal Method Added';
+        }
+        elseif($id == '11')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $withdrawalMethod = new SimulationFunctions;
+          $withdrawalMethod->name = $this->input->post('wname');
+          $withdrawalMethod->credentials = $this->input->post('credentials');
+
+          $data['user'] = $user;
+          $data['withdrawalMethod'] = $withdrawalMethod;
+          $data['subject'] = 'Withdrawal Method Removed';
+        }
+        elseif($id == '12')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $withdrawal = new SimulationFunctions;
+          $withdrawal->name = $this->input->post('wname');
+          $withdrawal->credentials = $this->input->post('credentials');
+          $withdrawal->amount = $this->input->post('amount');
+
+          $data['user'] = $user;
+          $data['withdrawal'] = $withdrawal;
+          $data['subject'] = 'Withdrawal Request Received';
+        }
+        elseif($id == '13')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+          $user->owns = $this->input->post('owns');
+
+          $assignment = new SimulationFunctions;
+          $assignment->owner_name = $this->input->post('oname');
+          $assignment->job_title = $this->input->post('title');
+          $assignment->id = $this->input->post('aid');
+
+          $data['user'] = $user;
+          $data['assignment'] = $assignment;
+          $data['subject'] = 'Assignment Started';
+        }
+        elseif($id == '14')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+          $user->owns = $this->input->post('owns');
+
+          $assignment = new SimulationFunctions;
+          $assignment->provider_title = $this->input->post('provider_title');
+          $assignment->client_name = $this->input->post('client_name');
+          $assignment->id = $this->input->post('aid');
+
+          $reason = new SimulationFunctions;
+          $reason->name = $this->input->post('reason');
+
+          $data['user'] = $user;
+          $data['assignment'] = $assignment;
+          $data['reason'] = $reason;
+          $data['subject'] = 'Contract "'.$assignment->provider_title.'" Ended';
+        }
+        elseif($id == '15')
+        {
+          $this->load->model('category','category',true);
+
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $project = new SimulationFunctions;
+          $project->name = $this->input->post('pname');
+          $project->id = $this->input->post('pid');
+          $project->contest_type = category::$_TYPES['dt_project'];
+
+          $data['user'] = $user;
+          $data['project'] = $project;
+          $data['subject'] = 'Your Contest is Complete!';
+        }
+        elseif($id == '16')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+          $user->owns = $this->input->post('owns');
+
+          $assignment = new SimulationFunctions;
+          $assignment->provider_name = $this->input->post('pname');
+          $assignment->provider_title = $this->input->post('title');
+          $assignment->id = $this->input->post('aid');
+
+          $data['user'] = $user;
+          $data['assignment'] = $assignment;
+          $data['subject'] = 'Assignment Started';
+        }
+        elseif($id == '17')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+          $user->owns = $this->input->post('owns');
+
+          $sender = new SimulationFunctions;
+          $sender->name = $this->input->post('sname');
+
+          $comment = new SimulationFunctions;
+          $comment->body = $this->input->post('comment');
+
+          $job = new SimulationFunctions;
+          $job->title = $this->input->post('title');
+          $job->id = $this->input->post('aid');
+
+          if( $user->owns($job) )
+            $data['redirect_link'] = 'freelance/applications/view/'.$job->id.'/#interview-thread';
+          else
+            $data['redirect_link'] = 'freelance/jobs/applicants/'.$job->id;
+
+          $data['user'] = $user;
+          $data['sender'] = $sender;
+          $data['job'] = $job;
+          $data['comment'] = $comment;
+          $data['subject'] = 'New Message in "'.$job->title.'"';
+        }
+        elseif($id == '18')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $job = new SimulationFunctions;
+          $job->title = $this->input->post('title');
+
+          $data['user'] = $user;
+          $data['job'] = $job;
+          $data['subject'] = 'Application for "'.$job->title.'" was Declined';
+        }
+        elseif($id == '19')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $assignment = new SimulationFunctions;
+          $assignment->job_title = $this->input->post('title');
+
+          $comment = new SimulationFunctions;
+          $comment->body = $this->input->post('comment');
+
+          $author = new SimulationFunctions;
+          $author->name = $this->input->post('sname');
+
+          $source_id = $this->input->post('sourceid');
+
+          $data['user'] = $user;
+          $data['author'] = $author;
+          $data['comment'] = $comment;
+          $data['assignment'] = $assignment;
+          $data['source_id'] = $source_id;
+          $data['subject'] = 'New Comment for "'.$assignment->job()->title.'"';
+        }
+        elseif($id == '20')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $job = new SimulationFunctions;
+          $job->owner_name = $this->input->post('uname');
+          $job->title = $this->input->post('title');
+          $job->id = $this->input->post('jid');
+
+          $msg = $this->input->post('msg');
+
+          $data['user'] = $user;
+          $data['job'] = $job;
+          $data['msg'] = $msg;
+          $data['subject'] = 'Job Invitation';
+        }
+        elseif($id == '21')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $card = new SimulationFunctions;
+          $card->type = $this->input->post('ctype');
+          $card->identifier = $this->input->post('identifier');
+
+          $balance = $this->input->post('balance');
+
+          $data['user'] = $user;
+          $data['balance'] = $balance;
+          $data['paymentMethod'] = $card;
+          $data['subject'] = 'Payment Failed';
+        }
+        elseif($id == '23')
+        {
+          $this->load->model('category','category',true);
+
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+          $user->requiresRating = $this->input->post('rating');
+
+          $project = new SimulationFunctions;
+          $project->name = $this->input->post('pname');
+          $project->owner_name = $this->input->post('owner');
+          $project->id = $this->input->post('pid');
+          $project->contest_type = category::$_TYPES['dt_project'];
+
+          $rank = $this->input->post('rank');
+
+          $data['user'] = $user;
+          $data['projectWinner'] = $user;
+          $data['prize_rank'] = $rank;
+          $data['project'] = $project;
+          $data['subject'] = 'Files Confirmed for your "' .$project->name. '" Contest';
+        }
+        elseif($id == '24')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $project = new SimulationFunctions;
+          $project->name = $this->input->post('pname');
+
+          $data['user'] = $user;
+          $data['subject'] = 'Files Confirmed for your "' .$project->name. '" Contest - Final Contract Attached';
+        }
+        elseif($id == '25')
+        {
+          $this->load->model('category','category',true);
+
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $project = new SimulationFunctions;
+          $project->name = $this->input->post('pname');
+          $project->id = $this->input->post('pid');
+          $project->contest_type = category::$_TYPES['dt_project'];
+
+          $rank = $this->input->post('rank');
+
+          $data['user'] = $user;
+          $data['prize_rank'] = $rank;
+          $data['project'] = $project;
+          $data['subject'] = 'Files uploaded by designer for your "' .$project->name. '" Contest';
+        }
+        elseif($id == '26')
+        {
+          $this->load->model('category','category',true);
+
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $designer = new SimulationFunctions;
+          $designer->name = $this->input->post('dname');
+
+          $project = new SimulationFunctions;
+          $project->name = $this->input->post('pname');
+          $project->id = $this->input->post('pid');
+          $project->contest_type = category::$_TYPES['dt_project'];
+
+          $entry = new SimulationFunctions;
+          $entry->rank = $this->input->post('rank');
+
+          $comment = new SimulationFunctions;
+          $comment->body = $this->input->post('comment');
+
+          $data['user'] = $user;
+          $data['designer'] = $designer;
+          $data['comment'] = $comment;
+          $data['entry'] = $entry;
+          $data['project'] = $project;
+          $data['subject'] = 'Message from Winning Designer';
+        }
+        elseif($id == '27')
+        {
+          $this->load->model('category','category',true);
+
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $project = new SimulationFunctions;
+          $project->name = $this->input->post('pname');
+          $project->id = $this->input->post('pid');
+          $project->owner_name = $this->input->post('oname');
+          $project->contest_type = category::$_TYPES['dt_project'];
+
+          $entry = new SimulationFunctions;
+          $entry->rank = $this->input->post('rank');
+
+          $comment = new SimulationFunctions;
+          $comment->body = $this->input->post('comment');
+
+          $data['user'] = $user;
+          $data['comment'] = $comment;
+          $data['entry'] = $entry;
+          $data['project'] = $project;
+          $data['subject'] = 'Message from Winning Designer';
+        }
+        elseif($id == '28')
+        {
+          $data['subject'] = 'Contest Started';
+        }
+        elseif($id == '29')
+        {
+          $this->load->model('category','category',true);
+
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $project = new SimulationFunctions;
+          $project->name = $this->input->post('pname');
+          $project->id = $this->input->post('pid');
+          $project->owner_name = $this->input->post('oname');
+          $project->contest_type = category::$_TYPES['dt_project'];
+          $project->amount = $this->input->post('prize');
+
+          $data['user'] = $user;
+          $data['minimum_prize'] = $this->input->post('mprize');
+          $data['project'] = $project;
+          $data['prize_rank'] = '1';
+          $data['subject'] = 'You Won the "' . $project->name .'" Contest';
+        }
+        elseif($id == '30')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $data['user'] = $user;
+          $data['new_password'] = $this->input->post('password');
+          $data['subject'] = 'HiretheWorld Password Change';
+        }
+        elseif($id == '31')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+          $user->_password = $this->input->post('password');
+          $user->user_name = $this->input->post('uname');
+
+          $data['user'] = $user;
+          $data['password'] = $this->input->post('password');
+          $data['subject'] = 'HiretheWorld Password Reset';
+        }
+        elseif($id == '32')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $card = new SimulationFunctions;
+          $card->type = $this->input->post('ctype');
+          $card->identifier = $this->input->post('identifier');
+
+          $data['user'] = $user;
+          $data['paymentMethod'] = $card;
+          $data['subject'] = 'Primary Payment Method Changed';
+        }
+        elseif($id == '33')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $sender = new SimulationFunctions;
+          $sender->name = $this->input->post('sname');
+
+          $job = new SimulationFunctions;
+          $job->title = $this->input->post('title');
+          $job->id = $this->input->post('jid');
+
+          $data['user'] = $user;
+          $data['sender'] = $sender;
+          $data['job'] = $job;
+          $data['subject'] = 'Project Invitation Accepted';
+        }
+        elseif($id == '35')
+        {
+          $this->load->model('category','category',true);
+
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $project = new SimulationFunctions;
+          $project->name = $this->input->post('pname');
+          $project->contest_type = category::$_TYPES['dt_project'];
+
+          $comment = new SimulationFunctions;
+          $comment->body = $this->input->post('comment');
+
+          $entry = new SimulationFunctions;
+          $entry->id = $this->input->post('eid');
+
+          $data['user'] = $user;
+          $data['comment'] = $comment;
+          $data['entry'] = $entry;
+          $data['project'] = $project;
+          $data['subject'] = 'Comment on your entry for "' .$project->name. '" Contest';
+        }
+        elseif($id == '36')
+        {
+          $this->load->model('category','category',true);
+
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $project = new SimulationFunctions;
+          $project->name = $this->input->post('pname');
+
+          $comment = new SimulationFunctions;
+          $comment->body = $this->input->post('comment');
+
+          $entry = new SimulationFunctions;
+          $entry->id = $this->input->post('eid');
+          $entry->contest_type = category::$_TYPES['dt_project'];
+
+          $designer = new SimulationFunctions;
+          $designer->name = $this->input->post('dname');
+
+          $data['user'] = $user;
+          $data['designer'] = $designer;
+          $data['comment'] = $comment;
+          $data['entry'] = $entry;
+          $data['project'] = $project;
+          $data['subject'] = 'Entry comment for your "' .$project->name. '" Contest';
+        }
+        elseif($id == '40')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $job = new SimulationFunctions;
+          $job->title = $this->input->post('title');
+          $job->owner_name = $this->input->post('owner');
+          $job->id = $this->input->post('jid');
+
+          $data['user'] = $user;
+          $data['job'] = $job;
+          $data['subject'] = 'Project Offer';
+        }
+        elseif($id == '41')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $job = new SimulationFunctions;
+          $job->title = $this->input->post('title');
+          $job->id = $this->input->post('jid');
+
+          $sender = new SimulationFunctions;
+          $sender->name = $this->input->post('owner');
+
+          $data['user'] = $user;
+          $data['job'] = $job;
+          $data['sender'] = $sender;
+          $data['subject'] = 'Offer for "'.$job->title.'" was Declined';
+        }
+        elseif($id == '50')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $job = new SimulationFunctions;
+          $job->title = $this->input->post('title');
+          $job->owner_name = $this->input->post('owner');
+          $job->id = $this->input->post('jid');
+
+          $data['user'] = $user;
+          $data['job'] = $job;
+          $data['subject'] = 'Job Criteria Change';
+        }
+        elseif($id == '51')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $data['user'] = $user;
+          $data['subject'] = 'Saved Contest Draft';
+        }
+        elseif($id == '52')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $job = new SimulationFunctions;
+          $job->title = $this->input->post('title');
+
+          $data['user'] = $user;
+          $data['job'] = $job;
+          $data['subject'] = 'Job Posting Deleted';
+        }
+        elseif($id == '53')
+        {
+          $this->load->model('category','category',true);
+
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $project = new SimulationFunctions;
+          $project->name = $this->input->post('pname');
+          $project->id = $this->input->post('pid');
+          $project->contest_type = category::$_TYPES['dt_project'];
+
+          $data['user'] = $user;
+          $data['project'] = $project;
+          $data['subject'] = 'Contest Ended Early';
+        }
+        elseif($id == '54')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $job = new SimulationFunctions;
+          $job->title = $this->input->post('title');
+
+          $data['user'] = $user;
+          $data['job'] = $job;
+          $data['subject'] = 'Job Posting Deleted';
+        }
+        elseif($id == '58')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $sender = new SimulationFunctions;
+          $sender->name = $this->input->post('sname');
+
+          $comment = new SimulationFunctions;
+          $comment->body = $this->input->post('comment');
+          $comment->exists = !empty($comment->body);
+
+          $job = new SimulationFunctions;
+          $job->title = $this->input->post('title');
+          $job->id = $this->input->post('jid');
+
+          $data['user'] = $user;
+          $data['sender'] = $sender;
+          $data['job'] = $job;
+          $data['comment'] = $comment;
+          $data['subject'] = 'Job Bid Change';
+        }
+        elseif($id == '59')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $job = new SimulationFunctions;
+          $job->title = $this->input->post('title');
+          $job->owner_name = $this->input->post('owner');
+
+          $data['user'] = $user;
+          $data['job'] = $job;
+          $data['subject'] = 'Application Restored';
+        }
+        else
+        {
+          $this->session->set_usermsg(9, 'Email Not Implemented');
+        }
 
         $data['view'] = notification::$_NOTIFICATIONS[$id]['email'];
         $this->session->set_usermsg(1, 'Email Sent');
@@ -1915,6 +2477,7 @@ class Admin extends CI_Controller {
         sendEmail($data);
         redirect('admin/simulation');
       }
+
 
       $data['notifications'] = $this->notification->getNotifications();
 

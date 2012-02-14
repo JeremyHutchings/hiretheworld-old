@@ -4,6 +4,11 @@ $(function()
   {
     $.get('AJAX/' + $(this).val(), function(data)
     {
+      if($.trim(data) == "<strong> No Such Email </strong>" || $.trim(data) == "<strong> No Such Email </strong>")
+        $('input').hide();
+      else
+        $('input').show();
+
       $('#ajax_form_display').html(data);
     });
   });

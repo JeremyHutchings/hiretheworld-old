@@ -1,6 +1,16 @@
 <?
 class SimulationFunctions extends BaseModel
 {
+  function name()
+  {
+    return $this->name;
+  }
+
+  function exists()
+  {
+      return $this->exists;
+  }
+
   function displayName()
   {
     return $this->name;
@@ -33,12 +43,17 @@ class SimulationFunctions extends BaseModel
 
   function job()
   {
+    if(isset($this->job_name))
+      $this->name = $this->job_name;
+    if(isset($this->job_title))
+      $this->title = $this->job_title;
     return $this;
   }
 
   function owner()
   {
-    $this->name = $this->owner_name;
+    if(isset($this->owner_name))
+      $this->name = $this->owner_name;
     return $this;
   }
 
@@ -49,7 +64,55 @@ class SimulationFunctions extends BaseModel
 
   function provider()
   {
-    $this->name = $this->provider_name;
+    if(isset($this->provider_name))
+      $this->name = $this->provider_name;
+    return $this;
+  }
+
+  function credentials()
+  {
+    return $this->credentials;
+  }
+
+  function owns()
+  {
+    return $this->owns == 'true';
+  }
+
+  function requiresRating()
+  {
+    return $this->requiresRating == 'true';
+  }
+
+  function client()
+  {
+    if(isset($this->client_name))
+      $this->name = $this->client_name;
+    return $this;
+  }
+
+  function method()
+  {
+    return $this;
+  }
+
+  function getContestType()
+  {
+    return $this->contest_type;
+  }
+
+  function rank()
+  {
+    return $this->rank;
+  }
+
+  function prize($param = null)
+  {
+    return $this;
+  }
+
+  function project()
+  {
     return $this;
   }
 }
