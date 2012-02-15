@@ -90,7 +90,7 @@
       </tr>
       <tr>
         <td style=" font-family: Arial, sans-serif"><p>
-        <? if($target="employer"): ?>
+        <? if($target=='employer'): ?>
           Checkout who's making money on HiretheWorld:
         <? else: ?>
           Check out these recent projects posted on HiretheWorld:
@@ -106,11 +106,12 @@
             <? if($target=='employer'): ?>
               <? $this->user->readFromUsername($job->user_name) ?>
               <? $freelancer = $this->user ?>
-              <? $avatar_type = $freelancer->avatar_type;
-              if( $avatar_type == htw_user::$_AVATAR_TYPES['Hiretheworld'])
-                $pic = 'https://s3.amazonaws.com/htw/avatars/'.$freelancer->id.'.png?'.time();
-              else
-                $pic = 'https://secure.gravatar.com/avatar/'.md5( strtolower($freelancer->email_address) ).'?s=50&d=mm'; ?>
+              <? $avatar_type = $freelancer->avatar_type ?>
+              <? if( $avatar_type == htw_user::$_AVATAR_TYPES['Hiretheworld']): ?>
+                <? $pic = 'https://s3.amazonaws.com/htw/avatars/'.$freelancer->id.'.png?'.time() ?>
+              <? else: ?>
+                <? $pic = 'https://secure.gravatar.com/avatar/'.md5( strtolower($freelancer->email_address) ).'?s=50&d=mm' ?>
+              <? endif ?>
               <?='<img src="'.$pic.'" alt="" width="50" height="50" style="border: 0; vertical-align:middle"/>' ?>
               <?=$freelancer->user_name.' made ' ?>
               <? if($jobObject->type() == 'Fixed Budget'): ?>

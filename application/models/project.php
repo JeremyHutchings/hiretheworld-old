@@ -2334,7 +2334,7 @@ class Project extends BaseProject
    * Retrieves all entries ordered by top rated/winner first with max 1 entry per user
    *
    * @access public
-   * @param int
+   * @param int : number of entries to return
    * @return array : stdClass (dt_entries)
    */
   public function getUniqueEntries($limit = 4)
