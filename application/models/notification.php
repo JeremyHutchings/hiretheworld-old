@@ -325,7 +325,15 @@ class Notification extends BaseModel
       '35' => array(
         'label' => 'Password Notifications',
         'email_forced'  => true
-      )
+      ),
+      '36' => array(
+        'label'        => 'New Job Posted',
+        'group'         => '3',
+        'user'         => 'c',
+        'default'      => true,
+        'shareable'    => 'I posted a job',
+        'email_forced' => true
+      ),
 
     );
   /** @var static array Notification events description */
@@ -417,7 +425,7 @@ class Notification extends BaseModel
       'label' => 'Contest Completed'
     ),
     '16' => array(
-      'parent'  => '8',
+      'parent'  => '36',
       'email' => 'emails/assignment-started',
       'label' => 'Project Started - Owner'
     ),
@@ -1033,7 +1041,6 @@ class Notification extends BaseModel
       break;
       //source_id here is a project id
       case '28':
-      case '16':
         $CI = &get_instance();
         $CI->load->model('project', 'project', true);
         $CI->project->read($this->source_id);

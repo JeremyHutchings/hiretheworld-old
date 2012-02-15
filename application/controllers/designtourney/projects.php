@@ -126,7 +126,7 @@ class Projects extends CI_Controller {
     // First time we are saving a brand new project
     if( !$this->project->exists() and $this->input->post('save-brief') )
     {
-      $status = $this->project->status;
+      $count = $this->project->count('owner_id = '.$this->auth_user->id );
 
       $this->project->saved = date('Y-m-d H:i:s');
       $this->project->project_type_id = $this->input->post('project_type_id');
@@ -147,7 +147,7 @@ class Projects extends CI_Controller {
       $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
       setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
 
-      if($status != project::$_STATUS['Draft'])
+      if($count == 0)
       {
         $this->load->model('notification', 'notification', true);
         $this->notification->savedContestDraft($this->project);
