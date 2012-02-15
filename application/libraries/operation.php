@@ -146,6 +146,7 @@ class Operation
     $systemproject = $this->ci->load->model_temp('systemproject');
     $ledger->clear();
     $paymentMethod->clear();
+    $systemproject->clear();
     $invoice->clear();
 
     $global_project_id = $contest->project_get_project_id();
@@ -215,6 +216,7 @@ class Operation
     $invoice = $this->ci->load->model_temp('invoice');
     $systemproject = $this->ci->load->model_temp('systemproject');
     $ledger->clear();
+    $systemproject->clear();
     $paymentMethod->clear();
     $invoice->clear();
 
@@ -288,6 +290,7 @@ class Operation
     $systemproject = $this->ci->load->model_temp('systemproject');
     $ledger->clear();
     $paymentMethod->clear();
+    $systemproject->clear();
     $invoice->clear();
 
     $global_project_id = $contest->project_get_project_id();
@@ -370,6 +373,9 @@ class Operation
   {
     $ledger = $this->ci->load->model_temp('ledger');
     $invoice = $this->ci->load->model_temp('invoice');
+    $ledger->clear();
+    $invoice->clear();
+
     $prize = $projectWinner->project()->prize( $projectWinner->prize_rank )->amount;
 
     // Deduct the commision from the prize
@@ -386,7 +392,6 @@ class Operation
     if( $hold_funds )
     {
       // Generate the invoice
-      $invoice->clear();
       $invoice->setModified();
       if( !empty( $projectWinner->confirmed ) )
         $invoice->created = $projectWinner->confirmed;
@@ -468,6 +473,7 @@ class Operation
     $systemproject = $this->ci->load->model_temp('systemproject');
     $ledger->clear();
     $paymentMethod->clear();
+    $systemproject->clear();
     $invoice->clear();
 
     $global_project_id = $job->project_get_project_id();
@@ -570,6 +576,8 @@ class Operation
   {
     $ledger = $this->ci->load->model_temp('ledger');
     $invoice = $this->ci->load->model_temp('invoice');
+    $invoice->clear();
+    $ledger->clear();
     $method = $withdrawal->method();
     $fee = $withdrawal->fee( $method->type, $withdrawal->date );
     $total = $withdrawal->amount;
@@ -629,6 +637,7 @@ class Operation
     $systemproject = $this->ci->load->model_temp('systemproject');
     $ledger->clear();
     $paymentMethod->clear();
+    $systemproject->clear();
     $invoice->clear();
 
     $global_project_id = $assignment->project_get_project_id();
@@ -651,12 +660,14 @@ class Operation
     // create that invoice
     $invoice->setModified();
     $invoice->user_id = $owner_id;
+    $invoice->secondary_user_id = $assignment->provider_id;
     $invoice->project_id = $global_project_id;
     $invoice->note = 'Credit transfer for "'.$title.'"';
     $invoice->action = Invoice::$_ACTION['fr_e_payment'];
     $invoice->amt_total = $amount + $tax;
     $invoice->amt_tax = $tax;
     $invoice->amt_htw = $commission;
+    $invoice->amt_freelancer = $amount - $commission;
     if( !empty( $payment->date ) )
       $invoice->created = $payment->date;
     $invoice->setCreated();

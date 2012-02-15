@@ -106,6 +106,8 @@ class Scripts extends CI_Controller {
 
         $payment_method = $this->payment_method;
       }
+      $this->session->unset_userdata('invoice_date');
+      $this->session->set_userdata('invoice_date', $this->project->start_date);
       $ret = $this->operation->startNewDC( $this->project, $payment_method->id );
       if( $ret['status'] == true )
         $p_index++;
@@ -168,6 +170,8 @@ class Scripts extends CI_Controller {
 
         $payment_method = $this->payment_method;
       }
+      $this->session->unset_userdata('invoice_date');
+      $this->session->set_userdata('invoice_date', $this->job->publish_date);
       $ret = $this->operation->postNewJob( $this->job, $payment_method->id );
       if( $ret['status'] == true )
         $j_index++;
@@ -207,12 +211,16 @@ class Scripts extends CI_Controller {
       foreach( $this->assignment->payments() as $payment )
       {
         $p_index++;
-        if( $this->operation->payFRContractor( $this->assignment, $payment->amount, $payment->date, $payment_method->id ) )
+        $this->session->unset_userdata('invoice_date');
+        $this->session->set_userdata('invoice_date', $payment->date);
+        $ret = $this->operation->payFRContractor( $this->assignment, $payment->amount, $payment->date, $payment_method->id );
+        if( $ret['status'] )
           $a_index++;
         else
           echo 'Assignmetn id '.$this->assignment->id.' for payment '.$payment->amount.' was not recorded<br />';
       }
     }
+    echo $a_index.' out of '.$p_index.' payments';
   }
 
   function fixWithdrawals()

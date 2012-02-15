@@ -1535,6 +1535,8 @@ class Ledger extends BaseModel
       // create an invoice for the transaction
       $invoice->payment($user_id, $amount, $payment_transaction_id);
       $invoice->action |= (empty($invoice_id)) ? 0 : Invoice::$_ACTION['flag_direct_payment'];
+      if( $ci->session->userdata('invoice_date') !== false )
+        $invoice->created = $ci->session->userdata('invoice_date');
       $invoice->save();
 
       // patch the invoice id specified and also set its status to
