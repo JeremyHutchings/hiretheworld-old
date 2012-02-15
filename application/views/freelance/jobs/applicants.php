@@ -147,9 +147,7 @@
         <form class = "hidden" id = "hire-page" action = "<?= site_url('freelance/applications/hireSubmit') ?>" method="post" enctype="multipart/form-data">
         <?= form_hidden('job_id', $job->id) ?>
         <?= form_hidden('application_id', $application->id) ?>
-        <?= form_hidden('bid', $application->bid()) ?>
-        <?= form_hidden('upfront_payment', $application->upfrontPayment()) ?>
-        <?= form_hidden('delivery', $application->delivery()) ?>
+        <?= form_hidden('contract_terms_id', $application->terms_id) ?>
         <div class = "span-11 last">
           <h3>Hire <?= $candidate->_html->displayName(true) ?></h3>
         </div>

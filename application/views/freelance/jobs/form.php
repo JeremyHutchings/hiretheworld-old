@@ -38,7 +38,7 @@
           <? if( !$job->published() ): ?>
             <li class="<?= $class[2] ?>"><a href="<?= site_url('freelance/jobs/create/?step=2', true) ?>" id="step2"><span>2</span>Select Posting Type</a></li>
           <? endif ?>
-          <? if( !$this->auth_user->loggedIn() || empty($address->country_id) ): ?>
+          <? if( empty($address->country_id) ): ?>
             <li class="<?= $class[3] ?>"><a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" id="step3"><span>3</span>Account Information</a></li>
           <? else: ?>
             <li class="<?= $class[3] ?> <?= ( $step < 3 )? 'hidden' : '' ?> "><a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" id="step3"><span>3</span>Payment Information</a></li>

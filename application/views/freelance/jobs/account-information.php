@@ -1,6 +1,5 @@
 <? $budgetType = $job->budgetType(); $budgetType = $budgetTypeObj->load( $budgetType ); ?>
 <? $address = $this->auth_user->address(); ?>
-<? print_r($address) ?>
 <div class="span-24 box container" id="account-info">
   <div class="boxContent">
 
@@ -13,7 +12,7 @@
         <? endif ?>
       </div>
 
-      <? if( !$this->auth_user->loggedIn() || empty($address->country_id_id)) : ?>
+      <? if( empty($address->country_id)) : ?>
         <? if( !$this->auth_user->loggedIn()) : ?>
           <p class="prepend-top span-23">It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your job.</p>
           <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>

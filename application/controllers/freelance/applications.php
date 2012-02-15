@@ -640,7 +640,7 @@ class Applications extends CI_Controller
     $job_id = $this->input->post('job_id');
     $this->job->read($job_id);
     $this->application->read($this->input->post('application_id'));
-    if($this->input->post('bid') != $this->application->bid() || $this->input->post('upfront_payment') != $this->application->upfrontPayment() || $this->input->post('delivery') != $this->application->delivery())
+    if($this->input->post('contract_terms_id') != $this->application->terms_id)
     {
       $this->session->set_usermsg(9, 'The contractor has changed the terms of their application. Please review the new terms before hiring them.');
     }

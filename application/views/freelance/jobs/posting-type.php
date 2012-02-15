@@ -16,7 +16,7 @@
             <div class="posting-level-bottom"></div>
 
             <div class="features">
-              <? if( !$this->auth_user->loggedIn() || empty($address->country_id) ): ?>
+              <? if( empty($address->country_id) ): ?>
                 <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Job</a>
               <? else: ?>
                 <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Job</a>
