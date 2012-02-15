@@ -296,8 +296,33 @@ class Notification extends BaseModel
       // This one is for all VC notifications. We're forcing all VC related notifications for now
       '31' => array(
         'email_forced'  => true
-      ),
+    ),
       '32' => array(
+        'label'         => 'New Job Question',
+        'user'          => 'c',
+        'group'         => '3',
+        'default'       => true,
+        'display'       => true,
+        'email_forced'  => true,
+        'tip'          => 'A question is posted in the clarification board.'
+      ),
+      '33' => array(
+        'label'        => 'Job Clarifiction Posted',
+        'group'         => '2',
+        'user'         => 'p',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'A question is posted in the clarification board.'
+      ),
+      '34' => array(
+        'label'        => 'Question Reply or Answer',
+        'group'        => '2',
+        'user'         => 'p',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'A question receives a response.'
+      ),
+      '35' => array(
         'label' => 'Password Notifications',
         'email_forced'  => true
       )
@@ -459,13 +484,13 @@ class Notification extends BaseModel
       'label' => 'Designer Chosen As Winner'
     ),
     '30' => array(
-      'parent'  => '32',
+      'parent'  => '35',
       'email' => 'emails/password-change',
       'link'  => '/profile',
       'label' => 'Password Change'
     ),
     '31' => array(
-      'parent'  => '32',
+      'parent'  => '35',
       'email' => 'emails/password-reset',
       'link'  => '/profile',
       'label' => 'Password Reset'
@@ -634,7 +659,20 @@ class Notification extends BaseModel
       'parent'  => '2',
       'email'  => 'emails/payment-released'
     ),
+    '68' => array(
+      'parent'  => '32',
+      //'email'   => 'emails/question-posted'
+    ),
+    '69' => array(
+      'parent'  => '33',
+      //'email' => 'emails/job-clarification-posted',
+    ),
+    '70' => array(
+      'parent' => '34',
+      //'email' => 'emails/answered-question'
+    )
   );
+
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4, 'viral_contests'=>5);
 
@@ -897,6 +935,8 @@ class Notification extends BaseModel
     // Special cases
     switch($this->type)
     {
+      case '70': //question reply
+      case '68': //question posted
       case '2':
         return site_url('freelance/jobs/view/'.$this->source_id);
       break;
@@ -983,6 +1023,7 @@ class Notification extends BaseModel
       case '39': // Assignment Ended for employer
         return site_url('freelance/assignments/view/'.$this->source_id);
       break;
+      case '69': // Job Clarification posted
       case '50': // Job Criteria Changed
       case '40': // Job Offer
         return site_url('freelance/jobs/view/'.$this->source_id);
@@ -1511,6 +1552,56 @@ class Notification extends BaseModel
     $data['subject'] = 'Entry comment for your "' .$entry->project()->name. '" Contest';
     $comment->logClassMessage(Comment::$_LOG_TYPES['comment_to_owner'], json_encode(array('contest_id' => $data['project']->id, 'entry_id' => $entry->id)));
     $this->event('36', $entry->project()->site(), $data);
+  }
+
+  public function questionForEmployer($job, $comment, $isAnonymous)
+  {
+    $data['user'] = $job->owner();
+    $data['job'] = $job;
+    $data['comment'] = $comment;
+    $data['sender'] = $comment->author();
+    $num_questions = $job->numberOfQuestions();
+    $data['body'] = $num_questions . ' question(s) for your "' . $job->title . '" Job';
+    $data['subject'] = $num_questions . ' question(s) for your "' . $job->title . '" Job';
+    $data['isAnonymous'] = $isAnonymous;
+    $data['source_id'] = $job->id;
+    $job->logClassMessage(Job::$_LOG_TYPES['job_clarification_activity'], json_encode( array('job_id' => $data['job']->id, 'sender_id' => $comment->author()->id, 'comment_id'=> $comment->id, 'is_anonymous'=> $isAnonymous) ) );
+
+    //Log the first comment
+    if($num_questions == 1)
+    {
+      $job->logClassMessage(Job::$_LOG_TYPES['job_first_comment'], json_encode( array('job_id' => $data['job']->id, 'sender_id' => $comment->author()->id, 'comment_id'=> $comment->id, 'is_anonymous'=> $isAnonymous) ) );
+    }
+
+    $this->event('68', 'freelance', $data, true);
+  }
+
+  public function jobClarificationPosted($job, $application)
+  {
+    $data['user'] = $application->provider();
+    $data['job'] = $job;
+    $data['sender'] = $job->owner();
+    $data['source_id'] = $job->id;
+    $data['body'] = 'A new clarification for job '.$job->title.' has been posted';
+    $data['subject'] = 'Job Clarification';
+    //Log is done outside, before the call, to prevent logs per number of candidates
+    $this->event('69', 'freelance', $data);
+  }
+
+
+  public function jobCommentReply($comment, $parent_comment, $job)
+  {
+    $data['user'] = $parent_comment->author();
+    $data['sender'] = $comment->author();
+    $data['comment'] = $comment;
+    $data['parent_comment'] = $parent_comment;
+    $data['job'] = $job;
+    $data['source_id'] = $job->id;
+    $data['body'] =  $comment->author()->_html->user_name . ' has replied to your question on job "' . $job->title . '"';
+    $data['subject'] = $comment->author()->_html->user_name . ' has replied to your question on job "' . $job->title . '"';
+
+    $comment->logClassMessage(Comment::$_LOG_TYPES['comment_reply'], json_encode( array('job_id'=>$job->id, 'parent_id' => $parent_comment->id, 'comment_id' => $comment->id, 'sender_id'=> $comment->author()->id, 'comment_class' => 'job', 'link'=> site_url('freelance/jobs/view/' . $job->id) )) );
+    $this->event('70', 'freelance', $data, true);
   }
 
   public function filesUploaded($file)

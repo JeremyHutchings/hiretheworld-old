@@ -167,5 +167,6 @@
       </div>
       <? endif ?>
     </div>
+      <?= $this->load->view('jobs/discussion-board') ?>
   </div>
 </div>

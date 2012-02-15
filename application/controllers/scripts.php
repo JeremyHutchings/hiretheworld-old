@@ -16,6 +16,23 @@ class Scripts extends CI_Controller {
     // ini_set('memory_limit', '64M');
   }
 
+  /**
+   * Adds the new notification columns for all the users
+   *   -New Question Posted
+   *   -Comment Reply
+   *   -New Clarification posted by the job owner
+   */
+  public function updateNotifications()
+  {
+    $users = $this->db->get('users')->result();
+    foreach($users as $user)
+    {
+      $this->db->insert('users_settings', array( 'user_id'=>$user->id, 'event_id'=>'32', 'wants_email'=>'1', 'wants_sharing'=>'0' ));
+      $this->db->insert('users_settings', array( 'user_id'=>$user->id, 'event_id'=>'33', 'wants_email'=>'1', 'wants_sharing'=>'0' ));
+      $this->db->insert('users_settings', array( 'user_id'=>$user->id, 'event_id'=>'34', 'wants_email'=>'1', 'wants_sharing'=>'0' ));
+    }
+  }
+
   function createEntryThumb($entryId)
   {
     $this->load->model('entry');
@@ -293,5 +310,4 @@ class Scripts extends CI_Controller {
     }
     echo 'processed '.$i.' users';
   }
-
 }
