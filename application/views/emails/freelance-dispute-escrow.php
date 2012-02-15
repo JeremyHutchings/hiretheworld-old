@@ -1,4 +1,5 @@
-<h1><?= $subject ?></h1>
+<h3><?= $subject ?></h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p><?= $message ?><p>
 <hr />
 <p><a href="<?= site_url("freelance/assignments/payments/{$assignment->id}") ?>">Payment Page: <?= site_url("freelance/assignments/payments/{$assignment->id}") ?></a></p>

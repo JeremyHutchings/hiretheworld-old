@@ -1,4 +1,5 @@
 <h3>Comment on Your Entry</h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   The contest holder of "<?= $project->_html->name ?>" has taken the time to comment on your submission.

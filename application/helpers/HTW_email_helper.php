@@ -22,7 +22,9 @@
     $ci->email->clear();
     $ci->email->initialize($config);
 
-    if( array_key_exists('from', $data) )
+    if( array_key_exists('from', $data) && array_key_exists('from_name', $data) )
+      $ci->email->from($data['from'], $data['from_name']);
+    else if( array_key_exists('from', $data) )
       $ci->email->from($data['from']);
     else
       $ci->email->from('support@hiretheworld.com','HiretheWorld Team');

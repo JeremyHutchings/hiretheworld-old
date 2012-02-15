@@ -25,6 +25,21 @@ class Notification extends BaseModel
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+
+  /** @var string email address to use for the sender field */
+  static $_CUSTOM_EMAIL = 'evan@hiretheworld.com';
+  /** @var string email address to use for the sender field */
+  static $_CUSTOM_EMAIL_NAME = 'Evan Duxbury';
+
+  /** @var string signature to add at the bottom of custom emails */
+  static $_CUSTOM_SIGNATURE ='<p>--</p>
+  <p>Evan Duxbury, Marketing & Community Engagement Officer<br />
+  <a href="http://hiretheworld.com/?sig=hiretheworld">HiretheWorld.com</a> | Phone 888.771.9675</p>
+  <p>Friend Us: <a href="facebook.com/Hiretheworld">facebook.com/Hiretheworld</a><br />
+  Follow Us: <a href="twitter.com/hiretheworld">twitter.com/hiretheworld</a><br />
+  Read our Small Business <a href="http://hiretheworld.com/blog/?sig=blog1">Blog</a></p>
+  <p><a href="https://www.hiretheworld.com/how-it-works/?sig=DesignContest">Design Contest</a> | <a href="https://www.hiretheworld.com/how-it-works/freelance/?sig=Freelance">Hire a  Designer</a> | <a href="https://www.hiretheworld.com/how-it-works/freelance/?sig=Freelance">Hire a Programmer</a> | <a href="http://hiretheworld.com/blog/?sig=blog2">Blog</a></p>';
+
   /** @var static array Notifications groupings */
   static $_GROUPS = array(
     '1' => 'My Account',
@@ -643,7 +658,7 @@ class Notification extends BaseModel
       'email'  => 'emails/escrow-requested'
     ),
     '63' => array(
-      'label' => 'Release Requested',
+      'label' => 'Escrow Release Requested',
       'parent'  => '2',
       'email'  => 'emails/payment-requested'
     ),
@@ -1460,7 +1475,9 @@ class Notification extends BaseModel
     $data['source_id'] = $project->id;
     $data['body'] = 'Contest "'.$project->name.'" has ended';
     $data['subject'] = 'Your Contest is Complete!';
-    $data['from'] = 'evan@hiretheworld.com';
+    $data['from'] = notification::$_CUSTOM_EMAIL;
+    $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+    $data['signature'] = notification::$_CUSTOM_SIGNATURE;
     $project->logClassMessage(Project::$_LOG_TYPES['contest_closed']);
     $this->event('15', $project->site(), $data);
   }
@@ -1488,7 +1505,9 @@ class Notification extends BaseModel
     $data['body'] = 'Contest Started';
     $data['subject'] = 'Contest Started';
     $data['contest_name'] = $project->name;
-    $data['from'] = 'evan@hiretheworld.com';
+    $data['from'] = notification::$_CUSTOM_EMAIL;
+    $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+    $data['signature'] = notification::$_CUSTOM_SIGNATURE;
     if($attach)
       $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     //Pre-event log already handled as 50004
@@ -1644,7 +1663,9 @@ class Notification extends BaseModel
     $data['source_id'] = $projectWinner->id;
     $data['body'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest - Final Contract Attached';
     $data['subject'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest - Final Contract Attached';
-    $data['from'] = 'evan@hiretheworld.com';
+    $data['from'] = notification::$_CUSTOM_EMAIL;
+    $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+    $data['signature'] = notification::$_CUSTOM_SIGNATURE;
     $ci->load->library('s3');
     $contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf', project::$_CONTRACTS_BUCKET);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
@@ -1799,7 +1820,9 @@ class Notification extends BaseModel
     $data['source_id'] = $project->id;
     $data['subject'] = 'Saved Contest Draft';
     $data['body'] = 'You have saved '.$project->name.' as a draft.';
-    $data['from'] = 'evan@hiretheworld.com';
+    $data['from'] = notification::$_CUSTOM_EMAIL;
+    $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+    $data['signature'] = notification::$_CUSTOM_SIGNATURE;
     $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     $project->logClassMessage(Project::$_STATUS['Draft']);
     $this->event('51', $project->site(), $data );

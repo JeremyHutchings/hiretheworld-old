@@ -1,4 +1,5 @@
 <h3>Credit Transfer Received</h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   You just received a payment of <?= money($payment->amount($user)) ?> from <?= $payment->source()->job()->owner()->_html->displayName() ?> for "<?= $payment->source()->application()->_html->provider_title ?>".

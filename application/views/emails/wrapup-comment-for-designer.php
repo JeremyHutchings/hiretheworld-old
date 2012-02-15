@@ -1,4 +1,5 @@
 <h3>Comment on Your Winning Entry</h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   There has been a comment from <?= $project->owner()->_html->displayName() ?> in the wrap up section of the "<?= $project->_html->name ?>" contest:

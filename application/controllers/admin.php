@@ -1998,6 +1998,9 @@ class Admin extends CI_Controller {
           $data['user'] = $user;
           $data['project'] = $project;
           $data['subject'] = 'Your Contest is Complete!';
+          $data['from'] = notification::$_CUSTOM_EMAIL;
+          $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
         }
         elseif($id == '16')
         {
@@ -2141,6 +2144,9 @@ class Admin extends CI_Controller {
 
           $data['user'] = $user;
           $data['subject'] = 'Files Confirmed for your "' .$project->name. '" Contest - Final Contract Attached';
+          $data['from'] = notification::$_CUSTOM_EMAIL;
+          $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
         }
         elseif($id == '25')
         {
@@ -2217,6 +2223,10 @@ class Admin extends CI_Controller {
         elseif($id == '28')
         {
           $data['subject'] = 'Contest Started';
+          $data['from'] = notification::$_CUSTOM_EMAIL;
+          $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
         }
         elseif($id == '29')
         {
@@ -2390,6 +2400,10 @@ class Admin extends CI_Controller {
 
           $data['user'] = $user;
           $data['subject'] = 'Saved Contest Draft';
+          $data['from'] = notification::$_CUSTOM_EMAIL;
+          $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
         }
         elseif($id == '52')
         {
@@ -2465,6 +2479,84 @@ class Admin extends CI_Controller {
           $data['user'] = $user;
           $data['job'] = $job;
           $data['subject'] = 'Application Restored';
+        }
+        elseif($id == '62')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $assignment = new SimulationFunctions;
+          $assignment->provider_title = $this->input->post('title');
+          $assignment->id = $this->input->post('jid');
+
+          $data['user'] = $user;
+          $data['assignment'] = $assignment;
+          $data['subject'] = 'Escrow Requested for '.$assignment->provider_title;
+        }
+        elseif($id == '63')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $assignment = new SimulationFunctions;
+          $assignment->provider_title = $this->input->post('title');
+          $assignment->id = $this->input->post('jid');
+
+          $data['user'] = $user;
+          $data['assignment'] = $assignment;
+          $data['subject'] = 'Release Funds Requested for '.$assignment->provider_title;
+        }
+        elseif($id == '64')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $assignment = new SimulationFunctions;
+          $assignment->provider_title = $this->input->post('title');
+          $assignment->id = $this->input->post('jid');
+
+          $data['user'] = $user;
+          $data['assignment'] = $assignment;
+          $data['subject'] = 'Escrow Funded for '.$assignment->provider_title;
+        }
+        elseif($id == '65')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $assignment = new SimulationFunctions;
+          $assignment->provider_title = $this->input->post('title');
+          $assignment->id = $this->input->post('jid');
+
+          $data['user'] = $user;
+          $data['assignment'] = $assignment;
+          $data['subject'] = 'Funds released for '.$assignment->provider_title;
+        }
+        elseif($id == '66')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $assignment = new SimulationFunctions;
+          $assignment->provider_title = $this->input->post('title');
+          $assignment->id = $this->input->post('jid');
+
+          $data['user'] = $user;
+          $data['assignment'] = $assignment;
+          $data['subject'] = 'Escrow Funded for '.$assignment->provider_title;
+        }
+        elseif($id == '67')
+        {
+          $user = new SimulationFunctions;
+          $user->first_name = $this->input->post('fname');
+
+          $assignment = new SimulationFunctions;
+          $assignment->provider_title = $this->input->post('title');
+          $assignment->id = $this->input->post('jid');
+
+          $data['user'] = $user;
+          $data['assignment'] = $assignment;
+          $data['subject'] = 'Funds released for '.$assignment->provider_title;
         }
         else
         {

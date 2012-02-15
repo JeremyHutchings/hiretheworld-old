@@ -1,4 +1,5 @@
 <h3>Final Files Confirmed</h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   This is an email receipt to notify you that your files uploaded for "<?= $project->_html->name ?>" have been approved by <?= $project->owner()->_html->displayName() ?>.

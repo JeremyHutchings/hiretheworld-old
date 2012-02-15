@@ -1,4 +1,5 @@
 <h3>Payment Method Now Primary Verified</h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   Congratulations! Your contest concluded successfully and your payment method has been successfully verified:
@@ -13,7 +14,7 @@
   If you do not wish this payment method to be your primary payment method, you can find the payment settings in the financial section of your dashboard. Details can be found in our <a href="http://hiretheworld.zendesk.com/entries/20351308-how-do-i-change-my-primary-payment-method">help section</a>.
 </p>
 <p>
-  If you do decide to set a different card as primary, be aware that it will not be verified and will require you to go through the verification process. 
+  If you do decide to set a different card as primary, be aware that it will not be verified and will require you to go through the verification process.
 </p>
 <p>
   Thanks very much!
