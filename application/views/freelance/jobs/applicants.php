@@ -119,7 +119,7 @@
           <div class = "span-5 last bold">Estimated End Date:</div>
           <div class = "span-2 last bold">Bid:</div>
           <? if( $job->isFixed() ): ?>
-          <div class = "span-4 last bold">Upfront Payment:</div>
+          <div class = "span-4 last bold">Initial Escrow Deposit:</div>
           <? endif ?>
           <div class = "header span-5 last"><?= $application->delivery() ?></div>
           <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(empty($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
@@ -147,6 +147,7 @@
         <form class = "hidden" id = "hire-page" action = "<?= site_url('freelance/applications/hireSubmit') ?>" method="post" enctype="multipart/form-data">
         <?= form_hidden('job_id', $job->id) ?>
         <?= form_hidden('application_id', $application->id) ?>
+        <?= form_hidden('contract_terms_id', $application->terms_id) ?>
         <div class = "span-11 last">
           <h3>Hire <?= $candidate->_html->displayName(true) ?></h3>
         </div>
@@ -188,7 +189,7 @@
                 $up_total = $up_amount + $up_tax;
               ?>
               <div class = "span-5 last">
-                <span class = "span-3 align-right last">Upfront Payment:</span>
+                <span class = "span-3 align-right last">Escrow Deposit:</span>
                 <span class = "span-2 align-right money"><?= money($up_amount) ?></span>
               </div>
               <div class = "span-5 last">
@@ -196,7 +197,7 @@
                 <span class = "span-2 align-right money"><?= money($up_tax)?></span>
               </div>
               <div class = "span-5 last bold" id = "sub-total">
-                <span class = "span-3 header-sm align-right last">Upfront Total:</span>
+                <span class = "span-3 header-sm align-right last">Escrow Total:</span>
                 <span class = "span-2 align-right money"><?= money($up_total) ?></span>
               </div>
             </div>

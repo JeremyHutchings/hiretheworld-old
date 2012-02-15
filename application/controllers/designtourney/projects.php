@@ -1073,7 +1073,7 @@ class Projects extends CI_Controller {
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['design contest fee'];
         $this->payment->note = 'Credit transfer to HiretheWorld for design contest "'.$this->project->name.'"';
-        $this->funded = 1;
+        $this->payment->funded = 1;
         $this->payment->save();
         $date = $this->payment->date;
 
@@ -2029,7 +2029,7 @@ class Projects extends CI_Controller {
     $this->load->library('pagination');
 
     $filter = array();
-    $types=explode('-',$type);
+    $types=explode('-', $type);
     foreach ($types as $name) {
       switch ($name) {
         case 'logo':
