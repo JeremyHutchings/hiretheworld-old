@@ -1,0 +1,3 @@
+<h3>Escrow Funds Released</h3>
+<p>Hello <?= $user->_html->first_name ?>,</p>
+<p>Your employer has released the funds you requested from escrow for "<a href="<?= site_url('freelance/assignments/view/' . $assignment->id, true) ?>"><?= $assignment->application()->provider_title ?></a>".<p>

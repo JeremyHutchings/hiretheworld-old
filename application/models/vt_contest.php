@@ -875,15 +875,15 @@ class VT_Contest extends BaseProject
       $this->db->where( array('date'=>$date) );
     }
     return $this->db->select('COUNT(*) as clicks, user_id, user_name', false)
-                    ->join('users','users.id = vt_contests_shares.user_id')
+                    ->join('users', 'users.id = vt_contests_shares.user_id')
                     ->where( array('contest_id'=>$this->id) )
                     ->not_like( 'user_agent', 'bot')
                     ->not_like( 'user_agent', 'http')
                     ->not_like( 'user_agent', '.com')
                     ->not_like( 'user_agent', 'Python-urllib')
-                    ->where('user_agent is not null', NULL)
+                    ->where('user_agent is not null', null)
                     ->group_by('user_id')
-                    ->order_by('clicks','desc')
+                    ->order_by('clicks', 'desc')
                     ->get('vt_contests_shares')->result();
     
   }
