@@ -8,7 +8,7 @@
 </p>
 <? if( $paymentMethod->is('inProgress') ): ?>
   <p>
-    Your payment method requires verification. Credit Card verification is done through HiretheWorld. In order for us to validate your credit card, we may need to <a href="<?= site_url('settings') ?>">contact you</a>. It is important that your phone number and email address in your <a href="<?= site_url('settings') ?>">profile</a> are correct.
+    Your payment method requires verification. Credit Card verification is done through HiretheWorld. In order for us to validate your credit card, we may need to <a href="<?= site_url('settings') ?>">contact you</a>. It is important that your phone number and email address in your <a href="<?= site_url('settings') ?>">settings</a> are correct.
   </p>
 <? endif ?>
 <p>
