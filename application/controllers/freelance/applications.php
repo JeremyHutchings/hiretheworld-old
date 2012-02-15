@@ -640,7 +640,11 @@ class Applications extends CI_Controller
     $job_id = $this->input->post('job_id');
     $this->job->read($job_id);
     $this->application->read($this->input->post('application_id'));
-    if( $this->auth_user->owns($this->job) )
+    if($this->input->post('contract_terms_id') != $this->application->terms_id)
+    {
+      $this->session->set_usermsg(9, 'The contractor has changed the terms of their application. Please review the new terms before hiring them.');
+    }
+    else if( $this->auth_user->owns($this->job) )
     {
       // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
       // of the job budget on his account
