@@ -3,7 +3,7 @@ $(function()
   $('form#escrow-form').validate({
     onkeyup: false,
     rules: {
-      'password': {remote: $('#base_url').val()+'validate/password/'},
+      'answer': {remote: $('#base_url').val()+'validate/securityAnswer/'},
       'amount':{
         required: true,
         number: true,
@@ -12,7 +12,7 @@ $(function()
       }
     },
     messages: {
-      'password': {remote: 'Invalid password'},
+      'answer': {remote: 'Wrong answer!'},
       'amount':{
         min: 'Escrow amount request must be at least $10',
         max: 'Escrow amount request must not exceed $50,000'
@@ -23,7 +23,7 @@ $(function()
   $('form#payment-form').validate({
     onkeyup: false,
     rules: {
-      'password': {remote: $('#base_url').val()+'validate/password/'},
+      'answer': {remote: $('#base_url').val()+'validate/securityAnswer/'},
       'amount':{
         required: true,
         number: true,
@@ -32,7 +32,7 @@ $(function()
       }
     },
     messages: {
-      'password': {remote: 'Invalid password'},
+      'answer': {remote: 'Wrong answer!'},
       'amount':{
         min: 'Amount paid must be at least $1',
         max: 'Amount paid must not exceed $50,000'

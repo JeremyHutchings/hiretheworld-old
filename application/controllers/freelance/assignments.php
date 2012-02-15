@@ -1605,8 +1605,6 @@ class Assignments extends CI_Controller
           return;
         }
 
-        Ledger::markTransferCompleted($transaction_id);
-
         // get values
         $amount = $transaction_pair[0]->debit;
         $note = $transaction_pair[0]->note;
@@ -1626,6 +1624,7 @@ class Assignments extends CI_Controller
 
         $amounts = $this->totalAmountParts($this->assignment, $amount);
         $escrow_ok = $this->addEscrowFunds($this->assignment, $amounts->raw, $note, $invoice_id, $parent_id, false);
+
         if (($escrow_ok === false) && Ledger::ge($amounts->raw, self::$_MIN_IMMEDIATE_AMOUNT))
         {
           // escrow funding failed; leave pending
@@ -1638,6 +1637,8 @@ class Assignments extends CI_Controller
           $this->invoice->setStatus($status);
           $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
+
+          Ledger::markTransferCompleted($transaction_id);
 
           $this->session->set_usermsg(2, 'You have successfully funded escrow with ' . money($amounts->raw));
 

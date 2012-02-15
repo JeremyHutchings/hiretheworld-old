@@ -103,15 +103,17 @@
         <span class="span-2-5 align-right bold" id="total-charge"><?= money($total) ?></span>
       </div>
 
-      <div class="span-24 prepend-top append-bottom last">
-        <?= form_label($this->auth_user->securityQuestion()->question.' : ', 'answer', array('class' => 'span-6-5 prepend-3 last align-right required')) ?>
-        <span class="required-spacer">*</span>
-        <div class="span-10">
-          <? if( !$this->auth_user->isHacked() ): ?>
-            <?= form_password('answer', '', 'class="forget required"') ?>
-          <? endif ?>
+      <? if( !$this->auth_user->isHacked() ): ?>
+        <div class="span-24 prepend-top append-bottom last">
+          <?= form_label($this->auth_user->securityQuestion()->question.' : ', 'answer', array('class' => 'span-6-5 prepend-3 last align-right required')) ?>
+          <span class="required-spacer">*</span>
+          <div class="span-10">
+            <? if( !$this->auth_user->isHacked() ): ?>
+              <?= form_password('answer', '', 'class="forget required"') ?>
+            <? endif ?>
+          </div>
         </div>
-      </div>
+      <? endif ?>
 
       <div class="span-24 append-bottom last">
         <span class="span-6-5 prepend-3 last align-right">&nbsp;</span>
