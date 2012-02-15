@@ -267,7 +267,7 @@ class Jobs extends CI_Controller {
 
     $total = $this->job->amount() - $balance_credit;
 
-    // If we have to also charge for the deopsit, then add it
+    // If we have to also charge for the deposit, then add it
     // to the amount
     $this->load->model('budget_types', 'budgetType', true);
     $this->budgetType->read( $this->job->budget_type_id );
@@ -559,11 +559,14 @@ class Jobs extends CI_Controller {
       $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
     }
 
+    // deposit amount is used to determine how much to transfer into
+    // the employer's default account
+    $deposit_amount = 0;
 
     if( $this->auth_user->owns( $this->job ) )
     {
       $this->load->model( 'paymentmethod', 'paymentMethod', true );
-      $this->load->model('budget_types','budgetType', true);
+      $this->load->model('budget_types', 'budgetType', true);
       $this->budgetType->read( $this->job->budget_type_id );
       $paymentReceived = false;
       $balance_credit = $this->auth_user->balance(null, true, true);
@@ -577,10 +580,13 @@ class Jobs extends CI_Controller {
 
         $amount = $this->job->amount() - $balance_credit;
 
-        // If we have to also charge for the deopsit, then add it
+        // If we have to also charge for the deposit, then add it
         // to the amount
         if( $this->budgetType->amount() > $this->job->adminFee() )
+        {
           $amount += $this->budgetType->deposit;
+          $deposit_amount += $this->budgetType->deposit;
+        }
 
         // We're not editing a job posting
         $editing = false;
@@ -662,6 +668,15 @@ class Jobs extends CI_Controller {
         $this->payment->funded = 1;
         $this->payment->note = 'Credit card payment';
         $this->payment->save();
+
+        if ($deposit_amount > 0)
+        {
+          // TEMPORARY! create a ledger row for the payment to fund the
+          // verification amount into the user's default account
+          $this->load->model_only('Ledger');
+          Ledger::transfer($deposit_amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], $this->job->owner_id, null);
+        }
+
       }
 
       // If there is a paymentMethod that the user paid with
@@ -835,11 +850,11 @@ class Jobs extends CI_Controller {
 
         if($this->job->isFixed())
         {
-          $message = '#jobs ' . money($this->job->budget, true) . ' ' . $this->job->title .' '. $this->bitly->shorten(site_url('freelance/jobs/view/'.$this->job->id)) .' '. '#' . preg_replace('/[^a-z0-9]/i','',$this->job->subcategory()->name);
+          $message = '#jobs ' . money($this->job->budget, true) . ' ' . $this->job->title .' '. $this->bitly->shorten(site_url('freelance/jobs/view/'.$this->job->id)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->subcategory()->name);
         }
         else
         {
-          $message = '#jobs ' . $this->job->terms() . ' ' . $this->job->title .' '. $this->bitly->shorten(site_url('freelance/jobs/view/'.$this->job->id)) .' '. '#' . preg_replace('/[^a-z0-9]/i','',$this->job->subcategory()->name);
+          $message = '#jobs ' . $this->job->terms() . ' ' . $this->job->title .' '. $this->bitly->shorten(site_url('freelance/jobs/view/'.$this->job->id)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->subcategory()->name);
         }
 
         tweet('projects', $message);
