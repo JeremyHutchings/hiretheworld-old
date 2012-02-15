@@ -13,6 +13,7 @@ DROP TABLE IF EXISTS `mkt_metadata_job`;
 CREATE TABLE `mkt_metadata_job` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `job_id` INT NOT NULL,
+  `user_name` VARCHAR(255) NOT NULL ,
   PRIMARY KEY (`id`),
   INDEX `idx_jobs` (`job_id` ASC) )
 COMMENT = 'Marketing metadata for jobs.';
@@ -136,10 +137,12 @@ WHERE mkt_material = 1;
   Change the old mkt_material flag in dt_projects from a flag to say
   if the contest was good mkt material, to be a flag that just says if we've looked
   at it and decided if it's good mkt material or not.
+  Remove old featured flag.
 */
 UPDATE `dt_projects` SET `mkt_material` = 1 WHERE `mkt_material` IS NOT NULL;
 UPDATE `dt_projects` SET `mkt_material` = 0 WHERE `mkt_material` IS NULL;
 ALTER TABLE `dt_projects` CHANGE COLUMN `mkt_material` `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE `dt_projects` DROP COLUMN `featured`;
 
 /*
   Create a mkt material flag in fr_jobs table to say if we've looked at the job
@@ -209,11 +212,11 @@ INSERT INTO `mkt_metadata_contest`
 ;
 
 INSERT INTO `mkt_metadata_job`
-(job_id) VALUES
-(588),
-(595),
-(594),
-(612)
+(job_id, user_name) VALUES
+(554, djoshalfa),
+(518, dwabitadrupal),
+(286, Les-Graphistes),
+(252, NagendraChamalla)
 ;
 
 /*

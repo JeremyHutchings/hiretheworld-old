@@ -1478,22 +1478,6 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function featured()
-  {
-    $this->load->model('entry', 'entry', true);
-    $data['project']  = $this->project;
-    $data['projects'] = $this->project->featured();
-    $data['container_bucket'] = $this->config->item('container_bucket');
-    $data['view'] = 'projects/list-featured';
-    $data['page'] = 'list';
-    $data['projectObject'] = $this->project;
-    $data['entryObject'] = $this->entry;
-    $data['assets'] = get_assets('projects/featured');
-    $data['page_title'] = 'Browse Design Contests';
-    $data['page_description'] = 'World&#8217;s best logo, website, T-shirt and other creative contests. Hire the World for all your design needs!';
-    $this->load->view('includes/main', $data);
-  }
-
   function watch($project_id)
   {
     if( ! $this->auth_user->loggedIn() )
@@ -2102,20 +2086,8 @@ class Projects extends CI_Controller {
       $this->load->model('htw_user', 'user', true);
       $this->load->helper('email');
 
-      if($target=='employer'){
-        $data['jobs'] = array();
-        $jobs = $this->job->get(array('private' => 0));  //$this->project->newsletterJobs(4);
-        $i=0;
-        foreach ($jobs as $value) {
-          if($i==4)
-            break;
-          $job = $this->job->load($value);
-          if(count($job->candidates('finalized'))>0){
-            array_push($data['jobs'], $value);
-            $i++;
-          }
-        }
-      }
+      if($target=='employer')
+        $data['jobs'] = $this->project->newsletterJobs(4);
       else
         $data['jobs'] = $this->job->get(array('status' => 'open', 'private' => 0), null, 4);
 
@@ -2125,6 +2097,10 @@ class Projects extends CI_Controller {
       $data['newsletter'] = true;
       $data['target'] = $target;
       $data['view'] = 'emails/newsletter';
+
+      $data['user']->email_address = 'jordon.phillips@hiretheworld.com';
+      $data['subject'] = 'Newsletter';
+      sendEmail($data);
 
       $this->load->view('emails/email', $data);
     }

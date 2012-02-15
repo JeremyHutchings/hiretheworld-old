@@ -19,7 +19,7 @@
               <tbody>
                 <tr>
                   <td style="padding: 15px 5px 10px 5px; width: 175px;">
-                    <a href="https://www.hiretheworld.com"><img src="<?= HTW.'application/images/htw_b_sm.png'?>" width="171px" height="39px" alt="HiretheWorld" style="border: none;"/></a>
+                    <a href="https://www.hiretheworld.com"><img src="http://www.hiretheworld.com/application/images/htw_b_sm.png" width="171px" height="39px" alt="HiretheWorld" style="border: none;"/></a>
                   </td>
                   <td>
                     <table>
@@ -32,14 +32,14 @@
                     <table>
                       <tr>
                         <td style="padding-right:20px;"><a href="http://twitter.com/#!/hiretheworld" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif;">
-                          <img src="<?= HTW.'mkt/images/twitter-icon.png'?>" style="border: none; margin-right: 2px;" width="16px" height="16px" /> Twitter</a></td>
+                          <img src="http://www.hiretheworld.com/mkt/images/twitter-icon.png" style="border: none; margin-right: 2px;" width="16px" height="16px" /> Twitter</a></td>
                         <td style="padding-right:20px;"><a href="https://www.facebook.com/hiretheworld" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif;">
-                          <img src="<?= HTW.'mkt/images/facebook-icon.png'?>" style="border: none; margin-right: 2px;" width="16px" height="16px" /> Facebook</a></td>
-                        <td style="padding-right:20px;"><a href="https://plus.google.com/103333971498824555615/posts" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif;"><img src="<?= HTW.'mkt/images/google-plus-icon.png'?>" style="border: none;" width="16px" height="16px" /> Google+</a></td>
+                          <img src="http://www.hiretheworld.com/mkt/images/facebook-icon.png" style="border: none; margin-right: 2px;" width="16px" height="16px" /> Facebook</a></td>
+                        <td style="padding-right:20px;"><a href="https://plus.google.com/103333971498824555615/posts" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif;"><img src="http://www.hiretheworld.com/mkt/images/google-plus-icon.png" style="border: none;" width="16px" height="16px" /> Google+</a></td>
                         <td style="padding-right:20px;"><a href="http://www.youtube.com/hiretheworld" id="youtube" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif;">
-                          <img src="<?= HTW.'mkt/images/youtube-icon.png'?>" style="border: none; margin-right: 2px;" width="16px" height="16px" /> YouTube</a></td>
+                          <img src="http://www.hiretheworld.com/mkt/images/youtube-icon.png" style="border: none; margin-right: 2px;" width="16px" height="16px" /> YouTube</a></td>
                         <td><a href="http://www.linkedin.com/company/hiretheworld-com" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif;">
-                          <img src="<?= HTW.'mkt/images/linkedin-icon.png'?>" style="border: none; margin-right: 2px;" width="16px" height="16px" /> LinkedIn</a></td>
+                          <img src="http://www.hiretheworld.com/mkt/images/linkedin-icon.png" style="border: none; margin-right: 2px;" width="16px" height="16px" /> LinkedIn</a></td>
                       </tr>
                     </table>
                   </td>
@@ -53,7 +53,7 @@
             </td></tr></table>
           <? else: ?>
             <p><em>This message was sent automatically. Please do not reply to this message.</em><br/>
-            You can change your <a href="<?= HTW.'settings' ?>">notification settings</a> by logging into your account and going to your notification settings.</p>
+            You can change your <a href="http://www.hiretheworld.com/settings">notification settings</a> by logging into your account and going to your notification settings.</p>
           <? endif ?>
         <? endif ?>
       </div>

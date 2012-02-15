@@ -665,39 +665,6 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns the manually hand-picked marketing-ready contests
-   *
-   * @param string $projectType contest type
-   * @param int $limit the number of marketing-ready contest objects in the array (default is 5)
-   * @return array :stdClass
-   */
-  public function mktProjects( $projectType, $limit=5 )
-  {
-    // if( $projectType == 'website' )
-    // {
-    //   return $this->db->select('contest_id as id, mkt_metadata_contest_summary.name, owner_id, project_type_id')
-    //      ->join('dt_project_types', 'mkt_metadata_contest_summary.project_type_id = dt_project_types.id', 'inner')
-    //      ->where('dt_project_types.name', 'web page')
-    //      ->where('mkt_metadata_contest_summary.contest_id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
-    //      ->where('mkt_metadata_contest_summary.deleted', 0)
-    //      ->order_by('start_date', 'desc')
-    //      ->limit($limit)
-    //      ->get('mkt_metadata_contest_summary')
-    //      ->result();
-    // }
-
-    // return $this->db->select('contest_id as id, mkt_metadata_contest_summary.name, owner_id, project_type_id')
-    //      ->join('dt_project_types', 'mkt_metadata_contest_summary.project_type_id = dt_project_types.id', 'inner')
-    //      ->where('dt_project_types.name', $projectType)
-    //      ->where('mkt_metadata_contest_summary.contest_id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
-    //      ->where('mkt_metadata_contest_summary.deleted', 0)
-    //      ->order_by('start_date', 'desc')
-    //      ->limit($limit)
-    //      ->get('mkt_metadata_contest_summary')
-    //      ->result();
-  }
-
-  /**
    * Returns the example completed projects of the types given
    *
    * @param array $typeIDs contest type ids
@@ -711,6 +678,8 @@ class Project extends BaseProject
       $typeIds=array('1','33','13','17','18','9','11','34','7','15','35');
     return $this->db->select('dt_projects.*, (select count(*) from dt_entries where dt_entries.project_id = dt_projects.id) entryCount')
             ->join('mkt_metadata_contest', 'dt_projects.id=mkt_metadata_contest.contest_id')
+            ->where('dt_projects.deleted',0)->where('dt_projects.refunded',0)
+            ->where('dt_projects.id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
             ->where_in('dt_projects.project_type_id',$typeIds)
             ->where_not_in('dt_projects.id',$exclude)
             ->limit( $limit, $offset )
@@ -736,44 +705,9 @@ class Project extends BaseProject
 
   }
 
-  /**
-   * Returns the featured contests for a contest type
-   *
-   * @param string $projectType contest type
-   * @param int $limit the number of featured contest objects in the array (default is 10)
-   * @return array :stdClass
-   */
-  public function featuredProjects( $projectType, $limit=10 )
-  {
-    if( $projectType == 'website' )
-    {
-      return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id, (SELECT COUNT( * ) FROM dt_entries WHERE project_id = dt_projects.id) AS entries')
-        ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
-        ->where('status', 4)
-        ->like('dt_project_types.name', 'web page')
-        ->where('dt_projects.id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
-        ->where('dt_projects.deleted', 0)
-        ->having('entries > 50')
-        ->order_by("start_date", "desc")
-        ->limit($limit)
-        ->get('dt_projects')
-        ->result();
-    }
-    return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id, (SELECT COUNT( * ) FROM dt_entries WHERE project_id = dt_projects.id) AS entries')
-      ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
-      ->where(array('status'=>4, 'dt_project_types.name'=>$projectType))
-      ->where('dt_projects.id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
-        ->where('dt_projects.deleted', 0)
-      ->having('entries > 100')
-      ->order_by("start_date", "desc")
-      ->limit($limit)
-      ->get('dt_projects')
-      ->result();
-  }
-
   public function newsletterJobs( $limit=4 )
   {
-    return $this->db->select('fr_jobs.*')
+    return $this->db->select('mkt_metadata_job.user_name, fr_jobs.*')
       ->join('mkt_metadata_job', 'fr_jobs.id=mkt_metadata_job.job_id')
       ->order_by('fr_jobs.publish_date')
       ->limit($limit)
@@ -1735,17 +1669,6 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns all featured projects, ordered by most active projects with farthest end dates.
-   *
-   * @return array : stdClass (dt_projects)
-   */
-  public function featured()
-  {
-    $projects = $this->get( array('featured'=>'1', 'start_date !='=>'null'), array('active'=>'desc', 'end_date'=>'desc') );
-    return $projects;
-  }
-
-  /**
    * Returns the projectType object of this project.
    *
    * @return ProjectType Object
@@ -2411,7 +2334,7 @@ class Project extends BaseProject
    * Retrieves all entries ordered by top rated/winner first with max 1 entry per user
    *
    * @access public
-   * @param void
+   * @param int
    * @return array : stdClass (dt_entries)
    */
   public function getUniqueEntries($limit = 4)
@@ -2419,11 +2342,32 @@ class Project extends BaseProject
 
     $query = 'SELECT u.user_name, e1.*
       FROM users u, dt_entries e1
-      WHERE u.id = e1.designer_id AND e1.project_id='.$this->id.' AND e1.deleted=0 AND e1.withdrawn=0
+      WHERE u.id = e1.designer_id AND e1.project_id='.$this->id.' AND e1.deleted=0 AND e1.withdrawn=0 and e1.rating >=0
       AND e1.winner_rank IN
       (SELECT MIN(e2.winner_rank) FROM dt_entries e2
       WHERE e1.project_id = e2.project_id AND e1.designer_id = e2.designer_id)
       GROUP BY u.user_name, e1.winner_rank
+      ORDER BY winner_rank ASC
+
+      LIMIT '.$limit;
+
+      return $this->db->query($query)->result();
+  }
+
+  /**
+   * Retrieves all entries ordered by top rated/winner first with a filter for entries that we don't want
+   *
+   * @access public
+   * @param array : array of entry ids to exclude
+   * @param int : number of entries to return
+   * @return array : stdClass (dt_entries)
+   */
+  public function getMoreEntries($filter, $limit = 1)
+  {
+    $query = 'SELECT u.user_name, e1.*
+      FROM users u, dt_entries e1
+      WHERE u.id = e1.designer_id AND e1.project_id='.$this->id.' AND e1.deleted=0 AND e1.withdrawn=0 AND e1.rating >=0
+      AND e1.id NOT IN ('.implode(", ",$filter).')
       ORDER BY winner_rank ASC
 
       LIMIT '.$limit;

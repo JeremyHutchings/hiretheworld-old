@@ -69,7 +69,7 @@
             <? $winner = $entry[0]->user_name; ?>
             <? $entry = $entryObject->load($entry[0]); ?>
              <? $container = $this->config->item('container_bucket'); ?>
-             <? $image = get_link($container, $project->thumbsBucket().'/'.$entry->name()); ?>
+             <? $image = get_link('htw', $project->thumbsBucket().'/'.$entry->name()); ?>
              <? $imageTab=$imageTab.'<td align="center" style=" font-family: Arial, sans-serif">
              <a class="image_preview" href="http://www.hiretheworld.com/designtourney/project/'.url_title($project->name).'/'.$project->id.'">
               <img src="'.$image.'" width ="200" height ="200" alt="Winner!"style="border:none"/>
@@ -89,7 +89,13 @@
         <td bgcolor="#dfdfdf" height="30" style="font-size:18px; font-weight:bold; font-family: Arial, sans-serif">Recent Projects</td>
       </tr>
       <tr>
-        <td style=" font-family: Arial, sans-serif"><p>Check out these recent projects posted on HiretheWorld:</p></td>
+        <td style=" font-family: Arial, sans-serif"><p>
+        <? if($target="employer"): ?>
+          Checkout who's making money on HiretheWorld:
+        <? else: ?>
+          Check out these recent projects posted on HiretheWorld:
+        <? endif ?>
+        </p></td>
       </tr>
       <? $rowColor = 0 ?>
      <? foreach( $jobs as $job ): ?>
@@ -98,9 +104,14 @@
           <td valign="middle" height = "30" bgcolor="<?=($rowColor ? "#ffffff" : "#b0e0ff") ?>" style="font-family: Arial, sans-serif">
             <a href=<?= 'http://www.hiretheworld.com/freelance/jobs/view/'.$jobObject->id ?> style="color:#0978be; text-decoration:none">
             <? if($target=='employer'): ?>
-              <? $freelancer = $jobObject->candidates('finalized') ?>
-              <? $freelancer = $this->user->read($freelancer[0]->provider_id) ?>
-              <?='<img src="'.$freelancer->avatar(50).'" alt="" style="border: 0; vertical-align:middle"/>' ?>
+              <? $this->user->readFromUsername($job->user_name) ?>
+              <? $freelancer = $this->user ?>
+              <? $avatar_type = $freelancer->avatar_type;
+              if( $avatar_type == htw_user::$_AVATAR_TYPES['Hiretheworld'])
+                $pic = 'https://s3.amazonaws.com/htw/avatars/'.$freelancer->id.'.png?'.time();
+              else
+                $pic = 'https://secure.gravatar.com/avatar/'.md5( strtolower($freelancer->email_address) ).'?s=50&d=mm'; ?>
+              <?='<img src="'.$pic.'" alt="" width="50" height="50" style="border: 0; vertical-align:middle"/>' ?>
               <?=$freelancer->user_name.' made ' ?>
               <? if($jobObject->type() == 'Fixed Budget'): ?>
                 <?='$'.$jobObject->budget ?>

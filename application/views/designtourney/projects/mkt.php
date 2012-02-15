@@ -20,6 +20,13 @@
     if($mkt_designs){
       $contest = $this->project->load($mkt_designs[0]);
       $entries = $project->getUniqueEntries(4);
+      if(count($entries)<4)
+      {
+        $filter = array();
+        foreach ($entries as $value)
+          array_push($filter, $value->id);
+        $entries = array_merge($entries, $project->getMoreEntries($filter, 4-count($entries)));
+      }
       $example_contest_link = site_url('designtourney/project').url_title($project->name).'/'.$project->id;
       $example_contest_winner = get_link($this->config->item('container_bucket'), $project->thumbsBucket().'/'.$entries[0]->id.$entries[0]->extension);
       $example_contest_runner_0 = get_link($this->config->item('container_bucket'), $project->thumbsBucket().'/'.$entries[1]->id.$entries[1]->extension);
