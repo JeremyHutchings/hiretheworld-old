@@ -1464,12 +1464,14 @@ class Ledger extends BaseModel
     if ($payment_method_id === false)
     {
       // send failure email to admin
+      if( !$ci->input->get('forced') )
       $ci->ledger_email->failure($amount, $user_id, $payment_method, $currency, $note, $invoice_id, $parent_id);
 
       return false;
     }
 
     // send success email to admin
+    if( !$ci->input->get('forced') )
     $ci->ledger_email->success($amount, $user_id, $payment_method, $currency, $note, $invoice_id, $parent_id);
 
     // queue up transaction ids for atomic completion

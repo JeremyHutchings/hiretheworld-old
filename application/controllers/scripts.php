@@ -210,14 +210,17 @@ class Scripts extends CI_Controller {
       }
       foreach( $this->assignment->payments() as $payment )
       {
-        $p_index++;
-        $this->session->unset_userdata('invoice_date');
-        $this->session->set_userdata('invoice_date', $payment->date);
-        $ret = $this->operation->payFRContractor( $this->assignment, $payment->amount, $payment->date, $payment_method->id );
-        if( $ret['status'] )
-          $a_index++;
-        else
-          echo 'Assignmetn id '.$this->assignment->id.' for payment '.$payment->amount.' was not recorded<br />';
+        if( $payment->in_ledger == 0 )
+        {
+          $p_index++;
+          $this->session->unset_userdata('invoice_date');
+          $this->session->set_userdata('invoice_date', $payment->date);
+          $ret = $this->operation->payFRContractor( $this->assignment, $payment->amount, $payment->date, $payment_method->id );
+          if( $ret['status'] )
+            $a_index++;
+          else
+            echo 'Assignmetn id '.$this->assignment->id.' for payment '.$payment->amount.' was not recorded<br />';
+        }
       }
     }
     echo $a_index.' out of '.$p_index.' payments';
