@@ -188,13 +188,13 @@ module PathToPaymentFormHelper
 
     elsif type.include? 'paypal'
       countryCode = $driver[:name => 'paypal-country']
-      click countryCode
+      # click countryCode
       countryCode.find_elements( :tag_name => 'option' ).find do |option|
         option.text == 'Canada'
       end.click
       sleep 1
       province = $driver[:name => 'paypal-province']
-      click province
+      # click province
       province.find_elements( :tag_name => 'option' ).find do |option|
         option.text == 'British Columbia'
       end.click
