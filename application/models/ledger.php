@@ -1446,11 +1446,20 @@ class Ledger extends BaseModel
    */
   public static function fundUser($amount, $user_id, $payment_method = true, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
   {
+    $ci = &get_instance();
+    $ci->load->model('Ledger_email', 'ledger_email');
+
     $payment_method_id = self::chargePaymentMethod($amount, $user_id, $payment_method);
     if ($payment_method_id === false)
     {
+      // send failure email to admin
+      $ci->ledger_email->failure($amount, $user_id, $payment_method, $currency, $note, $invoice_id, $parent_id);
+
       return false;
     }
+
+    // send success email to admin
+    $ci->ledger_email->success($amount, $user_id, $payment_method, $currency, $note, $invoice_id, $parent_id);
 
     // queue up transaction ids for atomic completion
     $self = new self;
@@ -1497,8 +1506,6 @@ class Ledger extends BaseModel
     $self->readTransaction($transaction_id);
     $self->payment_method_id = $payment_method_id;
     $self->save();
-
-    $ci = &get_instance();
 
     // patch status to completed (unless the status is external)
     $status = $ci->db->set('status', self::$_STATUS['completed'])->where_in('transaction_id', $transaction_ids)->where('status', self::$_STATUS['undefined'])->update($self->_table);
