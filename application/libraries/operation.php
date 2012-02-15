@@ -245,7 +245,7 @@ class Operation
     $invoice->amt_total = $amount + $tax;
     $invoice->amt_tax = $tax;
     $invoice->amt_htw = $amount;
-   
+
     // Transfer the features tax from the project account to HTW
     if( $tax > 0 )
       $transaction_ids += self::transferToHTW( $tax, $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], 'Features tax for '.$contest->name, $invoice->id );
@@ -322,8 +322,8 @@ class Operation
     $invoice->amt_total = ($total + $tax + $com);
     $invoice->amt_tax = $tax;
     $invoice->amt_htw = $com;
-    
-	// Transfer the commision from the project to HTW
+
+  // Transfer the commision from the project to HTW
     if( $com > 0 )
       $transaction_ids += self::transferToHTW( $com, $contest->owner_id, $global_project_id, Ledger::$_TYPE['commission'], 'Commission for '.$contest->name, $invoice->id );
 
@@ -428,8 +428,8 @@ class Operation
       else
       {
         // Update the invoice
-        
-        $invoice->readFirstRow( array('secondary_user_id'=>$designer_id, 'project_id'=>$global_project_id, 'amt_total'=>$prize), true ); 
+
+        $invoice->readFirstRow( array('secondary_user_id'=>$designer_id, 'project_id'=>$global_project_id, 'amt_total'=>$prize), true );
         if( $invoice->exists() )
         {
           $invoice->note = 'Releasing prize for design contest ' . $contest->name;
@@ -542,7 +542,7 @@ class Operation
             $invoice->action |= Invoice::$_ACTION['flag_fail'];
             $invoice->save();
           }
-          
+
           $confidence = $system_project->paymentConfidenceFromLedger( $global_project_id, $fund_transaction_ids);
           return array('status' => true,'confidence' => $confidence);
         }
@@ -591,7 +591,7 @@ class Operation
       if( !ledger::withdrawUser( $total, $method, null, 'Withdrawal to '.$method->credentials() ) )
       {
         ledger::reverseTransactionIds( $transaction_ids );
-        
+
         $invoice->action |= Invoice::$_ACTION['flag_fail'];
         $invoice->save();
         return array('status' => false);
@@ -697,6 +697,21 @@ class Operation
   }
 
   /**
+  * Produce the proper set of transactions
+  * to transfer money to HTW for fees, taxes etc.
+  */
+  private static function transferToHTW( $amount, $user_id, $project_id = null, $type, $note, $invoice_id )
+  {
+    $transaction_ids = array();
+    $transaction_ids += ledger::transfer( $amount, $user_id, $project_id, ledger::$_TYPE['default'], null, null, $project_id, $type, null, null, $note, $invoice_id );
+    if( !empty( $project_id ) )
+      $transaction_ids += ledger::transfer( $amount, null, $project_id, $type, null, null, null, $type, null, null, $note, $invoice_id );
+    $transaction_ids += ledger::transfer( $amount, null, null, $type, null, null, null, ledger::$_TYPE['default'], null, null, $note, $invoice_id );
+
+    return $transaction_ids;
+  }
+
+  /**
    * break down a raw amount into escrow, fee, and taxes
    *
    * Passing all amounts through this function ensures consistent
@@ -762,21 +777,6 @@ class Operation
 
     $raw_amount = $total_amount / (1 + ($tax_rate * $htw_percentage));
     return self::rawFRAmountParts($assignment, $raw_amount);
-  }
-
-  /**
-  * Produce the proper set of transactions
-  * to transfer money to HTW for fees, taxes etc.
-  */
-  private static function transferToHTW( $amount, $user_id, $project_id = null, $type, $note, $invoice_id ) 
-  {
-    $transaction_ids = array();
-    $transaction_ids += ledger::transfer( $amount, $user_id, $project_id, ledger::$_TYPE['default'], null, null, $project_id, $type, null, null, $note, $invoice_id );
-    if( !empty( $project_id ) )
-      $transaction_ids += ledger::transfer( $amount, null, $project_id, $type, null, null, null, $type, null, null, $note, $invoice_id );
-    $transaction_ids += ledger::transfer( $amount, null, null, $type, null, null, null, ledger::$_TYPE['default'], null, null, $note, $invoice_id );
-
-    return $transaction_ids;
   }
 
 }

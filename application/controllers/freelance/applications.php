@@ -19,6 +19,7 @@ class Applications extends CI_Controller
     $this->config->setSite('freelance');
     $this->load->helper( array('form', 's3_auth') );
     $this->load->library('form_validation');
+    $this->load->library('operation');
     $this->load->model('job', 'job', true);
     $this->load->model('candidate', 'application', true);
     $this->load->model('fr_user', 'fr_user', true);
@@ -640,7 +641,11 @@ class Applications extends CI_Controller
     $job_id = $this->input->post('job_id');
     $this->job->read($job_id);
     $this->application->read($this->input->post('application_id'));
-    if( $this->auth_user->owns($this->job) )
+    if($this->input->post('contract_terms_id') != $this->application->terms_id)
+    {
+      $this->session->set_usermsg(9, 'The contractor has changed the terms of their application. Please review the new terms before hiring them.');
+    }
+    else if( $this->auth_user->owns($this->job) )
     {
       // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
       // of the job budget on his account
@@ -699,44 +704,6 @@ class Applications extends CI_Controller
   }
 
   /**
-   * break down a raw amount into escrow, fee, and taxes
-   *
-   * Requires that Ledger model is loaded.
-   *
-   * Return an object with members: htw amount, escrow amount, tax,
-   * total amount, raw amount.
-   *
-   * @param object
-   * @param float
-   * @return object
-   */
-  protected function rawAmountParts($assignment, $raw_amount)
-  {
-    // split raw amount into:
-    // - amount for htw
-    // - amount that goes into escrow
-    // - tax
-    $raw_amount = Ledger::roundExternal($raw_amount);
-    $htw_percentage = $assignment->feeRate();
-    $tax_rate = $assignment->taxRate();
-
-    $htw_amount = Ledger::roundExternal($htw_percentage * $raw_amount);
-    $escrow_amount = Ledger::roundExternal($raw_amount - $htw_amount);
-    $tax = Ledger::roundExternal($htw_amount * $tax_rate);
-    $total_amount = Ledger::roundExternal($htw_amount + $escrow_amount + $tax);
-
-    // build return object
-    return
-      (object)array(
-        'htw' => $htw_amount,
-        'escrow' => $escrow_amount,
-        'tax' => $tax,
-        'total' => $total_amount,
-        'raw' => $raw_amount,
-      );
-  }
-
-  /**
    * add funds into the user's default account
    *
    * Add funds into the user's default account so that there is at
@@ -785,7 +752,7 @@ class Applications extends CI_Controller
     $project_id = $assignment->project_get_project_id();
 
     // get amounts breakdown
-    $amounts = $this->rawAmountParts($assignment, $amount);
+    $amounts = Operation::rawFRAmountParts($assignment, $amount);
     $default_balance = Ledger::balance($employer_id, null);
     $note .= ' (including estimated fees and taxes)';
 
@@ -829,7 +796,7 @@ class Applications extends CI_Controller
           $assignment->end_date = null;
 
           $amount = $this->application->terms()->upfront_payment;
-          $amounts = $this->rawAmountParts($assignment, $amount);
+          $amounts = Operation::rawFRAmountParts($assignment, $amount);
 
           if (Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT) && (!$this->addUserFunds($this->job->owner()->id, $amounts->total)))
           {
@@ -865,7 +832,7 @@ class Applications extends CI_Controller
             $this->invoice->status = Ledger::$_STATUS['pending'];
             $this->invoice->save();
 
-            $amounts = $this->rawAmountParts($assignment, $amount);
+            $amounts = Operation::rawFRAmountParts($assignment, $amount);
             $escrow_ok = $this->addEscrowFunds($assignment, $amount, $note, $this->invoice->id);
 
             // update invoice to reflect escrow status

@@ -45,11 +45,13 @@
       <span class="span-6"><?= $note ?></span>
     </div>
 
-    <div class="span-15 prepend-top last">
-      <?= form_label('Your Password:', '', array('class'=>'span-4 last align-right required')) ?>
-      <span class="required-spacer">*</span>
-      <?= form_password('password','', 'class="forget required"') ?>
-    </div>
+    <? if( !$this->auth_user->isHacked() ): ?>
+      <div class="span-15 prepend-top last">
+        <?= form_label($this->auth_user->securityQuestion()->question, 'answer', array('class'=>'span-4 last align-right required')) ?>
+        <span class="required-spacer">*</span>
+        <?= form_password('answer','', 'class="forget required"') ?>
+      </div>
+    <? endif ?>
 
     <div class="span-15 last agree">
       <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
