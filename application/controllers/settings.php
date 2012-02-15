@@ -270,7 +270,7 @@ class Settings extends CI_Controller {
     $this->auth_user->changeShowName($this->input->post('show_name'));
     $this->auth_user->populate($this->input);
     $this->auth_user->save();
-	$this->auth_user->updateProfileCompleteness();
+    $this->auth_user->updateProfileCompleteness();
     $this->session->set_usermsg(2, 'Your personal settings has been saved.');
   }
 

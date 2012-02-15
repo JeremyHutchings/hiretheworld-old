@@ -1,7 +1,42 @@
 $(function(){
+  var min_bid = 10;
+  var min_percent = 10;
+  var min_payment = 10;
+
+  min_bid = ($('#view-upfront-payment').length == 0) ? 5 : min_bid;
+
   var base_url = $('#base_url').val();
   var job_id = $('input[name="job_id"]').val();
   var application_id = $('input[name="application_id"]').val();
+  function messageBoxValidation() {
+    return $('form#message-box').validate({
+      rules: {
+        bid: {min: min_bid},
+        upfront_percent: {min: min_percent, max: 100},
+        upfront_payment: {
+          min: min_payment,
+          max: function(element) {
+            var val = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
+            val = (isNaN(val)) ? $('input[name="initial_bid"]').val() : val;
+            val = (val > min_payment) ? val : min_payment;
+            return val;
+          }
+        }
+      },
+      messages: {
+        bid: {
+          min: 'Bids must be at least $' + min_bid
+        },
+        upfront_percent: {
+          min: 'Please enter a valid percentage (at least 10%)',
+          max: 'Please enter a valid percentage'
+        }
+      }
+    });
+  }
+
+  messageBoxValidation();
+
   $('a.withdraw').click(function(ev){
     if( !confirm('Are you sure you want to withdraw your application?') )
       ev.preventDefault();
@@ -11,65 +46,73 @@ $(function(){
       ev.preventDefault();
   });
 
-  messageBoxValidation();
-
-  var percent = $('input[name="upfront_percent"]');
-  var payment = $('input[name="upfront_payment"]');
-  var bid = $('input[name="bid"]');
-  bid.keyup(function(ev)
+  function calculate_upfront()
   {
-    var prc = '';
-    if($(this).val().replace(/ /g, '') != '')
+    var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
+    var percent = parseFloat($('input[name="upfront_percent"]').val().replace(/,/g, ''));
+    var payment = parseFloat($('input[name="upfront_payment"]').val().replace(/,/g, ''));
+
+    bid = (isNaN(bid) || (bid < min_bid)) ? min_bid : bid;
+    percent = (isNaN(percent) || (percent < min_percent)) ? min_percent : percent;
+    payment = (percent / 100) * bid;
+
+    if (payment < min_payment)
     {
-      if(payment.val() != '')
-        prc = payment.val() / $(this).val() * 100;
-      else
-        prc = $('input[name="view-upfront-payment"]').val() / $(this).val() * 100;
+      payment = min_payment;
+      percent = (payment / bid) * 100;
     }
-    if(prc != '' && !isNaN(prc) && isFinite(prc)){
-      percent.val(Math.ceil(prc).toFixed(0));
-      percent.keyup();
+
+    notsuck($('input[name="upfront_percent"]').val(Math.round(percent)));
+    notsuck($('input[name="upfront_payment"]').val(payment.toFixed(2)));
+  }
+
+  $('input[name="bid"]').keyup(function(ev) {
+    var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
+    if (bid <= 0)
+    {
+      var initial_bid = $('input[name="initial_bid"]').val() * 1;
+      $('input[name="bid"]').val(initial_bid).keyup();
+      return;
     }
-    else
-      percent.val('');
+
+  }).change(function(ev) {
+    var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
+    $('input[name="bid"]').val(bid.toFixed(2));
+
+    if (bid >= min_bid)
+    {
+      calculate_upfront();
+    }
 
   });
 
-  percent.keyup(function(ev)
-  {
-    if($(this).val().replace(/ /g, '') != '')
-      var prc = $(this).val();
-    else
-    {
-      var prc = $('input[name="view-upfront-percent"]').val();
-      payment.val('');
-      if( $(this).is(':blur'))
-        $(this).val(prc);
-    }
-    if(bid.val().replace(/ /g, '') != '')
-      var amount = ( prc / 100 ) * bid.val().replace(/,/g, '');
-    else
-      var amount = ( prc / 100 ) * $('input[name="view-bid"]').val().replace(/,/g, '');
+  $('input[name="upfront_percent"]').keyup(function(ev) {
+    var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
+    var percent = parseFloat($('input[name="upfront_percent"]').val().replace(/,/g, ''));
 
-    amount = (isNaN(amount)) ? 0 : amount;
-    payment.val(amount.toFixed(2));
+    if ((bid >= min_bid) && (percent >= min_percent) && (percent <= 100))
+    {
+      calculate_upfront();
+    }
+
   });
 
-  payment.keyup(function(ev)
-  {
-    if(bid.val().replace(/ /g, '') != '')
-      var amount = bid.val().replace(/,/g, '');
-    else
-      var amount = $('input[name="view-bid"]').val().replace(/,/g, '');
-    if( amount>0 )
+  $('input[name="upfront_payment"]').keyup(function(ev) {
+    var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
+    var payment = parseFloat($('input[name="upfront_payment"]').val().replace(/,/g, ''));
+
+    bid = (isNaN(bid) || (bid < min_bid)) ? min_bid : bid;
+    payment = (isNaN(payment)) ? min_payment : payment;
+
+    if ((bid >= min_bid) && (payment >= min_payment) && (payment <= bid))
     {
-      if($(this).val().replace(/ /g, '') != ''){
-        var prc = ( $(this).val() / amount ) * 100;
-        percent.val(Math.ceil(prc).toFixed(0));
-      }
-      else
-        percent.val('');
+      var percent = (payment / bid) * 100;
+      $('input[name="upfront_percent"]').val(Math.round(percent));
     }
+
+  }).change(function(ev) {
+    var payment = parseFloat($('input[name="upfront_payment"]').val().replace(/,/g, ''));
+    $('input[name="upfront_payment"]').val(payment.toFixed(2));
   });
 
   var originalHeight = $('div#coverletter-content').height()-20;
@@ -146,10 +189,7 @@ $(function(){
           if(data.success == true) {
             if( 'bid' in data ) {
               var temp = parseFloat(data.bid);
-              if(temp > 1)
-                var bid = temp.toFixed(0);
-              else
-                var bid = temp.toFixed(2);
+              var bid = (isNaN(temp)) ? 0 : temp.toFixed(2);
               var tail = $('input[name="bid-increment"]').val();
               $('div#view-bid').html('$'+ bid + tail);
               $('input[name="bid"]').val('');
@@ -165,6 +205,21 @@ $(function(){
               $('select[name="delivery"]').val(0);
             }
 
+            $('input[name ="upfront_percent"]').val('');
+
+            var raw_fields = ['bid', 'upfront_percent', 'upfront_payment', 'delivery'];
+            for (raw_field_idx in raw_fields)
+            {
+              var raw_field = raw_fields[raw_field_idx];
+              var raw_data_field = 'raw_' + raw_field;
+              if (raw_data_field in data)
+              {
+                var ctrl = $(':input[name=' + raw_field + ']');
+                ctrl.val(data[raw_data_field]);
+              }
+
+            }
+
             var ts = new Date().getTime();
             $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, {NoCache: ts}, function(data){
               msgs.find('div.interview-thread').html(data).change();
@@ -175,7 +230,6 @@ $(function(){
             $('span#upload-file-name').html('');
             $('span#delete-file-icon').hide();
             errorBox.html('&nbsp');
-            $('input[name ="upfront_percent"]').val('');
           }
           else {
             if( data.action == 'login' ) window.location = base_url+'/users/login';
@@ -215,21 +269,3 @@ $(function(){
 function checkHeight(){
   $('div#coverletter-content').height($('div#coverletter-content').height() + $('div.message-box').height());
 };
-
-function messageBoxValidation(){
-  return $('form#message-box').validate({
-    rules: {
-      bid: {min: 0.01},
-      upfront_percent: {min: 0, max: 100}
-    },
-    messages: {
-      bid: {
-        min: 'Bids must be at least $0.01'
-      },
-      upfront_percent: {
-        min: 'Please enter a valid percentage',
-        max: 'Please enter a valid percentage'
-      }
-    }
-  });
-}

@@ -83,11 +83,16 @@
   margin-top:4px;
 }
 
-.message-box input[name = "upfront_payment"],
-.message-box input[name = "upfront_percent"] {
-  width: 52px;
+.message-box input[name = "upfront_percent"],
+.message-box input[name = "upfront_payment"] {
   margin-right: 2px;
   padding-right: 2px;
+}
+.message-box input[name = "upfront_percent"] {
+  width: 52px;
+}
+.message-box input[name = "upfront_payment"] {
+  width: 80px;
 }
 
 .message-box input[name = "bid"] {

@@ -34,7 +34,7 @@ class Candidate extends BaseModel
 
   /** @var {array} all the possible application statuses */
   static $_STATUS = array(
-    'draft'          => 1,  // A draft application visible only for the contractor 
+    'draft'          => 1,  // A draft application visible only for the contractor
                             // (i.e. the user doesn't confirm his email address)
     'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
     'rejected'       => 4,  // Declined by the employer
@@ -424,7 +424,7 @@ class Candidate extends BaseModel
     {
       if( isset(self::$_STATUS[$cur]) )
         $cur = self::$_STATUS[$cur];
-      
+
       if( $this->status == $cur ) return true;
     }
 
@@ -491,8 +491,8 @@ class Candidate extends BaseModel
     else $userId = $user;
 
     if( $this->provider_id ==  $userId )
-      return ($this->status != self::$_STATUS['withdrawn'] 
-          and $this->status != self::$_STATUS['applied'] 
+      return ($this->status != self::$_STATUS['withdrawn']
+          and $this->status != self::$_STATUS['applied']
           and $this->status != self::$_STATUS['rejected']);
     else
       return false;
@@ -556,7 +556,9 @@ class Candidate extends BaseModel
     {
       $this->terms_id = $terms_id;
       $this->save();
+      return true;
     }
+    return false;
   } // changeTerms
 
   /**
@@ -574,7 +576,7 @@ class Candidate extends BaseModel
   public function createNew($jobId, $user, $coverLetter, $terms, $draft = false)
   {
     if( is_object($user) ) $userId = $user->getPK();
-    else $userId = $user; 
+    else $userId = $user;
 
     // We don't support multiple applications for the same contractor for now, so whenever a new application
     // is created, if there is a previous application for the same user and the same job,
