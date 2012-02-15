@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 // project model depends on the BaseProject model
 $CI = & get_instance();
 $CI->load->model_only('BaseProject');
