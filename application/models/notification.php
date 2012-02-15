@@ -1478,6 +1478,7 @@ class Notification extends BaseModel
     $data['from'] = notification::$_CUSTOM_EMAIL;
     $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
     $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+    $data['exclude_footer'] = true;
     $project->logClassMessage(Project::$_LOG_TYPES['contest_closed']);
     $this->event('15', $project->site(), $data);
   }
@@ -1508,6 +1509,7 @@ class Notification extends BaseModel
     $data['from'] = notification::$_CUSTOM_EMAIL;
     $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
     $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+    $data['exclude_footer'] = true;
     if($attach)
       $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     //Pre-event log already handled as 50004
@@ -1666,6 +1668,7 @@ class Notification extends BaseModel
     $data['from'] = notification::$_CUSTOM_EMAIL;
     $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
     $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+    $data['exclude_footer'] = true;
     $ci->load->library('s3');
     $contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf', project::$_CONTRACTS_BUCKET);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
@@ -1823,6 +1826,7 @@ class Notification extends BaseModel
     $data['from'] = notification::$_CUSTOM_EMAIL;
     $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
     $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+    $data['exclude_footer'] = true;
     $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     $project->logClassMessage(Project::$_STATUS['Draft']);
     $this->event('51', $project->site(), $data );
