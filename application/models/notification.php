@@ -1465,17 +1465,6 @@ class Notification extends BaseModel
     $this->event('15', $project->site(), $data);
   }
 
-  public function newEntries($project)
-  {
-    $data['user'] = $project->owner();
-    $data['project'] = $project;
-    $data['source_id'] = $project->id;
-    $data['body'] = 'Contest "'.$project->name.'" has received '. $project->entriesSinceLastRated( $project->owner() ) .' entries since your last rating';
-    $data['subject'] = 'New Entries on Your Contest';
-    $project->logClassMessage(Project::$_LOG_TYPES['new_entries']);
-    $this->event('16', $project->site(), $data, true);
-  }
-
   public function winner($entry, $designer)
   {
     $data['user'] = $designer;

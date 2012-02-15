@@ -233,8 +233,6 @@ class Entries extends CI_Controller {
       $this->entry->rating = 0;
       $this->entry->disclaimer = $disclaimer;
       $this->entry->save();
-      $this->load->model('notification', 'notification', true);
-      $this->notification->newEntries($this->entry->project());
 
       $this->auth_user->watch($this->project);
 
@@ -422,7 +420,7 @@ class Entries extends CI_Controller {
       }
       $this->entry->setWinner($this->input->post('prize_rank'));
       $this->project->updateEntriesRanks();
-      
+
       $budgetType = $this->project->budgetType();
       $data['project'] = $this->project;
       $data['minimum_prize'] = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
