@@ -60,6 +60,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'tip'          => 'Another user sends you a message'
+
       ),
       '2' => array(
         'label'        => 'Payments',
@@ -68,14 +69,13 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'email_forced' => true,
-        'tip'          => 'You send or receive payments, or make changes to my payment & withdrawal methods <br/><em>This option is mandatory.</em>'
+        'tip'          => 'You send or receive payments, or make changes to my payment & withdrawal methods <br/><em>This option is manditory.</em>'
       ),
       '3' => array(
         'label'        => 'Job Offer',
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-
         'email_forced' => true
       ),
       '4' => array(
@@ -83,7 +83,6 @@ class Notification extends BaseModel
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-
         'email_forced' => true
       ),
       '5' => array(
@@ -93,6 +92,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'tip'          => 'A posting you have applied to has been modified by the employer'
+
       ),
       '6' => array(
         'label'        => 'Application Status Change',
@@ -128,6 +128,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'tip'          => 'The employer has ended the Job you were working on.'
+
       ),
       '10' => array(
         'label'        => 'Applicants Updates',
@@ -136,7 +137,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'email_forced' => true,
-        'tip'          => 'You have new applicants for your job. This will be sent only once a day.<br/><em>This option is mandatory.</em>'
+        'tip'          => 'You have new applicants for your job. This will be sent only once a day.<br/><em>This option is manditory.</em>'
       ),
       '11' => array(
         'label'        => 'Job Invitation Accepted',
@@ -145,6 +146,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'tip'          => 'Your invited contractor has applied to your job'
+
       ),
       '12' => array(
         'label'        => 'New Message',
@@ -153,6 +155,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'tip'          => 'Your contractor has commented on your job'
+
       ),
       '13' => array(
         'label'        => 'Job Offer Declined',
@@ -161,6 +164,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'tip'          => 'One of your invited contractors has declined your job offer'
+
       ),
       '14' => array(
         'label'        => 'Job Offer Accepted',
@@ -177,7 +181,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'email_forced' => true,
-        'tip'          => 'The employer has commented on one of your entries.<br/><em>This option is mandatory.</em>'
+        'tip'          => 'The employer has commented on one of your entries.<br/><em>This option is manditory.</em>'
       ),
       '16' => array(
         'label'        => 'Files Confirmed',
@@ -186,6 +190,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'tip'          => 'The employer has approved your final files and you need to provide feedback.'
+
       ),
       '17' => array(
         'label'        => 'Winner!',
@@ -202,13 +207,13 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'tip'          => 'Your contest has received a comment.'
+
       ),
       '19' => array(
         'label'        => 'Contest Ends',
         'group'         => '5',
         'user'         => 'c',
         'default'      => true,
-
         'email_forced' => true
       ),
       '20' => array(
@@ -218,7 +223,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'email_forced' => true,
-        'tip'          => 'Your winning designer has uploaded the final files for your contest.<br/><em>This option is mandatory.</em>'
+        'tip'          => 'Your winning designer has uploaded the final files for your contest.<br/><em>This option is manditory.</em>'
       ),
       '21' => array(
         'label'        => 'Files Confirmed',
@@ -233,12 +238,14 @@ class Notification extends BaseModel
       //   'group'         => '6',
       //   'default'      => true,
       //   'display'      => true
+
       // ),
       // '23' => array(
       //   'label'        => 'My Topics',
       //   'group'        => '6',
       //   'default'      => true,
       //   'display'      => true
+
       // ),
       '24' => array(
         'label'        => 'Employer Newsletter',
@@ -247,6 +254,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'tip'          => 'HireTheWorld sends out your monthly newsletter.'
+
       ),
       '25' => array(
         'label'        => 'Admin',
@@ -256,7 +264,7 @@ class Notification extends BaseModel
         'email_forced'=> true
       ),
       // New Jobs and Contests digest subscription.
-      // It's forced so the system will always check for subscription days even if the settings page sets event #26 to false
+    // It's forced so the system will always check for subscription days even if the settings page sets event #26 to false
       '26' => array(
         'email_forced'  => true,
         'label'         => 'New jobs and contests'
@@ -288,7 +296,7 @@ class Notification extends BaseModel
       // This one is for all VC notifications. We're forcing all VC related notifications for now
       '31' => array(
         'email_forced'  => true
-	  ),
+    ),
       '32' => array(
         'label'         => 'New Job Question',
         'user'          => 'c',
@@ -313,226 +321,272 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'tip'          => 'A question receives a response.'
-      )
+      ),
+      '35' => array(
+        'label' => 'Password Notifications',
+        'email_forced'  => true
+      ),
+      '36' => array(
+        'label'        => 'New Job Posted',
+        'group'         => '3',
+        'user'         => 'c',
+        'default'      => true,
+        'shareable'    => 'I posted a job',
+        'email_forced' => true
+      ),
+
     );
   /** @var static array Notification events description */
   static $_NOTIFICATIONS = array(
     '1' => array(
       'parent'  => '1',
       'email' => 'emails/private-message',
-      'link'  => 'messages'
+      'link'  => 'messages',
+      'label' => 'Received Private Message'
     ),
     '2' => array(
       'parent'  => '10',
-      'email' => 'emails/new-candidate'
+      'email' => 'emails/new-candidate',
+      'label' => 'New Candidate'
     ),
     '3' => array(
       'parent'  => '2',
       'email' => 'emails/payment-method-added',
-      'link'  => 'financials/payments'
+      'link'  => 'financials/payments',
+      'label' => 'Payment Method Added'
     ),
     '4' => array(
       'parent'  => '2',
       'link'  => 'financials',
-      'email' => 'emails/no-payment-method'
+      'email' => 'emails/no-payment-method',
+      'label' => 'Payment Method Missing'
     ),
     '5' => array(
       'parent'  => '2',
       'email' => 'emails/payment-method-deleted',
-      'link'  => 'financials/payments'
+      'link'  => 'financials/payments',
+      'label' => 'Payment Method Removed'
     ),
     '6' => array(
       'parent'  => '2',
       'email' => 'emails/payment-method-verified',
-      'link'  => 'financials/payments'
+      'link'  => 'financials/payments',
+      'label' => 'Payment Method Verified'
     ),
     '7' => array(
       'parent'  => '2',
       'email' => 'emails/credit-sent',
-      'link'  => 'financials'
+      'link'  => 'financials',
+      'label' => 'Credit Transfer Sent',
     ),
     '8' => array(
       'parent'  => '2',
       'email' => 'emails/credit-received',
-      'link'  => 'financials'
+      'link'  => 'financials',
+      'label' => 'Credit Transfer Received'
     ),
     '9' => array(
       'parent'  => '2',
       'link'  => 'financials',
-      'email' => 'emails/payment-received'
+      'email' => 'emails/payment-received',
+      'label' => 'Payment Received'
     ),
     '10' => array(
       'parent'  => '2',
       'email' => 'emails/withdrawal-saved',
-      'link'  => 'financials/withdrawals'
+      'link'  => 'financials/withdrawals',
+      'label' => 'Withdrawal Method Added'
     ),
     '11' => array(
       'parent'  => '2',
       'email' => 'emails/withdrawal-deleted',
-      'link'  => 'financials/withdrawals'
+      'link'  => 'financials/withdrawals',
+      'label' => 'Withdrawal Method Deleted'
     ),
     '12' => array(
       'parent'  => '2',
       'email' => 'emails/withdrawal-request',
-      'link'  => 'financials'
+      'link'  => 'financials',
+      'label' => 'Withdrawal Requested'
     ),
     '13' => array(
       'parent'  => '8',
-      'email' => 'emails/assignment-started'
+      'email' => 'emails/assignment-started',
+      'label' => 'Project Started'
     ),
     '14' => array(
       'parent'  => '9',
-      'email' => 'emails/assignment-end'
+      'email' => 'emails/assignment-end',
+      'label' => 'Project Ended'
     ),
     '15' => array(
       'parent'  => '19',
-      'email' => 'emails/contest-complete'
+      'email' => 'emails/contest-complete',
+      'label' => 'Contest Completed'
     ),
     '16' => array(
-      'parent'  => '15'/*,
-      'email' => 'emails/new-entries'*/,
+      'parent'  => '36',
+      'email' => 'emails/assignment-started',
+      'label' => 'Project Started - Owner'
     ),
     '17' => array(
       'parent'  => '7',
-      'email' => 'emails/message-received'
+      'email' => 'emails/message-received',
+      'label' => 'Project Message Received'
     ),
     '18' => array(
       'parent'  => '6',
-      'email' => 'emails/application-rejected'
+      'email' => 'emails/application-rejected',
+      'label' => 'Application Rejected'
     ),
     '19' => array(
       'parent'  => '7',
-      'email' => 'emails/comment-on-contract'
+      'email' => 'emails/comment-on-contract',
+      'label' => 'Comment for Job'
     ),
     '20' => array(
       'parent'  => '4',
-      'email' => 'emails/job-invitation'
+      'email' => 'emails/job-invitation',
+      'label' => 'Job Invitation'
     ),
     '21' => array(
       'parent'  => '2',
       'link'  => 'financials',
-      'email' => 'emails/payment-failed'
+      'email' => 'emails/payment-failed',
+      'label' => 'Payment Failed'
     ),
-    '22' => array(
-      'parent'  => '2',
-      'email' => 'emails/verification-sent',
-      'link'  => 'financials/payments'
-    ),
+    '22' => array(),
     '23' => array(
       'parent'  => '16',
-      'email' => 'emails/files-confirmed-designer'
+      'email' => 'emails/files-confirmed-designer',
+      'label' => 'Files Confirmed - Designer'
     ),
     '24' => array(
       'parent'  => '21',
-      'email' => 'emails/files-confirmed-owner'
+      'email' => 'emails/files-confirmed-owner',
+      'label' => 'Files Confirmed - Owner'
     ),
     '25' => array(
       'parent'  => '20',
-      'email' => 'emails/files-uploaded'
+      'email' => 'emails/files-uploaded',
+      'label' => 'Contest Final Files Uploaded'
     ),
     '26' => array(
       'parent'  => '18',
-      'email' => 'emails/wrapup-comment-for-owner'
+      'email' => 'emails/wrapup-comment-for-owner',
+      'label' => 'Message From Winning Designer'
     ),
     '27' => array(
       'parent'  => '15',
-      'email' => 'emails/wrapup-comment-for-designer'
+      'email' => 'emails/wrapup-comment-for-designer',
+      'label' => 'Comment on Your Winning Entry'
     ),
     '28' => array(
       'parent'  => '2',
       'email' => 'emails/contest-published',
+      'label' => 'Contest Published'
     ),
     '29' => array(
       'parent'  => '17',
       'email' => 'emails/designer-wins',
+      'label' => 'Designer Chosen As Winner'
     ),
     '30' => array(
-      'parent'  => '1',
+      'parent'  => '35',
       'email' => 'emails/password-change',
-      'link'  => '/profile'
+      'link'  => '/profile',
+      'label' => 'Password Change'
     ),
     '31' => array(
-      'parent'  => '1',
+      'parent'  => '35',
       'email' => 'emails/password-reset',
-      'link'  => '/profile'
+      'link'  => '/profile',
+      'label' => 'Password Reset'
     ),
     '32' => array(
       'parent'  => '2',
       'email' => 'emails/payment-method-primary',
       'link'  => 'financials/payments',
+      'label' => 'Payment Method Change'
     ),
     '33' => array(
       'parent'  => '11',
       'email' => 'emails/job-invitation-accepted',
+      'label' => 'Project Invitation Accepted'
     ),
-    '34' => array(
-      'parent'  => '12',
-      'email'   => 'emails/message-received',
-    ),
+    '34' => array(),
     '35' => array(
       'parent'  => '15',
       'email' => 'emails/comment-for-designer',
+      'label' => 'Comment on Your Entry'
     ),
     '36' => array(
       'parent'  => '18',
       'email' => 'emails/comment-for-owner',
+      'label' => 'Comment on Your Contest'
     ),
     '37' => array(
       'parent'  => '27',
       'email' => 'emails/batch-projects',
-      'days'  => true,
+      'label' => 'Batch Projects',
+      'days'  => true
     ),
-    '38' => array(
-      'parent'  => '12',
-      'email' => 'emails/comment-on-contract',
-    ),
-    '39' => array(
-      'parent'  => '9',
-      'email' => 'emails/assignment-end'
-    ),
+    '38' => array(),
+    '39' => array(),
     '40' => array(
       'parent'  => '3',
       'email' => 'emails/job-offer',
+      'label' => 'Project Offer'
     ),
     '41' => array(
       'parent'  => '13',
       'email' => 'emails/job-offer-rejected',
+      'label' => 'Project Offer Rejected'
     ),
     '42' => array(
       'parent'  => '31',
       'email' => 'emails/vt-pitch-new',
+      'label' => 'vt-pitch-new'
     ),
     '43' => array(
       'parent'  => '31',
       'email' => 'emails/vt-entry-new',
+      'label' => 'vt-entry-new'
     ),
     '44' => array(
       'parent'  => '31',
       'email' => 'emails/vt-pitch-replied',
+      'label' => 'vt-pitch-replied'
     ),
     '45' => array(
       'parent'  => '31',
       'email' => 'emails/vt-entry-approved',
+      'label' => 'vt-entry-approved'
     ),
     '46' => array(
       'parent'  => '31',
       'email' => 'emails/vt-entry-declined',
+      'label' => 'vt-entry-declined'
     ),
     '47' => array(
       'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
+      'label' => 'vt-weekly-bonus'
     ),
     '48' => array(
       'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
+      'label' => 'vt-weekly-bonus'
     ),
     '49' => array(
       'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
+      'label' => 'vt-weekly-bonus'
     ),
     '50' => array(
       'parent'  => '5',
       'email' => 'emails/job-criteria-change',
+      'label' => 'Modified Job Description'
     ),
     '51' => array(
       'label' => 'Contest Draft Saved',
@@ -544,25 +598,24 @@ class Notification extends BaseModel
     '52' => array(
       'parent'  => '25',
       'email' => 'emails/admin-delete-job',
+      'label' => 'Admin Delete Job - Owner'
     ),
     '53' => array(
       'parent'  => '19',
       'email' => 'emails/contest-complete-early',
+      'label' => 'Contest Closed Early'
     ),
     '54' => array(
       'parent'  => '25',
       'email' => 'emails/admin-delete-job-freelance',
+      'label' => 'Admin Delete Job - Freelancer'
     ),
     '55' => array(
       'parent'  => '24',
       'email' => 'emails/newsletter',
+      'label' => 'Newsletter'
     ),
-    '56' => array(
-      'parent'  => '2',
-      'email' => 'emails/payment-method-auto',
-      'link'  => 'financials/payments',
-    ),
-
+    '56' => array(),
     '57' => array(
       'label' => 'Entry Upload Failed',
       'parent'  => 'v',
@@ -573,18 +626,17 @@ class Notification extends BaseModel
     '58' => array(
       'parent' => '10',
       'email' => 'emails/job-bid-changed',
+      'label' => 'New Job Bid'
     ),
     '59' => array(
       'parent' => '6',
       'email' => 'emails/application-restored',
+      'label' => 'Application Restored'
     ),
     '60' => array(
       'parent' => '30'
     ),
-    '61' => array(
-      'parent' => '14',
-      'email'  => 'emails/assignment-started'
-    ),
+    '61' => array(),
     '62' => array(
       'label' => 'Escrow Requested',
       'parent'  => '2',
@@ -639,6 +691,11 @@ class Notification extends BaseModel
     $this->_table = 'notifications';
   }
 
+  function getNotifications()
+  {
+    return self::$_NOTIFICATIONS;
+  }
+
   /**
   * Create a default setting
   * We want everything but new job and contests to be default
@@ -656,13 +713,11 @@ class Notification extends BaseModel
   function updateEmailSetting($user_id, $notifications)
   {
     $notifications = (is_array($notifications)) ? $notifications : array();
-
     foreach( self::$_SUB_GROUPS as $id => $val )
     {
       if( array_key_exists('email_forced', $val) ) continue;
       $this->db->update('users_settings', array('wants_email'=>in_array($id, $notifications)?1:0), array('user_id'=>$user_id, 'event_id'=>$id));
     }
-
   }
 
   /**
@@ -917,7 +972,7 @@ class Notification extends BaseModel
         return site_url('freelance/jobs/applicants/'.$ci->$name->job_id);
       break;
       case '13':
-      case '61':  // Assignment Started
+      case '16':  // Assignment Started
         return site_url('freelance/assignments/view/'.$this->source_id);
       break;
       case '14':  // Assignment Ended and feedback wanted
@@ -986,7 +1041,6 @@ class Notification extends BaseModel
       break;
       //source_id here is a project id
       case '28':
-      case '16':
         $CI = &get_instance();
         $CI->load->model('project', 'project', true);
         $CI->project->read($this->source_id);
@@ -1113,16 +1167,6 @@ class Notification extends BaseModel
     $this->event('5', 'hiretheworld', $data);
   }
 
-  public function verificationSent($paymentMethod)
-  {
-    $data['user'] = $paymentMethod->owner();
-    $data['paymentMethod'] = $paymentMethod;
-    $data['source_id'] = $paymentMethod->id;
-    $data['body'] = 'A verification request has been sent for '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier;
-    $data['subject'] = 'How to Verify Your Payment Method';
-    $this->event('22', 'hiretheworld', $data);
-  }
-
   public function paymentMethodVerified($paymentMethod, $auto=false)
   {
     $data['user'] = $paymentMethod->owner();
@@ -1177,7 +1221,7 @@ class Notification extends BaseModel
     $data['withdrawalMethod'] = $withdrawalMethod;
     $data['source_id'] = $withdrawalMethod->id;
     $data['body'] = 'You have removed a '.$withdrawalMethod->name().' withdrawal method from your account';
-    $data['subject'] = 'Withdrawal Method Deleted';
+    $data['subject'] = 'Withdrawal Method Removed';
     $withdrawalMethod->logClassMessage(WithdrawalMethod::$_LOG_TYPES['withdrawal_method_deleted'], json_encode(array('user_id' => $data['user']->id, 'method_name' => $withdrawalMethod->name() )));
     $this->event('11', 'hiretheworld', $data);
   }
@@ -1257,7 +1301,7 @@ class Notification extends BaseModel
     $data['sender'] = $application->provider();
     $data['source_id'] = $application->id;
     $data['body'] = $application->provider()->displayName().' has accepted your invitation for '.$application->job()->title;
-    $data['subject'] = 'Job Invitation Accepted';
+    $data['subject'] = 'Project Invitation Accepted';
     $application->logClassMessage(Candidate::$_LOG_TYPES['invitation_accepted'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('33', 'freelance', $data);
   }
@@ -1269,7 +1313,7 @@ class Notification extends BaseModel
     $data['job'] = $job;
     $data['candidate'] = $application->provider();
     $data['source_id'] = $job->id;
-    $data['body'] = 'You have '.$job->numberOfCandidates().' candidates for "'.$job->title.'"';      
+    $data['body'] = 'You have '.$job->numberOfCandidates().' candidates for "'.$job->title.'"';
     $data['subject'] = 'New Candidate for "'.$job->title.'"';
     $application->logClassMessage(Candidate::$_LOG_TYPES['new_candidate'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('2', 'freelance', $data, true);
@@ -1333,7 +1377,7 @@ class Notification extends BaseModel
     $data['sender'] = $application->job()->owner();
     $data['source_id'] = $job->id;
     $data['body'] = 'You have been offered the job '.$job->title;
-    $data['subject'] = 'Job Offer';
+    $data['subject'] = 'Project Offer';
     $application->logClassMessage(Candidate::$_LOG_TYPES['job_offer_sent'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('40', 'freelance', $data);
   }
@@ -1356,7 +1400,7 @@ class Notification extends BaseModel
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
-    $data['subject'] = 'Contract Started';
+    $data['subject'] = 'Assignment Started';
     $assignment->logClassMessage(Assignment::$_LOG_TYPES['job_offer_accepted'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
     $this->event('13', 'freelance', $data);
   }
@@ -1369,7 +1413,7 @@ class Notification extends BaseModel
     $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
     $data['subject'] = 'Contract Started';
     $data['user'] = $assignment->client();
-    $this->event('61', 'freelance', $data);
+    $this->event('16', 'freelance', $data);
   }
 
   public function assignmentEnded($assignment, $commentText)
@@ -1383,7 +1427,7 @@ class Notification extends BaseModel
     $data['body'] = 'Contract '.$provider_title.' has ended';
     $data['subject'] = 'Contract "'.$provider_title.'" Ended';
     $assignment->logClassMessage(Assignment::$_LOG_TYPES['assignment_ended'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
-    $this->event('39', 'freelance', $data);
+    $this->event('14', 'freelance', $data);
 
     $data['user'] = $assignment->provider();
     $data['ratings'] = $assignment->feedbackRatings('provider');
@@ -1415,20 +1459,10 @@ class Notification extends BaseModel
     $data['project'] = $project;
     $data['source_id'] = $project->id;
     $data['body'] = 'Contest "'.$project->name.'" has ended';
-    $data['subject'] = 'Your Contest Has Ended';
+    $data['subject'] = 'Your Contest is Complete!';
+    $data['from'] = 'evan@hiretheworld.com';
     $project->logClassMessage(Project::$_LOG_TYPES['contest_closed']);
     $this->event('15', $project->site(), $data);
-  }
-
-  public function newEntries($project)
-  {
-    $data['user'] = $project->owner();
-    $data['project'] = $project;
-    $data['source_id'] = $project->id;
-    $data['body'] = 'Contest "'.$project->name.'" has received '. $project->entriesSinceLastRated( $project->owner() ) .' entries since your last rating';
-    $data['subject'] = 'New Entries on Your Contest';
-    $project->logClassMessage(Project::$_LOG_TYPES['new_entries']);
-    $this->event('16', $project->site(), $data, true);
   }
 
   public function winner($entry, $designer)
@@ -1446,7 +1480,7 @@ class Notification extends BaseModel
     $this->event('29', $entry->project()->site(), $data);
   }
 
-  public function published($project)
+  public function published($project, $attach = true)
   {
     $data['user'] = $project->owner();
     $data['project'] = $project;
@@ -1454,7 +1488,9 @@ class Notification extends BaseModel
     $data['body'] = 'Contest Started';
     $data['subject'] = 'Contest Started';
     $data['contest_name'] = $project->name;
-
+    $data['from'] = 'evan@hiretheworld.com';
+    if($attach)
+      $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     //Pre-event log already handled as 50004
 
     $this->event('28', $project->site(), $data);
@@ -1481,8 +1517,8 @@ class Notification extends BaseModel
     $data['comment'] = $comment;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
-    $data['body'] = 'Comment on your Contest';
-    $data['subject'] = 'Comment on Your Contest';
+    $data['body'] = 'Message from Winning Designer';
+    $data['subject'] = 'Message from Winning Designer';
     $comment->logClassMessage(Comment::$_LOG_TYPES['wrapup_comment_to_owner'], json_encode(array('contest_id' => $data['project']->id, 'entry_id' => $entry->id)));
     $this->event('26', $entry->project()->site(), $data);
   }
@@ -1608,6 +1644,7 @@ class Notification extends BaseModel
     $data['source_id'] = $projectWinner->id;
     $data['body'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest - Final Contract Attached';
     $data['subject'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest - Final Contract Attached';
+    $data['from'] = 'evan@hiretheworld.com';
     $ci->load->library('s3');
     $contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf', project::$_CONTRACTS_BUCKET);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
@@ -1737,7 +1774,7 @@ class Notification extends BaseModel
   public function paymentFailed($paymentMethod, $balance)
   {
     $data['user'] = $paymentMethod->owner();
-    $data['subject'] = 'Payment Failed.';
+    $data['subject'] = 'Payment Failed';
     $data['balance'] = $balance;
     $data['paymentMethod'] = $paymentMethod;
     $data['body'] = 'Payment of '.money($balance).' failed!';
@@ -1748,7 +1785,7 @@ class Notification extends BaseModel
   public function paymentMethodMissing($user)
   {
     $data['user'] = $user;
-    $data['subject'] = 'Payment method missing.';
+    $data['subject'] = 'Payment Method Missing.';
     $data['balance'] = $user->balance(null, 1);
     $data['body'] = 'Please set up your payment method.';
     $user->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_missing']);
@@ -1760,8 +1797,10 @@ class Notification extends BaseModel
     $data['user'] = $project->owner();
     $data['project'] = $project;
     $data['source_id'] = $project->id;
-    $data['subject'] = 'Saved contest draft';
+    $data['subject'] = 'Saved Contest Draft';
     $data['body'] = 'You have saved '.$project->name.' as a draft.';
+    $data['from'] = 'evan@hiretheworld.com';
+    $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     $project->logClassMessage(Project::$_STATUS['Draft']);
     $this->event('51', $project->site(), $data );
   }
@@ -1770,7 +1809,7 @@ class Notification extends BaseModel
   {
     $data['user'] = $user;
     $data['job'] = $job;
-    $data['subject'] = 'Job posting deleted';
+    $data['subject'] = 'Job Posting Deleted';
     $job->logClassMessage(Job::$_LOG_TYPES['admin_delete']);
     if( $toOwner )
     {
