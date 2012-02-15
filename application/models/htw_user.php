@@ -1,4 +1,4 @@
-<?php
+<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the htw_user model
  *
@@ -1761,6 +1761,28 @@ class HTW_User extends BaseModel
     }
 
     return false;
+  }
+
+  /**
+   * API function.
+   * Checks if the password matches the database record for the current user.
+   * 
+   * @param  [type] $password : md5-encrypted password 
+   * 
+   * @return {boolean}
+   */
+  public function checkPassword($password)
+  {
+    if( !$this->exists() ) return false;
+
+    $cnt = $this->db->select('count(*) cnt')
+      ->where(array('password' => $password, 'id' => $this->id))
+      ->get($this->_table)->row()->cnt;
+
+    if( $cnt == 1)
+      return true;
+    else
+      return false;
   }
 
   /**

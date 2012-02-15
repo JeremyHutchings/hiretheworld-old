@@ -58,7 +58,66 @@ Email='.$this->auth_user->email_address;
   /**********************************************/
   /*      API FOR iNUTS CLIENT SOFTWARE         */
   /**********************************************/
-  
+  /**
+   * API main entry point
+   */
+  public function call($action)
+  {
+    $ret = $this->doAction($action);
+    $this->load->view('api/response-json', array('data' => $ret->toJSON()));
+  }
+
+  protected function doAction($action)
+  {
+    $ret = new response();
+
+    // Check if the request is signed with username and password
+    $username = $this->input->post('user_name');
+    $password = $this->input->post('password');
+    if( empty($username) or empty($password) )
+    {
+      $ret->success = false;
+      $ret->error_code = 1001;
+      $ret->message = 'User name and password are required';
+      return $ret;
+    }
+
+    // Check if the username matches our records
+    $user = $this->load->model_temp('htw_user', true);
+    $username = preg_replace('/\s+/', '-', $username);
+    if( !$user->readFromUsername($username) )
+    {
+      $ret->success = false;
+      $ret->error_code = 1002;
+      $ret->message = 'Incorrect username';
+      return $ret;
+    }
+
+    // Check if the password matches our records
+    if( !$user->checkPassword($password) )
+    {
+      $ret->success = false;
+      $ret->error_code = 1003;
+      $ret->message = 'Incorrect password';
+      return $ret;
+    }
+
+    // Parse requested action
+    switch( strtolower($action) )
+    {
+      case 'authenticate':
+        $ret->success = true;
+        break;
+
+      default:
+        $ret->success = false;
+        $ret->error_code = 1000;
+        $ret->message = 'Requested action is not supported';
+    }
+
+    return $ret;
+  }
+
   /**
    * updates user's status and/or the assignment this user is currently working on
    * 
@@ -68,7 +127,7 @@ Email='.$this->auth_user->email_address;
    * 
    * @return JSON
    */
-  public function update_status($userId, $newStatus, $assignmentId = null)
+  protected function update_status($userId, $newStatus, $assignmentId = null)
   {
     $this->load->model('htw_user', 'user', true);
     $this->user->read($userId);
@@ -78,7 +137,7 @@ Email='.$this->auth_user->email_address;
       'success' => true
     );
 
-    $this->load->view('ajax-response', array('data' => json_encode($ret)));
+    $this->load->view('api-json-response', array('data' => json_encode($ret)));
   }
 
   /**
@@ -88,12 +147,12 @@ Email='.$this->auth_user->email_address;
    * 
    * @return JSON
    */
-  public function get_all($className)
+  protected function get_all($className)
   {
     
   }
 
-  public function post()
+  protected function post()
   {
     $ret = new response();
 
