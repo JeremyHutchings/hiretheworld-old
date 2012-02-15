@@ -291,4 +291,61 @@ class Scripts extends CI_Controller {
     echo 'processed '.$i.' users';
   }
 
+
+  function migrateAvatars()
+  {
+    echo 'Migrating Avatars';
+    $this->load->model('htw_user','user',true);
+    $users = $this->user->get(array('avatar_type' => 2));
+    $data = array();
+    foreach ($users as $user)
+    {
+      $id = $user->id;
+      $name = $id.'.png';
+
+      $data[] = array
+      (
+        'name' => $name,
+        'hashed_name' => $name,
+        'type' => 14,
+        'date' => date('Y-m-d H:i:s'),
+        'source_id' => $id,
+        'owner_id' => $id,
+        'in_bucket' => 1,
+        'mime_type' => 'image/png'
+      );
+    }
+    $this->db->insert_batch('files', $data);
+    echo 'Done!';
+    exit();
+  }
+
+  function migrateEntries()
+  {
+    ini_set('memory_limit', '2G');
+    echo 'Migrating Entries';
+    $this->load->model('entry');
+    $entries = $this->entry->all();
+    $data = array();
+    foreach ($entries as $entry)
+    {
+      $id = $entry->id;
+      $name = $id.'.png';
+
+      $data[] = array
+      (
+        'name' => $name,
+        'hashed_name' => $name,
+        'type' => 13,
+        'date' => date('Y-m-d H:i:s'),
+        'source_id' => $id,
+        'owner_id' => $entry->designer_id,
+        'in_bucket' => 1,
+        'mime_type' => 'image/png'
+      );
+    }
+    $this->db->insert_batch('files', $data);
+    echo 'Done!';
+    exit();
+  }
 }
