@@ -377,7 +377,7 @@ class Ledger extends BaseModel
 
   /**
    * get total account summary by date
-   * 
+   *
    * @return mixed object|false
    */
   public static function summaryByDate($user_id = false, $start_date = null, $end_date = null, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
@@ -385,7 +385,7 @@ class Ledger extends BaseModel
     $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $parent_id, $exclude_attr);
     $db->where(array('modified >=' => $start_date, 'modified <=' => $end_date));
     $summary = self::groupBySummaryHelper($db, null, null, true);
-    
+
     return ( count($summary) )  ? $summary[0] : false;
   }
 
@@ -740,8 +740,8 @@ class Ledger extends BaseModel
   }
 
   /**
-   * 
-   * 
+   *
+   *
    */
   public static function invoiceBreakdown($invoice_id, $project_id)
   {
@@ -1551,6 +1551,35 @@ class Ledger extends BaseModel
     }
 
     return $transaction_ids;
+  }
+
+  /**
+   * fund user to amount
+   *
+   * Works like fundUser except that amount is the target amount to be
+   * put into the user's account.
+   *
+   * Unlike fundUser, this function may return an empty array (if the
+   * existing balance is already greater or equal to the target amount).
+   * Amount is passed in by reference and may be modified to reflect the
+   * actual amount passed into fundUser.  Otherwise, this function
+   * behaves like fundUser.
+   */
+  public static function fundUser_toAmt(&$amount, $user_id, $payment_method = true, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
+  {
+    $existing_amount = self::balance($user_id, null, false, null, $currency);
+    if (self::compareToTolerance($existing_amount, $amount) >= 0)
+    {
+      // don't need to do anything because the account already contains
+      // adequate funds
+      $amount = 0;
+      return array();
+    }
+
+    // modify amount to charge the difference between the requested
+    // amount and the existing amount
+    $amount = self::roundExternal($amount - $existing_amount);
+    return self::fundUser($amount, $user_id, $payment_method, $currency, $note, $invoice_id, $parent_id);
   }
 
   /**
@@ -3690,7 +3719,7 @@ class Ledger extends BaseModel
 
       // charge profile
       $status = true; // debugging on development
-      
+
       if( !$ci->input->get('forced') and !$payment_method->external and $payment_method->type()->code != 'PP' )
       {
         $status = $payment_method->chargeProfile($amount);

@@ -1490,6 +1490,114 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
+   * test fundUser_toAmt
+   * - no funds in account
+   */
+  public function testFundUser_toAmt_01()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'invoices' => __CLASS__ .'/invoices',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // check to see that fundUser_toAmt modifies $amount, and charges
+    // the correct amount
+    $transaction_ids = array();
+    $amount = 12.34;
+
+    $transaction_ids += Ledger::fundUser_toAmt($amount, 1, true);
+
+    $this->assertFloatEquals(12.34, $amount, '$amount should be updated');
+    $this->assertFloatEquals(-12.34, Ledger::balance(null, null, false, Ledger::$_STATUS['external']), 'check funding amount');
+  }
+
+  /**
+   * test fundUser_toAmt
+   * - not enough funds in account
+   */
+  public function testFundUser_toAmt_02()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'invoices' => __CLASS__ .'/invoices',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // check to see that fundUser_toAmt modifies $amount, and charges
+    // the correct amount
+    $transaction_ids = array();
+    $amount = 12.34;
+
+    $transaction_ids += Ledger::transfer(10.00, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null);
+    $transaction_ids += Ledger::fundUser_toAmt($amount, 1, true);
+
+    $this->assertFloatEquals(2.34, $amount, '$amount should be updated');
+    $this->assertFloatEquals(-2.34, Ledger::balance(null, null, false, Ledger::$_STATUS['external']), 'check funding amount');
+  }
+
+  /**
+   * test fundUser_toAmt
+   * - exact amount in account
+   */
+  public function testFundUser_toAmt_03()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'invoices' => __CLASS__ .'/invoices',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // check to see that fundUser_toAmt modifies $amount, and charges
+    // the correct amount
+    $transaction_ids = array();
+    $amount = 12.34;
+
+    $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null);
+    $transaction_ids += Ledger::fundUser_toAmt($amount, 1, true);
+
+    $this->assertFloatEquals(0, $amount, '$amount should be updated');
+    $this->assertFloatEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['external']), 'check funding amount');
+  }
+
+  /**
+   * test fundUser_toAmt
+   * - too much funds in account
+   */
+  public function testFundUser_toAmt_04()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'invoices' => __CLASS__ .'/invoices',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // check to see that fundUser_toAmt modifies $amount, and charges
+    // the correct amount
+    $transaction_ids = array();
+    $amount = 12.34;
+
+    $transaction_ids += Ledger::transfer($amount + 0.01, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null);
+    $transaction_ids += Ledger::fundUser_toAmt($amount, 1, true);
+
+    $this->assertFloatEquals(0, $amount, '$amount should be updated');
+    $this->assertFloatEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['external']), 'check funding amount');
+    $this->assertFloatEquals(12.35, Ledger::balance(1, null), 'check null balance');
+  }
+
+  /**
    * test fundProject
    */
   public function testFundProject()
