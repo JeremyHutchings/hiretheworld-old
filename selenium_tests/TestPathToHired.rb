@@ -305,7 +305,7 @@ class TestPathToHired < Test::Unit::TestCase
     assert_true $driver[:id => 'fallr-wrapper'].displayed?
 
     browse_to_new_job
-    click $driver[:link_text => 'Yes']
+    click $driver[:link_text => 'YES, that\'s awesome!']
     first_page_asserts
 
     click $driver[:id => 'from-job-description']
@@ -317,7 +317,7 @@ class TestPathToHired < Test::Unit::TestCase
     assert_true $driver[:id => 'fallr-wrapper'].displayed?
 
     browse_to_new_job
-    click $driver[:link_text => 'Yes']
+    click $driver[:link_text => 'YES, that\'s awesome!']
     first_page_asserts
 
     click $driver[:id => 'from-job-description']
@@ -342,9 +342,9 @@ class TestPathToHired < Test::Unit::TestCase
     first_page_asserts
 
     browse_to_new_job
-    assert_true $driver[:link_text => 'Yes'].displayed?
+    assert_true $driver[:link_text => 'YES, that\'s awesome!'].displayed?
 
-    click $driver[:link_text => 'Yes']
+    click $driver[:link_text => 'YES, that\'s awesome!']
     wait_for_page_load
 
     first_page_asserts
@@ -361,7 +361,7 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_new_job
     wait_for_page_load
 
-    assert_true $driver[:link_text => 'Yes'].displayed?
+    assert_true $driver[:link_text => 'YES, that\'s awesome!'].displayed?
 
     browse_home
     assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"].displayed?

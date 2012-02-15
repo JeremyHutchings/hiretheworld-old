@@ -1,3 +1,17 @@
+<?
+  $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? (is_null($job->unit_name) ? 'unit' : $job->unit_name) : '');
+  $initial_bid = ($application->terms()->bid) ? $application->terms()->bid : $job->budget;
+  $upfront_payment = ($application->terms()->upfront_payment) ? $application->terms()->upfront_payment : 0;
+
+  $upfront_percent = ($upfront_payment / $initial_bid);
+  $upfront_percent = ($upfront_percent < 0.1) ? 0.1 : $upfront_percent;
+  $upfront_payment = $initial_bid * $upfront_percent;
+  if ($upfront_payment < 10)
+  {
+    $upfront_payment = 10;
+    $upfront_percent = ($upfront_payment / $initial_bid);
+  }
+?>
 <div id="content" class="container">
   <? $this->applying = true ?>
   <? $this->load->view('freelance/jobs/header'); ?>
@@ -89,11 +103,10 @@
   </div>
 
   <form id="application" name="application" action="<?= site_url('freelance/applications/save/') ?>" method="post" enctype="multipart/form-data">
-    <? $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? (is_null($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
-
     <?= form_hidden('draft', 0) ?>
     <?= form_hidden('job_id', $job->id) ?>
     <?= form_hidden('application_id', $application->id) ?>
+    <?= form_hidden('initial_bid', $initial_bid) ?>
     <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>
     <?= form_hidden('contact-complete', (int)$this->auth_user->hasCompleted('contact')) ?>
     <?= form_hidden('job-payment-tail', (!$job->isFixed() ? ' / '.$increment : '')) ?>
@@ -103,7 +116,7 @@
         <?= form_label('Your Bid:', 'bid') ?>
       </div>
       <div class="span-7 last">
-        <div class="dollar-sign">$</div><?= form_input('bid', format_number(($application->terms()->bid) ? $application->terms()->bid : $job->budget, 2), 'class="span-3 required currency"') ?><?= !$job->isFixed() ? '<span style="position: relative; top: 5px; left: -7px;"> per '.$increment.'</span>' : '' ?><span style = "color: red;"> *</span>
+        <div class="dollar-sign">$</div><?= form_input('bid', format_number($initial_bid, 2), 'class="span-3 required currency"') ?><?= !$job->isFixed() ? '<span style="position: relative; top: 5px; left: -7px;"> per '.$increment.'</span>' : '' ?><span style = "color: red;"> *</span>
         <a href="#" id="bid-help" class="zenhelp" title='Payment for jobs is open to negotiation. Feel free to bid an amount that makes sense for you.'></a>
       </div>
     </div>
@@ -122,21 +135,23 @@
     <? if( $job->isFixed() ): ?>
       <div class="span-24 last prepend-top append-bottom">
         <div class="span-6 align-right header-xlg">
-          <?= form_label('Upfront Payment:', 'upfront_percent') ?><br/>
-          <span class="header-lg">(optional)</span>
+          <?= form_label('Initial Escrow Deposit:', 'upfront_percent') ?><br/>
         </div>
         <div class="span-12 last" >
-          <?= form_input('upfront_percent', $application->terms()->upfrontPaymentPercent(), 'class="span-2 digits"') ?>
+          <?= form_input('upfront_percent', round($upfront_percent * 100), 'class="span-2 digits flipIt"') ?>
           <span class="span-1 header-xlg">%</span>
           <span class="span-1 header-xlg">or</span>
           <span class="dollar-sign">$</span>
-		  <?= form_input('upfront_payment', $application->terms()->upfront_payment, 'class="span-3 currency"') ?>
-          <br />
-          <span class="span-6 last hint">
-            You can limit your risk by requiring an upfront payment. <a href="http://hiretheworld.zendesk.com/entries/20106157-what-is-an-upfront-payment" target="_blank" class="noDecor">What is an upfront payment?</a>
+          <?= form_input('upfront_payment', format_number($upfront_payment, 2), 'class="span-3 currency"') ?><span style = "color: red;"> *</span>
+          <a href="#" id="deposit-help" class="zenhelp" title="Note: The deposit includes the 10% HTW fee. (A $10 deposit will make $9 available to you.)"></a>
+          <span class="span-11 last hint">
+            To help protect our community, all applications require a 10% (minimum $10) initial escrow deposit, though we recommend asking for up to 50% in escrow. <a href="http://hiretheworld.zendesk.com/entries/20891853-what-is-an-upfront-escrow-deposit" target="_blank" class="noDecor">What is an initial escrow deposit?</a>
           </span>
         </div>
       </div>
+    <? else: ?>
+      <?= form_hidden('upfront_percent', 0) ?>
+      <?= form_hidden('upfront_payment', 0) ?>
     <? endif ?>
     <div class="span-24 last prepend-top append-bottom">
       <div class="span-6 align-right header-xlg">
@@ -147,7 +162,6 @@
         <a href="#" id="delivery-help" class="zenhelp" title='Consider the scope of this project as well as your commitments to other projects when selecting your estimated delivery timeline.'></a>
       </div>
     </div>
-
 
     <div class="span-24 last prepend-top">
       <div class="span-6 align-right header-xlg ">

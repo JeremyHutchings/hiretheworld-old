@@ -478,7 +478,7 @@ class VT_Entry extends BaseModel
         else
           $url = site_url('viral-contests/contests/entries/'.$this->contest_id.'/?share='.$type->source.'&video='.$this->identifier, true);
         $short_url = shorten( $url );
-        $this->db->insert('vt_entries_urls', array('entry_id'=>$this->id, 'url'=>$url, 'short_url'=>$short_url, 'type'=>$type->id));
+        $this->db->insert('vt_entries_urls', array('entry_id' => $this->id, 'url' => $url, 'short_url'=>$short_url, 'type'=>$type->id));
       }
     }
   }
@@ -489,14 +489,14 @@ class VT_Entry extends BaseModel
    */
   public function getLastAvailableViewsDate()
   {
-    $result =  $this->db->select('date')->order_by('date','desc')->where(array('entry_id'=>$this->id))->limit(1)->get('vt_entries_views');
+    $result =  $this->db->select('date')->order_by('date', 'desc')->where(array('entry_id' => $this->id))->limit(1)->get('vt_entries_views');
     if($result->num_rows() > 0)
     {
      return $result->row()->date;
     }
     else
     {
-      return date('Y-m-d' ,strtotime('-30 days'));
+      return date('Y-m-d', strtotime('-30 days'));
     }
   }
 
@@ -506,14 +506,14 @@ class VT_Entry extends BaseModel
    */
   public function getLastAvailableReferrersDate()
   {
-    $result =  $this->db->select('date')->order_by('date','desc')->where(array('entry_id'=>$this->id))->limit(1)->get('vt_entries_referrers');
+    $result =  $this->db->select('date')->order_by('date', 'desc')->where(array('entry_id'=>$this->id))->limit(1)->get('vt_entries_referrers');
     if($result->num_rows() > 0)
     {
      return $result->row()->date;
     }
     else
     {
-      return date('Y-m-d' ,strtotime('-30 days'));
+      return date('Y-m-d', strtotime('-30 days'));
     }
   }
 
@@ -524,14 +524,14 @@ class VT_Entry extends BaseModel
    */
   public function getLastAvailableViewTypesDate()
   {
-    $result =  $this->db->select('date')->order_by('date','desc')->where(array('entry_id'=>$this->id))->limit(1)->get('vt_entries_view_types');
+    $result =  $this->db->select('date')->order_by('date', 'desc')->where(array('entry_id'=>$this->id))->limit(1)->get('vt_entries_view_types');
     if($result->num_rows() > 0)
     {
      return $result->row()->date;
     }
     else
     {
-      return date('Y-m-d' ,strtotime('-30 days'));
+      return date('Y-m-d', strtotime('-30 days'));
     }
   }
 
