@@ -31,40 +31,74 @@
     ?>
     <? foreach( $financials as $financial ): $financial = $financialObject->load($financial); ?>
       <?
+        // Skip escrow fund or escrow request invoices
+        if ( $financial->isAction('subsystem_fr') && $financial->isAction('fr_escrow') )
+        {
+          continue;
+        }
+
         $credit = 0;
         $debit = 0;
-
-        if( $financial->isAction('fr_e_payment') || $financial->isAction('dc_e_payment') )
+      
+        if( $financial->secondary_user_id == $this->auth_user->id )
+        {
+          $credit = $financial->amt_freelancer;
+          $total_credit += $credit;
+          $debit = 0;
+        }
+        else if( $financial->user_id == $this->auth_user->id  )
         {
           $debit = $financial->amt_total;
           $total_debit += $debit;
           $credit = 0;
         }
+
+        // Load the project if there is any attached to this invoice
+        if( $financial->project_id != NULL )
+        {
+          $projectObject->read($financial->project_id);
+        }
+
+        $description = '';
+        if( $financial->isAction('subsystem_fr') )
+        {
+          // If this is a job posting load the job model not assignment model
+          if( $financial->isAction('fr_posting') )
+          {
+            $source = $this->load->model_temp('job', true);  
+          }
+          else
+          {
+            $source = $this->load->model_temp('assignment', true);
+          }
+          
+          $source->read($projectObject->project_job_id);
+
+          $description = financial_description($financial, $source );
+        }
+        // Use the note field for design contests
         else
         {
-          $credit = $financial->amt_total;
-          $total_credit += $credit;
-          $debit = 0;
+          $source = $this->load->model_temp('project', true);
+          $source->read($projectObject->project_job_id);
+          
+          $description = $financial->note;
         }
-        $projectObject->read($financial->project_id);
       ?>
       <tr>
         <td><?= format($financial->created) ?></td>
         <td>
-          <? //if ( $this->auth_user->getsDebitedFor( $financial ) and !$financial->is('withdrawal') ): ?>
-          <? if( !$financial->isAction('rel_system') ): ?>
+          <? if( (!$financial->isAction('rel_system') || ($financial->isAction('subsystem_fr') && !$financial->isAction('fr_escrow'))) && $financial->user_id == $this->auth_user->id): ?>
             <a href="<?= site_url('invoice/' . $financial->id) ?>"><?= $financial->id ?></a>
           <? else: ?>
             <?= $financial->id ?>
           <? endif ?>
         </td>
         <td>
-          <? if( $projectObject->project_type == 2 ) : ?>
-            <a href="<?= site_url('designtourney/project/view/' . $projectObject->project_job_id ) ?>"><?= $financial->note ?></a>
-          <? elseif( $projectObject->project_type == 3 ) : ?>
-            <a href="<?= site_url('freelance/jobs/view/' . $projectObject->project_job_id ) ?>"><?= $financial->note ?></a>
+          <? if( $financial->project_id != NULL && $financial->isAction('subsystem_dc') ) : ?>
+            <a href="<?= site_url('designtourney/project/view/' . $source->id ) ?>"><?= $description ?></a>
           <? else : ?>
-            <?= $financial->note ?>
+            <?= $description ?>
           <? endif ?>
         </td>
         <td>
@@ -79,11 +113,11 @@
   <div class="span-18 last">
     <div class="span-8 prepend-10 last text-right">
       <h4 class="alt">Statement Period <?= format($start_date,'M j, Y') ?> to <?= format($end_date,'M j, Y') ?></h4>
-      <? $summary = ledger::summaryByDate($this->auth_user->id, $start_date, $end_date); ?>
+      <? $prev_summary = ledger::summaryByDate($this->auth_user->id, $this->auth_user->registration_date, $start_date); ?>
       <table class="statement">
         <tr>
           <th>Previous Balance</th>
-          <td><?= money($summary->balance) ?></td>
+          <td><?= money($prev_summary->balance) ?></td>
         </tr>
         <tr>
           <th>Credits</th>

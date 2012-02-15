@@ -202,13 +202,13 @@ class Invoice extends BaseModel
   {
     if (isset(self::$_ACTION[$type]))
     {
-      $action = $this->action & ~self::$_ACTION['enumeration_mask'];
       $enumeration = $this->action & self::$_ACTION['enumeration_mask'];
+      $action = $this->action & ~self::$_ACTION['enumeration_mask'];
 
-      $action_bits = self::$_ACTION[$type] & ~self::$_ACTION['enumeration_mask'];
       $action_enum = self::$_ACTION[$type] & self::$_ACTION['enumeration_mask'];
+      $action_bits = self::$_ACTION[$type] & ~self::$_ACTION['enumeration_mask'];
 
-      return ((($action & $action_bits) == $action_bits) && $action_bits) || ($enumeration == $action_enum);
+      return ($enumeration == $action_enum) || ((($action & $action_bits) == $action_bits) && $action_bits);
     }
 
     return false;
@@ -256,6 +256,7 @@ class Invoice extends BaseModel
     // - amount for htw
     // - amount that goes into escrow
     // - tax
+    $this->load->library('operation');
     $amounts = Operation::rawFRAmountParts($assignment, $raw_amount);
 
     $this->amt_freelancer = $amounts->freelancer;
@@ -328,7 +329,7 @@ class Invoice extends BaseModel
     $this->secondary_user_id = $user_id;
     $this->project_id = null;
     $this->action = self::$_ACTION['subsystem_payment'] | self::$_ACTION['rel_system'];
-    $this->note = 'charge to payment method';
+    $this->note = 'Charge to payment method';
 
     $this->amt_freelancer = $amount;
     $this->amt_htw = 0;
@@ -546,6 +547,12 @@ class Invoice extends BaseModel
 
   }
 
+  public function getBreakdown()
+  {
+    $this->load->library('operation');
+    return Operation::invoiceBreakdown($this);
+  }
+
   /**
    * get an invoice based on user id and project id
    * 
@@ -558,7 +565,7 @@ class Invoice extends BaseModel
     $self = new self;
 
     $ci = &get_instance();
-    $invoice = $ci->db->where(array('project_id'=>$project_id, 'user_id'=>$user_id))->get('invoices')->row();
+    $invoice = $ci->db->where(array('project_id'=>$project_id, 'user_id'=>$user_id))->get('invoices')->result();
 
     $self->load($invoice);
 
@@ -566,15 +573,22 @@ class Invoice extends BaseModel
   }
 
   /**
-   * [userInvoices description]
-   * @param  [type] $start_date [description]
-   * @param  [type] $end_date   [description]
-   * @return [type]
+   * Gets all of invoices that are attached to a user_id
+   * conditions:
+   *   invoices.user_id           = user_id
+   *   invoices.secondary_user_id = user_id
+   * 
+   * @param  Y-m-d H:i:s $start_date 
+   * @param  Y-m-d H:i:s $end_date
+   * @return array 
    */
   public static function userInvoices($user_id, $start_date, $end_date)
   {
     $ci = &get_instance();
-    return $ci->db->where(array('user_id'=>$user_id,'created <='=>$end_date, 'created >='=> $start_date))->get('invoices')->result();
+    return $ci->db->where(array('( user_id = \'' . $user_id . '\' OR secondary_user_id = \'' . $user_id . '\' )' => NULL,'created <='=>$end_date, 'created >='=> $start_date))
+                  ->where_in('status', array(Ledger::$_STATUS['completed'], Ledger::$_STATUS['undefined'], Ledger::$_STATUS['external']))
+                  ->order_by('id','desc')
+                  ->get('invoices')->result();
   }
 
   /**

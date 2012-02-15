@@ -40,11 +40,11 @@ class Operation
     $ledger = $this->ci->load->model_temp('ledger');
     $paymentMethod = $this->ci->load->model_temp('paymentmethod');
     $invoice = $this->ci->load->model_temp('invoice');
-    $system_project = $this->ci->load->model_temp('systemproject');
+    $systemproject = $this->ci->load->model_temp('systemproject');
     $ledger->clear();
     $paymentMethod->clear();
     $invoice->clear();
-    $system_project->clear();
+    $systemproject->clear();
 
     $global_project_id = $contest->project_get_project_id();
 
@@ -119,7 +119,7 @@ class Operation
       $invoice->status = Ledger::$_STATUS['completed'];
       $invoice->save();
 
-      $confidence = $system_project->paymentConfidenceFromLedger( $global_project_id, $payment_transaction_ids);
+      $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $payment_transaction_ids);
 
       return array('status' => true,'confidence' => $confidence);
     }
@@ -143,7 +143,7 @@ class Operation
     $ledger = $this->ci->load->model_temp('ledger');
     $paymentMethod = $this->ci->load->model_temp('paymentmethod');
     $invoice = $this->ci->load->model_temp('invoice');
-    $system_project = $this->ci->load->model_temp('systemproject');
+    $systemproject = $this->ci->load->model_temp('systemproject');
     $ledger->clear();
     $paymentMethod->clear();
     $invoice->clear();
@@ -189,7 +189,7 @@ class Operation
       $invoice->status = Ledger::$_STATUS['completed'];
       $invoice->save();
 
-      $confidence = $system_project->paymentConfidenceFromLedger( $global_project_id, $payment_transaction_ids);
+      $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $payment_transaction_ids);
       return array('status' => true,'confidence' => $confidence);
     }
   }
@@ -213,6 +213,7 @@ class Operation
     $ledger = $this->ci->load->model_temp('ledger');
     $paymentMethod = $this->ci->load->model_temp('paymentmethod');
     $invoice = $this->ci->load->model_temp('invoice');
+    $systemproject = $this->ci->load->model_temp('systemproject');
     $ledger->clear();
     $paymentMethod->clear();
     $invoice->clear();
@@ -265,7 +266,7 @@ class Operation
       $invoice->status = Ledger::$_STATUS['completed'];
       $invoice->save();
 
-      $confidence = $system_project->paymentConfidenceFromLedger( $global_project_id, $payment_transaction_ids);
+      $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $payment_transaction_ids);
       return array('status' => true,'confidence' => $confidence);
     }
   }
@@ -284,6 +285,7 @@ class Operation
     $ledger = $this->ci->load->model_temp('ledger');
     $paymentMethod = $this->ci->load->model_temp('paymentmethod');
     $invoice = $this->ci->load->model_temp('invoice');
+    $systemproject = $this->ci->load->model_temp('systemproject');
     $ledger->clear();
     $paymentMethod->clear();
     $invoice->clear();
@@ -349,7 +351,7 @@ class Operation
       $invoice->status = Ledger::$_STATUS['completed'];
       $invoice->save();
 
-      $confidence = $system_project->paymentConfidenceFromLedger( $global_project_id, $payment_transaction_ids);
+      $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $payment_transaction_ids);
       return array('status' => true,'confidence' => $confidence);
     }
   }
@@ -421,7 +423,7 @@ class Operation
     }
     else
     {
-      if( !Ledger::withdrawProject($prize, $designer_id, $global_project_id, null, 'Releasing prize for design contest '.$contest->name) )
+      if( !Ledger::withdrawProject($prize, $designer_id, $global_project_id, null, 'Releasing prize for "' . $contest->name . '"') )
       {
         return array('status' => false);
       }
@@ -462,8 +464,8 @@ class Operation
     $ledger = $this->ci->load->model_temp('ledger');
     $paymentMethod = $this->ci->load->model_temp('paymentmethod');
     $invoice = $this->ci->load->model_temp('invoice');
-    $system_project = $this->ci->load->model_temp('systemproject');
     $budgetType = $this->ci->load->model_temp('budget_types');
+    $systemproject = $this->ci->load->model_temp('systemproject');
     $ledger->clear();
     $paymentMethod->clear();
     $invoice->clear();
@@ -539,14 +541,21 @@ class Operation
         {
           if( $invoice->exists() )
           {
-            $invoice->action |= Invoice::$_ACTION['flag_fail'];
+            $invoice->status |= Ledger::$_STATUS['completed'];
             $invoice->save();
           }
-
-          $confidence = $system_project->paymentConfidenceFromLedger( $global_project_id, $fund_transaction_ids);
+          
+          $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $fund_transaction_ids);
           return array('status' => true,'confidence' => $confidence);
         }
       }
+    }
+
+    // Update the invoice
+    if( $invoice->exists() )
+    {
+      $invoice->status |= Ledger::$_STATUS['completed'];
+      $invoice->save();
     }
     return array('status' => true,'confidence' => true);
   }
@@ -561,7 +570,6 @@ class Operation
   {
     $ledger = $this->ci->load->model_temp('ledger');
     $invoice = $this->ci->load->model_temp('invoice');
-    $system_project = $this->ci->load->model_temp('systemproject');
     $method = $withdrawal->method();
     $fee = $withdrawal->fee( $method->type, $withdrawal->date );
     $total = $withdrawal->amount;
@@ -618,7 +626,7 @@ class Operation
     $ledger = $this->ci->load->model_temp('ledger');
     $paymentMethod = $this->ci->load->model_temp('paymentmethod');
     $invoice = $this->ci->load->model_temp('invoice');
-    $system_project = $this->ci->load->model_temp('systemproject');
+    $systemproject = $this->ci->load->model_temp('systemproject');
     $ledger->clear();
     $paymentMethod->clear();
     $invoice->clear();
@@ -689,7 +697,7 @@ class Operation
     }
     else
     {
-      $confidence = $system_project->paymentConfidenceFromLedger( $global_project_id, $payment_transaction_ids);
+      $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $payment_transaction_ids);
       $invoice->status = Ledger::$_STATUS['completed'];
       $invoice->save();
       return array('status' => true, 'confidence' => $confidence);
@@ -779,4 +787,30 @@ class Operation
     return self::rawFRAmountParts($assignment, $raw_amount);
   }
 
+
+  /**
+   * Returns a break down for a provided invoice
+   * Can set a type to get breakdowns for a single type
+   * 
+   * 
+   * @param  [type]  $invoice [description]
+   * @param  boolean $type    [description]
+   * @return [type]
+   */
+  public static function invoiceBreakdown($invoice, $type = false)
+  {
+    $transactions =  ledger::x_listTransactions($invoice->user_id, $invoice->project_id,  null, $invoice->project_id, $type, $type, Ledger::$_STATUS['completed'], null, false, false, $invoice->id, false, null);
+
+    // Get the discounts
+    if($type == false)
+    {
+      $discounts = ledger::x_listTransactions($invoice->user_id, $invoice->project_id,  $invoice->user_id, $invoice->project_id, 0, 0, Ledger::$_STATUS['completed'], null, 4, 1, $invoice->id, false, null);
+    }
+    else
+    {
+      $discounts = array();
+    }
+
+    return array('transactions'=> $transactions, 'discounts'=>$discounts);
+  }
 }

@@ -2136,7 +2136,7 @@ class Projects extends CI_Controller {
       }
       if( $provider_rating )
       {
-        // Move funds from Employer Project account into Client's project account
+        // Move funs from Employer Project account into Client's project account
         $this->load->library('operation');
 
         // Pay but hold the funs

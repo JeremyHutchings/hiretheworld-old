@@ -258,7 +258,8 @@ class Jobs extends CI_Controller {
     // Calculate the user's existing credits, if user is logged in
     if( $this->auth_user->loggedIn() )
     {
-      $balance_credit = $this->auth_user->balance(null, true, true);
+      $this->load->model_only('ledger');
+      $balance_credit = Ledger::userBalance($this->auth_user->id);
       if ( $balance_credit <= 0 )
         $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
     }
@@ -507,7 +508,10 @@ class Jobs extends CI_Controller {
 
       if( $this->auth_user->loggedIn() )
       {
-        $balance_credit = $this->auth_user->balance(null, true, true);
+        //$balance_credit = $this->auth_user->balance(null, true, true);
+        $this->load->model_only('ledger');
+        $balance_credit = Ledger::userBalance($this->auth_user->id);
+        
         if ( $balance_credit <= 0 )
           $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
       }
@@ -536,12 +540,135 @@ class Jobs extends CI_Controller {
   }
 
   /**
+   * [pay description]
+   * @param  [type] $id [description]
+   * @return [type]
+   */
+  public function pay($id)
+  {
+    $this->job->read( $id );
+
+    // If an auth_user exists, then make sure to save the owner for that
+    // project. Then clear the proejct_id in the session and also the cookie.
+    if( $this->auth_user->loggedIn() )
+    {
+      if(!$this->job->owner()->exists())
+        $this->job->owner_id = $this->auth_user->id;
+      $this->job->save();
+      $this->session->unset_userdata('job_id');
+      $job_cookie_name = 'htw_freelance_job';
+      $job_cookie_expire = 0;
+      $cookie_object->id = 0;
+      $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
+      $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
+    }
+
+    // deposit amount is used to determine how much to transfer into
+    // the employer's default account
+    $deposit_amount = 0;
+
+    if( $this->auth_user->owns( $this->job ) )
+    {
+      $this->load->model( 'paymentmethod', 'paymentMethod', true );
+      $this->load->model('budget_types', 'budgetType', true);
+      $this->load->library('operation');
+
+      $paymentReceived = false;
+      
+      $editing = $this->job->published();
+
+      // If there exists a payment_method_id in the post,
+      // let's try to read that payment method and use it
+      // to pay
+      if( is_numeric( $this->input->post('payment_method_id') ) )
+      {
+        $this->paymentMethod->read( $this->input->post('payment_method_id') );
+      }
+
+      // Payment method exists or do we need to create a new one
+      if( !$this->paymentMethod->exists() )
+      {
+        $payment_info = $this->input->post();
+      }
+      else
+      {
+        $payment_info = $this->paymentMethod->id;
+      }
+
+      $payment_confidence = false;
+
+      if( !$this->job->published() )
+      {
+        // Post the new job
+        $result = $this->operation->postNewJob($this->job, $payment_info);
+        $payment_confidence = $result['confidence'];
+
+        if( $result['status'] == true )
+        {
+          $this->job->publish_date = $date;
+          $this->job->status = job::$_STATUS['pending'];
+          $this->job->save();
+
+          if( $payment_confidence == false )
+          {
+            $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
+          }
+
+          $this->session->set_usermsg(2, 'Congratulations on posting a new job! Your job posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your job has been approved, it will appear on the <a href="'. site_url('browse/OPEN').'" target="_blank">Find Work</a> page. Should your job require any changes before being approved, we will contact you.');
+
+          $this->session->add_event('Post Project', array('Category' => $this->job->subcategory()->category()->name, 'Subcategory' => $this->job->subcategory()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
+        }
+        else
+        {
+          $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+          redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
+          exit;
+        }
+      }
+      else
+      {
+        $payment_confidence = true;
+        $this->jobChangeNotification($this->job->id);
+        $this->session->set_usermsg(2, 'Your changes have been applied to the job posting');
+      }
+
+      // Save the date for the features
+      $this->job->saveFeatures(null, null, $date);
+
+      // Let moderation know there is a new job
+      if( ENVIRONMENT == 'production' )
+      {
+        $this->load->helper('email');
+        $data['user']->email_address = 'moderation@hiretheworld.com';
+        $data['job'] = $this->job;
+        // If a payment method with a confidence level lower than 1 is used
+        // then include that in the email
+        if( !$payment_confidence )
+          $data['subject'] = 'URGENT: New Job Posted + Unverified payment method';
+        else
+          $data['subject'] = 'New Job Posted';
+        $data['paymentMethod'] = $this->paymentMethod;
+        $data['paymentConfident'] = $payment_confidence;
+        $data['view'] = 'emails/admin/new-job-posted';
+        $this->job->logClassMessage($this->job->status, 'No payment method');
+        sendEmail($data, false);
+      }
+      redirect('freelance/jobs/view/'.$this->job->id);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'You must be the owner of this job to edit it');
+      redirect( 'home', true);
+    }
+  }
+
+  /**
    * This function posts the job
    * If there is a fee for posting the job
    * it must go through CC validation and payment
    *
   */
-  function pay( $id )
+  function old_pay( $id )
   {
     $this->job->read( $id );
     // If an auth_user exists, then make sure to save the owner for that
@@ -569,8 +696,10 @@ class Jobs extends CI_Controller {
       $this->load->model('budget_types', 'budgetType', true);
       $this->budgetType->read( $this->job->budget_type_id );
       $paymentReceived = false;
-      $balance_credit = $this->auth_user->balance(null, true, true);
-
+      //$balance_credit = $this->auth_user->balance(null, true, true);
+      $this->load->model_only('ledger');
+      $balance_credit = Ledger::userBalance($this->auth_user->id);
+      
       // Only calculate the job amount
       // if the job has not been published yet
       if( !$this->job->published() )

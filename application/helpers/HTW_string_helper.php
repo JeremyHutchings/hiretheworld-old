@@ -117,8 +117,26 @@
       return is_null($var) or (is_string($var) and strtoupper($var) == '(NULL)');
   }
 
-  function financial_description( $financial, $user )
+  function financial_description( $financial, $source )
   {
+    // Payment initiated by the employer
+    if( $financial->isAction('subsystem_fr') && $financial->isAction('rel_employer') && $financial->isAction('fr_payment') )
+    {
+      return 'Credit transfer for assignment "<a href="' . site_url('freelance/assignments/view/' . $source->id) . '" title="go to assignment">'.$source->application()->provider_title.'</a>"';
+    }
+    // Releasing payment requested by the freelancer
+    else if( $financial->isAction('subsystem_fr') && $financial->isAction('rel_freelancer') && $financial->isAction('fr_payment') )
+    {
+      return 'Credit transfer for assignment "<a href="' . site_url('freelance/assignments/view/' . $source->id) . '" title="go to assignment">'.$source->application()->provider_title.'</a>"';
+    }
+    else if( $financial->isAction('subsystem_fr') && $financial->isAction('fr_posting') )
+    {
+     return 'Fee for posting Freelance Job "<a href="' . site_url('freelance/jobs/' . $source->id) . '" title="go to job">' . $source->_html->title . '</a>"';
+     //return 'Credit transfer for assignment "<a href="' . site_url('freelance/assignments/view/' . $assignment->id) . '" title="go to assignment">'.$assignment->application()->provider_title.'</a>"'; 
+    }
+
+    return '';
+    /*
     if( $user->getsDebitedFor( $financial ) )
     {
       if( $financial->is( 'assignment' ) or $financial->is('freelance final payment') )
@@ -147,6 +165,7 @@
       elseif( $financial->is('promo code credit') )
         return 'Promotional credits';
     }
+    */
   }
 
   /**

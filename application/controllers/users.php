@@ -16,8 +16,6 @@ class Users extends CI_Controller {
     $this->load->helper( array('form', 's3_auth') );
     $this->load->library('form_validation');
     $this->load->model('htw_user', 'user', true);
-
-    $this->output->enable_profiler(TRUE);
   }
 
   public function index()
@@ -1658,7 +1656,85 @@ class Users extends CI_Controller {
       $this->load->view('includes/main', $data);
   }
 
-  public function invoice($id)
+
+public function invoice($id)
+  {
+    $this->load->model('invoice', 'invoice', true);
+    $this->load->model('ledger', 'ledger', true);
+
+    $this->invoice->read($id);
+    if( $this->auth_user->owns($this->invoice) )
+    {
+      $this->load->helper('pdf');
+      $this->load->model('SystemProject','systemproject', true);
+
+      $this->systemproject->read($this->invoice->project_id);
+
+      if($this->systemproject->project_type == 2 || $this->systemproject->project_type == 4)
+      {
+        $project = $this->load->model_temp('project', true);
+      }
+      else if( $this->systemproject->project_type == 3 )
+      {
+        $project = $this->load->model_temp('job', true);
+      }
+      else if( $this->systemproject->project_type == 101 )
+      {
+        $project = $this->load->model_temp('assignment');
+      }
+
+      $data['financial'] = $this->invoice;
+
+      $project->read($this->systemproject->project_job_id);
+
+     // if( $this->payment->is( payment::$_TYPES['design contest fee']) or $this->payment->is( 'idea contest fee' ) )
+     // @TODO Check for idea contest subsystem
+      
+      $summary = $this->invoice->getBreakdown();
+      $data['transactions'] = $summary['transactions'];
+      $data['discounts'] = $summary['discounts'];
+
+      $data['project'] = $project;
+      //echo '<pre>';
+      //print_r($summary);
+      //echo '</pre>';
+      //exit();
+
+      if( $this->invoice->isAction('subsystem_dc') )
+      {
+        $data['listing_fee'] = 0;
+        $data['adjustment'] = 0;
+        $data['commission'] = 0;
+        $data['features'] = array();
+        $data['feature_fee'] = 0;
+        $data['extension_fee'] = 0;
+        $data['prize_amount'] = 0;
+        $data['subtotal'] = 0;
+        $data['total'] = 0;
+
+        $html = $this->load->view('users/designtourney-invoice', $data, true);
+      }
+      // @TODO what is payment type 'assignment' ?
+      elseif ( $this->invoice->isAction('subsystem_fr') && $this->invoice->isAction('fr_payment') )
+      {
+        $html = $this->load->view('users/freelance-invoice', $data, true);
+      }
+      elseif ( $this->invoice->isAction('subsystem_fr') && $this->invoice->isAction('fr_posting') )
+      {
+        $html = $this->load->view('users/job-invoice', $data, true);
+      }
+
+      pdf_create($html, 'invoice-' . $this->invoice->id, true);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, you do not have access to this invoice.');
+      redirect('financials');
+    }
+  }
+
+
+  public function old_invoice($id)
   {
     $this->load->model('payment', 'payment', true);
     $this->payment->read($id);
@@ -1741,7 +1817,7 @@ class Users extends CI_Controller {
       unset($method);
       $data['withdrawal_methods'] = prepare_for_dropdown($withdrawal_methods, 'name', 'type');
       //$data['financials'] = $this->auth_user->financials($start_date, $end_date);
-      $data['financials'] = Invoice::userInvoices($this->auth_user->id, $start_date, $end_date);
+      $data['financials'] = Invoice::userInvoices($this->auth_user->id, $start_date . ' 00:00:00', $end_date . ' 23:59:59');
       $data['start_date'] = $start_date;
       $data['filter_tab'] = 'activities';
       $data['sidebar']    = '';

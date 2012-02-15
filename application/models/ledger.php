@@ -740,6 +740,17 @@ class Ledger extends BaseModel
   }
 
   /**
+   * 
+   * 
+   */
+  public static function invoiceBreakdown($invoice_id, $project_id)
+  {
+    //$db = self::x_ledgerFilter(false,false,false,false,false,false,null,null,false,false,$invoice_id,false, null);
+    $db = self::ledgerFilter(false,false,false,self::$_STATUS['completed'], null,false, $invoice_id,false,null);
+    return $db->where('note IS NOT NULL')->where('project_id IS NOT NULL')->get()->result();
+  }
+
+  /**
    * get types in use
    *
    * See method ledgerFilter for parameter definitions.  Note that

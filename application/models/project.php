@@ -945,7 +945,6 @@ class Project extends BaseProject
         'number'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.number asc',
         'newest'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.date desc',
         'feedback' => 'dt_entries.deleted asc, dt_entries.withdrawn asc, total desc',
-        'mkt'      => 'isWinner desc, dt_entries.winner_rank asc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc'
       );
     if ( !isset($user) )
     {
