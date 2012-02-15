@@ -1,4 +1,8 @@
 $(function(){
+  // check job type on load
+  var job_type = $('#job-type');
+  job_type = (job_type.length) ? job_type.html() : false;
+
   $('input.rating').rating({
     required: true,
     callback: function(value, link) {
@@ -11,29 +15,29 @@ $(function(){
     ignore: "",
     rules:
     {
-      'password':
+      'answer':
       {
-        remote: $('#base_url').val()+'validate/password/'
+        remote: $('#base_url').val()+'validate/securityAnswer/'
       },
       'amount':
       {
         required: true,
         number: true,
         min: 0,
-        max: 1000000
+        max: 50000
       }
 
     },
     messages:
     {
-      'password':
+      'answer':
       {
-        remote: 'Invalid password'
+        remote: 'Wrong answer'
       },
       'amount':
       {
         min: 'Amount paid must be at least $0',
-        max: 'Amount paid must not exceed $1,000,000'
+        max: 'Amount paid must not exceed $50,000'
       }
     },
     errorPlacement: function(error, element) {
@@ -60,33 +64,88 @@ $(function(){
     }
   });
 
-  $('a.btn-submit').live('click',function(ev)
-  {
-    ev.preventDefault();
-    $('form#form').submit();
-  });
-
   $('input[name="reason_id"]').change(function(ev)
   {
     var t = $('input[name="amount_number"]');
     if ($(this).val() != 1) //Assignment not completed or cancelled
     {
       t.val(0.00).keyup();
+
+      $('#section-unapproved').hide();
     }
     else
     {
       t.val($('input[name=initial-remaining]').val()).keyup();
+
+      var unapproved = parseFloat($('input[name="amount_unapproved"]').val());
+      if (unapproved > 0)
+      {
+        $('#section-unapproved').show();
+      }
+
     }
   });
 
   $('input[name="amount_number"]').keyup(function(ev) {
-    var tax_rate = $('input[name="tax-rate"]').val();
-    var fee_rate = $('input[name="fee-rate"]').val();
-    var amount = $(this).val().replace(/[,$]/g, '');
+    var initial_unpaid = parseFloat($('input[name="initial-unpaid"]').val());
+
+    var tax_rate = parseFloat($('input[name="tax-rate"]').val());
+    var fee_rate = parseFloat($('input[name="fee-rate"]').val());
+    var unapproved = parseFloat($('input[name="amount_unapproved"]').val());
+    var inescrow = parseFloat($('input[name="amount_inescrow"]').val());
+    var amount = parseFloat($(this).val().replace(/[,$]/g, ''));
+    amount = (isNaN(amount)) ? 0 : amount;
+
+    var reason_id = $('input[name="reason_id"]:checked').val();
+    unapproved = (reason_id == 1) ? unapproved : 0;
+
     validator.element($('input[name="amount"]').val(amount));
-    var tax    = amount * fee_rate * tax_rate;
-    var total_charge = amount * 1 + tax;
-    $('div#tax').html('$' + tax.toFixed(2));
-    $('div#total-charge').html('$' + total_charge.toFixed(2));
+    var subtotal = amount + unapproved + inescrow;
+    var tax = (amount + unapproved) * fee_rate * tax_rate;
+    var total_charge = subtotal + tax;
+
+    $('#tax').html('$' + tax.toFixed(2));
+    $('#total-charge').html('$' + total_charge.toFixed(2));
+
+    // don't need to warn if not fixed
+    if (job_type != 'f')
+    {
+      return;
+    }
+
+    // warn if total_charge > unpaid amount
+    var unpaid_amount = $('input[name="amount-unpaid-warn"]').val();
+    var overpaid_amount = subtotal - initial_unpaid;
+    if (unpaid_amount >= 0)
+    {
+      overpaid_amount = overpaid_amount.toFixed(2);
+      $('#overpaid-warning-amount').html('$' + overpaid_amount);
+    }
+
+    amount = parseFloat(Number(amount).toFixed(2));
+    unpaid_amount = parseFloat(Number(unpaid_amount).toFixed(2));
+
+    var ctrl = $('input[name="amount_number"]');
+    notsuck(ctrl);
+    if ((amount > unpaid_amount) && (unpaid_amount >= 0))
+    {
+      var clone = $('.unpaid-warning').clone();
+      feedbackPlacement(clone, ctrl, 'reminder');
+    }
+
+    var ctrl = $('#total-charge');
+    notsuck(ctrl);
+    if ((unpaid_amount > 0) && (overpaid_amount > 0))
+    {
+      var clone = $('#overpaid-warning-amount').closest('div').clone();
+      feedbackPlacement(clone, ctrl, 'reminder');
+    }
+
   }).keyup();
+
+  $('a#btn-submit').live('click',function(ev) {
+    ev.preventDefault();
+    $(this).closest('form').submit();
+  });
+
 });

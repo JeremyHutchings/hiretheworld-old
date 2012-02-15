@@ -234,8 +234,8 @@ a.action-right.yellow:visited {
   background: linear-gradient(top, #a8a8a8 0%,#686767 3%,#474646 5%,#3d3c3c 30%,#242323 76%,#1a1a1a 100%); /* W3C */
 }
 /* Disabled */
-.action.disabled,
-.action-right.disabled {
+.action.disabled, .action.disabled:visited,
+.action-right.disabled, .action-right.disabled:visited {
   background: #7f7f7f;
   color: #bfbfbf;
   border: none;

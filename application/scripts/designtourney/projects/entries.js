@@ -35,7 +35,7 @@ $(document).ready(function() {
       window.location.href = $(this).attr('href') + '?order=' + $('select[name="ordering"]').val();
     });
   }
-  
+
   $('a[href="#"]','div.bd').live('click', function(ev) {
     ev.preventDefault();
   });
@@ -68,6 +68,9 @@ $(document).ready(function() {
           $('#list'+rating).prepend($('#li-'+id));
           $.get(url+id+'/list'+rating+'/0/?'+token, function(data)
           {
+            var param = new Object();
+            param['rating'] = rating;
+            pushEvent('Rate an Entry', param);
             var comma_position = data.search(' , ');
             var large_image = data.substr(0, comma_position);
             var small_image = data.substr(comma_position+3);
@@ -89,8 +92,8 @@ $(document).ready(function() {
         $('#winner_selection').dialog('close');
         $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
         form.submit();
-      } 
-    });  
+      }
+    });
     $('#winner_selection').dialog(
     {
       autoOpen: false,
@@ -100,7 +103,7 @@ $(document).ready(function() {
       draggable: true,
       hide: 'slide',
       title: 'Select a winner',
-      buttons: 
+      buttons:
       {
         'Award this entry': function()
         {
@@ -120,9 +123,10 @@ $(document).ready(function() {
         $('#winner_selection').dialog('open').find('input[name="id"]').val($(this).siblings('input[name="entry_id"]').val());
       }
     });
-    
+
     $('a.thumb-up').click(function(ev)
     {
+      pushEvent('Vote for Entry');
       ev.preventDefault();
       var entry_id = $(this).attr('id');
       var designer_id = $('input[name="designer_id"]').val();
@@ -134,7 +138,7 @@ $(document).ready(function() {
         $.post(base_url+'designtourney/entries/voteUp', { "id": entry_id, "name": name}, function(response){
           if(response === '')
           {
-            voteUp(element);  
+            voteUp(element);
           }
         });
       }
@@ -168,10 +172,32 @@ $(document).ready(function() {
     url = $('#base_url').val()+'/application/scripts/designtourney/entries/rate.js';
     $.getScript(url+='?'+token);
   });
-  if( $('.tooltip-left').length >= 1 ) {  
+  if( $('.tooltip-left').length >= 1 ) {
     $('.tooltip-left').tooltip({
       position: 'center left',
       offset: [-25,-20]
     }).dynamic();
   }
+
+  $('.design-contests .desc').hide();
+  $('.design-contests table tr').hover(function() {
+    $(this).find('.desc').show();
+  }, function() {
+    $('.design-contests .desc').hide();
+  })
+
+  $('.design-contests table tr').find('.thumb').qtip({
+    content: {
+      /*In implementation, the img src would contain php so its dynamically generated */
+      text: '<img src="elements/example-contests/img/winnipeg_jets.png" width="300px" height="300px"/>'
+    },
+    position: {
+      my: 'left bottom',
+      at: 'right top'
+    },
+    style: {
+      classes: 'ui-tooltip-blue ui-tooltip-rounded'
+    }
+  });
+
 });

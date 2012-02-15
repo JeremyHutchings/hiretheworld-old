@@ -1,0 +1,49 @@
+- id: 1
+  modified: |
+    2000-00-00 00:00:00
+  transaction_id: 1
+  status: 1
+  type: 0
+  user_id: 0
+  project_id: 
+  currency: us
+  debit: 1.00
+  credit: 0.00
+  payment_method_id: 
+  withdrawal_method_id: 
+  attr: 0
+  note: 
+  invoice_id: 
+- id: 2
+  modified: |
+    2000-00-00 00:00:00
+  transaction_id: 1
+  status: 1
+  type: 0
+  user_id: 0
+  project_id: 
+  currency: us
+  debit: 0.00
+  credit: 1.00
+  payment_method_id: 
+  withdrawal_method_id: 
+  attr: 0
+  note: 
+  invoice_id: 
+- id: 3
+  modified: |
+    2000-00-00 00:00:00
+  transaction_id: 3
+  status: 2
+  type: 0
+  user_id: 0
+  project_id: 
+  currency: us
+  debit: 1.00
+  credit: 0.00
+  payment_method_id: 
+  withdrawal_method_id: 
+  attr: 0
+  note: 
+  invoice_id: 
+
