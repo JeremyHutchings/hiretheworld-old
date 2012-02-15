@@ -883,6 +883,8 @@ class VT_Contest extends BaseProject
                     ->not_like( 'user_agent', 'http')
                     ->not_like( 'user_agent', '.com')
                     ->not_like( 'user_agent', 'Python-urllib')
+                    ->not_like( 'user_agent', 'Java/')
+                    ->not_like( 'user_agent', 'NING')
                     ->where('user_agent is not null', null)
                     ->group_by('user_id')
                     ->order_by('clicks', 'desc')
