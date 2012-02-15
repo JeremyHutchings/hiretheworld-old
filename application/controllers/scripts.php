@@ -124,7 +124,8 @@ class Scripts extends CI_Controller {
           echo 'Winner id '.$this->winner->id.' Was not recorded in the held status<br />';
         if( $this->db->where('source_id', $this->winner->id)->where('type',5)->where('funded',1)->get('payments')->num_rows == 1 )
         {
-          if( $this->operation->payDCWinner( $this->winner, false ) )
+          $ret = $this->operation->payDCWinner( $this->winner, false );
+          if( $ret['status'] == true )
             $wp_index++;
           else
             echo 'Winner id '.$this->winner->id. ' was not recorded in the released status<br />';
@@ -147,6 +148,7 @@ class Scripts extends CI_Controller {
     $this->load->model('job');
     $this->load->library('operation');
     $jobs = $this->job->db->where('publish_date IS NOT NULL', null)->where('budget_type_id > ',7)->get('fr_jobs')->result();
+    //$jobs = $this->job->db->where('id', 489)->get('fr_jobs')->result();
 
     $j_index = 0;
     $j_total = 0;
@@ -166,7 +168,8 @@ class Scripts extends CI_Controller {
 
         $payment_method = $this->payment_method;
       }
-      if( $this->operation->postNewJob( $this->job, $payment_method->id ) )
+      $ret = $this->operation->postNewJob( $this->job, $payment_method->id );
+      if( $ret['status'] == true )
         $j_index++;
       else
         echo 'job id '.$this->job->id.' was not recorded<br />';
@@ -210,10 +213,6 @@ class Scripts extends CI_Controller {
           echo 'Assignmetn id '.$this->assignment->id.' for payment '.$payment->amount.' was not recorded<br />';
       }
     }
-    if( ledger::completeTransfer() )
-      echo $a_index. ' out of '.$p_index.' were recorded';
-    else
-      echo 'Couldnt complete transfers';
   }
 
   function fixWithdrawals()

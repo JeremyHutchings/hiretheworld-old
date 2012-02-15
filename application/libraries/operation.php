@@ -143,6 +143,7 @@ class Operation
     $ledger = $this->ci->load->model_temp('ledger');
     $paymentMethod = $this->ci->load->model_temp('paymentmethod');
     $invoice = $this->ci->load->model_temp('invoice');
+    $system_project = $this->ci->load->model_temp('systemproject');
     $ledger->clear();
     $paymentMethod->clear();
     $invoice->clear();
@@ -461,6 +462,7 @@ class Operation
     $ledger = $this->ci->load->model_temp('ledger');
     $paymentMethod = $this->ci->load->model_temp('paymentmethod');
     $invoice = $this->ci->load->model_temp('invoice');
+    $system_project = $this->ci->load->model_temp('systemproject');
     $budgetType = $this->ci->load->model_temp('budget_types');
     $ledger->clear();
     $paymentMethod->clear();
@@ -558,6 +560,8 @@ class Operation
   function requestWithdrawal( $withdrawal )
   {
     $ledger = $this->ci->load->model_temp('ledger');
+    $invoice = $this->ci->load->model_temp('invoice');
+    $system_project = $this->ci->load->model_temp('systemproject');
     $method = $withdrawal->method();
     $fee = $withdrawal->fee( $method->type, $withdrawal->date );
     $total = $withdrawal->amount;
@@ -579,7 +583,7 @@ class Operation
 
     // Transfer the withdrawal fee from user's HTW acccount to HTW
     if( $fee > 0 )
-      $transaction_ids += self::transferToHTW( $fee, $withdrawal->user_id, null, Ledger::$_TYPE['fees'], 'Withdrawal fee for '.$method->name() );
+      $transaction_ids += self::transferToHTW( $fee, $withdrawal->user_id, null, Ledger::$_TYPE['fees'], 'Withdrawal fee for '.$method->name(), $invoice->id );
 
     // Record the withdrawal for the user
     if( $total > 0 )
@@ -614,46 +618,82 @@ class Operation
     $ledger = $this->ci->load->model_temp('ledger');
     $paymentMethod = $this->ci->load->model_temp('paymentmethod');
     $invoice = $this->ci->load->model_temp('invoice');
+    $system_project = $this->ci->load->model_temp('systemproject');
     $ledger->clear();
     $paymentMethod->clear();
     $invoice->clear();
 
     $global_project_id = $assignment->project_get_project_id();
 
-    // There is going to be an invoice for this operation, so lets
-    // create that invoice
-    $invoice->setModified();
-    $invoice->user_id = $assignment->job()->owner_id;
-    $invoice->project_id = $global_project_id;
-    $invoice->note = 'Credit transfer for assignment "'.$assignment->application()->provider_title.'"';
-    $invoice->save();
+    if( empty($assignment->application()->provider_title) )
+      $title = $assignment->job()->title;
+    else
+      $title = $assignment->application()->provider_title;
+
+    $owner_id = $assignment->job()->owner_id;
 
     // Make a stdObject with payment amount and payment date
     $payment->date = $date;
     $payment->amount = $amount;
 
-    // First off, let's take the HTW commission and put it in HTW
     $commission = $amount * $assignment->feeRate( $date );
-    $transaction_ids += ledger::pendingTransfer( $commission, $assignment->job()->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, ledger::$_TYPE['commission'], null, 'Commission for '.$assignment->application()->provider_title, $invoice->id, null, true, $payment_info );
+    $tax = $assignment->tax( $payment );
+
+    // There is going to be an invoice for this operation, so lets
+    // create that invoice
+    $invoice->setModified();
+    $invoice->user_id = $owner_id;
+    $invoice->project_id = $global_project_id;
+    $invoice->note = 'Credit transfer for "'.$title.'"';
+    $invoice->action = Invoice::$_ACTION['fr_e_payment'];
+    $invoice->amt_total = $amount + $tax;
+    $invoice->amt_tax = $tax;
+    $invoice->amt_htw = $commission;
+    if( !empty( $payment->date ) )
+      $invoice->created = $payment->date;
+    $invoice->setCreated();
+    $invoice->status = Ledger::$_STATUS['pending'];
+    $invoice->save();
+
+    // First off, let's take the HTW commission and put it in HTW
+    $transaction_ids += self::transferToHTW( $commission, $owner_id, $global_project_id, Ledger::$_TYPE['commission'], 'Commission for '.$title, $invoice->id );
 
     // Transfer the tax, if there is any, to HTW
-    if( $assignment->tax( $payment ) > 0 )
-      $transaction_ids += ledger::pendingTransfer( $assignment->tax( $payment ), $assignment->job()->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, ledger::$_TYPE['taxes'], null, 'Tax for '.$assignment->application()->provider_title, $invoice->id, null, true, $payment_info );
+    if( $tax > 0 )
+      $transaction_ids += self::transferToHTW( $tax, $owner_id, $global_project_id, Ledger::$_TYPE['taxes'], 'Tax for '.$title, $invoice->id );
 
-    // Make a pending transfer from the project account to the receiver's account
+    // Now charge the project account the entire amount payable
     if
-    (
-      !ledger::pendingTransfer( $amount - $commission, $assignment->job()->owner_id, $global_project_id, ledger::$_TYPE['default'], $assignment->provider_id, $global_project_id, ledger::$_TYPE['default'], null, 'Pending Credit transfer for assignment "'.$assignment->application()->provider_title.'"', $invoice->id, null, true, $payment_info )
+    ( 
+      !$payment_transaction_ids = ledger::fundProject($amount + $tax, $owner_id, $global_project_id, null, 'Credit transfer for "'.$title, $invoice->id, null, true, $payment_info)
       or
-      !ledger::pendingTransfer($amount - $commission, $assignment->provider_id, $global_project_id, ledger::$_TYPE['default'], $assignment->provider_id, null, ledger::$_TYPE['default'], null, 'Pending release of funds for assignment "'.$assignment->application()->provider_title.'"', null, null, true)
+      !$transfer_transaction_ids = Ledger::transferProject($assignment->provider_id, $amount - $commission, $owner_id, $global_project_id, Ledger::$_TYPE['default'], null, 'Credit transfer for "'.$title, null, null, true, false)
+      or
+      !$withdraw_transaction_ids = Ledger::withdrawProject($amount - $commission, $assignment->provider_id, $global_project_id, null, 'Releasing Credits for "'.$title )
     )
     {
-
+      if( is_array( $payment_transaction_ids ) )
+        $transaction_ids += $payment_transaction_ids;
+      if( isset( $transfer_transaction_ids ) and is_array( $transfer_transaction_ids ) )
+        $transaction_ids += $transfer_transaction_ids;
+      if( isset( $withdraw_transaction_ids ) and is_array( $withdraw_transaction_ids ) )
+        $transaction_ids += $withdraw_transaction_ids
+        ;
       ledger::reverseTransactionIds( $transaction_ids );
+
+      // Set the fail flag for the invoice
+      $invoice->action |= Invoice::$_ACTION['flag_fail'];
+      $invoice->save();
+
       return array('status' => false,'confidence' => false);
     }
     else
-      return true;
+    {
+      $confidence = $system_project->paymentConfidenceFromLedger( $global_project_id, $payment_transaction_ids);
+      $invoice->status = Ledger::$_STATUS['completed'];
+      $invoice->save();
+      return array('status' => true, 'confidence' => $confidence);
+    }
   }
 
   /**
