@@ -32,10 +32,10 @@ $(function(){
       }, 0);
     }
   });
- 
-  $('a.btn-submit').live('click',function(ev)
-  {
+
+  $('a#btn-submit').live('click',function(ev) {
     ev.preventDefault();
-    $('form#form').submit();
+    $(this).closest('form').submit();
   });
+
 });

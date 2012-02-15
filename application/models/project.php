@@ -1297,7 +1297,7 @@ class Project extends BaseProject
    */
   public function amount( $include_tax = true, $include_adjustments = true)
   {
-    $amount = $this->combinedPrizeAmounts() + $this->adminFee() + $this->featuresFee();
+    $amount = $this->combinedPrizeAmounts() + $this->adminFee() + $this->featuresFee() + $this->extensionFee();
     if( $include_tax )
       $amount += $this->tax();
     if( $include_adjustments )

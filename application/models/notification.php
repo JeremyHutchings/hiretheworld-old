@@ -602,7 +602,38 @@ class Notification extends BaseModel
     ),
     '60' => array(
       'parent' => '30'
-    )
+    ),
+    '61' => array(),
+    '62' => array(
+      'label' => 'Escrow Requested',
+      'parent'  => '2',
+      'email'  => 'emails/escrow-requested'
+    ),
+    '63' => array(
+      'label' => 'Release Requested',
+      'parent'  => '2',
+      'email'  => 'emails/payment-requested'
+    ),
+    '64' => array(
+      'label' => 'Escrow Fund Request Accepted',
+      'parent'  => '2',
+      'email'  => 'emails/escrow-request-accepted'
+    ),
+    '65' => array(
+      'label' => 'Escrow Release Request Accepted',
+      'parent'  => '2',
+      'email'  => 'emails/payment-request-accepted'
+    ),
+    '66' => array(
+      'label' => 'Escrow Funded',
+      'parent'  => '2',
+      'email'  => 'emails/escrow-funded'
+    ),
+    '67' => array(
+      'label' => 'Escrow Funds Released',
+      'parent'  => '2',
+      'email'  => 'emails/payment-released'
+    ),
   );
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4, 'viral_contests'=>5);
@@ -635,6 +666,7 @@ class Notification extends BaseModel
   */
   function updateEmailSetting($user_id, $notifications)
   {
+    $notifications = (is_array($notifications)) ? $notifications : array();
     foreach( self::$_SUB_GROUPS as $id => $val )
     {
       if( array_key_exists('email_forced', $val) ) continue;
@@ -1749,6 +1781,78 @@ class Notification extends BaseModel
     $data['user'] = $entry->project()->owner();
     $data['source_id'] = $entry->project->id;
     $this->event('60', $entry->project()->site(), $data);
+  }
+
+  public function requestEscrow($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = "Freelancer has requested an escrow deposit of $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Escrow Requested for ' . $assignment->application()->provider_title;
+    $data['user'] = $assignment->client();
+    $this->event('62', 'freelance', $data);
+  }
+
+  public function requestPayment($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = "Freelancer has requested a payment of $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Release Funds Requested for ' . $assignment->application()->provider_title;
+    $data['user'] = $assignment->client();
+    $this->event('63', 'freelance', $data);
+  }
+
+  public function acceptEscrow($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = "Employer has approved an escrow request of $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Escrow Funded for ' . $assignment->application()->provider_title;
+    $data['user'] = $assignment->provider();
+    $this->event('64', 'freelance', $data);
+  }
+
+  public function acceptPayment($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = "Employer has approved a payment request of $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Funds released for ' . $assignment->application()->provider_title;
+    $data['user'] = $assignment->provider();
+    $this->event('65', 'freelance', $data);
+  }
+
+  public function fundEscrow($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = "Employer has funded the escrow account with $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Escrow Funded for ' . $assignment->application()->provider_title;
+    $data['user'] = $assignment->provider();
+    $this->event('66', 'freelance', $data);
+  }
+
+  public function fundPayment($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = "Employer has made a payment of $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Funds released for ' . $assignment->application()->provider_title;
+    $data['user'] = $assignment->provider();
+    $this->event('67', 'freelance', $data);
   }
 
   private function postSharing($parent, $data)
