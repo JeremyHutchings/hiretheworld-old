@@ -760,7 +760,6 @@ class Applications extends CI_Controller
         $hire_ok = true;
         if( $this->application->terms()->upfront_payment > 0 )
         {
-
           // $assignment will not exist, but we will pre-initialize if
           // so that the start date will be valid so that we can
           // calculate the fee and tax rates.  Do NOT save $assignment!
@@ -774,7 +773,7 @@ class Applications extends CI_Controller
           $amount = $this->application->terms()->upfront_payment;
           $amounts = Operation::rawFRAmountParts($assignment, $amount);
 
-          if (Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT) && (!$this->addUserFunds($this->job->owner()->id, $amounts->total)))
+          if (Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT) && (Ledger::fundUser_toAmt($amounts->total, $this->job->owner()->id) === false))
           {
             // not enough funds means we shouldn't proceed with creating
             // the assignment record
