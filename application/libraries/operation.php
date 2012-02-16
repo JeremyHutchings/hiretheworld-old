@@ -876,5 +876,100 @@ class Operation
     Ledger::transferProject($freelancer_id, $amounts->freelancer, $employer_id, $project_id, null, null, $note, $invoice_id, $parent_id, true, false);
   }
 
+  /**
+   * add funds into escrow
+   *
+   * If $transfer_to_freelancer is true, transfer $amount to the
+   * freelancer, else leave the funds in the project account under
+   * the employer's ownership.
+   *
+   * $amount is the raw amount (before taxes and fees are calculated)
+   *
+   * If the raw amount is less than $_MIN_IMMEDIATE_AMOUNT, attempt to
+   * fund immediately from payment method (if we need to), and return
+   * false if the payment method charge fails.
+   *
+   * Return true if enough funds are available.
+   *
+   * @param object
+   * @param float
+   * @param string
+   * @param bool
+   * @return bool
+   */
+  public static function addEscrowFunds($assignment, $amount, $note = null, $invoice_id = null, $parent_id = null, $transfer_to_freelancer = false)
+  {
+    // get ids
+    $employer_id = $assignment->job()->owner_id;
+    $freelancer_id = $assignment->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    // get amounts breakdown
+    $amounts = Operation::rawFRAmountParts($assignment, $amount);
+    $default_balance = Ledger::balance($employer_id, null);
+
+    // fund escrow
+    if (Ledger::ge($default_balance, $amounts->total))
+    {
+      // pull amounts into the project account and immediately
+      // transfer to sub-accounts if $transfer_to_freelancer
+      Ledger::fundProject($amounts->total, $employer_id, $project_id, null, $note . ' (including estimated fees and taxes)', $invoice_id, $parent_id, true, false);
+      if ($transfer_to_freelancer)
+      {
+        Operation::transferFREscrowFunds($assignment, $amount, $note, $invoice_id, $parent_id);
+      }
+
+      return true;
+    }
+    elseif (Ledger::ge($amount, Operation::$_MIN_IMMEDIATE_AMOUNT))
+    {
+      // direct funding failed, so attempt to charge payment method if
+      // $amount > min_immediate
+      $status = Ledger::fundProject($amounts->total, $employer_id, $project_id, null, $note . ' (including estimated fees and taxes)', $invoice_id, $parent_id, true, true);
+
+      // if charge fails, return false without doing any transfers
+      if ($status === false)
+      {
+        return false;
+      }
+
+      if ($transfer_to_freelancer)
+      {
+        Operation::transferFREscrowFunds($assignment, $amount, $note, $invoice_id, $parent_id);
+      }
+
+      // successful funding
+      return true;
+    }
+    else
+    {
+      // queue transfers (order doesn't matter)
+
+      // freelancer amount
+      if ($transfer_to_freelancer)
+      {
+        // fees and taxes
+        Ledger::pendingTransfer($amounts->htw, $employer_id, $project_id, Ledger::$_TYPE['default'], null, $project_id, Ledger::$_TYPE['fees'], null, $note . ' (htw fee)', $invoice_id, $parent_id, true, true, true);
+        Ledger::pendingTransfer($amounts->htw, null, $project_id, Ledger::$_TYPE['fees'], null, null, Ledger::$_TYPE['default'], null, 'htw fee withdrawal for assignment ' . $project_id, $invoice_id, $parent_id, true, true, true);
+
+        if ($amounts->tax > 0)
+        {
+          Ledger::pendingTransfer($amounts->tax, $employer_id, $project_id, Ledger::$_TYPE['default'], null, $project_id, Ledger::$_TYPE['taxes'], null, $note . ' (tax)', $invoice_id, $parent_id, true, true, true);
+          Ledger::pendingTransfer($amounts->tax, null, $project_id, Ledger::$_TYPE['taxes'], null, null, Ledger::$_TYPE['default'], null, 'tax withdrawal for assignment ' . $project_id, $invoice_id, $parent_id, true, true, true);
+        }
+
+        Ledger::pendingTransfer($amounts->freelancer, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $note . ' (funding)', $invoice_id, $parent_id, true, true, true);
+        Ledger::pendingTransfer($amounts->freelancer, $freelancer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, null, Ledger::$_TYPE['default'], null, $note, $invoice_id, $parent_id, true, true, true);
+      }
+      else
+      {
+        Ledger::pendingTransfer($amounts->total, $employer_id, null, Ledger::$_TYPE['default'], $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $invoice_id, $parent_id, true, true, true);
+      }
+
+      return false;
+    }
+
+  }
+
 
 }
