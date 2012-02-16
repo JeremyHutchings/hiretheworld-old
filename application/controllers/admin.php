@@ -1778,7 +1778,9 @@ class Admin extends CI_Controller {
     {
 
       $this->load->model('notification', 'notification', true);
-
+	  
+	  // This part handles reloading the different forms for 
+	  // different email events
       if($post == 'AJAX')
       {
         $data['id'] = $id;
@@ -1787,24 +1789,28 @@ class Admin extends CI_Controller {
       }
 
       $id = $this->input->post('id');
+
+	  // This part handles sending an email
       if($post == 'email' && !empty($id))
       {
         $data['email_address'] = $this->input->post('email_address');
         $this->load->model('simulationfunctions', 'SimulationFunctions', true);
 
+		// The id's here belong to the notification model's 
+		// and are the event ids
         if($id == '1')
         {
-          $receiver = new SimulationFunctions;
-          $sender = new SimulationFunctions;
-          $message = new SimulationFunctions;
-          $receiver->first_name = $this->input->post('fname');
-          $sender->user_name = $this->input->post('uname');
-          $message->subject = $this->input->post('subject');
-          $message->body = $this->input->post('body');
-          $message->id = $this->input->post('mid');
-          $data['user'] = $receiver;
-          $data['sender'] = $sender;
-          $data['message'] = $message;
+          $this->load->model('simulationfunctions', 'receiver');
+		  $this->load->model('simulationfunctions', 'sender');
+		  $this->load->model('simulationfunctions', 'message');
+          $this->receiver->first_name = $this->input->post('fname');
+          $this->sender->user_name = $this->input->post('uname');
+          $this->message->subject = $this->input->post('subject');
+          $this->message->body = $this->input->post('body');
+          $this->message->id = $this->input->post('mid');
+          $data['user'] = $this->receiver;
+          $data['sender'] = $this->sender;
+          $data['message'] = $this->message;
           $data['subject'] = 'You Have Received a New Private Message';
         }
         elseif($id == '2')
