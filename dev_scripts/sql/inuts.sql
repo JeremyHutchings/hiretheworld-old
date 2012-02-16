@@ -1,6 +1,7 @@
 /* Anthony, 01/19 */
-alter table users add column status integer(11) default 0;
+alter table users add column work_status integer(11) default 0;
 alter table users add column current_assignment integer(11) default 0;
+alter table users add column last_checkin datetime;
 
 create table work_diary(
 	id int(11) not null AUTO_INCREMENT PRIMARY KEY, 

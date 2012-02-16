@@ -75,6 +75,11 @@ class HTW_User extends BaseModel
   var $keyword_description;
   /**#@-*/
   /**
+   * @var {date} date and tame of the last status update for this user
+   * @access public
+   */
+  public $last_checkin;
+  /**
    * @var {integer} current status of the user (online/offline/away, etc...). Refers to self::$_STATUS
    * @access public
    */
@@ -363,6 +368,31 @@ class HTW_User extends BaseModel
 
     // fall through and pass $input to parent
     parent::populate($input);
+  }
+
+  /**
+   * updates user's current work status. 
+   * For now is being used only for iNUTS.
+   * 
+   * @param  {mixed}  $newStatus   : id or alias of the user's status 
+   * @param  integer $assignmentId : id of the assignment this user is currently working on (optional)
+   * @return {void}
+   */
+  public function updateStatus($newStatus, $assignmentId = 0)
+  {
+    if( !$this->exists() ) return;
+
+    if( isset(self::$_STATUS[$newStatus]) ) 
+      $newStatus = self::$_STATUS[$newStatus];
+    
+    if( is_numeric($newStatus) ) 
+      $this->work_status = $newStatus;
+
+    if( is_numeric($assignmentId) ) 
+      $this->current_assignment = $assignmentId;
+
+    $this->last_checkin = date('Y-m-d H:i:s');
+    $this->save();
   }
 
   /**

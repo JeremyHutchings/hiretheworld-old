@@ -90,9 +90,9 @@ Email='.$this->auth_user->email_address;
     }
 
     // Check if the username matches our records
-    $user = $this->load->model_temp('htw_user', true);
+    $this->load->model('htw_user', 'api_user', true);
     $username = preg_replace('/\s+/', '-', $username);
-    if( !$user->readFromUsername($username) )
+    if( !$this->api_user->readFromUsername($username) )
     {
       $ret->success = false;
       $ret->error_code = 1002;
@@ -101,7 +101,7 @@ Email='.$this->auth_user->email_address;
     }
 
     // Check if the password matches our records
-    if( !$user->checkPassword($password) )
+    if( !$this->api_user->checkPassword($password) )
     {
       $ret->success = false;
       $ret->error_code = 1003;
@@ -110,12 +110,17 @@ Email='.$this->auth_user->email_address;
     }
 
     // Parse requested action
+    // @todo check if the function exists instead
     switch( strtolower($action) )
     {
       case 'authenticate':
         $ret->success = true;
         break;
-
+      
+      case 'update_status':
+        $ret = $this->update_status();
+        break;
+      
       default:
         $ret->success = false;
         $ret->error_code = 1000;
@@ -134,17 +139,17 @@ Email='.$this->auth_user->email_address;
    * 
    * @return JSON
    */
-  protected function update_status($userId, $newStatus, $assignmentId = null)
+  protected function update_status()
   {
-    $this->load->model('htw_user', 'user', true);
-    $this->user->read($userId);
-    $this->user->updateStatus($newStatus, $assignmentId);
-
-    $ret = array(
+    $ret = new response(array(
       'success' => true
-    );
+    ));
 
-    $this->load->view('api-json-response', array('data' => json_encode($ret)));
+    $newStatus = $this->input->post('status');
+    $assignmentId = $this->input->post('assignment_id');
+    $this->api_user->updateStatus($newStatus, $assignmentId);
+
+    return $ret;
   }
 
   /**
