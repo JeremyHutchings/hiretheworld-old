@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 // project model depends on the BaseProject model
 $CI = & get_instance();
 $CI->load->model_only('BaseProject');
@@ -853,6 +853,10 @@ class VT_Contest extends BaseProject
                        ->not_like( 'user_agent', 'Python-urllib')
                        ->not_like( 'user_agent', 'Java/')
                        ->not_like( 'user_agent', 'NING')
+                       ->not_like( 'user_agent', 'API')
+                       ->not_like( 'user_agent', 'Fetcher')
+                       ->not_like( 'user_agent', 'RockMeltEmbedService')
+                       ->not_like( 'user_agent', 'MEF_expand')      
                        ->where('user_agent is not null', NULL)
                        ->group_by('date')
                        ->get('vt_contests_shares');
@@ -885,6 +889,10 @@ class VT_Contest extends BaseProject
                     ->not_like( 'user_agent', 'Python-urllib')
                     ->not_like( 'user_agent', 'Java/')
                     ->not_like( 'user_agent', 'NING')
+                    ->not_like( 'user_agent', 'API')
+                    ->not_like( 'user_agent', 'Fetcher')
+                    ->not_like( 'user_agent', 'RockMeltEmbedService')
+                    ->not_like( 'user_agent', 'MEF_expand')
                     ->where('user_agent is not null', null)
                     ->group_by('user_id')
                     ->order_by('clicks', 'desc')

@@ -218,14 +218,14 @@
                   <? endif ?>
                 <a class="bluelink" href=" <?= $link ?>" title = "View Job Summary For <?= $job->_html->title ?>"><?= $short_name ?></a>
               </td>
-              <td><a class="bluetext number" href = "<?= $link ?>"><?= $job->numberOfCandidates() ?></span></td>
+              <td><a class="bluetext number" href = "<?= site_url('freelance/jobs/applicants/'.$job->id); ?>"><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $job->lastActivity() ?></span></td>
               <td><span class="<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status() ?></span></td>
             </tr>
-            <? if( $job->numberOfAssignments() > 0 ): ?>
+            <? if( $job->numberOfAssignments('in-progress') > 0 ): ?>
             <tr>
               <td colspan="4">
-              <? foreach( $job->assignments() as $assignment ): ?>
+              <? foreach( $job->assignments('in-progress') as $assignment ): ?>
               <?
                 $assignment = $assignmentObject->load($assignment);
                 $person = $assignment->provider();
