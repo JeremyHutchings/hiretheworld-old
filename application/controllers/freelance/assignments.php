@@ -901,7 +901,7 @@ class Assignments extends CI_Controller
       $tx_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['pending'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
       Ledger::reverseTransactionIds($tx_ids);
 
-      $escrow_ok = Operation::addEscrowFunds($this->assignment, $pending_escrow->raw, 'consolidating pending escrow funding and transferring to freelancer', $invoice_id, $parent_id, true);
+      $escrow_ok = Operation::addEscrowFunds($assignment, $pending_escrow->raw, 'consolidating pending escrow funding and transferring to freelancer', $invoice_id, $parent_id, true);
       Ledger::withdrawProject($pending_escrow->freelancer, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
     }
 
@@ -1013,7 +1013,7 @@ class Assignments extends CI_Controller
 
           $amounts = Operation::rawFRAmountParts($this->assignment, $amount);
           $escrow_ok = $this->handlePayment($this->assignment, $this->invoice, $amounts->raw, $note);
-          if (($escrow_ok === false) && Ledger::ge($amounts->raw, self::$_MIN_IMMEDIATE_AMOUNT))
+          if (($escrow_ok === false) && Ledger::ge($amounts->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
             // payment failed
             $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
