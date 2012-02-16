@@ -4685,4 +4685,67 @@ class LedgerTest extends CIUnit_TestCase
 
   }
 
+  /**
+   * test pushTransactions (utility function)
+   */
+  public function testPushTransactions() {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // add transaction to stack
+    $transaction_id_stack = array();
+
+    $transaction_ids = Ledger::addCredits(1.00, 1);
+    $transaction_id_stack += Ledger::pushTransactions($transaction_id_stack, $transaction_ids);
+
+    $array_diff = array_diff($transaction_id_stack, $transaction_ids);
+
+    $this->assertEquals(0, count($array_diff), "no difference in transaction id list");
+    $this->assertFloatEquals(1.00, ledger::balance(1), "balance should be credit amount");
+
+    // reverse the stack
+    $status = Ledger::pushTransactions($transaction_id_stack, false);
+
+    $this->assertFalse($status, "transaction id list should be empty");
+    $this->assertFloatEquals(0, ledger::balance(1), "balance should be 0");
+
+    // add transaction to stack with external funding
+    $transaction_id_stack = array();
+
+    $transaction_ids = Ledger::fundUser(2.00, 1);
+    $transaction_id_stack += Ledger::pushTransactions($transaction_id_stack, $transaction_ids);
+
+    $array_diff = array_diff($transaction_id_stack, $transaction_ids);
+
+    $this->assertEquals(0, count($array_diff), "no difference in transaction id list");
+    $this->assertFloatEquals(2.00, ledger::balance(1), "balance should be credit amount");
+
+    // reverse the stack
+    $status = Ledger::pushTransactions($transaction_id_stack, false, true);
+
+    $this->assertFalse($status, "transaction id list should be empty");
+    $this->assertFloatEquals(0, ledger::balance(1), "balance should be 0");
+
+    // add transaction to stack with external funding
+    $transaction_id_stack = array();
+
+    $transaction_ids = Ledger::fundUser(3.00, 1);
+    $transaction_id_stack += Ledger::pushTransactions($transaction_id_stack, $transaction_ids);
+
+    $array_diff = array_diff($transaction_id_stack, $transaction_ids);
+
+    $this->assertEquals(0, count($array_diff), "no difference in transaction id list");
+    $this->assertFloatEquals(3.00, ledger::balance(1), "balance should be credit amount");
+
+    // reverse the stack
+    $status = Ledger::pushTransactions($transaction_id_stack, false, false);
+
+    $this->assertFalse($status, "transaction id list should be empty");
+    $this->assertFloatEquals(3, ledger::balance(1), "balance should be credit amount");
+  }
+
 }
