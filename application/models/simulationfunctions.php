@@ -28,6 +28,9 @@ class SimulationFunctions extends BaseModel
       case 'inProgress':
         return $this->inprogress == 'true' || $this->inprogress == 'yes';
         break;
+      default:
+        return $this->is == $type;
+        break;
     }
   }
 

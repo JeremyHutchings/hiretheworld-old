@@ -2215,8 +2215,6 @@ class Assignments extends CI_Controller
         {
           $this->payment->type = payment::$_TYPES['assignment'];
           $this->payment->save();
-          $this->load->model('notification', 'notification', true);
-          $this->notification->creditReceived($this->payment);
         }
 
         if (trim($this->input->post('comments_for_client')))

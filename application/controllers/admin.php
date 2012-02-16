@@ -1874,26 +1874,6 @@ class Admin extends CI_Controller {
           $data['paymentMethod'] = $card;
           $data['subject'] = 'Payment Method Verified';
         }
-        elseif($id == '7')
-        {
-          // Not Implemented
-          $data['subject'] = 'Credit Transfer Sent';
-        }
-        elseif($id == '8')
-        {
-          $user = new SimulationFunctions;
-          $user->first_name = $this->input->post('fname');
-
-          $payment = new SimulationFunctions;
-          $payment->amount = $this->input->post('amount');
-          $payment->owner_name = $this->input->post('sdname');
-          $payment->provider_title = $this->input->post('ptitle');
-          $payment->provider_name = $this->input->post('pdname');
-
-          $data['user'] = $user;
-          $data['payment'] = $payment;
-          $data['subject'] = 'Credit Transfer Received';
-        }
         elseif($id == '9')
         {
           $user = new SimulationFunctions;

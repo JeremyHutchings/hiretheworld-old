@@ -396,18 +396,8 @@ class Notification extends BaseModel
       'link'  => 'financials/payments',
       'label' => 'Payment Method Verified'
     ),
-    '7' => array(
-      'parent'  => '2',
-      'email' => 'emails/credit-sent',
-      'link'  => 'financials',
-      'label' => 'Credit Transfer Sent',
-    ),
-    '8' => array(
-      'parent'  => '2',
-      'email' => 'emails/credit-received',
-      'link'  => 'financials',
-      'label' => 'Credit Transfer Received'
-    ),
+    '7' => array(),
+    '8' => array(),
     '9' => array(
       'parent'  => '2',
       'link'  => 'financials',
@@ -1260,50 +1250,6 @@ class Notification extends BaseModel
     $this->event('12', 'hiretheworld', $data);
   }
 
-  public function creditSent($payment)
-  {
-    if( $payment->is('assignment') or $payment->is('freelance final payment') )
-      $data['user'] = $payment->source()->client();
-    else
-      $data['user'] = $payment->source()->provider();
-    $data['payment'] = $payment;
-    $data['source_id'] = $payment->id;
-    if( $payment->is('refund') )
-    {
-      $payment->logClassMessage(Payment::$_LOG_TYPES['credit_refund_sent'], json_encode( array('user_id' => $data['user']->id, 'amount' => money( $payment->amount($payment->source()->provider())) )));
-      $data['body'] = 'You refunded '.money( $payment->amount($payment->source()->provider()) ).' to '.$payment->source()->client()->displayName();
-    }
-    else
-    {
-      $payment->logClassMessage(Payment::$_LOG_TYPES['credit_transfer_sent'], json_encode( array('user_id' => $data['user']->id, 'amount' => money( $payment->amount($payment->source()->client())) )));
-      $data['body'] = 'You sent a credit of '.money( $payment->amount($payment->source()->client()) ).' to '.$payment->source()->provider()->displayName();
-    }
-    $data['subject'] = 'Credit Transfer Sent';
-    $this->event('7', 'hiretheworld', $data);
-  }
-
-  public function creditReceived($payment)
-  {
-    if( $payment->is('assignment') or $payment->is('freelance final payment') )
-      $data['user'] = $payment->source()->provider();
-    else
-      $data['user'] = $payment->source()->client();
-    $data['payment'] = $payment;
-    $data['source_id'] = $payment->id;
-    if( $payment->is('refund') )
-    {
-      $payment->logClassMessage(Payment::$_LOG_TYPES['credit_refund_received'], json_encode( array('user_id' => $data['user']->id, 'amount' => money( $payment->amount($payment->source()->client())) )));
-      $data['body'] = $payment->source()->provider()->displayName().' refunded '.money( $payment->amount($payment->source()->client()) ).' to you';
-    }
-    else
-    {
-      $payment->logClassMessage(Payment::$_LOG_TYPES['credit_transfer_received'], json_encode( array('user_id' => $data['user']->id, 'amount' => money( $payment->amount($payment->source()->provider())) )));
-      $data['body'] = 'You received a credit of '.money( $payment->amount($payment->source()->provider()) ).' from '.$payment->source()->client()->displayName();
-    }
-    $data['subject'] = 'Credit Transfer Received';
-    $this->event('8', 'hiretheworld', $data);
-  }
-
   public function jobInvitation($job, $application)
   {
     $data['user'] = $application->provider();
@@ -1943,8 +1889,7 @@ class Notification extends BaseModel
 
   public function acceptPayment($assignment, $amount)
   {
-    $amount = money($amount);
-
+    $data['amount'] = $amount;
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['body'] = "Employer has approved a payment request of $amount for contract: " . $assignment->application()->provider_title;
@@ -1967,10 +1912,9 @@ class Notification extends BaseModel
 
   public function fundPayment($assignment, $amount)
   {
-    $amount = money($amount);
-
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
+    $data['amount'] = $amount;
     $data['body'] = "Employer has made a payment of $amount for contract: " . $assignment->application()->provider_title;
     $data['subject'] = 'Funds released for ' . $assignment->application()->provider_title;
     $data['user'] = $assignment->provider();
