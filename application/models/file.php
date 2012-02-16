@@ -142,11 +142,11 @@ class File extends BaseModel
 
   static $_HTW_FILES = array(
     array(
-      'id'=>1,
-      'contest_type'=>2,
-      'name'=>'htw_logo.ai',
-      'type'=>3,
-      'in_bucket'=>true
+      'id'            => 1,
+      'contest_type'  => 2,
+      'name'          => 'htw_logo.ai',
+      'type'          => 3,
+      'status'        => 3
     )
   );
 
@@ -365,7 +365,7 @@ class File extends BaseModel
     $CI->load->library('s3');
     $CI->load->library('image_lib');
 
-    if( $this->in_bucket == 1 )
+    if( $this->is('confirmed') )
     {
       $content = $CI->s3->getObject($this->hashed_name, $this->type()->bucket);
       $location = self::$_UPLOAD_PATH.$this->hashed_name;
@@ -424,7 +424,7 @@ class File extends BaseModel
     if($success)
       unlink($thumb);
 
-    if( $this->in_bucket == 1 )
+    if( $this->is('confirmed') )
         unlink($location);
 
     return $success;
@@ -494,12 +494,12 @@ class File extends BaseModel
     // a bit longer so that the application could perform an extra operation on it
     // (i.e. create a thumbnail). Since files are being uploaded to S3 asynchronously
     // we cannot guarantee that the file will stay in the temporary folder for a certain
-    // time unless we explicitly tell it to stay: in_bucket = 2
+    // time unless we explicitly tell it to stay: status = 'locked' (2)
     // If we do that, we must release the file after we done with it by using 'release()' method.
     if( $autoRelease )
-      $this->in_bucket = 0;
+      $this->status = self::$_STATUS['ready'];
     else
-      $this->in_bucket = 2;
+      $this->status = self::$_STATUS['locked'];
 
     $this->type = $this->type($purpose)->id;
     $this->source_id = $sourceId;

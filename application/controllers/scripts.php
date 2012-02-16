@@ -296,7 +296,14 @@ class Scripts extends CI_Controller {
   {
     echo 'Migrating Avatars';
     $this->load->model('htw_user','user',true);
-    $users = $this->user->get(array('avatar_type' => 2));
+    $users = $this->db->query("select * from users where avatar_type = 2 and not exists (select * from files where files.source_id = users.id and files.type=14)")->result();
+
+    if( count($users) == 0 ) 
+    {
+      echo '...Nothing to do!';
+      exit();
+    }
+
     $data = array();
     foreach ($users as $user)
     {
@@ -311,12 +318,12 @@ class Scripts extends CI_Controller {
         'date' => date('Y-m-d H:i:s'),
         'source_id' => $id,
         'owner_id' => $id,
-        'in_bucket' => 1,
+        'status' => 1,
         'mime_type' => 'image/png'
       );
     }
     $this->db->insert_batch('files', $data);
-    echo 'Done!';
+    echo '...Done!';
     exit();
   }
 
@@ -325,9 +332,16 @@ class Scripts extends CI_Controller {
     ini_set('memory_limit', '2G');
     echo 'Migrating Entries';
     $this->load->model('entry');
-    $entries = $this->entry->all();
+    $entries = $this->db->query("select * from dt_entries where not exists (select * from files where files.source_id = dt_entries.id and files.type=13)")->result();
+
+    if( count($entries) == 0 ) 
+    {
+      echo '...Nothing to do!';
+      exit();
+    }
+
     $data = array();
-    foreach ($entries as $entry)
+    foreach( $entries as $entry )
     {
       $id = $entry->id;
       $name = $id.'.png';
@@ -340,12 +354,12 @@ class Scripts extends CI_Controller {
         'date' => date('Y-m-d H:i:s'),
         'source_id' => $id,
         'owner_id' => $entry->designer_id,
-        'in_bucket' => 1,
+        'status' => 1,
         'mime_type' => 'image/png'
       );
     }
     $this->db->insert_batch('files', $data);
-    echo 'Done!';
+    echo '...Done!';
     exit();
   }
 }
