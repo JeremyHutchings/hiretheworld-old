@@ -2760,6 +2760,11 @@ class Project extends BaseProject
     return (empty($entry_numbers)) ? array() : $this->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number', $entry_numbers)->get('dt_entries')->result();
   }
 
+  /**
+   * Updates the status of the contest to the provided status
+   *
+   * @param integer $status
+   */
   public function changeStatus($status)
   {
     $this->status = $status;
