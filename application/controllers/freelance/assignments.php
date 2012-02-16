@@ -1011,8 +1011,9 @@ class Assignments extends CI_Controller
           $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
 
-          $escrow_ok = $this->handlePayment($this->assignment, $this->invoice, $amount, $note);
-          if (($escrow_ok === false) && Ledger::ge($amount, Operation::$_MIN_IMMEDIATE_AMOUNT))
+          $amounts = Operation::rawFRAmountParts($this->assignment, $amount);
+          $escrow_ok = $this->handlePayment($this->assignment, $this->invoice, $amounts->raw, $note);
+          if (($escrow_ok === false) && Ledger::ge($amounts->raw, self::$_MIN_IMMEDIATE_AMOUNT))
           {
             // payment failed
             $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
@@ -1030,7 +1031,7 @@ class Assignments extends CI_Controller
               $this->invoice->save();
             }
 
-            $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amount));
+            $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->raw));
 
             $this->load->model('notification', 'notification', true);
             $this->notification->fundPayment($this->assignment, $amounts->raw);
