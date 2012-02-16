@@ -42,7 +42,7 @@ class File extends BaseModel
       'code'    => 'vcbl',
       'bucket'  => 'vt-contests-logos',
       'source'  => '',
-      'convert'	=> true
+      'convert' => true
     ),
     array(
       'id'      => 3,
@@ -107,7 +107,7 @@ class File extends BaseModel
       'bucket'  => 'porfolio-images',
       'thumb_bucket'=>'portfolio-images/thumbs',
       'source'  => 'portfolio',
-      'convert'	=> true
+      'convert' => true
     ),
     array(
       'id'      => 12,
@@ -204,7 +204,7 @@ class File extends BaseModel
     if( $this->is('confirmed') )
       return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$name);
     else
-      return site_url('/application/tmp/').$name;
+      return site_url($_UPLOAD_PATH).$name;
   }
 
   /**
@@ -224,10 +224,10 @@ class File extends BaseModel
     if( empty($thumbBucketName) )
       $thumbBucketName = 'thumb_bucket';
 
-    if( $this->is('confirmed') )
+    //if( $this->is('confirmed') )
       return get_link(config_item('container_bucket'), $this->type()->$thumbBucketName.'/'.$name);
-    else
-      return site_url('/application/tmp/thumb_').$name;
+    //else
+    //  return site_url($_UPLOAD_PATH).'thumb_'.$name;
   }
 
   /**
