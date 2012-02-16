@@ -481,11 +481,12 @@ class Operation
     $invoice->clear();
 
     $global_project_id = $job->project_get_project_id();
+    $budgetType->read( $job->budget_type_id );
 
     // Transfer the admin fee from the project account to HTW
-    if( $job->adminFee() > 0 )
+    if( $budgetType->amount() > 0 )
     {
-      $budgetType->read( $job->budget_type_id );
+      $tax = $job->tax();
 
       // There is going to be an invoice for this operation, so lets
       // create that invoice
@@ -494,8 +495,8 @@ class Operation
       $invoice->project_id = $global_project_id;
       $invoice->note = 'Fee for posting Freelance Job "'.$job->title.'"';
       $invoice->action = Invoice::$_ACTION['fr_posting_payment'];
-      $invoice->amt_total = $job->adminFee() + $job->tax();
-      $invoice->amt_tax = $job->tax();
+      $invoice->amt_total = $job->adminFee() + $tax;
+      $invoice->amt_tax = $tax;
       $invoice->amt_htw = $job->adminFee();
       if( !empty( $job->publish_date ) )
         $invoice->created = $job->publish_date;
@@ -503,28 +504,34 @@ class Operation
       $invoice->status = Ledger::$_STATUS['pending'];
       $invoice->save();
 
-      $transaction_ids += self::transferToHTW( $job->adminFee(), $job->owner_id, $global_project_id, Ledger::$_TYPE['fees'], null, 'Listing fee for Freelance Job'.$job->title, $invoice->id );
-    }
+      // Transfer the fee to HTW
+      $transaction_ids += self::transferToHTW( $budgetType->fee, $job->owner_id, $global_project_id, Ledger::$_TYPE['fees'], null, 'Listing fee for Freelance Job'.$job->title, $invoice->id );
 
-    // Transfer the tax from the project account to HTW
-    if( $job->tax() > 0 )
-      $transaction_ids += self::transferToHTW( $job->tax(), $job->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$job->title, $invoice->id );
+      // Transfer the tax from the project account to HTW
+      if( $tax > 0 )
+        $transaction_ids += self::transferToHTW( $tax, $job->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$job->title, $invoice->id );
 
-    // Transfer each paid feature from the project account to HTW
-    foreach( $job->features('paid') as $feature )
-      $transaction_ids += self::transferToHTW( $feature['price'], $job->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, $feature['name'].' for '.$job->title, $invoice->id );
+      // Transfer each paid feature from the project account to HTW
+      foreach( $job->features('paid') as $feature )
+        $transaction_ids += self::transferToHTW( $feature['price'], $job->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, $feature['name'].' for '.$job->title, $invoice->id );
 
-    // Now fund the project account with the total amount payable
-    // If the job's budget type requires a deposit,
-    // make sure to take that into consideration for charging
-    // their payment method
-    $amount = $job->amount();
-    if( $budgetType->amount() > $job->adminFee() )
-      $amount += $budgetType->deposit;
-    if( $amount > 0 )
-    {
-      if( !$fund_transaction_ids = ledger::fundProject($amount, $job->owner_id, $global_project_id, null, 'Payment to post freelance job '.$job->title, $invoice->id, null, true, $payment_info) )
+      // Now fund the project account with the total amount payable
+      // If the job's budget type requires a deposit,
+      // make sure to take that into consideration for charging
+      // their payment method
+      $amount = $budgetType->amount();
+      if
+      ( 
+        !$fund_transaction_ids = ledger::fundProject($amount + $tax, $job->owner_id, $global_project_id, null, 'Payment to post freelance job '.$job->title, $invoice->id, null, true, $payment_info)
+        or
+        !$withdraw_transaction_ids = ledger::withdrawProject($budgetType->deposit, $job->owner_id, $global_project_id, null, 'Deposit for payment method verification')
+      )
       {
+        if( isset( $fund_transaction_ids ) and is_array( $fund_transaction_ids ) )
+          $transaction_ids += $fund_transaction_ids;
+        if( isset( $withdraw_transaction_ids ) and is_array( $withdraw_transaction_ids ) )
+          $transaction_ids += $withdraw_transaction_ids;
+
         ledger::reverseTransactionIds( $transaction_ids );
 
         if( $invoice->exists() )
@@ -536,38 +543,20 @@ class Operation
       }
       else
       {
-        if( !ledger::withdrawProject($budgetType->deposit, $job->owner_id, $global_project_id, null, 'Deposit for payment method verification') )
+        if( $invoice->exists() )
         {
-          $transaction_ids += $fund_transaction_ids;
-          ledger::reverseTransactionIds( $transaction_ids );
-          if( $invoice->exists() )
-          {
-            $invoice->action |= Invoice::$_ACTION['flag_fail'];
-            $invoice->save();
-          }
-          return array('status' => false,'confidence' => false);
+          $invoice->status |= Ledger::$_STATUS['completed'];
+          $invoice->save();
         }
-        else
-        {
-          if( $invoice->exists() )
-          {
-            $invoice->status |= Ledger::$_STATUS['completed'];
-            $invoice->save();
-          }
 
-          $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $fund_transaction_ids);
-          return array('status' => true,'confidence' => $confidence);
-        }
+        $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $fund_transaction_ids);
+        return array('status' => true,'confidence' => $confidence);
       }
     }
 
-    // Update the invoice
-    if( $invoice->exists() )
-    {
-      $invoice->status |= Ledger::$_STATUS['completed'];
-      $invoice->save();
-    }
-    return array('status' => true,'confidence' => true);
+    // If it's a free job, then just return true
+    else
+      return array('status' => true,'confidence' => true);
   }
 
   /**
