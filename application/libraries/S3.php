@@ -633,6 +633,8 @@ class S3 {
         return HTTP_Request2::METHOD_PUT;
       case "GET":
         return HTTP_Request2::METHOD_GET;
+      case "HEAD":
+        return HTTP_Request2::METHOD_HEAD;
       case "DELETE":
         return HTTP_Request2::METHOD_DELETE;
       default:

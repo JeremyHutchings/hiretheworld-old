@@ -657,7 +657,6 @@ class File extends BaseModel
     $contents = file_get_contents($this->temp_path);
     $file_type = $this->get_mime_by_info($this->temp_path);
     $ret = $ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $permission, $file_type, null, true);
-
     if( $ret )
     {
       $this->status = self::$_STATUS['sent'];
@@ -679,7 +678,6 @@ class File extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->library('s3');
-    $ci->load->helper('file');
 
     $ret = $ci->s3->getObjectInfo($this->hashed_name, $this->type()->bucket);
 
