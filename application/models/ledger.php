@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the ledger model
  *
@@ -3242,8 +3242,8 @@ class Ledger extends BaseModel
    *
    * Does NOT check to see if funds are available.
    *
-   * Creates a separate transaction for changes in project, attr, type,
-   * user in this order.
+   * IMPORTANT!!!  Creates a separate transaction for changes in
+   * (project, attr, type, user) in this order.
    *
    * Return transaction ids or false on error.
    *

@@ -9,10 +9,6 @@
  */
 class Applications extends CI_Controller
 {
-  // minimum amount to fund immediately from payment method without
-  // queuing to pending (may be set to 0)
-  static $_MIN_IMMEDIATE_AMOUNT = 10;
-
   function __construct()
   {
     parent::__construct();
@@ -703,49 +699,6 @@ class Applications extends CI_Controller
     }
   }
 
-  /**
-   * add funds into escrow
-   *
-   * $amount is the raw amount (before taxes and fees are calculated)
-   *
-   * Requires that Ledger model is loaded.
-   *
-   * Return true if enough funds are available.  By the time we call
-   * this method, we should already either have at least the minimum
-   * immediate amount in the employer's default account, or not in
-   * which case the transfer is pending.  There is no need to attempt
-   * to charge the payment method here.
-   *
-   * @param object
-   * @param float
-   * @param string
-   * @return bool
-   */
-  protected function addEscrowFunds($assignment, $amount, $note = null, $invoice_id = null, $parent_id = null)
-  {
-    // get ids
-    $employer_id = $assignment->job()->owner_id;
-    $project_id = $assignment->project_get_project_id();
-
-    // get amounts breakdown
-    $amounts = Operation::rawFRAmountParts($assignment, $amount);
-    $default_balance = Ledger::balance($employer_id, null);
-    $note .= ' (including estimated fees and taxes)';
-
-    // fund escrow
-    if (Ledger::ge($default_balance, $amounts->total))
-    {
-      Ledger::fundProject($amounts->total, $employer_id, $project_id, null, $note, $invoice_id, $parent_id, true, false);
-      return true;
-    }
-    else
-    {
-      Ledger::pendingTransfer($amounts->total, $employer_id, null, Ledger::$_TYPE['default'], $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $invoice_id, $parent_id, true, true, true);
-      return false;
-    }
-
-  }
-
   public function hireConfirm($job_id)
   {
     $this->job->read($job_id);
@@ -773,7 +726,7 @@ class Applications extends CI_Controller
           $amount = $this->application->terms()->upfront_payment;
           $amounts = Operation::rawFRAmountParts($assignment, $amount);
 
-          if (Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT) && (Ledger::fundUser_toAmt($amounts->total, $this->job->owner()->id) === false))
+          if (Ledger::ge($amount, Operation::$_MIN_IMMEDIATE_AMOUNT) && (Ledger::fundUser_toAmt($amounts->total, $this->job->owner()->id) === false))
           {
             // not enough funds means we shouldn't proceed with creating
             // the assignment record
@@ -808,7 +761,7 @@ class Applications extends CI_Controller
             $this->invoice->save();
 
             $amounts = Operation::rawFRAmountParts($assignment, $amount);
-            $escrow_ok = $this->addEscrowFunds($assignment, $amount, $note, $this->invoice->id);
+            $escrow_ok = Operation::addEscrowFunds($assignment, $amount, $note, $this->invoice->id);
 
             // update invoice to reflect escrow status
             $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];

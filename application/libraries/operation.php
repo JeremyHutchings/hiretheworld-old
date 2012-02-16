@@ -11,6 +11,10 @@
 
 class Operation
 {
+  // minimum amount to fund immediately from payment method without
+  // queuing to pending (may be set to 0)
+  public static $_MIN_IMMEDIATE_AMOUNT = 10;
+
   /**
    * Constructor
    *
@@ -66,25 +70,25 @@ class Operation
 
 
     // Transfer the admin fee from the project account to HTW
-    $transaction_ids += self::transferToHTW( $contest->adminFee(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['fees'], 'Listing fee for '.$contest->name, $invoice->id );
+    $transaction_ids += self::transferToHTW( $contest->adminFee(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['fees'], null, 'Listing fee for '.$contest->name, $invoice->id );
 
     // Transfer the commision from the project to HTW
-    $transaction_ids += self::transferToHTW( $contest->tourneyCharge(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['commission'], 'Commission for '.$contest->name, $invoice->id );
+    $transaction_ids += self::transferToHTW( $contest->tourneyCharge(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['commission'], null, 'Commission for '.$contest->name, $invoice->id );
 
     // Transfer each prize amount from the project account to HTW
     foreach( $contest->prizes() as $prize )
     {
       $amount = $prize->amount - $prize->amount * project::$_TOURNEY_PERCENT;
-      $transaction_ids += self::transferToHTW( $amount, $contest->owner_id, $global_project_id, Ledger::$_TYPE['prize'], 'Prize for '.$contest->name, $invoice->id );
+      $transaction_ids += self::transferToHTW( $amount, $contest->owner_id, $global_project_id, Ledger::$_TYPE['prize'], null, 'Prize for '.$contest->name, $invoice->id );
     }
 
     // Transfer each paid feature from the project account to HTW
     foreach( $contest->features('paid') as $feature )
-      $transaction_ids += self::transferToHTW( $feature['price'], $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], $feature['name'].' for '.$contest->name, $invoice->id );
+      $transaction_ids += self::transferToHTW( $feature['price'], $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, $feature['name'].' for '.$contest->name, $invoice->id );
 
     // Transfer the extension fee from the project account to HTW
     if( $contest->extended )
-      $transaction_ids += self::transferToHTW( $contest->extensionFee(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], 'Extension fee for '.$contest->name, $invoice->id );
+      $transaction_ids += self::transferToHTW( $contest->extensionFee(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, 'Extension fee for '.$contest->name, $invoice->id );
 
     // Credit the project account the discount. This part is only so that we record the discount and display it in the financial invoice
     $adjustment = abs( $contest->adjustment() );
@@ -96,7 +100,7 @@ class Operation
 
     // Transfer the tax from the project account to HTW
     if( $contest->tax() > 0 )
-      $transaction_ids += self::transferToHTW( $contest->tax(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], 'Tax for '.$contest->name, $invoice->id );
+      $transaction_ids += self::transferToHTW( $contest->tax(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$contest->name, $invoice->id );
 
     // Now Make a transfer from the user's HTW account into their project account
     if( !$payment_transaction_ids = ledger::fundProject($contest->amount(), $contest->owner_id, $global_project_id, null, 'Payment to start design contest '.$contest->name, $invoice->id, null, true, $payment_info) )
@@ -167,11 +171,11 @@ class Operation
     $invoice->save();
 
     // Transfer the extension fee from the project account to HTW
-    $transaction_ids += self::transferToHTW( $contest->extensionFee(true), $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], 'Extension fee for '.$contest->name, $invoice->id );
+    $transaction_ids += self::transferToHTW( $contest->extensionFee(true), $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, 'Extension fee for '.$contest->name, $invoice->id );
 
     // Transfer the extension tax from the project account to HTW
     if( $contest->tax('extension_tax') > 0 )
-      $transaction_ids += self::transferToHTW( $contest->tax('extension_tax'), $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], 'Extension tax for '.$contest->name, $invoice->id );
+      $transaction_ids += self::transferToHTW( $contest->tax('extension_tax'), $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Extension tax for '.$contest->name, $invoice->id );
 
     // Now fund the project account with the total for extension `
     $amount = $contest->extensionFee(true) + $contest->tax('extension_tax');
@@ -241,7 +245,7 @@ class Operation
     foreach( $features as $feature_id )
     {
       $feature = $contest->feature( $feature_id );
-      $transaction_ids += self::transferToHTW( $feature['price'], $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], $feature['name'].' for '.$contest->name, $invoice->id );
+      $transaction_ids += self::transferToHTW( $feature['price'], $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, $feature['name'].' for '.$contest->name, $invoice->id );
       $tax += $feature['price'] * $contest->taxRate();
       $amount += $feature['price'];
     }
@@ -251,7 +255,7 @@ class Operation
 
     // Transfer the features tax from the project account to HTW
     if( $tax > 0 )
-      $transaction_ids += self::transferToHTW( $tax, $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], 'Features tax for '.$contest->name, $invoice->id );
+      $transaction_ids += self::transferToHTW( $tax, $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Features tax for '.$contest->name, $invoice->id );
 
     // Now fund the project account with the total for features
     if( !$payment_transaction_ids = ledger::fundProject($amount, $contest->owner_id, $global_project_id, null, 'Payment to add features to design contest '.$contest->name, $invoice->id, null, true, $payment_info) )
@@ -319,7 +323,7 @@ class Operation
         $com += abs($prize) * project::$_TOURNEY_PERCENT;
         $new_amount = abs($prize) - $com;
         $total += $new_amount;
-        $transaction_ids += self::transferToHTW( $new_amount, $contest->owner_id, $global_project_id, Ledger::$_TYPE['prize'], 'Prize for '.$contest->name, $invoice->id );
+        $transaction_ids += self::transferToHTW( $new_amount, $contest->owner_id, $global_project_id, Ledger::$_TYPE['prize'], null, 'Prize for '.$contest->name, $invoice->id );
         $tax += $com * $contest->taxRate();
       }
     }
@@ -330,11 +334,11 @@ class Operation
 
   // Transfer the commision from the project to HTW
     if( $com > 0 )
-      $transaction_ids += self::transferToHTW( $com, $contest->owner_id, $global_project_id, Ledger::$_TYPE['commission'], 'Commission for '.$contest->name, $invoice->id );
+      $transaction_ids += self::transferToHTW( $com, $contest->owner_id, $global_project_id, Ledger::$_TYPE['commission'], null, 'Commission for '.$contest->name, $invoice->id );
 
     // Transfer the features tax from the project account to HTW
     if( $tax > 0 )
-      $transaction_ids += self::transferToHTW( $tax, $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], 'Taxes for adding prizes to '.$contest->name, $invoice->id );
+      $transaction_ids += self::transferToHTW( $tax, $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Taxes for adding prizes to '.$contest->name, $invoice->id );
 
     // Now fund the project account with the total amount for the prizes + the tax
     if( !$payment_transaction_ids = ledger::fundProject( ($total+$tax+$com) , $contest->owner_id, $global_project_id, null, 'Payment to add prizes to design contest ' . $contest->name, $invoice->id, null, true, $payment_info) )
@@ -499,16 +503,16 @@ class Operation
       $invoice->status = Ledger::$_STATUS['pending'];
       $invoice->save();
 
-      $transaction_ids += self::transferToHTW( $job->adminFee(), $job->owner_id, $global_project_id, Ledger::$_TYPE['fees'], 'Listing fee for Freelance Job'.$job->title, $invoice->id );
+      $transaction_ids += self::transferToHTW( $job->adminFee(), $job->owner_id, $global_project_id, Ledger::$_TYPE['fees'], null, 'Listing fee for Freelance Job'.$job->title, $invoice->id );
     }
 
     // Transfer the tax from the project account to HTW
     if( $job->tax() > 0 )
-      $transaction_ids += self::transferToHTW( $job->tax(), $job->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], 'Tax for '.$job->title, $invoice->id );
+      $transaction_ids += self::transferToHTW( $job->tax(), $job->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$job->title, $invoice->id );
 
     // Transfer each paid feature from the project account to HTW
     foreach( $job->features('paid') as $feature )
-      $transaction_ids += self::transferToHTW( $feature['price'], $job->owner_id, $global_project_id, Ledger::$_TYPE['options'], $feature['name'].' for '.$job->title, $invoice->id );
+      $transaction_ids += self::transferToHTW( $feature['price'], $job->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, $feature['name'].' for '.$job->title, $invoice->id );
 
     // Now fund the project account with the total amount payable
     // If the job's budget type requires a deposit,
@@ -550,7 +554,7 @@ class Operation
             $invoice->status |= Ledger::$_STATUS['completed'];
             $invoice->save();
           }
-          
+
           $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $fund_transaction_ids);
           return array('status' => true,'confidence' => $confidence);
         }
@@ -599,7 +603,7 @@ class Operation
 
     // Transfer the withdrawal fee from user's HTW acccount to HTW
     if( $fee > 0 )
-      $transaction_ids += self::transferToHTW( $fee, $withdrawal->user_id, null, Ledger::$_TYPE['fees'], 'Withdrawal fee for '.$method->name(), $invoice->id );
+      $transaction_ids += self::transferToHTW( $fee, $withdrawal->user_id, null, Ledger::$_TYPE['fees'], null, 'Withdrawal fee for '.$method->name(), $invoice->id );
 
     // Record the withdrawal for the user
     if( $total > 0 )
@@ -675,15 +679,15 @@ class Operation
     $invoice->save();
 
     // First off, let's take the HTW commission and put it in HTW
-    $transaction_ids += self::transferToHTW( $commission, $owner_id, $global_project_id, Ledger::$_TYPE['commission'], 'Commission for '.$title, $invoice->id );
+    $transaction_ids += self::transferToHTW( $commission, $owner_id, $global_project_id, Ledger::$_TYPE['commission'], null, 'Commission for '.$title, $invoice->id );
 
     // Transfer the tax, if there is any, to HTW
     if( $tax > 0 )
-      $transaction_ids += self::transferToHTW( $tax, $owner_id, $global_project_id, Ledger::$_TYPE['taxes'], 'Tax for '.$title, $invoice->id );
+      $transaction_ids += self::transferToHTW( $tax, $owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$title, $invoice->id );
 
     // Now charge the project account the entire amount payable
     if
-    ( 
+    (
       !$payment_transaction_ids = ledger::fundProject($amount + $tax, $owner_id, $global_project_id, null, 'Credit transfer for "'.$title, $invoice->id, null, true, $payment_info)
       or
       !$transfer_transaction_ids = Ledger::transferProject($assignment->provider_id, $amount - $commission, $owner_id, $global_project_id, Ledger::$_TYPE['default'], null, 'Credit transfer for "'.$title, null, null, true, false)
@@ -717,16 +721,54 @@ class Operation
   /**
   * Produce the proper set of transactions
   * to transfer money to HTW for fees, taxes etc.
+  *
+  * If $type is null, do a straight transfer (from the project account
+  * to the htw default account).
   */
-  private static function transferToHTW( $amount, $user_id, $project_id = null, $type, $note, $invoice_id )
+  private static function transferToHTW($amount, $user_id, $project_id = null, $type = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
   {
+    if (is_null($type))
+    {
+      return Ledger::transfer($amount, $user_id, $project_id, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, null, null, null, $currency, $note, $invoice_id, $parent_id);
+    }
+
     $transaction_ids = array();
-    $transaction_ids += ledger::transfer( $amount, $user_id, $project_id, ledger::$_TYPE['default'], null, null, $project_id, $type, null, null, $note, $invoice_id );
-    if( !empty( $project_id ) )
-      $transaction_ids += ledger::transfer( $amount, null, $project_id, $type, null, null, null, $type, null, null, $note, $invoice_id );
-    $transaction_ids += ledger::transfer( $amount, null, null, $type, null, null, null, ledger::$_TYPE['default'], null, null, $note, $invoice_id );
+
+    $transaction_ids += Ledger::transfer($amount, $user_id, $project_id, ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, $project_id, $type, Ledger::$_ATTR['default'], $currency, $note, $invoice_id, $parent_id);
+
+    if (!empty($project_id))
+    {
+      $transaction_ids += Ledger::transfer($amount, null, $project_id, $type, Ledger::$_ATTR['default'], null, null, $type, Ledger::$_ATTR['default'], $currency, $note, $invoice_id, $parent_id);
+    }
+
+    $transaction_ids += Ledger::transfer($amount, null, null, $type, Ledger::$_ATTR['default'], null, null, ledger::$_TYPE['default'], Ledger::$_ATTR['default'], $currency, $note, $invoice_id, $parent_id);
 
     return $transaction_ids;
+  }
+
+  /**
+   * Returns a break down for a provided invoice
+   * Can set a type to get breakdowns for a single type
+   *
+   * @param  [type]  $invoice [description]
+   * @param  boolean $type    [description]
+   * @return [type]
+   */
+  public static function invoiceBreakdown($invoice, $type = false)
+  {
+    $transactions = ledger::x_listTransactions($invoice->user_id, $invoice->project_id, null, $invoice->project_id, $type, $type, Ledger::$_STATUS['completed'], null, false, false, $invoice->id, false, null);
+
+    // Get the discounts
+    if($type == false)
+    {
+      $discounts = ledger::x_listTransactions($invoice->user_id, $invoice->project_id, $invoice->user_id, $invoice->project_id, 0, 0, Ledger::$_STATUS['completed'], null, 4, 1, $invoice->id, false, null);
+    }
+    else
+    {
+      $discounts = array();
+    }
+
+    return array('transactions'=> $transactions, 'discounts'=>$discounts);
   }
 
   /**
@@ -797,30 +839,136 @@ class Operation
     return self::rawFRAmountParts($assignment, $raw_amount);
   }
 
+  /**
+   * transfer funds to freelancer and pay fees and taxes at the same
+   * time
+   *
+   * Assume that there is enough in the escrow account to cover the
+   * transfer.
+   *
+   * $amount is the raw amount (before taxes and fees are calculated)
+   */
+  public static function transferFREscrowFunds($assignment, $amount, $note = null, $invoice_id = null, $parent_id = null)
+  {
+    // get ids
+    $employer_id = $assignment->job()->owner_id;
+    $freelancer_id = $assignment->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    // get amounts breakdown
+    $amounts = Operation::rawFRAmountParts($assignment, $amount);
+
+    // htw amount and taxes are paid first
+    Ledger::transferProject(null, $amounts->htw, $employer_id, $project_id, Ledger::$_TYPE['fees'], null, $note . ' (htw fee)', $invoice_id, $parent_id, true, false);
+    Ledger::transfer($amounts->htw, null, $project_id, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, 'htw fee for assignment ' . $project_id, $invoice_id, $parent_id);
+    Ledger::transfer($amounts->htw, null, null, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, 'htw fee withdrawal for assignment ' . $project_id, $invoice_id, $parent_id);
+
+    if (Ledger::gt($amounts->tax, 0))
+    {
+      Ledger::transferProject(null, $amounts->tax, $employer_id, $project_id, Ledger::$_TYPE['taxes'], null, $note . ' (tax)', $invoice_id, $parent_id, true, false);
+      Ledger::transfer($amounts->tax, null, $project_id, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, 'tax for assignment ' . $project_id, $invoice_id, $parent_id);
+      Ledger::transfer($amounts->tax, null, null, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, 'tax withdrawal for assignment ' . $project_id, $invoice_id, $parent_id);
+    }
+
+    // escrow amount paid last so that credits and discounts are
+    // used first
+    Ledger::transferProject($freelancer_id, $amounts->freelancer, $employer_id, $project_id, null, null, $note, $invoice_id, $parent_id, true, false);
+  }
 
   /**
-   * Returns a break down for a provided invoice
-   * Can set a type to get breakdowns for a single type
-   * 
-   * 
-   * @param  [type]  $invoice [description]
-   * @param  boolean $type    [description]
-   * @return [type]
+   * add funds into escrow
+   *
+   * If $transfer_to_freelancer is true, transfer $amount to the
+   * freelancer, else leave the funds in the project account under
+   * the employer's ownership.
+   *
+   * $amount is the raw amount (before taxes and fees are calculated)
+   *
+   * If the raw amount is less than $_MIN_IMMEDIATE_AMOUNT, attempt to
+   * fund immediately from payment method (if we need to), and return
+   * false if the payment method charge fails.
+   *
+   * Return true if enough funds are available.
+   *
+   * @param object
+   * @param float
+   * @param string
+   * @param bool
+   * @return bool
    */
-  public static function invoiceBreakdown($invoice, $type = false)
+  public static function addEscrowFunds($assignment, $amount, $note = null, $invoice_id = null, $parent_id = null, $transfer_to_freelancer = false)
   {
-    $transactions =  ledger::x_listTransactions($invoice->user_id, $invoice->project_id,  null, $invoice->project_id, $type, $type, Ledger::$_STATUS['completed'], null, false, false, $invoice->id, false, null);
+    // get ids
+    $employer_id = $assignment->job()->owner_id;
+    $freelancer_id = $assignment->provider_id;
+    $project_id = $assignment->project_get_project_id();
 
-    // Get the discounts
-    if($type == false)
+    // get amounts breakdown
+    $amounts = Operation::rawFRAmountParts($assignment, $amount);
+    $default_balance = Ledger::balance($employer_id, null);
+
+    // fund escrow
+    if (Ledger::ge($default_balance, $amounts->total))
     {
-      $discounts = ledger::x_listTransactions($invoice->user_id, $invoice->project_id,  $invoice->user_id, $invoice->project_id, 0, 0, Ledger::$_STATUS['completed'], null, 4, 1, $invoice->id, false, null);
+      // pull amounts into the project account and immediately
+      // transfer to sub-accounts if $transfer_to_freelancer
+      Ledger::fundProject($amounts->total, $employer_id, $project_id, null, $note . ' (including estimated fees and taxes)', $invoice_id, $parent_id, true, false);
+      if ($transfer_to_freelancer)
+      {
+        Operation::transferFREscrowFunds($assignment, $amount, $note, $invoice_id, $parent_id);
+      }
+
+      return true;
+    }
+    elseif (Ledger::ge($amount, Operation::$_MIN_IMMEDIATE_AMOUNT))
+    {
+      // direct funding failed, so attempt to charge payment method if
+      // $amount > min_immediate
+      $status = Ledger::fundProject($amounts->total, $employer_id, $project_id, null, $note . ' (including estimated fees and taxes)', $invoice_id, $parent_id, true, true);
+
+      // if charge fails, return false without doing any transfers
+      if ($status === false)
+      {
+        return false;
+      }
+
+      if ($transfer_to_freelancer)
+      {
+        Operation::transferFREscrowFunds($assignment, $amount, $note, $invoice_id, $parent_id);
+      }
+
+      // successful funding
+      return true;
     }
     else
     {
-      $discounts = array();
+      // queue transfers (order doesn't matter)
+
+      // freelancer amount
+      if ($transfer_to_freelancer)
+      {
+        // fees and taxes
+        Ledger::pendingTransfer($amounts->htw, $employer_id, $project_id, Ledger::$_TYPE['default'], null, $project_id, Ledger::$_TYPE['fees'], null, $note . ' (htw fee)', $invoice_id, $parent_id, true, true, true);
+        Ledger::pendingTransfer($amounts->htw, null, $project_id, Ledger::$_TYPE['fees'], null, null, Ledger::$_TYPE['default'], null, 'htw fee withdrawal for assignment ' . $project_id, $invoice_id, $parent_id, true, true, true);
+
+        if ($amounts->tax > 0)
+        {
+          Ledger::pendingTransfer($amounts->tax, $employer_id, $project_id, Ledger::$_TYPE['default'], null, $project_id, Ledger::$_TYPE['taxes'], null, $note . ' (tax)', $invoice_id, $parent_id, true, true, true);
+          Ledger::pendingTransfer($amounts->tax, null, $project_id, Ledger::$_TYPE['taxes'], null, null, Ledger::$_TYPE['default'], null, 'tax withdrawal for assignment ' . $project_id, $invoice_id, $parent_id, true, true, true);
+        }
+
+        Ledger::pendingTransfer($amounts->freelancer, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $note . ' (funding)', $invoice_id, $parent_id, true, true, true);
+        Ledger::pendingTransfer($amounts->freelancer, $freelancer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, null, Ledger::$_TYPE['default'], null, $note, $invoice_id, $parent_id, true, true, true);
+      }
+      else
+      {
+        Ledger::pendingTransfer($amounts->total, $employer_id, null, Ledger::$_TYPE['default'], $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $invoice_id, $parent_id, true, true, true);
+      }
+
+      return false;
     }
 
-    return array('transactions'=> $transactions, 'discounts'=>$discounts);
   }
+
+
 }
