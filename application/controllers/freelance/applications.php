@@ -704,30 +704,6 @@ class Applications extends CI_Controller
   }
 
   /**
-   * add funds into the user's default account
-   *
-   * Add funds into the user's default account so that there is at
-   * least $amount in it.
-   *
-   * Return true if there is at least $amount in the user's account.
-   *
-   * @param integer
-   * @param float
-   * @return bool
-   */
-  protected function addUserFunds($user_id, $amount)
-  {
-    $default_balance = Ledger::balance($user_id, null);
-    if (Ledger::gt($amount, $default_balance))
-    {
-      $diff = $amount - $default_balance;
-      return (bool)Ledger::fundUser($diff, $user_id);
-    }
-
-    return true;
-  }
-
-  /**
    * add funds into escrow
    *
    * $amount is the raw amount (before taxes and fees are calculated)
