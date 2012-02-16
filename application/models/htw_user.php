@@ -1776,7 +1776,7 @@ class HTW_User extends BaseModel
     if( !$this->exists() ) return false;
 
     $cnt = $this->db->select('count(*) cnt')
-      ->where(array('password' => $password, 'id' => $this->id))
+      ->where(array('password' => md5($password), 'id' => $this->id))
       ->get($this->_table)->row()->cnt;
 
     if( $cnt == 1)
