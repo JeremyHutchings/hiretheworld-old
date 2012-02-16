@@ -696,8 +696,7 @@ class Operation
       if( isset( $transfer_transaction_ids ) and is_array( $transfer_transaction_ids ) )
         $transaction_ids += $transfer_transaction_ids;
       if( isset( $withdraw_transaction_ids ) and is_array( $withdraw_transaction_ids ) )
-        $transaction_ids += $withdraw_transaction_ids
-        ;
+        $transaction_ids += $withdraw_transaction_ids;
       ledger::reverseTransactionIds( $transaction_ids );
 
       // Set the fail flag for the invoice
