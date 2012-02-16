@@ -84,7 +84,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'email_forced' => true,
-        'tip'          => 'You send or receive payments, or make changes to my payment & withdrawal methods <br/><em>This option is manditory.</em>'
+        'tip'          => 'You send or receive payments, or make changes to my payment & withdrawal methods <br/><em>This option is mandatory.</em>'
       ),
       '3' => array(
         'label'        => 'Job Offer',
@@ -152,7 +152,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'email_forced' => true,
-        'tip'          => 'You have new applicants for your job. This will be sent only once a day.<br/><em>This option is manditory.</em>'
+        'tip'          => 'You have new applicants for your job. This will be sent only once a day.<br/><em>This option is mandatory.</em>'
       ),
       '11' => array(
         'label'        => 'Job Invitation Accepted',
@@ -196,7 +196,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'email_forced' => true,
-        'tip'          => 'The employer has commented on one of your entries.<br/><em>This option is manditory.</em>'
+        'tip'          => 'The employer has commented on one of your entries.<br/><em>This option is mandatory.</em>'
       ),
       '16' => array(
         'label'        => 'Files Confirmed',
@@ -238,7 +238,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'email_forced' => true,
-        'tip'          => 'Your winning designer has uploaded the final files for your contest.<br/><em>This option is manditory.</em>'
+        'tip'          => 'Your winning designer has uploaded the final files for your contest.<br/><em>This option is mandatory.</em>'
       ),
       '21' => array(
         'label'        => 'Files Confirmed',
@@ -356,6 +356,14 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'tip'          => 'Receive an email with the number of new entries for your contest'
+      ),
+      '38' => array(
+        'label'        => 'New Job Posted',
+        'group'         => '3',
+        'user'         => 'c',
+        'default'      => true,
+        'shareable'    => 'I posted a job',
+        'email_forced' => true
       )
 
     );
@@ -527,7 +535,10 @@ class Notification extends BaseModel
       'email' => 'emails/job-invitation-accepted',
       'label' => 'Project Invitation Accepted'
     ),
-    '34' => array(),
+    '34' => array(
+      'parent'  => '12',
+      'email'   => 'emails/message-received',
+    ),
     '35' => array(
       'parent'  => '15',
       'email' => 'emails/comment-for-designer',
@@ -544,8 +555,14 @@ class Notification extends BaseModel
       'label' => 'Batch Projects',
       'days'  => true
     ),
-    '38' => array(),
-    '39' => array(),
+    '38' => array(
+      'parent'  => '12',
+      'email' => 'emails/comment-on-contract',
+    ),
+    '39' => array(
+      'parent'  => '38',
+      'email' => 'emails/assignment-end'
+    ),
     '40' => array(
       'parent'  => '3',
       'email' => 'emails/job-offer',
@@ -1369,7 +1386,7 @@ class Notification extends BaseModel
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
-    $data['subject'] = 'Assignment Started';
+    $data['subject'] = 'Job Started';
     $assignment->logClassMessage(Assignment::$_LOG_TYPES['job_offer_accepted'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
     $this->event('13', 'freelance', $data);
   }
@@ -1379,7 +1396,7 @@ class Notification extends BaseModel
   {
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
-    $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
+    $data['body'] = 'Job '.$assignment->application()->provider_title.' has started';
     $data['subject'] = 'Contract Started';
     $data['user'] = $assignment->client();
     $this->event('16', 'freelance', $data);
@@ -1396,7 +1413,7 @@ class Notification extends BaseModel
     $data['body'] = 'Contract '.$provider_title.' has ended';
     $data['subject'] = 'Contract "'.$provider_title.'" Ended';
     $assignment->logClassMessage(Assignment::$_LOG_TYPES['assignment_ended'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
-    $this->event('14', 'freelance', $data);
+    $this->event('39', 'freelance', $data);
 
     $data['user'] = $assignment->provider();
     $data['ratings'] = $assignment->feedbackRatings('provider');
