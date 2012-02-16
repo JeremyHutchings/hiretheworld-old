@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 class VT_Entries_Comments extends BaseModel
 {
   // db attributes;
