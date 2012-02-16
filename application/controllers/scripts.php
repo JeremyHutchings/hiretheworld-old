@@ -221,6 +221,8 @@ class Scripts extends CI_Controller {
           else
             echo 'Assignmetn id '.$this->assignment->id.' for payment '.$payment->amount.' was not recorded<br />';
         }
+        else
+          echo 'Assignmetn id '.$this->assignment->id.' for payment '.$payment->id.' was not recorded because its already in ledger<br />';
       }
     }
     echo $a_index.' out of '.$p_index.' payments';
@@ -279,12 +281,17 @@ class Scripts extends CI_Controller {
         $payment_rec = $payment_rec->row();
         if( $payment_rec->amount != $this->withdrawal->amount + $this->withdrawal->fee( $this->withdrawal->method()->type, $this->withdrawal->date ) )
           echo 'Withdrawal id '.$this->withdrawal->id.' says '.( $this->withdrawal->amount + $this->withdrawal->fee( $this->withdrawal->method()->type, $this->withdrawal->date ) ) .' But payment id '. $payment_rec->id.' says '.$payment_rec->amount.'<br />';
-        if( $this->operation->requestWithdrawal( $this->withdrawal ) )
-          $w_index++;
-        else
+        if( $payment_rec->in_ledger == 0 )
         {
-          echo 'Withdrawal id '.$this->withdrawal->id.' was not recorded.<strong> <a href="'.site_url('admin/loginAs/'.$this->withdrawal->user_id).'">User Id</a>: '. $this->withdrawal->user_id. '</strong> and <strong> Balance: '.ledger::balance($this->withdrawal->user_id).'</strong> and tried to withdraw <strong>'.$this->withdrawal->amount.'</strong><br />';
+          if( $this->operation->requestWithdrawal( $this->withdrawal ) )
+            $w_index++;
+          else
+          {
+            echo 'Withdrawal id '.$this->withdrawal->id.' was not recorded.<strong> <a href="'.site_url('admin/loginAs/'.$this->withdrawal->user_id).'">User Id</a>: '. $this->withdrawal->user_id. '</strong> and <strong> Balance: '.ledger::balance($this->withdrawal->user_id).'</strong> and tried to withdraw <strong>'.$this->withdrawal->amount.'</strong><br />';
+          }
         }
+        else
+          echo 'Didnt record withdrawal'.$this->withdrawal->id.' for payment '.$payment_rec->id.' becuase its already in ledger<br />';
       }
       else
       {
