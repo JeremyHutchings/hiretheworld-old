@@ -17,20 +17,20 @@
       <strong>Date: </strong><?= format( $financial->created ) ?><br />
       <strong>Invoice #: </strong><?= $financial->id ?><br />
       <strong>GST / HST #: </strong>82814 8668 RT0001 <br />
-      <strong>Payment type: </strong><?= financial_description($financial, $project ) ?>
+      <strong>Payment type: </strong><?= financial_description($financial, $source ) ?>
     </td>
   </tr>
   <tr>
     <td width="150" style="padding-top:20px;">
       <strong>Bill to: </strong><br />
-      <?= $project->job()->owner()->_html->first_name.' '.$project->job()->owner()->_html->last_name ?> ( <?= $project->job()->owner()->_html->user_name ?> )<br />
-      <?= $project->job()->owner()->_html->company_name ?>
+      <?= $source->job()->owner()->_html->first_name.' '.$source->job()->owner()->_html->last_name ?> ( <?= $source->job()->owner()->_html->user_name ?> )<br />
+      <?= $source->job()->owner()->_html->company_name ?>
     </td>
     <td width="150">&nbsp;</td>
   </tr>
   <tr>
     <td width="150" style="padding-top:20px;">
-      <strong><?= $project->job()->_html->title ?></strong><br />
+      <strong><?= $source->job()->_html->title ?></strong><br />
       <?= $financial->note ?>
     </td>
   </tr>
@@ -112,7 +112,7 @@ table.invoice-list td.c5
   </tr>
   <tr>
     <td class="content">1</td>
-    <td class="content" colspan="3">Payment for Freelance Assignment "<?= $project->application()->_html->provider_title ?>"</td>
+    <td class="content" colspan="3">Payment for Freelance Assignment "<?= $source->application()->_html->provider_title ?>"</td>
     <td class="content"><?= money( abs( $financial->amt_total - $financial->amt_tax ) ) ?></td>
   </tr>
   <tr><td class="vspacer" colspan="5">&nbsp;</td></tr>
@@ -123,7 +123,7 @@ table.invoice-list td.c5
   </tr>
   <tr>
     <td class="" colspan="2">&nbsp;</td>
-    <td class="content" colspan="2">Payment to <?=$project->provider()->_html->displayLegalName() ?></td>
+    <td class="content" colspan="2">Payment to <?=$source->provider()->_html->displayLegalName() ?></td>
     <td class="content"><?= money( $financial->amt_freelancer ) ?></td>
   </tr>
   <tr>
@@ -133,7 +133,7 @@ table.invoice-list td.c5
   </tr>
   <tr>
     <td class="" colspan="2">&nbsp;</td>
-    <td class="content" colspan="2">Commission Tax (<?= number_format( $project->taxRate() * 100, 2 ) ?>%)</td>
+    <td class="content" colspan="2">Commission Tax (<?= number_format( $source->taxRate() * 100, 2 ) ?>%)</td>
     <td class="content"><?= money( $financial->amt_tax ) ?></td>
   </tr>
   <tr>

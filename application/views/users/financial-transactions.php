@@ -32,7 +32,7 @@
     <? foreach( $financials as $financial ): $financial = $financialObject->load($financial); ?>
       <?
         // Skip escrow fund or escrow request invoices
-        if ( $financial->isAction('subsystem_fr') && $financial->isAction('fr_escrow') )
+        if ( $financial->isAction('subsystem_fr') && ($financial->isAction('fr_escrow') || $financial->isAction('flag_final')) )
         {
           continue;
         }

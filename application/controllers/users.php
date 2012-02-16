@@ -1672,33 +1672,25 @@ public function invoice($id)
 
       if($this->systemproject->project_type == 2 || $this->systemproject->project_type == 4)
       {
-        $project = $this->load->model_temp('project', true);
+        $source = $this->load->model_temp('project', true);
       }
       else if( $this->systemproject->project_type == 3 )
       {
-        $project = $this->load->model_temp('job', true);
+        $source = $this->load->model_temp('job', true);
       }
       else if( $this->systemproject->project_type == 101 )
       {
-        $project = $this->load->model_temp('assignment');
+        $source = $this->load->model_temp('assignment', true);
       }
 
       $data['financial'] = $this->invoice;
 
-      $project->read($this->systemproject->project_job_id);
-
-     // if( $this->payment->is( payment::$_TYPES['design contest fee']) or $this->payment->is( 'idea contest fee' ) )
-     // @TODO Check for idea contest subsystem
+      $source->read($this->systemproject->project_job_id);
       
       $summary = $this->invoice->getBreakdown();
       $data['transactions'] = $summary['transactions'];
       $data['discounts'] = $summary['discounts'];
-
-      $data['project'] = $project;
-      //echo '<pre>';
-      //print_r($summary);
-      //echo '</pre>';
-      //exit();
+      $data['source'] = $source;
 
       if( $this->invoice->isAction('subsystem_dc') )
       {
@@ -1733,64 +1725,6 @@ public function invoice($id)
     }
   }
 
-
-  public function old_invoice($id)
-  {
-    $this->load->model('payment', 'payment', true);
-    $this->payment->read($id);
-    if( $this->auth_user->owns($this->payment) )
-    {
-      $this->load->helper('pdf');
-      $data['financial'] = $this->payment;
-      if( $this->payment->is( payment::$_TYPES['design contest fee']) or $this->payment->is( 'idea contest fee' ) )
-      {
-        $this->project = $this->payment->source();
-        $data['project'] = $this->project;
-        $data['listing_fee'] = 0;
-        $data['adjustment'] = 0;
-        $data['commission'] = 0;
-        $data['features'] = array();
-        $data['feature_fee'] = 0;
-        $data['extension_fee'] = 0;
-        $data['prize_amount'] = 0;
-        $data['subtotal'] = 0;
-        $data['total'] = 0;
-
-        if( $this->project->start_date == $this->payment->date )
-        {
-          $data['listing_fee'] = $this->project->adminFee();
-          $data['adjustment'] = $this->project->adjustment();
-        }
-        foreach( $this->project->prizes( false, true ) as $prize )
-        {
-          if( $prize->date == $this->payment->date )
-          {
-            $data['commission'] += $prize->amount * project::$_TOURNEY_PERCENT;
-            $data['prize_amount'] += $prize->amount;
-          }
-        }
-        $data['features'] = $this->project->features('paid', $this->payment->date);
-        foreach( $data['features'] as $feature )
-          $data['feature_fee'] += $feature['price'];
-        if( $this->project->extended == $this->payment->date )
-          $data['extension_fee'] = project::$_EXTENSION_FEE;
-        $data['subtotal'] = $data['listing_fee'] + $data['commission'] + $data['feature_fee'] + $data['extension_fee'] + $data['adjustment'];
-        $data['total'] = $data['subtotal'] + ( $data['subtotal'] * $this->project->taxRate() ) +$data['prize_amount'] - $data['commission'];
-        $html = $this->load->view('users/designtourney-invoice', $data, true);
-      }
-      elseif( $this->payment->is( payment::$_TYPES['assignment']) or $this->payment->is( payment::$_TYPES['freelance final payment']) )
-        $html = $this->load->view('users/freelance-invoice', $data, true);
-      elseif( $this->payment->is( 'freelance posting fee') )
-        $html = $this->load->view('users/job-invoice', $data, true);
-      pdf_create($html, 'invoice-'.$this->payment->id, true);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Sorry, you do not have access to this invoice.');
-      redirect('financials');
-    }
-  }
-
   public function financials()
   {
     if( $this->auth_user->loggedIn() )
@@ -1816,7 +1750,6 @@ public function invoice($id)
       }
       unset($method);
       $data['withdrawal_methods'] = prepare_for_dropdown($withdrawal_methods, 'name', 'type');
-      //$data['financials'] = $this->auth_user->financials($start_date, $end_date);
       $data['financials'] = Invoice::userInvoices($this->auth_user->id, $start_date . ' 00:00:00', $end_date . ' 23:59:59');
       $data['start_date'] = $start_date;
       $data['filter_tab'] = 'activities';
@@ -2103,7 +2036,57 @@ public function invoice($id)
     }
   }
 
+  /**
+   * 
+   * @return [type]
+   */
   public function withdrawMoney()
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->load->model('withdrawal', 'withdrawal', true);
+      $this->withdrawal->populate($this->input);
+
+      // Check to see if there are enough credits to withdraw
+      if( $this->auth_user->withdrawable() >= $this->input->post('amount') )
+      {
+        $this->load->library('operation');
+        $this->withdrawal->amount = $this->withdrawal->amount - $this->withdrawal->method()->fee();
+        $this->withdrawal->user_id = $this->auth_user->id;
+        $this->withdrawal->date = date('Y-m-d H:i:s');
+        $this->withdrawal->status = withdrawal::$_STATUS['Requested'];
+        $this->withdrawal->save();
+
+        $result = $this->operation->requestWithdrawal( $this->withdrawal );
+
+        if( $result['status'] == true )
+        {
+          $this->load->model('notification', 'notification', true);
+          $this->notification->withdrawRequested($this->withdrawal);
+          $this->session->set_usermsg(2, 'Your withdrawal request has been successfully submitted.');
+          redirect('financials');
+        }
+        else
+        {
+          // @TODO :: Copy
+          $this->session->set_usermsg(4, 'Oops! Error withdrawing.');
+          redirect('financials');
+        }
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'Sorry, you cannot request a withdrawal amount that is more than your balance.');
+        redirect('financials');
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before requesting a withdrawal.');
+      redirect('users/login');
+    }
+  }
+
+  public function old_withdrawMoney()
   {
     if( $this->auth_user->loggedIn() )
     {

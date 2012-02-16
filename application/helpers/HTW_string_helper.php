@@ -117,6 +117,13 @@
       return is_null($var) or (is_string($var) and strtoupper($var) == '(NULL)');
   }
 
+  /**
+   * Invoice Description based on the subsystem
+   * 
+   * @param  [type] $financial [description]
+   * @param  [type] $source    [description]
+   * @return [type]
+   */
   function financial_description( $financial, $source )
   {
     // Payment initiated by the employer

@@ -17,20 +17,20 @@
       <strong>Date: </strong><?= format( $financial->created ) ?><br />
       <strong>Invoice #: </strong><?= $financial->id ?><br />
       <strong>GST / HST #: </strong>82814 8668 RT0001 <br />
-      <strong>Payment type: </strong><?= financial_description($financial, $project) ?>
+      <strong>Payment type: </strong><?= financial_description($financial, $source) ?>
     </td>
   </tr>
   <tr>
     <td width="150" style="padding-top:20px;">
       <strong>Bill to: </strong><br />
-      <?= $project->owner()->_html->first_name.' '.$project->owner()->_html->last_name ?> ( <?= $project->owner()->_html->user_name ?> )<br />
-      <?= $project->owner()->_html->company_name ?>
+      <?= $source->owner()->_html->first_name.' '.$source->owner()->_html->last_name ?> ( <?= $source->owner()->_html->user_name ?> )<br />
+      <?= $source->owner()->_html->company_name ?>
     </td>
     <td width="150">&nbsp;</td>
   </tr>
   <tr>
     <td width="150" style="padding-top:20px;">
-      <strong><?= $project->_html->title ?></strong><br />
+      <strong><?= $source->_html->title ?></strong><br />
       <?= $financial->note ?>
     </td>
   </tr>
@@ -112,7 +112,7 @@ table.invoice-list td.c5
   </tr>
   <tr>
     <td class="content">1</td>
-    <td class="content" colspan="3">Payment to post job "<?= $project->_html->title ?>"</td>
+    <td class="content" colspan="3">Payment to post job "<?= $source->_html->title ?>"</td>
     <td class="content"><?= money( abs( $financial->amt_total - $financial->amt_tax) ) ?></td>
   </tr>
   <tr><td class="vspacer" colspan="5">&nbsp;</td></tr>
@@ -128,7 +128,7 @@ table.invoice-list td.c5
   </tr>
   <tr>
     <td class="" colspan="2">&nbsp;</td>
-    <td class="content" colspan="2">Tax (<?= number_format( $project->taxRate() * 100, 2 ) ?>%)</td>
+    <td class="content" colspan="2">Tax (<?= number_format( $source->taxRate() * 100, 2 ) ?>%)</td>
     <td class="content"><?= money( $financial->amt_tax ) ?></td>
   </tr>
   <tr>

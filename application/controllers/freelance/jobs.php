@@ -597,9 +597,12 @@ class Jobs extends CI_Controller {
 
       $payment_confidence = false;
 
+      $date = date('Y-m-d H:i:s');
+
       if( !$this->job->published() )
       {
         // Post the new job
+    
         $result = $this->operation->postNewJob($this->job, $payment_info);
         $payment_confidence = $result['confidence'];
 

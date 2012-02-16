@@ -22,8 +22,8 @@
   <tr>
     <td width="150" style="padding-top:20px;">
       <strong>Bill to: </strong><br />
-      <?= $project->owner()->_html->first_name.' '.$project->owner()->_html->last_name ?> ( <?= $project->owner()->_html->user_name ?> )<br />
-      <?= $project->owner()->_html->company_name ?><br />
+      <?= $source->owner()->_html->first_name.' '.$source->owner()->_html->last_name ?> ( <?= $source->owner()->_html->user_name ?> )<br />
+      <?= $source->owner()->_html->company_name ?><br />
     </td>
     <td width="150">&nbsp;</td>
   </tr>
@@ -112,7 +112,7 @@ table.invoice-list td.c5
         <tr>
             <td class="content">1</td>
             <td class="content" colspan="2"><?= $transaction->note ?></td>
-            <td class="content"><?= number_format( $project->taxRate() * 100, 2 ) ?>%</td>
+            <td class="content"><?= number_format( $source->taxRate() * 100, 2 ) ?>%</td>
             <td class="content"><?= money( $transaction->amount) ?></td>
         </tr>
       <? else : ?>

@@ -112,6 +112,7 @@ class Invoice extends BaseModel
     'fr_e_escrow'           => 0x02200001,  // employer initiated escrow funding
     'fr_e_payment'          => 0x02200002,  // employer initiated payment
     'fr_final_payment'      => 0x02240002,  // final payment
+    'fr_final_released'     => 0x02280002,
     'fr_posting_payment'    => 0x02200004,
 
     // Design contest constants

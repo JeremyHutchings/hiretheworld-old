@@ -921,7 +921,7 @@ class Assignments extends CI_Controller
     }
 
     // release final payment in invoice
-    $invoice->action |= Invoice::$_ACTION['flag_final_released'];
+    $invoice->action = Invoice::$_ACTION['fr_final_released'];
     $invoice->save();
   }
 

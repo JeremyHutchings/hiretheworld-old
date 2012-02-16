@@ -551,7 +551,7 @@ class Operation
         {
           if( $invoice->exists() )
           {
-            $invoice->status |= Ledger::$_STATUS['completed'];
+            $invoice->status = Ledger::$_STATUS['completed'];
             $invoice->save();
           }
 
@@ -564,7 +564,7 @@ class Operation
     // Update the invoice
     if( $invoice->exists() )
     {
-      $invoice->status |= Ledger::$_STATUS['completed'];
+      $invoice->status = Ledger::$_STATUS['completed'];
       $invoice->save();
     }
     return array('status' => true,'confidence' => true);
@@ -593,7 +593,7 @@ class Operation
     $invoice->user_id = $withdrawal->user_id;
     $invoice->note = 'Withdrawing money to "'.$withdrawal->method()->credentials().'"';
     $invoice->action = Invoice::$_ACTION['subsystem_withdrawal'] | invoice::$_ACTION['rel_system'];
-    $invoice->amt_total = $total;
+    $invoice->amt_total = $total + $fee;
     $invoice->amt_htw = $fee;
     if( !empty( $withdrawal->date ) )
       $invoice->created = $withdrawal->date;
