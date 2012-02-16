@@ -267,33 +267,21 @@ function confirmDelete() {
  *
  */
 function resendEmailConfirmation() {
-  emailValidator = $('#confirm-email-form').validate({
-    rules: {
-      email_address: {
-        remote: $('#base_url').val() + 'validate/unique/email_address/?email_address=' + $('input[name="email_address"]').val()
-      }
-    },
-    messages: {
-      email_address: {
-        remote: 'That email address already exists.'
-      }
+  var params = {
+    email_address: $('input[name="email_address"]').val()
+  };
+  var url = $('#base_url').val() + 'validate/unique/email_address/';
+  $.get(url, params, function(data){
+    if(data == 'true'){
+      var url = $('#base_url').val() + 'users/updateEmail';
+      $.post(url, params, function(data) {
+        $.fallr('hide');
+      });
+    } else {
+      var errorMessage = $('<div>This email address is in use</div>');
+      feedbackPlacement(errorMessage, $('input[name="email_address"]'));
     }
   });
-  if( emailValidator.form() ) {
-    var url = $('#base_url').val() + 'validate/unique/email_address/?email_address=' + $('input[name="email_address"]').val();
-    $.get(url, function(data){
-      if(data == 'true'){
-        var url = $('#base_url').val() + 'users/updateEmail';
-        $('form#confirm-email-form').ajaxSubmit({
-          url: url,
-          dataType : 'text',
-          success: function(data) {
-            $.fallr('hide');
-          }
-        });
-      }
-    });
-  }
 }
 
 /**
@@ -332,6 +320,7 @@ $(function() {
   closeWindow();
 
   $('a#confirm-email').live('click', function(ev) {
+    ev.preventDefault();
     confirmEmail();
   });
 
