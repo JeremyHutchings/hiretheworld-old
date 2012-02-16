@@ -836,4 +836,41 @@ class Operation
     return self::rawFRAmountParts($assignment, $raw_amount);
   }
 
+  /**
+   * transfer funds to freelancer and pay fees and taxes at the same
+   * time
+   *
+   * Assume that there is enough in the escrow account to cover the
+   * transfer.
+   *
+   * $amount is the raw amount (before taxes and fees are calculated)
+   */
+  public static function transferFREscrowFunds($assignment, $amount, $note = null, $invoice_id = null, $parent_id = null)
+  {
+    // get ids
+    $employer_id = $assignment->job()->owner_id;
+    $freelancer_id = $assignment->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    // get amounts breakdown
+    $amounts = Operation::rawFRAmountParts($assignment, $amount);
+
+    // htw amount and taxes are paid first
+    Ledger::transferProject(null, $amounts->htw, $employer_id, $project_id, Ledger::$_TYPE['fees'], null, $note . ' (htw fee)', $invoice_id, $parent_id, true, false);
+    Ledger::transfer($amounts->htw, null, $project_id, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, 'htw fee for assignment ' . $project_id, $invoice_id, $parent_id);
+    Ledger::transfer($amounts->htw, null, null, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, 'htw fee withdrawal for assignment ' . $project_id, $invoice_id, $parent_id);
+
+    if (Ledger::gt($amounts->tax, 0))
+    {
+      Ledger::transferProject(null, $amounts->tax, $employer_id, $project_id, Ledger::$_TYPE['taxes'], null, $note . ' (tax)', $invoice_id, $parent_id, true, false);
+      Ledger::transfer($amounts->tax, null, $project_id, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, 'tax for assignment ' . $project_id, $invoice_id, $parent_id);
+      Ledger::transfer($amounts->tax, null, null, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, 'tax withdrawal for assignment ' . $project_id, $invoice_id, $parent_id);
+    }
+
+    // escrow amount paid last so that credits and discounts are
+    // used first
+    Ledger::transferProject($freelancer_id, $amounts->freelancer, $employer_id, $project_id, null, null, $note, $invoice_id, $parent_id, true, false);
+  }
+
+
 }
