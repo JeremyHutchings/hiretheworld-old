@@ -2098,9 +2098,9 @@ class Projects extends CI_Controller {
       $data['target'] = $target;
       $data['view'] = 'emails/newsletter';
 
-      $data['user']->email_address = 'jordon.phillips@hiretheworld.com';
-      $data['subject'] = 'Newsletter';
-      sendEmail($data);
+      // $data['user']->email_address = 'jordon.phillips@hiretheworld.com';
+      // $data['subject'] = 'Newsletter';
+      // sendEmail($data);
 
       $this->load->view('emails/email', $data);
     }

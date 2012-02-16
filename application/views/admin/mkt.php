@@ -2,43 +2,64 @@
   <div class="span-24 prepend-top">
     <p>These contests haven't been reviewed for their suitability for use in marketing yet. Go through them and choose yes or no for each one and choose a niche that the contest falls into.</p>
 
+    <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
     <table>
       <thead>
         <tr>
-          <th class="first span-1">Checked?</th>
+          <th class="first span-1">Top Entries</th>
           <th class="span-5">Contest</th>
-          <th class="span-2"><a href="#" class="sort" id="status">Status</a></th>
-          <th class="span-1">Prize</th>
-          <th class="span-1">Entries</th>
-          <th class="span-1"><a href="#" class="sort" id="start_date">Start Date</a></th>
-          <th class="span-1"><a href="#" class="sort" id="end_date">End Date</a></th>
           <th class="span-4">Owner</th>
-          <th class="span-2">Actions</th>
+          <th class="span-2">Niche</th>
+          <th class="span-2">Flag for Marketing?</th>
         </tr>
       </thead>
       <tbody>
       <? foreach( $projects as $project ): $project = $projectObject->load($project) ?>
         <tr>
           <td class="first">
-            <?= $project->_html->mkt_material_checked ?>
+            <div class="span-10">
+              <? $entries = $projectObject->getUniqueEntries(); ?>
+              <? if(count($entries)<4): ?>
+                <? $filter = array() ?>
+                <? foreach ($entries as $value): ?>
+                  <? array_push($filter, $value->id) ?>
+                <? endforeach ?>
+                <? $entries = array_merge($entries, $project->getMoreEntries($filter, 4-count($entries))) ?>
+              <? endif ?>
+              <? foreach ($entries as $key => $value): ?>
+              <? $entry = $entryObject->load($value);
+                  if($value->is_winner)
+                  {
+                    $place='winner';
+                    $winner = $value->user_name;
+                  }
+                  else
+                    $place='runner-up';
+              ?>
+              <? $container = $this->config->item('container_bucket'); ?>
+              <? $image = get_link($container, $projectObject->thumbsBucket().'/'.$entry->name()); ?>
+              <div id="thumbnail" class="thumb">
+                <a class="image_preview" href="<?= site_url('designtourney/project').url_title($projectObject->name).'/'.$projectObject->id ?>">
+                  <img src="<?= $image ?>" alt="#<?= $key ?>"/>
+                  <div class="<?= $place ?>">
+                    <? if($place=='winner'): ?>
+                      <img src="<?= site_url('mkt/images/how-it-works').'ribbon-winner.png' ?>" alt=""/>
+                    <? else: ?>
+                      <img src="<?= site_url('mkt/images/how-it-works').'runner-up.png' ?>" alt=""/>
+                    <? endif ?>
+                  </div>
+                </a>
+                <div class="image-tip hidden">
+                  <img src="<?= $image ?>" alt="#<?= $entry->number ?>" />
+                </div>
+              </div>
+              <? endforeach ?>
+            </div>
           </td>
           <td>
-            <a href="<?= site_url('designtourney/projects/viewEntries/'.$project->id) ?>" title="View Contest"><?= $project->_html->name ?></a><br />
-            Type: <?= $project->projectType()->_html->name ?>, id: <?= $project->_html->id ?>
+            <a href="<?= site_url('designtourney/project').url_title($projectObject->name).'/'.$projectObject->id ?>" title="View Contest"><?= $project->_html->name ?></a> ID: <?= $project->_html->id ?><br />
+            Type: <?= $project->projectType()->_html->name ?><br />Prize: <?= money($project->combinedPrizeAmounts()) ?><br />Entries: <?= $project->numberOfEntries() ?>
           </td>
-          <td>
-            <? if( $project->deleted ): ?>
-            <strong class="red">deleted</strong>
-            <? else: ?>
-            <?= $project->status() ?>
-            <? endif ?>
-          </td>
-          <td><?= money($project->combinedPrizeAmounts()) ?></td>
-          <td>
-            <a href="<?= site_url('designtourney/projects/viewEntries/'.$project->id) ?>" title="View Entries"><?= $project->numberOfEntries() ?></a>
-          </td>
-          <td><? if( $project->start_date ) echo format($project->start_date, 'm/d/y g:ia'); ?></td>
-          <td><? if( $project->end_date() ) echo format($project->end_date(), 'm/d/y g:ia'); ?></td>
           <td>
             <a href="<?= site_url('admin/loginAs/'.$project->owner_id.'/') ?>" target="_blank" title="Login as User">
               <?= $project->owner()->_html->user_name ?>
@@ -48,25 +69,17 @@
             <?= $project->owner()->address()->phone_number ?><br />
           </td>
           <td>
-            <? if( $project->deleted ): ?>
-              <a href="<?= site_url('/designtourney/projects/adminRestore/'.$project->id) ?>">[Restore]</a>
-            <? else: ?>
-              <? if( $project->status('Draft') ): ?>
-                <a href="<?= site_url('designtourney/projects/publish/'.$project->id.'/manual') ?>">[Start]</a><br/>
-              <? elseif ($project->status('Moderation')): ?>
-                <a href="<?= site_url('designtourney/projects/adminApprove/'.$project->id) ?>">[Approve]</a>
-              <? elseif ($project->status('Wrap Up')): ?>
-                <a href="<?= site_url('designtourney/projects/adminComplete/'.$project->id) ?>" title="set the contest status to Complete">[Complete]</a>
-              <? elseif ($project->status('Complete')): ?>
-                <a href="<?= site_url('designtourney/projects/adminWrapUp/'.$project->id) ?>" title="set the contest status to Wrap Up">[Wrap Up]</a>
-              <? endif ?>
-              <a href="<?= site_url('designtourney/projects/adminDelete/'.$project->id) ?>" class="delete">[Delete]</a>
-            <? endif ?>
+            <?= form_dropdown('niches',$niches, $projectObject->projectType()->id-1) ?>
+          </td>
+          <td>
+            <input type="hidden" id="contest-id" value="<?= $project->id ?>"/>
+            <a href="<?= site_url('admin/updateMktMaterial/add').$project->id ?>">Yes</a><br/>
+            <a href="<?= site_url('admin/updateMktMaterial/remove').$project->id ?>">No</a>
            </td>
         </tr>
       <? endforeach ?>
       </tbody>
     </table>
-
+    <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
   </div>
 </div>

@@ -1397,6 +1397,23 @@ class Admin extends CI_Controller {
     }
   }
 
+  function updateMktMaterial($function = 'remove',$contestId)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      if($function == 'add')
+        $this->db->query('INSERT INTO `mkt_metadata_contest`(contest_id) VALUES('.$contestId.')');
+      $this->db->query('UPDATE dt_projects SET mkt_material_checked = 1 WHERE dt_projects.id ='.$contestId);
+
+      redirect('admin/mkt');
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+
   /**
    * mkt
    *
@@ -1404,20 +1421,41 @@ class Admin extends CI_Controller {
    * assign to niches, etc...
    *
    */
-  function mkt()
+  function mkt($page=1)
   {
     if( $this->auth_user->isAdministrator() )
     {
+      $this->output->enable_profiler(TRUE);
       $this->load->model('project', 'project', true);
+      $this->load->model('entry', 'entry', true);
+      $this->load->helper('s3_auth');
+      $this->load->library('pagination');
+
+      $projPerPage = 10;
 
       // Get the list
       $filter['mkt_material_checked'] = 0;
       $filter['status'] = 4;
       $filter['deleted'] = 0;
-      $data['projects'] = $this->project->get($filter);
-      $data['projectObject'] = $this->project;
+      $projects = $this->project->get($filter, null, $projPerPage, ($page-1)*$projPerPage);
 
-      $data['assets'] = get_assets('admin/jobs');
+      $config['per_page'] = 1;
+      $config['uri_segment'] = 3;
+      $config['total_rows'] = ceil($this->project->count($filter)/$projPerPage);
+      $config['base_url'] = site_url('admin/mkt');
+      $this->pagination->initialize($config);
+
+      $data['projects'] = $projects;
+      $data['projectObject'] = $this->project;
+      $data['entryObject'] = $this->entry;
+
+      $data['niches'] = array();
+      $niches = $this->db->query('SELECT niche_name FROM mkt_metadata_niches')->result();
+      foreach ($niches as $value) {
+        array_push($data['niches'], $value->niche_name);
+      }
+
+      $data['assets'] = get_assets('admin/mkt');
       $data['view'] = 'admin/wrapper';
       $data['view_page'] = 'admin/mkt';
       $data['page'] = 'mkt';

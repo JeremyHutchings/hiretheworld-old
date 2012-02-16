@@ -38,7 +38,8 @@
 #sub-tabs {
   width: 1000px;
 }
-#tabs.buttons.compact li a {
-  font-size: 100%!important;
-  padding: 0.1em 0.6em!important;
+
+#tabs.buttons {
+  margin-left: 5px !important;
+  margin-right: 0 !important;
 }
