@@ -9,10 +9,6 @@
  */
 class Applications extends CI_Controller
 {
-  // minimum amount to fund immediately from payment method without
-  // queuing to pending (may be set to 0)
-  static $_MIN_IMMEDIATE_AMOUNT = 10;
-
   function __construct()
   {
     parent::__construct();
@@ -773,7 +769,7 @@ class Applications extends CI_Controller
           $amount = $this->application->terms()->upfront_payment;
           $amounts = Operation::rawFRAmountParts($assignment, $amount);
 
-          if (Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT) && (Ledger::fundUser_toAmt($amounts->total, $this->job->owner()->id) === false))
+          if (Ledger::ge($amount, Operation::$_MIN_IMMEDIATE_AMOUNT) && (Ledger::fundUser_toAmt($amounts->total, $this->job->owner()->id) === false))
           {
             // not enough funds means we shouldn't proceed with creating
             // the assignment record

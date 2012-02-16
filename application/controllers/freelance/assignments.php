@@ -9,10 +9,6 @@
  */
 class Assignments extends CI_Controller
 {
-  // minimum amount to fund immediately from payment method without
-  // queuing to pending (may be set to 0)
-  static $_MIN_IMMEDIATE_AMOUNT = 10;
-
   function __construct()
   {
     parent::__construct();
@@ -807,7 +803,7 @@ class Assignments extends CI_Controller
 
       return true;
     }
-    elseif (Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT))
+    elseif (Ledger::ge($amount, Operation::$_MIN_IMMEDIATE_AMOUNT))
     {
       // direct funding failed, so attempt to charge payment method if
       // $amount > min_immediate
@@ -889,7 +885,7 @@ class Assignments extends CI_Controller
       Operation::transferFREscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id);
       Ledger::withdrawProject($amounts->freelancer, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
     }
-    elseif (Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT))
+    elseif (Ledger::ge($amount, Operation::$_MIN_IMMEDIATE_AMOUNT))
     {
       // direct funding failed, so attempt to charge payment method if
       // $amount > min_immediate
@@ -1004,7 +1000,7 @@ class Assignments extends CI_Controller
       Ledger::withdrawProject($pending_escrow->freelancer, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
     }
 
-    if (($escrow_ok === false) && Ledger::ge($pending_escrow->raw, self::$_MIN_IMMEDIATE_AMOUNT))
+    if (($escrow_ok === false) && Ledger::ge($pending_escrow->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
     {
       // payment failed - not handled well here
       $invoice->setStatus(Ledger::$_STATUS['cancelled']);
@@ -1111,7 +1107,7 @@ class Assignments extends CI_Controller
           $this->invoice->save();
 
           $escrow_ok = $this->handlePayment($this->assignment, $this->invoice, $amount, $note);
-          if (($escrow_ok === false) && Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT))
+          if (($escrow_ok === false) && Ledger::ge($amount, Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
             // payment failed
             $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
@@ -1194,7 +1190,7 @@ class Assignments extends CI_Controller
 
           $amounts = Operation::rawFRAmountParts($this->assignment, $amount);
           $escrow_ok = $this->addEscrowFunds($this->assignment, $amounts->raw, $note, $this->invoice->id, null, false);
-          if (($escrow_ok === false) && Ledger::ge($amounts->raw, self::$_MIN_IMMEDIATE_AMOUNT))
+          if (($escrow_ok === false) && Ledger::ge($amounts->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
             // escrow funding failed
             $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
@@ -1515,7 +1511,7 @@ class Assignments extends CI_Controller
         $amounts = Operation::totalFRAmountParts($this->assignment, $amount);
         $escrow_ok = $this->addEscrowFunds($this->assignment, $amounts->raw, $note, $invoice_id, $parent_id, false);
 
-        if (($escrow_ok === false) && Ledger::ge($amounts->raw, self::$_MIN_IMMEDIATE_AMOUNT))
+        if (($escrow_ok === false) && Ledger::ge($amounts->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
         {
           // escrow funding failed; leave pending
           $this->session->set_usermsg(4, 'Escrow funding failed');
@@ -1586,7 +1582,7 @@ class Assignments extends CI_Controller
           $amounts = Operation::totalFRAmountParts($this->assignment, $amount);
 
           $escrow_ok = $this->handlePayment($this->assignment, $this->invoice, $amounts->raw, $note, $parent_id);
-          if (($escrow_ok === false) && Ledger::ge($amounts->raw, self::$_MIN_IMMEDIATE_AMOUNT))
+          if (($escrow_ok === false) && Ledger::ge($amounts->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
             // payment failed; leave pending
             $this->session->set_usermsg(4, 'Payment failed');

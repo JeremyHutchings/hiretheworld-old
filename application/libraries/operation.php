@@ -11,6 +11,10 @@
 
 class Operation
 {
+  // minimum amount to fund immediately from payment method without
+  // queuing to pending (may be set to 0)
+  public static $_MIN_IMMEDIATE_AMOUNT = 10;
+
   /**
    * Constructor
    *
