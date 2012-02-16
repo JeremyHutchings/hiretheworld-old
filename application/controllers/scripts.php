@@ -17,19 +17,27 @@ class Scripts extends CI_Controller {
   }
 
   /**
-   * Adds the new notification columns for all the users
-   *   -New Question Posted
-   *   -Comment Reply
-   *   -New Clarification posted by the job owner
+   * Adds all missing new notification columns for all the users
    */
   public function updateNotifications()
   {
     $users = $this->db->get('users')->result();
+    $all_settings = array(1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38);
     foreach($users as $user)
     {
-      $this->db->insert('users_settings', array( 'user_id'=>$user->id, 'event_id'=>'32', 'wants_email'=>'1', 'wants_sharing'=>'0' ));
-      $this->db->insert('users_settings', array( 'user_id'=>$user->id, 'event_id'=>'33', 'wants_email'=>'1', 'wants_sharing'=>'0' ));
-      $this->db->insert('users_settings', array( 'user_id'=>$user->id, 'event_id'=>'34', 'wants_email'=>'1', 'wants_sharing'=>'0' ));
+      $this->db->select('event_id');
+      $this->db->where('user_id = '.$user->id);
+      $users_settings = $this->db->get('users_settings')->result();
+      $settings = array();
+      foreach($users_settings as $setting)
+      {
+        $settings[] = $setting->event_id;
+      }
+      $settings = array_diff($all_settings, $settings);
+      foreach($settings as $setting)
+      {
+        $this->db->insert('users_settings', array( 'user_id'=>$user->id, 'event_id'=>$setting, 'wants_email'=>'1', 'wants_sharing'=>'0' ));
+      }
     }
   }
 
@@ -75,7 +83,7 @@ class Scripts extends CI_Controller {
     {
       $this->user->load( $user );
       if( ledger::userBalance($this->user->id) != 0 )
-        echo '<a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->user_name.'</a> : '. ledger::userBalance($this->user->id).'<br />'; 
+        echo '<a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->user_name.'</a> : '. ledger::userBalance($this->user->id).'<br />';
     }
   }
 
@@ -87,7 +95,7 @@ class Scripts extends CI_Controller {
     {
       $this->user->load( $user );
       if( $this->user->balance() != 0 )
-        echo '<a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->user_name.'</a> : '. $this->user->balance().'<br />'; 
+        echo '<a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->user_name.'</a> : '. $this->user->balance().'<br />';
     }
   }
 
@@ -102,7 +110,7 @@ class Scripts extends CI_Controller {
     $this->load->model('projectwinner', 'winner');
     $this->load->library('operation');
     $contests = $this->project->db->where('start_date IS NOT NULL', null)->get('dt_projects')->result();
-    $p_index = 0; 
+    $p_index = 0;
     $w_index = 0;
     $wp_index = 0;
     foreach( $contests as $contest )
@@ -117,7 +125,7 @@ class Scripts extends CI_Controller {
         if( $payment_method->num_rows > 0 )
           $this->payment_method->load($payment_method->row());
         else
-          $this->payment_method->makeExternal($this->project->owner()); 
+          $this->payment_method->makeExternal($this->project->owner());
 
         $payment_method = $this->payment_method;
       }
@@ -127,7 +135,7 @@ class Scripts extends CI_Controller {
         echo 'Project id '.$this->project->id.' Was not Recorded. <br />';
       foreach( $this->project->winners() as $winner )
       {
-        $this->winner->load($winner); 
+        $this->winner->load($winner);
         if( $this->operation->payDCWinner( $this->winner ) )
           $w_index++;
         else
@@ -145,7 +153,7 @@ class Scripts extends CI_Controller {
   }
 
   /*
-  * Read all the job postings and make records in the 
+  * Read all the job postings and make records in the
   * ledger table
   */
   function j2l()
@@ -157,7 +165,7 @@ class Scripts extends CI_Controller {
     foreach( $jobs as $job )
     {
       $this->job->load( $job );
-      $this->job->initialize( $this->job->budget_type_id ); 
+      $this->job->initialize( $this->job->budget_type_id );
       $payment_method = $this->job->owner()->primaryPaymentMethod();
       if( !$payment_method->exists() )
       {
@@ -166,7 +174,7 @@ class Scripts extends CI_Controller {
         if( $payment_method->num_rows > 0 )
           $this->payment_method->load($payment_method->row());
         else
-          $this->payment_method->makeExternal($this->job->owner()); 
+          $this->payment_method->makeExternal($this->job->owner());
 
         $payment_method = $this->payment_method;
       }
@@ -200,7 +208,7 @@ class Scripts extends CI_Controller {
         if( $payment_method->num_rows > 0 )
           $this->payment_method->load($payment_method->row());
         else
-          $this->payment_method->makeExternal($this->assignment->job()->owner()); 
+          $this->payment_method->makeExternal($this->assignment->job()->owner());
 
         $payment_method = $this->payment_method;
       }
@@ -249,7 +257,7 @@ class Scripts extends CI_Controller {
 
   /*
   * Transfer all withdrawals to the ledger model
-  * 
+  *
   */
   function w2l()
   {
@@ -287,15 +295,15 @@ class Scripts extends CI_Controller {
     $this->load->model('securityquestion', 'sq');
     $users = $this->user->db->order_by('id')->get('users')->result();
     $i = 0;
-    foreach ($users as $user) 
+    foreach ($users as $user)
     {
       $i++;
       $this->user->load( $user );
-      
-      if( 
-          !$this->user->securityQuestion()->exists() and 
-          ( count( $this->user->withdrawalMethods() ) > 0 or 
-            count( $this->user->paymentMethods() ) > 0 
+
+      if(
+          !$this->user->securityQuestion()->exists() and
+          ( count( $this->user->withdrawalMethods() ) > 0 or
+            count( $this->user->paymentMethods() ) > 0
           )
         )
       {

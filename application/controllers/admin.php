@@ -1794,7 +1794,6 @@ class Admin extends CI_Controller {
       if($post == 'email' && !empty($id))
       {
         $data['email_address'] = $this->input->post('email_address');
-        $this->load->model('simulationfunctions', 'SimulationFunctions', true);
 
     // The id's here belong to the notification model's
     // and are the event ids
@@ -2564,7 +2563,7 @@ class Admin extends CI_Controller {
       }
 
       // Show the list of events and preload the form for event 1
-      $data['notifications'] = $this->notification->getNotifications();
+      $data['notifications'] = notification::$_NOTIFICATIONS;
 
       $data['view'] = 'admin/wrapper';
       $data['view_page'] = 'admin/simulation';

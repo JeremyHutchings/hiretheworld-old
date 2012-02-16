@@ -138,11 +138,12 @@ class Notification extends BaseModel
       ),
       '9' => array(
         'label'        => 'Job Ended',
-        'group'         => '2',
+        'group'        => '2',
         'user'         => 'p',
         'default'      => true,
         'display'      => true,
-        'tip'          => 'The employer has ended the Job you were working on.'
+        'tip'          => 'The employer has ended the Job you were working on.',
+        'email_forced' => 'true'
 
       ),
       '10' => array(
@@ -282,10 +283,10 @@ class Notification extends BaseModel
     // It's forced so the system will always check for subscription days even if the settings page sets event #26 to false
       '26' => array(
         'email_forced'  => true,
-        'label'         => 'New jobs and contests'
+        'label'         => 'New jobs and contests',
       //   'group'         => '8',
       //   'user'          => 'c',
-      //   'default'       => true,
+         'default'       => true
       //   'display'       => true,
       ),
       '28' => array(
@@ -310,7 +311,8 @@ class Notification extends BaseModel
       ),
       // This one is for all VC notifications. We're forcing all VC related notifications for now
       '31' => array(
-        'email_forced'  => true
+        'email_forced'  => true,
+        'default'      => true
     ),
       '32' => array(
         'label'         => 'New Job Question',
@@ -339,15 +341,18 @@ class Notification extends BaseModel
       ),
       '35' => array(
         'label' => 'Password Notifications',
-        'email_forced'  => true
+        'email_forced'  => true,
+        'default'      => true
       ),
       '36' => array(
-        'label'        => 'New Job Posted',
+        'label'        => 'Job Started',
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
+        'display'      => true,
         'shareable'    => 'I posted a job',
-        'email_forced' => true
+        'email_forced' => true,
+        'tip'          => 'A contractor accepts your job offer.'
       ),
       '37' => array(
         'label'        => 'New Entries',
@@ -358,12 +363,12 @@ class Notification extends BaseModel
         'tip'          => 'Receive an email with the number of new entries for your contest'
       ),
       '38' => array(
-        'label'        => 'New Job Posted',
+        'label'        => 'Job Ended',
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
-        'shareable'    => 'I posted a job',
-        'email_forced' => true
+        'display'      => true,
+        'tip'          => 'You have ended one of your jobs.'
       )
 
     );
@@ -719,11 +724,6 @@ class Notification extends BaseModel
   {
     parent::__construct();
     $this->_table = 'notifications';
-  }
-
-  function getNotifications()
-  {
-    return self::$_NOTIFICATIONS;
   }
 
   /**

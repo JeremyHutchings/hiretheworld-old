@@ -34,6 +34,9 @@
     elseif( $bcc )
       $ci->email->bcc( $bcc );
 
+    if( array_key_exists('email_address', $data) )
+      $ci->email->to = $data['email_address'];
+    else
     $ci->email->to($data['user']->email_address);
 
     if( array_key_exists('reply_to', $data) )

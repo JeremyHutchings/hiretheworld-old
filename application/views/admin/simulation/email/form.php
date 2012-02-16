@@ -1,5 +1,5 @@
 <?
-  $notifications = $this->notification->getNotifications();
+  $notifications = notification::$_NOTIFICATIONS;
   $notification = $notifications[$id];
   $view = $this->load->view('admin/simulation/email/'.$id, '', true);
 
