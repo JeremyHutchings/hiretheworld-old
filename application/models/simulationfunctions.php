@@ -1,4 +1,6 @@
 <?
+// Used as a dummy object for the admin simulation function
+// Currently includes all functions used by the email views
 class SimulationFunctions extends BaseModel
 {
   function name()
