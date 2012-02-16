@@ -550,7 +550,7 @@ class Operation
             $invoice->status |= Ledger::$_STATUS['completed'];
             $invoice->save();
           }
-          
+
           $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $fund_transaction_ids);
           return array('status' => true,'confidence' => $confidence);
         }
@@ -683,7 +683,7 @@ class Operation
 
     // Now charge the project account the entire amount payable
     if
-    ( 
+    (
       !$payment_transaction_ids = ledger::fundProject($amount + $tax, $owner_id, $global_project_id, null, 'Credit transfer for "'.$title, $invoice->id, null, true, $payment_info)
       or
       !$transfer_transaction_ids = Ledger::transferProject($assignment->provider_id, $amount - $commission, $owner_id, $global_project_id, Ledger::$_TYPE['default'], null, 'Credit transfer for "'.$title, null, null, true, false)
@@ -728,6 +728,31 @@ class Operation
     $transaction_ids += ledger::transfer( $amount, null, null, $type, null, null, null, ledger::$_TYPE['default'], null, null, $note, $invoice_id );
 
     return $transaction_ids;
+  }
+
+  /**
+   * Returns a break down for a provided invoice
+   * Can set a type to get breakdowns for a single type
+   *
+   * @param  [type]  $invoice [description]
+   * @param  boolean $type    [description]
+   * @return [type]
+   */
+  public static function invoiceBreakdown($invoice, $type = false)
+  {
+    $transactions = ledger::x_listTransactions($invoice->user_id, $invoice->project_id, null, $invoice->project_id, $type, $type, Ledger::$_STATUS['completed'], null, false, false, $invoice->id, false, null);
+
+    // Get the discounts
+    if($type == false)
+    {
+      $discounts = ledger::x_listTransactions($invoice->user_id, $invoice->project_id, $invoice->user_id, $invoice->project_id, 0, 0, Ledger::$_STATUS['completed'], null, 4, 1, $invoice->id, false, null);
+    }
+    else
+    {
+      $discounts = array();
+    }
+
+    return array('transactions'=> $transactions, 'discounts'=>$discounts);
   }
 
   /**
@@ -798,30 +823,4 @@ class Operation
     return self::rawFRAmountParts($assignment, $raw_amount);
   }
 
-
-  /**
-   * Returns a break down for a provided invoice
-   * Can set a type to get breakdowns for a single type
-   * 
-   * 
-   * @param  [type]  $invoice [description]
-   * @param  boolean $type    [description]
-   * @return [type]
-   */
-  public static function invoiceBreakdown($invoice, $type = false)
-  {
-    $transactions =  ledger::x_listTransactions($invoice->user_id, $invoice->project_id,  null, $invoice->project_id, $type, $type, Ledger::$_STATUS['completed'], null, false, false, $invoice->id, false, null);
-
-    // Get the discounts
-    if($type == false)
-    {
-      $discounts = ledger::x_listTransactions($invoice->user_id, $invoice->project_id,  $invoice->user_id, $invoice->project_id, 0, 0, Ledger::$_STATUS['completed'], null, 4, 1, $invoice->id, false, null);
-    }
-    else
-    {
-      $discounts = array();
-    }
-
-    return array('transactions'=> $transactions, 'discounts'=>$discounts);
-  }
 }
