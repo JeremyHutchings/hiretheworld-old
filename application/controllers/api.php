@@ -63,7 +63,14 @@ Email='.$this->auth_user->email_address;
    */
   public function call($action)
   {
-    $ret = $this->doAction($action);
+    $action = strtolower($action);
+
+    // Special case: a dummy function
+    if( $action == 'ping' ) 
+      $ret = new response(array('success' => true));
+    else
+      $ret = $this->doAction($action);
+
     $this->load->view('api/response-json', array('data' => $ret->toJSON()));
   }
 
