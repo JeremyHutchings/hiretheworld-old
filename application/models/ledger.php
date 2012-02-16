@@ -1561,7 +1561,8 @@ class Ledger extends BaseModel
    * fund user to amount
    *
    * Works like fundUser except that amount is the target amount to be
-   * put into the user's account.
+   * put into the user's account.  i.e. make sure that that the user's
+   * account has at least $amount in it.
    *
    * Unlike fundUser, this function may return an empty array (if the
    * existing balance is already greater or equal to the target amount).

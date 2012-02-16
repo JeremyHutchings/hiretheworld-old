@@ -511,7 +511,7 @@ class Jobs extends CI_Controller {
         //$balance_credit = $this->auth_user->balance(null, true, true);
         $this->load->model_only('ledger');
         $balance_credit = Ledger::userBalance($this->auth_user->id);
-        
+
         if ( $balance_credit <= 0 )
           $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
       }
@@ -574,7 +574,7 @@ class Jobs extends CI_Controller {
       $this->load->library('operation');
 
       $paymentReceived = false;
-      
+
       $editing = $this->job->published();
 
       // If there exists a payment_method_id in the post,
@@ -605,7 +605,7 @@ class Jobs extends CI_Controller {
 
         if( $result['status'] == true )
         {
-          $this->job->publish_date = $date;
+          $this->job->publish_date = date('Y-m-d H:i:s');
           $this->job->status = job::$_STATUS['pending'];
           $this->job->save();
 
@@ -699,7 +699,7 @@ class Jobs extends CI_Controller {
       //$balance_credit = $this->auth_user->balance(null, true, true);
       $this->load->model_only('ledger');
       $balance_credit = Ledger::userBalance($this->auth_user->id);
-      
+
       // Only calculate the job amount
       // if the job has not been published yet
       if( !$this->job->published() )
