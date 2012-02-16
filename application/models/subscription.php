@@ -255,11 +255,11 @@ class Subscription extends BaseModel
 
   /**
    * Update the processed time for a specific user_id and message type
-   * 
+   *
    * This function is used when the user activates email notifications
-   * 
-   * @param int $user_id      
-   * @param int $message_type 
+   *
+   * @param int $user_id
+   * @param int $message_type
    */
   public static function setProcessedAll($user_id, $message_type)
   {
@@ -267,7 +267,7 @@ class Subscription extends BaseModel
     $obj = new self();
     $table = $obj->_table;
 
-    $ci->db->set(array('processed'=> date('Y-m-d H:i:s')) )->where(array('user_id'=> $user_id, 'message_type'=> $message_type))->update($table);  
+    $ci->db->set(array('processed'=> date('Y-m-d H:i:s')) )->where(array('user_id'=> $user_id, 'message_type'=> $message_type))->update($table);
   }
 
   /**
@@ -666,10 +666,10 @@ class Subscription extends BaseModel
 
   /**
    * Remove a specific subscription
-   * @param  int $user_id     
+   * @param  int $user_id
    * @param  string $object_type
-   * @param  string $message_type 
-   * @param  string $object_key 
+   * @param  string $message_type
+   * @param  string $object_key
    * @return bool
    */
   public static function removeSubscription($user_id, $objectClass, $message_type, $object_key)

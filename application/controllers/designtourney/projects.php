@@ -132,13 +132,13 @@ class Projects extends CI_Controller {
       $this->project->project_type_id = $this->input->post('project_type_id');
       $this->project->initializeProject( $this->project->project_type_id );
       $this->project->budget_type_id = $this->project->budgetType('standard')->id;
-      $this->project->status = project::$_STATUS['Draft'];
       $this->project->length = $this->project->budgetType('standard')->max_length;
       $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1, 5) ];
       $this->project->save();
       $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) );
       $budgetType = $this->project->budgetType();
       $this->project->saveFeatures( null, $budgetType['features'] );
+      $this->project->changeStatus(project::$_STATUS['Draft']);
 
       $contest_cookie_name = 'htw_design_contest';
       $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
@@ -375,8 +375,7 @@ class Projects extends CI_Controller {
       // track of it.  Decrease the length by the time that we're going
       // to add back on if we immediately undo moderation with approve.
       $this->project->length -= diff('now', $this->project->start_date)->days + 1;
-      $this->project->status = project::$_STATUS['Moderation'];
-      $this->project->save();
+      $this->project->changeStatus(project::$_STATUS['Moderation']);
 
       // succeed the 'open' message on moderation
       $logId = $this->project->logClassMessage(Project::$_STATUS['Moderation'])->id;
@@ -447,8 +446,7 @@ class Projects extends CI_Controller {
     if ($this->auth_user->isAdministrator())
     {
       $this->project->read($id);
-      $this->project->status = project::$_STATUS['Wrap Up'];
-      $this->project->save();
+      $this->project->changeStatus(project::$_STATUS['Wrap Up']);
       $this->session->set_usermsg(2, 'The contest status was changed to "Wrap Up"');
     }
     else
@@ -659,8 +657,7 @@ class Projects extends CI_Controller {
       {
         if( $this->project->ended() and $this->project->status('Open') )
         {
-          $this->project->status = project::$_STATUS['Wrap Up'];
-          $this->project->save();
+          $this->project->changeStatus(project::$_STATUS['Wrap Up']);
         }
 
         //If a redirect from closed has been requested, do that instead
@@ -1120,8 +1117,7 @@ class Projects extends CI_Controller {
             {
               $status = $this->project->status;
               $this->project->start_date = date('Y-m-d H:i:s');
-              $this->project->status = project::$_STATUS['Open'];
-              $this->project->save();
+              $this->project->changeStatus(project::$_STATUS['Open']);
               $this->project->saveFeatures(null, null, $date);
               $this->project->savePrizes(null, $date);
               $this->payment->note = 'Payment to start Design Contest "'.$this->project->name.'"';
@@ -1137,8 +1133,7 @@ class Projects extends CI_Controller {
               if (!$paymentConfident)
               {
                 $this->project->start_date = null;
-                $this->project->status = project::$_STATUS['Moderation'];
-                $this->project->save();
+                $this->project->changeStatus(project::$_STATUS['Moderation']);
 
                 $contactUrl = site_url('users/settings');
                 $this->session->set_usermsg(3, "Thanks for hosting your contest with us at HiretheWorld! Your contest, \"{$this->project->_html->name}\", is currently being held for payment verification. We may contact you at the <a href=\"$contactUrl\">phone number you supplied with your contact information</a> to confirm your payment.  Please make sure that the phone number is correct.");

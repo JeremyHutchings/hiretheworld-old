@@ -211,8 +211,6 @@ class Settings extends CI_Controller {
     }
 
     $notifications = $this->input->post('notifications');
-    print_r($notifications);
-    exit();
 
     if( $this->input->post('notification_days') )
     {
@@ -242,7 +240,7 @@ class Settings extends CI_Controller {
         Subscription::setProcessedAll($this->auth_user->id, SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']));
       }
     }
-   
+
 
     $this->auth_user->updateSetting($notifications, 'wants_email');
 

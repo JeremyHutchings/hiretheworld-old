@@ -233,6 +233,8 @@ class Entries extends CI_Controller {
       $this->entry->rating = 0;
       $this->entry->disclaimer = $disclaimer;
       $this->entry->save();
+      $this->load->model('notification', 'notification', true);
+      $this->notification->newEntries($this->entry->project());
 
       $this->auth_user->watch($this->project);
 
@@ -415,8 +417,7 @@ class Entries extends CI_Controller {
       $this->project->read( $this->entry->project_id );
       if( !$this->project->status('Wrap Up') )
       {
-        $this->project->status = project::$_STATUS['Wrap Up'];
-        $this->project->save();
+        $this->project->changeStatus(project::$_STATUS['Wrap Up']);
       }
       $this->entry->setWinner($this->input->post('prize_rank'));
       $this->project->updateEntriesRanks();

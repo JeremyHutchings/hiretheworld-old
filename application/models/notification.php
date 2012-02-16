@@ -349,6 +349,14 @@ class Notification extends BaseModel
         'shareable'    => 'I posted a job',
         'email_forced' => true
       ),
+      '37' => array(
+        'label'        => 'New Entries',
+        'group'         => '5',
+        'user'         => 'c',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'Receive an email with the number of new entries for your contest'
+      )
 
     );
   /** @var static array Notification events description */
@@ -1967,6 +1975,13 @@ class Notification extends BaseModel
     $data['subject'] = 'Funds released for ' . $assignment->application()->provider_title;
     $data['user'] = $assignment->provider();
     $this->event('67', 'freelance', $data);
+  }
+
+  public function newEntries($project)
+  {
+    $project->logClassMessage(Project::$_LOG_TYPES['new_entries']);
+    if($project->numberOfEntries == 0)
+      $project->logClassMessage(Project::$_LOG_TYPES['first_entry']);
   }
 
   private function postSharing($parent, $data)
