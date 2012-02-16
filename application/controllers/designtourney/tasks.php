@@ -267,6 +267,7 @@ class Tasks extends CI_Controller {
 
         $data['recipients'] = $this->HTW_User->email_address;
         $data['pending'] = true;
+        $data['user'] = $this->HTW_User;
         $data['contest'] = $this->project;
         $data['subject'] = 'First Entry for "' . $this->project->_html->name . '"';
 

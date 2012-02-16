@@ -1217,6 +1217,31 @@ class Project extends BaseProject
       return $this->length;
   }
 
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
+  {
+    $ci = & get_instance();
+    $obj = $ci->load->model_temp('systemlog');
+    $table = $obj->_table;
+
+    $objType = SystemLog::getObjectType(get_class($this));
+
+    $conditions['successor'] = null;
+    $conditions['object_type'] = $objType;
+    $conditions['message_type'] = $messageType;
+    if(!is_null($options))
+    {
+      $filters = $this->prepareFilters( $options );
+      $conditions += $filters['filter'];
+    }
+    if (!is_null($lastProcessed))
+    {
+      $conditions['modified >='] = $lastProcessed;
+    }
+
+    $ci = &get_instance();
+    return $ci->db->where($conditions)->get($table)->result();
+  }
+
   /**
    * Returns 'true' if the project is published (if there is a start date).
    *
@@ -2741,13 +2766,15 @@ class Project extends BaseProject
     $this->save();
     if($status == project::$_STATUS['Open'])
     {
-      $this->Subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', Comment::$_LOG_TYPES['new_entries']), $this->id, 1, true);
-      $this->Subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', Comment::$_LOG_TYPES['first_entry']), $this->id, 1, true);
+      $this->load->model('Subscription');
+      $this->Subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id, 1, true);
+      $this->Subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id, 1, true);
     }
     else if($status == project::$_STATUS['Wrap Up'])
     {
-      $this->Subscription->removeAll('Project', SystemLog::getMessageOffset('Project', Comment::$_LOG_TYPES['new_entries']), $this->id);
-      $this->Subscription->removeAll('Project', SystemLog::getMessageOffset('Project', Comment::$_LOG_TYPES['first_entry']), $this->id);
+      $this->load->model('Subscription');
+      $this->Subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id);
+      $this->Subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id);
     }
   }
 

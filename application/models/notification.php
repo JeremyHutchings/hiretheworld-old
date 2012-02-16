@@ -1980,7 +1980,7 @@ class Notification extends BaseModel
   public function newEntries($project)
   {
     $project->logClassMessage(Project::$_LOG_TYPES['new_entries']);
-    if($project->numberOfEntries == 0)
+    if($project->numberOfEntries() == 1)
       $project->logClassMessage(Project::$_LOG_TYPES['first_entry']);
   }
 
