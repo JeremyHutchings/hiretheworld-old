@@ -2519,6 +2519,7 @@ class Admin extends CI_Controller {
 
           $data['user'] = $this->user;
           $data['assignment'] = $this->assignment;
+          $data['amount'] = $this->input->post('amount');
           $data['subject'] = 'Funds released for '.$this->assignment->provider_title;
         }
         elseif($id == '66')
@@ -2545,6 +2546,7 @@ class Admin extends CI_Controller {
 
           $data['user'] = $this->user;
           $data['assignment'] = $this->assignment;
+          $data['amount'] = $this->input->post('amount');
           $data['subject'] = 'Funds released for '.$this->assignment->provider_title;
         }
         else
