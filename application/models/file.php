@@ -584,11 +584,7 @@ class File extends BaseModel
 
       // Add a 301 redirect for the temporary path to the 'routes' table
       $this->load->model('routes');
-      $this->routes->auto = 123;
-      $this->routes->mode = 301;
-      $this->routes->uri = trim(self::$_TEMP_PATH.$this->hashed_name, '/');
-      $this->routes->uri_length = strlen($this->routes->uri);
-      $this->routes->target = 's3:auth:' . $link_parts->container . ':' . $link_parts->resource;
+      $this->routes->init_s3_auth(self::$_TEMP_PATH.$this->hashed_name, $link_parts->container, $link_parts->resource);
       $this->routes->save();
 
       unlink($this->temp_path);
