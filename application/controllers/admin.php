@@ -1858,7 +1858,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('card', 'job');
+          $this->load->model('simulationfunctions','card');
           $this->card->type = $this->input->post('ctype');
           $this->card->identifier = $this->input->post('identifier');
           $this->card->inprogress = $this->input->post('inprogress');
@@ -1872,7 +1872,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('card', 'job');
+          $this->load->model('simulationfunctions','card');
           $this->card->identifier = $this->input->post('identifier');
 
           $data['user'] = $this->user;
@@ -1884,7 +1884,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('card', 'job');
+          $this->load->model('simulationfunctions', 'card');
           $this->card->type = $this->input->post('ctype');
           $this->card->identifier = $this->input->post('identifier');
           $this->card->inprogress = $this->input->post('inprogress');
@@ -1940,7 +1940,7 @@ class Admin extends CI_Controller {
           $this->user->first_name = $this->input->post('fname');
           $this->user->owns = $this->input->post('owns');
 
-          $this->load->model('assignment', 'job');
+          $this->load->model('simulationfunctions','assignment');
           $this->assignment->owner_name = $this->input->post('oname');
           $this->assignment->job_title = $this->input->post('title');
           $this->assignment->id = $this->input->post('aid');
@@ -1955,7 +1955,7 @@ class Admin extends CI_Controller {
           $this->user->first_name = $this->input->post('fname');
           $this->user->owns = $this->input->post('owns');
 
-          $this->load->model('assignment', 'job');
+          $this->load->model('simulationfunctions', 'assignment');
           $this->assignment->provider_title = $this->input->post('provider_title');
           $this->assignment->client_name = $this->input->post('client_name');
           $this->assignment->id = $this->input->post('aid');
@@ -1994,7 +1994,7 @@ class Admin extends CI_Controller {
           $this->user->first_name = $this->input->post('fname');
           $this->user->owns = $this->input->post('owns');
 
-          $this->load->model('assignment', 'job');
+          $this->load->model('simulationfunctions','assignment');
           $this->assignment->provider_name = $this->input->post('pname');
           $this->assignment->provider_title = $this->input->post('title');
           $this->assignment->id = $this->input->post('aid');
@@ -2047,7 +2047,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('assignment', 'job');
+          $this->load->model('simulationfunctions','assignment');
           $this->assignment->job_title = $this->input->post('title');
 
           $this->load->model('simulationfunctions', 'comment');
@@ -2087,7 +2087,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('card', 'job');
+          $this->load->model('simulationfunctions','card');
           $this->card->type = $this->input->post('ctype');
           $this->card->identifier = $this->input->post('identifier');
 
@@ -2261,7 +2261,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('card', 'job');
+          $this->load->model('simulationfunctions','card');
           $this->card->type = $this->input->post('ctype');
           $this->card->identifier = $this->input->post('identifier');
 
@@ -2474,7 +2474,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('assignment', 'job');
+          $this->load->model('simulationfunctions','assignment');
           $this->assignment->provider_title = $this->input->post('title');
           $this->assignment->id = $this->input->post('jid');
 
@@ -2487,7 +2487,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('assignment', 'job');
+          $this->load->model('simulationfunctions','assignment');
           $this->assignment->provider_title = $this->input->post('title');
           $this->assignment->id = $this->input->post('jid');
 
@@ -2500,7 +2500,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('assignment', 'job');
+          $this->load->model('simulationfunctions','assignment');
           $this->assignment->provider_title = $this->input->post('title');
           $this->assignment->id = $this->input->post('jid');
 
@@ -2513,7 +2513,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('assignment', 'job');
+          $this->load->model('simulationfunctions','assignment');
           $this->assignment->provider_title = $this->input->post('title');
           $this->assignment->id = $this->input->post('jid');
 
@@ -2526,7 +2526,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('assignment', 'job');
+          $this->load->model('simulationfunctions','assignment');
           $this->assignment->provider_title = $this->input->post('title');
           $this->assignment->id = $this->input->post('jid');
 
@@ -2539,7 +2539,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('assignment', 'job');
+          $this->load->model('simulationfunctions','assignment');
           $this->assignment->provider_title = $this->input->post('title');
           $this->assignment->id = $this->input->post('jid');
 
