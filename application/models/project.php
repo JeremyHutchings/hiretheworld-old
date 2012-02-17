@@ -707,7 +707,7 @@ class Project extends BaseProject
 
   public function newsletterJobs( $limit=4 )
   {
-    return $this->db->select('mkt_metadata_job.user_name, fr_jobs.*')
+    return $this->db->select('mkt_metadata_job.user_name, mkt_metadata_job.total_earned, fr_jobs.*')
       ->join('mkt_metadata_job', 'fr_jobs.id=mkt_metadata_job.job_id')
       ->order_by('fr_jobs.publish_date')
       ->limit($limit)

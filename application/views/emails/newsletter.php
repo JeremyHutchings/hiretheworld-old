@@ -83,7 +83,7 @@
       </table>
       </td></tr>
       <tr><td align="right" style="padding-top:20px; padding-bottom:20px">
-        <a href='http://www.hiretheworld.com/designtourney/projects/new'><img src="http://www.hiretheworld.com/application/images/design-contest-static.png" style="border:none" alt="Start a Design Contest"/></a>
+        <a href='http://www.hiretheworld.com/designtourney/projects/new'><img src="http://www.hiretheworld.com/application/images/browse-contests-static.png" style="border:none" alt="Start a Design Contest"/></a>
       </td></tr>
       <tr>
         <td bgcolor="#dfdfdf" height="30" style="font-size:18px; font-weight:bold; font-family: Arial, sans-serif">Recent Projects</td>
@@ -114,11 +114,7 @@
               <? endif ?>
               <?='<img src="'.$pic.'" alt="" width="50" height="50" style="border: 0; vertical-align:middle"/>' ?>
               <?=$freelancer->user_name.' made ' ?>
-              <? if($jobObject->type() == 'Fixed Budget'): ?>
-                <?='$'.$jobObject->budget ?>
-              <? else: ?>
-                <?= $jobObject->budget() ?>
-              <? endif ?>
+              <?='$'.$job->total_earned ?>
               <?=' doing '.$jobObject->subcategory()->name.': '.$jobObject->title ?>
             <? else: ?>
               <?= "In ".$jobObject->subcategory()->name.": " ?>
@@ -135,6 +131,6 @@
           <? $rowColor = 1-$rowColor ?>
       <? endforeach ?>
       <tr><td align="right" style="padding-top:20px; padding-bottom:20px">
-        <a href="http://www.hiretheworld.com/freelance/jobs/create"><img src="http://www.hiretheworld.com/application/images/post-project-static.png"style="border:none" alt="Post a Project"/></a>
+        <a href="http://www.hiretheworld.com/freelance/jobs/create"><img src="http://www.hiretheworld.com/application/images/browse-jobs-static.png"style="border:none" alt="Post a Project"/></a>
       </td></tr>
 </table>

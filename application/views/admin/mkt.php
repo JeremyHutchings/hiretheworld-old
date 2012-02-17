@@ -1,85 +1,15 @@
-<div id="report" class="container">
-  <div class="span-24 prepend-top">
-    <p>These contests haven't been reviewed for their suitability for use in marketing yet. Go through them and choose yes or no for each one and choose a niche that the contest falls into.</p>
-
-    <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
-    <table>
-      <thead>
-        <tr>
-          <th class="first span-1">Top Entries</th>
-          <th class="span-5">Contest</th>
-          <th class="span-4">Owner</th>
-          <th class="span-2">Niche</th>
-          <th class="span-2">Flag for Marketing?</th>
-        </tr>
-      </thead>
-      <tbody>
-      <? foreach( $projects as $project ): $project = $projectObject->load($project) ?>
-        <tr>
-          <td class="first">
-            <div class="span-10">
-              <? $entries = $projectObject->getUniqueEntries(); ?>
-              <? if(count($entries)<4): ?>
-                <? $filter = array() ?>
-                <? foreach ($entries as $value): ?>
-                  <? array_push($filter, $value->id) ?>
-                <? endforeach ?>
-                <? $entries = array_merge($entries, $project->getMoreEntries($filter, 4-count($entries))) ?>
-              <? endif ?>
-              <? foreach ($entries as $key => $value): ?>
-              <? $entry = $entryObject->load($value);
-                  if($value->is_winner)
-                  {
-                    $place='winner';
-                    $winner = $value->user_name;
-                  }
-                  else
-                    $place='runner-up';
-              ?>
-              <? $container = $this->config->item('container_bucket'); ?>
-              <? $image = get_link($container, $projectObject->thumbsBucket().'/'.$entry->name()); ?>
-              <div id="thumbnail" class="thumb">
-                <a class="image_preview" href="<?= site_url('designtourney/project').url_title($projectObject->name).'/'.$projectObject->id ?>">
-                  <img src="<?= $image ?>" alt="#<?= $key ?>"/>
-                  <div class="<?= $place ?>">
-                    <? if($place=='winner'): ?>
-                      <img src="<?= site_url('mkt/images/how-it-works').'ribbon-winner.png' ?>" alt=""/>
-                    <? else: ?>
-                      <img src="<?= site_url('mkt/images/how-it-works').'runner-up.png' ?>" alt=""/>
-                    <? endif ?>
-                  </div>
-                </a>
-                <div class="image-tip hidden">
-                  <img src="<?= $image ?>" alt="#<?= $entry->number ?>" />
-                </div>
-              </div>
-              <? endforeach ?>
-            </div>
-          </td>
-          <td>
-            <a href="<?= site_url('designtourney/project').url_title($projectObject->name).'/'.$projectObject->id ?>" title="View Contest"><?= $project->_html->name ?></a> ID: <?= $project->_html->id ?><br />
-            Type: <?= $project->projectType()->_html->name ?><br />Prize: <?= money($project->combinedPrizeAmounts()) ?><br />Entries: <?= $project->numberOfEntries() ?>
-          </td>
-          <td>
-            <a href="<?= site_url('admin/loginAs/'.$project->owner_id.'/') ?>" target="_blank" title="Login as User">
-              <?= $project->owner()->_html->user_name ?>
-            </a><br />
-            <?= $project->owner()->_html->first_name.' '.$project->owner()->_html->last_name ?><br />
-            <?= $project->owner()->_html->email_address ?><br />
-            <?= $project->owner()->address()->phone_number ?><br />
-          </td>
-          <td>
-            <?= form_dropdown('niches',$niches, $projectObject->projectType()->id-1) ?>
-          </td>
-          <td>
-            <input type="hidden" id="contest-id" value="<?= $project->id ?>"/>
-            <a href="<?= site_url('admin/updateMktMaterial/add').$project->id ?>">Yes</a><br/>
-            <a href="<?= site_url('admin/updateMktMaterial/remove').$project->id ?>">No</a>
-           </td>
-        </tr>
-      <? endforeach ?>
-      </tbody>
-    </table>
-    <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
-  </div>
+<div id='buttons'>
+  <br/>
+  <a href="<?= site_url('admin/mkt/contest/1') ?>" class="action<?= isset($projects) ? ' current' : '' ?>">Contests</a>
+  <a href="<?= site_url('admin/mkt/job/1') ?>" class="action<?= isset($jobs) ? ' current' : '' ?>">Jobs</a>
+  <a href="<?= site_url('admin/mkt/users/1') ?>" class="action<?= isset($users) ? ' current' : '' ?>">Users</a>
 </div>
+
+<?
+  if(isset($projects))
+    $this->load->view('admin/mkt-contest');
+  elseif(isset($jobs))
+    $this->load->view('admin/mkt-jobs');
+  elseif(isset($users))
+    $this->load->view('admin/mkt-users');
+?>

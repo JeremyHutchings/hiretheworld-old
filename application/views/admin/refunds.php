@@ -1,4 +1,4 @@
-<div id="header-yellow">
+<div>
   <div class="container">
     <h1>Refunds</h1>
     <? $this->load->view('admin/admin-header') ?>

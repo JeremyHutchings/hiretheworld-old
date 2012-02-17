@@ -14,17 +14,19 @@ CREATE TABLE `mkt_metadata_job` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `job_id` INT NOT NULL,
   `user_name` VARCHAR(255) NOT NULL ,
+  `total_earned` INT NOT NULL,
   PRIMARY KEY (`id`),
   INDEX `idx_jobs` (`job_id` ASC) )
 COMMENT = 'Marketing metadata for jobs.';
 
-DROP TABLE IF EXISTS `mkt_metadata_freelancer`;
-CREATE TABLE  `mkt_metadata_freelancer` (
+DROP TABLE IF EXISTS `mkt_metadata_users`;
+CREATE TABLE  `mkt_metadata_users` (
   `id` INT NOT NULL AUTO_INCREMENT,
-  `freelancer_id` INT NOT NULL,
+  `user_id` INT NOT NULL,
+  `last_checked_date` DATE NULL,
   PRIMARY KEY (`id`),
-  INDEX `idx_freelancers` (`freelancer_id` ASC) )
-COMMENT = 'Marketing metadata for freelancers';
+  INDEX `idx_users` (`user_id` ASC) )
+COMMENT = 'Marketing metadata for users';
 
 
 
@@ -120,7 +122,7 @@ create or replace view `mkt_metadata_freelancer_summary` as
 INSERT INTO `mkt_metadata_types` (`id`, `type`) VALUES
 (1, 'Design Contest'),
 (2, 'Freelance Job'),
-(3, 'Freelance Contractor')
+(3, 'User')
 ;
 
 /*
@@ -155,47 +157,25 @@ ALTER TABLE `fr_jobs` ADD `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
   and decided if they are good mkt material.
 */
 ALTER TABLE `users` ADD `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
-ALTER TABLE `users` ADD `mkt_material_last_checked_date` DATE NULL;
 
 /*
   Create the list of niches for which we currently have examples
 */
 INSERT INTO `mkt_metadata_niches` (id, niche_name) VALUES
-  (1, 'Logo'),
-  (2, 'Retail'),
-  (3, 'Health'),
-  (4, 'Sports'),
-  (5, 'Business'),
-  (6, 'Photography'),
-  (7, 'Button &amp; Icon'),
-  (8, 'Industry'),
-  (9, 'Banner Ad'),
-  (10, 'Education'),
-  (11, 'Twitter Background'),
-  (12, 'Media'),
-  (13, 'Stationery'),
-  (14, 'Energy'),
-  (15, 'Book Cover'),
-  (16, 'Baby Care'),
-  (17, 'Print'),
-  (18, 'Packaging'),
-  (19, 'Vehicle'),
-  (20, 'Realtors &amp; Realty'),
-  (21, 'Music'),
-  (22, 'Niche22'),
-  (23, 'Niche23'),
-  (24, 'Niche24'),
-  (25, 'Niche25'),
-  (26, 'Niche26'),
-  (27, 'Niche27'),
-  (28, 'Niche28'),
-  (29, 'Niche29'),
-  (30, 'Niche30'),
-  (31, 'Niche31'),
-  (32, 'Niche32'),
-  (33, 'Web Page'),
-  (34, 'Clothing'),
-  (35, 'Custom')
+  (1, 'Retail'),
+  (2, 'Health'),
+  (3, 'Sports'),
+  (4, 'Business'),
+  (5, 'Photography'),
+  (6, 'Industry'),
+  (7, 'Education'),
+  (8, 'Media'),
+  (9, 'Energy'),
+  (10, 'Baby Care'),
+  (11, 'Vehicle'),
+  (12, 'Nanaimo'),
+  (13, 'Realtors &amp; Realty'),
+  (14, 'Music')
 ;
 
 /*
@@ -226,116 +206,79 @@ INSERT INTO `mkt_metadata_contest`
 ;
 
 INSERT INTO `mkt_metadata_job`
-(job_id, user_name) VALUES
-(554, "djoshalfa"),
-(518, "dwabitadrupal"),
-(286, "Les-Graphistes"),
-(252, "NagendraChamalla")
+(job_id, user_name, total_earned) VALUES
+(518, "dwabitadrupal", 600),
+(286, "Les-Graphistes", 120),
+(252, "NagendraChamalla", 500)
 ;
 
 /*
   Assign a niche to all the mkt ready contests
 */
 INSERT INTO `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_niche_id`, `mkt_metadata_type_id`) VALUES
-  -- Media
-(377, 12, 1),
-(601, 12, 1),
-(136, 12, 1),
-(48, 12, 1),
-(55, 12, 1),
-(538, 12, 1),
-(101, 12, 1),
-(77, 12, 1),
   -- Retail
-(573, 2, 1),
-  -- Health
-(433, 3, 1),
-(80, 3, 1),
-(160, 3, 1),
-(290, 3, 1),
-  -- Sports
-(539, 4, 1),
-  -- Business
-(536, 5, 1),
-(221, 5, 1),
-(184, 5, 1),
-(169, 5, 1),
-(98, 5, 1),
-(66, 5, 1),
-(51, 5, 1),
-  -- Photography
-(538, 6, 1),
-(101, 6, 1),
-(77, 6, 1),
-  -- Energy
-(530, 14, 1),
-(221, 14, 1),
-(184, 14, 1),
-(169, 14, 1),
-(98, 14, 1),
-(66, 14, 1),
-(51, 14, 1),
-  -- Industry
-(518, 8, 1),
-(406, 8, 1),
-(333, 8, 1),
-  -- Baby Care
-(429, 16, 1),
-(420, 16, 1),
-  -- Education
-(265, 10, 1),
-(249, 10, 1),
-  -- Vehicle
-(226, 19, 1),
-(138, 19, 1),
-  -- Clothing
-(195, 34, 1),
-  -- Nanaimo
-(506, 22, 1),
-(172, 22, 1),
-(98, 22, 1),
-(62, 22, 1),
--- Book Cover
-(355, 15, 1),
-(474, 15, 1),
-(1200, 15, 1),
--- Logo Design
-(434, 1, 1),
 (573, 1, 1),
-(372, 1, 1),
-(386, 1, 1),
-(104, 1, 1),
-(136, 1, 1),
-(205, 1, 1),
-(226, 1, 1),
-(434, 1, 1),
-(451, 1, 1),
-(508, 1, 1),
-(518, 1, 1),
-(539, 1, 1),
-(547, 1, 1),
--- Website Design
-(111, 33, 1),
-(325, 33, 1),
-(177, 33, 1),
--- Stationery Design
+  -- Health
+(433, 2, 1),
+(80, 2, 1),
+(160, 2, 1),
+(290, 2, 1),
+  -- Sports
+(539, 3, 1),
+  -- Business
+(536, 4, 1),
+(221, 4, 1),
+(184, 4, 1),
+(169, 4, 1),
+(98, 4, 1),
+(66, 4, 1),
+(51, 4, 1),
+  -- Photography
+(538, 5, 1),
+(101, 5, 1),
+(77, 5, 1),
+  -- Industry
+(518, 6, 1),
+(406, 6, 1),
+(333, 6, 1),
+  -- Education
+(265, 7, 1),
+(249, 7, 1),
+  -- Media
+(377, 8, 1),
+(601, 8, 1),
+(136, 8, 1),
+(48, 8, 1),
+(55, 8, 1),
+(538, 8, 1),
+(101, 8, 1),
+(77, 8, 1),
+  -- Energy
+(530, 9, 1),
+(221, 9, 1),
+(184, 9, 1),
+(169, 9, 1),
+(98, 9, 1),
+(66, 9, 1),
+(51, 9, 1),
+  -- Baby Care
+(429, 10, 1),
+(420, 10, 1),
+  -- Vehicle
+(226, 11, 1),
+(138, 11, 1),
+  -- Nanaimo
+(506, 12, 1),
+(172, 12, 1),
+(98, 12, 1),
+(62, 12, 1),
+-- Realtors &amp; Realty
+(177, 13, 1),
 (192, 13, 1),
-(385, 13, 1),
-(376, 13, 1),
-(516, 13, 1),
 (1292, 13, 1),
 (1191, 13, 1),
--- Print Design
-(947, 17, 1),
--- Packaging Design
-(583, 18, 1),
--- Realtors &amp; Realty
-(177, 20, 1),
-(192, 20, 1),
-(1292, 20, 1),
-(1191, 20, 1),
 -- Music
-(136, 21, 1)
+(136, 14, 1)
 ;
 
 /*
