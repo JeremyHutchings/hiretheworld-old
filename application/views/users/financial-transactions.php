@@ -25,32 +25,37 @@
       <th class="span-3">Credit</th>
       <th class="span-3">Debit</th>
     </tr>
-    <?
-      $total_credit = 0;
-      $total_debit = 0;
-    ?>
+    <? $invoice_ids = array(); ?>
     <? foreach( $financials as $financial ): $financial = $financialObject->load($financial); ?>
       <?
         // Skip escrow fund or escrow request invoices
-        if ( $financial->isAction('subsystem_fr') && ($financial->isAction('fr_escrow') || $financial->isAction('flag_final')) )
+        if ( 
+              ($financial->isAction('subsystem_fr') && ($financial->isAction('fr_escrow') || $financial->isAction('flag_final')))
+              or
+              ($financial->isAction('subsystem_dc') && $financial->isAction('flag_final'))
+            )
         {
           continue;
         }
 
+        $invoice_ids[] = $financial->id;
+
         $credit = 0;
         $debit = 0;
+        $credit_class = '';
+        $debit_class = '';
       
         if( $financial->secondary_user_id == $this->auth_user->id )
         {
           $credit = $financial->amt_freelancer;
-          $total_credit += $credit;
-          $debit = 0;
+          $debit = '-';
+          $debit_class = 'align-center';
         }
         else if( $financial->user_id == $this->auth_user->id  )
         {
           $debit = $financial->amt_total;
-          $total_debit += $debit;
-          $credit = 0;
+          $credit = '-';
+          $credit_class = 'align-center';
         }
 
         // Load the project if there is any attached to this invoice
@@ -101,10 +106,10 @@
             <?= $description ?>
           <? endif ?>
         </td>
-        <td>
+        <td class="<?= $credit_class ?>">
           <?= money($credit) ?>
         </td> 
-        <td>
+        <td class="<?= $debit_class ?>">
           <?= money($debit); ?>
         </td>
       </tr>
@@ -113,6 +118,7 @@
   <div class="span-18 last">
     <div class="span-8 prepend-10 last text-right">
       <h4 class="alt">Statement Period <?= format($start_date,'M j, Y') ?> to <?= format($end_date,'M j, Y') ?></h4>
+      <? $summary = ledger::summary($this->auth_user->id, null, ledger::$_TYPE['default'], array(ledger::$_STATUS['completed'], ledger::$_STATUS['external']) , null, false, $invoice_ids, false, null); ?>
       <? $prev_summary = ledger::summaryByDate($this->auth_user->id, $this->auth_user->registration_date, $start_date); ?>
       <table class="statement">
         <tr>
@@ -121,15 +127,15 @@
         </tr>
         <tr>
           <th>Credits</th>
-          <td><?= money($total_credit) ?></td>
+          <td>+ <?= money($summary->credit) ?></td>
         </tr>
         <tr>
           <th>Debits</th>
-          <td><?= money($total_debit) ?></td>
+          <td>- <?= money($summary->debit) ?></td>
         </tr>
         <tr>
           <th>Balance</th>
-          <td><?= money($total_credit - $total_debit) ?></td>
+          <td><?= money($summary->balance) ?></td>
         </tr>
       </table>
     </div>
