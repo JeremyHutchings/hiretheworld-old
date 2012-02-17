@@ -205,12 +205,20 @@ INSERT INTO `mkt_metadata_contest`
 (42)
 ;
 
+/*
+  Add some marketable jobs
+*/
 INSERT INTO `mkt_metadata_job`
 (job_id, user_name, total_earned) VALUES
 (518, "dwabitadrupal", 600),
 (286, "Les-Graphistes", 120),
 (252, "NagendraChamalla", 500)
 ;
+
+/*
+  Set flag for added jobs
+*/
+UPDATE `fr_jobs` SET `mkt_material_checked` = 1 WHERE fr_jobs.id IN (518, 286, 252);
 
 /*
   Assign a niche to all the mkt ready contests
