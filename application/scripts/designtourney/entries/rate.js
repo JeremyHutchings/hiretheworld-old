@@ -1,60 +1,57 @@
 $(function(){
-	var token = String((new Date()).getTime()).replace(/\D/gi,'');
-	if( $('input[name="enable-rating"]').length == 0 )
-		$('input.star').rating('disable');
-	$('.restore').click(function(ev) {
-		ev.preventDefault();
-		thisbucket = $(this).parentsUntil('.bucket-shape').parent();
-		if(thisbucket.hasClass('maximized'))
-		{
-			thisbucket.removeClass('maximized');
-			thisbucket.children('.bucket-box').removeClass('maximized-bucket');
-			thisbucket.children('.bucket-inside').removeClass('maximized-header').children('.icon-restore').css('background-image', "url(/application/images/projects/icon-bucket-maximize.png)");
-			thisbucket.siblings().show();
-		}
-		else
-		{
-			thisbucket.siblings('.bucket-shape').hide();
-			thisbucket.addClass('maximized');
-			thisbucket.children('.bucket-box').addClass('maximized-bucket');
-			thisbucket.children('.bucket-inside').addClass('maximized-header').children('.icon-restore').css('background-image', "url(/application/images/projects/icon-bucket-restore.png)");
-		}
-															 
-	});
+  var token = String((new Date()).getTime()).replace(/\D/gi,'');
+  if( $('input[name="enable-rating"]').length == 0 )
+    $('input.star').rating('disable');
+  $('.bd').each(function()
+  {
+    $(this).qtip({
+        content: {
+          text: $(this).children('.image-tip')
+        },
+        position: {
+          my: 'left center',
+          at: 'right center',
+          adjust: {
+            method: "flip flip"
+          },
+          viewport: $(window)
+        },
+        style: {
+          classes: 'ui-tooltip-light ui-tooltip-rounded'
+        }
+    });
+  });
+  $('.restore').click(function(ev) {
+    ev.preventDefault();
+    thisbucket = $(this).parentsUntil('.bucket-shape').parent();
+    if(thisbucket.hasClass('maximized'))
+    {
+      thisbucket.removeClass('maximized');
+      thisbucket.children('.bucket-box').removeClass('maximized-bucket');
+      thisbucket.children('.bucket-inside').removeClass('maximized-header').children('.icon-restore').css('background-image', "url(/application/images/projects/icon-bucket-maximize.png)");
+      thisbucket.siblings().show();
+    }
+    else
+    {
+      thisbucket.siblings('.bucket-shape').hide();
+      thisbucket.addClass('maximized');
+      thisbucket.children('.bucket-box').addClass('maximized-bucket');
+      thisbucket.children('.bucket-inside').addClass('maximized-header').children('.icon-restore').css('background-image', "url(/application/images/projects/icon-bucket-restore.png)");
+    }
 
-	$('.bd').each(function()
-	{
-		$(this).qtip({
-		    content: {
-		    	text: $(this).children('.image-tip')
-		    },
-		    position: {
-		      my: 'left center',
-		      at: 'right center',
-	        adjust: {
-						method: "flip flip"
-					},
-					viewport: $(window)
-		    },
-		    style: {
-		      classes: 'ui-tooltip-light ui-tooltip-rounded'
-		    }
-		});
- 	});
-
-	$('.minimize-maximize').click(function(ev) {
-		ev.preventDefault();
-		if($(this).html() == '_') { $(this).html('MAX'); } else { $(this).html('_'); } 
-		$(this).parent().parent().next().toggle();
-	});
-	$(".list").dragsort({ dragSelector: "div", dragBetween: true, dragStart: function() { processStart($(this).attr('id')); }, dragEnd: function(){ processMove($(this).attr('id'));}, placeHolderTemplate: "<li class='placeHolder entries-block-rating' style='background: #666666;'><div></div></li>" });
-	$('.forward').click(function(ev) {
-		ev.preventDefault();
-		$(".bottom-slider-box .slider-images").animate({
+  });
+  $('.minimize-maximize').click(function(ev) {
+    ev.preventDefault();
+    if($(this).html() == '_') { $(this).html('MAX'); } else { $(this).html('_'); }
+    $(this).parent().parent().next().toggle();
+  });
+  $(".list").dragsort({ dragSelector: "div", dragBetween: true, dragStart: function() { processStart($(this).attr('id')); }, dragEnd: function(){ processMove($(this).attr('id'));}, placeHolderTemplate: "<li class='placeHolder entries-block-rating' style='background: #666666;'><div></div></li>" });
+  $('.forward').click(function(ev) {
+    ev.preventDefault();
+    $(".bottom-slider-box .slider-images").animate({
         scrollLeft : '+=800'
     }, 500);
   });
-
   $('.back').click(function(ev) {
     ev.preventDefault();
     $(".bottom-slider-box .slider-images").animate({

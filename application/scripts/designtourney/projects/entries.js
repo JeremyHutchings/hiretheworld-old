@@ -52,6 +52,15 @@ $(document).ready(function() {
   {
     $.modal.close();
     $('div#entries').append(data);
+    
+    // Do we have any entries ?
+    if( $('ul.entry').length <= 0 && is_rating == 'no')
+    {
+      $('div#entries').append(
+          '<h2>Our global network of designers have their creativity caps on and will be submitting entries soon!</h2><br />'
+          + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'designtourney/projects/new/">Click here</a> to get started. <br />'
+          + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry. <br /></p>');
+    }
     $('a[href="#"]','div.bd').css('cursor','default');
     $('input.star').rating(
     {
