@@ -328,6 +328,12 @@ class Tasks extends CI_Controller {
        
     $subscriptions = Subscription::getPendingSubscriptions(null, 70, SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']));
     
+    // Nothing to process
+    if( count($subscriptions) <= 0 )
+    {
+      return;
+    }
+
     // We get the first subscription because the subscriptions are ordered by processed time
     $logEntries = $this->Subscription->load($subscriptions[0])->getLogEntries();
     $logs_array = array();
