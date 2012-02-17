@@ -92,7 +92,7 @@
         <tr>
           <td valign="middle" height = "30" bgcolor="<?=($rowColor ? "#ffffff" : "#b0e0ff") ?>" style="font-family: Arial, sans-serif">
             <a href=<?= 'http://www.hiretheworld.com/freelance/jobs/view/'.$jobObject->id ?> style="color:#0978be; text-decoration:none">
-            <? if($target=='employer'): ?>
+            <? if($target=='freelancer'): ?>
               <? $this->user->readFromUsername($job->user_name) ?>
               <? $freelancer = $this->user ?>
               <? $avatar_type = $freelancer->avatar_type ?>
