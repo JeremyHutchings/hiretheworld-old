@@ -306,12 +306,17 @@ class Entry extends BaseModel
     $CI->load->library('s3');
     $CI->category->readByName('Design');
 
-    $image = $this->s3->getObject($this->file()->hashed_name, $this->file()->type()->bucket); // Grabbing the image object from the s3 server
-    file_put_contents('./application/tmp/WinningDesign'.$this->name(), $image); // Temporarily saves $image to './application/tmp/WinningDesign'.$this->name()
+    if( $this->file()->is('confirmed') )
+      $image = $this->s3->getObject($this->file()->hashed_name, $this->file()->type()->bucket); 
+      // Grabbing the image object from the s3 server
+    else
+      $image = file_get_contents($this->file()->temp_path); 
 
-    $file_data['file_name'] = 'WinningDesign'.$this->name();
-    $file_data['orig_name'] = 'Winning Design #'.$this->name();
-    $file_data['full_path'] = './application/tmp/WinningDesign'.$this->name(); // The temporarily stored image
+    file_put_contents('./application/tmp/WinningDesign_'.$this->name(), $image); // Temporarily saves $image to './application/tmp/WinningDesign'.$this->name()
+
+    $file_data['file_name'] = 'WinningDesign_'.$this->name();
+    $file_data['orig_name'] = 'Winning Design_'.$this->name();
+    $file_data['full_path'] = './application/tmp/WinningDesign_'.$this->name(); // The temporarily stored image
     $file_data['file_path'] = './application/tmp/';
     $file_data['raw_name'] = 'WinningDesign'.$this->id;
 
