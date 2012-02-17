@@ -1015,7 +1015,7 @@ var_dump($target_user_id);
    * @param bool
    * @return bool
    */
-  public static function addEscrowFunds($assignment, $amount, $note = null, $invoice_id = null, $parent_id = null, $transfer_to_freelancer = false)
+  public static function addFREscrowFunds($assignment, $amount, $note = null, $invoice_id = null, $parent_id = null, $transfer_to_freelancer = false)
   {
     $transaction_ids = array();
 
