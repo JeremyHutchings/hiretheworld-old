@@ -30,7 +30,7 @@
           <div class="span-24 append-bottom" id="prize-<?= $winner->prize_rank ?>">
             <div class="section span-24">
               <div class="section-header">
-                  <img src=<?= $projectWinner->entry()->file()->link() ?> alt="Winning entry" />
+                  <img src=<?= $projectWinner->entry()->file()->thumb('small_thumb_bucket') ?> alt="Winning entry" />
                   <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount, true) ?></strong></h1>
                   <p>Winner: <a href="<?= site_url('profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
               </div>
