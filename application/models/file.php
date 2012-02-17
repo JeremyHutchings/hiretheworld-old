@@ -226,7 +226,7 @@ class File extends BaseModel
         'resource' => $this->type()->bucket.'/'.$name
       );
     else
-      return false
+      return false;
   }
 
   /**
