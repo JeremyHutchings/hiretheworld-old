@@ -452,6 +452,7 @@ class Entries extends CI_Controller {
   {
     $this->entry->read( $this->input->post('id') );
     $this->entry->registerVote( $this->input->post('name') );
+    $this->session->set_userdata('voted_for_' . $this->input->post('id'), '1');
   }
 
   public function delete($id)
