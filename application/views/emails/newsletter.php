@@ -35,21 +35,6 @@
               </p>
               <p><a href="#" style="color:#0978be; text-decoration:none">Learn More</a></p>
             </td></tr>
-            <tr><td colspan=2><hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:1px; margin-top:0" /></td></tr>
-            <tr>
-            <td>
-              <a href="#" style="border:none"><img src="http://www.hiretheworld.com/application/images/activate-contractor-images-2-short.png" alt="" width="280" height="170" /></a>
-            </td><td style=" font-family: Arial, sans-serif">
-              <h3>All New Messaging System</h3>
-              <p>
-                Our new applicant management interface makes it easier than ever to browse our network of talented professionals. The new layout ensures all the information you need is just a click away.
-              </p>
-              <p>
-                One of the new tools available to help you manage your applicants is the chat window, which allows you to monitor multiple conversations in one screen.
-              </p>
-              <p><a href="#" style="color:#0978be; text-decoration:none">Learn More</a></p>
-            </td>
-          </tr>
         </table>
       </td></tr>
       <tr>
@@ -83,14 +68,18 @@
       </table>
       </td></tr>
       <tr><td align="right" style="padding-top:20px; padding-bottom:20px">
-        <a href='http://www.hiretheworld.com/designtourney/projects/new'><img src="http://www.hiretheworld.com/application/images/browse-contests-static.png" style="border:none" alt="Start a Design Contest"/></a>
+        <? if($target=='freelancer'): ?>
+          <a href='http://www.hiretheworld.com/browse/Design-Contests~(ALL-DESIGN)'><img src="http://www.hiretheworld.com/application/images/browse-contests-static.png" style="border:none" alt="Browse Contests"/></a>
+        <? else: ?>
+          <a href='http://www.hiretheworld.com/designtourney/projects/new'><img src="http://www.hiretheworld.com/application/images/design-contest-static.png" style="border:none" alt="Start a Design Contest"/>
+        <? endif ?>
       </td></tr>
       <tr>
         <td bgcolor="#dfdfdf" height="30" style="font-size:18px; font-weight:bold; font-family: Arial, sans-serif">Recent Projects</td>
       </tr>
       <tr>
         <td style=" font-family: Arial, sans-serif"><p>
-        <? if($target=='employer'): ?>
+        <? if($target=='freelancer'): ?>
           Checkout who's making money on HiretheWorld:
         <? else: ?>
           Check out these recent projects posted on HiretheWorld:
@@ -131,6 +120,10 @@
           <? $rowColor = 1-$rowColor ?>
       <? endforeach ?>
       <tr><td align="right" style="padding-top:20px; padding-bottom:20px">
-        <a href="http://www.hiretheworld.com/freelance/jobs/create"><img src="http://www.hiretheworld.com/application/images/browse-jobs-static.png"style="border:none" alt="Post a Project"/></a>
+        <? if($target=='freelancer'): ?>
+          <a href="http://www.hiretheworld.com/browse/FREELANCE/"><img src="http://www.hiretheworld.com/application/images/browse-jobs-static.png"style="border:none" alt="Browse Projects"/></a>
+        <? else: ?>
+          <a href="http://www.hiretheworld.com/freelance/jobs/create"><img src="http://www.hiretheworld.com/application/images/post-project-static.png"style="border:none" alt="Post a Project"/></a>
+        <? endif ?>
       </td></tr>
 </table>

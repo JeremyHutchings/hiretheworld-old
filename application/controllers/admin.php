@@ -1470,7 +1470,6 @@ class Admin extends CI_Controller {
     {
       if($type == 'contest')
       {
-        $this->output->enable_profiler(TRUE);
         $this->load->model('project', 'project', true);
         $this->load->model('entry', 'entry', true);
         $this->load->helper('s3_auth');

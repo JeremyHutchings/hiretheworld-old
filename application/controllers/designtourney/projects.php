@@ -2072,7 +2072,7 @@ class Projects extends CI_Controller {
 
   }
 
-  public function sendNewsletter($target='employer')
+  public function sendNewsletter($target='freelancer')
   {
     if( ENVIRONMENT == 'production' )
     {
@@ -2086,7 +2086,7 @@ class Projects extends CI_Controller {
       $this->load->model('htw_user', 'user', true);
       $this->load->helper('email');
 
-      if($target=='employer')
+      if($target=='freelancer')
         $data['jobs'] = $this->project->newsletterJobs(4);
       else
         $data['jobs'] = $this->job->get(array('status' => 'open', 'private' => 0), null, 4);
