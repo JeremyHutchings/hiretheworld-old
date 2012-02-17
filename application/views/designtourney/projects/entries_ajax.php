@@ -153,7 +153,7 @@
               <ul class="list-items">
                 <li class="num-div <?= $project->winnersSelected() ? 'closed-contests-num-div' : '' ?>">
                   <? $container = $this->config->item('container_bucket') ?>
-                  <? $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png') : $entry->file()->thumb() ?>
+                  <? $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static/withdrawn.png') : $entry->file()->thumb() ?>
                   <? $href = ((!$isAdmin) && ($entry->deleted || $entry->withdrawn)) ? '#' : site_url('designtourney/entries/view/'.$entry->id) ?>
                   <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" <title="<?= $entry->description ?>">
                   <meta itemprop="description" content="<?= $entry->description ?>" />
