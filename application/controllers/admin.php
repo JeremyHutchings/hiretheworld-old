@@ -2560,6 +2560,7 @@ class Admin extends CI_Controller {
         sendEmail($data);
         // Take them back to the simulation page
         redirect('admin/simulation');
+        exit();
       }
 
       // Show the list of events and preload the form for event 1
