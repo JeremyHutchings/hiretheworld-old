@@ -81,7 +81,7 @@
         <? if (!$this->auth_user->isModerator() && $this->auth_user->owns($comment) && $anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation']): ?>
           <? $label = 'in-moderation-label' ?>
           <? $highlight = 'in-moderation-highlight' ?>
-          <? $label_text = 'THIS COMMENT IS AWAITING ADMIN APPROVAL AND IS SHOWN ONLY TO YOU' ?>
+          <? $label_text = 'THIS COMMENT IS BEING REVIEWED. IT WILL BE POSTED SHORTLY IF IT MEETS OUR QUALITY STANDARDS.' ?>
         <? endif ?>
         
         <? if($anonymous != Comment::$_ANONYMOUS_COMMENT_STATUS['approved'] || $this->auth_user->isModerator()) : ?>
