@@ -3,7 +3,7 @@
     <div class="span-18 last ribbon-img blue">
       <span class="ribbon-img-left"></span>
       <h1>You are creating a: <?=_htmltransform( $project_type->name ) ?> Design Contest <?= $project_type->name == 'Web Page' ? "(Uncoded)" : ""; ?></h1>
-      <p>Not what what you want? <a href="<?= site_url('designtourney/projects/new/?step=1', true) ?>" id="go-back">Go back and choose a different design contest.</a></p>
+      <p>Not what you want? <a href="<?= site_url('designtourney/projects/new/?step=1', true) ?>" id="go-back">Go back and choose a different design contest.</a></p>
       <span class="ribbon-img-right"></span>
     </div>
     <? if( $project_type->name == 'Custom' ) $project_type->name = 'Custom design'; ?>
