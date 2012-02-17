@@ -11,7 +11,7 @@
 
 #discussion-board textarea.chat {
   height: 150px;
-  max-width: 885px;
+  max-width: 920px;
   max-height: 250px;
   padding-bottom: 0;
   padding-right: 10px;
@@ -22,6 +22,11 @@
 #discussion-board .padding-dropDown
 {
   padding-bottom: 5px;
+}
+
+#discussion-board .submit-btn
+{
+	float: right;
 }
 
 #discussion-board .padding-dropDown select {
@@ -67,6 +72,10 @@
 
 #discussion-board .comment.reply {
 	margin: 0 0 0 80px;
+}
+#discussion-board .comment.reply .box
+{
+	max-width: 785px;
 }
 
 /* Speech bubble arrow */
@@ -254,7 +263,7 @@
 	border: 1px solid #CECECE;
 	margin: 0 0 1.5em 1em;
 	padding: 0.3em 1.5em 1.5em 1.5em;
-
+	max-width: 865px;
 	-webkit-border-radius: 5px;
 	   -moz-border-radius: 5px;
 	        border-radius: 5px;

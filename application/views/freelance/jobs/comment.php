@@ -20,18 +20,18 @@
   ?>
   <? if (isset($reply) && $reply == true) {
       $comment_span = 'span-22';
-      $box_span = 'span-19';
-      $header_span =  'span-17';
-      $reply_box_span = 'span-18';
+      $box_span = 'span-20';
+      $header_span =  'span-18';
+      $reply_box_span = 'span-19';
       $parent_anonymous = isset($parent->anonymous) ? $parent->anonymous : '';
       $parent = $job_parentObject->read($comment->parent_id);
     }
     else
     {
       $comment_span = 'span-24';
-      $box_span = 'span-21';
-      $header_span =  'span-19';
-      $reply_box_span = 'span-20';
+      $box_span = 'span-22';
+      $header_span =  'span-20';
+      $reply_box_span = 'span-21';
     }
   ?>
 
@@ -81,7 +81,7 @@
         <? if (!$this->auth_user->isModerator() && $this->auth_user->owns($comment) && $anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation']): ?>
           <? $label = 'in-moderation-label' ?>
           <? $highlight = 'in-moderation-highlight' ?>
-          <? $label_text = 'THIS COMMENT IS AWAITING ADMIN APPROVAL AND AS SHOWN ONLY TO YOU' ?>
+          <? $label_text = 'THIS COMMENT IS AWAITING ADMIN APPROVAL AND IS SHOWN ONLY TO YOU' ?>
         <? endif ?>
         
         <? if($anonymous != Comment::$_ANONYMOUS_COMMENT_STATUS['approved'] || $this->auth_user->isModerator()) : ?>
