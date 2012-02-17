@@ -437,14 +437,21 @@
         case 301 :
         case 302 :
         {
-          // force a trailing slash onto all target urls
-          $target = preg_replace('/([^\/])$/', '$1/', $target);
+          // if $target does not start with http:// or https://:
+          if (!preg_match('/^https?:\/\//', $target))
+          {
+            // force a trailing slash onto all target urls
+            $target = preg_replace('/([^\/])$/', '$1/', $target);
+
+            // prepend with '/' to start at the server root
+            $target = '/' . $target;
+          }
 
           // run in QSA mode
           $target = (empty($request_qs)) ? $target : "$target?$request_qs";
 
           pre_ci_run_db_routing_helper_update_stats($link, $row->id);
-          header("Location: /$target", true, $row->mode);
+          header("Location: $target", true, $row->mode);
           exit;
         }; break;
         case 403 :
@@ -539,7 +546,6 @@
         if (function_exists($function))
         {
           $target = $function($mode, pre_ci_run_db_routing_helper_regex_create_key($key), $target, $request_uri);
-          $target = (is_string($target)) ? preg_replace('/([^\/])$/', '$1/', $target) : $target;
         }
 
       }
