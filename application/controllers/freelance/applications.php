@@ -844,7 +844,7 @@ class Applications extends CI_Controller
 
         }
 
-        if ($hire_ok)
+        if( $hire_ok )
         {
           $this->application->acceptJobOffer();
 
