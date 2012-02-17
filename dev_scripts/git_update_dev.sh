@@ -40,5 +40,6 @@ REMOTE_CMD="cd $REMOTE_BASEPATH; $REMOTE_CMD_APP cd mkt; $REMOTE_CMD_MKT cd ..; 
 
 $SSHCMD $REMOTE_CMD
 $SSHCMD "$REMOTE_BASEPATH/dev_scripts/update_config_version.pl"
+$SSHCMD "rm -f $REMOTE_BASEPATH/assets_cache/*.css; rm -f $REMOTE_BASEPATH/assets_cache/*.js";
 $SSHCMD "cd $REMOTE_BASEPATH; echo '-- SQL scripts available to run:'; ls dev_scripts/sql/*.sql;"
 
