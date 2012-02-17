@@ -761,7 +761,7 @@ class Applications extends CI_Controller
             $this->invoice->save();
 
             $amounts = Operation::rawFRAmountParts($assignment, $amount);
-            $escrow_ok = Operation::addEscrowFunds($assignment, $amount, $note, $this->invoice->id);
+            $escrow_ok = Operation::addFREscrowFunds($assignment, $amount, $note, $this->invoice->id);
 
             // update invoice to reflect escrow status
             $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
