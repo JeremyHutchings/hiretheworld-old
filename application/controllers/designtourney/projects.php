@@ -544,7 +544,6 @@ class Projects extends CI_Controller {
   {
     $order = $this->input->get('order');
     $data['canViewRatings'] = false;
-    $data['order'] = $this->input->get('order');
 
     $this->history->exclude();
     $this->load->model('entry', 'entry', true);
@@ -582,6 +581,13 @@ class Projects extends CI_Controller {
     }
     else
     {
+      // Force the ordering to be marketing order if the contest winner is selected and
+      // the user viewing is not the owner or a winner.
+      if( $this->project->winnersSelected() and !$this->auth_user->owns($this->project) and !$this->auth_user->wins($this->project) )
+      {
+        $order = 'mkt';
+      }
+
       if($this->auth_user->canViewRatings($this->project) || $this->session->userdata('canVote'.$this->project->id))
       {
         $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, null, $order);
@@ -599,7 +605,8 @@ class Projects extends CI_Controller {
     $data['entryObject'] = $this->entry;
     $data['project'] = $this->project;
     $data['page_number'] = $page_number;
-    
+    $data['order'] = $order;
+
     $this->load->view('projects/entries_ajax', $data);
   }
 
