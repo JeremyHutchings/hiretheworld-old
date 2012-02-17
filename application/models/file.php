@@ -27,7 +27,7 @@ class File extends BaseModel
   static $_UPLOAD_PATH = './application/tmp/';
   static $_TEMP_PATH = '/application/tmp/';
 
-  // File owner objects. 
+  // File owner objects.
   // @TODO clarify VT-Contest and Idea-Contest files
   static $_TYPES = array(
     array(
@@ -174,9 +174,9 @@ class File extends BaseModel
 
   /**
    * checks if the file has a specific status
-   * 
+   *
    * @param  {mixed} $status : a status to check against
-   * 
+   *
    * @return {boolean}
    */
   public function is($status)
@@ -191,7 +191,7 @@ class File extends BaseModel
   /**
    * generates proper link to the file based on it's current status.
    * For confirmed files it will be a link to S3 bucket, for others a link to HTW temp folder
-   * 
+   *
    * @return string
    */
   public function link()
@@ -209,8 +209,29 @@ class File extends BaseModel
   }
 
   /**
+   * works like method 'link', but returns the parts if the file is
+   * 'confirmed', else return false
+   */
+  public function link_parts()
+  {
+    $ci = & get_instance();
+    $ci->load->helper('s3_auth');
+
+    if( $this->hashed_name ) $name = $this->hashed_name;
+    else $name = $this->name;
+
+    if( $this->is('confirmed') )
+      return (object)array(
+        'container' => config_item('container_bucket'),
+        'resource' => $this->type()->bucket.'/'.$name
+      );
+    else
+      return false
+  }
+
+  /**
    * returns a link to the thumbnail image for the current file
-   * 
+   *
    * @param  {sting} $thumbBucketName : set this parameter if we need to use a non-default bucket
    * @return {string}
    */
@@ -251,10 +272,10 @@ class File extends BaseModel
   }
 
   /**
-   * creates an instance of the file source model class. 
-   * Checks the file type description for the source class. 
+   * creates an instance of the file source model class.
+   * Checks the file type description for the source class.
    * If the class is not specified returns source id
-   * 
+   *
    * @return {mixed}
    */
   public function source()
@@ -268,9 +289,9 @@ class File extends BaseModel
 
   /**
    * checks if the given user owns current file
-   * 
+   *
    * @param  {user} $user : a user object or ID to check the ownership for
-   * 
+   *
    * @return {boolean}
    */
   public function ownedBy($user)
@@ -298,7 +319,7 @@ class File extends BaseModel
 
   /**
    * converts an image to png format
-   * 
+   *
    * @param  {string} $file : file name of the image to be processed
    * @return {void}
    */
@@ -434,14 +455,14 @@ class File extends BaseModel
 
   /**
    * uploads the file passed with the form data
-   * 
+   *
    * @param {string} $field : name of the input field containing file to be uploaded
    * @param {mixed} $source : object/ID of the model owning this file
    * @param {string} $purpose : file model type (a code referring to self::$_TYPES)
    * @param {string} $allowedTypes : pipe-separated list of file extensions allowed for this upload (optional, any type is allowed by default)
    * @param {bool} $autoRelease : true  - make the file available for the S3 sender when uploaded (default)
    *                              false - keep it on the server for additional processing and release after useing 'release()' method
-   *                              
+   *
    * @return {array} : - success (true/false)
    *                   - file (array containing uploaded file name, id and current link to the file)
    *                   - error (if success is false)
@@ -555,13 +576,19 @@ class File extends BaseModel
       $this->status = self::$_STATUS['confirmed'];
       $this->save();
 
-      // Add a 301 redirect for the temporary path to the 'routes' table 
+      $link_parts = $this->link_parts();
+      if ($link_parts === false)
+      {
+        return;
+      }
+
+      // Add a 301 redirect for the temporary path to the 'routes' table
       $this->load->model('routes');
       $this->routes->auto = 123;
       $this->routes->mode = 301;
       $this->routes->uri = trim(self::$_TEMP_PATH.$this->hashed_name, '/');
       $this->routes->uri_length = strlen($this->routes->uri);
-      $this->routes->target = $this->link();
+      $this->routes->target = 's3:auth:' . $link_parts->container . ':' . $link_parts->resource;
       $this->routes->save();
 
       unlink($this->temp_path);
@@ -582,7 +609,7 @@ class File extends BaseModel
 
   /**
    * sends the file to S3
-   * 
+   *
    * @return  {bool} success status
    */
   public static function bulkUpload($field, $source, $purpose, $allowedTypes = '*')
@@ -618,7 +645,7 @@ class File extends BaseModel
       $response_list['file']['id'][] = $response['file']['id'];
       $response_list['file']['name'][] = $response['file']['name'];
     }
-    
+
     return $response_list;
   }
 
@@ -682,7 +709,7 @@ class File extends BaseModel
 
   /**
    * checks if the file exists on S3
-   * 
+   *
    * @return  {bool}
    */
   public function checkOnS3()
@@ -706,10 +733,10 @@ class File extends BaseModel
   }
 
   /**
-   * marks file's database record as deleted. 
+   * marks file's database record as deleted.
    * WARNING: this method can also delete the file itself from S3 repository (if $deleteFromS3 == true).
    * It is highly advised NOT to use this option at all
-   * 
+   *
    * @param  {boolean} $deleteFromS3 : allows the file to be hard-deleted from the repository (optional, default false)
    * @return {boolean}
    */
@@ -754,7 +781,7 @@ class File extends BaseModel
   }
   /**
    * returns a CSS icon class associated with this file's type
-   * 
+   *
    * @return  {string}
    */
   public function iconClass()
