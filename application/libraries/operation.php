@@ -117,7 +117,7 @@ class Operation
     {
       // And put the prize amounts back in the project account
       $amount = $contest->combinedPrizeAmounts() - $contest->combinedPrizeAmounts() * project::$_TOURNEY_PERCENT;
-      $transaction_ids += ledger::addCredits($amount, $contest->owner_id, $global_project_id, null, 'Transfering prizes to the project account');
+      $transaction_ids += ledger::addCredits($amount, $contest->owner_id, $global_project_id, null, 'Transfering prizes to the project account', $invoice->id);
 
       // Mark the invoice as completed
       $invoice->status = Ledger::$_STATUS['completed'];
@@ -352,7 +352,7 @@ class Operation
     }
     else
     {
-      $transaction_ids += ledger::addCredits($total, $contest->owner_id, $global_project_id, null, 'Transfering prizes to the project account');
+      $transaction_ids += ledger::addCredits($total, $contest->owner_id, $global_project_id, null, 'Transfering prizes to the project account', $invoice->id);
 
       // Mark the invoice as completed
       $invoice->status = Ledger::$_STATUS['completed'];
@@ -409,7 +409,7 @@ class Operation
       $invoice->status = Ledger::$_STATUS['pending'];
       $invoice->save();
 
-      if( !Ledger::transferProject($designer_id, $prize, $owner_id, $global_project_id, Ledger::$_TYPE['prize'], null, 'Prize transfer for design contest '.$contest->name, null, null, true, false) )
+      if( !Ledger::transferProject($designer_id, $prize, $owner_id, $global_project_id, Ledger::$_TYPE['prize'], null, 'Prize transfer for design contest '.$contest->name, $invoice->id, null, true, false) )
       {
         $invoice->action |= Invoice::$_ACTION['flag_fail'];
         $invoice->save();
@@ -417,7 +417,7 @@ class Operation
       }
       else
       {
-        $transaction_ids = Ledger::transfer( $prize, $designer_id, $global_project_id, Ledger::$_TYPE['prize'], null, $designer_id, $global_project_id, Ledger::$_TYPE['default'], null, null, 'Convert prize to cash for '.$contest->name );
+        $transaction_ids = Ledger::transfer( $prize, $designer_id, $global_project_id, Ledger::$_TYPE['prize'], null, $designer_id, $global_project_id, Ledger::$_TYPE['default'], null, null, 'Convert prize to cash for '.$contest->name, $invoice->id );
         if($transaction_ids === false)
         {
           ledger::reverseTransactionIds( $transaction_ids );
@@ -432,15 +432,14 @@ class Operation
     }
     else
     {
-      if( !Ledger::withdrawProject($prize, $designer_id, $global_project_id, null, 'Releasing prize for "' . $contest->name . '"') )
+      $invoice->readFirstRow( array('secondary_user_id'=>$designer_id, 'project_id'=>$global_project_id, 'amt_total'=>$prize), true );
+      if( !Ledger::withdrawProject($prize, $designer_id, $global_project_id, null, 'Releasing prize for "' . $contest->name . '"', $invoice->id) )
       {
         return array('status' => false);
       }
       else
       {
         // Update the invoice
-
-        $invoice->readFirstRow( array('secondary_user_id'=>$designer_id, 'project_id'=>$global_project_id, 'amt_total'=>$prize), true );
         if( $invoice->exists() )
         {
           $invoice->note = 'Releasing prize for design contest ' . $contest->name;
@@ -524,7 +523,7 @@ class Operation
       ( 
         !$fund_transaction_ids = ledger::fundProject($amount + $tax, $job->owner_id, $global_project_id, null, 'Payment to post freelance job '.$job->title, $invoice->id, null, true, $payment_info)
         or
-        !$withdraw_transaction_ids = ledger::withdrawProject($budgetType->deposit, $job->owner_id, $global_project_id, null, 'Deposit for payment method verification')
+        !$withdraw_transaction_ids = ledger::withdrawProject($budgetType->deposit, $job->owner_id, $global_project_id, null, 'Deposit for payment method verification', $invoice->id)
       )
       {
         if( isset( $fund_transaction_ids ) and is_array( $fund_transaction_ids ) )
@@ -534,48 +533,18 @@ class Operation
 
         ledger::reverseTransactionIds( $transaction_ids );
 
-        if( $invoice->exists() )
-        {
-          $invoice->action |= Invoice::$_ACTION['flag_fail'];
-          $invoice->save();
-        }
+        $invoice->action |= Invoice::$_ACTION['flag_fail'];
+        $invoice->save();
         return array('status' => false,'confidence' => false);
       }
       else
       {
-        if( $invoice->exists() )
-        {
-          $transaction_ids += $fund_transaction_ids;
-          ledger::reverseTransactionIds( $transaction_ids );
-          if( $invoice->exists() )
-          {
-            $invoice->action |= Invoice::$_ACTION['flag_fail'];
-            $invoice->save();
-          }
-          return array('status' => false,'confidence' => false);
-        }
-        else
-        {
-          if( $invoice->exists() )
-          {
-            $invoice->status = Ledger::$_STATUS['completed'];
-            $invoice->save();
-          }
-
-          $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $fund_transaction_ids);
-          return array('status' => true,'confidence' => $confidence);
-        }
+        $invoice->status = Ledger::$_STATUS['completed'];
+        $invoice->save();
 
         $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $fund_transaction_ids);
         return array('status' => true,'confidence' => $confidence);
       }
-    }
-
-    // Update the invoice
-    if( $invoice->exists() )
-    {
-      $invoice->status = Ledger::$_STATUS['completed'];
-      $invoice->save();
     }
     return array('status' => true,'confidence' => true);
   }
@@ -618,7 +587,7 @@ class Operation
     // Record the withdrawal for the user
     if( $total > 0 )
     {
-      if( !ledger::withdrawUser( $total, $method, null, 'Withdrawal to '.$method->credentials() ) )
+      if( !ledger::withdrawUser( $total, $method, null, 'Withdrawal to '.$method->credentials(), $invoice->id ) )
       {
         ledger::reverseTransactionIds( $transaction_ids );
 
@@ -700,9 +669,9 @@ class Operation
     (
       !$payment_transaction_ids = ledger::fundProject($amount + $tax, $owner_id, $global_project_id, null, 'Credit transfer for "'.$title, $invoice->id, null, true, $payment_info)
       or
-      !$transfer_transaction_ids = Ledger::transferProject($assignment->provider_id, $amount - $commission, $owner_id, $global_project_id, Ledger::$_TYPE['default'], null, 'Credit transfer for "'.$title, null, null, true, false)
+      !$transfer_transaction_ids = Ledger::transferProject($assignment->provider_id, $amount - $commission, $owner_id, $global_project_id, Ledger::$_TYPE['default'], null, 'Credit transfer for "'.$title, $invoice->id, null, true, false)
       or
-      !$withdraw_transaction_ids = Ledger::withdrawProject($amount - $commission, $assignment->provider_id, $global_project_id, null, 'Releasing Credits for "'.$title )
+      !$withdraw_transaction_ids = Ledger::withdrawProject($amount - $commission, $assignment->provider_id, $global_project_id, null, 'Releasing Credits for "'.$title, $invoice->id )
     )
     {
       if( is_array( $payment_transaction_ids ) )
