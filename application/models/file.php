@@ -25,6 +25,7 @@ class File extends BaseModel
   // Any NON-DB Attribute MUST start with _
   static $_SIZE_LIMIT = 51200; // 50 MB
   static $_UPLOAD_PATH = './application/tmp/';
+  static $_TEMP_PATH = '/application/tmp/';
 
   // File owner objects. 
   // @TODO clarify VT-Contest and Idea-Contest files
@@ -204,7 +205,7 @@ class File extends BaseModel
     if( $this->is('confirmed') )
       return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$name);
     else
-      return site_url(self::$_UPLOAD_PATH).$name;
+      return site_url(self::$_TEMP_PATH).$name;
   }
 
   /**
@@ -227,7 +228,7 @@ class File extends BaseModel
     //if( $this->is('confirmed') )
       return get_link(config_item('container_bucket'), $this->type()->$thumbBucketName.'/'.$name);
     //else
-    //  return site_url(self::$_UPLOAD_PATH).'thumb_'.$name;
+    //  return site_url(self::$_TEMP_PATH).'thumb_'.$name;
   }
 
   /**
@@ -553,6 +554,16 @@ class File extends BaseModel
     {
       $this->status = self::$_STATUS['confirmed'];
       $this->save();
+
+      // Add a 301 redirect for the temporary path to the 'routes' table 
+      $this->load->model('routes');
+      $this->routes->auto = 123;
+      $this->routes->mode = 301;
+      $this->routes->uri = trim(self::$_TEMP_PATH.$this->hashed_name, '/');
+      $this->routes->uri_length = strlen($this->routes->uri);
+      $this->routes->target = $this->link();
+      $this->routes->save();
+
       unlink($this->temp_path);
     }
   }
