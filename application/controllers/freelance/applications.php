@@ -557,7 +557,7 @@ class Applications extends CI_Controller
     $bid = $this->input->post('bid');
     $upfront = $this->input->post('upfront_payment');
     $delivery = $this->input->post('delivery');
-    if( $ret['success'] and ( !empty($bid) or !empty($upfront) or !empty($delivery) ) and ($this->input->post('bid') != $term->bid or $this->input->post('upfront_payment') != $term->upfront_payment or $this->input->post('delivery') != $term->delivery) )
+    if( $ret['success'] and ( !empty($bid) or !empty($upfront) or !empty($delivery) ) and ($this->input->post('bid') != $terms->bid or $this->input->post('upfront_payment') != $terms->upfront_payment or $this->input->post('delivery') != $terms->delivery) )
     {
       if( $this->auth_user->hasApplied($this->job) )
       {
@@ -761,7 +761,7 @@ class Applications extends CI_Controller
             $this->invoice->save();
 
             $amounts = Operation::rawFRAmountParts($assignment, $amount);
-            $escrow_ok = Operation::addFREscrowFunds($assignment, $amount, $note, $this->invoice->id);
+            Operation::addFREscrowFunds($escrow_ok, $assignment, $amount, $note, $this->invoice->id);
 
             // update invoice to reflect escrow status
             $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
