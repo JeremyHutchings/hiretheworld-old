@@ -260,7 +260,7 @@ class Tasks extends CI_Controller {
       $this->Subscription->load($subscription);
       $logEntries = $this->Subscription->getLogEntries( array('object_key'=> $this->Subscription->object_key) );
 
-      if( count($logEntries->data) )
+      if( count($logEntries->data) && $this->notification->userWantsEmail($this->Subscription->user_id, 37 ))
       {
         $this->project->read($this->Subscription->object_key);
         $this->HTW_User->read($this->Subscription->user_id);

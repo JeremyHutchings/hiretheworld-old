@@ -241,6 +241,16 @@ class Settings extends CI_Controller {
       }
     }
 
+    if(in_array('37', $this->input->post('notifications')))
+    {
+      if( !$this->auth_user->prefers('37') )
+      {
+        $this->load->model_only('Subscription');
+        Subscription::setProcessedAll($this->auth_user->id, SystemLog::getMessageOffset('Project', Comment::$_LOG_TYPES['new_entries']));
+        Subscription::setProcessedAll($this->auth_user->id, SystemLog::getMessageOffset('Project', Comment::$_LOG_TYPES['first_entry']));
+      }
+    }
+
 
     $this->auth_user->updateSetting($notifications, 'wants_email');
 
