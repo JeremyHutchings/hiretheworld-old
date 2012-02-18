@@ -2464,6 +2464,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'job');
           $this->job->title = $this->input->post('title');
           $this->job->owner_name = $this->input->post('owner');
+          $this->job->id = $this->input->post('jid');
 
           $data['user'] = $this->user;
           $data['job'] = $this->job;

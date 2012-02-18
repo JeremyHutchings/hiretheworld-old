@@ -6,3 +6,6 @@
 <br />
 <?= form_label('Job Owner:', 'owner', array('class' => 'span-8')) ?>
 <?= form_input($data = array('name' => 'owner','id' => 'owner')); ?>
+<br />
+<?= form_label('Job ID:', 'jid', array('class' => 'span-8')) ?>
+<?= form_input($data = array('name' => 'jid','id' => 'jid')); ?>
