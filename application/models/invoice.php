@@ -161,7 +161,7 @@ class Invoice extends BaseModel
         // per-invoice payments
         $assignment = $systemProject->project_factory($this->project_id);
 
-        if (!empty($assignment))
+        if (!empty($assignment) and !$this->input->get('forced'))
         {
           $payment->clear();
           $payment->source_id = $assignment->id;

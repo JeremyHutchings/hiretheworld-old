@@ -51,6 +51,7 @@ class Scripts extends CI_Controller {
 
   function nonzeroledger()
   {
+    $this->output->enable_profiler(true);
     $this->load->model('htw_user', 'user');
     $this->load->model('ledger');
     $users = $this->user->all();
@@ -190,7 +191,7 @@ class Scripts extends CI_Controller {
     $this->load->model('assignment');
     $this->load->library('operation');
     $assignments = $this->assignment->all();
-    //$assignments = $this->assignment->get( array('id'=>1) );
+    $assignments = $this->assignment->get( array('id'=>1) );
     $a_index = 0;
     $p_index = 0;
     foreach( $assignments as $assignment )
@@ -215,7 +216,7 @@ class Scripts extends CI_Controller {
           $p_index++;
           $this->session->unset_userdata('invoice_date');
           $this->session->set_userdata('invoice_date', $payment->date);
-          $ret = $this->operation->payFRContractor( $this->assignment, round($payment->amount), $payment->date, $payment_method->id );
+          $ret = $this->operation->payFRContractor( $this->assignment, round($payment->amount,2), $payment->date, $payment_method->id );
           if( $ret['status'] )
             $a_index++;
           else

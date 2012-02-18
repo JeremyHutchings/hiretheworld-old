@@ -636,8 +636,8 @@ class Operation
     $payment->date = $date;
     $payment->amount = $amount;
 
-    $commission = $amount * $assignment->feeRate( $date );
-    $tax = $assignment->tax( $payment );
+    $commission = round($amount * $assignment->feeRate( $date ), 2);
+    $tax = round($assignment->tax( $payment ), 2);
 
     // There is going to be an invoice for this operation, so lets
     // create that invoice
@@ -647,10 +647,10 @@ class Operation
     $invoice->project_id = $global_project_id;
     $invoice->note = 'Credit transfer for "'.$title.'"';
     $invoice->action = Invoice::$_ACTION['fr_e_payment'];
-    $invoice->amt_total = $amount + $tax;
-    $invoice->amt_tax = $tax;
-    $invoice->amt_htw = $commission;
-    $invoice->amt_freelancer = $amount - $commission;
+    $invoice->amt_total = round($amount + $tax, 2);
+    $invoice->amt_tax = round($tax, 2);
+    $invoice->amt_htw = round($commission, 2);
+    $invoice->amt_freelancer = round( $amount - $commission, 2);
     if( !empty( $payment->date ) )
       $invoice->created = $payment->date;
     $invoice->setCreated();
@@ -667,7 +667,7 @@ class Operation
     // Now charge the project account the entire amount payable
     if
     (
-      !$payment_transaction_ids = ledger::fundProject($amount + $tax, $owner_id, $global_project_id, null, 'Credit transfer for "'.$title, $invoice->id, null, true, $payment_info)
+      !$payment_transaction_ids = ledger::fundProject( $amount + $tax, $owner_id, $global_project_id, null, 'Credit transfer for "'.$title, $invoice->id, null, true, $payment_info)
       or
       !$transfer_transaction_ids = Ledger::transferProject($assignment->provider_id, $amount - $commission, $owner_id, $global_project_id, Ledger::$_TYPE['default'], null, 'Credit transfer for "'.$title, $invoice->id, null, true, false)
       or
