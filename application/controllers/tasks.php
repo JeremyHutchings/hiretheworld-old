@@ -184,7 +184,7 @@ class Tasks extends CI_Controller {
   }
 
   // Run this script nightly to produce the new sitemap files for search engines
-  function generateXMLSitemap()
+  function generateXMLSitemap($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
