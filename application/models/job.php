@@ -308,9 +308,14 @@ class Job extends BaseProject
       return 'Hourly Rate';
   }
 
-  public function name()
+  public function typeFull()
   {
     return 'Freelance Job';
+  }
+
+  public function name()
+  {
+    return $this->title;
   }
 
   /**

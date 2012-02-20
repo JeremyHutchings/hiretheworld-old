@@ -43,7 +43,7 @@ class Assignment extends BaseProject
   /**
    * calls parent constructor to construct a table named fr_assignments
    */
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->_table = 'fr_assignments';
@@ -52,27 +52,6 @@ class Assignment extends BaseProject
     $this->_project_field_status = '';
     $this->_project_field_deleted = '';
     $this->_project_field_name = '';
-  }
-
-  /**
-   * checks if a given user object exists and return it's id.
-   * If the user doesn't exist - return 0
-   *
-   * @param {mixed} $user
-   */
-  protected static function checkUser( $user )
-  {
-    if( $user instanceof BaseModel )
-    {
-      if( $user->exists() )
-        return $user->getPK();
-      else
-        return 0;
-    }
-    elseif( !empty($user) )
-      return (int)$user;
-    else
-      return 0;
   }
 
   /**
@@ -101,7 +80,7 @@ class Assignment extends BaseProject
    */
   public function project_get_name()
   {
-    return $this->job()->project_get_name();
+    return $this->name();
   }
 
   /**
@@ -112,7 +91,7 @@ class Assignment extends BaseProject
    * @param {integer} $limit :  limiting the result set (optional)
    * @param {integer} $start :  starting row for the result set (optional)
    *
-   * @return {array} : a list of applications satisfying giving filters
+   * @return {array} : a list of assignments satisfying giving filters
    */
   public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
   {
@@ -127,6 +106,50 @@ class Assignment extends BaseProject
       else $this->db->limit( $limit );
     }
     return parent::get( $conditions, $order_by );
+  }
+
+  /**
+   * returns a list of all assignments for a given user.
+   * The user must be involved in these assignments either as an employer or a contractor
+   *
+   * @param {mixed} $user : user object or ID
+   *
+   * @return {array} : a list of assignments (an empty array in case of an error)
+   */
+  public function getForUser( $user )
+  {
+    $userId = self::checkId($user);
+    if( !$userId ) return array();
+    
+    $conditions = array('provider_id' => $userId);
+    $ret = $this->get($conditions);
+
+    $conditions = array('owner_id' => $userId);
+    $ret = array_merge($ret, $this->get($conditions));
+
+    return $ret;
+  }
+
+  /**
+   * lists IDs and names of all assignments for a given user.
+   * The user must be involved in these assignments either as an employer or a contractor
+   *
+   * @param {mixed} $user : user object or ID
+   *
+   * @return {array} : a list of user's assignments in the following format: {'id', 'name'}
+   */
+  public function listForUser( $user )
+  {
+    $list = $this->getForUser($user);
+
+    $ret = array();
+    foreach( $list as $assignment )
+    {
+      $this->load($assignment);
+      $ret[] = array('id' => $this->id, 'name' => $this->name());
+    }
+
+    return $ret;
   }
 
   /**
@@ -546,9 +569,14 @@ class Assignment extends BaseProject
     return $this->application()->bid('short');
   }
 
+  public function typeFull()
+  {
+    return 'Freelance Job';
+  }
+
   public function name()
   {
-    return empty($this->provider_title)?$this->job()->name():$this->provider_title;
+    return empty($this->provider_title) ? $this->job()->name() : $this->provider_title;
   }
 
   public function getTypeIcon()

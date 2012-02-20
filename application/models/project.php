@@ -2276,7 +2276,7 @@ class Project extends BaseProject
     return $this->projectType()->name;
   }
 
-  public function name()
+  public function typeFull()
   {
     return $this->projectType()->name.' '.$this->getContestTypeString();
   }

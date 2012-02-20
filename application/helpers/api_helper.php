@@ -9,8 +9,8 @@ class response
 
   public function __construct($values = array())
   {
-    $this->populate($values);
     $this->content['success'] = false;
+    $this->populate($values);
   }
 
   public function populate($values)

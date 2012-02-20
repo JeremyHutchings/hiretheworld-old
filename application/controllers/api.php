@@ -15,6 +15,7 @@ class Api extends CI_Controller
     parent::__construct();
     $this->config->setSite('hiretheworld');
     $this->load->helper('api');
+    $this->load->model('htw_user', 'api_user', true);
   }
 
   public function avatar($username, $size = 120)
@@ -59,7 +60,6 @@ class Api extends CI_Controller
     }
 
     // Check if the username matches our records
-    $this->load->model('htw_user', 'api_user', true);
     $username = preg_replace('/\s+/', '-', $username);
     if( !$this->api_user->readFromUsername($username) )
     {
@@ -80,31 +80,25 @@ class Api extends CI_Controller
 
     // Parse requested action
     // @todo check if the function exists instead
-    switch( strtolower($action) )
+    if( method_exists($this, $action) )
     {
-      case 'authenticate':
-        $ret->success = true;
-        break;
-      
-      case 'update_status':
-        $ret = $this->update_status();
-        break;
-      
-      case 'get_all':
-        $ret = $this->get_all();
-        break;
-      
-      case 'get_list':
-        $ret = $this->get_list();
-        break;
-      
-      default:
-        $ret->success = false;
-        $ret->error_code = 1000;
-        $ret->message = 'Requested action is not supported';
+      $ret = $this->$action();
+    }
+    else
+    {
+      $ret->success = false;
+      $ret->error_code = 1000;
+      $ret->message = 'Requested action is not supported';
     }
 
     return $ret;
+  }
+
+  protected function authenticate() 
+  {
+    return new response(array(
+      'success' => true
+    ));
   }
 
   /**
@@ -138,7 +132,24 @@ class Api extends CI_Controller
    */
   protected function get_all()
   {
-    
+    $ret = new response();
+
+    $className = $this->input->post('class');
+    $model = $this->load->model_temp($className, true);
+
+    if( !method_exists($model, 'getForUser') )
+    {
+      $ret->success = false;
+      $ret->message = 'Requested action is not supported';
+    }
+    else
+    {
+      $list = $model->getForUser($this->api_user);
+      $ret->success = true;
+      $ret->list = $list;
+    }
+
+    return $ret;    
   }
 
   /**
@@ -150,14 +161,22 @@ class Api extends CI_Controller
    */
   protected function get_list()
   {
-    $ret = new response(array(
-      'success' => true
-    ));
+    $ret = new response();
 
     $className = $this->input->post('class');
     $model = $this->load->model_temp($className, true);
 
-    error_log($ret->success);
+    if( !method_exists($model, 'listForUser') )
+    {
+      $ret->success = false;
+      $ret->message = 'Requested action is not supported';
+    }
+    else
+    {
+      $list = $model->listForUser($this->api_user);
+      $ret->success = true;
+      $ret->list = $list;
+    }
 
     return $ret;
   }
