@@ -85,8 +85,6 @@ class Job extends BaseProject
   static $_FIXED_BUDGET_TYPE = 'f';
   /** @var static string */
   static $_PER_UNIT_TYPE = 'p';
-  /** @var static string */
-  static $_FILE_BUCKET = 'fr-jobs-files';
 
   /** @var static array */
   static $_WORK_LOADS = array(
@@ -191,7 +189,7 @@ class Job extends BaseProject
     }
     if ( isset($conditions['active']) )
     {
-      $conditions['active_jobs'] = array('sql' => '(exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status > 7))');
+      $conditions['active_jobs'] = array('sql' => '(exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status > 7 and fr_candidates.status < 10))');
       unset($conditions['active']);
     }
     if ( isset($conditions['hired']) )
@@ -208,9 +206,9 @@ class Job extends BaseProject
     if ( isset($conditions['status']) )
     {
       if( $conditions['status'] == 'active' )
-        $conditions['active_jobs'] = array('sql' => '((exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status > 7)) or fr_jobs.status in ('.self::$_STATUS['open'].','.self::$_STATUS['pending'].'))');
+        $conditions['active_jobs'] = array('sql' => '((exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status > 7 and fr_candidates.status < 10)) or fr_jobs.status in ('.self::$_STATUS['open'].','.self::$_STATUS['pending'].'))');
       elseif( $conditions['status'] == 'archive' )
-        $conditions['(not exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status > 7)) and fr_jobs.status = '] = self::$_STATUS['closed'];
+        $conditions['(not exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status > 7 and fr_candidates.status < 10)) and fr_jobs.status = '] = self::$_STATUS['closed'];
       else
         $conditions['fr_jobs.status'] = self::statusFilter($conditions['status']);
 
@@ -939,9 +937,9 @@ class Job extends BaseProject
     $filter = array('job_id' => $this->id, 'start_date IS NOT null' => '');
 
     if( $status == 'completed' )
-      $filter['end_date IS NOT null'] = '';
-    elseif( $status == 'in progress' )
-      $filter['end_date IS null'] = '';
+      $filter['end_date_not_null'] = array('sql' => 'end_date IS NOT null');
+    elseif( $status == 'in-progress' )
+      $filter['end_date_null'] = array('sql' => 'end_date IS null');
 
     return $CI->assignment->get( $filter );
   }
@@ -963,7 +961,7 @@ class Job extends BaseProject
 
     if( $status == 'completed' )
       $filter['end_date_not_null'] = array('sql' => 'end_date IS NOT null');
-    elseif( $status == 'in progress' )
+    elseif( $status == 'in-progress' )
       $filter['end_date_null'] = array('sql' => 'end_date IS null');
 
     return $CI->assignment->count( $filter );
@@ -997,13 +995,13 @@ class Job extends BaseProject
   /**
    * returns the detailed feedback score for the given user on the current project
    *
-   * @param {id} $user_id : 
+   * @param {id} $user_id :
    *
    * @return array
    */
   public function feedback( $user_id, $assignment_id )
   {
-    if( !$this->exists() ) 
+    if( !$this->exists() )
       return false;
     $CI = &get_instance();
     $CI->load->model('htw_user', 'htw_user', true);
@@ -1026,7 +1024,7 @@ class Job extends BaseProject
     $rating->score = rating::average(false, $user_id, null, $assignment_id, $this->id);
 
     $rating->comment = $CI->comment->feedbackComments($assignment_id, $user_type);
-    if (is_object($rating->comment)) 
+    if (is_object($rating->comment))
       $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
     else $rating->comment = null;
 

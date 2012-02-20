@@ -560,7 +560,7 @@ class Applications extends CI_Controller
     $bid = $this->input->post('bid');
     $upfront = $this->input->post('upfront_payment');
     $delivery = $this->input->post('delivery');
-    if( $ret['success'] and ( !empty($bid) or !empty($upfront) or !empty($delivery) ) and ($this->input->post('bid') != $term->bid or $this->input->post('upfront_payment') != $term->upfront_payment or $this->input->post('delivery') != $term->delivery) )
+    if( $ret['success'] and ( !empty($bid) or !empty($upfront) or !empty($delivery) ) and ($this->input->post('bid') != $terms->bid or $this->input->post('upfront_payment') != $terms->upfront_payment or $this->input->post('delivery') != $terms->delivery) )
     {
       if( $this->auth_user->hasApplied($this->job) )
       {
@@ -640,7 +640,11 @@ class Applications extends CI_Controller
     $job_id = $this->input->post('job_id');
     $this->job->read($job_id);
     $this->application->read($this->input->post('application_id'));
-    if( $this->auth_user->owns($this->job) )
+    if($this->input->post('contract_terms_id') != $this->application->terms_id)
+    {
+      $this->session->set_usermsg(9, 'The contractor has changed the terms of their application. Please review the new terms before hiring them.');
+    }
+    else if( $this->auth_user->owns($this->job) )
     {
       // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
       // of the job budget on his account
@@ -840,7 +844,7 @@ class Applications extends CI_Controller
 
         }
 
-        if ($hire_ok)
+        if( $hire_ok )
         {
           $this->application->acceptJobOffer();
 

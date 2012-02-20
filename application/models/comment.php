@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the comment model
  *
@@ -24,8 +24,6 @@ class Comment extends BaseModel
   /** @var integer */
   var $deleted;
 
-  /** @var array */
-  static $_FILE_BUCKET = 'comment-files';
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;

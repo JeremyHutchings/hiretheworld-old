@@ -108,18 +108,6 @@ class Tasks extends CI_Controller {
   }
 
   /**
-   * process files pending S3 upload
-   */
-  function sendFilesToS3($verification = null)
-  {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
-    redirect('files/sendToS3');
-  }
-
-  /**
    * process ledger pending transactions
    */
   function processLedgerPendingTransactions($verification = null)
@@ -135,6 +123,64 @@ class Tasks extends CI_Controller {
     Invoice::refreshPending();
 
     echo 'done';
+  }
+
+  /**
+   * sends pending files to S3 storage.
+   */
+  public function sendFilesToS3($verification = null, $verbose = false)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->model('file');
+    $conditions = array('status' => 0); // Ready files
+    $files = $this->file->get($conditions);
+    foreach( $files as $file )
+    {
+      $this->file->read($file->id);
+      if( $verbose ) echo $this->file->name;
+      $res = $this->file->saveToS3();
+      if( $verbose )
+      {
+        if( $res ) echo ' ...OK</br>';
+        else echo ' ...FAILED</br>';
+      }
+    }
+    if( $verbose ) echo 'Done';
+  }
+
+  /**
+   * checks if all sent files exist on S3
+   */
+  public function confirmFilesOnS3($verification = null, $verbose = false)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->model('file');
+    $conditions = array('status' => 1); // Sent files
+    $this->db->limit(50); // No more than 50 requests at a time.
+    $files = $this->file->get($conditions);
+    foreach( $files as $file )
+    {
+      $this->file->read($file->id);
+      if( $verbose ) echo $this->file->name;
+
+      if( $this->file->checkOnS3() )
+      {
+        $this->file->confirm();
+        if( $verbose ) echo ' ...OK</br>';
+      }
+      else
+      {
+        $this->file->resend();
+        if( $verbose ) echo ' ...FAILED</br>';
+      }
+    }
+    if( $verbose ) echo 'Done';
   }
 
   // Run this script nightly to produce the new sitemap files for search engines
