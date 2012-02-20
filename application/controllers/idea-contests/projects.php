@@ -405,7 +405,7 @@ class Projects extends CI_Controller
         $this->load->model('country', 'country', true);
         $data['paymentMethodObject'] = $this->paymentMethod;
         $data['budgetType'] = $this->project->budgetType();
-        $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+        $data['countries'] = $this->country->countryDropDownList();
         $data['commentObject'] = $this->comment;
         $data['comments'] = $this->project->comments();
         $data['project'] = $this->project;
@@ -614,7 +614,7 @@ class Projects extends CI_Controller
       $data['balance_credit'] = $balance_credit;
       $data['budgetType'] = $this->project->budgetType();
       $data['paymentMethodObject'] = $this->paymentMethod;
-      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+      $data['countries'] = $this->country->countryDropDownList();
       $data['project'] = $this->project;
       $data['page'] = 'preview';
       $data['view'] = 'projects/payment';
@@ -671,7 +671,7 @@ class Projects extends CI_Controller
       $this->load->view('includes/main', $data);
     }
   }
-  
+
   function statistics($project_id)
   {
     $this->project->read($project_id);
@@ -1006,12 +1006,12 @@ class Projects extends CI_Controller
       $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
       redirect('users/login');
     }
-    
+
     if( $user_type == 'client' )
       $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
     else
       $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
- 
+
     $data['projectObject'] = $this->project;
     $data['view'] = 'projects/mine';
     $data['page'] = 'mine';
@@ -1211,7 +1211,7 @@ class Projects extends CI_Controller
     if ( $this->upload->do_upload('file') )
     {
       $data = $this->upload->data();
-      
+
       $this->file->type = $this->file->type('icwu')->id;
       $this->file->source_id = $this->entry->winner()->id;
       $this->file->save($data, true);
@@ -1481,7 +1481,7 @@ class Projects extends CI_Controller
       $this->load->model('file');
       $this->file->read($file_id);
       if( $this->file->exists() )
-      {      
+      {
         $data['data'] = $this->file->delete();
       }
     }

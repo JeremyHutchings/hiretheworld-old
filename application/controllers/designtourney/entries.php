@@ -77,7 +77,7 @@ class Entries extends CI_Controller {
     $this->comment->project_id = $this->project->id;
 
     $this->load->model('country', 'country', true);
-    $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+    $data['countries'] = $this->country->countryDropDownList();
 
     if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
     {
@@ -307,7 +307,7 @@ class Entries extends CI_Controller {
         $data['years'][$year] = date('Y') + $i;
       }
       $this->load->model('country', 'country', true);
-      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+      $data['countries'] = $this->country->countryDropDownList();
       $data['comments'] = $this->comment->designs( $this->entry->designer(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator() );
       $data['author'] = $this->author;
       $data['description'] = $this->entry->description;
@@ -422,7 +422,7 @@ class Entries extends CI_Controller {
       }
       $this->entry->setWinner($this->input->post('prize_rank'));
       $this->project->updateEntriesRanks();
-      
+
       $budgetType = $this->project->budgetType();
       $data['project'] = $this->project;
       $data['minimum_prize'] = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
