@@ -378,9 +378,11 @@ class Settings extends CI_Controller {
     $this->load->model('country', 'country', 'true');
     $countries = $this->country->all('object', array('name'=>'ASC'));
     $temp[''] = 'Select One';
+    $temp[39] = 'Canada';
+    $temp[233] = 'United States';
 
     foreach($countries as $country)
-      $temp[$country->id] = $country->name;
+      $temp['&mdash;'][$country->id] = $country->name;
 
     return $temp;
   }
