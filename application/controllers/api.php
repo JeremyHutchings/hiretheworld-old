@@ -90,6 +90,14 @@ class Api extends CI_Controller
         $ret = $this->update_status();
         break;
       
+      case 'get_all':
+        $ret = $this->get_all();
+        break;
+      
+      case 'get_list':
+        $ret = $this->get_list();
+        break;
+      
       default:
         $ret->success = false;
         $ret->error_code = 1000;
@@ -128,7 +136,7 @@ class Api extends CI_Controller
    * 
    * @return JSON
    */
-  protected function get_all($className)
+  protected function get_all()
   {
     
   }
@@ -140,9 +148,18 @@ class Api extends CI_Controller
    * 
    * @return JSON
    */
-  protected function get_list($className)
+  protected function get_list()
   {
-    
+    $ret = new response(array(
+      'success' => true
+    ));
+
+    $className = $this->input->post('class');
+    $model = $this->load->model_temp($className, true);
+
+    error_log($ret->success);
+
+    return $ret;
   }
 
   protected function post()
