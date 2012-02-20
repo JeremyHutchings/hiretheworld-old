@@ -29,8 +29,6 @@ class Portfolio extends BaseModel
   /** @var integer */
   var $featured;
 
-  public static $_FILE_THUMB_BUCKET = 'portfolio-images/thumbs';
-
   /** portfolio constructor */
   function __construct()
   {
