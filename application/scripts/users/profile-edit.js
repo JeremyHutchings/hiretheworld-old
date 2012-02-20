@@ -211,12 +211,8 @@ function submitAvatar() {
       $.modal.close();
       $('div#overlay').hide();
       $.fallr('hide');
-      var time = new Date();
-      time = time.getTime().toString();
       if(data.avatarlink != "")
-        $('#avatar-container a img').attr("src", data.avatarlink + "?" + time);
-      else
-        $('#avatar-container a img').attr("src", $('#avatar-container img').attr("src") + "?" + time);
+        $('#avatar-container a img').attr("src", data.avatarlink);
     },
     error:function (xhr, textStatus, thrownError){
       $.modal.close();

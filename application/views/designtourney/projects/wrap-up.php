@@ -27,14 +27,10 @@
           $minimum_prize = $project->minimumPrize() * $budgetType['prize_multiplier'];
         ?>
         <? if( ( $project->prize( $winner->prize_rank )->amount >=  $minimum_prize ) and ( $this->auth_user->owns($project) or $this->auth_user->owns($projectWinner->entry()) ) ): ?>
-          <?
-            $bucket = $project->thumbsBucket('small');
-            $container = $this->config->item('container_bucket');
-          ?>
           <div class="span-24 append-bottom" id="prize-<?= $winner->prize_rank ?>">
             <div class="section span-24">
               <div class="section-header">
-                  <img src=<?= get_link($container,$bucket.'/'.$projectWinner->entry()->name()) ?> alt="Winning entry" />
+                  <img src=<?= $projectWinner->entry()->file()->thumb('small_thumb_bucket') ?> alt="Winning entry" />
                   <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount, true) ?></strong></h1>
                   <p>Winner: <a href="<?= site_url('profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
               </div>
@@ -122,7 +118,7 @@
                               <?= form_checkbox(array('name'=>'accept','id'=>'accept','value'=>'1','checked'=>false,'class'=>'required')) ?>
                             </div>
                             <div class="span-10 last">
-                              <?= form_label('Accept the transfer of rights <a href="'.get_link($this->config->item('container_bucket'),project::$_CONTRACTS_BUCKET.'/design-contest-contract-'.$projectWinner->entry_id.'.pdf').'">contract</a>','accept') ?>
+                              <?= form_label('Accept the transfer of rights <a href="'.$projectWinner->entry()->contract()->link().'">contract</a>','accept') ?>
                             </div>
                           </div>
                           <div class="span-11 align-right prepend-top">
@@ -221,7 +217,7 @@
                       </ol>
                     </div>
                     <div class="span-22 last">
-                      <a href="<?= get_link($this->config->item('container_bucket'),project::$_CONTRACTS_BUCKET.'/design-contest-contract-'.$projectWinner->entry_id.'.pdf')?>">Download Contract</a>
+                      <a href="<?= $projectWinner->entry()->contract()->link() ?>">Download Contract</a>
                     </div>
                     <div class="span-22 align-right prepend-top last">
                       <a href="<?= site_url('designtourney/projects/new') ?>" class="action">
