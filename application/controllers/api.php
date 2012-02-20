@@ -17,31 +17,6 @@ class Api extends CI_Controller
     $this->load->helper('api');
   }
 
-/* DO NOT REFORMAT text output of this function
-refer to: http://vanillaforums.org/page/ProxyConnect_SSO */
-  public function vanillaSSO()
-  {
-    if( $this->auth_user->loggedIn() ) {
-    $data['data'] = 'UniqueID='.$this->auth_user->id.'
-Name='.$this->auth_user->user_name.'
-Email='.$this->auth_user->email_address;
-    }
-    else {
-      $data['data'] = '';
-    }
-    $this->load->view('ajax-response', $data);
-  }
-
-  /**
-   * Sets a user message into session data.
-   */
-  public function set_usermsg($code, $msg)
-  {
-    $code = intval($code);
-    $msg = urldecode($msg);
-    $this->session->set_usermsg($code, $msg);
-  }
-
   public function avatar($username, $size = 120)
   {
     $this->load->model( 'htw_user', 'user', true );
@@ -49,14 +24,8 @@ Email='.$this->auth_user->email_address;
     return $this->user->avatar($size);
   }
 
-  public function get_link($folder, $file)
-  {
-    $this->load->helper('s3_auth');
-    echo get_link($this->config->item('container_bucket'), $folder.'/'.$file);
-  }
-
   /**********************************************/
-  /*      API FOR iNUTS CLIENT SOFTWARE         */
+  /*      API FOR INUTS CLIENT SOFTWARE         */
   /**********************************************/
   /**
    * API main entry point
@@ -153,13 +122,25 @@ Email='.$this->auth_user->email_address;
   }
 
   /**
-   * returns all the records of a given type available to the current user
+   * returns all records of a given type available to the current user
    * 
    * @param  string $className : type of records to return
    * 
    * @return JSON
    */
   protected function get_all($className)
+  {
+    
+  }
+
+  /**
+   * returns list of IDs and names for the records of a given type
+   * 
+   * @param  string $className : type of records to return
+   * 
+   * @return JSON
+   */
+  protected function get_list($className)
   {
     
   }
