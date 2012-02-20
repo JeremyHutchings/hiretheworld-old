@@ -159,6 +159,7 @@
           <? $href = ((!$isAdmin) && ($entry->deleted || $entry->withdrawn)) ? '#' : site_url('designtourney/entries/view/'.$entry->id) ?>
 
           <li class="entries-block <?= $deleted_class ?> <?= $entry->isWinner() ? 'winner' : '' ?> <?= $runner_up_class ?>" itemscope="itemscope" itemType="http://schema.org/CreativeWork">
+          <div class="<?= $entry->isWinner() ? 'winner-ribbon' : '' ?> <?= $runner_up_class == 'runner-up' ? 'runner-up-ribbon' : '' ?>" ></div>
             <div class="hd <?= $project->winnersSelected() ? 'closed-contests-hd' : 'open-contests-hd' ?>">
               <ul class="list-items">
                 <? if ( $isAdmin && $entry->deleted ) : ?>

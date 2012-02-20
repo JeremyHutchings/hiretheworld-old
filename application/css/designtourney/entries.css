@@ -1,4 +1,4 @@
-#entries 
+#entries
 {
   margin-top: 25px;
 }
@@ -29,7 +29,7 @@
   display: inline;
 }
 
-#entries p.no-entries 
+#entries p.no-entries
 {
   text-align: center;
 }
@@ -39,9 +39,9 @@
 }
 
 #entries .bd img {
-  position: relative; 
+  position: relative;
   display: inline-block;
-  width: 174px; 
+  width: 174px;
   height: 174px;
 }
 #entries .image-tip
@@ -174,23 +174,25 @@
         box-shadow: 1px 2px 2px #808080;
 }
 
-#entries .winner:after {
+#entries .winner-ribbon {
   content: " ";
   position: absolute;
   top: 24px;
   right: -16px;
   width: 57px;
   height: 91px;
+  z-index:2;
   background: url('/application/images/projects/winner-entry.png') no-repeat 100%;
 }
 
-#entries .runner-up:after {
+#entries .runner-up-ribbon {
   content: " ";
   position: absolute;
   top: 14px;
   right: -7px;
   width: 78px;
   height: 77px;
+  z-index:2;
   background: url('/application/images/projects/runner-up.png') no-repeat 100%;
 }
 
