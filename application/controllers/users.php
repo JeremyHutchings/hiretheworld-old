@@ -1143,7 +1143,6 @@ class Users extends CI_Controller {
 
       if($ret['success'])
       {
-        $data = $this->upload->data();
         if($this->portfolio->file()->isImage())
         {
           $this->portfolio->file()->createThumb();
