@@ -74,8 +74,6 @@
           </div>
           </div>
         <? endif?>
-      <? else: ?>
-        <?= form_hidden('email', $this->auth_user->email_address) ?>
       <? endif ?>
 
       <? if( $total > 0 ): ?>
@@ -178,6 +176,9 @@
       <? endif ?>
     </div>
 
+    <? if( $this->auth_user->loggedIn() ): ?>
+      <?= form_hidden('email', $this->auth_user->email_address) ?>
+    <? endif ?>
     <p>By clicking Post My Job, you agree to the HiretheWorld <a href="#">terms of service</a>.</p>
     <div class="span-24 align-left prepend-top append-bottom">
       <a href="#" class="action save silver" id="save-for-later">Save for later</a>
