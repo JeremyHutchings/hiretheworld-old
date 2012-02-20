@@ -27,7 +27,11 @@ function redirect($uri = '', $has_anchor = false, $method = 'location', $http_re
   // If $uri is not set - check the history. If there is something in it take it out and redirect to it
   if (!$uri and !$CI->history->isEmpty()) $uri = $CI->history->pop();
 
-  if ( ! preg_match('#^https?://#i', $uri)) $uri = site_url($uri,$has_anchor);
+  if (!preg_match('#^https?://#i', $uri))
+  {
+    $uri = site_url($uri,$has_anchor);
+    $uri = preg_replace('/\/+$/', '/', $uri);
+  }
 
   switch($method)
   {

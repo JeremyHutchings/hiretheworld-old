@@ -21,7 +21,7 @@
     }
 
     // auth handler expects container to be split out
-    if (preg_match('/^:(\w+):(\w+):(\w+):(.+)$/', $target, $matches))
+    if (preg_match('/^:(\w+):(\w+):([^:]+):(.+)$/', $target, $matches))
     {
       $container = $matches[3];
       $resource = $matches[4];
@@ -57,7 +57,7 @@
     }
 
     // auth handler expects container to be split out
-    if (preg_match('/^:(\w+):(\w+):(\w+):(.+)$/', $target, $matches))
+    if (preg_match('/^:(\w+):(\w+):([^:]+):(.+)$/', $target, $matches))
     {
       $container = $matches[3];
       $resource = $matches[4];
@@ -67,7 +67,7 @@
 
       // for some reason get_link runs its return value through
       // htmlentities
-      return html_entity_decode(get_link($container, $resource));
+      return html_entity_decode(get_link($container, $resource, false));
     }
 
     return false;
