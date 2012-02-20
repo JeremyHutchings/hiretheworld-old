@@ -597,10 +597,6 @@ class Candidate extends BaseModel
     {
       $this->saveDraft();
     }
-    else
-    {
-      $this->apply();
-    }
 
     // If any contract terms were proposed - save them. This will also save current record once again.
     if( count($terms) > 0 ) $this->changeTerms($terms);
@@ -709,8 +705,8 @@ class Candidate extends BaseModel
     $this->status = self::$_STATUS['withdrawn'];
     $this->save();
 
-    
-    // Remove subscription to this job 
+
+    // Remove subscription to this job
     $ci = &get_instance();
     $ci->load->model(array('Subscription','SystemLog'));
 

@@ -2063,7 +2063,7 @@ class Admin extends CI_Controller {
           $data['comment'] = $this->comment;
           $data['assignment'] = $this->assignment;
           $data['source_id'] = $source_id;
-          $data['subject'] = 'New Comment for "'.$this->assignment->job()->title.'"';
+          $data['subject'] = 'New Message for "'.$this->assignment->job()->title.'"';
         }
         elseif($id == '20')
         {
@@ -2205,7 +2205,7 @@ class Admin extends CI_Controller {
           $data['comment'] = $this->comment;
           $data['entry'] = $this->entry;
           $data['project'] = $this->project;
-          $data['subject'] = 'Message from Winning Designer';
+          $data['subject'] = 'Comment on Your Winning Entry';
         }
         elseif($id == '28')
         {

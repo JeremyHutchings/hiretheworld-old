@@ -1434,7 +1434,7 @@ class Notification extends BaseModel
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['body'] = $author->displayName().' has commented on the contract for '.$assignment->job()->title;
-    $data['subject'] = 'New Comment for "'.$assignment->job()->title.'"';
+    $data['subject'] = 'New Message for "'.$assignment->job()->title.'"';
     $comment->logClassMessage(Comment::$_LOG_TYPES['assignment_comment'], json_encode(array('job_id' => $assignment->job()->project_get_project_id(), 'assignment_id' => $assignment->id, 'sender_id' => $author->id)));
     $this->event('19', 'freelance', $data);
   }

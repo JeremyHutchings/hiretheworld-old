@@ -97,11 +97,11 @@ class Applications extends CI_Controller
       $data['job'] = $this->job;
       $data['application'] = $this->application;
       $data['commentObject'] = $this->comment;
-      
+
       $data['job_comments'] = $this->job->comments($this->auth_user->isAdministrator());
       $data['job_commentObject'] = $this->job_comment;
       $data['job_parentObject'] = $this->parent_comment;
-      
+
       $data['assignment'] = $this->assignment;
       $data['fileObj'] = $this->file;
 
@@ -255,7 +255,6 @@ class Applications extends CI_Controller
       // Save draft application. If the file upload fails, the application will remain draft
       $this->application->createNew( $this->job->id, $this->auth_user->id, $coverLetter, $terms, $isDraft );
 
-
       $ret = array(
         'success' => true,
         'message' => 'Your application draft has been saved.'
@@ -337,7 +336,6 @@ class Applications extends CI_Controller
 
     // Saving the application
     $ret = $this->saveDraft( false );
-
 
     if( $ret['success'] )
     {
