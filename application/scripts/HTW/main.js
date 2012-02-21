@@ -44,7 +44,7 @@ function getParameterByName(name) {
 function checkLoginStatus( popup, p_window ) {
   if( popup.closed ) {
     p_window.location.reload();
-  } 
+  }
   else
     setTimeout(function(){ checkLoginStatus(popup, p_window); }, 500);
 }
@@ -459,9 +459,19 @@ $(function() {
     ev.preventDefault();
     var url = $(this).attr('href');
     var size = "width=200,heigh=300,scrollbars=yes";
-    
+
     var popup = window.open(url, 'Facebook Login', size);
     setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
+  });
+
+  // Grab all links on the page and add a target=_blank if they don't point to our site
+  $("a").each(function(){
+    var link = $(this).attr('href');
+    var target = $(this).attr('target');
+    var baseURL = $('#base_url').val();
+
+    if(link.indexOf(baseURL) != 0 && target != '_blank')
+      $(this).attr('target', '_blank');
   });
 
 });
