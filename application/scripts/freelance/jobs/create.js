@@ -1,3 +1,5 @@
+var ajax_running = false;
+
 function updateView( data ) {
   if( data.file ) {
     $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'" target="_blank">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
@@ -34,7 +36,9 @@ function saveJob( next_action, force_next_action ) {
     });
   }
   // If we're ready to save:
-  if( save ) {
+  if( save && !ajax_running ) {
+    ajax_running = true;
+
     $('#job-form').ajaxSubmit({
       url : url,
       dataType: 'json',
@@ -51,6 +55,10 @@ function saveJob( next_action, force_next_action ) {
             content: '<p>Uh uh. Something went wrong. If you refresh this page, things may start working again. Sorry !'
           });
         }
+        ajax_running = false;
+      },
+      error: function(er) {
+        ajax_running = false;
       }
     });
   }
@@ -87,10 +95,11 @@ $(function() {
   $('form#job-form').validate({
     rules: {
       budget_general: {
-        min: function(element) {
+        currencyMin: function(element) {
           var job_type = $('#choose_job_type').val();
           return (job_type == 'f') ? 10 : 5;
-        }
+        },
+        currencyMax: 500000
       },
       user_name: {
         remote: $('#base_url').val() + 'validate/username'
