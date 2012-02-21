@@ -3746,7 +3746,7 @@ class Ledger extends BaseModel
 
       // for now, we also need to record the payment in the payments
       // table
-      if ($status)
+      if ($status and !$ci->input->get('forced'))
       {
         $ci = &get_instance();
         $payment = $ci->load->model_temp('payment', true);

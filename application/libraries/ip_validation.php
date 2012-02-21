@@ -625,7 +625,7 @@ class ip_validation
     {
       $data = json_decode($reply);
 
-      if ($data->response > 0)
+      if ( !empty( $data ) and property_exists($data, 'response') and $data->response > 0)
       {
         $this->geocode_lat = $data->data[0]->latitude;
         $this->geocode_long = $data->data[0]->longitude;
