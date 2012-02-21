@@ -1,6 +1,5 @@
 $(function(){
   var tries_input;
-  $('input.help').tooltip({position:"center right", offset: [0,10]});
   $('a#saveButton').click(function(ev){
     ev.preventDefault();
     $('form#payment-form').validate();

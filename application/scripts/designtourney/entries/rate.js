@@ -2,6 +2,7 @@ $(function(){
   var token = String((new Date()).getTime()).replace(/\D/gi,'');
   if( $('input[name="enable-rating"]').length == 0 )
     $('input.star').rating('disable');
+
   $('.bd').each(function()
   {
     $(this).qtip({
@@ -21,6 +22,7 @@ $(function(){
         }
     });
   });
+
   $('.restore').click(function(ev) {
     ev.preventDefault();
     thisbucket = $(this).parentsUntil('.bucket-shape').parent();
