@@ -101,6 +101,8 @@ class Scripts extends CI_Controller {
       }
       $this->session->unset_userdata('invoice_date');
       $this->session->set_userdata('invoice_date', $this->project->start_date);
+      $this->session->unset_userdata('ledger_date');
+      $this->session->set_userdata('ledger_date', $contest->start_date);
       $ret = $this->operation->startNewDC( $this->project, $payment_method->id );
       if( $ret['status'] == true )
         $p_index++;
@@ -113,7 +115,17 @@ class Scripts extends CI_Controller {
       {
         $wt_index++;
         $this->winner->load($winner);
-        if( $this->operation->payDCWinner( $this->winner ) )
+        $this->session->unset_userdata('ledger_date');
+        if( $this->winner->confirmed )
+          $this->session->set_userdata('ledger_date', $this->winner->confirmed);
+        else
+        {
+          $date = strtotime($contest->start_date.' + '.$contest->length.' days');
+          $date = date('Y-m-d H:i:s', $date);
+          $this->session->set_userdata('ledger_date', $date );
+        }
+        $ret = $this->operation->payDCWinner( $this->winner );
+        if( $ret['status'] == true )
           $w_index++;
         else
           echo 'Winner id '.$this->winner->id.' Was not recorded in the held status<br />';
@@ -165,6 +177,8 @@ class Scripts extends CI_Controller {
       }
       $this->session->unset_userdata('invoice_date');
       $this->session->set_userdata('invoice_date', $this->job->publish_date);
+      $this->session->unset_userdata('ledger_date');
+      $this->session->set_userdata('ledger_date', $this->job->publish_date);
       $ret = $this->operation->postNewJob( $this->job, $payment_method->id );
       if( $ret['status'] == true )
         $j_index++;
@@ -207,6 +221,8 @@ class Scripts extends CI_Controller {
           $p_index++;
           $this->session->unset_userdata('invoice_date');
           $this->session->set_userdata('invoice_date', $payment->date);
+          $this->session->unset_userdata('ledger_date');
+          $this->session->set_userdata('ledger_date', $payment->date);
           $ret = $this->operation->payFRContractor( $this->assignment, round($payment->amount,2), $payment->date, $payment_method->id );
           if( $ret['status'] )
             $a_index++;
@@ -275,7 +291,10 @@ class Scripts extends CI_Controller {
           echo 'Withdrawal id '.$this->withdrawal->id.' says '.( $this->withdrawal->amount + $this->withdrawal->fee( $this->withdrawal->method()->type, $this->withdrawal->date ) ) .' But payment id '. $payment_rec->id.' says '.$payment_rec->amount.'<br />';
         if( $payment_rec->in_ledger == 0 )
         {
-          if( $this->operation->requestWithdrawal( $this->withdrawal ) )
+          $this->session->unset_userdata('ledger_date');
+          $this->session->set_userdata('ledger_date', $this->withdrawal->date);
+          $ret = $this->operation->requestWithdrawal( $this->withdrawal );
+          if( $ret['status'] == true )
             $w_index++;
           else
           {

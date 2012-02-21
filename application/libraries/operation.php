@@ -68,7 +68,6 @@ class Operation
     $invoice->status = Ledger::$_STATUS['pending'];
     $invoice->save();
 
-
     // Transfer the admin fee from the project account to HTW
     $transaction_ids += self::transferToHTW( $contest->adminFee(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['fees'], null, 'Listing fee for '.$contest->name, $invoice->id );
 
