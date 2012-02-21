@@ -87,7 +87,7 @@ $(function() {
   $('form#job-form').validate({
     rules: {
       budget_general: {
-        min: function(element) {
+        currencyMin: function(element) {
           var job_type = $('#choose_job_type').val();
           return (job_type == 'f') ? 10 : 5;
         }
