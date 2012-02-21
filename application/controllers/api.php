@@ -79,8 +79,7 @@ class Api extends CI_Controller
     }
 
     // Parse requested action
-    // @todo check if the function exists instead
-    if( method_exists($this, $action) )
+    if( $action != 'checkModelAPI' and method_exists($this, $action) )
     {
       $ret = $this->$action();
     }
@@ -124,58 +123,116 @@ class Api extends CI_Controller
   }
 
   /**
-   * returns all records of a given type available to the current user
-   * 
-   * @param  string $className : type of records to return
+   * calls the given API function on the specific model object
    * 
    * @return JSON
    */
-  protected function get_all()
+  protected function checkModelAPI($className, $actionName)
   {
-    $ret = new response();
+    $ret = new response(array('success' => true));
 
     $className = $this->input->post('class');
-    $model = $this->load->model_temp($className, true);
+    $this->load->model($className, $className, true);
 
-    if( !method_exists($model, 'getForUser') )
+    if( !method_exists($this->$className, $actionName) )
     {
       $ret->success = false;
+      $ret->error_code = 1010;
       $ret->message = 'Requested action is not supported';
-    }
-    else
-    {
-      $list = $model->getForUser($this->api_user);
-      $ret->success = true;
-      $ret->list = $list;
     }
 
     return $ret;    
   }
 
   /**
-   * returns list of IDs and names for the records of a given type
+   * returns all records of a given type available to the current user
    * 
-   * @param  string $className : type of records to return
+   * @return JSON
+   */
+  protected function get_all()
+  {
+    $className = $this->input->post('class');
+    $ret = $this->checkModelAPI($className, 'apiGet');
+
+    if( $ret->success )
+    {
+      $list = $this->$className->apiGet($this->api_user);
+      $ret->data = $list;
+    }
+
+    return $ret;    
+  }
+
+  /**
+   * returns one record of a given type
+   * 
+   * @return JSON
+   */
+  protected function get()
+  {
+    $className = $this->input->post('class');
+    $ret = $this->checkModelAPI($className, 'apiRead');
+
+    if( $ret->success )
+    {
+      $id = $this->input->post('id');
+      $res = $this->$className->apiRead($this->api_user, $id);
+      if( $res )
+        $ret->data = array();
+      else
+        $ret->data = $this->$className;
+    }
+
+    return $ret;
+  }
+
+  /**
+   * returns list of IDs and names for the records of a given type
    * 
    * @return JSON
    */
   protected function get_list()
   {
-    $ret = new response();
-
     $className = $this->input->post('class');
-    $model = $this->load->model_temp($className, true);
+    $ret = $this->checkModelAPI($className, 'apiGet');
 
-    if( !method_exists($model, 'listForUser') )
+    if( $ret->success )
     {
-      $ret->success = false;
-      $ret->message = 'Requested action is not supported';
+      $records = $this->$className->apiGet($this->api_user);
+      $list = array();
+      foreach( $records as $record )
+      {
+        $this->$className->load($record);
+        $list[] = array(
+          'id'    => $this->$className->id, 
+          'name'  => $this->$className->name()
+        );
+      }
+
+      $ret->data = $list;
     }
-    else
+
+    return $ret;    
+  }
+
+  /**
+   * returns the string representation of a given record
+   * 
+   * @return JSON
+   */
+  protected function get_name()
+  {
+    $className = $this->input->post('class');
+    $ret = $this->checkModelAPI($className, 'apiRead');
+
+    if( $ret->success )
     {
-      $list = $model->listForUser($this->api_user);
-      $ret->success = true;
-      $ret->list = $list;
+      $id = $this->input->post('id');
+      $res = $this->$className->apiRead($this->api_user, $id);
+      if( $res and method_exists($this->$className, 'name') )
+        $ret->data = $this->$className->name();
+      else
+        $ret->data = 'Unknown';
     }
 
     return $ret;
@@ -216,6 +273,6 @@ class Api extends CI_Controller
       $ret->global_id = $this->$modelClass->id;
     }
 
-    $this->load->view('ajax-response', array('data' => $ret->toJSON()));
+    return $ret;
   }
 }

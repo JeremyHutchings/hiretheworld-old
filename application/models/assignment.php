@@ -55,6 +55,52 @@ class Assignment extends BaseProject
   }
 
   /**
+   * reads assignment based on the given ID if the user can access it:
+   * the user must be involved in these assignments either as an employer or a contractor.
+   *
+   * @param {mixed} $user : user object or ID
+   * @param {integer} $id : assignment ID
+   *
+   * @return {boolean} 
+   */
+  public function apiRead( $user, $id = 0 )
+  {
+    $userId = self::checkId($user);
+    if( !$userId ) return array();
+    
+    $this->read($id);
+    if( $this->exists() and (($this->provider_id == $userId) or ($this->job()->owner_id == $userId)) )
+      return true;
+    else
+    {
+      $this->clear();
+      return false; 
+    }
+  }
+
+  /**
+   * returns a list of all assignments for a given user.
+   * The user must be involved in these assignments either as an employer or a contractor
+   *
+   * @param {mixed} $user : user object or ID
+   *
+   * @return {array} : a list of assignments (an empty array in case of an error)
+   */
+  public function apiGet( $user, $id = 0 )
+  {
+    $userId = self::checkId($user);
+    if( !$userId ) return array();
+    
+    $conditions = array('provider_id' => $userId);
+    $ret = $this->get($conditions);
+
+    $conditions = array('owner_id' => $userId);
+    $ret = array_merge($ret, $this->get($conditions));
+
+    return $ret;
+  }
+
+  /**
    * prepares an array of filters for get/count functions
    *
    * @param {array} $conditions : filters
@@ -106,50 +152,6 @@ class Assignment extends BaseProject
       else $this->db->limit( $limit );
     }
     return parent::get( $conditions, $order_by );
-  }
-
-  /**
-   * returns a list of all assignments for a given user.
-   * The user must be involved in these assignments either as an employer or a contractor
-   *
-   * @param {mixed} $user : user object or ID
-   *
-   * @return {array} : a list of assignments (an empty array in case of an error)
-   */
-  public function getForUser( $user )
-  {
-    $userId = self::checkId($user);
-    if( !$userId ) return array();
-    
-    $conditions = array('provider_id' => $userId);
-    $ret = $this->get($conditions);
-
-    $conditions = array('owner_id' => $userId);
-    $ret = array_merge($ret, $this->get($conditions));
-
-    return $ret;
-  }
-
-  /**
-   * lists IDs and names of all assignments for a given user.
-   * The user must be involved in these assignments either as an employer or a contractor
-   *
-   * @param {mixed} $user : user object or ID
-   *
-   * @return {array} : a list of user's assignments in the following format: {'id', 'name'}
-   */
-  public function listForUser( $user )
-  {
-    $list = $this->getForUser($user);
-
-    $ret = array();
-    foreach( $list as $assignment )
-    {
-      $this->load($assignment);
-      $ret[] = array('id' => $this->id, 'name' => $this->name());
-    }
-
-    return $ret;
   }
 
   /**
