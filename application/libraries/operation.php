@@ -810,7 +810,6 @@ class Operation
   private static function payToPending($target_user_id, $amount, $user_id, $project_id = null, $type = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
   {
     $transaction_ids = array();
-var_dump($target_user_id);
     if (Ledger::pushTransactions($transaction_ids, Ledger::pendingTransfer($amount, $user_id, $project_id, Ledger::$_TYPE['default'], $target_user_id, $project_id, $type, null, $note, $invoice_id, $parent_id, true, true, true)) === false)
     {
       return false;
@@ -1286,9 +1285,21 @@ var_dump($target_user_id);
         return false;
       }
 
-      if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($pending_escrow->freelancer, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id)) === false)
+      if (($escrow_ok === false) && Ledger::ge($pending_escrow->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
       {
+        // on error, we should reverse transactions and return false
+        Ledger::pushTransactions($transaction_ids, false);
         return false;
+      }
+      else if ($escrow_ok)
+      {
+        // if escrow if funded properly, do the withdrawProject
+        // operation that addFREscrowFunds doesn't do
+        if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($pending_escrow->freelancer, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id)) === false)
+        {
+          return false;
+        }
+
       }
 
     }
