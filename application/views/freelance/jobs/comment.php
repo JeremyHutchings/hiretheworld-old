@@ -23,8 +23,8 @@
       $box_span = 'span-20';
       $header_span =  'span-18';
       $reply_box_span = 'span-19';
-      $parent_anonymous = isset($parent->anonymous) ? $parent->anonymous : '';
       $parent = $job_parentObject->read($comment->parent_id);
+      $parent_anonymous = $job->isCommentAnonymous($parent->id);
     }
     else
     {
@@ -63,7 +63,7 @@
           <? $highlight = 'holder-highlight' ?>
           <? $label_text = 'EMPLOYER' ?>
         <? endif ?>
-        <? if ($comment->author()->isAdministrator()): ?>
+        <? if ($comment->author()->isAdministrator() && $anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous']): ?>
           <? $label = 'admin-label' ?>
           <? $highlight = 'admin-highlight' ?>
           <? $label_text = 'ADMIN' ?>
@@ -94,7 +94,7 @@
         <? endif ?>
         <p class="comment-time"><?= dateTime($comment->date)?> </p>
         <? if(isset($reply) && $reply == true) : ?>
-          <? if($parent_anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous']) : ?>
+          <? if( $parent_anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'] ) : ?>
             <p class="comment-reply">in reply to <a href="<?= site_url('profile/' . $parent->author()->_uri->user_name . '/') ?>" rel="author"><?= $parent->author()->_html->user_name ?></a></p>
           <? else : ?>
             <p class="comment-reply">in reply to anonymous</p>

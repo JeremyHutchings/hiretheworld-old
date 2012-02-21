@@ -16,7 +16,7 @@
         <?= form_textarea('body', '', 'class="span-24 chat box"') ?>
         <?= form_hidden('job_id',$job->id) ?>
         <?= form_hidden('user_id',$this->auth_user->id) ?>
-      <? if(!$this->auth_user->owns($job)) : ?>
+      <? if( !$this->auth_user->owns($job) or $this->auth_user->isAdministrator() ) : ?>
         <div id="anonymous-checkbox" class="span-12">
           <?= form_label('Post anonymously?','anonymous') ?>
           <?= form_checkbox('anonymous','yes', FALSE, 'id="anonymous"') ?>
@@ -24,7 +24,7 @@
         </div>
       <? endif ?>
       <div id="discussion_rules" class="span-20">
-        <p>Use this discussion to communicate professionally and positively with the employer about the job posting. Any concerns or complaints should be sent to HiretheWorld staff through the <a href="http://hiretheworld.zendesk.com/anonymous_requests/new" title="Help Center" target="_blank">Help Center</a> or through support@hiretheworld.com</p>
+        <p>Use this discussion to communicate professionally and positively with the employer about the project. Any concerns or complaints should be sent to HiretheWorld staff through the <a href="http://hiretheworld.zendesk.com/anonymous_requests/new" title="Help Center" target="_blank">Help Center</a> or through support@hiretheworld.com</p>
       </div>
       <div class="prepend-small span-3 align-right prepend-top append-bottom last submit-btn">
         <a class="btn-post-comment action" href="#">Submit</a>

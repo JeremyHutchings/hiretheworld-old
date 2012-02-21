@@ -654,6 +654,10 @@ class Candidate extends BaseModel
     if( $this->is('rejected') )
       $this->status = self::$_STATUS['applied'];
     $this->save();
+
+    // Subscribe to the job
+    $ci->load->model(array('Subscription','SystemLog'));
+    $this->Subscription->add($this->provider_id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']), $this->job_id, 1, true);
   }
 
   /**
@@ -663,6 +667,10 @@ class Candidate extends BaseModel
   {
     $this->status = self::$_STATUS['rejected'];
     $this->save();
+
+    // Unsubscribe from the job
+    $ci->load->model(array('Subscription','SystemLog'));
+    $ci->Subscription->removeSubscription($this->provider_id, 'Job',  SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']), $this->job_id);
   }
 
   /**
