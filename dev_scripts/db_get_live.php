@@ -76,8 +76,8 @@
   if (!$params['nosanitize'])
   {
     echo "UPDATE users SET email_address=CONCAT(LEFT(MD5(user_name), 4),'@mailinator.com');\n";
-    echo "UPDATE users SET password=MD5('1234');\n";
-    echo "TRUNCATE TABLE payment_methods;\nTRUNCATE TABLE payments;\n";
+    echo "UPDATE users SET password=MD5('1234');\nUPDATE security_questions SET answer=MD5('1234');\n";
+    echo "TRUNCATE TABLE payment_methods;\nTRUNCATE TABLE payments;\nTRUNCATE TABLE ledger;\nTRUNCATE TABLE invoices;\n";
   }
 
   echo "ALTER DATABASE `$db_name_local` CHARACTER SET utf8;\n";

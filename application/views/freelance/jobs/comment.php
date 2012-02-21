@@ -20,18 +20,18 @@
   ?>
   <? if (isset($reply) && $reply == true) {
       $comment_span = 'span-22';
-      $box_span = 'span-19';
-      $header_span =  'span-17';
-      $reply_box_span = 'span-18';
-      $parent_anonymous = isset($parent->anonymous) ? $parent->anonymous : '';
+      $box_span = 'span-20';
+      $header_span =  'span-18';
+      $reply_box_span = 'span-19';
       $parent = $job_parentObject->read($comment->parent_id);
+      $parent_anonymous = $job->isCommentAnonymous($parent->id);
     }
     else
     {
       $comment_span = 'span-24';
-      $box_span = 'span-21';
-      $header_span =  'span-19';
-      $reply_box_span = 'span-20';
+      $box_span = 'span-22';
+      $header_span =  'span-20';
+      $reply_box_span = 'span-21';
     }
   ?>
 
@@ -63,7 +63,7 @@
           <? $highlight = 'holder-highlight' ?>
           <? $label_text = 'EMPLOYER' ?>
         <? endif ?>
-        <? if ($comment->author()->isAdministrator()): ?>
+        <? if ($comment->author()->isAdministrator() && $anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous']): ?>
           <? $label = 'admin-label' ?>
           <? $highlight = 'admin-highlight' ?>
           <? $label_text = 'ADMIN' ?>
@@ -81,7 +81,7 @@
         <? if (!$this->auth_user->isModerator() && $this->auth_user->owns($comment) && $anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation']): ?>
           <? $label = 'in-moderation-label' ?>
           <? $highlight = 'in-moderation-highlight' ?>
-          <? $label_text = 'THIS COMMENT IS AWAITING ADMIN APPROVAL AND AS SHOWN ONLY TO YOU' ?>
+          <? $label_text = 'THIS COMMENT IS BEING REVIEWED. IT WILL BE POSTED SHORTLY IF IT MEETS OUR QUALITY STANDARDS.' ?>
         <? endif ?>
         
         <? if($anonymous != Comment::$_ANONYMOUS_COMMENT_STATUS['approved'] || $this->auth_user->isModerator()) : ?>
@@ -94,7 +94,7 @@
         <? endif ?>
         <p class="comment-time"><?= dateTime($comment->date)?> </p>
         <? if(isset($reply) && $reply == true) : ?>
-          <? if($parent_anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous']) : ?>
+          <? if( $parent_anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'] ) : ?>
             <p class="comment-reply">in reply to <a href="<?= site_url('profile/' . $parent->author()->_uri->user_name . '/') ?>" rel="author"><?= $parent->author()->_html->user_name ?></a></p>
           <? else : ?>
             <p class="comment-reply">in reply to anonymous</p>

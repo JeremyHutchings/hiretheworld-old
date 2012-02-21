@@ -36,8 +36,6 @@ class Message extends BaseModel
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
-  /** @var static string */
-  static $_FILE_BUCKET = 'messages-files';
 
   /** messages constructor */
   function __construct()

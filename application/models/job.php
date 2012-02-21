@@ -85,8 +85,6 @@ class Job extends BaseProject
   static $_FIXED_BUDGET_TYPE = 'f';
   /** @var static string */
   static $_PER_UNIT_TYPE = 'p';
-  /** @var static string */
-  static $_FILE_BUCKET = 'fr-jobs-files';
 
   /** @var static array */
   static $_WORK_LOADS = array(
@@ -999,13 +997,13 @@ class Job extends BaseProject
   /**
    * returns the detailed feedback score for the given user on the current project
    *
-   * @param {id} $user_id : 
+   * @param {id} $user_id :
    *
    * @return array
    */
   public function feedback( $user_id, $assignment_id )
   {
-    if( !$this->exists() ) 
+    if( !$this->exists() )
       return false;
     $CI = &get_instance();
     $CI->load->model('htw_user', 'htw_user', true);
@@ -1028,7 +1026,7 @@ class Job extends BaseProject
     $rating->score = rating::average(false, $user_id, null, $assignment_id, $this->id);
 
     $rating->comment = $CI->comment->feedbackComments($assignment_id, $user_type);
-    if (is_object($rating->comment)) 
+    if (is_object($rating->comment))
       $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
     else $rating->comment = null;
 

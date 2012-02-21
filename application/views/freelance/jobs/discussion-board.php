@@ -4,33 +4,29 @@
       <div class="span-16">
         <strong class="font-dark board-title">Clarification Board</strong>
       <? if(!$this->auth_user->owns($job)) : ?>
-        <a href="#" id="filter-help" class="zenhelp" title="<strong>Do:</strong> Ask questions about the details of the job <br /><strong>Don't:</strong> Post bids or Contact Information.<br/>Any account posting messages that break these guidelines will face suspension and/or deactivation."></a>
+        <a href="#" id="filter-help" class="zenhelp" title="<strong>Do:</strong> Ask questions about the details of the job <br /><strong>Don't:</strong> Post bids or Contact Information.<br/>Click <a target='_blank' href='https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines' rel='info'>here</a> for more about the Clarification Board."></a>
       <? else : ?>
         <a href="#" id="filter-help" class="zenhelp" title="The Clarification Board is for prospective applicants to ask questions about your job before applying."></a>
       <? endif ?>
       </div>
-      <!--<div class="span-7 prepend-small align-right last font-dark padding-dropDown">
-        Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only contest holder")) ?>
-      </div>-->
       </div>
   <? if( $this->auth_user->loggedIn() && $job->isVisible($this->auth_user) && $job->is('open') ): ?>
     <div class="span-24">
       <form id="formcomment-form" action="<?= site_url('freelance/comments/add') ?>" method="post">
-        <?= form_textarea('body', '', 'class="span-23 chat box"') ?>
+        <?= form_textarea('body', '', 'class="span-24 chat box"') ?>
         <?= form_hidden('job_id',$job->id) ?>
         <?= form_hidden('user_id',$this->auth_user->id) ?>
-      <? if(!$this->auth_user->owns($job)) : ?>
+      <? if( !$this->auth_user->owns($job) or $this->auth_user->isAdministrator() ) : ?>
         <div id="anonymous-checkbox" class="span-12">
           <?= form_label('Post anonymously?','anonymous') ?>
           <?= form_checkbox('anonymous','yes', FALSE, 'id="anonymous"') ?>
-          <a href="#" id="filter-help" class="zenhelp" title="Ask questions without revealing who you are to the employer. These comments will pass through a moderation process to ensure they follow HiretheWorld guidelines."></a>
+          <a href="#" id="filter-help" class="zenhelp" title="Ask questions without revealing who you are to the employer. These comments will pass through a moderation process to ensure they follow <a target='_blank' href='https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines' rel='guidelines'>HiretheWorld guidelines</a>."></a>
         </div>
       <? endif ?>
       <div id="discussion_rules" class="span-20">
-        <p>This discussion is to communicate professionally and positively with the employer and other applicants. Any disputes or complaints should be sent to HiretheWorld staff through <a href="http://hiretheworld.zendesk.com/anonymous_requests/new"
-          title="Help Center" target="_blank">Help Center</a> or through support@hiretheworld.com.</p>
+        <p>Use this discussion to communicate professionally and positively with the employer about the project. Any concerns or complaints should be sent to HiretheWorld staff through the <a href="http://hiretheworld.zendesk.com/anonymous_requests/new" title="Help Center" target="_blank">Help Center</a> or through support@hiretheworld.com</p>
       </div>
-      <div class="prepend-small span-3 align-right prepend-top append-bottom last">
+      <div class="prepend-small span-3 align-right prepend-top append-bottom last submit-btn">
         <a class="btn-post-comment action" href="#">Submit</a>
       </div>
       </form>

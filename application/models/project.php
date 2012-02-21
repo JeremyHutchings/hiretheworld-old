@@ -93,9 +93,6 @@ class Project extends BaseProject
   static $_PER_PAGE = 15;
   /** @var static integer */
   static $_DEFAULT_PRIZE_COUNT = 2;
-  /** @var static string */
-  static $_WINNING_FILES_BUCKET = 'dt-projects-winning-files';
-  static $_CONTRACTS_BUCKET = 'projects-contracts';
   /** @var static double */
   static $_TOURNEY_PERCENT = 0.1;
   /** @var static array */
@@ -942,6 +939,7 @@ class Project extends BaseProject
     $winners_selected = $this->winnersSelected();
     $sort_sql =
       array(
+        'mkt'      => 'isWinner desc, dt_entries.winner_rank asc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc',
         'rating'   => 'isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc',
         'number'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.number asc',
         'newest'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.date desc',
@@ -1913,40 +1911,6 @@ class Project extends BaseProject
     }
 
     return $text;
-  }
-
-  /**
-   * Returns a string indicating the bucket name for this project.
-   *
-   * @return string
-   */
-  public function bucket()
-  {
-    return 'dt-'.strtolower($this->projectType()->category()->name);
-  }
-
-  public function contractsBucket()
-  {
-    return self::$_CONTRACTS_BUCKET;
-  }
-
-  /**
-   * Returns a string indicating the thumbs bucket name for this project.
-   *
-   * @param string $size : Can be set to 'small' to access the 'small-thumbs' bucket. Default 'regular'.
-   *
-   * @return string
-   */
-  public function thumbsBucket($size = 'regular')
-  {
-    if( $size == 'small' )
-    {
-      return 'dt-'.strtolower( $this->projectType()->category()->name).'/small-thumbs';
-    }
-    else
-    {
-      return 'dt-'.strtolower($this->projectType()->category()->name).'/thumbs';
-    }
   }
 
   /**

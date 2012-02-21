@@ -389,7 +389,8 @@ class Users extends CI_Controller {
     delete_cookie('Vanilla-Volatile');
     delete_cookie('VanillaSessionID');
     $this->session->add_event('Logout', array());
-    redirect('home');
+
+    redirect('/');
   }
 
   /*
@@ -1143,7 +1144,6 @@ class Users extends CI_Controller {
 
       if($ret['success'])
       {
-        $data = $this->upload->data();
         if($this->portfolio->file()->isImage())
         {
           $this->portfolio->file()->createThumb();

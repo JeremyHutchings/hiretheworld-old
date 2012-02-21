@@ -297,13 +297,13 @@ class Tasks extends CI_Controller {
       $this->Subscription->setProcessed(true);
       $processed_subscriptions++;
     }
-/*
+
     $data['processed_objects'] = $processed_subscriptions;
-    $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
+    $data['user']->email_address = 'crons@hiretheworld.com';
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Job activity Cron Complete';
     sendEmail($data, false);
-    */
+    
   }
 
   /**
@@ -328,6 +328,12 @@ class Tasks extends CI_Controller {
        
     $subscriptions = Subscription::getPendingSubscriptions(null, 70, SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']));
     
+    // Nothing to process
+    if( count($subscriptions) <= 0 )
+    {
+      return;
+    }
+
     // We get the first subscription because the subscriptions are ordered by processed time
     $logEntries = $this->Subscription->load($subscriptions[0])->getLogEntries();
     $logs_array = array();
@@ -392,13 +398,12 @@ class Tasks extends CI_Controller {
       $this->Subscription->setProcessed(true);
       $processed_subscriptions++;
     }
-/*
+
     $data['processed_objects'] = $processed_subscriptions;
-    $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
+    $data['user']->email_address = 'crons@hiretheworld.com';
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Job activity Cron Complete';
     sendEmail($data, false);
-    */
   }
 
   /**
@@ -457,12 +462,11 @@ class Tasks extends CI_Controller {
       $processed_subscriptions++;
     }
 
-   /* $data['processed_objects'] = $processed_subscriptions;
-    $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
+    $data['processed_objects'] = $processed_subscriptions;
+    $data['user']->email_address = 'crons@hiretheworld.com';
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Job activity Cron Complete';
     sendEmail($data, false); 
-    */
   }
 
   /*

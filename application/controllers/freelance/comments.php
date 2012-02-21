@@ -169,11 +169,11 @@ class Comments extends CI_Controller {
         }
       }
 
-      if($anonymous)
+      if($anonymous && ENVIRONMENT == 'production' )
       {
         //Send the email
         $this->load->helper('email');
-        $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
+        $data['user']->email_address = 'moderation@hiretheworld.com';
         $data['subject'] = 'Anonymous Comment';
         $data['view'] = 'emails/admin/anonymous-comment';
         $data['comment'] = $this->comment;

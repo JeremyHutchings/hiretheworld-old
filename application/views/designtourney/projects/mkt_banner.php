@@ -12,7 +12,7 @@
       <? if ( !is_null($project->owner_url )): ?>
         <a href="<?= $project->owner_url ?>">
       <? endif ?>
-      <img src="<?= get_link($this->config->item('container_bucket'), $project->thumbsBucket().'/'.$winning_entry->name()) ?>" id="winning-entry" alt="New <?= $name ?> by <?= $winning_entry->designer()->_html->user_name ?> for <?= $project->owner()->_html->user_name ?>" width="300" height="300" />
+      <img src="<?= $winning_entry->file()->thumb() ?>" id="winning-entry" alt="New <?= $name ?> by <?= $winning_entry->designer()->_html->user_name ?> for <?= $project->owner()->_html->user_name ?>" width="300" height="300" />
       <? if ( !is_null($project->owner_url )): ?>
         </a>
       <? endif ?>

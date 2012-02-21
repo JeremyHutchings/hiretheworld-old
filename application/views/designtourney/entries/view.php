@@ -21,12 +21,8 @@
     <? else: ?>
       <? $ratingDescription = $project->projectType()->_html->name.' design' ?>
     <? endif ?>
-    <?
-      $bucket = $entry->project()->bucket();
-      $container = $this->config->item('container_bucket');
-    ?>
     <div class = "span-24">
-      <img src="<?= get_link($container,$bucket.'/'.$entry->name()) ?>" alt="<?= $entry->project()->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name : 'Entry' ?>" class="prepend-top append-bottom entry hidden" />
+      <img src="<?= $entry->file()->link() ?>" alt="<?= $entry->project()->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name : 'Entry' ?>" class="prepend-top append-bottom entry hidden" />
     </div>
 
     <? if(!empty($entry->description)): ?>
