@@ -642,6 +642,281 @@ class S3 {
     }
   }
 
+  /**
+   * implement put object - copy
+   *
+   * http://docs.amazonwebservices.com/AmazonS3/latest/API/RESTObjectCOPY.html?r=8026
+   *
+   * $objectname and $sourcename are in the same bucket ($bucketname).
+   *
+   * Return true if copy succeeded.
+   *
+   * @param string
+   * @param string
+   * @param string
+   * @param string
+   * @param string - not used
+   * @param string
+   * @param string
+   * @return bool
+   */
+  function putObjectCopy($objectname, $sourcename, $bucketname = null, $acl = null, $contentType = null, $metadata = null, $cache = null)
+  {
+    if ($bucketname == NULL)
+    {
+      $bucketname = $this->bucketname;
+    }
+
+    if ($acl == NULL || $acl == "")
+    {
+      $acl = $this->_acl;
+    }
+
+    if ($contentType == NULL || $contentType == "")
+    {
+      $contentType = $this->_contentType;
+    }
+
+    if ($sourcename != NULL)
+    {
+      $verb = 'PUT';
+      $aclstring = (is_null($acl)) ? '' : "x-amz-acl:$acl\n";
+
+      $resource = $this->_container_bucket."/".$bucketname."/".$objectname;
+      $source = $this->_container_bucket."/".$bucketname."/".$sourcename;
+
+      // update date / time on each request
+      $this->httpDate = gmdate(DATE_RFC822_S3);
+      $httpDate = $this->httpDate;
+
+      $paramstring = "";
+      $delim = "?";
+
+      if (strlen($this->prefix))
+      {
+        $paramstring .= $delim."prefix=".urlencode($this->prefix);
+        $delim = "&";
+      }
+
+      if (strlen($this->marker))
+      {
+        $paramstring .= $delim."marker=".urlencode($this->marker);
+        $delim = "&";
+      }
+
+      if (strlen($this->max_keys))
+      {
+        $paramstring .= $delim."max-keys=".$this->max_keys;
+        $delim = "&";
+      }
+
+      if (strlen($this->delimiter)) {
+        $paramstring .= $delim."delimiter=".urlencode($this->delimiter);
+        $delim = "&";
+      }
+
+      $req = new HTTP_Request2($this->S3_URL . $resource . $paramstring, $this->verbToMethod($verb));
+      $req->setConfig(array(
+        'ssl_verify_peer'        => false
+      ));
+
+      if($verb == 'PUT' && $cache)
+      {
+        // caching for 10 years
+        $req->setHeader("Cache-Control", "max-age=315360000");
+        $expiry = gmdate('D, d M Y H:i:s',time()+315360000).' GMT';
+        $req->setHeader("Expires", $expiry);
+      }
+
+      $req->setHeader("DATE", $httpDate);
+
+      if (strlen($aclstring)) {
+        $this->debug_text("Setting acl string to $acl");
+        $req->setHeader("x-amz-acl", $acl);
+      }
+
+      $metadatastring = "";
+
+      if (is_array($metadata)) {
+
+        ksort($metadata);
+
+        $this->debug_text("Metadata found.");
+
+        foreach ($metadata as $key => $value) {
+
+          $metadatastring .= "x-amz-meta-".$key.":".trim($value)."\n";
+
+          $req->setHeader("x-amz-meta-".$key, trim($value));
+
+          $this->debug_text("Setting x-amz-meta-$key to '$value'");
+
+        }
+
+      }
+
+      $req->setHeader("x-amz-copy-source", '/' . $source);
+      $copystring = "x-amz-copy-source:/$source\n";
+
+      $stringToSign = "$verb\n\n\n$httpDate\n$aclstring$metadatastring$copystring/$resource";
+
+      $this->debug_text("Signing String: $stringToSign");
+      $signature = $this->hex2b64($this->hasher->hash($stringToSign));
+      $req->setHeader("Authorization", "AWS " . $this->keyId . ":" . $signature);
+
+      $response = $req->send();
+      $this->_responseContentType = $response->getHeader("content-type");
+
+      if (strlen($response->getBody()))
+      {
+        $this->debug_text($response->getBody());
+        return $response->getBody();
+      }
+      else
+      {
+        $this->debug_text($response->getHeader());
+        return $response->getHeader();
+      }
+
+    }
+    else
+    {
+      return false;
+    }
+
+  }
+
+  /**
+   * implement put object - copy
+   *
+   * http://docs.amazonwebservices.com/AmazonS3/latest/API/RESTObjectCOPY.html?r=8026
+   *
+   * Specify source and target, names and buckets.  Parameter ordering
+   * in this function is NOT the same as putObject and putObjectCopy.
+   * In particular, the contentType parameter is not defined.  If
+   * $sourcebucket is null, use the same bucket as $objectbucket.
+   *
+   * Return s3 response on success or false on failure.
+   *
+   * @param string
+   * @param string
+   * @param string
+   * @param string
+   * @param string
+   * @param array
+   * @param bool
+   * @return string|false
+   */
+  function putObjectCopyRaw($objectname, $sourcename, $objectbucket = null, $sourcebucket = null, $acl = null, $metadata = null, $cache = null)
+  {
+    $objectbucket = (is_null($objectbucket)) ? $this->bucketname : $objectbucket;
+    $sourcebucket = (is_null($sourcebucket)) ? $objectbucket : $sourcebucket;
+
+    $acl = (empty($acl)) ? $this->_acl : $acl;
+
+    if ((empty($objectname)) && (!empty($sourcename)))
+    {
+      $aclstring = (is_null($acl)) ? '' : "x-amz-acl:$acl\n";
+
+      $target = $this->_container_bucket . "/" . $objectbucket . "/" . $objectname;
+      $source = $this->_container_bucket . "/" . $sourcebucket . "/" . $sourcename;
+
+      // update date / time on each request
+      $this->httpDate = gmdate(DATE_RFC822_S3);
+      $httpDate = $this->httpDate;
+
+      $paramstring = "";
+
+      if (strlen($this->prefix))
+      {
+        $paramstring .= ($paramstring == '') ? '?' : '&';
+        $paramstring .= "prefix=" . urlencode($this->prefix);
+      }
+
+      if (strlen($this->marker))
+      {
+        $paramstring .= ($paramstring == '') ? '?' : '&';
+        $paramstring .= "marker=" . urlencode($this->marker);
+      }
+
+      if (strlen($this->max_keys))
+      {
+        $paramstring .= ($paramstring == '') ? '?' : '&';
+        $paramstring .= "max-keys=" . $this->max_keys;
+      }
+
+      if (strlen($this->delimiter)) {
+        $paramstring .= ($paramstring == '') ? '?' : '&';
+        $paramstring .= "delimiter=" . urlencode($this->delimiter);
+      }
+
+      $req = new HTTP_Request2($this->S3_URL . $target . $paramstring, $this->verbToMethod('PUT'));
+      $req->setConfig(array('ssl_verify_peer' => false));
+
+      if ($cache)
+      {
+        // caching for 10 years
+        $req->setHeader("Cache-Control", "max-age=315360000");
+        $expiry = gmdate('D, d M Y H:i:s',time()+315360000).' GMT';
+        $req->setHeader("Expires", $expiry);
+      }
+
+      $req->setHeader("DATE", $httpDate);
+
+      if (strlen($aclstring))
+      {
+        $this->debug_text("Setting acl string to $acl");
+        $req->setHeader("x-amz-acl", $acl);
+      }
+
+      $metadatastring = "";
+
+      if (is_array($metadata))
+      {
+        $this->debug_text("Metadata found.");
+
+        ksort($metadata);
+        foreach ($metadata as $key => $value)
+        {
+          $metadatastring .= "x-amz-meta-" . $key . ":" . trim($value) . "\n";
+          $req->setHeader("x-amz-meta-" . $key, trim($value));
+
+          $this->debug_text("Setting x-amz-meta-$key to '$value'");
+        }
+
+      }
+
+      $req->setHeader("x-amz-copy-source", '/' . $source);
+      $copystring = "x-amz-copy-source:/$source\n";
+
+      $stringToSign = "PUT\n\n\n$httpDate\n$aclstring$metadatastring$copystring/$target";
+
+      $this->debug_text("Signing String: $stringToSign");
+      $signature = $this->hex2b64($this->hasher->hash($stringToSign));
+      $req->setHeader("Authorization", "AWS " . $this->keyId . ":" . $signature);
+
+      $response = $req->send();
+      $this->_responseContentType = $response->getHeader("content-type");
+
+      if (strlen($response->getBody()))
+      {
+        $this->debug_text($response->getBody());
+        return $response->getBody();
+      }
+      else
+      {
+        $this->debug_text($response->getHeader());
+        return $response->getHeader();
+      }
+
+    }
+    else
+    {
+      return false;
+    }
+
+  }
+
 }
 
 ?>

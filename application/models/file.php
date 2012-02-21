@@ -747,19 +747,7 @@ class File extends BaseModel
       return false;
     }
 
-    $ret = $ci->s3->getObjectInfo($this->hashed_name, $this->type()->bucket);
-
-    if( !is_array($ret) ) return false;
-    if( !isset($ret['content-type']) ) return false;
-    if( $ret['content-type'] == 'application/xml' )
-    {
-      $ret = $ci->s3->getObject($this->hashed_name, $this->type()->bucket);
-      $ret = (array) simplexml_load_string($ret);
-
-      if( isset($ret['Code']) and $ret['Code'] == 'NoSuchKey' ) return false;
-    }
-
-    return true;
+    return $this->checkObj($this->hashed_name);
   }
 
   /**
@@ -779,9 +767,7 @@ class File extends BaseModel
 
     if ( $deleteFromS3 == true )
     {
-      $ci = &get_instance();
-      $ci->load->library('s3');
-      $ci->s3->deleteObject($this->hashed_name, $this->type()->bucket);
+      $this->deleteObj($this->hashed_name);
     }
 
     return $this->save();
@@ -917,6 +903,77 @@ class File extends BaseModel
       return 'ppt.png';
     else
       return '_blank.png';
+  }
+
+  /**
+   * do a put-copy from $source to $target
+   *
+   * Works on the current bucket.  Return true on success.  Fails if
+   * $source does not exist or $target already exists.
+   *
+   * @param $source
+   * @param $target
+   * @return bool
+   */
+  protected function putObjCopy($source, $target, $authenticated = true)
+  {
+    $permission = $authenticated ? 'authenticated-read' : 'public-read';
+
+    $ci = &get_instance();
+    $ci->load->library('s3');
+    return $ci->s3->putObjectCopy($target, $source, $this->type()->bucket, $permission, null, null, true);
+  }
+
+  public function test()
+  {
+    return $this->putObjCopy($this->hashed_name, $this->hashed_name . '.backup2');
+  }
+
+  /**
+   * delete $key
+   *
+   * This is a real delete from s3!
+   *
+   * Works on the current bucket.  Return true on success.  Fail if $key
+   * does not already exist.
+   *
+   * @param string
+   * @return bool
+   */
+  protected function deleteObj($key)
+  {
+    $ci = &get_instance();
+    $ci->load->library('s3');
+    $ci->s3->deleteObject($file, $this->type()->bucket);
+  }
+
+  /**
+   * check to see if the object is on s3
+   *
+   * Works on the current bucket.  Return true if the $key is in the
+   * current bucket.
+   *
+   * @param string
+   * @return bool
+   */
+  protected function checkObj($key)
+  {
+    $ci = &get_instance();
+    $ci->load->library('s3');
+
+    $ret = $ci->s3->getObjectInfo($key, $this->type()->bucket);
+
+    if( !is_array($ret) ) return false;
+    if( !isset($ret['content-type']) ) return false;
+    if( $ret['content-type'] == 'application/xml' )
+    {
+      $ret = $ci->s3->getObject($key, $this->type()->bucket);
+      $ret = (array) simplexml_load_string($ret);
+
+      if( isset($ret['Code']) and $ret['Code'] == 'NoSuchKey' ) return false;
+    }
+
+    return true;
   }
 
   public function validateChild()
