@@ -464,8 +464,8 @@ $(function() {
     setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
   });
 
-  // Grab all links on the page and add a target=_blank if they don't point to our site
-  $("a").each(function(){
+  // Check links on click and add a target=_blank if they don't point to our site
+  $("a").live('click', function(){
     var link = $(this).attr('href');
     var target = $(this).attr('target');
     var baseURL = $('#base_url').val();
@@ -473,7 +473,6 @@ $(function() {
     if(link.indexOf(baseURL) != 0 && target != '_blank')
       $(this).attr('target', '_blank');
   });
-
 });
 
 $(window).load(function() {
