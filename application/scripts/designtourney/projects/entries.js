@@ -52,7 +52,7 @@ $(document).ready(function() {
   {
     $.modal.close();
     $('div#entries').append(data);
-    
+
     // Do we have any entries ?
     if( $('ul.entry').length <= 0 && is_rating == 'no')
     {
@@ -120,7 +120,7 @@ $(document).ready(function() {
         }
       }
     });
-    $('a.winner-btn').click(function(ev) 
+    $('a.winner-btn').click(function(ev)
     {
       ev.preventDefault();
       if( $(this).hasClass('non-guaranteed') )
@@ -181,12 +181,6 @@ $(document).ready(function() {
     url = $('#base_url').val()+'/application/scripts/designtourney/entries/rate.js';
     $.getScript(url+='?'+token);
   });
-  if( $('.tooltip-left').length >= 1 ) {
-    $('.tooltip-left').tooltip({
-      position: 'center left',
-      offset: [-25,-20]
-    }).dynamic();
-  }
 
   $('.design-contests .desc').hide();
   $('.design-contests table tr').hover(function() {
