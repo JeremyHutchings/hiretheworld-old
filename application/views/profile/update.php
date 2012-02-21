@@ -96,7 +96,7 @@
                 <meta itemprop="reviewCount" content="<?= round($cur->rating_count) ?>" />
               <? endforeach ?>
             </div>
-            <div class = "detail-star-rating"><?= starRating($stars/5)?><img src="/application/images/icon/help.png" alt="Details"/></div>
+            <div class = "detail-star-rating"><?= starRating($stars/5)?></div>
           </div>
         <? endif ?>
       </div>
