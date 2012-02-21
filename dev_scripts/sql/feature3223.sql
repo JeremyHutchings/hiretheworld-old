@@ -1,0 +1,2 @@
+ALTER TABLE `files` MODIFY COLUMN `hashed_name` VARCHAR(400)  CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL;
+

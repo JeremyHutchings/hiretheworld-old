@@ -749,12 +749,19 @@ class File extends BaseModel
   /**
    * checks if the file exists on S3
    *
+   * If hashed_name is not available, return false.
+   *
    * @return  {bool}
    */
   public function checkOnS3()
   {
     $ci = &get_instance();
     $ci->load->library('s3');
+
+    if (empty($this->hashed_name))
+    {
+      return false;
+    }
 
     $ret = $ci->s3->getObjectInfo($this->hashed_name, $this->type()->bucket);
 
