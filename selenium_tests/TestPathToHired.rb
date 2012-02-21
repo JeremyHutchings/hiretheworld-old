@@ -167,7 +167,7 @@ class TestPathToHired < Test::Unit::TestCase
     wait_for_page_load
     form_fill_third_page 'free', true
     click $driver[:id => 'post-job']
-    wait_for_page_load
+    #wait_for_page_load
     assert_true $driver[:id => 'notification-messages'].displayed?
   end
 
