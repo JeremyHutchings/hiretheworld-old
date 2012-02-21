@@ -454,6 +454,25 @@ class File extends BaseModel
   }
 
   /**
+   * files of some purposes should retain their original name
+   *
+   * @param $purpose
+   * @return bool
+   */
+  public function retainName($purpose)
+  {
+    $type = $this->type($purpose)->id;
+
+    switch ($type)
+    {
+      case 9 :
+        return true;
+    }
+
+    return false;
+  }
+
+  /**
    * uploads the file passed with the form data
    *
    * @param {string} $field : name of the input field containing file to be uploaded
@@ -540,6 +559,30 @@ class File extends BaseModel
       $this->temp_path = $file_data['file_path'].$file_data['raw_name'].'.png';
       $this->hashed_name = $file_data['raw_name'].'.png';
     }
+
+    // for $purpose that should retain names, change the hashed_name
+    // field to contain the original filename
+    if ($this->retainName($purpose))
+    {
+      // modify hashed name to be used for s3
+      $hash = $this->hashed_name;
+      $hash = preg_replace('/(\.\w+)$/', '', $hash);
+
+      $this->hashed_name = $hash . '/' . $this->name;
+
+      // modify temp_path, move file, and create the target directory if
+      // it doesn't already exist
+      $temp_dir = preg_replace('/(\/[^\/]+)$/', '', $this->temp_path) . '/' . $hash;
+      if (!is_dir($temp_dir))
+      {
+        mkdir($temp_dir);
+      }
+
+      $temp_path = $temp_dir . '/' . $this->name;
+      rename($this->temp_path, $temp_path);
+      $this->temp_path = $temp_path;
+    }
+
     $this->save();
 
     $response = array(
