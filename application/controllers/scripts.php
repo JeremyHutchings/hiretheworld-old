@@ -74,6 +74,9 @@ class Scripts extends CI_Controller {
   */
   function c2l()
   {
+    echo 'started at '.date('Y-m-d H:i:s').'<br /><br />';
+    $start_time = time();
+
     $this->load->model('project');
     $this->load->model('projectwinner', 'winner');
     $this->load->library('operation');
@@ -143,7 +146,12 @@ class Scripts extends CI_Controller {
     }
     echo $p_index .' out of '.count($contests).' projects were recorded<br />';
     echo $w_index.' out of '.$wt_index.' winners were queued<br />';
-    echo $wp_index.' out of '.$wt_index.' winners were released';
+    echo $wp_index.' out of '.$wt_index.' winners were released<br /><br />';
+
+    echo 'ended at '.date('Y-m-d H:i:s').'<br /><br />';
+    $end_time = time();
+
+    echo 'Script took '.$end_time - $start_time.' seconds';
   }
 
   /*
@@ -152,6 +160,9 @@ class Scripts extends CI_Controller {
   */
   function j2l()
   {
+    echo 'started at '.date('Y-m-d H:i:s').'<br /><br />';
+    $start_time = time();
+
     $this->load->model('job');
     $this->load->library('operation');
     $jobs = $this->job->db->where('publish_date IS NOT NULL', null)->where('budget_type_id > ',7)->get('fr_jobs')->result();
@@ -185,7 +196,12 @@ class Scripts extends CI_Controller {
       else
         echo 'job id '.$this->job->id.' was not recorded<br />';
     }
-    echo $j_index .' out of '.count($jobs).' jobs were recoreded.';
+    echo $j_index .' out of '.count($jobs).' jobs were recoreded.<br /><br />';
+
+    echo 'ended at '.date('Y-m-d H:i:s').'<br /><br />';
+    $end_time = time();
+
+    echo 'Script took '.$end_time - $start_time.' seconds';
   }
 
   /*
@@ -194,6 +210,9 @@ class Scripts extends CI_Controller {
   */
   function a2l()
   {
+    echo 'started at '.date('Y-m-d H:i:s').'<br /><br />';
+    $start_time = time();
+
     $this->load->model('assignment');
     $this->load->library('operation');
     $assignments = $this->assignment->all();
@@ -233,7 +252,12 @@ class Scripts extends CI_Controller {
           echo 'Assignmetn id '.$this->assignment->id.' for payment '.$payment->id.' was not recorded because its already in ledger<br />';
       }
     }
-    echo $a_index.' out of '.$p_index.' payments';
+    echo $a_index.' out of '.$p_index.' payments<br /><br />';
+
+    echo 'ended at '.date('Y-m-d H:i:s').'<br /><br />';
+    $end_time = time();
+
+    echo 'Script took '.$end_time - $start_time.' seconds';
   }
 
   function fixWithdrawals()
@@ -273,6 +297,9 @@ class Scripts extends CI_Controller {
   */
   function w2l()
   {
+    echo 'started at '.date('Y-m-d H:i:s').'<br /><br />';
+    $start_time = time();
+
     $this->load->model('withdrawal');
     $this->load->library('operation');
     $this->load->model_only('ledger');
@@ -311,7 +338,12 @@ class Scripts extends CI_Controller {
         $t_index--;
       }
     }
-    echo $w_index .' out of '.$t_index.' was recorded';
+    echo $w_index .' out of '.$t_index.' was recorded<br /><br />';
+
+    echo 'ended at '.date('Y-m-d H:i:s').'<br /><br />';
+    $end_time = time();
+
+    echo 'Script took '.$end_time - $start_time.' seconds';
   }
 
   /*
