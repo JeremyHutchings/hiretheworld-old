@@ -1,4 +1,4 @@
-<? if ($this->auth_user->id == $assignment->provider_id and $application->is('completed')): ?>
+<? if ($application->is('completed') && ($this->auth_user->id == $assignment->provider_id)): ?>
   <div class="notification-message-container notification-class-general">
     <div class="notification-message-content">
       <strong>Your contract is completed!</strong>
