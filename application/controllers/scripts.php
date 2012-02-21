@@ -40,13 +40,8 @@ class Scripts extends CI_Controller {
     $this->load->helper('s3_auth');
 
     $this->entry->read($entryId);
-
-    $image = $this->s3->getObject($this->entry->name(), $this->entry->file()->type()->bucket);
-    $link = './application/tmp/'.$this->entry->name();
-    file_put_contents($link, $image);
-
-    $this->entry->createThumb($link);
-    unlink($link);
+    $this->entry->file()->createThumb(350, './application/files/entry.png');
+    $this->entry->file()->createThumb(100, './application/files/entry-small.png', 'small_thumb_bucket');
   }
 
   function saveJob($jobId)
