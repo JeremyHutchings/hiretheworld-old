@@ -17,11 +17,6 @@
   line-height: 1.5em;
   text-align: center;
 }
-.tooltip-clear .ui-tooltip-content
-{
-  background-color:#FFF !important;
-  border-color:#FFF !important;
-}
 
 .white_tooltip
 {
