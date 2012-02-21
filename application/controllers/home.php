@@ -51,6 +51,17 @@ class Home extends CI_Controller {
         return;
       }
 
+      $this->load->helper('email');
+      $this->load->model(array('HTW_User', 'Subscription', 'SystemLog'));
+      $logEntries = $this->Subscription->runPendingSubscriptions($this->auth_user->id, 100, 50004);
+          $data['user']->email_address = 'jordon.phillips@hiretheworld.com';
+          $data['subject'] = 'Test Daily Digest';
+          $data['view'] = 'emails/batch-projects';
+          $data['logEntries'] = $logEntries;
+          $data['user'] = $this->auth_user;
+          sendEmail($data);
+
+
       $this->session->unset_userdata('action', null);
 
       $this->load->model('fr_user', 'fr_user', true);

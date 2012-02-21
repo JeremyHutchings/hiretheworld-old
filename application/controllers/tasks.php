@@ -88,7 +88,7 @@ class Tasks extends CI_Controller {
         $this->HTW_User->read($user_id);
 
         // emit email through standard email view
-        $data['subject'] = 'There are some jobs waiting for you!';
+        $data['subject'] = 'New Projects at HiretheWorld';
         $data['recipients'] = $this->HTW_User->email_address;
 
         $data['logEntries'] = $logEntries;
@@ -133,16 +133,16 @@ class Tasks extends CI_Controller {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
-    
+
     $this->load->model('file');
-    $conditions = array('status' => 0); // Ready files    
+    $conditions = array('status' => 0); // Ready files
     $files = $this->file->get($conditions);
     foreach( $files as $file )
     {
       $this->file->read($file->id);
       if( $verbose ) echo $this->file->name;
       $res = $this->file->saveToS3();
-      if( $verbose ) 
+      if( $verbose )
       {
         if( $res ) echo ' ...OK</br>';
         else echo ' ...FAILED</br>';
@@ -159,7 +159,7 @@ class Tasks extends CI_Controller {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
-    
+
     $this->load->model('file');
     $conditions = array('status' => 1); // Sent files
     $this->db->limit(50); // No more than 50 requests at a time.
