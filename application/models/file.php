@@ -751,6 +751,43 @@ class File extends BaseModel
   }
 
   /**
+   * rename key on s3
+   *
+   * Move the existing key (hashed_name) to $target and update the
+   * object to reflect the new name.  $target will be in the same bucket
+   * as the original file.  This method will call save().
+   *
+   * Return true if the rename succeeded.
+   *
+   * @param string
+   * @param bool
+   */
+  public function renameToS3($target, $authenticated = true)
+  {
+    $target = trim($target);
+    if ($this->hashed_name == $target)
+    {
+      return false;
+    }
+
+    if ($this->checkObj($this->hashed_name) && (!$this->checkObj($target)))
+    {
+      $original_name = $this->hashed_name;
+
+      $this->putObjCopy($target, $original_name, $authenticated);
+
+      $this->hashed_name = $target;
+      $this->save();
+
+      $this->deleteObj($original_name);
+
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
    * marks file's database record as deleted.
    * WARNING: this method can also delete the file itself from S3 repository (if $deleteFromS3 == true).
    * It is highly advised NOT to use this option at all
@@ -913,20 +950,23 @@ class File extends BaseModel
    *
    * @param $source
    * @param $target
-   * @return bool
+   * @return string|false
    */
-  protected function putObjCopy($source, $target, $authenticated = true)
+  protected function putObjCopy($key, $source, $authenticated = true)
   {
+    $key = trim($key);
+    $source = trim($source);
+
+    if ($key == $source)
+    {
+      return false;
+    }
+
     $permission = $authenticated ? 'authenticated-read' : 'public-read';
 
     $ci = &get_instance();
     $ci->load->library('s3');
-    return $ci->s3->putObjectCopy($target, $source, $this->type()->bucket, $permission, null, null, true);
-  }
-
-  public function test()
-  {
-    return $this->putObjCopy($this->hashed_name, $this->hashed_name . '.backup3');
+    return $ci->s3->putObjectCopy($key, $source, $this->type()->bucket, $permission, null, null, true);
   }
 
   /**
@@ -944,7 +984,7 @@ class File extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->library('s3');
-    $ci->s3->deleteObject($file, $this->type()->bucket);
+    $ci->s3->deleteObject($key, $this->type()->bucket);
   }
 
   /**
