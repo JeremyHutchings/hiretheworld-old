@@ -90,7 +90,8 @@ $(function() {
         currencyMin: function(element) {
           var job_type = $('#choose_job_type').val();
           return (job_type == 'f') ? 10 : 5;
-        }
+        },
+        currencyMax: 500000
       },
       user_name: {
         remote: $('#base_url').val() + 'validate/username'
