@@ -31,113 +31,114 @@ class File extends BaseModel
   // @TODO clarify VT-Contest and Idea-Contest files
   static $_TYPES = array(
     array(
-      'id'      => 1,
-      'purpose' => 'vt_contest_brief_files',
-      'code'    => 'vcbf',
-      'bucket'  => 'vt-contests-files',
-      'source'  => ''
+      'id'                  => 1,
+      'purpose'             => 'vt_contest_brief_files',
+      'code'                => 'vcbf',
+      'bucket'              => 'vt-contests-files',
+      'source'              => ''
     ),
     array(
-      'id'      => 2,
-      'purpose' => 'vt_contest_brief_logo',
-      'code'    => 'vcbl',
-      'bucket'  => 'vt-contests-logos',
-      'source'  => '',
-      'convert' => true
+      'id'                  => 2,
+      'purpose'             => 'vt_contest_brief_logo',
+      'code'                => 'vcbl',
+      'bucket'              => 'vt-contests-logos',
+      'source'              => '',
+      'convert'             => true
     ),
     array(
-      'id'      => 3,
-      'purpose' => 'htw_static_files',
-      'code'    => 'static',
-      'bucket'  => 'static',
-      'source'  => ''
+      'id'                  => 3,
+      'purpose'             => 'htw_static_files',
+      'code'                => 'static',
+      'bucket'              => 'static',
+      'source'              => ''
     ),
     array(
-      'id'      => 4,
-      'purpose' => 'design_contest_brief_files',
-      'code'    => 'dcbf',
-      'bucket'  => 'dt-projects-files',
-      'source'  => 'project'
+      'id'                  => 4,
+      'purpose'             => 'design_contest_brief_files',
+      'code'                => 'dcbf',
+      'bucket'              => 'dt-projects-files',
+      'source'              => 'project'
     ),
     array(
-      'id'      => 5,
-      'purpose' => 'freelance_job_posting_files',
-      'code'    => 'fjpf',
-      'bucket'  => 'fr-jobs-files',
-      'source'  => 'job'
+      'id'                  => 5,
+      'purpose'             => 'freelance_job_posting_files',
+      'code'                => 'fjpf',
+      'bucket'              => 'fr-jobs-files',
+      'source'              => 'job'
     ),
     array(
-      'id'      => 6,
-      'purpose' => 'design_contest_wrap_up',
-      'code'    => 'dcwu',
-      'bucket'  => 'dt-projects-winning-files',
-      'source'  => 'ProjectWinner'
+      'id'                  => 6,
+      'purpose'             => 'design_contest_wrap_up',
+      'code'                => 'dcwu',
+      'bucket'              => 'dt-projects-winning-files',
+      'source'              => 'ProjectWinner'
     ),
     array(
-      'id'      => 7,
-      'purpose' => 'freelance_job_application_files',
-      'code'    => 'fjaf',
-      'bucket'  => 'fr-candidates-files',
-      'source'  => 'candidate'
+      'id'                  => 7,
+      'purpose'             => 'freelance_job_application_files',
+      'code'                => 'fjaf',
+      'bucket'              => 'fr-candidates-files',
+      'source'              => 'candidate'
     ),
     array(
-      'id'      => 8,
-      'purpose' => 'messages_files',
-      'code'    => 'mf',
-      'bucket'  => 'messages-files',
-      'source'  => 'message'
+      'id'                  => 8,
+      'purpose'             => 'messages_files',
+      'code'                => 'mf',
+      'bucket'              => 'messages-files',
+      'source'              => 'message'
     ),
     array(
-      'id'      => 9,
-      'purpose' => 'comment_files',
-      'code'    => 'cf',
-      'bucket'  => 'comment-files',
-      'source'  => 'comment'
+      'id'                  => 9,
+      'purpose'             => 'comment_files',
+      'code'                => 'cf',
+      'bucket'              => 'comment-files',
+      'source'              => 'comment',
+      'retain_name'         => true
     ),
     array(
-      'id'      => 10,
-      'purpose' => 'vt_contest_pitches_files',
-      'code'    => 'vcpf',
-      'bucket'  => 'vt-pitches-files',
-      'source'  => ''
+      'id'                  => 10,
+      'purpose'             => 'vt_contest_pitches_files',
+      'code'                => 'vcpf',
+      'bucket'              => 'vt-pitches-files',
+      'source'              => ''
     ),
     array(
-      'id'      => 11,
-      'purpose' => 'portfolio_files',
-      'code'    => 'pf',
-      'bucket'  => 'porfolio-images',
-      'thumb_bucket'=>'portfolio-images/thumbs',
-      'source'  => 'portfolio',
-      'convert' => true
+      'id'                  => 11,
+      'purpose'             => 'portfolio_files',
+      'code'                => 'pf',
+      'bucket'              => 'porfolio-images',
+      'thumb_bucket'        =>'portfolio-images/thumbs',
+      'source'              => 'portfolio',
+      'convert'             => true
     ),
     array(
-      'id'      => 12,
-      'purpose' => 'idea_contest_brief_files',
-      'code'    => 'icbf',
-      'bucket'  => 'dt-projects-files'
+      'id'                  => 12,
+      'purpose'             => 'idea_contest_brief_files',
+      'code'                => 'icbf',
+      'bucket'              => 'dt-projects-files'
     ),
     array(
-      'id'      => 13,
-      'purpose' => 'design_contest_entries',
-      'code'    => 'dce',
-      'bucket'  => 'dt-contest-entries',
-      'thumb_bucket' => 'dt-contest-entries/thumbs',
-      'small_thumb_bucket' => 'dt-contest-entries/thumbs/small',
-      'convert' => true
+      'id'                  => 13,
+      'purpose'             => 'design_contest_entries',
+      'code'                => 'dce',
+      'bucket'              => 'dt-contest-entries',
+      'thumb_bucket'        => 'dt-contest-entries/thumbs',
+      'small_thumb_bucket'  => 'dt-contest-entries/thumbs/small',
+      'convert'             => true
     ),
     array(
-      'id'      => 14,
-      'purpose' => 'avatar',
-      'code'    => 'avatar',
-      'bucket'  => 'avatars',
-      'thumb_bucket' => 'avatars/thumbs',
-      'convert' => true
+      'id'                  => 14,
+      'purpose'             => 'avatar',
+      'code'                => 'avatar',
+      'bucket'              => 'avatars',
+      'thumb_bucket'        => 'avatars/thumbs',
+      'convert'             => true
     ),
     array(
-      'id'      => 15,
-      'purpose' => 'design_contest_contracts',
-      'code'    => 'dt-contract',
-      'bucket'  => 'projects-contracts'
+      'id'                  => 15,
+      'purpose'             => 'design_contest_contracts',
+      'code'                => 'dt-contract',
+      'bucket'              => 'projects-contracts'
     )
   );
 
@@ -454,25 +455,6 @@ class File extends BaseModel
   }
 
   /**
-   * files of some purposes should retain their original name
-   *
-   * @param $purpose
-   * @return bool
-   */
-  public function retainName($purpose)
-  {
-    $type = $this->type($purpose)->id;
-
-    switch ($type)
-    {
-      case 9 :
-        return true;
-    }
-
-    return false;
-  }
-
-  /**
    * uploads the file passed with the form data
    *
    * @param {string} $field : name of the input field containing file to be uploaded
@@ -542,7 +524,9 @@ class File extends BaseModel
     else
       $this->status = self::$_STATUS['locked'];
 
-    $this->type = $this->type($purpose)->id;
+    $purpose = $this->type($purpose);
+
+    $this->type = $purpose->id;
     $this->source_id = $sourceId;
     $this->owner_id = $this->auth_user->id;
     $this->date = date('Y-m-d H:i:s');
@@ -562,7 +546,7 @@ class File extends BaseModel
 
     // for $purpose that should retain names, change the hashed_name
     // field to contain the original filename
-    if ($this->retainName($purpose))
+    if (isset($purpose->retain_name) && $purpose->retain_name)
     {
       // modify hashed name to be used for s3
       $hash = $this->hashed_name;
