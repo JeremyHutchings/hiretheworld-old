@@ -1868,6 +1868,7 @@ class Projects extends CI_Controller {
     }
   }
 
+  // @todo join with the firls controller delete()
   function removeFile($project_id, $file_id = null)
   {
     $this->project->read($project_id);

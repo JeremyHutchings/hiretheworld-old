@@ -22,10 +22,9 @@
           <ul class="list" id="list<?= $i ?>">
             <? foreach ($project->entries(null, 1, array('dt_entries.rating' => $i, 'dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0), null) as $entry): ?>
               <? $entry = $entryObject->load($entry) ?>
-              <? $bucket = $project->thumbsBucket() ?>
               <? $container = $this->config->item('container_bucket') ?>
-              <? $rel = get_link($container, $bucket.'/'.$entry->name()) ?>
-              <? $rel_small = get_link($container, $project->thumbsBucket('small').'/'.$entry->name()) ?>
+              <? $rel = $entry->file()->thumb() ?>
+              <? $rel_small = $entry->file()->thumb('small_thumb_bucket') ?>
               <li id="li-<?= $entry->id ?>" class="entries-block-rating <?= $entry->isWinner() ? 'winner' : '' ?>">
                 <div class="hd">
                   <ul class="list-items <?= $entry->rating > 0 ? 'hidden' : '' ?>">
@@ -88,10 +87,9 @@
           <ul class="list" id="list<?= $i ?>" <?= $i == -1 ? 'style="display: none"' : '' ?>>
             <? foreach ($project->entries(null, 1, array('dt_entries.rating' => $i, 'dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0)) as $entry): ?>
               <? $entry = $entryObject->load($entry) ?>
-              <? $bucket = $project->thumbsBucket() ?>
               <? $container = $this->config->item('container_bucket') ?>
-              <? $rel = get_link($container,$bucket.'/'.$entry->name()) ?>
-              <? $rel_small = get_link($container, $project->thumbsBucket('small').'/'.$entry->name()) ?>
+              <? $rel = $entry->file()->thumb() ?>
+              <? $rel_small = $entry->file()->thumb('small_thumb_bucket') ?>
               <li id="li-<?= $entry->id ?>" class="entries-block-rating <?= $entry->isWinner() ? 'winner' : '' ?>">
                 <div class="hd">
                   <ul class="list-items <?= $entry->rating > 0 ? 'hidden' : '' ?>">
@@ -153,9 +151,8 @@
         <? if ( $this->auth_user->canView($entry) or $this->session->userdata('canVote'.$project->id) ): ?>
           <? $deleted_class = ($isAdmin && $entry->deleted) ? 'deleted' : ''; ?>
           <? $runner_up_class = ( $order == 'mkt' && !$entry->isWinner() && $c < 5 && $project->winnersSelected() && $page_number == 1) ? 'runner-up' : ''; ?>
-          <? $bucket = $entry->project()->thumbsBucket() ?>
           <? $container = $this->config->item('container_bucket') ?>
-          <? $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png') : get_link($container, $bucket.'/'.$entry->name()) ?>
+          <? $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png') : $entry->file()->thumb() ?>
           <? $href = ((!$isAdmin) && ($entry->deleted || $entry->withdrawn)) ? '#' : site_url('designtourney/entries/view/'.$entry->id) ?>
 
           <li class="entries-block <?= $deleted_class ?> <?= $entry->isWinner() ? 'winner' : '' ?> <?= $runner_up_class ?>" itemscope="itemscope" itemType="http://schema.org/CreativeWork">

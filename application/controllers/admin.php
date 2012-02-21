@@ -1574,7 +1574,7 @@ class Admin extends CI_Controller {
    *
    * Given a file, check to see if it exists on s3
    * if it exists, rename the file and try again
-   *
+   * @todo  use new upload() method from the file model
    */
   function upload()
   {
