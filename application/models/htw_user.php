@@ -2279,6 +2279,18 @@ class HTW_User extends BaseModel
       }
     }
 
+    if( $this->isClient() && !$this->hasHeardSource() && $this->mustSee('heard_about_us'))
+    {
+      $this->load->helper('form');
+      SystemMessage::$_TYPES['heard_about_us']['message'] = form_open(site_url('AJAX/saveHeardAboutUs'));
+      SystemMessage::$_TYPES['heard_about_us']['message'] .= form_label('How Did You Hear About Us?', 'heard_id');
+      SystemMessage::$_TYPES['heard_about_us']['message'] .= form_dropdown('heard_id', prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' ));
+      SystemMessage::$_TYPES['heard_about_us']['message'] .= form_input('custom_response', '');
+      SystemMessage::$_TYPES['heard_about_us']['message'] .= form_submit('submit', 'Submit');
+      SystemMessage::$_TYPES['heard_about_us']['message'] .= form_close();
+      $this->session->set_usermsg(1, SystemMessage::$_TYPES['heard_about_us']);
+    }
+
     if( !$this->minProfileCompleteness() and $this->mustSee('complete_profile') and $this->isProvider() )
       $system_msgs[] = SystemMessage::$_TYPES['complete_profile'];
 
@@ -2960,9 +2972,9 @@ class HTW_User extends BaseModel
 
         // Default profile sections
         $this->notifications = $this->defaultProfileOrder();
-       
+
         if( !is_numeric( $this->fb_id ) )
-        { 
+        {
           // Send a confirmation email
           $ci->load->helper('email');
           $data['user'] = $this;
@@ -3246,7 +3258,7 @@ class HTW_User extends BaseModel
     if( $this->company_name ) $baseUsername[] = substr( $this->company_name, 0, 20 );
     // Combinations of firstname + last_name
     if( $this->first_name and $this->last_name )
-    { 
+    {
       $baseUsername[] = substr( substr( $this->first_name, 0, 1 ).$this->last_name, 0, 20 );
       $baseUsername[] = substr( $this->first_name.substr($this->last_name, 0, 1), 0, 20 );
       $baseUsername[] = substr( $this->first_name.$this->last_name, 0, 20 );
