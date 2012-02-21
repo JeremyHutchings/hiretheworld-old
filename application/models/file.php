@@ -926,7 +926,7 @@ class File extends BaseModel
 
   public function test()
   {
-    return $this->putObjCopy($this->hashed_name, $this->hashed_name . '.backup2');
+    return $this->putObjCopy($this->hashed_name, $this->hashed_name . '.backup3');
   }
 
   /**

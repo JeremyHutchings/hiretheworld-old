@@ -649,7 +649,7 @@ class S3 {
    *
    * $objectname and $sourcename are in the same bucket ($bucketname).
    *
-   * Return true if copy succeeded.
+   * Return s3 response on success or false on failure.
    *
    * @param string
    * @param string
@@ -658,132 +658,14 @@ class S3 {
    * @param string - not used
    * @param string
    * @param string
-   * @return bool
+   * @return string|false
    */
   function putObjectCopy($objectname, $sourcename, $bucketname = null, $acl = null, $contentType = null, $metadata = null, $cache = null)
   {
-    if ($bucketname == NULL)
-    {
-      $bucketname = $this->bucketname;
-    }
+    $bucketname = (is_null($bucketname)) ? $this->bucketname : $bucketname;
+    $acl = (empty($acl)) ? $this->_acl : $acl;
 
-    if ($acl == NULL || $acl == "")
-    {
-      $acl = $this->_acl;
-    }
-
-    if ($contentType == NULL || $contentType == "")
-    {
-      $contentType = $this->_contentType;
-    }
-
-    if ($sourcename != NULL)
-    {
-      $verb = 'PUT';
-      $aclstring = (is_null($acl)) ? '' : "x-amz-acl:$acl\n";
-
-      $resource = $this->_container_bucket."/".$bucketname."/".$objectname;
-      $source = $this->_container_bucket."/".$bucketname."/".$sourcename;
-
-      // update date / time on each request
-      $this->httpDate = gmdate(DATE_RFC822_S3);
-      $httpDate = $this->httpDate;
-
-      $paramstring = "";
-      $delim = "?";
-
-      if (strlen($this->prefix))
-      {
-        $paramstring .= $delim."prefix=".urlencode($this->prefix);
-        $delim = "&";
-      }
-
-      if (strlen($this->marker))
-      {
-        $paramstring .= $delim."marker=".urlencode($this->marker);
-        $delim = "&";
-      }
-
-      if (strlen($this->max_keys))
-      {
-        $paramstring .= $delim."max-keys=".$this->max_keys;
-        $delim = "&";
-      }
-
-      if (strlen($this->delimiter)) {
-        $paramstring .= $delim."delimiter=".urlencode($this->delimiter);
-        $delim = "&";
-      }
-
-      $req = new HTTP_Request2($this->S3_URL . $resource . $paramstring, $this->verbToMethod($verb));
-      $req->setConfig(array(
-        'ssl_verify_peer'        => false
-      ));
-
-      if($verb == 'PUT' && $cache)
-      {
-        // caching for 10 years
-        $req->setHeader("Cache-Control", "max-age=315360000");
-        $expiry = gmdate('D, d M Y H:i:s',time()+315360000).' GMT';
-        $req->setHeader("Expires", $expiry);
-      }
-
-      $req->setHeader("DATE", $httpDate);
-
-      if (strlen($aclstring)) {
-        $this->debug_text("Setting acl string to $acl");
-        $req->setHeader("x-amz-acl", $acl);
-      }
-
-      $metadatastring = "";
-
-      if (is_array($metadata)) {
-
-        ksort($metadata);
-
-        $this->debug_text("Metadata found.");
-
-        foreach ($metadata as $key => $value) {
-
-          $metadatastring .= "x-amz-meta-".$key.":".trim($value)."\n";
-
-          $req->setHeader("x-amz-meta-".$key, trim($value));
-
-          $this->debug_text("Setting x-amz-meta-$key to '$value'");
-
-        }
-
-      }
-
-      $req->setHeader("x-amz-copy-source", '/' . $source);
-      $copystring = "x-amz-copy-source:/$source\n";
-
-      $stringToSign = "$verb\n\n\n$httpDate\n$aclstring$metadatastring$copystring/$resource";
-
-      $this->debug_text("Signing String: $stringToSign");
-      $signature = $this->hex2b64($this->hasher->hash($stringToSign));
-      $req->setHeader("Authorization", "AWS " . $this->keyId . ":" . $signature);
-
-      $response = $req->send();
-      $this->_responseContentType = $response->getHeader("content-type");
-
-      if (strlen($response->getBody()))
-      {
-        $this->debug_text($response->getBody());
-        return $response->getBody();
-      }
-      else
-      {
-        $this->debug_text($response->getHeader());
-        return $response->getHeader();
-      }
-
-    }
-    else
-    {
-      return false;
-    }
-
+    return $this->putObjectCopyRaw($objectname, $sourcename, $bucketname, null, $acl, $metadata, $cache);
   }
 
   /**
@@ -814,7 +696,7 @@ class S3 {
 
     $acl = (empty($acl)) ? $this->_acl : $acl;
 
-    if ((empty($objectname)) && (!empty($sourcename)))
+    if ((!empty($objectname)) && (!empty($sourcename)))
     {
       $aclstring = (is_null($acl)) ? '' : "x-amz-acl:$acl\n";
 
