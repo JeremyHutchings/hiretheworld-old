@@ -130,7 +130,6 @@ $(function(){
       $('ul#tabs').find('li').removeClass('current');
       $('ul#tabs').find('li#'+name).addClass('current');
       $('div.page-container').hide();
-      var c = $('div#tabs-container').nextAll('div.page-container#'+name).length;
       $('div#tabs-container').nextAll('div.page-container#'+name).show();
     }
   );
