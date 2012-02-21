@@ -188,7 +188,6 @@ class Scripts extends CI_Controller {
     $this->load->model('assignment');
     $this->load->library('operation');
     $assignments = $this->assignment->all();
-    $assignments = $this->assignment->get( array('id'=>1) );
     $a_index = 0;
     $p_index = 0;
     foreach( $assignments as $assignment )
