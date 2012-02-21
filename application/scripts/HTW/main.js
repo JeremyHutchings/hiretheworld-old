@@ -228,6 +228,7 @@ function displayNotificationMessage() {
       notification_message_div.prepend(notification_message_x);
 
       notification_message_container.prepend(notification_message_div);
+      $(this).html('');
     });
 
     $('div.system_user_message', global_message_container).each(function() {
@@ -249,6 +250,7 @@ function displayNotificationMessage() {
       notification_message_div.prepend(notification_message_x);
 
       notification_message_container.prepend(notification_message_div);
+      $(this).html('');
     });
   }
 }

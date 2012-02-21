@@ -2282,10 +2282,10 @@ class HTW_User extends BaseModel
     if( $this->isClient() && !$this->hasHeardSource() && $this->mustSee('heard_about_us'))
     {
       $this->load->helper('form');
-      SystemMessage::$_TYPES['heard_about_us']['message'] = form_open(site_url('AJAX/saveHeardAboutUs'));
+      SystemMessage::$_TYPES['heard_about_us']['message'] = form_open(site_url('ajax/saveHeardAboutUs'), 'id="heard-system-message"');
       SystemMessage::$_TYPES['heard_about_us']['message'] .= form_label('How Did You Hear About Us?', 'heard_id');
       SystemMessage::$_TYPES['heard_about_us']['message'] .= form_dropdown('heard_id', prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' ));
-      SystemMessage::$_TYPES['heard_about_us']['message'] .= form_input('custom_response', '');
+      SystemMessage::$_TYPES['heard_about_us']['message'] .= form_input(array('name' => 'custom_response', 'id' => 'custom_response', 'class' => 'hidden'));
       SystemMessage::$_TYPES['heard_about_us']['message'] .= form_submit('submit', 'Submit');
       SystemMessage::$_TYPES['heard_about_us']['message'] .= form_close();
       $this->session->set_usermsg(1, SystemMessage::$_TYPES['heard_about_us']);
