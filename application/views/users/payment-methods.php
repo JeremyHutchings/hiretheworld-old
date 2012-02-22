@@ -20,7 +20,7 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_input('cardOwner','','class="required"') ?>
+            <?= form_input('cardOwner',set_value('cardOwner'),'class="required"') ?>
             <a href="#" class="zenhelp" title='Enter the name that appears on your card'></a>
           </div>
         </div>
@@ -30,7 +30,7 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_input('cardNumber','','class="required digits forget"') ?>
+            <?= form_input('cardNumber',set_value('cardNumber'),'class="required digits forget"') ?>
             <a href="#" class="zenhelp" title='Enter the card number without spaces'></a>
           </div>
         </div>
@@ -40,8 +40,8 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_dropdown('expMonth',$months,'','class="required span-4"') ?>
-            <?= form_dropdown('expYear',$years,'','class="required span-2"') ?>
+            <?= form_dropdown('expMonth',$months,set_select('expMonth'),'class="required span-4"') ?>
+            <?= form_dropdown('expYear',$years,set_select('expYear'),'class="required span-2"') ?>
             <a href="#" class="zenhelp" title='Please enter the expiry date as it appears on your card'></a>
           </div>
         </div>
@@ -61,7 +61,7 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->code,'class="required popup"') ?>
+            <?= form_dropdown('countryCode',$countries,set_select('countryCode', $this->auth_user->address()->country()->code),'class="required popup"') ?>
           </div>
         </div>
         <div class="span-18 last prepend-top">
@@ -70,7 +70,7 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_input('address1','','class="required"') ?>
+            <?= form_input('address1',set_value('address1'),'class="required"') ?>
             <a href="#" class="zenhelp" title='Please enter the address you used to apply for your card'></a>
           </div>
         </div>
@@ -79,7 +79,7 @@
             <?= form_label('Address 2','address2') ?>
           </div>
           <div class="span-7 last">
-            <?= form_input('address2','') ?>
+            <?= form_input('address2',set_value('address2')) ?>
           </div>
         </div>
         <div class="span-18 last prepend-top">
@@ -88,7 +88,7 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_input('city','','class="required"') ?>
+            <?= form_input('city',set_value('city'),'class="required"') ?>
           </div>
         </div>
         <div id="province" class="hidden span-18 last prepend-top">
@@ -97,7 +97,7 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <select name="provinceCode" class="popup required"></select>
+            <select name="provinceCode" class="popup required" value="<?= set_select('provinceCode') ?>"></select>
           </div>
         </div>
         <div class="span-18 last prepend-top">
@@ -106,7 +106,7 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_input('postalCode','','class="required popup"') ?>
+            <?= form_input('postalCode',set_value('postalCode'),'class="required popup"') ?>
           </div>
         </div>
         <div class="span-18 last append-bottom prepend-top">
@@ -115,7 +115,7 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_input('phone','','class="required digits"') ?>
+            <?= form_input('phone',set_value('phone'),'class="required digits"') ?>
             <a href="#" class="zenhelp" title='Please enter only digits'></a>
           </div>
         </div>
@@ -126,7 +126,7 @@
             <strong class="red">*</strong>
             </div>
             <div class="span-7 last">
-            <?= form_input('question','','class="required" maxlength=500') ?>
+            <?= form_input('question',set_value('question'),'class="required" maxlength=500') ?>
             <a href="#" class="zenhelp" title="The answer to this question will be used to secure all of your account's payment activities"></a>
             </div>
           </div>
@@ -136,7 +136,7 @@
             <strong class="red">*</strong>
             </div>
             <div class="span-7 last">
-            <?= form_input('answer','','class="required" maxlength=500') ?>
+            <?= form_input('answer',set_value('answer'),'class="required" maxlength=500') ?>
             </div>
           </div>
         <? endif ?>
