@@ -96,7 +96,7 @@
 
       // rewrite mode to 307 (which will be re-written to 302 for
       // HTTP/1.0 clients
-      $mode = 302;
+      $mode = 307;
       return 'browse/Design-Contests~(DESIGN)';
     }
 
