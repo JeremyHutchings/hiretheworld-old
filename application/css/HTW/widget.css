@@ -333,5 +333,10 @@
 
 .widget#heard-about-us-message
 {
-  background-color: #91D4FE;
+  border-color: #fdbc04;
+}
+
+.widget#heard-about-us-message .widget-header
+{
+  background-color: #fdbc04;
 }
