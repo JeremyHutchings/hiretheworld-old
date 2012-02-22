@@ -102,7 +102,7 @@ class Operation
       $transaction_ids += self::transferToHTW( $contest->tax(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$contest->name, $invoice->id );
 
     // Now Make a transfer from the user's HTW account into their project account
-    if( !$payment_transaction_ids = ledger::fundProject($contest->amount(), $contest->owner_id, $global_project_id, null, 'Payment to start design contest '.$contest->name, $invoice->id, null, true, $payment_info) )
+    if( !( $payment_transaction_ids = ledger::fundProject($contest->amount(), $contest->owner_id, $global_project_id, null, 'Payment to start design contest '.$contest->name, $invoice->id, null, true, $payment_info) ) )
     {
       ledger::reverseTransactionIds( $transaction_ids );
 
@@ -178,7 +178,7 @@ class Operation
 
     // Now fund the project account with the total for extension `
     $amount = $contest->extensionFee(true) + $contest->tax('extension_tax');
-    if( !$payment_transaction_ids = ledger::fundProject($amount, $contest->owner_id, $global_project_id, null, 'Payment to extend design contest '.$contest->name, $invoice->id, null, true, $payment_info) )
+    if( ! ($payment_transaction_ids = ledger::fundProject($amount, $contest->owner_id, $global_project_id, null, 'Payment to extend design contest '.$contest->name, $invoice->id, null, true, $payment_info) ) )
     {
       ledger::reverseTransactionIds( $transaction_ids );
 
@@ -257,7 +257,7 @@ class Operation
       $transaction_ids += self::transferToHTW( $tax, $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Features tax for '.$contest->name, $invoice->id );
 
     // Now fund the project account with the total for features
-    if( !$payment_transaction_ids = ledger::fundProject($amount, $contest->owner_id, $global_project_id, null, 'Payment to add features to design contest '.$contest->name, $invoice->id, null, true, $payment_info) )
+    if( ! ($payment_transaction_ids = ledger::fundProject($amount, $contest->owner_id, $global_project_id, null, 'Payment to add features to design contest '.$contest->name, $invoice->id, null, true, $payment_info) ) )
     {
       ledger::reverseTransactionIds( $transaction_ids );
       // Failed
@@ -340,7 +340,7 @@ class Operation
       $transaction_ids += self::transferToHTW( $tax, $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Taxes for adding prizes to '.$contest->name, $invoice->id );
 
     // Now fund the project account with the total amount for the prizes + the tax
-    if( !$payment_transaction_ids = ledger::fundProject( ($total+$tax+$com) , $contest->owner_id, $global_project_id, null, 'Payment to add prizes to design contest ' . $contest->name, $invoice->id, null, true, $payment_info) )
+    if( ! ($payment_transaction_ids = ledger::fundProject( ($total+$tax+$com) , $contest->owner_id, $global_project_id, null, 'Payment to add prizes to design contest ' . $contest->name, $invoice->id, null, true, $payment_info) ) )
     {
       ledger::reverseTransactionIds( $transaction_ids );
 
@@ -523,9 +523,9 @@ class Operation
       $amount = $budgetType->amount();
       if
       (
-        !$fund_transaction_ids = ledger::fundProject($amount + $tax, $job->owner_id, $global_project_id, null, 'Payment to post freelance job '.$job->title, $invoice->id, null, true, $payment_info)
-        or
-        !$withdraw_transaction_ids = ledger::withdrawProject($budgetType->deposit, $job->owner_id, $global_project_id, null, 'Deposit for payment method verification', $invoice->id)
+        ! ($fund_transaction_ids = ledger::fundProject($amount + $tax, $job->owner_id, $global_project_id, null, 'Payment to post freelance job '.$job->title, $invoice->id, null, true, $payment_info) )
+        ||
+        ! ($withdraw_transaction_ids = ledger::withdrawProject($budgetType->deposit, $job->owner_id, $global_project_id, null, 'Deposit for payment method verification', $invoice->id) )
       )
       {
         if( isset( $fund_transaction_ids ) and is_array( $fund_transaction_ids ) )
@@ -677,11 +677,11 @@ class Operation
     // Now charge the project account the entire amount payable
     if
     (
-      !$payment_transaction_ids = ledger::fundProject( $amount + $tax, $owner_id, $global_project_id, null, 'Credit transfer for "'.$title, $invoice->id, null, true, $payment_info)
-      or
-      !$transfer_transaction_ids = Ledger::transferProject($assignment->provider_id, $amount - $commission, $owner_id, $global_project_id, Ledger::$_TYPE['default'], null, 'Credit transfer for "'.$title, $invoice->id, null, true, false)
-      or
-      !$withdraw_transaction_ids = Ledger::withdrawProject($amount - $commission, $assignment->provider_id, $global_project_id, null, 'Releasing Credits for "'.$title, $invoice->id )
+      ! ($payment_transaction_ids = ledger::fundProject( $amount + $tax, $owner_id, $global_project_id, null, 'Credit transfer for "'.$title, $invoice->id, null, true, $payment_info) )
+      ||
+      ! ($transfer_transaction_ids = Ledger::transferProject($assignment->provider_id, $amount - $commission, $owner_id, $global_project_id, Ledger::$_TYPE['default'], null, 'Credit transfer for "'.$title, $invoice->id, null, true, false) )
+      ||
+      ! ($withdraw_transaction_ids = Ledger::withdrawProject($amount - $commission, $assignment->provider_id, $global_project_id, null, 'Releasing Credits for "'.$title, $invoice->id ) )
     )
     {
       if( is_array( $payment_transaction_ids ) )

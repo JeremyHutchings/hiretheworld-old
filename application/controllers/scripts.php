@@ -81,7 +81,7 @@ class Scripts extends CI_Controller {
     $this->load->model('projectwinner', 'winner');
     $this->load->library('operation');
     $contests = $this->project->db->where('start_date IS NOT NULL', null)->where('refunded',0)->get('dt_projects')->result();
-    $contests = $this->project->db->where('id', 1198)->get('dt_projects')->result();
+    //$contests = $this->project->db->where('id', 1198)->get('dt_projects')->result();
     $p_index = 0;
     $w_index = 0;
     $wp_index = 0;
