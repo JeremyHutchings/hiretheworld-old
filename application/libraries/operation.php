@@ -553,6 +553,8 @@ class Operation
    *
    * This function takes in a withdrawal object
    * and records the transactions in the ledger table
+   *
+   * Patch the withdrawal object with the invoice id.
    */
   function requestWithdrawal( $withdrawal )
   {
@@ -578,6 +580,9 @@ class Operation
     $invoice->setCreated();
     $invoice->status = Ledger::$_STATUS['pending'];
     $invoice->save();
+
+    $withdrawal->invoice_id = $invoice->id;
+    $withdrawal->save();
 
     // Transfer the withdrawal fee from user's HTW acccount to HTW
     if( $fee > 0 )
