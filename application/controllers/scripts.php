@@ -23,13 +23,8 @@ class Scripts extends CI_Controller {
     $this->load->helper('s3_auth');
 
     $this->entry->read($entryId);
-
-    $image = $this->s3->getObject($this->entry->name(), $this->entry->file()->type()->bucket);
-    $link = './application/tmp/'.$this->entry->name();
-    file_put_contents($link, $image);
-
-    $this->entry->createThumb($link);
-    unlink($link);
+    $this->entry->file()->createThumb(350, './application/files/entry.png');
+    $this->entry->file()->createThumb(100, './application/files/entry-small.png', 'small_thumb_bucket');
   }
 
   function saveJob($jobId)
@@ -55,7 +50,7 @@ class Scripts extends CI_Controller {
     {
       $this->user->load( $user );
       if( ledger::userBalance($this->user->id) != 0 )
-        echo '<a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->user_name.'</a> : '. ledger::userBalance($this->user->id).'<br />'; 
+        echo '<a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->user_name.'</a> : '. ledger::userBalance($this->user->id).'<br />';
     }
   }
 
@@ -67,7 +62,7 @@ class Scripts extends CI_Controller {
     {
       $this->user->load( $user );
       if( $this->user->balance() != 0 )
-        echo '<a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->user_name.'</a> : '. $this->user->balance().'<br />'; 
+        echo '<a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->user_name.'</a> : '. $this->user->balance().'<br />';
     }
   }
 
@@ -82,7 +77,7 @@ class Scripts extends CI_Controller {
     $this->load->model('projectwinner', 'winner');
     $this->load->library('operation');
     $contests = $this->project->db->where('start_date IS NOT NULL', null)->get('dt_projects')->result();
-    $p_index = 0; 
+    $p_index = 0;
     $w_index = 0;
     $wp_index = 0;
     foreach( $contests as $contest )
@@ -97,7 +92,7 @@ class Scripts extends CI_Controller {
         if( $payment_method->num_rows > 0 )
           $this->payment_method->load($payment_method->row());
         else
-          $this->payment_method->makeExternal($this->project->owner()); 
+          $this->payment_method->makeExternal($this->project->owner());
 
         $payment_method = $this->payment_method;
       }
@@ -107,7 +102,7 @@ class Scripts extends CI_Controller {
         echo 'Project id '.$this->project->id.' Was not Recorded. <br />';
       foreach( $this->project->winners() as $winner )
       {
-        $this->winner->load($winner); 
+        $this->winner->load($winner);
         if( $this->operation->payDCWinner( $this->winner ) )
           $w_index++;
         else
@@ -125,7 +120,7 @@ class Scripts extends CI_Controller {
   }
 
   /*
-  * Read all the job postings and make records in the 
+  * Read all the job postings and make records in the
   * ledger table
   */
   function j2l()
@@ -137,7 +132,7 @@ class Scripts extends CI_Controller {
     foreach( $jobs as $job )
     {
       $this->job->load( $job );
-      $this->job->initialize( $this->job->budget_type_id ); 
+      $this->job->initialize( $this->job->budget_type_id );
       $payment_method = $this->job->owner()->primaryPaymentMethod();
       if( !$payment_method->exists() )
       {
@@ -146,7 +141,7 @@ class Scripts extends CI_Controller {
         if( $payment_method->num_rows > 0 )
           $this->payment_method->load($payment_method->row());
         else
-          $this->payment_method->makeExternal($this->job->owner()); 
+          $this->payment_method->makeExternal($this->job->owner());
 
         $payment_method = $this->payment_method;
       }
@@ -180,7 +175,7 @@ class Scripts extends CI_Controller {
         if( $payment_method->num_rows > 0 )
           $this->payment_method->load($payment_method->row());
         else
-          $this->payment_method->makeExternal($this->assignment->job()->owner()); 
+          $this->payment_method->makeExternal($this->assignment->job()->owner());
 
         $payment_method = $this->payment_method;
       }
@@ -229,7 +224,7 @@ class Scripts extends CI_Controller {
 
   /*
   * Transfer all withdrawals to the ledger model
-  * 
+  *
   */
   function w2l()
   {
@@ -267,15 +262,15 @@ class Scripts extends CI_Controller {
     $this->load->model('securityquestion', 'sq');
     $users = $this->user->db->order_by('id')->get('users')->result();
     $i = 0;
-    foreach ($users as $user) 
+    foreach ($users as $user)
     {
       $i++;
       $this->user->load( $user );
-      
-      if( 
-          !$this->user->securityQuestion()->exists() and 
-          ( count( $this->user->withdrawalMethods() ) > 0 or 
-            count( $this->user->paymentMethods() ) > 0 
+
+      if(
+          !$this->user->securityQuestion()->exists() and
+          ( count( $this->user->withdrawalMethods() ) > 0 or
+            count( $this->user->paymentMethods() ) > 0
           )
         )
       {
@@ -292,74 +287,28 @@ class Scripts extends CI_Controller {
   }
 
 
-  function migrateAvatars()
+  function renameCommentFiles()
   {
-    echo 'Migrating Avatars';
-    $this->load->model('htw_user','user',true);
-    $users = $this->db->query("select * from users where avatar_type = 2 and not exists (select * from files where files.source_id = users.id and files.type=14)")->result();
+    $this->load->model('file');
 
-    if( count($users) == 0 ) 
+    $results = $this->db->from('files')->where('type', 9)->get()->result();
+    foreach ($results as $result)
     {
-      echo '...Nothing to do!';
-      exit();
+      // only need to process files that don't already have a '/'
+      // because those have not been renamed yet.
+      $this->file->load($result);
+      if (strpos($this->file->hashed_name, '/') === false)
+      {
+        // modify hashed name to be used for s3
+        $hash = $this->file->hashed_name;
+        $hash = preg_replace('/(\.\w+)$/', '', $hash);
+
+        $hashed_name = $hash . '/' . $this->file->name;
+        $this->file->renameToS3($hashed_name);
+      }
+
     }
 
-    $data = array();
-    foreach ($users as $user)
-    {
-      $id = $user->id;
-      $name = $id.'.png';
-
-      $data[] = array
-      (
-        'name' => $name,
-        'hashed_name' => $name,
-        'type' => 14,
-        'date' => date('Y-m-d H:i:s'),
-        'source_id' => $id,
-        'owner_id' => $id,
-        'status' => 1,
-        'mime_type' => 'image/png'
-      );
-    }
-    $this->db->insert_batch('files', $data);
-    echo '...Done!';
-    exit();
   }
 
-  function migrateEntries()
-  {
-    ini_set('memory_limit', '2G');
-    echo 'Migrating Entries';
-    $this->load->model('entry');
-    $entries = $this->db->query("select * from dt_entries where not exists (select * from files where files.source_id = dt_entries.id and files.type=13)")->result();
-
-    if( count($entries) == 0 ) 
-    {
-      echo '...Nothing to do!';
-      exit();
-    }
-
-    $data = array();
-    foreach( $entries as $entry )
-    {
-      $id = $entry->id;
-      $name = $id.'.png';
-
-      $data[] = array
-      (
-        'name' => $name,
-        'hashed_name' => $name,
-        'type' => 13,
-        'date' => date('Y-m-d H:i:s'),
-        'source_id' => $id,
-        'owner_id' => $entry->designer_id,
-        'status' => 1,
-        'mime_type' => 'image/png'
-      );
-    }
-    $this->db->insert_batch('files', $data);
-    echo '...Done!';
-    exit();
-  }
 }

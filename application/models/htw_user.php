@@ -1822,7 +1822,7 @@ class HTW_User extends BaseModel
     if( !isset($this->_custom_vars[$index]) or !$this->_custom_vars[$index]->exists() or ($this->_custom_vars[$index]->deleted == 1) )
     {
       $ci = & get_instance();
-      $file = $ci->load->model_temp('file');
+      $file = $ci->load->model_temp('file', true);
       $file->read( array('source_id' => $this->id, 'type' => $file->type('avatar')->id, 'deleted'=>0) );
       $this->_custom_vars[$index] = $file;
     }
@@ -3234,6 +3234,35 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Checks to see if the user is subscribed to a specific 
+   * subscription type of a specific object
+   * 
+   * @param  string  $objectType
+   * @param  int  $objectKey
+   * @param  int  $messageType
+   * 
+   * @return boolean
+   */
+  public function hasSubscription($objectType, $objectKey, $messageType)
+  {
+    $index = '_user_has_subscribed_' . $objectKey . '_' . $messageType;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = & get_instance();
+      $subscription = $ci->load->model_temp('subscription', true);
+      $systemLog = $ci->load->model_temp('systemlog', true);
+      $conditions['user_id'] = $this->id;
+      $conditions['object_key'] = $objectKey;
+      $conditions['object_type'] = SystemLog::getObjectType( $objectType );
+      $conditions['message_type'] = $messageType;
+      
+      $subscription->read( $conditions );
+      $this->_custom_vars[$index] = $subscription->exists();
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
   * GenerateUsername
   * This function generates a username
   * based on other information of this
@@ -3285,6 +3314,7 @@ class HTW_User extends BaseModel
     $sq->read( array('user_id'=>$this->id, 'deleted'=>0) );
     return $sq;
   }
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/

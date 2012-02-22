@@ -401,14 +401,6 @@ $(function(){
   $('.char-limit').live('keyup', countChars);
   $.ajaxSetup({ cache: false }); // Fix IE Bug
 
-  $('ul#tabs li').live('click', function(ev){
-    var name = $(this).attr('id');
-    if(name == "portfolio")
-      $('#sidebar .portfolio-upload').show();
-    else
-      $('#sidebar .portfolio-upload').hide();
-  });
-
   $('input[name="present"]').live('click', function(ev)
   {
     $('select[name="end_month"],select[name="end_year"]').parent().toggle();
@@ -722,11 +714,21 @@ $(function(){
     updateSection(section, 'portfolio', id);
   });
 
-  $('ul#tabs li').live('click', function(ev){
-    submitForm('force');
-  });
-
   $('a.portfolio-detail').live('click', function(ev){
     closeOther();
   });
+
+  // Page Change
+  $(window).bind('statechange',
+    function()
+    {
+      submitForm('force');
+      var name = History.getState().data.state;
+
+      if(name == "portfolio")
+        $('#sidebar .portfolio-upload').show();
+      else
+        $('#sidebar .portfolio-upload').hide();
+    }
+  );
 })

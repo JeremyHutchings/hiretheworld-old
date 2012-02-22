@@ -2,9 +2,9 @@
 <div id="header-yellow"></div>
 <div id="save-content" class="hidden">
   <? if( $this->auth_user->loggedIn() ): ?>
-    <p>Your job posting has been saved. You can continue editing it, at any time, by accessing your HiretheWorld account.</p>
+    <p>Your project posting has been saved. You can continue editing it, at any time, by accessing your HiretheWorld account.</p>
   <? else: ?>
-    <p>Your job posting has been saved. Remember that without a <a href="<?= site_url('users/signup') ?>">username</a> you can only retrieve your posting by using the same computer and the same browser. You can always <a href="<?= site_url('users/signup') ?>">create an account here</a>.</p>
+    <p>Your project posting has been saved. Remember that without a <a href="<?= site_url('users/signup') ?>">username</a> you can only retrieve your posting by using the same computer and the same browser. You can always <a href="<?= site_url('users/signup') ?>">create an account here</a>.</p>
   <? endif ?>
 </div>
 <div id="post-a-job">
@@ -12,16 +12,16 @@
     <div class="span-24 post-a-job append-bottom prepend-top">
       <div class="span-14">
         <? if( $job->published() ): ?>
-          <h1>Edit Job Posting</h1>
+          <h1>Edit Project Posting</h1>
         <? else: ?>
-          <h1>Post a Job</h1>
+          <h1>Post a Project</h1>
         <? endif ?>
       </div>
       <? $this->load->view('includes/contact-us'); ?>
     </div>
     <div class="span-24">
       <? if( $job->published() ): ?>
-        <h3>You are editing your job posting "<a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>"><?= $job->_html->title ?></a>"</h3>
+        <h3>You are editing your project posting "<a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>"><?= $job->_html->title ?></a>"</h3>
       <? else: ?>
         <ul id="tabs" class="steps">
           <?
@@ -34,7 +34,7 @@
                 $class[$i] = 'future';
             }
           ?>
-          <li class="<?= $class[1] ?>"><a href="<?= site_url('freelance/jobs/create/?step=1', true) ?>" id="step1"><span>1</span>Job Description</a></li>
+          <li class="<?= $class[1] ?>"><a href="<?= site_url('freelance/jobs/create/?step=1', true) ?>" id="step1"><span>1</span>Project Description</a></li>
           <? if( !$job->published() ): ?>
             <li class="<?= $class[2] ?>"><a href="<?= site_url('freelance/jobs/create/?step=2', true) ?>" id="step2"><span>2</span>Select Posting Type</a></li>
           <? endif ?>

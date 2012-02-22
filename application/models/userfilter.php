@@ -1470,7 +1470,7 @@ class UserFilter extends BaseModel
    * $messageType and modified date >= $lastProcessed (and successor is
    * not null).
    */
-  public function logMessageList($messageType, $lastProcessed = null)
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
   {
     if (!$this->exists())
     {
