@@ -16,3 +16,5 @@ MAILTO=""
 15 1 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/weeklyBonus/6810006839/
 */15 * * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/directorsPackage/6810006839/
 */15 * * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/processVideos/6810006839/
+*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sendFilesToS3/6810006839/
+*/30 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/confirmFilesOnS3/6810006839/
