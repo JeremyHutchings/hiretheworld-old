@@ -26,10 +26,13 @@ class contract_terms extends BaseModel
   var $upfront_payment;
   /** @var {integer} delivery */
   var $delivery;
+  /** @var integer */
+  var $interval;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+
 
   /** @var {array} a list of all fields considered as contract terms. Is being used for loop checks instead of copy-pasted if statements */
   static $_TERMS_FIELDS = array(

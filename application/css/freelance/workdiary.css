@@ -1,0 +1,71 @@
+#work-diary .progress
+{
+	background-color: #065c90;
+	background-image: linear-gradient(top, #2b8abe, #065c90);
+	background-image: -moz-linear-gradient(top, #2b8abe, #065c90);
+	background-image: -webkit-linear-gradient(top, #2b8abe, #065c90);
+
+	height: 8px;
+}
+
+#work-diary .progress-bar
+{
+	background: #aaa;
+	height: 8px;
+
+	border-color: #3a3130 #595251 #898383 #3a3130;
+	border-width: 1px;
+	border-style: solid;
+	border-radius: 2px;
+
+	background-color: #ededed;
+	background-image: linear-gradient(top, #aaaaaa, #dedfdf);
+	background-image: -moz-linear-gradient(top, #aaaaaa, #dedfdf);
+	background-image: -webkit-linear-gradient(top, #aaaaaa, #dedfdf);
+
+	-webkit-border-radius: 2px;
+	-moz-border-radius: 2px;
+	border-radius: 2px;
+	margin: 3px 8px;
+}
+
+#work-diary .progress-title
+{
+	float: left;
+}
+
+
+#work-diary .evidence
+{
+	float: left;
+	border-bottom: 1px solid #e5e6e6;
+	margin: 10px 0 0 40px;
+	height: 100px;
+}
+#work-diary .evidence-info
+{
+	float: left;
+}
+#work-diary .evidence-comment
+{
+	float: left;
+	margin: 0 0 0 20px;
+}
+#work-diary .evidence-comment-text
+{
+}
+#work-diary .evidence-screenshot 
+{
+	float: left;
+	margin: 0 0 0 20px;
+}
+#work-diary .evidence-screenshot img
+{
+	width: 120px;
+	height: 75px;
+}
+#work-diary .evidence-type
+{
+	margin: 25px 0 0 20px;
+	float: right;
+}
