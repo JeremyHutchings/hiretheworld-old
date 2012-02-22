@@ -130,7 +130,6 @@ class Comments extends CI_Controller {
       //Add the notifications
       $this->load->model('notification', 'notification', true);
       
-
       if( isset($this->comment->parent_id) and !empty($this->comment->parent_id) )
       {
         if(!$anonymous)

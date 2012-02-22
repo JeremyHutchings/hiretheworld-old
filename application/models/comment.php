@@ -44,10 +44,10 @@ class Comment extends BaseModel
     );
 
   static $_ANONYMOUS_COMMENT_STATUS = array(
-      'not_anonymous'     => 0,
-      'in_moderation'     => 1,
-      'approved'          => 2
-    );
+    'not_anonymous'     => 0,
+    'in_moderation'     => 1,
+    'approved'          => 2
+  );
 
   /**
    * calls parent constructor to construct a table named comments
