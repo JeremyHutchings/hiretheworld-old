@@ -1,20 +1,26 @@
 <h3>Credit Transfer Received</h3>
 <p>Hello <?= $user->_html->first_name ?>,</p>
-<? if( $payment->is(payment::$_TYPES['assignment']) ): ?>
+
+<? if( $invoice->isAction('subsystem_fr') and $invoice->isAction('rel_employer') and $invoice->isAction('fr_payment') ) : ?>
   <p>
-    You just received a payment of <?= money($payment->amount($user)) ?> from <?= $payment->source()->job()->owner()->_html->displayName() ?> for "<?= $payment->source()->application()->_html->provider_title ?>".
+    You just received a payment of <?= money( $invoice->amt_freelancer ) ?> 
+    <? if ( $invoice->user_id != null ) : ?>
+      <? $this->load->model('systemproject', 'systemproject', true);
+         $this->load->model('job', 'job', true);
+         $this->systemproject->read($invoice->project_id);
+         $this->job->read($this->systemproject->project_job_id);
+      ?>      
+      <? $source = $this->load->model_temp('htw_user', true); $source->read($invoice->user_id); ?>
+      from <?= $source->_html->displayName() ?> for "<?= $this->job->_html->title ?>".
+    <? endif ?>
   </p>
-<? else: ?>
-  <p>
-    You just received a payment of <?= money($payment->amount($user)) ?> from <?= $payment->source()->provider()->_html->displayName() ?> for "<?= $payment->source()->application()->_html->provider_title ?>".
-  </p>
-<? endif ?>
-<? if( !$payment->funded and $payment->is(payment::$_TYPES['assignment']) ): ?>
-  <p>
-    Please note that this is strictly a credit transfer. You will not be able to withdraw this amount from your account until <?= $payment->source()->job()->owner()->_html->displayName() ?> has funded this transfer. You can view all your transactions under your <a href="<?= HTW.'financials' ?>">financial activities</a>.
-  </p>
-<? elseif( !$payment->funded ): ?>
-  <p>
-    Please note that this is strictly a credit transfer. You will not be able to withdraw this amount from your account until <?= $payment->source()->provider()->_html->displayName() ?> has funded this transfer. You can view all your transactions under your <a href="<?= HTW.'financials' ?>">financial activities</a>.
-  </p>
+<? else if ( $invoice->isAction('subsystem_dc') and $invoice->isAction('flag_final_released') ) : ?>
+  <? $this->load->model('systemproject', 'systemproject', true);
+     $this->load->model('project', 'project', true);
+     $this->systemproject->read($invoice->project_id);
+     $this->project->read($this->systemproject->project_job_id);
+  ?>  
+    <p>
+       You just received a payment of <?= money( $invoice->amt_freelancer ) ?> from <?= $project->owner()->_html->displayName() ?> for "<?= $project->name() ?>".
+    </p>
 <? endif ?>

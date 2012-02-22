@@ -4622,7 +4622,7 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
-   * test x_balance, x_listTransactionIds, x_listTransactions
+   * test x_summary, x_balance, x_listTransactionIds, x_listTransactions
    */
   public function test_x_01()
   {
@@ -4638,6 +4638,18 @@ class LedgerTest extends CIUnit_TestCase
     Ledger::transfer(2, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 2, 99);
     Ledger::transfer(4, 1, 99, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 2, 99);
     Ledger::transfer(8, 2, 99, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 2, null);
+
+    // check summary
+    $this->assertFloatEquals(1, Ledger::x_summary(false, false, 1, 99)->balance, 'transfers into 1, 99');
+    $this->assertFloatEquals(3, Ledger::x_summary(null, null, false, false)->balance, 'transfers out of null, null');
+    $this->assertFloatEquals(4, Ledger::x_summary(1, 99, false, false)->balance, 'transfers out of 1, 99');
+    $this->assertFloatEquals(6, Ledger::x_summary(false, false, 2, 99)->balance, 'transfers into 2, 99');
+    $this->assertFloatEquals(8, Ledger::x_summary(2, 99, false, false)->balance, 'transfers out of 2, 99');
+    $this->assertFloatEquals(8, Ledger::x_summary(false, false, 2, null)->balance, 'transfers into 2, null');
+
+    $this->assertFloatEquals(1, Ledger::x_summary(null, null, 1, 99)->balance, 'transfers from null, null into 1, 99');
+    $this->assertFloatEquals(2, Ledger::x_summary(null, null, 2, 99)->balance, 'transfers from null, null into 2, 99');
+    $this->assertFloatEquals(4, Ledger::x_summary(1, 99, 2, 99)->balance, 'transfers from 1, 99 into 2, 99');
 
     // check balance
     $this->assertFloatEquals(1, Ledger::x_balance(false, false, 1, 99), 'transfers into 1, 99');

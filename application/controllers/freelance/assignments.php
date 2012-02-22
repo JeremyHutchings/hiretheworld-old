@@ -1835,10 +1835,15 @@ class Assignments extends CI_Controller
     }
   }
 
+  /**
+   * Contractor providing feedback for the employer
+   */
   public function processFeedback($id)
   {
     $this->load->model('candidate', 'candidate', true);
     $this->load->model('comment', 'comment', true);
+    $this->load->model('invoice', 'invoice', true);
+    
     $this->assignment->read($id);
     $this->candidate = $this->assignment->application();
 
@@ -1851,19 +1856,7 @@ class Assignments extends CI_Controller
         $this->rating->rateClient( $this->assignment->id, $this->assignment->job()->owner_id, 3, $this->input->post('client_rating') );
         $this->assignment->rateSite( $this->input->post('site_rating'), 'provider' );
         $this->assignment->save();
-
-        // Paying the freelancer after the feedback is given
-        $this->load->model('payment', 'payment', true);
-        $this->payment->readBySource($this->assignment, payment::$_TYPES['freelance final payment']);
-
-        if ($this->payment->exists())
-        {
-          $this->payment->type = payment::$_TYPES['assignment'];
-          $this->payment->save();
-          $this->load->model('notification', 'notification', true);
-          $this->notification->creditReceived($this->payment);
-        }
-
+      
         if (trim($this->input->post('comments_for_client')))
         {
           $this->comment->body = $this->input->post('comments_for_client');
@@ -1896,30 +1889,5 @@ class Assignments extends CI_Controller
     }
 
     redirect('home/dashboard');
-  }
-
-  public function refund()
-  {
-    $this->assignment->read($this->input->post('source_id'));
-
-    if( $this->auth_user->id == $this->assignment->provider_id )
-    {
-      $this->load->model('payment', 'payment', true);
-      $this->payment->populate($this->input);
-      $this->payment->amount = $this->payment->amount;
-      $this->payment->date = date('Y-m-d H:i:s');
-      $this->payment->site = payment::$_SITES['freelance'];
-      $this->payment->type = payment::$_TYPES['refund'];
-      $this->payment->save();
-
-      $this->load->model('notification', 'notification', true);
-      $this->notification->creditReceived($this->payment);
-      $this->notification->creditSent($this->payment);
-
-      $data['data'] = true;
-    }
-    else
-      $data['data'] = false;
-    $this->load->view('ajax-response', $data);
   }
 }
