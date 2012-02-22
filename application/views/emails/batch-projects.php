@@ -3,28 +3,40 @@
   // before showing the list
   $buf = '';
   $categories = array();
+  $newContests = 0;
 
   // sort pending entries by log (because we don't have a better way
   // to sort for now TODO:)
   ksort($logEntries);
   foreach ($logEntries as $entry)
   {
-    foreach ($entry->identities as $filterName) {
-      $filter = $this->userfilter;
-      $filter->readUserFilter($user->user_name, $filterName);
-      $catList = json_decode($filter->subcategory_list_freelance, true);
-      foreach ($catList as $key => $value) {
-        if($key==0){
-          foreach (array(1,4,5,6,8,25) as $cat) {
+    foreach ($entry->identities as $filterName)
+    {
+      $userfilter->readUserFilter($user->user_name, $filterName);
+      $catList = json_decode($userfilter->subcategory_list_freelance, true);
+      foreach ($catList as $key => $value)
+      {
+        if($key==0)
+        {
+          foreach (array(1,4,5,6,8,25) as $cat)
+          {
             $categoryObject->read($cat);
             if(!isset($categories[$categoryObject->_html->name]['count']))
+            {
               $categories[$categoryObject->_html->name]['count']=0;
+              $categories[$categoryObject->_html->name]['url']= site_url('browse').url_title($categoryObject->_html->name) . "~(F{$categoryObject->id})";
+              $categories[$categoryObject->_html->name]['jobs']=array();
+            }
           }
           break;
         }
         $categoryObject->read($key);
         if(!isset($categories[$categoryObject->_html->name]['count']))
-              $categories[$categoryObject->_html->name]['count']=0;
+        {
+          $categories[$categoryObject->_html->name]['count']=0;
+          $categories[$categoryObject->_html->name]['url']= site_url('browse').url_title($categoryObject->_html->name) . "~(F{$categoryObject->id})";
+          $categories[$categoryObject->_html->name]['jobs']=array();
+        }
       }
     }
 
@@ -57,15 +69,28 @@
       $proj_end_date = '';
       $budgetLabel = 'Budget';
 
-    $money = money($proj->project_total, true);
+      $money = money($proj->project_total, true);
 
-    $categories[$breadcrumbs[1]->text]['count']+=1;
-    $categories[$breadcrumbs[1]->text]['url']=site_url('browse/' . $breadcrumbs[1]->auto);
-    $categories[$breadcrumbs[1]->text]['jobs'][]=
-    "
-    <p><a href=\"$proj_url\">{$proj->_html->project_name}</a> ($money{$proj_type_string}) ".($proj->obj->project_get_featured() ? '<b>FEATURED</b>' : '')."</p>
-    <p>".substr($proj->obj->description,0,150).(strlen($proj->obj->description)>150 ? '...' : '')." <a href=\"$proj_url\">(details)</a></p>
-    ";
+      $categories[$breadcrumbs[1]->text]['count']+=1;
+
+      if($proj->obj->project_get_featured())
+      {
+        $categories[$breadcrumbs[1]->text]['jobs'] = array_merge(array(
+        "<table><tr><td style=\"font-family: Arial, sans-serif\"><b><a href=\"$proj_url\" style=\"font-family: Arial, sans-serif\">{$proj->_html->project_name}</a> ($money{$proj_type_string}) </b></td><td bgcolor=\"#ffff00\" style=\"font-family: Arial, sans-serif\"><b>FEATURED</b></td></tr></table>
+        ".substr($proj->obj->description,0,150).(strlen($proj->obj->description)>150 ? '...' : '')." <a href=\"$proj_url\">(details)</a><br/><br/>
+        "), $categories[$breadcrumbs[1]->text]['jobs']);
+      }
+      else
+      {
+        $categories[$breadcrumbs[1]->text]['jobs'][]=
+        "<table><tr><td style=\"font-family: Arial, sans-serif\"><b><a href=\"$proj_url\" style=\"font-family: Arial, sans-serif\">{$proj->_html->project_name}</a> ($money{$proj_type_string}) </b></td></tr></table>
+        ".substr($proj->obj->description,0,150).(strlen($proj->obj->description)>150 ? '...' : '')." <a href=\"$proj_url\">(details)</a><br/><br/>
+        ";
+      }
+    }
+    else
+    {
+      $newContests++;
     }
   } // foreach ($logEntries)
 ?>
@@ -79,17 +104,24 @@
   Here are the newest projects posted to HiretheWorld. <b>(that match your notification preferences)</b></p>
 <a href="<?= site_url('settings/notifications') ?>">Click here to customize your notifications preferences</a>
 
-<p>
-  <b><a href="<?= site_url('browse/Design-Contests~(DESIGN)') ?>">Design Contests:</a></b> <?= money( round($prizeTotal, -2),true ) ?> available across <?= $contestCount ?> contests
-  </p>
-  <b><a href="<?= site_url('browse/Freelance-Jobs~(FREELANCE)') ?>">Open Projects:</a></b>
-  <? foreach ($categories as $name => $category): ?>
-    <?='<a href="'.$category['url'].'">'.$name.' ('.$category['count'].')</a>'.($name == end(array_keys($categories)) ? '<br/><br/>' : ' |') ?>
-  <? endforeach ?>
-
-  <? foreach ($categories as $name => $category): ?>
-    <?='<br/><b><a href="'.$category['url'].'">'.$name.'</a></b><br/><br/>' ?>
-    <? foreach ($category['jobs'] as $job): ?>
-      <?= $job ?>
+  <? if($contestCount): ?>
+    <p>
+    <b><a href="<?= site_url('browse/Design-Contests~(DESIGN)') ?>">Design Contests:</a></b> <?= money( round($prizeTotal, -2),true ) ?> available across <?= $contestCount ?> contests <?=($newContests!=0 ? "(".$newContests." new)" : "") ?>
+    </p>
+  <? endif ?>
+  <? if(count($categories)): ?>
+    <b><a href="<?= site_url('browse/Freelance-Jobs~(FREELANCE)') ?>">Open Projects:</a></b>
+    <? foreach ($categories as $name => $category): ?>
+      <?='<a href="'.$category['url'].'">'.$name.' ('.$category['count'].')</a>'.($name == end(array_keys($categories)) ? '<br/><br/>' : ' |') ?>
     <? endforeach ?>
-  <? endforeach ?>
+
+    <? foreach ($categories as $name => $category): ?>
+      <? if(count($category['jobs'])): ?>
+        <?='<br/><table width = "750" height="30" bgcolor="#dfdfdf" style="font-size:120%"><tr><td><b><a href="'.$category['url'].'" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif">'.$name.'</a></b></td></tr></table><br/>' ?>
+        <? foreach ($category['jobs'] as $job): ?>
+          <?= $job ?>
+        <? endforeach ?>
+      <? endif ?>
+    <? endforeach ?>
+  <? endif ?>
+  <br/>

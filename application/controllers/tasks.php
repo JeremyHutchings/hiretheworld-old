@@ -74,14 +74,18 @@ class Tasks extends CI_Controller {
       return;
 
     $this->load->helper('email');
-    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog'));
+    $this->load->model(array('HTW_User', 'category', 'systemproject', 'userfilter', 'Subscription', 'SystemLog'));
+
+    $options = new stdClass;
+    $options->show_name = true;
 
     $number_of_users = 0;
+    $projectTotals= $this->systemproject->getContestTotals();
 
     $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers() : array((int)$user_id);
     foreach ($user_ids as $user_id)
     {
-      $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 100, 50004); //This is the object_type and message_type for new jobs/contests subscriptions
+      $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 100, 50004,$options); //This is the object_type and message_type for new jobs/contests subscriptions
       if( count($logEntries) )
       {
         // load each user individually
@@ -90,6 +94,11 @@ class Tasks extends CI_Controller {
         // emit email through standard email view
         $data['subject'] = 'New Projects at HiretheWorld';
         $data['recipients'] = $this->HTW_User->email_address;
+
+        $data['prizeTotal'] = $projectTotals->prize_total;
+        $data['categoryObject'] = $this->category;
+        $data['userfilter'] = $this->userfilter;
+        $data['contestCount'] = $projectTotals->project_count;
 
         $data['logEntries'] = $logEntries;
         $data['user'] = $this->HTW_User;
