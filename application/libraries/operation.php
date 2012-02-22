@@ -486,32 +486,35 @@ class Operation
     {
       $tax = $job->tax();
 
-      // There is going to be an invoice for this operation, so lets
-      // create that invoice
-      $invoice->setModified();
-      $invoice->user_id = $job->owner_id;
-      $invoice->project_id = $global_project_id;
-      $invoice->note = 'Fee for posting Freelance Job "'.$job->title.'"';
-      $invoice->action = Invoice::$_ACTION['fr_posting_payment'];
-      $invoice->amt_total = $job->adminFee() + $tax;
-      $invoice->amt_tax = $tax;
-      $invoice->amt_htw = $job->adminFee();
-      if( !empty( $job->publish_date ) )
-        $invoice->created = $job->publish_date;
-      $invoice->setCreated();
-      $invoice->status = Ledger::$_STATUS['pending'];
-      $invoice->save();
 
-      // Transfer the fee to HTW
-      $transaction_ids += self::transferToHTW( $budgetType->fee, $job->owner_id, $global_project_id, Ledger::$_TYPE['fees'], null, 'Listing fee for Freelance Job'.$job->title, $invoice->id );
+      // iF there is going to be an invoice for this operation
+      if( $budgetType->fee > 0 )
+      {
+        $invoice->setModified();
+        $invoice->user_id = $job->owner_id;
+        $invoice->project_id = $global_project_id;
+        $invoice->note = 'Fee for posting Freelance Job "'.$job->title.'"';
+        $invoice->action = Invoice::$_ACTION['fr_posting_payment'];
+        $invoice->amt_total = $job->adminFee() + $tax;
+        $invoice->amt_tax = $tax;
+        $invoice->amt_htw = $job->adminFee();
+        if( !empty( $job->publish_date ) )
+          $invoice->created = $job->publish_date;
+        $invoice->setCreated();
+        $invoice->status = Ledger::$_STATUS['pending'];
+        $invoice->save();
 
-      // Transfer the tax from the project account to HTW
-      if( $tax > 0 )
-        $transaction_ids += self::transferToHTW( $tax, $job->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$job->title, $invoice->id );
+        // Transfer the fee to HTW
+        $transaction_ids += self::transferToHTW( $budgetType->fee, $job->owner_id, $global_project_id, Ledger::$_TYPE['fees'], null, 'Listing fee for Freelance Job'.$job->title, $invoice->id );
 
-      // Transfer each paid feature from the project account to HTW
-      foreach( $job->features('paid') as $feature )
-        $transaction_ids += self::transferToHTW( $feature['price'], $job->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, $feature['name'].' for '.$job->title, $invoice->id );
+        // Transfer the tax from the project account to HTW
+        if( $tax > 0 )
+          $transaction_ids += self::transferToHTW( $tax, $job->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$job->title, $invoice->id );
+
+        // Transfer each paid feature from the project account to HTW
+        foreach( $job->features('paid') as $feature )
+          $transaction_ids += self::transferToHTW( $feature['price'], $job->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, $feature['name'].' for '.$job->title, $invoice->id );
+      }
 
       // Now fund the project account with the total amount payable
       // If the job's budget type requires a deposit,
@@ -538,8 +541,11 @@ class Operation
       }
       else
       {
-        $invoice->status = Ledger::$_STATUS['completed'];
-        $invoice->save();
+        if( $invoice->exists() )
+        {
+          $invoice->status = Ledger::$_STATUS['completed'];
+          $invoice->save();
+        }
 
         $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $fund_transaction_ids);
         return array('status' => true,'confidence' => $confidence);
@@ -556,7 +562,7 @@ class Operation
    *
    * Patch the withdrawal object with the invoice id.
    */
-  function requestWithdrawal( $withdrawal )
+  function requestWithdrawal( $withdrawal, $invoice_id = null )
   {
     $ledger = $this->ci->load->model_temp('ledger');
     $invoice = $this->ci->load->model_temp('invoice');
@@ -569,6 +575,9 @@ class Operation
 
     // There is going to be an invoice for this operation, so lets
     // create that invoice
+
+    if( is_numeric( $invoice_id ) )
+      $invoice->read( $invoice_id );
     $invoice->setModified();
     $invoice->user_id = $withdrawal->user_id;
     $invoice->note = 'Withdrawing money to "'.$withdrawal->method()->credentials().'"';
@@ -579,6 +588,7 @@ class Operation
       $invoice->created = $withdrawal->date;
     $invoice->setCreated();
     $invoice->status = Ledger::$_STATUS['pending'];
+    $invoice->payment_id = $withdrawal->id;
     $invoice->save();
 
     $withdrawal->invoice_id = $invoice->id;
