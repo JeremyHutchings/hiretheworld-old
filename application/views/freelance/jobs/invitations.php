@@ -4,7 +4,7 @@
   <div class="white-background span-22 last">
     <? if (empty( $candidates )): ?>
     <div class="box span-23 candidate append-bottom">
-      There are currently no invitations for this job
+      There are currently no invitations for this project
     </div>
     <? endif; ?>
 
