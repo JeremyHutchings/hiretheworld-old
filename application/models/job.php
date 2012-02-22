@@ -813,21 +813,6 @@ class Job extends BaseProject
     return $this->_custom_vars[$index];
   }
 
-  /**
-   * Saves a file associated with this job to Amazon's S3 Simple Storage Service.
-   *
-   * @param array $file_data: file data to be saved
-   */
-  public function saveFile($file_data)
-  {
-    $CI = &get_instance();
-    $CI->load->model('file');
-    $CI->file->clear();
-    $CI->file->type = $CI->file->type('fjpf')->id;
-    $CI->file->source_id = $this->id;
-    $CI->file->save( $file_data );
-  }
-
   /*
    APPLICATIONS & ASSIGNMENTS
    */
