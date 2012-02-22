@@ -4,22 +4,22 @@
 
     <div class="span-22">
       <div class="span-22 append-bottom">
-        <h2 class="center">Supercharge Your Job Posting and Get More Applications</h2>
+        <h2 class="center">Supercharge Your Project Posting &amp; Get More Applications</h2>
       </div>
 
       <ul id="posting-levels">
         <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
           <li id="basic" class="span-7">
-            <div class="posting-type">Basic<a href="#" id="free-help" class="zenhelp" title='A free posting allows you to post a job, but you’ll still need to verify your payment method before hiring a contractor.'></a></div>
+            <div class="posting-type">Basic<a href="#" id="free-help" class="zenhelp" title='A free posting allows you to post your project, but you’ll still need to verify your payment method before hiring a contractor.'></a></div>
             <div class="posting-level-top">Free
             </div>
             <div class="posting-level-bottom"></div>
 
             <div class="features">
               <? if( empty($address->country_id) ): ?>
-                <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Job</a>
+                <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Project</a>
               <? else: ?>
-                <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Job</a>
+                <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Project</a>
               <? endif ?>
             </div>
           </li>
@@ -28,12 +28,12 @@
         <? if( count( $this->auth_user->paymentMethods('active') ) > 0 ) $class="space-left"; else $class=''; ?>
         <li id="verified" class="span-7 <?= $class ?>">
         <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
-          <div class="posting-type">Verified<a href="#" id="verified-help" class="zenhelp" title='A verified posting uses a $10 deposit towards your job to verify your payment method immediately. This allows you to hire faster but it also shows applicants you are committed to this job.'></a></div>
+          <div class="posting-type">Verified<a href="#" id="verified-help" class="zenhelp" title='A verified posting uses a $10 deposit towards your project to verify your payment method immediately. This allows you to hire faster and shows applicants you are committed to this project.'></a></div>
           <div class="posting-level-top">
               $10 deposit
-              <p class="fine-print">$10 is credited towards your job</p>
+              <p class="fine-print">$10 is credited towards your project</p>
             <? else: ?>
-            <div class="posting-type">Verified<a href="#" id="verified-help" class="zenhelp" title='A verified posting allows you to hire faster but it also shows applicants you are committed to this job.'></a></div>
+            <div class="posting-type">Verified<a href="#" id="verified-help" class="zenhelp" title='A verified posting allows you to hire faster and shows applicants you are committed to this project.'></a></div>
             <div class="posting-level-top">
               Free
             <? endif ?>
@@ -47,21 +47,21 @@
               <li>More Applicants</li>
             </ul>
             <? if( count( $this->auth_user->paymentMethods('active') ) === 0  || empty($address->country_id)): ?>
-              <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Job</a>
+              <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Project</a>
             <? else: ?>
-              <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Job</a>
+              <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Project</a>
             <? endif ?>
           </div>
         </li>
 
         <li id="highlighted" class="span-7 last append-bottom">
           <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
-          <div class="posting-type">Highlighted<a href="#" id="highlighted-help" class="zenhelp" title='A highlighted posting gets your job featured at the top of all job searches so contractors can’t miss it. <br/><br/>$10 of your payment acts as a deposit towards your job to verify your payment method immediately allowing you to hire faster and show applicants you are committed to your job.'></a></div>
+          <div class="posting-type">Highlighted<a href="#" id="highlighted-help" class="zenhelp" title='A highlighted posting gets your project featured at the top of all project searches so contractors can’t miss it. <br/><br/>$10 of your payment acts as a deposit towards your project to verify your payment method immediately: allowing you to hire faster and show applicants your committment to your project.'></a></div>
           <div class="posting-level-top">
               $30
-              <p class="fine-print">$10 is credited towards your job</p>
+              <p class="fine-print">$10 is credited towards your project</p>
             <? else: ?>
-             <div class="posting-type">Highlighted<a href="#" id="highlighted-help" class="zenhelp" title='A highlighted posting gets your job featured at the top of all job searches so contractors can’t miss it.'></a></div>
+             <div class="posting-type">Highlighted<a href="#" id="highlighted-help" class="zenhelp" title='A highlighted posting gets your project featured at the top of all project searches so contractors can’t miss it.'></a></div>
             <div class="posting-level-top">
               $20
             <? endif ?>
@@ -74,13 +74,12 @@
               <li>Faster Process</li>
               <li><em>Way</em> More Applicants</li>
             </ul>
-            <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('highlighted')->id ?>">Post a Highlighted Job</a>
+            <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('highlighted')->id ?>">Post a Highlighted Project</a>
           </div>
         </li>
       <ul>
 
     </div>
-
-    <!--<p>By posting your job, you agree to the HiretheWorld <a href="#">terms of service</a>.</p>-->
+    <? //echo '<p>By posting your project, you agree to the HiretheWorld <a href="#">terms of service</a>.</p>' ?>
   </div>
 </div>
