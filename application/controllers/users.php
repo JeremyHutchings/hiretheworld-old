@@ -1769,6 +1769,11 @@ class Users extends CI_Controller {
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['years'] = array();
 
+      if($this->input->post('cardNumber') != FALSE)
+        $data['showForm'] = true;
+      else
+        $data['showForm'] = false;
+
       for( $i = 0; $i <= 10; $i++ )
       {
         $year = date('y') + $i;

@@ -1,5 +1,5 @@
 <div class="span-18">
-  <div id="addNewDiv" class="portalBlock hide sectionEdit span-18">
+  <div id="addNewDiv" class="portalBlock <?= $showForm ? '' : 'hide' ?> sectionEdit span-18">
     <div id="addNewHeader" class="portalHeaderEdit span-18">
       <div class="span-10 prepend-1 last">Add Payment Method</div>
     </div>
