@@ -16,15 +16,90 @@
   <? $this->applying = true ?>
   <? $this->load->view('freelance/jobs/header'); ?>
 
-  <div class="span-22 append-bottom header-xlg">
-    Your Application to <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>"><?= $job->_html->title?></a>:
+<ul id="tabs" class="buttons append-bottom dark-grey light-grey expander">
+    <li class="first last" id="brief-button">
+      <a href="#">View Job Posting</a>
+    </li>
+</ul>
+
+<div class="span-24 frame light-grey clear hidden expander-content">
+  <div id="brief" class="span-24 last">
+    <? // LEFT SECTION ?>
+    <div id="facts" class="span-6 frame grey last">
+      <? if( $job->startDate() != '' ): ?>
+        <h3>Start Date</h3>
+        <p><?= $job->startDate() ?></p>
+        <hr/>
+      <? endif ?>
+      <? if( $job->duration() != '' ): ?>
+        <h3>Job Duration</h3>
+        <p><?= $job->duration() ?></p>
+        <hr/>
+      <? endif ?>
+      <? if( $job->workload() != '' ): ?>
+        <h3>Workload</h3>
+        <p><?= $job->workload() ?></p>
+        <hr/>
+      <? endif ?>
+      <? if( count( $job->files() ) ): ?>
+        <h3>Files</h3>
+        <ol>
+          <? foreach( $job->files() as $file ): $file = $fileObj->load( $file ) ?>
+              <li><a href="<?= $file->link() ?>" title="Download <?= $file->name ?>"><?= $file->_html->name ?></a></li>
+          <? endforeach ?>
+        </ol>
+        <hr/>
+      <? endif ?>
+
+      <h3>Employer Facts</h3>
+      <div class="span-6 last prepend-top">
+        <? $country = $job->owner()->address()->country(); ?>
+        <div class="span-2">Location:</div>
+        <div class="span-4 header-sm last">
+          <img src="<?= site_url('application/images/flags/'.$country->_uri->flag()) ?>" alt="" title="<?= $country->_html->name ?>" />
+          <?= $country->_html->name ?>
+        </div>
+        <div class="span-2">Feedback:</div>
+        <div class="span-4 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
+        <div class = "span-6">
+          <div class="span-2">Spent:</div>
+          <div class="span-4 last"><strong>&nbsp;<?= money($job->owner()->totalSpent()) ?></strong></div>
+        </div>
+        <div class="span-2">Projects:</div>
+        <div class="span-4 last"><strong>&nbsp;<?= $job->owner()->childModel('fr_user')->numberOfJobs('active', true) + $job->owner()->childModel('dt_user')->numberOfContests() ?></strong></div>
+        <div class="span-6 last">
+          <strong>
+          <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
+            <span class="green">Verified payment method</span>
+          <? elseif( $job->owner()->primaryPaymentMethod()->is('inProgress') ): ?>
+            <span class="blue">Payment method verification in progress</span>
+          <? else: ?>
+            <span class="red">No payment method</span>
+          <? endif ?>
+          </strong>
+        </div>
+        <div class="span-6 last prepend-top">
+          <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>" title="View Full Profile">View Full Profile</a>
+        </div>
+      </div>
+    </div>
+
+    <? // RIGHT SECTION ?>
+    <div class="span-17 last prepend-quarter">
+      <h3>Job Description</h3>
+      <p><?= nl2br($job->_html->description) ?></p>
+      <h3>Deliverables</h3>
+      <p><?= nl2br($job->_html->deliverables) ?></p>
+      <h3>Skills Required</h3>
+      <p><?= commaDelimit( $job->skills(),'name' ) ?></p>
+    </div>
   </div>
-  <div class="span-6 align-right header-xlg">Job Posting:</div>
-  <div class="span-11 last">
-    <?= nl2br(excerpt($job->_html->description, 300)) ?>
-    <? if(strlen($job->_html->description) > 300): ?>
-      ...<a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">more</a>
-    <? endif ?>
+</div>
+
+<div id="form">
+
+  <div id="application" class="span-22 header-xlg">
+    <h3>Your Application:</h3>
   </div>
 
   <form id="application" name="application" action="<?= site_url('freelance/applications/save/') ?>" method="post" enctype="multipart/form-data">
@@ -138,10 +213,11 @@
     <? else: ?>
     <div class="prepend-8 span-9 align-left prepend-top append-bottom">
     <? endif ?>
-    <? if( $this->auth_user->loggedIn() ): ?>
-      <a href="#" class="action save silver" id="save-for-later">Save for later</a>
-    <? endif ?>
-      <a href="#" class="btn-submit action right confirm" id="submit">Apply to this Job</a>
+      <a href="#" class="btn-submit action right confirm" id="submit">Apply</a>
+      <? if( $this->auth_user->loggedIn() ): ?>
+       <a href="#" class="action right save silver" id="save-for-later">Save for later</a>
+      <? endif ?>
     </div>
   </form>
+</div>
 </div>

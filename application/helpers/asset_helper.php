@@ -695,12 +695,12 @@ function get_assets($path)
       break;
     case 'users/profile':
       $assets['style_sheets'] = array('HTW/frames.css', 'HTW/icons.css', 'HTW/headers.css', 'HTW/button-tabs.css','HTW/modal.css', 'HTW/portal.css', 'HTW/tooltip.css', 'users/profile.css', 'users/relationship.css', 'users/profile-approval.css', 'HTW/pagination.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/tooltip.js', 'users/profile.js', 'users/activity-list.js');
+      $assets['scripts'] = array('jquery/jquery.history.js', 'jquery/modal.js', 'jquery/tooltip.js', 'users/profile.js', 'users/activity-list.js');
       $assets['category'] = 'settings';
       break;
     case 'users/profileEdit':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/autocomplete.css', 'HTW/portal.css', 'HTW/pagination.css', 'users/profile.css', 'users/profile-approval.css'));
-      $assets['scripts'] = array('jquery/autocomplete.js', 'HTW/form-helper.js', 'users/profile-edit.js', 'users/profile.js', 'users/activity-list.js', 'jquery/modal.js', 'HTW/zenhelp.js');
+      $assets['scripts'] = array('jquery/jquery.history.js', 'jquery/autocomplete.js', 'HTW/form-helper.js', 'users/profile-edit.js', 'users/profile.js', 'users/activity-list.js', 'jquery/modal.js', 'HTW/zenhelp.js');
       $assets['category'] = 'settings';
       break;
 
@@ -775,7 +775,7 @@ function get_assets($path)
 
       /* assets for applications controller */
     case 'freelance/applications/form':
-      $assets['style_sheets'] = $viewCSS;
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/job-brief-expander.css'));
       $assets['scripts'] = array('jquery/tooltip.js', 'HTW/form-helper.js', 'HTW/validate.js', 'freelance/applications/create.js', 'jquery/modal.js', 'HTW/zenhelp.js');
       $ci = &get_instance();
       if( !$ci->auth_user->hasCompleted('contact') )
