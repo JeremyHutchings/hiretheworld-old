@@ -82,10 +82,16 @@ class Jobs extends CI_Controller {
 
       $this->load->model('file');
       $this->load->model('comment', 'comment', true);
+      $this->load->model('comment', 'parent', true);
+
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
 
       $data['assets'] = get_assets('freelance/jobs/view');
+
+      $data['job_comments'] = $this->job->comments($this->auth_user->isModerator());
+      $data['job_commentObject'] = $this->comment;
+      $data['job_parentObject'] = $this->parent;
       $data['view'] = 'jobs/view';
       $data['page'] = 'description';
       $data['page_title'] = $this->job->title;
@@ -801,7 +807,13 @@ class Jobs extends CI_Controller {
     $this->job->read($id);
     if( $this->auth_user->isAdministrator())
     {
+      //Remove all the subscriptions to this job
+      $this->load->model(array('Subscription', 'SystemLog', 'job'));
+      $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']), $this->job->id);
+      $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_first_comment']), $this->job->id);
+
       $this->job->delete();
+
       $this->session->set_usermsg(2, "You have successfully deleted ".$this->job->title.".");
       $this->load->model('notification', 'notification', true);
       $this->notification->adminDelete($this->job, $this->job->owner());
