@@ -588,7 +588,7 @@ class Invoice extends BaseModel
     $ci = &get_instance();
     return $ci->db->where(array('( user_id = \'' . $user_id . '\' OR secondary_user_id = \'' . $user_id . '\' )' => NULL,'created <='=>$end_date, 'created >='=> $start_date))
                   ->where_in('status', array(Ledger::$_STATUS['completed'], Ledger::$_STATUS['undefined'], Ledger::$_STATUS['external']))
-                  ->order_by('id','desc')
+                  ->order_by('created','desc')
                   ->get('invoices')->result();
   }
 
