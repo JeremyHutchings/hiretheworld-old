@@ -1452,6 +1452,10 @@ class UserFilter extends BaseModel
     {
       return "$reason filtered by \"<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
     }
+    elseif (property_exists($options, 'show_name'))
+    {
+      return $this->_html->name;
+    }
     else
     {
       return "\"<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
