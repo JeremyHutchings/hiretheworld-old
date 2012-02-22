@@ -1856,7 +1856,7 @@ class Assignments extends CI_Controller
         $this->rating->rateClient( $this->assignment->id, $this->assignment->job()->owner_id, 3, $this->input->post('client_rating') );
         $this->assignment->rateSite( $this->input->post('site_rating'), 'provider' );
         $this->assignment->save();
-      
+
         if (trim($this->input->post('comments_for_client')))
         {
           $this->comment->body = $this->input->post('comments_for_client');

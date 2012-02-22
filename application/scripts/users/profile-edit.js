@@ -723,7 +723,7 @@ $(function(){
     function()
     {
       submitForm('force');
-      var name = History.getState().title;
+      var name = History.getState().data.state;
 
       if(name == "portfolio")
         $('#sidebar .portfolio-upload').show();

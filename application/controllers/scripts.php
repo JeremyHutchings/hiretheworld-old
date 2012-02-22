@@ -420,75 +420,29 @@ class Scripts extends CI_Controller {
     echo 'processed '.$i.' users';
   }
 
-  function migrateAvatars()
+  function renameCommentFiles()
   {
-    echo 'Migrating Avatars';
-    $this->load->model('htw_user','user',true);
-    $users = $this->db->query("select * from users where avatar_type = 2 and not exists (select * from files where files.source_id = users.id and files.type=14)")->result();
+    $this->load->model('file');
 
-    if( count($users) == 0 ) 
+    $results = $this->db->from('files')->where('type', 9)->get()->result();
+    foreach ($results as $result)
     {
-      echo '...Nothing to do!';
-      exit();
+      // only need to process files that don't already have a '/'
+      // because those have not been renamed yet.
+      $this->file->load($result);
+      if (strpos($this->file->hashed_name, '/') === false)
+      {
+        // modify hashed name to be used for s3
+        $hash = $this->file->hashed_name;
+        $hash = preg_replace('/(\.\w+)$/', '', $hash);
+
+        $hashed_name = $hash . '/' . $this->file->name;
+        $this->file->renameToS3($hashed_name);
+      }
+
     }
 
-    $data = array();
-    foreach ($users as $user)
-    {
-      $id = $user->id;
-      $name = $id.'.png';
-
-      $data[] = array
-      (
-        'name' => $name,
-        'hashed_name' => $name,
-        'type' => 14,
-        'date' => date('Y-m-d H:i:s'),
-        'source_id' => $id,
-        'owner_id' => $id,
-        'status' => 1,
-        'mime_type' => 'image/png'
-      );
-    }
-    $this->db->insert_batch('files', $data);
-    echo '...Done!';
-    exit();
   }
 
-  function migrateEntries()
-  {
-    ini_set('memory_limit', '2G');
-    echo 'Migrating Entries';
-    $this->load->model('entry');
-    $entries = $this->db->query("select * from dt_entries where not exists (select * from files where files.source_id = dt_entries.id and files.type=13)")->result();
-
-    if( count($entries) == 0 ) 
-    {
-      echo '...Nothing to do!';
-      exit();
-    }
-
-    $data = array();
-    foreach( $entries as $entry )
-    {
-      $id = $entry->id;
-      $name = $id.'.png';
-
-      $data[] = array
-      (
-        'name' => $name,
-        'hashed_name' => $name,
-        'type' => 13,
-        'date' => date('Y-m-d H:i:s'),
-        'source_id' => $id,
-        'owner_id' => $entry->designer_id,
-        'status' => 1,
-        'mime_type' => 'image/png'
-      );
-    }
-    $this->db->insert_batch('files', $data);
-    echo '...Done!';
-    exit();
-  }
 }
 

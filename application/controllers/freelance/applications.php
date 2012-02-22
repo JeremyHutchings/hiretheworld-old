@@ -85,12 +85,20 @@ class Applications extends CI_Controller
 
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('comment', 'comment', true);
+      $this->load->model('comment', 'job_comment', true);
+      $this->load->model('comment', 'parent_comment', true);
+
       $this->load->model('contract_terms');
       $this->load->model('file');
 
       $data['job'] = $this->job;
       $data['application'] = $this->application;
       $data['commentObject'] = $this->comment;
+
+      $data['job_comments'] = $this->job->comments($this->auth_user->isAdministrator());
+      $data['job_commentObject'] = $this->job_comment;
+      $data['job_parentObject'] = $this->parent_comment;
+
       $data['assignment'] = $this->assignment;
       $data['fileObj'] = $this->file;
 
@@ -241,7 +249,7 @@ class Applications extends CI_Controller
       $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
 
       // Save draft application. If the file upload fails, the application will remain draft
-      $this->application->createNew( $this->job->id, $this->auth_user->id, $coverLetter, $terms, true );
+      $this->application->saveDraft( $this->job->id, $this->auth_user->id, $coverLetter, $terms );
 
       $ret = array(
         'success' => true,
@@ -320,10 +328,10 @@ class Applications extends CI_Controller
     $this->load->model('fr_user', 'fr_user', true);
     $this->fr_user->read($this->auth_user->id);
     $this->fr_user->addInterest();
-    //$this->auth_user->addType('Provider');
 
     // Saving the application
     $ret = $this->saveDraft();
+
     if( $ret['success'] )
     {
       // If there were no errors, release the application

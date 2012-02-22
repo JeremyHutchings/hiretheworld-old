@@ -31,113 +31,114 @@ class File extends BaseModel
   // @TODO clarify VT-Contest and Idea-Contest files
   static $_TYPES = array(
     array(
-      'id'      => 1,
-      'purpose' => 'vt_contest_brief_files',
-      'code'    => 'vcbf',
-      'bucket'  => 'vt-contests-files',
-      'source'  => ''
+      'id'                  => 1,
+      'purpose'             => 'vt_contest_brief_files',
+      'code'                => 'vcbf',
+      'bucket'              => 'vt-contests-files',
+      'source'              => ''
     ),
     array(
-      'id'      => 2,
-      'purpose' => 'vt_contest_brief_logo',
-      'code'    => 'vcbl',
-      'bucket'  => 'vt-contests-logos',
-      'source'  => '',
-      'convert' => true
+      'id'                  => 2,
+      'purpose'             => 'vt_contest_brief_logo',
+      'code'                => 'vcbl',
+      'bucket'              => 'vt-contests-logos',
+      'source'              => '',
+      'convert'             => true
     ),
     array(
-      'id'      => 3,
-      'purpose' => 'htw_static_files',
-      'code'    => 'static',
-      'bucket'  => 'static',
-      'source'  => ''
+      'id'                  => 3,
+      'purpose'             => 'htw_static_files',
+      'code'                => 'static',
+      'bucket'              => 'static',
+      'source'              => ''
     ),
     array(
-      'id'      => 4,
-      'purpose' => 'design_contest_brief_files',
-      'code'    => 'dcbf',
-      'bucket'  => 'dt-projects-files',
-      'source'  => 'project'
+      'id'                  => 4,
+      'purpose'             => 'design_contest_brief_files',
+      'code'                => 'dcbf',
+      'bucket'              => 'dt-projects-files',
+      'source'              => 'project'
     ),
     array(
-      'id'      => 5,
-      'purpose' => 'freelance_job_posting_files',
-      'code'    => 'fjpf',
-      'bucket'  => 'fr-jobs-files',
-      'source'  => 'job'
+      'id'                  => 5,
+      'purpose'             => 'freelance_job_posting_files',
+      'code'                => 'fjpf',
+      'bucket'              => 'fr-jobs-files',
+      'source'              => 'job'
     ),
     array(
-      'id'      => 6,
-      'purpose' => 'design_contest_wrap_up',
-      'code'    => 'dcwu',
-      'bucket'  => 'dt-projects-winning-files',
-      'source'  => 'ProjectWinner'
+      'id'                  => 6,
+      'purpose'             => 'design_contest_wrap_up',
+      'code'                => 'dcwu',
+      'bucket'              => 'dt-projects-winning-files',
+      'source'              => 'ProjectWinner'
     ),
     array(
-      'id'      => 7,
-      'purpose' => 'freelance_job_application_files',
-      'code'    => 'fjaf',
-      'bucket'  => 'fr-candidates-files',
-      'source'  => 'candidate'
+      'id'                  => 7,
+      'purpose'             => 'freelance_job_application_files',
+      'code'                => 'fjaf',
+      'bucket'              => 'fr-candidates-files',
+      'source'              => 'candidate'
     ),
     array(
-      'id'      => 8,
-      'purpose' => 'messages_files',
-      'code'    => 'mf',
-      'bucket'  => 'messages-files',
-      'source'  => 'message'
+      'id'                  => 8,
+      'purpose'             => 'messages_files',
+      'code'                => 'mf',
+      'bucket'              => 'messages-files',
+      'source'              => 'message'
     ),
     array(
-      'id'      => 9,
-      'purpose' => 'comment_files',
-      'code'    => 'cf',
-      'bucket'  => 'comment-files',
-      'source'  => 'comment'
+      'id'                  => 9,
+      'purpose'             => 'comment_files',
+      'code'                => 'cf',
+      'bucket'              => 'comment-files',
+      'source'              => 'comment',
+      'retain_name'         => true
     ),
     array(
-      'id'      => 10,
-      'purpose' => 'vt_contest_pitches_files',
-      'code'    => 'vcpf',
-      'bucket'  => 'vt-pitches-files',
-      'source'  => ''
+      'id'                  => 10,
+      'purpose'             => 'vt_contest_pitches_files',
+      'code'                => 'vcpf',
+      'bucket'              => 'vt-pitches-files',
+      'source'              => ''
     ),
     array(
-      'id'      => 11,
-      'purpose' => 'portfolio_files',
-      'code'    => 'pf',
-      'bucket'  => 'porfolio-images',
-      'thumb_bucket'=>'portfolio-images/thumbs',
-      'source'  => 'portfolio',
-      'convert' => true
+      'id'                  => 11,
+      'purpose'             => 'portfolio_files',
+      'code'                => 'pf',
+      'bucket'              => 'porfolio-images',
+      'thumb_bucket'        =>'portfolio-images/thumbs',
+      'source'              => 'portfolio',
+      'convert'             => true
     ),
     array(
-      'id'      => 12,
-      'purpose' => 'idea_contest_brief_files',
-      'code'    => 'icbf',
-      'bucket'  => 'dt-projects-files'
+      'id'                  => 12,
+      'purpose'             => 'idea_contest_brief_files',
+      'code'                => 'icbf',
+      'bucket'              => 'dt-projects-files'
     ),
     array(
-      'id'      => 13,
-      'purpose' => 'design_contest_entries',
-      'code'    => 'dce',
-      'bucket'  => 'dt-contest-entries',
-      'thumb_bucket' => 'dt-contest-entries/thumbs',
-      'small_thumb_bucket' => 'dt-contest-entries/thumbs/small',
-      'convert' => true
+      'id'                  => 13,
+      'purpose'             => 'design_contest_entries',
+      'code'                => 'dce',
+      'bucket'              => 'dt-contest-entries',
+      'thumb_bucket'        => 'dt-contest-entries/thumbs',
+      'small_thumb_bucket'  => 'dt-contest-entries/thumbs/small',
+      'convert'             => true
     ),
     array(
-      'id'      => 14,
-      'purpose' => 'avatar',
-      'code'    => 'avatar',
-      'bucket'  => 'avatars',
-      'thumb_bucket' => 'avatars/thumbs',
-      'convert' => true
+      'id'                  => 14,
+      'purpose'             => 'avatar',
+      'code'                => 'avatar',
+      'bucket'              => 'avatars',
+      'thumb_bucket'        => 'avatars/thumbs',
+      'convert'             => true
     ),
     array(
-      'id'      => 15,
-      'purpose' => 'design_contest_contracts',
-      'code'    => 'dt-contract',
-      'bucket'  => 'projects-contracts'
+      'id'                  => 15,
+      'purpose'             => 'design_contest_contracts',
+      'code'                => 'dt-contract',
+      'bucket'              => 'projects-contracts'
     )
   );
 
@@ -523,7 +524,9 @@ class File extends BaseModel
     else
       $this->status = self::$_STATUS['locked'];
 
-    $this->type = $this->type($purpose)->id;
+    $purpose = $this->type($purpose);
+
+    $this->type = $purpose->id;
     $this->source_id = $sourceId;
     $this->owner_id = $this->auth_user->id;
     $this->date = date('Y-m-d H:i:s');
@@ -540,6 +543,30 @@ class File extends BaseModel
       $this->temp_path = $file_data['file_path'].$file_data['raw_name'].'.png';
       $this->hashed_name = $file_data['raw_name'].'.png';
     }
+
+    // for $purpose that should retain names, change the hashed_name
+    // field to contain the original filename
+    if (isset($purpose->retain_name) && $purpose->retain_name)
+    {
+      // modify hashed name to be used for s3
+      $hash = $this->hashed_name;
+      $hash = preg_replace('/(\.\w+)$/', '', $hash);
+
+      $this->hashed_name = $hash . '/' . $this->name;
+
+      // modify temp_path, move file, and create the target directory if
+      // it doesn't already exist
+      $temp_dir = preg_replace('/(\/[^\/]+)$/', '', $this->temp_path) . '/' . $hash;
+      if (!is_dir($temp_dir))
+      {
+        mkdir($temp_dir);
+      }
+
+      $temp_path = $temp_dir . '/' . $this->name;
+      rename($this->temp_path, $temp_path);
+      $this->temp_path = $temp_path;
+    }
+
     $this->save();
 
     $response = array(
@@ -706,6 +733,8 @@ class File extends BaseModel
   /**
    * checks if the file exists on S3
    *
+   * If hashed_name is not available, return false.
+   *
    * @return  {bool}
    */
   public function checkOnS3()
@@ -713,19 +742,52 @@ class File extends BaseModel
     $ci = &get_instance();
     $ci->load->library('s3');
 
-    $ret = $ci->s3->getObjectInfo($this->hashed_name, $this->type()->bucket);
-
-    if( !is_array($ret) ) return false;
-    if( !isset($ret['content-type']) ) return false;
-    if( $ret['content-type'] == 'application/xml' )
+    if (empty($this->hashed_name))
     {
-      $ret = $ci->s3->getObject($this->hashed_name, $this->type()->bucket);
-      $ret = (array) simplexml_load_string($ret);
-
-      if( isset($ret['Code']) and $ret['Code'] == 'NoSuchKey' ) return false;
+      return false;
     }
 
-    return true;
+    return $this->checkObj($this->hashed_name);
+  }
+
+  /**
+   * rename key on s3
+   *
+   * Move the existing key (hashed_name) to $target and update the
+   * object to reflect the new name.  $target will be in the same bucket
+   * as the original file.  This method will call save().
+   *
+   * Return true if the rename succeeded.
+   *
+   * @param string
+   * @param bool
+   */
+  public function renameToS3($target, $authenticated = true)
+  {
+    $target = trim($target);
+    if (empty($target) || ($this->hashed_name == $target))
+    {
+      return false;
+    }
+
+    if ($this->checkObj($this->hashed_name) && (!$this->checkObj($target)))
+    {
+      $original_name = $this->hashed_name;
+
+      if ($this->putObjCopy($target, $original_name, $authenticated) === false)
+      {
+        return false;
+      }
+
+      $this->hashed_name = $target;
+      $this->save();
+
+      $this->deleteObj($original_name);
+
+      return true;
+    }
+
+    return false;
   }
 
   /**
@@ -745,9 +807,7 @@ class File extends BaseModel
 
     if ( $deleteFromS3 == true )
     {
-      $ci = &get_instance();
-      $ci->load->library('s3');
-      $ci->s3->deleteObject($this->hashed_name, $this->type()->bucket);
+      $this->deleteObj($this->hashed_name);
     }
 
     return $this->save();
@@ -883,6 +943,80 @@ class File extends BaseModel
       return 'ppt.png';
     else
       return '_blank.png';
+  }
+
+  /**
+   * do a put-copy from $source to $target
+   *
+   * Works on the current bucket.  Return true on success.  Fails if
+   * $source does not exist or $target already exists.
+   *
+   * @param $source
+   * @param $target
+   * @return string|false
+   */
+  protected function putObjCopy($key, $source, $authenticated = true)
+  {
+    $key = trim($key);
+    $source = trim($source);
+
+    if ($key == $source)
+    {
+      return false;
+    }
+
+    $permission = $authenticated ? 'authenticated-read' : 'public-read';
+
+    $ci = &get_instance();
+    $ci->load->library('s3');
+    return $ci->s3->putObjectCopy($key, $source, $this->type()->bucket, $permission, null, null, true);
+  }
+
+  /**
+   * delete $key
+   *
+   * This is a real delete from s3!
+   *
+   * Works on the current bucket.  Return true on success.  Fail if $key
+   * does not already exist.
+   *
+   * @param string
+   * @return bool
+   */
+  protected function deleteObj($key)
+  {
+    $ci = &get_instance();
+    $ci->load->library('s3');
+    return $ci->s3->deleteObject($key, $this->type()->bucket);
+  }
+
+  /**
+   * check to see if the object is on s3
+   *
+   * Works on the current bucket.  Return true if the $key is in the
+   * current bucket.
+   *
+   * @param string
+   * @return bool
+   */
+  protected function checkObj($key)
+  {
+    $ci = &get_instance();
+    $ci->load->library('s3');
+
+    $ret = $ci->s3->getObjectInfo($key, $this->type()->bucket);
+
+    if( !is_array($ret) ) return false;
+    if( !isset($ret['content-type']) ) return false;
+    if( $ret['content-type'] == 'application/xml' )
+    {
+      $ret = $ci->s3->getObject($key, $this->type()->bucket);
+      $ret = (array) simplexml_load_string($ret);
+
+      if( isset($ret['Code']) and $ret['Code'] == 'NoSuchKey' ) return false;
+    }
+
+    return true;
   }
 
   public function validateChild()

@@ -1,7 +1,8 @@
-<h3>You Received a New Message in "<?= $job->_html->title ?>"</h3>
+<h3>New Message in "<?= $job->_html->title ?>"</h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  <?= $sender->_html->displayName() ?> has sent you a message about the job "<?= $job->_html->title ?>":
+  <?= $sender->_html->displayName() ?> has sent you a message about the project "<?= $job->_html->title ?>":
 </p>
 <p><?= nl2br($comment->_html->body) ?></p>
 <hr />
