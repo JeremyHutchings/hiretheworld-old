@@ -376,6 +376,20 @@ class Ledger extends BaseModel
   }
 
   /**
+   * self joined version of summary
+   *
+   * Note that some combinations of parameters will produce a result
+   * that isn't very useful.
+   */
+  public static function x_summary($src_user_id, $src_project_id, $dst_user_id, $dst_project_id, $src_type = false, $dst_type = false, $status = null, $currency = null, $src_attr = false, $dst_attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
+  {
+    $db = self::x_ledgerFilter($src_user_id, $src_project_id, $dst_user_id, $dst_project_id, $src_type, $dst_type, $status, $currency, $src_attr, $dst_attr, $invoice_id, $parent_id, $exclude_attr);
+    $summary = self::groupBySummaryHelper($db, null, null, true, false, true);
+
+    return (count($summary)) ? $summary[0] : false;
+  }
+
+  /**
    * get total account summary by date
    *
    * @return mixed object|false
@@ -386,7 +400,7 @@ class Ledger extends BaseModel
     $db->where(array('modified >=' => $start_date, 'modified <=' => $end_date));
     $summary = self::groupBySummaryHelper($db, null, null, true);
 
-    return ( count($summary) )  ? $summary[0] : false;
+    return (count($summary)) ? $summary[0] : false;
   }
 
   /**
@@ -409,10 +423,8 @@ class Ledger extends BaseModel
    */
   public static function x_balance($src_user_id, $src_project_id, $dst_user_id, $dst_project_id, $src_type = false, $dst_type = false, $status = null, $currency = null, $src_attr = false, $dst_attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
   {
-    $db = self::x_ledgerFilter($src_user_id, $src_project_id, $dst_user_id, $dst_project_id, $src_type, $dst_type, $status, $currency, $src_attr, $dst_attr, $invoice_id, $parent_id, $exclude_attr);
-    $summary = self::groupBySummaryHelper($db, null, null, true, false, true);
-
-    return (count($summary)) ? $summary[0]->balance : false;
+    $summary = self::x_summary($src_user_id, $src_project_id, $dst_user_id, $dst_project_id, $src_type, $dst_type, $status, $currency, $src_attr, $dst_attr, $invoice_id, $parent_id, $exclude_attr);
+    return ($summary === false) ? false : $summary->balance;
   }
 
   /**
@@ -2679,7 +2691,7 @@ class Ledger extends BaseModel
   protected function setModified()
   {
     $ci = & get_instance();
-    if( $ci->session->userdata('ledger_date') )
+    if( isset($ci->session) && $ci->session->userdata('ledger_date') )
       $this->modified = $ci->session->userdata('ledger_date');
     else
       $this->modified = date('Y-m-d H:i:s');
