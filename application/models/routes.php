@@ -93,7 +93,7 @@ class Routes extends BaseModel
     $this->uri = $this->trim($uri);
     $this->priority = 0;
     $this->subsystem = 0;
-    $this->mode = 302;
+    $this->mode = 307;
     $this->key = '(null)';
     $this->target = ":s3:auth:{$container}:{$resource}";
     $this->auto = 32768;
@@ -109,7 +109,7 @@ class Routes extends BaseModel
     $this->uri = $this->trim($uri);
     $this->priority = 0;
     $this->subsystem = 0;
-    $this->mode = 302;
+    $this->mode = 307;
     $this->key = '(null)';
     $this->target = ":s3:noauth:{$container}:{$resource}";
     $this->auto = 32769;
