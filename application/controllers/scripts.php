@@ -383,7 +383,6 @@ class Scripts extends CI_Controller {
       array('amount'=>2,'user_id'=>2, 'note'=>'Credit card payment to verify payment method'),
       array('amount'=>2,'user_id'=>2, 'note'=>'Credit card payment to verify payment method'),
       array('amount'=>248.72,'user_id'=>5874, 'note'=>'Extra payment submitted with the web design contest. Will be used towards freelance work'),
-      array('amount'=>1,'user_id'=>6433, 'note'=>'Credit card payment to verify payment method'),
       array('amount'=>10,'user_id'=>6541, 'note'=>'Credit card payment to verify payment method'),
       array('amount'=>10,'user_id'=>6658, 'note'=>'Credit card payment to verify payment method'),
       array('amount'=>10,'user_id'=>6871, 'note'=>'Credit card payment to verify payment method'),
