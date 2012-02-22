@@ -115,6 +115,7 @@ class Project extends BaseProject
     'paid_extension'              => 101,   //Contest owner has bought an extension (succeeds feature_upgrade)
     'higher_total_prizes'         => 102,   //Contest owner has bought a prize increase (succeed feature_upgrade)
     'new_entries'                 => 110,   //Contest has received new entries
+    'first_entry'                 => 111,   //Contest has received its first entry
     'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
     'contest_closed'              => 200,   //Contest has closed naturally
     'contest_closed_early'        => 201,   //Contest owner has closed contest early
@@ -1212,6 +1213,31 @@ class Project extends BaseProject
       return 7;
     else
       return $this->length;
+  }
+
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
+  {
+    $ci = & get_instance();
+    $obj = $ci->load->model_temp('systemlog');
+    $table = $obj->_table;
+
+    $objType = SystemLog::getObjectType(get_class($this));
+
+    $conditions['successor'] = null;
+    $conditions['object_type'] = $objType;
+    $conditions['message_type'] = $messageType;
+    if(!is_null($options))
+    {
+      $filters = $this->prepareFilters( $options );
+      $conditions += $filters['filter'];
+    }
+    if (!is_null($lastProcessed))
+    {
+      $conditions['modified >='] = $lastProcessed;
+    }
+
+    $ci = &get_instance();
+    return $ci->db->where($conditions)->get($table)->result();
   }
 
   /**
@@ -2696,6 +2722,29 @@ class Project extends BaseProject
   public function getEntryByNumber($entry_numbers)
   {
     return (empty($entry_numbers)) ? array() : $this->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number', $entry_numbers)->get('dt_entries')->result();
+  }
+
+  /**
+   * Updates the status of the contest to the provided status
+   *
+   * @param integer $status
+   */
+  public function changeStatus($status)
+  {
+    $this->status = $status;
+    $this->save();
+    if($status == project::$_STATUS['Open'])
+    {
+      $this->load->model('Subscription');
+      $this->Subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id, 1, true);
+      $this->Subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id, 1, true);
+    }
+    else if($status == project::$_STATUS['Wrap Up'])
+    {
+      $this->load->model('Subscription');
+      $this->Subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id);
+      $this->Subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id);
+    }
   }
 
   public function validateChild()

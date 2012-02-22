@@ -140,7 +140,7 @@
           <? endif ?>
           <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
           <div class="span-11 last header-sm">
-            <?= auto_link(nl2br($application->_html->cover_letter)) ?>
+            <?= auto_link(nl2br($application->_html->cover_letter),'url',true) ?>
           </div>
         </div>
 

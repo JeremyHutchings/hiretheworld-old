@@ -1,5 +1,6 @@
 <h3>Payment Received. Thank You.</h3>
-<p>Hello <?= $user->_html->first_name ?>,	</p>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
+<p>Hello <?= $user->_html->first_name ?>, </p>
 <p>
   This is an email to confirm that a payment of <?= money($balance) ?> was processed from the following payment method:
 </p>
