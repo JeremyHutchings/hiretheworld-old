@@ -591,9 +591,6 @@ class Operation
     $invoice->payment_id = $withdrawal->id;
     $invoice->save();
 
-    $withdrawal->invoice_id = $invoice->id;
-    $withdrawal->save();
-
     // Transfer the withdrawal fee from user's HTW acccount to HTW
     if( $fee > 0 )
       $transaction_ids += self::transferToHTW( $fee, $withdrawal->user_id, null, Ledger::$_TYPE['fees'], null, 'Withdrawal fee for '.$method->name(), $invoice->id );
@@ -612,6 +609,8 @@ class Operation
     }
     $invoice->status = Ledger::$_STATUS['completed'];
     $invoice->save();
+    $withdrawal->invoice_id = $invoice->id;
+    $withdrawal->save();
     return array('status' => true);
   }
 
