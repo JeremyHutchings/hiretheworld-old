@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the payment model
  *
@@ -30,6 +30,9 @@ class Payment extends BaseModel
   var $subtype;
   /** @var string */
   var $note;
+
+  /** @var boolean */
+  var $in_ledger; // temporary column
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -72,6 +75,9 @@ class Payment extends BaseModel
   {
     parent::__construct();
     $this->_table = 'payments';
+
+    // temporary column in_ledger defaults to 0
+    $this->in_ledger = 0;
   }
 
   /**
@@ -213,7 +219,7 @@ class Payment extends BaseModel
       }
       else
       {
-        $caption = 'Upfront Payment';
+        $caption = 'Escrow Deposit';
       }
     }
     else

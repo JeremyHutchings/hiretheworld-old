@@ -22,7 +22,7 @@
         $example_contest_runner_1 = "/mkt/images/how-it-works/contests/samples/205-3.png";
         $example_contest_runner_2 = "/mkt/images/how-it-works/contests/samples/205-4.png";
         break;
-      case 'Package Graphics' :
+      case 'Packaging' :
       case 'Print' :
       case 'Stationery' :
         $mkt_designs = $this->project->mktProjects($projectTypeName);
@@ -83,7 +83,7 @@
             </div>
           </a>
         </div>
-        <a href="<?= site_url('logo-design') ?>" class="curve-arrow span-16 align-center">see more sample design contests</a>
+        <a href="<?= site_url('graphic-design/examples/all') ?>" class="curve-arrow span-16 align-center">see more example design contests</a>
       </div>
     </div>
   <? endif ?>
@@ -151,7 +151,7 @@
         <? foreach( $this->project->featuredProjects( 'logo' ) as $featured_logo ): $featured_logo = $projectObject->load($featured_logo) ?>
           <tr>
             <td class="span-2 center thumb">
-              <a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->name ).'/'.$featured_logo->id) ?>"><img src="<?= get_link($this->config->item('container_bucket'), $featured_logo->thumbsBucket('small').'/'.$featured_logo->winners(1)->entry()->name()) ?>" width="60" height="60" alt="<?= $featured_logo->owner()->_html->user_name ?>'s new logo" /></a>
+              <a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->name ).'/'.$featured_logo->id) ?>"><img src="<?= $featured_logo->winners(1)->entry()->file()->thumb('small_thumb_bucket') ?>" width="60" height="60" alt="<?= $featured_logo->owner()->_html->user_name ?>'s new logo" /></a>
             </td>
             <td class="span-16 last">
               <div class="title"><a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->name ).'/'.$featured_logo->id) ?>"><?= $featured_logo->_html->name ?></a></div>
@@ -208,7 +208,7 @@
         <? foreach( $this->project->featuredProjects( 'website' ) as $featured_website ): $featured_website = $projectObject->load($featured_website) ?>
           <tr>
             <td class="span-2 center">
-              <a href="<?= site_url('designtourney/project/'.url_title( $featured_website->name ).'/'.$featured_website->id) ?>"><img src="<?= get_link($this->config->item('container_bucket'), $featured_website->thumbsBucket().'/'.$featured_website->winners(1)->entry()->name()) ?>" width="60" height="60" alt="<?= $featured_website->owner()->_html->user_name ?>'s new website" /></a>
+              <a href="<?= site_url('designtourney/project/'.url_title( $featured_website->name ).'/'.$featured_website->id) ?>"><img src="<?= $featured_website->winners(1)->entry()->file()->thumb() ?>" width="60" height="60" alt="<?= $featured_website->owner()->_html->user_name ?>'s new website" /></a>
             </td>
             <td class="span-16 last">
               <div class="title"><a href="<?= site_url('designtourney/project/'.url_title( $featured_website->name ).'/'.$featured_website->id) ?>"><?= $featured_website->_html->name ?></a></div>

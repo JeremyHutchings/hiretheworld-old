@@ -12,5 +12,6 @@
     <li <?= ($page == 'revenue')? 'class="current"' : '' ?>><a href="<?= site_url('admin/revenue') ?>">Revenue</a></li>
     <li <?= ($page == 'refunds')? 'class="current"' : '' ?>><a href="<?= site_url('admin/refunds') ?>">Refunds</a></li>
     <li <?= ($page == 'financial_summary')? 'class="current"' : '' ?>><a href="<?= site_url('admin/financial_summary') ?>">Financials</a></li>
+    <li <?= ($page == 'simulation')? 'class="current"' : '' ?>><a href="<?= site_url('admin/simulation') ?>">Simulation</a></li>
   </ul>
 </div>

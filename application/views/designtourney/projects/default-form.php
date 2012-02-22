@@ -324,7 +324,7 @@
                   <?= form_label('Existing File') ?>
                 </div>
                 <div class="span-17 last">
-                  <a href="<?= get_link($this->config->item('container_bucket'),'dt-projects-files/'.$project->file()->file) ?>" title="file"><?= $project->file()->file ?></a>
+                  <a href="<?= $project->file()->link()) ?>" title="file"><?= $project->file()->file ?></a>
                   [ <a href="<?= HTW.'designtourney/projects/removeFile/'.$project->id ?>" class="remove-file">remove</a> ]
                 </div>
               <? endif ?>

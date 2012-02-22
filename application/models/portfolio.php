@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the portfolio model
  *
@@ -28,8 +28,6 @@ class Portfolio extends BaseModel
   var $ddate;
   /** @var integer */
   var $featured;
-
-  public static $_FILE_THUMB_BUCKET = 'portfolio-images/thumbs';
 
   /** portfolio constructor */
   function __construct()

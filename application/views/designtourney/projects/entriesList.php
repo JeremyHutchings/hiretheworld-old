@@ -1,5 +1,11 @@
 <div class = "left">
-  <? if ( $project->numberOfEntries() > 0 and !( $rating == 'yes' or $rating == 1 )  and ( $this->auth_user->owns($project) or $project->winnersSelected() ) ): ?>
+  <? if ( ($project->numberOfEntries() > 0 and !( $rating == 'yes' or $rating == 1 ) )
+      and ( 
+        $this->auth_user->owns($project) 
+        or 
+        ($project->winnersSelected() and $this->auth_user->wins($project)) 
+      ) 
+    ): ?>
     <?= form_label('Sort by:', 'ordering') ?>
     <?= form_dropdown('ordering', array('rating'=>'Rating', 'number'=>'Submission #', 'newest'=>'Newest', 'feedback'=>'Feedback'), $order) ?>
   <? endif ?>

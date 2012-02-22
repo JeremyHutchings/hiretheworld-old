@@ -73,11 +73,11 @@
                 <? $label_text = 'YOU' ?>
               <? endif ?>
 
-              <a  rel="author" href="<?= site_url($profile.'/'.$comment->author()->_uri->user_name.'/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
+              <a  rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
               <? if ($label_text != ''): ?>
                 <span id="<?= $label ?>"><?= $label_text ?></span>
               <? endif ?>
-              <p class="comment-time"><?= dateTime($comment->date)?> </p>
+              <p class="comment-time"><?= dateTime($comment->date)?></p>
             </div>
             <? if($this->auth_user->owns($comment) && ($deleted == '')): ?>
               <div class="span-2 last">
@@ -89,7 +89,7 @@
               <? $entry_numbers = $comment->entry_numbers(); ?>
               <? $entries = $project->getEntryByNumber($entry_numbers); ?>
               <? $usernames = $comment->usernames(); ?>
-              <? $users = $project->getValidUsers($usernames); ?>
+              <? $users = htw_user::getValidUsers($usernames); ?>
               <?= nl2br(username_urls(entry_urls(auto_link($comment->_html->body,'url',true), $entries), $users)) ?>
             </div>
           </div>

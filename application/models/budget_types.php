@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 class Budget_types extends BaseModel
 {
   // db attributes;

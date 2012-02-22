@@ -47,6 +47,7 @@
   </head>
   <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
     <? include('analytics/body_top.php');?>
+  <? if( empty($blank) ): ?>
 <!-- Header Starts -->
     <? $this->load->view('includes/top'); ?>
 <!-- Header Ends -->
@@ -115,6 +116,14 @@
 
         echo "</div>";
       }
+
+      $fallr = $this->session->get_fallr();
+      if (count($fallr) > 0)
+      {
+        echo "<div id=\"fallr-message\" class=\"hidden\">";
+          echo json_encode($fallr, JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP);
+        echo "</div>";
+      }
     ?>
 
 <!-- Middle Content Starts -->
@@ -129,8 +138,8 @@
 <!-- Footer Starts -->
     <? $this->load->view('includes/bottom'); ?>
 <!-- Footer Ends -->
+  <? endif ?>
 <!--- JavaScript -->
-
   <? include('basic_javascript.php'); ?>
     <? // HTW JavaScript variables scope ?>
     <script type="text/javascript">

@@ -53,33 +53,6 @@ class Users extends CI_Controller {
 
     $data['user_name'] = '';
     $data['email_address'] = '';
-    //$this->load->library('facebook');
-    //$this->load->library('tweet');
-
-    // if( $this->input->get('facebook_logout') )
-    // {
-    //   $this->session->set_usermsg(2, 'You have successfully disconnected your Facebook account from your HiretheWorld account.');
-    //   $token = config_item('facebook');
-    //   $token = 'fb_'.$token['appId'].'_access_token';
-    //   unset($this->session->userdata[$token]);
-    //   redirect('users/register');
-    // }
-    // if( $this->input->get('twitter_logout') )
-    // {
-    //   $this->session->set_usermsg(2, 'You have successfully disconnected your Twitter account from your HiretheWorld account.');
-    //   $this->tweet->logout();
-    //   redirect('users/register');
-    // }
-
-    // if( $this->facebook->logged_in() )
-    // {
-    //   $data['user_name'] = $this->facebook->name();
-    //   $data['email_address'] = $this->facebook->email();
-    // }
-    // elseif( $this->tweet->logged_in() )
-    // {
-    //   $data['user_name'] = $this->tweet->user()->screen_name;
-    // }
     $data['selected_user_type'] = false;
     $data['hide_user_type'] = false;
     $data['selected_product'] = '';
@@ -176,6 +149,7 @@ class Users extends CI_Controller {
   {
     if( $this->facebook->logged_in() )
     {
+      $changed_array = array();
       $fb_user = $this->session->userdata('fb_data');
       $fb_user = (object) $fb_user['me'];
       $info = array( 'fb_id'=>$fb_user->id, 'first_name'=>$fb_user->first_name, 'last_name'=>$fb_user->last_name );
@@ -183,20 +157,23 @@ class Users extends CI_Controller {
       if( !empty( $fb_user->username ) )
         $info['user_name'] = $fb_user->username;
 
-      // If there is already an account here with the same email address, then set the fb_id, first and last name.
-      if( $this->auth_user->read(array('email_address'=>$fb_user->email)) )
+      // If there is already an account here with the same email address or facebook id, then continue.
+      if( $this->auth_user->read(array('email_address'=>$fb_user->email)) or $this->auth_user->read( array('fb_id'=>$fb_user->id) ) )
       {
         $this->auth_user->fb_id = $fb_user->id;
         if( empty($this->auth_user->first_name) )
           $this->auth_user->first_name = $fb_user->first_name;
         if( empty($this->auth_user->last_name) )
           $this->auth_user->last_name = $fb_user->last_name;
+
+        // If their facebook email is different than their HTW email, change it and add it to the change array
+        if( $this->auth_user->email_address != $fb_user->email )
+        {
+          $this->auth_user->email_address = $fb_user->email;
+          $changed_array[] = 'email_address';
+        }
         $this->auth_user->save();
 
-        // If the user doesn't have an address, then make sure
-        // we get their address from facebook and save it
-        if( !$this->auth_user->address()->exists() )
-          $this->addressFromFB( $fb_user );
         $this->session->set_userdata('auth_user_id', $this->auth_user->id);
       }
       // If the username already exists, then make one from their other information
@@ -213,12 +190,42 @@ class Users extends CI_Controller {
       }
       if( !$this->auth_user->exists() and $this->user->createNew($fb_user->email, $info) )
       {
-        $this->addressFromFB( $fb_user );
+        $result = $this->addressFromFB( $fb_user );
+        if( $result !== false )
+          $changed_array += $result;
         $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user_fb']);
+        $changed_array[] = 'new user';
+
+        $change_msg = '<p>Welcome to HiretheWorld. We\'ve created an account for you with the following information. If you need to change any of them, please go to your <a href="'.site_url('settings').'">settings</a> page.</p>';
+        $change_msg .= '<p>Name: <strong>'.$this->auth_user->first_name.' '. $this->auth_user->last_name.'</strong><br />';
+        $change_msg .= 'Email: <strong>'.$this->auth_user->email_address.'</strong><br />';
+        $change_msg .= 'Username: <strong>'.$this->auth_user->user_name.'</strong>';
+        if( $this->auth_user->address()->exists() )
+          $change_msg .= '<br />Location: <strong>'.$this->auth_user->address()->state.', '.$this->auth_user->address()->country()->name.'</strong><br />';
+        $change_msg .='</p>';
+
+        $this->session->set_usermsg( 2, $change_msg );
         redirect('home/blank?fb_login=true', true);
       }
       elseif( $this->auth_user->exists() )
+      {
+        $result = $this->addressFromFB( $fb_user );
+        if( $result !== false )
+          $changed_array += $result;
+
+        if( count($changed_array) )
+        {
+          $change_msg = '<p>Welcome back '.$this->auth_user->first_name.'. We\'ve updated the following HiretheWorld information, using your facebook profile. If you need to change any of them, please go to your <a href="'.site_url('settings').'">settings</a> page.</p>';
+          if( in_array('email_address', $changed_array) )
+            $change_msg .= '<p>Your email is now: <strong>'.$this->auth_user->email_address.'</strong><br />';
+          if( in_array('country', $changed_array) or in_array('state', $changed_array))
+            $change_msg .= '<p>Your location is now: <strong>'.$this->auth_user->address()->state.', '.$this->auth_user->address()->country()->name.'</strong></p>';
+
+          $this->session->set_usermsg( 2, $change_msg );
+        }
+
         redirect('home/blank?fb_login=true', true);
+      }
       else
       {
         $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
@@ -343,6 +350,13 @@ class Users extends CI_Controller {
     // sanity check: the login page should not be shown if the user is already logged in
     if ($this->auth_user->loggedIn())
     {
+      $login_action = $this->input->get('login_action');
+      if ($login_action == 'vanilla')
+      {
+        redirect('forum');
+        exit;
+      }
+
       $this->session->clear_usermsg();
       redirect('home');
       exit;
@@ -375,7 +389,8 @@ class Users extends CI_Controller {
     delete_cookie('Vanilla-Volatile');
     delete_cookie('VanillaSessionID');
     $this->session->add_event('Logout', array());
-    redirect('home');
+
+    redirect('/');
   }
 
   /*
@@ -1129,7 +1144,6 @@ class Users extends CI_Controller {
 
       if($ret['success'])
       {
-        $data = $this->upload->data();
         if($this->portfolio->file()->isImage())
         {
           $this->portfolio->file()->createThumb();
@@ -1782,6 +1796,16 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
+      if( !$this->auth_user->securityQuestion()->exists() )
+      {
+        $this->load->model('securityquestion');
+        $this->securityquestion->question = $this->input->post('question');
+        $this->securityquestion->answer = md5( strtolower( $this->input->post('answer') ) );
+        $this->securityquestion->user_id = $this->auth_user->id;
+        $this->securityquestion->date = date('Y-m-d H:i:s');
+        $this->securityquestion->save();
+      }
+
       $params = array();
       foreach( $_POST as $key => $value) $params[$key] = $this->input->post($key);
       $paymentMethod = $this->auth_user->addPaymentMethod($params);
@@ -1823,73 +1847,6 @@ class Users extends CI_Controller {
     else
     {
       $this->session->set_usermsg(9, 'Please log in before saving your payment method.');
-      redirect('users/login');
-    }
-  }
-
-  public function sendVerificationAmounts($id)
-  {
-    $this->load->model('paymentmethod', 'paymentMethod', true);
-    $this->paymentMethod->read($id);
-    if( $this->auth_user->owns($this->paymentMethod) )
-    {
-      if( $this->paymentMethod->startVerification() )
-      {
-        $this->paymentMethod->save();
-        $this->load->model('notification', 'notification', true);
-        $this->notification->verificationSent($this->paymentMethod);
-        $this->session->set_usermsg(2, 'Your verification withdrawal was successful. Please refer to the email that was sent to '.$this->auth_user->email_address.'. Check our <a href="http://hiretheworld.zendesk.com/entries/504859-how-do-i-verify-my-payment-method" target="_blank">help center</a> for instructions on how to proceed with verification.');
-        redirect('financials/payments');
-      }
-      else
-      {
-        $this->session->set_usermsg(4, 'We were unable to process your verification withdrawal. You may try again, or contact us by phone (1-888-771-9675) or email (support@hiretheworld.com).');
-        redirect('financials/payments');
-      }
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in first.');
-      redirect('users/login');
-    }
-  }
-
-  public function verifyPaymentMethod()
-  {
-    $this->load->model('paymentmethod', 'paymentMethod', true);
-    $this->paymentMethod->read($this->input->post('id'));
-    if( $this->auth_user->owns($this->paymentMethod) )
-    {
-      if( $this->paymentMethod->verify($this->input->post('verification_amount')) )
-      {
-        $this->load->model('payment', 'payment', true);
-        $this->payment->amount = $this->paymentMethod->verification_amount;
-        $this->payment->source_id = $this->paymentMethod->id;
-        $this->payment->date = $this->paymentMethod->date;
-        $this->payment->type = payment::$_TYPES['payment method'];
-        $this->payment->site = $this->config->item('sites')->hiretheworld;
-        $this->payment->save();
-
-        $this->load->model('notification', 'notification', true);
-        $this->notification->paymentMethodVerified($this->paymentMethod);
-        $this->session->set_usermsg(2, 'Your payment method has been successfully verified.');
-        $data['data'] = true;
-      }
-      else
-      {
-        // don't count blank tries
-        if ($this->input->post('verification_amount'))
-        {
-          $this->paymentMethod->tried++;
-          $this->paymentMethod->save();
-        }
-        $data['data'] = false;
-      }
-      $this->load->view('ajax-response', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in first.');
       redirect('users/login');
     }
   }
@@ -1989,6 +1946,16 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
+      if( !$this->auth_user->securityQuestion()->exists() )
+      {
+        $this->load->model('securityquestion');
+        $this->securityquestion->question = $this->input->post('question');
+        $this->securityquestion->answer = md5( strtolower( $this->input->post('answer') ) );
+        $this->securityquestion->user_id = $this->auth_user->id;
+        $this->securityquestion->date = date('Y-m-d H:i:s');
+        $this->securityquestion->save();
+      }
+
       $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
       $this->withdrawalMethod->populate($this->input);
       $this->withdrawalMethod->user_id = $this->auth_user->id;
@@ -2047,7 +2014,18 @@ class Users extends CI_Controller {
         $this->payment->source_id = $this->withdrawal->id;
         $this->payment->type = payment::$_TYPES['withdrawal'];
         $this->payment->site = payment::$_SITES['hiretheworld'];
+        $this->payment->in_ledger = 1;
         $this->payment->save();
+
+        // create invoice record for withdrawal
+        $this->load->model_only('Ledger');
+        $invoice = $this->load->model_temp('Invoice', true);
+
+        $invoice->withdrawal($this->withdrawal->user_id, $this->withdrawal->amount, $this->withdrawal->method()->fee(), $this->withdrawal->id);
+        $invoice->save();
+
+        // create ledger records for withdrawal
+        Ledger::withdrawUser($this->withdrawal->amount + $this->withdrawal->method()->fee(), $this->withdrawal->method_id, null, null, $invoice->id);
 
         $this->load->model('notification', 'notification', true);
         $this->notification->withdrawRequested($this->withdrawal);
@@ -2307,34 +2285,50 @@ class Users extends CI_Controller {
   */
   private function addressFromFB( $fb_user )
   {
-    $this->load->model('address');
-    $this->load->model('country');
-    $this->load->model('province');
+    $province = $this->load->model_temp('province');
+    $country = $this->load->model_temp('country');
+    $address = $this->auth_user->address();
+    // set the id to null so that the address class
+    // can decide whether to update or create a new record
+    $address->id = null;
+    $changed_array = array();
 
     $fb_address = $this->facebook->fql('SELECT current_location FROM user WHERE uid='.$fb_user->id, true)->data;
     $fb_address = $fb_address[0]->current_location;
     if( !empty( $fb_address ) )
     {
-      if( !empty($fb_address->city) )
-        $this->address->city = $fb_address->city;
-      if( !empty($fb_address->country) )
+      if( !empty($fb_address->city) and $address->city != $fb_address->city )
       {
-        $this->country->read( array('name'=>$fb_address->country) );
-        $this->address->country_id = $this->country->id;
+        $address->city = $fb_address->city;
+        $changed_array[] = 'city';
       }
-      if( !empty($fb_address->state) )
-        $this->address->state = $fb_address->state;
-      if( $this->country->code == 'CA' or $this->country->code == 'US' and !empty($fb_address->state) )
+      if( !empty($fb_address->country) and strtolower($address->country()->name) != strtolower($fb_address->country) )
       {
-        $this->province->read( array('name'=>$fb_address->state, 'country_id'=>$this->country->id) );
-        if( $this->province->exists() )
-          $this->address->state = $this->province->code;
+        $country->read( array('name'=>$fb_address->country) );
+        $address->country_id = $country->id;
+        $changed_array[] = 'country';
       }
-      $this->address->user_id = $this->auth_user->id;
-      if( $this->country->exists() )
-        return $this->address->save();
+      if( $address->country()->code == 'CA' or $address->country()->code == 'US' and !empty($fb_address->state) )
+      {
+        $province->read( array('name'=>$fb_address->state, 'country_id'=>$address->country()->id) );
+        if( $province->exists() and $address->state != $province->code )
+        {
+          $address->state = $province->code;
+          $changed_array[] = 'state';
+        }
+      }
+      elseif( !empty( $fb_address->state ) and $fb_address->state != $address->state )
+      {
+        $address->state = $fb_address->state;
+        $changed_array[] = 'state';
+      }
+      $address->user_id = $this->auth_user->id;
+      if( $address->country()->exists() and $address->save() )
+        return $changed_array;
+      else
+        return false;
     }
+    return false;
   }
 }
 ?>
-

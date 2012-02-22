@@ -119,6 +119,27 @@
             <a href="#" class="zenhelp" title='Please enter only digits'></a>
           </div>
         </div>
+        <? if( !$this->auth_user->securityQuestion()->exists() ): ?>
+          <div class="span-18 append-bottom">
+            <div class="span-8 align-right header-lg">
+            <?= form_label('Type in a security question', 'question') ?>
+            <strong class="red">*</strong>
+            </div>
+            <div class="span-7 last">
+            <?= form_input('question','','class="required" maxlength=500') ?>
+            <a href="#" class="zenhelp" title="The answer to this question will be used to secure all of your account's payment activities"></a>
+            </div>
+          </div>
+          <div class="span-18 append-bottom">
+            <div class="span-8 align-right header-lg">
+            <?= form_label('Type in your answer', 'answer') ?>
+            <strong class="red">*</strong>
+            </div>
+            <div class="span-7 last">
+            <?= form_input('answer','','class="required" maxlength=500') ?>
+            </div>
+          </div>
+        <? endif ?>
         <?= form_hidden('email',$this->auth_user->email_address) ?>
         <?= form_hidden('orderNumber',$orderNumber) ?>
       </form>
@@ -148,10 +169,7 @@
           <?= $paymentMethod->cardType() ?> ending in <?= $paymentMethod->_html->identifier ?>
         </td>
         <td>
-        <? if ($paymentMethod->is('unverified')): ?>
-          <strong class="red"><?= $paymentMethod->status() ?></strong>
-          <a class="start_verification" href="<?= site_url('users/sendVerificationAmounts/'.$paymentMethod->id) ?>" title="Start verification process">[start verification]</a>
-        <? elseif( $paymentMethod->is('inProgress') ): ?>
+        <? if( $paymentMethod->is('inProgress') ): ?>
           <strong class="blue"><?= $paymentMethod->status() ?></strong>
           <br />
           <a href="#" class="verify" title="Complete verification">Why must my card be verified?</a>

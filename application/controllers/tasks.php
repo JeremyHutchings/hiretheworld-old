@@ -1,4 +1,4 @@
-<?
+<?php
 class Tasks extends CI_Controller {
 
   function __construct()
@@ -107,16 +107,79 @@ class Tasks extends CI_Controller {
     sendEmail($data, false);
   }
 
-
   /**
-   * process files pending S3 upload
+   * process ledger pending transactions
    */
-  function sendFilesToS3($verification = null)
+  function processLedgerPendingTransactions($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
-    
-    redirect('files/sendToS3');
+
+    $this->load->model_only('Ledger');
+    Ledger::completeTransfer();
+
+    $this->load->model_only('Invoice');
+    Invoice::refreshPending();
+
+    echo 'done';
+  }
+
+  /**
+   * sends pending files to S3 storage.
+   */
+  public function sendFilesToS3($verification = null, $verbose = false)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->model('file');
+    $conditions = array('status' => 0); // Ready files
+    $files = $this->file->get($conditions);
+    foreach( $files as $file )
+    {
+      $this->file->read($file->id);
+      if( $verbose ) echo $this->file->name;
+      $res = $this->file->saveToS3();
+      if( $verbose )
+      {
+        if( $res ) echo ' ...OK</br>';
+        else echo ' ...FAILED</br>';
+      }
+    }
+    if( $verbose ) echo 'Done';
+  }
+
+  /**
+   * checks if all sent files exist on S3
+   */
+  public function confirmFilesOnS3($verification = null, $verbose = false)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->model('file');
+    $conditions = array('status' => 1); // Sent files
+    $this->db->limit(50); // No more than 50 requests at a time.
+    $files = $this->file->get($conditions);
+    foreach( $files as $file )
+    {
+      $this->file->read($file->id);
+      if( $verbose ) echo $this->file->name;
+
+      if( $this->file->checkOnS3() )
+      {
+        $this->file->confirm();
+        if( $verbose ) echo ' ...OK</br>';
+      }
+      else
+      {
+        $this->file->resend();
+        if( $verbose ) echo ' ...FAILED</br>';
+      }
+    }
+    if( $verbose ) echo 'Done';
   }
 }

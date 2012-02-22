@@ -216,7 +216,7 @@ class IPValidationTest extends CIUnit_TestCase
       $long = $location[4];
 
       $ip_validation->reset();
-      $ip_validation->geocode($city, $postalcode, $country);
+      $ip_validation->geocode($city, $postalcode, null, $country);
       $geocode_data = $ip_validation->data_geocode();
 
       $this->assertGreaterThanOrEqual($lat - 0.5, $geocode_data->lat, "latitude within 0.5 degrees for $city, $postalcode, $country");
@@ -261,7 +261,7 @@ class IPValidationTest extends CIUnit_TestCase
       $country = $test[3];
       $expected_confidence = $test[4];
 
-      $confidence = $ip_validation->confidence($ip_addr, $city, $postalcode, $country);
+      $confidence = $ip_validation->confidence($ip_addr, $city, $postalcode, null, $country);
       $this->assertGreaterThanOrEqual($expected_confidence - 0.05, $confidence, "confidence within 5% for $ip_addr, $city, $postalcode, $country");
       $this->assertLessThanOrEqual($expected_confidence + 0.05, $confidence, "confidence within 5% for $ip_addr, $city, $postalcode, $country");
     }
@@ -332,7 +332,7 @@ class IPValidationTest extends CIUnit_TestCase
       $geocode_lat = $test[6];
       $geocode_long = $test[7];
 
-      $ip_validation->confidence($ip_addr, null, $postalcode, $country);
+      $ip_validation->confidence($ip_addr, null, $postalcode, null, $country);
       $data = $ip_validation->data_confidence();
 
       $this->assertEquals($ip_addr, $data->ip_addr, "ip addresses should match for $ip_addr, $postalcode");

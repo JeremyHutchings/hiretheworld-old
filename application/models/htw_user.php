@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the htw_user model
  *
@@ -15,6 +15,8 @@ class HTW_User extends BaseModel
 
   /** @var integer users id */
   var $id;
+  /** @var integer fb_id */
+  var $fb_id;
   /** @var string */
   var $first_name;
   /** @var string */
@@ -105,6 +107,7 @@ class HTW_User extends BaseModel
   static $_LOG_TYPES = array(
       'new_user'                      => 10,  //New user account has been created
       'user_confirmed'                => 11,  //User account confirmed
+      'new_user_fb'                   => 12,  //New user account from facebook created
       'new_private_message'           => 20,  //User has received a new private message
       'password_changed'              => 50,  //Password Changed
       'password_reset'                => 51,  //Password Reset
@@ -135,10 +138,22 @@ class HTW_User extends BaseModel
    * @access public
    * @return void
    */
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->_table = 'users';
+  }
+
+  /**
+   * Performs a database query to return all the rows corresponding to $usernames
+   *
+   * @param array $usernames
+   * @return array of stdObject
+   */
+  public static function getValidUsers($usernames)
+  {
+    $ci = &get_instance();
+    return (empty($usernames)) ? array() : $ci->db->where_in('user_name', $usernames)->order_by('LENGTH(user_name) DESC')->get('users')->result();
   }
 
   /**
@@ -216,7 +231,7 @@ class HTW_User extends BaseModel
     {
       $keyword = $conditions['skill'];
       if( !empty($keyword) )
-        $conditions['skill_search'] = array('sql' => "(exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and concat(ss.name, ' ', us.description) like '%$keyword%'))");
+        $conditions['skill_search'] = array('sql' => "(exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and ss.name like '%$keyword%'))");
       unset($conditions['skill']);
     }
 
@@ -226,7 +241,7 @@ class HTW_User extends BaseModel
     {
       $keyword = $conditions['skill'];
       if( !empty($keyword) )
-        $conditions['search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%' or exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and concat(ss.name, ' ', us.description) like '%$keyword%'))");
+        $conditions['search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%' or exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id ss.name like '%$keyword%'))");
       unset($conditions['search']);
     }
 
@@ -525,7 +540,9 @@ class HTW_User extends BaseModel
    *
    * @param mixed $params : Can be string or array
    *
-   * @return boolean
+   * Returns payment method object on success or false on failure.
+   *
+   * @return mixed object|boolean
    */
   public function addPaymentMethod($params, $amount = null)
   {
@@ -1127,6 +1144,10 @@ class HTW_User extends BaseModel
    */
   public function debits($start_date, $end_date, $funded = null, $include_withdrawal = true)
   {
+    // pre-process the date so that it's something we expect
+    $start_date = date('Y-m-d', strtotime($start_date));
+    $end_date = date('Y-m-d', strtotime($end_date));
+
     $start_date .= ' 00:00:00';
     $end_date .= ' 23:59:59';
     $index = '_debits_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
@@ -1414,7 +1435,7 @@ class HTW_User extends BaseModel
       }
       else
         $this->db->select('users.*, users_badges.badge_id');
-      
+
       $this->$index = $this->db
         ->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
         ->join('subcategories', 'subcategories.id=users_subcategories.subcategory_id', 'left')
@@ -1451,7 +1472,7 @@ class HTW_User extends BaseModel
     {
       if( !isNull($condition) )
         $this->db->where($condition, '', false);
-      
+
       $this->$index =
         $this->db
         ->select('count(distinct users.id) as num')
@@ -1781,14 +1802,31 @@ class HTW_User extends BaseModel
   public function avatar($size = 120, $avatar_type = null)
   {
     $CI = &get_instance();
-    $pic = 'https://s3.amazonaws.com/'.$CI->config->item('container_bucket').'/avatars/'.$this->id.'.png?'.time();
-
     if( is_null($avatar_type) ) $avatar_type = $this->avatar_type;
 
     if( $avatar_type == self::$_AVATAR_TYPES['Hiretheworld'] )
-      return $pic;
+      return $this->avatarFile()->thumb();
     else
       return 'https://secure.gravatar.com/avatar/'.md5( strtolower($this->email_address) ).'?s='.$size.'&d=mm';
+  }
+
+  /**
+   * Returns the file object if the user has uploaded an avatar
+   *
+   * @access public
+   * @return file if the user has uploaded an avatar to our site
+   */
+  public function avatarFile()
+  {
+    $index = '_file_avatar_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) or !$this->_custom_vars[$index]->exists() or ($this->_custom_vars[$index]->deleted == 1) )
+    {
+      $ci = & get_instance();
+      $file = $ci->load->model_temp('file', true);
+      $file->read( array('source_id' => $this->id, 'type' => $file->type('avatar')->id, 'deleted'=>0) );
+      $this->_custom_vars[$index] = $file;
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -2382,7 +2420,7 @@ class HTW_User extends BaseModel
    */
   public function isProvider()
   {
-    return ( $this->hasRole('Provider') or ( $this->user_type_id == self::$_USER_TYPES['Moderator'] ) or ( $this->user_type_id== self::$_USER_TYPES['Administrator'] ) );
+    return ( $this->hasRole('Provider') or ( $this->user_type_id == self::$_USER_TYPES['Moderator'] ) or ( $this->user_type_id == self::$_USER_TYPES['Administrator'] ) );
   }
 
   /**
@@ -2582,65 +2620,6 @@ class HTW_User extends BaseModel
       }
       break;
     }
-  }
-
-  /**
-   * Creates an avatar for the user using the file with the filename $original.
-   *
-   * @param string $original : The filename of the image
-   */
-  public function createAvatar($original)
-  {
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    $CI->load->library('image_lib');
-    $CI->load->helper('file');
-
-    // Upload original
-    $contents = file_get_contents($original);
-    $fileType = get_mime_by_info($original);
-    if( !$CI->s3->putObject($this->id.'.png', $contents, 'avatars/originals', 'public-read', $fileType, null, true) )
-    {
-      unlink($original);
-      return false;
-    }
-
-    // Resize
-    $folder_path = pathinfo($original);
-    $avatar = $folder_path['dirname'].'/'.$folder_path['filename'].'_avatar.'.$folder_path['extension'];
-
-    $config['image_library'] = 'gd2';
-    $config['quality'] = 85;
-    $config['source_image'] = $original;
-    $config['maintain_ratio'] = true;
-    $config['width'] = 120;
-    $config['height'] = 120;
-
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    $CI->image_lib->resize();
-    $CI->image_lib->convert('png');
-
-    unset($config);
-    $config['quality'] = 100;
-    $config['source_image'] = './application/files/avatar.png';
-    $config['wm_overlay_path'] = $original;
-    $config['wm_opacity'] = 100;
-    $config['wm_vrt_alignment'] = 'middle';
-    $config['wm_hor_alignment'] = 'center';
-    $config['new_image'] = $avatar;
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    if ( $CI->image_lib->image_overlay() )
-      unlink($original);
-
-    $contents = file_get_contents($avatar);
-    $fileType = get_mime_by_info($avatar);
-    if( $CI->s3->putObject($this->id.'.png', $contents, 'avatars', 'public-read', $fileType, null, true) )
-    {
-      unlink($avatar);
-    }
-    $this->updateProfileCompleteness();
   }
 
   public function isActive()
@@ -2946,30 +2925,7 @@ class HTW_User extends BaseModel
       $nameGenerated = false;
       if( !isset($this->user_name) )
       {
-        // Try to use company name
-        if( $this->company_name ) $baseUsername = $this->company_name;
-        // Try last name if there is no company name
-        elseif( $this->last_name ) $baseUsername = $this->last_name;
-        // Try first name if there is no last name
-        elseif( $this->first_name ) $baseUsername = $this->first_name;
-        // Use a word 'user' otherwise
-        else $baseUsername = 'user';
-
-        // Add a number to the user name. Keep trying different numbers until the name becomes unique
-        $i = 1;
-        $username = substr( $baseUsername, 0, 20 );
-        $username = (empty($username)) ? 'user' : $username;
-        $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
-        $username = array_slice($username, 0, 2);
-        $username = implode('-', $username);
-        $baseUsername = $username;
-        while( $this->checkUsernameExists($username) )
-        {
-          $username = $baseUsername.$i;
-          $i++;
-        }
-
-        $this->user_name = $username;
+        $this->user_name = $this->generateUsername();
         $nameGenerated = true;
       }
 
@@ -2983,6 +2939,9 @@ class HTW_User extends BaseModel
         $password = $this->password;
 
       $this->password = md5( $password );
+
+      if( !empty($this->fb_id) and is_numeric($this->fb_id) )
+        $this->confirmed = 1;
 
       // Save the user
       if( $this->save() )
@@ -2999,32 +2958,34 @@ class HTW_User extends BaseModel
         // Default notification settings
         $this->notifications = $this->defaultSettings();
 
-        // Default Profile Order
-        $this->defaultProfileOrder();
+        // Default profile sections
+        $this->notifications = $this->defaultProfileOrder();
+       
+        if( !is_numeric( $this->fb_id ) )
+        { 
+          // Send a confirmation email
+          $ci->load->helper('email');
+          $data['user'] = $this;
+          $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
+          if( $nameGenerated )
+          {
+            $data['view'] = 'emails/new-user';
+            $data['temp_password'] = $password;
+            $data['user_name'] = $this->user_name;
+          }
+          else
+            $data['view'] = 'emails/confirmation';
+          sendEmail($data);
 
-        // Send a confirmation email
-        $ci->load->helper('email');
-        $data['user'] = $this;
-        $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
-        if( $nameGenerated )
-        {
-          $data['view'] = 'emails/new-user';
-          $data['temp_password'] = $password;
-          $data['user_name'] = $username;
+          //Log that confirmation email was sent
+          $ci->load->model('systemlog', 'systemlog', true);
+          $ci->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
         }
-        else
-          $data['view'] = 'emails/confirmation';
 
         $ci->load->helper('user_helper');
         register_user_to_campaign($this);
 
         $this->updateProfileCompleteness();
-
-        sendEmail($data);
-
-        //Log that confirmation email was sent
-        $ci->load->model('systemlog', 'systemlog', true);
-        $ci->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
 
         // If there is a job or a contest floating in the session, assign it to the new user
         $this->load->helper('session');
@@ -3270,6 +3231,88 @@ class HTW_User extends BaseModel
     $this->db->update('users_profile_sections', array('sort_order'=>$origin), array('user_id'=>$this->id, 'sort_order'=>$next, 'profile_section_id'=>$section_id));
 
     return true;
+  }
+
+  /**
+   * Checks to see if the user is subscribed to a specific 
+   * subscription type of a specific object
+   * 
+   * @param  string  $objectType
+   * @param  int  $objectKey
+   * @param  int  $messageType
+   * 
+   * @return boolean
+   */
+  public function hasSubscription($objectType, $objectKey, $messageType)
+  {
+    $index = '_user_has_subscribed_' . $objectKey . '_' . $messageType;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = & get_instance();
+      $subscription = $ci->load->model_temp('subscription', true);
+      $systemLog = $ci->load->model_temp('systemlog', true);
+      $conditions['user_id'] = $this->id;
+      $conditions['object_key'] = $objectKey;
+      $conditions['object_type'] = SystemLog::getObjectType( $objectType );
+      $conditions['message_type'] = $messageType;
+      
+      $subscription->read( $conditions );
+      $this->_custom_vars[$index] = $subscription->exists();
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+  * GenerateUsername
+  * This function generates a username
+  * based on other information of this
+  * user object
+  *
+  */
+  public function generateUsername()
+  {
+    // Try to use company name
+    if( $this->company_name ) $baseUsername[] = substr( $this->company_name, 0, 20 );
+    // Combinations of firstname + last_name
+    if( $this->first_name and $this->last_name )
+    { 
+      $baseUsername[] = substr( substr( $this->first_name, 0, 1 ).$this->last_name, 0, 20 );
+      $baseUsername[] = substr( $this->first_name.substr($this->last_name, 0, 1), 0, 20 );
+      $baseUsername[] = substr( $this->first_name.$this->last_name, 0, 20 );
+      $baseUsername[] = substr( $this->first_name.'.'.$this->last_name, 0, 20 );
+    }
+    // Try last name if there is no company name
+    if( $this->last_name ) $baseUsername[] = substr( $this->last_name, 0, 20 );
+    // Try first name if there is no last name
+    if( $this->first_name ) $baseUsername[] = substr( $this->first_name, 0, 20 );
+    // Use a word 'user' otherwise
+    $baseUsername[] = 'htw-user';
+
+    // Add a number to the user name. Keep trying different numbers until the name becomes unique
+    $i = 1;
+    for( $i = 0 ; $i < count( $baseUsername ); $i++ )
+    {
+      $username = $baseUsername[$i];
+      $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
+      $username = array_slice($username, 0, 2);
+      $username = implode('-', $username);
+      if( !$this->checkUsernameExists($username) )
+        return strtolower( $username );
+    }
+  }
+
+  /**
+  * securityQuestion
+  * Returns this user's active security question
+  * and answer
+  *
+  */
+  public function securityQuestion()
+  {
+    $ci = &get_instance();
+    $sq = $ci->load->model_temp('securityquestion');
+    $sq->read( array('user_id'=>$this->id, 'deleted'=>0) );
+    return $sq;
   }
 
   /**********************************************

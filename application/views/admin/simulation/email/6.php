@@ -1,0 +1,6 @@
+<?= form_label('Receiver First Name:', 'fname', array('class' => 'span-8')) ?>
+<?= form_input($data = array('name' => 'fname','id' => 'fname')); ?>
+<br />
+<?= form_label('Payment Identifier:', 'identifier', array('class' => 'span-8')) ?>
+<?= form_input($data = array('name' => 'identifier','id' => 'identifier')); ?>
+<br />

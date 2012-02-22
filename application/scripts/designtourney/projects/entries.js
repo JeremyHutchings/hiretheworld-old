@@ -1,6 +1,6 @@
 function voteUp (element) {
   var total = parseInt($(element).parent().next().text()) + 1;
-  var up_image = $('#base_url').val()+'application/images/projects/thumb_up.jpg';
+  var up_image = $('#base_url').val()+'application/images/projects/thumbs-up.png';
   $(element).parent().next().text(total);
   $(element).parent().prepend('<img src='+up_image+' />');
   $(element).parent().fadeIn('slow');
@@ -52,6 +52,15 @@ $(document).ready(function() {
   {
     $.modal.close();
     $('div#entries').append(data);
+    
+    // Do we have any entries ?
+    if( $('ul.entry').length <= 0 && is_rating == 'no')
+    {
+      $('div#entries').append(
+          '<h2>Our global network of designers have their creativity caps on and will be submitting entries soon!</h2><br />'
+          + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'designtourney/projects/new/">Click here</a> to get started. <br />'
+          + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry. <br /></p>');
+    }
     $('a[href="#"]','div.bd').css('cursor','default');
     $('input.star').rating(
     {
@@ -111,7 +120,7 @@ $(document).ready(function() {
         }
       }
     });
-    $('a.winner').click(function(ev)
+    $('a.winner-btn').click(function(ev) 
     {
       ev.preventDefault();
       if( $(this).hasClass('non-guaranteed') )
@@ -143,7 +152,24 @@ $(document).ready(function() {
         });
       }
     });
-    $('a.owner').tooltip().dynamic();
+    $('a.owner').each(function()
+    {
+      $(this).qtip({
+        content: $(this).parent().siblings('.white_tooltip'),
+        position: {
+          my: 'top center',
+          at: 'bottom center',
+          adjust: {
+            method: "flip flip"
+          },
+          viewport: $(window)
+        },
+       style: {
+          classes: 'ui-tooltip-light'
+       }
+      });
+    });
+
     $('a.owner').click(function(ev)
     {
       ev.preventDefault();
@@ -161,4 +187,26 @@ $(document).ready(function() {
       offset: [-25,-20]
     }).dynamic();
   }
+
+  $('.design-contests .desc').hide();
+  $('.design-contests table tr').hover(function() {
+    $(this).find('.desc').show();
+  }, function() {
+    $('.design-contests .desc').hide();
+  })
+
+  $('.design-contests table tr').find('.thumb').qtip({
+    content: {
+      /*In implementation, the img src would contain php so its dynamically generated */
+      text: '<img src="elements/example-contests/img/winnipeg_jets.png" width="300px" height="300px"/>'
+    },
+    position: {
+      my: 'left bottom',
+      at: 'right top'
+    },
+    style: {
+      classes: 'ui-tooltip-blue ui-tooltip-rounded'
+    }
+  });
+
 });
