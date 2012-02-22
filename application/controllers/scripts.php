@@ -151,7 +151,7 @@ class Scripts extends CI_Controller {
     echo 'ended at '.date('Y-m-d H:i:s').'<br /><br />';
     $end_time = time();
 
-    echo 'Script took '.$end_time - $start_time.' seconds';
+    echo 'Script took '.( $end_time - $start_time ).' seconds';
   }
 
   /*
@@ -201,7 +201,7 @@ class Scripts extends CI_Controller {
     echo 'ended at '.date('Y-m-d H:i:s').'<br /><br />';
     $end_time = time();
 
-    echo 'Script took '.$end_time - $start_time.' seconds';
+    echo 'Script took '.( $end_time - $start_time ).' seconds';
   }
 
   /*
@@ -257,7 +257,7 @@ class Scripts extends CI_Controller {
     echo 'ended at '.date('Y-m-d H:i:s').'<br /><br />';
     $end_time = time();
 
-    echo 'Script took '.$end_time - $start_time.' seconds';
+    echo 'Script took '.( $end_time - $start_time ).' seconds';
   }
 
   function fixWithdrawals()
@@ -343,7 +343,7 @@ class Scripts extends CI_Controller {
     echo 'ended at '.date('Y-m-d H:i:s').'<br /><br />';
     $end_time = time();
 
-    echo 'Script took '.$end_time - $start_time.' seconds';
+    echo 'Script took '.( $end_time - $start_time ).' seconds';
   }
 
   /*
