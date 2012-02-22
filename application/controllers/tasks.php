@@ -194,6 +194,7 @@ class Tasks extends CI_Controller {
 
     $base_location = 'application/tmp/';
     $base_url = site_url('application/tmp/');
+    $sitemapindex_location = 'application/tmp/';
 
     $this->load->helper('xml');
     $this->load->helper('file');
@@ -476,7 +477,7 @@ class Tasks extends CI_Controller {
     echo 'Finished Generating Profiles XML!'.$newLine;
 
 
-    if(!write_file($base_location.'sitemap.xml', xml_print($sitemapxml, true)))
+    if(!write_file($sitemapindex_location.'sitemap.xml', xml_print($sitemapxml, true)))
      echo 'COULD NOT WRITE XML SITEMAP!'.$newLine;
     else
      echo 'XML Sitemap Written!'.$newLine;
