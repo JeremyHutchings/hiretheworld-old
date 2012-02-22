@@ -325,8 +325,13 @@
   color:#0978BE;
 }
 
-.widget.announcement.menshealth p{;
+.widget.announcement.menshealth p{
   font-size:120%;
   color:#0978BE;
   line-height: 25px;
+}
+
+.widget#heard-about-us-message
+{
+  background-color: #91D4FE;
 }
