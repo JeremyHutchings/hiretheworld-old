@@ -47,7 +47,7 @@
   </head>
   <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
     <? include('analytics/body_top.php');?>
-  <? if( empty($blank) ): ?>
+    <? if( empty($blank) ): ?>
 <!-- Header Starts -->
     <? $this->load->view('includes/top'); ?>
 <!-- Header Ends -->
