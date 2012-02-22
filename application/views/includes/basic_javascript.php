@@ -17,7 +17,6 @@
     'jquery/json2.js',
     'HTW/login-dropdown.js',
     'HTW/main.js',
-    'HTW/user-system-messages.js',
     'HTW/navbar.js',
     'HTW/validate.js',
     'HTW/analytics.js'

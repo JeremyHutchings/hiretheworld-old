@@ -1,8 +1,22 @@
 ﻿$(document).ready(function(){
+
+  $('.widget').find('.close-x').click
+  (
+    function(ev)
+    {
+      ev.stopPropagation();
+      if($(this).parents('#heard-about-us-message').length == 1)
+      {
+        $(this).parents('#heard-about-us-message').css('display', 'none');
+        $.post($('#base_url').val()+'users/closeSystemMessage/8');
+      }
+    }
+  );
+
   $('.widget').children('.widget-header').click(
     function(ev){
       if ( $(this).next('.widget-dropdown').css('display') === 'block' )
-      { 
+      {
         $(this).next('.widget-dropdown').hide('fast');
         $(this).find('span.down-arrow').attr('class','up-arrow');
       }
@@ -12,4 +26,34 @@
         $(this).find('span.up-arrow').attr('class','down-arrow');
       }
   });
+
+  // Heard About Us Message
+  $('form#heard-system-message').find('select[name=heard_id]').live('change', function(ev)
+    {
+      if($(this).val() == 8)
+        $(this).parent().find('input[name=custom_response]').show();
+      else
+        $(this).parent().find('input[name=custom_response]').hide();
+    }
+  );
+
+  $('form#heard-system-message').find('input[type=submit]').live('click', function(ev)
+    {
+      ev.preventDefault();
+      $(this).parents('form#heard-system-message').ajaxSubmit
+      (
+        {
+          success: function(data)
+          {
+            $('form#heard-system-message').parent().parent().hide();
+          },
+          error: function()
+          {
+            $('form#heard-system-message').parent().parent().hide();
+          }
+        }
+      );
+    }
+  );
+
 });

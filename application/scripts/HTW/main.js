@@ -44,7 +44,7 @@ function getParameterByName(name) {
 function checkLoginStatus( popup, p_window ) {
   if( popup.closed ) {
     p_window.location.reload();
-  }
+  } 
   else
     setTimeout(function(){ checkLoginStatus(popup, p_window); }, 500);
 }
@@ -213,7 +213,7 @@ function displayNotificationMessage() {
       notification_message_container = $('#notification-messages');
     }
 
-    $('div:not(.system_user_message)', global_message_container).each(function() {
+    $('div', global_message_container).each(function() {
       var global_message_div = $(this);
 
       var notification_message_div = $('<div class="notification-message-container"><div class="notification-message-content"></div></div>');
@@ -228,29 +228,6 @@ function displayNotificationMessage() {
       notification_message_div.prepend(notification_message_x);
 
       notification_message_container.prepend(notification_message_div);
-      $(this).html('');
-    });
-
-    $('div.system_user_message', global_message_container).each(function() {
-      var global_message_div = $(this);
-
-      var notification_message_div = $('<div class="notification-message-container" id="'+global_message_div.attr('id')+'"><div class="notification-message-content"></div></div>');
-      notification_message_div.addClass(global_message_div.attr('type'));
-      $('.notification-message-content', notification_message_div).html(global_message_div.html());
-
-      var notification_message_x = $('<a href="#" class="notification-message-x" title="Hide Forever">X</a>');
-      notification_message_x.click(function(ev) {
-        ev.preventDefault();
-        $(this).parent().css('display', 'none');
-        var id = $(this).parents('div.notification-message-container').attr('id');
-        var url = $('#base_url').val()+'users/closeSystemMessage/';
-        $.post(url + id);
-      });
-
-      notification_message_div.prepend(notification_message_x);
-
-      notification_message_container.prepend(notification_message_div);
-      $(this).html('');
     });
   }
 }
@@ -483,6 +460,7 @@ $(function() {
     var url = $(this).attr('href');
     var size = "width=200,heigh=300,scrollbars=yes";
 
+    
     var popup = window.open(url, 'Facebook Login', size);
     setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
   });

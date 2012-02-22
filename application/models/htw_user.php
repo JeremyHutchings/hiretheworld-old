@@ -2279,18 +2279,6 @@ class HTW_User extends BaseModel
       }
     }
 
-    if( ($this->isClient() || $this->isProvider()) && !$this->hasHeardSource() && $this->mustSee('heard_about_us') && strtotime($this->registration_date) >= strtotime('now - 14 days'))
-    {
-      $this->load->helper('form');
-      SystemMessage::$_TYPES['heard_about_us']['message'] = form_open(site_url('ajax/saveHeardAboutUs'), 'id="heard-system-message"');
-      SystemMessage::$_TYPES['heard_about_us']['message'] .= form_label('How did you hear about HiretheWorld?', 'heard_id', array('class' => 'append-quarter'));
-      SystemMessage::$_TYPES['heard_about_us']['message'] .= form_dropdown('heard_id', prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' ));
-      SystemMessage::$_TYPES['heard_about_us']['message'] .= form_input(array('name' => 'custom_response', 'id' => 'custom_response', 'class' => 'hidden'));
-      SystemMessage::$_TYPES['heard_about_us']['message'] .= form_submit('submit', 'Submit');
-      SystemMessage::$_TYPES['heard_about_us']['message'] .= form_close();
-      $this->session->set_usermsg(1, SystemMessage::$_TYPES['heard_about_us'], 'heard_about_us');
-    }
-
     if( !$this->minProfileCompleteness() and $this->mustSee('complete_profile') and $this->isProvider() )
       $system_msgs[] = SystemMessage::$_TYPES['complete_profile'];
 
@@ -3045,6 +3033,17 @@ class HTW_User extends BaseModel
   public function hasHeardSource()
   {
     return $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows > 0;
+  }
+
+  /**
+   * returns whether or not we should show this user the How Did You Hear About Us message on the dashboard
+   *
+   * @return bool
+   */
+
+  public function showHeardMessage()
+  {
+    return (($this->isClient() || $this->isProvider()) && !$this->hasHeardSource() && $this->mustSee('heard_about_us') && strtotime($this->registration_date) >= strtotime('now - 14 days'));
   }
 
   /**

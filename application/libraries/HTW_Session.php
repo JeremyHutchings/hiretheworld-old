@@ -511,7 +511,7 @@ class HTW_Session extends CI_Session
    * @param    string
    * @return    void
    */
-  function set_usermsg($type, $msg, $name = null)
+  function set_usermsg($type, $msg)
   {
     switch ($type)
     {
@@ -531,10 +531,7 @@ class HTW_Session extends CI_Session
     }
 
     // objects are not automatically serialized
-    if(!empty($name))
-      $msgs[$name] = array($xtype, $msg);
-    else
-      $msgs[] = array($xtype, $msg);
+    $msgs[] = array($xtype, $msg);
 
     $this->set_userdata('global_message', $msgs);
   }

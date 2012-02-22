@@ -58,6 +58,24 @@
     </div>
     <? endif ?>
 
+    <? /****************** How Did You Hear About Us *****************/ ?>
+    <? if( $this->auth_user->showHeardMessage() ): ?>
+      <div class="widget" id="heard-about-us-message">
+      <div class="widget-header prepend-quarter">
+        <h4>How did you hear about HiretheWorld?</h4>
+        <div class="close-x">X</div>
+        <span class="down-arrow"></span>
+      </div>
+      <div class="widget-dropdown prepend-top append-bottom ">
+        <?= form_open(site_url('ajax/saveHeardAboutUs'), 'id="heard-system-message"'); ?>
+        <?= form_dropdown('heard_id', prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' )); ?>
+        <?= form_input(array('name' => 'custom_response', 'id' => 'custom_response', 'class' => 'hidden')); ?>
+        <?= form_submit('submit', 'Submit'); ?>
+        <?= form_close(); ?>
+      </div>
+      </div>
+    <? endif ?>
+
     <? /****************** Widget *****************/ ?>
     <? if ( count($cl_contests) > 0 or count($cl_jobs) > 0 or $this->auth_user->hasRole('client') ): ?>
 

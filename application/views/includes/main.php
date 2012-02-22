@@ -126,10 +126,7 @@
             case 4 : $notification_message_class = 'error'; break;
           }
 
-          if(is_array($notification_message_msg))
-            echo '<div id="'.$notification_message_msg['id'].'" class="hidden system_user_message" type="notification-class-'.$notification_message_class.'">'.$notification_message_msg['message'].'</div>';
-          else
-            echo '<div class="hidden" type="notification-class-'.$notification_message_class.'">'.$notification_message_msg.'</div>';
+          echo "<div class=\"hidden\" type=\"notification-class-$notification_message_class\">$notification_message_msg</div>";
         }
 
         echo "</div>";
