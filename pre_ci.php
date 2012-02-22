@@ -386,7 +386,7 @@
    *
    * Mode 0 works like 'null' except that it does not set $EXTRA_ROUTES.
    *
-   * Handle modes: 301, 302, 307, 403, 404
+   * Handle modes: 301, 302, 303, 307, 403, 404
    *
    * In http mode, if key is not null, it is a regex.  If the key
    * doesn't match, return false.
