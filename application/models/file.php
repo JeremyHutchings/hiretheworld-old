@@ -765,7 +765,7 @@ class File extends BaseModel
   public function renameToS3($target, $authenticated = true)
   {
     $target = trim($target);
-    if ($this->hashed_name == $target)
+    if (empty($target) || ($this->hashed_name == $target))
     {
       return false;
     }
@@ -774,7 +774,10 @@ class File extends BaseModel
     {
       $original_name = $this->hashed_name;
 
-      $this->putObjCopy($target, $original_name, $authenticated);
+      if ($this->putObjCopy($target, $original_name, $authenticated) === false)
+      {
+        return false;
+      }
 
       $this->hashed_name = $target;
       $this->save();
