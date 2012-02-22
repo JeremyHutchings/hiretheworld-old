@@ -15,6 +15,8 @@
     {
       case 301 :
       case 302 :
+      case 303 :
+      case 307 :
         break;
       default :
         return null;
@@ -26,8 +28,9 @@
       $container = $matches[3];
       $resource = $matches[4];
 
-      // rewrite mode to 302
-      $mode = 302;
+      // rewrite mode to 307 (which will be re-written to 302 for
+      // HTTP/1.0 clients
+      $mode = 307;
 
       // hard-coded path to s3_auth_helper.php
       require_once(BASEPATH . '../application/helpers/s3_auth_helper.php');
@@ -51,6 +54,8 @@
     {
       case 301 :
       case 302 :
+      case 303 :
+      case 307 :
         break;
       default :
         return null;

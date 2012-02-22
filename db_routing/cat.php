@@ -13,6 +13,8 @@
     {
       case 301 :
       case 302 :
+      case 303 :
+      case 307 :
         break;
       default :
         return null;
@@ -41,7 +43,9 @@
 
       }
 
-      $mode = 302;
+      // rewrite mode to 307 (which will be re-written to 302 for
+      // HTTP/1.0 clients
+      $mode = 307;
       return 'contractors/browse-by-category';
     }
 

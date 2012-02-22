@@ -386,7 +386,7 @@
    *
    * Mode 0 works like 'null' except that it does not set $EXTRA_ROUTES.
    *
-   * Handle modes: 301, 302, 403, 404
+   * Handle modes: 301, 302, 307, 403, 404
    *
    * In http mode, if key is not null, it is a regex.  If the key
    * doesn't match, return false.
@@ -424,6 +424,7 @@
     else
     {
       // http status code mode
+      $protocol = (isset($_SERVER['SERVER_PROTOCOL'])) ? $_SERVER['SERVER_PROTOCOL'] : 'HTTP/1.0';
 
       // support target modules
       $target = pre_ci_run_db_routing_helper_modules($row->mode, $key, $target, $request_uri);
@@ -436,7 +437,22 @@
       {
         case 301 :
         case 302 :
+        case 303 :
+        case 307 :
         {
+          // rewrite (303, 307) to 302 if HTTP/1.0
+          if ($protocol == 'HTTP/1.0')
+          {
+            switch($row->mode)
+            {
+              case 303 :
+              case 307 :
+                $row->mode = 302;
+                break;
+            }
+
+          }
+
           // check to see if $target has a '?'
           $joiner = (strpos($target, '?') !== false) ? '?' : '&';
 
@@ -461,7 +477,7 @@
         case 403 :
         {
           pre_ci_run_db_routing_helper_update_stats($link, $row->id);
-          header('HTTP/1.1 403 Forbidden');
+          header("$protocol 403 Forbidden");
           exit;
         }; break;
         case 404 :
@@ -476,6 +492,12 @@
           // handle error in the main app subsystem (0)
           return 0;
         }; break;
+        case 410 :
+        {
+          pre_ci_run_db_routing_helper_update_stats($link, $row->id);
+          header("$protocol 410 Gone");
+          exit;
+        }
 
       }
 

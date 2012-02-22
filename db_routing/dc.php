@@ -13,6 +13,8 @@
     {
       case 301 :
       case 302 :
+      case 303 :
+      case 307 :
         break;
       default :
         return null;
@@ -41,6 +43,8 @@
 
       }
 
+      // rewrite mode to 307 (which will be re-written to 302 for
+      // HTTP/1.0 clients
       $mode = 302;
       return 'browse/Design-Contests~(DESIGN)';
     }
@@ -58,6 +62,8 @@
     {
       case 301 :
       case 302 :
+      case 303 :
+      case 307 :
         break;
       default :
         return null;
@@ -88,6 +94,8 @@
 
       }
 
+      // rewrite mode to 307 (which will be re-written to 302 for
+      // HTTP/1.0 clients
       $mode = 302;
       return 'browse/Design-Contests~(DESIGN)';
     }
