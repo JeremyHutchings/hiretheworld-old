@@ -157,6 +157,7 @@ class Api extends CI_Controller
     if( $ret->success )
     {
       $list = $this->$className->apiGet($this->api_user);
+      $ret->data_class = $className;
       $ret->data = $list;
     }
 
@@ -178,9 +179,12 @@ class Api extends CI_Controller
       $id = $this->input->post('id');
       $res = $this->$className->apiRead($this->api_user, $id);
       if( $res )
-        $ret->data = array();
+        $ret->success = false;
       else
+      {
         $ret->data = $this->$className;
+        $ret->data_class = $className;
+      }
     }
 
     return $ret;
@@ -209,6 +213,7 @@ class Api extends CI_Controller
         );
       }
 
+      $ret->data_class = $className;
       $ret->data = $list;
     }
 
@@ -230,9 +235,12 @@ class Api extends CI_Controller
       $id = $this->input->post('id');
       $res = $this->$className->apiRead($this->api_user, $id);
       if( $res and method_exists($this->$className, 'name') )
+      {
         $ret->data = $this->$className->name();
+        $ret->data_class = $className;
+      }
       else
-        $ret->data = 'Unknown';
+        $ret->success = false;
     }
 
     return $ret;

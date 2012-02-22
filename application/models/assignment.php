@@ -48,7 +48,7 @@ class Assignment extends BaseProject
     parent::__construct();
     $this->_table = 'fr_assignments';
 
-    $this->_project_type = 101; // arbitary number
+    $this->_project_type = 101; // arbitrary number
     $this->_project_field_status = '';
     $this->_project_field_deleted = '';
     $this->_project_field_name = '';
@@ -590,6 +590,7 @@ class Assignment extends BaseProject
   {
     return $this->job()->feedback($user_id, $source_id);
   }
+
   /**
    * returns the number of hours worked for a particular assignment
    *
