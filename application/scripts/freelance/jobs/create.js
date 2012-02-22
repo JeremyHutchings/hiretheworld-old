@@ -10,7 +10,6 @@ function updateView( data ) {
     $('#file_input_container').html( $('#file_input_container').html());
   });
   if( data.job ) {
-    $('input[name="id"]').val( data.job.id );
     $('.total').html('Total: ' + data.job.total);
     $('.tax').html('Tax: ' + data.job.tax + '<br />');
   }

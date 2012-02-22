@@ -374,12 +374,11 @@ class Entries extends CI_Controller {
       $this->project->read( $this->entry->project_id );
       if( !$this->project->status('Wrap Up') )
       {
-        $this->project->status = project::$_STATUS['Wrap Up'];
-        $this->project->save();
+        $this->project->changeStatus(project::$_STATUS['Wrap Up']);
       }
       $this->entry->setWinner($this->input->post('prize_rank'));
       $this->project->updateEntriesRanks();
-      
+
       $budgetType = $this->project->budgetType();
       $data['project'] = $this->project;
       $data['minimum_prize'] = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
@@ -415,6 +414,7 @@ class Entries extends CI_Controller {
   {
     $this->entry->read( $this->input->post('id') );
     $this->entry->registerVote( $this->input->post('name') );
+    $this->session->set_userdata('voted_for_' . $this->input->post('id'), '1');
   }
 
   public function delete($id)
