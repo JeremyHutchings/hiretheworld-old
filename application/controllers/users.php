@@ -2063,67 +2063,13 @@ public function invoice($id)
         {
           $this->load->model('notification', 'notification', true);
           $this->notification->withdrawRequested($this->withdrawal);
-          $this->session->set_usermsg(2, 'Your withdrawal request has been successfully submitted.');
-          redirect('financials');
+          $this->session->set_usermsg(2, 'Your withdrawal request has been successfully submitted.');  
         }
         else
         {
-          // @TODO :: Copy
-          $this->session->set_usermsg(4, 'Oops! Error withdrawing.');
-          redirect('financials');
+          $this->session->set_usermsg(4, 'Sorry, your withdrawal request was not successful. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');            
         }
-      }
-      else
-      {
-        $this->session->set_usermsg(4, 'Sorry, you cannot request a withdrawal amount that is more than your balance.');
-        redirect('financials');
-      }
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in before requesting a withdrawal.');
-      redirect('users/login');
-    }
-  }
-
-  public function old_withdrawMoney()
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      if( $this->auth_user->withdrawable() >= $this->input->post('amount') )
-      {
-        $this->load->model('withdrawal', 'withdrawal', true);
-        $this->load->model('payment', 'payment', true);
-
-        $this->withdrawal->populate($this->input);
-        $this->withdrawal->amount = $this->withdrawal->amount - $this->withdrawal->method()->fee();
-        $this->withdrawal->user_id = $this->auth_user->id;
-        $this->withdrawal->date = date('Y-m-d H:i:s');
-        $this->withdrawal->status = withdrawal::$_STATUS['Requested'];
-        $this->withdrawal->save();
-
-        $this->payment->populate($this->input);
-        $this->payment->date = $this->withdrawal->date;
-        $this->payment->source_id = $this->withdrawal->id;
-        $this->payment->type = payment::$_TYPES['withdrawal'];
-        $this->payment->site = payment::$_SITES['hiretheworld'];
-        $this->payment->in_ledger = 1;
-        $this->payment->save();
-
-        // create invoice record for withdrawal
-        $this->load->model_only('Ledger');
-        $invoice = $this->load->model_temp('Invoice', true);
-
-        $invoice->withdrawal($this->withdrawal->user_id, $this->withdrawal->amount, $this->withdrawal->method()->fee(), $this->withdrawal->id);
-        $invoice->save();
-
-        // create ledger records for withdrawal
-        Ledger::withdrawUser($this->withdrawal->amount + $this->withdrawal->method()->fee(), $this->withdrawal->method_id, null, null, $invoice->id);
-
-        $this->load->model('notification', 'notification', true);
-        $this->notification->withdrawRequested($this->withdrawal);
-        $this->session->set_usermsg(2, 'Your withdrawal request has been successfully submitted.');
-        redirect('financials');
+		    redirect('financials');
       }
       else
       {

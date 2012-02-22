@@ -1142,49 +1142,6 @@ class Notification extends BaseModel
     $this->event('12', 'hiretheworld', $data);
   }
 
-  public function creditSent($payment)
-  {
-    if( $payment->is('assignment') or $payment->is('freelance final payment') )
-      $data['user'] = $payment->source()->client();
-    else
-      $data['user'] = $payment->source()->provider();
-    $data['payment'] = $payment;
-    $data['source_id'] = $payment->id;
-    if( $payment->is('refund') )
-    {
-      $payment->logClassMessage(Payment::$_LOG_TYPES['credit_refund_sent'], json_encode( array('user_id' => $data['user']->id, 'amount' => money( $payment->amount($payment->source()->provider())) )));
-      $data['body'] = 'You refunded '.money( $payment->amount($payment->source()->provider()) ).' to '.$payment->source()->client()->displayName();
-    }
-    else
-    {
-      $payment->logClassMessage(Payment::$_LOG_TYPES['credit_transfer_sent'], json_encode( array('user_id' => $data['user']->id, 'amount' => money( $payment->amount($payment->source()->client())) )));
-      $data['body'] = 'You sent a credit of '.money( $payment->amount($payment->source()->client()) ).' to '.$payment->source()->provider()->displayName();
-    }
-    $data['subject'] = 'Credit Transfer Sent';
-    $this->event('7', 'hiretheworld', $data);
-  }
-
-  public function creditReceived($payment)
-  {
-    if( $payment->is('assignment') or $payment->is('freelance final payment') )
-      $data['user'] = $payment->source()->provider();
-    else
-      $data['user'] = $payment->source()->client();
-    $data['payment'] = $payment;
-    $data['source_id'] = $payment->id;
-    if( $payment->is('refund') )
-    {
-      $payment->logClassMessage(Payment::$_LOG_TYPES['credit_refund_received'], json_encode( array('user_id' => $data['user']->id, 'amount' => money( $payment->amount($payment->source()->client())) )));
-      $data['body'] = $payment->source()->provider()->displayName().' refunded '.money( $payment->amount($payment->source()->client()) ).' to you';
-    }
-    else
-    {
-      $payment->logClassMessage(Payment::$_LOG_TYPES['credit_transfer_received'], json_encode( array('user_id' => $data['user']->id, 'amount' => money( $payment->amount($payment->source()->provider())) )));
-      $data['body'] = 'You received a credit of '.money( $payment->amount($payment->source()->provider()) ).' from '.$payment->source()->client()->displayName();
-    }
-    $data['subject'] = 'Credit Transfer Received';
-    $this->event('8', 'hiretheworld', $data);
-  }
 
   public function jobInvitation($job, $application)
   {

@@ -1875,7 +1875,7 @@ class Ledger extends BaseModel
     $type = (is_null($type)) ? self::$_TYPE['default'] : $type;
     if ($type != self::$_TYPE['default'])
     {
-      $last_transaction_ids = self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, $type, null, $currency);
+      $last_transaction_ids = self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, $type, null, $currency, $note, $invoice_id, $parent_id);
       if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
         return false;

@@ -26,6 +26,11 @@
       <th class="span-3">Debit</th>
     </tr>
     <? $invoice_ids = array(); ?>
+    <? 
+       $total_credits = 0;
+       $total_debits = 0;
+    ?>
+
     <? foreach( $financials as $financial ): $financial = $financialObject->load($financial); ?>
       <?
         // Skip escrow fund or escrow request invoices
@@ -48,12 +53,14 @@
         if( $financial->secondary_user_id == $this->auth_user->id )
         {
           $credit = $financial->amt_freelancer;
+          $total_credits += $credit;
           $debit = '-';
           $debit_class = 'align-center';
         }
         else if( $financial->user_id == $this->auth_user->id  )
         {
           $debit = $financial->amt_total;
+          $total_debits += $debit;
           $credit = '-';
           $credit_class = 'align-center';
         }
@@ -118,7 +125,7 @@
   <div class="span-18 last">
     <div class="span-8 prepend-10 last text-right">
       <h4 class="alt">Statement Period <?= format($start_date,'M j, Y') ?> to <?= format($end_date,'M j, Y') ?></h4>
-      <? $summary = ledger::summary($this->auth_user->id, null, ledger::$_TYPE['default'], array(ledger::$_STATUS['completed'], ledger::$_STATUS['external']) , null, false, $invoice_ids, false, null); ?>
+      <? $summary = ledger::summary($this->auth_user->id, false, ledger::$_TYPE['default'], array(ledger::$_STATUS['completed'], ledger::$_STATUS['external']) , null, false, $invoice_ids, false, null); ?>
       <? $prev_summary = ledger::summaryByDate($this->auth_user->id, $this->auth_user->registration_date, $start_date); ?>
       <table class="statement">
         <tr>
@@ -127,11 +134,11 @@
         </tr>
         <tr>
           <th>Credits</th>
-          <td>+ <?= money($summary->credit) ?></td>
+          <td>+ <?= money($total_credits) ?></td>
         </tr>
         <tr>
           <th>Debits</th>
-          <td>- <?= money($summary->debit) ?></td>
+          <td>- <?= money($total_debits) ?></td>
         </tr>
         <tr>
           <th>Balance</th>
