@@ -686,7 +686,7 @@ class BaseModel extends CI_Model
    *
    * @return array (ci db results from SystemLog)
    */
-  public function logMessageList($messageType, $lastProcessed = null)
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
   {
     $objType = SystemLog::getObjectType(get_class($this));
     return SystemLog::getMatchingObjectMessages($objType, $messageType, $lastProcessed);
