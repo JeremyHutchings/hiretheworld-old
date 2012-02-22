@@ -225,7 +225,7 @@
               <div class="prepend-top">
                 <strong>Additional URLs:</strong>
                 <br />
-                <?= auto_link( nl2br($pitch->_html->additional_info) ); ?>
+                <?= auto_link( nl2br($pitch->_html->additional_info,'url',true) ); ?>
               </div>
             <? endif ?>
           </div>
