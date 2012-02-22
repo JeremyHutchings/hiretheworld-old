@@ -16,31 +16,6 @@ class Scripts extends CI_Controller {
     // ini_set('memory_limit', '64M');
   }
 
-  /**
-   * Adds all missing new notification columns for all the users
-   */
-  public function updateNotifications()
-  {
-    $users = $this->db->get('users')->result();
-    $all_settings = array(1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38);
-    foreach($users as $user)
-    {
-      $this->db->select('event_id');
-      $this->db->where('user_id = '.$user->id);
-      $users_settings = $this->db->get('users_settings')->result();
-      $settings = array();
-      foreach($users_settings as $setting)
-      {
-        $settings[] = $setting->event_id;
-      }
-      $settings = array_diff($all_settings, $settings);
-      foreach($settings as $setting)
-      {
-        $this->db->insert('users_settings', array( 'user_id'=>$user->id, 'event_id'=>$setting, 'wants_email'=>'1', 'wants_sharing'=>'0' ));
-      }
-    }
-  }
-
   function createEntryThumb($entryId)
   {
     $this->load->model('entry');
@@ -311,77 +286,6 @@ class Scripts extends CI_Controller {
     echo 'processed '.$i.' users';
   }
 
-
-  function migrateAvatars()
-  {
-    echo 'Migrating Avatars';
-    $this->load->model('htw_user','user',true);
-    $users = $this->db->query("select * from users where avatar_type = 2 and not exists (select * from files where files.source_id = users.id and files.type=14)")->result();
-
-    if( count($users) == 0 )
-    {
-      echo '...Nothing to do!';
-      exit();
-    }
-
-    $data = array();
-    foreach ($users as $user)
-    {
-      $id = $user->id;
-      $name = $id.'.png';
-
-      $data[] = array
-      (
-        'name' => $name,
-        'hashed_name' => $name,
-        'type' => 14,
-        'date' => date('Y-m-d H:i:s'),
-        'source_id' => $id,
-        'owner_id' => $id,
-        'status' => 1,
-        'mime_type' => 'image/png'
-      );
-    }
-    $this->db->insert_batch('files', $data);
-    echo '...Done!';
-    exit();
-  }
-
-  function migrateEntries()
-  {
-    ini_set('memory_limit', '2G');
-    echo 'Migrating Entries';
-    $this->load->model('entry');
-    $entries = $this->db->query("select * from dt_entries where not exists (select * from files where files.source_id = dt_entries.id and files.type=13)")->result();
-
-    if( count($entries) == 0 )
-    {
-      echo '...Nothing to do!';
-      exit();
-    }
-
-    $data = array();
-    foreach( $entries as $entry )
-    {
-      $id = $entry->id;
-      $name = $id.'.png';
-
-      $data[] = array
-      (
-        'name' => $name,
-        'hashed_name' => $name,
-        'type' => 13,
-        'date' => date('Y-m-d H:i:s'),
-        'source_id' => $id,
-        'owner_id' => $entry->designer_id,
-        'status' => 1,
-        'mime_type' => 'image/png'
-      );
-    }
-    $this->db->insert_batch('files', $data);
-    echo '...Done!';
-    exit();
-  }
 
   function renameCommentFiles()
   {
