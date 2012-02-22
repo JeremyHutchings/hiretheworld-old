@@ -318,7 +318,7 @@ class Scripts extends CI_Controller {
     $this->load->model('htw_user','user',true);
     $users = $this->db->query("select * from users where avatar_type = 2 and not exists (select * from files where files.source_id = users.id and files.type=14)")->result();
 
-    if( count($users) == 0 ) 
+    if( count($users) == 0 )
     {
       echo '...Nothing to do!';
       exit();
@@ -354,7 +354,7 @@ class Scripts extends CI_Controller {
     $this->load->model('entry');
     $entries = $this->db->query("select * from dt_entries where not exists (select * from files where files.source_id = dt_entries.id and files.type=13)")->result();
 
-    if( count($entries) == 0 ) 
+    if( count($entries) == 0 )
     {
       echo '...Nothing to do!';
       exit();
@@ -382,4 +382,29 @@ class Scripts extends CI_Controller {
     echo '...Done!';
     exit();
   }
+
+  function renameCommentFiles()
+  {
+    $this->load->model('file');
+
+    $results = $this->db->from('files')->where('type', 9)->get()->result();
+    foreach ($results as $result)
+    {
+      // only need to process files that don't already have a '/'
+      // because those have not been renamed yet.
+      $this->file->load($result);
+      if (strpos($this->file->hashed_name, '/') === false)
+      {
+        // modify hashed name to be used for s3
+        $hash = $this->file->hashed_name;
+        $hash = preg_replace('/(\.\w+)$/', '', $hash);
+
+        $hashed_name = $hash . '/' . $this->file->name;
+        $this->file->renameToS3($hashed_name);
+      }
+
+    }
+
+  }
+
 }
