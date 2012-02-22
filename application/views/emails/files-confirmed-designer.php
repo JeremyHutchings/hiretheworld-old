@@ -1,4 +1,5 @@
-<h3>Final Files Confirmed <? if( $projectWinner->requiresRating() ): ?>- One Last Step Before You Get Paid<? endif ?></h3>
+<h3>Final Files Confirmed</h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   This is an email receipt to notify you that your files uploaded for "<?= $project->_html->name ?>" have been approved by <?= $project->owner()->_html->displayName() ?>.
@@ -9,7 +10,7 @@
   </p>
 <? else: ?>
   <p>
-    The prize has been transferred to your <a href="<?= HTW.'financials/' ?>">financial account</a>.
+    The prize has been transferred to your <a href="<?= HTW.'financials/' ?>">HiretheWorld account</a>.
   </p>
 <? endif ?>
 <p>

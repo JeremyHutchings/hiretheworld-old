@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the htw_user model
  *
@@ -153,7 +153,7 @@ class HTW_User extends BaseModel
   public static function getValidUsers($usernames)
   {
     $ci = &get_instance();
-    return (empty($usernames)) ? array() : $ci->db->where_in('user_name',$usernames)->order_by('LENGTH(user_name) DESC')->get('users')->result();
+    return (empty($usernames)) ? array() : $ci->db->where_in('user_name', $usernames)->order_by('LENGTH(user_name) DESC')->get('users')->result();
   }
 
   /**
@@ -231,7 +231,7 @@ class HTW_User extends BaseModel
     {
       $keyword = $conditions['skill'];
       if( !empty($keyword) )
-        $conditions['skill_search'] = array('sql' => "(exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and concat(ss.name, ' ', us.description) like '%$keyword%'))");
+        $conditions['skill_search'] = array('sql' => "(exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and ss.name like '%$keyword%'))");
       unset($conditions['skill']);
     }
 
@@ -241,7 +241,7 @@ class HTW_User extends BaseModel
     {
       $keyword = $conditions['skill'];
       if( !empty($keyword) )
-        $conditions['search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%' or exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and concat(ss.name, ' ', us.description) like '%$keyword%'))");
+        $conditions['search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%' or exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id ss.name like '%$keyword%'))");
       unset($conditions['search']);
     }
 
@@ -540,7 +540,9 @@ class HTW_User extends BaseModel
    *
    * @param mixed $params : Can be string or array
    *
-   * @return boolean
+   * Returns payment method object on success or false on failure.
+   *
+   * @return mixed object|boolean
    */
   public function addPaymentMethod($params, $amount = null)
   {
@@ -1142,6 +1144,10 @@ class HTW_User extends BaseModel
    */
   public function debits($start_date, $end_date, $funded = null, $include_withdrawal = true)
   {
+    // pre-process the date so that it's something we expect
+    $start_date = date('Y-m-d', strtotime($start_date));
+    $end_date = date('Y-m-d', strtotime($end_date));
+
     $start_date .= ' 00:00:00';
     $end_date .= ' 23:59:59';
     $index = '_debits_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
@@ -1429,7 +1435,7 @@ class HTW_User extends BaseModel
       }
       else
         $this->db->select('users.*, users_badges.badge_id');
-      
+
       $this->$index = $this->db
         ->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
         ->join('subcategories', 'subcategories.id=users_subcategories.subcategory_id', 'left')
@@ -1466,7 +1472,7 @@ class HTW_User extends BaseModel
     {
       if( !isNull($condition) )
         $this->db->where($condition, '', false);
-      
+
       $this->$index =
         $this->db
         ->select('count(distinct users.id) as num')
@@ -1796,14 +1802,31 @@ class HTW_User extends BaseModel
   public function avatar($size = 120, $avatar_type = null)
   {
     $CI = &get_instance();
-    $pic = 'https://s3.amazonaws.com/'.$CI->config->item('container_bucket').'/avatars/'.$this->id.'.png?'.time();
-
     if( is_null($avatar_type) ) $avatar_type = $this->avatar_type;
 
     if( $avatar_type == self::$_AVATAR_TYPES['Hiretheworld'] )
-      return $pic;
+      return $this->avatarFile()->thumb();
     else
       return 'https://secure.gravatar.com/avatar/'.md5( strtolower($this->email_address) ).'?s='.$size.'&d=mm';
+  }
+
+  /**
+   * Returns the file object if the user has uploaded an avatar
+   *
+   * @access public
+   * @return file if the user has uploaded an avatar to our site
+   */
+  public function avatarFile()
+  {
+    $index = '_file_avatar_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) or !$this->_custom_vars[$index]->exists() or ($this->_custom_vars[$index]->deleted == 1) )
+    {
+      $ci = & get_instance();
+      $file = $ci->load->model_temp('file', true);
+      $file->read( array('source_id' => $this->id, 'type' => $file->type('avatar')->id, 'deleted'=>0) );
+      $this->_custom_vars[$index] = $file;
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -2599,65 +2622,6 @@ class HTW_User extends BaseModel
     }
   }
 
-  /**
-   * Creates an avatar for the user using the file with the filename $original.
-   *
-   * @param string $original : The filename of the image
-   */
-  public function createAvatar($original)
-  {
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    $CI->load->library('image_lib');
-    $CI->load->helper('file');
-
-    // Upload original
-    $contents = file_get_contents($original);
-    $fileType = get_mime_by_info($original);
-    if( !$CI->s3->putObject($this->id.'.png', $contents, 'avatars/originals', 'public-read', $fileType, null, true) )
-    {
-      unlink($original);
-      return false;
-    }
-
-    // Resize
-    $folder_path = pathinfo($original);
-    $avatar = $folder_path['dirname'].'/'.$folder_path['filename'].'_avatar.'.$folder_path['extension'];
-
-    $config['image_library'] = 'gd2';
-    $config['quality'] = 85;
-    $config['source_image'] = $original;
-    $config['maintain_ratio'] = true;
-    $config['width'] = 120;
-    $config['height'] = 120;
-
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    $CI->image_lib->resize();
-    $CI->image_lib->convert('png');
-
-    unset($config);
-    $config['quality'] = 100;
-    $config['source_image'] = './application/files/avatar.png';
-    $config['wm_overlay_path'] = $original;
-    $config['wm_opacity'] = 100;
-    $config['wm_vrt_alignment'] = 'middle';
-    $config['wm_hor_alignment'] = 'center';
-    $config['new_image'] = $avatar;
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    if ( $CI->image_lib->image_overlay() )
-      unlink($original);
-
-    $contents = file_get_contents($avatar);
-    $fileType = get_mime_by_info($avatar);
-    if( $CI->s3->putObject($this->id.'.png', $contents, 'avatars', 'public-read', $fileType, null, true) )
-    {
-      unlink($avatar);
-    }
-    $this->updateProfileCompleteness();
-  }
-
   public function isActive()
   {
     $index = '_is_active_'.$this->id;
@@ -3270,6 +3234,35 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Checks to see if the user is subscribed to a specific 
+   * subscription type of a specific object
+   * 
+   * @param  string  $objectType
+   * @param  int  $objectKey
+   * @param  int  $messageType
+   * 
+   * @return boolean
+   */
+  public function hasSubscription($objectType, $objectKey, $messageType)
+  {
+    $index = '_user_has_subscribed_' . $objectKey . '_' . $messageType;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = & get_instance();
+      $subscription = $ci->load->model_temp('subscription', true);
+      $systemLog = $ci->load->model_temp('systemlog', true);
+      $conditions['user_id'] = $this->id;
+      $conditions['object_key'] = $objectKey;
+      $conditions['object_type'] = SystemLog::getObjectType( $objectType );
+      $conditions['message_type'] = $messageType;
+      
+      $subscription->read( $conditions );
+      $this->_custom_vars[$index] = $subscription->exists();
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
   * GenerateUsername
   * This function generates a username
   * based on other information of this
@@ -3321,6 +3314,7 @@ class HTW_User extends BaseModel
     $sq->read( array('user_id'=>$this->id, 'deleted'=>0) );
     return $sq;
   }
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/

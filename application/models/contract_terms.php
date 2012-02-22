@@ -306,7 +306,7 @@ class contract_terms extends BaseModel
     }
     if( !$this->_ov->is_natural_not_required( $this->upfront_payment) )
     {
-      $this->session->set_validationmsg('Invalid upfront payment');
+      $this->session->set_validationmsg('Invalid escrow payment');
       $valid = false;
     }
     if( !$this->_ov->is_natural_no_zero_not_required( $this->delivery) )

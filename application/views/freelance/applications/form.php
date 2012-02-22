@@ -1,24 +1,112 @@
+<?
+  $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? (is_null($job->unit_name) ? 'unit' : $job->unit_name) : '');
+  $initial_bid = ($application->terms()->bid) ? $application->terms()->bid : $job->budget;
+  $upfront_payment = ($application->terms()->upfront_payment) ? $application->terms()->upfront_payment : 0;
+
+  $upfront_percent = ($upfront_payment / $initial_bid);
+  $upfront_percent = ($upfront_percent < 0.1) ? 0.1 : $upfront_percent;
+  $upfront_payment = $initial_bid * $upfront_percent;
+  if ($upfront_payment < 10)
+  {
+    $upfront_payment = 10;
+    $upfront_percent = ($upfront_payment / $initial_bid);
+  }
+?>
 <div id="content" class="container">
   <? $this->applying = true ?>
   <? $this->load->view('freelance/jobs/header'); ?>
 
-  <div class="span-22 append-bottom header-xlg">
-    Your Application to <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>"><?= $job->_html->title?></a>:
+<ul id="tabs" class="buttons append-bottom dark-grey light-grey expander">
+    <li class="first last" id="brief-button">
+      <a href="#">View Job Posting</a>
+    </li>
+</ul>
+
+<div class="span-24 frame light-grey clear hidden expander-content">
+  <div id="brief" class="span-24 last">
+    <? // LEFT SECTION ?>
+    <div id="facts" class="span-6 frame grey last">
+      <? if( $job->startDate() != '' ): ?>
+        <h3>Start Date</h3>
+        <p><?= $job->startDate() ?></p>
+        <hr/>
+      <? endif ?>
+      <? if( $job->duration() != '' ): ?>
+        <h3>Job Duration</h3>
+        <p><?= $job->duration() ?></p>
+        <hr/>
+      <? endif ?>
+      <? if( $job->workload() != '' ): ?>
+        <h3>Workload</h3>
+        <p><?= $job->workload() ?></p>
+        <hr/>
+      <? endif ?>
+      <? if( count( $job->files() ) ): ?>
+        <h3>Files</h3>
+        <ol>
+          <? foreach( $job->files() as $file ): $file = $fileObj->load( $file ) ?>
+              <li><a href="<?= $file->link() ?>" title="Download <?= $file->name ?>"><?= $file->_html->name ?></a></li>
+          <? endforeach ?>
+        </ol>
+        <hr/>
+      <? endif ?>
+
+      <h3>Employer Facts</h3>
+      <div class="span-6 last prepend-top">
+        <? $country = $job->owner()->address()->country(); ?>
+        <div class="span-2">Location:</div>
+        <div class="span-4 header-sm last">
+          <img src="<?= site_url('application/images/flags/'.$country->_uri->flag()) ?>" alt="" title="<?= $country->_html->name ?>" />
+          <?= $country->_html->name ?>
+        </div>
+        <div class="span-2">Feedback:</div>
+        <div class="span-4 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
+        <div class = "span-6">
+          <div class="span-2">Spent:</div>
+          <div class="span-4 last"><strong>&nbsp;<?= money($job->owner()->totalSpent()) ?></strong></div>
+        </div>
+        <div class="span-2">Projects:</div>
+        <div class="span-4 last"><strong>&nbsp;<?= $job->owner()->childModel('fr_user')->numberOfJobs('active', true) + $job->owner()->childModel('dt_user')->numberOfContests() ?></strong></div>
+        <div class="span-6 last">
+          <strong>
+          <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
+            <span class="green">Verified payment method</span>
+          <? elseif( $job->owner()->primaryPaymentMethod()->is('inProgress') ): ?>
+            <span class="blue">Payment method verification in progress</span>
+          <? else: ?>
+            <span class="red">No payment method</span>
+          <? endif ?>
+          </strong>
+        </div>
+        <div class="span-6 last prepend-top">
+          <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>" title="View Full Profile">View Full Profile</a>
+        </div>
+      </div>
+    </div>
+
+    <? // RIGHT SECTION ?>
+    <div class="span-17 last prepend-quarter">
+      <h3>Job Description</h3>
+      <p><?= nl2br($job->_html->description) ?></p>
+      <h3>Deliverables</h3>
+      <p><?= nl2br($job->_html->deliverables) ?></p>
+      <h3>Skills Required</h3>
+      <p><?= commaDelimit( $job->skills(),'name' ) ?></p>
+    </div>
   </div>
-  <div class="span-6 align-right header-xlg">Job Posting:</div>
-  <div class="span-11 last">
-    <?= nl2br(excerpt($job->_html->description, 300)) ?>
-    <? if(strlen($job->_html->description) > 300): ?>
-      ...<a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">more</a>
-    <? endif ?>
+</div>
+
+<div id="form">
+
+  <div id="application" class="span-22 header-xlg">
+    <h3>Your Application:</h3>
   </div>
 
   <form id="application" name="application" action="<?= site_url('freelance/applications/save/') ?>" method="post" enctype="multipart/form-data">
-    <? $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? (is_null($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
-
     <?= form_hidden('draft', 0) ?>
     <?= form_hidden('job_id', $job->id) ?>
     <?= form_hidden('application_id', $application->id) ?>
+    <?= form_hidden('initial_bid', $initial_bid) ?>
     <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>
     <?= form_hidden('contact-complete', (int)$this->auth_user->hasCompleted('contact')) ?>
     <?= form_hidden('job-payment-tail', (!$job->isFixed() ? ' / '.$increment : '')) ?>
@@ -28,7 +116,7 @@
         <?= form_label('Your Bid:', 'bid') ?>
       </div>
       <div class="span-7 last">
-        <div class="dollar-sign">$</div><?= form_input('bid', format_number(($application->terms()->bid) ? $application->terms()->bid : $job->budget, 2), 'class="span-3 required currency"') ?><?= !$job->isFixed() ? '<span style="position: relative; top: 5px; left: -7px;"> per '.$increment.'</span>' : '' ?><span style = "color: red;"> *</span>
+        <div class="dollar-sign">$</div><?= form_input('bid', format_number($initial_bid, 2), 'class="span-3 required currency"') ?><?= !$job->isFixed() ? '<span style="position: relative; top: 5px; left: -7px;"> per '.$increment.'</span>' : '' ?><span style = "color: red;"> *</span>
         <a href="#" id="bid-help" class="zenhelp" title='Payment for jobs is open to negotiation. Feel free to bid an amount that makes sense for you.'></a>
       </div>
     </div>
@@ -47,21 +135,23 @@
     <? if( $job->isFixed() ): ?>
       <div class="span-24 last prepend-top append-bottom">
         <div class="span-6 align-right header-xlg">
-          <?= form_label('Upfront Payment:', 'upfront_percent') ?><br/>
-          <span class="header-lg">(optional)</span>
+          <?= form_label('Initial Escrow Deposit:', 'upfront_percent') ?><br/>
         </div>
         <div class="span-12 last" >
-          <?= form_input('upfront_percent', $application->terms()->upfrontPaymentPercent(), 'class="span-2 digits"') ?>
+          <?= form_input('upfront_percent', round($upfront_percent * 100), 'class="span-2 digits flipIt"') ?>
           <span class="span-1 header-xlg">%</span>
           <span class="span-1 header-xlg">or</span>
           <span class="dollar-sign">$</span>
-		  <?= form_input('upfront_payment', $application->terms()->upfront_payment, 'class="span-3 currency"') ?>
-          <br />
-          <span class="span-6 last hint">
-            You can limit your risk by requiring an upfront payment. <a href="http://hiretheworld.zendesk.com/entries/20106157-what-is-an-upfront-payment" target="_blank" class="noDecor">What is an upfront payment?</a>
+          <?= form_input('upfront_payment', format_number($upfront_payment, 2), 'class="span-3 currency"') ?><span style = "color: red;"> *</span>
+          <a href="#" id="deposit-help" class="zenhelp" title="Note: The deposit includes the 10% HTW fee. (A $10 deposit will make $9 available to you.)"></a>
+          <span class="span-11 last hint">
+            To help protect our community, all applications require a 10% (minimum $10) initial escrow deposit, though we recommend asking for up to 50% in escrow. <a href="http://hiretheworld.zendesk.com/entries/20891853-what-is-an-upfront-escrow-deposit" target="_blank" class="noDecor">What is an initial escrow deposit?</a>
           </span>
         </div>
       </div>
+    <? else: ?>
+      <?= form_hidden('upfront_percent', 0) ?>
+      <?= form_hidden('upfront_payment', 0) ?>
     <? endif ?>
     <div class="span-24 last prepend-top append-bottom">
       <div class="span-6 align-right header-xlg">
@@ -72,7 +162,6 @@
         <a href="#" id="delivery-help" class="zenhelp" title='Consider the scope of this project as well as your commitments to other projects when selecting your estimated delivery timeline.'></a>
       </div>
     </div>
-
 
     <div class="span-24 last prepend-top">
       <div class="span-6 align-right header-xlg ">
@@ -124,10 +213,11 @@
     <? else: ?>
     <div class="prepend-8 span-9 align-left prepend-top append-bottom">
     <? endif ?>
-    <? if( $this->auth_user->loggedIn() ): ?>
-      <a href="#" class="action save silver" id="save-for-later">Save for later</a>
-    <? endif ?>
-      <a href="#" class="btn-submit action right confirm" id="submit">Apply to this Job</a>
+      <a href="#" class="btn-submit action right confirm" id="submit">Apply</a>
+      <? if( $this->auth_user->loggedIn() ): ?>
+       <a href="#" class="action right save silver" id="save-for-later">Save for later</a>
+      <? endif ?>
     </div>
   </form>
+</div>
 </div>

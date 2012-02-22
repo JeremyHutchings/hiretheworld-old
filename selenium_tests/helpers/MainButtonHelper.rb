@@ -40,7 +40,8 @@ module MainButtonHelper
   end
 
   def wait_for_page_load
-    $driver[:id => 'copyright'].displayed? # element near the bottom of the page, means the page is done loading-ish
+    sleep 0.5
+    $driver[:id => 'copyright'].displayed?  # element near the bottom of the page, means the page is done loading-ish
   end
 
   def sendKeys element, value
@@ -53,7 +54,7 @@ module MainButtonHelper
     # make sure we scroll to the element
     # if error "cannot get to element" shows up change 5 to a higher number
     element.location_once_scrolled_into_view
-    scroll_exact -5
+    scroll_exact(-5)
 
     # click the element
     if $browser == :chrome

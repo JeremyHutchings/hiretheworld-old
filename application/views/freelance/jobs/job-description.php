@@ -5,8 +5,8 @@
       <div class="span-22 append-bottom">
 
         <div class="append-bottom span-13 append-10">
-          <?= form_label('Job Title:', 'title') ?>
-          <a href="#" id="title-help" class="zenhelp" title="The job title is the first thing that contractors see when looking at your job posting. Try to be as specific as possible."></a>
+          <?= form_label('Project Title:', 'title') ?>
+          <a href="#" id="title-help" class="zenhelp" title="The project title is the first thing that contractors see when looking at your posting. Try to be as specific as possible."></a>
           <?= form_input( array(
             'id' => 'title',
             'name' => 'title',
@@ -16,8 +16,8 @@
         </div>
 
         <div class="append-bottom span-13 append-10">
-          <?= form_label('Category:', 'category_id') ?>
-          <a href="#" id="category-help" class="zenhelp" title="Choosing the proper category allows contractors to better find your job."></a>
+          <?= form_label('Project Category:', 'category_id') ?>
+          <a href="#" id="category-help" class="zenhelp" title="Choosing the proper category allows contractors to find your project more easily."></a>
           <?= form_dropdown('category_id', $categories, $category_id, 'id="category_id" class="required description_field"') ?>
           <? if( $job->published() ): ?>
             <strong><a href="/designtourney/projects/new/" id="consider-contest" >Consider creating a Design Contest!</a></strong>
@@ -38,7 +38,7 @@
               </ul>
               <div class="right">
                 <strong>
-                  <a href="#" id="close">No, thanks! I wish to continue posting my design job.</a>
+                  <a href="#" id="close">No, thanks! I wish to continue posting my design project.</a>
                 </strong>
                 <a href="<?= site_url('designtourney/projects/new') ?>" class="action">Get Started Now</a>
               </div>
@@ -48,21 +48,21 @@
 
         <div class="append-bottom span-13 append-10">
           <?= form_hidden('selected_subcategory_id', $job->subcategory_id) ?>
-          <?= form_label('Subcategory:', 'subcategory_id') ?>
+          <?= form_label('Project Subcategory:', 'subcategory_id') ?>
           <select id="subcategory_id" name="subcategory_id" class="required description_field">
             <option>Select One</option>
           </select>
         </div>
 
         <div class="prepend-top append-bottom span-17 append-6">
-          <?= form_label('Specify the detailed job requirements. Be clear and concise about what kind of help you\'re looking for:','description') ?>
+          <?= form_label('Specify the detailed project requirements. Be clear and concise about what kind of help you’re looking for:','description') ?>
           <a href="#" id="description-help" class="zenhelp" title=
             "What does the task involve? Describe:
-            <ul><li>Detailed job responsibilities and requirements</li>
+            <ul><li>Detailed project responsibilities and requirements</li>
                 <li>Your expected timeline </li>
                 <li>What portfolio items or work samples you’re looking for</li></ul>
             <p>Click <a href='http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title'>here</a> for more information</p>
-            <p>Note: To protect you from spam we ask that job postings not include any form of contact information</p>">
+            <p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>">
           </a>
           <?= form_textarea( array(
             'id' => 'description',
@@ -72,7 +72,7 @@
         </div>
 
         <div class="append-bottom span-17 append-6">
-          <?= form_label('Describe what the end deliverables are for your job:','deliverables') ?>
+          <?= form_label('Describe what the end deliverables are for your project:','deliverables') ?>
           <a href="#" id="deliverables-help" class="zenhelp" title="
               When the project is finished, what will it be? Describe:
               <ul><li>File type</li>
@@ -113,14 +113,14 @@
       <div id="job_types" class="span-23 prepend-top append-bottom">
 
         <div class="span-23 append-bottom">
-          <h2>Choose your job type:</h2>
+          <h2>How would you like to pay?</h2>
         </div>
 
         <div class="span-7">
           <?= form_dropdown('type', $job_types, $job->type, 'id="choose_job_type" class="required"') ?>
 
           <div class="hourly job_type hidden">
-            <?= form_label('How long will your job last?', 'duration', array('class'=>'lite')) ?>
+            <?= form_label('How long will your project last?', 'duration', array('class'=>'lite')) ?>
             <?= form_dropdown('duration', $duration_types, ($job->isHourly() ? $job->duration : ''), 'id="duration" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
 
             <?= form_label('How many hours a week?', 'workload', array('class'=>'lite')) ?>
@@ -166,7 +166,7 @@
 
           <li class="job_type hourly span-7 prepend-top">
             <?= form_label('Hourly Pricing', 'hourly') ?>
-            <p class="hint">Perfect for ongoing work and jobs with an evolving scope.</p>
+            <p class="hint">Perfect for ongoing work and projects with an evolving scope.</p>
           </li>
 
           <li class="job_type per_unit span-7 prepend-top">
@@ -177,7 +177,7 @@
 
       </div>
       <? // job_types ?>
-      <span class="hint"><strong>Important: </strong>All jobs must be a minimum of $5</span>
+      <span class="hint"><strong>Important: </strong>All fixed budget projects must be a minimum of $10.  Hourly and per-unit rates must be a minimum of $5.</span>
       <hr />
 
       <div class="span-23 append-bottom">
@@ -208,13 +208,13 @@
           </div>
 
           <div class="prepend-top span-12 append-10">
-            <h3>Job Visibility:</h3>
+            <h3>Project Visibility:</h3>
             <div class="span-12 append-bottom">
               <?= form_radio( array('id' => 'public', 'name'=>'private', 'value'=>0, 'checked'=> !$job->private) ); ?>
               <?= form_label('Public', 'public') ?>
-               <a href="#" class="zenhelp" title="Public jobs are visible to applicants and search engines. You can hide the job from search engines if you’d like to minimize your exposure."></a><br/>
+               <a href="#" class="zenhelp" title="Public projects are visible to applicants and search engines. You can hide your project from search engines if you’d like to minimize your exposure."></a><br/>
               <? $sej = $job->feature('sej', true); ?>
-              <?= form_label('Don\'t allow search engines to view?', 'feature['.$sej->code.']', array('id' => "no_search")) ?>
+              <?= form_label('Don’t allow search engines to view?', 'feature['.$sej->code.']', array('id' => "no_search")) ?>
               <?= form_checkbox(array(
                 'name'=>'feature['.$sej->code.']',
                 'id'=>'feature['.$sej->code.']',
@@ -226,7 +226,7 @@
             <div class="clear">
               <?= form_radio( array('id' => 'private', 'name'=>'private', 'value'=>1, 'checked'=> $job->private) ); ?>
               <?= form_label('Private', 'private') ?>
-               <a href="#" class="zenhelp" title="Private jobs do not appear in the browse page and are only visible to contractors you invite to apply to your posting."></a>
+               <a href="#" class="zenhelp" title="Private projects do not appear in the browse page and are only visible to contractors you personally invite to apply to your posting."></a>
             </div>
           </div>
 

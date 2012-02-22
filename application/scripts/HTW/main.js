@@ -44,7 +44,7 @@ function getParameterByName(name) {
 function checkLoginStatus( popup, p_window ) {
   if( popup.closed ) {
     p_window.location.reload();
-  } 
+  }
   else
     setTimeout(function(){ checkLoginStatus(popup, p_window); }, 500);
 }
@@ -134,6 +134,37 @@ function displaySystemMessage() {
     var id = $(this).parents('div.system-message-container').attr('id');
     var url = $('#base_url').val()+'users/closeSystemMessage/';
     $.post(url + id);
+  });
+}
+
+/*
+ * Displays any fallrs which have been set
+ */
+function displayFallr() {
+  var fallrInfo = JSON.parse($('#fallr-message').html());
+
+  if(!fallrInfo)
+    return;
+
+  if(!fallrInfo.buttons)
+    fallrInfo.buttons = {'cancel' : { text : 'Close' }};
+  else
+    fallrInfo.buttons = JSON.parse(fallrInfo.buttons);
+
+  for(button in fallrInfo.buttons)
+  {
+    if(fallrInfo.buttons[button].onclick)
+    {
+      fallrInfo.buttons[button].onclick = new Function(fallrInfo.buttons[button].onclick);
+    }
+  }
+
+  $.fallr('show', {
+    icon    : fallrInfo['icon'],
+    position: 'center',
+    width   : '350px',
+    content : fallrInfo['message'],
+    buttons : fallrInfo['buttons']
   });
 }
 
@@ -236,33 +267,21 @@ function confirmDelete() {
  *
  */
 function resendEmailConfirmation() {
-  emailValidator = $('#confirm-email-form').validate({
-    rules: {
-      email_address: {
-        remote: $('#base_url').val() + 'validate/unique/email_address/?email_address=' + $('input[name="email_address"]').val()
-      }
-    },
-    messages: {
-      email_address: {
-        remote: 'That email address already exists.'
-      }
+  var params = {
+    email_address: $('input[name="email_address"]').val()
+  };
+  var url = $('#base_url').val() + 'validate/unique/email_address/';
+  $.get(url, params, function(data){
+    if(data == 'true'){
+      var url = $('#base_url').val() + 'users/updateEmail';
+      $.post(url, params, function(data) {
+        $.fallr('hide');
+      });
+    } else {
+      var errorMessage = $('<div>This email address is in use</div>');
+      feedbackPlacement(errorMessage, $('input[name="email_address"]'));
     }
   });
-  if( emailValidator.form() ) {
-    var url = $('#base_url').val() + 'validate/unique/email_address/?email_address=' + $('input[name="email_address"]').val();
-    $.get(url, function(data){
-      if(data == 'true'){
-        var url = $('#base_url').val() + 'users/updateEmail';
-        $('form#confirm-email-form').ajaxSubmit({
-          url: url,
-          dataType : 'text',
-          success: function(data) {
-            $.fallr('hide');
-          }
-        });
-      }
-    });
-  }
 }
 
 /**
@@ -279,12 +298,12 @@ function moneyFormat(amount, currency)
   var sign = (amount < 0) ? '-' : '';
   var abs = Math.abs(amount).toFixed(2);
   var amntString = parseInt(abs) + '';
-  var j = ((j = amntString.length) > 3) ? j % 3 : 0; 
+  var j = ((j = amntString.length) > 3) ? j % 3 : 0;
 
   //construct the string
-  var money = sign 
-              + currency 
-              + (j ? amntString.substr(0, j) + ',' : '') 
+  var money = sign
+              + currency
+              + (j ? amntString.substr(0, j) + ',' : '')
               + amntString.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + ',')
               + '.'
               + Math.abs(abs - amntString).toFixed(2).slice(2);
@@ -297,9 +316,11 @@ function moneyFormat(amount, currency)
 $(function() {
   displayNotificationMessage();
   displaySystemMessage();
+  displayFallr();
   closeWindow();
 
   $('a#confirm-email').live('click', function(ev) {
+    ev.preventDefault();
     confirmEmail();
   });
 
@@ -438,11 +459,22 @@ $(function() {
     ev.preventDefault();
     var url = $(this).attr('href');
     var size = "width=200,heigh=300,scrollbars=yes";
-    
+
     var popup = window.open(url, 'Facebook Login', size);
     setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
   });
 
+  // Check links on click and add a target=_blank if they don't point to our site
+  $("a").live('click', function(){
+    var link = $(this).attr('href');
+    var target = $(this).attr('target');
+    var baseURL = $('#base_url').val();
+
+    if((link.indexOf('http://') === 0 || link.indexOf('https://') === 0) && link.indexOf(baseURL) != 0 && target != '_blank')
+    {
+      $(this).attr('target', '_blank');
+    }
+  });
 });
 
 $(window).load(function() {

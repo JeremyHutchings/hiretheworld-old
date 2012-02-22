@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the filters model
  *
@@ -1466,7 +1466,7 @@ class UserFilter extends BaseModel
    * $messageType and modified date >= $lastProcessed (and successor is
    * not null).
    */
-  public function logMessageList($messageType, $lastProcessed = null)
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
   {
     if (!$this->exists())
     {

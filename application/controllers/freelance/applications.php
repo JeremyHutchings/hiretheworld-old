@@ -7,7 +7,11 @@
  * @package Freelance
  * @subpackage Contract
  */
-class Applications extends CI_Controller {
+class Applications extends CI_Controller
+{
+  // minimum amount to fund immediately from payment method without
+  // queuing to pending (may be set to 0)
+  static $_MIN_IMMEDIATE_AMOUNT = 10;
 
   function __construct()
   {
@@ -84,12 +88,20 @@ class Applications extends CI_Controller {
 
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('comment', 'comment', true);
+      $this->load->model('comment', 'job_comment', true);
+      $this->load->model('comment', 'parent_comment', true);
+
       $this->load->model('contract_terms');
       $this->load->model('file');
 
       $data['job'] = $this->job;
       $data['application'] = $this->application;
       $data['commentObject'] = $this->comment;
+
+      $data['job_comments'] = $this->job->comments($this->auth_user->isAdministrator());
+      $data['job_commentObject'] = $this->job_comment;
+      $data['job_parentObject'] = $this->parent_comment;
+
       $data['assignment'] = $this->assignment;
       $data['fileObj'] = $this->file;
 
@@ -240,7 +252,7 @@ class Applications extends CI_Controller {
       $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
 
       // Save draft application. If the file upload fails, the application will remain draft
-      $this->application->createNew( $this->job->id, $this->auth_user->id, $coverLetter, $terms, true );
+      $this->application->saveDraft( $this->job->id, $this->auth_user->id, $coverLetter, $terms );
 
       $ret = array(
         'success' => true,
@@ -319,10 +331,10 @@ class Applications extends CI_Controller {
     $this->load->model('fr_user', 'fr_user', true);
     $this->fr_user->read($this->auth_user->id);
     $this->fr_user->addInterest();
-    //$this->auth_user->addType('Provider');
 
     // Saving the application
     $ret = $this->saveDraft();
+
     if( $ret['success'] )
     {
       // If there were no errors, release the application
@@ -551,7 +563,12 @@ class Applications extends CI_Controller {
       $ret = array('success' => true);
     }
 
-    if( $ret['success'] and ($this->input->post('bid') != null or $this->input->post('upfront_payment') != null or $this->input->post('delivery') != '') )
+    $terms = $this->application->terms();
+
+    $bid = $this->input->post('bid');
+    $upfront = $this->input->post('upfront_payment');
+    $delivery = $this->input->post('delivery');
+    if( $ret['success'] and ( !empty($bid) or !empty($upfront) or !empty($delivery) ) and ($this->input->post('bid') != $terms->bid or $this->input->post('upfront_payment') != $terms->upfront_payment or $this->input->post('delivery') != $terms->delivery) )
     {
       if( $this->auth_user->hasApplied($this->job) )
       {
@@ -573,15 +590,21 @@ class Applications extends CI_Controller {
             if( $this->input->post('delivery') !== '' )
                $terms['delivery'] = $this->input->post('delivery');
 
-            $this->application->changeTerms($terms, $this->comment);
 
-            $ret = array(
-              'success' => true,
-              'bid' => $this->application->bid(), true,
-              'upfront_payment' => $this->application->upfrontPayment(),
-              'delivery' => $this->application->delivery(),
-              'payment' => $this->application->terms()->upfront_payment
-            );
+            if($this->application->changeTerms($terms, $this->comment))
+            {
+              $ret = array(
+                'success' => true,
+                'bid' => $this->application->bid(),
+                'upfront_payment' => $this->application->upfrontPayment(),
+                'delivery' => $this->application->delivery(),
+                'payment' => $this->application->terms()->upfront_payment,
+                'raw_bid' => $this->application->terms()->bid,
+                'raw_upfront_percent' => round(($this->application->terms()->upfront_payment / $this->application->terms()->bid) * 100),
+                'raw_upfront_payment' => $this->application->terms()->upfront_payment,
+                'raw_delivery' => $this->application->terms()->delivery
+              );
+            }
           }
           else
             $ret = array(
@@ -625,7 +648,11 @@ class Applications extends CI_Controller {
     $job_id = $this->input->post('job_id');
     $this->job->read($job_id);
     $this->application->read($this->input->post('application_id'));
-    if( $this->auth_user->owns($this->job) )
+    if($this->input->post('contract_terms_id') != $this->application->terms_id)
+    {
+      $this->session->set_usermsg(9, 'The contractor has changed the terms of their application. Please review the new terms before hiring them.');
+    }
+    else if( $this->auth_user->owns($this->job) )
     {
       // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
       // of the job budget on his account
@@ -683,6 +710,111 @@ class Applications extends CI_Controller {
     }
   }
 
+  /**
+   * break down a raw amount into escrow, fee, and taxes
+   *
+   * Requires that Ledger model is loaded.
+   *
+   * Return an object with members: htw amount, escrow amount, tax,
+   * total amount, raw amount.
+   *
+   * @param object
+   * @param float
+   * @return object
+   */
+  protected function rawAmountParts($assignment, $raw_amount)
+  {
+    // split raw amount into:
+    // - amount for htw
+    // - amount that goes into escrow
+    // - tax
+    $raw_amount = Ledger::roundExternal($raw_amount);
+    $htw_percentage = $assignment->feeRate();
+    $tax_rate = $assignment->taxRate();
+
+    $htw_amount = Ledger::roundExternal($htw_percentage * $raw_amount);
+    $escrow_amount = Ledger::roundExternal($raw_amount - $htw_amount);
+    $tax = Ledger::roundExternal($htw_amount * $tax_rate);
+    $total_amount = Ledger::roundExternal($htw_amount + $escrow_amount + $tax);
+
+    // build return object
+    return
+      (object)array(
+        'htw' => $htw_amount,
+        'escrow' => $escrow_amount,
+        'tax' => $tax,
+        'total' => $total_amount,
+        'raw' => $raw_amount,
+      );
+  }
+
+  /**
+   * add funds into the user's default account
+   *
+   * Add funds into the user's default account so that there is at
+   * least $amount in it.
+   *
+   * Return true if there is at least $amount in the user's account.
+   *
+   * @param integer
+   * @param float
+   * @return bool
+   */
+  protected function addUserFunds($user_id, $amount)
+  {
+    $default_balance = Ledger::balance($user_id, null);
+    if (Ledger::gt($amount, $default_balance))
+    {
+      $diff = $amount - $default_balance;
+      return (bool)Ledger::fundUser($diff, $user_id);
+    }
+
+    return true;
+  }
+
+  /**
+   * add funds into escrow
+   *
+   * $amount is the raw amount (before taxes and fees are calculated)
+   *
+   * Requires that Ledger model is loaded.
+   *
+   * Return true if enough funds are available.  By the time we call
+   * this method, we should already either have at least the minimum
+   * immediate amount in the employer's default account, or not in
+   * which case the transfer is pending.  There is no need to attempt
+   * to charge the payment method here.
+   *
+   * @param object
+   * @param float
+   * @param string
+   * @return bool
+   */
+  protected function addEscrowFunds($assignment, $amount, $note = null, $invoice_id = null, $parent_id = null)
+  {
+    // get ids
+    $employer_id = $assignment->job()->owner_id;
+    $project_id = $assignment->project_get_project_id();
+
+    // get amounts breakdown
+    $amounts = $this->rawAmountParts($assignment, $amount);
+    $default_balance = Ledger::balance($employer_id, null);
+    $note .= ' (including estimated fees and taxes)';
+
+    // fund escrow
+    if (Ledger::ge($default_balance, $amounts->total))
+    {
+      Ledger::fundProject($amounts->total, $employer_id, $project_id, null, $note, $invoice_id, $parent_id, true, false);
+      return true;
+    }
+    else
+    {
+      Ledger::pendingTransfer($amounts->total, $employer_id, null, Ledger::$_TYPE['default'], $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $invoice_id, $parent_id, true, true, true);
+      return false;
+    }
+
+  }
+
   public function hireConfirm($job_id)
   {
     $this->job->read($job_id);
@@ -692,28 +824,82 @@ class Applications extends CI_Controller {
     {
       if( $this->application->is('pending') )
       {
-        $this->application->acceptJobOffer();
+        $this->load->model_only('Ledger');
 
-        $this->load->model('notification', 'notification', true);
-        $this->notification->assignmentStarted($this->application->assignment());
-        $this->notification->assignmentStartedOwner($this->application->assignment());
+        $hire_ok = true;
         if( $this->application->terms()->upfront_payment > 0 )
         {
-          $this->load->model('payment', 'payment', true);
-          $this->payment->amount = $this->application->terms()->upfront_payment;
-          $this->payment->source_id = $this->application->assignment()->id;
-          $this->payment->date = date('Y-m-d H:i:s');
-          $this->payment->type = payment::$_TYPES['assignment'];
-          $this->payment->site = payment::$_SITES['freelance'];
-          $this->payment->note = 'Upfront payment to '.$this->application->provider()->displayName().' for '.$this->application->provider_title;
-          $this->payment->save();
 
-          $this->notification->creditReceived($this->payment);
-          $this->notification->creditSent($this->payment);
+          // $assignment will not exist, but we will pre-initialize if
+          // so that the start date will be valid so that we can
+          // calculate the fee and tax rates.  Do NOT save $assignment!
+          $assignment = $this->application->assignment();
+          $assignment->job_id = $this->application->job_id;
+          $assignment->provider_id = $this->auth_user->id;
+          $assignment->application_id = $this->application->id;
+          $assignment->start_date = date('Y-m-d H:i:s');
+          $assignment->end_date = null;
+
+          $amount = $this->application->terms()->upfront_payment;
+          $amounts = $this->rawAmountParts($assignment, $amount);
+
+          if (Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT) && (!$this->addUserFunds($this->job->owner()->id, $amounts->total)))
+          {
+            // not enough funds means we shouldn't proceed with creating
+            // the assignment record
+            $hire_ok = false;
+          }
+
         }
 
-        $this->session->set_usermsg(2, 'Success! You are now hired for the job!');
-        redirect('freelance/assignments/view/'.$this->application->assignment()->id);
+        if( $hire_ok )
+        {
+          $this->application->acceptJobOffer();
+
+          $this->load->model('notification', 'notification', true);
+          $this->notification->assignmentStarted($this->application->assignment());
+          $this->notification->assignmentStartedOwner($this->application->assignment());
+
+          // only freelance has upfront payments (for now)
+          if (($this->application->terms()->upfront_payment > 0) && ($this->job->type == 'f'))
+          {
+            $this->load->model_only('Ledger');
+
+            $assignment = $this->application->assignment();
+            $amount = $this->application->terms()->upfront_payment;
+            $note = null;
+
+            $this->load->model('invoice', 'invoice', true);
+            $this->invoice->clear();
+            $this->invoice->setRawAmount($assignment, $amount);
+            $this->invoice->action = Invoice::$_ACTION['fr_f_escrow'];
+            $this->invoice->note = $note;
+            $this->invoice->status = Ledger::$_STATUS['pending'];
+            $this->invoice->save();
+
+            $amounts = $this->rawAmountParts($assignment, $amount);
+            $escrow_ok = $this->addEscrowFunds($assignment, $amount, $note, $this->invoice->id);
+
+            // update invoice to reflect escrow status
+            $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
+            $this->invoice->setStatus($status);
+            $this->invoice->save();
+
+            $this->session->set_usermsg(2, 'Escrow has been successfully funded with ' . money($amounts->raw));
+
+            $this->load->model('notification', 'notification', true);
+            $this->notification->fundEscrow($assignment, $amounts->total);
+          }
+
+          $this->session->set_usermsg(2, 'Success! You are now hired for the job!');
+          redirect('freelance/assignments/view/'.$this->application->assignment()->id);
+        }
+        else
+        {
+          $this->session->set_usermsg(4, 'Escrow could not be successfully funded at this time.');
+          redirect('freelance/jobs/view/'.$job_id);
+        }
+
       }
       else
       {
@@ -728,4 +914,3 @@ class Applications extends CI_Controller {
     }
   }
 }
-?>

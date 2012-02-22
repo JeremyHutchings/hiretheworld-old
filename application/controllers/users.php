@@ -50,7 +50,7 @@ class Users extends CI_Controller {
     {
       redirect('users/signup');
     }
-    
+
     $data['user_name'] = '';
     $data['email_address'] = '';
     $data['selected_user_type'] = false;
@@ -126,16 +126,16 @@ class Users extends CI_Controller {
     redirect();
   }
 
-  /** 
+  /**
   * fbLogin
-  * This function is only here to serve as a redirect to 
+  * This function is only here to serve as a redirect to
   * the proper facebook url
   *
   */
   public function fbLogin()
   {
     redirect( $this->facebook->getLoginUrl() );
-    exit; 
+    exit;
   }
 
   /**
@@ -151,12 +151,12 @@ class Users extends CI_Controller {
     {
       $changed_array = array();
       $fb_user = $this->session->userdata('fb_data');
-      $fb_user = (object) $fb_user['me']; 
+      $fb_user = (object) $fb_user['me'];
       $info = array( 'fb_id'=>$fb_user->id, 'first_name'=>$fb_user->first_name, 'last_name'=>$fb_user->last_name );
-      
+
       if( !empty( $fb_user->username ) )
         $info['user_name'] = $fb_user->username;
-      
+
       // If there is already an account here with the same email address or facebook id, then continue.
       if( $this->auth_user->read(array('email_address'=>$fb_user->email)) or $this->auth_user->read( array('fb_id'=>$fb_user->id) ) )
       {
@@ -165,15 +165,15 @@ class Users extends CI_Controller {
           $this->auth_user->first_name = $fb_user->first_name;
         if( empty($this->auth_user->last_name) )
           $this->auth_user->last_name = $fb_user->last_name;
-        
+
         // If their facebook email is different than their HTW email, change it and add it to the change array
         if( $this->auth_user->email_address != $fb_user->email )
         {
           $this->auth_user->email_address = $fb_user->email;
           $changed_array[] = 'email_address';
         }
-        $this->auth_user->save(); 
- 
+        $this->auth_user->save();
+
         $this->session->set_userdata('auth_user_id', $this->auth_user->id);
       }
       // If the username already exists, then make one from their other information
@@ -223,7 +223,7 @@ class Users extends CI_Controller {
 
           $this->session->set_usermsg( 2, $change_msg );
         }
-       
+
         redirect('home/blank?fb_login=true', true);
       }
       else
@@ -350,6 +350,13 @@ class Users extends CI_Controller {
     // sanity check: the login page should not be shown if the user is already logged in
     if ($this->auth_user->loggedIn())
     {
+      $login_action = $this->input->get('login_action');
+      if ($login_action == 'vanilla')
+      {
+        redirect('forum');
+        exit;
+      }
+
       $this->session->clear_usermsg();
       redirect('home');
       exit;
@@ -382,7 +389,8 @@ class Users extends CI_Controller {
     delete_cookie('Vanilla-Volatile');
     delete_cookie('VanillaSessionID');
     $this->session->add_event('Logout', array());
-    redirect('home');
+
+    redirect('/');
   }
 
   /*
@@ -1136,7 +1144,6 @@ class Users extends CI_Controller {
 
       if($ret['success'])
       {
-        $data = $this->upload->data();
         if($this->portfolio->file()->isImage())
         {
           $this->portfolio->file()->createThumb();
@@ -1798,7 +1805,7 @@ class Users extends CI_Controller {
         $this->securityquestion->date = date('Y-m-d H:i:s');
         $this->securityquestion->save();
       }
-      
+
       $params = array();
       foreach( $_POST as $key => $value) $params[$key] = $this->input->post($key);
       $paymentMethod = $this->auth_user->addPaymentMethod($params);
@@ -1840,73 +1847,6 @@ class Users extends CI_Controller {
     else
     {
       $this->session->set_usermsg(9, 'Please log in before saving your payment method.');
-      redirect('users/login');
-    }
-  }
-
-  public function sendVerificationAmounts($id)
-  {
-    $this->load->model('paymentmethod', 'paymentMethod', true);
-    $this->paymentMethod->read($id);
-    if( $this->auth_user->owns($this->paymentMethod) )
-    {
-      if( $this->paymentMethod->startVerification() )
-      {
-        $this->paymentMethod->save();
-        $this->load->model('notification', 'notification', true);
-        $this->notification->verificationSent($this->paymentMethod);
-        $this->session->set_usermsg(2, 'Your verification withdrawal was successful. Please refer to the email that was sent to '.$this->auth_user->email_address.'. Check our <a href="http://hiretheworld.zendesk.com/entries/504859-how-do-i-verify-my-payment-method" target="_blank">help center</a> for instructions on how to proceed with verification.');
-        redirect('financials/payments');
-      }
-      else
-      {
-        $this->session->set_usermsg(4, 'We were unable to process your verification withdrawal. You may try again, or contact us by phone (1-888-771-9675) or email (support@hiretheworld.com).');
-        redirect('financials/payments');
-      }
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in first.');
-      redirect('users/login');
-    }
-  }
-
-  public function verifyPaymentMethod()
-  {
-    $this->load->model('paymentmethod', 'paymentMethod', true);
-    $this->paymentMethod->read($this->input->post('id'));
-    if( $this->auth_user->owns($this->paymentMethod) )
-    {
-      if( $this->paymentMethod->verify($this->input->post('verification_amount')) )
-      {
-        $this->load->model('payment', 'payment', true);
-        $this->payment->amount = $this->paymentMethod->verification_amount;
-        $this->payment->source_id = $this->paymentMethod->id;
-        $this->payment->date = $this->paymentMethod->date;
-        $this->payment->type = payment::$_TYPES['payment method'];
-        $this->payment->site = $this->config->item('sites')->hiretheworld;
-        $this->payment->save();
-
-        $this->load->model('notification', 'notification', true);
-        $this->notification->paymentMethodVerified($this->paymentMethod);
-        $this->session->set_usermsg(2, 'Your payment method has been successfully verified.');
-        $data['data'] = true;
-      }
-      else
-      {
-        // don't count blank tries
-        if ($this->input->post('verification_amount'))
-        {
-          $this->paymentMethod->tried++;
-          $this->paymentMethod->save();
-        }
-        $data['data'] = false;
-      }
-      $this->load->view('ajax-response', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in first.');
       redirect('users/login');
     }
   }
@@ -2015,7 +1955,7 @@ class Users extends CI_Controller {
         $this->securityquestion->date = date('Y-m-d H:i:s');
         $this->securityquestion->save();
       }
-      
+
       $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
       $this->withdrawalMethod->populate($this->input);
       $this->withdrawalMethod->user_id = $this->auth_user->id;
@@ -2074,7 +2014,18 @@ class Users extends CI_Controller {
         $this->payment->source_id = $this->withdrawal->id;
         $this->payment->type = payment::$_TYPES['withdrawal'];
         $this->payment->site = payment::$_SITES['hiretheworld'];
+        $this->payment->in_ledger = 1;
         $this->payment->save();
+
+        // create invoice record for withdrawal
+        $this->load->model_only('Ledger');
+        $invoice = $this->load->model_temp('Invoice', true);
+
+        $invoice->withdrawal($this->withdrawal->user_id, $this->withdrawal->amount, $this->withdrawal->method()->fee(), $this->withdrawal->id);
+        $invoice->save();
+
+        // create ledger records for withdrawal
+        Ledger::withdrawUser($this->withdrawal->amount + $this->withdrawal->method()->fee(), $this->withdrawal->method_id, null, null, $invoice->id);
 
         $this->load->model('notification', 'notification', true);
         $this->notification->withdrawRequested($this->withdrawal);
@@ -2369,7 +2320,7 @@ class Users extends CI_Controller {
       elseif( !empty( $fb_address->state ) and $fb_address->state != $address->state )
       {
         $address->state = $fb_address->state;
-        $changed_array[] = 'state'; 
+        $changed_array[] = 'state';
       }
       $address->user_id = $this->auth_user->id;
       if( $address->country()->exists() and $address->save() )

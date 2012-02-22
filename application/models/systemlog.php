@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the system log model
  *
@@ -305,7 +305,7 @@ class SystemLog extends BaseModel
     $type = ($customType) ? self::getMessageOffset($objectClass, $type) : $type;
     $objectType = self::getObjectType($objectClass);
 
-    $successor = (is_object($successor) and is_a($successor,"SystemLog")) ? $successor->id : $successor;
+    $successor = (is_object($successor) and is_a($successor, "SystemLog")) ? $successor->id : $successor;
 
     $exclude = (is_array($exclude)) ? $exclude : array();
     $exclude[] = $successor;
@@ -332,6 +332,7 @@ class SystemLog extends BaseModel
   {
     $obj = new self();
     $table = $obj->_table;
+
 
     $conditions['successor'] = null;
     $conditions['object_type'] = $objectType;
