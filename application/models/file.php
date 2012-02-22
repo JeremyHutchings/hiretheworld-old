@@ -107,7 +107,7 @@ class File extends BaseModel
       'purpose'             => 'portfolio_files',
       'code'                => 'pf',
       'bucket'              => 'porfolio-images',
-      'thumb_bucket'        =>'portfolio-images/thumbs',
+      'thumb_bucket'        => 'portfolio-images/thumbs',
       'source'              => 'portfolio',
       'convert'             => true
     ),
