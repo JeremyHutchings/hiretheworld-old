@@ -8,7 +8,7 @@
    */
   function db_routing_handler_view(&$mode, $key, $target, $request_uri)
   {
-    // only handle 301 and 302 redirects
+    // filter for valid modes
     switch ($mode)
     {
       case 301 :

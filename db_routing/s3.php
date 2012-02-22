@@ -5,12 +5,12 @@
 
   /**
    * freelance jobs view
-   * - rewrite to a 302 because we need to re-generate an authenticated
+   * - rewrite to a 307 because we need to re-generate an authenticated
    *   link every time
    */
   function db_routing_handler_auth(&$mode, $key, $target, $request_uri)
   {
-    // only handle 301 and 302 redirects
+    // filter for valid modes
     switch ($mode)
     {
       case 301 :
@@ -49,7 +49,7 @@
    */
   function db_routing_handler_noauth(&$mode, $key, $target, $request_uri)
   {
-    // only handle 301 and 302 redirects
+    // filter for valid modes
     switch ($mode)
     {
       case 301 :
