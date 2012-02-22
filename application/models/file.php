@@ -987,7 +987,7 @@ class File extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->library('s3');
-    $ci->s3->deleteObject($key, $this->type()->bucket);
+    return $ci->s3->deleteObject($key, $this->type()->bucket);
   }
 
   /**
