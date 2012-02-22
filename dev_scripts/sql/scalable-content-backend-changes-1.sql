@@ -13,7 +13,7 @@ ADD COLUMN `description` TEXT NULL  AFTER `long_name`
 
 ALTER TABLE `categories`
 ADD COLUMN `long_name` TEXT NULL  AFTER `name`,
-ADD COLUMN `description` TEXT NULL  AFTER `long_name`
+ADD COLUMN `description` TEXT NULL  AFTER `long_name`,
 ADD COLUMN `display_order` INT NULL  AFTER `fr_ready`
 ;
 
