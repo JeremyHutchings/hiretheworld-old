@@ -26,7 +26,12 @@ $(function(){
         required: function(element)
         {
           return $(element).is(':visible');
-        }
+        },
+        creditcard: true
+      },
+      CVDNumber:
+      {
+        maxlength: 4
       }
     }
   });

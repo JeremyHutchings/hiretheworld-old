@@ -1746,6 +1746,7 @@ class Users extends CI_Controller {
       $data['assets'] = get_assets('users/financials');
       $data['view'] = 'users/financials';
       $data['view_tab'] = 'users/financial-transactions';
+
       $this->load->view('includes/main', $data);
     }
     else
@@ -1769,8 +1770,11 @@ class Users extends CI_Controller {
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['years'] = array();
 
-      if($this->input->post('cardNumber') != FALSE)
+      if($this->session->userdata('payment_method_add_failed'))
+      {
         $data['showForm'] = true;
+        $this->session->unset_userdata('payment_method_add_failed');
+      }
       else
         $data['showForm'] = false;
 
@@ -1846,6 +1850,7 @@ class Users extends CI_Controller {
       else
       {
         $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        $this->session->set_userdata('payment_method_add_failed', true);
         redirect('financials/payments');
       }
     }

@@ -40,8 +40,8 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_dropdown('expMonth',$months,set_select('expMonth'),'class="required span-4"') ?>
-            <?= form_dropdown('expYear',$years,set_select('expYear'),'class="required span-2"') ?>
+            <?= form_dropdown('expMonth',$months,set_value('expMonth'),'class="required span-4"') ?>
+            <?= form_dropdown('expYear',$years,set_value('expYear'),'class="required span-2"') ?>
             <a href="#" class="zenhelp" title='Please enter the expiry date as it appears on your card'></a>
           </div>
         </div>
@@ -61,7 +61,7 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_dropdown('countryCode',$countries,set_select('countryCode', $this->auth_user->address()->country()->code),'class="required popup"') ?>
+            <?= form_dropdown('countryCode',$countries, set_value('countryCode', $this->auth_user->address()->country()->code),'class="required popup"') ?>
           </div>
         </div>
         <div class="span-18 last prepend-top">
