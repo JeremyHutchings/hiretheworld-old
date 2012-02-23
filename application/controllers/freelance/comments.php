@@ -1,9 +1,9 @@
-<?
+<?php
 /**
  * Comments
  *
  * @uses CI_Controller
- * @package Designtourney
+ * @package Freelance
  */
 
 class Comments extends CI_Controller {

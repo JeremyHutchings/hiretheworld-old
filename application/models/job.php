@@ -16,55 +16,55 @@ class Job extends BaseProject
 {
   // db attributes;
   /** @var integer fr_job id */
-  var $id;
+  public $id;
   /** @var int */
-  var $budget_type_id;
+  public $budget_type_id;
   /** @var string */
-  var $title;
+  public $title;
   /** @var string */
-  var $description;
+  public $description;
   /** @var string */
-  var $deliverables;
+  public $deliverables;
   /** @var integer */
-  var $subcategory_id;
+  public $subcategory_id;
   /** @var string : hourly / fixed budget type */
-  var $type;
+  public $type;
   /** @var integer */
-  var $duration;
+  public $duration;
   /** @var integer */
-  var $workload;
+  public $workload;
   /** @var string */
-  var $unit_name;
+  public $unit_name;
   /** @var integer */
-  var $budget;
+  public $budget;
   /** @var datetime */
-  var $estimated_start_date;
+  public $estimated_start_date;
   /** @var datetime */
-  var $estimated_end_date;
+  public $estimated_end_date;
   /** @var string */
-  var $file;
+  public $file;
   /** @var integer */
-  var $owner_id;
+  public $owner_id;
   /** @var integer */
-  var $status;
+  public $status;
   /** @var integer */
-  var $private;
+  public $private;
   /** @var @todo */
-  var $hours_billed;
+  public $hours_billed;
   /** @var string */
-  var $english_req;
+  public $english_req;
   /** @var boolean */
-  var $deleted;
+  public $deleted;
   /** @var datetime */
-  var $publish_date;
+  public $publish_date;
   /** @var datetime */
-  var $expiry_date;
+  public $expiry_date;
   /** @var date */
-  var $start_date;
+  public $start_date;
   /** @var date */
-  var $last_change_date;
+  public $last_change_date;
   /** @var datetime */
-  var $close_date;
+  public $close_date;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */

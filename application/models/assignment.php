@@ -3,34 +3,63 @@
  * the assignment model
  *
  * This class manages the table of assignments.
- * An assignment is a contract between an employer and a freelancer
- * regarding the certain job. This model refers to the fr_user model
- * ($provider_id) and the job model ($job_id) classes.
+ * An assignment is a chunk of work for a contractor on a freelance job (contract).
+ * 
+ * For now we assume that every contract can has only one assignment,
+ * but this is going to change when we implement milestones and re-hiring.
  *
  * @package Freelance
  * @subpackage Contract
- * @todo verification of documentation
  */
+
 // project model depends on the BaseProject model
 $CI = & get_instance();
 $CI->load->model_only('BaseProject');
 
 class Assignment extends BaseProject
 {
-  // db attributes
-  /** @var integer assignment id */
+  /** 
+   * @var {integer} unique assignment id
+   * @access public
+   */
   public $id;
-  /** @var integer */
+
+  /** 
+   * @var {integer} job id (refers to a job posting this assignment is based on)
+   * @access public
+   */
   public $job_id;
-  /** @var integer */
+
+  /** 
+   * @var {integer} contract id
+   * @access public
+   * @todo  rename to contract_id
+   */
   public $application_id;
-  /** @var integer */
+
+  /** 
+   * @var {integer} contractor id
+   * @access public
+   */
   public $provider_id;
-  /** @var integer */
+
+  /** 
+   * @todo we probably should have conventional 'status' field instead
+   * @var {integer} id of the reason why this assignment was ended. 
+   * @access public
+   */
   public $reason_id;
-  /** @var string */
+
+  /** 
+   * @var {date} assignment start date
+   * @access public
+   */
   public $start_date;
-  /** @var string */
+
+  /** 
+   * @var {date} assignment end date
+   * @access public
+   */
   public $end_date;
 
   // Any NON-DB Attribute MUST start with _
@@ -38,6 +67,27 @@ class Assignment extends BaseProject
     'job_offer_accepted'      => 160,   //A job offer has been accepted and the assignment has started. Check message text for job id.
     'assignment_comment'      => 170,   //A comment has been left on the contract
     'assignment_ended'        => 180    //An assignment related to this job has ended. Check message text for job id.
+  );
+
+  // API metadata
+  public static $_API = array(
+    // API calls are accepted
+    'enabled'   => true,  
+    
+    // Allowed API calls
+    'functions' => array(
+      'read'            => 'apiRead',
+      'get'             => 'apiGet',
+      'post'            => false
+    ),
+
+    // Map model's fields to API request's fields
+    'fields'    => array(
+      'fr_assignments.id'              => 'id',
+      'fr_assignments.job_id'          => 'job_id',
+      'fr_assignments.application_id'  => 'contract_id',
+      'fr_assignments.provider_id'     => 'provider_id'
+    )
   );
 
   /**
@@ -86,16 +136,18 @@ class Assignment extends BaseProject
    *
    * @return {array} : a list of assignments (an empty array in case of an error)
    */
-  public function apiGet( $user, $id = 0 )
+  public function apiGet( $user )
   {
     $userId = self::checkId($user);
     if( !$userId ) return array();
     
+    $fields = self::$_API['fields'];
+
     $conditions = array('provider_id' => $userId);
-    $ret = $this->get($conditions);
+    $ret = $this->get($conditions, null, null, null, 'array', $fields);
 
     $conditions = array('owner_id' => $userId);
-    $ret = array_merge($ret, $this->get($conditions));
+    $ret = array_merge($ret, $this->get($conditions, null, null, null, 'array', $fields));
 
     return $ret;
   }
@@ -139,19 +191,23 @@ class Assignment extends BaseProject
    *
    * @return {array} : a list of assignments satisfying giving filters
    */
-  public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
+  public function get( $conditions = null, $order_by = null, $limit = null, $start = null, $format = 'object', $fields = null )
   {
     $conditions = $this->parseConditions($conditions);
 
     $this->db->group_by($this->_table.'.id');
-    if( is_null($order_by) ) $order_by = array( 'end_date' => 'DESC', 'start_date' => 'DESC' );
+    if( is_null($order_by) ) 
+      $order_by = array( 
+        'fr_assignments.end_date' => 'DESC', 
+        'fr_assignments.start_date' => 'DESC' 
+      );
 
     if( !is_null($limit) )
     {
       if( !is_null($start) ) $this->db->limit( $limit, $start );
       else $this->db->limit( $limit );
     }
-    return parent::get( $conditions, $order_by );
+    return parent::get( $conditions, $order_by, $format, $fields );
   }
 
   /**
