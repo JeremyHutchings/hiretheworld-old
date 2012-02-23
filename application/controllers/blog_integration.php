@@ -23,6 +23,11 @@ class Blog_Integration extends CI_Controller {
       $this->load->model('project', 'project', true);
 
       $this->load->model('job', 'job', true);
+
+      //set unread blog posts to zero when user visits the blog
+      $this->auth_user->unread_blog_posts = 0;
+      $this->auth_user->save();
+
       $data['jobs'] = $this->fr_user->recentJobs('active', true);
       $data['jobObject'] = $this->job;
 
