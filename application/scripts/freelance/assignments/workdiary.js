@@ -4,11 +4,11 @@ var original_header_offset = $('.fixed').offset().top;
 var current_date;
 var current_scale;
 
-function fetchWorkdiary(id, start_date, time_scale, clear)
+function fetchWorkdiary(id, start_date, time_scale, clear, options)
 {
 	current_page++;
 	var url = base_url + 'freelance/assignments/workdiary_ajax';
-	$.get(url+'/' + id + '/' + start_date + '/' + time_scale + '/' + current_page,function(data)
+	$.get(url+'/' + id + '/' + start_date + '/' + time_scale + '/' + current_page, options, function(data)
 	{
 		if( clear )
 		{
@@ -62,7 +62,7 @@ $(function()
 		new_date.setDate(date.getDate() + 1);
 		current_date = monthNames[new_date.getMonth()] + ' ' + new_date.getDate() + ',' + new_date.getFullYear();
 
-		fetchWorkdiary(assignment_id, current_date, current_scale, true);
+		fetchWorkdiary(assignment_id, current_date, current_scale, true, {direction: 'forward'});
 		$('.date-picker').html(current_date);
 	});
 

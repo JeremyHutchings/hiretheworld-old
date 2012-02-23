@@ -424,7 +424,8 @@ class Assignments extends CI_Controller
       $new_month = $month = date('m', strtotime($start_time));
       while( count($data['work_diary']) <= 0  && $month == $new_month )
       {
-        $start_time = date('Y-m-d 00:00:00', strtotime("-1 day", strtotime($start_time)));
+        $direction = ($this->input->get('direction') == 'forward') ? +1 : -1;
+        $start_time = date('Y-m-d 00:00:00', strtotime($direction . " day", strtotime($start_time)));
         $end_time = date('Y-m-d 24:59:59', strtotime($start_time)); 
         $new_month = date('m', strtotime($start_time));
 
