@@ -860,6 +860,7 @@ class VT_Contest extends BaseProject
                        ->where('user_agent is not null', NULL)
                        ->group_by('date')
                        ->get('vt_contests_shares');
+                       exit( $this->db->last_query());
     if($result->num_rows > 0)
     {
       return $result->row()->clicks;
@@ -973,7 +974,7 @@ class VT_Contest extends BaseProject
     $source_type = $this->sourceType($referer);
     $referer_id = $source_type->id;
     $user_agent = $ci->session->userdata('user_agent');
-    $this->db->insert('vt_contests_shares', array('contest_id'=>$this->id, 'user_id'=>$user->id, 'ip'=>$ip, 'user_agent'=>$user_agent, 'referer_id'=>$referer_id, 'date'=>date('Y-m-d'), 'raw_referrer'=>$referer) );
+    $this->db->insert('vt_contests_shares', array('contest_id'=>$this->id, 'user_id'=>$user->id, 'ip'=>$ip, 'user_agent'=>$user_agent, 'referer_id'=>$referer_id, 'date'=>date('Y-m-d'), 'raw_referrer'=>$_SERVER['HTTP_REFERER']) );
   }
 
   public function clientBonuses()
