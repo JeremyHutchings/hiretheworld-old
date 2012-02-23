@@ -21,7 +21,8 @@ class TestPathToHired < Test::Unit::TestCase
   def setup
     prime_database
     make_browser
-    $wait = Selenium::WebDriver::Wait.new(:timeout => 10) # if elem isn't ready in 10s, it's too slow and something's gone wrong
+    # if elem isn't ready in 10s, it's too slow and something's gone wrong
+    $wait = Selenium::WebDriver::Wait.new(:timeout => 10) 
   end
 
   def browse_to_new_job
