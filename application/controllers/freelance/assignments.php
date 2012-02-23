@@ -386,6 +386,25 @@ class Assignments extends CI_Controller
     }
   }
 
+  public function workdiary_ajax($id, $start_date, $time_scale)
+  {
+    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    {
+      $this->assignment->read($id);
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        return;
+      }
+      $data['assignment'] = $this->assignment;
+      $data['scale'] = $time_scale;
+      $data['work_diary'] = $this->assignment->getWorkdiary();
+
+      $this->load->view('freelance/assignments/workdiary_ajax', $data);
+    }
+  }
+
   public function workdiary($id)
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
@@ -405,6 +424,10 @@ class Assignments extends CI_Controller
       $data['job'] = $this->assignment->job();
       $data['candidate'] = $this->assignment->provider();
       $data['application'] = $application;
+
+      // @TODO :: CHange
+      $data['scale'] = 'day';
+      $data['start_date'] = date('F d,Y');
 
       $data['assets'] = get_assets('freelance/assignments/workdiary');
       $data['section'] = 'workdiary';
