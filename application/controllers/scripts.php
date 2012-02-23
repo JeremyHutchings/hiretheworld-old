@@ -81,7 +81,7 @@ class Scripts extends CI_Controller {
     $this->load->model('projectwinner', 'winner');
     $this->load->library('operation');
     $contests = $this->project->db->where('start_date IS NOT NULL', null)->where('refunded',0)->get('dt_projects')->result();
-    //$contests = $this->project->db->where('id', 495)->get('dt_projects')->result();
+    //$contests = $this->project->db->where('id', 1198)->get('dt_projects')->result();
     $p_index = 0;
     $w_index = 0;
     $wp_index = 0;
@@ -303,6 +303,7 @@ class Scripts extends CI_Controller {
     $this->load->model('withdrawal');
     $this->load->library('operation');
     $this->load->model_only('ledger');
+    $this->load->model('invoice');
     //$withdrawals = $this->withdrawal->get( array('id'=>180) );
     $withdrawals = $this->withdrawal->all();
     $t_index = count( $withdrawals );
@@ -329,7 +330,23 @@ class Scripts extends CI_Controller {
           }
         }
         else
-          echo 'Didnt record withdrawal'.$this->withdrawal->id.' for payment '.$payment_rec->id.' becuase its already in ledger<br />';
+        {
+          $this->invoice->read( array('payment_id'=>$this->withdrawal->id) );
+          if( $this->invoice->db->where('invoice_id', $this->invoice->id)->get('ledger')->num_rows > 0 )
+            echo 'Didnt record withdrawal'.$this->withdrawal->id.' for payment '.$payment_rec->id.' becuase its already in ledger<br />';
+          else
+          {
+            $this->session->unset_userdata('ledger_date');
+            $this->session->set_userdata('ledger_date', $this->withdrawal->date);
+            $ret = $this->operation->requestWithdrawal( $this->withdrawal, $this->invoice->id );
+            if( $ret['status'] == true )
+              $w_index++;
+            else
+            {
+              echo 'Withdrawal id '.$this->withdrawal->id.' was not recorded.<strong> <a href="'.site_url('admin/loginAs/'.$this->withdrawal->user_id).'">User Id</a>: '. $this->withdrawal->user_id. '</strong> and <strong> Balance: '.ledger::balance($this->withdrawal->user_id).'</strong> and tried to withdraw <strong>'.$this->withdrawal->amount.'</strong><br />';
+            }
+          }
+        }
       }
       else
       {
@@ -366,7 +383,6 @@ class Scripts extends CI_Controller {
       array('amount'=>2,'user_id'=>2, 'note'=>'Credit card payment to verify payment method'),
       array('amount'=>2,'user_id'=>2, 'note'=>'Credit card payment to verify payment method'),
       array('amount'=>248.72,'user_id'=>5874, 'note'=>'Extra payment submitted with the web design contest. Will be used towards freelance work'),
-      array('amount'=>1,'user_id'=>6433, 'note'=>'Credit card payment to verify payment method'),
       array('amount'=>10,'user_id'=>6541, 'note'=>'Credit card payment to verify payment method'),
       array('amount'=>10,'user_id'=>6658, 'note'=>'Credit card payment to verify payment method'),
       array('amount'=>10,'user_id'=>6871, 'note'=>'Credit card payment to verify payment method'),

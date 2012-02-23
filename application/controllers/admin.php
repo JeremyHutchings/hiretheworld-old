@@ -770,6 +770,47 @@ class Admin extends CI_Controller {
     }
   }
 
+  function processCancelWithdrawal($id)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('withdrawal', 'withdrawal', true);
+      $this->withdrawal->read($id);
+      if( $this->withdrawal->exists() )
+      {
+        $this->withdrawal->status = withdrawal::$_STATUS['Cancelled'];
+        $this->withdrawal->save();
+
+        if (!empty($this->withdrawal->invoice_id))
+        {
+          $this->load->model_only('ledger');
+          $this->load->model('invoice', 'invoice', true);
+
+          // mark the invoice as cancelled
+          if ($this->invoice->read($this->withdrawal->invoice_id))
+          {
+            $this->invoice->action |= Invoice::$_ACTION['rel_system'];
+            $this->invoice->status = Ledger::$_STATUS['cancelled'];
+            $this->invoice->save();
+
+            // revert affected ledger rows
+            Ledger::reverseTransactions(false, false, false, false, false, false, $this->invoice->id);
+          }
+
+        }
+
+      }
+
+      redirect('admin/withdrawals');
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+
+  }
+
   function revenue($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
