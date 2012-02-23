@@ -28,7 +28,7 @@ $(document).ready(function() {
   }
   if ( $('select[name="ordering"]').length ) {
     $('select[name="ordering"]').live('change', function(ev) {
-      window.location.href = decodeURIComponent($('#current_url').val()) + '?order=' + $('select[name="ordering"]').val();
+      window.location.href = decodeURIComponent($('#current_url').val()).slice(0, -2) + '1/' + '?order=' + $('select[name="ordering"]').val();
     });
     $('.pagination a').live('click', function(ev) {
       ev.preventDefault();
@@ -52,7 +52,7 @@ $(document).ready(function() {
   {
     $.modal.close();
     $('div#entries').append(data);
-    
+
     // Do we have any entries ?
     if( $('ul.entry').length <= 0 && is_rating == 'no')
     {
@@ -120,7 +120,7 @@ $(document).ready(function() {
         }
       }
     });
-    $('a.winner-btn').click(function(ev) 
+    $('a.winner-btn').click(function(ev)
     {
       ev.preventDefault();
       if( $(this).hasClass('non-guaranteed') )
