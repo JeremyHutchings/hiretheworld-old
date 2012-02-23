@@ -162,7 +162,7 @@ class Operation
     $invoice->project_id = $global_project_id;
     $invoice->note = 'Fee for extending Design Contest "'.$contest->name.'"';
     $invoice->action = Invoice::$_ACTION['dc_e_payment'];
-    $invoice->amt_total = $contest->extensionFee(true) + $contest->extension_tax;
+    $invoice->amt_total = $contest->extensionFee(true) + $contest->tax('extension_tax');
     $invoice->amt_tax = $contest->tax('extension_tax');
     $invoice->amt_htw = $contest->extensionFee(true);
     $invoice->setCreated();
@@ -257,7 +257,7 @@ class Operation
       $transaction_ids += self::transferToHTW( $tax, $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Features tax for '.$contest->name, $invoice->id );
 
     // Now fund the project account with the total for features
-    if( !$payment_transaction_ids = ledger::fundProject($amount, $contest->owner_id, $global_project_id, null, 'Payment to add features to design contest '.$contest->name, $invoice->id, null, true, $payment_info) )
+    if( !$payment_transaction_ids = ledger::fundProject( ($amount+$tax) , $contest->owner_id, $global_project_id, null, 'Payment to add features to design contest '.$contest->name, $invoice->id, null, true, $payment_info) )
     {
       ledger::reverseTransactionIds( $transaction_ids );
       // Failed

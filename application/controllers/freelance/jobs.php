@@ -514,7 +514,6 @@ class Jobs extends CI_Controller {
 
       if( $this->auth_user->loggedIn() )
       {
-        //$balance_credit = $this->auth_user->balance(null, true, true);
         $this->load->model_only('ledger');
         $balance_credit = Ledger::userBalance($this->auth_user->id);
 

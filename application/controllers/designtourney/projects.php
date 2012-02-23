@@ -189,7 +189,6 @@ class Projects extends CI_Controller {
 
         if( $this->auth_user->loggedIn() )
         {
-          //$balance_credit = $this->auth_user->balance(null, true, true);
           $this->load->model('ledger');
           $balance_credit = Ledger::userBalance($this->auth_user->id);
           if ( $balance_credit <= 0 )
@@ -824,7 +823,6 @@ class Projects extends CI_Controller {
       $this->load->model('country', 'country', true);
       $this->load->model('ledger', 'ledger', true);
 
-      //$balance_credit = $this->auth_user->balance(null, true, true);
       $balance_credit = Ledger::userBalance($this->auth_user->id);
       if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
 
@@ -1175,7 +1173,7 @@ class Projects extends CI_Controller {
               $old_amount = $this->project->combinedPrizeAmounts();
               $prizes = array();
               $collection_copy = $collection;
-              rsort($collection_copy, SORT_NUMERIC);
+              //rsort($collection_copy, SORT_NUMERIC);
 
               foreach( $collection_copy as $prize )
               {
@@ -2012,7 +2010,6 @@ class Projects extends CI_Controller {
       if( $this->auth_user->loggedIn() )
       {
         $this->load->model('ledger');
-        //$balance_credit = $this->auth_user->balance(null, true, true);
         $balance_credit = Ledger::userBalance($this->auth_user->id);
         if ( $balance_credit <= 0 )
           $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.

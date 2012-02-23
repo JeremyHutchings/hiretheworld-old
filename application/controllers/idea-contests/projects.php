@@ -515,7 +515,6 @@ class Projects extends CI_Controller
       $this->load->model('country', 'country', true);
       $this->load->model_only('ledger');
 
-      //$balance_credit = $this->auth_user->balance(null, true, true);
       $balance_credit = Ledger::userBlance($this->auth_user->id);
       
       if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.

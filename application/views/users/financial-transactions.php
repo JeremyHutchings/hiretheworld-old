@@ -33,17 +33,15 @@
 
     <? foreach( $financials as $financial ): $financial = $financialObject->load($financial); ?>
       <?
+        $invoice_ids[] = $financial->id;
+
         // Skip escrow fund or escrow request invoices
-        if ( 
-              ($financial->isAction('subsystem_fr') && ($financial->isAction('fr_escrow') || $financial->isAction('flag_final')))
-              or
-              ($financial->isAction('subsystem_dc') && $financial->isAction('flag_final'))
-            )
+        if ( ($financial->isAction('subsystem_fr') && $financial->isAction('fr_escrow')) 
+          or ( ($financial->isAction('subsystem_fr') or $financial->isAction('subsystem_dc')) && $financial->isAction('flag_final') && $financial->secondary_user_id == $this->auth_user->id )
+          )
         {
           continue;
         }
-
-        $invoice_ids[] = $financial->id;
 
         $credit = 0;
         $debit = 0;
