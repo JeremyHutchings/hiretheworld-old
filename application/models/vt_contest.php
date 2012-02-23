@@ -860,7 +860,6 @@ class VT_Contest extends BaseProject
                        ->where('user_agent is not null', NULL)
                        ->group_by('date')
                        ->get('vt_contests_shares');
-                       exit( $this->db->last_query());
     if($result->num_rows > 0)
     {
       return $result->row()->clicks;
