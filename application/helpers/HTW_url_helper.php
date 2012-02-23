@@ -197,7 +197,10 @@ function entry_urls($comment, $entries)
     $rel = $entry->file()->thumb();
     $rel_small = $entry->file()->thumb('small_thumb_bucket');
 
-    $comment = preg_replace("/#".$entry->number."/", "<a class='tooltip-comment' href=".site_url('designtourney/entries/view/'.$entry->id).">#".$entry->number."</a> <div class='tooltip'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment, 1);
+    if($CI->auth_user->canView($entry))
+    {
+      $comment = preg_replace("/#".$entry->number."/", "<a class='tooltip-comment' href=".site_url('designtourney/entries/view/'.$entry->id).">#".$entry->number."</a> <div class='tooltip'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment, 1);
+    }
   }
 
   return $comment;
