@@ -150,7 +150,7 @@ class Comments extends CI_Controller {
         }
         else if($this->job->owner()->id == $this->comment->user_id && !$anonymous)
         {
-          $this->load->model('candidate', 'application', true);
+          $this->load->model('contract', 'application', true);
           $candidates = $this->job->candidates('active');
 
           //Log should be here and not in notification model, so that it is only processed once per job edit

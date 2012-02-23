@@ -69,7 +69,7 @@ class SystemLog extends BaseModel
     'Entry'             => 20,  // Contest entry
     'ProjectWinner'     => 21,  // Winning contest entry
     'File'              => 25,  // Uploaded File
-    'Candidate'         => 30,  // Freelance job application
+    'Contract'          => 30,  // Freelance contract
     'Assignment'        => 31,  // Freelance Assignment
     'SystemProject'     => 50,  // system projects
     'PaymentMethod'     => 60,  // Payment Methods

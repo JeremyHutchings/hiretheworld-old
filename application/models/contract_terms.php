@@ -122,17 +122,27 @@ class contract_terms extends BaseModel
   }
 
   /**
-   * returns an application that this contract (assignment) is based on
-   *
+   * returns an application that this contract is based on
+   * @deprecated use 'contract()' instead
    * @return object
    */
   public function application()
   {
-    return $this->getRelatedModel('candidate', 'application_id');
+    return $this->getRelatedModel('contract', 'application_id');
   }
 
   /**
-   * returns an instance of the job model object for the assignment's job
+   * returns a contract record for this terms
+   *
+   * @return object
+   */
+  public function contract()
+  {
+    return $this->getRelatedModel('contract', 'application_id');
+  }
+
+  /**
+   * returns an instance of the job model object for the contract's job
    *
    * @return object
    */
@@ -142,7 +152,7 @@ class contract_terms extends BaseModel
   }
 
   /**
-   * returns an instance of the fr_user model object for the assignment's provider
+   * returns an instance of the fr_user model object for th contract's provider
    *
    * @return object
    */
@@ -152,7 +162,7 @@ class contract_terms extends BaseModel
   }
 
   /**
-   * returns an instance of the user model object for the assignment's owner
+   * returns an instance of the user model object for th contract's owner
    *
    * @return object
    */

@@ -184,8 +184,8 @@ class Job extends BaseProject
       unset($conditions['provider_id']);
       if ( isset($conditions['application_status']) )
       {
-        $this->load->model_only('candidate');
-        $conditions['fr_candidates.status'] = candidate::statusFilter($conditions['application_status']);
+        $this->load->model_only('contract');
+        $conditions['fr_candidates.status'] = contract::statusFilter($conditions['application_status']);
         unset($conditions['application_status']);
       }
     }
@@ -834,7 +834,7 @@ class Job extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
-      $ci->load->model('candidate', 'application', true);
+      $ci->load->model('contract', 'application', true);
       $this->_custom_vars[$index] = $ci->application->get( array('job_id' => $this->id, 'status' => $status), array( 'status' => 'DESC', 'activity_date' => 'DESC' ) );
     }
     return $this->_custom_vars[$index];
@@ -851,7 +851,7 @@ class Job extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
-      $ci->load->model('candidate', 'application', true);
+      $ci->load->model('contract', 'application', true);
       $this->_custom_vars[$index] = $ci->application->get( array('job_id' => $this->id, 'invited' => true), array( 'status' => 'DESC', 'activity_date' => 'DESC' ) );
     }
     return $this->_custom_vars[$index];
@@ -870,7 +870,7 @@ class Job extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
-      $ci->load->model('candidate', 'application', true);
+      $ci->load->model('contract', 'application', true);
       $this->_custom_vars[$index] = $ci->application->count( array('job_id' => $this->id, 'status' => $status) );
     }
     return $this->_custom_vars[$index];
@@ -887,7 +887,7 @@ class Job extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
-      $ci->load->model('candidate', 'application', true);
+      $ci->load->model('contract', 'application', true);
       $this->_custom_vars[$index] = $ci->application->count( array('job_id' => $this->id, 'invited' => true) );
     }
     return $this->_custom_vars[$index];
@@ -904,7 +904,7 @@ class Job extends BaseProject
   {
     $CI= & get_instance();
     $index = '_job_application';
-    $CI->load->model('candidate', $index, true);
+    $CI->load->model('contract', $index, true);
 
     // The user should exist
     $user_id = self::checkId($user);

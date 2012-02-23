@@ -43,7 +43,7 @@ class Assignment_rateSite extends CIUnit_TestCase
     $this->CI->load->model('HTW_User');
     $this->CI->load->model('Address');
     $this->CI->load->model('Country');
-    $this->CI->load->model('Candidate');
+    $this->CI->load->model('contract');
     $job     = m::mock('Job');
     $owner   = m::mock('HTW_User');
     $address = m::mock('Address');

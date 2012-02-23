@@ -214,7 +214,7 @@ class Assignment extends BaseProject
    */
   public function application()
   {
-    return $this->getRelatedModel('candidate', 'application_id');
+    return $this->getRelatedModel('contract', 'application_id');
   }
 
   /**

@@ -997,7 +997,7 @@ class Notification extends BaseModel
       case '33':  // Invitation Accepted
         $name = '_candidate_'.$this->source_id;
         $ci = &get_instance();
-        $ci->load->model('candidate', $name, true);
+        $ci->load->model('contract', $name, true);
         $ci->$name->read( $this->source_id );
         return site_url('freelance/jobs/applicants/'.$ci->$name->job_id);
       break;
@@ -1116,7 +1116,7 @@ class Notification extends BaseModel
         break;
       case '58':
         $ci = &get_instance();
-        $ci->load->model('candidate', 'application', true);
+        $ci->load->model('contract', 'application', true);
         $ci->application->read($this->source_id);
         return site_url('freelance/jobs/view/'. $ci->application->job()->id, true);
       break;
@@ -1288,7 +1288,7 @@ class Notification extends BaseModel
     $data['source_id'] = $application->id;
     $data['body'] = $application->provider()->displayName().' has accepted your invitation for '.$application->job()->title;
     $data['subject'] = 'Project Invitation Accepted';
-    $application->logClassMessage(Candidate::$_LOG_TYPES['invitation_accepted'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
+    $application->logClassMessage(Contract::$_LOG_TYPES['invitation_accepted'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('33', 'freelance', $data);
   }
 
@@ -1301,7 +1301,7 @@ class Notification extends BaseModel
     $data['source_id'] = $job->id;
     $data['body'] = 'You have '.$job->numberOfCandidates().' candidates for "'.$job->title.'"';
     $data['subject'] = 'New Candidate for "'.$job->title.'"';
-    $application->logClassMessage(Candidate::$_LOG_TYPES['new_candidate'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
+    $application->logClassMessage(Contract::$_LOG_TYPES['new_candidate'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('2', 'freelance', $data, true);
   }
 
@@ -1312,7 +1312,7 @@ class Notification extends BaseModel
     $data['source_id'] = $application->job()->id;
     $data['body'] = $author->displayName().' has rejected your application for '.$application->job()->title;
     $data['subject'] = 'Application for "'.$application->job()->title.'" was Declined';
-    $application->logClassMessage(Candidate::$_LOG_TYPES['application_declined'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
+    $application->logClassMessage(Contract::$_LOG_TYPES['application_declined'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('18', 'freelance', $data, true);
   }
 
@@ -1364,7 +1364,7 @@ class Notification extends BaseModel
     $data['source_id'] = $job->id;
     $data['body'] = 'You have been offered the job '.$job->title;
     $data['subject'] = 'Project Offer';
-    $application->logClassMessage(Candidate::$_LOG_TYPES['job_offer_sent'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
+    $application->logClassMessage(Contract::$_LOG_TYPES['job_offer_sent'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('40', 'freelance', $data);
   }
 
@@ -1376,7 +1376,7 @@ class Notification extends BaseModel
     $data['source_id'] = $application->job()->id;
     $data['body'] = $author->displayName().' has rejected your job offer for '.$application->job()->title;
     $data['subject'] = 'Offer for "'.$application->job()->title.'" was Declined';
-    $application->logClassMessage(Candidate::$_LOG_TYPES['job_offer_declined'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
+    $application->logClassMessage(Contract::$_LOG_TYPES['job_offer_declined'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('41', 'freelance', $data);
   }
 
@@ -1843,7 +1843,7 @@ class Notification extends BaseModel
     $data['source_id'] = $application->id;
     $data['body'] = $application->provider()->displayName() . '\'s bid for job '.$job->title.' has been changed';
     $data['subject'] = 'Job Bid Change';
-    $application->logClassMessage(Candidate::$_LOG_TYPES['job_bid_changed'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
+    $application->logClassMessage(Contract::$_LOG_TYPES['job_bid_changed'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('58', 'freelance', $data);
   }
 
@@ -1855,7 +1855,7 @@ class Notification extends BaseModel
     $data['source_id'] = $application->job()->id;
     $data['body'] = $author->displayName() . ' has restored your application for job ' . $application->job->title;
     $data['subject'] = 'Application Restored';
-    $application->logClassMessage(Candidate::$_LOG_TYPES['application_restored'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
+    $application->logClassMessage(Contract::$_LOG_TYPES['application_restored'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('59', 'freelance', $data);
   }
 

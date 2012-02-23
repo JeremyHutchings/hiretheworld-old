@@ -1425,7 +1425,7 @@ class Users extends CI_Controller {
   public function browseCategories()
   {
     $this->load->model('category', 'category', true);
-    $this->load->model('candidate', 'candidate', true);
+    $this->load->model('contract', 'candidate', true);
     $this->load->model('subcategory', 'subcategory', true);
     $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
     $data['contractors'] = array();

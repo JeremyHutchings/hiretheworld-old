@@ -78,7 +78,7 @@ class File extends BaseModel
       'purpose'             => 'freelance_job_application_files',
       'code'                => 'fjaf',
       'bucket'              => 'fr-candidates-files',
-      'source'              => 'candidate'
+      'source'              => 'contract'
     ),
     array(
       'id'                  => 8,

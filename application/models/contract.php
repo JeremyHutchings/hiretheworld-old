@@ -1,54 +1,95 @@
 <?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
- * the candidate (fr_application) model
+ * the freelance contract/application model
  *
- * This class manages the table of freelancers' job applications.
+ * This class manages contracts between employers and freelancers
+ * from the time the contract is proposed (application) to the comtract's end.
+ * 
+ * Each freelancer can only have one contract per job.
  *
  * @package Freelance
  * @subpackage Contract
  */
-class Candidate extends BaseModel
+class Contract extends BaseModel
 {
-  // db attributes
-  /** @var {integer} unique application id */
-  var $id;
-  /** @var {integer} job id */
-  var $job_id;
-  /** @var {integer} freelancer id */
-  var $provider_id;
-  var $file;
-  /** @var {integer} id of the latest proposed contract terms. Use this variable to avoid range scans when read contract terms from the database */
-  var $terms_id;
-  /** @var {string} freelancer's cover letter */
-  var $cover_letter;
-  /** @var {string} employer's invitation message */
-  var $invite_msg;
-  /** @var {boolean} sets true if the candidate was invited to apply for this job */
-  var $invited;
-  /** @var {date} last activity date */
-  var $activity_date;
-  /** @var {integer} current application status */
-  var $status;
-  /** @var {string} contractor's postion title for this application */
-  var $provider_title;
+  /** 
+   * @var {integer} unique contract id
+   * @access public
+   */
+  public $id;
+
+  /** 
+   * @var {integer} job id 
+   * @access public
+   */
+  public $job_id;
+
+  /** 
+   * @var {integer} job owner id
+   * @access public
+   */
+  public $employer_id;
+
+  /** 
+   * @var {integer} freelancer id
+   * @access public
+   */
+  public $provider_id;
+
+  /** 
+   * @var {integer} id of the latest proposed contract terms. 
+   * Use this variable to avoid range scans when read contract terms from the database
+   * @access public
+   */
+  public $terms_id;
+
+  /** 
+   * @var {string} freelancer's cover letter
+   * @access public
+   */
+  public $cover_letter;
+
+  /** 
+   * @var {string} employer's invitation message
+   * @access public
+   */
+  public $invite_msg;
+
+  /** 
+   * @var @var {boolean} sets true if the candidate was invited to apply for this job
+   * @access public
+   */
+  public $invited;
+
+  /** 
+   * @var {string} postion title for this contract
+   * @access public
+   */
+  public $provider_title;
+
+  /** 
+   * @var {date} last activity date
+   * @access public
+   */
+  public $activity_date;
+
+  /** 
+   * @var {integer} current contract status
+   * @access public
+   */
+  public $status;
 
   /** @var {array} all the possible application statuses */
   static $_STATUS = array(
     'draft'          => 1,  // A draft application visible only for the contractor
-                            // (i.e. the user doesn't confirm his email address)
     'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
     'rejected'       => 4,  // Declined by the employer
-    'invited'        => 5,  // A contractor was invited by the job owner, but did not reply yet
+    'invited'        => 5,  // A contractor was invited by the job owner, but hasn't replied yet
     'applied'        => 6,  // An application was submitted or an invitation was accepted by the contractor
     'interviewing'   => 7,  // An interview process has started.
     'pending'        => 8,  // A job offer was made by the employer (usually after a successful interview)
-    'hired'          => 9,  // A job offer was accepted
-
-    /* Following are technical statuses. They are not directly related to the application workflow
-       and only indicate the status of the related assignment. We keep this information in the application
-       model only for database sorting/filtering purposes
-     */
-    'completed'      => 10, // The job assignment is completed. A contractor needs to provide feedback
+    'hired'          => 9,  // A job offer was accepted, contract started
+    'completed'      => 10, // The contract is completed. A contractor needs to provide feedback
     'finalized'      => 11  // Feedback is provided by both sides
   );
 
@@ -66,7 +107,7 @@ class Candidate extends BaseModel
   /**
    * calls parent constructor to construct a table named fr_candidates
    */
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->_table = 'fr_candidates';
@@ -759,11 +800,11 @@ class Candidate extends BaseModel
     // Last activity date is now
     $this->activity_date = date('Y-m-d H:i:s');
 
-    //$entries = $this->count( array('job_id' => $this->job_id, 'status' => 'active') );
+    // @TODO: this is a temporary hack until 'Hire-me-now' button is ready
+    $this->employer_id = $this->job()->owner_id;
 
     // Save the record
     $ret = parent::save();
-    //echo $this->db->last_query();
 
     // update SystemProject model whenever the candidate model changes
     $entries = $this->count( array('job_id' => $this->job_id, 'status' => 'active') );
@@ -812,11 +853,6 @@ class Candidate extends BaseModel
     if( !$this->_ov->max_length( $this->invite_msg, 500) )
     {
       $this->session->set_validationmsg('Invitation message cannot exceed max length of 500');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->file, 50) )
-    {
-      $this->session->set_validationmsg('File cannot exceed max length of 50');
       $valid = false;
     }
     if( !$this->_ov->max_length( $this->provider_title, 100 ) )
