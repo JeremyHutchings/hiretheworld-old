@@ -596,17 +596,26 @@ class Contests extends CI_Controller
               $this->contest->saveSharingPoints( $this->user );
             }
             redirect('viral-contests/contests/entries/'.$this->contest->id);
+            exit;
           }
           if ( $this->input->get('share') and $this->input->get('video') )
           {
             $this->entry->readByIdentifier( $this->input->get('video') );
-            $source = vt_entry::sourceType( $this->input->get('share') );
-            $url = rtrim(base_url(), '/').$_SERVER['REQUEST_URI'];
-            $url = $this->db->where( 'url', $url )->get('vt_entries_urls')->row();
-            if ( isset( $source->action ) )
+            if( $this->entry->exists() )
             {
-              $redirect = call_user_func_array( array($this->entry, $source->action), array($source, $url) );
-              redirect($redirect);
+              $source = vt_entry::sourceType( $this->input->get('share') );
+              $url = $this->entry->buildUrl( $this->input->get('share') );
+              $url = $this->db->where( 'url', $url )->get('vt_entries_urls')->row();
+              if ( isset( $source->action ) )
+              {
+                $redirect = call_user_func_array( array($this->entry, $source->action), array($source, $url) );
+                redirect($redirect);
+                exit;
+              }
+            }
+            else
+            {
+              redirect('viral-contests/contests/entries/'.$id);
               exit;
             }
           }

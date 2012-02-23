@@ -230,7 +230,7 @@
                   <br/>
                 <? endforeach ?>
               <? endif ?>
-              <?= form_upload('file_1') ?><a href="#" class="clear-file">(-) Clear</a>
+              <?= form_upload('attachment') ?><a href="#" class="clear-file">(-) Clear</a>
               <br/>
             </span>
             <br/>
