@@ -474,6 +474,12 @@ $(function() {
     {
       $(this).attr('target', '_blank');
     }
+
+    if($(this).parents('div.ui-tooltip').length > 0)
+    {
+      $(this).parents('div.ui-tooltip').hide();
+    }
+
   });
 });
 
