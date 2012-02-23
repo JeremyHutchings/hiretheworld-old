@@ -5,7 +5,6 @@
  * Manages freelance job postings. List functions in this controller are used for employer views
  *
  * @package Freelance
- * @subpackage jobs
  * @subpackage Posting
  */
 class Jobs extends CI_Controller {
