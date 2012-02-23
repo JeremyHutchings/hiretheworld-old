@@ -26,7 +26,7 @@
       <th class="span-3">Debit</th>
     </tr>
     <? $invoice_ids = array(); ?>
-    <? 
+    <?
        $total_credits = 0;
        $total_debits = 0;
     ?>
@@ -47,7 +47,7 @@
         $debit = 0;
         $credit_class = '';
         $debit_class = '';
-      
+
         if( $financial->secondary_user_id == $this->auth_user->id )
         {
           $credit = $financial->amt_freelancer;
@@ -75,13 +75,13 @@
           // If this is a job posting load the job model not assignment model
           if( $financial->isAction('fr_posting') )
           {
-            $source = $this->load->model_temp('job', true);  
+            $source = $this->load->model_temp('job', true);
           }
           else
           {
             $source = $this->load->model_temp('assignment', true);
           }
-          
+
           $source->read($projectObject->project_job_id);
 
           $description = financial_description($financial, $source );
@@ -91,7 +91,7 @@
         {
           $source = $this->load->model_temp('project', true);
           $source->read($projectObject->project_job_id);
-          
+
           $description = $financial->note;
         }
       ?>
@@ -113,7 +113,7 @@
         </td>
         <td class="<?= $credit_class ?>">
           <?= money($credit) ?>
-        </td> 
+        </td>
         <td class="<?= $debit_class ?>">
           <?= money($debit); ?>
         </td>

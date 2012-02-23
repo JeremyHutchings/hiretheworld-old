@@ -1813,6 +1813,128 @@ class Admin extends CI_Controller {
     }
   }
 
+  /**
+   * entry point for adding or removing credits into ledger
+   *
+   * @param integer (user id)
+   */
+  function ledgerCredits($id)
+  {
+    $this->load->model_only('ledger');
+    $this->load->model('htw_user', 'user', true);
+    if ($this->auth_user->isAdministrator() && $this->user->read($id))
+    {
+      $data['assets'] = get_assets('admin/edit');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/ledgercredits-form';
+      $data['page'] = 'listUsers';
+      $data['page_title'] = 'User Credits';
+      $data['page_description'] = 'Add/Remove User Credits';
+
+      $data['user'] = $this->user;
+      $data['balance_current'] = Ledger::userBalance($id);
+      $data['balance_xdebit'] = Ledger::balance($id, null, Ledger::$_TYPE['xdebit']);
+      $data['balance_xcredit'] = Ledger::balance($id, null, Ledger::$_TYPE['xcredit']);
+      $data['balance_credit'] = Ledger::balance($id, null, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['htwcredit']);
+      $data['balance_discount'] = Ledger::balance($id, null, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['htwdiscount']);
+      $data['balance_default'] = Ledger::balance($id, null, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+
+  }
+
+  /**
+   * helper for processLedgerCredits
+   */
+  private function transferLedgerCredits($amount, $user_id, $project_id, $type, $note)
+  {
+    $amount = (empty($amount) || (!is_numeric($amount))) ? 0 : floatval($amount);
+    if (!empty($amount))
+    {
+      switch ($type)
+      {
+        case 2 :
+        case 'credits' :
+        case 'htwcredit' :
+          $ledger_type = 'htwcredit';
+          $ledger_attr = 'htwcredit';
+          break;
+        case 4 :
+        case 'discounts' :
+        case 'htwdiscount' :
+          $ledger_type = 'htwcredit';
+          $ledger_attr = 'htwdiscount';
+          break;
+        default :
+          $ledger_type = 'default';
+          $ledger_attr = 'default';
+      }
+
+      $this->invoice->systemInvoice($amount, $user_id, null, $type, $note);
+      $this->invoice->save();
+
+      if ($amount < 0)
+      {
+        $status = Ledger::transfer(abs($amount), $user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], null, null, Ledger::$_TYPE[$ledger_type], null, null, $this->invoice->note, $this->invoice->id);
+      }
+      else
+      {
+        $status = Ledger::transfer($amount, null, null, Ledger::$_TYPE[$ledger_type], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+      }
+
+      if ($status === false)
+      {
+        $this->invoice->action |= Invoice::$_ACTION['flag_fail'];
+      }
+      else
+      {
+        $this->invoice->status = Ledger::$_STATUS['completed'];
+      }
+
+      $this->invoice->save();
+    }
+
+  }
+
+  /**
+   * processor for ledger
+   *
+   * @param integer (user id)
+   */
+  function processLedgerCredits($id)
+  {
+    $this->load->model_only('ledger');
+    $this->load->model('invoice', 'invoice', true);
+    $this->load->model('htw_user', 'user', true);
+    if ($this->auth_user->isAdministrator() && $this->user->read($id))
+    {
+      $credits = $this->input->post('credits');
+      $discounts = $this->input->post('discounts');
+      $default = $this->input->post('default');
+      $note = $this->input->post('note');
+
+      $note = trim($note);
+
+      $this->transferLedgerCredits($credits, $id, null, 'credits', $note);
+      $this->transferLedgerCredits($discounts, $id, null, 'discounts', $note);
+      $this->transferLedgerCredits($default, $id, null, 'default', $note);
+
+      redirect('admin/ledgerCredits/' . $id);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+
+  }
+
   function simulation($post = '', $id = 1)
   {
     if( $this->auth_user->isAdministrator() )
@@ -2624,5 +2746,5 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
+
 }
-?>
