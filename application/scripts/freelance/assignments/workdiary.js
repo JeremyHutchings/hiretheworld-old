@@ -128,10 +128,8 @@ $(function()
 	// GO BACK IN TIME... FOREVER!!
 	$(window).scroll(function()
 	{
-		if($(window).scrollTop() >= $(document).height() - $(window).height())
+		if($(window).scrollTop() >= $(document).height() - $(window).height() - 200)
 		{
-			// @TODO change time
-			// GET MORE EVIDENCE, FROM BEFORE!
 			fetchWorkdiary(assignment_id, current_date, current_scale, false);
 		}
 
