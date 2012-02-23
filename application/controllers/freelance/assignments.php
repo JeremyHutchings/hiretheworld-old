@@ -2273,12 +2273,11 @@ class Assignments extends CI_Controller
 
   public function processFeedback($id)
   {
-    $this->load->model('candidate', 'candidate', true);
     $this->load->model('comment', 'comment', true);
     $this->assignment->read($id);
-    $this->candidate = $this->assignment->application();
+    $this->contract = $this->assignment->application();
 
-    if( $this->candidate->is('completed') )
+    if( $this->contract->is('completed') )
     {
       if(!$this->auth_user->rated($this->assignment))
       {
