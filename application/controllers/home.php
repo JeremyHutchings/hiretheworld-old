@@ -95,6 +95,7 @@ class Home extends CI_Controller {
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
       $data['sidebar'] = '';
+      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM gdn_user WHERE gdn_user.name ="'. $this->auth_user->user_name.'"')->row();
 
       $this->load->view('includes/main', $data);
     }
