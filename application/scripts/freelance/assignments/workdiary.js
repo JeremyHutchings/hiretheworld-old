@@ -1,26 +1,70 @@
 var base_url = $('#base_url').val();
-var current_page = 1;
+var current_page = 0;
+var original_header_offset = $('.fixed').offset().top;	
+var current_date;
+var current_scale;
+
 function fetchWorkdiary(id, start_date, time_scale, clear)
 {
+	current_page++;
 	var url = base_url + 'freelance/assignments/workdiary_ajax';
-	$.get(url+'/' + id + '/' + start_date + '/' + time_scale,function(data)
+	$.get(url+'/' + id + '/' + start_date + '/' + time_scale + '/' + current_page,function(data)
 	{
 		if( clear )
 		{
 			$('#evidences').html(data);
+
+			// If we are down the page, come to the top since the diary
+			// has been reset
+			if( $(window).scrollTop() >  original_header_offset )
+			{
+				$(window).scrollTop(original_header_offset - 50);
+			}
 		}
 		else
 		{
 			$('#evidences').append(data);
+		}
+		if($('input[name=new_date]').val())
+		{
+
+			current_date = $('input[name=new_date]').val();
+			current_page = 1;
+			$('.date-picker').html(current_date);
+			$('input[name=new_date]').remove();
 		}
 	});
 }
 
 $(function()
 {
-	var current_scale = $('input[name=scale]').val();
-	var current_date = $('input[name=start_date]').val();
+	current_scale = $('input[name=scale]').val();
+	current_date = $('input[name=start_date]').val();
+
 	var assignment_id = $('input[name=assignment_id]').val();
+	var monthNames = [ "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" ];
+	
+	$('.prev-day').click(function()
+	{
+		var date = new Date(current_date);
+		var new_date = new Date();
+		new_date.setDate(date.getDate() - 1);
+		current_date = monthNames[new_date.getMonth()] + ' ' + new_date.getDate() + ',' + new_date.getFullYear();
+
+		fetchWorkdiary(assignment_id, current_date, current_scale, true);
+		$('.date-picker').html(current_date);
+	});
+	
+	$('.next-day').click(function()
+	{
+		var date = new Date(current_date);
+		var new_date = new Date();
+		new_date.setDate(date.getDate() + 1);
+		current_date = monthNames[new_date.getMonth()] + ' ' + new_date.getDate() + ',' + new_date.getFullYear();
+
+		fetchWorkdiary(assignment_id, current_date, current_scale, true);
+		$('.date-picker').html(current_date);
+	});
 
 	$('.week-btn').click(function(ev)
 	{
@@ -79,19 +123,19 @@ $(function()
 
 	var original_document_height = $(document).height();
 	var original_window_height = $(window).height();
-	var original_offset = $('.fixed').offset().top;	
+	
 
 	// GO BACK IN TIME... FOREVER!!
 	$(window).scroll(function()
 	{
-		if($(window).scrollTop() == $(document).height() - $(window).height())
+		if($(window).scrollTop() >= $(document).height() - $(window).height())
 		{
 			// @TODO change time
 			// GET MORE EVIDENCE, FROM BEFORE!
 			fetchWorkdiary(assignment_id, current_date, current_scale, false);
 		}
 
-		if($('.fixed').offset().top < original_offset)
+		if($('.fixed').offset().top < original_header_offset)
 		{
 			$('.fixed').css('position', 'relative');
 		}

@@ -1,9 +1,12 @@
+<? if( isset($new_date) ) :?>
+  <?= form_hidden('new_date',$new_date); ?>
+<? endif ?>
 <? if( count($work_diary) > 0 ) : ?>
   <? foreach($work_diary as $evidence) : ?>
     <? if($evidence->type != 3) : ?>
       <div class="evidence span-18">
         <div class="evidence-info">
-          <div class="evidence-date"></div>
+          <div class="evidence-date"><?= date('m-d H:i', strtotime($evidence->timestamp)) ?></div>
           <img class="evidence-action" src="/application/images/icon/toolbars-icons-locked.png" />
         </div>
         <div class="evidence-screenshot">

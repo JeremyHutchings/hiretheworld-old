@@ -591,9 +591,11 @@ class Assignment extends BaseProject
     return $this->job()->feedback($user_id, $source_id);
   }
 
-  public function getWorkdiary($user = null, $start_date = null, $end_date = null)
+  public function getWorkdiary($user = null, $start_date = null, $end_date = null, $page = 1)
   {
-    return $this->db->where(array('assignment_id'=>$this->id))->get('work_diary')->result();
+    return $this->db->where(array('assignment_id'=>$this->id , 'timestamp >='=>$start_date, 'timestamp <='=>$end_date))
+                    ->limit(5, ($page - 1) * 5)
+                    ->get('work_diary')->result();
   }
 
   /**
