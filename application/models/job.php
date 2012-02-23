@@ -108,6 +108,7 @@ class Job extends BaseProject
     'pending_expiry_message'      => 11,    //Type for when the expiry date message is needing to be sent out
     'job_has_expired'             => 12,    //Type for when job has expired
     'admin_delete'                => 25,    //Admin deleted this job
+    'first_draft_job'             => 50,    //User creates their first draft job
     'job_criteria_changed'        => 101,   //The job has been edited
     'job_clarification_activity'  => 103,   //Type for when there has been an activity on the job clarification board
     'job_first_comment'           => 104,
@@ -1217,7 +1218,7 @@ class Job extends BaseProject
 
   public function isCommentAnonymous($comment_id)
   {
-  
+
     return $this->db->select('anonymous')->where( array('job_id' => $this->id, 'comment_id'=> $comment_id) )->get('fr_job_comments')->row()->anonymous;
   }
 

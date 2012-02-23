@@ -52,6 +52,7 @@
 
   function sendMassEmail($view, $data)
   {
+    error_log("SendMassEmail");
     $ci = & get_instance();
 
     $data['view'] = $view;

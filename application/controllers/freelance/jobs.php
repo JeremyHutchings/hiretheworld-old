@@ -375,6 +375,7 @@ class Jobs extends CI_Controller {
 
   function save()
   {
+
     // Running validation in order to strip ,'s and $'s from budget input
     $this->form_validation->set_rules('budget', 'Fixed Budget', 'parseMoney|clamp_range[5, 1000000]|abs');
     $this->form_validation->run();
@@ -425,6 +426,13 @@ class Jobs extends CI_Controller {
     // If we successfully save, then set the cookie
     if( $this->job->save() )
     {
+
+      if($this->job->status == Job::$_STATUS['draft'])
+      {
+        $this->load->model('notification');
+        $this->notification->savedJobDraft($this->job);
+      }
+
 
       // If there are any skills in the post
       // then save them

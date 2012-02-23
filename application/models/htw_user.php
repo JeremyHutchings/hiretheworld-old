@@ -2803,6 +2803,14 @@ class HTW_User extends BaseModel
     return $this->db->select('COUNT(*) cnt')->get('user_activity')->row()->cnt;
   }
 
+  public function numberOfJobs()
+  {
+    if( !$this->exists() ) return 0;
+
+    $this->db->where('user_id = '.$this->id);
+    return $this->db->select('COUNT(*) cnt')->get('fr_jobs')->row()->cnt;
+  }
+
   /**
    * returns a prmo code object. if the user qualifies for a promocode object,
    * then it reads the promocode and returns it. Otherwise, it returns an empty promo code.
@@ -2960,9 +2968,9 @@ class HTW_User extends BaseModel
 
         // Default profile sections
         $this->notifications = $this->defaultProfileOrder();
-       
+
         if( !is_numeric( $this->fb_id ) )
-        { 
+        {
           // Send a confirmation email
           $ci->load->helper('email');
           $data['user'] = $this;
@@ -3234,13 +3242,13 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Checks to see if the user is subscribed to a specific 
+   * Checks to see if the user is subscribed to a specific
    * subscription type of a specific object
-   * 
+   *
    * @param  string  $objectType
    * @param  int  $objectKey
    * @param  int  $messageType
-   * 
+   *
    * @return boolean
    */
   public function hasSubscription($objectType, $objectKey, $messageType)
@@ -3255,7 +3263,7 @@ class HTW_User extends BaseModel
       $conditions['object_key'] = $objectKey;
       $conditions['object_type'] = SystemLog::getObjectType( $objectType );
       $conditions['message_type'] = $messageType;
-      
+
       $subscription->read( $conditions );
       $this->_custom_vars[$index] = $subscription->exists();
     }
@@ -3275,7 +3283,7 @@ class HTW_User extends BaseModel
     if( $this->company_name ) $baseUsername[] = substr( $this->company_name, 0, 20 );
     // Combinations of firstname + last_name
     if( $this->first_name and $this->last_name )
-    { 
+    {
       $baseUsername[] = substr( substr( $this->first_name, 0, 1 ).$this->last_name, 0, 20 );
       $baseUsername[] = substr( $this->first_name.substr($this->last_name, 0, 1), 0, 20 );
       $baseUsername[] = substr( $this->first_name.$this->last_name, 0, 20 );

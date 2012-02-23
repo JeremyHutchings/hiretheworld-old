@@ -369,6 +369,12 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'tip'          => 'You have ended one of your jobs.'
+      ),
+      '39' => array(
+        'label'        => 'Forced Subscriptions',
+        'default'      => true,
+        'display'      => false,
+        'email_forces' => true
       )
 
     );
@@ -1801,6 +1807,16 @@ class Notification extends BaseModel
     $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     $project->logClassMessage(Project::$_STATUS['Draft']);
     $this->event('51', $project->site(), $data );
+  }
+
+  public function savedJobDraft($job)
+  {
+    if(!empty($job->owner_id) && $this->auth_user->exists() && $this->auth_user->numberOfJobs() == 1)
+    {
+      $this->load->model(array('Subscription', 'SystemLog'));
+      $this->Subscription->add($job->owner_id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['first_draft_job']), $job->id, 1, true);
+      $job->logClassMessage(Job::$_LOG_TYPES['first_draft_job'], json_encode( array('time' => time(), 'job_id' => $job->id)));
+    }
   }
 
   public function adminDelete($job, $user, $toOwner = true)
