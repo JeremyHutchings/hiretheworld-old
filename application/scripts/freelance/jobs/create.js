@@ -412,15 +412,10 @@ $(function() {
   // Removing a file from the job
   $(".file-remover").live('click', function(ev) {
     ev.preventDefault();
-    var link = $(this), url = $("#base_url").val() + "ajax/removeFile/" + $(this).attr("name") + "/";
+    var link = $(this), url = $("#base_url").val() + "ajax/removeFile/" + $(this).attr("id") + "/";
     $.getJSON(url, function(data) {
-      if (data.response === true) {
-        link.next("br").remove();
-        $('a[name="' + link.attr("name") + '"]', ".files").remove();
-      }
-      else {
-        alert( 'Unable to remove file' );
-      }
+      if( data.response === true ) link.parent().remove();
+      else showMessage('Unable to remove file');
     });
   });
 

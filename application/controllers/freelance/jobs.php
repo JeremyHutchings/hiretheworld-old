@@ -393,7 +393,6 @@ class Jobs extends CI_Controller {
     }
 
     $this->job->populate( $this->input );
-    error_log(json_encode($this->input->post('budget')));
 
     if( $this->auth_user->loggedIn() and !$this->job->owner()->exists() )
       $this->job->owner_id = $this->auth_user->id;
