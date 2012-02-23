@@ -126,7 +126,7 @@ class Jobs extends CI_Controller {
 
       $this->load->model('file');
       $this->load->model('comment', 'comment', true);
-      $this->load->model('candidate', 'application', true);
+      $this->load->model('contract', 'application', true);
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
       $data['commentObject'] = $this->comment;
@@ -169,7 +169,7 @@ class Jobs extends CI_Controller {
         return;
       }
 
-      $this->load->model('candidate', 'application', true);
+      $this->load->model('contract', 'application', true);
       $data['job'] = $this->job;
       $data['application'] = $this->application;
       if( $tab == 'invited')
@@ -316,7 +316,7 @@ class Jobs extends CI_Controller {
       $data['years'][$year] = date('Y') + $i;
     }
 
-    $this->load->model_only('candidate');
+    $this->load->model_only('contract');
     $this->load->model('country');
     $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
 
@@ -933,7 +933,7 @@ class Jobs extends CI_Controller {
     $this->job->read($job_id);
     if( $this->job->is('open') )
     {
-      $this->load->model('candidate', 'application', true);
+      $this->load->model('contract', 'application', true);
       $this->application->invite($job_id, $candidate_id, $this->input->get('msg'));
 
       $this->load->model('notification', 'notification', true);
@@ -1014,7 +1014,7 @@ class Jobs extends CI_Controller {
    */
   private function jobChangeNotification($id)
   {
-    $this->load->model('candidate', 'application', true);
+    $this->load->model('contract', 'application', true);
     $this->load->model('notification', 'notification', true);
 
     // read the job

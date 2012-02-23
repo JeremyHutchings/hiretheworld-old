@@ -27,7 +27,7 @@ class CandidateTest extends CIUnit_TestCase
     parent::__construct('Candidate model');
 
     // Load the models that the tests below will need to use
-    $this->CI->load->model('Candidate');
+    $this->CI->load->model('contract');
   }
 
   /**
@@ -512,7 +512,7 @@ class CandidateTest extends CIUnit_TestCase
         else
           $this->assertFalse($candidate->is($testStatus), "Testing if $realStatus is not $testStatus");
       }
-      foreach( candidate::$_STATUS as $testStatus => $testStatusValue)
+      foreach( contract::$_STATUS as $testStatus => $testStatusValue)
       {
         if( $realStatus == $testStatusValue )
         {
@@ -647,7 +647,7 @@ class CandidateTest extends CIUnit_TestCase
 
 
   //   // This will hit the first IF statement, the ELSE statement,
-  //   $this->CI->load->model('Candidate','cand',true);
+  //   $this->CI->load->model('contract','cand',true);
   //   $cand = $this->CI->cand->read(1);
   //   //$cand->createNew(2,1); //This createNew will enter the first IF statement and all the else statements.
 

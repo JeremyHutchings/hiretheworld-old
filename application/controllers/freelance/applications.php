@@ -20,7 +20,7 @@ class Applications extends CI_Controller
     $this->load->helper( array('form', 's3_auth') );
     $this->load->library('form_validation');
     $this->load->model('job', 'job', true);
-    $this->load->model('candidate', 'application', true);
+    $this->load->model('contract', 'application', true);
     $this->load->model('fr_user', 'fr_user', true);
     $this->load->model('UserFilter', 'UserFilter', true);
   }
