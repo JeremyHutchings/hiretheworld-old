@@ -77,6 +77,10 @@ $(function()
 	// Get current evidences
 	fetchWorkdiary(assignment_id, current_date, current_scale, true);
 
+	var original_document_height = $(document).height();
+	var original_window_height = $(window).height();
+	var original_offset = $('.fixed').offset().top;	
+
 	// GO BACK IN TIME... FOREVER!!
 	$(window).scroll(function()
 	{
@@ -84,7 +88,19 @@ $(function()
 		{
 			// @TODO change time
 			// GET MORE EVIDENCE, FROM BEFORE!
-			fetchWorkdiary(assignment_id, current_date, current_scale, false);	
+			fetchWorkdiary(assignment_id, current_date, current_scale, false);
+		}
+
+		if($('.fixed').offset().top < original_offset)
+		{
+			$('.fixed').css('position', 'relative');
+		}
+		else
+		{
+			if($('.fixed').offset().top < $(window).scrollTop() )
+			{
+				$('.fixed').css('position', 'fixed');	
+			}
 		}
 	});
 });

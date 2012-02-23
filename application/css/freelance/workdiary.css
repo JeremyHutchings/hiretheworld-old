@@ -1,3 +1,10 @@
+#work-diary .fixed
+{
+	background: #fff;
+	position: relative;
+	top: 0;
+
+}
 #work-diary .progress
 {
 	background-color: #065c90;
