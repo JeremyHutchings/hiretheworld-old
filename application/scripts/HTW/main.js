@@ -470,8 +470,10 @@ $(function() {
     var target = $(this).attr('target');
     var baseURL = $('#base_url').val();
 
-    if(link.indexOf(baseURL) != 0 && target != '_blank')
+    if((link.indexOf('http://') === 0 || link.indexOf('https://') === 0) && link.indexOf(baseURL) != 0 && target != '_blank')
+    {
       $(this).attr('target', '_blank');
+    }
   });
 });
 
