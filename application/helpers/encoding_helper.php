@@ -301,7 +301,7 @@
    */
   function _htmltransform($text)
   {
-    return htmlentities($text, ENT_COMPAT | ENT_HTML401, "UTF-8", false);
+    return htmlentities($text, ENT_COMPAT, "UTF-8", false);
   }
 
   /**
