@@ -267,6 +267,7 @@ $(function() {
 
   // set the publish_date when the submit button is clicked
   $('a.btn-submit').click(function(ev) {
+	// @todo why don't do this on the back-end?
     ev.preventDefault();
     var now = new Date();
     var year = now.getFullYear();
