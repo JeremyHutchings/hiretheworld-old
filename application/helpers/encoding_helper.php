@@ -301,7 +301,7 @@
    */
   function _htmltransform($text)
   {
-    return htmlentities($text);
+    return htmlentities($text, ENT_COMPAT | ENT_HTML401, "UTF-8", false);
   }
 
   /**
@@ -343,7 +343,7 @@
      */
     protected function transform($value)
     {
-      return htmlentities($value, $this->flags, $this->charset);
+      return htmlentities($value, $this->flags, $this->charset, false);
     }
 
   } // class Readonly_htmlentities
