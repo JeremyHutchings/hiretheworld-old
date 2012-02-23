@@ -37,7 +37,7 @@
                     $place='runner-up';
               ?>
               <? $container = $this->config->item('container_bucket'); ?>
-              <? $image = get_link($container, $projectObject->thumbsBucket().'/'.$entry->name()); ?>
+              <? $image = $entry->file()->thumb(); ?>
               <div id="thumbnail" class="thumb">
                 <a class="image_preview" href="<?= site_url('designtourney/project').url_title($projectObject->name).'/'.$projectObject->id ?>">
                   <img src="<?= $image ?>" alt="#<?= $key ?>"/>

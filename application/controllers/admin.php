@@ -1194,29 +1194,6 @@ class Admin extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  function refunds()
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('project', 'project', true);
-      $data['projects'] = $this->project->get( array('start_date !=' => 'null', 'ADDDATE(dt_projects.start_date, dt_projects.length) <' => date('Y-m-d H:i:s'), 'status' => project::$_STATUS['Open']), array('id'=>'DESC') );
-      $data['projects_in_refund'] = $this->project->get( array('status' => project::$_STATUS['Refund']), array('id'=>'DESC') );
-
-      $data['projectObject'] = $this->project;
-      $data['assets'] = get_assets('admin/refunds');
-      $data['view'] = 'admin/refunds';
-      $data['page'] = 'refunds';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Refunds';
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
-  }
-
   function financial_summary($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
