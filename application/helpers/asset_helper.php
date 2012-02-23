@@ -684,10 +684,6 @@ function get_assets($path)
       $assets['style_sheets'] = array();
       $assets['scripts'] = array('users/forgot.js');
       break;
-    case 'users/team':
-      $assets['style_sheets'] = array('HTW/modal.css', 'HTW/prompt.css', 'HTW/autocomplete.css', 'users/team.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.draggable.js', 'jquery/autocomplete.js', 'users/team.js');
-      break;
     case 'users/browse':
       $assets['style_sheets'] = array('users/browse.css', 'HTW/portal.css', 'HTW/tooltip.css', 'HTW/rating.css', 'users/relationship.css', 'HTW/pagination.css', 'HTW/modal.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/rating.js', 'jquery/tooltip.js', 'users/browse.js', 'users/relationship.js');

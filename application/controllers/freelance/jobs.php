@@ -1014,21 +1014,21 @@ class Jobs extends CI_Controller {
    */
   private function jobChangeNotification($id)
   {
-    $this->load->model('candidate', 'candidate', true);
+    $this->load->model('candidate', 'application', true);
     $this->load->model('notification', 'notification', true);
 
     // read the job
     $this->job->read($id);
 
-    $candidates = $this->candidate->get( array('job_id' => $this->job, 'status' => 'active') );
+    $candidates = $this->job->candidates('active');
 
     //Log should be here and not in notification model, so that it is only processed once per job edit
     $this->job->logClassMessage(Job::$_LOG_TYPES['job_criteria_changed']);
 
     foreach( $candidates as $candidate )
     {
-      $this->candidate->load($candidate);
-      $this->notification->jobCriteriaChange($this->job, $this->candidate);
+      $this->application->load($candidate);
+      $this->notification->jobCriteriaChange($this->job, $this->application);
     }
   }
 
