@@ -1173,7 +1173,6 @@ class Projects extends CI_Controller {
               $old_amount = $this->project->combinedPrizeAmounts();
               $prizes = array();
               $collection_copy = $collection;
-              //rsort($collection_copy, SORT_NUMERIC);
 
               foreach( $collection_copy as $prize )
               {
