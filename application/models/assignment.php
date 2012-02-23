@@ -591,6 +591,11 @@ class Assignment extends BaseProject
     return $this->job()->feedback($user_id, $source_id);
   }
 
+  public function getWorkdiary($user = null, $start_date = null, $end_date = null)
+  {
+    return $this->db->where(array('assignment_id'=>$this->id))->get('work_diary')->result();
+  }
+
   /**
    * returns the number of hours worked for a particular assignment
    *
