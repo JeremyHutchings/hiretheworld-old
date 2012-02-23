@@ -433,13 +433,18 @@
   // a path that is already handled in $appdirs
   // - $db_routing_subsystem === 0 means that we should be doing db
   //   routing inside the APP side.
+  // - $db_routing_subsystem < 0 means that we should handle the
+  //   request on the marketing side regardless of what $app_dirs
+  //   contains.
   $db_routing_subsystem = index_mkt_run_db_routing($request_uri);
 
   if ( ($request_uri !== '') &&
-       (!isset($appdirs[$request_dir])) &&
+       (($db_routing_subsystem < 0) || (!isset($appdirs[$request_dir]))) &&
        ($db_routing_subsystem !== 0)
      )
   {
+    $db_routing_subsystem = (is_numeric($db_routing_subsystem)) ? abs($db_routing_subsystem) : $db_routing_subsystem;
+
     // if we get into here, we are not in the normal set of paths for
     // the application side
 
