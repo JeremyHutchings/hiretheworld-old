@@ -54,7 +54,7 @@
             <? $winner = $entry[0]->user_name; ?>
             <? $entry = $entryObject->load($entry[0]); ?>
              <? $container = $this->config->item('container_bucket'); ?>
-             <? $image = get_link('htw', $project->thumbsBucket().'/'.$entry->name()); ?>
+             <? $image = get_link('htw', 'dt-contest-entries/thumbs/'.$entry->name()); ?>
              <? $imageTab=$imageTab.'<td align="center" style=" font-family: Arial, sans-serif">
              <a class="image_preview" href="http://www.hiretheworld.com/designtourney/project/'.url_title($project->name).'/'.$project->id.'">
               <img src="'.$image.'" width ="200" height ="200" alt="Winner!"style="border:none"/>
@@ -97,7 +97,7 @@
               <? $freelancer = $this->user ?>
               <? $avatar_type = $freelancer->avatar_type ?>
               <? if( $avatar_type == htw_user::$_AVATAR_TYPES['Hiretheworld']): ?>
-                <? $pic = 'https://s3.amazonaws.com/htw/avatars/'.$freelancer->id.'.png?'.time() ?>
+                <? $pic = get_link('htw', 'avatars/thumbs/'.$freelancer->id.'.png') ?>
               <? else: ?>
                 <? $pic = 'https://secure.gravatar.com/avatar/'.md5( strtolower($freelancer->email_address) ).'?s=50&d=mm' ?>
               <? endif ?>

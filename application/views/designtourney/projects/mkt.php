@@ -28,10 +28,14 @@
         $entries = array_merge($entries, $project->getMoreEntries($filter, 4-count($entries)));
       }
       $example_contest_link = site_url('designtourney/project').url_title($project->name).'/'.$project->id;
-      $example_contest_winner = get_link($this->config->item('container_bucket'), $project->thumbsBucket().'/'.$entries[0]->id.$entries[0]->extension);
-      $example_contest_runner_0 = get_link($this->config->item('container_bucket'), $project->thumbsBucket().'/'.$entries[1]->id.$entries[1]->extension);
-      $example_contest_runner_1 = get_link($this->config->item('container_bucket'), $project->thumbsBucket().'/'.$entries[2]->id.$entries[2]->extension);
-      $example_contest_runner_2 = get_link($this->config->item('container_bucket'), $project->thumbsBucket().'/'.$entries[3]->id.$entries[3]->extension);
+      $entry = $entryObject->load($entries[0]);
+      $example_contest_winner = $entry->file()->thumb();
+      $entry = $entryObject->load($entries[1]);
+      $example_contest_runner_0 = $entry->file()->thumb();
+      $entry = $entryObject->load($entries[2]);
+      $example_contest_runner_1 = $entry->file()->thumb();
+      $entry = $entryObject->load($entries[3]);
+      $example_contest_runner_2 = $entry->file()->thumb();
       }
   ?>
   <? if ($mkt_count): ?>
@@ -139,7 +143,7 @@
         <? foreach( $contests as $featured_contest ): $featured_contest = $projectObject->load($featured_contest) ?>
           <tr>
             <td class="span-2 center thumb">
-              <a href="<?= site_url('designtourney/project/'.url_title( $featured_contest->name ).'/'.$featured_contest->id) ?>"><img src="<?= get_link($this->config->item('container_bucket'), $featured_contest->thumbsBucket('small').'/'.$featured_contest->winners(1)->entry()->name()) ?>" width="60" height="60" alt="<?= $featured_contest->owner()->_html->user_name ?>'s new design" /></a>
+              <a href="<?= site_url('designtourney/project/'.url_title( $featured_contest->name ).'/'.$featured_contest->id) ?>"><img src="<?= $featured_contest->winners(1)->entry()->file()->thumb('small_thumb_bucket') ?>" width="60" height="60" alt="<?= $featured_contest->owner()->_html->user_name ?>'s new logo" /></a>
             </td>
             <td class="span-16 last">
               <div class="title"><a href="<?= site_url('designtourney/project/'.url_title( $featured_contest->name ).'/'.$featured_contest->id) ?>"><?= $featured_contest->_html->name ?></a></div>

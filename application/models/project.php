@@ -95,9 +95,6 @@ class Project extends BaseProject
   static $_PER_PAGE = 15;
   /** @var static integer */
   static $_DEFAULT_PRIZE_COUNT = 2;
-  /** @var static string */
-  static $_WINNING_FILES_BUCKET = 'dt-projects-winning-files';
-  static $_CONTRACTS_BUCKET = 'projects-contracts';
   /** @var static double */
   static $_TOURNEY_PERCENT = 0.1;
   /** @var static array */
@@ -120,6 +117,7 @@ class Project extends BaseProject
     'paid_extension'              => 101,   //Contest owner has bought an extension (succeeds feature_upgrade)
     'higher_total_prizes'         => 102,   //Contest owner has bought a prize increase (succeed feature_upgrade)
     'new_entries'                 => 110,   //Contest has received new entries
+    'first_entry'                 => 111,   //Contest has received its first entry
     'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
     'contest_closed'              => 200,   //Contest has closed naturally
     'contest_closed_early'        => 201,   //Contest owner has closed contest early
@@ -876,6 +874,7 @@ class Project extends BaseProject
     $winners_selected = $this->winnersSelected();
     $sort_sql =
       array(
+        'mkt'      => 'isWinner desc, dt_entries.winner_rank asc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc',
         'rating'   => 'isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc',
         'number'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.number asc',
         'newest'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.date desc',
@@ -1149,6 +1148,31 @@ class Project extends BaseProject
       return 7;
     else
       return $this->length;
+  }
+
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
+  {
+    $ci = & get_instance();
+    $obj = $ci->load->model_temp('systemlog');
+    $table = $obj->_table;
+
+    $objType = SystemLog::getObjectType(get_class($this));
+
+    $conditions['successor'] = null;
+    $conditions['object_type'] = $objType;
+    $conditions['message_type'] = $messageType;
+    if(!is_null($options))
+    {
+      $filters = $this->prepareFilters( $options );
+      $conditions += $filters['filter'];
+    }
+    if (!is_null($lastProcessed))
+    {
+      $conditions['modified >='] = $lastProcessed;
+    }
+
+    $ci = &get_instance();
+    return $ci->db->where($conditions)->get($table)->result();
   }
 
   /**
@@ -1811,40 +1835,6 @@ class Project extends BaseProject
     }
 
     return $text;
-  }
-
-  /**
-   * Returns a string indicating the bucket name for this project.
-   *
-   * @return string
-   */
-  public function bucket()
-  {
-    return 'dt-'.strtolower($this->projectType()->category()->name);
-  }
-
-  public function contractsBucket()
-  {
-    return self::$_CONTRACTS_BUCKET;
-  }
-
-  /**
-   * Returns a string indicating the thumbs bucket name for this project.
-   *
-   * @param string $size : Can be set to 'small' to access the 'small-thumbs' bucket. Default 'regular'.
-   *
-   * @return string
-   */
-  public function thumbsBucket($size = 'regular')
-  {
-    if( $size == 'small' )
-    {
-      return 'dt-'.strtolower( $this->projectType()->category()->name).'/small-thumbs';
-    }
-    else
-    {
-      return 'dt-'.strtolower($this->projectType()->category()->name).'/thumbs';
-    }
   }
 
   /**
@@ -2677,6 +2667,29 @@ class Project extends BaseProject
   public function getEntryByNumber($entry_numbers)
   {
     return (empty($entry_numbers)) ? array() : $this->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number',$entry_numbers)->get('dt_entries')->result();
+  }
+
+  /**
+   * Updates the status of the contest to the provided status
+   *
+   * @param integer $status
+   */
+  public function changeStatus($status)
+  {
+    $this->status = $status;
+    $this->save();
+    if($status == project::$_STATUS['Open'])
+    {
+      $this->load->model('Subscription');
+      $this->Subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id, 1, true);
+      $this->Subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id, 1, true);
+    }
+    else if($status == project::$_STATUS['Wrap Up'])
+    {
+      $this->load->model('Subscription');
+      $this->Subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id);
+      $this->Subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id);
+    }
   }
 
   public function validateChild()

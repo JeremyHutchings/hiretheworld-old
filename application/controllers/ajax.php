@@ -60,14 +60,12 @@ class Ajax extends CI_Controller {
     $this->load->helper('s3_auth');
     if( $ajax )
     {
-      $container = $this->config->item('container_bucket');
       $entries = $this->entry->featured($start, $end);
       $featured_entries = array();
       foreach($entries as $entry)
       {
         $this->entry = $this->entry->load($entry);
-        $bucket = $this->entry->project()->thumbsBucket();
-        $rel = get_link($container, $bucket.'/'.$this->entry->name());
+        $rel = $this->entry->file()->thumb();
         $featured_entry = new stdClass();
         $featured_entry->link = HTW.'designtourney/project/'.url_title($this->entry->project()->name).'/'.$this->entry->project()->id;
         $featured_entry->image = $rel;

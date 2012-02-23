@@ -1,4 +1,5 @@
 <h3>HiretheWorld Account Information and Email Activation</h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= ($user->first_name) ? $user->_html->first_name : $user->_html->user_name ?>,</p>
 <p>
   Thank you for signing up with <a href="<?= site_url() ?>">HiretheWorld</a>.

@@ -130,10 +130,9 @@ class Projects extends CI_Controller {
       $this->project->project_type_id = $this->input->post('project_type_id');
       $this->project->initializeProject( $this->project->project_type_id );
       $this->project->budget_type_id = $this->project->budgetType('standard')->id;
-      $this->project->status = project::$_STATUS['Draft'];
       $this->project->length = $this->project->budgetType('standard')->max_length;
       $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1, 5) ];
-      $this->project->save();
+      $this->project->changeStatus(project::$_STATUS['Draft']);
       $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) );
       $budgetType = $this->project->budgetType();
       $this->project->saveFeatures( null, $budgetType['features'] );
@@ -366,8 +365,7 @@ class Projects extends CI_Controller {
       // track of it.  Decrease the length by the time that we're going
       // to add back on if we immediately undo moderation with approve.
       $this->project->length -= diff('now', $this->project->start_date)->days + 1;
-      $this->project->status = project::$_STATUS['Moderation'];
-      $this->project->save();
+      $this->project->changeStatus(project::$_STATUS['Moderation']);
 
       // succeed the 'open' message on moderation
       $logId = $this->project->logClassMessage(Project::$_STATUS['Moderation'])->id;
@@ -438,8 +436,7 @@ class Projects extends CI_Controller {
     if ($this->auth_user->isAdministrator())
     {
       $this->project->read($id);
-      $this->project->status = project::$_STATUS['Wrap Up'];
-      $this->project->save();
+      $this->project->changeStatus(project::$_STATUS['Wrap Up']);
       $this->session->set_usermsg(2, 'The contest status was changed to "Wrap Up"');
     }
     else
@@ -544,6 +541,7 @@ class Projects extends CI_Controller {
   {
     $order = $this->input->get('order');
     $data['canViewRatings'] = false;
+
     $this->history->exclude();
     $this->load->model('entry', 'entry', true);
     $this->project->read($project_id);
@@ -580,6 +578,13 @@ class Projects extends CI_Controller {
     }
     else
     {
+      // Force the ordering to be marketing order if the contest winner is selected and
+      // the user viewing is not the owner or a winner.
+      if( $this->project->winnersSelected() and !$this->auth_user->owns($this->project) and !$this->auth_user->wins($this->project) )
+      {
+        $order = 'mkt';
+      }
+
       if($this->auth_user->canViewRatings($this->project) || $this->session->userdata('canVote'.$this->project->id))
       {
         $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, null, $order);
@@ -596,6 +601,8 @@ class Projects extends CI_Controller {
     $data['prizes'] = prepare_for_dropdown($this->project->prizes(true), array('Award $1 : $$2', 'prize_rank', 'amount'), 'prize_rank');
     $data['entryObject'] = $this->entry;
     $data['project'] = $this->project;
+    $data['page_number'] = $page_number;
+    $data['order'] = $order;
 
     $this->load->view('projects/entries_ajax', $data);
   }
@@ -650,8 +657,7 @@ class Projects extends CI_Controller {
       {
         if( $this->project->ended() and $this->project->status('Open') )
         {
-          $this->project->status = project::$_STATUS['Wrap Up'];
-          $this->project->save();
+          $this->project->changeStatus(project::$_STATUS['Wrap Up']);
         }
 
         //If a redirect from closed has been requested, do that instead
@@ -1109,13 +1115,13 @@ class Projects extends CI_Controller {
           case 'publish':
             if( !$this->project->published() )
             {
+              $status = $this->project->status;
               $this->project->start_date = date('Y-m-d H:i:s');
-              $this->project->status = project::$_STATUS['Open'];
-              $this->project->save();
+              $this->project->changeStatus(project::$_STATUS['Open']);
               $this->project->saveFeatures(null, null, $date);
               $this->project->savePrizes(null, $date);
               $this->payment->note = 'Payment to start Design Contest "'.$this->project->name.'"';
-              $this->notification->published($this->project);
+              $this->notification->published($this->project, $status == project::$_STATUS['Draft']);
 
         //More specific contest start message. Not meaningful yet, but if we want
         //A designtourney specific creation message, the type is here already.
@@ -1127,8 +1133,7 @@ class Projects extends CI_Controller {
               if (!$paymentConfident)
               {
                 $this->project->start_date = null;
-                $this->project->status = project::$_STATUS['Moderation'];
-                $this->project->save();
+                $this->project->changeStatus(project::$_STATUS['Moderation']);
 
                 $contactUrl = site_url('users/settings');
                 $this->session->set_usermsg(3, "Thanks for hosting your contest with us at HiretheWorld! Your contest, \"{$this->project->_html->name}\", is currently being held for payment verification. We may contact you at the <a href=\"$contactUrl\">phone number you supplied with your contact information</a> to confirm your payment.  Please make sure that the phone number is correct.");
@@ -1802,37 +1807,6 @@ class Projects extends CI_Controller {
       $this->project->last_rated = date('Y-m-d H:i:s');
       $this->project->save();
 
-      // Now that the project is saved, let's make sure it's
-      // a complete project before we try to auto-verify
-      // the payment method that was used to start it.
-      if( $this->project->status('Complete') )
-      {
-        // get the paymentMethod that was used to start this project.
-        $this->load->model('systemproject', 'systemProject');
-        $this->systemProject->read_job( config_item('sites')->designtourney, $this->project->id );
-        $paymentMethod = $this->systemProject->paymentMethod( 'initial', false );
-
-        // Now if the payment method is unverified and the user does not have
-        // another verified primary payment methods, then let's mark this one
-        // a primary verified payment method and notify them.
-        if( $paymentMethod->is('unverified') and !$paymentMethod->owner()->hasVerifiedPaymentMethod() )
-        {
-          $paymentMethod->markPrimaryVerified();
-          $this->load->model('notification', 'notification', true);
-          $this->notification->paymentMethodAuto($paymentMethod);
-        }
-
-        // If the user does have another verified primary payment method,
-        // then let's just mark this as verified ( but not primary ), and let
-        // them know that this card's also verified.
-        elseif( $paymentMethod->owner()->hasVerifiedPaymentMethod() )
-        {
-          $paymentMethod->markVerified();
-          $this->load->model('notification', 'notification', true);
-          $this->notification->paymentMethodVerified($paymentMethod, true);
-        }
-      }
-
       redirect('designtourney/projects/wrap-up/'.$this->project->id.'/#prize-'.$this->projectWinner->prize_rank, true);
     }
     else
@@ -1842,6 +1816,7 @@ class Projects extends CI_Controller {
     }
   }
 
+  // @todo join with the firls controller delete()
   function removeFile($project_id, $file_id = null)
   {
     $this->project->read($project_id);
