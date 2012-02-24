@@ -165,6 +165,44 @@ $(function()
       fetchWorkdiary(assignment_id, current_date, current_scale, true);
    });
 
+	$('#filter').change(function()
+	{
+		if($(this).val() == 'Manual')
+		{
+			$('.evidence').each(function()
+			{
+				if($(this).children('.evidence-type').html().trim() != 'Manual')
+				{
+					$(this).hide();
+				}
+				else
+				{
+					$(this).show();
+				}
+			});
+		}
+		else if($(this).val() == 'Auto')
+		{
+			$('.evidence').each(function()
+			{
+				if($(this).children('.evidence-type').html().trim() != 'Auto')
+				{
+					$(this).hide();
+				}
+				else
+				{
+					$(this).show();
+				}
+			});
+		}
+		else if($(this).val() == 'All')
+		{
+			$('.evidence').each(function()
+			{
+				$(this).show();
+			});
+		}
+	});
 
 	// GO BACK IN TIME... FOREVER!!
 	$(window).scroll(function()

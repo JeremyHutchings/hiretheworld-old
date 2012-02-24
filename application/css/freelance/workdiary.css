@@ -116,8 +116,23 @@
 	float: left;
 }
 
+#work-diary #graph .fill
+{
+	background: #aaa7a6;
+	position: relative;
+	width: 27px;
+	z-index: 0;
+	bottom: 0;
+}
+
 #work-diary #graph .indicator
 {
+}
+#work-diary #graph .indicator.filled
+{
+	position: relative;
+	
+
 }
 #work-diary #graph .indicator.minor
 {

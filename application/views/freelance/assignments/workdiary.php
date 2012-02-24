@@ -47,6 +47,12 @@
               <a class="month-btn" href="#">Month</a>
             </li>
           </ul>
+          <select id="filter">
+            <option selected="selected">All</option>
+            <option>Auto</option>
+            <option>Manual</option>
+            <option>System</option>
+          </select>
         </div>
         <div id="graph" class="span-18">
           <a class="prev-btn buttons" href="#"><img src="/application/images/arrow-white-left.PNG" /></a>
@@ -56,7 +62,7 @@
             <? for($i=1;$i<=24;$i++) : ?>
               <? $indicator_class = ($i%3==0) ? (($i%6==0) ? 'major' :'significant') : 'minor' ; ?>
                 <div id="hour-<?= $i ?>" class="day-scale">
-                  <div class="indicator <?= $indicator_class ?>">
+                  <div class="indicator <?= $indicator_class ?> <?= ( $i%7 == 0 ) ? 'filled' : '' ?>">
                   </div>
                 <? if( $indicator_class == 'major' ) : ?>
                   <div class="time-stamp">
