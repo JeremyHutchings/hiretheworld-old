@@ -117,6 +117,11 @@ $(function(){
 
   $('a#save-for-later').click(function(ev){
     ev.preventDefault();
+    var value = '';
+    $('input.currency').each(function(index, element) {
+      value = $(element).val().replace(/\,/g,'');
+      $(element).val( value );
+    });
     $('input[name="draft"]').val(1);
     $('form#application').ajaxSubmit({
       url: baseURL+'freelance/applications/ajaxSave',
@@ -131,6 +136,11 @@ $(function(){
 
   $('input[name="attachment"]').live('change', function(ev){
     ev.preventDefault();
+    var value = '';
+    $('input.currency').each(function(index, element) {
+      value = $(element).val().replace(/\,/g,'');
+      $(element).val( value );
+    });
     $('input[name="draft"]').val(1);
     $('form#application').ajaxSubmit({
       url: baseURL+'freelance/applications/ajaxSave',
@@ -141,4 +151,15 @@ $(function(){
       }
     });
   });
+
+  //Expander code
+  $('.expander-content').hide();
+
+  $('.expander li#brief-button').removeClass('current');
+
+  $('.expander').removeClass('frame light-grey');
+  $('.expander').toggleClass('closed');
+
+  var handler = expanderHandler('Hide Job Posting', 'View Job Posting');
+  $('.expander li#brief-button a').click(handler);
 });

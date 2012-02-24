@@ -225,7 +225,7 @@
               <div class="prepend-top">
                 <strong>Additional URLs:</strong>
                 <br />
-                <?= auto_link( nl2br($pitch->_html->additional_info) ); ?>
+                <?= auto_link( nl2br($pitch->_html->additional_info), 'url', true ); ?>
               </div>
             <? endif ?>
           </div>
@@ -236,7 +236,7 @@
               </a>
             </div>
             <div class="span-24 listFilter last withdraw_panel hidden">
-              <form class="withdraw-entry" method="post" action="<?= HTW.'viral-contests/contests/withdrawPitch' ?>">
+              <form class="withdraw-entry" method="post" action="<?= site_url('viral-contests/contests/withdrawPitch') ?>">
                 <div class="portalHeaderEdit">
                   <div class="prepend-1 span-4">
                     Withdraw Pitch

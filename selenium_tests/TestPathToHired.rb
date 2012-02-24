@@ -21,7 +21,8 @@ class TestPathToHired < Test::Unit::TestCase
   def setup
     prime_database
     make_browser
-    $wait = Selenium::WebDriver::Wait.new(:timeout => 10) # if elem isn't ready in 10s, it's too slow and something's gone wrong
+    # if elem isn't ready in 10s, it's too slow and something's gone wrong
+    $wait = Selenium::WebDriver::Wait.new(:timeout => 10) 
   end
 
   def browse_to_new_job
@@ -165,6 +166,9 @@ class TestPathToHired < Test::Unit::TestCase
     # Post a free job
     click $driver[:id => '7']
     wait_for_page_load
+    form_fill_third_page 'free', true
+    click $driver[:id => 'post-job']
+    #wait_for_page_load
     assert_true $driver[:id => 'notification-messages'].displayed?
   end
 

@@ -35,7 +35,7 @@
           <? else: ?>
           <?= $job->status() ?>
           <? endif ?>
-        </td>      
+        </td>
         <td><? if( $job->publish_date ) echo format($job->publish_date, 'm/d/y g:ia'); ?></td>
         <td>
           <a href="<?= site_url('freelance/jobs/applicants/'.$job->id) ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></a>
@@ -49,7 +49,7 @@
         <td>
           <?= $job->type() ?><br />
           <nobr>( <?=money($job->budget) ?> )</nobr>
-        </td>      
+        </td>
         <td>
           <a href="<?= site_url('admin/loginAs/'.$job->owner_id.'/') ?>" target="_blank" title="Login as User">
             <?= $job->owner()->_html->user_name ?>

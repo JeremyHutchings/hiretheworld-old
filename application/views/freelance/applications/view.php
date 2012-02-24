@@ -40,7 +40,7 @@
 
         <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
       </div>
-      <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= auto_link(nl2br($application->_html->cover_letter)) ?></div>
+      <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= auto_link(nl2br($application->_html->cover_letter),'url',true) ?></div>
 
       <a href = "#" id = "read-more" class="span-11 hidden">Read More</a>
     </div>
@@ -167,5 +167,6 @@
       </div>
       <? endif ?>
     </div>
+      <?= $this->load->view('jobs/discussion-board') ?>
   </div>
 </div>
