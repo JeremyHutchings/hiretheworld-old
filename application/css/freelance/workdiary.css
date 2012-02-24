@@ -109,12 +109,23 @@
 	width: 649px;
 }
 
-#work-diary #graph .day-scale 
+#work-diary #graph .day-scale,
+#work-diary #graph .week-scale, 
+#work-diary #graph .month-28-scale,
+#work-diary #graph .month-29-scale,
+#work-diary #graph .month-30-scale,
+#work-diary #graph .month-31-scale
 {
-	width: 27px;
 	height: 100%;
 	float: left;
 }
+
+#work-diary #graph .day-scale {width: 27px;}
+#work-diary #graph .week-scale {width: 23px;}
+#work-diary #graph .month-28-scale {width: 12px;}
+#work-diary #graph .month-29-scale {width: 11px;}
+#work-diary #graph .month-30-scale {width: 11px;}
+#work-diary #graph .month-31-scale {width: 10px;}
 
 #work-diary #graph .fill
 {
@@ -154,17 +165,37 @@
 	width: 100%;
 	border-right: 1px solid #4f4746;
 }
-#work-diary #graph .time-stamp
+#work-diary #graph .day-scale .time-stamp,
+#work-diary #graph .week-scale .time-stamp,
+#work-diary #graph .month-28-scale .time-stamp,
+#work-diary #graph .month-29-scale .time-stamp,
+#work-diary #graph .month-30-scale .time-stamp,
+#work-diary #graph .month-31-scale .time-stamp
 {
 	font-size: 80%;
 	border-left: 1px solid #4f4746;
 	overflow: visible;
 	position: relative;
 	width: 40px;
-	margin-left: 27px;
 	height: 11px;
 	padding: 2px 0 0 3px;
 }
+
+#work-diary #graph .day-scale .time-stamp
+{
+	margin-left: 27px;
+}
+
+#work-diary #graph .week-scale .time-stamp
+{
+	margin-left: 23px;
+}
+
+#work-diary #graph .month-28-scale .time-stamp {margin-left: 12px;}
+#work-diary #graph .month-29-scale .time-stamp {margin-left: 11px;}
+#work-diary #graph .month-30-scale .time-stamp {margin-left: 11px;}
+#work-diary #graph .month-31-scale .time-stamp {margin-left: 10px;}
+
 #work-diary .evidence
 {
 	float: left;

@@ -1,6 +1,3 @@
-<? if( isset($new_date) ) :?>
-  <?= form_hidden('new_date',$new_date); ?>
-<? endif ?>
 <? if( count($work_diary) > 0 ) : ?>
   <? foreach($work_diary as $evidence) : $evidenceObject->load($evidence); ?>
     <? if($evidence->type != 3) : ?>
@@ -26,11 +23,7 @@
           </div>
         </div>
         <div class="evidence-type">
-          <? if( $evidenceObject->type == 1) : ?>
-            Manual
-          <? elseif($evidenceObject->type == 2) : ?>
-            Auto
-          <? endif ?>
+          <?= $evidenceObject->typeName() ?>
         </div>
       </div>  
     <? endif ?>

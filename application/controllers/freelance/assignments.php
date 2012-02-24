@@ -398,7 +398,7 @@ class Assignments extends CI_Controller
       if( $application->is('pending') )
       {
         return;
-      }
+      } 
 
       $start_time = date('Y-m-d 00:00:00', strtotime($start_date));
 
@@ -409,10 +409,21 @@ class Assignments extends CI_Controller
           $end_time = date('Y-m-d 24:59:59', strtotime($start_date));  
         break;
         case 'week':
-
+          $date = strtotime($start_date);
+          $day_of_week = date('w', $date);
+          $start_time = date('Y-m-d 00:00:00', strtotime('-' . $day_of_week . 'days', $date));
+          $end_time = date('Y-m-d 24:59:59', strtotime('+' . 7-$day_of_week . 'days', $date));
         break;
         case 'month':
+          $date = strtotime($start_date);
 
+          $day = date('d', $date);
+          $month = date('m', $date);
+          $year = date('Y', $date);
+          $days_in_month = cal_days_in_month(1, $month, $year);
+
+          $start_time = date('Y-m-d 00:00:00', strtotime('-' . $day+1 . 'days', $date));
+          $end_time = date('Y-m-d 24:59:59', strtotime('+' . $days_in_month-$day . 'days', $date));
         break;
       }
 
@@ -422,22 +433,23 @@ class Assignments extends CI_Controller
       $data['work_diary'] = $this->assignment->getWorkdiary($start_time, $end_time, $page);
       $data['evidenceObject'] = $this->workdiary;
 
-      //No data try and go back until we reach something
-      // but stop when the month changes
-    
-      $new_month = $month = date('m', strtotime($start_time));
-      while( count($data['work_diary']) <= 0  && $month == $new_month )
+      // No data for today, let's try and load another day based on the direction we are going
+      if( count($data['work_diary']) <= 0 )
       {
-        $direction = ($this->input->get('direction') == 'forward') ? +1 : -1;
-        $start_time = date('Y-m-d 00:00:00', strtotime($direction . " day", strtotime($start_time)));
-        $end_time = date('Y-m-d 24:59:59', strtotime($start_time)); 
-        $new_month = date('m', strtotime($start_time));
+        $evidences = $this->assignment->getClosestEvidence($start_time, $this->input->get('direction'));
+        $data['work_diary'] = $evidences['result'];
 
-        $data['new_date'] = date('F d,Y', strtotime($start_time));
-        $data['work_diary'] = $this->assignment->getWorkdiary($start_time, $end_time, 1);
+        $output['new_date'] = date('F d,Y', strtotime($evidences['new_date']));
       }
 
-      $this->load->view('freelance/assignments/workdiary_ajax', $data);
+      $data['start_date'] = $start_time;
+      $data['end_date'] = $end_time;
+
+      $output['workdiary'] = $this->load->view('freelance/assignments/workdiary_ajax', $data, true);
+      $output['graph'] = $this->load->view('freelance/assignments/workdiary_graph', $data, true);
+
+      $view_data['data'] = json_encode($output);
+      $this->load->view('ajax-response', $view_data);
     }
   }
 
@@ -460,7 +472,6 @@ class Assignments extends CI_Controller
       $data['job'] = $this->assignment->job();
       $data['candidate'] = $this->assignment->provider();
       $data['application'] = $application;
-      $data['evidenceObject'] = $this->work_diary;
 
       // @TODO :: CHange
       $data['scale'] = 'day';

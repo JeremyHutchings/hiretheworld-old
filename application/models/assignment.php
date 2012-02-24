@@ -642,6 +642,30 @@ class Assignment extends BaseProject
     return $ret;
   }
 
+  public function getClosestEvidence($date, $direction = 'back')
+  {
+    $this->load->model('workdiary');
+    if($direction == 'forward')
+    {
+      $date = $this->workdiary->findNextEvidence($this->id, $date, null);  
+    }
+    else
+    {
+      $date = $this->workdiary->findNextEvidence($this->id, null, $date);
+    }
+
+    $conditions = array(
+      'assignment_id' =>  $this->id, 
+      'timestamp >='  =>  $date . ' 00:00:00',
+      'timestamp <='  =>  $date . ' 24:59:59'
+      );
+
+    return array(
+      'result' => $this->workdiary->get($conditions, array('timestamp' => 'desc'), 5, 0),
+      'new_date' => $date
+    );
+  }
+
   /**
    * returns the number of hours worked for a particular assignment
    *

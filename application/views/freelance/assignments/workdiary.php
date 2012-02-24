@@ -57,23 +57,7 @@
         <div id="graph" class="span-18">
           <a class="prev-btn buttons" href="#"><img src="/application/images/arrow-white-left.PNG" /></a>
           <div id="time" class="span-17">
-          <? if( $scale = 'day' ) : ?>
-            <? $date = strtotime($start_date); ?>
-            <? for($i=1;$i<=24;$i++) : ?>
-              <? $indicator_class = ($i%3==0) ? (($i%6==0) ? 'major' :'significant') : 'minor' ; ?>
-                <div id="hour-<?= $i ?>" class="day-scale">
-                  <div class="indicator <?= $indicator_class ?> <?= ( $i%7 == 0 ) ? 'filled' : '' ?>">
-                  </div>
-                <? if( $indicator_class == 'major' ) : ?>
-                  <div class="time-stamp">
-                    <? if($i != 24) : ?>
-                      <?= date('H:i',strtotime('+'.$i.' hours', $date)) ?>
-                    <? endif ?>
-                  </div>
-                <? endif ?>
-                </div>
-            <? endfor ?>
-          <? endif ?>
+            <!-- GRAPH LOADED BY AJAX -->
           </div>
           <a class="next-btn buttons" href="#"><img src="/application/images/arrow-white-right.png" /></a>
         </div>

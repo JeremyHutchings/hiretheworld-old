@@ -22,5 +22,7 @@ create table work_diary(
 	provider_id int(11),
 	comment varchar(1000),
 	timestamp datetime,
+	start_timestamp datetime,
+	end_timestamp datetime,
 	screenshot varchar(30)
 );

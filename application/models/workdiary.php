@@ -22,6 +22,11 @@ class WorkDiary extends BaseModel
   public $comment;
   /** @var datetime */
   public $timestamp;
+  /** @var datetime */
+  public $start_timestamp;
+  /** @var datetime */
+  public $end_timestamp;
+  
 
   public static $_TYPES = array(
     'manual' => 1,
@@ -56,7 +61,37 @@ class WorkDiary extends BaseModel
       else $this->db->limit( $limit );
     }
 
-    return parent::get( $conditions, $order_by, $format );
+    return parent::get( $conditions, $order_by );
+  }
+
+  public function findNextEvidence($assignment_id, $start_date = null, $end_date = null)
+  {
+    $conditions = array('assignment_id' => $assignment_id);
+
+    // Find the closest evidence after the start date
+    if( isset($start_date) && $start_date != null )
+    {
+      $conditions['timestamp >='] = $start_date;
+      $ret = $this->db->where($conditions)
+               ->select('DATE_FORMAT(timestamp, \'%Y-%m-%d\') as maximum_date', false)
+               ->limit(1)
+               ->order_by('timestamp', 'asc')
+               ->get('work_diary');
+    }
+
+    // Find the closest evidence before the end date
+    if( isset($end_date) && $end_date != null )
+    {
+      $conditions['timestamp <='] = $end_date;
+      $ret = $this->db->where($conditions)
+               ->select('DATE_FORMAT(MAX(timestamp), \'%Y-%m-%d\') as maximum_date', false)
+               ->limit(1)
+               ->order_by('timestamp', 'desc')
+               ->get('work_diary');
+    }
+
+    return $ret->row()->maximum_date;
+
   }
 
   public function validateChild()
@@ -75,5 +110,15 @@ class WorkDiary extends BaseModel
       $this->_custom_vars[$index] = $file;
     }
     return $this->_custom_vars[$index];
+  }
+
+  public function typeName()
+  {
+    if( $this->type == 1 )
+      return 'Manual';
+    elseif( $this->type == 2 )
+      return 'Auto';
+    else
+      return 'System';
   }
 }
