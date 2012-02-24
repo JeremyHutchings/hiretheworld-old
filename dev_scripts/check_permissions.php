@@ -128,6 +128,9 @@
   # app upload
   $failed = array_merge($failed, checkPermissions("application", "tmp"));
 
+  # sitemap generation
+  $failed = array_merge($failed, checkPermissions("application", "sitemaps"));
+
   # blog
   $failed = array_merge($failed, checkPermissions("mkt/blog/wp-content/", "uploads"));
 

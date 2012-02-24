@@ -259,7 +259,6 @@ class Api extends CI_Controller
       $this->load->model($modelClass);      
 
       $recordId = $this->input->post('id');
-
       // @todo : have to check user's permissions on this specific record.
 //      if( !empty($recordId) ) 
 //        $this->$modelClass->read($recordId);

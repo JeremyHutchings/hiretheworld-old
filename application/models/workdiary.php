@@ -16,8 +16,6 @@ class WorkDiary extends BaseModel
   public $type;
   /** @var integer */
   public $assignment_id;
-  /** @var integer */
-  public $provider_id;
   /** @var string */
   public $comment;
   /** @var datetime */
