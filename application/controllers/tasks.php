@@ -192,9 +192,9 @@ class Tasks extends CI_Controller {
 
     $newLine = '<br />';
 
-    $base_location = 'application/tmp/';
-    $base_url = site_url('application/tmp/');
-    $sitemapindex_location = 'application/tmp/';
+    $base_location = 'application/sitemaps/';
+    $base_url = site_url('application/sitemaps/');
+    $sitemapindex_location = 'application/sitemaps/';
 
     $this->load->helper('xml');
     $this->load->helper('file');
@@ -460,7 +460,7 @@ class Tasks extends CI_Controller {
       {
         $url = xml_add_child($urlset, 'url');
         xml_add_child($url, 'loc', site_url('profile/'.$row->user_name.'/'));
-        xml_add_child($url, 'lastmod', $row->last_active);
+        xml_add_child($url, 'lastmod', substr($row->last_active, 0, 10));
         xml_add_child($url, 'changefreq', 'weekly');
         xml_add_child($url, 'priority', '0.5');
       }
