@@ -114,6 +114,11 @@ $(function(){
 
   $('a#save-for-later').click(function(ev){
     ev.preventDefault();
+    var value = '';
+    $('input.currency').each(function(index, element) {
+      value = $(element).val().replace(/\,/g,'');
+      $(element).val( value );
+    });
     $('input[name="draft"]').val(1);
     $('form#application').ajaxSubmit({
       url: baseURL+'freelance/applications/ajaxSave',
@@ -128,6 +133,11 @@ $(function(){
 
   $('input[name="attachment"]').live('change', function(ev){
     ev.preventDefault();
+    var value = '';
+    $('input.currency').each(function(index, element) {
+      value = $(element).val().replace(/\,/g,'');
+      $(element).val( value );
+    });
     $('input[name="draft"]').val(1);
     $('form#application').ajaxSubmit({
       url: baseURL+'freelance/applications/ajaxSave',
@@ -140,7 +150,6 @@ $(function(){
   });
 
   //Expander code
-
   $('.expander-content').hide();
 
   $('.expander li#brief-button').removeClass('current');
@@ -148,22 +157,6 @@ $(function(){
   $('.expander').removeClass('frame light-grey');
   $('.expander').toggleClass('closed');
 
-  $('.expander li#brief-button a').click(function(ev) {
-    ev.preventDefault();
-    $('.expander').toggleClass('closed');
-    $('.expander-content').slideToggle();
-
-    if ($('.expander').hasClass('closed')) {
-      // We just changed it to closed, change classes, etc to match
-      $('.expander li#brief-button a').html('View Job Posting');
-      $('.expander li#brief-button').removeClass('current');
-      $('.expander, .expander-content').removeClass('frame light-grey');
-    }
-    else {
-      // We just changed it to open, change classes, etc to match
-      $('.expander li#brief-button a').html('Hide Job Posting');
-      $('.expander li#brief-button').addClass('current');
-      $('.expander, .expander-content').addClass('frame light-grey');
-    }
-  })
+  var handler = expanderHandler('Hide Job Posting', 'View Job Posting');
+  $('.expander li#brief-button a').click(handler);
 });
