@@ -67,31 +67,6 @@ ul.dropdown li.hover a.aTop {
   color: #000;
 }
 
-/* Little red message counter */
-.messageCount {
-  position: absolute;
-  top: 5px;
-  right: 10px;
-  text-align: center;
-  padding: 0 1px 4px 1px;
-  min-width: 12px;
-  height: 13px;
-  font-size: 12px;
-  font-weight: bold;
-  background-color: #ec0000;
-  color: #ffffff;
-  display: none;
-  z-index: 10;
-
-  -webkit-border-radius: 2px;
-  -moz-border-radius: 2px;
-  border-radius: 2px;
-
-  -webkit-box-shadow: 1px 1px 1px 0px #333;
-  -moz-box-shadow: 1px 1px 1px 0px #333;
-  box-shadow: 1px 1px 1px 0px #333;
-}
-
 /*----------------------------------------
  *
  * Navigation Bar, main components
