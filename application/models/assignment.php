@@ -288,6 +288,18 @@ class Assignment extends BaseProject
   }
 
   /**
+   * returns the tax rate for 'now'
+   *
+   * If $date is null, return the tax rate for 'now'.
+   *
+   * @return float
+   */
+  public function taxRateNow($date = null)
+  {
+    return parent::taxRate(is_null($date) ? date('Y-m-d H:i:s') : $date);
+  }
+
+  /**
    * returns the fee rate
    *
    * @return float
@@ -296,6 +308,19 @@ class Assignment extends BaseProject
   {
     if( is_null( $date ) and isset( $this->start_date ) ) $date = $this->start_date;
     return $this->application()->terms()->feeRate( $date );
+  }
+
+  /**
+   * returns the fee rate for 'now'
+   *
+   * If $date is null, return the fee rate for 'now'.
+   *
+   * @param string
+   * @return float
+   */
+  public function feeRateNow($date = null)
+  {
+    return $this->application()->terms()->feeRate($date);
   }
 
   /**

@@ -48,9 +48,9 @@ class Invoice extends BaseModel
 
   // action that created the invoice
   // - bit positions (0..6 are subsystem-defined):
-  //   0  - escrow
-  //   1  - payment
-  //   2  -
+  //   0  - fr.escrow, dc.payment, system.default
+  //   1  - fr.payment, system.htwcredit
+  //   2  - system.htwdiscount
   //   3  -
   //   4  -
   //   5  -
@@ -85,6 +85,7 @@ class Invoice extends BaseModel
     // subsystem constants
     'subsystem_dc'          => 0x01000000,  // design contests
     'subsystem_fr'          => 0x02000000,  // freelance
+    'subsystem_system'      => 0x7d000000,  // system transfers (includes manual transactions by admin)
     'subsystem_payment'     => 0x7e000000,  // payments
     'subsystem_withdrawal'  => 0x7f000000,  // withdrawals
 
@@ -120,6 +121,11 @@ class Invoice extends BaseModel
     'dc_e_payment'          => 0x01200001,
     'dc_final_released'     => 0x01480000,
     'dc_final_pending'      => 0x01440000,
+
+    // system separated constants
+    'sys_default'           => 0x00000001,
+    'sys_htwcredit'         => 0x00000002,
+    'sys_htwdiscount'       => 0x00000004,
 
     // Charge PM but failed to start project
     'pay_resume'            => 0X7e440001,
@@ -383,6 +389,73 @@ class Invoice extends BaseModel
   }
 
   /**
+   * populate for system generated invoice
+   * (doesn't save)
+   *
+   * If $type is null, use the 'default' type.  The Subsystem for system
+   * invoices is subsystem_system.  If $amount is negative, $user_id
+   * will be stored in $user_id, else stored in $secondary_user_id.
+   * Status is explicitly set to be 'undefined'.
+   *
+   * Return immediately if $amount == 0.
+   */
+  public function systemInvoice($amount, $user_id, $project_id = null, $type = null, $note = null)
+  {
+    $amount = Ledger::roundExternal($amount);
+    if (empty($amount))
+    {
+      return;
+    }
+
+    $this->clear();
+    $this->setCreated();
+    $this->setModified();
+
+    $this->project_id = $project_id;
+    $this->action = self::$_ACTION['subsystem_system'] | self::$_ACTION['rel_system'];
+    $this->status = Ledger::$_STATUS['undefined'];
+
+    $this->amt_freelancer = 0;
+    $this->amt_htw = 0;
+    $this->amt_tax = 0;
+
+    $type_description = '';
+    switch ($type)
+    {
+      case 2 :
+      case 'credits' :
+      case 'htwcredit' :
+        $type_description = 'credit';
+        $this->action |= self::$_ACTION['sys_htwcredit'];
+        break;
+      case 4 :
+      case 'discounts' :
+      case 'htwdiscount' :
+        $type_description = 'discount';
+        $this->action |= self::$_ACTION['sys_htwdiscount'];
+        break;
+      default :
+        $type_description = 'cash';
+        $this->action |= self::$_ACTION['sys_default'];
+    }
+
+    if ($amount < 0)
+    {
+      $this->user_id = $user_id;
+      $this->amt_htw = abs($amount);
+      $this->note = (!empty($note)) ? $note : "system-initiated $type_description transfer from user to system";
+    }
+    else
+    {
+      $this->secondary_user_id = $user_id;
+      $this->amt_freelancer = $amount;
+      $this->note = (!empty($note)) ? $note : "system-initiated $type_description transfer from system to user";
+    }
+
+    $this->amt_total = $this->amt_freelancer + $this->amt_htw + $this->amt_tax;
+  }
+
+  /**
    * get a list of all invoices for a project
    *
    * @param integer project id
@@ -572,7 +645,7 @@ class Invoice extends BaseModel
 
   /**
    * get an invoice based on user id and project id
-   * 
+   *
    * @param  integer $user_id    [description]
    * @param  integer $project_id [description]
    * @return Invoice Model
@@ -594,10 +667,10 @@ class Invoice extends BaseModel
    * conditions:
    *   invoices.user_id           = user_id
    *   invoices.secondary_user_id = user_id
-   * 
-   * @param  Y-m-d H:i:s $start_date 
+   *
+   * @param  Y-m-d H:i:s $start_date
    * @param  Y-m-d H:i:s $end_date
-   * @return array 
+   * @return array
    */
   public static function userInvoices($user_id, $start_date, $end_date)
   {
