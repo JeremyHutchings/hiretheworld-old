@@ -68,14 +68,14 @@ class Operation
     $invoice->save();
 
     // Transfer the admin fee from the project account to HTW
-    if( pushTransactions($transaction_ids, self::transferToHTW( $contest->adminFee(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['fees'], null, 'Listing fee for '.$contest->name, $invoice->id ) ) === false )
+    if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $contest->adminFee(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['fees'], null, 'Listing fee for '.$contest->name, $invoice->id ) ) === false )
     {
       $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
       return array('status' => false,'confidence' => false);
     }
 
     // Transfer the commision from the project to HTW
-    if( pushTransactions($transaction_ids, self::transferToHTW( $contest->tourneyCharge(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['commission'], null, 'Commission for '.$contest->name, $invoice->id ) ) === false )
+    if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $contest->tourneyCharge(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['commission'], null, 'Commission for '.$contest->name, $invoice->id ) ) === false )
     {
       $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
       return array('status' => false,'confidence' => false);
@@ -85,7 +85,7 @@ class Operation
     foreach( $contest->prizes() as $prize )
     {
       $amount = $prize->amount - $prize->amount * project::$_TOURNEY_PERCENT;
-      if( pushTransactions($transaction_ids, self::transferToHTW( $amount, $contest->owner_id, $global_project_id, Ledger::$_TYPE['prize'], null, 'Prize for '.$contest->name, $invoice->id ) ) === false )
+      if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $amount, $contest->owner_id, $global_project_id, Ledger::$_TYPE['prize'], null, 'Prize for '.$contest->name, $invoice->id ) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
         return array('status' => false,'confidence' => false);
@@ -95,7 +95,7 @@ class Operation
     // Transfer each paid feature from the project account to HTW
     foreach( $contest->features('paid') as $feature )
     {
-      if( pushTransactions($transaction_ids, self::transferToHTW( $feature['price'], $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, $feature['name'].' for '.$contest->name, $invoice->id ) ) === false )
+      if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $feature['price'], $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, $feature['name'].' for '.$contest->name, $invoice->id ) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
         return array('status' => false,'confidence' => false);
@@ -105,7 +105,7 @@ class Operation
     // Transfer the extension fee from the project account to HTW
     if( $contest->extended )
     {  
-      if( pushTransactions($transaction_ids, self::transferToHTW( $contest->extensionFee(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, 'Extension fee for '.$contest->name, $invoice->id ) ) === false )
+      if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $contest->extensionFee(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, 'Extension fee for '.$contest->name, $invoice->id ) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
         return array('status' => false,'confidence' => false);
@@ -116,12 +116,12 @@ class Operation
     $adjustment = abs( $contest->adjustment() );
     if( $adjustment > 0 )
     {
-      if( pushTransactions($transaction_ids, ledger::addDiscount($adjustment, $contest->owner_id, $global_project_id, null, 'Adding Discount for promo code '.$contest->promoCode()->code, $invoice->id) ) === false )
+      if( ledger::pushTransactions($transaction_ids, ledger::addDiscount($adjustment, $contest->owner_id, $global_project_id, null, 'Adding Discount for promo code '.$contest->promoCode()->code, $invoice->id) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
         return array('status' => false,'confidence' => false);
       }
-      if( pushTransactions($transaction_ids, ledger::useDiscount($adjustment, $contest->owner_id, $global_project_id, null, 'Discount for promo code '.$contest->promoCode()->code, $invoice->id) ) === false )
+      if( ledger::pushTransactions($transaction_ids, ledger::useDiscount($adjustment, $contest->owner_id, $global_project_id, null, 'Discount for promo code '.$contest->promoCode()->code, $invoice->id) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
         return array('status' => false,'confidence' => false);
@@ -131,7 +131,7 @@ class Operation
     // Transfer the tax from the project account to HTW
     if( $contest->tax() > 0 )
     {
-      if( pushTransactions($transaction_ids, self::transferToHTW( $contest->tax(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$contest->name, $invoice->id ) ) === false )
+      if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $contest->tax(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$contest->name, $invoice->id ) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
         return array('status' => false,'confidence' => false);
@@ -139,7 +139,7 @@ class Operation
     }
 
     // Now Make a transfer from the user's HTW account into their project account
-    if( pushTransactions($transaction_ids, ledger::fundProject($contest->amount(), $contest->owner_id, $global_project_id, null, 'Payment to start design contest '.$contest->name, $invoice->id, null, true, $payment_info) ) === false )
+    if( ledger::pushTransactions($transaction_ids, ledger::fundProject($contest->amount(), $contest->owner_id, $global_project_id, null, 'Payment to start design contest '.$contest->name, $invoice->id, null, true, $payment_info) ) === false )
     {
       $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
       return array('status' => false,'confidence' => false);
@@ -148,7 +148,7 @@ class Operation
     // And put the prize amounts back in the project account
     $amount = $contest->combinedPrizeAmounts() - $contest->combinedPrizeAmounts() * project::$_TOURNEY_PERCENT;
     
-    if( pushTransactions($transaction_ids, ledger::addCredits($amount, $contest->owner_id, $global_project_id, null, 'Transfering prizes to the project account', $invoice->id) ) === false )
+    if( ledger::pushTransactions($transaction_ids, ledger::addCredits($amount, $contest->owner_id, $global_project_id, null, 'Transfering prizes to the project account', $invoice->id) ) === false )
     {
       self::externalToDefault( $contest->owner_id, $global_project_id );
       $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
@@ -204,7 +204,7 @@ class Operation
     $invoice->save();
 
     // Transfer the extension fee from the project account to HTW
-    if( pushTransactions($transaction_ids, self::transferToHTW( $contest->extensionFee(true), $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, 'Extension fee for '.$contest->name, $invoice->id ) ) === false )
+    if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $contest->extensionFee(true), $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, 'Extension fee for '.$contest->name, $invoice->id ) ) === false )
     {
       $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
       return array('status' => false,'confidence' => false);
@@ -213,7 +213,7 @@ class Operation
     // Transfer the extension tax from the project account to HTW
     if( $contest->tax('extension_tax') > 0 )
     {
-      if( pushTransactions($transaction_ids, self::transferToHTW( $contest->tax('extension_tax'), $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Extension tax for '.$contest->name, $invoice->id ) ) === false )
+      if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $contest->tax('extension_tax'), $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Extension tax for '.$contest->name, $invoice->id ) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
         return array('status' => false,'confidence' => false);
@@ -222,7 +222,7 @@ class Operation
 
     // Now fund the project account with the total for extension `
     $amount = $contest->extensionFee(true) + $contest->tax('extension_tax');
-    if( pushTransactions($transaction_ids, ledger::fundProject($amount, $contest->owner_id, $global_project_id, null, 'Payment to extend design contest '.$contest->name, $invoice->id, null, true, $payment_info) ) === false )
+    if( ledger::pushTransactions($transaction_ids, ledger::fundProject($amount, $contest->owner_id, $global_project_id, null, 'Payment to extend design contest '.$contest->name, $invoice->id, null, true, $payment_info) ) === false )
     {
       $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
       return array('status' => false,'confidence' => false);
@@ -279,7 +279,7 @@ class Operation
     foreach( $features as $feature_id )
     {
       $feature = $contest->feature( $feature_id );
-      if( pushTransactions($transaction_ids, self::transferToHTW( $feature['price'], $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, $feature['name'].' for '.$contest->name, $invoice->id ) ) === false )
+      if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $feature['price'], $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, $feature['name'].' for '.$contest->name, $invoice->id ) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
         return array('status' => false,'confidence' => false);
@@ -294,7 +294,7 @@ class Operation
     // Transfer the features tax from the project account to HTW
     if( $tax > 0 )
     {
-      if( pushTransactions($transaction_ids, self::transferToHTW( $tax, $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Features tax for '.$contest->name, $invoice->id ) ) === false )
+      if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $tax, $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Features tax for '.$contest->name, $invoice->id ) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
         return array('status' => false,'confidence' => false);
@@ -302,7 +302,7 @@ class Operation
     }
 
     // Now fund the project account with the total for features
-    if( pushTransactions($transaction_ids, ledger::fundProject( ($amount+$tax) , $contest->owner_id, $global_project_id, null, 'Payment to add features to design contest '.$contest->name, $invoice->id, null, true, $payment_info) ) === false )
+    if( ledger::pushTransactions($transaction_ids, ledger::fundProject( ($amount+$tax) , $contest->owner_id, $global_project_id, null, 'Payment to add features to design contest '.$contest->name, $invoice->id, null, true, $payment_info) ) === false )
     {
       $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
       return array('status' => false,'confidence' => false);
@@ -360,7 +360,7 @@ class Operation
         $com += abs($prize) * project::$_TOURNEY_PERCENT;
         $new_amount = abs($prize) - $com;
         $total += $new_amount;
-        if( pushTransactions($transaction_ids, self::transferToHTW( $new_amount, $contest->owner_id, $global_project_id, Ledger::$_TYPE['prize'], null, 'Prize for '.$contest->name, $invoice->id ) ) === false )
+        if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $new_amount, $contest->owner_id, $global_project_id, Ledger::$_TYPE['prize'], null, 'Prize for '.$contest->name, $invoice->id ) ) === false )
         {
           $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
           return array('status' => false,'confidence' => false);
@@ -376,7 +376,7 @@ class Operation
   // Transfer the commision from the project to HTW
     if( $com > 0 )
     {
-      if( pushTransactions($transaction_ids, self::transferToHTW( $com, $contest->owner_id, $global_project_id, Ledger::$_TYPE['commission'], null, 'Commission for '.$contest->name, $invoice->id ) ) === false )
+      if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $com, $contest->owner_id, $global_project_id, Ledger::$_TYPE['commission'], null, 'Commission for '.$contest->name, $invoice->id ) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
         return array('status' => false,'confidence' => false);
@@ -386,7 +386,7 @@ class Operation
     // Transfer the features tax from the project account to HTW
     if( $tax > 0 )
     {
-      if( pushTransactions($transaction_ids, self::transferToHTW( $tax, $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Taxes for adding prizes to '.$contest->name, $invoice->id ) ) === false )
+      if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $tax, $contest->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Taxes for adding prizes to '.$contest->name, $invoice->id ) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
         return array('status' => false,'confidence' => false);
@@ -394,12 +394,12 @@ class Operation
     }
 
     // Now fund the project account with the total amount for the prizes + the tax
-    if( pushTransactions($transaction_ids, ledger::fundProject( ($total+$tax+$com) , $contest->owner_id, $global_project_id, null, 'Payment to add prizes to design contest ' . $contest->name, $invoice->id, null, true, $payment_info) ) === false )
+    if( ledger::pushTransactions($transaction_ids, ledger::fundProject( ($total+$tax+$com) , $contest->owner_id, $global_project_id, null, 'Payment to add prizes to design contest ' . $contest->name, $invoice->id, null, true, $payment_info) ) === false )
     {
       $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
       return array('status' => false,'confidence' => false);
     }
-    if( pushTransactions($transaction_ids, ledger::addCredits($total, $contest->owner_id, $global_project_id, null, 'Transfering prizes to the project account', $invoice->id) ) === false )
+    if( ledger::pushTransactions($transaction_ids, ledger::addCredits($total, $contest->owner_id, $global_project_id, null, 'Transfering prizes to the project account', $invoice->id) ) === false )
     {
       self::externalToDefault( $contest->owner_id, $global_project_id );
       $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
@@ -457,13 +457,13 @@ class Operation
       $invoice->status = Ledger::$_STATUS['pending'];
       $invoice->save();
 
-      if( pushTransactions($transaction_ids, Ledger::transferProject($designer_id, $prize, $owner_id, $global_project_id, Ledger::$_TYPE['prize'], null, 'Prize transfer for design contest '.$contest->name, $invoice->id, null, true, false) ) === false )
+      if( ledger::pushTransactions($transaction_ids, Ledger::transferProject($designer_id, $prize, $owner_id, $global_project_id, Ledger::$_TYPE['prize'], null, 'Prize transfer for design contest '.$contest->name, $invoice->id, null, true, false) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
         return array('status' => false,'confidence' => false);
       }
 
-      if( pushTransactions($transaction_ids = Ledger::transfer( $prize, $designer_id, $global_project_id, Ledger::$_TYPE['prize'], null, $designer_id, $global_project_id, Ledger::$_TYPE['default'], null, null, 'Convert prize to cash for '.$contest->name, $invoice->id ) ) === false )
+      if( ledger::pushTransactions($transaction_ids, Ledger::transfer( $prize, $designer_id, $global_project_id, Ledger::$_TYPE['prize'], null, $designer_id, $global_project_id, Ledger::$_TYPE['default'], null, null, 'Convert prize to cash for '.$contest->name, $invoice->id ) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
         return array('status' => false,'confidence' => false);
@@ -475,7 +475,7 @@ class Operation
     else
     {
       $invoice->readFirstRow( array('secondary_user_id'=>$designer_id, 'project_id'=>$global_project_id, 'amt_total'=>$prize), true );
-      if( pushTransactions($transaction_ids, Ledger::withdrawProject($prize, $designer_id, $global_project_id, null, 'Releasing prize for "' . $contest->name . '"', $invoice->id) ) === false )
+      if( ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($prize, $designer_id, $global_project_id, null, 'Releasing prize for "' . $contest->name . '"', $invoice->id) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
         return array('status' => false,'confidence' => false);
@@ -640,7 +640,7 @@ class Operation
     // Transfer the withdrawal fee from user's HTW acccount to HTW
     if( $fee > 0 )
     {
-      if( pushTransactions($transaction_ids, self::transferToHTW( $fee, $withdrawal->user_id, null, Ledger::$_TYPE['fees'], null, 'Withdrawal fee for '.$method->name(), $invoice->id ) ) === false )
+      if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $fee, $withdrawal->user_id, null, Ledger::$_TYPE['fees'], null, 'Withdrawal fee for '.$method->name(), $invoice->id ) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
         return array('status' => false,'confidence' => false);
@@ -650,7 +650,7 @@ class Operation
     // Record the withdrawal for the user
     if( $total > 0 )
     {
-      if( pushTransactions($transaction_ids, ledger::withdrawUser( $total, $method, null, 'Withdrawal to '.$method->credentials(), $invoice->id ) ) === false )
+      if( ledger::pushTransactions($transaction_ids, ledger::withdrawUser( $total, $method, null, 'Withdrawal to '.$method->credentials(), $invoice->id ) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
         return array('status' => false,'confidence' => false);
