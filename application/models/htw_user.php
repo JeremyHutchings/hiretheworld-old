@@ -73,6 +73,10 @@ class HTW_User extends BaseModel
   var $status;
   /** $var_string */
   var $keyword_description;
+  /** @var integer */
+  var $unread_blog_posts;
+  /** @var integer */
+  var $new_projects;
   /**#@-*/
 
   // Any NON-DB Attribute MUST start with _
@@ -3489,5 +3493,13 @@ class HTW_User extends BaseModel
       $valid = false;
     }
     return $valid;
+  }
+  public function getCounts() {
+    if(isset($this->last_active)){
+      $lastBlogPosts = $this->db->query('SELECT COUNT(*) AS cnt FROM wp_posts WHERE post_date > "'.$this->last_active.'" AND post_type = "post" AND post_status = "publish"')->row()->cnt;
+      $this->unread_blog_posts+=$lastBlogPosts;
+      $projCount = $this->db->query('SELECT COUNT(*) AS cnt FROM projects WHERE project_modified > "'.$this->last_active.'" AND project_status = 4 AND project_deleted = 0 AND project_visible = 1')->row()->cnt;
+      $this->new_projects+=$projCount;
+    }
   }
 }

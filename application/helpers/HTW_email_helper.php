@@ -19,7 +19,7 @@
       );
     $ci = &get_instance();
     $ci->load->library('email');
-    $ci->email->clear();
+    $ci->email->clear(true);
     $ci->email->initialize($config);
 
     if( array_key_exists('from', $data) && array_key_exists('from_name', $data) )

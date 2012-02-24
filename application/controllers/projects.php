@@ -112,6 +112,13 @@ class Projects extends CI_Controller
       $this->UserFilter->populateFromJSON($postdata);
     }
 
+    if( $this->auth_user->loggedIn() )
+    {
+      //set new_projects to zero when viewing projects
+      $this->auth_user->new_projects = 0;
+      $this->auth_user->save();
+    }
+
     $data['assets'] = get_assets('projects/browse');
     $data['page_title'] = 'Find Work';
     $data['page_description'] = 'Find Work';
