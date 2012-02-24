@@ -1483,22 +1483,6 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function featured()
-  {
-    $this->load->model('entry', 'entry', true);
-    $data['project']  = $this->project;
-    $data['projects'] = $this->project->featured();
-    $data['container_bucket'] = $this->config->item('container_bucket');
-    $data['view'] = 'projects/list-featured';
-    $data['page'] = 'list';
-    $data['projectObject'] = $this->project;
-    $data['entryObject'] = $this->entry;
-    $data['assets'] = get_assets('projects/featured');
-    $data['page_title'] = 'Browse Design Contests';
-    $data['page_description'] = 'World&#8217;s best logo, website, T-shirt and other creative contests. Hire the World for all your design needs!';
-    $this->load->view('includes/main', $data);
-  }
-
   function watch($project_id)
   {
     if( ! $this->auth_user->loggedIn() )
@@ -2061,6 +2045,44 @@ class Projects extends CI_Controller {
     $data['page_description'] = '';
     $this->load->view('includes/main', $data);
 
+  }
+
+  public function sendNewsletter($target='freelancer', $emailName = '')
+  {
+    if( ENVIRONMENT == 'production' )
+    {
+      redirect('home');
+      exit;
+    }
+    else
+    {
+      $this->load->model('entry', 'entry', true);
+      $this->load->model('job', 'job', true);
+      $this->load->model('htw_user', 'user', true);
+      $this->load->helper('email');
+
+      if($target=='freelancer') {
+        $data['jobs'] = $this->project->newsletterJobs(4);
+      } else {
+        // returns the latest 4 open jobs
+        $data['jobs'] = $this->job->get(array('status' => 'open', 'private' => 0), null, 4);
+      }
+
+      $data['contests'] = $this->project->exampleProjects(null,2);
+      $data['entryObject'] = $this->entry;
+      $data['jobObject'] = $this->job;
+      $data['newsletter'] = true;
+      $data['target'] = $target;
+      $data['view'] = 'emails/newsletter';
+
+      if ($emailName != '') {
+        $data['user']->email_address = $emailName.'@hiretheworld.com';
+        $data['subject'] = 'Newsletter';
+        sendEmail($data);
+      }
+
+      $this->load->view('emails/email', $data);
+    }
   }
 
 /**********************************************************

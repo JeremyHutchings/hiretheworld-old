@@ -174,14 +174,14 @@ class Projects extends CI_Controller
     $errors = false;
     // @todo use new upload function from the file model
     $files = $_FILES;
-    if($files['file_1']['name'] != '')
+    if($files['attachment']['name'] != '')
     {
       $config['upload_path'] = './application/tmp/';
       $config['max_size'] = 51200;
       $config['encrypt_name'] = true;
       $config['allowed_types'] = '*';
       $this->load->library('upload', $config);
-      if( !$this->upload->do_upload('file_1') )
+      if( !$this->upload->do_upload('attachment') )
         $errors = $this->upload->display_errors();
       else
         $this->_uploaded = $this->upload->data();
