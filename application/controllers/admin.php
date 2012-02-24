@@ -1374,6 +1374,12 @@ class Admin extends CI_Controller {
     }
   }
 
+  /**
+   * updateMktMaterial
+   *
+   * Saves the individual item when you click yes/no in the mkt material tab
+   *
+   */
   function updateMktMaterial()
   {
     if( $this->auth_user->isAdministrator() )

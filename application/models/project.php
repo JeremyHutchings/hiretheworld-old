@@ -668,6 +668,7 @@ class Project extends BaseProject
    * @param array $typeIDs contest type ids
    * @param int $limit the number of contest objects in the array
    * @param int $offset for pagination
+   * @param int $exclude - list of contest id's to exclude from the results
    * @return array :stdClass
    */
   public function exampleProjects( $typeIds = null, $limit = null, $offset = 0, $exclude = -1 )
@@ -1256,7 +1257,7 @@ class Project extends BaseProject
    */
   public function amount( $include_tax = true, $include_adjustments = true)
   {
-    $amount = $this->combinedPrizeAmounts() + $this->adminFee() + $this->featuresFee();
+    $amount = $this->combinedPrizeAmounts() + $this->adminFee() + $this->featuresFee() + $this->extensionFee();
     if( $include_tax )
       $amount += $this->tax();
     if( $include_adjustments )
