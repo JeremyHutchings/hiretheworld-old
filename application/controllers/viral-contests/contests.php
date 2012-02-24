@@ -411,22 +411,18 @@ class Contests extends CI_Controller
               $this->session->set_userdata('voted_for_vc_'.$this->contest->id.'_'.$this->user->id, '1');
               $this->contest->saveSharingPoints( $this->user );
             }
-            redirect('viral-contests/contests/brief/'.$this->contest->id);
           }
-          else
-          {
-            $this->load->model('file');
-            $this->load->model('vt_user', 'user', true);
-            $data['contest'] = $this->contest;
-            $data['fileObj'] = $this->file;
-            $data['page'] = 'brief';
-            $data['assets'] = get_assets('contests/brief');
-            $data['page_title'] = 'Brief for '.$this->contest->name;
-            $data['page_description'] = '';
-            $data['view'] = 'contests/brief';
-            $data['fb_img'] = $this->_fb_img;
-            $this->load->view('includes/main', $data);
-          }
+          $this->load->model('file');
+          $this->load->model('vt_user', 'user', true);
+          $data['contest'] = $this->contest;
+          $data['fileObj'] = $this->file;
+          $data['page'] = 'brief';
+          $data['assets'] = get_assets('contests/brief');
+          $data['page_title'] = 'Brief for '.$this->contest->name;
+          $data['page_description'] = '';
+          $data['view'] = 'contests/brief';
+          $data['fb_img'] = $this->_fb_img;
+          $this->load->view('includes/main', $data);
         }
         else
         {
