@@ -54,7 +54,7 @@
             <? $date = strtotime($start_date); ?>
             <? for($i=1;$i<=24;$i++) : ?>
               <? $indicator_class = ($i%3==0) ? (($i%6==0) ? 'major' :'significant') : 'minor' ; ?>
-                <div class="day-scale">
+                <div id="hour-<?= $i ?>" class="day-scale">
                   <div class="indicator <?= $indicator_class ?>">
                   </div>
                 <? if( $indicator_class == 'major' ) : ?>
