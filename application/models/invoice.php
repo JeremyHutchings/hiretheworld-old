@@ -120,6 +120,9 @@ class Invoice extends BaseModel
     'dc_e_payment'          => 0x01200001,
     'dc_final_released'     => 0x01480000,
     'dc_final_pending'      => 0x01440000,
+
+    // Charge PM but failed to start project
+    'pay_resume'            => 0X7e440001,
   );
 
   /**
@@ -295,10 +298,23 @@ class Invoice extends BaseModel
   /**
    * set status and modified at the same time
    */
-  public function setStatus($status)
+  public function setStatus($status, $save = false)
   {
     $this->setModified();
     $this->status = $status;
+    if( $save )
+      $this->save();
+  }
+
+  /**
+   * set action and modified at the same time
+   */
+  public function setActionFlag($action, $save = false)
+  {
+    $this->setModified();
+    $this->action |= $action;
+    if( $save )
+      $this->save();
   }
 
   /**

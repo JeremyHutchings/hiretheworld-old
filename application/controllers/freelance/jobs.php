@@ -591,14 +591,16 @@ class Jobs extends CI_Controller {
       }
 
       // Payment method exists or do we need to create a new one
-      if( !$this->paymentMethod->exists() )
+      if( !$this->paymentMethod->exists() and $this->input->post('cardNumber') )
       {
         $payment_info = $this->input->post();
       }
-      else
+      elseif( $this->paymentMethod->exists() )
       {
         $payment_info = $this->paymentMethod->id;
       }
+      else
+        $payment_info = false;
 
       $payment_confidence = false;
 
@@ -607,7 +609,6 @@ class Jobs extends CI_Controller {
       if( !$this->job->published() )
       {
         // Post the new job
-
         $result = $this->operation->postNewJob($this->job, $payment_info);
         $payment_confidence = $result['confidence'];
 
