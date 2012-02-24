@@ -1,19 +1,19 @@
 <? $this->load->view('contests/header') ?>
 <div class="container prepend-top" id="approve-pitches">
   <? $this->load->view('contests/admin-header') ?>
-	<div class="span-24 prepend-top">
-		<div class="span-5">
-			<h2 class="align-left">Queued Pitches</h2>
-		</div>
-		<div class="span-19 align-right last">
+  <div class="span-24 prepend-top">
+    <div class="span-5">
+      <h2 class="align-left">Queued Pitches</h2>
+    </div>
+    <div class="span-19 align-right last">
       <a href="#" class="action last exp">Expand All</a>
       <a href="#" class="action last col">Collapse All</a>
-		</div>
-	</div>
-	<div class="span-24 small append-bottom">
+    </div>
+  </div>
+  <div class="span-24 small append-bottom">
     Please note that pitches are confidential between the contractor and yourself and cannot be shared publicly.
   </div>
-	<div class="span-24">
+  <div class="span-24">
     <? if ($contest->numberOfPitches() == 0): ?>
       <span>There are currently no pitches in your queue.</span>
     <? else: $count = 1 ?>
@@ -57,12 +57,12 @@
               <div class="prepend-top">
                 <strong>Additional URLs:</strong>
                 <br />
-                <?= auto_link( nl2br($pitch->_html->additional_info) ); ?>
+                <?= auto_link( nl2br($pitch->_html->additional_info), 'url', true); ?>
               </div>
             </div>
-						<div class="span-3 prepend-top append-bottom hidden reply-link">
-							<a href="#" class="action reply_button">Reply</a>
-						</div>
+            <div class="span-3 prepend-top append-bottom hidden reply-link">
+              <a href="#" class="action reply_button">Reply</a>
+            </div>
             <div class="hidden reply-form prepend-top">
               <div class="portalHeaderEdit">
               </div>
@@ -77,7 +77,7 @@
                 </div>
                 <div class="prepend-1 append-bottom">
                   <a href="#" class="action reply-submitter prepend-top">Submit</a>
-									<a href="#" class="action cancel-reply prepend-top">Cancel</a>
+                  <a href="#" class="action cancel-reply prepend-top">Cancel</a>
                 </div>
               </form>
             </div>

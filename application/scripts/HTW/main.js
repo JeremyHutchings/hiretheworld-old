@@ -459,12 +459,22 @@ $(function() {
     ev.preventDefault();
     var url = $(this).attr('href');
     var size = "width=200,heigh=300,scrollbars=yes";
-
     
     var popup = window.open(url, 'Facebook Login', size);
     setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
   });
 
+  // Check links on click and add a target=_blank if they don't point to our site
+  $("a").live('click', function(){
+    var link = $(this).attr('href');
+    var target = $(this).attr('target');
+    var baseURL = $('#base_url').val();
+
+    if((link.indexOf('http://') === 0 || link.indexOf('https://') === 0) && link.indexOf(baseURL) != 0 && target != '_blank')
+    {
+      $(this).attr('target', '_blank');
+    }
+  });
 });
 
 $(window).load(function() {

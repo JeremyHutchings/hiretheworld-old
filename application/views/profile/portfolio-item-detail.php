@@ -35,7 +35,7 @@
   <? if(!empty($portfolio->url)): ?>
     <h3 class = "span-15 header-lg">URL</h3>
     <div class = "span-15">
-      <?= auto_link( $portfolio->url) ?>
+      <?= auto_link( $portfolio->url,'url',true) ?>
     </div>
   <? endif ?>
 </div>

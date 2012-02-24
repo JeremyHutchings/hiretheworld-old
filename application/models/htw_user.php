@@ -73,6 +73,10 @@ class HTW_User extends BaseModel
   var $status;
   /** $var_string */
   var $keyword_description;
+  /** @var integer */
+  var $unread_blog_posts;
+  /** @var integer */
+  var $new_projects;
   /**#@-*/
 
   // Any NON-DB Attribute MUST start with _
@@ -3245,6 +3249,35 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Checks to see if the user is subscribed to a specific
+   * subscription type of a specific object
+   *
+   * @param  string  $objectType
+   * @param  int  $objectKey
+   * @param  int  $messageType
+   *
+   * @return boolean
+   */
+  public function hasSubscription($objectType, $objectKey, $messageType)
+  {
+    $index = '_user_has_subscribed_' . $objectKey . '_' . $messageType;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = & get_instance();
+      $subscription = $ci->load->model_temp('subscription', true);
+      $systemLog = $ci->load->model_temp('systemlog', true);
+      $conditions['user_id'] = $this->id;
+      $conditions['object_key'] = $objectKey;
+      $conditions['object_type'] = SystemLog::getObjectType( $objectType );
+      $conditions['message_type'] = $messageType;
+
+      $subscription->read( $conditions );
+      $this->_custom_vars[$index] = $subscription->exists();
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
   * GenerateUsername
   * This function generates a username
   * based on other information of this
@@ -3296,6 +3329,7 @@ class HTW_User extends BaseModel
     $sq->read( array('user_id'=>$this->id, 'deleted'=>0) );
     return $sq;
   }
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/
@@ -3462,5 +3496,13 @@ class HTW_User extends BaseModel
       $valid = false;
     }
     return $valid;
+  }
+  public function getCounts() {
+    if(isset($this->last_active)){
+      $lastBlogPosts = $this->db->query('SELECT COUNT(*) AS cnt FROM wp_posts WHERE post_date > "'.$this->last_active.'" AND post_type = "post" AND post_status = "publish"')->row()->cnt;
+      $this->unread_blog_posts+=$lastBlogPosts;
+      $projCount = $this->db->query('SELECT COUNT(*) AS cnt FROM projects WHERE project_modified > "'.$this->last_active.'" AND project_status = 4 AND project_deleted = 0 AND project_visible = 1')->row()->cnt;
+      $this->new_projects+=$projCount;
+    }
   }
 }

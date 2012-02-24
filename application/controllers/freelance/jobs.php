@@ -82,10 +82,16 @@ class Jobs extends CI_Controller {
 
       $this->load->model('file');
       $this->load->model('comment', 'comment', true);
+      $this->load->model('comment', 'parent', true);
+
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
 
       $data['assets'] = get_assets('freelance/jobs/view');
+
+      $data['job_comments'] = $this->job->comments($this->auth_user->isModerator());
+      $data['job_commentObject'] = $this->comment;
+      $data['job_parentObject'] = $this->parent;
       $data['view'] = 'jobs/view';
       $data['page'] = 'description';
       $data['page_title'] = $this->job->title;
@@ -192,7 +198,7 @@ class Jobs extends CI_Controller {
    *
    * opens a new job posting form
    */
-  function create( $id = null, $category_id = null)
+  public function create( $id = null, $category_id = null)
   {
     $step = $this->input->get('step');
     $clear_cookie = $this->input->get('clear_old_job');
@@ -350,7 +356,7 @@ class Jobs extends CI_Controller {
    * @access public
    * @return void
    */
-  function duplicate($id)
+  public function duplicate($id)
   {
     $this->job->read($id);
     if( $this->auth_user->owns($this->job) )
@@ -367,14 +373,14 @@ class Jobs extends CI_Controller {
     }
   }
 
-  function save()
+  public function save()
   {
     // Running validation in order to strip ,'s and $'s from budget input
     $this->form_validation->set_rules('budget', 'Fixed Budget', 'parseMoney|clamp_range[5, 1000000]|abs');
     $this->form_validation->run();
 
-    // Response is true by default
-    $data['response'] = true;
+    // Success is true by default
+    $data['success'] = true;
 
     // Read from the cookie, if there is one
     if( $this->input->post('id') )
@@ -470,10 +476,10 @@ class Jobs extends CI_Controller {
         $this->job->saveFeatures( $paid_features, $free_features );
 
       // Upload the file, if there is one, set the limit to 50MB
-      if( !empty( $_FILES ) and !empty($_FILES['file_1']['name']) )
+      if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
         $this->load->model('file');
-        $ret = $this->file->upload('file_1', $this->job, 'fjpf');
+        $ret = $this->file->upload('attachment', $this->job, 'fjpf');
         if( $ret['success'] ) $data['file'] = $ret['file'];
         else $data['file_error'] = $ret['message'];
       }
@@ -495,8 +501,6 @@ class Jobs extends CI_Controller {
       if( !$this->auth_user->loggedIn() )
         $this->session->set_userdata('job_id', $this->job->id);
 
-      $data['response'] = true;
-
       // return the tax and the total for the job posting
       $tax = 0;
 
@@ -508,8 +512,10 @@ class Jobs extends CI_Controller {
       if( $this->auth_user->loggedIn() )
       {
         $balance_credit = $this->auth_user->balance(null, true, true);
-        if ( $balance_credit <= 0 )
-          $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+
+        // if balance_credit is over 0, that means there are credits to be applied.
+        if ( $balance_credit <= 0 ) 
+          $balance_credit = 0; 
       }
       else
         $balance_credit = 0;
@@ -528,7 +534,10 @@ class Jobs extends CI_Controller {
       $data['job']['tax'] = money( $tax );
       $data['user']['existing_credits'] = money( - $balance_credit );
     }
-
+    else
+    {
+      $data['success'] = false;
+    }
 
     // Return the data to the view
     $data['data'] = json_encode($data);
@@ -877,7 +886,13 @@ class Jobs extends CI_Controller {
     $this->job->read($id);
     if( $this->auth_user->isAdministrator())
     {
+      //Remove all the subscriptions to this job
+      $this->load->model(array('Subscription', 'SystemLog', 'job'));
+      $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']), $this->job->id);
+      $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_first_comment']), $this->job->id);
+
       $this->job->delete();
+
       $this->session->set_usermsg(2, "You have successfully deleted ".$this->job->title.".");
       $this->load->model('notification', 'notification', true);
       $this->notification->adminDelete($this->job, $this->job->owner());

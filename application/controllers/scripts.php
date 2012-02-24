@@ -50,7 +50,7 @@ class Scripts extends CI_Controller {
     {
       $this->user->load( $user );
       if( ledger::userBalance($this->user->id) != 0 )
-        echo '<a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->user_name.'</a> : '. ledger::userBalance($this->user->id).'<br />'; 
+        echo '<a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->user_name.'</a> : '. ledger::userBalance($this->user->id).'<br />';
     }
   }
 
@@ -62,7 +62,7 @@ class Scripts extends CI_Controller {
     {
       $this->user->load( $user );
       if( $this->user->balance() != 0 )
-        echo '<a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->user_name.'</a> : '. $this->user->balance().'<br />'; 
+        echo '<a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->user_name.'</a> : '. $this->user->balance().'<br />';
     }
   }
 
@@ -77,7 +77,7 @@ class Scripts extends CI_Controller {
     $this->load->model('projectwinner', 'winner');
     $this->load->library('operation');
     $contests = $this->project->db->where('start_date IS NOT NULL', null)->get('dt_projects')->result();
-    $p_index = 0; 
+    $p_index = 0;
     $w_index = 0;
     $wp_index = 0;
     foreach( $contests as $contest )
@@ -92,7 +92,7 @@ class Scripts extends CI_Controller {
         if( $payment_method->num_rows > 0 )
           $this->payment_method->load($payment_method->row());
         else
-          $this->payment_method->makeExternal($this->project->owner()); 
+          $this->payment_method->makeExternal($this->project->owner());
 
         $payment_method = $this->payment_method;
       }
@@ -102,7 +102,7 @@ class Scripts extends CI_Controller {
         echo 'Project id '.$this->project->id.' Was not Recorded. <br />';
       foreach( $this->project->winners() as $winner )
       {
-        $this->winner->load($winner); 
+        $this->winner->load($winner);
         if( $this->operation->payDCWinner( $this->winner ) )
           $w_index++;
         else
@@ -120,7 +120,7 @@ class Scripts extends CI_Controller {
   }
 
   /*
-  * Read all the job postings and make records in the 
+  * Read all the job postings and make records in the
   * ledger table
   */
   function j2l()
@@ -132,7 +132,7 @@ class Scripts extends CI_Controller {
     foreach( $jobs as $job )
     {
       $this->job->load( $job );
-      $this->job->initialize( $this->job->budget_type_id ); 
+      $this->job->initialize( $this->job->budget_type_id );
       $payment_method = $this->job->owner()->primaryPaymentMethod();
       if( !$payment_method->exists() )
       {
@@ -141,7 +141,7 @@ class Scripts extends CI_Controller {
         if( $payment_method->num_rows > 0 )
           $this->payment_method->load($payment_method->row());
         else
-          $this->payment_method->makeExternal($this->job->owner()); 
+          $this->payment_method->makeExternal($this->job->owner());
 
         $payment_method = $this->payment_method;
       }
@@ -175,7 +175,7 @@ class Scripts extends CI_Controller {
         if( $payment_method->num_rows > 0 )
           $this->payment_method->load($payment_method->row());
         else
-          $this->payment_method->makeExternal($this->assignment->job()->owner()); 
+          $this->payment_method->makeExternal($this->assignment->job()->owner());
 
         $payment_method = $this->payment_method;
       }
@@ -224,7 +224,7 @@ class Scripts extends CI_Controller {
 
   /*
   * Transfer all withdrawals to the ledger model
-  * 
+  *
   */
   function w2l()
   {
@@ -262,15 +262,15 @@ class Scripts extends CI_Controller {
     $this->load->model('securityquestion', 'sq');
     $users = $this->user->db->order_by('id')->get('users')->result();
     $i = 0;
-    foreach ($users as $user) 
+    foreach ($users as $user)
     {
       $i++;
       $this->user->load( $user );
-      
-      if( 
-          !$this->user->securityQuestion()->exists() and 
-          ( count( $this->user->withdrawalMethods() ) > 0 or 
-            count( $this->user->paymentMethods() ) > 0 
+
+      if(
+          !$this->user->securityQuestion()->exists() and
+          ( count( $this->user->withdrawalMethods() ) > 0 or
+            count( $this->user->paymentMethods() ) > 0
           )
         )
       {
@@ -287,74 +287,72 @@ class Scripts extends CI_Controller {
   }
 
 
-  function migrateAvatars()
+  function renameCommentFiles()
   {
-    echo 'Migrating Avatars';
-    $this->load->model('htw_user','user',true);
-    $users = $this->db->query("select * from users where avatar_type = 2 and not exists (select * from files where files.source_id = users.id and files.type=14)")->result();
+    $this->load->model('file');
 
-    if( count($users) == 0 ) 
+    $results = $this->db->from('files')->where('type', 9)->get()->result();
+    foreach ($results as $result)
     {
-      echo '...Nothing to do!';
-      exit();
+      // only need to process files that don't already have a '/'
+      // because those have not been renamed yet.
+      $this->file->load($result);
+      if (strpos($this->file->hashed_name, '/') === false)
+      {
+        // modify hashed name to be used for s3
+        $hash = $this->file->hashed_name;
+        $hash = preg_replace('/(\.\w+)$/', '', $hash);
+
+        $hashed_name = $hash . '/' . $this->file->name;
+        $this->file->renameToS3($hashed_name);
+      }
+
     }
 
-    $data = array();
-    foreach ($users as $user)
-    {
-      $id = $user->id;
-      $name = $id.'.png';
+  // Run once to update date columns which have not been set on older items
+  // Need for lastmod date for sitemap
+  function updateDatabaseDates()
+  {
+    $this->db->query('UPDATE `fr_jobs` SET `last_change_date` = `close_date` WHERE `last_change_date` IS NULL AND `close_date` IS NOT NULL');
+    $this->db->query('UPDATE `fr_jobs` SET `last_change_date` = `estimated_end_date` WHERE `last_change_date` IS NULL AND `estimated_end_date` IS NOT NULL');
+    $this->db->query('UPDATE `fr_jobs` SET `last_change_date` = `estimated_start_date` WHERE `last_change_date` IS NULL AND `estimated_start_date` IS NOT NULL');
 
-      $data[] = array
-      (
-        'name' => $name,
-        'hashed_name' => $name,
-        'type' => 14,
-        'date' => date('Y-m-d H:i:s'),
-        'source_id' => $id,
-        'owner_id' => $id,
-        'status' => 1,
-        'mime_type' => 'image/png'
-      );
+    $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+    $result = $this->db->get('dt_projects');
+    foreach ($result->result() as $row)
+    {
+      $change_date = $row->start_date;
+      $rated_date = $row->last_rated;
+      $extend_date = $row->extended;
+
+      $this->db->where(array('project_id' => $row->id));
+      $this->db->order_by('date', 'desc');
+      $result2 = $this->db->get('dt_entries');
+      foreach ($result2->result() as $row2)
+      {
+        $entry_date = $row2->date;
+      }
+
+      if($rated_date > $change_date)
+        $change_date = $rated_date;
+
+      if($extend_date > $change_date)
+        $change_date = $extend_date;
+
+      if($entry_date > $change_date)
+        $change_date = $entry_date;
+
+      $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
+      $this->db->query('UPDATE `dt_entries` SET `date` = "'.$change_date.'" WHERE `date` IS NULL AND `project_id`='.$row->id);
     }
-    $this->db->insert_batch('files', $data);
-    echo '...Done!';
+
+    $this->db->query('UPDATE `users` SET `last_active` = `registration_date` WHERE registration_date IS NOT NULL AND `last_active` IS NULL ;');
+
+    $this->db->query('UPDATE fr_jobs SET subcategory_id = NULL WHERE subcategory_id NOT IN (SELECT id FROM skills_and_subcategories)');
+    echo "done";
     exit();
   }
 
-  function migrateEntries()
-  {
-    ini_set('memory_limit', '2G');
-    echo 'Migrating Entries';
-    $this->load->model('entry');
-    $entries = $this->db->query("select * from dt_entries where not exists (select * from files where files.source_id = dt_entries.id and files.type=13)")->result();
-
-    if( count($entries) == 0 ) 
-    {
-      echo '...Nothing to do!';
-      exit();
-    }
-
-    $data = array();
-    foreach( $entries as $entry )
-    {
-      $id = $entry->id;
-      $name = $id.'.png';
-
-      $data[] = array
-      (
-        'name' => $name,
-        'hashed_name' => $name,
-        'type' => 13,
-        'date' => date('Y-m-d H:i:s'),
-        'source_id' => $id,
-        'owner_id' => $entry->designer_id,
-        'status' => 1,
-        'mime_type' => 'image/png'
-      );
-    }
-    $this->db->insert_batch('files', $data);
-    echo '...Done!';
-    exit();
   }
+
 }
