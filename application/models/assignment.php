@@ -628,9 +628,18 @@ class Assignment extends BaseProject
     return $this->job()->getTypeIcon();
   }
 
-  public function getWorkdiary($user = null, $start_date = null, $end_date = null)
+  public function getWorkdiary($start_date = null, $end_date = null, $page = 1)
   {
-    return $this->db->where(array('assignment_id'=>$this->id))->get('work_diary')->result();
+    $this->load->model('workdiary');
+    $conditions = array(
+      'assignment_id' => $this->id , 
+      'timestamp >='  => $start_date, 
+      'timestamp <='  => $end_date
+    );
+
+    $ret = $this->workdiary->get($conditions, array('timestamp' => 'desc'), 5, ($page - 1) * 5);
+
+    return $ret;
   }
 
   /**

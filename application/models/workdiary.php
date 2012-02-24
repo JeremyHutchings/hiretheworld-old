@@ -38,6 +38,27 @@ class WorkDiary extends BaseModel
     $this->_table = 'work_diary';
   }
 
+  /**
+   * returns a list of all work diary updates filtered by given parameters
+   *
+   * @param {array} $conditions : filters
+   * @param {array} $order_by : descending order of activity dates by default
+   * @param {integer} $limit :  limiting the result set (optional)
+   * @param {integer} $start :  starting row for the result set (optional)
+   *
+   * @return {array}
+   */
+  public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
+  {
+    if( !is_null($limit) )
+    {
+      if( !is_null($start) ) $this->db->limit( $limit, $start );
+      else $this->db->limit( $limit );
+    }
+
+    return parent::get( $conditions, $order_by, $format );
+  }
+
   public function validateChild()
   {
     $valid = true;

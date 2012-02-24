@@ -1,10 +1,20 @@
+<? if( isset($new_date) ) :?>
+  <?= form_hidden('new_date',$new_date); ?>
+<? endif ?>
 <? if( count($work_diary) > 0 ) : ?>
   <? foreach($work_diary as $evidence) : $evidenceObject->load($evidence); ?>
     <? if($evidence->type != 3) : ?>
       <div class="evidence span-18">
         <div class="evidence-info">
-          <div class="evidence-date"></div>
-          <img class="evidence-action" src="/application/images/icon/toolbars-icons-locked.png" />
+          <div class="evidence-date"><?= date('m-d H:i', strtotime($evidenceObject->timestamp)) ?></div>
+          <? if( $evidenceObject->type == 1 ) : ?>
+            <a class="delete-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-delete.png" /></a>
+            <a class="edit-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-edit.png" /></a> 
+          <? elseif( $evidenceObject->type == 2 ) : ?>
+            <a class="delete-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-delete.png" /></a>
+            <a class="add-btn evidence-action" href="#"><img src="/application/images/icon/profile-icons-grey-add.png" /></a> 
+          <? endif ?>
+          
         </div>
         <div class="evidence-screenshot">
           <img src="<?= $evidenceObject->file()->link() ?>" />
@@ -16,9 +26,9 @@
           </div>
         </div>
         <div class="evidence-type">
-          <? if( $evidence->type == 1) : ?>
+          <? if( $evidenceObject->type == 1) : ?>
             Manual
-          <? elseif($evidence->type == 2) : ?>
+          <? elseif($evidenceObject->type == 2) : ?>
             Auto
           <? endif ?>
         </div>

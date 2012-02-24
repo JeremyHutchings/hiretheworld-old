@@ -386,7 +386,7 @@ class Assignments extends CI_Controller
     }
   }
 
-  public function workdiary_ajax($id, $start_date, $time_scale)
+  public function workdiary_ajax($id, $start_date, $time_scale, $page)
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
     {
@@ -399,10 +399,43 @@ class Assignments extends CI_Controller
       {
         return;
       }
+
+      $start_time = date('Y-m-d 00:00:00', strtotime($start_date));
+
+      switch($time_scale)
+      {
+        default:
+        case 'day':
+          $end_time = date('Y-m-d 24:59:59', strtotime($start_date));  
+        break;
+        case 'week':
+
+        break;
+        case 'month':
+
+        break;
+      }
+
+     
       $data['assignment'] = $this->assignment;
       $data['scale'] = $time_scale;
-      $data['work_diary'] = $this->assignment->getWorkdiary();
+      $data['work_diary'] = $this->assignment->getWorkdiary($start_time, $end_time, $page);
       $data['evidenceObject'] = $this->workdiary;
+
+      //No data try and go back until we reach something
+      // but stop when the month changes
+    
+      $new_month = $month = date('m', strtotime($start_time));
+      while( count($data['work_diary']) <= 0  && $month == $new_month )
+      {
+        $direction = ($this->input->get('direction') == 'forward') ? +1 : -1;
+        $start_time = date('Y-m-d 00:00:00', strtotime($direction . " day", strtotime($start_time)));
+        $end_time = date('Y-m-d 24:59:59', strtotime($start_time)); 
+        $new_month = date('m', strtotime($start_time));
+
+        $data['new_date'] = date('F d,Y', strtotime($start_time));
+        $data['work_diary'] = $this->assignment->getWorkdiary($start_time, $end_time, 1);
+      }
 
       $this->load->view('freelance/assignments/workdiary_ajax', $data);
     }
@@ -427,6 +460,7 @@ class Assignments extends CI_Controller
       $data['job'] = $this->assignment->job();
       $data['candidate'] = $this->assignment->provider();
       $data['application'] = $application;
+      $data['evidenceObject'] = $this->work_diary;
 
       // @TODO :: CHange
       $data['scale'] = 'day';

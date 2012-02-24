@@ -32,7 +32,8 @@
               <a class="next-day" href="#"><img src="/application/images/arrow-white-right.png" /></a>
             </li>
           </ul>
-          <a class="action dark-grey date-picker small" href="#"><?= $start_date ?></a>
+          <?= form_input( array('class'=>'action dark-grey date-picker small', 'name'=>'start_date', 'value'=>$start_date) ) ?>
+          <!--<a class="action dark-grey date-picker small" href="#"><?= $start_date ?></a>-->
         </div>
         <div id="time-scale">
           <ul id="tabs" class="buttons dark-grey small">
@@ -46,6 +47,12 @@
               <a class="month-btn" href="#">Month</a>
             </li>
           </ul>
+          <select id="filter">
+            <option selected="selected">All</option>
+            <option>Auto</option>
+            <option>Manual</option>
+            <option>System</option>
+          </select>
         </div>
         <div id="graph" class="span-18">
           <a class="prev-btn buttons" href="#"><img src="/application/images/arrow-white-left.PNG" /></a>
@@ -54,8 +61,8 @@
             <? $date = strtotime($start_date); ?>
             <? for($i=1;$i<=24;$i++) : ?>
               <? $indicator_class = ($i%3==0) ? (($i%6==0) ? 'major' :'significant') : 'minor' ; ?>
-                <div class="day-scale">
-                  <div class="indicator <?= $indicator_class ?>">
+                <div id="hour-<?= $i ?>" class="day-scale">
+                  <div class="indicator <?= $indicator_class ?> <?= ( $i%7 == 0 ) ? 'filled' : '' ?>">
                   </div>
                 <? if( $indicator_class == 'major' ) : ?>
                   <div class="time-stamp">
