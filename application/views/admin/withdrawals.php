@@ -1,7 +1,7 @@
-<div id="header-yellow">
+<div>
   <div class="container">
     <h1>Withdrawls</h1>
-    <? $this->load->view('admin/admin-header') ?> 
+    <? $this->load->view('admin/admin-header') ?>
   </div>
 </div>
 <div id="content">

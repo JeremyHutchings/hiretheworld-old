@@ -44,6 +44,7 @@ class VT_Contest extends BaseProject
   static $_SEXUAL_CONTENT = array(1=>'No Preference', 2=>'G', 3=>'PG-13', 4=>'Edgy, but not R-rated');
   static $_LANGUAGE = array(1=>'No Preference', 2=>'G', 3=>'PG-13', 4=>'Edgy, but not R-rated');
   static $_TONE_AND_MANNER = array(1=>'Family-oriented', 2=>'Edgy', 3=>'Funny', 4=>'Informative', 5=>'Professional', 6=>'Silly', 7=>'No Preference - Be Creative!');
+  static $_SHARE_URL = 'share-contest/(:contest-name)/(:contest-id)/(:user-id)';
   /** @var static array */
   static $_TAXES = array(
     array('state'=>'AB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
@@ -1502,6 +1503,19 @@ class VT_Contest extends BaseProject
   public function project_get_entries()
   {
     return $this->numberOfVideos('approved');
+  }
+
+  /* 
+  * Returns the URL that gets shared
+  */
+  public function shareUrl( $user )
+  {
+    $url = self::$_SHARE_URL;
+    $url = str_replace('(:contest-name)', url_title($this->name), $url);
+    $url = str_replace('(:contest-id)', $this->id, $url);
+    if( !empty($user ) && $user->exists() )
+      $url = str_replace('(:user-id)', $user->id, $url);
+    return site_url( $url );
   }
 
   public function validateChild()

@@ -73,6 +73,10 @@ class HTW_User extends BaseModel
   var $status;
   /** $var_string */
   var $keyword_description;
+  /** @var integer */
+  var $unread_blog_posts;
+  /** @var integer */
+  var $new_projects;
   /**#@-*/
   /**
    * @var {date} date and tame of the last status update for this user
@@ -3031,9 +3035,9 @@ class HTW_User extends BaseModel
 
         // Default profile sections
         $this->notifications = $this->defaultProfileOrder();
-       
+
         if( !is_numeric( $this->fb_id ) )
-        { 
+        {
           // Send a confirmation email
           $ci->load->helper('email');
           $data['user'] = $this;
@@ -3305,13 +3309,13 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Checks to see if the user is subscribed to a specific 
+   * Checks to see if the user is subscribed to a specific
    * subscription type of a specific object
-   * 
+   *
    * @param  string  $objectType
    * @param  int  $objectKey
    * @param  int  $messageType
-   * 
+   *
    * @return boolean
    */
   public function hasSubscription($objectType, $objectKey, $messageType)
@@ -3326,7 +3330,7 @@ class HTW_User extends BaseModel
       $conditions['object_key'] = $objectKey;
       $conditions['object_type'] = SystemLog::getObjectType( $objectType );
       $conditions['message_type'] = $messageType;
-      
+
       $subscription->read( $conditions );
       $this->_custom_vars[$index] = $subscription->exists();
     }
@@ -3346,7 +3350,7 @@ class HTW_User extends BaseModel
     if( $this->company_name ) $baseUsername[] = substr( $this->company_name, 0, 20 );
     // Combinations of firstname + last_name
     if( $this->first_name and $this->last_name )
-    { 
+    {
       $baseUsername[] = substr( substr( $this->first_name, 0, 1 ).$this->last_name, 0, 20 );
       $baseUsername[] = substr( $this->first_name.substr($this->last_name, 0, 1), 0, 20 );
       $baseUsername[] = substr( $this->first_name.$this->last_name, 0, 20 );
@@ -3552,5 +3556,13 @@ class HTW_User extends BaseModel
       $valid = false;
     }
     return $valid;
+  }
+  public function getCounts() {
+    if(isset($this->last_active)){
+      $lastBlogPosts = $this->db->query('SELECT COUNT(*) AS cnt FROM wp_posts WHERE post_date > "'.$this->last_active.'" AND post_type = "post" AND post_status = "publish"')->row()->cnt;
+      $this->unread_blog_posts+=$lastBlogPosts;
+      $projCount = $this->db->query('SELECT COUNT(*) AS cnt FROM projects WHERE project_modified > "'.$this->last_active.'" AND project_status = 4 AND project_deleted = 0 AND project_visible = 1')->row()->cnt;
+      $this->new_projects+=$projCount;
+    }
   }
 }
