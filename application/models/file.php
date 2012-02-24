@@ -139,7 +139,15 @@ class File extends BaseModel
       'purpose'             => 'design_contest_contracts',
       'code'                => 'dt-contract',
       'bucket'              => 'projects-contracts'
-    )
+    ),
+    array(
+      'id'                  => 16,
+      'purpose'             => 'work_diary_files',
+      'code'                => 'wdf',
+      'bucket'              => 'work-diary',
+      'thumb_bucket'        => 'work-diary/thumbs',
+      'convert'             => true
+    ),
   );
 
   static $_HTW_FILES = array(

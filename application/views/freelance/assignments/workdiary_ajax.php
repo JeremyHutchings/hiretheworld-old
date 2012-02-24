@@ -1,5 +1,5 @@
 <? if( count($work_diary) > 0 ) : ?>
-  <? foreach($work_diary as $evidence) : ?>
+  <? foreach($work_diary as $evidence) : $evidenceObject->load($evidence); ?>
     <? if($evidence->type != 3) : ?>
       <div class="evidence span-18">
         <div class="evidence-info">
@@ -7,7 +7,7 @@
           <img class="evidence-action" src="/application/images/icon/toolbars-icons-locked.png" />
         </div>
         <div class="evidence-screenshot">
-          <img src="<?= $evidence->screenshot ?>" />
+          <img src="<?= $evidenceObject->file()->link() ?>" />
         </div>
         <div class="evidence-comment">
           <div class="comment-title"><strong>Comments</strong></div>

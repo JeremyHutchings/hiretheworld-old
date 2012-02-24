@@ -22,8 +22,6 @@ class WorkDiary extends BaseModel
   public $comment;
   /** @var datetime */
   public $timestamp;
-  /** @var string */
-  public $screenshot;
 
   public static $_TYPES = array(
     'manual' => 1,
@@ -44,5 +42,17 @@ class WorkDiary extends BaseModel
   {
     $valid = true;
     return $valid;
+  }
+
+  public function file()
+  {
+    $index = '_work_diary_file_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $file = $this->load->model_temp('file', true);
+      $file->read( array('source_id' => $this->id, 'type' => $file->type('wdf')->id, 'deleted'=>0) );
+      $this->_custom_vars[$index] = $file;
+    }
+    return $this->_custom_vars[$index];
   }
 }

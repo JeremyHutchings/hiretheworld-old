@@ -393,6 +393,8 @@ class Assignments extends CI_Controller
       $this->assignment->read($id);
       $application = $this->assignment->application();
 
+      $this->load->model('workdiary');
+
       if( $application->is('pending') )
       {
         return;
@@ -400,6 +402,7 @@ class Assignments extends CI_Controller
       $data['assignment'] = $this->assignment;
       $data['scale'] = $time_scale;
       $data['work_diary'] = $this->assignment->getWorkdiary();
+      $data['evidenceObject'] = $this->workdiary;
 
       $this->load->view('freelance/assignments/workdiary_ajax', $data);
     }

@@ -25,12 +25,6 @@ class Api extends CI_Controller
     return $this->user->avatar($size);
   }
 
-  function test($user)
-  {
-    $this->load->model('assignment');
-    echo json_encode($this->assignment->apiGet($user));
-  }
-
   /**********************************************/
   /*      API FOR INUTS CLIENT SOFTWARE         */
   /**********************************************/

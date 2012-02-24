@@ -25,6 +25,12 @@ class Assignment extends BaseProject
   public $id;
 
   /** 
+   * @var {string} assignment title. Reserved
+   * @access public
+   */
+  public $title;
+
+  /** 
    * @var {integer} job id (refers to a job posting this assignment is based on)
    * @access public
    */
@@ -76,14 +82,15 @@ class Assignment extends BaseProject
     
     // Allowed API calls
     'functions' => array(
-      'read'            => 'apiRead',
-      'get'             => 'apiGet',
-      'post'            => false
+      'read'      => 'apiRead',
+      'get'       => 'apiGet',
+      'post'      => false
     ),
 
     // Map model's fields to API request's fields
     'fields'    => array(
       'fr_assignments.id'              => 'id',
+      'fr_assignments.title'           => 'name',
       'fr_assignments.job_id'          => 'job_id',
       'fr_assignments.application_id'  => 'contract_id',
       'fr_assignments.provider_id'     => 'provider_id'
@@ -174,14 +181,6 @@ class Assignment extends BaseProject
   }
 
   /**
-   * @return {string} the provider title of the assignment
-   */
-  public function project_get_name()
-  {
-    return $this->name();
-  }
-
-  /**
    * returns a list of all assignments filtered by given parameters
    *
    * @param {array} $conditions : filters
@@ -198,7 +197,7 @@ class Assignment extends BaseProject
     $this->db->group_by($this->_table.'.id');
     if( is_null($order_by) ) 
       $order_by = array( 
-        'fr_assignments.end_date' => 'DESC', 
+        'fr_assignments.end_date'   => 'DESC', 
         'fr_assignments.start_date' => 'DESC' 
       );
 
@@ -241,6 +240,11 @@ class Assignment extends BaseProject
       $ended = diffToString(diff($now, $this->end_date));
       return 'Ended '.$ended;
     }
+  }
+
+  public function name()
+  {
+    return $this->title;
   }
 
   /**
@@ -291,6 +295,11 @@ class Assignment extends BaseProject
   public function client()
   {
     return $this->getRelatedModel('job', 'job_id')->owner();
+  }
+
+  public function owner()
+  {
+    return $this->client();
   }
 
   /**
@@ -571,24 +580,6 @@ class Assignment extends BaseProject
   }
 
   /**
-   * adds a rating's data for a site into the site_ratings table according to the user type
-   *
-   * @param array $ratings
-   * @param string $user_type 'client' or 'provider'
-   */
-  public function rateSite($ratings, $user_type)
-  {
-    if( $user_type == 'client' )
-      $user_id = $this->job()->owner()->id;
-    else
-      $user_id = $this->provider_id;
-    foreach($ratings as $key=>$value)
-    {
-      $this->db->insert( 'site_ratings', array( 'source_id'=>$this->id, 'rating_id'=>$key, 'user_id'=>$user_id, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>config_item('sites')->freelance ) );
-    }
-  }
-
-  /**
    * returns the amount of money corresponding to a term for a job
    *
    * @param object $user
@@ -632,19 +623,9 @@ class Assignment extends BaseProject
     return 'Freelance Job';
   }
 
-  public function name()
-  {
-    return empty($this->provider_title) ? $this->job()->name() : $this->provider_title;
-  }
-
   public function getTypeIcon()
   {
     return $this->job()->getTypeIcon();
-  }
-
-  public function feedback($user_id, $source_id)
-  {
-    return $this->job()->feedback($user_id, $source_id);
   }
 
   public function getWorkdiary($user = null, $start_date = null, $end_date = null)
@@ -680,6 +661,11 @@ class Assignment extends BaseProject
       $hours += $hour->amount;
     }
     return $hours;
+  }
+
+  public function feedback($user_id, $source_id)
+  {
+    return $this->job()->feedback($user_id, $source_id);
   }
 
   /**
@@ -833,11 +819,40 @@ class Assignment extends BaseProject
     return $ret;
   }
 
-  public function owner()
+  /**
+   * adds a rating's data for a site into the site_ratings table according to the user type
+   *
+   * @param array $ratings
+   * @param string $user_type 'client' or 'provider'
+   */
+  public function rateSite($ratings, $user_type)
   {
-    return $this->getRelatedModel('job', 'job_id')->owner();
+    if( $user_type == 'client' )
+      $user_id = $this->job()->owner()->id;
+    else
+      $user_id = $this->provider_id;
+    foreach($ratings as $key=>$value)
+    {
+      $this->db->insert( 'site_ratings', array( 'source_id'=>$this->id, 'rating_id'=>$key, 'user_id'=>$user_id, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>config_item('sites')->freelance ) );
+    }
   }
 
+  /**
+   * Passes the save call up to parent::save().
+   *
+   * @return boolean
+   */
+  public function save()
+  {
+    if( empty($this->title) ) $this->title = $this->application()->provider_title;
+    if( empty($this->title) ) $this->title = $this->job()->title;
+
+    // Save the record
+    return parent::save();
+  }
+
+  /****************************************************************
+    METHODS REQUIRED FOR THE BaseProject FUNCTIONALITY */
   /**
    * See superclass documentation.
    *
@@ -858,6 +873,14 @@ class Assignment extends BaseProject
   {
     // status is not currently used
     return 0;
+  }
+
+  /**
+   * @return {string} the provider title of the assignment
+   */
+  public function project_get_name()
+  {
+    return $this->name();
   }
 
   /**
@@ -904,6 +927,8 @@ class Assignment extends BaseProject
     return 1;
   }
 
+  /****************************************************************
+    BACK-END VALIDATION */
   public function validateChild()
   {
     $valid = true;
