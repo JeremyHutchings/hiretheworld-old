@@ -116,6 +116,7 @@ class Project extends BaseProject
     'higher_total_prizes'         => 102,   //Contest owner has bought a prize increase (succeed feature_upgrade)
     'new_entries'                 => 110,   //Contest has received new entries
     'first_entry'                 => 111,   //Contest has received its first entry
+    'feedback_reminder'           => 115,   //Contest has more than 15 entries after 48 hours and no feedback is given
     'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
     'contest_closed'              => 200,   //Contest has closed naturally
     'contest_closed_early'        => 201,   //Contest owner has closed contest early
