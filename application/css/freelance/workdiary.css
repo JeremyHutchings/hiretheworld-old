@@ -88,6 +88,10 @@
 	width: 50px;
 	line-height: 15px;
 }
+#work-diary #time-scale .buttons a:hover
+{
+	text-decoration: none;
+}
 
 #work-diary #graph #time
 {

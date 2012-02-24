@@ -7,7 +7,14 @@
       <div class="evidence span-18">
         <div class="evidence-info">
           <div class="evidence-date"><?= date('m-d H:i', strtotime($evidence->timestamp)) ?></div>
-          <img class="evidence-action" src="/application/images/icon/toolbars-icons-locked.png" />
+          <? if( $evidence->type == 1 ) : ?>
+            <a class="delete-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-delete.png" /></a>
+            <a class="edit-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-edit.png" /></a> 
+          <? elseif( $evidence->type == 2 ) : ?>
+            <a class="delete-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-delete.png" /></a>
+            <a class="add-btn evidence-action" href="#"><img src="/application/images/icon/profile-icons-grey-add.png" /></a> 
+          <? endif ?>
+          
         </div>
         <div class="evidence-screenshot">
           <img src="<?= $evidence->screenshot ?>" />

@@ -91,7 +91,9 @@ $(function()
 
 		$('.' + current_scale + '-btn').parent().removeClass('current');
 		$(this).parent().addClass('current');
+		
 		current_scale = 'week';
+		current_page = 0;
 
 		fetchWorkdiary(assignment_id, current_date, current_scale, true);
 	});
@@ -104,7 +106,9 @@ $(function()
 
 		$('.' + current_scale + '-btn').parent().removeClass('current');
 		$(this).parent().addClass('current');
+		
 		current_scale = 'day';
+		current_page = 0;
 
 		fetchWorkdiary(assignment_id, current_date, current_scale, true);
 	});
@@ -117,7 +121,9 @@ $(function()
 
 		$('.' + current_scale + '-btn').parent().removeClass('current');
 		$(this).parent().addClass('current');
+		
 		current_scale = 'month';
+		current_page = 0;
 
 		fetchWorkdiary(assignment_id, current_date, current_scale, false);
 	});
@@ -135,6 +141,11 @@ $(function()
 		alert('edit');
 	});
 
+	$('.add-btn').live('click',function(ev)
+	{
+		ev.preventDefault();
+		alert('add');
+	});
 	// Get current evidences
 	fetchWorkdiary(assignment_id, current_date, current_scale, true);
 
