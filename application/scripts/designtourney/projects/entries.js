@@ -28,7 +28,7 @@ $(document).ready(function() {
   }
   if ( $('select[name="ordering"]').length ) {
     $('select[name="ordering"]').live('change', function(ev) {
-      window.location.href = decodeURIComponent($('#current_url').val()).slice(0, -2) + '1/' + '?order=' + $('select[name="ordering"]').val();
+      window.location.href = decodeURIComponent($('#current_url').val()) + '?order=' + $('select[name="ordering"]').val();
     });
     $('.pagination a').live('click', function(ev) {
       ev.preventDefault();
