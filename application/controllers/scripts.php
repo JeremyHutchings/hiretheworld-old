@@ -457,7 +457,6 @@ class Scripts extends CI_Controller {
       }
 
     }
-
   }
 
 }
