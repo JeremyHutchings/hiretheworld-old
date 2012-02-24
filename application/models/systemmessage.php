@@ -44,7 +44,7 @@ class SystemMessage extends BaseModel
     'heard_about_us' => array(
       'id' => 8,
       'sticky' => false,
-      'message' => 'How did you hear about us? '
+      'message' => 'How did you hear about us?'
     )
   );
   static $_ACTIONS = array(
