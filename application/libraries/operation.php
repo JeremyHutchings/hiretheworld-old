@@ -884,8 +884,8 @@ class Operation
     // - amount that goes into escrow
     // - tax
     $raw_amount = Ledger::roundExternal($raw_amount);
-    $htw_percentage = $assignment->feeRate();
-    $tax_rate = $assignment->taxRate();
+    $htw_percentage = $assignment->feeRateNow();
+    $tax_rate = $assignment->taxRateNow();
 
     $htw_amount = Ledger::roundExternal($htw_percentage * $raw_amount);
     $freelancer_amount = Ledger::roundExternal($raw_amount - $htw_amount);
@@ -922,8 +922,8 @@ class Operation
    */
   public static function totalFRAmountParts($assignment, $total_amount)
   {
-    $htw_percentage = $assignment->feeRate();
-    $tax_rate = $assignment->taxRate();
+    $htw_percentage = $assignment->feeRateNow();
+    $tax_rate = $assignment->taxRateNow();
 
     $raw_amount = $total_amount / (1 + ($tax_rate * $htw_percentage));
     return self::rawFRAmountParts($assignment, $raw_amount);

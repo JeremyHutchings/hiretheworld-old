@@ -2,8 +2,8 @@
 <div class="span-17 prepend-1 append-1">
   <form id="payment-form" action="<?= site_url("freelance/assignments/processEscrowApproval/{$assignment->id}/$transaction_id") ?>" method="post">
     <div id="job-type" class="hidden"><?= $assignment->job()->type ?></div>
-    <?= form_hidden('tax-rate', $assignment->taxRate()) ?>
-    <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
+    <?= form_hidden('tax-rate', $assignment->taxRateNow()) ?>
+    <?= form_hidden('fee-rate', $assignment->feeRateNow()) ?>
 
     <div class="span-15 prepend-top last">
       <span class="span-4 last align-right">Amount into Escrow:</span>
@@ -20,7 +20,7 @@
       <span class="span-2-5 align-right bold" id="fee-amount"><?= money($amounts->htw) ?></span>
     </div>
 
-    <div class="span-15 prepend-top last tax-detail<?= ($assignment->taxRate() > 0) ? '' : ' hidden' ?>">
+    <div class="span-15 prepend-top last tax-detail<?= ($assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
       <span class="span-4 last align-right">+ Tax:</span>
       <span class="span-2-5 align-right bold" id="tax-amount"><?= money($amounts->tax) ?></span>
       <a href="#" id="tax-help" class="zenhelp" title="Sorry! Employers based in Canada are required to pay provincial taxes on the success fee charged to contractors. <a href=&quot;http://hiretheworld.zendesk.com/entries/20972133-death-and-taxes&quot; target=&quot;_blank&quot;>Click here to learn more</a>."></a>
@@ -34,7 +34,7 @@
 
     <hr class="span-7 prepend-1" />
 
-    <div class="span-15 append-bottom last<?= ($assignment->taxRate() > 0) ? '' : ' hidden' ?>">
+    <div class="span-15 append-bottom last<?= ($assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
       <span class="span-4 last align-right">Total Charged:</span>
       <span class="span-2-5 align-right bold" id="total-charge"><?= money($amounts->total) ?></span>
     </div>

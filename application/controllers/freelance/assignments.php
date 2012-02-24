@@ -577,7 +577,7 @@ class Assignments extends CI_Controller
         $data['amount_unpaid'] = round($unpaid, 2);
         $data['amount_warn'] = round($warn, 2);
 
-        $data['tax_amount'] = round(($data['amount_unpaid'] + $data['amount_unapproved'] + $data['amount_inescrow']) * $this->assignment->feeRate() * $this->assignment->taxRate(), 2);
+        $data['tax_amount'] = round(($data['amount_unpaid'] + $data['amount_unapproved'] + $data['amount_inescrow']) * $this->assignment->feeRateNow() * $this->assignment->taxRateNow(), 2);
         $data['total'] = round(($data['amount_unpaid'] + $data['amount_unapproved'] + $data['amount_inescrow']) + $data['tax_amount'], 2);
         $data['initial_unpaid'] = round(($data['amount_unpaid'] + $data['amount_unapproved'] + $data['amount_inescrow']) - $data['amount_warn'], 2);
 
@@ -1843,7 +1843,7 @@ class Assignments extends CI_Controller
     $this->load->model('candidate', 'candidate', true);
     $this->load->model('comment', 'comment', true);
     $this->load->model('invoice', 'invoice', true);
-    
+
     $this->assignment->read($id);
     $this->candidate = $this->assignment->application();
 
