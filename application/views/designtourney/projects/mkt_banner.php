@@ -50,10 +50,8 @@
           <a href="<?= site_url('website-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
         <? elseif( $name == 'button &amp; icon'): ?>
           <a href="<?= site_url('icons-buttons-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
-        <? elseif( $name != 'banner ad' || $name != 'clothing' || $name != 'twitter background'): ?>
-          <a href="<?= site_url(url_title($name . "-design")) ?>">see more <?= $name_plural ?> designed for happy customers</a>
         <? else: ?>
-          <a href="<?= site_url('graphic-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
+          <a href="<?= site_url('graphic-design/examples/all') ?>">see more <?= $name_plural ?> designed for happy customers</a>
         <? endif ?>
       </div>
   </div>
