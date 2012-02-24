@@ -112,7 +112,9 @@ class Users extends CI_Controller {
     if( $this->user->createNew($this->input->post('email_address'), $this->input, $this->input->post('newsletter'))->exists() )
     {
      // Log that the user is created
-      $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user']);
+      $this->load->model(array('Subscription','SystemLog'));
+      $this->Subscription->add($this->user->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']), $this->user->id, 1, true);
+      $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user'], json_encode(array('time' => time())));
 
       if( $this->tweet->logged_in() )
       {

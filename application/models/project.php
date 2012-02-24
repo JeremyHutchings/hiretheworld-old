@@ -2860,4 +2860,12 @@ class Project extends BaseProject
     }
     return $valid;
   }
+
+  public function checkFeedback()
+  {
+    return $this->db->query('SELECT dt_projects_comments.comment_id, dt_projects.* FROM dt_projects
+                                    LEFT JOIN dt_projects_comments ON dt_projects.id = dt_projects_comments.project_id
+                                    WHERE dt_projects.last_rated IS NULL AND dt_projects_comments.comment_id IS NULL AND dt_projects.id = '.$this->id)->num_rows() == 0;
+
+  }
 }

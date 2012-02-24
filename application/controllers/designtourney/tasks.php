@@ -287,7 +287,7 @@ class Tasks extends CI_Controller {
   //////////////////////////////////////////////////////////////////////
 
    /**
-   * Sends an email If, after 48 hours the contest has >= 15 entries and the holder has not rated or given feedback
+   * Sends an email if 24 hours have passed since the contest has received it’s 15th entry and  the holder has not rated or given feedback
    *
    * @param  int $verification
    */
@@ -317,7 +317,7 @@ class Tasks extends CI_Controller {
 
         $this->project->read($this->Subscription->object_key);
 
-        if($logdata->time <= time() - (24 * 60 * 60) // and no feedback)
+        if($logdata->time <= time() - (24 * 60 * 60))
         {
           $this->HTW_User->read($this->Subscription->user_id);
 
@@ -331,8 +331,10 @@ class Tasks extends CI_Controller {
           $data['reply_to']['name'] = 'HiretheWorld Team';
           $data['signature'] = notification::$_CUSTOM_SIGNATURE;
           $data['exclude_footer'] = true;
+          $data['user']= $this->HTW_User;
+          $data['project']=$this->project;
 
-          sendMassEmail('emails/job-draft-saved', $data);
+          sendMassEmail('emails/contest-needs-feedback', $data);
 
           $this->Subscription->setProcessed(true);
           $this->Subscription->remove($this->Subscription->id);

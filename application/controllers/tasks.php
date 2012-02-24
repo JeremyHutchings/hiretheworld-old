@@ -182,4 +182,59 @@ class Tasks extends CI_Controller {
     }
     if( $verbose ) echo 'Done';
   }
+
+  /**
+   * Sends an email if 24 hours have passed since the user signed up and they have done no actions
+   *
+   * @param  int $verification
+   */
+  function processUserWelcome($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'notification'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 10, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']));
+    $processed_subscriptions = 0;
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $logEntries = $this->Subscription->getLogEntries( array('object_key'=> $this->Subscription->object_key) );
+
+      if( count($logEntries->data) )
+      {
+        //Load the first log entry to the get the first comment
+        $logEntries = $logEntries->data;
+        $this->SystemLog->load($logEntries[0]);
+
+        $logdata = json_decode($this->SystemLog->message_text);
+
+        if($logdata->time <= time() - (24 * 60 * 60))
+        {
+          $this->HTW_User->read($this->Subscription->user_id);
+          if($this->HTW_User->numberOfActivities() == 0)
+          {
+            $data['recipients'] = $this->HTW_User->email_address;
+            $data['pending'] = true;
+
+            $data['subject'] = 'Welcome to HiretheWorld!';
+            $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+            $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+            $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+            $data['reply_to']['name'] = 'HiretheWorld Team';
+            $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+            $data['exclude_footer'] = true;
+
+            sendMassEmail('emails/welcome', $data);
+          }
+
+          $this->Subscription->setProcessed(true);
+          $this->Subscription->remove($this->Subscription->id);
+        }
+      }
+    }
+  }
+
 }
