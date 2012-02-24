@@ -42,7 +42,7 @@ class Tasks extends CI_Controller {
       // for every 500 emails, extend the execution time limit by 30 seconds
       if( $key % 500 == 0 )
         set_time_limit(30);
-      $this->email->clear();
+      $this->email->clear(true);
       $this->email->from($email->from, $email->from_label);
       $this->email->to($email->to, $email->to_label);
       $this->email->reply_to($email->reply_to, $email->reply_to_label);
