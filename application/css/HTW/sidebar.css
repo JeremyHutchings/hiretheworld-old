@@ -161,7 +161,7 @@
  * Sidebar List, sticky items (the icons on the right side of a list)
  *
  ----------------------------------------*/
- 
+
 /* Up-pointing blue triangle */
 .sidebar .list div.up-blue-arrow,
 .sidebar .list div.down-blue-arrow {
@@ -348,4 +348,14 @@
   left: 38px;
   top: 48px;
   cursor: help;
+}
+
+/* Yellow notification number */
+.sidebar .list h5 a div.messageCount {
+  padding: 0 2px 4px 2px;
+  display: block;
+}
+
+.sidebar .list h5 a div.messageCount:hover {
+  text-decoration:none;
 }
