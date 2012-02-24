@@ -112,7 +112,7 @@ class Projects extends CI_Controller
       $this->UserFilter->populateFromJSON($postdata);
     }
 
-      if( $this->auth_user->loggedIn() )
+    if( $this->auth_user->loggedIn() )
     {
       //set new_projects to zero when viewing projects
       $this->auth_user->new_projects = 0;
