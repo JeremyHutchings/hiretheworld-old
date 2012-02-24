@@ -33,9 +33,9 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options)
 			
 			$('input[name=new_date]').remove();
 		}
-	});
 
-	$('.date-picker').html(current_date);
+		$('.date-picker').val(current_date);
+	});
 }
 
 $(function()
@@ -141,6 +141,19 @@ $(function()
 	var original_document_height = $(document).height();
 	var original_window_height = $(window).height();
 	
+	$('.date-picker').datepicker(
+	{     
+      dateFormat: 'MM dd,yy'
+   });
+
+	$('.date-picker').change(function()
+	{     
+      current_date = $(this).val();
+      current_page = 0;
+
+      fetchWorkdiary(assignment_id, current_date, current_scale, true);
+   });
+
 
 	// GO BACK IN TIME... FOREVER!!
 	$(window).scroll(function()

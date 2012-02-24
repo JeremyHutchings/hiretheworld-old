@@ -52,6 +52,21 @@
 	margin: 5px 0 15px 0;
 }
 
+/** OVERWRITING DATE PICKER SIZING **/
+#work-diary .date-picker
+{
+	height: 22px;
+	width: 120px;
+	padding: 0 7px;
+}
+/** OVERWRITING DATE PICKER BLUE BORDER **/
+#work-diary .date-picker:focus
+{
+    border-color: #3A3130 #3A3130 #4B4B4B;
+    border-style: solid;
+    border-width: 1px;
+}
+
 #work-diary #timeline
 {
 	margin: 0 0 20px 40px;

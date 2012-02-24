@@ -32,7 +32,8 @@
               <a class="next-day" href="#"><img src="/application/images/arrow-white-right.png" /></a>
             </li>
           </ul>
-          <a class="action dark-grey date-picker small" href="#"><?= $start_date ?></a>
+          <?= form_input( array('class'=>'action dark-grey date-picker small', 'name'=>'start_date', 'value'=>$start_date) ) ?>
+          <!--<a class="action dark-grey date-picker small" href="#"><?= $start_date ?></a>-->
         </div>
         <div id="time-scale">
           <ul id="tabs" class="buttons dark-grey small">
