@@ -610,7 +610,7 @@ class Operation
    *
    * Patch the withdrawal object with the invoice id.
    */
-  function requestWithdrawal( $withdrawal, $invoice_id = null )
+  public function requestWithdrawal( $withdrawal, $invoice_id = null )
   {
     $invoice = $this->ci->load->model_temp('invoice');
     $invoice->clear();
@@ -671,7 +671,7 @@ class Operation
    * and records the transactions necessary for paying
    * a contractor in the ledger table
    */
-  function payFRContractor( $assignment, $amount, $date = null, $payment_info = null )
+  public function payFRContractor( $assignment, $amount, $date = null, $payment_info = null )
   {
     $return = true;
     $transaction_ids = array();
@@ -891,7 +891,7 @@ class Operation
    * @param  boolean $type    [description]
    * @return [type]
    */
-  public static function invoiceBreakdown($invoice, $type = false)
+  public function invoiceBreakdown($invoice, $type = false)
   {
     $transactions = ledger::x_listTransactions($invoice->user_id, $invoice->project_id, null, $invoice->project_id, $type, $type, Ledger::$_STATUS['completed'], null, false, false, $invoice->id, false, null);
 
@@ -924,7 +924,7 @@ class Operation
    * @param float
    * @return object
    */
-  public static function rawFRAmountParts($assignment, $raw_amount)
+  public function rawFRAmountParts($assignment, $raw_amount)
   {
     // split raw amount into:
     // - amount for htw
@@ -967,13 +967,13 @@ class Operation
    * @param float
    * @return object
    */
-  public static function totalFRAmountParts($assignment, $total_amount)
+  public function totalFRAmountParts($assignment, $total_amount)
   {
     $htw_percentage = $assignment->feeRateNow();
     $tax_rate = $assignment->taxRateNow();
 
     $raw_amount = $total_amount / (1 + ($tax_rate * $htw_percentage));
-    return self::rawFRAmountParts($assignment, $raw_amount);
+    return $this->rawFRAmountParts($assignment, $raw_amount);
   }
 
   /**
@@ -985,7 +985,7 @@ class Operation
    *
    * $amount is the raw amount (before taxes and fees are calculated)
    */
-  public static function transferFREscrowFunds($assignment, $amount, $note = null, $invoice_id = null, $parent_id = null)
+  public function transferFREscrowFunds($assignment, $amount, $note = null, $invoice_id = null, $parent_id = null)
   {
     $transaction_ids = array();
 
@@ -995,7 +995,7 @@ class Operation
     $project_id = $assignment->project_get_project_id();
 
     // get amounts breakdown
-    $amounts = Operation::rawFRAmountParts($assignment, $amount);
+    $amounts = $this->rawFRAmountParts($assignment, $amount);
 
     // htw amount and taxes are paid first
     if (Ledger::pushTransactions($transaction_ids, self::payToHTW($amounts->htw, $employer_id, $project_id, Ledger::$_TYPE['fees'], null, $note . ' (htw fee for assignment ' . $project_id . ')', $invoice_id, $parent_id)) === false)
@@ -1045,7 +1045,7 @@ class Operation
    * @param bool
    * @return array|false
    */
-  public static function addFREscrowFunds(&$escrow_ok, $assignment, $amount, $note = null, $invoice_id = null, $parent_id = null, $transfer_to_freelancer = false)
+  public function addFREscrowFunds(&$escrow_ok, $assignment, $amount, $note = null, $invoice_id = null, $parent_id = null, $transfer_to_freelancer = false)
   {
     $escrow_ok = false;
     $transaction_ids = array();
@@ -1056,7 +1056,7 @@ class Operation
     $project_id = $assignment->project_get_project_id();
 
     // get amounts breakdown
-    $amounts = Operation::rawFRAmountParts($assignment, $amount);
+    $amounts = $this->rawFRAmountParts($assignment, $amount);
     $default_balance = Ledger::balance($employer_id, null);
 
     // fund escrow
@@ -1071,7 +1071,7 @@ class Operation
 
       if ($transfer_to_freelancer)
       {
-        if (Ledger::pushTransactions($transaction_ids, Operation::transferFREscrowFunds($assignment, $amount, $note, $invoice_id, $parent_id)) === false)
+        if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $amount, $note, $invoice_id, $parent_id)) === false)
         {
           return false;
         }
@@ -1081,7 +1081,7 @@ class Operation
       $escrow_ok = true;
       return $transaction_ids;
     }
-    elseif (Ledger::ge($amount, Operation::$_MIN_IMMEDIATE_AMOUNT))
+    elseif (Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT))
     {
       // direct funding failed, so attempt to charge payment method if
       // $amount > min_immediate
@@ -1093,7 +1093,7 @@ class Operation
 
       if ($transfer_to_freelancer)
       {
-        if (Ledger::pushTransactions($transaction_ids, Operation::transferFREscrowFunds($assignment, $amount, $note, $invoice_id, $parent_id)) === false)
+        if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $amount, $note, $invoice_id, $parent_id)) === false)
         {
           return false;
         }
@@ -1173,14 +1173,14 @@ class Operation
     $project_id = $assignment->project_get_project_id();
 
     $balance = Ledger::balance($employer_id, $project_id);
-    $amounts = Operation::rawFRAmountParts($assignment, $amount);
+    $amounts = $this->rawFRAmountParts($assignment, $amount);
     $invoice_id = $invoice->id;
 
     $escrow_ok = true;
     if (Ledger::ge($balance, $amounts->total))
     {
       // enough funds in escrow: do a direct transfer
-      if (Ledger::pushTransactions($transaction_ids, Operation::transferFREscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id)) === false)
+      if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id)) === false)
       {
         return false;
       }
@@ -1191,7 +1191,7 @@ class Operation
       }
 
     }
-    elseif (Ledger::ge($amount, Operation::$_MIN_IMMEDIATE_AMOUNT))
+    elseif (Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT))
     {
       // direct funding failed, so attempt to charge payment method if
       // $amount > min_immediate
@@ -1202,7 +1202,7 @@ class Operation
       }
 
       // enough funds in escrow: do a direct transfer
-      if (Ledger::pushTransactions($transaction_ids, Operation::transferFREscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id)) === false)
+      if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id)) === false)
       {
         return false;
       }
@@ -1221,8 +1221,8 @@ class Operation
       if (Ledger::le($amount_diff, 0.01))
       {
         // try direct transfer with raw amount - $0.01
-        $amounts = Operation::rawFRAmountParts($assignment, $amount - 0.01);
-        if (Ledger::pushTransactions($transaction_ids, Operation::transferFREscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id)) === false)
+        $amounts = $this->rawFRAmountParts($assignment, $amount - 0.01);
+        if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id)) === false)
         {
           return false;
         }
@@ -1235,9 +1235,9 @@ class Operation
       }
       else
       {
-        $amounts_diff = Operation::totalFRAmountParts($assignment, $amount_diff);
+        $amounts_diff = $this->totalFRAmountParts($assignment, $amount_diff);
 
-        Operation::addFREscrowFunds($escrow_ok, $assignment, $amounts_diff->raw, $note . ' (funding)', $invoice_id, $parent_id, true);
+        $this->addFREscrowFunds($escrow_ok, $assignment, $amounts_diff->raw, $note . ' (funding)', $invoice_id, $parent_id, true);
         if ($escrow_ok)
         {
           // project account is fully funded: do a direct transfer
@@ -1253,8 +1253,8 @@ class Operation
           // and transfer the balance.
           if (Ledger::gt($balance, 0))
           {
-            $amounts_balance = Operation::totalFRAmountParts($assignment, $balance);
-            if (Ledger::pushTransactions($transaction_ids, Operation::transferFREscrowFunds($assignment, $amounts_balance->raw, $note, $invoice_id, $parent_id)) === false)
+            $amounts_balance = $this->totalFRAmountParts($assignment, $balance);
+            if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $amounts_balance->raw, $note, $invoice_id, $parent_id)) === false)
             {
               return false;
             }
@@ -1286,7 +1286,7 @@ class Operation
    * @param object
    * @return array|false
    */
-  public static function releaseFRFinalPayment($assignment)
+  public function releaseFRFinalPayment($assignment)
   {
     $transaction_ids = array();
 
@@ -1295,7 +1295,7 @@ class Operation
     $project_id = $assignment->project_get_project_id();
 
     $summary = Ledger::summary($employer_id, $project_id);
-    $amounts = Operation::totalFRAmountParts($assignment, $summary->balance);
+    $amounts = $this->totalFRAmountParts($assignment, $summary->balance);
 
     $invoice = Invoice::finalInvoice($assignment->project_get_project_id());
 
@@ -1313,7 +1313,7 @@ class Operation
     // directly transfer any funds currently in escrow
     if (Ledger::gt($amounts->raw, 0))
     {
-      if (Ledger::pushTransactions($transaction_ids, Operation::transferFREscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id)) === false)
+      if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id)) === false)
       {
         return false;
       }
@@ -1330,7 +1330,7 @@ class Operation
     //   payments (because pending payments are already transferred
     //   to the freelancer when batch processing runs)
     $pending_escrow = Ledger::summary($employer_id, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
-    $pending_escrow = Operation::totalFRAmountParts($assignment, $pending_escrow->credit);
+    $pending_escrow = $this->totalFRAmountParts($assignment, $pending_escrow->credit);
 
     $escrow_ok = true;
     if (Ledger::gt($pending_escrow->raw, 0))
@@ -1339,12 +1339,12 @@ class Operation
       $tx_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['pending'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
       Ledger::reverseTransactionIds($tx_ids);
 
-      if (Ledger::pushTransactions($transaction_ids, Operation::addFREscrowFunds($escrow_ok, $assignment, $pending_escrow->raw, 'consolidating pending escrow funding and transferring to freelancer', $invoice_id, $parent_id, true)) === false)
+      if (Ledger::pushTransactions($transaction_ids, $this->addFREscrowFunds($escrow_ok, $assignment, $pending_escrow->raw, 'consolidating pending escrow funding and transferring to freelancer', $invoice_id, $parent_id, true)) === false)
       {
         return false;
       }
 
-      if (($escrow_ok === false) && Ledger::ge($pending_escrow->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
+      if (($escrow_ok === false) && Ledger::ge($pending_escrow->raw, self::$_MIN_IMMEDIATE_AMOUNT))
       {
         // on error, we should reverse transactions and return false
         Ledger::pushTransactions($transaction_ids, false);
@@ -1363,7 +1363,7 @@ class Operation
 
     }
 
-    if (($escrow_ok === false) && Ledger::ge($pending_escrow->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
+    if (($escrow_ok === false) && Ledger::ge($pending_escrow->raw, self::$_MIN_IMMEDIATE_AMOUNT))
     {
       // payment failed - not handled well here
       $invoice->setStatus(Ledger::$_STATUS['cancelled']);
@@ -1396,7 +1396,7 @@ class Operation
   * Sends out an email to payments@hiretheworld.com
   * to let them know something like this is happeneing
   */
-  private function externalToDefault( $user_id, $project_id )
+  private static function externalToDefault( $user_id, $project_id )
   {
     $xdebit_balance = Ledger::balance($user_id, false, ledger::$_TYPE['xdebit'], ledger::$_STATUS['completed']);
 

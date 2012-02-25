@@ -266,8 +266,9 @@ class Invoice extends BaseModel
     // - amount for htw
     // - amount that goes into escrow
     // - tax
-    $this->load->library('operation');
-    $amounts = Operation::rawFRAmountParts($assignment, $raw_amount);
+    $ci = & get_instance();
+    $ci->load->library('operation');
+    $amounts = $ci->operation->rawFRAmountParts($assignment, $raw_amount);
 
     $this->amt_freelancer = $amounts->freelancer;
     $this->amt_htw = $amounts->htw;
@@ -297,7 +298,9 @@ class Invoice extends BaseModel
    */
   public function setTotalAmount($assignment, $total_amount, $autoset = true)
   {
-    $amounts = Operation::totalFRAmountParts($assignment, $total_amount);
+    $ci = &get_instance();
+    $ci->load->library('operation');
+    $amounts = $ci->operation->totalFRAmountParts($assignment, $total_amount);
     return $this->setRawAmount($assignment, $amounts->raw, $autoset);
   }
 
@@ -639,8 +642,9 @@ class Invoice extends BaseModel
 
   public function getBreakdown()
   {
-    $this->load->library('operation');
-    return Operation::invoiceBreakdown($this);
+    $ci = &get_instance();
+    $ci->load->library('operation');
+    return $ci->operation->invoiceBreakdown($this);
   }
 
   /**

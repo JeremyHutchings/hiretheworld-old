@@ -733,7 +733,7 @@ class Applications extends CI_Controller
           $assignment->end_date = null;
 
           $amount = $this->application->terms()->upfront_payment;
-          $amounts = Operation::rawFRAmountParts($assignment, $amount);
+          $amounts = $this->operation->rawFRAmountParts($assignment, $amount);
 
           if (Ledger::ge($amount, Operation::$_MIN_IMMEDIATE_AMOUNT) && (Ledger::fundUser_toAmt($amounts->total, $this->job->owner()->id) === false))
           {
@@ -769,8 +769,8 @@ class Applications extends CI_Controller
             $this->invoice->status = Ledger::$_STATUS['pending'];
             $this->invoice->save();
 
-            $amounts = Operation::rawFRAmountParts($assignment, $amount);
-            Operation::addFREscrowFunds($escrow_ok, $assignment, $amount, $note, $this->invoice->id);
+            $amounts = $this->operation->rawFRAmountParts($assignment, $amount);
+            $this->operation->addFREscrowFunds($escrow_ok, $assignment, $amount, $note, $this->invoice->id);
 
             // update invoice to reflect escrow status
             $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
