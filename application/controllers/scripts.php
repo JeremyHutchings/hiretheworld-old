@@ -397,6 +397,10 @@ class Scripts extends CI_Controller {
       else
         echo 'failed to record '.$credit['amount'].' for '.$credit['user_id'].'<br />';
     }
+    if( ledger::transfer( 0.24, 3476, 1895, ledger::$_TYPE['taxes'], null, 3476, null, ledger::$_TYPE['default'], null, null, 'Crediting back the extra tax charge', 45) )
+      $index++;
+    if( ledger::transfer( 0.50, 1447, 1880, ledger::$_TYPE['taxes'], null, 1447, null, ledger::$_TYPE['default'], null, null, 'Crediting back the extra tax charge', 35) )
+      $index++;
     echo 'Fixed '.$index.' crdits';
   }
 

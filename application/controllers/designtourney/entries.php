@@ -361,6 +361,7 @@ class Entries extends CI_Controller {
   public function winner()
   {
     $this->load->helper('file');
+    $this->load->library('operation');
     $this->history->exclude();
     $this->load->model('project', 'project', true);
     $this->entry->read( $this->input->post('id') );
@@ -368,6 +369,7 @@ class Entries extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before picking a contest winner.');
       redirect('users/login');
+      exit;
     }
     else
     {
@@ -378,6 +380,14 @@ class Entries extends CI_Controller {
       }
       $this->entry->setWinner($this->input->post('prize_rank'));
       $this->project->updateEntriesRanks();
+
+      $ret = $this->operation->payDCWinner($this->entry->winner(), true);
+      if( $ret['status'] == false )
+      {
+        $this->session->set_usermsg(4, 'Unable to select this entry as the winner');
+        redirect('designtourney/projects/wrap-up/'.$this->project->id);
+        exit;
+      }
 
       $budgetType = $this->project->budgetType();
       $data['project'] = $this->project;

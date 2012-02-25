@@ -681,7 +681,6 @@ class Invoice extends BaseModel
     $ci = &get_instance();
     $flag_fr_escrow = self::$_ACTION['subsystem_fr'] |  self::$_ACTION['fr_escrow']; 
     return $ci->db->where(array('( user_id = \'' . $user_id . '\' OR secondary_user_id = \'' . $user_id . '\' )' => NULL,'created <='=>$end_date, 'created >='=> $start_date))
-                  ->where('(action & ' . $flag_fr_escrow . ') = 0', null)
                   ->where_in('status', array(Ledger::$_STATUS['completed'], Ledger::$_STATUS['undefined'], Ledger::$_STATUS['external']))
                   ->order_by('created desc, id desc')
                   ->get('invoices')->result();

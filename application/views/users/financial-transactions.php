@@ -124,7 +124,7 @@
   <div class="span-18 last">
     <div class="span-8 prepend-10 last text-right">
       <h4 class="alt">Statement Period <?= format($start_date,'M j, Y') ?> to <?= format($end_date,'M j, Y') ?></h4>
-      <? $summary = ledger::summary($this->auth_user->id, null, ledger::$_TYPE['default'], array(ledger::$_STATUS['completed'], ledger::$_STATUS['external']) , null, false, $invoice_ids, false, null); ?>
+      <? $balance = ledger::userBalance( $this->auth_user->id, false, null, null, $invoice_ids); ?>
       <? $prev_summary = ledger::summaryByDate($this->auth_user->id, $this->auth_user->registration_date, $start_date); ?>
       <table class="statement">
         <tr>
@@ -141,7 +141,7 @@
         </tr>
         <tr>
           <th>Balance</th>
-          <td><?= money($summary->balance) ?></td>
+          <td><?= money($balance) ?></td>
         </tr>
       </table>
     </div>

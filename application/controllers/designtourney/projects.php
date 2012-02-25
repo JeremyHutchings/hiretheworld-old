@@ -1720,9 +1720,6 @@ class Projects extends CI_Controller {
       // Move funs from Employer Project account into Client's project account
       $this->load->library('operation');
 
-      // Pay but hold the funs
-      $this->operation->payDCWinner($this->projectWinner, true);
-
       if( !$this->projectWinner->requiresRating() )
       {
         $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_no_feedback'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
@@ -1801,7 +1798,7 @@ class Projects extends CI_Controller {
         if( !$this->project->refunded )
         {
           // This winner has provided feedback
-          // realease the funs
+          // realease the funds
           $this->load->library('operation');
           $this->operation->payDCWinner($this->projectWinner, false);
 

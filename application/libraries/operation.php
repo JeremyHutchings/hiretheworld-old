@@ -148,7 +148,7 @@ class Operation
     // And put the prize amounts back in the project account
     $amount = $contest->combinedPrizeAmounts() - $contest->combinedPrizeAmounts() * project::$_TOURNEY_PERCENT;
     
-    if( ledger::pushTransactions($transaction_ids, ledger::addCredits($amount, $contest->owner_id, $global_project_id, null, 'Transfering prizes to the project account', $invoice->id) ) === false )
+    if( ledger::pushTransactions($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, $global_project_id, Ledger::$_TYPE['prize'], Ledger::$_ATTR['default'], null, 'Transfering prizes to the HTW project account', $invoice->id) ) === false )
     {
       self::externalToDefault( $contest->owner_id, $global_project_id );
       $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
@@ -399,7 +399,7 @@ class Operation
       $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
       return array('status' => false,'confidence' => false);
     }
-    if( ledger::pushTransactions($transaction_ids, ledger::addCredits($total, $contest->owner_id, $global_project_id, null, 'Transfering prizes to the project account', $invoice->id) ) === false )
+    if( ledger::pushTransactions($transaction_ids, Ledger::transfer($total, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, $global_project_id, Ledger::$_TYPE['prize'], Ledger::$_ATTR['default'], null, 'Transfering prizes to the HTW project account', $invoice->id) ) === false )
     {
       self::externalToDefault( $contest->owner_id, $global_project_id );
       $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
@@ -456,8 +456,7 @@ class Operation
       $invoice->action =  Invoice::$_ACTION['dc_final_pending'];
       $invoice->status = Ledger::$_STATUS['pending'];
       $invoice->save();
-
-      if( ledger::pushTransactions($transaction_ids, Ledger::transferProject($designer_id, $prize, $owner_id, $global_project_id, Ledger::$_TYPE['prize'], null, 'Prize transfer for design contest '.$contest->name, $invoice->id, null, true, false) ) === false )
+      if( ledger::pushTransactions($transaction_ids, Ledger::transfer($prize, null, $global_project_id, ledger::$_TYPE['prize'], null, $designer_id, $global_project_id, Ledger::$_TYPE['prize'], null, null, 'Prize transfer for design contest '.$contest->name, $invoice->id) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
         return array('status' => false,'confidence' => false);
