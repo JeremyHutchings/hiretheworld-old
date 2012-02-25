@@ -1275,9 +1275,8 @@ class Operation
 
     $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
     $invoice->setStatus($status);
-    $invoice->action |= ((!isset($this->ci->auth_user)) || $this->ci->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+    $invoice->action |= ( !$this->ci->auth_user->exists() || $this->ci->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
     $invoice->save();
-
     return $transaction_ids;
   }
 
