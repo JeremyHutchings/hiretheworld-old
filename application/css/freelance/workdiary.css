@@ -142,8 +142,11 @@
 #work-diary #graph .indicator.filled
 {
 	position: relative;
-	
+}
 
+#work-diary #graph .time-stamp.today
+{
+	color: #FAC200;
 }
 #work-diary #graph .indicator.minor
 {

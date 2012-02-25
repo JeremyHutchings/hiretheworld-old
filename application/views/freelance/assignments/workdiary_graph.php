@@ -24,7 +24,8 @@
         <div class="indicator <?= $indicator_class ?> <?= ( $i%7 == 0 ) ? 'filled' : '' ?>">
         </div>
       <? if( $indicator_class == 'major'  && $i != 28 ) : ?>
-        <div class="time-stamp">
+        <? $isToday = (date('M d', strtotime($selected_date)) == date('M d',strtotime('+'.$day_count.' days', $date))) ?>
+        <div class="time-stamp <?= $isToday ? 'today' : '' ?>">
           <?= date('M d',strtotime('+'.$day_count.' days', $date)) ?>
         </div>
         <? $day_count++; ?>
@@ -45,7 +46,8 @@
         <div class="indicator <?= $indicator_class ?> <?= ( $i%7 == 0 ) ? 'filled' : '' ?>">
         </div>
       <? if( $indicator_class == 'major'  && $i != ($days * 2) ) : ?>
-        <div class="time-stamp">
+        <? $isToday = (date('M d', strtotime($selected_date)) == date('M d',strtotime('+'.$day_count.' days', $date))) ?>
+        <div class="time-stamp <?= $isToday ? 'today' : '' ?>">
           <?= date('jS',strtotime('+' . $day_count . ' days', $date)) ?>
         </div>
         <? $day_count += 2; ?>

@@ -255,12 +255,24 @@ $(function()
 		if($('.fixed').offset().top < original_header_offset)
 		{
 			$('.fixed').css('position', 'relative');
+			$('.section-header').css('position', 'relative');
+			$('.sidebar .section').css('position', 'relative');
+
+			//Reset
+			$('.sidebar .section').css('top', '0');
+			$('.section-header').css('top', '0');
+			$('.fixed').css('top', '0');
 		}
 		else
 		{
 			if($('.fixed').offset().top < $(window).scrollTop() )
 			{
-				$('.fixed').css('position', 'fixed');	
+				$('.fixed').css('position', 'fixed');
+				$('.fixed').css('top', '37px');
+				$('.sidebar .section').css('position', 'fixed');
+				$('.sidebar .section').css('top', '37px');
+				$('.section-header').css('position', 'fixed');
+				$('.section-header').css('top', '0');
 			}
 		}
 	});

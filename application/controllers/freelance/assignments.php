@@ -442,6 +442,7 @@ class Assignments extends CI_Controller
         $output['new_date'] = date('F d,Y', strtotime($evidences['new_date']));
       }
 
+      $data['selected_date'] = $start_date;
       $data['start_date'] = $start_time;
       $data['end_date'] = $end_time;
 
