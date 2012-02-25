@@ -3561,7 +3561,9 @@ class HTW_User extends BaseModel
     if(isset($this->last_active)){
       $lastBlogPosts = $this->db->query('SELECT COUNT(*) AS cnt FROM wp_posts WHERE post_date > "'.$this->last_active.'" AND post_type = "post" AND post_status = "publish"')->row()->cnt;
       $this->unread_blog_posts+=$lastBlogPosts;
-      $projCount = $this->db->query('SELECT COUNT(*) AS cnt FROM projects WHERE project_modified > "'.$this->last_active.'" AND project_status = 4 AND project_deleted = 0 AND project_visible = 1')->row()->cnt;
+      $dateTime = new DateTime ($this->last_active);
+      $dateTime = $dateTime->setTimezone(new DateTimeZone('UTC'));
+      $projCount = $this->db->query('SELECT COUNT(*) AS cnt FROM projects WHERE project_modified > "'.$dateTime->format('Y-m-d H:i:s').'" AND project_status = 4 AND project_deleted = 0 AND project_visible = 1')->row()->cnt;
       $this->new_projects+=$projCount;
     }
   }
