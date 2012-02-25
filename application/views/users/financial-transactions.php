@@ -37,7 +37,7 @@
 
         // Skip escrow fund or escrow request invoices
         if ( ($financial->isAction('subsystem_fr') && $financial->isAction('fr_escrow')) 
-          or ( ($financial->isAction('subsystem_fr') or $financial->isAction('subsystem_dc')) && $financial->isAction('flag_final') && $financial->secondary_user_id == $this->auth_user->id )
+          or ( ($financial->isAction('subsystem_fr') or $financial->isAction('subsystem_dc')) && $financial->isAction('flag_final')  && !$financial->isAction('flag_final_released') && $financial->secondary_user_id == $this->auth_user->id )
           or ( $financial->isAction('rel_system') && $financial->isAction('flag_final') && $financial->isAction('subsystem_payment') )
           )
         {
