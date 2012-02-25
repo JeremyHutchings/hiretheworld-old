@@ -1716,12 +1716,23 @@ class Projects extends CI_Controller {
       $this->load->model('notification', 'notification', true);
       $this->notification->filesConfirmDesigner($this->projectWinner);
 
+
+      // Move funs from Employer Project account into Client's project account
+      $this->load->library('operation');
+
+      // Pay but hold the funs
+      $this->operation->payDCWinner($this->projectWinner, true);
+
       if( !$this->projectWinner->requiresRating() )
       {
         $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_no_feedback'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
-        $this->project->payWinner($prize_rank);
+       
+        //No feedback is necessary so release the funds from the employer
+        $this->operation->payDCWinner($this->projectWinner, false);
+        
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
+
       redirect('designtourney/projects/wrap-up/'.$id.'/#prize-'.$prize_rank, true);
     }
     elseif( $this->project->isConfirmed($prize_rank) )
@@ -1780,12 +1791,6 @@ class Projects extends CI_Controller {
       }
       if( $provider_rating )
       {
-        // Move funs from Employer Project account into Client's project account
-        $this->load->library('operation');
-
-        // Pay but hold the funs
-        $this->operation->payDCWinner($this->projectWinner, true);
-
         $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_client'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
         $this->load->model('notification', 'notification', true);
         $this->notification->filesConfirmOwner($this->projectWinner);
