@@ -459,5 +459,12 @@ class Scripts extends CI_Controller {
     }
   }
 
+  function reverse23()
+  {
+    // reverse transaction 23
+    $this->load->model_only('Ledger');
+    Ledger::reverseTransactionIds(23);
+  }
+
 }
 
