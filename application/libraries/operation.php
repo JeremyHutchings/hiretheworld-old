@@ -521,7 +521,7 @@ class Operation
     $budgetType->read( $job->budget_type_id );
 
     // Record things in ledger, if this isnt a free posting
-    if( $budgetType->amount() > 0 )
+    if( $budgetType->amount( $job->owner() ) > 0 )
     {
       $tax = $job->tax();
 
@@ -566,33 +566,35 @@ class Operation
             $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
             return array('status' => false,'confidence' => false);
           }
-      }
 
-      // Now fund the project account with the total amount payable
-      // If the job's budget type requires a deposit,
-      // make sure to take that into consideration for charging
-      // their payment method
-      $amount = $budgetType->amount();
-      if( ledger::pushTransactions( $transaction_ids, ledger::fundProject($amount + $tax, $job->owner_id, $global_project_id, null, 'Payment to post freelance job '.$job->title, $invoice->id, null, true, $payment_info) ) === false )
-      {
-        $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
-        return array('status' => false,'confidence' => false);
-      }
-
-      if( ($amount - $budgetType->fee) == $budgetType->deposit )
-      {
-        if( ledger::pushTransactions( $transaction_ids, ledger::withdrawProject($budgetType->deposit, $job->owner_id, $global_project_id, null, 'Deposit for payment method verification', $invoice->id) ) === false )
+        // Now fund the project account with the total amount payable
+        // If the job's budget type requires a deposit,
+        // make sure to take that into consideration for charging
+        // their payment method
+        $amount = $budgetType->amount();
+        if( ledger::pushTransactions( $transaction_ids, ledger::fundProject($amount + $tax, $job->owner_id, $global_project_id, null, 'Payment to post freelance job '.$job->title, $invoice->id, null, true, $payment_info) ) === false )
         {
-          self::externalToDefault( $job->owner_id, $global_project_id );
           $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
           return array('status' => false,'confidence' => false);
         }
-      }
-      
-      if( $invoice->exists() )
-      {
+
+        if( ($amount - $budgetType->fee) == $budgetType->deposit )
+        {
+          if( ledger::pushTransactions( $transaction_ids, ledger::withdrawProject($budgetType->deposit, $job->owner_id, $global_project_id, null, 'Deposit for payment method verification', $invoice->id) ) === false )
+          {
+            self::externalToDefault( $job->owner_id, $global_project_id );
+            $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
+            return array('status' => false,'confidence' => false);
+          }
+        }
+        
         $invoice->status = Ledger::$_STATUS['completed'];
         $invoice->save();
+      }
+      else
+      {
+        if( Ledger::pushTransactions($transaction_ids, Ledger::fundUser($budgetType->deposit, $job->owner_id, $payment_info, null, 'Deposit for payment method verification')) === false )
+          return array('status' => false,'confidence' => false);
       }
 
       $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $transaction_ids);
@@ -717,43 +719,52 @@ class Operation
     $invoice->save();
 
     // First off, let's take the HTW commission and put it in HTW
-    $transaction_ids += self::transferToHTW( $commission, $owner_id, $global_project_id, Ledger::$_TYPE['commission'], null, 'Commission for '.$title, $invoice->id );
+    if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $commission, $owner_id, $global_project_id, Ledger::$_TYPE['commission'], null, 'Commission for '.$title, $invoice->id ) ) === false )
+    {
+      $invoice->action |= Invoice::$_ACTION['flag_fail'];
+      $invoice->save();
+
+      return array('status' => false,'confidence' => false);
+    } 
 
     // Transfer the tax, if there is any, to HTW
     if( $tax > 0 )
-      $transaction_ids += self::transferToHTW( $tax, $owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$title, $invoice->id );
+    {
+      if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $tax, $owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$title, $invoice->id ) ) === false )
+      {
+        $invoice->action |= Invoice::$_ACTION['flag_fail'];
+        $invoice->save();
+
+        return array('status' => false,'confidence' => false);
+      }
+    }
 
     // Now charge the project account the entire amount payable
-    if
-    (
-      ! ($payment_transaction_ids = ledger::fundProject( $amount + $tax, $owner_id, $global_project_id, null, 'Credit transfer for "'.$title, $invoice->id, null, true, $payment_info) )
-      ||
-      ! ($transfer_transaction_ids = Ledger::transferProject($assignment->provider_id, $amount - $commission, $owner_id, $global_project_id, Ledger::$_TYPE['default'], null, 'Credit transfer for "'.$title, $invoice->id, null, true, false) )
-      ||
-      ! ($withdraw_transaction_ids = Ledger::withdrawProject($amount - $commission, $assignment->provider_id, $global_project_id, null, 'Releasing Credits for "'.$title, $invoice->id ) )
-    )
+    if( ledger::pushTransactions($transaction_ids, ledger::fundProject( $amount + $tax, $owner_id, $global_project_id, null, 'Credit transfer for "'.$title, $invoice->id, null, true, $payment_info) ) === false )
     {
-      if( is_array( $payment_transaction_ids ) )
-        $transaction_ids += $payment_transaction_ids;
-      if( isset( $transfer_transaction_ids ) and is_array( $transfer_transaction_ids ) )
-        $transaction_ids += $transfer_transaction_ids;
-      if( isset( $withdraw_transaction_ids ) and is_array( $withdraw_transaction_ids ) )
-        $transaction_ids += $withdraw_transaction_ids;
-      ledger::reverseTransactionIds( $transaction_ids );
-
-      // Set the fail flag for the invoice
       $invoice->action |= Invoice::$_ACTION['flag_fail'];
       $invoice->save();
 
       return array('status' => false,'confidence' => false);
     }
-    else
+    if( ledger::pushTransactions($transaction_ids, Ledger::transferProject($assignment->provider_id, $amount - $commission, $owner_id, $global_project_id, Ledger::$_TYPE['default'], null, 'Credit transfer for "'.$title, $invoice->id, null, true, false) ) === false )
     {
-      $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $payment_transaction_ids);
-      $invoice->status = Ledger::$_STATUS['completed'];
+      $invoice->action |= Invoice::$_ACTION['flag_fail'];
       $invoice->save();
-      return array('status' => true, 'confidence' => $confidence);
+
+      return array('status' => false,'confidence' => false);
     }
+    if( ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($amount - $commission, $assignment->provider_id, $global_project_id, null, 'Releasing Credits for "'.$title, $invoice->id ) ) === false )
+    {
+      $invoice->action |= Invoice::$_ACTION['flag_fail'];
+      $invoice->save();
+
+      return array('status' => false,'confidence' => false);
+    }
+    $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $transaction_ids);
+    $invoice->status = Ledger::$_STATUS['completed'];
+    $invoice->save();
+    return array('status' => true, 'confidence' => $confidence);
   }
 
   /**

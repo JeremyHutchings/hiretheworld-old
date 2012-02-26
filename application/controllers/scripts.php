@@ -166,7 +166,7 @@ class Scripts extends CI_Controller {
     $this->load->model('job');
     $this->load->library('operation');
     $jobs = $this->job->db->where('publish_date IS NOT NULL', null)->where('budget_type_id > ',7)->get('fr_jobs')->result();
-    //$jobs = $this->job->db->where('id', 489)->get('fr_jobs')->result();
+    //$jobs = $this->job->db->where('id', 363)->get('fr_jobs')->result();
 
     $j_index = 0;
     $j_total = 0;
@@ -216,6 +216,7 @@ class Scripts extends CI_Controller {
     $this->load->model('assignment');
     $this->load->library('operation');
     $assignments = $this->assignment->all();
+    //$assignments = $this->assignment->db->where('id', 31)->get('fr_assignments')->result();
     $a_index = 0;
     $p_index = 0;
     foreach( $assignments as $assignment )
@@ -390,9 +391,21 @@ class Scripts extends CI_Controller {
       array('amount'=>10,'user_id'=>6936, 'note'=>'Credit card payment to verify payment method'),
     );
     $index = 0;
+    $this->load->model('invoice');
     foreach( $credits as $credit )
     {
-      if( ledger::transfer( $credit['amount'], null, null, ledger::$_TYPE['default'], null, $credit['user_id'], null, ledger::$_TYPE['default'], null, null, $credit['note'] ) )
+      $this->invoice->clear();
+      $this->invoice->setModified();
+      $this->invoice->setCreated();
+      $this->invoice->secondary_user_id = $credit['user_id'];
+      $this->invoice->project_id = null;
+      $this->invoice->note = $credit['note'];
+      $this->invoice->amt_total = $credit['amount'];
+      $this->invoice->amt_freelancer = $credit['amount'];
+      $this->invoice->action =  Invoice::$_ACTION['subsystem_system'] | Invoice::$_ACTION['rel_system'] | Invoice::$_ACTION['sys_default'];
+      $this->invoice->status = Ledger::$_STATUS['completed'];
+      $this->invoice->save();
+      if( ledger::transfer( $credit['amount'], null, null, ledger::$_TYPE['default'], null, $credit['user_id'], null, ledger::$_TYPE['default'], null, null, $credit['note'], $this->invoice->id ) )
         $index++;
       else
         echo 'failed to record '.$credit['amount'].' for '.$credit['user_id'].'<br />';

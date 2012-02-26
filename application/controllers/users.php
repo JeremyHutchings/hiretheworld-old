@@ -16,8 +16,6 @@ class Users extends CI_Controller {
     $this->load->helper( array('form', 's3_auth') );
     $this->load->library('form_validation');
     $this->load->model('htw_user', 'user', true);
-
-    $this->output->enable_profiler(true);
   }
 
   public function index()
