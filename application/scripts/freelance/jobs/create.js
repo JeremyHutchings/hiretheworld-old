@@ -53,7 +53,7 @@ function saveJob( params ) {
     var budgetField = $('input[name="budget"]');
     if( budgetField.length > 0 ) {
       var priceField = $('input[name="budget_general"]');
-      if( priceField.length > 0 ) 
+      if( priceField.length > 0 )
         budgetField.val( priceField.val() );
     }
 
@@ -343,12 +343,12 @@ $(function() {
   // Advancing out of the first page into the second page
   $('#job-desc a.confirm').click(function(ev) {
     ev.preventDefault();
-    
+
     if( $('#step2').length === 1 )
       var url = $('#step2').attr('href');
     else
       var url = $('#base_url').val() + 'freelance/jobs/pay/' + $('input[name="id"]').val() + '/';
-    
+
     if( $('#job-form').valid() ) {
       saveJob({
         onSuccess: function(){ window.location.href = url;},
@@ -389,13 +389,13 @@ $(function() {
       default:
         $('div.price').hide();
         list_element = $('li.job_type');
-        pricing_text = 'money?';
+        pricing_text = 'budget?';
         break;
     }
     $('.job_type select').removeClass('required').qtip('destroy');
     $('div.job_type').hide();
     element.find('select.job_type').addClass('required');
-    $('label[for="budget"]').html("What is your " + pricing_text);
+    $('label[for="budget_general"]').html("What is your " + pricing_text);
 
     $('li.job_type').children('label').addClass('hint');
     list_element.children('label').removeClass('hint');
