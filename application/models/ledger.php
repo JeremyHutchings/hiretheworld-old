@@ -1553,12 +1553,7 @@ class Ledger extends BaseModel
         $invoice->created = $ci->session->userdata('invoice_date');
       $invoice->save();
 
-      // Patch the transactions affected by this invoice.  Note that
-      // even though we set an invoice id here, the invoice id may still
-      // be set by another ledger function (e.g. acceptTransfer).  The
-      // invoice id is set here so that these transactions may be tied
-      // to an existing invoice somewhere (i.e. the invoice 'cause' is
-      // not reliable for these transactions).
+      // Patch the transactions affected by this invoice.
       $ci->db->set('invoice_id', $invoice->id)->where_in('transaction_id', $transaction_ids)->update($self->_table);
 
       // patch the invoice id specified and also set its status to
@@ -2361,7 +2356,6 @@ class Ledger extends BaseModel
       {
         self::setTransactionParentIds($batched_transaction_ids, $source->transaction_id, array($source, $target));
       }
-
 
       // set completed attribute for processed pending transactions
       $completed_transaction_ids = $last_transaction_ids;

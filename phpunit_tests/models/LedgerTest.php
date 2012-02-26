@@ -810,12 +810,18 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testTransfer_type_change()
   {
-    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
-    $this->dbfixt(array('ledger' => __CLASS__ . '/ledger'));
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'invoices' => __CLASS__ .'/invoices',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
 
     // transfer an amount from root to root
     $amount = 123.45;
-    $tx_id = Ledger::transfer($amount, 1, 99, Ledger::$_TYPE['fees'], Ledger::$_ATTR['htwcredit'], 2, 99, Ledger::$_TYPE['default'], Ledger::$_ATTR['default']);
+    $tx_id = Ledger::transfer($amount, 1, 99, Ledger::$_TYPE['fees'], Ledger::$_ATTR['htwcredit'], 2, 99, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, null, 1001);
     $tx_id = current($tx_id);
 
     // verify that a two-step transaction happens
@@ -828,6 +834,7 @@ class LedgerTest extends CIUnit_TestCase
         'debit' => 123.45,
         'credit' => 0,
         'attr' => 2,
+        'invoice_id' => 1001,
       ),
       4 => array(
         'status' => 1,
@@ -837,6 +844,7 @@ class LedgerTest extends CIUnit_TestCase
         'debit' => 0,
         'credit' => 123.45,
         'attr' => 1,
+        'invoice_id' => 1001,
       ),
       5 => array(
         'status' => 1,
@@ -846,6 +854,7 @@ class LedgerTest extends CIUnit_TestCase
         'debit' => 123.45,
         'credit' => 0,
         'attr' => 1,
+        'invoice_id' => 1001,
       ),
       6 => array(
         'status' => 1,
@@ -855,6 +864,7 @@ class LedgerTest extends CIUnit_TestCase
         'debit' => 0,
         'credit' => 123.45,
         'attr' => 1,
+        'invoice_id' => 1001,
       ),
       7 => array(
         'status' => 1,
@@ -864,6 +874,7 @@ class LedgerTest extends CIUnit_TestCase
         'debit' => 123.45,
         'credit' => 0,
         'attr' => 1,
+        'invoice_id' => 1001,
       ),
       8 => array(
         'status' => 1,
@@ -873,6 +884,7 @@ class LedgerTest extends CIUnit_TestCase
         'debit' => 0,
         'credit' => 123.45,
         'attr' => 1,
+        'invoice_id' => 1001,
       ),
     );
 
