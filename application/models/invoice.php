@@ -246,7 +246,11 @@ class Invoice extends BaseModel
    */
   public function setModified()
   {
-    $this->modified = date('Y-m-d H:i:s');
+    $ci = & get_instance();
+    if( $ci->session->userdata('invoice_date') )
+      $this->modified = $ci->session->userdata('invoice_date');
+    else
+      $this->modified = date('Y-m-d H:i:s');
     return $this->modified;
   }
 

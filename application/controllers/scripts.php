@@ -322,6 +322,8 @@ class Scripts extends CI_Controller {
         {
           $this->session->unset_userdata('ledger_date');
           $this->session->set_userdata('ledger_date', $this->withdrawal->date);
+          $this->session->unset_userdata('invoice_date');
+          $this->session->set_userdata('invoice_date', $this->withdrawal->date);
           $ret = $this->operation->requestWithdrawal( $this->withdrawal );
           if( $ret['status'] == true )
             $w_index++;
