@@ -16,8 +16,10 @@ class Scripts extends CI_Controller {
     // ini_set('memory_limit', '64M');
   }
 
-  function createEntryThumb($entryId)
+  function createEntryThumb($entryId, $pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('entry');
     $this->load->library('s3');
     $this->load->helper('s3_auth');
@@ -27,22 +29,28 @@ class Scripts extends CI_Controller {
     $this->entry->file()->createThumb(100, './application/files/entry-small.png', 'small_thumb_bucket');
   }
 
-  function saveJob($jobId)
+  function saveJob($jobId, $pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('job');
     $this->job->read($jobId);
     $this->job->save();
   }
 
-  function saveContest($contestId)
+  function saveContest($contestId, $pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('project');
     $this->project->read($contestId);
     $this->project->save();
   }
 
-  function nonzeroledger()
+  function nonzeroledger($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->output->enable_profiler(true);
     $this->load->model('htw_user', 'user');
     $this->load->model('ledger');
@@ -55,8 +63,10 @@ class Scripts extends CI_Controller {
     }
   }
 
-  function nonzeros()
+  function nonzeros($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('htw_user', 'user');
     $users = $this->user->all();
     foreach( $users as $user )
@@ -72,8 +82,10 @@ class Scripts extends CI_Controller {
   * for every item
   *
   */
-  function c2l()
+  function c2l($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     echo 'started at '.date('Y-m-d H:i:s').'<br /><br />';
     $start_time = time();
 
@@ -158,8 +170,10 @@ class Scripts extends CI_Controller {
   * Read all the job postings and make records in the
   * ledger table
   */
-  function j2l()
+  function j2l($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     echo 'started at '.date('Y-m-d H:i:s').'<br /><br />';
     $start_time = time();
 
@@ -208,8 +222,10 @@ class Scripts extends CI_Controller {
   * Transfer all assignment payments to the ledger model
   *
   */
-  function a2l()
+  function a2l($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     echo 'started at '.date('Y-m-d H:i:s').'<br /><br />';
     $start_time = time();
 
@@ -261,8 +277,10 @@ class Scripts extends CI_Controller {
     echo 'Script took '.( $end_time - $start_time ).' seconds';
   }
 
-  function fixWithdrawals()
+  function fixWithdrawals($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('withdrawal');
     $this->load->model('withdrawalmethod', 'method');
     $withdrawals = $this->withdrawal->db->where('method_id is null', null)->get('withdrawals')->result();
@@ -296,8 +314,10 @@ class Scripts extends CI_Controller {
   * Transfer all withdrawals to the ledger model
   *
   */
-  function w2l()
+  function w2l($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     echo 'started at '.date('Y-m-d H:i:s').'<br /><br />';
     $start_time = time();
 
@@ -371,8 +391,10 @@ class Scripts extends CI_Controller {
   *
   *
   */
-  function fixCredits()
+  function fixCredits($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('ledger');
     $credits = array(
       array('amount'=>180, 'user_id'=>2008, 'note'=>'Prize for refunded contest Holistic Hount'),
@@ -419,14 +441,18 @@ class Scripts extends CI_Controller {
     echo 'Fixed '.$index.' crdits';
   }
 
-  function balance($user_id)
+  function balance($user_id, $pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model_only('ledger');
     echo ledger::balance($user_id);
   }
 
-  function createSecurityQuestions()
+  function createSecurityQuestions($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('htw_user', 'user');
     $this->load->model('securityquestion', 'sq');
     $users = $this->user->db->order_by('id')->get('users')->result();
@@ -455,8 +481,10 @@ class Scripts extends CI_Controller {
     echo 'processed '.$i.' users';
   }
 
-  function renameCommentFiles()
+  function renameCommentFiles($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('file');
 
     $results = $this->db->from('files')->where('type', 9)->get()->result();
@@ -478,8 +506,10 @@ class Scripts extends CI_Controller {
     }
   }
 
-  function reverse23()
+  function reverse23($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     // reverse transaction 23
     $this->load->model_only('Ledger');
     Ledger::reverseTransactionIds(23);
