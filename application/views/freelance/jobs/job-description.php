@@ -138,7 +138,7 @@
 
 
           <?
-          $pricing_text = 'money';
+          $pricing_text = 'budget?';
           switch($job->type)
           {
             case Job::$_FIXED_BUDGET_TYPE:
@@ -151,7 +151,7 @@
               $pricing_text = 'per-unit price?';
               break;
             default:
-              $pricing_text = 'money?';
+              $pricing_text = 'budget?';
               break;
           }
           ?>

@@ -1,4 +1,5 @@
 $(function(){
+  var max_bid = 500000;
   var min_bid = 10;
   var min_percent = 10;
   var min_payment = 10;
@@ -11,11 +12,17 @@ $(function(){
   function messageBoxValidation() {
     return $('form#message-box').validate({
       rules: {
-        bid: {min: min_bid},
-        upfront_percent: {min: min_percent, max: 100},
+        bid: {
+          currencyMin: min_bid,
+          currencyMax: max_bid
+        },
+        upfront_percent: {
+          min: min_percent,
+          max: 100
+        },
         upfront_payment: {
-          min: min_payment,
-          max: function(element) {
+          currencyMin: min_payment,
+          currencyMax: function(element) {
             var val = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
             val = (isNaN(val)) ? $('input[name="initial_bid"]').val() : val;
             val = (val > min_payment) ? val : min_payment;
@@ -24,9 +31,6 @@ $(function(){
         }
       },
       messages: {
-        bid: {
-          min: 'Bids must be at least $' + min_bid
-        },
         upfront_percent: {
           min: 'Please enter a valid percentage (at least 10%)',
           max: 'Please enter a valid percentage'

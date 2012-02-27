@@ -6,7 +6,7 @@ use \Mockery as m;
  * LedgerTest
  *
  * @uses CIUnit_test_Case
- * @package Modelstest_s
+ * @package Modelstests
  * @version $id$
  * @copyright 2009-2011 HireTheWorld
  * @author <samson@hiretheworld.com>
@@ -810,12 +810,18 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testTransfer_type_change()
   {
-    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
-    $this->dbfixt(array('ledger' => __CLASS__ . '/ledger'));
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'invoices' => __CLASS__ .'/invoices',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
 
     // transfer an amount from root to root
     $amount = 123.45;
-    $tx_id = Ledger::transfer($amount, 1, 99, Ledger::$_TYPE['fees'], Ledger::$_ATTR['htwcredit'], 2, 99, Ledger::$_TYPE['default'], Ledger::$_ATTR['default']);
+    $tx_id = Ledger::transfer($amount, 1, 99, Ledger::$_TYPE['fees'], Ledger::$_ATTR['htwcredit'], 2, 99, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, null, 1001);
     $tx_id = current($tx_id);
 
     // verify that a two-step transaction happens
@@ -828,6 +834,7 @@ class LedgerTest extends CIUnit_TestCase
         'debit' => 123.45,
         'credit' => 0,
         'attr' => 2,
+        'invoice_id' => 1001,
       ),
       4 => array(
         'status' => 1,
@@ -837,6 +844,7 @@ class LedgerTest extends CIUnit_TestCase
         'debit' => 0,
         'credit' => 123.45,
         'attr' => 1,
+        'invoice_id' => 1001,
       ),
       5 => array(
         'status' => 1,
@@ -846,6 +854,7 @@ class LedgerTest extends CIUnit_TestCase
         'debit' => 123.45,
         'credit' => 0,
         'attr' => 1,
+        'invoice_id' => 1001,
       ),
       6 => array(
         'status' => 1,
@@ -855,6 +864,7 @@ class LedgerTest extends CIUnit_TestCase
         'debit' => 0,
         'credit' => 123.45,
         'attr' => 1,
+        'invoice_id' => 1001,
       ),
       7 => array(
         'status' => 1,
@@ -864,6 +874,7 @@ class LedgerTest extends CIUnit_TestCase
         'debit' => 123.45,
         'credit' => 0,
         'attr' => 1,
+        'invoice_id' => 1001,
       ),
       8 => array(
         'status' => 1,
@@ -873,6 +884,7 @@ class LedgerTest extends CIUnit_TestCase
         'debit' => 0,
         'credit' => 123.45,
         'attr' => 1,
+        'invoice_id' => 1001,
       ),
     );
 
@@ -1487,6 +1499,114 @@ class LedgerTest extends CIUnit_TestCase
       $this->assertEquals($payment_transaction_id, $invoice->payment_transaction_id, "payment_transaction_id should match at invoice $invoice_id");
     }
 
+  }
+
+  /**
+   * test fundUser_toAmt
+   * - no funds in account
+   */
+  public function testFundUser_toAmt_01()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'invoices' => __CLASS__ .'/invoices',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // check to see that fundUser_toAmt modifies $amount, and charges
+    // the correct amount
+    $transaction_ids = array();
+    $amount = 12.34;
+
+    $transaction_ids += Ledger::fundUser_toAmt($amount, 1, true);
+
+    $this->assertFloatEquals(12.34, $amount, '$amount should be updated');
+    $this->assertFloatEquals(-12.34, Ledger::balance(null, null, false, Ledger::$_STATUS['external']), 'check funding amount');
+  }
+
+  /**
+   * test fundUser_toAmt
+   * - not enough funds in account
+   */
+  public function testFundUser_toAmt_02()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'invoices' => __CLASS__ .'/invoices',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // check to see that fundUser_toAmt modifies $amount, and charges
+    // the correct amount
+    $transaction_ids = array();
+    $amount = 12.34;
+
+    $transaction_ids += Ledger::transfer(10.00, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null);
+    $transaction_ids += Ledger::fundUser_toAmt($amount, 1, true);
+
+    $this->assertFloatEquals(2.34, $amount, '$amount should be updated');
+    $this->assertFloatEquals(-2.34, Ledger::balance(null, null, false, Ledger::$_STATUS['external']), 'check funding amount');
+  }
+
+  /**
+   * test fundUser_toAmt
+   * - exact amount in account
+   */
+  public function testFundUser_toAmt_03()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'invoices' => __CLASS__ .'/invoices',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // check to see that fundUser_toAmt modifies $amount, and charges
+    // the correct amount
+    $transaction_ids = array();
+    $amount = 12.34;
+
+    $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null);
+    $transaction_ids += Ledger::fundUser_toAmt($amount, 1, true);
+
+    $this->assertFloatEquals(0, $amount, '$amount should be updated');
+    $this->assertFloatEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['external']), 'check funding amount');
+  }
+
+  /**
+   * test fundUser_toAmt
+   * - too much funds in account
+   */
+  public function testFundUser_toAmt_04()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'invoices' => __CLASS__ .'/invoices',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // check to see that fundUser_toAmt modifies $amount, and charges
+    // the correct amount
+    $transaction_ids = array();
+    $amount = 12.34;
+
+    $transaction_ids += Ledger::transfer($amount + 0.01, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null);
+    $transaction_ids += Ledger::fundUser_toAmt($amount, 1, true);
+
+    $this->assertFloatEquals(0, $amount, '$amount should be updated');
+    $this->assertFloatEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['external']), 'check funding amount');
+    $this->assertFloatEquals(12.35, Ledger::balance(1, null), 'check null balance');
   }
 
   /**
@@ -4514,7 +4634,7 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
-   * test x_balance, x_listTransactionIds, x_listTransactions
+   * test x_summary, x_balance, x_listTransactionIds, x_listTransactions
    */
   public function test_x_01()
   {
@@ -4530,6 +4650,18 @@ class LedgerTest extends CIUnit_TestCase
     Ledger::transfer(2, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 2, 99);
     Ledger::transfer(4, 1, 99, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 2, 99);
     Ledger::transfer(8, 2, 99, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 2, null);
+
+    // check summary
+    $this->assertFloatEquals(1, Ledger::x_summary(false, false, 1, 99)->balance, 'transfers into 1, 99');
+    $this->assertFloatEquals(3, Ledger::x_summary(null, null, false, false)->balance, 'transfers out of null, null');
+    $this->assertFloatEquals(4, Ledger::x_summary(1, 99, false, false)->balance, 'transfers out of 1, 99');
+    $this->assertFloatEquals(6, Ledger::x_summary(false, false, 2, 99)->balance, 'transfers into 2, 99');
+    $this->assertFloatEquals(8, Ledger::x_summary(2, 99, false, false)->balance, 'transfers out of 2, 99');
+    $this->assertFloatEquals(8, Ledger::x_summary(false, false, 2, null)->balance, 'transfers into 2, null');
+
+    $this->assertFloatEquals(1, Ledger::x_summary(null, null, 1, 99)->balance, 'transfers from null, null into 1, 99');
+    $this->assertFloatEquals(2, Ledger::x_summary(null, null, 2, 99)->balance, 'transfers from null, null into 2, 99');
+    $this->assertFloatEquals(4, Ledger::x_summary(1, 99, 2, 99)->balance, 'transfers from 1, 99 into 2, 99');
 
     // check balance
     $this->assertFloatEquals(1, Ledger::x_balance(false, false, 1, 99), 'transfers into 1, 99');
@@ -4575,6 +4707,69 @@ class LedgerTest extends CIUnit_TestCase
 
     }
 
+  }
+
+  /**
+   * test pushTransactions (utility function)
+   */
+  public function testPushTransactions() {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // add transaction to stack
+    $transaction_id_stack = array();
+
+    $transaction_ids = Ledger::addCredits(1.00, 1);
+    $transaction_id_stack += Ledger::pushTransactions($transaction_id_stack, $transaction_ids);
+
+    $array_diff = array_diff($transaction_id_stack, $transaction_ids);
+
+    $this->assertEquals(0, count($array_diff), "no difference in transaction id list");
+    $this->assertFloatEquals(1.00, ledger::balance(1), "balance should be credit amount");
+
+    // reverse the stack
+    $status = Ledger::pushTransactions($transaction_id_stack, false);
+
+    $this->assertFalse($status, "transaction id list should be empty");
+    $this->assertFloatEquals(0, ledger::balance(1), "balance should be 0");
+
+    // add transaction to stack with external funding
+    $transaction_id_stack = array();
+
+    $transaction_ids = Ledger::fundUser(2.00, 1);
+    $transaction_id_stack += Ledger::pushTransactions($transaction_id_stack, $transaction_ids);
+
+    $array_diff = array_diff($transaction_id_stack, $transaction_ids);
+
+    $this->assertEquals(0, count($array_diff), "no difference in transaction id list");
+    $this->assertFloatEquals(2.00, ledger::balance(1), "balance should be credit amount");
+
+    // reverse the stack
+    $status = Ledger::pushTransactions($transaction_id_stack, false, true);
+
+    $this->assertFalse($status, "transaction id list should be empty");
+    $this->assertFloatEquals(0, ledger::balance(1), "balance should be 0");
+
+    // add transaction to stack with external funding
+    $transaction_id_stack = array();
+
+    $transaction_ids = Ledger::fundUser(3.00, 1);
+    $transaction_id_stack += Ledger::pushTransactions($transaction_id_stack, $transaction_ids);
+
+    $array_diff = array_diff($transaction_id_stack, $transaction_ids);
+
+    $this->assertEquals(0, count($array_diff), "no difference in transaction id list");
+    $this->assertFloatEquals(3.00, ledger::balance(1), "balance should be credit amount");
+
+    // reverse the stack
+    $status = Ledger::pushTransactions($transaction_id_stack, false, false);
+
+    $this->assertFalse($status, "transaction id list should be empty");
+    $this->assertFloatEquals(3, ledger::balance(1), "balance should be credit amount");
   }
 
 }
