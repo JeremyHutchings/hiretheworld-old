@@ -18,7 +18,7 @@
   <? $date = strtotime($start_date); 
      $day_count = 0;
   ?>
-  <? for($i=1;$i<=28;$i++) : ?>
+  <? for($i=0;$i<28;$i++) : ?>
     <? $indicator_class = ($i%2==0) ? (($i%4==0) ? 'major' :'significant') : 'minor' ; ?>
       <div class="week-scale">
         <div class="indicator <?= $indicator_class ?> <?= ( $i%7 == 0 ) ? 'filled' : '' ?>">

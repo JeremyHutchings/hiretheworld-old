@@ -89,7 +89,6 @@ class WorkDiary extends BaseModel
     }
 
     return $ret->row()->maximum_date;
-
   }
 
   public function validateChild()

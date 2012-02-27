@@ -647,22 +647,29 @@ class Assignment extends BaseProject
     $this->load->model('workdiary');
     if($direction == 'forward')
     {
-      $date = $this->workdiary->findNextEvidence($this->id, $date, null);  
+      $new_date = $this->workdiary->findNextEvidence($this->id, $date, null);
     }
     else
     {
-      $date = $this->workdiary->findNextEvidence($this->id, null, $date);
+      $new_date = $this->workdiary->findNextEvidence($this->id, null, $date);
     }
+
+    // Nothing to show,
+    if($new_date == null)
+    {
+      return array('result' => array(), 'new_date' => $date);
+    }
+
 
     $conditions = array(
       'assignment_id' =>  $this->id, 
-      'timestamp >='  =>  $date . ' 00:00:00',
-      'timestamp <='  =>  $date . ' 24:59:59'
+      'timestamp >='  =>  $new_date . ' 00:00:00',
+      'timestamp <='  =>  $new_date . ' 24:59:59'
       );
 
     return array(
       'result' => $this->workdiary->get($conditions, array('timestamp' => 'desc'), 5, 0),
-      'new_date' => $date
+      'new_date' => $new_date
     );
   }
 

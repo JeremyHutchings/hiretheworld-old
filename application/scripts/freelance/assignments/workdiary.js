@@ -11,21 +11,32 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options)
 	var url = base_url + 'freelance/assignments/workdiary_ajax';
 	$.get(url+'/' + id + '/' + start_date + '/' + time_scale + '/' + current_page, options, function(data)
 	{
-		if( clear )
+		if( data['workdiary'] )
 		{
-			$('#evidences').html(data['workdiary']);
-
-			// If we are down the page, come to the top since the diary
-			// has been reset
-			if( $(window).scrollTop() >  original_header_offset )
+			if( clear )
 			{
-				$(window).scrollTop(original_header_offset - 50);
+				$('#evidences').html(data['workdiary']);
+
+				// If we are down the page, come to the top since the diary
+				// has been reset
+				if( $(window).scrollTop() >  original_header_offset )
+				{
+					$(window).scrollTop(original_header_offset - 50);
+				}
+			}
+			else
+			{
+				$('#evidences').append(data['workdiary']);
 			}
 		}
 		else
 		{
-			$('#evidences').append(data['workdiary']);
+			if( clear )
+			{
+				$('#evidences').html('<p class="error">No records for this date.</p>');
+			}
 		}
+
 		if( data['new_date'] )
 		{
 			current_date = data['new_date'];
@@ -39,56 +50,18 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options)
 	}, 'json');
 }
 
-function loadGraph()
-{		
-	if(current_scale == 'day')
-	{
-		$('#graph #time').html($('#time-graph-day-template').html());
-	}
-	else if(current_scale == 'week')
-	{
-		var today = new Date(current_date);
-		var day_counter = new Date();
-		day_counter.setDate(today.getDate() - today.getDay());
-
-		$('#graph #time').html($('#time-graph-week-template').html());	
-		$('#time .day').each(function()
-		{
-			$(this).find('.time-stamp').html(monthNames[day_counter.getMonth()] + ' ' + day_counter.getDate());
-			day_counter.setDate(day_counter.getDate() + 1);
-		});
-	}
-	else if(current_scale == 'month')
-	{
-
-		var today = new Date(current_date);
-		var day_counter = new Date();
-		day_counter.setDate(today.getDate() - today.getDay());
-
-		$('#graph #time').html($('#time-graph-month-template').html());
-		$('#time .day').each(function()
-		{
-			$(this).find('.time-stamp').html(monthNames[day_counter.getMonth()] + ' ' + day_counter.getDate());
-			day_counter.setDate(day_counter.getDate() + 1);
-		});
-	}
-}
-
 $(function()
 {
 	current_scale = $('input[name=scale]').val();
 	current_date = $('input[name=start_date]').val();
-
-	loadGraph();
 
 	var assignment_id = $('input[name=assignment_id]').val();
 	
 	$('.prev-day').click(function()
 	{
 		var date = new Date(current_date);
-		var new_date = new Date();
-		new_date.setDate(date.getDate() - 1);
-		current_date = monthNames[new_date.getMonth()] + ' ' + new_date.getDate() + ',' + new_date.getFullYear();
+		date.setDate(date.getDate() - 1);
+		current_date = monthNames[date.getMonth()] + ' ' + date.getDate() + ',' + date.getFullYear();
 		current_page = 0;
 
 		fetchWorkdiary(assignment_id, current_date, current_scale, true);
@@ -97,9 +70,8 @@ $(function()
 	$('.next-day').click(function()
 	{
 		var date = new Date(current_date);
-		var new_date = new Date();
-		new_date.setDate(date.getDate() + 1);
-		current_date = monthNames[new_date.getMonth()] + ' ' + new_date.getDate() + ',' + new_date.getFullYear();
+		date.setDate(date.getDate() + 1);
+		current_date = monthNames[date.getMonth()] + ' ' + date.getDate() + ',' + date.getFullYear();
 		current_page = 0;
 
 		fetchWorkdiary(assignment_id, current_date, current_scale, true, {direction: 'forward'});
@@ -111,12 +83,32 @@ $(function()
 		{
 			$('.prev-day').click();
 		}
+		else if( current_scale == 'week' )
+		{
+			// Go back 7 days
+			var date = new Date(current_date);
+			date.setDate(date.getDate() - 7);
+			current_date = monthNames[date.getMonth()] + ' ' + date.getDate() + ',' + date.getFullYear();
+			current_page = 0;
+
+			fetchWorkdiary(assignment_id, current_date, current_scale, true);
+		}
 	});
 	$('.next-btn').click(function()
 	{
 		if(current_scale == 'day')
 		{
 			$('.next-day').click();
+		}
+		else if( current_scale == 'week' )
+		{
+			// Go forward 7 days
+			var date = new Date(current_date);
+			date.setDate(date.getDate() + 7);
+			current_date = monthNames[date.getMonth()] + ' ' + date.getDate() + ',' + date.getFullYear();
+			current_page = 0;
+
+			fetchWorkdiary(assignment_id, current_date, current_scale, true);
 		}
 	});
 
@@ -132,7 +124,6 @@ $(function()
 		current_scale = 'week';
 		current_page = 0;
 
-		loadGraph();
 		fetchWorkdiary(assignment_id, current_date, current_scale, true);
 	});
 
@@ -148,7 +139,6 @@ $(function()
 		current_scale = 'day';
 		current_page = 0;
 
-		loadGraph();
 		fetchWorkdiary(assignment_id, current_date, current_scale, true);
 	});
 
@@ -164,7 +154,6 @@ $(function()
 		current_scale = 'month';
 		current_page = 0;
 
-		loadGraph();
 		fetchWorkdiary(assignment_id, current_date, current_scale, true);
 	});
 

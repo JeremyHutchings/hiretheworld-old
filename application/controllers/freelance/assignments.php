@@ -386,6 +386,15 @@ class Assignments extends CI_Controller
     }
   }
 
+  private function getWeek($date)
+  {
+    $date = strtotime($date);
+    $day_of_week = date('w', $date);
+    $start_time = date('Y-m-d 00:00:00', strtotime('-' . $day_of_week . 'days', $date));
+    $end_time = date('Y-m-d 24:59:59', strtotime('+' . 7-$day_of_week . 'days', $date));
+    return array('start'=> $start_time, 'end'=> $end_time);
+  }
+
   public function workdiary_ajax($id, $start_date, $time_scale, $page)
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
@@ -409,10 +418,9 @@ class Assignments extends CI_Controller
           $end_time = date('Y-m-d 24:59:59', strtotime($start_date));  
         break;
         case 'week':
-          $date = strtotime($start_date);
-          $day_of_week = date('w', $date);
-          $start_time = date('Y-m-d 00:00:00', strtotime('-' . $day_of_week . 'days', $date));
-          $end_time = date('Y-m-d 24:59:59', strtotime('+' . 7-$day_of_week . 'days', $date));
+          $date = $this->getWeek($start_date);
+          $start_time = $date['start'];
+          $end_time = $date['end'];
         break;
         case 'month':
           $date = strtotime($start_date);
@@ -437,9 +445,16 @@ class Assignments extends CI_Controller
       if( count($data['work_diary']) <= 0 )
       {
         $evidences = $this->assignment->getClosestEvidence($start_time, $this->input->get('direction'));
-        $data['work_diary'] = $evidences['result'];
+        
+        if( count($evidences['result']) > 0 )
+        {
+          $data['work_diary'] = $evidences['result'];
+          $output['new_date'] = date('F d,Y', strtotime($evidences['new_date']));
 
-        $output['new_date'] = date('F d,Y', strtotime($evidences['new_date']));
+          $date = $this->getWeek($evidences['new_date']);
+          $start_time = $date['start'];
+          $end_time = $date['end'];
+        }
       }
 
       $data['selected_date'] = $start_date;
