@@ -10,14 +10,17 @@
               <?= date('M-d H:i', strtotime($evidenceObject->timestamp)) ?>
             <? endif ?>
           </div>
-          <? if( $evidenceObject->type == 1 ) : ?>
-            <a class="delete-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-delete.png" /></a>
-            <a class="edit-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-edit.png" /></a> 
-          <? elseif( $evidenceObject->type == 2 ) : ?>
-            <a class="delete-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-delete.png" /></a>
-            <a class="add-btn evidence-action" href="#"><img src="/application/images/icon/profile-icons-grey-add.png" /></a> 
+          <? if( $evidenceObject->status == WorkDiary::$_STATUS['locked'] ) : ?>
+            <img class="evidence-action" src="/application/images/icon/profile-icons-grey-lock.png" />
+          <? else : ?>
+            <? if( $evidenceObject->type == 1 ) : ?>
+              <a class="delete-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-delete.png" /></a>
+              <a class="edit-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-edit.png" /></a> 
+            <? elseif( $evidenceObject->type == 2 ) : ?>
+              <a class="delete-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-delete.png" /></a>
+              <a class="add-btn evidence-action" href="#"><img src="/application/images/icon/profile-icons-grey-add.png" /></a> 
+            <? endif ?>
           <? endif ?>
-          
         </div>
         <div class="evidence-screenshot">
           <? if( $evidenceObject->file()->exists() ) : ?>

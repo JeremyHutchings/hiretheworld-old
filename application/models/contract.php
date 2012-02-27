@@ -102,6 +102,7 @@ class Contract extends BaseModel
     'application_declined'    => 151,   //An application has been declined. Check message text for job id.
     'application_restored'    => 152,   //An application has been restored. Check message text for job id.
     'job_offer_declined'      => 161,   //A job offer has been declined. Check message text for job id.
+    'file_uploaded'           => 170,   //A new file has been uploaded.
   );
 
   /**

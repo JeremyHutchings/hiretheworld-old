@@ -459,6 +459,11 @@ class Assignments extends CI_Controller
         }
       }
 
+      $this->load->model_temp('systemlog');
+      $file_uploads = $application->logMessageList(SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']), null, 
+        array('object_key'=> $application->id, 'modified <=' => $today_start, 'modified >=' => $today_end));
+
+
       $data['selected_date'] = (isset($output['new_date'])) ? $output['new_date'] : $start_date;
       $data['start_date'] = $start_time;
       $data['end_date'] = $end_time;
@@ -473,6 +478,7 @@ class Assignments extends CI_Controller
 
   public function workdiary($id)
   {
+
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
     {
       $this->assignment->read($id);

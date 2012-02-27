@@ -18,6 +18,8 @@ class WorkDiary extends BaseModel
   public $assignment_id;
   /** @var string */
   public $comment;
+  /** @var integer */
+  public $status;
   /** @var datetime */
   public $timestamp;
   /** @var datetime */
@@ -30,6 +32,11 @@ class WorkDiary extends BaseModel
     'manual' => 1,
     'auto'   => 2,
     'system' => 3
+  );
+
+  public static $_STATUS = array(
+    'default' => 0,
+    'locked'  => 1
   );
 
   /**
