@@ -491,7 +491,6 @@ class Assignments extends CI_Controller
       $data['candidate'] = $this->assignment->provider();
       $data['application'] = $application;
 
-      // @TODO :: CHange
       $data['scale'] = 'day';
       $data['start_date'] = date('F d,Y');
 

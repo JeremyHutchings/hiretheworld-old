@@ -20,7 +20,9 @@
           
         </div>
         <div class="evidence-screenshot">
-          <img src="<?= $evidenceObject->file()->link() ?>" />
+          <? if( $evidenceObject->file()->exists() ) : ?>
+            <img src="<?= $evidenceObject->file()->thumb() ?>" />
+          <? endif ?>
         </div>
         <div class="evidence-comment">
           <div class="comment-title"><strong>Comments</strong></div>
@@ -31,29 +33,24 @@
         <div class="evidence-type">
           <?= $evidenceObject->typeName() ?>
         </div>
-      </div>  
+      </div> 
+    <? else : ?>
+      <div class="evidence system">
+        <div class="evidence-info">
+          <div class="evidence-date"><?= date('M-d H:i', strtotime($evidenceObject->timestamp))?></div>
+        </div>
+        <div class="evidence-message span-10">
+          <?= $evidence->comment ?>
+        </div>
+        <div class="evidence-type">
+          System
+        </div>
+      </div>
     <? endif ?>
   <? endforeach ?>
 <? endif ?>
-<? /*
-<div class="evidence span-18">
-  <div class="evidence-info">
-    <div class="evidence-date">10:00 - 10:10</div>
-    <img class="evidence-action" src="/application/images/icon/toolbars-icons-locked.png" />
-  </div>
-  <div class="evidence-screenshot">
-    <img src="http://dummyimage.com/120x75/000/fff" />
-  </div>
-  <div class="evidence-comment">
-    <div class="comment-title"><strong>Comments</strong></div>
-    <div class="comment-text span-10">
-      This is what a hundred and forty characters looks like it just kinda goes on and on but there's actually quite a bit of space until right tab
-    </div>
-  </div>
-  <div class="evidence-type">
-    Auto
-  </div>
-</div>
+<? 
+/*
 <div class="evidence system">
   <div class="evidence-info">
     <div class="evidence-date">10:00</div>
@@ -65,62 +62,5 @@
     System
   </div>
 </div>
-<div class="evidence span-18">
-  <div class="evidence-info">
-    <div class="evidence-date">10:00 - 10:10</div>
-    <a class="delete-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-delete.png" /></a>
-    <a class="edit-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-edit.png" /></a> 
-  </div>
-  <div class="evidence-screenshot">
-    <img src="http://dummyimage.com/120x75/000/fff" />
-  </div>
-  <div class="evidence-comment">
-    <div class="comment-title"><strong>Comments</strong></div>
-    <div class="comment-text span-10">
-      This is what a hundred and forty characters looks like it just kinda goes on and on but there's actually quite a bit of space until right tab
-    </div>
-  </div>
-  <div class="evidence-type">
-    Manual
-  </div>
-</div>
-
-<div class="evidence span-18">
-  <div class="evidence-info">
-    <div class="evidence-date">10:00 - 10:10</div>
-    <a class="delete-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-delete.png" /></a>
-    <a class="edit-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-edit.png" /></a> 
-  </div>
-  <div class="evidence-screenshot">
-    <img src="http://dummyimage.com/120x75/000/fff" />
-  </div>
-  <div class="evidence-comment">
-    <div class="comment-title"><strong>Comments</strong></div>
-    <div class="comment-text span-10">
-      This is what a hundred and forty characters looks like it just kinda goes on and on but there's actually quite a bit of space until right tab
-    </div>
-  </div>
-  <div class="evidence-type">
-    Manual
-  </div>
-</div>
-
-<div class="evidence span-18">
-  <div class="evidence-info">
-    <div class="evidence-date">10:00 - 10:10</div>
-    <img class="evidence-action" src="/application/images/icon/toolbars-icons-locked.png" />
-  </div>
-  <div class="evidence-screenshot">
-    <img src="http://dummyimage.com/120x75/000/fff" />
-  </div>
-  <div class="evidence-comment">
-    <div class="comment-title"><strong>Comments</strong></div>
-    <div class="comment-text span-10">
-      This is what a hundred and forty characters looks like it just kinda goes on and on but there's actually quite a bit of space until right tab
-    </div>
-  </div>
-  <div class="evidence-type">
-    Auto
-  </div>
-</div>
-*/ ?>
+*/ 
+?>

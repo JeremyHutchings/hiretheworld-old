@@ -33,7 +33,6 @@
             </li>
           </ul>
           <?= form_input( array('class'=>'action dark-grey date-picker small', 'name'=>'start_date', 'value'=>$start_date) ) ?>
-          <!--<a class="action dark-grey date-picker small" href="#"><?= $start_date ?></a>-->
         </div>
         <div id="time-scale">
           <ul id="tabs" class="buttons dark-grey small">
@@ -57,7 +56,7 @@
         <div id="graph" class="span-18">
           <a class="prev-btn buttons" href="#"><img src="/application/images/arrow-white-left.PNG" /></a>
           <div id="time" class="span-17">
-            <!-- GRAPH LOADED BY AJAX -->
+            <!-- GRAPH LOADED BY AJAX FROM WORKDIARY_AJAX.php -->
           </div>
           <a class="next-btn buttons" href="#"><img src="/application/images/arrow-white-right.png" /></a>
         </div>
@@ -65,6 +64,6 @@
     </div>
   </div>
   <div id="evidences">
-    <!-- AJAX FROM WORKDIAR_AJAX -->
+    <!-- AJAX FROM WORKDIARY_AJAX.php -->
   </div>
 </div>

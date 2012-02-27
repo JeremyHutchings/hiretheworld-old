@@ -274,6 +274,10 @@ class Api extends CI_Controller
         // @todo : IMPORTANT! Here we have to handle any type of models. 
         // Currently the file type is hardcoded to 'wdf' - 'work_diary_files'
         $res = $this->file->upload('attachment', $this->$modelClass, 'wdf', '*', false);
+        if($this->file->isImage())
+        {
+          $this->file->createThumb(120);
+        }
       }
 
       $ret->success = true;

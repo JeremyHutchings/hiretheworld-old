@@ -40,7 +40,7 @@
     $days = cal_days_in_month(1, $month, $year);
     $day_count = 1;
   ?>
-  <? for($i=1;$i<=($days * 2);$i++) : ?>
+  <? for($i=1;$i<($days * 2);$i++) : ?>
     <? $indicator_class = ($i%2==0) ? (($i%4==0) ? 'major' :'significant') : 'minor' ; ?>
       <div id="day-<?= $i ?>" class="month-<?= $days ?>-scale">
         <div class="indicator <?= $indicator_class ?> <?= ( $i%7 == 0 ) ? 'filled' : '' ?>">
