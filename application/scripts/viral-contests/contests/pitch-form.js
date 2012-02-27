@@ -1,5 +1,5 @@
 $(function() {
-  $('.help').each(function() { $(this).qtip({content:{text: $(this).next('div.tooltip').html()}, position:{my:'left center', at: 'right center'}, style:{classes:'tooltip ui-tooltip-blue'} }); });
+  $('.help').each(function() { $(this).qtip({content:{text: $(this).next('div.tooltip').html()}, position:{my:'left center', at: 'right center'}, style:{classes:'tooltip ui-tooltip-light'} }); });
   $("#pitch-form").validate({
     rules: {
       title: {

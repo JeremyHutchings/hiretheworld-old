@@ -199,7 +199,7 @@ $(document).ready(function() {
       at: 'right top'
     },
     style: {
-      classes: 'ui-tooltip-blue ui-tooltip-rounded'
+      classes: 'ui-tooltip-light ui-tooltip-rounded'
     }
   });
 
