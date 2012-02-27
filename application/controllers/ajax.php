@@ -255,10 +255,8 @@ class Ajax extends CI_Controller {
 
     $heardID = $this->input->post('heard_id');
     $custom = $this->input->post('custom_response');
-    if( !empty($custom) )
-      $this->auth_user->saveHeardSource($custom);
-    else if( !empty($heardID) )
-      $this->auth_user->saveHeardSource($heardID);
+    if( !empty($heardID) )
+      $this->auth_user->saveHeardSource($heardID, $custom);
 
   }
 }

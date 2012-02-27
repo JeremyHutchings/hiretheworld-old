@@ -66,11 +66,12 @@
         <div class="close-x">X</div>
         <span class="down-arrow"></span>
       </div>
-      <div class="widget-dropdown prepend-top append-bottom ">
+      <div class="widget-dropdown append-bottom ">
+        <div>It's completely optional, but we'd really appreciate it! Thanks! </div>
         <?= form_open(site_url('ajax/saveHeardAboutUs'), 'id="heard-system-message"'); ?>
-        <?= form_dropdown('heard_id', prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' )); ?>
-        <?= form_input(array('name' => 'custom_response', 'id' => 'custom_response', 'class' => 'hidden')); ?>
-        <?= form_submit('submit', 'Submit'); ?>
+        <?= form_dropdown('heard_id', prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' ), null, 'class = "span-5"'); ?>
+        <?= form_input(array('name' => 'custom_response', 'id' => 'custom_response', 'class' => 'hidden span-5 ', 'placeholder'=>'Additional Details (Optional)')); ?>
+        <?= form_submit('submit', 'Submit', 'class="hidden"'); ?>
         <?= form_close(); ?>
       </div>
       </div>

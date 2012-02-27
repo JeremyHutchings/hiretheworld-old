@@ -30,10 +30,16 @@
   // Heard About Us Message
   $('form#heard-system-message').find('select[name=heard_id]').live('change', function(ev)
     {
-      if($(this).val() == 8)
+      if($(this).val() != "")
+      {
         $(this).parent().find('input[name=custom_response]').show();
+        $(this).parent().find('input[type=submit]').show();
+      }
       else
+      {
         $(this).parent().find('input[name=custom_response]').hide();
+        $(this).parent().find('input[type=submit]').hide();
+      }
     }
   );
 

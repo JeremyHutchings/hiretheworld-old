@@ -340,3 +340,18 @@
 {
   background-color: #fdbc04;
 }
+
+.widget#heard-about-us-message .widget-dropdown div
+{
+  padding:10px 5px 10px 5px;
+}
+
+.widget#heard-about-us-message .widget-dropdown input
+{
+  margin-bottom: 0;
+}
+
+.widget#heard-about-us-message .widget-dropdown select
+{
+  margin-bottom: 14px;
+}
