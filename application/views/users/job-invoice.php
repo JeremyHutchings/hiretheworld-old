@@ -1,7 +1,6 @@
 <html>
 <body>
 
-<? $job = $financial->source(); ?>
 <table style="margin:10px;border-collapse:collapse;font-size:10px;">
   <tr>
     <td width="150"><img src=<?= site_url("/application/images/htw_b_sm.png") ?> /></td>
@@ -15,24 +14,24 @@
       Phone 1-888-771-9675
     </td>
     <td width="150">
-      <strong>Date: </strong><?= format( $financial->date ) ?><br />
+      <strong>Date: </strong><?= format( $financial->created ) ?><br />
       <strong>Invoice #: </strong><?= $financial->id ?><br />
       <strong>GST / HST #: </strong>82814 8668 RT0001 <br />
-      <strong>Payment type: </strong><?= $financial->getSubtype('freelance') ?>
+      <strong>Payment type: </strong><?= financial_description($financial, $source) ?>
     </td>
   </tr>
   <tr>
     <td width="150" style="padding-top:20px;">
       <strong>Bill to: </strong><br />
-      <?= $job->owner()->_html->first_name.' '.$job->owner()->_html->last_name ?> ( <?= $job->owner()->_html->user_name ?> )<br />
-      <?= $job->owner()->_html->company_name ?>
+      <?= $source->owner()->_html->first_name.' '.$source->owner()->_html->last_name ?> ( <?= $source->owner()->_html->user_name ?> )<br />
+      <?= $source->owner()->_html->company_name ?>
     </td>
     <td width="150">&nbsp;</td>
   </tr>
   <tr>
     <td width="150" style="padding-top:20px;">
-      <strong><?= $job->_html->title ?></strong><br />
-      <?= $financial->_html->note ?>
+      <strong><?= $source->_html->title ?></strong><br />
+      <?= $financial->note ?>
     </td>
   </tr>
 </table>
@@ -113,8 +112,8 @@ table.invoice-list td.c5
   </tr>
   <tr>
     <td class="content">1</td>
-    <td class="content" colspan="3">Payment to post job "<?= $job->_html->title ?>"</td>
-    <td class="content"><?= money( abs( $financial->amount($job->owner()) ) ) ?></td>
+    <td class="content" colspan="3">Payment to post job "<?= $source->_html->title ?>"</td>
+    <td class="content"><?= money( abs( $financial->amt_total - $financial->amt_tax) ) ?></td>
   </tr>
   <tr><td class="vspacer" colspan="5">&nbsp;</td></tr>
   <tr>
@@ -125,17 +124,17 @@ table.invoice-list td.c5
   <tr>
     <td class="" colspan="2">&nbsp;</td>
     <td class="content" colspan="2">Subtotal</td>
-    <td class="content"><?= money( $job->amount(false) ) ?></td>
+    <td class="content"><?= money( $financial->amt_total - $financial->amt_tax ) ?></td>
   </tr>
   <tr>
     <td class="" colspan="2">&nbsp;</td>
-    <td class="content" colspan="2">Tax (<?= number_format( $job->taxRate() * 100, 2 ) ?>%)</td>
-    <td class="content"><?= money( $job->tax() ) ?></td>
+    <td class="content" colspan="2">Tax (<?= number_format( $source->taxRate() * 100, 2 ) ?>%)</td>
+    <td class="content"><?= money( $financial->amt_tax ) ?></td>
   </tr>
   <tr>
     <td class="" colspan="2">&nbsp;</td>
     <td class="content" colspan="2"><strong>Total (USD)</strong></td>
-    <td class="content"><?= money( abs( $financial->amount($job->owner()) ) ) ?></td>
+    <td class="content"><?= money( abs( $financial->amt_total ) ) ?></td>
   </tr>
 </table>
 <table>

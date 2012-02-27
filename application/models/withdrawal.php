@@ -22,6 +22,8 @@ class Withdrawal extends BaseModel
   var $date;
   /** @var integer */
   var $status;
+  /** @var integer */
+  var $invoice_id;
 
   var $usernames = array();
   var $users = array();
@@ -40,7 +42,7 @@ class Withdrawal extends BaseModel
     array('name'=>'Western Union', 'type'=>3, 'fee'=>5, 'start_date'=>'2011-11-03', 'end_date'=>null)
   );
   /** @var static array */
-  static $_STATUS = array('Requested'=>1, 'Processed'=>2);
+  static $_STATUS = array('Requested'=>1, 'Processed'=>2, 'Cancelled'=>3);
 
   static $_LOG_TYPES = array(
       'withdraw_request'         => 115, //User is requesting withdrawal of money in their account. User id, method name, and amount in message text
@@ -146,8 +148,8 @@ class Withdrawal extends BaseModel
     return $this->$index;
   }
 
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -185,5 +187,5 @@ class Withdrawal extends BaseModel
       $valid = false;
     }
     return $valid;
-	}
+  }
 }

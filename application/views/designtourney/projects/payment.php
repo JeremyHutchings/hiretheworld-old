@@ -1,9 +1,4 @@
 <div id="contest-preview">
-  <div id="header-yellow">
-    <div class="container">
-      <h1>Payment Details</h1>
-    </div>
-  </div>
   <div id="content">
     <div class="container">
       <? if( !$project->published() ): ?>
@@ -12,7 +7,7 @@
         </div>
         <div class="span-24 prepend-top">
           <div class="span-15">
-            <h3>Payment Details</h3>
+            <h1>Payment Details</h1>
           </div>
           <div class="span-9 align-right last">
             <a href="<?= HTW.'designtourney/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action">
@@ -122,7 +117,7 @@
         <div class="span-24 prepend-top">
           <div class="span-24">
             <div class="span-15">
-              <h3>Payment Details</h3>
+              <h1>Payment Details</h1>
             </div>
             <div class="span-9 align-right last">
               <a href="<?= HTW.'designtourney/projects/add-ons/'.$project->id ?>" class="action">

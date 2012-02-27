@@ -98,7 +98,7 @@
         <div class="files span-13 append-10 last prepend-top append-bottom">
           <?= form_label('Upload File(s):') ?>
           <a href="#" class="zenhelp" title="Upload any files you think would be useful for applicants."></a><br /></span>
-        
+
           <div id="files-container">
           <? foreach($job->files() as $file): ?>
             <div class="span-11 last file">
@@ -138,7 +138,7 @@
 
 
           <?
-          $pricing_text = 'money';
+          $pricing_text = 'budget?';
           switch($job->type)
           {
             case Job::$_FIXED_BUDGET_TYPE:
@@ -151,7 +151,7 @@
               $pricing_text = 'per-unit price?';
               break;
             default:
-              $pricing_text = 'money?';
+              $pricing_text = 'budget?';
               break;
           }
           ?>

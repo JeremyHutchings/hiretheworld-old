@@ -10,7 +10,7 @@
   <h2 id="details" class="align-left">Contest Details</h2>
   <div class="span-24 prepend-top">
     <div class="span-8">
-      <a href="<?= $contest->directorsPackage() ?>" class="action last package append-bottom">
+      <a href="<?= $contest->directorsPackage() ?>" class="action last package append-bottom" onClick="javascript: _gaq.push(['_trackPageview', '/downloads/viral-contests/menshealth/directors-package']);">
         <span class="download align-left">
           <span class="small">download the</span><br/>
           <span class="giant">director's package</span>
@@ -272,7 +272,7 @@
                     <div class="total">&nbsp;</div>
                     <div class="white span-8 last">Delivers key messages</div>
                     <div class="white span-5">25%</div>
-                  </div> 
+                  </div>
                   <div class="prize span-14">
                     <div class="total">&nbsp;</div>
                     <div class="white span-8 last">Targets right audience</div>
