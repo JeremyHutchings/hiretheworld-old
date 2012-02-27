@@ -407,12 +407,11 @@ class Assignments extends CI_Controller
       } 
 
       //@todo Clean up
-      $start_time = date('Y-m-d 00:00:00', strtotime($start_date));
-
       switch($time_scale)
       {
         default:
         case 'day':
+          $start_time = date('Y-m-d 00:00:00', strtotime($start_date));
           $end_time = date('Y-m-d 24:59:59', strtotime($start_date));  
         break;
         case 'week':
@@ -460,7 +459,7 @@ class Assignments extends CI_Controller
         }
       }
 
-      $data['selected_date'] = $start_date;
+      $data['selected_date'] = (isset($output['new_date'])) ? $output['new_date'] : $start_date;
       $data['start_date'] = $start_time;
       $data['end_date'] = $end_time;
 
