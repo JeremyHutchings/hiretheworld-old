@@ -506,20 +506,31 @@ class Scripts extends CI_Controller {
     }
   }
 
-  function fix1447($pass = null)
+  function fix_invoices($pass = null)
   {
     if( $pass !== '6810006839' )
       return;
 
-    // fix user 1447
+    // fix invoices
     $this->load->model_only('Ledger');
 
-    $this->db->set('invoice_id', 34)->where_in('transaction_id', array(143, 145))->update('ledger');
-    $this->db->set('invoice_id', 37)->where_in('transaction_id', array(169, 171))->update('ledger');
+    $invoices = array(3,15,18,25,42,46,52,53,58);
 
-    Ledger::reverseTransactionIds(array(21789, 21791));
+    $this->load->model('invoice', 'invoice', true);
+    foreach ($invoices as $invoice_id)
+    {
+      $this->invoice->read($invoice_id);
+      if ($this->invoice->exists() && ($this->invoice->status == 4))
+      {
+        echo "<p>$invoice_id</p>";
+        $this->db->set('invoice_id', $invoice_id)->where_in('transaction_id', array($this->invoice->payment_transaction_id, $this->invoice->payment_transaction_id + 2))->update('ledger');
+      }
 
-    Ledger::transfer(0.50, 1447, 1880, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1447, null, Ledger::$_TYPE['default'], null, null, 'fix1447', 33);
+    }
+
+    //$this->db->set('invoice_id', 34)->where_in('transaction_id', array(143, 145))->update('ledger');
+    //$this->db->set('invoice_id', 37)->where_in('transaction_id', array(169, 171))->update('ledger');
+
   }
 
 
