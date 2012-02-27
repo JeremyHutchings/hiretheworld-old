@@ -639,6 +639,10 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css','admin/mkt.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'admin/jobs.js', 'admin/mkt.js');
       break;
+    case 'admin/heard_about_us':
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/pagination.css', 'admin/admin-header.css');
+      $assets['scripts'] = array();
+      break;
 
       /* assets for home controller */
     case 'home/howItWorks':
@@ -816,9 +820,9 @@ function get_assets($path)
           'jquery/jquery.ui.datepicker.js',
           'jquery/autocomplete.js',
           'jquery/modal.js',
-          'HTW/form-helper.js', 
+          'HTW/form-helper.js',
           'HTW/zenhelp.js',
-          'freelance/jobs/create.js'          
+          'freelance/jobs/create.js'
         );
       $assets['category'] = 'freelance';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
