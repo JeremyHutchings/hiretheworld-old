@@ -9,30 +9,78 @@
  */
 class contract_terms extends BaseModel
 {
-  // db attributes
-  /** @var {integer} unique record id */
-  var $id;
-  /** @var {integer} freelancer's application id. We assume that it is possible to have multiple applications from the same freelancer for the same job. However, we are not implementing this feature at the moment and we don't know where exactly it can be used */
-  var $application_id;
-  /** @var {date} the date the contract terms were proposed */
-  var $date;
-  /** @var {integer} an id of the comment that was posted with this contract proposal */
-  var $comment_id;
+  /** 
+   * @var {integer} unique record id 
+   * @access public
+   */
+  public $id;
+
+  /** 
+   * @var {integer} contract id.
+   * @access public
+   * @todo  rename to contract_id
+   */
+  public $application_id;
+
+  /**
+   * @var {date} the date the contract terms were proposed 
+   * @access public
+   */
+  public $date;
+
+  /**
+   * @var {integer} an id of the comment that was posted with this contract proposal
+   * @access public 
+   */
+  public $comment_id;
 
   /****** Contract terms *******/
-  /** @var {float} bid amount (dollars) */
-  var $bid;
-  /** @var {float} upfront payment amount (dollars) */
-  var $upfront_payment;
-  /** @var {integer} delivery */
-  var $delivery;
-  /** @var integer */
-  var $interval;
+  /**
+   * @var {float} bid amount (dollars)
+   * @access public
+   */
+  public $bid;
+
+  /**
+   * @var {float} upfront payment amount (dollars)
+   * @access public
+   */
+  public $upfront_payment;
+
+  /**
+   * @var {integer} delivery 
+   * @access public
+   */
+  public $delivery;
+
+  /**
+   * @var {integer} iNUTS auto-update interval
+   * @access public
+   */
+  public $interval;
 
   // Any NON-DB Attribute MUST start with _
-  /** @var string table name */
-  var $_table;
 
+  // API metadata
+  public static $_API = array(
+    // API calls are accepted
+    'enabled'   => true,  
+    
+    // Allowed API calls
+    'functions' => array(
+      'read'      => 'apiRead',
+      'get'       => 'apiGet',
+      'post'      => false
+    ),
+
+    // Map model's fields to API request's fields
+    'fields'    => array(
+      'fr_contract_terms.id'              => 'id',
+      'fr_contract_terms.application_id'  => 'contract_id',
+      'fr_contract_terms.date'            => 'date',
+      'fr_contract_terms.interval'        => 'interval'
+    )
+  );
 
   /** @var {array} a list of all fields considered as contract terms. Is being used for loop checks instead of copy-pasted if statements */
   static $_TERMS_FIELDS = array(

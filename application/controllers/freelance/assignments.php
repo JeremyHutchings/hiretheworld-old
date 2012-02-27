@@ -13,7 +13,7 @@ class Assignments extends CI_Controller
   // queuing to pending (may be set to 0)
   static $_MIN_IMMEDIATE_AMOUNT = 10;
 
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->config->setSite('freelance');
