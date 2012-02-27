@@ -312,9 +312,16 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(2, 'This contest brief has been successfully approved.');
 
       // succeed the 'moderation' message on approve
-      $this->load->model('SystemLog', 'systemlog', true);
+      $this->load->model(array('Subscription','SystemLog'));
       $logId = SystemLog::getLastMessage('SystemProject', $this->project->project_get_project_id(), 4, true)->id;
       $this->project->logSetClassSuccessor($logId, Project::$_STATUS['Moderation']);
+
+      if($this->auth_user->numberOfActivities(array('type' => 2))==0)
+        {
+          $this->load->model(array('Subscription','SystemLog'));
+          $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']), $this->project->id, 1, true);
+          $this->project->logClassMessage(Project::$_LOG_TYPES['first_project'], "first project debug");
+        }
 
       // send approved email to contest owner
       if (ENVIRONMENT == 'production')
@@ -962,7 +969,7 @@ class Projects extends CI_Controller {
   }
 
   /**
-   * 
+   *
    * @param  [type] $id      [description]
    * @param  string $type    [description]
    * @param  string $purpose [description]
@@ -1011,7 +1018,7 @@ class Projects extends CI_Controller {
         {
           $this->paymentMethod->read($this->input->post('payment_method_id'));
           break;
-        } 
+        }
         case 'paypal':
         {
           $this->load->library('paypal_lib');
@@ -1044,8 +1051,8 @@ class Projects extends CI_Controller {
           break;
         }
       } #  end case $type
-      
-      // Do we have a payment method 
+
+      // Do we have a payment method
       if( !$this->paymentMethod->exists() )
       {
         $payment_info = $this->input->post();
@@ -1201,7 +1208,7 @@ class Projects extends CI_Controller {
                   $this->project->savePrizes($collection, $date);
 
                   // Store that prizes were upgraded
-                  $prizes = true;                
+                  $prizes = true;
                 }
               }
             }
@@ -1277,6 +1284,13 @@ class Projects extends CI_Controller {
           $data['view'] = 'emails/admin/payment-received-admin';
           $data['paying_users'] = $users;
           sendEmail($data);
+        }
+
+        if($this->auth_user->numberOfActivities(array('type' => 2))==0)
+        {
+          $this->load->model(array('Subscription','SystemLog'));
+          $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']), $this->project->id, 1, true);
+          $this->project->logClassMessage(Project::$_LOG_TYPES['first_project'], "first project debug");
         }
 
         redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
@@ -1723,10 +1737,10 @@ class Projects extends CI_Controller {
       if( !$this->projectWinner->requiresRating() )
       {
         $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_no_feedback'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
-       
+
         //No feedback is necessary so release the funds from the employer
         $this->operation->payDCWinner($this->projectWinner, false);
-        
+
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
 

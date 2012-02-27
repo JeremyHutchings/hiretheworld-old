@@ -113,6 +113,7 @@ class Project extends BaseProject
   /** @var static array **/
   static $_LOG_TYPES = array(
     'new_project'                 => 10,    //New Contest has been made
+    'first_project'               => 15,    //This is the users first project
     'feature_upgrade'             => 100,   //Contest owner has bought some feature upgrades. Fallback message type for feature upgrades
     'paid_extension'              => 101,   //Contest owner has bought an extension (succeeds feature_upgrade)
     'higher_total_prizes'         => 102,   //Contest owner has bought a prize increase (succeed feature_upgrade)

@@ -343,5 +343,68 @@ class Tasks extends CI_Controller {
     }
   }
 
+  /**
+   * Sends an email 24 hours before the end of the users first contest
+   *
+   * @param  int $verification
+   */
+  function processExtensionReminder($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    echo '<script type="text/javascript">console.log("'.$this->auth_user->numberOfActivities(array('type' => 2)).'");</script>';
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']));
+    $processed_subscriptions = 0;
+
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $logEntries = $this->Subscription->getLogEntries( array('object_key'=> $this->Subscription->object_key) );
+
+      if( count($logEntries->data) )
+      {
+        //Load the first log entry to the get the first comment
+        $logEntries = $logEntries->data;
+        $this->SystemLog->load($logEntries[0]);
+
+        $logdata = json_decode($this->SystemLog->message_text);
+
+        $this->project->read($this->Subscription->object_key);
+
+        $end_date = $dateTime = new DateTime ($this->project->end_date());
+        $day_from_end = mktime(0, 0, 0, $end_date->format("m"), $end_date->format("d")-1, $end_date->format("y"));
+
+        if(time() >= $day_from_end && $this->project->status == 2)
+        {
+          echo 'true!';
+          $this->HTW_User->read($this->Subscription->user_id);
+
+          $data['recipients'] = $this->HTW_User->email_address;
+          $data['pending'] = true;
+
+          $data['subject'] = 'Your Contest is Nearing Completion';
+          $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+          $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+          $data['reply_to']['name'] = 'HiretheWorld Team';
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['exclude_footer'] = true;
+          $data['user']= $this->HTW_User;
+          $data['project']=$this->project;
+
+          sendMassEmail('emails/contest-near-complete', $data);
+
+          $this->Subscription->setProcessed(true);
+          $this->Subscription->remove($this->Subscription->id);
+        }
+      }
+    }
+  }
+
 }
 ?>
