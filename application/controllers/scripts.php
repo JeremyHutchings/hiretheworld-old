@@ -506,14 +506,29 @@ class Scripts extends CI_Controller {
     }
   }
 
-  function reverse23($pass = null)
+  function fix1447($pass = null)
   {
     if( $pass !== '6810006839' )
       return;
-    // reverse transaction 23
+
+    // fix user 1447
     $this->load->model_only('Ledger');
-    Ledger::reverseTransactionIds(23);
+
+    $this->db->set('invoice_id', 34)->where_in('transaction_id', array(143, 145))->update('ledger');
+    $this->db->set('invoice_id', 37)->where_in('transaction_id', array(169, 171))->update('ledger');
+
+    Ledger::reverseTransactionIds(array(21789, 21791));
+
+    Ledger::transfer(0.50, 1447, 1880, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1447, null, Ledger::$_TYPE['default'], null, null, 'fix1447', 33);
   }
+
+
+//transfer($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
+
+    //Ledger::transfer(0.50, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['taxes'], null, null, 'fix1447', 35);
+    //Ledger::transfer(0.50, null, null, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, 1880, Ledger::$_TYPE['taxes'], null, null, 'fix1447', 35);
+    //Ledger::transfer(0.50, null, 1880, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], 1447, 1880, Ledger::$_TYPE['taxes'], null, null, 'fix1447', 35);
+
 
 }
 
