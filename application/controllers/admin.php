@@ -1987,24 +1987,33 @@ class Admin extends CI_Controller {
       }
 
       $order = $input['order'];
-
       $orderings = array('Registration Date' => 'Registration Date', 'Category' => 'Category');
-      foreach($order as $o)
-      {
-        $asc = 'asc';
-        if(strstr($o, 'DESC'))
-          $asc = 'desc';
 
-        if(strstr($o, 'Registration Date'))
+      if(count($order) == 0)
+      {
+        $this->db->order_by('u.registration_date', 'DESC');
+        $order_list = 'Registration Date DESC';
+      }
+      else
+      {
+        foreach($order as $o)
         {
-          $this->db->order_by('u.registration_date', $asc);
-          unset($orderings['Registration Date']);
+          $asc = 'asc';
+          if(strstr($o, 'DESC'))
+            $asc = 'desc';
+
+          if(strstr($o, 'Registration Date'))
+          {
+            $this->db->order_by('u.registration_date', $asc);
+            unset($orderings['Registration Date']);
+          }
+          else if(strstr($o, 'Category'))
+          {
+            $this->db->order_by('category', $asc);
+            unset($orderings['Category']);
+          }
         }
-        else if(strstr($o, 'Category'))
-        {
-          $this->db->order_by('category', $asc);
-          unset($orderings['Category']);
-        }
+        $order_list = implode(',', $order);
       }
 
       $order_options = array();
@@ -2032,7 +2041,7 @@ class Admin extends CI_Controller {
       $data['users'] = $this->db->get();
       $data['filter'] = $filter;
       $data['order_options'] = $order_options;
-      $data['order_list'] = implode(',', $order);
+      $data['order_list'] = $order_list;
 
       $this->load->helper('form');
       $this->load->view('includes/main', $data);
