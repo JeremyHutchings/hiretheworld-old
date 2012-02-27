@@ -664,6 +664,11 @@ class HTW_User extends BaseModel
     }
   }
 
+  /*****************************************
+    WE SHOULD NOT USE THIS FUNCTION ANYMORE
+    USE Ledger::userBalance(user_id)
+    KEEPING IT FOR SCRIPTS
+  ******************************************/
   /**
    * Returns the balance (total credits and total debits added).
    *
@@ -1052,6 +1057,25 @@ class HTW_User extends BaseModel
   {
       $end_date = date('Y-m-d H:i:s');
 
+      //Get user balance where project_id is NULL (default account)
+      // and is type of default
+      $this->load->model('ledger', 'ledger', true);
+      $balance =  Ledger::userBalance($this->id, null, null, Ledger::$_TYPE['default'], false, false, null);
+
+      if( $balance < 0 )
+      {
+        return 0;
+      }
+      else
+      {
+        return $balance;
+      }
+
+
+      /***********
+      * OLD CODE *
+      ************/
+
       // The equation for calculating how much you can withdraw:
       // credits = ( earned_credits + withdrawal_debits )
       // debits = ( promo_credits + spent_debits )
@@ -1061,27 +1085,30 @@ class HTW_User extends BaseModel
       //          if withdrawable < 0; withdrawable = 0
       //
       // * withdrawable_debits, spent_debits, debits are negative numbers
+      //$earned_credits = $this->totalCredits($this->registration_date, $end_date, true, true, false);
+      //$promo_credits = $this->promoCredits();
 
-      $earned_credits = $this->totalCredits($this->registration_date, $end_date, true, true, false);
-      $promo_credits = $this->promoCredits();
+      //$spent_debits = $this->totalDebits($this->registration_date, $end_date, null, false);
+      //$withdrawal_debits = $this->totalDebits($this->registration_date, $end_date, null, true) - $spent_debits;
 
-      $spent_debits = $this->totalDebits($this->registration_date, $end_date, null, false);
-      $withdrawal_debits = $this->totalDebits($this->registration_date, $end_date, null, true) - $spent_debits;
+      //$max_withdrawable = $earned_credits + $withdrawal_debits;
+      //if ($max_withdrawable <= 0) $max_withdrawable = 0; // if max_withdrawable is negative, this means all the earned credits cannot cover the withdrawn debits
 
-      $max_withdrawable = $earned_credits + $withdrawal_debits;
-      if ($max_withdrawable <= 0) $max_withdrawable = 0; // if max_withdrawable is negative, this means all the earned credits cannot cover the withdrawn debits
-
-      $remaining_promo_credits = $promo_credits + $spent_debits;
-      if ($remaining_promo_credits >= 0) $remaining_promo_credits = 0; // if remaining_promo_credits is positive, this means the promo credits cover all the spent debits
+      //$remaining_promo_credits = $promo_credits + $spent_debits;
+      //if ($remaining_promo_credits >= 0) $remaining_promo_credits = 0; // if remaining_promo_credits is positive, this means the promo credits cover all the spent debits
 
       // If $remaining_promo_credits is negative, it represents the remaining debits that promo codes don't cover. Otherwise, it has been set to zero.
       // If $withdrawable_balance is <= 0, then you can't withdraw anything and thus the balance is set to 0.
-      $withdrawable_balance = round( ($max_withdrawable + $remaining_promo_credits), 2 );
-      if ($withdrawable_balance <= 0) $withdrawable_balance = 0;
+      
+      //$withdrawable_balance = round( ($max_withdrawable + $remaining_promo_credits), 2 );
+      //if ($withdrawable_balance <= 0) $withdrawable_balance = 0;
 
-      return $withdrawable_balance;
+      //return $withdrawable_balance;
   }
 
+  /*************************************
+    WE DONT USE THIS FUNCTION ANYWHERE
+  ***************************************/
   /**
    * Returns the total number of promotional credits. Used to calculate withdrawable amounts.
    * @return float
@@ -1106,6 +1133,10 @@ class HTW_User extends BaseModel
     return round($total, 2);
   }
 
+  /*************************************
+    WE DONT USE THIS FUNCTION ANYWHERE
+    KEEPING THIS FOR SCRIPTS
+  ***************************************/
   /**
    * Returns the total number of credits over a period of time.
    *
@@ -1131,6 +1162,10 @@ class HTW_User extends BaseModel
     return round($total, 2);
   }
 
+  /*************************************
+    WE DONT USE THIS FUNCTION ANYWHERE
+    KEEPING THIS FOR SCRIPTS
+  ***************************************/
   /**
    * Returns the total number of debits over a period of time.
    *
@@ -1165,7 +1200,20 @@ class HTW_User extends BaseModel
     $index = '_total_spent_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = - $this->totalDebits($this->registration_date, date('Y-m-d H:i:s'), null, false);
+      // Query the invoices that we have paid for
+      $this->load->model_only('ledger');
+      $result = $this->db->where(array('secondary_user_id'=> $this->id, 'status'=>Ledger::$_STATUS['external']))
+               ->select('SUM(amt_freelancer) as spent')
+               ->get('invoices');
+
+      if( $result->num_rows() <= 0 )
+      {
+        $this->$index = 0;
+      }
+      else
+      {
+        $this->$index = ( $result->row()->spent ) ? $result->row()->spent : 0;
+      }
     }
     return $this->$index;
   }
@@ -1181,7 +1229,20 @@ class HTW_User extends BaseModel
     $index = '_total_earned_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->totalCredits($this->registration_date, date('Y-m-d H:i:s'), null, false, false);
+      // Query the invoices that are pays to us
+      $this->load->model_only('ledger');
+      $result = $this->db->where(array('secondary_user_id'=> $this->id, 'status'=>Ledger::$_STATUS['completed']))
+               ->select('SUM(amt_freelancer) as earned')
+               ->get('invoices');
+
+      if( $result->num_rows() <= 0 )
+      {
+        $this->$index = 0;
+      }
+      else
+      {
+        $this->$index = ( $result->row()->earned ) ? $result->row()->earned : 0;
+      }
     }
     return $this->$index;
   }
@@ -2454,6 +2515,7 @@ class HTW_User extends BaseModel
    */
   public function getsDebitedFor($payment)
   {
+
     $source = $payment->source();
     if( $payment->is('assignment') or $payment->is('freelance final payment') )
       return $this->id == $source->job()->owner_id;
@@ -2469,6 +2531,8 @@ class HTW_User extends BaseModel
       return $this->id == $source->owner_id;
     elseif( $payment->is('viral contest fee') )
       return $this->id == $source->user_id;
+    
+   
   }
 
   /**
@@ -2629,6 +2693,9 @@ class HTW_User extends BaseModel
         return( $object->source()->owner()->id == $this->id ) or ( !$strict && $this->isAdministrator() );
       else
         return false;
+      break;
+    case 'Invoice':
+      return ($object->user_id == $this->id) or ( !$strict && $this->isModerator() );
       break;
     case 'Contract':
       return ( $object->provider_id == $this->id );

@@ -183,10 +183,11 @@ class Ajax extends CI_Controller {
   {
     $this->load->library('paypal_lib');
     $this->load->model('project');
+    $this->load->model_only('ledger');
     $this->project->read( $this->input->get('id') );
     if( $this->auth_user->loggedIn() )
     {
-      $balance_credit = $this->auth_user->balance(null, true, true);
+      $balance_credit = Ledger::userBalance($this->auth_user->id);
       if ( $balance_credit <= 0 )
         $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
     }
