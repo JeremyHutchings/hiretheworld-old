@@ -3,7 +3,13 @@
     <? if($evidence->type != 3) : ?>
       <div class="evidence span-18">
         <div class="evidence-info">
-          <div class="evidence-date"><?= date('m-d H:i', strtotime($evidenceObject->timestamp)) ?></div>
+          <div class="evidence-date">
+            <? if( $evidenceObject->start_timestamp != null && $evidenceObject->end_timestamp != null ) : ?>
+              <?= date('H:i', strtotime($evidenceObject->start_timestamp)) ?> - <?= date('H:i', strtotime($evidenceObject->end_timestamp)) ?>
+            <? else : ?>
+              <?= date('M-d H:i', strtotime($evidenceObject->timestamp)) ?>
+            <? endif ?>
+          </div>
           <? if( $evidenceObject->type == 1 ) : ?>
             <a class="delete-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-delete.png" /></a>
             <a class="edit-btn evidence-action" href="#"><img src="/application/images/icon/toolbars-icons-edit.png" /></a> 

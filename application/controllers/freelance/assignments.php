@@ -406,6 +406,7 @@ class Assignments extends CI_Controller
         return;
       } 
 
+      //@todo Clean up
       $start_time = date('Y-m-d 00:00:00', strtotime($start_date));
 
       switch($time_scale)
@@ -432,25 +433,30 @@ class Assignments extends CI_Controller
         break;
       }
 
+      $today_start = date('Y-m-d 00:00:00', strtotime($start_date));
+      $today_end = date('Y-m-d 24:59:59', strtotime($start_date)); 
      
       $data['assignment'] = $this->assignment;
       $data['scale'] = $time_scale;
-      $data['work_diary'] = $this->assignment->getWorkdiary($start_time, $end_time, $page);
+      $data['work_diary'] = $this->assignment->getWorkdiary($today_start, $today_end, $page);
       $data['evidenceObject'] = $this->workdiary;
 
       // No data for today, let's try and load another day based on the direction we are going
       if( count($data['work_diary']) <= 0 )
       {
-        $evidences = $this->assignment->getClosestEvidence($start_time, $this->input->get('direction'));
+        $evidences = $this->assignment->getClosestEvidence($today_start, $this->input->get('direction'));
         
         if( count($evidences['result']) > 0 )
         {
           $data['work_diary'] = $evidences['result'];
           $output['new_date'] = date('F d,Y', strtotime($evidences['new_date']));
 
-          $date = $this->getWeek($evidences['new_date']);
-          $start_time = $date['start'];
-          $end_time = $date['end'];
+          if( $time_scale == 'week' )
+          {
+            $date = $this->getWeek($evidences['new_date']);
+            $start_time = $date['start'];
+            $end_time = $date['end'];
+          }
         }
       }
 

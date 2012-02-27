@@ -50,6 +50,36 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options)
 	}, 'json');
 }
 
+function getNextMonth(date)
+{
+	var date = new Date(date);
+	if (date.getMonth() == 11)
+	{
+	    new_date = new Date(date.getFullYear() + 1, 0, date.getDate());
+	}
+	else
+	{
+	    new_date = new Date(date.getFullYear(), date.getMonth() + 1, date.getDate());
+	}
+
+	return new_date;
+}
+
+function getPrevMonth(date)
+{
+	var date = new Date(date);
+	if (date.getMonth() == 0)
+	{
+	    new_date = new Date(date.getFullYear() - 1, 11, date.getDate());
+	}
+	else
+	{
+	    new_date = new Date(date.getFullYear(), date.getMonth() - 1, date.getDate());
+	}
+
+	return new_date;
+}
+
 $(function()
 {
 	current_scale = $('input[name=scale]').val();
@@ -93,6 +123,15 @@ $(function()
 
 			fetchWorkdiary(assignment_id, current_date, current_scale, true);
 		}
+		else if( current_scale == 'month' )
+		{
+			// Go back 1 month
+			var date = getPrevMonth(current_date);
+			current_date = monthNames[date.getMonth()] + ' ' + date.getDate() + ',' + date.getFullYear();
+			current_page = 0;
+
+			fetchWorkdiary(assignment_id, current_date, current_scale, true);
+		}
 	});
 	$('.next-btn').click(function()
 	{
@@ -105,6 +144,15 @@ $(function()
 			// Go forward 7 days
 			var date = new Date(current_date);
 			date.setDate(date.getDate() + 7);
+			current_date = monthNames[date.getMonth()] + ' ' + date.getDate() + ',' + date.getFullYear();
+			current_page = 0;
+
+			fetchWorkdiary(assignment_id, current_date, current_scale, true);
+		}
+		else if( current_scale == 'month' )
+		{
+			// Go forward 1 month
+			var date = getNextMonth(current_date);
 			current_date = monthNames[date.getMonth()] + ' ' + date.getDate() + ',' + date.getFullYear();
 			current_page = 0;
 
@@ -241,13 +289,14 @@ $(function()
 			fetchWorkdiary(assignment_id, current_date, current_scale, false);
 		}
 
+		// Make sure the top part of the work diary sticks
 		if($('.fixed').offset().top < original_header_offset)
 		{
+			// Reset everything to normal view
 			$('.fixed').css('position', 'relative');
 			$('.section-header').css('position', 'relative');
 			$('.sidebar .section').css('position', 'relative');
 
-			//Reset
 			$('.sidebar .section').css('top', '0');
 			$('.section-header').css('top', '0');
 			$('.fixed').css('top', '0');
