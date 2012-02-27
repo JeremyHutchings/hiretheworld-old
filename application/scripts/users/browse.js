@@ -1,6 +1,6 @@
 $(function(){
   var timeOut;
-  $('a.help').each(function() { $(this).qtip({content:{text: $(this).next('div.tooltip').html()}, show:{delay: 300}, position:{my:'bottom center', at: 'top center'}, style:{classes:'tooltip ui-tooltip-blue'} }); });
+  $('a.help').each(function() { $(this).qtip({content:{text: $(this).next('div.tooltip').html()}, show:{delay: 300}, position:{my:'bottom center', at: 'top center'}, style:{classes:'tooltip ui-tooltip-light ui-tooltip-rounded'} }); });
   $('a.help').hover(function() { $(this).css('cursor','default'); });
   $('a.help').click(function(ev){ev.preventDefault();});
 
@@ -13,7 +13,7 @@ $(function(){
         $('#browse-results').html(data);
         $('#browse-results .pagination a').attr('href','#');
         $.modal.close();
-        $('a.help').each(function() { $(this).qtip({content:{text: $(this).next('div.tooltip').html()}, show:{delay: 300}, position:{my:'bottom center', at: 'top center'}, style:{classes:'tooltip ui-tooltip-blue'} }); });
+        $('a.help').each(function() { $(this).qtip({content:{text: $(this).next('div.tooltip').html()}, show:{delay: 300}, position:{my:'bottom center', at: 'top center'}, style:{classes:'tooltip ui-tooltip-light ui-tooltip-rounded'} }); });
         $('a.help').hover(function() { $(this).css('cursor','default'); });
         $('a.help').click(function(ev){ev.preventDefault();});
       }
