@@ -21,7 +21,7 @@
         </div>
         <div class="evidence-screenshot">
           <? if( $evidenceObject->file()->exists() ) : ?>
-            <img src="<?= $evidenceObject->file()->thumb() ?>" />
+            <a href="<?= $evidenceObject->file()->link() ?>" alt="screenshot"><img src="<?= $evidenceObject->file()->thumb() ?>" class="screenshot" /></a>
           <? endif ?>
         </div>
         <div class="evidence-comment">
