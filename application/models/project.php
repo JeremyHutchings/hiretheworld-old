@@ -879,7 +879,7 @@ class Project extends BaseProject
         'rating'   => 'isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc',
         'number'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.number asc',
         'newest'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.date desc',
-        'feedback' => 'dt_entries.deleted asc, dt_entries.withdrawn asc, total desc'
+        'feedback' => 'dt_entries.deleted asc, dt_entries.withdrawn asc, total desc',
       );
     if ( !isset($user) )
     {
@@ -1286,9 +1286,9 @@ class Project extends BaseProject
    *
    * @return integer
    */
-  public function extensionFee()
+  public function extensionFee($forced = false)
   {
-    if($this->extended)
+    if($this->extended or $forced)
       return self::$_EXTENSION_FEE;
     else
       return 0;

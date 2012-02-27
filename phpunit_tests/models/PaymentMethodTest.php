@@ -8,7 +8,7 @@ use \Mockery as m;
  * PaymentMethodTest
  *
  * @uses CIUnit_test_Case
- * @package Modelstest_s
+ * @package Modelstests
  * @version $id$
  * @copyright 2009-2011 HireTheWorld
  * @author <samson@hiretheworld.com>

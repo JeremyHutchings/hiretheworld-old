@@ -689,6 +689,7 @@ class Contract extends BaseModel
 
   public function restore()
   {
+    $ci = &get_instance();
     if( $this->is('rejected') )
       $this->status = self::$_STATUS['applied'];
     $this->save();
