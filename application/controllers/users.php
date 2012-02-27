@@ -1658,18 +1658,44 @@ class Users extends CI_Controller {
       $this->load->view('includes/main', $data);
   }
 
-  public function invoice($id)
+
+public function invoice($id)
   {
-    $this->load->model('payment', 'payment', true);
-    $this->payment->read($id);
-    if( $this->auth_user->owns($this->payment) )
+    $this->load->model('invoice', 'invoice', true);
+    $this->load->model('ledger', 'ledger', true);
+
+    $this->invoice->read($id);
+    if( $this->auth_user->owns($this->invoice) )
     {
       $this->load->helper('pdf');
-      $data['financial'] = $this->payment;
-      if( $this->payment->is( payment::$_TYPES['design contest fee']) or $this->payment->is( 'idea contest fee' ) )
+      $this->load->model('SystemProject','systemproject', true);
+
+      $this->systemproject->read($this->invoice->project_id);
+
+      if($this->systemproject->project_type == 2 || $this->systemproject->project_type == 4)
       {
-        $this->project = $this->payment->source();
-        $data['project'] = $this->project;
+        $source = $this->load->model_temp('project', true);
+      }
+      else if( $this->systemproject->project_type == 3 )
+      {
+        $source = $this->load->model_temp('job', true);
+      }
+      else if( $this->systemproject->project_type == 101 )
+      {
+        $source = $this->load->model_temp('assignment', true);
+      }
+
+      $data['financial'] = $this->invoice;
+
+      $source->read($this->systemproject->project_job_id);
+      
+      $summary = $this->invoice->getBreakdown();
+      $data['transactions'] = $summary['transactions'];
+      $data['discounts'] = $summary['discounts'];
+      $data['source'] = $source;
+
+      if( $this->invoice->isAction('subsystem_dc') )
+      {
         $data['listing_fee'] = 0;
         $data['adjustment'] = 0;
         $data['commission'] = 0;
@@ -1680,33 +1706,19 @@ class Users extends CI_Controller {
         $data['subtotal'] = 0;
         $data['total'] = 0;
 
-        if( $this->project->start_date == $this->payment->date )
-        {
-          $data['listing_fee'] = $this->project->adminFee();
-          $data['adjustment'] = $this->project->adjustment();
-        }
-        foreach( $this->project->prizes( false, true ) as $prize )
-        {
-          if( $prize->date == $this->payment->date )
-          {
-            $data['commission'] += $prize->amount * project::$_TOURNEY_PERCENT;
-            $data['prize_amount'] += $prize->amount;
-          }
-        }
-        $data['features'] = $this->project->features('paid', $this->payment->date);
-        foreach( $data['features'] as $feature )
-          $data['feature_fee'] += $feature['price'];
-        if( $this->project->extended == $this->payment->date )
-          $data['extension_fee'] = project::$_EXTENSION_FEE;
-        $data['subtotal'] = $data['listing_fee'] + $data['commission'] + $data['feature_fee'] + $data['extension_fee'] + $data['adjustment'];
-        $data['total'] = $data['subtotal'] + ( $data['subtotal'] * $this->project->taxRate() ) +$data['prize_amount'] - $data['commission'];
         $html = $this->load->view('users/designtourney-invoice', $data, true);
       }
-      elseif( $this->payment->is( payment::$_TYPES['assignment']) or $this->payment->is( payment::$_TYPES['freelance final payment']) )
+      // @TODO what is payment type 'assignment' ?
+      elseif ( $this->invoice->isAction('subsystem_fr') && $this->invoice->isAction('fr_payment') )
+      {
         $html = $this->load->view('users/freelance-invoice', $data, true);
-      elseif( $this->payment->is( 'freelance posting fee') )
+      }
+      elseif ( $this->invoice->isAction('subsystem_fr') && $this->invoice->isAction('fr_posting') )
+      {
         $html = $this->load->view('users/job-invoice', $data, true);
-      pdf_create($html, 'invoice-'.$this->payment->id, true);
+      }
+
+      pdf_create($html, 'invoice-' . $this->invoice->id, true);
     }
     else
     {
@@ -1720,7 +1732,10 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('notification', 'notification', true);
-      $this->load->model('payment', 'payment', true);
+      $this->load->model('ledger', 'ledger', true);
+      $this->load->model('invoice', 'invoice', true);
+      $this->load->model('SystemProject', 'systemproject', true);
+
       if( !$start_date = $this->input->post('start_date') )
       {
         $start_date = date('Y-m-d H:i:s', strtotime('-1 month 12:00 AM'));
@@ -1737,17 +1752,21 @@ class Users extends CI_Controller {
       }
       unset($method);
       $data['withdrawal_methods'] = prepare_for_dropdown($withdrawal_methods, 'name', 'type');
-      $data['financials'] = $this->auth_user->financials($start_date, $end_date);
+      $data['financials'] = Invoice::userInvoices($this->auth_user->id, $start_date . ' 00:00:00', $end_date . ' 23:59:59');
       $data['start_date'] = $start_date;
       $data['filter_tab'] = 'activities';
       $data['sidebar']    = '';
       $data['end_date'] = $end_date;
-      $data['financialObject'] = $this->payment;
+      $data['financialObject'] = $this->invoice;
+      $data['projectObject'] = $this->systemproject;
       $data['page_title'] = 'Financials &raquo; Activities';
       $data['page_description'] = '';
       $data['assets'] = get_assets('users/financials');
       $data['view'] = 'users/financials';
       $data['view_tab'] = 'users/financial-transactions';
+      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
+      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
+      $data['new_project'] = $this->auth_user->new_projects;
       $this->load->view('includes/main', $data);
     }
     else
@@ -1784,6 +1803,9 @@ class Users extends CI_Controller {
       $data['sidebar']    = '';
       $data['view'] = 'users/financials';
       $data['view_tab'] = 'users/payment-methods';
+      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
+      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
+      $data['new_project'] = $this->auth_user->new_projects;
 
       $this->load->view('includes/main', $data);
     }
@@ -1853,6 +1875,33 @@ class Users extends CI_Controller {
     }
   }
 
+  public function sendVerificationAmounts($id)
+  {
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+    $this->paymentMethod->read($id);
+    if( $this->auth_user->owns($this->paymentMethod) )
+    {
+      if( $this->paymentMethod->startVerification() )
+      {
+        $this->paymentMethod->save();
+        $this->load->model('notification', 'notification', true);
+        $this->notification->verificationSent($this->paymentMethod);
+        $this->session->set_usermsg(2, 'Your verification withdrawal was successful. Please refer to the email that was sent to '.$this->auth_user->email_address.'. Check our <a href="http://hiretheworld.zendesk.com/entries/504859-how-do-i-verify-my-payment-method" target="_blank">help center</a> for instructions on how to proceed with verification.');
+        redirect('financials/payments');
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'We were unable to process your verification withdrawal. You may try again, or contact us by phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        redirect('financials/payments');
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in first.');
+      redirect('users/login');
+    }
+  }
+
   public function choosePrimaryPaymentMethod($id)
   {
     $this->load->model('paymentmethod', 'paymentMethod', true);
@@ -1914,6 +1963,9 @@ class Users extends CI_Controller {
       $data['sidebar']    = '';
       $data['view'] = 'users/financials';
       $data['view_tab'] = 'users/withdrawal-methods';
+      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
+      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
+      $data['new_project'] = $this->auth_user->new_projects;
 
       $this->load->view('includes/main', $data);
     }
@@ -1995,44 +2047,40 @@ class Users extends CI_Controller {
     }
   }
 
+  /**
+   * 
+   * @return [type]
+   */
   public function withdrawMoney()
   {
     if( $this->auth_user->loggedIn() )
     {
+      $this->load->model('withdrawal', 'withdrawal', true);
+      $this->withdrawal->populate($this->input);
+
+      // Check to see if there are enough credits to withdraw
       if( $this->auth_user->withdrawable() >= $this->input->post('amount') )
       {
-        $this->load->model('withdrawal', 'withdrawal', true);
-        $this->load->model('payment', 'payment', true);
-
-        $this->withdrawal->populate($this->input);
+        $this->load->library('operation');
         $this->withdrawal->amount = $this->withdrawal->amount - $this->withdrawal->method()->fee();
         $this->withdrawal->user_id = $this->auth_user->id;
         $this->withdrawal->date = date('Y-m-d H:i:s');
         $this->withdrawal->status = withdrawal::$_STATUS['Requested'];
         $this->withdrawal->save();
 
-        $this->payment->populate($this->input);
-        $this->payment->date = $this->withdrawal->date;
-        $this->payment->source_id = $this->withdrawal->id;
-        $this->payment->type = payment::$_TYPES['withdrawal'];
-        $this->payment->site = payment::$_SITES['hiretheworld'];
-        $this->payment->in_ledger = 1;
-        $this->payment->save();
+        $result = $this->operation->requestWithdrawal( $this->withdrawal );
 
-        // create invoice record for withdrawal
-        $this->load->model_only('Ledger');
-        $invoice = $this->load->model_temp('Invoice', true);
-
-        $invoice->withdrawal($this->withdrawal->user_id, $this->withdrawal->amount, $this->withdrawal->method()->fee(), $this->withdrawal->id);
-        $invoice->save();
-
-        // create ledger records for withdrawal
-        Ledger::withdrawUser($this->withdrawal->amount + $this->withdrawal->method()->fee(), $this->withdrawal->method_id, null, null, $invoice->id);
-
-        $this->load->model('notification', 'notification', true);
-        $this->notification->withdrawRequested($this->withdrawal);
-        $this->session->set_usermsg(2, 'Your withdrawal request has been successfully submitted.');
-        redirect('financials');
+        if( $result['status'] == true )
+        {
+          $this->load->model('notification', 'notification', true);
+          $this->notification->withdrawRequested($this->withdrawal);
+          $this->session->set_usermsg(2, 'Your withdrawal request has been successfully submitted.');  
+        }
+        else
+        {
+          $this->session->set_usermsg(4, 'Sorry, your withdrawal request was not successful. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');            
+        }
+		    redirect('financials');
       }
       else
       {

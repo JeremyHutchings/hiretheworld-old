@@ -14,8 +14,8 @@
 
   <form id="form" action="<?= site_url('freelance/assignments/endAssignment/'.$assignment->id) ?>" method="post">
     <div id="job-type" class="hidden"><?= $assignment->job()->type ?></div>
-    <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
-    <?= form_hidden('tax-rate', $assignment->taxRate()) ?>
+    <?= form_hidden('tax-rate', $assignment->taxRateNow()) ?>
+    <?= form_hidden('fee-rate', $assignment->feeRateNow()) ?>
     <?= form_hidden('initial-remaining', $amount_unpaid) ?>
     <?= form_hidden('amount-unpaid-warn', $amount_unpaid_warn) ?>
     <?= form_hidden('initial-unpaid', $initial_unpaid) ?>
@@ -88,7 +88,7 @@
         <a href="#" id="unapproved-help" class="zenhelp" title="You have <?= money($amount_unapproved) ?> in unapproved payment requests.  If you end the contract now, <?= money($amount_unapproved) ?> will be paid out to the freelancer.  You may <a href=&quot;<?= site_url('freelance/assignments/payments/'.$assignment->id) ?>&quot;>go back to the workroom</a> to decline payment requests.  Remember that you may only decline payment requests that cannot be funded from escrow."></a>
       </div>
 
-      <div class="span-24 last append-bottom<?= ($assignment->feeRate() * $assignment->taxRate() > 0) ? '' : ' hidden' ?>">
+      <div class="span-24 last append-bottom<?= ($assignment->feeRateNow() * $assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
         <span class="span-6-5 prepend-3 last align-right">+ Tax:</span>
         <span class="span-2-5 align-right bold" id="tax"><?= money($tax_amount) ?></span>
         <a href="#" id="tax-help" class="zenhelp" title="Sorry! Employers based in Canada are required to pay provincial taxes on the success fee charged to contractors. <a href=&quot;http://hiretheworld.zendesk.com/entries/20972133-death-and-taxes&quot; target=&quot;_blank&quot;>Click here to learn more</a>."></a>
@@ -98,7 +98,7 @@
         <hr class="span-8" />
       </div>
 
-      <div class="span-24 last append-bottom<?= (($amount_unapproved > 0) || ($amount_inescrow > 0) || ($assignment->feeRate() * $assignment->taxRate() > 0)) ? '' : ' hidden' ?>">
+      <div class="span-24 last append-bottom<?= (($amount_unapproved > 0) || ($amount_inescrow > 0) || ($assignment->feeRateNow() * $assignment->taxRateNow() > 0)) ? '' : ' hidden' ?>">
         <span class="span-6-5 prepend-3 last align-right">Total Charged:</span>
         <span class="span-2-5 align-right bold" id="total-charge"><?= money($total) ?></span>
       </div>
