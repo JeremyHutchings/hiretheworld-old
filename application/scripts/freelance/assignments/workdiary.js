@@ -243,6 +243,14 @@ $(function()
 		form.submit();
 	});
 
+	$('.send-btn').live('click',function(ev)
+	{
+		ev.preventDefault();
+		var form = $(this).siblings('#admin-form');
+		form.attr('action', base_url + 'freelance/assignments/sendEvidence/' + assignment_id);
+		form.submit();
+	});
+
 	// Get current evidences
 	fetchWorkdiary(assignment_id, current_date, current_scale, true);
 

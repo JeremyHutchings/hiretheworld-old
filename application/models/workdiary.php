@@ -161,6 +161,15 @@ class WorkDiary extends BaseModel
     }
   }
 
+  public function sendToEmployer()
+  {
+    // Can only submit delayed records
+    if( $this->exists() && $this->is('delayed') )
+    {
+      $this->status = self::$_STATUS['pending'];
+      $this->save();
+    }
+  }
 
   public function validateChild()
   {

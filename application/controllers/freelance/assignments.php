@@ -592,7 +592,34 @@ class Assignments extends CI_Controller
       $this->workdiary->read($this->input->post('diary_id'));
       $this->workdiary->delete();
 
-      $this->session->set_usermsg(2, 'You have successfully approved a work evidece.');
+      $this->session->set_usermsg(2, 'You have successfully deleted a work evidece.');
+      redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      redirect('users/login');
+    }
+  }
+
+  public function sendEvidence($id)
+  {
+    $this->assignment->read($id);
+    if( ($this->assignment->provider_id == $this->auth_user->id && $this->auth_user->inContract($id)) or $this->auth_user->isAdministrator() )
+    {
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        redirect('freelance/jobs/view/' . $this->job->id);
+        return;
+      }
+
+      $this->load->model('workdiary');
+      $this->workdiary->read($this->input->post('diary_id'));
+      $this->workdiary->sendToEmployer();
+
+      $this->session->set_usermsg(2, 'You have successfully sent a work evidece to the employer.');
       redirect('freelance/assignments/workdiary/' . $this->assignment->id);
     }
     else

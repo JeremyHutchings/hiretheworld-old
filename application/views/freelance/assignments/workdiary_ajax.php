@@ -32,7 +32,7 @@
           <div class="lock">
             <? if( $evidenceObject->is('locked') ) : ?>
               <img src="/application/images/icon/profile-icons-grey-lock.png" />
-            <? elseif( $evidenceObject->isType('manual') && $evidenceObject->is('delayed') && !$this->auth_user->owns($assignment) ) : ?>
+            <? elseif( $evidenceObject->is('delayed') && !$this->auth_user->owns($assignment) ) : ?>
               <form action="<?= site_url('freelance/assignments/workdiary/' . $assignment->id) ?>" id="action-form" method="post">
                 <?= form_hidden('diary_id', $evidenceObject->id) ?>
               </form>
@@ -72,11 +72,10 @@
               <?= $evidenceObject->typeName() ?>
             </div>
           <div class="evidence-action">
+              <form action="<?= site_url('freelance/assignments/workdiary/' . $assignment->id) ?>" id="admin-form" method="post">
+                <?= form_hidden('diary_id', $evidenceObject->id) ?>
+              </form>
               <? if( $evidenceObject->is('pending') && $this->auth_user->owns($job) ) : ?>
-                <form action="<?= site_url('freelance/assignments/workdiary/' . $assignment->id) ?>" id="admin-form" method="post">
-                  <?= form_hidden('diary_id', $evidenceObject->id) ?>
-                </form>
-
                 <a class="icon-approve approve-btn" href="#">
                   <img src="/application/images/icon/check.png" />
                 </a>
@@ -85,10 +84,10 @@
                 </a>
               <? elseif ( $evidenceObject->is('pending') && !$this->auth_user->owns($job) ) : ?>
                 <span class="<?= $red_text ?>">Awaiting approval</span>
-              <? elseif ( $evidenceObject->is('approved') && $this->auth_user->owns($job) ) : ?>
+              <? elseif ( $evidenceObject->is('approved') ) : ?>
                 <img src="/application/images/icon/check-success.png" class="approved" />
               <? elseif ( $evidenceObject->is('delayed')  && !$this->auth_user->owns($job) ) : ?>
-                <span class="<?= $red_text ?>">Delay - <a href="#" class="send-btn">Send Now</a></span>
+                <span class="<?= $red_text ?>">Delay -</span> <a href="#" class="send-btn">Send Now</a>
               <? endif ?>
             </div>
           </div>
