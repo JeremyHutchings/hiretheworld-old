@@ -19,6 +19,8 @@ class WorkDiary extends BaseModel
   /** @var string */
   public $comment;
   /** @var integer */
+  public $percent_complete;
+  /** @var integer */
   public $status;
   /** @var datetime */
   public $timestamp;
@@ -35,8 +37,11 @@ class WorkDiary extends BaseModel
   );
 
   public static $_STATUS = array(
-    'default' => 0,
-    'locked'  => 1
+    'pending'  => 0,
+    'locked'   => 1,
+    'delayed'  => 2,
+    'approved' => 3,
+    'rejected' => 4
   );
 
   /**
@@ -124,5 +129,15 @@ class WorkDiary extends BaseModel
       return 'Auto';
     else
       return 'System';
+  }
+
+  public static function systemLogMessage($log)
+  {
+    $ci = &get_instance();
+    $ci->load->model_only(array('SystemLog', 'Contract'));
+    if( $log->message_type == SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']) )
+    {
+      return 'File uploaded.';
+    }
   }
 }
