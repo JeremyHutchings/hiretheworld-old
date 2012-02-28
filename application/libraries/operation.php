@@ -104,7 +104,7 @@ class Operation
 
     // Transfer the extension fee from the project account to HTW
     if( $contest->extended )
-    {  
+    {
       if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $contest->extensionFee(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, 'Extension fee for '.$contest->name, $invoice->id ) ) === false )
       {
         $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
@@ -147,7 +147,7 @@ class Operation
 
     // And put the prize amounts back in the project account
     $amount = $contest->combinedPrizeAmounts() - $contest->combinedPrizeAmounts() * project::$_TOURNEY_PERCENT;
-    
+
     if( ledger::pushTransactions($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, $global_project_id, Ledger::$_TYPE['prize'], Ledger::$_ATTR['default'], null, 'Transfering prizes to the HTW project account', $invoice->id) ) === false )
     {
       self::externalToDefault( $contest->owner_id, $global_project_id );
@@ -307,7 +307,7 @@ class Operation
       $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
       return array('status' => false,'confidence' => false);
     }
-    
+
     // Mark the invoice as completed
     $invoice->status = Ledger::$_STATUS['completed'];
     $invoice->save();
@@ -426,7 +426,7 @@ class Operation
    */
   public function payDCWinner( $projectWinner, $hold_funds = true )
   {
-    
+
     $invoice = $this->ci->load->model_temp('invoice');
     $invoice->clear();
     $prize = $projectWinner->project()->prize( $projectWinner->prize_rank )->amount;
@@ -512,7 +512,7 @@ class Operation
     $invoice = $this->ci->load->model_temp('invoice');
     $budgetType = $this->ci->load->model_temp('budget_types');
     $systemproject = $this->ci->load->model_temp('systemproject');
-    
+
     $paymentMethod->clear();
     $systemproject->clear();
     $invoice->clear();
@@ -587,7 +587,7 @@ class Operation
             return array('status' => false,'confidence' => false);
           }
         }
-        
+
         $invoice->status = Ledger::$_STATUS['completed'];
         $invoice->save();
       }
@@ -631,6 +631,7 @@ class Operation
     $invoice->action = Invoice::$_ACTION['subsystem_withdrawal'] | invoice::$_ACTION['rel_system'];
     $invoice->amt_total = $total + $fee;
     $invoice->amt_htw = $fee;
+    $invoice->amt_freelancer = $total;
     if( !empty( $withdrawal->date ) )
       $invoice->created = $withdrawal->date;
     $invoice->setCreated();
@@ -725,7 +726,7 @@ class Operation
       $invoice->save();
 
       return array('status' => false,'confidence' => false);
-    } 
+    }
 
     // Transfer the tax, if there is any, to HTW
     if( $tax > 0 )
@@ -1399,7 +1400,7 @@ class Operation
     return $transaction_ids;
   }
 
-  /* 
+  /*
   * This function looks for unbalance xdebits on the
   * external user account, if there are any, it moves
   * them over to the user's default account
