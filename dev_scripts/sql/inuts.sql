@@ -19,7 +19,6 @@ create table work_diary(
 	id int(11) not null AUTO_INCREMENT PRIMARY KEY, 
 	type tinyint not null default 0,
 	assignment_id int(11),
-	provider_id int(11),
 	comment varchar(1000),
 	percent_complete int(11),
 	status int(11) not null default 0,

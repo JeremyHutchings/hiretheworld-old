@@ -126,7 +126,7 @@ class Assignment extends BaseProject
     if( !$userId ) return array();
     
     $this->read($id);
-    if( $this->exists() and (($this->provider_id == $userId) or ($this->job()->owner_id == $userId)) )
+    if( $this->exists() and ($this->provider_id == $userId) )
       return true;
     else
     {
@@ -153,8 +153,9 @@ class Assignment extends BaseProject
     $conditions = array('provider_id' => $userId);
     $ret = $this->get($conditions, null, null, null, 'array', $fields);
 
-    $conditions = array('owner_id' => $userId);
-    $ret = array_merge($ret, $this->get($conditions, null, null, null, 'array', $fields));
+    // Contractors only
+    //$conditions = array('owner_id' => $userId);
+    //$ret = array_merge($ret, $this->get($conditions, null, null, null, 'array', $fields));
 
     return $ret;
   }
