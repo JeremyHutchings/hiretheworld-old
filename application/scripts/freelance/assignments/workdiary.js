@@ -222,7 +222,9 @@ $(function()
 	$('.delete-btn').live('click',function(ev)
 	{
 		ev.preventDefault();
-		alert('delete');
+		var form = $(this).siblings('#action-form');
+		form.attr('action', base_url + 'freelance/assignments/deleteEvidence/' + assignment_id);
+		form.submit();
 	});
 
 	$('.reject-btn').live('click',function(ev)

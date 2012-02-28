@@ -96,9 +96,26 @@ class WorkDiary extends BaseModel
     }
   }
 
+  /**
+   * Returns true if type is the same as input
+   * @param  string $type [description]
+   * @return boolean
+   */
+  public function isType($type)
+  {
+    if( !$this->exists() ) 
+      return false;
+
+    if( isset(self::$_TYPES[$type]) ) 
+    {
+      $type = self::$_TYPES[$type];
+      return ( $this->type == $type );
+    }
+  }
+
   public function findNextEvidence($assignment_id, $start_date = null, $end_date = null)
   {
-    $conditions = array('assignment_id' => $assignment_id);
+    $conditions = array('assignment_id' => $assignment_id, 'status !=' => self::$_STATUS['deleted']);
 
     // Find the closest evidence after the start date
     if( isset($start_date) && $start_date != null )
@@ -133,6 +150,17 @@ class WorkDiary extends BaseModel
       $this->save();
     }
   }
+
+  public function delete()
+  {
+    // Can only delete delayed records
+    if( $this->exists() && $this->is('delayed') )
+    {
+      $this->status = self::$_STATUS['deleted'];
+      $this->save();
+    }
+  }
+
 
   public function validateChild()
   {

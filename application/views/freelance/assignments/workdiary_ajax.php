@@ -31,7 +31,13 @@
         <div class="evidence <?= $background ?>">
           <div class="lock">
             <? if( $evidenceObject->is('locked') ) : ?>
-            <img src="/application/images/icon/profile-icons-grey-lock.png" />
+              <img src="/application/images/icon/profile-icons-grey-lock.png" />
+            <? elseif( $evidenceObject->isType('manual') && $evidenceObject->is('delayed') && !$this->auth_user->owns($assignment) ) : ?>
+              <form action="<?= site_url('freelance/assignments/workdiary/' . $assignment->id) ?>" id="action-form" method="post">
+                <?= form_hidden('diary_id', $evidenceObject->id) ?>
+              </form>
+              <a href="#" class="delete-btn"><img src="/application/images/icon/toolbars-icons-close.png" alt="delete" /></a>
+              <a href="#" class="edit-btn"><img src="/application/images/icon/toolbars-icons-edit.png" alt="edit" /></a>
             <? endif ?>
           </div>
           <div class="evidence-screenshot">
