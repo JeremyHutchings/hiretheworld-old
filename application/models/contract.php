@@ -105,6 +105,14 @@ class Contract extends BaseModel
     'file_uploaded'           => 170,   //A new file has been uploaded.
   );
 
+  // API metadata
+  // Map model's fields to API request's fields
+  public static $_API_FIELDS = array(
+    'fr_candidates.id'              => 'id',
+    'fr_candidates.provider_title'  => 'name',
+    'fr_candidates.terms_id'        => 'terms_id'
+  );
+
   /**
    * calls parent constructor to construct a table named fr_candidates
    */
@@ -153,6 +161,27 @@ class Contract extends BaseModel
     }
 
     return array();
+  }
+
+  /**
+   * reads contract based on the given ID if the user can access it:
+   * the user must be a provider for this contract
+   *
+   * @param {mixed} $user : user object or ID
+   * @param {integer} $id : job ID
+   *
+   * @return {boolean} 
+   */
+  public function apiGet( $user, $id = 0 )
+  {
+    $userId = self::checkId($user);
+    if( !$userId ) return array();
+
+    $conditions = array('provider_id' => $userId);
+    if( $id ) $conditions['id'] = $id;
+    $ret = $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS);
+
+    return $ret;
   }
 
   /**

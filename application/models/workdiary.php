@@ -52,6 +52,42 @@ class WorkDiary extends BaseModel
     parent::__construct();
     $this->_table = 'work_diary';
   }
+      
+  /**
+   * updates a work diary record with data posted via API.
+   *
+   * @param {mixed} $user : user object or ID
+   * @param {integer} $id : assignment ID
+   *
+   * @return {boolean} 
+   */
+  public function apiPost( $user, $postData )
+  {
+    $userId = self::checkId($user);
+    if( !$userId ) return array();
+      
+    $id = isset($postData['id']) ? $postData['id'] : 0;
+    
+    if( !$recordId ) 
+    {
+      $this->populate($postData);
+      $this->id = 0;
+      $this->save();
+      return true;
+    }
+    else
+    {
+      $this->read($id);
+      if( $this->exists() and ($this->assignment()->provider_id == $userId) )
+      {
+        $this->populate($postData);
+        $this->save();
+        return true;
+      }
+    }
+
+    return false; 
+  }
 
   /**
    * returns a list of all work diary updates filtered by given parameters

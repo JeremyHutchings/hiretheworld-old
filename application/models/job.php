@@ -114,8 +114,16 @@ class Job extends BaseProject
     'new_invitee'                 => 110,   //Someone has been invited to the job. Invitee id in message text
   );
 
+  // API metadata
+  // Map model's fields to API request's fields
+  public static $_API_FIELDS = array(
+    'fr_jobs.id'              => 'id',
+    'fr_jobs.title'           => 'name',
+    'fr_jobs.owner_id'        => 'owner_id'
+  );
+
   /** fr_job constructor */
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->_table = 'fr_jobs';
@@ -153,6 +161,29 @@ class Job extends BaseProject
       }
     }
     return array();
+  }
+
+  /**
+   * reads job based on the given ID if the user can access it:
+   * the user must be a contractor working on this job's assignment.
+   *
+   * @param {mixed} $user : user object or ID
+   * @param {integer} $id : job ID
+   *
+   * @return {boolean} 
+   */
+  public function apiGet( $user, $id = 0 )
+  {
+    $userId = self::checkId($user);
+    if( !$userId ) return array();
+
+    $conditions = array(
+      'provider_' => array('sql' => '(exists (select * from fr_assignments where fr_assignments.job_id = fr_jobs.id and fr_assignments.provider_id = '.$userId.'))')
+    );
+    if( $id ) $conditions['id'] = $id;
+    $ret = $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS);
+
+    return $ret;
   }
 
   /**
@@ -247,7 +278,7 @@ class Job extends BaseProject
    *
    * @return {array} : a list of jobs satisfying giving filters
    */
-  public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
+  public function get( $conditions = null, $order_by = null, $limit = null, $start = null, $format = 'object', $fields = null )
   {
     $conditions = $this->parseConditions($conditions);
     $this->db->group_by($this->_table.'.id');

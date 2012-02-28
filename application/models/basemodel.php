@@ -37,12 +37,6 @@ class BaseModel extends CI_Model
   /** @var string */
   var $_pk = 'id';
   protected $_table;
-
-  // API metadata
-  public static $_API = array(
-    // API calls are not accepted
-    'enabled'   => false
-  );
  
   /**
    * calls parent constructor and initializes encoding helpers
@@ -117,12 +111,6 @@ class BaseModel extends CI_Model
       return (int)$object;
     else
       return 0;
-  }
-
-  public function hasAPI()
-  {
-    $class = get_class($this);
-    return $class::$_API['enabled'];
   }
 
   /**

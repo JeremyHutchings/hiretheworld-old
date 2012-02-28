@@ -76,25 +76,13 @@ class Assignment extends BaseProject
   );
 
   // API metadata
-  public static $_API = array(
-    // API calls are accepted
-    'enabled'   => true,  
-    
-    // Allowed API calls
-    'functions' => array(
-      'read'      => 'apiRead',
-      'get'       => 'apiGet',
-      'post'      => false
-    ),
-
-    // Map model's fields to API request's fields
-    'fields'    => array(
-      'fr_assignments.id'              => 'id',
-      'fr_assignments.title'           => 'name',
-      'fr_assignments.job_id'          => 'job_id',
-      'fr_assignments.application_id'  => 'contract_id',
-      'fr_assignments.provider_id'     => 'provider_id'
-    )
+  // Map model's fields to API request's fields
+  public static $_API_FIELDS = array(
+    'fr_assignments.id'              => 'id',
+    'fr_assignments.title'           => 'name',
+    'fr_assignments.job_id'          => 'job_id',
+    'fr_assignments.application_id'  => 'contract_id',
+    'fr_assignments.provider_id'     => 'provider_id'
   );
 
   /**
@@ -112,50 +100,26 @@ class Assignment extends BaseProject
   }
 
   /**
-   * reads assignment based on the given ID if the user can access it:
-   * the user must be involved in these assignments either as an employer or a contractor.
+   * returns a list of all assignments for a given user.
+   * The user must be involved in these assignments as a contractor
    *
    * @param {mixed} $user : user object or ID
    * @param {integer} $id : assignment ID
    *
-   * @return {boolean} 
-   */
-  public function apiRead( $user, $id = 0 )
-  {
-    $userId = self::checkId($user);
-    if( !$userId ) return array();
-    
-    $this->read($id);
-    if( $this->exists() and ($this->provider_id == $userId) )
-      return true;
-    else
-    {
-      $this->clear();
-      return false; 
-    }
-  }
-
-  /**
-   * returns a list of all assignments for a given user.
-   * The user must be involved in these assignments either as an employer or a contractor
-   *
-   * @param {mixed} $user : user object or ID
-   *
    * @return {array} : a list of assignments (an empty array in case of an error)
    */
-  public function apiGet( $user )
+  public function apiGet( $user, $id = 0 )
   {
     $userId = self::checkId($user);
     if( !$userId ) return array();
     
-    $fields = self::$_API['fields'];
-
     $conditions = array('provider_id' => $userId);
-    $ret = $this->get($conditions, null, null, null, 'array', $fields);
+    if( $id ) $conditions['id'] = $id;
+    $ret = $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS);
 
-    // Contractors only
+    // For now: only contractors
     //$conditions = array('owner_id' => $userId);
-    //$ret = array_merge($ret, $this->get($conditions, null, null, null, 'array', $fields));
+    //$ret = array_merge($ret, $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS));
 
     return $ret;
   }

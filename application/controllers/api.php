@@ -131,7 +131,6 @@ class Api extends CI_Controller
   {
     $ret = new response(array('success' => true));
 
-    $className = $this->input->post('class');
     $this->load->model($className, $className, true);
 
     if( !method_exists($this->$className, $actionName) )
@@ -172,18 +171,18 @@ class Api extends CI_Controller
   protected function get()
   {
     $className = $this->input->post('class');
-    $ret = $this->checkModelAPI($className, 'apiRead');
+    $ret = $this->checkModelAPI($className, 'apiGet');
 
     if( $ret->success )
     {
       $id = $this->input->post('id');
-      $res = $this->$className->apiRead($this->api_user, $id);
-      if( $res )
+      $list = $this->$className->apiGet($this->api_user, $id);
+      if( count($list) == 0 )
         $ret->success = false;
       else
       {
-        $ret->data = $this->$className;
         $ret->data_class = $className;
+        $ret->data = $list;
       }
     }
 
@@ -195,7 +194,7 @@ class Api extends CI_Controller
    * 
    * @return JSON
    */
-  protected function get_list()
+/*  protected function get_list()
   {
     $className = $this->input->post('class');
     $ret = $this->checkModelAPI($className, 'apiGet');
@@ -219,13 +218,13 @@ class Api extends CI_Controller
 
     return $ret;    
   }
-
+*/
   /**
    * returns the string representation of a given record
    * 
    * @return JSON
    */
-  protected function get_name()
+/*  protected function get_name()
   {
     $className = $this->input->post('class');
     $ret = $this->checkModelAPI($className, 'apiRead');
@@ -245,43 +244,33 @@ class Api extends CI_Controller
 
     return $ret;
   }
-
+*/
   protected function post()
   {
-    $ret = new response();
+    $className = $this->input->post('class');
+    $ret = $this->checkModelAPI($className, 'apiPost');
 
-    // We don't allow to post an object of unknown type.
-    // For now it's not allowed to post anything but WorkDiary records
-    // @todo : we need more sophisticated algorythm of checking API permissions 
-    $modelClass = $this->input->post('class');
-    if( !empty($modelClass) and strtolower($modelClass) == 'workdiary' ) 
+    if( $ret->success )
     {
-      $this->load->model($modelClass);      
-
-      $recordId = $this->input->post('id');
-      // @todo : have to check user's permissions on this specific record.
-//      if( !empty($recordId) ) 
-//        $this->$modelClass->read($recordId);
-      
-      $this->$modelClass->populate($this->input->post());
-      if( empty($recordId) ) $this->$modelClass->id = 0;
-      $this->$modelClass->save();
+      $res = $this->$className->apiPost($this->api_user, $this->input->post());
 
       // Save files if necessary
-      if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
+      if( $res and !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
         $this->load->model('file');
         // @todo : IMPORTANT! Here we have to handle any type of models. 
         // Currently the file type is hardcoded to 'wdf' - 'work_diary_files'
-        $res = $this->file->upload('attachment', $this->$modelClass, 'wdf', '*', false);
-        if($this->file->isImage())
+        $res = $this->file->upload('attachment', $this->$className, 'wdf', '*', false);
+        if( $res['success'] and $this->file->isImage() )
         {
           $this->file->createThumb(120);
+          $res = true;
         }
+        else $res = false;
       }
 
-      $ret->success = true;
-      $ret->global_id = $this->$modelClass->id;
+      $ret->success = $res;
+      if( $res ) $ret->global_id = $this->$className->id;
     }
 
     return $ret;
