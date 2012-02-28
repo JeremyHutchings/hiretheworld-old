@@ -100,6 +100,15 @@ $(function()
 
 	var assignment_id = $('input[name=assignment_id]').val();
 	
+	$('.today-btn').click(function()
+	{
+		var date = new Date();
+		current_date = monthNames[date.getMonth()] + ' ' + date.getDate() + ',' + date.getFullYear();
+		current_page = 0;
+
+		fetchWorkdiary(assignment_id, current_date, current_scale, true);
+	});
+
 	$('.prev-day').click(function()
 	{
 		var date = new Date(current_date);
