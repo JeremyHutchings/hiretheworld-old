@@ -37,11 +37,12 @@ class WorkDiary extends BaseModel
   );
 
   public static $_STATUS = array(
-    'pending'  => 0,
-    'locked'   => 1,
-    'delayed'  => 2,
-    'approved' => 3,
-    'deleted' => 4
+    'pending'   => 0,
+    'locked'    => 1,
+    'delayed'   => 2,
+    'approved'  => 3,
+    'deleted'   => 4,
+    'rejected'  => 5
   );
 
   /**
@@ -132,9 +133,26 @@ class WorkDiary extends BaseModel
     }
   }
 
+  /**
+   * Returns true if type is the same as input
+   * @param  string $type [description]
+   * @return boolean
+   */
+  public function isType($type)
+  {
+    if( !$this->exists() ) 
+      return false;
+
+    if( isset(self::$_TYPES[$type]) ) 
+    {
+      $type = self::$_TYPES[$type];
+      return ( $this->type == $type );
+    }
+  }
+
   public function findNextEvidence($assignment_id, $start_date = null, $end_date = null)
   {
-    $conditions = array('assignment_id' => $assignment_id);
+    $conditions = array('assignment_id' => $assignment_id, 'status !=' => self::$_STATUS['deleted']);
 
     // Find the closest evidence after the start date
     if( isset($start_date) && $start_date != null )
@@ -144,7 +162,7 @@ class WorkDiary extends BaseModel
                ->select('DATE_FORMAT(timestamp, \'%Y-%m-%d\') as maximum_date', false)
                ->limit(1)
                ->order_by('timestamp', 'asc')
-               ->get('work_diary');
+               ->get($this->_table);
     }
 
     // Find the closest evidence before the end date
@@ -155,10 +173,18 @@ class WorkDiary extends BaseModel
                ->select('DATE_FORMAT(MAX(timestamp), \'%Y-%m-%d\') as maximum_date', false)
                ->limit(1)
                ->order_by('timestamp', 'desc')
-               ->get('work_diary');
+               ->get($this->_table);
     }
-
-    return $ret->row()->maximum_date;
+    
+    $row = $ret->row();
+    if( isset($row->maximum_date) )
+    {
+      return $ret->row()->maximum_date;
+    }
+    else
+    {
+      return null;
+    }
   }
 
   public function approve()
@@ -166,6 +192,35 @@ class WorkDiary extends BaseModel
     if( $this->exists() )
     {
       $this->status = self::$_STATUS['approved'];
+      $this->save();
+    }
+  }
+
+  public function reject()
+  {
+    if( $this->exists() )
+    {
+      $this->status = self::$_STATUS['rejected'];
+      $this->save();
+    }
+  }
+
+  public function delete()
+  {
+    // Can only delete delayed records
+    if( $this->exists() && $this->is('delayed') )
+    {
+      $this->status = self::$_STATUS['deleted'];
+      $this->save();
+    }
+  }
+
+  public function sendToEmployer()
+  {
+    // Can only submit delayed records
+    if( $this->exists() && $this->is('delayed') )
+    {
+      $this->status = self::$_STATUS['pending'];
       $this->save();
     }
   }

@@ -100,6 +100,15 @@ $(function()
 
 	var assignment_id = $('input[name=assignment_id]').val();
 	
+	$('.today-btn').click(function()
+	{
+		var date = new Date();
+		current_date = monthNames[date.getMonth()] + ' ' + date.getDate() + ',' + date.getFullYear();
+		current_page = 0;
+
+		fetchWorkdiary(assignment_id, current_date, current_scale, true);
+	});
+
 	$('.prev-day').click(function()
 	{
 		var date = new Date(current_date);
@@ -222,7 +231,9 @@ $(function()
 	$('.delete-btn').live('click',function(ev)
 	{
 		ev.preventDefault();
-		alert('delete');
+		var form = $(this).siblings('#action-form');
+		form.attr('action', base_url + 'freelance/assignments/deleteEvidence/' + assignment_id);
+		form.submit();
 	});
 
 	$('.reject-btn').live('click',function(ev)
@@ -238,6 +249,14 @@ $(function()
 		ev.preventDefault();
 		var form = $(this).siblings('#admin-form');
 		form.attr('action', base_url + 'freelance/assignments/approveEvidence/' + assignment_id);
+		form.submit();
+	});
+
+	$('.send-btn').live('click',function(ev)
+	{
+		ev.preventDefault();
+		var form = $(this).siblings('#admin-form');
+		form.attr('action', base_url + 'freelance/assignments/sendEvidence/' + assignment_id);
 		form.submit();
 	});
 

@@ -22,16 +22,22 @@
           $background = 'back-grey';
         else if ( $evidenceObject->is('pending') )
           $background = 'back-yellow';
-        else if ( $evidenceObject->is('overtime') )
+        else if ( $evidenceObject->is('overtime') || $evidenceObject->is('rejected') )
           $background = 'back-red';
         else
           $background = '';
       ?>
-      <? $red_text = ( $evidenceObject->is('overtime') || $evidenceObject->is('pending') ) ? 'urgent' : '' ?>
+      <? $red_text = ( $evidenceObject->is('overtime') || $evidenceObject->is('pending') || $evidenceObject->is('delayed') ) ? 'urgent' : '' ?>
         <div class="evidence <?= $background ?>">
           <div class="lock">
             <? if( $evidenceObject->is('locked') ) : ?>
-            <img src="/application/images/icon/profile-icons-grey-lock.png" />
+              <img src="/application/images/icon/profile-icons-grey-lock.png" />
+            <? elseif( $evidenceObject->is('delayed') && !$this->auth_user->owns($assignment) ) : ?>
+              <form action="<?= site_url('freelance/assignments/workdiary/' . $assignment->id) ?>" id="action-form" method="post">
+                <?= form_hidden('diary_id', $evidenceObject->id) ?>
+              </form>
+              <a href="#" class="delete-btn"><img src="/application/images/icon/toolbars-icons-close.png" alt="delete" /></a>
+              <a href="#" class="edit-btn"><img src="/application/images/icon/toolbars-icons-edit.png" alt="edit" /></a>
             <? endif ?>
           </div>
           <div class="evidence-screenshot">
@@ -39,22 +45,24 @@
               <a href="<?= $evidenceObject->file()->link() ?>" alt="screenshot"><img src="<?= $evidenceObject->file()->thumb() ?>" class="screenshot" /></a>
             <? endif ?>
           </div>
-          <div class="evidence-comment">
-            <div class="comment-title"><strong>Comments</strong></div>
-            <div class="comment-text span-10">
-              <?= $evidence->comment ?>
-              <? if( isset($evidenceObject->percent_complete) ) : ?>
-                <div class="span-9">
-                    <span class="bold left">Percentage Complete:</span><span class="left">&nbsp;<?= $evidenceObject->percent_complete ?>%</span>
-                  <div class="progress-bar span-3 last">
-                    <div class="progress" style="width: <?= $evidenceObject->percent_complete ?>%">
-                    </div>
+        
+          <div class="evidence-comment span-11">
+            <? if( isset($evidenceObject->comment) ) : ?>
+              <div class="comment-text span-10">
+                <?= $evidence->comment ?>
+              </div>
+            <? endif ?>
+            <? if( isset($evidenceObject->percent_complete) ) : ?>
+              <div class="span-9">
+                  <span class="bold left">Percentage Complete:</span><span class="left">&nbsp;<?= $evidenceObject->percent_complete ?>%</span>
+                <div class="progress-bar span-3 last">
+                  <div class="progress" style="width: <?= $evidenceObject->percent_complete ?>%">
                   </div>
                 </div>
-              <? endif ?>
-            </div>
+              </div>
+            <? endif ?> 
           </div>
-        <div class="evidence-info">
+          <div class="evidence-info">
             <div class="evidence-date <?= $type_class ?> <?= $red_text ?>">
               <? if( $evidenceObject->start_timestamp != null && $evidenceObject->end_timestamp != null ) : ?>
                 <?= date('H:i', strtotime($evidenceObject->start_timestamp)) ?> - <?= date('H:i', strtotime($evidenceObject->end_timestamp)) ?>
@@ -62,15 +70,12 @@
                 <?= date('M-d H:i', strtotime($evidenceObject->timestamp)) ?>
               <? endif ?>
             </div>
-            <div class="evidence-type">
-              <?= $evidenceObject->typeName() ?>
-            </div>
+            <div class="evidence-type"><?= $evidenceObject->typeName() ?></div>
           <div class="evidence-action">
+              <form action="<?= site_url('freelance/assignments/workdiary/' . $assignment->id) ?>" id="admin-form" method="post">
+                <?= form_hidden('diary_id', $evidenceObject->id) ?>
+              </form>
               <? if( $evidenceObject->is('pending') && $this->auth_user->owns($job) ) : ?>
-                <form action="<?= site_url('freelance/assignments/workdiary/' . $assignment->id) ?>" id="admin-form" method="post">
-                  <?= form_hidden('diary_id', $evidenceObject->id) ?>
-                </form>
-
                 <a class="icon-approve approve-btn" href="#">
                   <img src="/application/images/icon/check.png" />
                 </a>
@@ -79,10 +84,12 @@
                 </a>
               <? elseif ( $evidenceObject->is('pending') && !$this->auth_user->owns($job) ) : ?>
                 <span class="<?= $red_text ?>">Awaiting approval</span>
-              <? elseif ( $evidenceObject->is('approved') && $this->auth_user->owns($job) ) : ?>
+              <? elseif ( $evidenceObject->is('approved') ) : ?>
                 <img src="/application/images/icon/check-success.png" class="approved" />
+              <? elseif ( $evidenceObject->is('rejected') ) : ?>
+                <img src="/application/images/icon/x-success.png" class="rejected" />
               <? elseif ( $evidenceObject->is('delayed')  && !$this->auth_user->owns($job) ) : ?>
-                <span class="<?= $red_text ?>">Delay - <a href="#" class="send-btn">Send Now</a></span>
+                <span class="<?= $red_text ?>">Delay -</span> <a href="#" class="send-btn">Send Now</a>
               <? endif ?>
             </div>
           </div>
@@ -90,14 +97,12 @@
       <? /* SYSTEM */ ?>
       <? else : ?>
         <div class="evidence system">
-          <div class="evidence-info">
-            <div class="evidence-date "><?= date('M-d H:i', strtotime($evidence->modified))?></div>
-          </div>
           <div class="evidence-message span-10">
             <?= WorkDiary::systemLogMessage($evidence) ?>
           </div>
-          <div class="evidence-type">
-            System
+          <div class="evidence-info">
+            <div class="evidence-date "><?= date('M-d H:i', strtotime($evidence->modified))?></div>
+            <div class="evidence-type">System</div>
           </div>
         </div>
       <? endif ?>
