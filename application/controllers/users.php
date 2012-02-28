@@ -1664,7 +1664,7 @@ public function invoice($id)
       $data['financial'] = $this->invoice;
 
       $source->read($this->systemproject->project_job_id);
-      
+
       $summary = $this->invoice->getBreakdown();
       $data['transactions'] = $summary['transactions'];
       $data['discounts'] = $summary['discounts'];
@@ -2024,7 +2024,7 @@ public function invoice($id)
   }
 
   /**
-   * 
+   *
    * @return [type]
    */
   public function withdrawMoney()
@@ -2050,11 +2050,11 @@ public function invoice($id)
         {
           $this->load->model('notification', 'notification', true);
           $this->notification->withdrawRequested($this->withdrawal);
-          $this->session->set_usermsg(2, 'Your withdrawal request has been successfully submitted.');  
+          $this->session->set_usermsg(2, 'Your withdrawal request has been successfully submitted.');
         }
         else
         {
-          $this->session->set_usermsg(4, 'Sorry, your withdrawal request was not successful. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');            
+          $this->session->set_usermsg(4, 'Sorry, your withdrawal request was not successful. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
         }
 		    redirect('financials');
       }
@@ -2116,7 +2116,6 @@ public function invoice($id)
       $this->load->model('notification', 'notification', true);
       $this->notification->passwordReset($this->user);
       $this->session->set_usermsg(2, 'You have successfully reset your password. A notification email with the new password has been sent to your email.');
-      $this->auth_user->updateProfileCompleteness();
       redirect('users/login');
     }
   }
@@ -2180,6 +2179,9 @@ public function invoice($id)
     $data['page_title'] = 'My Contests';
     $data['page_description'] = '';
     $data['sidebar'] = '';
+    $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
+    $data['unread_blog'] = $this->auth_user->unread_blog_posts;
+    $data['new_project'] = $this->auth_user->new_projects;
     $data['assets'] = get_assets('users/mine');
     $this->load->view('includes/main', $data);
   }

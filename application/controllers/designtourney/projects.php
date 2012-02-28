@@ -962,7 +962,7 @@ class Projects extends CI_Controller {
   }
 
   /**
-   * 
+   *
    * @param  [type] $id      [description]
    * @param  string $type    [description]
    * @param  string $purpose [description]
@@ -1011,7 +1011,7 @@ class Projects extends CI_Controller {
         {
           $this->paymentMethod->read($this->input->post('payment_method_id'));
           break;
-        } 
+        }
         case 'paypal':
         {
           $this->load->library('paypal_lib');
@@ -1044,8 +1044,8 @@ class Projects extends CI_Controller {
           break;
         }
       } #  end case $type
-      
-      // Do we have a payment method 
+
+      // Do we have a payment method
       if( !$this->paymentMethod->exists() )
       {
         $payment_info = $this->input->post();
@@ -1201,7 +1201,7 @@ class Projects extends CI_Controller {
                   $this->project->savePrizes($collection, $date);
 
                   // Store that prizes were upgraded
-                  $prizes = true;                
+                  $prizes = true;
                 }
               }
             }
@@ -1433,6 +1433,9 @@ class Projects extends CI_Controller {
     $data['page_title'] = 'My Contests';
     $data['page_description'] = '';
     $data['sidebar'] = '';
+    $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
+    $data['unread_blog'] = $this->auth_user->unread_blog_posts;
+    $data['new_project'] = $this->auth_user->new_projects;
     $data['assets'] = get_assets('projects/mine');
     if( $user_type == 'client' )
       $data['assets']['category'] = 'start-a-contest';
@@ -1723,10 +1726,10 @@ class Projects extends CI_Controller {
       if( !$this->projectWinner->requiresRating() )
       {
         $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_no_feedback'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
-       
+
         //No feedback is necessary so release the funds from the employer
         $this->operation->payDCWinner($this->projectWinner, false);
-        
+
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
 
@@ -2063,7 +2066,7 @@ class Projects extends CI_Controller {
 
   }
 
-  public function sendNewsletter($target='freelancer', $emailName = '')
+  public function sendNewsletter($target='freelancer', $emailName = '', $campaignCode = '')
   {
     if( ENVIRONMENT == 'production' )
     {
@@ -2077,7 +2080,7 @@ class Projects extends CI_Controller {
       $this->load->model('htw_user', 'user', true);
       $this->load->helper('email');
 
-      if($target=='freelancer') {
+      if($target == 'freelancer') {
         $data['jobs'] = $this->project->newsletterJobs(4);
       } else {
         // returns the latest 4 open jobs
@@ -2090,6 +2093,11 @@ class Projects extends CI_Controller {
       $data['newsletter'] = true;
       $data['target'] = $target;
       $data['view'] = 'emails/newsletter';
+
+      if ($campaignCode == '') {
+        $campaignCode = $target.'_newsletter_'.date('Y_m_d');
+      }
+      $data['campaignCode'] = $campaignCode;
 
       if ($emailName != '') {
         $data['user']->email_address = $emailName.'@hiretheworld.com';

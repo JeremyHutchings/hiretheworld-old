@@ -51,6 +51,9 @@ class Applications extends CI_Controller
       $data['assets'] = get_assets('freelance/list');
       $data['assets']['category'] = 'browse';
       $data['sidebar'] = '';
+      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
+      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
+      $data['new_project'] = $this->auth_user->new_projects;
 
       $this->load->view('includes/main', $data);
     }
@@ -477,6 +480,7 @@ class Applications extends CI_Controller
       }
       else
       {
+        $this->comment->delete();
         return array(
           'success' => false,
           'action' => 'error',
@@ -665,7 +669,7 @@ class Applications extends CI_Controller
       // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
       // of the job budget on his account
       $this->load->model_only('Ledger');
-      if( $this->auth_user->hasVerifiedPaymentMethod() 
+      if( $this->auth_user->hasVerifiedPaymentMethod()
           or Ledger::userBalance($this->auth_user->id) >= round(0.1*$this->application->terms()->bid, 2) )
       {
         $title = $this->input->post('provider_title');
