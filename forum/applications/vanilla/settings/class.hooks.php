@@ -69,6 +69,7 @@ class VanillaHooks implements Gdn_IPlugin {
             ->Select('CommentID', 'count', 'CountComments')
             ->From('Comment')
             ->Where('InsertUserID', $UserID)
+            ->GroupBy('DiscussionID')
             ->Get()->ResultArray();
 
          // Update the comment counts.
@@ -79,9 +80,20 @@ class VanillaHooks implements Gdn_IPlugin {
                ->Where('DiscussionID', $Row['DiscussionID'])
                ->Put();
          }
-
+         
          $Sender->SQL->Delete('Comment', array('InsertUserID' => $UserID));
+         
+         // Delete the user's dicussions 
+         $Sender->SQL->Delete('Discussion', array('InsertUserID' => $UserID));
       } else if ($DeleteMethod == 'wipe') {
+         // Erase the user's dicussions
+         $Sender->SQL->Update('Discussion')
+            ->Set('Body', T('The user and all related content has been deleted.'))
+            ->Set('Format', 'Deleted')
+            ->Where('InsertUserID', $UserID)
+            ->Put();
+         
+         // Erase the user's comments
 			$Sender->SQL->From('Comment')
 				->Join('Discussion d', 'c.DiscussionID = d.DiscussionID')
 				->Delete('Comment c', array('d.InsertUserID' => $UserID));
@@ -94,7 +106,6 @@ class VanillaHooks implements Gdn_IPlugin {
       } else {
          // Leave comments
       }
-		$Sender->SQL->Delete('Discussion', array('InsertUserID' => $UserID));
 
       // Remove the user's profile information related to this application
       $Sender->SQL->Update('User')
@@ -128,8 +139,14 @@ class VanillaHooks implements Gdn_IPlugin {
          if ($PermissionModel === NULL)
             $PermissionModel = new PermissionModel();
          
-         $Result = $PermissionModel->GetUserPermissions($UserID, 'Vanilla.Discussions.View', 'Category', 'PermissionCategoryID', 'CategoryID', $CategoryID);
-         return (ArrayValue('Vanilla.Discussions.View', $Result[0], FALSE)) ? TRUE : FALSE;
+         $Category = CategoryModel::Categories($CategoryID);
+         if ($Category)
+            $PermissionCategoryID = $Category['PermissionCategoryID'];
+         else
+            $PermissionCategoryID = -1;
+         
+         $Result = $PermissionModel->GetUserPermissions($UserID, 'Vanilla.Discussions.View', 'Category', 'PermissionCategoryID', 'CategoryID', $PermissionCategoryID);
+         return (GetValue('Vanilla.Discussions.View', GetValue(0, $Result), FALSE)) ? TRUE : FALSE;
       }
       return FALSE;
    }
@@ -163,8 +180,8 @@ class VanillaHooks implements Gdn_IPlugin {
       if (is_object($Sender->User) && $Sender->User->UserID > 0) {
          $UserID = $Sender->User->UserID;
          // Add the discussion tab
-         $Sender->AddProfileTab('Discussions', 'profile/discussions/'.$Sender->User->UserID.'/'.urlencode($Sender->User->Name), 'Discussions', T('Discussions').CountString(GetValueR('User.CountDiscussions', $Sender, NULL), "/profile/count/discussions?userid=$UserID"));
-         $Sender->AddProfileTab('Comments', 'profile/comments/'.$Sender->User->UserID.'/'.urlencode($Sender->User->Name), 'Comments', T('Comments').CountString(GetValueR('User.CountComments', $Sender, NULL), "/profile/count/comments?userid=$UserID"));
+         $Sender->AddProfileTab('Discussions', 'profile/discussions/'.$Sender->User->UserID.'/'.rawurlencode($Sender->User->Name), 'Discussions', T('Discussions').CountString(GetValueR('User.CountDiscussions', $Sender, NULL), "/profile/count/discussions?userid=$UserID"));
+         $Sender->AddProfileTab('Comments', 'profile/comments/'.$Sender->User->UserID.'/'.rawurlencode($Sender->User->Name), 'Comments', T('Comments').CountString(GetValueR('User.CountComments', $Sender, NULL), "/profile/count/comments?userid=$UserID"));
          // Add the discussion tab's CSS and Javascript.
          $Sender->AddJsFile('jquery.gardenmorepager.js');
          $Sender->AddJsFile('discussions.js');
@@ -191,9 +208,11 @@ class VanillaHooks implements Gdn_IPlugin {
       $Sender->Preferences['Notifications']['Popup.CommentMention'] = T('Notify me when people mention me in comments.');
       $Sender->Preferences['Notifications']['Popup.BookmarkComment'] = T('Notify me when people comment on my bookmarked discussions.');
 
-      if (Gdn::Session()->CheckPermission('Garden.AdvancedNotifications.Allow'))
+      if (Gdn::Session()->CheckPermission('Garden.AdvancedNotifications.Allow')) {
          $Sender->Preferences['Notifications']['Email.NewDiscussion'] = array(T('Notify me when people start new discussions.'), 'Meta');
+         $Sender->Preferences['Notifications']['Email.NewComment'] = array(T('Notify me when people comment on a discussion.'), 'Meta');
 //      $Sender->Preferences['Notifications']['Popup.NewDiscussion'] = T('Notify me when people start new discussions.');
+      }
    }
 	
 	/**
@@ -368,6 +387,24 @@ class VanillaHooks implements Gdn_IPlugin {
          $Sender->RequiredAdminPermissions[] = 'Vanilla.Settings.Manage';
          $Sender->RequiredAdminPermissions[] = 'Vanilla.Categories.Manage';
          $Sender->RequiredAdminPermissions[] = 'Vanilla.Spam.Manage';
+      }
+   }
+   
+   public function Gdn_Statistics_Tick_Handler($Sender, $Args) {
+      $Path = GetValue('Path', $Args);
+      if (preg_match('`discussion\/(\d+)`i', $Path, $Matches)) {
+         $DiscussionID = $Matches[1];
+      } elseif(preg_match('`discussion\/comment\/(\d+)`i', $Path, $Matches)) {
+         $CommentID = $Matches[1];
+         $CommentModel = new CommentModel();
+         $Comment = $CommentModel->GetID($CommentID);
+         $DiscussionID = GetValue('DiscussionID', $Comment);
+      }
+      
+      if (isset($DiscussionID)) {
+         $DiscussionModel = new DiscussionModel();
+         $Discussion = $DiscussionModel->GetID($DiscussionID);
+         $DiscussionModel->AddView($DiscussionID, GetValue('CountViews', $Discussion));
       }
    }
    

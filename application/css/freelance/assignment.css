@@ -1,172 +1,595 @@
-td, th
-{
-  border: 1px solid; 
-  padding:5px;
-  font-size: 11px;
-}
-table th
-{
-  background: url("/application/images/menu-bg.png") repeat-x scroll left top transparent;  
-  color: #000000;
-  font-weight: bold;
-}
-table
-{
-  border-collapse:collapse; 
-}
-a#viewProfile
-{
-  display: block;
-  margin: 0;
-  padding: 4px;
+/*----------------------------------------
+ *
+ * Freelance Workroom pages
+ *
+ ----------------------------------------*/
+.container.workroom {
+  width: 968px;
+  min-height: 700px;
 }
 
-#payment_log_table .hidden-cell
-{
-  background: none;
-  border: 0px;
-}
-a.reject-offer {
-  background: url("/application/images/button-silver-bg.png") repeat-x scroll 0 0 #eee;
-  color: #0978BE !important;
-  border: #c9c9c9 1px solid;
-}
-a.reject-offer:hover {
-  color: #0978BE !important;
-  text-decoration: underline;
-}
-.excerpt, .date {
-  color: #808080;
-}
-.sender {
-  font-weight: bold;
-  color: #0987BE;
-}
-.filler {
-  display:none;
+.workroom .sidebar {
+  margin-top: 1px;
+  min-height: 400px;
 }
 
-#cover_letter {
-  height: 200px;
-  width: 300px;
+.workroom .divider {
+  border-right: 1px solid #5c5c5c;
+  margin: 4px 8px -4px 8px;
+  padding: 0;
+  height: 14px;
+  width: 10px;
+  content: ' ';
 }
 
-#content hr {
-  margin: 6px;
+.workroom input[type="password"], .workroom input[type="text"] {
+  margin-left: 0px;
 }
 
-#content #form-header
-{
-  font-weight: bold;  
-  background: #FECC34;
-  font-size: 20px;
-  border: 1px solid #FECC34;
-  border-top-left-radius: 6px;
-  border-top-right-radius: 6px;
-  -moz-border-radius-topleft: 6px;
-  -moz-border-radius-topright: 6px;
+#status-bar {
+  height: 65px;
 }
 
-#content #form
-{
-  border-bottom-left-radius: 6px;
-  border-bottom-right-radius: 6px;
-  -moz-border-radius-bottomleft: 6px;
-  -moz-border-radius-bottomright: 6px; 
-  background-color: #FEF99C;
-  border: 1px solid #FCDF3A;
-  color: #222222 !important;
+#status-bar li {
+  margin: 2px;
 }
 
-/** For the approval badge that appears beside all approved users' profile image */
+#status-bar .row {
+  line-height: 20px;
+}
 
-.approval_badge
-{
+#status-bar a,
+#status-bar a:visited {
+  text-decoration: none;
+  color: #06C;
+  cursor: pointer;
+}
+
+.workroom a:hover {
+  text-decoration: underline !important;
+}
+
+.workroom a.action:hover {
+  text-decoration: none !important;
+}
+
+img.badge {
   position: relative;
   z-index: 10;
-  left: -5px;
-  top: -10px;
+  left: 25px;
+  top: -25px;
 }
 
-#assignment.approval_badge
-{
-  left: 80px;
-}
-
-#view_applications .comment-profile-box
-{
-  max-height: 116px;
-}
-
-#discussion.comment-profile-box
-{
-  max-height: 140px;
-}
-
-.approval_badge_tooltip
-{
+/* Black header */
+.workroom .section-header {
+  background: #363535 url('/application/images/sidebar/sidebar-bg.png') repeat-x 50% 0;
+  padding: 0px;
+  border: 1px solid #2E2727;
+  width: 958px;
   float: left;
-  display: none;
-  z-index: 20;
-  left: 80px;
-  top: -75px;
-  white-space: nowrap;
-  position: relative;
-  overflow: visible;
-  background: #383230;
-  color: white;
-  font-size: 11pt;
-  padding: 3px 5px 3px 5px;
 }
 
-#assignment.approval_badge_tooltip
+/* Header */
+.workroom .section-header h4 {
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: bold;
+  margin: 10px;
+  line-height: 15px;
+  display: block;
+  float: left;
+  width: 750px;
+}
+
+/* Sub-caption */
+.workroom .section-header span {
+  color: #FFFFFF;
+  font-size: 12px;
+  float: right;
+  margin-top: 8px;
+  margin-right: 10px;
+}
+
+.workroom #tab-header a {
+  text-decoration: none;
+  height: 15px;
+  display: inline-block;
+  text-align: right;
+  padding-top: 6px;
+}
+
+.workroom hr {
+  margin-top: 8px;
+}
+
+.workroom .section-header div {
+  float: left;
+}
+
+.workroom #workroom-content {
+  min-height: 453px;
+  width: 768px;
+  border: 1px solid #dedede;
+  -moz-box-shadow: 3px 3px 3px #ccc;
+  -webkit-box-shadow: 3px 3px 3px #ccc;
+  box-shadow: 3px 3px 3px #ccc;
+}
+
+/*----------------------------------------
+ *
+ * Messages layout
+ *
+ ----------------------------------------*/
+
+.workroom .interview {
+  padding: 20px 40px 0px 40px;
+}
+
+.workroom .interview.tall {
+  height: 453px;
+}
+
+.workroom .interview.full {
+  height: 588px;
+}
+
+/*----------------------------------------
+ *
+ * Payment Summary layout
+ *
+ ----------------------------------------*/
+.workroom .bar-container
 {
-  left: 100px;
+  height: 18px;
+  padding: 0px 4px 1px 1px;
+
+  border: 1px solid #E5E6E6;
+  border-bottom: 1px solid #4B4B4B;
+
+  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+     -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+
+  -webkit-border-radius: 5px;
+     -moz-border-radius: 5px;
+          border-radius: 5px;
+
+  text-shadow: 1px 1px 2px white;
 }
-.excerpt, .date {
-  color: #808080;
+
+.workroom .bar-container .bar-segment
+{
+  display: block;
+  float: right;
+  margin-right: -3px;
+
+  border: 1px solid #ffffff;
+  border-width: 0px 1px 0px 0px;
+
+  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+     -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
 }
-.sender {
+
+.workroom .bar-summary-container
+{
+  display: block;
+  float: left;
+  font-size: 75%;
+  margin-right: 10px;
+  padding-top: 2px;
+}
+
+.workroom .bar-segment-container
+{
+  display: inline-block;
+  padding: 1px;
+  margin-right: 1px;
+  margin-bottom: -1px;
+
+  border: 1px solid #E5E6E6;
+  border-bottom: 1px solid #4B4B4B;
+
+  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+     -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+
+  -webkit-border-radius: 3px;
+     -moz-border-radius: 3px;
+          border-radius: 3px;
+
+  text-shadow: 1px 1px 2px white;
+}
+
+.workroom .bar-segment-container .bar-segment
+{
+  width: 8px;
+  height: 8px;
+
+  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+     -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+
+  -webkit-border-radius: 2px;
+     -moz-border-radius: 2px;
+          border-radius: 2px;
+}
+
+/* flat colors for bar-segments for now, until someone puts the gradients in */
+
+.workroom .bar-segment.todate
+{
+  background-color: #46a612;
+  background-image: linear-gradient(bottom, rgb(70,166,18) 0%, rgb(94,188,43) 100%);
+  background-image: -o-linear-gradient(bottom, rgb(70,166,18) 0%, rgb(94,188,43) 100%);
+  background-image: -moz-linear-gradient(bottom, rgb(70,166,18) 0%, rgb(94,188,43) 100%);
+  background-image: -webkit-linear-gradient(bottom, rgb(70,166,18) 0%, rgb(94,188,43) 100%);
+  background-image: -ms-linear-gradient(bottom, rgb(70,166,18) 0%, rgb(94,188,43) 100%);
+}
+
+.workroom .bar-segment.escrow
+{
+  background-color: #0978be;
+  background-image: linear-gradient(bottom, rgb(9,121,190) 0%, rgb(0,175,239) 100%);
+  background-image: -o-linear-gradient(bottom, rgb(9,121,190) 0%, rgb(0,175,239) 100%);
+  background-image: -moz-linear-gradient(bottom, rgb(9,121,190) 0%, rgb(0,175,239) 100%);
+  background-image: -webkit-linear-gradient(bottom, rgb(9,121,190) 0%, rgb(0,175,239) 100%);
+  background-image: -ms-linear-gradient(bottom, rgb(9,121,190) 0%, rgb(0,175,239) 100%);
+}
+
+.workroom .bar-segment.pending
+{
+  background-color: #fdbc04;
+  background-image: linear-gradient(bottom, rgb(253,187,4) 0%, rgb(255,221,0) 100%);
+  background-image: -o-linear-gradient(bottom, rgb(253,187,4) 0%, rgb(255,221,0) 100%);
+  background-image: -moz-linear-gradient(bottom, rgb(253,187,4) 0%, rgb(255,221,0) 100%);
+  background-image: -webkit-linear-gradient(bottom, rgb(253,187,4) 0%, rgb(255,221,0) 100%);
+  background-image: -ms-linear-gradient(bottom, rgb(253,187,4) 0%, rgb(255,221,0) 100%);
+}
+
+.workroom .bar-segment.eproposed
+{
+  background-color: #225577;
+  background-image: linear-gradient(bottom, rgb(37,124,156) 100%, rgb(34,85,119) 0%);
+  background-image: -o-linear-gradient(bottom, rgb(37,124,156) 100%, rgb(34,85,119) 0%);
+  background-image: -moz-linear-gradient(bottom, rgb(37,124,156) 100%, rgb(34,85,119) 0%);
+  background-image: -webkit-linear-gradient(bottom, rgb(37,124,156) 100%, rgb(34,85,119) 0%);
+  background-image: -ms-linear-gradient(bottom, rgb(37,124,156) 100%, rgb(34,85,119) 0%);
+}
+
+.workroom .bar-segment.nproposed
+{
+  background-color: #3a3130;
+  background-image: linear-gradient(bottom, rgb(58,49,48) 0%, rgb(73,73,73) 100%);
+  background-image: -o-linear-gradient(bottom, rgb(58,49,48) 0%, rgb(73,73,73) 100%);
+  background-image: -moz-linear-gradient(bottom, rgb(58,49,48) 0%, rgb(73,73,73) 100%);
+  background-image: -webkit-linear-gradient(bottom, rgb(58,49,48) 0%, rgb(73,73,73) 100%);
+  background-image: -ms-linear-gradient(bottom, rgb(58,49,48) 0%, rgb(73,73,73) 100%);
+}
+
+.workroom .bar-segment.remaining
+{
+  background-color: #dee0e0;
+  background-image: linear-gradient(bottom, rgb(222,224,224) 0%, rgb(251,251,251) 100%);
+  background-image: -o-linear-gradient(bottom, rgb(222,224,224) 0%, rgb(251,251,251) 100%);
+  background-image: -moz-linear-gradient(bottom, rgb(222,224,224) 0%, rgb(251,251,251) 100%);
+  background-image: -webkit-linear-gradient(bottom, rgb(222,224,224) 0%, rgb(251,251,251) 100%);
+  background-image: -ms-linear-gradient(bottom, rgb(222,224,224) 0%, rgb(251,251,251) 100%);
+}
+
+.workroom .bar-label-container
+{
+  padding-top: 4px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.workroom .bar-label-container .summary-value
+{
   font-weight: bold;
 }
-.filler {
-  display:none;
+
+.workroom .summary.container.internal
+{
+  padding-left: 15px;
+  border-left: 1px solid #E6E7E7;
 }
 
-img.flag
-{
-  height:10px !important;
+.workroom .summary-title, .qtip .summary-title {
+  font-weight: bold;
+  text-align: right;
 }
 
-#original-posting
+.workroom .summary.title, .qtip .summary.title {
+  display: inline-block;
+  float: left;
+  font-weight: bold;
+}
+
+.workroom .summary.funds, .qtip .summary.funds {
+  text-align: right;
+}
+
+.workroom .summary.hr, .qtip .summary.hr {
+  margin-top: 2px;
+  margin-bottom: -12px;
+}
+
+.workroom .escrow-amount-container
 {
+  display: inline-block;
+  float: left;
+  padding: 0.2em 1.5em 0 0;
+}
+
+.workroom .escrow-amount-container .escrow-amount
+{
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.workroom .escrow-amount-container .withdraw-escrow-container
+{
+  margin-top: -4px;
+}
+
+.workroom .escrow-button-container
+{
+  display: inline-block;
+  float: right;
+  margin-bottom: 8px;
+  margin-left: 8px;
+}
+
+.workroom .summary-footer {
+  clear: left;
+  height: 1px;
+}
+
+/*----------------------------------------
+ *
+ * Payments history layout
+ *
+ ----------------------------------------*/
+.workroom .description-action {
+  font-weight: bold;
+}
+
+.workroom .description-note {
+  font-style: italic;
+
+  max-height: 38px; /* firefox doesn't show scrollbars for < 38px */
+  overflow-y: auto;
+}
+
+.workroom #new-card label,
+.workroom #new-card .label,
+.workroom #paypal-section label {
+  float: left;
+  display: block;
+  width: 150px;
+  text-align: right;
+}
+
+.workroom label {
+  margin-top: 5px;
+  margin-right: 10px;
+}
+
+.workroom .label {
+  margin-right: 16px;
+}
+
+.workroom textarea {
+  float: left;
+  height: 80px;
   margin-top: 5px;
 }
 
-#note a.action, #facts a.action, #actions a.action
-{
-  display: block;
-  margin: 0;
-  padding: 4px;
+.workroom select#countryCode,
+.workroom select[name='paypal-country']{
+  width: 210px;
 }
 
-.hired-notice
-{
-  border: 1px solid #609ED0;
-  background-color: #B0E0FF;
-  color: #222222 !important;
-  min-height: 30px;
-  width: 918px !important;
-  padding: 10px 0 0 30px;
+.workroom #new-card .hint {
+  width: 77px;
+  margin-left: 0px;
+  margin-right: 0px;
 }
-#feedback-notice
-{
-  width: 916px !important;
+
+.workroom #payment-form input[type="radio"] {
+  margin-left: 0px;
 }
-textarea {
-  height: 100px; 
+
+.workroom #payment-form .agree, .workroom #escrow-form .agree {
+  margin-top: 10px;
+  margin-left: 170px;
 }
-#content hr
+
+.notification-message-container {
+  margin-top: 0px;
+}
+
+
+/*----------------------------------------
+ *
+ * Contract terms layout
+ *
+ ----------------------------------------*/
+#feedback-box .header-lg,
+#feedback-box .header-xlg {
+  margin-bottom: 6px;
+}
+
+#contract-terms .header-normal {
+  line-height: 21px;
+}
+
+#contract-terms .header-lg a,
+#contract-terms .header-lg a:visited {
+  text-decoration: none;
+  color: #0978BE;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#contract-terms .tax {
+  font-size: 13px;
+  font-weight: normal;
+}
+
+/*----------------------------------------
+ *
+ * Tables
+ *
+ ----------------------------------------*/
+.workroom table {
+  width: 710px;
+}
+
+.workroom tbody {
+  display: block;
+  height: 320px;
+  width: 710px;
+  overflow-y: scroll;
+}
+
+.workroom thead tr,
+.workroom tfoot tr {
+  display: block;
+}
+
+.workroom thead th {
+  background-color: #CEF;
+  border-bottom: 1px solid #aaa;
+  font-size: 12px;
+  font-weight: normal;
+  font-style: normal;
+}
+
+.workroom tbody td {
+  background-color: #FFF;
+  vertical-align: top;
+  overflow: hidden;
+}
+
+.workroom tbody td strong {
+  font-size: 11px;
+  font-weight: bold;
+  font-style: normal;
+  display: block;
+}
+
+.workroom tbody td em {
+  font-size: 11px;
+  font-weight: normal;
+  font-style: italic;
+}
+
+.workroom .t-date {
+  width: 75px;
+  max-width: 75px;
+}
+
+.workroom .t-date.date {
+  font-size: 11px;
+}
+
+.workroom .t-description {
+  width: 215px;
+  max-width: 215px;
+}
+
+.workroom .t-action
 {
-  margin:0;
+  width: 165px;
+  max-width: 165px;
+}
+
+.workroom .t-description-long {
+  width: 400px;
+}
+
+.workroom .t-money {
+  width: 70px;
+  max-width: 70px;
+}
+
+.workroom .t-user {
+  width: 200px;
+}
+
+.workroom .t-file {
+  width: 305px;
+}
+
+.workroom .t-expand {
+  width: 10px;
+  max-width: 10px;
+}
+
+.workroom .t-expand img {
+  width: 10px;
+}
+
+.workroom .t-filler {
+  width: 10px;
+}
+
+/* sub-description */
+.detail-hr
+{
+  margin: 4px 0px 4px 0px;
+
+  height: 1px;
+  border: 1px solid #dddddd;
+  border-width: 1px 0px 0px 0px;
+}
+
+.detail-description {
+}
+
+.detail-amount {
+  float: right;
+}
+
+/*----------------------------------------
+ *
+ * escrow pages layout
+ *
+ ----------------------------------------*/
+.workroom span.required {
+  color: red;
+}
+
+.workroom span.required-spacer, .workroom span.required-spacer-dollar-sign {
+  color: red;
+  display: inline-block;
+  float: left;
+  width: 23px;
+}
+
+.workroom span.required-spacer-dollar-sign {
+  width: 10px;
+}
+
+.workroom .unpaid-warning span {
+  background-color: #ffff00;
+}
+
+.workroom .unpaid-warning-amount {
+  font-weight: bold
+}
+
+.workroom #fee-tax-detail {
+  text-decoration: none;
+}
+
+.workroom .payment-memo {
+  width: 170px;
+  height: 48px;
 }

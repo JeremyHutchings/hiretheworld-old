@@ -90,239 +90,6 @@ a:hover {
 
 /*----------------------------------------
  *
- * Top Header Navigation Bar Styles
- *
- ----------------------------------------*/
-#header {
-  width: 100%;
-  height: 47px;
-  background: #000 url("/application/images/nav-bg.png") repeat-x 50% 100%;
-}
-#header-nav {
-  height: 61px;
-}
-#logo {
-  float: left;
-  margin: 4px 0 0 0;
-  padding: 0;
-}
-
-/* General Header list item styles */
-#nav, #navRight {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-#nav li,
-#navRight li {
-  float: left;
-  margin: 0;
-  padding: 0 0 11px 0;
-}
-#navRight li {
-  float: right;
-}
-
-li.navIcon {
-  /* Gives us absolute within relative for the little red icons */
-  position: relative;
-}
-
-/* Top level header menu items */
-a.aTop {
-  color: #eee;
-  text-decoration: none;
-  margin: 0;
-  padding: 16px 15px 7px 15px;
-  display: block;
-  font: 12px Arial, Helvetica, sans-serif;
-  height: 24px;
-}
-a.aTop:hover {
-  color: #000;
-  background-color: #fff;
-}
-
-/* The arrow on the bottom of the -active menu item */
-.emptyNav-active a.aTop,
-.nav-active a.aTop {
-  background: url("/application/images/nav-point.png") no-repeat bottom;
-  padding-bottom: 15px;
-}
-/* The hover state for items which have the arrow on the bottom */
-.nav-active a.aTop:hover,
-ul.dropdown li.hover a.aTop {
-  background: #fff;
-  color: #000;
-}
-
-/* Little red message counter */
-.messageCount {
-  position: absolute;
-  top: 5px;
-  right: 10px;
-  text-align: center;
-  padding: 0 1px 4px 1px;
-  min-width: 12px;
-  height: 13px;
-  font-size: 12px;
-  font-weight: bold;
-  background-color: #ec0000;
-  color: #ffffff;
-  visibility: hidden;
-  z-index: 10;
-  
-  -webkit-border-radius: 2px;
-  -moz-border-radius: 2px;
-  border-radius: 2px;
-
-  -webkit-box-shadow: 1px 1px 1px 0px #333;
-  -moz-box-shadow: 1px 1px 1px 0px #333;
-  box-shadow: 1px 1px 1px 0px #333;
-}
-/* Dim icons which have no new notifications */
-.nothingNew img.normal {
-  opacity: 0.5;
-}
-
-/*----------------------------------------
- *
- * Unread messages quick view dropdown
- *
- ----------------------------------------*/
-#messagesDropdown,
-#notificationsDropdown {
-  position: absolute;
-  top: 47px;
-  width: 250px;
-  margin: 0;
-  z-index: 5;
-  right: -1px;
-}
-.mdd {
-  background-color: #fff;
-  padding: 4px;
-  border-left: 1px solid black;
-  border-right: 1px solid black;
-  border-bottom: 1px solid black;
-  font-size: 12px;
-}
-.mdd-top {
-  border-bottom: 1px solid black;
-  color: #111;
-  display: block;
-  font-weight: bold;
-}
-a.mdd-top:link, a.mdd-top:visited {
-  color: #111;
-  text-decoration: none;
-}
-a.mdd-top:hover {
-  color: #21a8cf;
-  text-decoration: none;
-}
-.mdd-message-avatar {
-  float: left;
-  margin: 2px;
-  width: 74px;
-}
-.mdd-message-avatar img {
-  width: 50px;
-  height: 50px;
-}
-.mdd-message td.mdd-message-body{
-  border-top: 1px solid #888;;
-  padding: 5px 4px 5px 4px;
-  background: white;
-}
-.mdd-message-body a {
-  text-decoration: none;
-}
-.mdd-message {
-  height: 59px;
-}
-.mdd-message-sender {
-  color: #21a8cf;
-  text-align: left;
-  font-weight: bold;
-  float: left;
-}
-.mdd-message-date {
-  color: #888888;
-  text-align: right;
-  float: right;
-  font-size: 11px;
-}
-.mdd-message-text{
-  color: #666666;
-  font-size: 11px;
-  line-height: 12px;
-  overflow: hidden;
-  height: 36px;
-}
-
-.mdd table {
-  margin: 0;
-}
-
-
-/*----------------------------------------
- *
- * Search box in the top nav dropdown
- *
- ----------------------------------------*/
-#searchRow {
-  height: 25px;
-}
-#searchLeft {
-  float: left;
-  height: 19px;
-  padding: 3px 0 0 3px;
-}
-#searchBg {
-  float: left;
-  background-color: #fff;
-  border-top: 1px solid #474747;
-  border-bottom: 1px solid #474747;
-  height: 17px;
-  margin-top: 3px;
-  padding: 0 0 0 2px;
-  width: 180px;
-}
-#searchForm {
-  background: none;
-  border: none;
-  padding: 0;
-  height: 11px;
-/*
-  width: 110px;
-*/
-  font: 11px Arial, Helvetica, sans-serif;
-}
-#searchText {
-  border: none;
-  color: #000000;
-  font: 11px Arial, Helvetica, sans-serif;
-  height: 16px;
-  margin: 0px;
-  padding: 0px;
-  width: 95%;
-}
-#searchRow a,
-#searchRow a:hover {
-  background: none;
-  display: block;
-  float: left;
-  height: 17px;
-  margin-top: 3px;
-  margin-left: -5px;
-  padding: 0px 0px 0px 0px;
-  width: 24px;
-}
-
-
-/*----------------------------------------
- *
  * Forms Styles
  *
  ----------------------------------------*/
@@ -336,22 +103,41 @@ a.mdd-top:hover {
   color: #787878;
   font-size: 11px;
 }
+.disabled-option {
+  color: #787878;
+}
 .inactive-option {
   color: #aaaaaa;
-}
-.header-lg {
-  font-size: 14px;
-  font-weight: bold;
-  color: #444444;
 }
 .header-xlg {
   font-size: 18px;
   font-weight: bold;
   color: #383838;
 }
+.header-xxlg {
+  font-size: 22px;
+  font-weight: bold;
+  color: #383838;
+}
+.header-lg {
+  font-size: 14px;
+  font-weight: bold;
+  color: #444444;
+}
+.header-normal {
+  font-size: 13px;
+  font-weight: normal;
+  color: #444444;
+}
 .header-sm {
   font-size: 12px;
   color: #484848;
+  text-decoration: none;
+}
+.header-xsm {
+  font-size: 11px;
+  color: #222;
+  font-weight: bold;
   text-decoration: none;
 }
 .long-field input {
@@ -476,7 +262,6 @@ a.mdd-top:hover {
   font: 11px Arial, Helvetica, sans-serif;
 }
 
-
 /*----------------------------------------
  *
  * Footer Styles
@@ -568,73 +353,11 @@ h2#error-header {
   font-weight: bold;
 }
 
-
-/*----------------------------------------
- *
- * Subnavigation Tabs
- *
- ----------------------------------------*/
-div#sub-tabs {
-  margin: 0;
-  padding: 0;
-  padding-top: 8px;
-  position: relative;
-}
-#sub-tabs ul {
-  display: block;
-  list-style-type: none;
-  margin: 0px;
-  padding: 0px;
-}
-#sub-tabs li {
-  display: block;
-  float: left;
-  font-size: 12px;
-  font-weight: bold;
-  margin: 0 3px 0 0;
-}
-#sub-tabs li a {
-  background: #000 url("/application/images/tab-bg.png") repeat-x;
-  color: #fff;
-  display: block;
-  font-weight: bold;
-  height: 20px;
-  padding: 8px 25px 7px 25px;
-  position: relative;
-  text-decoration: none;
-  text-transform: lowercase;
-  top: 10px;
-}
-
-#sub-tabs li a.current,
-#sub-tabs ul li a:hover {
-  background: url("/application/images/tab-hover.png") repeat-x;
-  color: #000;
-}
-
-#sub-tabs li.current a {
-  background: #fff url("/application/images/tab-hover.png") repeat-x;
-  color: #000;
-  display: block;
-  font: bold 16px Arial, Helvetica, sans-serif;
-  line-height: 14px;
-  height: 20px;
-  padding: 10px 25px 15px 25px;
-  top: 0;
-}
-
-#sub-tabs.icons li a {
-  padding: 5px 10px 4px 35px;
-}
-#sub-tabs.icons li.current a {
-  padding: 10px 10px 9px 35px;
-}
-
-
-
-
 #header-yellow {
-  background: #FCBD00 url("/application/images/header-yellow.jpg") repeat-x;
+  /* Dunc: 2012-02-21 18:11 */
+  /* Header-yellow still needs to go away, but I'm making it invisible it for now */
+  /*background: #FCBD00 url("/application/images/header-yellow.jpg") repeat-x;*/
+  background: none;
   width: 100%;
   padding: 10px 0 0 0;
   margin: 0;
@@ -676,129 +399,6 @@ div#sub-tabs {
 .toggleBtn a:hover {
   background: url("/application/images/tab-hover.png") repeat-x;
   color: #000;
-}
-
-/* system messages */
-#system-messages {
-  background: #0E0E0E;
-  color: #FFF;
-  width: 100%;
-  border-bottom: 1px solid #434343;
-}
-
-#system-messages .system-message-container {
-  margin: 0 auto;
-  float: none;
-  border-bottom: 1px solid #434343;
-}
-
-#system-messages .system-message-container:last-child {
-  border-bottom: none;
-}
-
-.system-message-container.system-sticky {
-  background: url("/application/images/system-sticky.png") no-repeat right;
-}
-
-.system-message-content {
-  font-size: 18px;
-  line-height: 27px;
-  padding-top: 12px;
-  padding-bottom: 12px;
-}
-
-.system-message-content a {
-  color: #0892C6;
-}
-
-.system-message-content a:hover, .system-message-content a:visited {
-  color: #3BAEE3;
-  text-decoration: underline;
-}
-
-a.system-notsticky-x {
-  background: url("/application/images/system-notsticky.png") no-repeat center;
-  margin-top: 12px;
-  margin-right: 6px; /* this offset is eyeballed based on michelle's drawings */
-  height: 20px;
-  width: 20px;
-  float: right;
-}
-
-a.system-notsticky-x span {
-  display: none;
-}
-
-/* notification messages */
-.notification-message-container {
-  background-repeat: no-repeat;
-  background-position: 12px 13px;
-  margin-top: 20px;
-  margin-bottom: 20px;
-  padding: 1.5em;
-}
-
-.notification-message-content {
-  font-size: 14px;
-  margin-left: 40px;
-  margin-right: 20px;
-}
-
-.notification-message-x {
-  float: right;
-  font-family: sans-serif;
-  font-weight: bolder;
-  padding: 1px 5px 1px 5px;
-  text-decoration: none;
-}
-
-.notification-message-x:hover {
-  background-color: #FFFFFF;
-  border: inherit;
-  padding: 0px 4px 0px 4px;
-}
-
-.notification-class-general {
-  border: 1px solid #63AADE;
-  background-color: #B0E0FF;
-}
-
-.notification-class-general .notification-message-x {
-  color: #63AADE;
-}
-
-.notification-class-general .notification-message-content {
-  margin-left: 0px;
-}
-
-.notification-class-success {
-  border: 1px solid #40B740;
-  background-color: #DBFFB5;
-  background-image: url("/application/images/icon/noti_success.png");
-}
-
-.notification-class-success .notification-message-x {
-  color: #40B740;
-}
-
-.notification-class-warn {
-  border: 1px solid #FF9D2B;
-  background-color: #FEFF88;
-  background-image: url("/application/images/icon/noti_warn.png");
-}
-
-.notification-class-warn .notification-message-x {
-  color: #FF9D2B;
-}
-
-.notification-class-error {
-  border: 1px solid #FF313C;
-  background-color: #FFC4AC;
-  background-image: url("/application/images/icon/noti_error.png");
-}
-
-.notification-class-error .notification-message-x {
-  color: #FF313C;
 }
 
 /* GENERAL STYLES */
@@ -861,15 +461,6 @@ label span.char-count.error {
   color: #8A1F11;
 }
 
-
-a.notification {
-  text-decoration: none;
-  color: #3c3c3c;
-}
-a.notification:hover {
-  text-decoration: underline;
-}
-
 table.plain tbody tr td {
   background: none;
 }
@@ -925,35 +516,12 @@ a.extra-large {
   width: 300px;
   box-shadow: inset #bbb 0px 0px 5px;
   -moz-box-shadow: inset #bbb 0px 0px 5px;
-  -webkit-box-shadow: inset #bbb 0px 0px 5px; 
+  -webkit-box-shadow: inset #bbb 0px 0px 5px;
   margin-bottom: 10px;
 }
 
-#fallr form#complete-contact-form input {
-  width: 288px;
-}
-
-#fallr form#complete-contact-form p {
-  text-align: center;
-  width: 310px;
-}
-
-#fallr form#complete-contact-form input[name = "country_code"] {
-  width: 60px;
-}
-
-#fallr form#complete-contact-form input[name = "area_code"] {
-  width: 66px;
-}
-
-#fallr form#complete-contact-form input[name = "number"] {
-  width: 130px;
-}
-
-#fallr form#complete-contact-form .error {
-  width: 300px;
-  background: #fbe3e4;
-  color: #8a1f11;
-  border-color: #fbc2c4;
+.required-star {
+  color: red;
   display: inline-block;
+  padding-left:5px;
 }

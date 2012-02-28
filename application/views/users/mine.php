@@ -42,7 +42,7 @@
                   <td class="span-9">
                     <? if( $project->status('Open') ): ?>
                       <? if( $project->published() ): ?>
-                        <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ) ?>"><?= $project->_html->name ?></a>
+                        <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/'.$project->id ) ?>"><?= $project->_html->name ?></a>
                       <? elseif( $dt_user->owns($project) ): ?>
                         <a href="<?= site_url( contest_uri( $project ) . 'projects/preview/'.$project->id ) ?>"><?= $project->_html->name ?></a>
                       <? endif ?>
@@ -56,16 +56,16 @@
                       <? if( $dt_user->owns($project) or $dt_user->wins($project) ): ?>
                         <a href="<?= site_url( contest_uri( $project ) . 'projects/wrap-up/'.$project->id ) ?>"><?= $project->_html->name ?></a>
                       <? else : ?>
-                        <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ) ?>"><?= $project->_html->name ?></a>
+                        <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/'.$project->id ) ?>"><?= $project->_html->name ?></a>
                       <? endif ?>
                     <? elseif( $project->status('Wrap Up') ): ?>
                       <? if( $dt_user->owns($project) ): ?>
                         <a href="<?= site_url( contest_uri( $project ) . 'entries/rate/'.$project->id ) ?>"><?= $project->_html->name ?></a>
                       <? else : ?>
-                        <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ) ?>"><?= $project->_html->name ?></a>
+                        <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/'.$project->id ) ?>"><?= $project->_html->name ?></a>
                       <? endif ?>
                     <? else: ?>
-                      <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ) ?>"><?= $project->_html->name ?></a>
+                      <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/'.$project->id ) ?>"><?= $project->_html->name ?></a>
                     <? endif ?>
                   </td>
                   <?
@@ -113,7 +113,7 @@
                   <td class="span-3"><? if(!$project->published()): echo('-'); else: echo(format($project->start_date,'M j, Y')); endif ?></td>
                   <td class="span-3"><? if(!$project->published()): echo('-'); else: echo($remaining_time); endif ?></td>
                   <td class="span-2">$<?= number_format($project->combinedPrizeAmounts(),2) ?></td>
-                  <td class="span-2"><?= $project->numberOfEntries() ?></td>
+                  <td class="span-2"><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></td>
                   <td class="span-3"><? if(!$project->published()): echo('draft'); else: echo($project->status()); endif ?></td>
                   <td class="span-1">
                     <? if(!$project->published()): ?>

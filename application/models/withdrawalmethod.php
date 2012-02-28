@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the withdrawalmethod model
  *
@@ -29,6 +29,18 @@ class WithdrawalMethod extends BaseModel
   var $credential2;
   /** @var string */
   var $credential3;
+  /** @var integer */
+  var $ip_addr;
+  /** @var double */
+  var $ip_lat;
+  /** @var double */
+  var $ip_long;
+  /** @var float */
+  var $confidence;
+  /** @var double */
+  var $geo_lat;
+  /** @var double */
+  var $geo_long;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -55,6 +67,11 @@ class WithdrawalMethod extends BaseModel
         array('field' => 'credential2', 'label' => 'Registered Country:', 'field_type'=>'dropdown', 'options'=>'countries')
       )
     )
+  );
+
+  static $_LOG_TYPES = array(
+      'new_withdrawal_method'         => 110, //User has added a new withdrawal method. User id and method name in message text
+      'withdrawal_method_deleted'     => 112, //User has removed a withdrawal method. User id and method name in message text
   );
 
   /** withdrawal_methods constructor */
@@ -91,7 +108,7 @@ class WithdrawalMethod extends BaseModel
     else
     {
       $format = & self::$_TYPES[$this->type]['credentials'];
-      $ret = ''; 
+      $ret = '';
       $br = '';
       foreach ($format as $cur)
       {
@@ -108,6 +125,8 @@ class WithdrawalMethod extends BaseModel
         $ret .= $br.$cred;
         $br = ', ';
       }
+      if( empty( $ret ) )
+        $ret = self::$_TYPES[$this->type]['name'];
       return $ret;
     }
   }
@@ -137,8 +156,8 @@ class WithdrawalMethod extends BaseModel
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -216,7 +235,7 @@ class WithdrawalMethod extends BaseModel
         $this->session->set_validationmsg('Payoneer card identifier can only be 4 digits of greater or equal to zero');
         $valid = false;
       }
-    } 
+    }
     if( !$this->_ov->max_length( $this->credential3, 250) )
     {
       $this->session->set_validationmsg('Credentials cannot exceed max length of 250');
@@ -231,8 +250,8 @@ class WithdrawalMethod extends BaseModel
       {
         $this->session->set_validationmsg('Invalid country');
         $valid = false;
-      } 
+      }
     }
     return $valid;
-	}
+  }
 }

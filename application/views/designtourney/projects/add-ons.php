@@ -30,7 +30,7 @@
                       <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>$feature['code'], 'value'=>$feature['id'], 'checked'=>false )) ?>
                     </div>
                     <div class="span-11 last">
-                      <?= form_label($feature['name'].' ( '.money($feature['price'],true).' )', $feature['code']) ?>: <?= $feature['description'] ?>
+                      <?= form_label($feature['name'].' ( '.money($feature['price'],true).' )', $feature['code']) ?> <a href="#" class="zenhelp" title= "<?= $feature['description'] ?>" ></a>
                     </div>
                   </div>
                 <? endif ?>
@@ -41,7 +41,7 @@
                     <?= form_checkbox(array('name'=>'extend','id'=>'extend','value'=>1,'checked'=>false)) ?>
                   </div>
                   <div class="span-11 last">
-                    <?= form_label('Extend your contest'.' ( '.money(project::$_EXTENSION_FEE,true).' )','extend') ?> : Extend your contest for <?= project::$_EXTENSION_LENGTH ?> days if you need more time to pick a winner or you want to see more entries come in.
+                    <?= form_label('Extend your contest'.' ( '.money(project::$_EXTENSION_FEE,true).' )','extend') ?><a href="#" class="zenhelp" title= "Extend your contest for <?= project::$_EXTENSION_LENGTH ?> days if you need more time to pick a winner or you want to see more entries come in."></a>
                   </div>
                 </div>
               <? endif ?>
@@ -49,10 +49,18 @@
           </div>
           <div class="span-11 prepend-1 last">
             <div class="span-11 last">
-              <h3>Add prizes</h3>
+              <h3>Add prizes<a href="#" class="zenhelp" title="Larger prizes will attract a higher quality and quantity of designers. You can increase the 1st place prize or award additional prizes of any size to encourage participation."></a></h3>
             </div>
+
             <div class="span-11 append-bottom last">
-              Add or increase your prizes to get higher quality and quantity of entries.
+              <?
+                $budgetType = $project->budgetType();
+                $projectType = $project->projectType();
+                $min_prize = round( $budgetType['prize_multiplier'] * $project->minimumPrize() );
+              ?>
+              <?= form_hidden('min_prize_amount', $min_prize); ?>
+              <strong>Ownership:</strong> For your <?= $budgetType['name'].' '.( $projectType->name == 'Web Page' ? $number_of_pages.' page ' : '' ).$projectType->name ?> Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than <?= money( $min_prize, true ) ?>.
+
             </div>
             <? foreach( $project->prizes() as $prize ): ?>
               <div class="span-11 append-bottom last prize">
@@ -60,7 +68,7 @@
                   <?= form_label('Prize '.$prize->prize_rank) ?>
                 </div>
                 <div class="span-4 last">
-                  <?= form_input('prize['.$prize->prize_rank.']',$prize->amount,'class="required span-3 number" min="'.$prize->amount.'"') ?>
+                  <?= form_input('prize['.$prize->prize_rank.']',$prize->amount,'class="required span-3 number" id="prize_' . $prize->prize_rank . '" min="'.$prize->amount.'"') ?>
                 </div>
                 <div class="span-5 last hidden">
                   <a href="#" class="remove-prize">remove</a>

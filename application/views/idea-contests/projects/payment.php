@@ -115,8 +115,8 @@
               <?= form_hidden('orderNumber','Design-Contest-'.time()) ?>
               <?= form_hidden('amount',$project->amount()) ?>
             </form>
-            
-            <a href="#" class="action" id="publish-contest">Publish Contest</a>   
+
+            <a href="#" class="action" id="publish-contest">Publish Contest</a>
         <? endif ?>
       <? else: ?>
         <div class="span-24 prepend-top">
@@ -238,7 +238,7 @@
                 <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is( paymentMethod:: $_STATUSES['active']),'class'=>'required')) ?>
               </div>
               <div class="span-22 last">
-                <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->_html->identifier, 'payment_method_id'.$count) ?>
+                <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
               </div>
             </div>
           <? $count++ ?>
@@ -290,7 +290,7 @@
                 <?= form_label('Country','countryCode') ?>
               </div>
               <div class="span-20 last">
-                <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->_html->code) ?>
+                <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->code) ?>
               </div>
             </div>
             <div class="span-24 prepend-top">

@@ -54,9 +54,9 @@ class Admin extends CI_Controller {
         $start_date = strtotime('-30 days', now());
       else
         $start_date = strtotime($start_date);
-       
+
       $start_date = date('Y-m-d', $start_date);
-      
+
       if( is_null($end_date) )
         $end_date = date('Y-m-d');
       else
@@ -110,7 +110,7 @@ class Admin extends CI_Controller {
   /**
    * prepareSortOrder
    *
-   * fetches sort order settings from the filters 
+   * fetches sort order settings from the filters
    *
    * @param {array} &$filter : an original filter array
    * @param {array} &$data : a data array optionally containing default sort parameters
@@ -129,7 +129,7 @@ class Admin extends CI_Controller {
       if( !empty($filter['sort_order']) ) $data['sort_order'] = $filter['sort_order'];
       unset( $filter['sort_order'] );
     }
-    
+
     return array($data['sort_by'] => $data['sort_order']);
   } // prepareSortOrder
 
@@ -203,7 +203,7 @@ class Admin extends CI_Controller {
       self::preparePagination($data);
 
       // @todo: filter text
-      $filterText = ''; 
+      $filterText = '';
 
       $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
       $data['categories'] = prepare_for_dropdown($this->category->all(1), 'name', 'id');
@@ -212,8 +212,8 @@ class Admin extends CI_Controller {
       $listUsed = $this->promoCode->getUsed();
       $listAll = $this->promoCode->all();
 
-      foreach( $listAll as $cur ) 
-        if( isset($listUsed[$cur->id]) ) 
+      foreach( $listAll as $cur )
+        if( isset($listUsed[$cur->id]) )
           $promoCodes[] = (object) array('id' => $cur->id, 'name' => $cur->code);
 
       $data['promo_codes'] = prepare_for_dropdown($promoCodes, 'name', 'id');
@@ -223,8 +223,13 @@ class Admin extends CI_Controller {
       $data['userObject'] = $this->user;
       $data['assets'] = get_assets('admin/users-list');
       $data['page'] = 'listUsers';
-      
+
       $data['users'] = $this->user->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
+
+      foreach( $data['users'] as $key => $value )
+      {
+        $data['notifications'][$key] = $this->db->query("select sum(if(wants_email = 1, 1, 0)) subscribed, count(*) total from users_settings where user_id=".$value->id)->row(0);
+      }
 
       if( $method === 'export' )
       {
@@ -270,7 +275,7 @@ class Admin extends CI_Controller {
       $data['filter'] = $filter;
 
       // If there is a user name in filters, search for the users first
-      if( isset($filter['user_name']) )
+      if( is_array($filter['user_name']) and !empty($filter['user_name']['like']) )
       {
         $usersFilter = array( 'user_name' => $filter['user_name'] );
         unset($filter['user_name']);
@@ -279,7 +284,7 @@ class Admin extends CI_Controller {
         $filter['user_id'] = array();
         foreach( $users as $user ) $filter['user_id'][] = $user->id;
       }
-      
+
       // For status filters we need only keys
       if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
 
@@ -303,7 +308,7 @@ class Admin extends CI_Controller {
       $data['recordObject'] = $this->paymentmethod;
       $data['assets'] = get_assets('admin/users-list');
       $data['page'] = 'listPaymentMethods';
-      
+
       $data['records'] = $this->paymentmethod->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
 
       if( $method === 'export' )
@@ -343,13 +348,13 @@ class Admin extends CI_Controller {
         $filter = $this->input->get();
       else
         $filter = $this->input->post();
-      
+
       // Save filters to the view data variable before we make any changes
       $data['filter'] = $filter;
       if ( isset($filter['campaign_id']) and empty($filter['campaign_id']) ) unset($filter['campaign_id']);
-      
+
       // Parse 'deleted and/or live' filter
-      $deleted = ''; 
+      $deleted = '';
       if( isset($filter['deleted']) and !isset($filter['live']) ) $deleted = 1;
       elseif( !isset($filter['deleted']) and isset($filter['live']) ) $deleted = 0;
 
@@ -357,7 +362,7 @@ class Admin extends CI_Controller {
       unset($filter['live']);
 
       if( is_numeric($deleted) ) $filter['deleted'] = $deleted;
-      
+
       // For status filters we need only keys
       if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
 
@@ -374,11 +379,11 @@ class Admin extends CI_Controller {
       }
       $data['total_pages'] = $this->job->count($filter)/20;
       self::preparePagination($data);
-      
+
       // Get the list
       $data['jobs'] = $this->job->get($filter, $sortBy, 20, ($data['page_number']-1)*20);
       $data['jobObject'] = $this->job;
-      
+
       $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
 
       $data['assets'] = get_assets('admin/jobs');
@@ -413,13 +418,13 @@ class Admin extends CI_Controller {
         $filter = $this->input->get();
       else
         $filter = $this->input->post();
-      
+
       // Save filters to the view data variable before we make any changes
       $data['filter'] = $filter;
       if ( isset($filter['campaign_id']) and empty($filter['campaign_id']) ) unset($filter['campaign_id']);
-      
+
       // Parse 'deleted and/or live' filter
-      $deleted = ''; 
+      $deleted = '';
       if( isset($filter['deleted']) and !isset($filter['live']) ) $deleted = 1;
       elseif( !isset($filter['deleted']) and isset($filter['live']) ) $deleted = 0;
 
@@ -427,7 +432,7 @@ class Admin extends CI_Controller {
       unset($filter['live']);
 
       if( is_numeric($deleted) ) $filter['deleted'] = $deleted;
-      
+
       // For status filters we need only keys
       if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
 
@@ -444,11 +449,11 @@ class Admin extends CI_Controller {
       }
       $data['total_pages'] = $this->project->count($filter)/20;
       self::preparePagination($data);
-      
+
       // Get the list
       $data['projects'] = $this->project->get($filter, $sortBy, 20, ($data['page_number']-1)*20);
       $data['projectObject'] = $this->project;
-      
+
       $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
 
       $data['assets'] = get_assets('admin/jobs');
@@ -488,14 +493,14 @@ class Admin extends CI_Controller {
 
       $this->load->helper('form');
       $this->load->library('reports');
-      
+
       // Get data for the given time period
       $data['campaigns'] = $this->reports->summaryCampaigns($all, $startDate, $endDate);
-      
+
       $data['start_date'] = $startDate;
       $data['end_date'] = $endDate;
       $data['allow_no_dates'] = true;
-      
+
       $data['assets'] = get_assets('admin/campaigns');
       $data['view'] = 'admin/wrapper';
       $data['view_page'] = 'admin/campaigns';
@@ -511,6 +516,37 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   } // campaigns
+
+  /**
+   * notifications
+   *
+   * email subscription for system notifications statistics page
+   */
+  function notifications()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->helper('form');
+      $this->load->library('reports');
+
+      // Get data for the given time period
+      $data['notifications'] = $this->reports->notifications();
+
+      $data['assets'] = get_assets('admin/notifications');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/notifications';
+      $data['page'] = 'notifications';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Notifications';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // notifications
 
   /**
    * promoCodes
@@ -722,6 +758,7 @@ class Admin extends CI_Controller {
       if( $this->withdrawal->exists() )
       {
         $this->withdrawal->status = withdrawal::$_STATUS['Processed'];
+        $this->withdrawal->logClassMessage(Withdrawal::$_LOG_TYPES['withdrawal_processed'], json_encode(array('user_id' => $this->withdrawal->user_id, 'method_id' => $this->withdrawal->method()->name(), 'amount' => $this->withdrawal->amount)));
         $this->withdrawal->save();
       }
       redirect('admin/withdrawals');
@@ -731,6 +768,47 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
+  }
+
+  function processCancelWithdrawal($id)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('withdrawal', 'withdrawal', true);
+      $this->withdrawal->read($id);
+      if( $this->withdrawal->exists() )
+      {
+        $this->withdrawal->status = withdrawal::$_STATUS['Cancelled'];
+        $this->withdrawal->save();
+
+        if (!empty($this->withdrawal->invoice_id))
+        {
+          $this->load->model_only('ledger');
+          $this->load->model('invoice', 'invoice', true);
+
+          // mark the invoice as cancelled
+          if ($this->invoice->read($this->withdrawal->invoice_id))
+          {
+            $this->invoice->action |= Invoice::$_ACTION['rel_system'];
+            $this->invoice->status = Ledger::$_STATUS['cancelled'];
+            $this->invoice->save();
+
+            // revert affected ledger rows
+            Ledger::reverseTransactions(false, false, false, false, false, false, $this->invoice->id);
+          }
+
+        }
+
+      }
+
+      redirect('admin/withdrawals');
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+
   }
 
   function revenue($start_date = null, $end_date = null)
@@ -782,7 +860,7 @@ class Admin extends CI_Controller {
       $data['fr']['weekly_income'] = 0;
       $data['fr']['daily_income'] = 0;
 
-      $payments = $this->db->query("SELECT payments.* FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id WHERE payments.type in (1, 7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+      $payments = $this->db->query("SELECT payments.*, fr_jobs.owner_id owner_id FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id join fr_jobs on fr_jobs.id = fr_assignments.job_id WHERE payments.type in (1, 7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 //      $payments = $this->db->query("SELECT payments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 //      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 
@@ -795,10 +873,15 @@ class Admin extends CI_Controller {
         $data['fr'][$subcategory->id]['cogs'] = 0;
         $data['fr'][$subcategory->id]['income'] = 0;
         $data['fr'][$subcategory->id]['tax'] = 0;
+        $data['fr'][$subcategory->id]['spendings'] = 0;
       }
       $count = 0;
       foreach( $payments as $payment )
       {
+        $spendings = 0;
+        if( ($payment->owner_id == 49) or ($payment->owner_id == 3476) or ($payment->owner_id == 5787) )
+          $spendings = $payment->amount;
+
         $this->payment = $this->payment->load($payment);
         $assignment = $this->payment->source();
         $revenue = $this->payment->amount;
@@ -814,12 +897,14 @@ class Admin extends CI_Controller {
         $data['fr'][$subcategoryId]['cogs'] += $cogs;
         $data['fr'][$subcategoryId]['income'] += $income;
         $data['fr'][$subcategoryId]['tax'] += $tax;
+        $data['fr'][$subcategoryId]['spendings'] += $spendings;
 
         $data['fr']['transactions'] += $transactions;
         $data['fr']['revenue'] += $revenue;
         $data['fr']['cogs'] += $cogs;
         $data['fr']['income'] += $income;
         $data['fr']['tax'] += $tax;
+        $data['fr']['spendings'] += $spendings;
       }
 
       //Sort the Subcategories by highest revenue -> lowest revenue
@@ -856,11 +941,13 @@ class Admin extends CI_Controller {
       $data['dt']['cogs'] = 0;
       $data['dt']['income'] = 0;
       $data['dt']['tax'] = 0;
+      $data['dt']['spendings'] = 0;
       $data['ic']['revenue'] = 0;
       $data['ic']['transactions'] = 0;
       $data['ic']['cogs'] = 0;
       $data['ic']['income'] = 0;
       $data['ic']['tax'] = 0;
+      $data['ic']['spendings'] = 0;
 
       $data['dt']['monthly_income'] = 0;
       $data['dt']['weekly_income'] = 0;
@@ -1064,7 +1151,7 @@ class Admin extends CI_Controller {
       }
 
       $testYear = date('Y');
-      for( $i = $testYear - 5; $i <= $testYear; $i++ ) 
+      for( $i = $testYear - 5; $i <= $testYear; $i++ )
         $years[$i] = $i;
 
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
@@ -1146,29 +1233,6 @@ class Admin extends CI_Controller {
       $result = array('result'=>false);
     $data['data'] = json_encode($result);
     $this->load->view('ajax-response', $data);
-  }
-
-  function refunds()
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('project', 'project', true);
-      $data['projects'] = $this->project->get( array('start_date !=' => 'null', 'ADDDATE(dt_projects.start_date, dt_projects.length) <' => date('Y-m-d H:i:s'), 'status' => project::$_STATUS['Open']), array('id'=>'DESC') );
-      $data['projects_in_refund'] = $this->project->get( array('status' => project::$_STATUS['Refund']), array('id'=>'DESC') );
-
-      $data['projectObject'] = $this->project;
-      $data['assets'] = get_assets('admin/refunds');
-      $data['view'] = 'admin/refunds';
-      $data['page'] = 'refunds';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Refunds';
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
   }
 
   function financial_summary($start_date = null, $end_date = null)
@@ -1351,6 +1415,183 @@ class Admin extends CI_Controller {
     }
   }
 
+  /**
+   * updateMktMaterial
+   *
+   * Saves the individual item when you click yes/no in the mkt material tab
+   *
+   */
+  function updateMktMaterial()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $add = $this->input->post('Yes');
+      $niche = $this->input->post('niches');
+      $contestId = $this->input->post('contest-id');
+      $jobId = $this->input->post('job-id');
+      $userId = $this->input->post('user-id');
+      $pageNum = $this->input->post('pageNum');
+
+      if($contestId)
+      {
+        if($add)
+        {
+          $this->db->query('INSERT INTO `mkt_metadata_contest`(contest_id) VALUES('.$contestId.')');
+          if($niche)
+            $this->db->query('INSERT INTO `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_niche_id`, `mkt_metadata_type_id`) VALUES ('.$contestId.','.$niche.', 1)');
+
+        }
+        $this->db->query('UPDATE dt_projects SET mkt_material_checked = 1 WHERE dt_projects.id ='.$contestId);
+
+        redirect('admin/mkt/contest/'.$pageNum);
+      }
+      elseif($jobId)
+        {
+        $candidate = explode('|',$this->input->post('candidates'));
+
+        if($add)
+        {
+          $this->db->query('INSERT INTO `mkt_metadata_job`(job_id, user_name, total_earned) VALUES('.$jobId.',"'.$candidate[0].'",'.$candidate[1].')');
+          if($niche)
+            $this->db->query('INSERT INTO `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_niche_id`, `mkt_metadata_type_id`) VALUES ('.$jobId.','.$niche.', 2)');
+
+        }
+        $this->db->query('UPDATE fr_jobs SET mkt_material_checked = 1 WHERE fr_jobs.id ='.$jobId);
+
+        redirect('admin/mkt/job/'.$pageNum);
+      }
+      elseif($userId)
+      {
+        if($add)
+        {
+          $this->db->query('INSERT INTO `mkt_metadata_users`(user_id, last_checked_date) VALUES('.$userId.', NOW())');
+          if($niche)
+            $this->db->query('INSERT INTO `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_niche_id`, `mkt_metadata_type_id`) VALUES ('.$userId.','.$niche.', 3)');
+
+        }
+        $this->db->query('UPDATE users SET mkt_material_checked = 1 WHERE users.id ='.$userId);
+
+        redirect('admin/mkt/users/'.$pageNum);
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+
+  /**
+   * mkt
+   *
+   * Displays a list of all contest not checked for mkt material, allows you to review and mark them as mkt material,
+   * assign to niches, etc...
+   *
+   */
+  function mkt($type = 'contest', $page = 1)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      if($type == 'contest')
+      {
+        $this->load->model('project', 'project', true);
+        $this->load->model('entry', 'entry', true);
+        $this->load->helper('s3_auth');
+        $this->load->library('pagination');
+
+        $projPerPage = 10;
+
+        // Get the list
+        $filter['mkt_material_checked'] = 0;
+        $filter['status'] = 4;
+        $filter['deleted'] = 0;
+        $projects = $this->project->get($filter, null, $projPerPage, ($page-1)*$projPerPage);
+
+        $config['per_page'] = 1;
+        $config['uri_segment'] = 4;
+        $config['total_rows'] = ceil($this->project->count($filter)/$projPerPage);
+        $config['base_url'] = site_url('admin/mkt/'.$type);
+        $this->pagination->initialize($config);
+
+        $data['projects'] = $projects;
+        $data['projectObject'] = $this->project;
+        $data['entryObject'] = $this->entry;
+      }
+      elseif($type == 'job')
+      {
+        $this->load->model('job', 'job', true);
+
+        $data['jobs'] = $this->db->query(
+          'SELECT users.user_name,
+            (SELECT ((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type IN (1,7)) -
+            IFNULL((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type = 2 ), 0))) as total_paid,
+            fr_jobs.* FROM fr_jobs
+            JOIN fr_candidates ON fr_candidates.job_id = fr_jobs.id
+            JOIN users ON fr_candidates.provider_id = users.id
+            JOIN fr_assignments ON fr_assignments.application_id = fr_candidates.id
+            WHERE fr_jobs.mkt_material_checked = 0 AND fr_jobs.status =2 AND fr_jobs.deleted = 0 AND fr_jobs.private = 0 AND fr_candidates.status >=9
+            AND IFNULL(fr_candidates.bid, 0) <= (SELECT ((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type IN (1,7)) -
+            IFNULL((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type = 2 ), 0)))
+            ORDER BY fr_jobs.publish_date DESC'
+          )->result();
+
+        $data['jobObject'] = $this->job;
+      }
+      elseif($type == 'users')
+      {
+        $this->load->model('htw_user', 'user', true);
+
+        $data['users'] = $this->db->query(
+          'SELECT SUM(total_paid) AS total, paid_users.id, paid_users.first_name, paid_users.last_name, paid_users.user_name, paid_users.email_address, paid_users.profile_completeness, paid_users.last_active FROM
+            (SELECT
+            SUM(((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type IN (1,7)) -
+            IFNULL((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type = 2 ),0))) AS total_paid,
+            users.*
+            FROM users
+            JOIN fr_assignments ON fr_assignments.provider_id = users.id
+            GROUP BY user_name
+
+            UNION
+
+            SELECT
+            SUM((SELECT SUM(amount) FROM payments WHERE source_id = dt_projects_winners.id AND site = 2 AND funded = 1 AND payments.type = 5)) AS total_paid,
+            users.* FROM users
+            JOIN dt_entries ON dt_entries.designer_id=users.id
+            JOIN dt_projects_winners ON dt_projects_winners.entry_id=dt_entries.id
+            GROUP BY user_name
+            )
+
+            AS paid_users
+            WHERE mkt_material_checked = 0 AND total_paid >0
+            GROUP BY user_name
+            ORDER BY total DESC')->result();
+
+            $data['userObject'] = $this->user;
+      }
+
+        $data['niches'] = array('None');
+        $niches = $this->db->query('SELECT niche_name FROM mkt_metadata_niches')->result();
+        foreach ($niches as $value) {
+          array_push($data['niches'], $value->niche_name);
+        }
+
+        $data['assets'] = get_assets('admin/mkt');
+        $data['view'] = 'admin/wrapper';
+        $data['view_page'] = 'admin/mkt';
+        $data['page'] = 'mkt';
+        $data['pageNum'] = $page;
+        $data['page_description'] = 'Marketing Material Review';
+        $data['page_title'] = 'Marketing Stuff';
+
+        $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // mkt
+
   function leaderboard($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
@@ -1374,7 +1615,7 @@ class Admin extends CI_Controller {
       $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
-      for( $i = $testYear - 5; $i <= $testYear; $i++ ) 
+      for( $i = $testYear - 5; $i <= $testYear; $i++ )
         $years[$i] = $i;
 
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
@@ -1436,7 +1677,7 @@ class Admin extends CI_Controller {
       $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
-      for( $i = $testYear - 5; $i <= $testYear; $i++ ) 
+      for( $i = $testYear - 5; $i <= $testYear; $i++ )
         $years[$i] = $i;
 
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
@@ -1491,7 +1732,7 @@ class Admin extends CI_Controller {
       $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
-      for( $i = $testYear - 5; $i <= $testYear; $i++ ) 
+      for( $i = $testYear - 5; $i <= $testYear; $i++ )
         $years[$i] = $i;
 
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
@@ -1522,13 +1763,13 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
-  
+
   /**
-   * Upload function: uploads a file to the static bucket on s3 
+   * Upload function: uploads a file to the static bucket on s3
    *
    * Given a file, check to see if it exists on s3
    * if it exists, rename the file and try again
-   *
+   * @todo  use new upload() method from the file model
    */
   function upload()
   {
@@ -1553,7 +1794,7 @@ class Admin extends CI_Controller {
         {
           $file = $this->upload->data();
           $contents = file_get_contents($file['full_path']);
-          $ext = get_mime_by_extension($file['full_path']);
+          $ext = get_mime_by_info($file['full_path']);
           $raw_name = strtolower($file['raw_name']);
           $orig_name = strtolower($file['raw_name']);
           $file_ext = strtolower($file['file_ext']);
@@ -1570,7 +1811,7 @@ class Admin extends CI_Controller {
             else
             {
               $contents = file_get_contents($file['full_path']);
-              $ext = get_mime_by_extension($file['full_path']);
+              $ext = get_mime_by_info($file['full_path']);
               $this->s3->putObject($raw_name.$file_ext, $contents, $bucket, 'public-read', $ext, null, true);
               unlink($file['full_path']);
               $container = $this->config->item('container_bucket');
@@ -1614,7 +1855,7 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
-    
+
   function affiliates()
   {
     if( $this->auth_user->isAdministrator() )
@@ -1638,7 +1879,7 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
-  
+
   function userDetails($id)
   {
     if( $this->auth_user->isAdministrator() )
@@ -1665,7 +1906,7 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
-  
+
   function payUser($user_id, $project_id)
   {
     if( $this->auth_user->isAdministrator() )
@@ -1674,9 +1915,9 @@ class Admin extends CI_Controller {
       $this->load->model('project', 'project', true);
       $this->project->read($project_id);
       $this->user->read($user_id);
-      $this->user->pay($this->project); 
+      $this->user->pay($this->project);
       $this->session->set_usermsg(2, 'Payment recorded in the database. Don\'t forget to submit the actual payment in PayPal!');
-      redirect('admin/userDetails/'.$this->user->id); 
+      redirect('admin/userDetails/'.$this->user->id);
     }
     else
     {
@@ -1684,7 +1925,7 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
- 
+
   function surveys($excel = false)
   {
     if( $this->auth_user->isAdministrator() )
@@ -1724,5 +1965,940 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
-  }  
+  }
+
+  /**
+   * entry point for adding or removing credits into ledger
+   *
+   * @param integer (user id)
+   */
+  function ledgerCredits($id)
+  {
+    $this->load->model_only('ledger');
+    $this->load->model('htw_user', 'user', true);
+    if ($this->auth_user->isAdministrator() && $this->user->read($id))
+    {
+      $data['assets'] = get_assets('admin/edit');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/ledgercredits-form';
+      $data['page'] = 'listUsers';
+      $data['page_title'] = 'User Credits';
+      $data['page_description'] = 'Add/Remove User Credits';
+
+      $data['user'] = $this->user;
+      $data['balance_current'] = Ledger::userBalance($id);
+      $data['balance_xdebit'] = Ledger::balance($id, null, Ledger::$_TYPE['xdebit']);
+      $data['balance_xcredit'] = Ledger::balance($id, null, Ledger::$_TYPE['xcredit']);
+      $data['balance_credit'] = Ledger::balance($id, null, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['htwcredit']);
+      $data['balance_discount'] = Ledger::balance($id, null, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['htwdiscount']);
+      $data['balance_default'] = Ledger::balance($id, null, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+
+  }
+
+  /**
+   * helper for processLedgerCredits
+   */
+  private function transferLedgerCredits($amount, $user_id, $project_id, $type, $note)
+  {
+    $amount = (empty($amount) || (!is_numeric($amount))) ? 0 : floatval($amount);
+    if (!empty($amount))
+    {
+      switch ($type)
+      {
+        case 2 :
+        case 'credits' :
+        case 'htwcredit' :
+          $ledger_type = 'htwcredit';
+          $ledger_attr = 'htwcredit';
+          break;
+        case 4 :
+        case 'discounts' :
+        case 'htwdiscount' :
+          $ledger_type = 'htwcredit';
+          $ledger_attr = 'htwdiscount';
+          break;
+        default :
+          $ledger_type = 'default';
+          $ledger_attr = 'default';
+      }
+
+      $this->invoice->systemInvoice($amount, $user_id, null, $type, $note);
+      $this->invoice->save();
+
+      if ($amount < 0)
+      {
+        $status = Ledger::transfer(abs($amount), $user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], null, null, Ledger::$_TYPE[$ledger_type], null, null, $this->invoice->note, $this->invoice->id);
+      }
+      else
+      {
+        $status = Ledger::transfer($amount, null, null, Ledger::$_TYPE[$ledger_type], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+      }
+
+      if ($status === false)
+      {
+        $this->invoice->action |= Invoice::$_ACTION['flag_fail'];
+      }
+      else
+      {
+        $this->invoice->status = Ledger::$_STATUS['completed'];
+      }
+
+      $this->invoice->save();
+    }
+
+  }
+
+  /**
+   * processor for ledger
+   *
+   * @param integer (user id)
+   */
+  function processLedgerCredits($id)
+  {
+    $this->load->model_only('ledger');
+    $this->load->model('invoice', 'invoice', true);
+    $this->load->model('htw_user', 'user', true);
+    if ($this->auth_user->isAdministrator() && $this->user->read($id))
+    {
+      $credits = $this->input->post('credits');
+      $discounts = $this->input->post('discounts');
+      $default = $this->input->post('default');
+      $note = $this->input->post('note');
+
+      $note = trim($note);
+
+      $this->transferLedgerCredits($credits, $id, null, 'credits', $note);
+      $this->transferLedgerCredits($discounts, $id, null, 'discounts', $note);
+      $this->transferLedgerCredits($default, $id, null, 'default', $note);
+
+      redirect('admin/ledgerCredits/' . $id);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+
+  }
+
+  function simulation($post = '', $id = 1)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+
+      $this->load->model('notification', 'notification', true);
+
+    // This part handles reloading the different forms for
+    // different email events
+      if($post == 'AJAX')
+      {
+        $data['id'] = $id;
+        $this->load->view('admin/simulation/email/form', $data);
+        return;
+      }
+
+      $id = $this->input->post('id');
+
+    // This part handles sending an email
+      if($post == 'email' && !empty($id))
+      {
+        $data['email_address'] = $this->input->post('email_address');
+
+    // The id's here belong to the notification model's
+    // and are the event ids
+        if($id == '1')
+        {
+          $this->load->model('simulationfunctions', 'receiver');
+          $this->load->model('simulationfunctions', 'sender');
+          $this->load->model('simulationfunctions', 'message');
+          $this->receiver->first_name = $this->input->post('fname');
+          $this->sender->user_name = $this->input->post('uname');
+          $this->message->subject = $this->input->post('subject');
+          $this->message->body = $this->input->post('body');
+          $this->message->id = $this->input->post('mid');
+          $data['user'] = $this->receiver;
+          $data['sender'] = $this->sender;
+          $data['message'] = $this->message;
+          $data['subject'] = 'You Have Received a New Private Message';
+        }
+        elseif($id == '2')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'candidate');
+          $this->load->model('simulationfunctions', 'job');
+
+          $this->candidate->name = $this->input->post('uname');
+
+          $this->job->title = $this->input->post('title');
+          $this->job->id = $this->input->post('jid');
+
+          $data['user'] = $this->user;
+          $data['candidate'] = $this->candidate;
+          $data['job'] = $this->job;
+          $data['subject'] = 'New Candidate for "'.$this->job->title.'"';
+        }
+        elseif($id == '3')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'card');
+          $this->card->type = $this->input->post('ctype');
+          $this->card->identifier = $this->input->post('identifier');
+          $this->card->inprogress = $this->input->post('inprogress');
+
+          $data['user'] = $this->user;
+          $data['paymentMethod'] = $this->card;
+          $data['subject'] = 'Payment Method Added';
+        }
+        elseif($id == '4')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $data['user'] = $this->user;
+          $data['balance'] = $this->input->post('balance');
+          $data['subject'] = 'Please set up your payment method.';
+        }
+        elseif($id == '5')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions','card');
+          $this->card->type = $this->input->post('ctype');
+          $this->card->identifier = $this->input->post('identifier');
+          $this->card->inprogress = $this->input->post('inprogress');
+
+          $data['user'] = $this->user;
+          $data['paymentMethod'] = $this->card;
+          $data['subject'] = 'Payment Method Removed';
+        }
+        elseif($id == '6')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions','card');
+          $this->card->identifier = $this->input->post('identifier');
+
+          $data['user'] = $this->user;
+          $data['paymentMethod'] = $this->card;
+          $data['subject'] = 'Payment Method Verified';
+        }
+        elseif($id == '9')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'card');
+          $this->card->type = $this->input->post('ctype');
+          $this->card->identifier = $this->input->post('identifier');
+          $this->card->inprogress = $this->input->post('inprogress');
+
+          $data['user'] = $this->user;
+          $data['paymentMethod'] = $this->card;
+          $data['balance'] = $this->input->post('balance');
+          $data['subject'] = 'Payment Received. Thank you!';
+        }
+        elseif($id == '10')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'withdrawalMethod');
+          $this->withdrawalMethod->name = $this->input->post('wname');
+          $this->withdrawalMethod->credentials = $this->input->post('credentials');
+
+          $data['user'] = $this->user;
+          $data['withdrawalMethod'] = $this->withdrawalMethod;
+          $data['subject'] = 'Withdrawal Method Added';
+        }
+        elseif($id == '11')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'withdrawalMethod');
+          $this->withdrawalMethod->name = $this->input->post('wname');
+          $this->withdrawalMethod->credentials = $this->input->post('credentials');
+
+          $data['user'] = $this->user;
+          $data['withdrawalMethod'] = $this->withdrawalMethod;
+          $data['subject'] = 'Withdrawal Method Removed';
+        }
+        elseif($id == '12')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'withdrawal');
+          $this->withdrawal->name = $this->input->post('wname');
+          $this->withdrawal->credentials = $this->input->post('credentials');
+          $this->withdrawal->amount = $this->input->post('amount');
+
+          $data['user'] = $this->user;
+          $data['withdrawal'] = $this->withdrawal;
+          $data['subject'] = 'Withdrawal Request Received';
+        }
+        elseif($id == '13')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+          $this->user->owns = $this->input->post('owns');
+
+          $this->load->model('simulationfunctions','assignment');
+          $this->assignment->owner_name = $this->input->post('oname');
+          $this->assignment->job_title = $this->input->post('title');
+          $this->assignment->id = $this->input->post('aid');
+
+          $data['user'] = $this->user;
+          $data['assignment'] = $this->assignment;
+          $data['subject'] = 'Assignment Started';
+        }
+        elseif($id == '14')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+          $this->user->owns = $this->input->post('owns');
+
+          $this->load->model('simulationfunctions', 'assignment');
+          $this->assignment->provider_title = $this->input->post('provider_title');
+          $this->assignment->client_name = $this->input->post('client_name');
+          $this->assignment->id = $this->input->post('aid');
+
+          $this->load->model('simulationfunctions', 'reason');
+          $this->reason->name = $this->input->post('reason');
+
+          $data['user'] = $this->user;
+          $data['assignment'] = $this->assignment;
+          $data['reason'] = $this->reason;
+          $data['subject'] = 'Contract "'.$this->assignment->provider_title.'" Ended';
+        }
+        elseif($id == '15')
+        {
+          $this->load->model('category','category',true);
+
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'project');
+          $this->project->name = $this->input->post('pname');
+          $this->project->id = $this->input->post('pid');
+          $this->project->contest_type = category::$_TYPES['dt_project'];
+
+          $data['user'] = $this->user;
+          $data['project'] = $this->project;
+          $data['subject'] = 'Your Contest is Complete!';
+          $data['from'] = notification::$_CUSTOM_EMAIL;
+          $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['exclude_footer'] = true;
+        }
+        elseif($id == '16')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+          $this->user->owns = $this->input->post('owns');
+
+          $this->load->model('simulationfunctions','assignment');
+          $this->assignment->provider_name = $this->input->post('pname');
+          $this->assignment->provider_title = $this->input->post('title');
+          $this->assignment->id = $this->input->post('aid');
+
+          $data['user'] = $this->user;
+          $data['assignment'] = $this->assignment;
+          $data['subject'] = 'Assignment Started';
+        }
+        elseif($id == '17')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+          $this->user->owns = $this->input->post('owns');
+
+          $this->load->model('simulationfunctions', 'sender');
+          $this->sender->name = $this->input->post('sname');
+
+          $this->load->model('simulationfunctions', 'comment');
+          $this->comment->body = $this->input->post('comment');
+
+          $this->load->model('simulationfunctions', 'job');
+          $this->job->title = $this->input->post('title');
+          $this->job->id = $this->input->post('aid');
+
+          if( $this->user->owns($this->job) )
+            $data['redirect_link'] = 'freelance/applications/view/'.$this->job->id.'/#interview-thread';
+          else
+            $data['redirect_link'] = 'freelance/jobs/applicants/'.$this->job->id;
+
+          $data['user'] = $this->user;
+          $data['sender'] = $this->sender;
+          $data['job'] = $this->job;
+          $data['comment'] = $this->comment;
+          $data['subject'] = 'New Message in "'.$this->job->title.'"';
+        }
+        elseif($id == '18')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'job');
+          $this->job->title = $this->input->post('title');
+
+          $data['user'] = $this->user;
+          $data['job'] = $this->job;
+          $data['subject'] = 'Application for "'.$this->job->title.'" was Declined';
+        }
+        elseif($id == '19')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions','assignment');
+          $this->assignment->job_title = $this->input->post('title');
+
+          $this->load->model('simulationfunctions', 'comment');
+          $this->comment->body = $this->input->post('comment');
+
+          $this->load->model('simulationfunctions', 'author');
+          $this->author->name = $this->input->post('sname');
+
+          $source_id = $this->input->post('sourceid');
+
+          $data['user'] = $this->user;
+          $data['author'] = $this->author;
+          $data['comment'] = $this->comment;
+          $data['assignment'] = $this->assignment;
+          $data['source_id'] = $source_id;
+          $data['subject'] = 'New Message for "'.$this->assignment->job()->title.'"';
+        }
+        elseif($id == '20')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'job');
+          $this->job->owner_name = $this->input->post('uname');
+          $this->job->title = $this->input->post('title');
+          $this->job->id = $this->input->post('jid');
+
+          $msg = $this->input->post('msg');
+
+          $data['user'] = $this->user;
+          $data['job'] = $this->job;
+          $data['msg'] = $msg;
+          $data['subject'] = 'Job Invitation';
+        }
+        elseif($id == '21')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions','card');
+          $this->card->type = $this->input->post('ctype');
+          $this->card->identifier = $this->input->post('identifier');
+
+          $balance = $this->input->post('balance');
+
+          $data['user'] = $this->user;
+          $data['balance'] = $balance;
+          $data['paymentMethod'] = $this->card;
+          $data['subject'] = 'Payment Failed';
+        }
+        elseif($id == '23')
+        {
+          $this->load->model('category','category',true);
+
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+          $this->user->requiresRating = $this->input->post('rating');
+
+          $this->load->model('simulationfunctions', 'project');
+          $this->project->name = $this->input->post('pname');
+          $this->project->owner_name = $this->input->post('owner');
+          $this->project->id = $this->input->post('pid');
+          $this->project->contest_type = category::$_TYPES['dt_project'];
+
+          $rank = $this->input->post('rank');
+
+          $data['user'] = $this->user;
+          $data['projectWinner'] = $this->user;
+          $data['prize_rank'] = $rank;
+          $data['project'] = $this->project;
+          $data['subject'] = 'Files Confirmed for your "' .$this->project->name. '" Contest';
+        }
+        elseif($id == '24')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'project');
+          $this->project->name = $this->input->post('pname');
+
+          $data['user'] = $this->user;
+          $data['subject'] = 'Files Confirmed for your "' .$this->project->name. '" Contest - Final Contract Attached';
+          $data['from'] = notification::$_CUSTOM_EMAIL;
+          $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['exclude_footer'] = true;
+        }
+        elseif($id == '25')
+        {
+          $this->load->model('category','category',true);
+
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'project');
+          $this->project->name = $this->input->post('pname');
+          $this->project->id = $this->input->post('pid');
+          $this->project->contest_type = category::$_TYPES['dt_project'];
+
+          $rank = $this->input->post('rank');
+
+          $data['user'] = $this->user;
+          $data['prize_rank'] = $rank;
+          $data['project'] = $this->project;
+          $data['subject'] = 'Files uploaded by designer for your "' .$this->project->name. '" Contest';
+        }
+        elseif($id == '26')
+        {
+          $this->load->model('category','category',true);
+
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'designer');
+          $this->designer->name = $this->input->post('dname');
+
+          $this->load->model('simulationfunctions', 'project');
+          $this->project->name = $this->input->post('pname');
+          $this->project->id = $this->input->post('pid');
+          $this->project->contest_type = category::$_TYPES['dt_project'];
+
+          $this->load->model('simulationfunctions', 'entry');
+          $this->entry->rank = $this->input->post('rank');
+
+          $this->load->model('simulationfunctions', 'comment');
+          $this->comment->body = $this->input->post('comment');
+
+          $data['user'] = $this->user;
+          $data['designer'] = $this->designer;
+          $data['comment'] = $this->comment;
+          $data['entry'] = $this->entry;
+          $data['project'] = $this->project;
+          $data['subject'] = 'Message from Winning Designer';
+        }
+        elseif($id == '27')
+        {
+          $this->load->model('category','category',true);
+
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'project');
+          $this->project->name = $this->input->post('pname');
+          $this->project->id = $this->input->post('pid');
+          $this->project->owner_name = $this->input->post('oname');
+          $this->project->contest_type = category::$_TYPES['dt_project'];
+
+          $this->load->model('simulationfunctions', 'entry');
+          $this->entry->rank = $this->input->post('rank');
+
+          $this->load->model('simulationfunctions', 'comment');
+          $this->comment->body = $this->input->post('comment');
+
+          $data['user'] = $this->user;
+          $data['comment'] = $this->comment;
+          $data['entry'] = $this->entry;
+          $data['project'] = $this->project;
+          $data['subject'] = 'Comment on Your Winning Entry';
+        }
+        elseif($id == '28')
+        {
+          $data['subject'] = 'Contest Started';
+          $data['from'] = notification::$_CUSTOM_EMAIL;
+          $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['exclude_footer'] = true;
+          $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
+        }
+        elseif($id == '29')
+        {
+          $this->load->model('category','category',true);
+
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'project');
+          $this->project->name = $this->input->post('pname');
+          $this->project->id = $this->input->post('pid');
+          $this->project->owner_name = $this->input->post('oname');
+          $this->project->contest_type = category::$_TYPES['dt_project'];
+          $this->project->amount = $this->input->post('prize');
+
+          $data['user'] = $this->user;
+          $data['minimum_prize'] = $this->input->post('mprize');
+          $data['project'] = $this->project;
+          $data['prize_rank'] = '1';
+          $data['subject'] = 'You Won the "' . $this->project->name .'" Contest';
+        }
+        elseif($id == '30')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $data['user'] = $this->user;
+          $data['new_password'] = $this->input->post('password');
+          $data['subject'] = 'HiretheWorld Password Change';
+        }
+        elseif($id == '31')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+          $this->user->_password = $this->input->post('password');
+          $this->user->user_name = $this->input->post('uname');
+
+          $data['user'] = $this->user;
+          $data['password'] = $this->input->post('password');
+          $data['subject'] = 'HiretheWorld Password Reset';
+        }
+        elseif($id == '32')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions','card');
+          $this->card->type = $this->input->post('ctype');
+          $this->card->identifier = $this->input->post('identifier');
+
+          $data['user'] = $this->user;
+          $data['paymentMethod'] = $this->card;
+          $data['subject'] = 'Primary Payment Method Changed';
+        }
+        elseif($id == '33')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'sender');
+          $this->sender->name = $this->input->post('sname');
+
+          $this->load->model('simulationfunctions', 'job');
+          $this->job->title = $this->input->post('title');
+          $this->job->id = $this->input->post('jid');
+
+          $data['user'] = $this->user;
+          $data['sender'] = $this->sender;
+          $data['job'] = $this->job;
+          $data['subject'] = 'Project Invitation Accepted';
+        }
+        elseif($id == '35')
+        {
+          $this->load->model('category','category',true);
+
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'project');
+          $this->project->name = $this->input->post('pname');
+          $this->project->contest_type = category::$_TYPES['dt_project'];
+
+          $this->load->model('simulationfunctions', 'comment');
+          $this->comment->body = $this->input->post('comment');
+
+          $this->load->model('simulationfunctions', 'entry');
+          $this->entry->id = $this->input->post('eid');
+
+          $data['user'] = $this->user;
+          $data['comment'] = $this->comment;
+          $data['entry'] = $this->entry;
+          $data['project'] = $this->project;
+          $data['subject'] = 'Comment on your entry for "' .$this->project->name. '" Contest';
+        }
+        elseif($id == '36')
+        {
+          $this->load->model('category','category',true);
+
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'project');
+          $this->project->name = $this->input->post('pname');
+
+          $this->load->model('simulationfunctions', 'comment');
+          $this->comment->body = $this->input->post('comment');
+
+          $this->load->model('simulationfunctions', 'entry');
+          $this->entry->id = $this->input->post('eid');
+          $this->entry->contest_type = category::$_TYPES['dt_project'];
+
+          $this->load->model('simulationfunctions', 'designer');
+          $this->designer->name = $this->input->post('dname');
+
+          $data['user'] = $this->user;
+          $data['designer'] = $this->designer;
+          $data['comment'] = $this->comment;
+          $data['entry'] = $this->entry;
+          $data['project'] = $this->project;
+          $data['subject'] = 'Entry comment for your "' .$this->project->name. '" Contest';
+        }
+        elseif($id == '40')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'job');
+          $this->job->title = $this->input->post('title');
+          $this->job->owner_name = $this->input->post('owner');
+          $this->job->id = $this->input->post('jid');
+
+          $data['user'] = $this->user;
+          $data['job'] = $this->job;
+          $data['subject'] = 'Project Offer';
+        }
+        elseif($id == '41')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'job');
+          $this->job->title = $this->input->post('title');
+          $this->job->id = $this->input->post('jid');
+
+          $this->load->model('simulationfunctions', 'sender');
+          $this->sender->name = $this->input->post('owner');
+
+          $data['user'] = $this->user;
+          $data['job'] = $this->job;
+          $data['sender'] = $this->sender;
+          $data['subject'] = 'Offer for "'.$this->job->title.'" was Declined';
+        }
+        elseif($id == '50')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'job');
+          $this->job->title = $this->input->post('title');
+          $this->job->owner_name = $this->input->post('owner');
+          $this->job->id = $this->input->post('jid');
+
+          $data['user'] = $this->user;
+          $data['job'] = $this->job;
+          $data['subject'] = 'Job Criteria Change';
+        }
+        elseif($id == '51')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $data['user'] = $this->user;
+          $data['subject'] = 'Saved Contest Draft';
+          $data['from'] = notification::$_CUSTOM_EMAIL;
+          $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['exclude_footer'] = true;
+          $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
+        }
+        elseif($id == '52')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'job');
+          $this->job->title = $this->input->post('title');
+
+          $data['user'] = $this->user;
+          $data['job'] = $this->job;
+          $data['subject'] = 'Job Posting Deleted';
+        }
+        elseif($id == '53')
+        {
+          $this->load->model('category','category',true);
+
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'project');
+          $this->project->name = $this->input->post('pname');
+          $this->project->id = $this->input->post('pid');
+          $this->project->contest_type = category::$_TYPES['dt_project'];
+
+          $data['user'] = $this->user;
+          $data['project'] = $this->project;
+          $data['subject'] = 'Contest Ended Early';
+        }
+        elseif($id == '54')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'job');
+          $this->job->title = $this->input->post('title');
+
+          $data['user'] = $this->user;
+          $data['job'] = $this->job;
+          $data['subject'] = 'Job Posting Deleted';
+        }
+        elseif($id == '58')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'sender');
+          $this->sender->name = $this->input->post('sname');
+
+          $this->load->model('simulationfunctions', 'comment');
+          $this->comment->body = $this->input->post('comment');
+          $this->comment->exists = !empty($comment->body);
+
+          $this->load->model('simulationfunctions', 'job');
+          $this->job->title = $this->input->post('title');
+          $this->job->id = $this->input->post('jid');
+
+          $data['user'] = $this->user;
+          $data['sender'] = $this->sender;
+          $data['job'] = $this->job;
+          $data['comment'] = $this->comment;
+          $data['subject'] = 'Job Bid Change';
+        }
+        elseif($id == '59')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions', 'job');
+          $this->job->title = $this->input->post('title');
+          $this->job->owner_name = $this->input->post('owner');
+          $this->job->id = $this->input->post('jid');
+
+          $data['user'] = $this->user;
+          $data['job'] = $this->job;
+          $data['subject'] = 'Application Restored';
+        }
+        elseif($id == '62')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions','assignment');
+          $this->assignment->provider_title = $this->input->post('title');
+          $this->assignment->id = $this->input->post('jid');
+
+          $data['user'] = $this->user;
+          $data['assignment'] = $this->assignment;
+          $data['subject'] = 'Escrow Requested for '.$this->assignment->provider_title;
+        }
+        elseif($id == '63')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions','assignment');
+          $this->assignment->provider_title = $this->input->post('title');
+          $this->assignment->id = $this->input->post('jid');
+
+          $data['user'] = $this->user;
+          $data['assignment'] = $this->assignment;
+          $data['subject'] = 'Release Funds Requested for '.$this->assignment->provider_title;
+        }
+        elseif($id == '64')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions','assignment');
+          $this->assignment->provider_title = $this->input->post('title');
+          $this->assignment->id = $this->input->post('jid');
+
+          $data['user'] = $this->user;
+          $data['assignment'] = $this->assignment;
+          $data['subject'] = 'Escrow Funded for '.$this->assignment->provider_title;
+        }
+        elseif($id == '65')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions','assignment');
+          $this->assignment->provider_title = $this->input->post('title');
+          $this->assignment->id = $this->input->post('jid');
+
+          $data['user'] = $this->user;
+          $data['assignment'] = $this->assignment;
+          $data['amount'] = $this->input->post('amount');
+          $data['subject'] = 'Funds released for '.$this->assignment->provider_title;
+        }
+        elseif($id == '66')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions','assignment');
+          $this->assignment->provider_title = $this->input->post('title');
+          $this->assignment->id = $this->input->post('jid');
+
+          $data['user'] = $this->user;
+          $data['assignment'] = $this->assignment;
+          $data['subject'] = 'Escrow Funded for '.$this->assignment->provider_title;
+        }
+        elseif($id == '67')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->first_name = $this->input->post('fname');
+
+          $this->load->model('simulationfunctions','assignment');
+          $this->assignment->provider_title = $this->input->post('title');
+          $this->assignment->id = $this->input->post('jid');
+
+          $data['user'] = $this->user;
+          $data['assignment'] = $this->assignment;
+          $data['amount'] = $this->input->post('amount');
+          $data['subject'] = 'Funds released for '.$this->assignment->provider_title;
+        }
+        else
+        {
+          $this->session->set_usermsg(9, 'Email Not Implemented');
+        }
+
+        // Load the email view
+        $data['view'] = notification::$_NOTIFICATIONS[$id]['email'];
+        $this->session->set_usermsg(1, 'Email Sent');
+        // Send the email
+        $this->load->helper('email');
+        sendEmail($data);
+        // Take them back to the simulation page
+        redirect('admin/simulation');
+        exit();
+      }
+
+      // Show the list of events and preload the form for event 1
+      $data['notifications'] = notification::$_NOTIFICATIONS;
+
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/simulation';
+      $data['page'] = 'simulation';
+      $data['assets'] = get_assets('admin/simulation');
+      $data['page_title'] = 'Administrator Panel &raquo; Simulation';
+      $data['page_description'] = 'Simulate Events';
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+
 }

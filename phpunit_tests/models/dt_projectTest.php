@@ -88,36 +88,36 @@ class dt_projectTest extends CIUnit_TestCase
    * in a phone number. 
    *
    */
-  public function testModeration()
-  {
-    global $project;
+  // public function testModeration()
+  // {
+  //   global $project;
 
-    // load fixtures
-    $this->dbfixt(array('dt_projects' => __CLASS__ . '/project'));
-    $this->dbfixt(array('users' => __CLASS__ . '/user'));
-    $this->dbfixt(array('addresses' => __CLASS__ . '/address'));
+  //   // load fixtures
+  //   $this->dbfixt(array('dt_projects' => __CLASS__ . '/project'));
+  //   $this->dbfixt(array('users' => __CLASS__ . '/user'));
+  //   $this->dbfixt(array('addresses' => __CLASS__ . '/address'));
 
-    $project->read(1);
-    $this->assertEquals( $project->id, 1, "ID Must be 1");
+  //   $project->read(1);
+  //   $this->assertEquals( $project->id, 1, "ID Must be 1");
   
-    // we don't care what the current status of the project is, when it goes into moderation
-    $project->moderation();
-    $this->assertEquals(project::$_STATUS['Moderation'], $project->status, "Status should be set to moderation");
+  //   // we don't care what the current status of the project is, when it goes into moderation
+  //   $project->moderation();
+  //   $this->assertEquals(project::$_STATUS['Moderation'], $project->status, "Status should be set to moderation");
 
-    // If we pass in a phone number, then a new phone number should be in the address table 
-    $project->moderation( '778-123-4567' );
-    $this->assertEquals( $project->owner()->address()->country_id, 39, "Country should be 39");
-    $this->assertEquals( $project->owner()->address()->user_id, $project->owner_id, "Owner of the project and the address don't match");
-    $this->assertEquals( $project->owner()->address()->phone_number, '778-123-4567', "Phone number isn't corrrect");
+  //   // If we pass in a phone number, then a new phone number should be in the address table 
+  //   $project->moderation( '778-123-4567' );
+  //   $this->assertEquals( $project->owner()->address()->country_id, 39, "Country should be 39");
+  //   $this->assertEquals( $project->owner()->address()->user_id, $project->owner_id, "Owner of the project and the address don't match");
+  //   $this->assertEquals( $project->owner()->address()->phone_number, '778-123-4567', "Phone number isn't corrrect");
 
-    // Now if there are no address records for this owner, then a new one should be created
-    $project->owner()->address()->clear();
-    $this->CI->db->query('TRUNCATE TABLE `addresses`');
-    $project->moderation( '778-123-4567' );
-    $this->assertEquals( $project->owner()->address()->country_id, null, "Country should be null");
-    $this->assertEquals( $project->owner()->address()->user_id, $project->owner_id, "Owner of the project and the address don't match");
-    $this->assertEquals( $project->owner()->address()->phone_number, '778-123-4567', "Phone number isn't corrrect");
+  //   // Now if there are no address records for this owner, then a new one should be created
+  //   $project->owner()->address()->clear();
+  //   $this->CI->db->query('TRUNCATE TABLE `addresses`');
+  //   $project->moderation( '778-123-4567' );
+  //   $this->assertEquals( $project->owner()->address()->country_id, null, "Country should be null");
+  //   $this->assertEquals( $project->owner()->address()->user_id, $project->owner_id, "Owner of the project and the address don't match");
+  //   $this->assertEquals( $project->owner()->address()->phone_number, '778-123-4567', "Phone number isn't corrrect");
 
-  }
+  // }
 
 }

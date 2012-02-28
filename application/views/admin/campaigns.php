@@ -1,6 +1,7 @@
 <? $this->load->view('admin/date-filter') ?>
 <?
   $columns = array(
+    'code'                  => 'no_total',
     'total_users'           => 'number',
     'active_contractors'    => 'number',
     'active_clients'        => 'number',
@@ -25,14 +26,15 @@
   <table class="span-24">
     <thead>
       <tr>
-        <th class="first span-7" rowspan=2>Campaign</th>
-        <th class="span-1" rowspan=2>Reg. Users</th>
-        <th class="span-3" colspan=2>Active Users</th>
-        <th class="span-6" colspan=3>Contests</th>
-        <th class="span-7" colspan=6>Jobs</th>
-        <th class="span-2" rowspan=2>Paid</th>
-        <th class="span-2" rowspan=2>Client Value</th>
-        <th class="span-2" rowspan=2>Actions</th>
+        <th class="first span-7" rowspan="2">Campaign</th>
+        <th class="span-1" rowspan="2">Code</th>
+        <th class="span-1" rowspan="2">Reg. Users</th>
+        <th class="span-3" colspan="2">Active Users</th>
+        <th class="span-6" colspan="3">Contests</th>
+        <th class="span-7" colspan="6">Jobs</th>
+        <th class="span-2" rowspan="2">Paid</th>
+        <th class="span-2" rowspan="2">Client Value</th>
+        <th class="span-2" rowspan="2">Actions</th>
       </tr>
       <tr>
         <th>Contractors</th>
@@ -53,11 +55,12 @@
       <? foreach( $total as $key => $value ) $total[$key] += $campaign->$key; ?>
       <tr>
       <? if( $campaign->campaign_expired ) $class = 'archive'; else $class=''; ?>
-      <? /* EXPAIRED CAMPAIGNS subtotal */ ?>
+      <? /* EXPIRED CAMPAIGNS subtotal */ ?>
       <? if( $campaign->campaign_id == -1 ): ?>
         <td class="first item <?=$class ?>">
-          <strong><a href="<?= site_url('admin/campaigns/all/') ?>">EXPAIRED CAMPAIGNS</a></strong>
+          <strong><a href="<?= site_url('admin/campaigns/all/') ?>">EXPIRED CAMPAIGNS</a></strong>
         </td>
+        <td class="archive"><?= $campaign->code ?></td>
         <td class="archive"><?= $campaign->total_users ?></td>
         <td class="archive"><?= ($campaign->active_contractors == 0)?'':$campaign->active_contractors ?></td>
         <td class="archive"><?= ($campaign->active_clients == 0)?'':$campaign->active_clients ?></td>
@@ -79,6 +82,7 @@
             <a href="<?= site_url('admin/edit/campaigns/campaign/'.$campaign->campaign_id) ?>"><?= $campaign->campaign ?></a>
           </strong>
         </td>
+        <td class="<?=$class ?>"><?= $campaign->code ?></td>
         <td class="<?=$class ?>">
         <? if ($campaign->total_users != 0): ?>
           <? $filter = array('campaign_id='.$campaign->campaign_id, 'registration_date[min]='.$start_date, 'registration_date[max]='.$end_date) ?>
@@ -169,11 +173,15 @@
       <tr>
         <td class="first"><strong>TOTAL</strong></td>
         <? foreach( $columns as $key => $value ): ?>
-        <? if( $value == 'money' ): ?>
-        <td><strong><?= ($total[$key] == 0)?' ':money($total[$key]) ?></strong></td>
-        <? else: ?>
-        <td><strong><?= ($total[$key] == 0)?' ':$total[$key] ?></strong></td>
-        <? endif ?>
+          <? if ($value != 'no_total'): ?>
+            <? if( $value == 'money' ): ?>
+            <td><strong><?= ($total[$key] == 0)?' ':money($total[$key]) ?></strong></td>
+            <? else: ?>
+            <td><strong><?= ($total[$key] == 0)?' ':$total[$key] ?></strong></td>
+            <? endif ?>
+          <? else: ?>
+            <td></td>
+          <? endif ?>
         <? endforeach ?>
         <td></td>
       </tr>

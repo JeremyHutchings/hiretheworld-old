@@ -38,6 +38,7 @@ class ip_validation
   // values to geocode for
   protected $geocode_city;  // city
   protected $geocode_pc;    // postal code
+  protected $geocode_st;    // state (or province)
   protected $geocode_cc;    // two letter (iso-2) country code
 
   // geocoded values
@@ -220,7 +221,7 @@ class ip_validation
    * @param string
    * @return float
    */
-  public function confidence($ip_addr = null, $city = null, $postalcode = null, $country = null)
+  public function confidence($ip_addr = null, $city = null, $postalcode = null, $state = null, $country = null)
   {
     $old_ip_addr = $this->ip_addr;
     $this->ip_addr($ip_addr);
@@ -230,7 +231,7 @@ class ip_validation
       $this->ip_geolocate($ip_addr);
     }
 
-    $this->geocode($city, $postalcode, $country);
+    $this->geocode($city, $postalcode, $state, $country);
 
     return $this->calculate_confidence();
   }
@@ -566,7 +567,7 @@ class ip_validation
    * @param string
    * @return bool
    */
-  public function geocode($city = null, $postalcode = null, $country = null, $provider = "htw")
+  public function geocode($city = null, $postalcode = null, $state = null, $country = null, $provider = "htw")
   {
     if (is_null($city) && is_null($postalcode))
     {
@@ -575,6 +576,7 @@ class ip_validation
 
     $this->geocode_city = $city;
     $this->geocode_pc = $postalcode;
+    $this->geocode_st = $state;
     $this->geocode_cc = $country;
 
     $method = "geocode_$provider";
@@ -597,7 +599,7 @@ class ip_validation
     $auth_algol = 'md5';
 
     $query = array();
-    foreach (array('city', 'pc', 'cc') as $field)
+    foreach (array('city', 'pc', 'st', 'cc') as $field)
     {
       $varname = "geocode_$field";
       $var = $this->$varname;
@@ -619,11 +621,11 @@ class ip_validation
     $auth = hash_hmac($auth_algol, $query, $auth_secret);
     $url = "http://geocode.hiretheworld.com/$auth/location?$query";
     $reply = $this->curl($url);
-    if ($reply !== false)
+    if (!empty($reply))
     {
       $data = json_decode($reply);
 
-      if ($data->response > 0)
+      if ( !empty( $data ) and property_exists($data, 'response') and $data->response > 0)
       {
         $this->geocode_lat = $data->data[0]->latitude;
         $this->geocode_long = $data->data[0]->longitude;
@@ -660,7 +662,13 @@ class ip_validation
     $query = array();
     foreach (array('latA', 'longA', 'latB', 'longB') as $field)
     {
-      $query[] = $field . '=' . ${$field};
+      if (!is_numeric(${$field}))
+      {
+        // invalid parameters into geocode will always result in a 404
+        return false;
+      }
+
+      $query[] = $field . '=' . floatval(${$field});
     }
 
     $query = implode('&', $query);

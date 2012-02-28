@@ -1,17 +1,25 @@
 #status-bar #more-prizes,
-#status-bar #add-prize {
-  font-size: 11px; 
+#status-bar #add-prize,
+#status-bar #contest-extension {
+  font-size: 11px;
 }
 
 .more-prize p {
-  line-height: 15px; 
+  line-height: 15px;
   margin: 10px 0;
 }
 
+.reminder p {
+  font-size: 12px;
+  line-height: 12px;
+  margin: 1px 0;
+  padding: 0;
+}
+
 /*-----------------------------
- * 
+ *
  * Winning Closed contest gallery box
- * 
+ *
 -------------------------- */
 #win-frame {
   position: relative;
@@ -38,4 +46,7 @@
 #question {
   font-size: 27px;
   font-weight: bold;
+}
+#page-header {
+  margin-bottom: 0px;
 }

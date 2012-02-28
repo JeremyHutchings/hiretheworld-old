@@ -13,9 +13,12 @@
 {
   border-collapse:collapse !important;
 }
+#browse h1,
 #browse-contractor-header h1 a
 {
   text-decoration:none;
+  font-size: 24px;
+  font-weight: bold;
   color: #000;
 }
 #browse-contractor-header h1 a:hover
@@ -41,7 +44,6 @@
 }
 #filter .portalContent {
   text-align: left;
-  padding: 5px;
 }
 #content .invite-header
 {
@@ -84,7 +86,7 @@
 
 #content a.invitation
 {
-  margin-top: 10px; 
+  margin-top: 10px;
 }
 
 /* mini success feedback box when employer has invited freelancer to a job */
@@ -142,4 +144,12 @@
   max-height: 80px;
   min-width: 80px;
   max-width: 80px;
+}
+
+.badge
+{
+  position: relative;
+  z-index: 10;
+  left: 65px;
+  top: -25px;
 }

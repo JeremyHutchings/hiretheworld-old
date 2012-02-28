@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 class Budget_types extends BaseModel
 {
   // db attributes;
@@ -48,10 +48,14 @@ class Budget_types extends BaseModel
   * for this budget type
   *
   */
-  public function amount()
+  public function amount( $user = null )
   {
-    $ci = &get_instance();
-    if( count( $ci->auth_user->paymentMethods('active') ) == 0 )
+    if( empty( $user ) )
+    {
+      $ci = &get_instance();
+      $user = $ci->auth_user;
+    }
+    if( count( $user->paymentMethods('active') ) == 0 )
       return $this->fee + $this->deposit; 
     else
       return $this->fee;

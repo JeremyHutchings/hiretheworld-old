@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the it_user model
  *
@@ -6,7 +6,6 @@
  *
  * @package Application
  * @subpackage Models
- * @todo verification of documentation; check the saveNotifications function (it doesn't make sense)
  */
 class IT_User extends DT_User
 {
@@ -36,16 +35,6 @@ class IT_User extends DT_User
   }
 
   /**
-   * Returns default notifications settings for a new user interested in idea contests
-   */
-  function defaultNotifications()
-  {
-    $CI = &get_instance();
-    $CI->load->model('notification', 'notification', true);
-    return $CI->notification->defaultFor('d');
-  }
-
-  /**
    * makes the user interested in design contests
    */
   public function addInterest()
@@ -53,8 +42,6 @@ class IT_User extends DT_User
     if( !$this->db->where('it_users.user_id = '.$this->id)->get('it_users')->num_rows() )
     {
       $this->db->insert('it_users', array('user_id'=>$this->id));
-      $this->notifications = $this->notifications.$this->defaultNotifications();
-      $this->db->update('users', array('notifications'=>$this->notifications), array('id'=>$this->id));
     }
   }
 

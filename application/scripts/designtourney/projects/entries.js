@@ -1,6 +1,6 @@
 function voteUp (element) {
   var total = parseInt($(element).parent().next().text()) + 1;
-  var up_image = $('#base_url').val()+'application/images/projects/thumb_up.jpg';
+  var up_image = $('#base_url').val()+'application/images/projects/thumbs-up.png';
   $(element).parent().next().text(total);
   $(element).parent().prepend('<img src='+up_image+' />');
   $(element).parent().fadeIn('slow');
@@ -9,7 +9,7 @@ function voteUp (element) {
 
 $(document).ready(function() {
   var project_id = $('input[name="project_id"]').val();
-  var page = parseInt($('#page_number').val());
+  var page = parseInt($('input#page_number').val());
   var filter = $('#show').val();
   var designer_id = $('input[name="designer_id"]');
   var token = String((new Date()).getTime()).replace(/\D/gi,'');
@@ -28,14 +28,25 @@ $(document).ready(function() {
   }
   if ( $('select[name="ordering"]').length ) {
     $('select[name="ordering"]').live('change', function(ev) {
-      window.location.href = decodeURIComponent($('#current_url').val()) + '?order=' + $('select[name="ordering"]').val();
+      var url_split = $('#current_url').val().split('%2F');
+      var page = url_split[url_split.length - 2];
+
+      var digits = /\d+/;
+      if(digits.test(page) && url_split[url_split.length - 3] == 'all')
+      {
+        window.location.href = decodeURIComponent($('#current_url').val()).slice(0, -(page.length+1)) + '1/' + '?order=' + $('select[name="ordering"]').val();
+      }
+      else
+      {
+        window.location.href = decodeURIComponent($('#current_url').val()) + '?order=' + $('select[name="ordering"]').val();
+      }
     });
     $('.pagination a').live('click', function(ev) {
       ev.preventDefault();
       window.location.href = $(this).attr('href') + '?order=' + $('select[name="ordering"]').val();
     });
   }
-  
+
   $('a[href="#"]','div.bd').live('click', function(ev) {
     ev.preventDefault();
   });
@@ -52,6 +63,15 @@ $(document).ready(function() {
   {
     $.modal.close();
     $('div#entries').append(data);
+
+    // Do we have any entries ?
+    if( $('ul.entry').length <= 0 && is_rating == 'no')
+    {
+      $('div#entries').append(
+          '<h2>Our global network of designers have their creativity caps on and will be submitting entries soon!</h2><br />'
+          + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'designtourney/projects/new/">Click here</a> to get started. <br />'
+          + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry. <br /></p>');
+    }
     $('a[href="#"]','div.bd').css('cursor','default');
     $('input.star').rating(
     {
@@ -68,6 +88,9 @@ $(document).ready(function() {
           $('#list'+rating).prepend($('#li-'+id));
           $.get(url+id+'/list'+rating+'/0/?'+token, function(data)
           {
+            var param = new Object();
+            param['rating'] = rating;
+            pushEvent('Rate an Entry', param);
             var comma_position = data.search(' , ');
             var large_image = data.substr(0, comma_position);
             var small_image = data.substr(comma_position+3);
@@ -89,8 +112,8 @@ $(document).ready(function() {
         $('#winner_selection').dialog('close');
         $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
         form.submit();
-      } 
-    });  
+      }
+    });
     $('#winner_selection').dialog(
     {
       autoOpen: false,
@@ -100,7 +123,7 @@ $(document).ready(function() {
       draggable: true,
       hide: 'slide',
       title: 'Select a winner',
-      buttons: 
+      buttons:
       {
         'Award this entry': function()
         {
@@ -108,7 +131,7 @@ $(document).ready(function() {
         }
       }
     });
-    $('a.winner').click(function(ev) 
+    $('a.winner-btn').click(function(ev)
     {
       ev.preventDefault();
       if( $(this).hasClass('non-guaranteed') )
@@ -120,9 +143,10 @@ $(document).ready(function() {
         $('#winner_selection').dialog('open').find('input[name="id"]').val($(this).siblings('input[name="entry_id"]').val());
       }
     });
-    
+
     $('a.thumb-up').click(function(ev)
     {
+      pushEvent('Vote for Entry');
       ev.preventDefault();
       var entry_id = $(this).attr('id');
       var designer_id = $('input[name="designer_id"]').val();
@@ -134,12 +158,29 @@ $(document).ready(function() {
         $.post(base_url+'designtourney/entries/voteUp', { "id": entry_id, "name": name}, function(response){
           if(response === '')
           {
-            voteUp(element);  
+            voteUp(element);
           }
         });
       }
     });
-    $('a.owner').tooltip().dynamic();
+    $('a.owner').each(function()
+    {
+      $(this).qtip({
+        content: $(this).parent().siblings('.white_tooltip'),
+        position: {
+          my: 'top center',
+          at: 'bottom center',
+          adjust: {
+            method: "flip flip"
+          },
+          viewport: $(window)
+        },
+       style: {
+          classes: 'ui-tooltip-light'
+       }
+      });
+    });
+
     $('a.owner').click(function(ev)
     {
       ev.preventDefault();
@@ -151,10 +192,32 @@ $(document).ready(function() {
     url = $('#base_url').val()+'/application/scripts/designtourney/entries/rate.js';
     $.getScript(url+='?'+token);
   });
-  if( $('.tooltip-left').length >= 1 ) {  
+  if( $('.tooltip-left').length >= 1 ) {
     $('.tooltip-left').tooltip({
       position: 'center left',
       offset: [-25,-20]
     }).dynamic();
   }
+
+  $('.design-contests .desc').hide();
+  $('.design-contests table tr').hover(function() {
+    $(this).find('.desc').show();
+  }, function() {
+    $('.design-contests .desc').hide();
+  })
+
+  $('.design-contests table tr').find('.thumb').qtip({
+    content: {
+      /*In implementation, the img src would contain php so its dynamically generated */
+      text: '<img src="elements/example-contests/img/winnipeg_jets.png" width="300px" height="300px"/>'
+    },
+    position: {
+      my: 'left bottom',
+      at: 'right top'
+    },
+    style: {
+      classes: 'ui-tooltip-blue ui-tooltip-rounded'
+    }
+  });
+
 });

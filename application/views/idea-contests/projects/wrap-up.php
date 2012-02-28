@@ -328,9 +328,9 @@
                             <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->_html->displayName() ?>" />
                           </a>
                           <? $badge = $comment->author()->htwApproved(); ?>
-                          <? if ($badge): ?>
-                            <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-                            <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+                          <? if( $badge ): ?>
+                            <img src="<?= $badge->small_url(); ?>" class="badge">
+                            <div class="help-content hidden"><?= $badge->_html->description ?></div>
                           <? endif ?>
                         </div>
                       </div>

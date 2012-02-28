@@ -30,7 +30,7 @@ class UserMetaModel extends Gdn_Model {
    }
    
    /**
-    * Retries UserMeta information for a UserID / Key pair
+    * Retrieves UserMeta information for a UserID / Key pair
     * 
     * This method takes a $UserID or array of $UserIDs, and a $Key. It converts the
     * $Key to fully qualified format and then queries for the associated value(s). $Key
@@ -49,7 +49,9 @@ class UserMetaModel extends Gdn_Model {
     * @return array results or $Default
     */
    public function GetUserMeta($UserID, $Key, $Default = NULL) {
-      $UserMetaQuery = Gdn::SQL()
+      $Sql = clone Gdn::SQL();
+      $Sql->Reset();
+      $UserMetaQuery = $Sql
          ->Select('*')
          ->From('UserMeta u');
          
@@ -59,7 +61,7 @@ class UserMetaModel extends Gdn_Model {
          $UserMetaQuery->Where('u.UserID', $UserID);
       
       if (stristr($Key, '%'))
-         $UserMetaQuery->Like('u.Name', $Key);
+         $UserMetaQuery->Where('u.Name like', $Key);
       else
          $UserMetaQuery->Where('u.Name', $Key);
       

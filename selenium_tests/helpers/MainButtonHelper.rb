@@ -1,5 +1,22 @@
 
 module MainButtonHelper
+  def scroll_down num
+    for i in (1..num)
+      $driver.execute_script("window.scrollBy(0,50)")
+      sleep 0.1
+    end
+  end
+
+  def scroll_up num
+    for i in (1..num)
+      $driver.execute_script("window.scrollBy(0,-50)")
+      sleep 0.1
+    end
+  end
+
+  def scroll_exact num
+    $driver.execute_script("window.scrollBy(0," + num.to_s() + ")")
+  end
 
   def click_login
     click $driver[:id => 'login']
@@ -7,7 +24,7 @@ module MainButtonHelper
   end
 
   def click_register
-    click $driver[:id => 'register']
+    click $driver[:id => 'signup']
     wait_for_page_load
   end
 
@@ -23,7 +40,8 @@ module MainButtonHelper
   end
 
   def wait_for_page_load
-    $driver[:id => 'copyright'].displayed? # element near the bottom of the page, means the page is done loading-ish
+    sleep 0.5
+    $driver[:id => 'copyright'].displayed?  # element near the bottom of the page, means the page is done loading-ish
   end
 
   def sendKeys element, value
@@ -33,6 +51,12 @@ module MainButtonHelper
   end
 
   def click element
+    # make sure we scroll to the element
+    # if error "cannot get to element" shows up change 5 to a higher number
+    element.location_once_scrolled_into_view
+    scroll_exact(-5)
+
+    # click the element
     if $browser == :chrome
       sleep 0.5
       $driver[:id => 'copyright'].click

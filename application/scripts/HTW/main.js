@@ -9,25 +9,49 @@ function checkUserMsgs() {
       unreadMessages = parseInt(data.newMessages, 10);
       unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;
       if (unreadMessages !== 0) {
+        // Due to the way that the css inheritance works for these, we can't just use .show(), otherwise we end up with a style="display: block"
+        // on the element which screws things up - so we need to explicitly set this.
+        // $('div#messages').show()
+        $('div#messages').css('display', 'inline-block');
         $('#countUnreadMessages').html(unreadMessages).show();
-        $('#navMessages').removeClass('nothingNew');
+        // $('#navMessages').removeClass('nothingNew');
       } else {
+        $('div#messages').hide()
         $('#countUnreadMessages').html(unreadMessages).hide();
-        $('#navMessages').addClass('nothingNew');
+        // $('#navMessages').addClass('nothingNew');
       }
 
       unreadNotifications = parseInt(data.newNotifications, 10);
       unreadNotifications = isNaN(unreadNotifications) ? 0 : unreadNotifications;
       if (unreadNotifications !== 0) {
         $('#countUnreadNotifications').html(unreadNotifications).show();
-        $('#navNotifications').removeClass('nothingNew');
+        // $('#navNotifications').removeClass('nothingNew');
       } else {
         $('#countUnreadNotifications').html(unreadNotifications).hide();
-        $('#navNotifications').addClass('nothingNew');
+        // $('#navNotifications').addClass('nothingNew');
       }
       setTimeout(checkUserMsgs, checkTimeout);
     }
   });
+}
+
+/* This function spits out the value of a query string parameter, given its name */
+function getParameterByName(name) {
+  var match = RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+  return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
+}
+
+function checkLoginStatus( popup, p_window ) {
+  if( popup.closed ) {
+    p_window.location.reload();
+  }
+  else
+    setTimeout(function(){ checkLoginStatus(popup, p_window); }, 500);
+}
+
+function closeWindow() {
+ if( getParameterByName( 'fb_login' ) )
+   window.close();
 }
 
 /*
@@ -52,7 +76,9 @@ function getTopMessages(ev) {
 }
 
 function confirmEmail() {
-  $.get('/ajax/confirmEmail', function(data) {
+  $.get('/ajax/form', {
+      form_name: 'users/confirm-email'
+    }, function(data) {
     $.fallr('show', {
       icon    : 'info',
       position: 'center',
@@ -60,7 +86,7 @@ function confirmEmail() {
       content : data,
       buttons : {
         'email-resend' : { text : 'Resend', onclick : resendEmailConfirmation },
-        'email-cancel' : { text : 'Cancel' }
+        'email-cancel' : { text : 'Close' }
       }
     });
   });
@@ -87,7 +113,9 @@ function getTopNotifications(ev) {
   }
 }
 
-
+/*
+ * Displays the system/sticky notifications at the top of the page
+ */
 function displaySystemMessage() {
   // hide the grey border on the last-child
   // this is done in JS because stuff doesn't work properly in IE8, as always
@@ -109,6 +137,37 @@ function displaySystemMessage() {
   });
 }
 
+/*
+ * Displays any fallrs which have been set
+ */
+function displayFallr() {
+  var fallrInfo = JSON.parse($('#fallr-message').html());
+
+  if(!fallrInfo)
+    return;
+
+  if(!fallrInfo.buttons)
+    fallrInfo.buttons = {'cancel' : { text : 'Close' }};
+  else
+    fallrInfo.buttons = JSON.parse(fallrInfo.buttons);
+
+  for(button in fallrInfo.buttons)
+  {
+    if(fallrInfo.buttons[button].onclick)
+    {
+      fallrInfo.buttons[button].onclick = new Function(fallrInfo.buttons[button].onclick);
+    }
+  }
+
+  $.fallr('show', {
+    icon    : fallrInfo['icon'],
+    position: 'center',
+    width   : '350px',
+    content : fallrInfo['message'],
+    buttons : fallrInfo['buttons']
+  });
+}
+
 function displayNotificationMessage() {
   var global_message_container = $('#global-message');
   if (global_message_container.length === 1) {
@@ -127,6 +186,12 @@ function displayNotificationMessage() {
       } else {
         var dashboard_container = $('#dashboard');
         content_container = $('#content');
+
+        // This is a hack just to make sure that the notifications show up
+        // Please clean up this file and get rid of this mess
+
+        if( typeof content_container.attr('class') === 'undefined' )
+          content_container.attr('class', '');
 
         if (dashboard_container.length === 1) {
           content_container = dashboard_container;
@@ -202,33 +267,47 @@ function confirmDelete() {
  *
  */
 function resendEmailConfirmation() {
-  emailValidator = $('#confirm-email-form').validate({
-    rules: {
-      email_address: {
-        remote: $('#base_url').val() + 'validate/unique/email_address/?email_address=' + $('input[name="email_address"]').val()
-      }
-    },
-    messages: {
-      email_address: {
-        remote: 'That email address already exists.'
-      }
+  var params = {
+    email_address: $('input[name="email_address"]').val()
+  };
+  var url = $('#base_url').val() + 'validate/unique/email_address/';
+  $.get(url, params, function(data){
+    if(data == 'true'){
+      var url = $('#base_url').val() + 'users/updateEmail';
+      $.post(url, params, function(data) {
+        $.fallr('hide');
+      });
+    } else {
+      var errorMessage = $('<div>This email address is in use</div>');
+      feedbackPlacement(errorMessage, $('input[name="email_address"]'));
     }
   });
-  if( emailValidator.form() ) {
-    var url = $('#base_url').val() + 'validate/unique/email_address/?email_address=' + $('input[name="email_address"]').val();
-    $.get(url, function(data){
-      if(data == 'true'){
-        var url = $('#base_url').val() + 'users/updateEmail';
-        $('form#confirm-email-form').ajaxSubmit({
-          url: url,
-          dataType : 'text',
-          success: function(data) {
-            $.fallr('hide');
-          }
-        });
-      } 
-    });
-  }
+}
+
+/**
+ * moneyFormat
+ * @return money formatted string based on amount provided
+ *
+ * Reference: Daok from http://stackoverflow.com/questions/149055/how-can-i-format-numbers-as-money-in-javascript
+ */
+
+function moneyFormat(amount, currency)
+{
+  //default to $
+  var currency = (typeof currency == 'undefined') ? '$' : currency;
+  var sign = (amount < 0) ? '-' : '';
+  var abs = Math.abs(amount).toFixed(2);
+  var amntString = parseInt(abs) + '';
+  var j = ((j = amntString.length) > 3) ? j % 3 : 0;
+
+  //construct the string
+  var money = sign
+              + currency
+              + (j ? amntString.substr(0, j) + ',' : '')
+              + amntString.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + ',')
+              + '.'
+              + Math.abs(abs - amntString).toFixed(2).slice(2);
+  return money;
 }
 
 /*
@@ -237,11 +316,14 @@ function resendEmailConfirmation() {
 $(function() {
   displayNotificationMessage();
   displaySystemMessage();
+  displayFallr();
+  closeWindow();
 
   $('a#confirm-email').live('click', function(ev) {
+    ev.preventDefault();
     confirmEmail();
   });
-  
+
   // browser rendering bug requires delay
   var hoverTimeoutObj = null;
   $("ul.dropdown > li").hover(function() {
@@ -302,8 +384,7 @@ $(function() {
   $('#navMessages').hover(getTopMessages, hideTopMessages);
   $('#navNotifications').hover(getTopNotifications, hideTopNotifications);
 
-  $('.messageCount').css('visibility', 'visible');
-  setTimeout(checkUserMsgs, checkTimeout/2);
+  setTimeout(checkUserMsgs, 0);
 
   $('#goBack').click(function(ev) {
     ev.preventDefault();
@@ -312,6 +393,7 @@ $(function() {
 
   // Show the little red undread counter boxes, if required.
   if( $('#countUnreadMessages').html() !== '0' ) {
+    $('div#messages').css('display', 'inline-block');
     $('#countUnreadMessages').show();
   }
   if( $('#countUnreadNotifications').html() !== '0' ) {
@@ -356,13 +438,71 @@ $(function() {
     $(this).find('img.normal').removeClass('hide');
   });
 
-  $('.approval_badge').hover(function() {
-    $(this).siblings('.approval_badge_tooltip').css('display','inline');
-  },
-  function() {
-    $(this).siblings('.approval_badge_tooltip').css('display','none');
+  $("img.badge").each(function(){
+    $(this).qtip({
+      content: $(this).next('.help-content').html(),
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'left center',
+        at: 'right center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
   });
 
+  // Event handler for clicking facebook-login buttons
+  // anywhere
+  $('.fb-login').click(function(ev) {
+    ev.preventDefault();
+    var url = $(this).attr('href');
+    var size = "width=200,heigh=300,scrollbars=yes";
+
+    var popup = window.open(url, 'Facebook Login', size);
+    setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
+  });
+
+  // Check links on click and add a target=_blank if they don't point to our site
+  $("a").live('click', function(){
+    var link = $(this).attr('href');
+    var target = $(this).attr('target');
+    var baseURL = $('#base_url').val();
+
+    var web_link = false;
+
+    if(link.indexOf('http://') === 0)
+    {
+      link = link.substr(7);
+      web_link = true;
+    }
+    else if(link.indexOf('https://') === 0)
+    {
+      link = link.substr(8);
+      web_link = true;
+    }
+
+    if(baseURL.indexOf('http://') === 0)
+    {
+      baseURL = baseURL.substr(7);
+    }
+    else if(baseURL.indexOf('https://') === 0)
+    {
+      baseURL = baseURL.substr(8);
+    }
+
+    if(web_link && link.indexOf(baseURL) != 0 && target != '_blank')
+    {
+      $(this).attr('target', '_blank');
+    }
+
+    if($(this).parents('div.ui-tooltip').length > 0)
+    {
+      $(this).parents('div.ui-tooltip').hide();
+    }
+
+  });
 });
 
 $(window).load(function() {

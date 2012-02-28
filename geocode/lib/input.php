@@ -14,13 +14,14 @@
      *
      * $vars could be a comma separated string, or an array of names.
      * If $notEmpty is true, a variable is considered 'found' only if
-     * it is not empty.
+     * it is not empty.  If $wantChars is true, a variable is considered
+     * 'found' only if it contains at least one word character.
      *
      * @param mixed string|array
      * @param bool
      * @return bool
      */
-    public function want($vars, $notEmpty = true)
+    public function want($vars, $notEmpty = true, $wantChars = true)
     {
       $vars = (is_array($vars)) ? $vars : explode(',', $vars);
 
@@ -32,6 +33,13 @@
         {
           $this->$key = $_REQUEST[$key];
           $foundAll &= ((!$notEmpty) || (!empty($this->$key)));
+
+          if ($wantChars && (preg_match('/^\W+$/', $this->$key)))
+          {
+            $this->$key = null;
+            $foundAll = false;
+          }
+
         }
         else
         {

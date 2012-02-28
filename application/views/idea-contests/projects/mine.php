@@ -4,7 +4,7 @@
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
 
-  <div class="span-19 last">  
+  <div class="span-19 last">
     <? $cnt = $this->auth_user->numberOfContests($user_type, 'all'); ?>
     <? if( $cnt > 0 ): ?>
 
@@ -36,9 +36,9 @@
         <? endif ?>
       </ul>
       <? if($user_type == 'client'): ?>
-        <a href="/designtourney/projects/new" class="action-tab">Start a Contest</a>
+        <a href="/designtourney/projects/new" class="action-tab right">Start a Contest</a>
       <? else: ?>
-        <a class="action-tab" href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" title="Browse Contests">Browse Contests</a>
+        <a class="action-tab right" href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" title="Browse Contests">Browse Contests</a>
       <? endif ?>
 
     </div>
@@ -50,13 +50,13 @@
         <?
           $project = $projectObject->load($project);
           $remaining = $project->remainingTime();
-          
+
           if( $project->status('Draft') )
             if( $project->isType('dt_project') )
               $link = site_url('designtourney/projects/new/'.$this->project->id);
             else
               $link = site_url( contest_uri( $project ) . 'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id );
-        
+
           elseif( ($project->status('Wrap Up') and $project->winnersSelected()) or $project->status('Complete') )
             $link = site_url( contest_uri( $project ) . 'projects/wrap-up/'.$project->id );
 
@@ -64,7 +64,7 @@
           {
               $link = site_url( contest_uri( $project ) . 'entries/rate/'.$project->id );
           }
-          
+
           else
             $link = site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id );
         ?>
@@ -103,13 +103,13 @@
               </tr>
 
               <tr>
-                <td class = "action" colspan = '3'> </td>
-                <td class = "action last-child">
+                <td class = "action-td" colspan = '3'> </td>
+                <td class = "action-td last-child">
                   <?
                     $ret = '';
                     if($user_type == 'client')
                     {
-                      
+
                       if($project->status('Open') and $project->numberOfEntries() > 0)
                       {
                         $ret = 'rate your entries!';

@@ -19,7 +19,7 @@
         	elseif( is_array($object) )
           	$array[$object[$value_field]] = $name_array[0];
 				}
-				
+
         else if( is_array($object))
           $array[$object[$value_field]] = $object[$name_field];
         else if( is_object($object))
@@ -27,7 +27,7 @@
           $array[$object->$value_field] = $object->$name_field;
 				}
       }
-      return $array; 
+      return $array;
     }
   }
 
@@ -54,10 +54,11 @@ if ( ! function_exists('set_value'))
   {
     while(is_array($values))
     {
-       
+
     }
   }
 }
+
 
 function ordinal($n)
 {

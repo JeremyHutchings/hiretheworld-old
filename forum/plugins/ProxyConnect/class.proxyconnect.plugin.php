@@ -10,7 +10,7 @@ Contact Vanilla Forums Inc. at support [at] vanillaforums [dot] com
 
 // Define the plugin:
 $PluginInfo['ProxyConnect'] = array(
-   'Name' => 'Vanilla Proxyconnect',
+  'Name' => 'Vanilla Proxyconnect',
    'Description' => 'This plugin enables SingleSignOn (SSO) between your forum and other authorized consumers on the same domain, via cookie sharing.',
    'Version' => '1.9.7',
    'MobileFriendly' => TRUE,
@@ -48,7 +48,7 @@ class ProxyConnectPlugin extends Gdn_Plugin {
    public function SettingsController_ProxyConnect_Create($Sender, $EventArguments) {
       $Sender->Permission('Garden.Settings.Manage');
       $Sender->Title('Proxy Connect SSO');
-      $Sender->Form = new Gdn_Form();
+    $Sender->Form = new Gdn_Form();
 
       $this->Provider = $this->LoadProviderData($Sender);
 
@@ -86,9 +86,9 @@ class ProxyConnectPlugin extends Gdn_Plugin {
 //         closedir($FolderHandle);
 //      }
 
-    $this->IntegrationManager = C('Plugin.ProxyConnect.IntegrationManager', NULL);
-    if (is_null($this->IntegrationManager))
-       $this->SetIntegrationManager('proxyconnectmanual');
+      $this->IntegrationManager = C('Plugin.ProxyConnect.IntegrationManager', NULL);
+      if (is_null($this->IntegrationManager))
+         $this->SetIntegrationManager('proxyconnectmanual');
 
     $this->EnableSlicing($Sender);
     $this->Dispatch($Sender, $Sender->RequestArgs);
@@ -199,21 +199,17 @@ class ProxyConnectPlugin extends Gdn_Plugin {
    public function EntryController_SignIn_Handler(&$Sender) {
       if (!Gdn::Authenticator()->IsPrimary('proxy')) return;
       $this->SigninLoopback($Sender);
-      
    }
 
    protected function SigninLoopback($Sender) {
       if (!Gdn::Authenticator()->IsPrimary('proxy')) return;
-      // DAVID: the GetValue below used to be HTTP_REFERER
       $Redirect = Gdn::Request()->GetValue('HTTP_REFERER');
-      if ( !$Redirect )
-        $Redirect = Gdn::Request()->GetValue('REQUEST_URI');
+
       $SigninURL = Gdn::Authenticator()->GetURL(Gdn_Authenticator::URL_REMOTE_SIGNIN, $Redirect);
       $SignoutURL = Gdn::Authenticator()->GetURL(Gdn_Authenticator::URL_SIGNOUT, NULL);
       $RealUserID = Gdn::Authenticator()->GetRealIdentity();
       $Authenticator = Gdn::Authenticator()->GetAuthenticator('proxy');
-      $SigninURLGlue = (strstr($SigninURL, '?') === false) ? '?' : '&';
-      $SigninURL .= $SigninURLGlue . 'redirect=' . urlencode($Redirect);
+
       // Shortcircuit loopback if we have a Sync failure
       $Payload = $Authenticator->GetHandshake();
 
@@ -283,19 +279,8 @@ class ProxyConnectPlugin extends Gdn_Plugin {
    public function EntryController_SignOut_Handler(&$Sender) {
       if (!Gdn::Authenticator()->IsPrimary('proxy')) return;
 
-      $HTTP_HOST = $_SERVER['HTTP_HOST'];
-      if (
-          ( $HTTP_HOST != 'localhost' ) &&
-          ( ! preg_match('/\.localhost$/', $HTTP_HOST) ) &&
-          ( ! preg_match('/\.hiretheworld.com$/', $HTTP_HOST) )
-         )
-      {
-        // security violiation: unsupported host
-        echo "unsupported host: $HTTP_HOST";
-        exit();
-      }
-
-      Redirect("http://$HTTP_HOST/users/logout");
+      $SignoutURL = Gdn::Authenticator()->GetURL(Gdn_Authenticator::URL_REMOTE_SIGNOUT, NULL);
+      Redirect($SignoutURL,302);
    }
 
    public function EntryController_Register_Handler(&$Sender) {
@@ -317,23 +302,23 @@ class ProxyConnectPlugin extends Gdn_Plugin {
    }
 
    public function Setup() {
-      $NumLookupMethods = 0;
+    $NumLookupMethods = 0;
 
-      if (function_exists('fsockopen')) $NumLookupMethods++;
-      if (function_exists('curl_init')) $NumLookupMethods++;
+    if (function_exists('fsockopen')) $NumLookupMethods++;
+    if (function_exists('curl_init')) $NumLookupMethods++;
 
-      if (!$NumLookupMethods)
-         throw new Exception(T("Unable to initialize plugin: required connectivity libraries not found, need either 'fsockopen' or 'curl'."));
+    if (!$NumLookupMethods)
+       throw new Exception(T("Unable to initialize plugin: required connectivity libraries not found, need either 'fsockopen' or 'curl'."));
 
       $this->_Enable(FALSE);
    }
 
    public function OnDisable() {
-      $this->_Disable();
+    $this->_Disable();
 
-      Gdn::Authenticator()->DisableAuthenticationScheme('proxy');
+    Gdn::Authenticator()->DisableAuthenticationScheme('proxy');
 
-      RemoveFromConfig('Garden.Authenticators.proxy.Name');
+    RemoveFromConfig('Garden.Authenticators.proxy.Name');
       RemoveFromConfig('Garden.Authenticators.proxy.CookieName');
    }
 
@@ -372,7 +357,7 @@ class ProxyConnectPlugin extends Gdn_Plugin {
    private function _Disable() {
       RemoveFromConfig('Plugins.ProxyConnect.Enabled');
 
-      $WasEnabled = Gdn::Authenticator()->UnsetDefaultAuthenticator('proxy');
+    $WasEnabled = Gdn::Authenticator()->UnsetDefaultAuthenticator('proxy');
       if ($WasEnabled)
          RemoveFromConfig('Garden.SignIn.Popup');
 
@@ -387,8 +372,8 @@ class ProxyConnectPlugin extends Gdn_Plugin {
       $this->_Enable();
    }
 
-   private function _Enable($FullEnable = TRUE) {
-      SaveToConfig('Garden.Authenticators.proxy.Name', 'ProxyConnect');
+  private function _Enable($FullEnable = TRUE) {
+    SaveToConfig('Garden.Authenticators.proxy.Name', 'ProxyConnect');
       SaveToConfig('Garden.Authenticators.proxy.CookieName', 'VanillaProxy');
 
       $InternalPluginFolder = $this->GetResource('internal');
@@ -413,5 +398,5 @@ class ProxyConnectPlugin extends Gdn_Plugin {
 
       if (!$Provider)
          $this->CreateProviderModel();
-   }
+  }
 }

@@ -14,19 +14,21 @@ class Api extends CI_Controller
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
-    $this->load->model( 'htw_user', 'user', true );
   }
 
-  function session_data()
+/* DO NOT REFORMAT text output of this function
+refer to: http://vanillaforums.org/page/ProxyConnect_SSO */
+  function vanillaSSO()
   {
-    if( $this->auth_user->loggedIn() )
-    {
-      echo "UniqueID={$this->auth_user->id}
-      Name={$this->auth_user->user_name}
-      Email={$this->auth_user->email_address}
-      Access={$this->auth_user->forum_flag}";
+    if( $this->auth_user->loggedIn() ) {
+    $data['data'] = 'UniqueID='.$this->auth_user->id.'
+Name='.$this->auth_user->user_name.'
+Email='.$this->auth_user->email_address;
     }
-
+    else {
+      $data['data'] = '';
+    }
+    $this->load->view('ajax-response', $data);
   }
 
   /**
@@ -43,21 +45,12 @@ class Api extends CI_Controller
     $this->session->set_usermsg($code, $msg);
   }
 
-  function avatar($username)
+  function avatar($username, $size = 120)
   {
+    $this->load->model( 'htw_user', 'user', true );
     $this->user->readFromUsername($username);
-    echo $this->user->avatar();
+    return $this->user->avatar($size);
   }
-  
-  /*function upload($file, $bucket='forum-files')
-  {
-    $this->load->library('s3');
-    $this->load->helper('file');
-    $contents = file_get_contents(HTW.'forum/uploads/'.$file);
-    $this->s3->putObject($file, $contents, $bucket, 'authenticated-read', get_mime_by_extension(HTW.'forum/'.$file), null, true);
-    $link = $this->get_link($bucket, $file);
-    echo $link;
-  }*/
 
   function get_link($folder, $file)
   {

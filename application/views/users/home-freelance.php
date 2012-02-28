@@ -49,7 +49,7 @@
             <?= form_label('Customized', 'customized') ?>
           </span>
           <ul class = "span-5 last" id = "customized-freq">
-          <? foreach( htw_user:: $_DAYS_OF_WEEK as $dayKey => $dayValue ): $k = '37_'.$dayValue; ?>
+          <? foreach( htw_user:: $_DAYS_OF_WEEK as $dayKey => $dayValue ): $k = '26_'.$dayValue; ?>
             <li>
             <? if( $dayValue == 2 or $dayValue == 4 or $dayValue == 6): ?>
               <? $checked = 'checked' ?>

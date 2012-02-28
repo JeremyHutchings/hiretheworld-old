@@ -2,12 +2,17 @@
   <div id="addNewDiv" class="portalBlock hide sectionEdit span-18">
     <div id="addNewHeader" class="portalHeaderEdit span-18">
       <div class="span-10 prepend-1 last">Add Payment Method</div>
-      <div class="last submit portalButtons">
-        <a class="btn-cancel action" href="<?= site_url('financials/payments/') ?>">Cancel</a>
-        <a id="saveButton" class="btn-submit action" href="#">Save</a>
-      </div>
     </div>
     <div class="span-18 last">
+      <div class="span-18 last prepend-top">
+        <div class="span-8 align-right header-lg">
+          <label for="cardImages">Accepted Cards</label>
+        </div>
+        <div class="span-7 last">
+          <img src="/application/images/master.png" alt="Mastercard">
+          <img src="/application/images/visa.png" alt="Visa">
+        </div>
+      </div>
       <form id="payment-form" method="post" action="<?= site_url('users/savePaymentMethod') ?>">
         <div class="span-18 last prepend-top">
           <div class="span-8 align-right header-lg">
@@ -15,9 +20,9 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_input('cardOwner','','class="required help"') ?>
+            <?= form_input('cardOwner','','class="required"') ?>
+            <a href="#" class="zenhelp" title='Enter the name that appears on your card'></a>
           </div>
-          <div class="tooltip">Full Name as it appears on the credit card</div>
         </div>
         <div class="span-18 last prepend-top">
           <div class="span-8 align-right header-lg">
@@ -26,6 +31,7 @@
           </div>
           <div class="span-7 last">
             <?= form_input('cardNumber','','class="required digits forget"') ?>
+            <a href="#" class="zenhelp" title='Enter the card number without spaces'></a>
           </div>
         </div>
         <div class="span-18 last prepend-top">
@@ -36,6 +42,7 @@
           <div class="span-7 last">
             <?= form_dropdown('expMonth',$months,'','class="required span-4"') ?>
             <?= form_dropdown('expYear',$years,'','class="required span-2"') ?>
+            <a href="#" class="zenhelp" title='Please enter the expiry date as it appears on your card'></a>
           </div>
         </div>
         <div class="span-18 last prepend-top">
@@ -44,10 +51,8 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_input('CVDNumber','','class="required digits forget span-2 help"') ?>
-          </div>
-          <div class="tooltip">
-            The CVD / CVV is security feature created to protect cardholders. It is the last 3 digits on the back of your Visa or Mastercard.
+            <?= form_input('CVDNumber','','class="required digits forget span-2"') ?>
+            <a href="#" class="zenhelp" title='The CVD/CVV is a 3 digit number that appears on the back of your card'></a>
           </div>
         </div>
         <div class="span-18 last prepend-top">
@@ -56,7 +61,7 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->_html->code,'class="required popup"') ?>
+            <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->code,'class="required popup"') ?>
           </div>
         </div>
         <div class="span-18 last prepend-top">
@@ -66,6 +71,7 @@
           </div>
           <div class="span-7 last">
             <?= form_input('address1','','class="required"') ?>
+            <a href="#" class="zenhelp" title='Please enter the address you used to apply for your card'></a>
           </div>
         </div>
         <div class="span-18 last prepend-top">
@@ -109,13 +115,38 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_input('phone','','class="required digits help"') ?>
+            <?= form_input('phone','','class="required digits"') ?>
+            <a href="#" class="zenhelp" title='Please enter only digits'></a>
           </div>
-          <div class="tooltip">We may call this phone number for verification purposes.</div>
         </div>
+        <? if( !$this->auth_user->securityQuestion()->exists() ): ?>
+          <div class="span-18 append-bottom">
+            <div class="span-8 align-right header-lg">
+            <?= form_label('Type in a security question', 'question') ?>
+            <strong class="red">*</strong>
+            </div>
+            <div class="span-7 last">
+            <?= form_input('question','','class="required" maxlength=500') ?>
+            <a href="#" class="zenhelp" title="The answer to this question will be used to secure all of your account's payment activities"></a>
+            </div>
+          </div>
+          <div class="span-18 append-bottom">
+            <div class="span-8 align-right header-lg">
+            <?= form_label('Type in your answer', 'answer') ?>
+            <strong class="red">*</strong>
+            </div>
+            <div class="span-7 last">
+            <?= form_input('answer','','class="required" maxlength=500') ?>
+            </div>
+          </div>
+        <? endif ?>
         <?= form_hidden('email',$this->auth_user->email_address) ?>
         <?= form_hidden('orderNumber',$orderNumber) ?>
       </form>
+    </div>
+    <div class="span-17 align-right prepend-half last submit portalButtons" style="margin-bottom: .5em">
+      <a class="btn-cancel action silver" href="<?= site_url('financials/payments/') ?>">Cancel</a>
+      <a id="saveButton" class="btn-submit action" href="#">Save</a>
     </div>
   </div>
   <div id="verify-content" class="hidden">
@@ -138,10 +169,7 @@
           <?= $paymentMethod->cardType() ?> ending in <?= $paymentMethod->_html->identifier ?>
         </td>
         <td>
-        <? if ($paymentMethod->is('unverified')): ?>
-          <strong class="red"><?= $paymentMethod->status() ?></strong>
-          <a class="start_verification" href="<?= site_url('users/sendVerificationAmounts/'.$paymentMethod->id) ?>" title="Start verification process">[start verification]</a>
-        <? elseif( $paymentMethod->is('inProgress') ): ?>
+        <? if( $paymentMethod->is('inProgress') ): ?>
           <strong class="blue"><?= $paymentMethod->status() ?></strong>
           <br />
           <a href="#" class="verify" title="Complete verification">Why must my card be verified?</a>
@@ -162,4 +190,10 @@
     <? endforeach ?>
     </tbody>
   </table>
+
+  <? if( count($methods) == 0 ): ?>
+  <div class="note">
+    Use the “Add new method” button above to begin the payment method validation process. Click <a href="http://hiretheworld.zendesk.com/entries/503609-how-do-i-add-a-payment-method" target="_blank">here</a> for more detailed instructions.
+  </div>
+  <? endif ?>
 </div>

@@ -1,6 +1,11 @@
 #wrap-up-page textarea
 {
-  height: 100px;
+  height: 150px;
+  max-width: 900px;
+  max-height: 250px;
+  padding-bottom: 0;
+  padding-right: 10px;
+  margin: 0;
 }
 
 #wrap-up-page .deadline p {
@@ -18,11 +23,15 @@
 	padding: 0;
 }
 
-#wrap-up-page .prize-status a {
+#wrap-up-page .prize-status a,
+#wrap-up-page .prize-status b {
 	text-decoration: underline;
 	font: 15px Arial, Helvetica, sans-serif;
 	color: #494949;
 	font-weight: bold;
+}
+#wrap-up-page .prize-status b {
+	text-decoration: none;
 }
 
 #wrap-up-page .status-text {
@@ -113,9 +122,4 @@
 
 #wrap-up-page .section-actions p {
 	font: 14px Arial, Helvetica, sans-serif;
-}
-
-
-#wrap-up-page .comment {
-  min-height: 140px;
 }

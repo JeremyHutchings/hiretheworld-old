@@ -16,14 +16,14 @@ class reportPeriod {
   protected $endDate;
   protected $firstDate;
   protected $lastDate;
-  
+
   function __construct( $startDate = null, $endDate = null )
   {
     if( is_null($startDate) ) $this->startDate = strtotime('now');
     else $this->startDate = strtotime($startDate);
     if( is_null($endDate) ) $this->endDate = strtotime('now');
     else $this->endDate = strtotime($endDate);
-  
+
     $years = date('Y', $this->endDate) - date('Y', $this->startDate);
     $months = $years*12 + date('m', $this->endDate) - date('m', $this->startDate);
     $weeks = $years*52 + date('W', $this->endDate) - date('W', $this->startDate);
@@ -32,12 +32,12 @@ class reportPeriod {
     elseif( $weeks >=3 ) $this->setType('week');
     else $this->setType('day');
   }
-  
+
   public function getType()
   {
     return $this->type;
   }
-  
+
   public function setType( $type )
   {
     $this->type = $type;
@@ -60,7 +60,7 @@ class reportPeriod {
       $this->NameFormat = 'm/d/y';
     }
   }
-  
+
   public function set( $date )
   {
     //return date('Y-m-d',strtotime($start_date.' -1 '.$period))
@@ -82,18 +82,18 @@ class reportPeriod {
       $this->firstDate = strtotime($date);
       $this->lastDate = strtotime($date);
     }
-    
+
     if ( $this->firstDate < $this->startDate ) $this->firstDate = $this->startDate;
     if ( $this->lastDate > $this->endDate ) $this->lastDate = $this->endDate;
   }
-  
+
   public function next()
   {
     if ( strtotime( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type ) > $this->endDate ) return false;
     $this->set( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type );
     return true;
   }
-  
+
   public function countDays()
   {
     return round(1 + ($this->lastDate - $this->firstDate)/(60*60*24),0);
@@ -103,17 +103,17 @@ class reportPeriod {
   {
     return date( $this->keyFormat, $this->firstDate );
   }
-  
+
   public function name()
   {
     return date( $this->NameFormat, $this->lastDate );
   }
-  
+
   public function firstDate()
   {
     return date( 'Y-m-d', $this->firstDate );
   }
-  
+
   public function lastDate()
   {
     return date( 'Y-m-d', $this->lastDate );
@@ -128,7 +128,7 @@ class reports {
    * prepareDates
    *
    * format start and end dates
-   * 
+   *
    * @param {date} $start_date : a start date of the report
    * @param {date} $end_date : a end date of the report
    */
@@ -158,16 +158,16 @@ class reports {
    * @return {object} : ->total_users, ->new_users
    */
   function countUsers($start_date = null, $end_date = null)
-  {    
+  {
     $this->prepareDates($start_date, $end_date);
     $ci = &get_instance();
-    
+
     $query = "
-       select count(distinct u.id) total_users, 
+       select count(distinct u.id) total_users,
               count(distinct a.user_id) as total_active_users,
               count(distinct if(date(a.date) >= '$start_date' and date(a.date) <= '$end_date', u.id, null)) as active_users,
-              count(distinct if(date(u.registration_date) >= '$start_date' and date(u.registration_date) <= '$end_date', u.id, null)) new_users, 
-              count(distinct 
+              count(distinct if(date(u.registration_date) >= '$start_date' and date(u.registration_date) <= '$end_date', u.id, null)) new_users,
+              count(distinct
                 if(date(a.date) >= '$start_date' and date(a.date) <= '$end_date', u.id, null),
                 if(date(u.registration_date) >= '$start_date' and date(u.registration_date) <= '$end_date', u.id, null)
               ) new_active_users
@@ -178,7 +178,7 @@ class reports {
 
     return $res[0];
   } // countUsers
-  
+
   /**
    * countUsersHistory
    *
@@ -195,8 +195,8 @@ class reports {
   function countUsersHistory($start_date = null, $end_date = null)
   {
     $this->prepareDates($start_date, $end_date);
-    $ci = &get_instance();    
-    
+    $ci = &get_instance();
+
     // Calculate number of users as of the start date
     $query = "
       select count(distinct users.id) cnt
@@ -210,7 +210,7 @@ class reports {
 
     // Create resulting array
     $aRes = array();
-    
+
     // Execute query
     $query = "
       select date_format(registration_date, '{$period->SQLkeyFormat}') array_key,
@@ -219,7 +219,7 @@ class reports {
        where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
        group by date_format(registration_date, '{$period->SQLkeyFormat}') asc";
     $result = $ci->db->query($query)->result();
-    
+
     // Process query results
     $prevUsers = $startUsers;
     $period->set($start_date);
@@ -238,7 +238,7 @@ class reports {
           $period->next();
         }
         while ( $key != $cur->array_key );
-  
+
         $prevUsers += $cur->cnt;
       }
     }
@@ -251,14 +251,14 @@ class reports {
         'total_users' => $prevUsers
       );
     }
-    
+
     return array('data' => $aRes, 'period' => $period->getType());
   } // countUsersHistory
-  
+
   /**
    * countUsersCategories
    *
-   * Counts users by categories of expertise. 
+   * Counts users by categories of expertise.
    * Users that were registered before the end date are counted as total_users
    * users that were registered between the start and end dates - as new_users
    *
@@ -268,16 +268,16 @@ class reports {
    * @return {array:object} : ->category, ->total_users, ->new_users
    */
   function countUsersCategories($start_date = null, $end_date = null)
-  {    
+  {
     $this->prepareDates($start_date, $end_date);
-    
+
     $query = "
-       select c.name category, c.id category_id, 
-              count(distinct us.user_id) total_users, 
+       select c.name category, c.id category_id,
+              count(distinct us.user_id) total_users,
               count(distinct a.user_id) as total_active_users,
-              count(distinct u.id) new_users, 
+              count(distinct u.id) new_users,
               count(distinct if(date(a.date) >= '$start_date' and date(a.date) <= '$end_date', us.user_id, null)) as active_users,
-              count(distinct 
+              count(distinct
                 if(date(a.date) >= '$start_date' and date(a.date) <= '$end_date', us.user_id, null),
                 if(date(u.registration_date) >= '$start_date' and date(u.registration_date) <= '$end_date', us.user_id, null)
               ) new_active_users
@@ -286,22 +286,22 @@ class reports {
          join users_subcategories us on s.id = us.subcategory_id
          left join (select * from users where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date') u on u.id=us.user_id
          left join user_activity_history a on a.user_id=us.user_id
-        where c.type=1 
+        where c.type=1
         group by c.name asc";
-     
-    $ci = &get_instance();    
+
+    $ci = &get_instance();
     $res = $ci->db->query($query)->result();
     return $res;
   } // countUsersCategories
-  
+
   /**
    * summaryCampaigns
    *
-   * Produces a summary report for campaigns. 
+   * Produces a summary report for campaigns.
    *
    * @param {boolean} $all : true  - show all campaigns in the report,
    *                         false - show only active campaigns (that are not expired)
-   * 
+   *
    * @return {array:object} : ->campaign, ->total_users, ->new_users
    */
   function summaryCampaigns($all = false, $startDate = null, $endDate = null)
@@ -316,7 +316,7 @@ class reports {
       $group = 'c.description';
       $id = 'c.id';
     }
-    
+
     // Apply date filters if necessary
     $jobDate = '';
     $contestDate = '';
@@ -328,25 +328,25 @@ class reports {
       $contestDate .= " and contests.project_date >= '$startDate'";
       $userDate .= " and u.registration_date >= '$startDate'";
     }
-    
-    if( $endDate ) 
+
+    if( $endDate )
     {
       $endDate = date('Y-m-d', strtotime($endDate));
       $jobDate .= " and jobs.project_date <= '$endDate'";
       $contestDate .= " and contests.project_date <= '$endDate'";
       $userDate .= " and u.registration_date <= '$endDate'";
     }
-    
+
     if( $userDate ) $userDate = ' where exists (select * from users u where u.id=uc.user_id'.$userDate.')';
-    
+
     $query = "
-      select $group campaign, $id campaign_id, if(c.expiry > now(), 0, 1) campaign_expired,
-             count(distinct uc.user_id) total_users, 
+      select $group campaign, $id campaign_id, if(c.expiry > now(), 0, 1) campaign_expired, c.code,
+             count(distinct uc.user_id) total_users,
              sum(if((contests.owner_id is not null or jobs.owner_id is not null),1,0)) active_clients,
              sum(if((applications.provider_id is not null or entries.designer_id is not null),1,0)) active_contractors,
              sum(contests.cnt_created) cnt_contests_created,
              sum(contests.cnt_open)+sum(contests.cnt_wrapup) cnt_contests_open,
-             sum(contests.cnt_finished) cnt_contests_finished,             
+             sum(contests.cnt_finished) cnt_contests_finished,
              sum(contests.budget) contests_budget,
              sum(contests.paid) contests_paid,
              sum(jobs.cnt_created) cnt_jobs_created,
@@ -364,17 +364,51 @@ class reports {
       left outer join users_campaigns uc on uc.campaign_id=c.id
       left outer join dt_combined_projects contests on uc.user_id=contests.owner_id $contestDate
       left outer join fr_combined_jobs jobs on uc.user_id=jobs.owner_id $jobDate
-      left outer join (select cd.provider_id from fr_candidates cd 
-                        where cd.status > 1 group by cd.provider_id) applications 
+      left outer join (select cd.provider_id from fr_candidates cd
+                        where cd.status > 1 group by cd.provider_id) applications
                    on uc.user_id=applications.provider_id
-      left outer join (select e.designer_id from dt_entries e 
-                        where e.deleted = 0 group by e.designer_id) entries 
+      left outer join (select e.designer_id from dt_entries e
+                        where e.deleted = 0 group by e.designer_id) entries
                    on uc.user_id=entries.designer_id
       $userDate group by $group order by 3 asc, 1 asc";
 
-    $ci = &get_instance();    
+    $ci = &get_instance();
     $res = $ci->db->query($query)->result();
 
     return $res;
   } // summaryCampaigns
+
+  /**
+   * notifications
+   *
+   * Generates users email notifications statistics
+   *
+   * @return {array:object} : ->event_id, ->event_name, ->total_users, ->subscribed_users, ->sharing_users
+   */
+  function notifications()
+  {
+    $ci = &get_instance();
+    $ci->load->model('notification');
+
+    $query = "
+       select event_id, '' event_name, count(*) total_users, sum(if(wants_email=1,1,0)) subscribed_users, sum(if(wants_sharing=1,1,0)) sharing_users from users_settings group by event_id";
+
+    $res = $ci->db->query($query)->result();
+    foreach( $res as $key => $value )
+    {
+      if(isset(notification::$_SUB_GROUPS[$value->event_id]['label']))
+        $value->event_name = notification::$_SUB_GROUPS[$value->event_id]['label'];
+
+      // event #26 (new jobs and contests) is a special case: we should not rely on
+      // the users_settings table because there is a number of ways to subscribe for
+      // this event outside the settings page
+      if( $value->event_id == 26 )
+      {
+        $query = "select count(*) cnt from subscriptions where message_type=50004";
+        $value->subscribed_users = $ci->db->query($query)->row(0)->cnt;
+      }
+    }
+
+    return $res;
+  } // notifications
 }

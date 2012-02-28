@@ -13,9 +13,13 @@
     'jquery/dropdown.js',
     'jquery/fallr.js',
     'jquery/form.js',
-    'jquery/autoresize.js',
+    'jquery/jquery.autoresize.js',
+    'jquery/json2.js',
+    'HTW/login-dropdown.js',
     'HTW/main.js',
-    'HTW/validate.js'
+    'HTW/navbar.js',
+    'HTW/validate.js',
+    'HTW/analytics.js'
   );
 
   $scripts = array_merge($base_scripts, $assets['scripts']);
@@ -40,4 +44,5 @@
       echo '<script type="text/javascript" src="'.site_url('application/scripts/'.$script.'?vers='.$this->config->item('version'), true).'"></script>';
   }
 ?>
+<!--[if IE 7]><script type="text/javascript" src="/application/scripts/HTW/ie7-new-browser.js"></script><![endif]-->
 

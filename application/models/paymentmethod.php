@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the paymentmethod model
  *
@@ -40,7 +40,7 @@ class PaymentMethod extends BaseModel
   var $ip_lat;
   /** @var double */
   var $ip_long;
-  /** @var integer */
+  /** @var float */
   var $confidence;
   /** @var double */
   var $geo_lat;
@@ -70,6 +70,15 @@ class PaymentMethod extends BaseModel
     'unverified'  => 1,
     'inProgress'  => 4,
     'active'      => 2
+  );
+
+  static $_LOG_TYPES = array(
+      'new_payment_method'            => 100, //User has added a new payment method. User id in message text.
+      'payment_method_verified'       => 101, //User's payment method has been verified. User id in message text
+      'payment_method_deleted'        => 102, //User has deleted a payment method. User id in message text
+      'payment_method_changed'        => 103, //User has changed their primary payment method. User id in message text
+      'payment_method_auto'           => 105, //User has had their payment method automatically verified and made primary. User id in message text
+      'payment_failure'               => 221  //A credit transfer failed to be funded. User id and current balance in message text
   );
 
   /** payment_methods constructor */
@@ -494,9 +503,10 @@ class PaymentMethod extends BaseModel
     {
       $city = (isset($params['city'])) ? $params['city'] : null;
       $postalCode = (isset($params['postalCode'])) ? $params['postalCode'] : null;
+      $provinceCode = (isset($params['provinceCode'])) ? $params['provinceCode'] : null;
       $countryCode = (isset($params['countryCode'])) ? $params['countryCode'] : null;
 
-      $CI->ip_validation->confidence($ip_addr, $city, $postalCode, $countryCode);
+      $CI->ip_validation->confidence($ip_addr, $city, $postalCode, $provinceCode, $countryCode);
     }
 
     $data = $CI->ip_validation->data_confidence();
@@ -661,6 +671,25 @@ class PaymentMethod extends BaseModel
     }
     return false;
   } // verify
+
+  /**
+  * Create
+  * Overwriting the default behaviour
+  * If a payment method is being added, as long as it's not
+  * external, if the owner hasn't set up a security question yet
+  * we will create a default security question for them 
+  *
+  */
+  public function create()
+  {
+    if( $this->external == 0 and !$this->owner()->securityQuestion()->exists() )
+    {
+      $ci = & get_instance();
+      $sq = $ci->load->model_temp('securityquestion');
+      $sq->createDefault( $this->owner() );
+    }
+    parent::create();
+  }
 
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY

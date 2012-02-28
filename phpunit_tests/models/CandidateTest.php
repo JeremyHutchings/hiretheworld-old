@@ -7,7 +7,7 @@ use \Mockery as m;
  * Notificationtest_
  *
  * @uses CIUnit_test_Case
- * @package Modelstest_s
+ * @package Modelstests
  * @version $id$
  * @copyright 2009-2011 HireTheWorld
  * @author <samson@hiretheworld.com>
@@ -79,7 +79,7 @@ class CandidateTest extends CIUnit_TestCase
     );
     $tests[] = array(
       'status' => 'active',
-      'expect' => '6,7,8,9'
+      'expect' => '6,7,8,9,10,11'
     );
     $tests[] = array(
       'status' => 'all',
@@ -294,104 +294,83 @@ class CandidateTest extends CIUnit_TestCase
    *
    * lookup-only function
    */
-  public function test_delivery()
-  {
-    global $candidate;
-    $candidate->delivery = 12314 ;
-    $deliveryObject = $candidate->delivery();
-    $this->assertEquals("", $deliveryObject, "Should return nothing");
+  // public function test_delivery()
+  // {
+  //   global $candidate;
+  //   $candidate->delivery = 12314 ;
+  //   $deliveryObject = $candidate->delivery();
+  //   $this->assertEquals("", $deliveryObject, "Should return nothing");
 
-    $candidate->delivery = 0;
-    $deliveryObject = $candidate->delivery();
-    $this->assertEquals("", $deliveryObject, "Should return nothing");
+  //   $candidate->delivery = 0;
+  //   $deliveryObject = $candidate->delivery();
+  //   $this->assertEquals("", $deliveryObject, "Should return nothing");
 
-    $candidate->delivery = 1;
-    $deliveryObject = $candidate->delivery();
-    $this->assertEquals("Less than 1 week", $deliveryObject, "Should return \"Less than 1 week\"");
+  //   $candidate->delivery = 1;
+  //   $deliveryObject = $candidate->delivery();
+  //   $this->assertEquals("Less than 1 week", $deliveryObject, "Should return \"Less than 1 week\"");
 
-  }
-
-  /**
-   * test function: bidDescription
-   *
-   * render-only function
-   */
-  public function test_bidDescription()
-  {
-    global $candidate;
-    $jobCandidate = $candidate->job();
-    $jobCandidate->type = 'f';
-    $candidate->bid = 1204.14;
-    $candidate->upfront_payment = 230.34;
-    $fixedBidDescription = $candidate->bidDescription();
-    $this->assertEquals("Fixed $1,204.14 USD ( $230.34 Upfront, Delivery in Less than 1 week)", $fixedBidDescription, "The fixed bid description should be returned as expected");
-
-    $jobCandidate->type = 'h';
-    $candidate->bid = 1204.14;
-    $hourlyBidDescription = $candidate->bidDescription();
-    $this->assertEquals("Hourly $1,204.14 USD / hour ( Delivery in Less than 1 week)", $hourlyBidDescription, "The hourly bid description.");
-  }
+  // }
 
   /**
    * test function: bid
    *
    * render-only function
    */
-  public function test_bid()
-  {
-    global $candidate;
-    $jobCandidate = $candidate->job();
-    $jobCandidate->type = 'f';
-    $candidate->bid = 1204.14;
-    $fixedBid = $candidate->bid('short');
-    $this->assertEquals("$1,204.14 USD", $fixedBid, "Fixed amount of money appended by USD;");
+  // public function test_bid()
+  // {
+  //   global $candidate;
+  //   $jobCandidate = $candidate->job();
+  //   $jobCandidate->type = 'f';
+  //   $candidate->bid = 1204.14;
+  //   $fixedBid = $candidate->bid('short');
+  //   $this->assertEquals("$1,204.14 USD", $fixedBid, "Fixed amount of money appended by USD;");
 
-    $jobCandidate->type = 'h';
-    $hourlyBid = $candidate->bid('short');
-    $this->assertEquals("$1,204.14 USD / hour", $hourlyBid, "Hourly amount of money appended by USD / hour;");
+  //   $jobCandidate->type = 'h';
+  //   $hourlyBid = $candidate->bid('short');
+  //   $this->assertEquals("$1,204.14 USD / hour", $hourlyBid, "Hourly amount of money appended by USD / hour;");
 
-    $defaultBid = $candidate->bid();
-    $this->assertEquals("1204.14", $defaultBid, "Default case");
-  }
+  //   $defaultBid = $candidate->bid();
+  //   $this->assertEquals("1204.14", $defaultBid, "Default case");
+  // }
 
   /**
    * test function: upfrontPaymentPercent
    *
    * render-only function
    */
-  public function test_upfrontPaymentPercent()
-  {
-    global $candidate;
-    $candidate->upfront_payment = 12545.645;
-    $candidate->bid = 12.545645;
-    $upfrontPaymentPercentObject = $candidate->upfrontPaymentPercent(); // Should return 100000
-    $this->assertEquals(100000, $upfrontPaymentPercentObject);
+  // public function test_upfrontPaymentPercent()
+  // {
+  //   global $candidate;
+  //   $candidate->upfront_payment = 12545.645;
+  //   $candidate->bid = 12.545645;
+  //   $upfrontPaymentPercentObject = $candidate->upfrontPaymentPercent(); // Should return 100000
+  //   $this->assertEquals(100000, $upfrontPaymentPercentObject);
 
-    $candidate->bid = 0;
-    $upfrontPaymentPercentObject = $candidate->upfrontPaymentPercent(); // Should return 0, bid = 0, cannot divide by 0.
-    $this->assertEquals(0, $upfrontPaymentPercentObject);
+  //   $candidate->bid = 0;
+  //   $upfrontPaymentPercentObject = $candidate->upfrontPaymentPercent(); // Should return 0, bid = 0, cannot divide by 0.
+  //   $this->assertEquals(0, $upfrontPaymentPercentObject);
 
-  }
+  // }
 
   /**
    * test function: upfrontPayment
    *
    * render-only function
    */
-  public function test_upfrontPayment()
-  { // When upfront_Payment is equal to some number
-    global $candidate;
-    $candidate->upfront_payment = 1234.54;
-    $candidate->bid = 12.545645;
-    $upfrontPaymentObject = $candidate->upfrontPayment();
-    $this->assertEquals('$1,234.54 ( 9840% )', $upfrontPaymentObject);
+  // public function test_upfrontPayment()
+  // { // When upfront_Payment is equal to some number
+  //   global $candidate;
+  //   $candidate->upfront_payment = 1234.54;
+  //   $candidate->bid = 12.545645;
+  //   $upfrontPaymentObject = $candidate->upfrontPayment();
+  //   $this->assertEquals('$1,234.54 ( 9840% )', $upfrontPaymentObject);
 
-    // When upfront_Payment is 0 return ' '
-    $candidate->upfront_payment = 0.00;
-    $upfrontPaymentObject = $candidate->upfrontPayment();
-    $this->assertEquals(' ', $upfrontPaymentObject);
+  //   // When upfront_Payment is 0 return ' '
+  //   $candidate->upfront_payment = 0.00;
+  //   $upfrontPaymentObject = $candidate->upfrontPayment();
+  //   $this->assertEquals(' ', $upfrontPaymentObject);
 
-  }
+  // }
 
   /**
    * test function: status
@@ -405,7 +384,7 @@ class CandidateTest extends CIUnit_TestCase
     $candidate->status = 9;
     $hiredDate = $candidate->status();
     $now = date('Y-m-d H:i:s');
-    $expectedOutput = 'Hired '.diffToString(diff($now, $candidate->assignment()->start_date));
+    $expectedOutput = 'Hired';
     $this->assertEquals($expectedOutput, $hiredDate, "calculated via start_date from the last row of the corresponding fixtures.");
 
     //activity_date set, this will lead to the else statement
@@ -434,12 +413,18 @@ class CandidateTest extends CIUnit_TestCase
     }
     else if ($candidate->status == 1)
     {
-      $expectedOutput = 'Application Draft';
+      if( !$candidate->job()->acceptsApplications() )
+        $expectedOutput = 'Closed';
+      else
+        $expectedOutput = 'Draft';
       $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
     }
     else
     {
-      $expectedOutput = 'Applied '. diffToString(diff($now, $candidate->activity_date));
+      if( !$candidate->job()->acceptsApplications() )
+        $expectedOutput = 'Closed';
+      else
+        $expectedOutput = 'Applied '. diffToString(diff($now, $candidate->activity_date));
       $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
     }
 
@@ -450,32 +435,38 @@ class CandidateTest extends CIUnit_TestCase
     if($candidate->status == 7)
     {
       $expectedOutput = 'Last message '. diffToString(diff($now, $candidate->activity_date));
-      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+      $this->assertEquals($expectedOutput, $activityDate, "if status == 7");
     }
     else if ($candidate->status == 4)
     {
       $expectedOutput = 'Rejected '. diffToString(diff($now, $candidate->activity_date));
-      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+      $this->assertEquals($expectedOutput, $activityDate, "if status == 4");
     }
     else if ($candidate->status == 5)
     {
       $expectedOutput = 'Invited '. diffToString(diff($now, $candidate->activity_date));
-      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+      $this->assertEquals($expectedOutput, $activityDate, "if tatus == 5");
     }
     else if ($candidate->status == 3)
     {
       $expectedOutput = 'Withdrawn '. diffToString(diff($now, $candidate->activity_date));
-      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+      $this->assertEquals($expectedOutput, $activityDate, "if status == 3");
     }
     else if ($candidate->status == 1)
     {
-      $expectedOutput = 'Application Draft';
-      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+      if( !$candidate->job()->acceptsApplications() )
+        $expectedOutput = 'Closed';
+      else
+        $expectedOutput = 'Draft';
+      $this->assertEquals($expectedOutput, $activityDate, "if status == 1");
     }
     else
     {
-      $expectedOutput = 'Applied '. diffToString(diff($now, $candidate->activity_date));
-      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+      if( !$candidate->job()->acceptsApplications() )
+        $expectedOutput = 'Closed';
+      else
+        $expectedOutput = 'Applied '. diffToString(diff($now, $candidate->activity_date));
+      $this->assertEquals($expectedOutput, $activityDate, "'else' part for the candidate status test");
     }
 
   }
@@ -488,72 +479,51 @@ class CandidateTest extends CIUnit_TestCase
   public function test_is()
   { // Last status was assigned 1 which is Application Draft, should return true
     global $candidate;
-    $boolOutput = $candidate->is('draft');
-    $this->assertTrue($boolOutput);
 
-    // If I use 3 which is Withdrawn, should return false
-    $boolOutput = $candidate->is('withdrawn');
-    $this->assertFalse($boolOutput);
-
-    $idHolder = $candidate->id;
-    // Turned id to nothing, first if statement in is() produces false, even if the draft is correct
-    $candidate->id ='';
-    $boolOutput = $candidate->is('draft');
-    $this->assertFalse($boolOutput);
-
-    $candidate->id = $idHolder; // reestablishing the id
-  }
-
-  /**
-   * test function: isApplied
-   *
-   * lookup-only function
-   */
-  public function test_isApplied()
-  {
-    global $candidate;
-
-    // Candidate status is 4 = Rejected or Candidate status is 5 = Invited or Candidate status is 3 = Withdrawn or Candidate status is 6 = applied this will return false
-    if(( is_numeric($candidate->id) && ($candidate->status != 4 ||  $candidate->status != 5 || $candidate->status != 3 )))
-      $this->assertTrue($candidate->isApplied());
-    else
-      $this->assertFalse($candidate->isApplied());
-
-    // No candidate->id the above passing previous tests will now return false
-    $idHolder = $candidate->id;
+    // Non-existing candidate doesn't have any status
     $candidate->id = '';
-    $candidate->status = 6;
-    $this->assertFalse($candidate->isApplied());
-    $candidate->id = $idHolder;
-  }
+    for( $status = 0; $status < 20; $status++ )
+      $this->assertFalse($candidate->is($status));
 
-  /**
-   * test function: isArchived
-   *
-   * lookup-only function
-   */
-  public function test_isArchived()
-  {
-    global $candidate;
+    // Existing candidate
+    $candidate->id = 12345;
 
-    // Candidate status is 3 = withdrawn or 4 = Rejected, this will return true
-    if( is_numeric($candidate->id) && ($candidate->status == 4 || $candidate->status == 3))
+    // Empty status is nothing
+    foreach( array(null, 0, '') as $realStatus )
     {
-      $this->assertTrue($candidate->isArchived());
+      $candidate->status = $realStatus;
+      for( $testStatus = 0; $testStatus < 20; $testStatus++ )
+      {
+        $this->assertFalse($candidate->is($testStatus), "Testing if status 0 is $testStatus");
+        $this->assertFalse($candidate->is(array($testStatus-1, $testStatus, $testStatus+1)), "Testing if status 0 is $testStatus");
+      }
     }
-    else
-      $this->assertFalse($candidate->isArchived());
-    // No candidate->id the passing 2 above previous tests will now return false
-    $idHolder = $candidate->id;
-    $candidate->id = '';
-    if( $candidate->status == 3 || $candidate->status == 4)
+
+    for( $realStatus = 1; $realStatus < 20; $realStatus++ )
     {
-      $this->assertFalse($candidate->isArchived());
+      $candidate->status = $realStatus;
+      for( $testStatus = 1; $testStatus < 20; $testStatus++ )
+      {
+        if( $realStatus == $testStatus )
+        {
+          $this->assertTrue($candidate->is($testStatus), "Testing if $realStatus is $testStatus");
+          $this->assertTrue($candidate->is(array($testStatus-1, $testStatus, $testStatus+1)), "Testing if $realStatus is $testStatus");
+        }
+        else
+          $this->assertFalse($candidate->is($testStatus), "Testing if $realStatus is not $testStatus");
+      }
+      foreach( candidate::$_STATUS as $testStatus => $testStatusValue)
+      {
+        if( $realStatus == $testStatusValue )
+        {
+          $this->assertTrue($candidate->is($testStatus), "Testing if $realStatus is $testStatus");
+          $this->assertTrue($candidate->is(array($testStatusValue-1, $testStatus, $testStatusValue+1)), "Testing if $realStatus is $testStatus");
+        }
+        else
+          $this->assertFalse($candidate->is($testStatus), "Testing if $realStatus is not $testStatus");
+      }
     }
-    else
-      $this->assertFalse($candidate->isArchived());
-    $candidate->id = $idHolder; // reestablishing the id
-  }
+ }
 
   /**
    * test function: allowWithdraw
@@ -578,10 +548,18 @@ class CandidateTest extends CIUnit_TestCase
   public function test_allowReject()
   {
     global $candidate;
-    if( $candidate->status == 1 || $candidate->status == 4 || $candidate->status == 3 || $candidate->status == 8 || $candidate->status == 9 )
-      $this->assertFalse($candidate->allowReject());
-    else
+
+    // Non-existing candidate can not be rejected
+    $candidate->id = '';
+    for( $status = 0; $status < 20; $status++ )
+      $this->assertFalse($candidate->allowReject($status));
+
+    // Existing candidate
+    $candidate->id = 12345;
+    if( $candidate->status == 6 or $candidate->status == 7 )
       $this->assertTrue($candidate->allowReject());
+    else
+      $this->assertFalse($candidate->allowReject());
   }
 
   /**
@@ -645,97 +623,6 @@ class CandidateTest extends CIUnit_TestCase
 
   }
 
-
-  /**
-   * test function: paidToContractor
-   *
-   * need to mock assignment with function feeRate
-   */
-  public function test_paidToContractor()
-  {
-    global $candidate;
-    $candidate->bid = 1256.789;
-    $this->assertEquals(1068.27, $candidate->paidToContractor(), "Amount to be paid to contracter");
-  }
-
-  /**
-   * test function: totalCharged
-   *
-   * need to mock assignment with functions feeRate, taxRate
-   */
-  public function test_totalCharged()
-  {
-    //Candidate is not from CA, taxRate = 0, let's make his bid = 1256.789
-    global $candidate;
-
-    $candidate->bid = 1256.789;
-    $this->assertEquals(1256.79, $candidate->totalCharged(), "Total amount to be charged for non-canadian owner");
-    //Candidate is from CA
-    $candidate->id = 1;
-    $candidate->job_id = 1;
-    $this->dbfixt(array('fr_jobs' => 'CandidateTest/fr_jobs'));
-    $this->dbfixt(array('fr_assignments' => 'CandidateTest/fr_assignments'));
-    $this->dbfixt(array('fr_candidates' => 'CandidateTest/fr_candidates'));
-    $this->dbfixt(array('users' => 'CandidateTest/users'));
-    $this->dbfixt(array('addresses' => 'CandidateTest/addresses'));
-    $this->dbfixt(array('countries' => 'CandidateTest/countries'));
-
-    if ($candidate->job()->owner()->address()->country()->code == 'CA')
-    {
-      if ($candidate->job()->owner()->address()->state == 'AB')
-        $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
-
-      elseif ($candidate->job()->owner()->address()->state == 'BC')
-        $this->assertEquals(1279.41, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
-
-      elseif ($candidate->assignment()->job()->owner()->address()->state == 'MB')
-        $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
-
-      elseif ($candidate->assignment()->job()->owner()->address()->state == 'NB')
-        $this->assertEquals(1281.30, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
-
-      elseif ($candidate->assignment()->job()->owner()->address()->state == 'NL')
-        $this->assertEquals(1281.30, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
-
-      elseif ($candidate->assignment()->job()->owner()->address()->state == 'NS')
-        $this->assertEquals(1285.07, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
-
-      elseif ($candidate->assignment()->job()->owner()->address()->state == 'NT')
-        $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
-
-      elseif ($candidate->assignment()->job()->owner()->address()->state == 'NU')
-        $this->assertEquals(11266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
-
-      elseif ($candidate->assignment()->job()->owner()->address()->state == 'ON')
-        $this->assertEquals(1281.30, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
-
-      elseif ($candidate->assignment()->job()->owner()->address()->state == 'PE')
-        $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
-
-      elseif ($candidate->assignment()->job()->owner()->address()->state == 'QC')
-        $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
-
-      elseif ($candidate->assignment()->job()->owner()->address()->state == 'SK')
-        $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
-
-      elseif ($candidate->assignment()->job()->owner()->address()->state == 'YT')
-        $this->assertEquals(1266.21, $candidate->totalCharged(), "Total amount to be charged for canadian owner");
-      else
-        $this->assertEquals(1256.79, $candidate->totalCharged(), "Total amount to be charged for non-canadian owner");
-    }
-  }
-
-  /**
-   * test function: fileBucket
-   *
-   * Sufficient to test for the correct field being returned
-   */
-  public function test_fileBucket()
-  {
-    global $candidate;
-    $this->assertSame('fr-candidates-files', $candidate->fileBucket(), "Testing for the same field in fileBucket to be returned");
-  }
-
   /**
    * test function: saveFile
    *
@@ -753,33 +640,33 @@ class CandidateTest extends CIUnit_TestCase
    *
    * mock user? may need to mock other things too
    */
-  public function test_createNew()
-  {
-    $this->dbfixt(array('users' => 'CandidateTest/users'));
-    $this->dbfixt(array('fr_candidates' => 'CandidateTest/fr_candidates'));
+  // public function test_createNew()
+  // {
+  //   $this->dbfixt(array('users' => 'CandidateTest/users'));
+  //   $this->dbfixt(array('fr_candidates' => 'CandidateTest/fr_candidates'));
 
 
-    // This will hit the first IF statement, the ELSE statement,
-    $this->CI->load->model('Candidate','cand',true);
-    $cand = $this->CI->cand->read(1);
-    //$cand->createNew(2,1); //This createNew will enter the first IF statement and all the else statements.
+  //   // This will hit the first IF statement, the ELSE statement,
+  //   $this->CI->load->model('Candidate','cand',true);
+  //   $cand = $this->CI->cand->read(1);
+  //   //$cand->createNew(2,1); //This createNew will enter the first IF statement and all the else statements.
 
-    // Made a blank user with just the id = 1;
-    $this->CI->load->model('HTW_User', 'user', true);
-    $this->CI->user->read(1);
-    $user = $this->CI->user;
-    $cand->createNew(1,$user);
-
-
-
-    /*$newUser = $this->CI->load->model_temp('Candidate', true, false);
-    $newUser->id = 1;
-    $newUser->job_id = 2;*/
-    //var_dump($newUser);
-    //$newUser->createNew(2,$newUser);
+  //   // Made a blank user with just the id = 1;
+  //   $this->CI->load->model('HTW_User', 'user', true);
+  //   $this->CI->user->read(1);
+  //   $user = $this->CI->user;
+  //   $cand->createNew(1,$user);
 
 
-  }
+
+  //   /*$newUser = $this->CI->load->model_temp('Candidate', true, false);
+  //   $newUser->id = 1;
+  //   $newUser->job_id = 2;*/
+  //   //var_dump($newUser);
+  //   //$newUser->createNew(2,$newUser);
+
+
+  // }
 
   /**
    * test function: apply

@@ -181,7 +181,7 @@
               <div class="span-20 last">
                 <? foreach( $project->features('existing') as $feature ): ?>
                   <? $checkboxArray = array(
-                    'name'=>'features['.$feature['id'].']', 
+                    'name'=>'features['.$feature['id'].']',
                     'id'=>'features['.$feature['id'].']',
                     'value'=>$feature['id'],
                     'checked'=>$project->has($feature)
@@ -210,7 +210,7 @@
               <div class="span-20 last">
                 <? foreach( $project->features('not-existing') as $feature ): ?>
                   <? $checkboxArray = array(
-                    'name'=>'features['.$feature['id'].']', 
+                    'name'=>'features['.$feature['id'].']',
                     'id'=>'features['.$feature['id'].']',
                     'value'=>$feature['id'],
                     'checked'=>$project->has($feature)
@@ -251,9 +251,9 @@
             <div class="span-24 prepend-top">
               <div class="span-6 prepend-1">
                 <? if ($question->max_length):?>
-                  <?= form_label(_htmltransform($question->question_text) . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
+                  <?= form_label($question->question_text . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
                 <? else:?>
-                  <?= form_label(_htmltransform($question->question_text), 'question'.'_'.$question->id) ?>
+                  <?= form_label($question->question_text, 'question'.'_'.$question->id) ?>
                 <? endif ?>
               </div>
               <div class="span-17 last append-bottom">
@@ -277,15 +277,15 @@
               <div class="span-24 prepend-top">
                 <div class="span-6 prepend-1 append-bottom">
                 <? if (_htmltransform($question->question_name) == 'tagline'): ?>
-                      <?= form_label(_htmltransform($question->question_text), 'question'.'_'.$question->id) ?>
+                      <?= form_label($question->question_text, 'question'.'_'.$question->id) ?>
                     </div>
                     <div class="span-17 last append-bottom">
                       <?= form_input('question'.'_'.$question->id,$project->getAnswer($question->id),'class="span-8"') ?>
                 <? else: ?>
                     <? if ($question->max_length):?>
-                    <?= form_label(_htmltransform($question->question_text) . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
+                    <?= form_label($question->question_text . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
                   <? else:?>
-                    <?= form_label(_htmltransform($question->question_text), 'question'.'_'.$question->id) ?>
+                    <?= form_label($question->question_text, 'question'.'_'.$question->id) ?>
                   <? endif ?>
                 </div>
                 <div class="span-17 last append-bottom">
@@ -314,7 +314,7 @@
                 <?= form_label('Upload a file','') ?>
               </div>
               <div class="span-17 last append-bottom">
-                <?= form_upload('file_1','','class="help" id="upload"') ?>
+                <?= form_upload('attachment','','class="help" id="upload"') ?>
                 <div class="tooltip">
                   Here you can upload screen shots, logos or materials that you like or dislike or any files you'd like to share with our community. The maximum file size is 5 MB.
                 </div>
@@ -324,7 +324,7 @@
                   <?= form_label('Existing File') ?>
                 </div>
                 <div class="span-17 last">
-                  <a href="<?= get_link($this->config->item('container_bucket'),'dt-projects-files/'.$project->file()->file) ?>" title="file"><?= $project->file()->file ?></a>
+                  <a href="<?= $project->file()->link()) ?>" title="file"><?= $project->file()->file ?></a>
                   [ <a href="<?= HTW.'designtourney/projects/removeFile/'.$project->id ?>" class="remove-file">remove</a> ]
                 </div>
               <? endif ?>

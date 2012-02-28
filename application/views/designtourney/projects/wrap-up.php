@@ -3,11 +3,11 @@
     <div class="container">
     <? $this->load->view('projects/header') ?>
       <? if( $this->auth_user->owns($project) ): ?>
-        <div class="span-24">
+        <div class="span-24 append-bottom">
           <? foreach( $winners as $winner ): $winner = $projectWinnerObject->load($winner) ?>
             <div class="prize-dashboard">
               <div class="prize-status">
-                <a href="#prize-<?= $winner->prize_rank ?>">Prize <?= $winner->prize_rank ?></a>
+                <?= $winner->requiresRating() ? '<a href="#prize-'. $winner->prize_rank .'">' : '<b>' ?>Prize <?= $winner->prize_rank ?><?= $winner->requiresRating() ? '</a>' : '</b>' ?>
                 <? if( ($project->status == project::$_STATUS['Complete']) || ($winner->confirmed and ( !$winner->requiresRating() or $this->auth_user->rated($winner) ) ) ): ?>
                   <p>Status: <img src="<?= site_url('application/images/status-3.png') ?>" alt="Done" /></p>
                   <p class="status-text">complete</p>
@@ -19,10 +19,6 @@
             </div>
           <? endforeach ?>
         </div>
-        <div class="important prepend-top append-bottom span-24">
-          <h1>Important</h1>
-          <p>Now that you have awarded your prizes you will be notified when the applicants uploads your requested files. We suggest that wrap up should be completed within 1-2 days for most design contests (longer for websites). Make sure to send your winning applicant a message if you require the files quickly. </p>
-        </div>
       <? endif ?>
       <? foreach( $winners as $winner ): ?>
         <?
@@ -31,16 +27,12 @@
           $minimum_prize = $project->minimumPrize() * $budgetType['prize_multiplier'];
         ?>
         <? if( ( $project->prize( $winner->prize_rank )->amount >=  $minimum_prize ) and ( $this->auth_user->owns($project) or $this->auth_user->owns($projectWinner->entry()) ) ): ?>
-          <?
-            $bucket = $project->thumbsBucket('small');
-            $container = $this->config->item('container_bucket');
-          ?>
           <div class="span-24 append-bottom" id="prize-<?= $winner->prize_rank ?>">
             <div class="section span-24">
               <div class="section-header">
-                  <img src=<?= get_link($container,$bucket.'/'.$projectWinner->entry()->name()) ?> alt="Winning entry" />
+                  <img src=<?= $projectWinner->entry()->file()->thumb('small_thumb_bucket') ?> alt="Winning entry" />
                   <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount, true) ?></strong></h1>
-                  <p>Winner: <a href="<?= site_url('freelancer-profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
+                  <p>Winner: <a href="<?= site_url('profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
               </div>
               <div class="span-24">
                 <div class="section-progress-bar">
@@ -113,7 +105,7 @@
                         </div>
                       </form>
                     <? elseif( $this->auth_user->owns($project) ): ?>
-                      <p>Contractor has not uploaded any files yet.</p>
+                      <p>Contractor has not uploaded any files yet.<a href="#" id="upload-help" class="zenhelp" title='When the designer uploads your winning design files, they will appear here.'></a></p>
                     <? elseif( $this->auth_user->owns($projectWinner->entry()) ): ?>
                       <div class="span-11">
                         <form class="upload-form" method="post" action="<?= site_url('designtourney/projects/processUpload') ?>" enctype="multipart/form-data">
@@ -126,7 +118,7 @@
                               <?= form_checkbox(array('name'=>'accept','id'=>'accept','value'=>'1','checked'=>false,'class'=>'required')) ?>
                             </div>
                             <div class="span-10 last">
-                              <?= form_label('Accept the transfer of rights <a href="'.get_link($this->config->item('container_bucket'),project::$_CONTRACTS_BUCKET.'/design-contest-contract-'.$projectWinner->entry_id.'.pdf').'">contract</a>','accept') ?>
+                              <?= form_label('Accept the transfer of rights <a href="'.$projectWinner->entry()->contract()->link().'">contract</a>','accept') ?>
                             </div>
                           </div>
                           <div class="span-11 align-right prepend-top">
@@ -225,7 +217,7 @@
                       </ol>
                     </div>
                     <div class="span-22 last">
-                      <a href="<?= get_link($this->config->item('container_bucket'),project::$_CONTRACTS_BUCKET.'/design-contest-contract-'.$projectWinner->entry_id.'.pdf')?>">Download Contract</a>
+                      <a href="<?= $projectWinner->entry()->contract()->link() ?>">Download Contract</a>
                     </div>
                     <div class="span-22 align-right prepend-top last">
                       <a href="<?= site_url('designtourney/projects/new') ?>" class="action">
@@ -308,9 +300,9 @@
                       <p><strong>Entry Discussion</strong></p>
                     </div>
                     <div class="span-22 last">
-                      <?= form_textarea('body','','class="span-22 required"') ?>
+                      <?= form_textarea('body','','class="span-21 box required"') ?>
                     </div>
-                    <div class="span-22 align-right prepend-top last">
+                    <div class="span-21 prepend-small align-right prepend-top last">
                       <a href="#" class="action submit-comment">Submit</a>
                     </div>
                     <?= form_hidden('entry_id',$projectWinner->entry()->id) ?>
@@ -318,32 +310,58 @@
                   </form>
                 </div>
                 <div class="span-22 prepend-top last">
-                  <? foreach( $commentObject->entry($projectWinner->entry()) as $comment ): $comment = $commentObject->load($comment) ?>
-                    <div class="span-21 box comment last">
-                      <div class="span-5 comment-profile-box">
-                        <div class="span-5">
-                          <a href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" ><?= $comment->author()->_html->user_name ?></a>
-                          <p><?= time_elapsed($comment->getUnixTime()->date) . ' ago' ?> </p>
-                        </div>
-                        <div class="span-5">
-                          <a href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" class="font-blue">
-                            <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->_html->displayName() ?>" />
-                          </a>
-                          <? $badge = $comment->author()->htwApproved(); ?>
-                          <? if ($badge): ?>
-                            <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-                            <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+                  <? foreach( $commentObject->entry($projectWinner->entry(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator()) as $comment ): $comment = $commentObject->load($comment) ?>
+                      <? $deleted = ($comment->deleted) ? 'deleted' : '' ?>
+                    <div class="comment clear">
+                      <div class="comment-avatar">
+                        <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author(35)->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
+                        <? $badge = $comment->author()->htwApproved(); ?>
+                        <? if( $badge ): ?>
+                          <img src="<?= $badge->small_url(); ?>" class="badge">
+                          <div class="help-content hidden"><?= $badge->_html->description ?></div>
+                        <? endif ?>
+                      </div>
+                      <div class="span-19 last box <?= $deleted ?> <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">
+                        <div class="span-17" id="comment-header">
+                          <? $label= '' ?>
+                          <? $highlight = '' ?>
+                          <? $label_text = '' ?>
+                          <? if ($comment->author()->owns($project, true)): ?>
+                            <? $label = 'holder-label' ?>
+                            <? $highlight = 'holder-highlight' ?>
+                            <? $label_text = 'CONTEST HOLDER' ?>
                           <? endif ?>
+                          <? if ($comment->author()->isAdministrator()): ?>
+                            <? $label = 'admin-label' ?>
+                            <? $highlight = 'admin-highlight' ?>
+                            <? $label_text = 'ADMIN' ?>
+                          <? endif ?>
+                          <? if ($this->auth_user->owns($comment, true)): ?>
+                            <? $label = 'commenter-label' ?>
+                            <? $highlight = 'commenter-highlight' ?>
+                            <? $label_text = 'YOU' ?>
+                          <? endif ?>
+
+                          <a  rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
+                          <? if ($label_text != ''): ?>
+                            <span id="<?= $label ?>"><?= $label_text ?></span>
+                          <? endif ?>
+                          <p class="comment-time"><?= dateTime($comment->date)?> </p>
+                        </div>
+                        <? if( $this->auth_user->owns($comment) ): ?>
+                          <div class="span-2 last">
+                          <a href="<?= site_url('designtourney/comments/delete/'.$comment->id) ?>" class="icon-delete" title="delete">Delete</a>
+                          </div>
+                        <? endif ?>
+                        <hr />
+                        <div class="span-19">
+                          <? $entry_numbers = $comment->entry_numbers(); ?>
+                          <? $entries = $project->getEntryByNumber($entry_numbers); ?>
+                          <? $usernames = $comment->usernames(); ?>
+                          <? $users = htw_user::getValidUsers($usernames); ?>
+                          <?= nl2br(username_urls(entry_urls(auto_link($comment->_html->body,'url',true), $entries), $users)) ?>
                         </div>
                       </div>
-                      <div class="span-14">
-                        <?= nl2br( $comment->_html->body ) ?>
-                      </div>
-                      <? if( $this->auth_user->owns($comment) ): ?>
-                        <div class="span-2 last">
-                          <a href="<?= site_url('designtourney/comments/delete/'.$comment->id) ?>" title="delete">delete</a>
-                        </div>
-                      <? endif ?>
                     </div>
                   <? endforeach ?>
                 </div>

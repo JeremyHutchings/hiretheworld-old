@@ -112,6 +112,13 @@ class Projects extends CI_Controller
       $this->UserFilter->populateFromJSON($postdata);
     }
 
+    if( $this->auth_user->loggedIn() )
+    {
+      //set new_projects to zero when viewing projects
+      $this->auth_user->new_projects = 0;
+      $this->auth_user->save();
+    }
+
     $data['assets'] = get_assets('projects/browse');
     $data['page_title'] = 'Find Work';
     $data['page_description'] = 'Find Work';
@@ -122,6 +129,15 @@ class Projects extends CI_Controller
     $data['user_filter'] = $this->UserFilter;
     $data['contest_categories'] = $this->UserFilter->getContestStates();
     $data['job_categories'] = $this->UserFilter->getFreelanceStates();
+    $data['header_title'] = 'Custom Filter';
+    if ($this->UserFilter->name == "ALL" || $this->UserFilter->name == "OPEN")
+      $data['header_title'] = 'Browse All';
+    elseif ($this->UserFilter->name == "DESIGN")
+      $data['header_title'] = 'Browse Design Contests';
+    elseif ($this->UserFilter->name == "FREELANCE")
+      $data['header_title'] = 'Browse Projects';
+    else
+      $data['header_title'] = 'Custom Filter: '.$this->UserFilter->name;
 
     // clear post data because we don't post to the browse page
     $this->session->set_userdata('current_filter', '');
@@ -188,6 +204,10 @@ class Projects extends CI_Controller
     $this->UserFilter->name = $this->input->post('filter_name');
     $this->UserFilter->user_id = $this->auth_user->id;
     $this->UserFilter->save();
+    if ($this->input->post('email') == "checked"){
+      $this->load->model('subscription', 'subscription', true);
+      $this->subscription->add($this->auth_user->id, 'UserFilter', 50004, $this->UserFilter->id);
+    }
     redirect('projects/browse/'.$this->auth_user->user_name.'/'.$this->UserFilter->name);
   }
 
@@ -244,12 +264,23 @@ class Projects extends CI_Controller
    */
   public function feed($type = 'rss', $username = null, $filter = null)
   {
+    // feeds need more memory, especially if we're trying to output all
+    // available records
+    $memory_limit = ini_get('memory_limit');
+    if (preg_match('/(\d+)M/u', $memory_limit, $matches))
+    {
+      $memory_limit = $matches[1] * 1024 * 1024;
+    }
+
+    ini_set('memory_limit', '128M');
+
     // validate type and default to rss 2
     // - rss is currenly an alias to rss 2
     switch ($type)
     {
       case 'atom' :
       case 'rss2' :
+      case 'indeed' :
         break;
       case 'rss' :
       default :
@@ -261,11 +292,11 @@ class Projects extends CI_Controller
     {
       $username = 'OPEN';
     }
-    elseif(($username == 'jobs') && is_null($filter))
+    elseif(($username == 'freelance-jobs' || $username == 'jobs') && is_null($filter))
     {
       $username = 'Freelance-Jobs~(FREELANCE)';
     }
-    elseif(($username == 'design-contests') && is_null($filter))
+    elseif(($username == 'design-contests' || $username == 'contests') && is_null($filter))
     {
       $username = 'Design-Contests~(DESIGN)';
     }
@@ -275,13 +306,36 @@ class Projects extends CI_Controller
     $data['system_project'] = $this->SystemProject;
     $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter);
 
-    $data['feed_name'] = "HiretheWorld.com feed for $username/$filter";
-    $data['feed_url'] = site_url("projects/browse/$username/$filter");
+    $feed_name = "HiretheWorld.com feed for $username";
+    $feed_name .= (empty($filter)) ? '' : "/$filter";
+
+    $data['feed_name'] = $feed_name;
+    // Set feed url here so it is the same as the url visited so the validator doesn't throw an error
+    $data['feed_url'] = current_url();
+    $data['site_url'] = site_url("projects/browse/$username/$filter");
     $data['page_description'] = 'Active contests and freelance jobs on HiretheWorld.com';
     $data['page_language'] = 'en-ca';
     $data['copyright'] = 'Copyright ' . gmdate("Y", time()) . ' HiretheWorld.com';
-    $data['creator_email'] = 'Support(at)hiretheworld.com';
+    $data['creator_email'] = 'support@hiretheworld.com';
 
-    $this->load->view("projects/$type", $data);
+    $view_data = $this->load->view("projects/$type", $data, true);
+    echo $this->cleanEmptyTags($view_data);
+
+    // restore memory limit
+    ini_set('memory_limit', $memory_limit);
   }
+
+  /**
+   * clean up generated xml code to remove empty tags
+   *
+   * @param string
+   * @return string
+   */
+  private function cleanEmptyTags($str)
+  {
+    $str = preg_replace('/<!\[CDATA\[\s*\]\]>/', '', $str);
+    $str = preg_replace('/\s*<(\S+)>\s*<\/\1>\s*/', '', $str);
+    return $str;
+  }
+
 }

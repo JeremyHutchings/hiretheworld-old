@@ -227,3 +227,23 @@ body.Profile ul.PanelInfo {
   background: transparent;
   border: 0;
 }
+
+/*
+#Menu li.NonTab.SignOut
+{
+  display: none;
+}
+*/
+
+/*
+
+  Comment styles
+
+*/
+div.Comment {
+  padding: 0.5em 1em;
+}
+div.Comment div.Message {
+  padding: 0 0.5em;
+  font-size: 115%;
+}

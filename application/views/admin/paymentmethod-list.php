@@ -13,7 +13,7 @@
       </tr>
     </thead>
     <tbody>
-    <? foreach( $records as $cur ): $cur = $recordObject->read($cur->id); ?>
+    <? foreach( $records as $cur ): $cur = $recordObject->load($cur); ?>
       <tr>
         <td><?= $cur->id ?></td>
         <td class="first">
@@ -23,7 +23,31 @@
         <td><?= $cur->cardType() ?></td>
         <td>***<?= $cur->identifier ?></td>
         <td><?= $cur->status() ?></td>
-        <td><?= $cur->confidence ?></td>
+        <td>
+          <?
+            echo $cur->confidence;
+
+            echo "<br />";
+            if (is_null($cur->ip_lat) || is_null($cur->ip_long))
+            {
+              echo "no ip location";
+            }
+            else
+            {
+              echo "<a href=\"http://maps.google.com/maps?q={$cur->ip_lat},{$cur->ip_long}\">ip location</a>";
+            }
+
+            echo "<br />";
+            if (is_null($cur->geo_lat) || is_null($cur->geo_long))
+            {
+              echo "no billing location";
+            }
+            else
+            {
+              echo "<a href=\"http://maps.google.com/maps?q={$cur->geo_lat},{$cur->geo_long}\">billing location</a>";
+            }
+          ?>
+        </td>
         <td>
           <? if( $cur->is('inProgress') ): ?>
           <a href="<?= site_url('admin/approvePaymentMethod/'.$cur->id) ?>" title="Approve Payment Method">[Approve]</a>

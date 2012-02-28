@@ -7,7 +7,7 @@ use \Mockery as m;
  * AssignmentPaymentStuffTest
  *
  * @uses CIUnit_test_Case
- * @package Modelstest_s
+ * @package Modelstests
  * @version $id$
  * @copyright 2009-2011 HireTheWorld
  * @author Lois Chan-Pedley <lois@hiretheworld.com>
@@ -113,11 +113,11 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
     $payment->amount = 1000;
     // British Columbians pay a 12% tax
     $this->assertEquals((double)0.12, $a->taxRate());
-    
+
     $a->start_date = date('Y-m-d H:i:s');
     $this->assertEquals((double)0.12, $a->taxRate());
   }
-  
+
   public function test_taxRate_US()
   {
      global $a, $address, $country, $payment;
@@ -125,14 +125,14 @@ class AssignmentPaymentStuffTest extends CIUnit_TestCase
     $country->code = 'US';
     $address->state = 'BC';
     $payment->amount = 1000;
-    
+
     $this->assertEquals(0, $a->taxRate());
   }
-  
+
   public function test_feeRate()
   {
     global $a;
-    
+
     $a->start_date = date('Y-m-d H:i:s');
     $this->assertEquals((double)0.15, $a->feeRate());
   }

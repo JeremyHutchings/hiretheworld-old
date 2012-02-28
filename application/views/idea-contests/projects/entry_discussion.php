@@ -31,9 +31,9 @@
             <div class="span-5">
               <a href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" class="font-blue"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
               <? $badge = $comment->author()->htwApproved(); ?>
-              <? if ($badge): ?>
-                <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-                <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+              <? if( $badge ): ?>
+                <img src="<?= $badge->small_url(); ?>" class="badge">
+                <div class="help-content hidden"><?= $badge->_html->description ?></div>
               <? endif ?>
             </div>
           </div>

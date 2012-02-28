@@ -38,17 +38,17 @@ class contract_terms extends BaseModel
 
   /** @var {array} delivery options */
   static $_DELIVERY = array(
-    1 => 'Less than 1 week', 
-    2 => 'Less than 1 month', 
-    3 => '1 to 3 months', 
-    4 => '3 to 6 months', 
+    1 => 'Less than 1 week',
+    2 => 'Less than 1 month',
+    3 => '1 to 3 months',
+    4 => '3 to 6 months',
     5 => 'More than 6 months'
   );
 
   /** @var array */
-  static $_FEES = array( 
-    array('start_date'=>'2010-06-01', 'end_date'=>'2011-11-02', 'rate'=>0.15), 
-    array('start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.10),
+  static $_FEES = array(
+    array('start_date'=>'2010-06-01', 'end_date'=>'2011-11-02', 'rate'=>0.15),
+    array('start_date'=>'2011-11-02', 'end_date'=>null, 'rate'=>0.10),
   );
 
   /** @var array */
@@ -67,7 +67,7 @@ class contract_terms extends BaseModel
     array('state'=>'SK', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
     array('state'=>'YT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05)
   );
-  
+
   function __construct()
   {
     parent::__construct();
@@ -85,7 +85,7 @@ class contract_terms extends BaseModel
     {
       foreach( self::$_TAXES as $tax )
       {
-        if( strtotime($tax['start_date']) <= strtotime($this->date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($this->date) ) and $tax['state'] == $this->client()->address($this->date)->state )
+        if( strtotime($tax['start_date']) < strtotime($this->date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($this->date) ) and $tax['state'] == $this->client()->address($this->date)->state )
         {
           return $tax['rate'];
         }
@@ -110,8 +110,8 @@ class contract_terms extends BaseModel
     foreach( self::$_FEES as $fee )
     {
       $start_date = strtotime( $fee['start_date'] );
-      $end_date = strtotime( $fee['end_date'] ); 
-      if( $start_date <= $date and ( is_null($fee['end_date']) or $end_date >= $date ) )
+      $end_date = strtotime( $fee['end_date'] );
+      if( $start_date < $date and ( is_null($fee['end_date']) or $end_date >= $date ) )
       {
         return $fee['rate'];
       }
@@ -186,7 +186,7 @@ class contract_terms extends BaseModel
         elseif ($this->job()->isHourly() )
           return 'Hourly - '.money($this->bid).'/hour';
         elseif ($this->job()->isPerUnit() )
-          return 'Per Unit - '.money($this->bid).'/unit';
+          return 'Per Unit - '.money($this->bid).' / '.(empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name) ;
         else
           return money($this->bid);
       case 'full':
@@ -195,7 +195,7 @@ class contract_terms extends BaseModel
         elseif ($this->job()->isHourly() )
           return 'Hourly '.money($this->bid).' USD / hour ( Delivery in '.$this->delivery().')';
         elseif ($this->job()->isPerUnit() )
-          return 'Per Unit - '.money($this->bid).' USD / unit ( Delivery in '.$this->delivery().')';
+          return 'Per Unit - '.money($this->bid).' USD / '.(empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name).' ( Delivery in '.$this->delivery().')';
         else
           return money($this->bid).' USD (Delivery in '.$this->delivery().')';
       default:
@@ -240,7 +240,7 @@ class contract_terms extends BaseModel
   }
 
   /**
-   * returns the tax amount for these contract terms 
+   * returns the tax amount for these contract terms
    *
    * @return {float}
    */
@@ -267,7 +267,7 @@ class contract_terms extends BaseModel
     $changed = false;
     foreach( self::$_TERMS_FIELDS as $field )
     {
-      if( isset($terms[$field]) and $terms[$field] != $this->$field ) 
+      if( isset($terms[$field]) and $terms[$field] != $this->$field )
       {
         $this->$field = $terms[$field];
         $changed = true;
@@ -306,7 +306,7 @@ class contract_terms extends BaseModel
     }
     if( !$this->_ov->is_natural_not_required( $this->upfront_payment) )
     {
-      $this->session->set_validationmsg('Invalid upfront payment');
+      $this->session->set_validationmsg('Invalid escrow payment');
       $valid = false;
     }
     if( !$this->_ov->is_natural_no_zero_not_required( $this->delivery) )

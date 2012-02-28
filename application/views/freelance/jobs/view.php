@@ -3,7 +3,7 @@
 
   <div id="brief" class="span-24 last">
     <? // LEFT SECTION ?>
-    <div class="span-6 frame grey last">
+    <div id="facts" class="span-6 frame grey last">
       <? if( $job->startDate() != '' ): ?>
         <h3>Start Date</h3>
         <p><?= $job->startDate() ?></p>
@@ -28,22 +28,24 @@
         </ol>
         <hr/>
       <? endif ?>
-      <h3 id="facts">Employer Facts</h3>
-      <p>
+
+      <h3>Employer Facts</h3>
+      <div class="span-6 last prepend-top">
+        <? $country = $job->owner()->address()->country(); ?>
         <div class="span-2">Location:</div>
-        <div class="span-3 header-sm"><?= $job->owner()->address()->country()->_html->name ?></div>
-        <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$job->owner()->address()->country()->_uri->flag()) ?>" alt="flag of <?= $job->owner()->address()->country()->_html->name ?>" title="<?= $job->owner()->address()->country()->_html->name ?>" /></div>
-        <div class="span-2">Feedback:</div>
+        <div class="span-4 header-sm last">
+          <img src="<?= site_url('application/images/flags/'.$country->_uri->flag()) ?>" alt="" title="<?= $country->_html->name ?>" />
+          <?= $country->_html->name ?>
+        </div>
+        <div class="span-2">Rating:</div>
         <div class="span-4 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
         <div class = "span-6">
-        <div class="span-2">Spent:</div>
-        <div class="span-4 last"><strong>&nbsp;<?= money($job->owner()->totalSpent()) ?></strong></div>
+          <div class="span-2">Spent:</div>
+          <div class="span-4 last"><strong>&nbsp;<?= money($job->owner()->totalSpent()) ?></strong></div>
         </div>
-        <div class="span-3 last" id = "jobs-posted">Jobs Posted:</div>
-        <div class="span-4 last"><strong>&nbsp;<?= 0 ?></strong></div>
-        <div class="span-2">Jobs Filled:</div>
-        <div class="span-4 last"><strong>&nbsp;<?= 0 ?></strong></div>
-        <div class="span-6 prepend-top last">
+        <div class="span-2">Projects:</div>
+        <div class="span-4 last"><strong>&nbsp;<?= $job->owner()->childModel('fr_user')->numberOfJobs('active', true) + $job->owner()->childModel('dt_user')->numberOfContests() ?></strong></div>
+        <div class="span-6 last">
           <strong>
           <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
             <span class="green">Verified payment method</span>
@@ -54,10 +56,10 @@
           <? endif ?>
           </strong>
         </div>
-        <div class="span-6 last">
-          <a href="<?= site_url('employer-profile/'.$job->owner()->_uri->user_name) ?>" class="action link small right" title="View Full Profile">View Full Profile</a>
+        <div class="span-6 last prepend-top">
+          <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>" title="View Full Profile">View Full Profile</a>
         </div>
-      </p>
+      </div>
     </div>
 
     <? // RIGHT SECTION ?>
@@ -70,4 +72,7 @@
       <p><?= commaDelimit( $job->skills(),'name' ) ?></p>
     </div>
   </div>
+
+  <?= $this->load->view('jobs/discussion-board') ?>
+
 </div>

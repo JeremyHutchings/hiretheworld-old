@@ -1,9 +1,4 @@
 <div id="contest-preview">
-  <div id="header-yellow">
-    <div class="container">
-      <h1>Payment Details</h1>
-    </div>
-  </div>
   <div id="content">
     <div class="container">
       <? if( !$project->published() ): ?>
@@ -12,7 +7,7 @@
         </div>
         <div class="span-24 prepend-top">
           <div class="span-15">
-            <h3>Payment Details</h3>
+            <h1>Payment Details</h1>
           </div>
           <div class="span-9 align-right last">
             <a href="<?= HTW.'designtourney/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action">
@@ -20,7 +15,7 @@
             </a>
           </div>
         </div>
-        
+
         <div class="span-24">
           <table class="plain summary">
             <tbody>
@@ -115,14 +110,14 @@
                 <?= form_hidden('orderNumber','Design-Contest-'.time()) ?>
                 <?= form_hidden('amount',$project->amount()) ?>
               </form>
-              
-              <a href="#" class="action" id="publish-contest">Publish Contest</a>          
+
+              <a href="#" class="action" id="publish-contest">Publish Contest</a>
         <? endif ?>
       <? else: ?>
         <div class="span-24 prepend-top">
           <div class="span-24">
             <div class="span-15">
-              <h3>Payment Details</h3>
+              <h1>Payment Details</h1>
             </div>
             <div class="span-9 align-right last">
               <a href="<?= HTW.'designtourney/projects/add-ons/'.$project->id ?>" class="action">
@@ -238,7 +233,7 @@
                 <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is(paymentMethod::$_STATUSES['active']),'class'=>'required')) ?>
               </div>
               <div class="span-22 last">
-                <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->_html->identifier, 'payment_method_id'.$count) ?>
+                <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
               </div>
             </div>
           <? $count++ ?>
@@ -290,7 +285,7 @@
                 <?= form_label('Country','countryCode') ?>
               </div>
               <div class="span-20 last">
-                <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->_html->code) ?>
+                <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->code) ?>
               </div>
             </div>
             <div class="span-24 prepend-top">

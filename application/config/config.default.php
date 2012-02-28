@@ -246,7 +246,7 @@ $config['encryption_key'] = 'getshitdone';
 |
 */
 $config['sess_cookie_name']   = 'ci_session';
-$config['sess_expiration']    = 86400;
+$config['sess_expiration']    = 1209600;
 $config['sess_expire_on_close'] = false;
 $config['sess_encrypt_cookie']  = true;
 $config['sess_use_database']  = true;
@@ -363,7 +363,7 @@ if( ENVIRONMENT == 'production' )
 else
   $config['container_bucket'] = 'htwdev';
 
-$config['version'] = '2.0.0';
+$config['version'] = '9.0.0';
 $config['sites'] = (object) array(
   'hiretheworld'    => 1,
   'designtourney'   => 2,
@@ -386,6 +386,8 @@ if ( ENVIRONMENT == 'production' )
   $config['youtube_tokens']['consumer_key_secret'] = './application/files/htw_key.pem';
   $config['youtube_tokens']['access_token'] = array('oauth_token'=>urlencode('1/xZiU5UtitDI-tsZh3RikVngZaKimaLvn5BZwmJzQVO8'));
   $config['youtube_tokens']['developer_key'] = 'AI39si4ZDbieuc8axIeQe9v9hdGLLFE1XtCLkQnvzF83SPgr3jRKm1fSYpU9SWIrz_Us5NLGS39wG5HaJuZ3n9zb_QtsB9S3Cg';
+  $config['facebook']['appId'] = '212001708841924';
+  $config['facebook']['secret'] = 'dd05b8b7f0eef300d9aa44ef0cdf003f';
 }
 else
 {
@@ -393,6 +395,8 @@ else
   $config['youtube_tokens']['consumer_key_secret'] = './application/files/htw_key.pem';
   $config['youtube_tokens']['access_token'] = array('oauth_token'=>urlencode('1/LwbUfg2kS8cF_v_iMQ0HwPMkdWfRWWHgJ3OJJpnc_0A'));
   $config['youtube_tokens']['developer_key'] = 'AI39si49CeP7IeC6AgM8ascjGL_ncAHCSVXuUUZ3NUEUpAIN9XWz5T6Ul8FlfaG7OhImyq8_wrP0hl6kupqkruoj3A4HcjddXQ';
+  $config['facebook']['appId'] = '212001708841924';
+  $config['facebook']['secret'] = 'dd05b8b7f0eef300d9aa44ef0cdf003f';
 }
 
 $config['expert_rating']['partner_id'] = '919851';

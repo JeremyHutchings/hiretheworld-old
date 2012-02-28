@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the htw_user model
  *
@@ -15,6 +15,8 @@ class HTW_User extends BaseModel
 
   /** @var integer users id */
   var $id;
+  /** @var integer fb_id */
+  var $fb_id;
   /** @var string */
   var $first_name;
   /** @var string */
@@ -47,7 +49,6 @@ class HTW_User extends BaseModel
   /** @var {string} A company name for users of the type 'Client' */
   var $company_name;
   /** @var integer */
-  var $search_accept;
   var $profile_completeness;
   var $rating_client;
   var $rating_provider;
@@ -61,11 +62,21 @@ class HTW_User extends BaseModel
   /** @var string */
   var $title;
   /** @var string */
-  var $description;
+  var $about;
   /** @var integer */
   var $forum_flag;
   /** @var integer */
   var $reset_password;
+  /** $var bool */
+  var $private;
+  /** $var_string */
+  var $status;
+  /** $var_string */
+  var $keyword_description;
+  /** @var integer */
+  var $unread_blog_posts;
+  /** @var integer */
+  var $new_projects;
   /**#@-*/
 
   // Any NON-DB Attribute MUST start with _
@@ -97,23 +108,63 @@ class HTW_User extends BaseModel
 
   static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3);
 
+  static $_LOG_TYPES = array(
+      'new_user'                      => 10,  //New user account has been created
+      'user_confirmed'                => 11,  //User account confirmed
+      'new_user_fb'                   => 12,  //New user account from facebook created
+      'new_private_message'           => 20,  //User has received a new private message
+      'password_changed'              => 50,  //Password Changed
+      'password_reset'                => 51,  //Password Reset
+      'change_email_attempt'          => 55,  //User is attempting to change their email. New email in message text
+      'email_changed'                 => 56,  //User has successfully changed their email. New email in message text
+      'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation. New email in message text
+      'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
+    );
+
+    static $_PROFILE_SECTIONS = array(
+      //'links'      => '5',
+      'education'  => '4',
+      'employment' => '3',
+      'skills'     => '2',
+      'about'      => '1'
+    );
+
+    static $_PRIVACY_LEVELS = array(
+      'only_me'              => 1,
+      'people_I_work_with'   => 2,
+      'hiretheworld_members' => 3,
+      'everyone'             => 4
+    );
+
   /**
    * constructor
    *
    * @access public
    * @return void
    */
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->_table = 'users';
   }
 
   /**
+   * Performs a database query to return all the rows corresponding to $usernames
+   *
+   * @param array $usernames
+   * @return array of stdObject
+   */
+  public static function getValidUsers($usernames)
+  {
+    $ci = &get_instance();
+    return (empty($usernames)) ? array() : $ci->db->where_in('user_name', $usernames)->order_by('LENGTH(user_name) DESC')->get('users')->result();
+  }
+
+  /**
    * prepares an array of filters for get/count functions
    *
    * @param {array} $conditions : filters
-   * @param {boolean} $withStats :  if set to true - the stats table (user_activity) will be joined to the get query
+   * @param {boolean} $withStats :  if set to true - the stats table (user_activity_summary) will be joined to the get query
    *
    * @return {array}
    */
@@ -168,15 +219,35 @@ class HTW_User extends BaseModel
     // Joining user activity statistics (view) if needed
     if( isset($conditions['last_record']) ) $withStats = true;
     if( $withStats )
-      $this->db->select('user_activity.*')->join('user_activity', 'user_activity.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
+      $this->db->select('user_activity_summary.*')->join('user_activity_summary', 'user_activity_summary.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
 
-    //if ( isset($conditions['search']) )
-    //{
-    //  $this->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left');
-    //  $keyword = $conditions['search'];
-    //  $conditions["concat(fr_jobs.title, ' ', fr_jobs.description, ' ', skills.name) like"] = "%$keyword%";
-    //  unset($conditions['search']);
-    //}
+    // Search by name: username, first or last name
+    if ( isset($conditions['name']) )
+    {
+      $keyword = $conditions['name'];
+      if( !empty($keyword) )
+        $conditions['name_search'] = array('sql' => "(concat(ifnull(first_name, ' '), ' ', ifnull(last_name, ' '), ' ', user_name) like '%$keyword%')");
+      unset($conditions['name']);
+    }
+
+    // Search by skills
+    if ( isset($conditions['skill']) )
+    {
+      $keyword = $conditions['skill'];
+      if( !empty($keyword) )
+        $conditions['skill_search'] = array('sql' => "(exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and ss.name like '%$keyword%'))");
+      unset($conditions['skill']);
+    }
+
+
+    // Search by anything
+    if ( isset($conditions['search']) )
+    {
+      $keyword = $conditions['skill'];
+      if( !empty($keyword) )
+        $conditions['search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%' or exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id ss.name like '%$keyword%'))");
+      unset($conditions['search']);
+    }
 
     return $conditions;
   }
@@ -225,7 +296,7 @@ class HTW_User extends BaseModel
    * @param {array} $order_by ascending order of names by default
    * @param {integer} $limit :  limiting the result set (optional)
    * @param {integer} $start :  starting row for the result set (optional)
-   * @param {boolean} $withStats :  if set to true - the stats tables (user_activity, user_financial_activity) will be joined to the get query
+   * @param {boolean} $withStats :  if set to true - the stats tables (user_activity_summary, user_financial_activity) will be joined to the get query
    *
    * @return {array} : a list of jobs satisfying giving filters
    */
@@ -280,37 +351,18 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * returns a product-specific model for the current user
-   *
-   * @return {object}
-   */
-  public function childModel($className)
-  {
-    $ci = &get_instance();
-    $ret = $ci->load->model_temp($className, true);
-    if( $this->exists() ) $ret->read($this->getPK());
-    return $ret;
-  }
-
-  /**
-   * checks if this user is (was) hired as a freelancer for the given job
+   * Override BaseModel's save method to add check if we are adding first name
    *
    * @return boolean
    */
-  public function isHired($job)
+  public function save()
   {
-    if( !$this->exists() ) return false;
+    if( isset($this->first_name) && ($this->show_name == 0)  && !isset($this->db->select('first_name')->where(array('id' => $this->id))->get('users')->row()->first_name))
+    {
+      $this->show_name = 1;
+    }
 
-    if( is_object($job) ) $job_id = $job->id;
-    else $job_id = $job;
-
-    if( !$job_id ) return false;
-
-    $CI = &get_instance();
-    $CI->load->model('assignment', 'assignment', true);
-    $cnt = $CI->assignment->count( array('job_id' => $job_id, 'provider_id' => $this->id) );
-
-    return ( $cnt > 0 );
+    return parent::save();
   }
 
   /**
@@ -349,7 +401,7 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns user's display name, optionally including username in paratheses
+   * Returns user's display name, optionally including username in parentheses
    *
    * @param boolean $showUsername
    * @access public
@@ -371,6 +423,25 @@ class HTW_User extends BaseModel
     else
     {
       return $this->user_name;
+    }
+  }
+
+  /**
+   * Returns user's legal name, optionally including username in parentheses
+   *
+   * @param boolean $showUsername
+   * @access public
+   * @return string
+   */
+  public function displayLegalName($showUsername = true)
+  {
+    if ($showUsername)
+    {
+      return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name ).' ('.$this->user_name.')';
+    }
+    else
+    {
+      return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name );
     }
   }
 
@@ -398,7 +469,7 @@ class HTW_User extends BaseModel
       return array();
     $CI = &get_instance();
     $CI->load->model('paymentmethod', 'paymentMethod', true);
-    return $CI->paymentMethod->get( array('user_id' => $this->id, 'status' => $status, 'deleted'=>0) );
+    return $CI->paymentMethod->get( array('user_id' => $this->id, 'status' => $status, 'external' => 0, 'deleted'=>0) );
   }
 
   /**
@@ -442,7 +513,7 @@ class HTW_User extends BaseModel
    */
   public function paypalPaymentMethod()
   {
-    
+
       $index = '_payPal_paymentMethod_'.$this->id;
       $CI = &get_instance();
       $CI->load->model('paymentmethod', $index, true);
@@ -459,7 +530,7 @@ class HTW_User extends BaseModel
    */
   public function unknownPaymentMethod()
   {
-    
+
       $index = '_payPal_paymentMethod_'.$this->id;
       $CI = &get_instance();
       $CI->load->model('paymentmethod', $index, true);
@@ -473,7 +544,9 @@ class HTW_User extends BaseModel
    *
    * @param mixed $params : Can be string or array
    *
-   * @return boolean
+   * Returns payment method object on success or false on failure.
+   *
+   * @return mixed object|boolean
    */
   public function addPaymentMethod($params, $amount = null)
   {
@@ -542,6 +615,11 @@ class HTW_User extends BaseModel
     }
   }
 
+  /*****************************************
+    WE SHOULD NOT USE THIS FUNCTION ANYMORE
+    USE Ledger::userBalance(user_id)
+    KEEPING IT FOR SCRIPTS
+  ******************************************/
   /**
    * Returns the balance (total credits and total debits added).
    *
@@ -552,7 +630,7 @@ class HTW_User extends BaseModel
    */
   public function balance($end_date = null, $funded = null, $include_promo_credits = true)
   {
-    
+
       $index = '_balance_'.$end_date.'_'.$this->id.'_'.$funded.'_'.$include_promo_credits;
       if( !isset($this->_custom_vars[$index]) )
       {
@@ -581,7 +659,7 @@ class HTW_User extends BaseModel
   /**
    * Saves the connect token ( facebook, twitter , etc ) for the user
    */
-  function saveToken($token, $type)
+  public function saveToken($token, $type)
   {
     if ( $this->exists() )
     {
@@ -591,9 +669,9 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Saves the connect token ( facebook, twitter , etc ) for the user
+   * Removes the connect token ( facebook, twitter , etc ) for the user
    */
-  function removeToken($type)
+  public function removeToken($type)
   {
     if( $this->exists() )
     {
@@ -602,23 +680,100 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns default notifications settings for a new user
+   * Create a default setting in users_settings for a new user
    */
-  function defaultNotifications($role = null)
+  function defaultSettings()
   {
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
-    if( is_null($role) )
-    {
-      if( $this->hasRole('provider') )
-        $role = 'p';
-      else
-        $role = 'c';
+    $CI->notification->createDefaultSetting($this->id);
+  }
+
+  function defaultProfileOrder()
+  {
+    for($i=1;$i<=5;$i++){
+      $this->db->insert('users_profile_sections', array('user_id'=>$this->id, 'profile_section_id'=>$i, 'privacy_level_id'=>4, 'sort_order'=>$i));
     }
-    if( $role === 'all' )
-      return $CI->notification->defaultFor(null, 'c').$CI->notification->defaultFor(null, 'p');
+  }
+
+  /**
+   * returns all the records for this user in users_settings
+   */
+  function getUserSettings()
+  {
+    return $this->db->where('user_id', $this->id)->get('users_settings')->result();
+  }
+
+  /**
+   * @param {string} $column_name: which column to update -> wants_email, wants_sharing
+   * update the user setting of $column_name(wants_email, wants_sharing) column in the datebase
+   */
+  function updateSetting($notifications, $column_name)
+  {
+    $CI = &get_instance();
+    $CI->load->model('notification', 'notification', true);
+    if( $column_name == 'wants_email' )
+      $CI->notification->updateEmailSetting($this->id, $notifications);
     else
-      return $CI->notification->defaultFor(null, $role);
+      $CI->notification->updateSharingSetting($this->id, $notifications);
+  }
+
+  /**
+   *
+   *
+   */
+  function saveAddressFromPayment()
+  {
+  if(!$this->exists())
+  {
+    return false;
+  }
+
+    $name = explode( ' ', $this->input->post('cardOwner'), 2 );
+    if( empty( $this->first_name ) )
+      $this->first_name = $name[0];
+    if( empty( $this->last_name ) and count( $name ) > 1 )
+      $this->last_name = $name[1];
+
+    $this->load->model('country');
+    if( $this->input->post('countryCode') )
+    {
+      $this->country->readByCode( $this->input->post('countryCode') );
+    }
+
+    if( empty( $this->address()->state ) )
+    {
+      $this->address()->state = $this->input->post('provinceCode');
+    }
+    if (empty( $this->address()->city ))
+    {
+      $this->address()->city = $this->input->post('city');
+    }
+    if (empty( $this->address()->zip_code ))
+    {
+      $this->address()->zip_code = $this->input->post('postalCode');
+    }
+    if (empty( $this->address()->phone_number))
+    {
+      $this->address()->phone_number = $this->input->post('phone');
+    }
+
+    if (empty( $this->address()->street))
+    {
+      $this->address()->street = $this->input->post('address1') . ' ' . $this->input->post('address2');
+    }
+
+    if( !$this->address()->country()->exists() )
+    {
+      $this->address()->country_id = $this->country->id;
+    }
+
+    $this->address()->date = date('Y-m-d H:i:s');
+    $this->address()->user_id = $this->id;
+
+    // Save
+    $this->address()->save();
+    return $this->save();
   }
 
   /**
@@ -631,10 +786,14 @@ class HTW_User extends BaseModel
    */
   public function subscribe($notifications)
   {
-    $currentSubscription = explode('|', $this->notifications);
-    if( !is_array($notifications) ) $notifications = explode('|', $notifications);
-    foreach( $notifications as $cur ) if( !in_array($cur, $currentSubscription) ) $currentSubscription[] = $cur;
-    $this->notifications = implode( '|', $currentSubscription );
+    $CI = &get_instance();
+    $CI->load->model('notification', 'notification', true);
+    if( !is_array($notifications) ) $notifications = array($notifications);
+
+    foreach( $notifications as $key=>$value )
+    {
+      $this->db->update('users_settings', array('wants_email'=>'1'), array('user_id'=>$this->id, 'event_id'=>$value));
+    }
   } // subscribe
 
   /**
@@ -647,10 +806,14 @@ class HTW_User extends BaseModel
    */
   public function unsubscribe($notifications)
   {
-    $currentSubscription = explode('|', $this->notifications);
-    if( !is_array($notifications) ) $notifications = explode('|', $notifications);
-    foreach( $notifications as $key => $value ) if( in_array($value, $notifications) ) unset($currentSubscription[$key]);
-    $this->notifications = implode( '|', $currentSubscription );
+    $CI = &get_instance();
+    $CI->load->model('notification', 'notification', true);
+    if( !is_array($notifications) ) $notifications = array($notifications);
+
+    foreach( $notifications as $key=>$value )
+    {
+      $this->db->update('users_settings', array('wants_email'=>'0'), array('user_id'=>$this->id, 'event_id'=>$value));
+    }
   } // unsubscribe
 
   /**
@@ -665,6 +828,13 @@ class HTW_User extends BaseModel
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
     return $CI->notification->userWantsEmail($this->id, $preference);
+  }
+
+  public function shares($preference)
+  {
+    $CI = &get_instance();
+    $CI->load->model('notification', 'notification', true);
+    return $CI->notification->userWantsShare($this->id, $preference);
   }
 
   /**
@@ -688,7 +858,7 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Saves the notifications subscription for the user
+   * Saves the notifications subscription days for the user
    */
   function saveNotifications()
   {
@@ -838,6 +1008,25 @@ class HTW_User extends BaseModel
   {
       $end_date = date('Y-m-d H:i:s');
 
+      //Get user balance where project_id is NULL (default account)
+      // and is type of default
+      $this->load->model('ledger', 'ledger', true);
+      $balance =  Ledger::userBalance($this->id, null, null, Ledger::$_TYPE['default'], false, false, null);
+
+      if( $balance < 0 )
+      {
+        return 0;
+      }
+      else
+      {
+        return $balance;
+      }
+
+
+      /***********
+      * OLD CODE *
+      ************/
+
       // The equation for calculating how much you can withdraw:
       // credits = ( earned_credits + withdrawal_debits )
       // debits = ( promo_credits + spent_debits )
@@ -847,27 +1036,30 @@ class HTW_User extends BaseModel
       //          if withdrawable < 0; withdrawable = 0
       //
       // * withdrawable_debits, spent_debits, debits are negative numbers
+      //$earned_credits = $this->totalCredits($this->registration_date, $end_date, true, true, false);
+      //$promo_credits = $this->promoCredits();
 
-      $earned_credits = $this->totalCredits($this->registration_date, $end_date, true, true, false);
-      $promo_credits = $this->promoCredits();
+      //$spent_debits = $this->totalDebits($this->registration_date, $end_date, null, false);
+      //$withdrawal_debits = $this->totalDebits($this->registration_date, $end_date, null, true) - $spent_debits;
 
-      $spent_debits = $this->totalDebits($this->registration_date, $end_date, null, false);
-      $withdrawal_debits = $this->totalDebits($this->registration_date, $end_date, null, true) - $spent_debits;
+      //$max_withdrawable = $earned_credits + $withdrawal_debits;
+      //if ($max_withdrawable <= 0) $max_withdrawable = 0; // if max_withdrawable is negative, this means all the earned credits cannot cover the withdrawn debits
 
-      $max_withdrawable = $earned_credits + $withdrawal_debits;
-      if ($max_withdrawable <= 0) $max_withdrawable = 0; // if max_withdrawable is negative, this means all the earned credits cannot cover the withdrawn debits
-
-      $remaining_promo_credits = $promo_credits + $spent_debits;
-      if ($remaining_promo_credits >= 0) $remaining_promo_credits = 0; // if remaining_promo_credits is positive, this means the promo credits cover all the spent debits
+      //$remaining_promo_credits = $promo_credits + $spent_debits;
+      //if ($remaining_promo_credits >= 0) $remaining_promo_credits = 0; // if remaining_promo_credits is positive, this means the promo credits cover all the spent debits
 
       // If $remaining_promo_credits is negative, it represents the remaining debits that promo codes don't cover. Otherwise, it has been set to zero.
       // If $withdrawable_balance is <= 0, then you can't withdraw anything and thus the balance is set to 0.
-      $withdrawable_balance = round( ($max_withdrawable + $remaining_promo_credits), 2 );
-      if ($withdrawable_balance <= 0) $withdrawable_balance = 0;
+      
+      //$withdrawable_balance = round( ($max_withdrawable + $remaining_promo_credits), 2 );
+      //if ($withdrawable_balance <= 0) $withdrawable_balance = 0;
 
-      return $withdrawable_balance;
+      //return $withdrawable_balance;
   }
 
+  /*************************************
+    WE DONT USE THIS FUNCTION ANYWHERE
+  ***************************************/
   /**
    * Returns the total number of promotional credits. Used to calculate withdrawable amounts.
    * @return float
@@ -892,6 +1084,10 @@ class HTW_User extends BaseModel
     return round($total, 2);
   }
 
+  /*************************************
+    WE DONT USE THIS FUNCTION ANYWHERE
+    KEEPING THIS FOR SCRIPTS
+  ***************************************/
   /**
    * Returns the total number of credits over a period of time.
    *
@@ -917,6 +1113,10 @@ class HTW_User extends BaseModel
     return round($total, 2);
   }
 
+  /*************************************
+    WE DONT USE THIS FUNCTION ANYWHERE
+    KEEPING THIS FOR SCRIPTS
+  ***************************************/
   /**
    * Returns the total number of debits over a period of time.
    *
@@ -951,7 +1151,20 @@ class HTW_User extends BaseModel
     $index = '_total_spent_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = - $this->totalDebits($this->registration_date, date('Y-m-d H:i:s'), null, false);
+      // Query the invoices that we have paid for
+      $this->load->model_only('ledger');
+      $result = $this->db->where(array('secondary_user_id'=> $this->id, 'status'=>Ledger::$_STATUS['external']))
+               ->select('SUM(amt_freelancer) as spent')
+               ->get('invoices');
+
+      if( $result->num_rows() <= 0 )
+      {
+        $this->$index = 0;
+      }
+      else
+      {
+        $this->$index = ( $result->row()->spent ) ? $result->row()->spent : 0;
+      }
     }
     return $this->$index;
   }
@@ -967,7 +1180,20 @@ class HTW_User extends BaseModel
     $index = '_total_earned_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->totalCredits($this->registration_date, date('Y-m-d H:i:s'), null, false, false);
+      // Query the invoices that are pays to us
+      $this->load->model_only('ledger');
+      $result = $this->db->where(array('secondary_user_id'=> $this->id, 'status'=>Ledger::$_STATUS['completed']))
+               ->select('SUM(amt_freelancer) as earned')
+               ->get('invoices');
+
+      if( $result->num_rows() <= 0 )
+      {
+        $this->$index = 0;
+      }
+      else
+      {
+        $this->$index = ( $result->row()->earned ) ? $result->row()->earned : 0;
+      }
     }
     return $this->$index;
   }
@@ -983,6 +1209,10 @@ class HTW_User extends BaseModel
    */
   public function debits($start_date, $end_date, $funded = null, $include_withdrawal = true)
   {
+    // pre-process the date so that it's something we expect
+    $start_date = date('Y-m-d', strtotime($start_date));
+    $end_date = date('Y-m-d', strtotime($end_date));
+
     $start_date .= ' 00:00:00';
     $end_date .= ' 23:59:59';
     $index = '_debits_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
@@ -1114,10 +1344,8 @@ class HTW_User extends BaseModel
   {
     if ($userType == 'client' or $userType == 'cl')
       return $this->rating_client;
-    //return rating::clientAverage($this->id);
     elseif ($userType == 'provider' or $userType == 'pr')
       return $this->rating_provider;
-    //return rating::providerAverage($this->id);
     else
       return 0;
   }
@@ -1129,10 +1357,14 @@ class HTW_User extends BaseModel
    *
    * @return array : stdClass (ratings)
    */
-  public function feedbackFull($userType)
+  public function feedbackFull($userType=null)
   {
     $CI = &get_instance();
     $CI->load->model('rating', 'rating', true);
+
+    if(!isset($userType))
+      return rating::overallRatings($this->id);
+
     if ($userType == 'client' or $userType == 'cl')
       return rating::clientRatings($this->id);
     elseif ($userType == 'provider' or $userType == 'pr')
@@ -1260,7 +1492,7 @@ class HTW_User extends BaseModel
         $this->db->limit( 20, ($page - 1) * 20);
       if( !isNull($condition) )
         $this->db->where($condition, '', false);
-      $this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
+
       if ($subcategory)
       {
         $this->db->select('users.*, users_badges.badge_id, if ((subcategories.id in ('.implode(', ', $subcategory).')), 1, 0) sorting', false);
@@ -1268,18 +1500,21 @@ class HTW_User extends BaseModel
       }
       else
         $this->db->select('users.*, users_badges.badge_id');
-      $this->db->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
+
+      $this->$index = $this->db
+        ->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
         ->join('subcategories', 'subcategories.id=users_subcategories.subcategory_id', 'left')
         ->join('categories', 'categories.id=subcategories.category_id', 'left')
         ->join('users_skills', 'users_skills.user_id=users.id', 'left')
         ->join('skills', 'skills.id=users_skills.skill_id', 'left')
         ->join('users_badges', 'users_badges.user_id=users.id', 'left')
         ->where('(users_badges.badge_id IS null OR users_badges.badge_id = 1)')
-        ->group_by('users.id');
-      $this->$index = $this->db
+        ->where('users.private', 0)
+        ->group_by('users.id')
         ->order_by('users_badges.badge_id', 'desc')
         ->order_by('users.rating_weight_provider', 'desc')
         ->get('users')->result();
+
       // joining on users_badges only happens here because the information is needed for ordering the results
       // in numberOfContractors() order is not an issue so its query is not joined on users_badges
       $this->_custom_vars[$index] = true;
@@ -1300,19 +1535,22 @@ class HTW_User extends BaseModel
     $index = '_number_of_contractors_'.$condition;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->db->where('users_types.type = '.self::$_USER_TYPES['Provider']);
       if( !isNull($condition) )
         $this->db->where($condition, '', false);
-      $this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
+
       $this->$index =
-        $this->db->select('count(distinct users.id) as num')
+        $this->db
+        ->select('count(distinct users.id) as num')
         ->from('users')
         ->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
         ->join('subcategories', 'subcategories.id=users_subcategories.subcategory_id', 'left')
         ->join('categories', 'categories.id=subcategories.category_id', 'left')
         ->join('users_skills', 'users_skills.user_id=users.id', 'left')
         ->join('users_types', 'users_types.user_id=users.id')
-        ->join('skills', 'skills.id=users_skills.skill_id', 'left')->get()->row()->num;
+        ->join('skills', 'skills.id=users_skills.skill_id', 'left')
+        ->where('users.private', 0)
+        ->get()->row()->num;
+
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -1339,11 +1577,52 @@ class HTW_User extends BaseModel
    */
   public function getSkill($skillId)
   {
-    $query = "
-      SELECT skills.id, skills.name, users_skills.level, users_skills.experience, users_skills.last_used, users_skills.description
-      FROM users_skills left outer join skills on skills.id=users_skills.skill_id
-      WHERE skills.id = $skillId and users_skills.user_id = ".$this->id;
-    return $this->db->query($query)->row();
+    $index = '_get_skills_'.$skillId.'_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $query = "
+      SELECT skills_and_subcategories.id, skills_and_subcategories.name, users_skills.level, users_skills.featured
+      FROM users_skills left outer join skills_and_subcategories on skills_and_subcategories.id=users_skills.skill_id
+      WHERE skills_and_subcategories.id = $skillId and users_skills.user_id = ".$this->id;
+      $this->_custom_vars[$index] = $this->db->query($query)->row();
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  public function getFeaturedSkills()
+  {
+    $index = '_get_featured_skills_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  public function numberOfFeaturedSkills()
+  {
+    $index = '_number_of_featured_skills_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+       $this->_custom_vars[$index] = $this->db->select('COUNT(*) cnt')->where(array('featured'=>1, 'user_id'=>$this->id))->get('users_skills')->row()->cnt;
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  public function isFeaturedSkill($skill_id)
+  {
+    $index = '_is_featured_skill_'.$skill_id.'_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+       $this->_custom_vars[$index] = $this->db->where(array('skill_id'=>$skill_id, 'user_id'=>$this->id))->get('users_skills')->row()->featured == 1;
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  // @todo: allow different types of users to have different number of featured skills
+  public function numberOfFeaturedSkillAllowed()
+  {
+    return 5;
   }
 
   /**
@@ -1364,15 +1643,84 @@ class HTW_User extends BaseModel
       $CI->$name->name = $skill;
       $CI->$name->save();
     }
+    $ret['new_skill'] = false;
     $data['user_id'] = $this->id;
-    if (!empty($data['skill_id']))
-    {
-      $this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$data['skill_id']);
-    }
-    $data['skill_id'] = $CI->$name->id;
-    $this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$CI->$name->id);
-    $this->db->insert('users_skills', $data);
 
+    if( empty($data['skill_id']) )
+    {
+      $ret['skill_id'] = $data['skill_id'] = $CI->$name->id;
+      if( !$this->hasSkill($CI->$name->id) )
+      {
+        // adding a new skill
+        $ret['new_skill'] = true;
+        $this->db->insert('users_skills', $data);
+        return $ret;
+      }
+      // add an existing skill, update the featured or level
+      $this->db->update( 'users_skills', array('skill_id'=>$CI->$name->id, 'level'=>$data['level'], 'featured'=>$data['featured']), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
+      return $ret;
+    }
+
+    // a passed in skill_id
+    $ret['skill_id'] = $CI->$name->id;
+    $this->db->update( 'users_skills', array('skill_id'=>$CI->$name->id, 'level'=>$data['level'], 'featured'=>$data['featured']), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
+    return $ret;
+  }
+
+  /**
+   * searches user's keywords description area text for known skill names,
+   * adds found skills to the user's profile and saves it
+   *
+   * @param {string} $description : text to be processed
+   *
+   * @return {array} a list of all the skills that have been added by this function run
+   */
+  public function processKeywords($description)
+  {
+    if( !$this->exists() ) return array();
+
+    $query = '
+      select s.id, s.name from
+      skills s
+       where s.category_id is not null and instr(\''.strtolower($description).'\', lower(s.name)) > 0';
+
+    // Parse description to see if there is any new skills in it
+    $skillNames = array();
+    $addedSkills = array();
+    $res = $this->db->query($query)->result();
+    foreach( $res as $cur )
+    {
+      $skillNames[] = $cur->name;
+      // Add a skill if the user doesn't have it yet
+      if( !$this->hasSkill($cur->id) )
+      {
+        $newSkill = array(
+          'level'       => 5,
+          'featured'    => 1
+        );
+        $this->saveSkill($cur->name, $newSkill);
+        $newSkill['id'] = $cur->id;
+        $newSkill['skill'] = $cur->name;
+        $addedSkills[] = $newSkill;
+      }
+    }
+
+    // Highlite found skills in the text and save current record
+    $this->keyword_description = add_symbol($description, $skillNames);
+    $this->save();
+    $this->updateProfileCompleteness();
+
+    return $addedSkills;
+  }
+
+  public function hasSkill($skill_id)
+  {
+    $index = '_has_skill_'.$skill_id.'_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+       $this->_custom_vars[$index] = $this->db->select('COUNT(*) cnt')->from('users_skills')->where(array('skill_id'=>$skill_id, 'user_id'=>$this->id))->get()->row()->cnt > 0;
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -1395,6 +1743,7 @@ class HTW_User extends BaseModel
       {
         $this->confirmed = 1;
         $this->save();
+        $this->updateProfileCompleteness();
 
         return true;
       }
@@ -1402,9 +1751,28 @@ class HTW_User extends BaseModel
     return false;
   }
 
+  public function setType($type)
+  {
+    if ($this->user_type_id == 3) {
+      return;
+    }
+    if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
+    elseif (!in_array($type, htw_user::$_USER_TYPES)) return;
+    $this->user_type_id = $type;
+    $this->save();
+    $this->addType($type);
+  }
+
   /**
    * user authentication: checks if the username and password match the database record
    * and if they do - populates current user objects
+   *
+   * Usernames may contain spaces.  These are converted to dashes for
+   * compatibility between old usernames which allow spaces, and new
+   * usernames which do not.
+   *
+   * Convert multiple space runs in usernames to a single dash.
+   * Verified that no current ACTIVE usernames contain double dashes.
    *
    * @param string $username
    * @param string $password
@@ -1413,6 +1781,8 @@ class HTW_User extends BaseModel
    */
   public function authenticate($username, $password)
   {
+    $username = preg_replace('/\s+/', '-', $username);
+
     $conditions['user_name'] = $username;
     $conditions['password'] = md5($password);
 
@@ -1494,17 +1864,34 @@ class HTW_User extends BaseModel
    *    or gravatar depending on user's preference; if $avatar_type is anything
    *    else, returns path to gravatar
    */
-  public function avatar($avatar_type = null)
+  public function avatar($size = 120, $avatar_type = null)
   {
     $CI = &get_instance();
-    $pic = 'https://s3.amazonaws.com/'.$CI->config->item('container_bucket').'/avatars/'.$this->id.'.png?'.time();
-
     if( is_null($avatar_type) ) $avatar_type = $this->avatar_type;
 
     if( $avatar_type == self::$_AVATAR_TYPES['Hiretheworld'] )
-      return $pic;
+      return $this->avatarFile()->thumb();
     else
-      return 'https://secure.gravatar.com/avatar/'.md5( strtolower($this->email_address) ).'?d=mm';
+      return 'https://secure.gravatar.com/avatar/'.md5( strtolower($this->email_address) ).'?s='.$size.'&d=mm';
+  }
+
+  /**
+   * Returns the file object if the user has uploaded an avatar
+   *
+   * @access public
+   * @return file if the user has uploaded an avatar to our site
+   */
+  public function avatarFile()
+  {
+    $index = '_file_avatar_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) or !$this->_custom_vars[$index]->exists() or ($this->_custom_vars[$index]->deleted == 1) )
+    {
+      $ci = & get_instance();
+      $file = $ci->load->model_temp('file', true);
+      $file->read( array('source_id' => $this->id, 'type' => $file->type('avatar')->id, 'deleted'=>0) );
+      $this->_custom_vars[$index] = $file;
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -1551,9 +1938,9 @@ class HTW_User extends BaseModel
   public function saveInterests()
   {
     if( $this->db->where('users.id = '.$this->id)->get('users')->num_rows() == 1 )
-      $this->db->update('users', array('role_id'=>$this->role_id, 'hourly_rate'=>$this->hourly_rate, 'availability'=>$this->availability, 'title'=>$this->title, 'description'=>$this->description), array('id'=>$this->id));
+      $this->db->update('users', array('role_id'=>$this->role_id, 'hourly_rate'=>$this->hourly_rate, 'availability'=>$this->availability, 'title'=>$this->title, 'about'=>$this->about), array('id'=>$this->id));
     else
-      $this->db->insert('users', array('id'=>$this->id, 'role_id'=>$this->role_id, 'hourly_rate'=>$this->hourly_rate, 'availability'=>$this->availability, 'title'=>$this->title, 'description'=>$this->description));
+      $this->db->insert('users', array('id'=>$this->id, 'role_id'=>$this->role_id, 'hourly_rate'=>$this->hourly_rate, 'availability'=>$this->availability, 'title'=>$this->title, 'about'=>$this->about));
   }
 
   /**
@@ -1570,7 +1957,7 @@ class HTW_User extends BaseModel
    * returns user's profile completeness index, from 0 to 1
    *
    * A user's profile completeness is calculated based on rules defined
-   * in #1389, first defined in #607, then in #1073.
+   * in #2445, first defined in #607, then in #1073, #1389.
    *
    * If $this->id is not currently available, return 0.
    *
@@ -1584,11 +1971,11 @@ class HTW_User extends BaseModel
       return 0;
     }
 
-    $categoryCount   = count($this->categories());
-    $skillsCount     = count($this->skills());
-    $employmentCount = count($this->employments());
-    $educationCount  = count($this->education());
-    $portfolioCount  = count($this->portfolio());
+    $featuredSkillsCount = $this->numberOfFeaturedSkills();
+    $skillsCount         = count($this->skills());
+    $employmentCount     = count($this->employments());
+    $educationCount      = count($this->education());
+    $portfolioCount      = count($this->portfolio());
 
     // start with 5% for registering
     $rate = 0.05;
@@ -1599,19 +1986,33 @@ class HTW_User extends BaseModel
     // confirm email is worth 5%
     $rate += $this->confirmed ? 0.05 : 0;
 
-    $rate += $categoryCount > 0 ? 0.05 : 0;
-    $rate += $skillsCount > 2 ? 0.15 : $skillsCount * 0.05;
-    $rate += $employmentCount > 1 ? 0.1 : $employmentCount * 0.05;
-    $rate += $educationCount > 0 ? 0.05 : 0;
-    $rate += $portfolioCount > 2 ? 0.15 : $portfolioCount * 0.05;
-    $rate += !empty($this->availability) ? 0.05 : 0;
-    $rate += !empty($this->title) ? 0.05 : 0;
-    $rate += !empty($this->role_id) ? 0.05 : 0;
-    $rate += !empty($this->description) ? 0.05 : 0;
-    $rate += !empty($this->hourly_rate) ? 0.05 : 0;
-    $rate += !empty($this->english_lvl) ? 0.05 : 0;
+    if($skillsCount == 1)
+      $rate += 0.10;
+    else if($skillsCount > 1)
+      $rate += 0.15;
 
-    return $rate;
+    //$rate += pivotNumber(0.20, $skillsCount, 0.05);
+    $rate += pivotNumber(0.10, $employmentCount, 0.10);
+    $rate += pivotNumber(0.05, $educationCount, 0.05);
+    //$rate += pivotNumber(0.15, $portfolioCount, 0.05);
+    $rate += pivotNumber(0.05, $featuredSkillsCount, 0.05);
+    $rate += !empty($this->status) ? 0 : 0;
+    $rate += !empty($this->about) ? 0.10 : 0;
+
+    $rate += !empty($this->keyword_description) ? 0.10 : 0;
+    $rate += !empty($this->hourly_rate) && $this->hourly_rate > 0 ? 0.05 : 0;
+    $rate += $this->hasCompleted('avatar') ? 0.2 : 0;
+
+    return $rate > 1 ? 1 : $rate;
+  }
+
+  /**
+   * Updates the profile_completeness column in the database
+   */
+  public function updateProfileCompleteness()
+  {
+    $this->profile_completeness = $this->profileCompleteness() * 100;
+    $this->save();
   }
 
   /**
@@ -1629,9 +2030,9 @@ class HTW_User extends BaseModel
     case 'categories':
       return ( count($this->categories()) > 0 );
     case 'skills':
-      return ( count($this->skills()) > 2 );
+      return ( count($this->skills()) > 1 );
     case 'employment':
-      return ( count($this->employments()) > 1 );
+      return ( count($this->employments()) > 0 );
     case 'education':
       return ( count($this->education()) > 0 );
     case 'availability':
@@ -1641,13 +2042,21 @@ class HTW_User extends BaseModel
     case 'role':
       return !empty($this->role_id);
     case 'about':
-      return !empty($this->description);
+      return !empty($this->about);
     case 'hourlyRate':
-      return !empty($this->hourly_rate);
+      return !empty($this->hourly_rate) && $this->hourly_rate > 0;
     case 'english':
       return !empty($this->english_lvl);
     case 'portfolio':
       return ( count($this->portfolio()) > 2 );
+    case 'keyword':
+      return !empty($this->keyword_description);
+    case 'status':
+      return !empty($this->status);
+    case 'featured_skills':
+      return ($this->numberOfFeaturedSkills() > 0);
+    case 'avatar':
+      return $this->hasCompleted('avatar');
     default:
       return false;
     }
@@ -1660,7 +2069,7 @@ class HTW_User extends BaseModel
    */
   public function minProfileCompleteness()
   {
-    return $this->profileCompleteness() >= 0.75;
+    return $this->profile_completeness >= 75;
   }
 
   /**
@@ -1674,26 +2083,8 @@ class HTW_User extends BaseModel
         and !empty($this->role_id)
         and !empty($this->availability)
         and !empty($this->hourly_rate)
-        and !empty($this->description)
+        and !empty($this->about)
         and !empty($this->english_lvl) );
-  }
-
-  /**
-   * Updates the user's search acceptance flag in the 'users' table:
-   * 1 means can be searched; 0 means cannot be sesarched
-   *
-   * search_accept is for the purpose of filtering out, in search, freelancers who don't meet
-   * the search acceptance criteria as defined in Feature #1073
-   */
-  public function searchAcceptance()
-  {
-    if( $this->minProfileCompleteness() and $this->preferencesCompleteness() )
-      $accepted = 1;
-    else
-      $accepted = 0;
-    $profile = $this->profileCompleteness() * 100; // Also saving profile completeness index for the search/sort
-
-    $this->db->update( 'users', array('search_accept'=>$accepted, 'profile_completeness'=>$profile), array('id'=>$this->id) );
   }
 
   /**
@@ -1707,7 +2098,7 @@ class HTW_User extends BaseModel
    * @access public
    * @return array
    */
-  public function skills($category=null)
+  public function skills($category=null, $order_by = null)
   {
     if (empty($this->id))
     {
@@ -1715,13 +2106,46 @@ class HTW_User extends BaseModel
     }
 
     if( isset($category) and $category->exists() )
-      $this->db->where('skills.category_id = '.$category->id);
+      $this->db->where('skills_and_subcategories.category_id = '.$category->id);
     elseif( isset($category) )
-      $this->db->where('skills.category_id IS null');
+      $this->db->where('skills_and_subcategories.category_id IS null');
 
-    $this->_skills = $this->db->select('skills.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills.id')->where('users_skills.user_id = '.$this->id)->get('skills')->result();
+    if($order_by)
+      $this->db->order_by('users_skills.level DESC');
+
+    $this->_skills = $this->db->select('skills_and_subcategories.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills_and_subcategories.id')->where('users_skills.user_id = '.$this->id)->get('skills_and_subcategories')->result();
     $this->_custom_vars['_skills'] = true;
     return $this->_skills;
+  }
+
+  /**
+   * returns to see if the user wants to show up in the browse list
+   *
+   * @return bool
+   */
+  public function isPrivate()
+  {
+    return $this->private == 1;
+  }
+
+  /**
+   * change the
+   *
+   * @return bool
+   */
+  public function changePrivacy($private)
+  {
+    $this->private = $private;
+    $this->save();
+  }
+
+  /**
+   * change the value of show_name
+   */
+  public function changeShowName($show_name)
+  {
+    $this->show_name = $show_name;
+    $this->save();
   }
 
   /**
@@ -1784,7 +2208,7 @@ class HTW_User extends BaseModel
 
     if( !isset($this->_custom_vars['_portfolio']) )
     {
-      $this->_portfolio = $this->db->where('user_id = '.$this->id)->get('portfolio')->result();
+      $this->_portfolio = $this->db->where('user_id = '.$this->id)->get('portfolio_item')->result();
       $this->_custom_vars['_portfolio'] = true;
     }
     return $this->_portfolio;
@@ -1795,9 +2219,10 @@ class HTW_User extends BaseModel
    *
    * @param skill object $skill
    */
-  public function deleteSkill($skill)
+  public function deleteSkill($skill_id)
   {
-    $this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$skill->id);
+    $this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$skill_id);
+    $this->updateProfileCompleteness();
   }
 
   /**
@@ -1863,6 +2288,7 @@ class HTW_User extends BaseModel
       SELECT count(id) as number
       FROM messages
       WHERE `receiver_id` = ?
+      AND sender_id is not null AND sender_id != 0
       AND `read` = ?
       AND `receiver_deleted` = ?';
 
@@ -1930,8 +2356,8 @@ class HTW_User extends BaseModel
   public function mustSee($message)
   {
     if( !$this->exists() or $this->isAdministrator() ) return false;
-    
-    if( !is_numeric($message) ) 
+
+    if( !is_numeric($message) )
     {
       $ci = &get_instance();
       $ci->load->model('SystemMessage');
@@ -1972,30 +2398,6 @@ class HTW_User extends BaseModel
       );
       $this->db->insert('users_system_messages', $record);
     }
-  }
-
-  /**
-   * Return 'true' if the user sent $message (sender_id matches the user).
-   *
-   * @param message object $message
-   *
-   * @return boolean
-   */
-  public function sent($message)
-  {
-    return $message->sender_id == $this->id;
-  }
-
-  /**
-   * Return 'true' if the user received message, if the object is a message (receiver_id matches the user)
-   *
-   * @param object message $message
-   *
-   * @return boolean
-   */
-  public function received($message)
-  {
-    return $message->receiver_id == $this->id;
   }
 
   /**
@@ -2042,6 +2444,7 @@ class HTW_User extends BaseModel
    */
   public function getsDebitedFor($payment)
   {
+
     $source = $payment->source();
     if( $payment->is('assignment') or $payment->is('freelance final payment') )
       return $this->id == $source->job()->owner_id;
@@ -2057,6 +2460,8 @@ class HTW_User extends BaseModel
       return $this->id == $source->owner_id;
     elseif( $payment->is('viral contest fee') )
       return $this->id == $source->user_id;
+    
+   
   }
 
   /**
@@ -2083,7 +2488,7 @@ class HTW_User extends BaseModel
    */
   public function isProvider()
   {
-    return ( $this->hasRole('Provider') or ( $this->user_type_id == self::$_USER_TYPES['Moderator'] ) or ( $this->user_type_id== self::$_USER_TYPES['Administrator'] ) );
+    return ( $this->hasRole('Provider') or ( $this->user_type_id == self::$_USER_TYPES['Moderator'] ) or ( $this->user_type_id == self::$_USER_TYPES['Administrator'] ) );
   }
 
   /**
@@ -2117,7 +2522,7 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns 'true' if the user exists in the database. @todo any CodeIgniter properties?
+   * Returns 'true' if the user id is set
    *
    * @return boolean
    */
@@ -2170,17 +2575,18 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns 'true' if this user owns $object. Object may be of classes 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Candidate'.
+   * Returns 'true' if this user owns $object or is an admin. Object may be of classes 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Candidate'.
    * If $object is 'Comment', return 'true' if the user is a moderator.
    * If $object is any of the other listed classes, return 'true' if user is an administrator.
    * If $object is 'Payment', its type has to be 'assignment' or 'design contest fee' or it will return 'false'.
-   * Otherwise, return 'false'.
+   * Otherwise, return 'false'. If $strict is set to true then only returns true if user actually is the owner, not an admin.
    *
    * @param mixed object $object : 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Candidate'
+   * @param bool $strict : if set to true then function only returns true if user is actually the owner, not an admin
    *
    * @return boolean
    */
-  public function owns($object)
+  public function owns($object, $strict = false)
   {
     if( !$this->loggedIn() )
       return false;
@@ -2188,43 +2594,49 @@ class HTW_User extends BaseModel
     switch ( get_class($object) )
     {
     case 'Job':
-      return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->owner_id ) or ( !$strict && $this->isAdministrator() );
       break;
     case 'Assignment':
-      return ( $this->id == $object->job()->owner_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->job()->owner_id ) or ( !$strict && $this->isAdministrator() );
       break;
     case 'PaymentMethod':
-      return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->user_id ) or ( !$strict && $this->isAdministrator() );
       break;
     case 'Project':
-      return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->owner_id ) or ( !$strict && $this->isAdministrator() );
       break;
     case 'Entry':
-      return ( $this->id == $object->designer_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->designer_id ) or ( !$strict && $this->isAdministrator() );
       break;
     case 'Comment':
-      return ( $this->id == $object->user_id ) or ( $this->isModerator() );
+      return ( $this->id == $object->user_id ) or ( !$strict && $this->isModerator() );
       break;
     case 'Payment':
       $ci = &get_instance();
       $ci->load->model('payment', 'payment', true);
       if( $object->is(payment::$_TYPES['assignment']) or $object->is(payment::$_TYPES['freelance final payment']) )
-        return ( $object->source()->job()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+        return ( $object->source()->job()->owner()->id == $this->id ) or ( !$strict && $this->isAdministrator() );
       elseif( $object->is(payment::$_TYPES['design contest fee']) or $object->is('idea contest fee') )
-        return ( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+        return ( $object->source()->owner()->id == $this->id ) or ( !$strict && $this->isAdministrator() );
       elseif( $object->is('freelance posting fee') )
-        return( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+        return( $object->source()->owner()->id == $this->id ) or ( !$strict && $this->isAdministrator() );
       else
         return false;
+      break;
+    case 'Invoice':
+      return ($object->user_id == $this->id) or ( !$strict && $this->isModerator() );
       break;
     case 'Candidate':
       return ( $object->provider_id == $this->id );
       break;
     case 'VT_Contest':
-      return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->user_id ) or (!$strict && $this->isAdministrator() );
+      break;
+    case 'VT_Entry':
+      return ( $this->id == $object->user_id);
       break;
     case 'Address':
-      return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->user_id ) or (!$strict && $this->isAdministrator() );
       break;
     default:
       return false;
@@ -2242,6 +2654,8 @@ class HTW_User extends BaseModel
    */
   public function hasCompleted($section)
   {
+    if( !$this->exists() ) return false;
+
     switch($section)
     {
     case 'email':
@@ -2256,54 +2670,26 @@ class HTW_User extends BaseModel
     case 'interests':
       return $this->db->where(array('user_id'=>$this->id))->get('users_subcategories')->num_rows() > 0;
       break;
-    }
-  }
-
-  /**
-   * Creates an avatar for the user using the file with the filename $original.
-   *
-   * @param string $original : The filename of the image
-   */
-  public function createAvatar($original)
-  {
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    $CI->load->library('image_lib');
-    $CI->load->helper('file');
-
-    $folder_path = pathinfo($original);
-    $avatar = $folder_path['dirname'].'/'.$folder_path['filename'].'_avatar.'.$folder_path['extension'];
-
-    $config['image_library'] = 'gd2';
-    $config['quality'] = 85;
-    $config['source_image'] = $original;
-    $config['maintain_ratio'] = true;
-    $config['width'] = 80;
-    $config['height'] = 80;
-
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    $CI->image_lib->resize();
-    $CI->image_lib->convert('png');
-
-    unset($config);
-    $config['quality'] = 100;
-    $config['source_image'] = './application/files/avatar.png';
-    $config['wm_overlay_path'] = $original;
-    $config['wm_opacity'] = 100;
-    $config['wm_vrt_alignment'] = 'middle';
-    $config['wm_hor_alignment'] = 'center';
-    $config['new_image'] = $avatar;
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    if ( $CI->image_lib->image_overlay() )
-      unlink($original);
-
-    $contents = file_get_contents($avatar);
-    $fileType = get_mime_by_extension($avatar);
-    if( $CI->s3->putObject($this->id.'.png', $contents, 'avatars', 'public-read', $fileType, null, true) )
-    {
-      unlink($avatar);
+    case 'avatar':
+      if($this->avatar_type != self::$_AVATAR_TYPES['Gravatar.com'])
+        return true;
+      else if(!isset($this->email_address))
+        return false;
+      else
+      {
+        $url = 'http://www.gravatar.com/avatar/'.md5(strtolower($this->email_address)).'?d=404';
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_HEADER, true);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_exec($ch);
+        $error = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($error == '200')
+          return true;
+        else
+         return false;
+      }
+      break;
     }
   }
 
@@ -2318,47 +2704,12 @@ class HTW_User extends BaseModel
     return $this->$index;
   }
 
-  public function setType($type)
-  {
-    if ($this->user_type_id == 3) {
-      return;
-    }
-    if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
-    elseif (!in_array($type, htw_user::$_USER_TYPES)) return;
-    $this->user_type_id = $type;
-    $this->save();
-    $this->addType($type);
-  }
-
   public function addType($type)
   {
     if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
     elseif (!in_array($type, htw_user::$_USER_TYPES)) return;
     if( !$this->hasRole($type) )
       $this->db->insert('users_types', array('user_id'=>$this->id, 'type'=>$type));
-  }
-
-  /**
-   * Saves the last project created by this user.
-   * Is being used with employer's bypass to redirect the user back to the last
-   * created contest's brief after the email confirmation
-   *
-   * @param {integer} $projectId : contest ID. Set $projectId to '' to clear the redirection
-   */
-  function saveLastProject($projectId = '', $projectSite = '')
-  {
-    $this->db->update('users', array('last_project'=>$projectId, 'last_project_site' => $projectSite), array('id'=>$this->id));
-  }
-
-  /**
-   * Returns a sorted list of users; includes a first_char column to allow easy segmentation by letter
-   *
-   * @access public
-   * @return array
-   */
-  public function getUsersList()
-  {
-    return $this->db->query('select id, coalesce(nullif(user_name, \'\'), \'null\') as user_name, coalesce(nullif(first_name, \'\'), \'null\') as first_name, coalesce(nullif(last_name, \'\'), \'null\') as last_name, coalesce(nullif(left(lcase(user_name), 1), \'\'), \'null\') as first_char from users order by first_char, user_name;')->result_array();
   }
 
   /**
@@ -2416,11 +2767,15 @@ class HTW_User extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $type = self::$_TOKEN_TYPES[$type];
-      $this->_custom_vars[$index] = $this->db->select('*')
+      $ret = $this->db->select('*')
         ->where( 'user_id', $this->id )
         ->where( 'type', $type )
         ->get('users_tokens')
-        ->row();
+        ->result();
+      if( count($ret) > 0 )
+        $this->_custom_vars[$index] = $ret[0]->token;
+      else
+        $this->_custom_vars[$index] = '';
     }
     return $this->_custom_vars[$index];
   }
@@ -2429,80 +2784,94 @@ class HTW_User extends BaseModel
     * @param string $type
     * @return boolean
     */
-
-  function isConnected($type)
+  function hasToken($type)
   {
     if( $type == 'twitter' )
     {
       $type = 'twitter_oauth';
     }
-    return count( $this->token($type) ) > 0;
+    $token = $this->token($type);
+    return !empty( $token );
+  }
+
+  /** Returns true if the user is connected to facebook or twitter
+    * @param string $type
+    * @return boolean
+    */
+  function isConnected($type)
+  {
+    $ci = &get_instance();
+    if( $type == 'twitter')
+    {
+      $ci->load->library( 'twitter' );
+      if ($ci->twitter->isConnected($this->token('twitter_oauth'), $this->token('twitter_secret')))
+      {
+        return true;
+      }
+      $this->removeToken('twitter_oauth');
+      $this->removeToken('twitter_secret');
+      unset($ci->session->userdata['twitter_oauth_tokens']);
+      return false;
+    }
+    else
+    {
+      $ci->load->library( 'facebook' );
+      $token = $this->token('facebook');
+      if( !$ci->facebook->logged_in($token) )
+      {
+        $this->removeToken('facebook');
+        $token = config_item('facebook');
+        $token = 'fb_'.$token['appId'].'_access_token';
+        unset($this->session->userdata[$token]);
+        return false;
+      }
+      return true;
+    }
   }
 
   /**
    * Returns an array of jobs and contests belonging to a user for use in the feedback section.
    */
-  public function activities($usertype = null)
+  public function activities($limit_count = null, $limit_offset = null, $order_by = null, $conditions = null)
   {
+    if( !$this->exists() ) return false;
     $index = '_activities_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $index = $index.'_'.$usertype;
-      $this->_custom_vars[$index] = $this->db->query(
-      "
-      SELECT * FROM
-      (SELECT 'contest' AS activity_type, dt_projects_winners.id AS `source_id`, dt_projects.id AS `project_id`, dt_projects_winners.entry_id, dt_projects.owner_id AS `user_id`, dt_projects.start_date, DATE_ADD(dt_projects.start_date, INTERVAL dt_projects.length DAY) AS `end_date`, dt_projects.length AS `duration_days`
-      FROM dt_projects
-      LEFT JOIN dt_entries ON dt_projects.id = dt_entries.project_id
-      LEFT JOIN dt_projects_winners ON dt_entries.id = dt_projects_winners.entry_id
-      WHERE dt_projects.status NOT IN (1, 5)
+      if( $limit_count )
+        $this->db->limit($limit_count, is_null($limit_offset)?'':$limit_offset);
 
-      UNION
+      if($order_by == "asc")
+        $this->db->order_by('date', 'asc');
+      else if($order_by == "desc")
+        $this->db->order_by('date', 'desc');
 
-      SELECT 'job' AS activity_type, fr_assignments.id AS `source_id`, fr_jobs.id AS `project_id`, 0 AS `entry_id`, fr_jobs.owner_id AS `user_id`, IFNULL(fr_assignments.start_date, fr_jobs.estimated_start_date) AS `start_date`, IFNULL( IFNULL(fr_assignments.end_date, fr_jobs.close_date), fr_jobs.estimated_end_date) AS `end_date`, IFNULL(DATEDIFF(fr_assignments.end_date, fr_assignments.start_date), fr_jobs.duration) AS `duration_days`
-      FROM fr_jobs
-      LEFT JOIN fr_assignments ON fr_jobs.id = fr_assignments.job_id
-      WHERE (STATUS = 2 OR STATUS = 4) AND fr_jobs.deleted = 0 AND (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4) ) AS activities
-      WHERE user_id = $this->id 
-      GROUP BY project_id
-
-      UNION
-
-      SELECT * FROM
-      (SELECT 'contest' activity_type, dt_projects_winners.id AS `source_id`, dt_entries.project_id, dt_projects_winners.entry_id, dt_entries.designer_id AS `user_id`, dt_projects.start_date, DATE_ADD(dt_projects.start_date, INTERVAL dt_projects.length DAY) AS `end_date`, dt_projects.length AS `duration_days`
-      FROM dt_projects_winners
-      JOIN dt_entries ON dt_entries.id = dt_projects_winners.entry_id
-      JOIN dt_projects ON dt_projects.id = dt_entries.project_id
-
-      UNION
-
-      SELECT 'job' activity_type, fr_assignments.id AS `source_id`, fr_assignments.job_id AS `project_id`, 0 AS `entry_id`, fr_assignments.provider_id AS `user_id`, fr_assignments.start_date, fr_assignments.end_date AS `end_date`, DATEDIFF(fr_assignments.end_date, fr_assignments.start_date) AS `duration_days`
-      FROM fr_assignments WHERE (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4)) AS activities
-
-      WHERE user_id = $this->id
-      ORDER BY end_date DESC;
-      "
-      )->result();
+      if( !empty($conditions) )
+      {
+        if( isset($conditions['type']) )
+          $this->db->where('project_type in ('.$conditions['type'].')');
+        if( isset($conditions['status']) )
+          $this->db->where('status = '.$conditions['status']);
+      }
+      $this->db->where('user_id = '.$this->id . ' and deleted = 0 and date is not null')->order_by('date', 'desc');
+      $this->_custom_vars[$index] = $this->db->get('user_activity')->result();
     }
     return $this->_custom_vars[$index];
   }
 
-  public function updateJobs()
+  public function numberOfActivities($conditions = null)
   {
-    $name = '_update_jobs_'.now();
-    $notification_name = $name.'_notification';
-    $ci = &get_instance();
-    $ci->load->model('candidate', $name, true);
-    $ci->load->model('notification', $notification_name);
+    if( !$this->exists() ) return 0;
 
-    $candidates = $this->db->get_where('fr_candidates', array('provider_id'=>$this->id, 'status'=>candidate::$_STATUS['draft']))->result();
-    foreach ( $candidates as $c )
+    if( !empty($conditions) )
     {
-      $ci->$name->load($c);
-      $ci->$name->status = candidate::$_STATUS['applied'];
-      $ci->$name->save();
-      $ci->$notification_name->newCandidate($ci->$name);
+      if( isset($conditions['type']) )
+        $this->db->where('project_type in ('.$conditions['type'].')');
+      if( isset($conditions['status']) )
+        $this->db->where('status = '.$conditions['status']);
     }
+    $this->db->where('user_id = '.$this->id . ' and deleted = 0 and date is not null');
+    return $this->db->select('COUNT(*) cnt')->get('user_activity')->row()->cnt;
   }
 
   /**
@@ -2552,7 +2921,7 @@ class HTW_User extends BaseModel
     if( $subscription === true )
     {
       //adds the newsletter notification (55) if the user wants them
-      $this->subscribe('55');
+      $this->subscribe('24');
       if( empty( $subscribed ) )
       {
         //set up notification and subscribe the user to our $listID list (from mailchimp account)
@@ -2566,7 +2935,7 @@ class HTW_User extends BaseModel
     }
     else
     {
-      $this->unsubscribe('55');
+      $this->unsubscribe('24');
       if( !empty( $subscribed ) )
         $ci->mcapi->listUnsubscribe( $listID, $this->email_address );
     }
@@ -2579,7 +2948,7 @@ class HTW_User extends BaseModel
    */
   public function checkEmailExists($email)
   {
-    return count($this->db->get_where('users', array('email_address'=>$email))->row()) > 0;
+    return $this->db->get_where('users', array('email_address'=>$email))->num_rows > 0;
   }
 
   /**
@@ -2589,7 +2958,7 @@ class HTW_User extends BaseModel
    */
   public function checkUsernameExists($username)
   {
-    return count($this->db->get_where('users', array('user_name'=>$username))->row()) > 0;
+    return $this->db->get_where('users', array('user_name'=>$username))->num_rows > 0;
   }
 
   /**
@@ -2607,94 +2976,107 @@ class HTW_User extends BaseModel
     $ci = &get_instance();
 
     // Check if the email adress already exists
-    if( $this->checkEmailExists($emailAddr) ) return false;
-
-    // Creating a new user, use input data
-    if( $input !== false ) $this->populate($input);
-    $this->email_address = $emailAddr;
-
-    // Remember registration and last activity dates
-    $this->registration_date = date('Y-m-d');
-    $this->last_active = date('Y-m-d H:i:s');
-
-    // Default notification settings
-    $this->notifications = $this->defaultNotifications('all');
-
-    // Newsletter subscription
-    if( $newsletter === true ) $this->newsletterSubscription(true);
-
-    // Default user's avatar to gravtar.com
-    $this->avatar_type = self::$_AVATAR_TYPES['Gravatar.com'];
-
-    // Generate a username if no one was specified in the input
-    $nameGenerated = false;
-    if( !isset($this->user_name) )
+    if( !$this->checkEmailExists($emailAddr) )
     {
-      // Try to use company name
-      if( $this->company_name ) $baseUsername = $this->company_name;
-      // Try last name if there is no company name
-      elseif( $this->last_name ) $baseUsername = $this->last_name;
-      // Try first name if there is no last name
-      elseif( $this->first_name ) $baseUsername = $this->first_name;
-      // Use a word 'user' otherwise
-      else $baseUsername = 'user';
+      // Creating a new user, use input data
+      if( $input !== false ) $this->populate($input);
+      $this->email_address = $emailAddr;
 
-      // Add a number to the user name. Keep trying different numbers until the name becomes unique
-      $i = 1;
-      $username = substr( $baseUsername, 0, 20 );
-      $username = preg_replace('/^[^\w\.\-_]*([\w\.\-_]*).*$/', '$1', $username);
-      $username = (empty($username)) ? 'user' : $username;
-      while( $this->checkUsernameExists($username) )
+      // Remember registration and last activity dates
+      $this->registration_date = date('Y-m-d');
+      $this->last_active = date('Y-m-d H:i:s');
+
+      // Newsletter subscription
+      if( $newsletter === true ) $this->newsletterSubscription(true);
+
+      // Default user's avatar to gravtar.com
+      $this->avatar_type = self::$_AVATAR_TYPES['Gravatar.com'];
+
+      // Generate a username if no one was specified in the input
+      $nameGenerated = false;
+      if( !isset($this->user_name) )
       {
-        $username = $baseUsername.$i;
-        $i++;
+        $this->user_name = $this->generateUsername();
+        $nameGenerated = true;
       }
 
-      $this->user_name = $username;
-      $nameGenerated = true;
-    }
-
-    // Generate a random password if no password was specified in the input
-    if( !isset($this->password) )
-    {
-      $password = randomString(5);
-      $this->reset_password = 1;
-    }
-    else
-      $password = $this->password;
-
-    $this->password = md5( $password );
-
-    // Save the user
-    if( $this->save() )
-    {
-      $ci->session->set_userdata('auth_user_id', $this->id);
-
-      // The user is a client by default
-      if( $this->input->post('user_type_id', true) == 2)
-        $this->setType(2);
-      else
-        $this->setType(1);
-
-      // Send a confirmation email
-      $ci->load->helper('email');
-      $data['user'] = $this;
-      $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
-      if( $nameGenerated )
+      // Generate a random password if no password was specified in the input
+      if( !isset($this->password) )
       {
-        $data['view'] = 'emails/new-user';
-        $data['temp_password'] = $password;
-        $data['user_name'] = $username;
+        $password = randomString(5);
+        $this->reset_password = 1;
       }
       else
-        $data['view'] = 'emails/confirmation';
+        $password = $this->password;
 
-      sendEmail($data);
+      $this->password = md5( $password );
 
-      $ci->load->helper('campaign_tracking_helper');
-      register_user_to_campaign($this);
+      if( !empty($this->fb_id) and is_numeric($this->fb_id) )
+        $this->confirmed = 1;
 
-      return $this;
+      // Save the user
+      if( $this->save() )
+      {
+        $ci->session->set_userdata('auth_user_id', $this->id);
+        $ci->auth_user = $this;
+
+        // The user is a client by default
+        if( $this->input->post('user_type_id', true) == 2)
+          $this->setType(2);
+        else
+          $this->setType(1);
+
+        // Default notification settings
+        $this->notifications = $this->defaultSettings();
+
+        // Default profile sections
+        $this->notifications = $this->defaultProfileOrder();
+
+        if( !is_numeric( $this->fb_id ) )
+        {
+          // Send a confirmation email
+          $ci->load->helper('email');
+          $data['user'] = $this;
+          $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
+          if( $nameGenerated )
+          {
+            $data['view'] = 'emails/new-user';
+            $data['temp_password'] = $password;
+            $data['user_name'] = $this->user_name;
+          }
+          else
+            $data['view'] = 'emails/confirmation';
+          sendEmail($data);
+
+          //Log that confirmation email was sent
+          $ci->load->model('systemlog', 'systemlog', true);
+          $ci->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
+        }
+
+        $ci->load->helper('user_helper');
+        register_user_to_campaign($this);
+
+        $this->updateProfileCompleteness();
+
+        // If there is a job or a contest floating in the session, assign it to the new user
+        $this->load->helper('session');
+        assignFloatingProjects();
+
+        //When the user is registered, add a subscription for "job will expire" emails
+        $ci->load->model('subscription', 'subscription', true);
+        $ci->load->model_only('systemlog');
+        $ci->load->model('job', 'job', true);
+        $ci->load->model_only('project');
+        $job_class = get_class($ci->job);
+        $this->subscription->add($this->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
+
+        //When the user is registered, add a subscription for "Contest extended" emails
+        $ci->load->model('project', 'project', true);
+        $project_class = get_class($ci->project);
+        $this->subscription->add($this->id, $project_class, SystemLog::getMessageOffset($project_class, project::$_LOG_TYPES['paid_extension']));
+
+        return $this;
+      }
     }
 
     $this->clear();
@@ -2792,6 +3174,216 @@ class HTW_User extends BaseModel
       $this->_custom_vars[$index] = $subscription->exists();
     }
     return $this->_custom_vars[$index];
+  }
+
+  /**
+  * Returns 'true' if this user is able to see the auth_user's $section of profile page
+  *
+  *
+  * @param string $section, object $user
+  *
+  * @return boolean
+  */
+  public function sectionVisible($section)
+  {
+
+    $privacy = $this->privacyLevel($section, $this->id);
+    // if privacy level is undefined, return false
+    if( $privacy <= self::$_PRIVACY_LEVELS['only_me'] ) return false;
+    // everyone should be able to see public profile
+    if( $privacy == self::$_PRIVACY_LEVELS['everyone'] ) return true;
+
+    if( !$this->auth_user->loggedIn() )
+      return false;
+
+    // auth_user logged in
+
+    // owner should always be able to see their profile
+    if( $this->auth_user->id == $this->id ) return true;
+
+    if( $privacy == self::$_PRIVACY_LEVELS['hiretheworld_members'] )
+      return true;
+    // people this user has worked with
+    elseif ( $privacy == self::$_PRIVACY_LEVELS['people_I_work_with'] )
+      return $this->hasRelationship('provider') || $this->hasRelationship('client');
+    return false;
+  }
+
+  /**
+  * Returns $user's privacy level on $section
+  *
+  *
+  * @param string $section, $user the user that profile belongs to
+  *
+  * @return int, 0 means undefined
+  */
+  public function privacyLevel($section, $user)
+  {
+    $user_id = self::checkId($user);
+    if(!$user_id) return 0;
+
+    $index = '_user_privacy_level_'.$section.'_'.$user_id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $section = strtolower($section);
+      if( array_key_exists($section, self::$_PROFILE_SECTIONS) )
+        $section_id = self::$_PROFILE_SECTIONS[$section];
+      else
+        return 0; // undefined section
+
+      $this->_custom_vars[$index] = $this->db->where(array('user_id'=>$user_id, 'profile_section_id'=>$section_id))->get('users_profile_sections')->row()->privacy_level_id;
+    }
+    return $this->_custom_vars[$index];
+
+  }
+
+  /**
+  * change the user's privacy level on $section of profile page
+  *
+  * @param string $section, $level, the level to change to
+  *
+  * @return: false if the user doesn't exitst, true if update successfully
+  */
+  public function changePrivacyLevel($section, $level)
+  {
+    if(!$this->exists()) return false;
+
+    if(!is_numeric($level)) return false;
+    $section = strtolower($section);
+    if( array_key_exists($section, self::$_PROFILE_SECTIONS) )
+      $section_id = self::$_PROFILE_SECTIONS[$section];
+    else
+      return false; // undefined section
+
+    if( !in_array($level, self::$_PRIVACY_LEVELS) )
+      return false;
+
+    $this->db->where(array('user_id' => $this->id, 'profile_section_id' => $section_id));
+    $this->db->update('users_profile_sections', array('privacy_level_id' => $level));
+    return true;
+  }
+
+  public function getProfileSectionOrder()
+  {
+    $index = '_get_profile_section_order_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = array();
+      if($this->exists())
+        $this->_custom_vars[$index] = $this->db->select('sort_order, profile_section_id')->from('users_profile_sections')->where('user_id = ' .$this->id)->order_by('sort_order')->get()->result_array();
+    }
+    return $this->_custom_vars[$index];
+
+  }
+
+  public function overviewEmpty()
+  {
+     $skills = $this->skills(null, 'desc');
+     $employment = $this->employments();
+     $education = $this->education();
+     if(empty($employment) and empty($education) and empty($skills) and (strlen($this->_html->about) <= 0))
+        return true;
+     return false;
+  }
+
+  public function changeProfileSectionOrder($origin, $next)
+  {
+    if(!$this->exists()) return false;
+
+    // we can only move a section one step a time
+    if(abs($origin-$next) != 1) return false;
+
+    $section_id = $this->db->where(array('user_id'=>$this->id, 'sort_order'=>$next))->get('users_profile_sections')->row()->profile_section_id;
+
+    // update current section
+    $this->db->update('users_profile_sections', array('sort_order'=>$next), array('user_id'=>$this->id, 'sort_order'=>$origin));
+
+    // update the section swapped with
+    $this->db->update('users_profile_sections', array('sort_order'=>$origin), array('user_id'=>$this->id, 'sort_order'=>$next, 'profile_section_id'=>$section_id));
+
+    return true;
+  }
+
+  /**
+   * Checks to see if the user is subscribed to a specific
+   * subscription type of a specific object
+   *
+   * @param  string  $objectType
+   * @param  int  $objectKey
+   * @param  int  $messageType
+   *
+   * @return boolean
+   */
+  public function hasSubscription($objectType, $objectKey, $messageType)
+  {
+    $index = '_user_has_subscribed_' . $objectKey . '_' . $messageType;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = & get_instance();
+      $subscription = $ci->load->model_temp('subscription', true);
+      $systemLog = $ci->load->model_temp('systemlog', true);
+      $conditions['user_id'] = $this->id;
+      $conditions['object_key'] = $objectKey;
+      $conditions['object_type'] = SystemLog::getObjectType( $objectType );
+      $conditions['message_type'] = $messageType;
+
+      $subscription->read( $conditions );
+      $this->_custom_vars[$index] = $subscription->exists();
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+  * GenerateUsername
+  * This function generates a username
+  * based on other information of this
+  * user object
+  *
+  */
+  public function generateUsername()
+  {
+    // Try to use company name
+    if( $this->company_name ) $baseUsername[] = substr( $this->company_name, 0, 20 );
+    // Combinations of firstname + last_name
+    if( $this->first_name and $this->last_name )
+    {
+      $baseUsername[] = substr( substr( $this->first_name, 0, 1 ).$this->last_name, 0, 20 );
+      $baseUsername[] = substr( $this->first_name.substr($this->last_name, 0, 1), 0, 20 );
+      $baseUsername[] = substr( $this->first_name.$this->last_name, 0, 20 );
+      $baseUsername[] = substr( $this->first_name.'.'.$this->last_name, 0, 20 );
+    }
+    // Try last name if there is no company name
+    if( $this->last_name ) $baseUsername[] = substr( $this->last_name, 0, 20 );
+    // Try first name if there is no last name
+    if( $this->first_name ) $baseUsername[] = substr( $this->first_name, 0, 20 );
+    // Use a word 'user' otherwise
+    $baseUsername[] = 'htw-user';
+
+    // Add a number to the user name. Keep trying different numbers until the name becomes unique
+    $i = 1;
+    for( $i = 0 ; $i < count( $baseUsername ); $i++ )
+    {
+      $username = $baseUsername[$i];
+      $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
+      $username = array_slice($username, 0, 2);
+      $username = implode('-', $username);
+      if( !$this->checkUsernameExists($username) )
+        return strtolower( $username );
+    }
+  }
+
+  /**
+  * securityQuestion
+  * Returns this user's active security question
+  * and answer
+  *
+  */
+  public function securityQuestion()
+  {
+    $ci = &get_instance();
+    $sq = $ci->load->model_temp('securityquestion');
+    $sq->read( array('user_id'=>$this->id, 'deleted'=>0) );
+    return $sq;
   }
 
   /**********************************************
@@ -2929,11 +3521,6 @@ class HTW_User extends BaseModel
       $this->session->set_validationmsg('Invalid Contractor rating');
       $valid = false;
     }
-    if( !$this->_ov->is_natural_not_required( $this->search_accept ) )
-    {
-      $this->session->set_validationmsg('Invalid search acceptance status');
-      $valid = false;
-    }
     if( !$this->_ov->is_natural_not_required( $this->newsletters ) )
     {
       $this->session->set_validationmsg('Invalid newletter status');
@@ -2959,11 +3546,21 @@ class HTW_User extends BaseModel
       $this->session->set_validationmsg('Title cannot exceed max length of 75');
       $valid = false;
     }
-    if( !$this->_ov->max_length( $this->description, 750 ) )
+    if( !$this->_ov->max_length( $this->about, 16777215 ) )
     {
-      $this->session->set_validationmsg('Description cannot exceed max length of 750');
+      $this->session->set_validationmsg('About cannot exceed max length of 16777215');
       $valid = false;
     }
     return $valid;
+  }
+  public function getCounts() {
+    if(isset($this->last_active)){
+      $lastBlogPosts = $this->db->query('SELECT COUNT(*) AS cnt FROM wp_posts WHERE post_date > "'.$this->last_active.'" AND post_type = "post" AND post_status = "publish"')->row()->cnt;
+      $this->unread_blog_posts+=$lastBlogPosts;
+      $dateTime = new DateTime ($this->last_active);
+      $dateTime = $dateTime->setTimezone(new DateTimeZone('UTC'));
+      $projCount = $this->db->query('SELECT COUNT(*) AS cnt FROM projects WHERE project_modified > "'.$dateTime->format('Y-m-d H:i:s').'" AND project_status = 4 AND project_deleted = 0 AND project_visible = 1')->row()->cnt;
+      $this->new_projects+=$projCount;
+    }
   }
 }

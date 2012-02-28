@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the system project model
  *
@@ -70,13 +70,15 @@ class SystemProject extends BaseModel
   //  'freelance'       => 3,
   //  'idea_contests'   => 4,
   //  'viral_contests'  => 5,
+  //  'assignment'      => 101,
   static $_PROJECT_MODEL =
     array
     (
-      2 => 'project',
-      3 => 'job',
-      4 => 'project',
-      5 => 'vt_contest'
+      2   => 'project',
+      3   => 'job',
+      4   => 'project',
+      5   => 'vt_contest',
+      101 => 'assignment',
     );
 
   // display bitfield values
@@ -670,6 +672,47 @@ class SystemProject extends BaseModel
     }
 
     return $paymentMethod->confidence * $projectsPaymentMethod->confidence;
+  }
+
+  /**
+   * Returns payment confidence based on transaction ids and project
+   * 
+   * @param  integer $project_id
+   * @param  integer $project_type
+   * @param  array[integer] $transaction_ids
+   * @return double
+   */
+  public function paymentConfidenceFromLedger($project_id, $transaction_ids)
+  {
+    $ci = & get_instance();
+    $query = $ci->db->where_in('transaction_id', $transaction_ids)
+                  ->where('payment_method_id IS NOT NULL', null)
+                  ->limit(1)
+                  ->get('ledger');
+
+    if( $query->num_rows() == 1 )
+    {
+      $paymentmethod = $ci->load->model_temp('paymentmethod');
+      $paymentmethod->read($query->row()->payment_method_id);
+
+      if( $paymentmethod->exists() and $paymentmethod->type()->code != 'PP' )
+      {
+        // Read the systemProject based on the child id and the project type
+        // In order to understand this bit, you need to know how the project
+        // hierarchy works ( or talk to Samson, because he's awesome ).
+        $paymentConfidence = $this->read($project_id)->savePaymentMethod($paymentmethod);
+        return ($paymentConfidence > 0.80);
+      }
+      // If paypal then the payment is confident
+      else
+      {
+        return true;
+      }
+    }
+    else
+    {
+      return false;
+    }
   }
 
   /**

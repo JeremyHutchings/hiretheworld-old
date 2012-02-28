@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the base model
  *
@@ -21,11 +21,10 @@ class BaseModel extends CI_Model
    */
   //var $_raw;
   //var $_html;
+  //var $_xml;
   //var $_uri;
   //var $_js;
 
-  /** @var array */
-  static $_FILTERS = array();
   /** @var array */
   var $_custom_vars = array();
   /** @var array */
@@ -37,7 +36,8 @@ class BaseModel extends CI_Model
   // string - most tables have 'id' as the primary key
   /** @var string */
   var $_pk = 'id';
-
+  protected $_table;
+ 
   /**
    * calls parent constructor and initializes encoding helpers
    */
@@ -62,6 +62,10 @@ class BaseModel extends CI_Model
         $this->load->helper('encoding');
         $this->$name = new Readonly_htmlentities($this, null, true, ENT_QUOTES, $this->config->item('charset'));
         break;
+      case '_xml' :
+        $this->load->helper('encoding');
+        $this->$name = new Readonly_xmlentities($this, null, true);
+        break;
       case '_uri' :
         $this->load->helper('encoding');
         $this->$name = new Readonly_uri($this);
@@ -83,6 +87,31 @@ class BaseModel extends CI_Model
       return $ci->$name;
     }
   }
+  
+  /**
+   * checks if a given object exists and returns it's id.
+   * If the parameter is not an instance of baseModel or any of it's descendants 
+   * it is concedered as a PK of some object and the function simply returns parameter's value.
+   * Otherwise function returns 0
+   *
+   * @param {mixed} $object: a PK of the object to be checked or the object itself
+   *
+   * @return {number}
+   */
+  protected static function checkId( $object )
+  {
+    if( $object instanceof BaseModel )
+    {
+      if( $object->exists() )
+        return $object->getPK();
+      else
+        return 0;
+    }
+    elseif( !empty($object) )
+      return (int)$object;
+    else
+      return 0;
+  }
 
   /**
    * returns an active record's PK value (id)
@@ -92,6 +121,21 @@ class BaseModel extends CI_Model
   public function getPK()
   {
     return $this->{$this->_pk};
+  }
+
+  /**
+   * returns a child (usually product-specific) model for the current object
+   *
+   * @return {object}
+   */
+  public function childModel($className)
+  {
+    $ci = &get_instance();
+    $ret = $ci->load->model_temp($className, true);
+    
+    if( $this->exists() ) $ret->read($this->getPK());
+    
+    return $ret;
   }
 
   /**
@@ -155,13 +199,13 @@ class BaseModel extends CI_Model
    *
    * @return object if object is created, otherwise false
    */
-  protected function readFirstRow( $conditions )
+  public function readFirstRow( $conditions, $force = false )
   {
     $this->clear();
 
     $filters = $this->prepareFilters( $conditions );
     $query = $this->db->where( $filters['filter'] )->get( $this->_table );
-    if( $query and $query->num_rows() === 1)
+    if( $force or $query and $query->num_rows() === 1)
     {
       $this->populate( $query->row_array() );
       return $this;
@@ -229,6 +273,11 @@ class BaseModel extends CI_Model
             {
               $where[$field.' like '] = '%'.$val.'%';
               $key .= ':like'.$val;
+            }
+            elseif( $filterKey === 'neq' )
+            {
+              $where[$field.' <> '] = $val;
+              $key .= ':neq'.$val;
             }
             elseif( $filterKey === 'sql' )
             {
@@ -464,7 +513,7 @@ class BaseModel extends CI_Model
    */
   public function exists()
   {
-    return is_numeric($this->{$this->_pk});
+    return (is_numeric($this->{$this->_pk}) and !empty($this->{$this->_pk}));
   }
 
   /**
@@ -637,7 +686,7 @@ class BaseModel extends CI_Model
    *
    * @return array (ci db results from SystemLog)
    */
-  public function logMessageList($messageType, $lastProcessed = null)
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
   {
     $objType = SystemLog::getObjectType(get_class($this));
     return SystemLog::getMatchingObjectMessages($objType, $messageType, $lastProcessed);
@@ -951,6 +1000,56 @@ class BaseModel extends CI_Model
     }
 
     return false;
+  }
+
+  /**
+   * get debug stack
+   *
+   * Get limited debug stack without the call arguments.
+   *
+   * $limit: number for frames to return
+   * $fields: fields to extract
+   * $compactFields: collapse fields into a comma separated list
+   * $compactTrace: collapse trace into a semicolon separated list
+   *
+   * @param integer
+   * @param array|string
+   * @param bool
+   * @param bool
+   * @return array|string
+   */
+  protected static function stackTrace($limit = 0, $fields = null, $compactFields = true, $compactTrace = true)
+  {
+    $fields = (is_null($fields)) ? array('file', 'line', 'function') : $fields;
+    $fields = (is_string($fields)) ? preg_split('/[\s,]+/', $fields, null, PREG_SPLIT_NO_EMPTY) : $fields;
+
+    $compactFields = ($compactFields === true) ? ', ' : $compactFields;
+    $compactTrace = ($compactTrace === true) ? '; ' : $compactTrace;
+
+    $debug = debug_backtrace();
+    $trace = array();
+    foreach ($debug as $level => $frame)
+    {
+      $temp = array();
+      foreach ($fields as $field)
+      {
+        if (isset($frame[$field]))
+        {
+          $temp[$field] = $frame[$field];
+        }
+
+      }
+
+      $trace[] = ($compactFields) ? join($compactFields, $temp) : $temp;
+
+      if ($level >= $limit)
+      {
+        break;
+      }
+
+    }
+
+    return ($compactTrace) ? join($compactTrace, $trace) : $trace;
   }
 
 }

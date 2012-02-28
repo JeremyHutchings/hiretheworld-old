@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the category model
  *
@@ -132,55 +132,6 @@ class Category extends BaseModel
 	public function jobs()
 	{
     return $this->queryJobs('get');
-	}
-
-	/**
-	 * returns the number of contractors
-	 *
-	 * @return integer
-	 */
-	public function numberOfContractors()
-	{
-		$index = '_number_of_contractors_'.$this->id;
-		if( !isset($this->_custom_vars[$index]) )
-		{
-      $this->$index = $this->db->select('count(distinct users.id) as numrows', false)
-      ->join('users_subcategories', 'users_subcategories.user_id=users.id')
-      ->join('subcategories', 'users_subcategories.subcategory_id = subcategories.id')
-      ->join('categories', 'categories.id = subcategories.category_id')
-      ->join('users_types', 'users_types.user_id = users.id')
-      ->where('users_types.type ='.htw_user::$_USER_TYPES['Provider'].' AND categories.id = '.$this->id.' AND users.search_accept = 1')
-      ->get('users')
-      ->row()->numrows;
-
-			$this->_custom_vars[$index] = true;
-		}
-		return $this->$index;
-	}
-
-	/**
-	 * returns contractors of a category or subcategory
-	 *
-	 * @return array: stdObject
-	 */
-	public function contractors()
-	{
-		$index = '_contractors_'.$this->id;
-		if( !isset($this->_custom_vars[$index]) )
-		{
-      $this->$index =
-        $this->db->select('users.*')
-        ->join('users_subcategories', 'users_subcategories.user_id=users.id')
-        ->join('subcategories', 'users_subcategories.subcategory_id = subcategories.id')
-        ->join('categories', 'categories.id = subcategories.category_id')
-        ->join('users_types', 'users_types.user_id = users.id')
-        ->where('users_types.type ='.htw_user::$_USER_TYPES['Provider'].' AND categories.id = '.$this->id)
-        ->group_by('users.id')->get('users')
-        ->result();
-
-			$this->_custom_vars[$index] = true;
-		}
-		return $this->$index;
 	}
 
 	/**

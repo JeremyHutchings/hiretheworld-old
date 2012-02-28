@@ -1,0 +1,282 @@
+<? $this->load->view('freelance/assignments/payments_summary'); ?>
+<div id="payments-history" class="span-17 prepend-top prepend-1 append-1">
+  <table>
+    <? $header = '
+      <tr>
+        <th class="t-date">Date</th>
+        <th class="t-description">Description</th>
+        <th class="t-action">Action</th>
+        <th class="t-money">Deposited</th>
+        <th class="t-money">Released</th>
+        <th class="t-expand">&nbsp;</th>
+        <th class="t-filler">&nbsp;</th>
+      </tr>';
+    ?>
+    <thead><?= $header ?></thead>
+    <tbody>
+      <?
+        foreach ($invoices as $invoice_data)
+        {
+          $invoice->load($invoice_data);
+
+          if ($invoice->isAction('flag_fail'))
+          {
+            continue;
+          }
+
+          $modified = $invoice->modified;
+          $created = $invoice->created;
+          $note = $invoice->_html->note;
+
+          $action = '';
+          $action_icon = '';
+          $action_field = '';
+          $action2 = '';
+          $action2_icon = '';
+          $action2_field = '';
+
+          $escrow_amount = 0;
+          $paid_amount = 0;
+
+          $hide_expand = false;
+
+          $action_type = 'undefined';
+          if ($invoice->isAction('fr_escrow'))
+          {
+            $action_type = 'Escrow';
+            $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : ' deposit';
+            $action_approve = 'Fund Escrow';
+            $action_cancel = 'Cancel';
+            $action_final = 'Escrow';
+            $action_final .= ($invoice->isAction('rel_freelancer')) ? ' request' : ' deposit';
+          }
+          elseif ($invoice->isAction('fr_payment'))
+          {
+            $action_type = 'Release';
+            $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
+            $action_approve = 'Release Escrow';
+            $action_cancel = 'Cancel';
+            $action_final = 'Release';
+            $action_final .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
+          }
+
+          $description_action = money($invoice->rawTotal()) . ' ' . $action_type;
+
+          $description = '<div class="description-action">' . $description_action . '</div>';
+          $description .= '<div class="description-note">' . $note . '</div>';
+
+          switch ($invoice->status)
+          {
+            case Ledger::$_STATUS['proposed'] :
+              $transaction_id = $invoice->proposedTransactionId();
+              $action_class = 'class="action yellow tiny last"';
+              $action_href_cancel = 'href="' . site_url("freelance/assignments/cancelEscrowRequest/{$assignment->id}/{$transaction_id}") . '"';
+
+              if ($this->auth_user->owns($job))
+              {
+                $action_href = 'href="' . site_url("freelance/assignments/approveEscrowRequest/{$assignment->id}/{$transaction_id}") . '"';
+                $action_field = "<a $action_class $action_href>$action_approve</a>";
+
+                if ($invoice->isAction('fr_escrow') || ($invoice->amt_total > $ledger->summary->total))
+                {
+                  $action_field .= " <a $action_class $action_href_cancel>Decline</a>";
+                }
+                elseif ($invoice->isAction('flag_disputed'))
+                {
+                  $action2_field = $action_field;
+                  $action_field = '';
+
+                  $action = 'Dispute Raised';
+                  $action_icon = 'pending';
+                }
+                else
+                {
+                  $action_href = 'href="' . site_url("freelance/assignments/dispute_payment_request/{$assignment->id}/{$transaction_id}") . '"';
+                  $action_field .= " <a $action_class $action_href>Dispute</a>";
+                }
+
+              }
+              else
+              {
+                $action_field = "<a $action_class $action_href_cancel>$action_cancel</a>";
+
+                if ($invoice->isAction('flag_disputed'))
+                {
+                  $action2_field = $action_field;
+                  $action_field = '';
+
+                  $action = 'Disputed Raised';
+                  $action_icon = 'pending';
+                }
+
+              }
+
+              break;
+
+            case Ledger::$_STATUS['pending'] :
+              $action = $action_final . ' ';
+              $action .= ($invoice->isAction('rel_freelancer')) ? 'approved' : 'successful';
+              $action_icon = 'ok';
+
+              if ($invoice->isAction('flag_final'))
+              {
+                $action2 = 'pending <a href="#" id="final-payment-help" class="zenhelp" title="The final payment will be transferred to your account after giving the employer feedback."></a>';
+              }
+              else
+              {
+                $action2 = 'pending <a href="#" id="pending-help" class="zenhelp" title="HiretheWorld processes payments less than $10 every 8 hours."></a>';
+              }
+
+              $action2_icon = 'pending';
+
+              break;
+
+            case Ledger::$_STATUS['cancelled'] :
+              $action = $action_final . ' ';
+              $action_icon = 'notok';
+
+              if ($invoice->isAction('flag_fail'))
+              {
+                $action .= 'failed';
+                $action2 = '(cancelled by system)';
+              }
+              elseif ($invoice->isAction('rel_system'))
+              {
+                $action .= 'cancelled';
+                $action2 = '(by system)';
+              }
+              elseif ($invoice->isAction('rel_employer'))
+              {
+                $action .= 'declined';
+
+                if (($invoice->amt_total > $ledger->summary->total) || $invoice->isAction('fr_escrow') || $this->auth_user->owns($job))
+                {
+                  $action = 'Employer Declined';
+                }
+                elseif ($invoice->isAction('flag_disputed'))
+                {
+                  $action2_icon = 'pending';
+                  $action2 = 'Disputed';
+                }
+                else
+                {
+                  $invoice_id = $invoice->id;
+
+                  $action_class = 'class="action yellow tiny last"';
+                  $action_href = 'href="' . site_url("freelance/assignments/dispute_payment_decline/{$assignment->id}/{$invoice_id}") . '"';
+                  $action2 = "<a $action_class $action_href>Dispute</a>";
+                }
+
+              }
+              else
+              {
+                $action = 'Freelancer Cancelled';
+              }
+
+              break;
+
+            case Ledger::$_STATUS['completed'] :
+              $action = ($invoice->isAction('rel_freelancer')) ? 'Employer Approved' : $action_final . ' successful';
+              $action_icon = 'ok';
+
+              if ($invoice->isAction('fr_escrow'))
+              {
+                $escrow_amount = $invoice->rawTotal();
+              }
+              elseif ($invoice->isAction('fr_payment'))
+              {
+                $paid_amount = $invoice->rawTotal();
+              }
+
+              if ($invoice->isAction('flag_final') && (!$invoice->isAction('flag_final_released')))
+              {
+                $action2 = 'waiting for feedback';
+                $action2_icon = 'pending';
+              }
+
+              if (!is_null($invoice->payment_id) && $this->auth_user->owns($job))
+              {
+                $action_href = 'href="' . site_url("invoice/{$invoice->id}") . '"';
+                $action = "<a $action_href>$action</a>";
+
+                $hide_expand = true;
+              }
+
+              break;
+          }
+
+          if (!empty($action_icon))
+          {
+            $action_class = "class = \"icon-{$action_icon}-small\"";
+            $action_field .= "<strong $action_class>$action</strong>";
+          }
+
+          if (!empty($action2_icon))
+          {
+            $action_class = "class = \"icon-{$action2_icon}-small\"";
+            $action_field .= "<strong $action_class>$action2</strong>";
+          }
+          elseif (!empty($action2))
+          {
+            $action2_icon = 'null';
+            $action_class = "class = \"icon-{$action2_icon}-small\"";
+            $action_field .= "<strong $action_class>$action2</strong>";
+          }
+          elseif (!empty($action2_field))
+          {
+            $action_field .= $action2_field;
+          }
+
+          $escrow_amount_field = (empty($escrow_amount)) ? '&nbsp;' : money($escrow_amount);
+          $paid_amount_field = (empty($paid_amount)) ? '&nbsp;' : money($paid_amount);
+      ?>
+        <tr>
+          <td class="t-date"><?= date_format(new DateTime($modified), 'M d, Y, h:ia') ?></td>
+          <td class="t-description">
+            <?= $description ?>
+            <div class="detail-subsection hidden">
+              <div class="detail-hr">&nbsp;</div>
+              <?
+                $details = array();
+
+                // show detail lines
+                if ($this->auth_user->owns($job))
+                {
+                  $details[] = array('Taxes', $invoice->amt_tax);
+                  $hide_expand |= ($invoice->amt_tax == 0);
+                }
+                else
+                {
+                  $details[] = array('Paid to You', $invoice->amt_freelancer);
+                  $details[] = array('HiretheWorld fee', $invoice->amt_htw);
+                }
+
+                foreach ($details as $detail)
+                {
+                  $detail_description = $detail[0];
+                  $detail_amount = $detail[1];
+
+                  if ($detail_amount > 0)
+                  {
+              ?>
+                    <div class="detail-description"><?= $detail_description ?>
+                      <div class="detail-amount"><?= money($detail_amount) ?></div>
+                    </div>
+              <?
+                  } // if (detail values > 0)
+
+                } // foreach ($details)
+              ?>
+            </div>
+          </td>
+          <td class="t-action"><?= $action_field ?></td>
+          <td class="t-money"><?= $escrow_amount_field ?></td>
+          <td class="t-money"><?= $paid_amount_field ?></td>
+          <td class="t-expand<?= ($hide_expand) ? ' hidden' : '' ?>"><img src="<?= site_url("application/images/icon/expand.png") ?>" class="expand-button"><img src="<?= site_url("application/images/icon/collapse.png") ?>" class="collapse-button hidden"></td>
+        </tr>
+      <?
+        } // foreach ($transaction_pairs)
+      ?>
+    </tbody>
+  </table>
+</div>

@@ -53,6 +53,9 @@
     }
   }
 
+/*
+check routes table instead of dynamic routes?
+
   // read from dynamic routes
   // - put these in the app-paths list
   require_once("$appdir/config/database.php");
@@ -75,6 +78,7 @@
     }
 
   }
+*/
 
   //////////////////////////////////////////////////////////////////////
 

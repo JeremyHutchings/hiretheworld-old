@@ -3,7 +3,7 @@
   <div class="portalContent span-6 append-bottom">
     <div class="span-6 last header-lg"><strong><?= $filter['label'] ?></strong></div>
     <div class="span-6 last header-sm">
-      <? 
+      <?
         if( isset($filter_parameters[$filter['name']]) )
           $checked = '';
         else
@@ -19,13 +19,13 @@
           $parent = '';
           $params = NULL;
         }
-      ?> 
-  
+      ?>
+
       <input type="<?= $type ?>" name="<?= $filter['name'] ?>_all" id="<?= $filter['name'] ?>_all" class="filterAll" multiple="<?= $filter['multiple'] ?>" <?= $checked ?> value="all_<?= $filter['name'] ?>" <?= $parent ?> /><label for="<?= $filter['name'] ?>_all"><?= $filter['all'] ?></label>
     </div>
-  
+
     <? foreach (fr_user::filterOptions($filter,$params) as $option): ?>
-      <? 
+      <?
         if( isset( $filter_parameters[$filter['name']] ) and in_array($option['id'],$filter_parameters[$filter['name']]) )
           $checked = 'checked="checked"';
         else

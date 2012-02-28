@@ -1,9 +1,17 @@
-<h3>Your Contest Has Ended</h3>
+<h3>Your Contest is Complete!</h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  Your contest, "<?= $project->_html->name ?>", has ended. Please take a few minutes to review and rate the submissions for your <a href="<?= site_url(contest_uri($project).'entries/rate/'.$project->id) ?>">contest</a> and choose a winner:<br />
-  <a href="<?= site_url(contest_uri($project).'entries/rate/'.$project->id) ?>"><?= site_url(contest_uri($project).'entries/rate/'.$project->id) ?></a>
+  Congratulations! You just ran an amazing contest! Now comes the toughest part: choosing a winner! Feel free to ask your friends and family for help using the "share with colleagues" feature at the top right of your contest page:
+  <a href="<?= site_url(contest_uri($project).'project/'.url_title($project->name).'/'.$project->id) ?>"><?= site_url(contest_uri($project).'project/'.url_title($project->name).'/'.$project->id) ?></a>
 </p>
 <p>
-  We hope this helps, and please feel free to contact us and provide feedback. We have integrated lots of client input into the design of the site since we launched.
+  Once you've chosen a winning design, the designer will be notified and will upload the high resolution design files into the wrap-up section of your contest page. Review the files and make sure they are exactly what you're looking for. Feel free to ask the designer for any small changes.
 </p>
+<p>
+  Once you are satisfied, click "I'm happy with these files" and continue to the last step, which is providing feedback about the designer and HiretheWorld.
+</p>
+<p>
+  All done! Wasn't that easy?
+</p>
+<?= $signature ?>

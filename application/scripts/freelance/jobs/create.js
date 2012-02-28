@@ -1,12 +1,9 @@
+var ajax_running = false;
+
 function updateView( data ) {
   if( data.file ) {
-    $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'" target="_blank">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
+    fileAdder(data);
   }
-  $('input[type="file"]').each( function()
-  {
-    $(this).wrap('<div id="file_input_container"></div>');
-    $('#file_input_container').html( $('#file_input_container').html());
-  });
   if( data.job ) {
     $('.total').html('Total: ' + data.job.total);
     $('.tax').html('Tax: ' + data.job.tax + '<br />');
@@ -18,9 +15,8 @@ function updateView( data ) {
 
 // This function saves the job posting
 // if we are past the first step or
-// if there exists text for at least one required
-// field
-function saveJob( next_action, force_next_action ) {
+// if there exists text for at least one required field
+function saveJob( params ) {
   var url = $('#job-form').attr('action');
   var save = false;
 
@@ -33,42 +29,71 @@ function saveJob( next_action, force_next_action ) {
       }
     });
   }
+
   // If we're ready to save:
   if( save ) {
+    params = params || {};
+    var onSuccess = params.onSuccess || false;
+    var showLoader = params.showLoader || false;
+    var forced = params.forced || false;
+
+    // If another ajax save is currently running:
+    if( ajax_running ) {
+      // Wait for the current ajax to finish if we are forcing page to save
+      if( forced ) var timeout = setTimeout(function(){saveJob(params);}, 500);
+
+      // Don't do anything if we don't force the page to save
+      return;
+    }
+
+    ajax_running = true;
+    if( showLoader )
+      $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
+
+    var budgetField = $('input[name="budget"]');
+    if( budgetField.length > 0 ) {
+      var priceField = $('input[name="budget_general"]');
+      if( priceField.length > 0 )
+        budgetField.val( priceField.val() );
+    }
+
     $('#job-form').ajaxSubmit({
       url : url,
       dataType: 'json',
       success: function( data ){
-        if( data.response === true ) {
+        if( data.success === true ) {
           updateView( data );
-          if( next_action != null )
-            eval( next_action );
+          if( onSuccess ) onSuccess();
         }
         else {
-          if( force_next_action )
-            eval( next_action );
           $.fallr('show', {
             content: '<p>Uh uh. Something went wrong. If you refresh this page, things may start working again. Sorry !'
           });
         }
+
+        if( showLoader ) $.modal.close();
+        ajax_running = false;
+      },
+      error: function(er) {
+        if( show_loader ) $.modal.close();
+        ajax_running = false;
       }
     });
-  }
-  else if( force_next_action ) {
-    eval( next_action );
   }
 }
 
 function setRequired() {
   $('input.required, select.required, textarea.required').each(function() {
-    $(this).prev('label').append('<span style="color: red;"> *</span>');
+    if (!/\*/i.test($(this).siblings('label').children('span').text())) {
+      $(this).siblings('label').append('<span style="color: red;"> *</span>');
+    }
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   });
 }
 
 function unsetRequired() {
   $('input.required, select.required, textarea.required').each(function() {
-    $('span', $(this).prev('label')).remove();
+    $('span', $(this).siblings('label')).remove();
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   });
 }
@@ -77,13 +102,20 @@ function fillCountryCode(oSel)
 {
   var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
   $.getJSON(url, function(country){
-	$('#country_code').val(country.country_code);
+  $('#country_code').val(country.country_code);
   });
 }
 
 $(function() {
-  $('#job-form').validate({
+  $('form#job-form').validate({
     rules: {
+      budget_general: {
+        currencyMin: function(element) {
+          var job_type = $('#choose_job_type').val();
+          return (job_type == 'f') ? 10 : 5;
+        },
+        currencyMax: 500000
+      },
       user_name: {
         remote: $('#base_url').val() + 'validate/username'
       },
@@ -91,7 +123,7 @@ $(function() {
         remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
       },
       confirm_password: {
-        equalTo: $('input[name="password"]')
+        equalTo: $('form#job-form input[name="password"]')
       },
       number: {
         minlength: 4,
@@ -217,11 +249,14 @@ $(function() {
         }
       });
     }
+
     // Every time a result is matched, save the brief
     $('input[name="skills"]').result( function() {
       saveJob();
     });
   });
+
+  $('select[name="category_id"]').change();
 
   // hiding advanced options and making it toggle on click
   $('#advanced_options_toggle').click(function(ev) {
@@ -233,24 +268,20 @@ $(function() {
 
   // set the publish_date when the submit button is clicked
   $('a.btn-submit').click(function(ev) {
+	// @todo why don't do this on the back-end?
     ev.preventDefault();
     var now = new Date();
     var year = now.getFullYear();
     var month = now.getMonth() + 1;
-    if( month < 10 )
-      month ='0'+month;
+    if( month < 10 ) month ='0'+month;
     var day = now.getDate();
-    if( day < 10 )
-      day ='0'+day;
+    if( day < 10 ) day ='0'+day;
     var hour = now.getHours();
-    if(hour < 10 )
-      hour ='0'+hour;
+    if(hour < 10 ) hour ='0'+hour;
     var minute = now.getMinutes();
-    if( minute < 10 )
-      minute ='0'+minute;
+    if( minute < 10 ) minute ='0'+minute;
     var second = now.getSeconds();
-    if( second < 10 )
-      second ='0'+second;
+    if( second < 10 ) second ='0'+second;
     var full_date = year+'-'+month+'-'+day+' '+hour+':'+minute+':'+second;
     $('input[name="publish_date"]').val(full_date);
     $('input[name="draft"]').val('0');
@@ -283,18 +314,6 @@ $(function() {
       $('input.dateISO#chosen_start_date').focus();
   });
 
-  // selecting options under job types clicks on appropriate job type radio
-  $('div#job_types').find('input.price').focus(function() {
-    $(this).parents('li.job_type').children('input[type="radio"]').click().change();
-    $('.price').not($(this)).val('').removeClass('ok notok').prev('label').removeClass('ok notok');
-  });
-
-  // selecting options under job types clicks on appropriate job type radio
-  $('div#job_types').find('select').click(function() {
-    $(this).parents('li.job_type').children('input[type="radio"]').click().change();
-    $('.price').not('#hourly_budget').val('');
-  });
-
   // checking search engine box autoselects public radio button
   $('#no_search').click(function(ev) {
     if( $(this).is(':checked') ) {
@@ -324,13 +343,18 @@ $(function() {
   // Advancing out of the first page into the second page
   $('#job-desc a.confirm').click(function(ev) {
     ev.preventDefault();
+
     if( $('#step2').length === 1 )
       var url = $('#step2').attr('href');
     else
       var url = $('#base_url').val() + 'freelance/jobs/pay/' + $('input[name="id"]').val() + '/';
+
     if( $('#job-form').valid() ) {
-      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-      saveJob( 'window.location.href = "'+url+'";', true );
+      saveJob({
+        onSuccess: function(){ window.location.href = url;},
+        showLoader: true,
+        forced: true
+      });
     }
   });
 
@@ -341,17 +365,45 @@ $(function() {
     saveJob();
   });
 
-  // insert the budget into the hidden field
-  $('.price').change(function(ev) {
-    $('input[name="budget"]').val( $(this).val() );
-  });
-
   // Adding validation for budget fields
   // When the radio button is checked
-  $('input[type="radio"][name="type"]').change(function(ev) {
-    $('.price, .job_type select').removeClass('required notok ').qtip('destroy').prev('label').removeClass('notok');
-    $('.price, .job_type select', $(this).parent()).addClass('required ');
+  $('select[id="choose_job_type"]').change(function(ev) {
+    var element = $('ul.job_type');
+        $('div.price').show();
+    switch ($(this).val()) {
+      case 'h':
+        element = $('div.hourly');
+        list_element = $('li.hourly');
+        pricing_text = 'rate per hour?';
+        break;
+      case 'f':
+        element = $('div.fixed');
+        list_element = $('li.fixed');
+        pricing_text = 'total budget?';
+        break;
+      case 'p':
+        element = $('div.per_unit');
+        list_element = $('li.per_unit');
+        pricing_text = 'per-unit price?';
+        break;
+      default:
+        $('div.price').hide();
+        list_element = $('li.job_type');
+        pricing_text = 'budget?';
+        break;
+    }
+    $('.job_type select').removeClass('required').qtip('destroy');
+    $('div.job_type').hide();
+    element.find('select.job_type').addClass('required');
+    $('label[for="budget_general"]').html("What is your " + pricing_text);
+
+    $('li.job_type').children('label').addClass('hint');
+    list_element.children('label').removeClass('hint');
+    element.show();
   });
+
+  $('select[id="choose_job_type"]').change();
+
   $('input[type="radio"][name="now_or_later"]').change(function(ev) {
     if ($(this).val() == 1)
       $('input#chosen_start_date').removeClass('required notok').qtip('destroy').prev('label').removeClass('notok');
@@ -362,22 +414,16 @@ $(function() {
   // Removing a file from the job
   $(".file-remover").live('click', function(ev) {
     ev.preventDefault();
-    var link = $(this), url = $("#base_url").val() + "ajax/removeFile/" + $(this).attr("name") + "/";
+    var link = $(this), url = $("#base_url").val() + "ajax/removeFile/" + $(this).attr("id") + "/";
     $.getJSON(url, function(data) {
-      if (data.response === true) {
-        link.next("br").remove();
-        $('a[name="' + link.attr("name") + '"]', ".files").remove();
-      }
-      else {
-        alert( 'unable to remove file' );
-      }
+      if( data.response === true ) link.parent().remove();
+      else showMessage('Unable to remove file');
     });
   });
 
   // show the modal and start uploading the file when the user chooses one
-  $('input[name="file_1"]').live('change', function(ev) {
-    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    saveJob( '$.modal.close();', true );
+  $('input[name="attachment"]').live('change', function(ev) {
+    saveJob({showLoader: true});
   });
 
   // event handler for picking a budget type for
@@ -386,10 +432,12 @@ $(function() {
     ev.preventDefault();
     var next_url = $(this).attr('href');
     $('input[name="budget_type_id"]').val( $(this).attr('id') );
-    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    saveJob( 'window.location.href = "'+next_url+'";' );
+    saveJob({
+      onSuccess: function() {window.location.href = next_url;},
+      showLoader: true,
+      forced: true
+    });
   });
-
 
   //event handler for post My Job button
   // This function will register the user
@@ -406,7 +454,7 @@ $(function() {
     var i;
     var new_element;
 
-    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
     if( $('#job-form').valid() ) {
       for( i = 0; i < reg_collection.length; i++ ) {
         new_element = $( reg_collection[i] ).clone(true);
@@ -482,8 +530,7 @@ $(function() {
   });
 
   $('select[name="provinceCode"]').live('change', function(ev) {
-    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    saveJob( "$.modal.close();", true );
+    saveJob({showLoader: true});
   });
 
   // event handler for displaying the new cc info
@@ -501,13 +548,17 @@ $(function() {
     }
   });
 
-  // Event handler for clicking on the
-  // save function
+  // Event handler for clicking on the save function
   $('a.save').click(function(ev){
     ev.preventDefault();
-    var content = $('#save-content').html();
-    saveJob();
-    $.fallr('show', { content: content } );
+    saveJob({
+      onSuccess: function(){
+        var content = $('#save-content').html();
+        $.fallr('show', { content: content } );
+      },
+      showLoader: true,
+      forced: true
+    });
   });
 
   // Display help tooltips on hover for controls that have the .help class

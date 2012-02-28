@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the subscriptions model
  *
@@ -103,21 +103,23 @@ class Subscription extends BaseModel
     $preference = 0;
     switch($this->message_type)
     {
+      //If this subscription is for contest extension(2101) make sure the message is sent
+      case 2101:
       //If this subscription is for pending job expiry (3011) or that a job has expired (3012) make sure the message is sent
       case 3011:
       case 3012:
         //Set the preference to immediate (1). If this message type ever becomes a user option then this block of code will need to be augmented with preferred days for expiry notifications
-        $preference = 1; 
+        $preference = 1;
         break;
-      
-      //If this subscription is for new jobs and contests 
+
+      //If this subscription is for new jobs and contests
       case 50004:
         // If user wants email notification for new jobs and contests
-        if($user->prefers(37))
+        if($user->prefers(26))
         {
           // get the preferred notification days for new projects for
           // this specific user
-          $preferred_days = $user->preferredNotificationDays(37);
+          $preferred_days = $user->preferredNotificationDays(26);
 
           // preference will be the sum of 2^x
           // where x is the day the user wants notifications
@@ -212,7 +214,7 @@ class Subscription extends BaseModel
     {
       return true;
     }
-    
+
     // don't need to run right now
     return false;
   }
@@ -249,6 +251,23 @@ class Subscription extends BaseModel
       $this->save();
     }
 
+  }
+
+  /**
+   * Update the processed time for a specific user_id and message type
+   *
+   * This function is used when the user activates email notifications
+   *
+   * @param int $user_id
+   * @param int $message_type
+   */
+  public static function setProcessedAll($user_id, $message_type)
+  {
+    $ci = & get_instance();
+    $obj = new self();
+    $table = $obj->_table;
+
+    $ci->db->set(array('processed'=> date('Y-m-d H:i:s')) )->where(array('user_id'=> $user_id, 'message_type'=> $message_type))->update($table);
   }
 
   /**
@@ -357,9 +376,18 @@ class Subscription extends BaseModel
     $ci = & get_instance();
     $ci->load->model_only('SystemLog');
 
-    // load object of class mapped to object_type
-    $objClass = SystemLog::getObjectClass($this->object_type);
-    $obj = $ci->load->model_temp($objClass, true);
+    if( is_array($options) && array_key_exists('object_type', $options) )
+    {
+      // load object of class mapped to object_type
+      $objClass = SystemLog::getObjectClass($options['object_type']);
+      $obj = $ci->load->model_temp($objClass, true);
+    }
+    else
+    {
+      // load object of class mapped to object_type
+      $objClass = SystemLog::getObjectClass($this->object_type);
+      $obj = $ci->load->model_temp($objClass, true);
+    }
 
     // if object_key is not empty, then try to read() into the linked
     // object_type's object.
@@ -368,9 +396,28 @@ class Subscription extends BaseModel
       $obj->read($this->object_key);
     }
 
+    if(is_array($options) && array_key_exists('message_type', $options))
+    {
+      $message_type = $options['message_type'];
+    }
+    else
+    {
+      $message_type = $this->message_type;
+    }
+
+
+    if(is_array($options) && array_key_exists('processed', $options))
+    {
+      $processed = $options['processed'];
+    }
+    else
+    {
+      $processed = $this->processed;
+    }
+
     // call the logMessageList function and return the results
-    $data->identity  = $obj->subscriptionIdentifyClass($this->message_type, $options);
-    $data->data = $obj->logMessageList($this->message_type, $this->processed);
+    $data->identity  = $obj->subscriptionIdentifyClass($message_type, $options);
+    $data->data = $obj->logMessageList($message_type, $processed, $options);
 
     return $data;
   }
@@ -378,9 +425,11 @@ class Subscription extends BaseModel
   /**
    * return a list of user_id's that have subscriptions
    *
+   * @param array
+   *
    * @return array
    */
-  public static function getSubscribedUsers()
+  public static function getSubscribedUsers($message_types = null)
   {
     $obj = new self();
     $table = $obj->_table;
@@ -388,7 +437,15 @@ class Subscription extends BaseModel
     $ci = &get_instance();
     $ci->load->helper('array');
 
-    return extract_subelements_from_array($ci->db->select('user_id')->distinct()->get($table)->result(), 'user_id');
+
+    $ci->db->select('user_id')->distinct();
+
+    if (!empty($message_types))
+    {
+      $ci->db->where_in('message_type', $message_types);
+    }
+
+    return extract_subelements_from_array($ci->db->get($table)->result(), 'user_id');
   }
 
   /**
@@ -419,9 +476,9 @@ class Subscription extends BaseModel
       {
         $ci->db->where_in('object_type', $object_type);
       }
-      else 
+      else
       {
-        $ci->db->where('object_type', $object_type);        
+        $ci->db->where('object_type', $object_type);
       }
     }
     if (!empty($message_type))
@@ -430,11 +487,13 @@ class Subscription extends BaseModel
       {
         $ci->db->where_in('message_type', $message_type);
       }
-      else 
+      else
       {
-        $ci->db->where('message_type', $message_type);        
+        $ci->db->where('message_type', $message_type);
       }
     }
+
+    $ci->db->order_by('processed', 'asc');
 
     $list = array();
     $results = $ci->db->get($table)->result();
@@ -474,6 +533,7 @@ class Subscription extends BaseModel
 
     $list = array();
     $subscriptions = self::getPendingSubscriptions($user_id, $object_type, $message_type);
+
     foreach ($subscriptions as $subscription)
     {
       $obj->load($subscription);
@@ -527,9 +587,10 @@ class Subscription extends BaseModel
    * @param mixed string | int
    * @param int
    * @param int
+   * @param  bool
    * @return bool (true if record created or modified)
    */
-  public function add($user_id, $objectClass, $messageType = 0, $objectKey = null)
+  public function add($user_id, $objectClass, $messageType = 0, $objectKey = null, $delivery_options = 0, $set_processed_to_now = false)
   {
     $ci = & get_instance();
     $ci->load->model_only('SystemLog');
@@ -557,11 +618,19 @@ class Subscription extends BaseModel
         $this->setFromObj($obj, true);
         $this->user_id = $user_id;
         $this->message_type = $messageType;
+        $this->delivery_options = $delivery_options;
       }
 
     }
 
-    $this->processed = date('Y-m-d H:i:s', strtotime('-14 day'));
+    if($set_processed_to_now)
+    {
+      $this->processed = date('Y-m-d H:i:s');
+    }
+    else
+    {
+      $this->processed = date('Y-m-d H:i:s', strtotime('-14 day'));
+    }
     $this->setModified();
     return $this->save();
   }
@@ -593,6 +662,33 @@ class Subscription extends BaseModel
 
     $this->read($conditions);
     return $this->delete();
+  }
+
+  /**
+   * Remove a specific subscription
+   * @param  int $user_id
+   * @param  string $object_type
+   * @param  string $message_type
+   * @param  string $object_key
+   * @return bool
+   */
+  public static function removeSubscription($user_id, $objectClass, $message_type, $object_key)
+  {
+    $ci = & get_instance();
+    $ci->load->model_only('SystemLog');
+
+
+    $objectType = SystemLog::getObjectType($objectClass);
+    if (empty($objectType))
+    {
+      return false;
+    }
+
+    $obj =  new self();
+    $table = $obj->_table;
+
+    $ci->db->where(array('user_id'=> $user_id, 'object_type'=> $objectType, 'message_type' => $message_type, 'object_key'=> $object_key));
+    return $ci->db->delete($table);
   }
 
   /**

@@ -20,7 +20,7 @@
     <?= form_label('Attachment') ?>
   </div>
   <div class="span-6 last">
-    <?= form_upload('attachment') ?> 
+    <?= form_upload('attachment') ?>
   </div>
   <?= form_hidden('receiver_name') ?>
   <?= form_hidden('ajax','1') ?>
@@ -43,11 +43,11 @@
         </div>
         <div class="span-3 last">
           <a href="#" class="message action" title="send message">send message</a>
-          <?= form_hidden('member_name',$member->_html->user_name) ?>
+          <?= form_hidden('member_name',$member->user_name) ?>
         </div>
       </div>
       <? $member_names[] = array('user_name'=>$member->_html->user_name,'id'=>$member->id); ?>
     <? endforeach ?>
     <?= form_hidden('member_names',json_encode($member_names)) ?>
   </div>
-</div>	
+</div>

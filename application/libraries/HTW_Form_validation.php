@@ -179,12 +179,12 @@ class HTW_Form_validation extends CI_Form_validation {
 
     return TRUE;
   }
-  
-  function parseMoney(&$str) 
+
+  function parseMoney(&$str)
   {
     $str = str_replace(',', '', $str);
     $str = str_replace('$', '', $str);
-    
+
     return true;
   }
 
@@ -474,6 +474,22 @@ class HTW_Form_validation extends CI_Form_validation {
     return ( is_numeric($num) );
   }
 
+  function check_captcha($val)
+  {
+    $CI = &get_instance();
+    $CI->load->library('recaptcha');
+    $CI->lang->load('recaptcha');
+
+    if ($CI->recaptcha->check_answer($CI->input->ip_address(), $CI->input->post('recaptcha_challenge_field'), $val))
+    {
+      return true;
+    }
+
+    $CI->form_validation->set_message('check_captcha', $CI->lang->line('recaptcha_incorrect_response'));
+    
+    return false;
+  }
+
   // --------------------------------------------------------------------
   // bug fixes for codeigniter (overrides)
   // --------------------------------------------------------------------
@@ -700,4 +716,32 @@ class HTW_Form_validation extends CI_Form_validation {
       }
     }
   }
+
+  // --------------------------------------------------------------------
+
+	/**
+	 * Override the default set_value function 
+   * to get the value out of the session flashdata
+   * if it exists
+  */
+	function set_value($field = '', $default = '')
+	{
+    $ci = & get_instance();
+    $session_data = $ci->session->flashdata('form_field_'.$field);
+    if( $session_data )
+      $this->_field_data[$field]['postdata'] = $session_data;
+		if ( ! isset($this->_field_data[$field]))
+		{
+			return $default;
+		}
+
+		// If the data is an array output them one at a time.
+		//     E.g: form_input('name[]', set_value('name[]');
+		if (is_array($this->_field_data[$field]['postdata']))
+		{
+			return array_shift($this->_field_data[$field]['postdata']);
+		}
+    
+		return $this->_field_data[$field]['postdata'];
+	}
 }

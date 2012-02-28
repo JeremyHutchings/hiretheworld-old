@@ -1,4 +1,5 @@
 var i;
+var baseURL = $('#base_url').val();
 
 /**
  * functions for the default validator callbacks.  See the style guide for
@@ -53,10 +54,13 @@ function notsuck(element) {
  * that case, look for an error entry for that source.  The error object
  * that is passed in must have an 'htmlfor' property.
  */
-function feedbackPlacement(error, element) {
+function feedbackPlacement(error, element, style) {
   // if invalid or blank error message, delete it, else populate a qtip
   // with the error
   var error_htmlfor = error.attr('htmlfor');
+
+  // Make it red... the classic error colour!
+  style = (typeof style == "undefined") ? 'ui-tooltip-red' : style;
 
   if (error.is(':empty'))
   {
@@ -87,12 +91,13 @@ function feedbackPlacement(error, element) {
     },
     hide: false,
     style: {
-      classes: 'ui-tooltip-red' // Make it red... the classic error colour!
+      classes: style
     }
   }) // no semi-colon here! we'll chain it with the next statement for a slight performance gain
 
-  // If we have a tooltip on this element already, just update its content
-  .qtip('option', 'content.text', error);
+  // If we have a tooltip on this element already, just update its content and style
+  .qtip('option', 'content.text', error)
+  .qtip('option', 'style.classes', style);
 
   // writeback
   elem.data('error_buffer', error_buffer);
@@ -211,9 +216,33 @@ jQuery.validator.addMethod("has", function(value, element, param) {
   return "Your input must contain "+param;
 });
 
+jQuery.validator.addMethod('currencyMin', function(value, element, param) {
+  value = value.replace(/\,/g,'');
+  return parseFloat(value) >= param;
+}, function(param) {
+  return "Value must be at least "+param;
+});
+
+jQuery.validator.addMethod('currencyMax', function(value, element, param) {
+  value = value.replace(/\,/g,'');
+  return parseFloat(value) <= param;
+}, function(param) {
+  return "Value must be at most "+param;
+});
+
 jQuery.validator.addMethod("currency", function(value, element) {
-  return this.optional(element) || /^\$?((\d{1,6})\,?)+(\.\d{2})?$/.test(value);
+  return this.optional(element) || /^\$?((\d{1,6})\,?)+(\.\d{1,2})?$/.test(value);
 }, "Please enter a valid amount"
+);
+
+jQuery.validator.addMethod("alphanumeric", function(value, element) {
+  return this.optional(element) || /^[0-9A-Za-z]*$/.test(value);
+}, "Please use letters and numbers only"
+);
+
+jQuery.validator.addMethod("alpha", function(value, element) {
+  return this.optional(element) || /^[A-Za-z]*$/.test(value);
+}, "Please use letters only"
 );
 
 // setting defaults for le validator
@@ -227,5 +256,5 @@ jQuery.validator.setDefaults({
 
   errorPlacement: function(error, element) { feedbackPlacement(error, element); },
 
-  success: $.noop, // Odd workaround for errorPlacement not firing!
+  success: $.noop // Odd workaround for errorPlacement not firing!
 });

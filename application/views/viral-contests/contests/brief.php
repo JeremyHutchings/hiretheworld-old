@@ -10,7 +10,7 @@
   <h2 id="details" class="align-left">Contest Details</h2>
   <div class="span-24 prepend-top">
     <div class="span-8">
-      <a href="<?= $contest->directorsPackage() ?>" class="action last package append-bottom">
+      <a href="<?= $contest->directorsPackage() ?>" class="action last package append-bottom" onClick="javascript: _gaq.push(['_trackPageview', '/downloads/viral-contests/menshealth/directors-package']);">
         <span class="download align-left">
           <span class="small">download the</span><br/>
           <span class="giant">director's package</span>
@@ -266,6 +266,29 @@
                   <div class="black span-8 last">Criteria</div>
                   <div class="black span-5">Importance</div>
                 </div>
+                <? /* HACK FOR MENSHEALTH */ ?>
+                <? if( $contest->id == 1 ): ?>
+                  <div class="prize span-14">
+                    <div class="total">&nbsp;</div>
+                    <div class="white span-8 last">Delivers key messages</div>
+                    <div class="white span-5">25%</div>
+                  </div>
+                  <div class="prize span-14">
+                    <div class="total">&nbsp;</div>
+                    <div class="white span-8 last">Targets right audience</div>
+                    <div class="white span-5">25%</div>
+                  </div>
+                  <div class="prize span-14">
+                    <div class="total">&nbsp;</div>
+                    <div class="white span-8 last">Popularity / Virality</div>
+                    <div class="white span-5">25%</div>
+                  </div>
+                  <div class="prize span-14">
+                    <div class="total">&nbsp;</div>
+                    <div class="white span-8 last">Likelihood to motivate People to take a desired action</div>
+                    <div class="white span-5">25%</div>
+                  </div>
+                <? else: ?>
                 <? $c=0 ?>
                 <? foreach ( $contest->criterias() as $crit ): $c++ ?>
                   <div class="prize span-14">
@@ -274,6 +297,7 @@
                     <div class="white span-5"><?= ordinal($c) ?></div>
                   </div>
                 <? endforeach ?>
+                <? endif ?>
               </div>
             </div>
           </div>
@@ -327,7 +351,7 @@
                   </div>
                   <div class="social-points hidden prepend-top">
                     "Social Points" are awarded to you when you and your network share your video.
-                    After registering at HiretheWorld.com, you receive a unique HiretheWorld URL.
+                    After signing up at HiretheWorld.com, you receive a unique HiretheWorld URL.
                     This allows us to track how much sharing of your link is happening on sites like Facebook, LinkedIn, and Twitter.
                     These points are not dependent on how many people click your links to view your video.
                     Simply sharing your link will earn you points, though getting views from your links will obvious yield more points.
@@ -406,7 +430,7 @@
                     </table>
                     <div class="append-bottom">
                       Each week the video with the most "View Points," the video with the most "Social Points," and the video with the most "Feedback Points" will earn a bonus for that category of points.
-                      The bonus will increase in magnitude with each passing week by <?= $contest->bonusPerWeek() ?>% until week <?= $contest->numberOfBonusWeeks() ?> where the bonus is 100%.
+                      The bonus will increase in magnitude with each passing week by <?= number_format( $contest->bonusPerWeek(), 2 )  ?>% until week <?= $contest->numberOfBonusWeeks() ?> where the bonus is 100%.
                     </div>
                     <div>
                       <div class="bold">
@@ -433,7 +457,7 @@
         <? endif ?>
         <? if ( $contest->prizeAmount('sharing') ): ?>
           <div class="portalBlock span-24">
-            <div class="portalHeader">Sharing Ranking</div>
+            <div id="sharing-ranking" class="portalHeader">Sharing Ranking</div>
             <div class="portalContent">
               <div class="small">
                 The Sharing Ranking prizes are broken down as the following:
@@ -469,7 +493,7 @@
                   <a href="#" class="action sharing-action" name="sharing-points">Click for more details</a>
                 </div>
                 <div class="sharing-points hidden prepend-top">
-                  When you register for HiretheWorld.com you are given a unique code in your URL.
+                  When you sign up for HiretheWorld.com you are given a unique code in your URL.
                   While you are logged in you can use the share buttons for Facebook, Twitter, etc. to automatically post your unique URL to your profiles in those social media sites.
                   Alternatively, you could copy and paste the URL from your logged in HiretheWorld page.
                   A videographer would simultaneously gain "Sharing Points" as well as "Social Points" for sharing the link and receiving a click-through.

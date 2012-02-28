@@ -7,20 +7,20 @@
   <div class="provider-result-box-top-content container">
     <div class="span-3 last container">
       <div class="span-3 last">
-        <a rel="author" href="<?= site_url('freelancer-profile/'.$contractor->_uri->user_name) ?>" title="view complete profile">
-          <img src="<?= $contractor->avatar() ?>" class="profile_avatar" />
+        <a rel="author" href="<?= site_url('profile/'.$contractor->_uri->user_name) ?>" title="view complete profile">
+          <img src="<?= $contractor->avatar(80) ?>" class="profile_avatar" />
         </a>
         <? $badge = $contractor->htwApproved(); ?>
-        <? if ($badge): ?>
-          <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-          <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+        <? if( $badge ): ?>
+          <img src="<?= $badge->url(); ?>" class="badge">
+          <div class="help-content hidden"><?= $badge->_html->description ?></div>
         <? endif ?>
       </div>
     </div>
     <div class="span-14 last container">
       <div class="span-14 last">
         <div class="span-11 header-lg">
-          <a rel="author" href="<?= site_url('freelancer-profile/'.$contractor->_uri->user_name) ?>" title="view complete profile"><b><?= $contractor->_html->displayName(false) ?></b></a>,
+          <a rel="author" href="<?= site_url('profile/'.$contractor->_uri->user_name) ?>" title="view complete profile"><b><?= $contractor->_html->displayName(false) ?></b></a>,
           <b class="header-sm"><?= $contractor->_html->title ?></b>
         </div>
         <div class="span-3 last align-right">
@@ -47,7 +47,7 @@
         <strong>Skills:&nbsp;</strong><?= commaDelimit($contractor->skills(),'name') ?>
       </div>
       <div class="span-14">
-        <strong>About:&nbsp;</strong><?= $contractor->_html->description ?>
+        <strong>About:&nbsp;</strong><?= $contractor->_html->about ?>
       </div>
     </div>
   <? if ($this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0): ?>
