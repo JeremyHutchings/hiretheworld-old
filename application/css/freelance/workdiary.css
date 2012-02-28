@@ -14,7 +14,6 @@
 
 	height: 8px;
 }
-
 #work-diary .progress-bar
 {
 	background: #aaa;
@@ -35,7 +34,6 @@
 	border-radius: 2px;
 	margin: 10px 15px;
 }
-
 #work-diary .delivery-date
 {
 	font-size: 115%;
@@ -45,13 +43,11 @@
 	float: left;
 	font-size: 115%;
 }
-
 #work-diary .delivery-date,
 #work-diary .progress-title
 {
 	margin: 5px 0 15px 0;
 }
-
 /** OVERWRITING DATE PICKER SIZING **/
 #work-diary .date-picker
 {
@@ -66,17 +62,15 @@
     border-style: solid;
     border-width: 1px;
 }
-
 #work-diary #timeline
 {
-	margin: 0 0 20px 40px;
+	margin: 0 0 40px 40px;
 }
 #work-diary #timeline a.next-day,
 #work-diary #timeline a.prev-day
 {
 	line-height: 15px;
 }
-
 #work-diary #timeline a.next-day img,
 #work-diary #timeline a.prev-day img
 {
@@ -93,7 +87,6 @@
 {
 	text-decoration: none;
 }
-
 #work-diary #graph #time
 {
 	float: left;
@@ -109,7 +102,6 @@
 	margin-right: 0;
 	width: 649px;
 }
-
 #work-diary #graph .day-scale,
 #work-diary #graph .week-scale, 
 #work-diary #graph .month-28-scale,
@@ -120,7 +112,6 @@
 	height: 100%;
 	float: left;
 }
-
 #work-diary #graph .day-scale {width: 27px;}
 #work-diary #graph .week-scale {width: 23px;}
 #work-diary #graph .month-28-scale {width: 12px;}
@@ -136,15 +127,10 @@
 	z-index: 0;
 	bottom: 0;
 }
-
-#work-diary #graph .indicator
-{
-}
 #work-diary #graph .indicator.filled
 {
 	position: relative;
 }
-
 #work-diary #graph .time-stamp.today
 {
 	color: #FAC200;
@@ -184,7 +170,6 @@
 	height: 11px;
 	padding: 2px 0 0 3px;
 }
-
 #work-diary #graph .day-scale .time-stamp
 {
 	margin-left: 27px;
@@ -200,7 +185,6 @@
 #work-diary #graph .month-30-scale .time-stamp {margin-left: 11px;}
 #work-diary #graph .month-31-scale .time-stamp {margin-left: 10px;}
 
-
 #work-diary #evidences .error
 {
 	float: left;
@@ -208,7 +192,6 @@
 	margin: 20px 0 0 40px;
 	font-weight: bold;
 }
-
 #work-diary .evidence
 {
 	float: left;
@@ -283,9 +266,6 @@
 	float: left;
 	margin: 0 0 0 20px;
 }
-#work-diary .evidence-comment-text
-{
-}
 #work-diary .evidence-screenshot 
 {
 	float: left;
@@ -316,7 +296,6 @@
 {
 	margin: 5px 0 0 0;
 }
-
 #work-diary a.icon-approve
 {
 	padding: 6px 6px 1px 6px;
@@ -344,7 +323,6 @@
 	background-image: -moz-linear-gradient(top, #6cc545 0%, #38b317 2%, #57bd2b 100%);
 	background-image: -webkit-linear-gradient(top, #6cc545 0%, #38b317 2%, #57bd2b 100%);
 }
-
 #work-diary a.icon-reject
 {
 	padding: 6px 6px 1px 6px;
@@ -379,8 +357,7 @@
 /*********************************************************
  * GRAPH BUTTONS. TAKEN FROM THE BUTTONS-TAB STYLE FILE  *
  *********************************************************/
-
- #work-diary #graph .buttons
+#work-diary #graph .buttons
 {
 	float: left;
 	background: #3C3A3A url('/application/images/buttons/tabbutton-darkgrey-bg.png') repeat-x 50% 0; /* Old browsers */
@@ -409,9 +386,8 @@
 	-webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
 	      box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
 }
-
- #work-diary #graph .buttons:hover
- {
+#work-diary #graph .buttons:hover
+{
   background: #1A1A1A url('/application/images/buttons/tabbutton-darkgrey-bg-hover.png') repeat-x 50% 0; /* Old browsers */
   background: -moz-linear-gradient(top, #a8a8a8 0%, #686767 3%, #474646 5%, #3d3c3c 30%, #242323 76%, #1a1a1a 100%); /* FF3.6+ */
   background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#a8a8a8), color-stop(3%,#686767), color-stop(5%,#474646), color-stop(30%,#3d3c3c), color-stop(76%,#242323), color-stop(100%,#1a1a1a)); /* Chrome,Safari4+ */
@@ -420,7 +396,6 @@
   background: -ms-linear-gradient(top, #a8a8a8 0%,#686767 3%,#474646 5%,#3d3c3c 30%,#242323 76%,#1a1a1a 100%); /* IE10+ */
   background: linear-gradient(top, #a8a8a8 0%,#686767 3%,#474646 5%,#3d3c3c 30%,#242323 76%,#1a1a1a 100%); /* W3C */
 }
-
 #work-diary #graph .prev-btn
 {
 	-webkit-border-top-left-radius: 3px;

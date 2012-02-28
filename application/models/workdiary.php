@@ -139,8 +139,16 @@ class WorkDiary extends BaseModel
                ->order_by('timestamp', 'desc')
                ->get('work_diary');
     }
-
-    return $ret->row()->maximum_date;
+    
+    $row = $ret->row();
+    if( isset($row->maximum_date) )
+    {
+      return $ret->row()->maximum_date;
+    }
+    else
+    {
+      return null;
+    }
   }
 
   public function approve()
