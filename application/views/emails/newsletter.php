@@ -3,7 +3,7 @@
       <td style="padding-bottom:20px">
       <table><tr>
       <td width="500" style=" font-family: Arial, sans-serif">
-        Hi *|EMAIL|*,
+        Hi *|MMERGE4|*,
         <p>
           It's been a while, but we're back this month with amazing new features, highlighting recent contests and projects, and our hottest freelancers!
         </p>
@@ -26,14 +26,14 @@
       <tr><td>
         <table cellpadding="10"><tr>
           <td>
-            <a href="#" style="border:none"><img src="http://www.hiretheworld.com/application/images/activate-contractor-images-1-short.png" alt="" width="280" height="170" /></a>
+            <a href="#?c=<?=$campaignCode?>" style="border:none"><img src="http://www.hiretheworld.com/application/images/activate-contractor-images-1-short.png" alt="" width="280" height="170" /></a>
           </td>
             <td style=" font-family: Arial, sans-serif">
               <h3>Manage Applicants Even Easier</h3>
               <p>
                 With completely revamping our process for hiring freelancers, we've made some major improvements in our goal to make using HiretheWorld as easy and efficent as possible.
               </p>
-              <p><a href="#" style="color:#0978be; text-decoration:none">Learn More</a></p>
+              <p><a href="#?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">Learn More</a></p>
             </td></tr>
         </table>
       </td></tr>
@@ -48,7 +48,7 @@
       <? foreach( $contests as $contest ): ?>
         <? $project = $this->project->load($contest) ?>
           <? $title=$title.'<td align="center" style=" font-family: Arial, sans-serif">
-            <a href="http://www.hiretheworld.com/designtourney/project/' . url_title($project->name) . '/entries/' . $project->id.'" style="color:#0978be; text-decoration:none; font-weight:bold">'.$project->name.'</a></td>' ?>
+            <a href="http://www.hiretheworld.com/designtourney/project/' . url_title($project->name) . '/entries/' . $project->id.'?c='.$campaignCode.'" style="color:#0978be; text-decoration:none; font-weight:bold">'.$project->name.'</a></td>' ?>
             <? $desc=$desc.'<td align="center" style=" font-family: Arial, sans-serif">$'.$project->combinedPrizeAmounts()." ".$project->type()." Design Contest with ".$project->numberOfEntries()." designs</td>" ?>
             <? $entry = $project->getUniqueEntries(1); ?>
             <? $winner = $entry[0]->user_name; ?>
@@ -56,10 +56,10 @@
              <? $container = $this->config->item('container_bucket'); ?>
              <? $image = get_link('htw', 'dt-contest-entries/thumbs/'.$entry->name()); ?>
              <? $imageTab=$imageTab.'<td align="center" style=" font-family: Arial, sans-serif">
-             <a class="image_preview" href="http://www.hiretheworld.com/designtourney/project/'.url_title($project->name).'/'.$project->id.'">
+             <a class="image_preview" href="http://www.hiretheworld.com/designtourney/project/'.url_title($project->name).'/'.$project->id.'?c='.$campaignCode.'">
               <img src="'.$image.'" width ="200" height ="200" alt="Winner!"style="border:none"/>
              </a></td>' ?>
-             <? $winnerDesc=$winnerDesc.'<td align="center" style=" font-family: Arial, sans-serif">Winning Entry by <a href="http://www.hiretheworld.com/profile/'.$winner .'" style="color:#0978be">'.$winner.'</a></td>' ?>
+             <? $winnerDesc=$winnerDesc.'<td align="center" style=" font-family: Arial, sans-serif">Winning Entry by <a href="http://www.hiretheworld.com/profile/'.$winner .'?c='.$campaignCode.'" style="color:#0978be">'.$winner.'</a></td>' ?>
       <? endforeach ?>
       <?= $title.'</tr>' ?>
       <?= $desc.'</tr>' ?>
@@ -69,9 +69,9 @@
       </td></tr>
       <tr><td align="right" style="padding-top:20px; padding-bottom:20px">
         <? if($target=='freelancer'): ?>
-          <a href='http://www.hiretheworld.com/browse/Design-Contests~(ALL-DESIGN)'><img src="http://www.hiretheworld.com/application/images/browse-contests-static.png" style="border:none" alt="Browse Contests"/></a>
+          <a href='http://www.hiretheworld.com/browse/Design-Contests~(ALL-DESIGN)?c=<?=$campaignCode?>'><img src="http://www.hiretheworld.com/application/images/browse-contests-static.png" style="border:none" alt="Browse Contests"/></a>
         <? else: ?>
-          <a href='http://www.hiretheworld.com/designtourney/projects/new'><img src="http://www.hiretheworld.com/application/images/design-contest-static.png" style="border:none" alt="Start a Design Contest"/>
+          <a href='http://www.hiretheworld.com/designtourney/projects/new?c=<?=$campaignCode?>'><img src="http://www.hiretheworld.com/application/images/design-contest-static.png" style="border:none" alt="Start a Design Contest"/>
         <? endif ?>
       </td></tr>
       <tr>
@@ -91,7 +91,7 @@
      <? $jobObject = $this->job->load($job) ?>
         <tr>
           <td valign="middle" height = "30" bgcolor="<?=($rowColor ? "#ffffff" : "#b0e0ff") ?>" style="font-family: Arial, sans-serif">
-            <a href=<?= 'http://www.hiretheworld.com/freelance/jobs/view/'.$jobObject->id ?> style="color:#0978be; text-decoration:none">
+            <a href="<?= 'http://www.hiretheworld.com/freelance/jobs/view/'.$jobObject->id ?>?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
             <? if($target=='freelancer'): ?>
               <? $this->user->readFromUsername($job->user_name) ?>
               <? $freelancer = $this->user ?>
@@ -121,9 +121,9 @@
       <? endforeach ?>
       <tr><td align="right" style="padding-top:20px; padding-bottom:20px">
         <? if($target=='freelancer'): ?>
-          <a href="http://www.hiretheworld.com/browse/FREELANCE/"><img src="http://www.hiretheworld.com/application/images/browse-jobs-static.png"style="border:none" alt="Browse Projects"/></a>
+          <a href="http://www.hiretheworld.com/browse/FREELANCE/?c=<?=$campaignCode?>"><img src="http://www.hiretheworld.com/application/images/browse-jobs-static.png"style="border:none" alt="Browse Projects"/></a>
         <? else: ?>
-          <a href="http://www.hiretheworld.com/freelance/jobs/create"><img src="http://www.hiretheworld.com/application/images/post-project-static.png"style="border:none" alt="Post a Project"/></a>
+          <a href="http://www.hiretheworld.com/freelance/jobs/create?c=<?=$campaignCode?>"><img src="http://www.hiretheworld.com/application/images/post-project-static.png"style="border:none" alt="Post a Project"/></a>
         <? endif ?>
       </td></tr>
 </table>

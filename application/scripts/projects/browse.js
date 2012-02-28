@@ -81,9 +81,8 @@ function update(url) {
 
 function browse_save_state_shim()
 {
-  var loc = $(location);
-  var protocol_host = loc.attr('protocol') + '//' + loc.attr('host');
-  $('a:not([href^="#"],[href^="' + protocol_host + '/browse/"],[href^="' + protocol_host + '/projects/"])', $('#results')).click(function(ev) {
+  var protocol_host = $('#base_url').val();
+  $('a:not([href^="#"],[href^="' + protocol_host + 'browse/"],[href^="' + protocol_host + 'projects/"])', $('#results')).click(function(ev) {
     if(ev.button!=1) //Only run this if middle-click(button 1) wasn't used
     {
       var url = $(this).attr('href');

@@ -477,6 +477,7 @@ class Applications extends CI_Controller
       }
       else
       {
+        $this->comment->delete();
         return array(
           'success' => false,
           'action' => 'error',
