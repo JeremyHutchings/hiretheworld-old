@@ -58,6 +58,12 @@ class Withdrawal extends BaseModel
     $this->_table = 'withdrawals';
   }
 
+
+  public function fee()
+  {
+    return $this->fee;
+  }
+
   /**
    * Returns the withdrawal fee based on the payment type (i.e. PayPal, Payoneer).
    * Returns '0' on if payment type is not set.
@@ -66,9 +72,20 @@ class Withdrawal extends BaseModel
    *
    * @return integer
    */
-  public function fee()
+  public function legacyFee($type, $date = null)
   {
-    return $this->fee;
+    if( is_null($date) )
+      $date = time();
+    else
+      $date = strtotime( $date );
+    foreach( self::$_METHODS as $method )
+    {
+      $start_date = strtotime( $method['start_date'] );
+      $end_date = strtotime( $method['end_date'] );
+      if( $method['type'] == $type and $start_date <= $date and ( is_null($method['end_date']) or $end_date >= $date ) )
+        return $method['fee'];
+    }
+    return 0;
   }
 
   /**

@@ -46,5 +46,20 @@ class Scripts extends CI_Controller {
     $this->project->read($contestId);
     $this->project->save();
   }
+
+  function fixFees()
+  {
+    $this->load->model('withdrawal');
+    $withdrawals = $this->withdrawal->all();
+    foreach( $withdrawals as $withdrawal )
+    {
+      $this->withdrawal->load( $withdrawal );
+      if( $this->withdrawal->method()->exists() )
+      {
+        $this->withdrawal->fee = $this->withdrawal->legacyFee( $this->withdrawal->method()->type, $this->withdrawal->date );
+        $this->withdrawal->save();
+      }
+    }
+  }
 }
 
