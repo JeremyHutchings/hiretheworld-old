@@ -124,6 +124,7 @@ class Project extends BaseProject
     'contest_closed'              => 200,   //Contest has closed naturally
     'contest_closed_early'        => 201,   //Contest owner has closed contest early
     'all_winners_selected'        => 211,   //All winning entries have been selected (not used yet)
+    'files_uploaded'              => 220,   //The first files have been uploaded
     'contest_complete'            => 240    //Contest Complete.
   );
 

@@ -1050,7 +1050,7 @@ class HTW_User extends BaseModel
 
       // If $remaining_promo_credits is negative, it represents the remaining debits that promo codes don't cover. Otherwise, it has been set to zero.
       // If $withdrawable_balance is <= 0, then you can't withdraw anything and thus the balance is set to 0.
-      
+
       //$withdrawable_balance = round( ($max_withdrawable + $remaining_promo_credits), 2 );
       //if ($withdrawable_balance <= 0) $withdrawable_balance = 0;
 
@@ -1196,6 +1196,13 @@ class HTW_User extends BaseModel
       }
     }
     return $this->$index;
+  }
+
+  public function totalEarnedFreelance()
+  {
+    return $this->db->query('SELECT IFNULL(SUM(amt_freelancer), 0) AS total_paid FROM invoices
+            WHERE secondary_user_id = '.$this->id.' AND
+            (invoices.action & 0xFF000000) = 0x02000000')->row()->total_paid;
   }
 
   /**
@@ -2460,8 +2467,8 @@ class HTW_User extends BaseModel
       return $this->id == $source->owner_id;
     elseif( $payment->is('viral contest fee') )
       return $this->id == $source->user_id;
-    
-   
+
+
   }
 
   /**
@@ -3571,4 +3578,5 @@ class HTW_User extends BaseModel
       $this->new_projects+=$projCount;
     }
   }
+
 }

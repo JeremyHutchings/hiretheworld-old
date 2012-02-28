@@ -479,11 +479,71 @@ class Tasks extends CI_Controller {
 
           sendMassEmail('emails/job-draft-saved', $data);
 
-          //$this->Subscription->setProcessed(true);
-          //$this->Subscription->remove($this->Subscription->id);
+          $this->Subscription->setProcessed(true);
+          $this->Subscription->remove($this->Subscription->id);
         }
       }
     }
   }
+
+  /**
+   * Sends an email if a new contractor submits their first application and doesnt get hired in 48 hours
+   *
+   * @param  int $verification
+   */
+  function processFirstApplication($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'candidate', 'notification'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 30, SystemLog::getMessageOffset('Candidate', Candidate::$_LOG_TYPES['first_application']));
+    $processed_subscriptions = 0;
+
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $logEntries = $this->Subscription->getLogEntries( array('object_key'=> $this->Subscription->object_key) );
+
+      if( count($logEntries->data) )
+      {
+        //Load the first log entry to the get the first comment
+        $logEntries = $logEntries->data;
+        $this->SystemLog->load($logEntries[0]);
+
+        $logdata = json_decode($this->SystemLog->message_text);
+
+        $this->candidate->read($this->Subscription->object_key);
+
+        if($logdata->time <= time() - (2 * 24 * 60 * 60))
+        {
+          if($this->candidate->status < Candidate::$_STATUS['hired'])
+          {
+            $this->HTW_User->read($this->Subscription->user_id);
+
+            $data['recipients'] = $this->HTW_User->email_address;
+            $data['pending'] = true;
+
+            $data['subject'] = 'How to get Hired';
+            $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+            $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+            $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+            $data['reply_to']['name'] = 'HiretheWorld Team';
+            $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+            $data['exclude_footer'] = true;
+            $data['job'] = $this->job->read($logdata->job_id);
+
+            sendMassEmail('emails/how-to-get-hired', $data);
+          }
+
+          $this->Subscription->setProcessed(true);
+          $this->Subscription->remove($this->Subscription->id);
+        }
+      }
+    }
+  }
+
 }
 ?>

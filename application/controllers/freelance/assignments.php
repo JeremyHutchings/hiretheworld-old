@@ -1332,6 +1332,20 @@ class Assignments extends CI_Controller
           else
           {
             // payment completed
+
+            if($this->assignment->provider()->totalEarnedFreelance()==0)
+            {
+              //send email if this is the freelancers first payment ever
+              $this->load->helper('email');
+              $data['user'] = $this->assignment->provider();
+              $data['view'] = 'emails/first-time-paid';
+              $data['subject'] = 'You got Paid!';
+              $data['from'] = 'support@hiretheworld.com';
+              $data['reply_to'] = $data['from'];
+              sendEmail($data, false);
+
+            }
+
             $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
             $this->invoice->setStatus($status);
             $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;

@@ -337,6 +337,14 @@ class Applications extends CI_Controller
 
     if( $ret['success'] )
     {
+      //if this is the users first application set up email incase they don't get hired
+      if(intval($this->fr_user->numberOfJobsApplied('all'))==1)
+      {
+        $this->load->model(array('Subscription','SystemLog'));
+        $this->Subscription->add($this->application->provider_id, 'Candidate', SystemLog::getMessageOffset('Candidate', Candidate::$_LOG_TYPES['first_application']), $this->application->id, 1, true);
+        $this->application->logClassMessage(Candidate::$_LOG_TYPES['first_application'], json_encode( array('time' => time(), 'job_id' => $this->application->job()->id)));
+      }
+
       // If there were no errors, release the application
       $this->application->apply();
       $this->session->set_usermsg(2, 'Success! You have submitted your application.');

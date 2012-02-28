@@ -54,6 +54,7 @@ class Candidate extends BaseModel
 
   static $_LOG_TYPES = array(
     'invitation_accepted'     => 120,   //An invitation has been accepted. Check message text for job id
+    'first_application'       => 125,   //This is the contractor's first applicaton
     'new_candidate'           => 130,   //A new candidate has arrived. Check message text for job id.
     'chat_message'            => 140,   //A chat message has been sent. Check message text for job id and sender user name.
     'job_bid_changed'         => 141,   //A candidate has changed their bid. Check message text for job id.
@@ -555,9 +556,9 @@ class Candidate extends BaseModel
     if( is_object($user) ) $userId = $user->getPK();
     else $userId = $user;
 
-    // We don't support multiple applications for the same contractor for now, 
-    // so whenever a new application  is created, if there is a previous 
-    // application for the same user and the same job,  we use that one 
+    // We don't support multiple applications for the same contractor for now,
+    // so whenever a new application  is created, if there is a previous
+    // application for the same user and the same job,  we use that one
     // and rewrite it's content.
     $currentApplication = $this->db->where( array('provider_id' => $userId, 'job_id' => $jobId) )->get($this->_table);
     if( $currentApplication->num_rows() == 1 )
@@ -570,7 +571,7 @@ class Candidate extends BaseModel
     $this->status = self::$_STATUS['draft'];
     $this->save();
 
-    // If any contract terms were proposed - save them. 
+    // If any contract terms were proposed - save them.
     // This will also save current record once again.
     if( count($terms) > 0 ) $this->changeTerms($terms);
 

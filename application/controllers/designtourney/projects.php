@@ -320,7 +320,7 @@ class Projects extends CI_Controller {
         {
           $this->load->model(array('Subscription','SystemLog'));
           $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']), $this->project->id, 1, true);
-          $this->project->logClassMessage(Project::$_LOG_TYPES['first_project'], "first project debug");
+          $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
         }
 
       // send approved email to contest owner
@@ -1290,7 +1290,7 @@ class Projects extends CI_Controller {
         {
           $this->load->model(array('Subscription','SystemLog'));
           $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']), $this->project->id, 1, true);
-          $this->project->logClassMessage(Project::$_LOG_TYPES['first_project'], "first project debug");
+          $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
         }
 
         redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
@@ -1613,6 +1613,11 @@ class Projects extends CI_Controller {
       exit;
     }
 
+    //flag if this is the first file uploaded
+    $first = false;
+    if(!$this->entry->project()->fileUploaded())
+      $first = true;
+
     $this->load->helper('path');
     $this->load->model('file');
     $ret = $this->file->upload('file', $this->entry->winner()->id, 'dcwu');
@@ -1621,6 +1626,13 @@ class Projects extends CI_Controller {
     {
       $this->load->model('notification', 'notification', true);
       $this->notification->filesUploaded($this->file);
+
+      if($first)
+      {
+        $this->load->model(array('Subscription','SystemLog'));
+        $this->Subscription->add($this->entry->project()->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['files_uploaded']), $this->entry->project()->id, 1, true);
+        $this->entry->project()->logClassMessage(Project::$_LOG_TYPES['files_uploaded'], json_encode(array('count' => 0 , 'time' => time())));
+      }
 
       $this->session->set_usermsg(2, 'Great! Your file has been uploaded, and the employer has been notified.');
       redirect('designtourney/projects/wrap-up/'.$this->entry->project()->id);
