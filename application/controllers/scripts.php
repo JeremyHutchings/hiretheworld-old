@@ -523,7 +523,7 @@ class Scripts extends CI_Controller {
 
     // fix for withdrawal lines
     $this->db->set('amt_freelancer', 'amt_total - amt_htw', false)->where('note like', 'Withdrawing money to %')->update('invoices');
-    $this->db->set('status', Ledger::$_STATUS['external'])->where('status', Ledger::['completed'])->where('note like', 'Withdrawing money to %')->update('invoices');
+    $this->db->set('status', Ledger::$_STATUS['external'])->where('status', Ledger::$_STATUS['completed'])->where('note like', 'Withdrawing money to %')->update('invoices');
 
     // unfail the following invoices
     $invoices = array(1303, 1305, 1307, 1309, 1311);
@@ -644,14 +644,6 @@ class Scripts extends CI_Controller {
     $this->db->set('invoice_id', 31)->where('id', 345)->update('withdrawals');
     $this->db->set('invoice_id', 44)->where('id', 350)->update('withdrawals');
   }
-
-
-//transfer($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
-
-    //Ledger::transfer(0.50, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['taxes'], null, null, 'fix1447', 35);
-    //Ledger::transfer(0.50, null, null, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, 1880, Ledger::$_TYPE['taxes'], null, null, 'fix1447', 35);
-    //Ledger::transfer(0.50, null, 1880, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], 1447, 1880, Ledger::$_TYPE['taxes'], null, null, 'fix1447', 35);
-
 
 }
 
