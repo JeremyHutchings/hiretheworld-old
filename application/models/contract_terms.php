@@ -48,7 +48,7 @@ class contract_terms extends BaseModel
   /** @var array */
   static $_FEES = array(
     array('start_date'=>'2010-06-01', 'end_date'=>'2011-11-02', 'rate'=>0.15),
-    array('start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.10),
+    array('start_date'=>'2011-11-02', 'end_date'=>null, 'rate'=>0.10),
   );
 
   /** @var array */
@@ -111,7 +111,7 @@ class contract_terms extends BaseModel
     {
       $start_date = strtotime( $fee['start_date'] );
       $end_date = strtotime( $fee['end_date'] );
-      if( $start_date <= $date and ( is_null($fee['end_date']) or $end_date >= $date ) )
+      if( $start_date < $date and ( is_null($fee['end_date']) or $end_date >= $date ) )
       {
         return $fee['rate'];
       }
