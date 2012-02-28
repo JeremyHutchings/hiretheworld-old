@@ -14,7 +14,7 @@
       Phone 1-888-771-9675
     </td>
     <td>
-      <strong>Date: </strong><?= format( $financial->date ) ?><br />
+      <strong>Date: </strong><?= format( $financial->created ) ?><br />
       <strong>Invoice #: </strong><?= $financial->id ?><br />
       <strong>GST / HST #: </strong>82814 8668 RT0001
     </td>
@@ -22,8 +22,8 @@
   <tr>
     <td width="150" style="padding-top:20px;">
       <strong>Bill to: </strong><br />
-      <?= $project->owner()->_html->first_name.' '.$project->owner()->_html->last_name ?> ( <?= $project->owner()->_html->user_name ?> )<br />
-      <?= $project->owner()->_html->company_name ?><br />
+      <?= $source->owner()->_html->first_name.' '.$source->owner()->_html->last_name ?> ( <?= $source->owner()->_html->user_name ?> )<br />
+      <?= $source->owner()->_html->company_name ?><br />
     </td>
     <td width="150">&nbsp;</td>
   </tr>
@@ -97,80 +97,52 @@ table.invoice-list td.c5
     <td class="ahelper c4">&nbsp;</td>
     <td class="ahelper c5">&nbsp;</td>
   </tr>
-  <tr><td class="vspacer" colspan="5">&nbsp;</td></tr>
+  <tr><td class="vspacer" colspan="4">&nbsp;</td></tr>
   <tr>
     <td class="header">Quantity</td>
     <td class="header" colspan="2">Description</td>
     <td class="header">Unit Price</td>
     <td class="header">Amount</td>
   </tr>
-  <? if( $listing_fee ): ?>
-    <tr>
-      <td class="content">1</td>
-      <td class="content" colspan="2">Listing fee for "<?= $project->_html->name ?>"</td>
-      <td class="content"><?= money( $listing_fee ) ?></td>
-      <td class="content"><?= money( $listing_fee ) ?></td>
-    </tr>
-  <? endif ?>
-  <? if( $commission ): ?>
-    <tr>
-      <td class="content">1</td>
-      <td class="content" colspan="2">Creative Contest commission for "<?= $project->_html->name ?>"</td>
-      <td class="content"><?= money( $commission ) ?></td>
-      <td class="content"><?= money( $commission ) ?></td>
-    </tr>
-  <? endif ?>
-  <? if( $adjustment < 0 ): ?>
-    <tr>
-      <td class="content">1</td>
-      <td class="content" colspan="2">Discount for promo code "<?= $project->promoCode()->_html->code?>"</td>
-      <td class="content"><?= money( $adjustment ) ?></td>
-      <td class="content"><?= money( $adjustment ) ?></td>
-    </tr>
-  <? endif ?>
-  <? if( count($features) > 0 ): ?>
-    <? foreach($features as $feature): $feature_fee += $feature['price'] ?>
-      <tr>
-        <td class="content">1</td>
-        <td class="content" colspan="2"><?= $feature['name'] ?> fee for "<?= $project->_html->name ?>"</td>
-        <td class="content"><?= money( $feature['price']) ?></td>
-        <td class="content"><?= money( $feature['price']) ?></td>
-      </tr>
+  <? $subtotal = 0; $taxes = 0; ?>
+  <? if( is_array($transactions) && count($transactions) > 0 ) : ?>
+    <? foreach($transactions as $transaction) : ?>
+      <? $subtotal += $transaction->amount; ?>
+      <? if( $transaction->src_type == Ledger::$_TYPE['taxes'] ) : ?>
+        <tr>
+            <td class="content">1</td>
+            <td class="content" colspan="2"><?= $transaction->note ?></td>
+            <td class="content"><?= number_format( $source->taxRate() * 100, 2 ) ?>%</td>
+            <td class="content"><?= money( $transaction->amount) ?></td>
+        </tr>
+      <? else : ?>
+        <tr>
+            <td class="content">1</td>
+            <td class="content" colspan="2"><?= $transaction->note ?></td>
+            <td class="content"><?= money( $transaction->amount ) ?></td>
+            <td class="content"><?= money( $transaction->amount ) ?></td>
+        </tr>
+      <? endif ?>
     <? endforeach ?>
   <? endif ?>
-  <? if( $extension_fee ): ?>
-    <tr>
-      <td class="content">1</td>
-      <td class="content" colspan="2">Contest Extension fee for "<?= $project->_html->name ?>"</td>
-      <td class="content"><?= money( $extension_fee ) ?></td>
-      <td class="content"><?= money( $extension_fee ) ?></td>
-    </tr>
+  
+  <? if( is_array($discounts) && count($discounts) > 0 ) : ?>
+    <? foreach($discounts as $discount) : ?>
+      <? $subtotal -= $discount->amount; ?>
+        <tr>
+            <td class="content">1</td>
+            <td class="content" colspan="2"><?= $discount->note ?></td>
+            <td class="content"><?= money( -1 * $discount->amount ) ?></td>
+            <td class="content"><?= money( -1 * $discount->amount ) ?></td>
+        </tr>
+    <? endforeach ?>
   <? endif ?>
+  
   <tr><td class="vspacer" colspan="5">&nbsp;</td></tr>
   <tr>
     <td class="" colspan="2">&nbsp;</td>
-    <td class="content" colspan="2">Subtotal</td>
-    <td class="content"><?= money( $subtotal ) ?></td>
-  </tr>
-  <tr>
-    <td class="" colspan="2">&nbsp;</td>
-    <td class="content" colspan="2">Tax</td>
-    <td class="content"><?= number_format( $project->taxRate() * 100, 2 ) ?>%</td>
-  </tr>
-  <tr>
-    <td class="" colspan="2">&nbsp;</td>
-    <td class="content" colspan="2">Subtotal plus Tax</td>
-    <td class="content"><?= money( $subtotal * (1 + $project->taxRate() ) )?></td>
-  </tr>
-  <tr>
-    <td class="" colspan="2">&nbsp;</td>
-    <td class="content" colspan="2">Prize minus Commission</td>
-    <td class="content"><?= money( $prize_amount - $commission ) ?></td>
-  </tr>
-  <tr>
-    <td class="" colspan="2">&nbsp;</td>
     <td class="content" colspan="2"><strong>Total (USD)</strong></td>
-    <td class="content"><?= money( $total ) ?></td>
+    <td class="content"><?= money( $subtotal ) ?></td>
   </tr>
 </table>
 <table>

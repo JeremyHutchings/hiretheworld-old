@@ -20,6 +20,7 @@
           $invoice->load($invoice_data);
 
           $modified = $invoice->modified;
+          $created = $invoice->created;
           $note = $invoice->_html->note;
 
           $action = '';
@@ -190,7 +191,7 @@
 
               if (!is_null($invoice->payment_id) && $this->auth_user->owns($job))
               {
-                $action_href = 'href="' . site_url("invoice/{$invoice->payment_id}") . '"';
+                $action_href = 'href="' . site_url("invoice/{$invoice->id}") . '"';
                 $action = "<a $action_href>$action</a>";
 
                 $hide_expand = true;

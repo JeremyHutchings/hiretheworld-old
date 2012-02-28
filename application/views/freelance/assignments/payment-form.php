@@ -4,8 +4,8 @@
     <div id="job-type" class="hidden"><?= $assignment->job()->type ?></div>
     <?= form_hidden('source_id', $assignment->id, 'class="forget"') ?>
     <?= form_hidden('receiver', '', 'class="forget"') ?>
-    <?= form_hidden('tax-rate', $assignment->taxRate()) ?>
-    <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
+    <?= form_hidden('tax-rate', $assignment->taxRateNow()) ?>
+    <?= form_hidden('fee-rate', $assignment->feeRateNow()) ?>
 
     <div class="span-15 prepend-top last hidden">
       <?= form_label('Payment Type:','subtype', array('class'=>'span-4 last align-right')) ?>

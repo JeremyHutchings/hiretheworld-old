@@ -1,5 +1,5 @@
 <div id="revenue">
-  <div id="header-yellow">
+  <div>
     <div class="container">
       <div class="span-24">
         <h1>Revenue Report</h1>

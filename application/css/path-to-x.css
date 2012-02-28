@@ -558,12 +558,13 @@
 #start-a-contest #create-brief a.file,
 #post-a-job #job-desc a.file,
 #application a.file {
+  display: block;
   width: 300px;
   float: left;
   margin-right: 10px;
-  display: block;
-
+  margin-bottom: 5px;
 }
+
 #start-a-contest #create-brief .files hr,
 #post-a-job #job-desc .files hr,
 #application .files hr {
@@ -597,4 +598,8 @@
   font-size: 18px;
   margin-left: 20px;
 
+}
+
+#post-a-job #choose_job_type {
+  display: inline-block;
 }

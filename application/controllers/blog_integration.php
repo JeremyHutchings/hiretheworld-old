@@ -23,6 +23,11 @@ class Blog_Integration extends CI_Controller {
       $this->load->model('project', 'project', true);
 
       $this->load->model('job', 'job', true);
+
+      //set unread blog posts to zero when user visits the blog
+      $this->auth_user->unread_blog_posts = 0;
+      $this->auth_user->save();
+
       $data['jobs'] = $this->fr_user->recentJobs('active', true);
       $data['jobObject'] = $this->job;
 
@@ -43,16 +48,6 @@ class Blog_Integration extends CI_Controller {
     }
     else
     {
-      $this->load->model('dt_user', 'dt_user', true);
-      $this->dt_user->read($this->auth_user->id);
-      $data['dt_user'] = $this->dt_user;
-      $this->load->helper(array('url', 's3_auth'));
-      $this->load->model('project', 'project', true);
-      $this->load->model('entry', 'entry', true);
-      $data['projects'] = $this->project->featured();
-      $data['projectObject'] = $this->project;
-      $data['entryObject'] = $this->entry;
-      $data['entries'] = $this->entry->featured(0, 6);
       $data['view'] = 'getHeader';
       $data['assets'] = get_assets('blog');
       $data['page_title'] ='Logo Design, Website Design and Other Custom Designs';

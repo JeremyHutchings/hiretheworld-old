@@ -1,4 +1,5 @@
 $(function(){
+  var max_bid = 500000;
   var min_bid = 10;
   var min_percent = 10;
   var min_payment= 10;
@@ -8,19 +9,27 @@ $(function(){
 
   /* Form validation rules should inherit from the registration widget validator if it exists on the page */
   var formValidator = (typeof registrationValidator === 'object') ? registrationValidator : {rules:{}, messages:{}};
-  formValidator.rules.bid = {min: min_bid};
-  formValidator.rules.upfront_percent = {min: min_percent, max: 100};
+  formValidator.rules.bid = {
+    currencyMin: min_bid,
+    currencyMax: max_bid
+  };
+  formValidator.rules.upfront_percent = {
+    min: min_percent,
+    max: 100
+  };
   formValidator.rules.upfront_payment = {
-    min: min_payment,
-    max: function(element) {
+    currencyMin: min_payment,
+    currencyMax: function(element) {
       var val = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
       val = (isNaN(val)) ? $('input[name="initial_bid"]').val() : val;
       val = (val > min_payment) ? val : min_payment;
       return val;
     }
   };
-  formValidator.messages.bid = {min: 'Amount paid must be at least $' + min_bid};
-  formValidator.messages.upfront_percent = {min: 'Please enter a valid percentage (at least 10%)', max: 'Please enter a valid percentage'};
+  formValidator.messages.upfront_percent = {
+    min: 'Please enter a valid percentage (at least 10%)',
+    max: 'Please enter a valid percentage'
+  };
 
   $('form#application').validate(formValidator);
 
@@ -153,7 +162,6 @@ $(function(){
   });
 
   //Expander code
-
   $('.expander-content').hide();
 
   $('.expander li#brief-button').removeClass('current');
@@ -161,22 +169,6 @@ $(function(){
   $('.expander').removeClass('frame light-grey');
   $('.expander').toggleClass('closed');
 
-  $('.expander li#brief-button a').click(function(ev) {
-    ev.preventDefault();
-    $('.expander').toggleClass('closed');
-    $('.expander-content').slideToggle();
-
-    if ($('.expander').hasClass('closed')) {
-      // We just changed it to closed, change classes, etc to match
-      $('.expander li#brief-button a').html('View Job Posting');
-      $('.expander li#brief-button').removeClass('current');
-      $('.expander, .expander-content').removeClass('frame light-grey');
-    }
-    else {
-      // We just changed it to open, change classes, etc to match
-      $('.expander li#brief-button a').html('Hide Job Posting');
-      $('.expander li#brief-button').addClass('current');
-      $('.expander, .expander-content').addClass('frame light-grey');
-    }
-  })
+  var handler = expanderHandler('Hide Job Posting', 'View Job Posting');
+  $('.expander li#brief-button a').click(handler);
 });
