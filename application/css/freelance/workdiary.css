@@ -240,21 +240,17 @@
 #work-diary .evidence.back-yellow { background: #fffbe5; }
 #work-diary .evidence.back-red { background: #fde8e9; }
 
-#work-diary .system .evidence-info
-{
-	float: left;
-	margin: 12px 0 0 40px;
-}
+
 #work-diary .system .evidence-message
 {
 	float: left;
-	margin: 12px 0 0 60px;
+	margin: 12px 0 0 75px;
 	font-weight: bold;
 }
 #work-diary .urgent
 {
 	color: #ff0000;
-	font-weight: bold;
+	font-style: italic;
 }
 #work-diary .evidence-info
 {
@@ -263,8 +259,9 @@
 }
 #work-diary .evidence-date
 {
-	font-size: 120%;
+	font-size: 118%;
 	float: right;
+	font-style: normal;
 }
 #work-diary .evidence-date.auto,
 #work-diary .delayed .evidence-date
@@ -314,10 +311,12 @@
 	float: right;
 	clear: both;
 }
-#work-diary .evidence-action .approved
+#work-diary .evidence-action .approved,
+#work-diary .evidence-action .rejected
 {
 	margin: 5px 0 0 0;
 }
+
 #work-diary a.icon-approve
 {
 	padding: 6px 6px 1px 6px;
@@ -371,12 +370,6 @@
 	background-image: -moz-linear-gradient(top, #fb535b 0%, #eb031e 2%, #f93a43 100%);
 	background-image: -webkit-linear-gradient(top, #fb535b 0%, #eb031e 2%, #f93a43 100%);	
 }
-#work-diary .system .evidence-type
-{
-	margin: 12px 18px 0 0;
-	float: right;
-}
-
 #work-diary #evidence-loading 
 {
 	position: relative;

@@ -37,11 +37,12 @@ class WorkDiary extends BaseModel
   );
 
   public static $_STATUS = array(
-    'pending'  => 0,
-    'locked'   => 1,
-    'delayed'  => 2,
-    'approved' => 3,
-    'deleted' => 4
+    'pending'   => 0,
+    'locked'    => 1,
+    'delayed'   => 2,
+    'approved'  => 3,
+    'deleted'   => 4,
+    'rejected'  => 5
   );
 
   /**
@@ -147,6 +148,15 @@ class WorkDiary extends BaseModel
     if( $this->exists() )
     {
       $this->status = self::$_STATUS['approved'];
+      $this->save();
+    }
+  }
+
+  public function reject()
+  {
+    if( $this->exists() )
+    {
+      $this->status = self::$_STATUS['rejected'];
       $this->save();
     }
   }

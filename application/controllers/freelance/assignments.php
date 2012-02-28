@@ -447,13 +447,6 @@ class Assignments extends CI_Controller
 
       $messages = $this->assignment->getWorkdiary($today_start, $today_end, $page);
 
-      // @TODO bring back system messages
-      //$file_uploads = $application->logMessageList(SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']), null, 
-      //  array('object_key'=> $application->id, 'modified >=' => $today_start, 'modified <=' => $today_end));
-
-      //$messages = array_merge($messages, $file_uploads);
-      //uasort($messages, array($this, 'sort_evidences'));
-
       // No data for today, let's try and load another day based on the direction we are going
       if( count($messages) <= 0 )
       {
@@ -464,6 +457,9 @@ class Assignments extends CI_Controller
           $messages = $evidences['result'];
           $output['new_date'] = date('F d,Y', strtotime($evidences['new_date']));
 
+          $today_start = date('Y-m-d 00:00:00', strtotime($output['new_date']));
+          $today_end = date('Y-m-d 24:59:59', strtotime($output['new_date'])); 
+
           if( $time_scale == 'week' )
           {
             $date = $this->getWeek($evidences['new_date']);
@@ -473,9 +469,20 @@ class Assignments extends CI_Controller
         }
       }
 
+
+      // @TODO more system messages.
+      $file_uploads = $application->logMessageList(SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']), null, array('object_key'=> $application->id, 'modified >=' => $today_start, 'modified <=' => $today_end));
+
+      if( $file_uploads )
+      {
+        $messages = array_merge($messages, $file_uploads);
+        uasort($messages, array($this, 'sort_evidences'));
+      }
+
+
       $data['work_diary'] = $messages;
 
-      $data['selected_date'] = (isset($output['new_date'])) ? $output['new_date'] : $start_date;
+      $data['selected_date'] = ( isset($output['new_date']) ) ? $output['new_date'] : $start_date;
       $data['start_date'] = $start_time;
       $data['end_date'] = $end_time;
 
@@ -566,6 +573,33 @@ class Assignments extends CI_Controller
       $this->workdiary->approve();
 
       $this->session->set_usermsg(2, 'You have successfully approved a work evidece.');
+      redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      redirect('users/login');
+    }
+  }
+
+  public function rejectEvidence($id)
+  {
+    $this->assignment->read($id);
+    if( ( $this->auth_user->owns($this->assignment->job()) && $this->auth_user->inContract($id) ) or $this->auth_user->isAdministrator() )
+    {
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        redirect('freelance/jobs/view/' . $this->job->id);
+        return;
+      }
+
+      $this->load->model('workdiary');
+      $this->workdiary->read($this->input->post('diary_id'));
+      $this->workdiary->reject();
+
+      $this->session->set_usermsg(2, 'You have successfully rejected a work evidece.');
       redirect('freelance/assignments/workdiary/' . $this->assignment->id);
     }
     else

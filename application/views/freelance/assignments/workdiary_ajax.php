@@ -22,12 +22,12 @@
           $background = 'back-grey';
         else if ( $evidenceObject->is('pending') )
           $background = 'back-yellow';
-        else if ( $evidenceObject->is('overtime') )
+        else if ( $evidenceObject->is('overtime') || $evidenceObject->is('rejected') )
           $background = 'back-red';
         else
           $background = '';
       ?>
-      <? $red_text = ( $evidenceObject->is('overtime') || $evidenceObject->is('pending') ) ? 'urgent' : '' ?>
+      <? $red_text = ( $evidenceObject->is('overtime') || $evidenceObject->is('pending') || $evidenceObject->is('delayed') ) ? 'urgent' : '' ?>
         <div class="evidence <?= $background ?>">
           <div class="lock">
             <? if( $evidenceObject->is('locked') ) : ?>
@@ -45,21 +45,22 @@
               <a href="<?= $evidenceObject->file()->link() ?>" alt="screenshot"><img src="<?= $evidenceObject->file()->thumb() ?>" class="screenshot" /></a>
             <? endif ?>
           </div>
-          <div class="evidence-comment">
-            <div class="comment-title"><strong>Comments</strong></div>
-            <div class="comment-text span-10">
-              <?= $evidence->comment ?>
-              <? if( isset($evidenceObject->percent_complete) ) : ?>
-                <div class="span-9">
-                    <span class="bold left">Percentage Complete:</span><span class="left">&nbsp;<?= $evidenceObject->percent_complete ?>%</span>
-                  <div class="progress-bar span-3 last">
-                    <div class="progress" style="width: <?= $evidenceObject->percent_complete ?>%">
-                    </div>
-                  </div>
-                </div>
-              <? endif ?>
+          <? if( isset($evidenceObject->comment) ) : ?>
+            <div class="evidence-comment">
+              <div class="comment-text span-10">
+                <?= $evidence->comment ?>
+              </div>
             </div>
-          </div>
+          <? endif ?>
+          <? if( isset($evidenceObject->percent_complete) ) : ?>
+            <div class="span-9">
+                <span class="bold left">Percentage Complete:</span><span class="left">&nbsp;<?= $evidenceObject->percent_complete ?>%</span>
+              <div class="progress-bar span-3 last">
+                <div class="progress" style="width: <?= $evidenceObject->percent_complete ?>%">
+                </div>
+              </div>
+            </div>
+          <? endif ?>
         <div class="evidence-info">
             <div class="evidence-date <?= $type_class ?> <?= $red_text ?>">
               <? if( $evidenceObject->start_timestamp != null && $evidenceObject->end_timestamp != null ) : ?>
@@ -86,6 +87,8 @@
                 <span class="<?= $red_text ?>">Awaiting approval</span>
               <? elseif ( $evidenceObject->is('approved') ) : ?>
                 <img src="/application/images/icon/check-success.png" class="approved" />
+              <? elseif ( $evidenceObject->is('rejected') ) : ?>
+                <img src="/application/images/icon/x-success.png" class="rejected" />
               <? elseif ( $evidenceObject->is('delayed')  && !$this->auth_user->owns($job) ) : ?>
                 <span class="<?= $red_text ?>">Delay -</span> <a href="#" class="send-btn">Send Now</a>
               <? endif ?>
@@ -95,14 +98,12 @@
       <? /* SYSTEM */ ?>
       <? else : ?>
         <div class="evidence system">
-          <div class="evidence-info">
-            <div class="evidence-date "><?= date('M-d H:i', strtotime($evidence->modified))?></div>
-          </div>
           <div class="evidence-message span-10">
             <?= WorkDiary::systemLogMessage($evidence) ?>
           </div>
-          <div class="evidence-type">
-            System
+          <div class="evidence-info">
+            <div class="evidence-date "><?= date('M-d H:i', strtotime($evidence->modified))?></div>
+            <div class="evidence-type">System</div>
           </div>
         </div>
       <? endif ?>
