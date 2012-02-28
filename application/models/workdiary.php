@@ -41,7 +41,7 @@ class WorkDiary extends BaseModel
     'locked'   => 1,
     'delayed'  => 2,
     'approved' => 3,
-    'rejected' => 4
+    'deleted' => 4
   );
 
   /**
@@ -74,6 +74,28 @@ class WorkDiary extends BaseModel
     return parent::get( $conditions, $order_by );
   }
 
+  /**
+   * returns true if work diary evidence status field is set
+   * 
+   * @param  string $status
+   * @return boolean
+   */
+  public function is($status)
+  {
+    if( !$this->exists() ) 
+      return false;
+
+    if( isset(self::$_STATUS[$status]) ) 
+    {
+      $status = self::$_STATUS[$status];
+      return ( $this->status == $status );
+    }
+    else if( $status ==  'overtime' )
+    {
+      // @TODO 
+    }
+  }
+
   public function findNextEvidence($assignment_id, $start_date = null, $end_date = null)
   {
     $conditions = array('assignment_id' => $assignment_id);
@@ -101,6 +123,15 @@ class WorkDiary extends BaseModel
     }
 
     return $ret->row()->maximum_date;
+  }
+
+  public function approve()
+  {
+    if( $this->exists() )
+    {
+      $this->status = self::$_STATUS['approved'];
+      $this->save();
+    }
   }
 
   public function validateChild()

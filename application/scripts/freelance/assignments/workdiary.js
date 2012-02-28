@@ -4,13 +4,26 @@ var current_page = 0;
 var original_header_offset = $('.fixed').offset().top;	
 var current_date;
 var current_scale;
+var loading = false;
 
 function fetchWorkdiary(id, start_date, time_scale, clear, options)
 {
+	// safty check
+	if( loading )
+		return;
+
 	current_page++;
 	var url = base_url + 'freelance/assignments/workdiary_ajax';
+	loading = true;
+
+	$('#evidence-loading').show();
+
 	$.get(url+'/' + id + '/' + start_date + '/' + time_scale + '/' + current_page, options, function(data)
 	{
+		//got a response.
+		loading = false;
+		$('#evidence-loading').hide();
+
 		if( data['workdiary'] )
 		{
 			if( clear )
@@ -212,17 +225,22 @@ $(function()
 		alert('delete');
 	});
 
-	$('.edit-btn').live('click',function(ev)
+	$('.reject-btn').live('click',function(ev)
 	{
 		ev.preventDefault();
-		alert('edit');
+		var form = $(this).siblings('#admin-form');
+		form.attr('action', base_url + 'freelance/assignments/rejectEvidence/' + assignment_id);
+		form.submit();
 	});
 
-	$('.add-btn').live('click',function(ev)
+	$('.approve-btn').live('click',function(ev)
 	{
 		ev.preventDefault();
-		alert('add');
+		var form = $(this).siblings('#admin-form');
+		form.attr('action', base_url + 'freelance/assignments/approveEvidence/' + assignment_id);
+		form.submit();
 	});
+
 	// Get current evidences
 	fetchWorkdiary(assignment_id, current_date, current_scale, true);
 
@@ -248,7 +266,7 @@ $(function()
 		{
 			$('.evidence').each(function()
 			{
-				if($(this).children('.evidence-type').html().trim() != 'Manual')
+				if($(this).find('.evidence-type').html().trim() != 'Manual')
 				{
 					$(this).hide();
 				}
@@ -262,7 +280,7 @@ $(function()
 		{
 			$('.evidence').each(function()
 			{
-				if($(this).children('.evidence-type').html().trim() != 'Auto')
+				if($(this).find('.evidence-type').html().trim() != 'Auto')
 				{
 					$(this).hide();
 				}
@@ -309,6 +327,7 @@ $(function()
 				$('.fixed').css('top', '37px');
 				$('.sidebar .section').css('position', 'fixed');
 				$('.sidebar .section').css('top', '37px');
+				$('.sidebar .section').css('width', '190px');
 				$('.section-header').css('position', 'fixed');
 				$('.section-header').css('top', '0');
 			}

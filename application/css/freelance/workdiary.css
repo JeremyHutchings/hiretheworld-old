@@ -214,20 +214,32 @@
 	float: left;
 	border-top: 1px solid #e5e6e6;
 	padding-top: 10px;
-	margin: 10px 0 0 0;
+	margin: 0;
 	width: 100%;
 	height: 90px;
 }
 #work-diary .evidence.system
 {
 	float: left;
-	border-bottom: 1px solid #e5e6e6;
 	border-top: 1px solid #e5e6e6;
 	margin: 0 0 0 0;
 	height: 50px;
 	background: #dff3ff;
 	width: 100%;
 }
+#work-diary .evidence.delayed
+{
+	float: left;
+	border-top: 1px solid #e5e6e6;
+	margin: 0 0 0 0;
+	height: 50px;
+	background: #ebebeb;
+	width: 100%;
+}
+#work-diary .evidence.back-grey { background: #ebebeb; }
+#work-diary .evidence.back-yellow { background: #fffbe5; }
+#work-diary .evidence.back-red { background: #fde8e9; }
+
 #work-diary .system .evidence-info
 {
 	float: left;
@@ -239,6 +251,11 @@
 	margin: 12px 0 0 60px;
 	font-weight: bold;
 }
+#work-diary .urgent
+{
+	color: #ff0000;
+	font-weight: bold;
+}
 #work-diary .evidence-info
 {
 	float: right;
@@ -247,6 +264,7 @@
 #work-diary .evidence-date
 {
 	font-size: 120%;
+	float: right;
 }
 #work-diary .evidence-date.auto,
 #work-diary .delayed .evidence-date
@@ -359,6 +377,12 @@
 	float: right;
 }
 
+#work-diary #evidence-loading 
+{
+	position: relative;
+	text-align: center;
+	top: 10px;
+}
 /*********************************************************
  * GRAPH BUTTONS. TAKEN FROM THE BUTTONS-TAB STYLE FILE  *
  *********************************************************/
