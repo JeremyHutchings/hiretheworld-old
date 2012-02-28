@@ -434,6 +434,7 @@ class Applications extends CI_Controller
     if( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) )
     {
       $success = true;
+      $has_files = false;
 
       $this->comment->populate( $this->input );
       $this->comment->user_id = $this->auth_user->id;
@@ -442,6 +443,7 @@ class Applications extends CI_Controller
 
       if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
+        $has_files = true;
         $this->load->model('file');
         if(is_array($_FILES['attachment']['name']))
           $ret = file::bulkUpload('attachment', $this->comment, 'cf');
@@ -461,6 +463,15 @@ class Applications extends CI_Controller
           }
         }
         $success=$is_success;
+      }
+
+      if( $success and $has_files )
+      {
+        $this->application->logClassMessage(Contract::$_LOG_TYPES['file_uploaded'], 
+          json_encode(array(
+            'job_id'        => $this->application->job_id,
+            'assignment_id' => $this->application->assignment()->id
+            )));
       }
 
       if( $success )

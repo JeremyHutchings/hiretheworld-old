@@ -66,4 +66,7 @@
   <div id="evidences">
     <!-- AJAX FROM WORKDIARY_AJAX.php -->
   </div>
+  <div id="evidence-loading">
+    <img src="<?= site_url('application/images/ajax.gif') ?>" alt="loading..." />
+  </div>
 </div>

@@ -3,6 +3,7 @@
 	background: #fff;
 	position: relative;
 	top: 0;
+	width: 768px;
 }
 #work-diary .progress
 {
@@ -213,19 +214,32 @@
 	float: left;
 	border-top: 1px solid #e5e6e6;
 	padding-top: 10px;
-	margin: 10px 0 0 40px;
+	margin: 0;
+	width: 100%;
 	height: 90px;
 }
 #work-diary .evidence.system
 {
 	float: left;
-	border-bottom: 1px solid #e5e6e6;
 	border-top: 1px solid #e5e6e6;
 	margin: 0 0 0 0;
 	height: 50px;
 	background: #dff3ff;
 	width: 100%;
 }
+#work-diary .evidence.delayed
+{
+	float: left;
+	border-top: 1px solid #e5e6e6;
+	margin: 0 0 0 0;
+	height: 50px;
+	background: #ebebeb;
+	width: 100%;
+}
+#work-diary .evidence.back-grey { background: #ebebeb; }
+#work-diary .evidence.back-yellow { background: #fffbe5; }
+#work-diary .evidence.back-red { background: #fde8e9; }
+
 #work-diary .system .evidence-info
 {
 	float: left;
@@ -237,14 +251,35 @@
 	margin: 12px 0 0 60px;
 	font-weight: bold;
 }
+#work-diary .urgent
+{
+	color: #ff0000;
+	font-weight: bold;
+}
 #work-diary .evidence-info
 {
-	float: left;
+	float: right;
+	margin: 0 15px 0 0;
 }
-#work-diary .evidence-action
+#work-diary .evidence-date
 {
-	display: block;
-	margin: 5px 10px;
+	font-size: 120%;
+	float: right;
+}
+#work-diary .evidence-date.auto,
+#work-diary .delayed .evidence-date
+{
+	font-weight: bold;
+}
+#work-diary .evidence .lock
+{
+	float: left;
+	width: 50px;
+	height: 100%;
+}
+#work-diary .evidence .lock img
+{
+	margin: 10px 0 0 30px;
 }
 #work-diary .evidence-comment
 {
@@ -269,8 +304,72 @@
 }
 #work-diary .evidence-type
 {
-	margin: 35px 0 0 20px;
 	float: right;
+	clear: both;
+	display: block;
+}
+#work-diary .evidence-action
+{
+	display: block;
+	float: right;
+	clear: both;
+}
+#work-diary .evidence-action .approved
+{
+	margin: 5px 0 0 0;
+}
+#work-diary a.icon-approve
+{
+	padding: 6px 6px 1px 6px;
+	
+	-moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+	-webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+	box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+
+	background-color: #57bd2b;
+	background-image: linear-gradient(top, #6cc545 0%, #57bd2b 2%, #38b317 100%);
+	background-image: -moz-linear-gradient(top, #6cc545 0%, #57bd2b 2%, #38b317 100%);
+	background-image: -webkit-linear-gradient(top, #6cc545 0%, #57bd2b 2%, #38b317 100%);
+	-webkit-border-top-left-radius: 3px;
+	-webkit-border-bottom-left-radius: 3px;
+	-moz-border-radius-topleft: 3px;
+	-moz-border-radius-bottomleft: 3px;
+	border-top-left-radius: 3px;
+	border-bottom-left-radius: 3px;
+	border: 1px solid #38b317;
+	float: left;
+}
+#work-diary a.icon-approve:hover
+{
+	background-image: linear-gradient(top, #6cc545 0%, #38b317 2%, #57bd2b 100%);
+	background-image: -moz-linear-gradient(top, #6cc545 0%, #38b317 2%, #57bd2b 100%);
+	background-image: -webkit-linear-gradient(top, #6cc545 0%, #38b317 2%, #57bd2b 100%);
+}
+
+#work-diary a.icon-reject
+{
+	padding: 6px 6px 1px 6px;
+	-moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+	-webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+	box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+	background-color: #f93a43;
+	background-image: linear-gradient(top, #fb535b 0%, #f93a43 2%, #eb031e 100%);
+	background-image: -moz-linear-gradient(top, #fb535b 0%, #f93a43 2%, #eb031e 100%);
+	background-image: -webkit-linear-gradient(top, #fb535b 0%, #f93a43 2%, #eb031e 100%);
+	border: 1px solid #eb031e;
+	-webkit-border-top-right-radius: 3px;
+	-webkit-border-bottom-right-radius: 3px;
+	-moz-border-radius-topright: 3px;
+	-moz-border-radius-bottomright: 3px;
+	border-top-right-radius: 3px;
+	border-bottom-right-radius: 3px;
+	float: left;
+}
+#work-diary a.icon-reject:hover
+{
+	background-image: linear-gradient(top, #fb535b 0%, #eb031e 2%, #f93a43 100%);
+	background-image: -moz-linear-gradient(top, #fb535b 0%, #eb031e 2%, #f93a43 100%);
+	background-image: -webkit-linear-gradient(top, #fb535b 0%, #eb031e 2%, #f93a43 100%);	
 }
 #work-diary .system .evidence-type
 {
@@ -278,6 +377,12 @@
 	float: right;
 }
 
+#work-diary #evidence-loading 
+{
+	position: relative;
+	text-align: center;
+	top: 10px;
+}
 /*********************************************************
  * GRAPH BUTTONS. TAKEN FROM THE BUTTONS-TAB STYLE FILE  *
  *********************************************************/

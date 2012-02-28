@@ -644,7 +644,8 @@ class Assignment extends BaseProject
     $conditions = array(
       'assignment_id' => $this->id , 
       'timestamp >='  => $start_date, 
-      'timestamp <='  => $end_date
+      'timestamp <='  => $end_date,
+      'status !=' => WorkDiary::$_STATUS['deleted']
     );
 
     $ret = $this->workdiary->get($conditions, array('timestamp' => 'desc'), 5, ($page - 1) * 5);

@@ -18,6 +18,10 @@ class WorkDiary extends BaseModel
   public $assignment_id;
   /** @var string */
   public $comment;
+  /** @var integer */
+  public $percent_complete;
+  /** @var integer */
+  public $status;
   /** @var datetime */
   public $timestamp;
   /** @var datetime */
@@ -30,6 +34,14 @@ class WorkDiary extends BaseModel
     'manual' => 1,
     'auto'   => 2,
     'system' => 3
+  );
+
+  public static $_STATUS = array(
+    'pending'  => 0,
+    'locked'   => 1,
+    'delayed'  => 2,
+    'approved' => 3,
+    'deleted' => 4
   );
 
   /**
@@ -62,6 +74,28 @@ class WorkDiary extends BaseModel
     return parent::get( $conditions, $order_by );
   }
 
+  /**
+   * returns true if work diary evidence status field is set
+   * 
+   * @param  string $status
+   * @return boolean
+   */
+  public function is($status)
+  {
+    if( !$this->exists() ) 
+      return false;
+
+    if( isset(self::$_STATUS[$status]) ) 
+    {
+      $status = self::$_STATUS[$status];
+      return ( $this->status == $status );
+    }
+    else if( $status ==  'overtime' )
+    {
+      // @TODO 
+    }
+  }
+
   public function findNextEvidence($assignment_id, $start_date = null, $end_date = null)
   {
     $conditions = array('assignment_id' => $assignment_id);
@@ -91,6 +125,15 @@ class WorkDiary extends BaseModel
     return $ret->row()->maximum_date;
   }
 
+  public function approve()
+  {
+    if( $this->exists() )
+    {
+      $this->status = self::$_STATUS['approved'];
+      $this->save();
+    }
+  }
+
   public function validateChild()
   {
     $valid = true;
@@ -117,5 +160,15 @@ class WorkDiary extends BaseModel
       return 'Auto';
     else
       return 'System';
+  }
+
+  public static function systemLogMessage($log)
+  {
+    $ci = &get_instance();
+    $ci->load->model_only(array('SystemLog', 'Contract'));
+    if( $log->message_type == SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']) )
+    {
+      return 'File uploaded.';
+    }
   }
 }

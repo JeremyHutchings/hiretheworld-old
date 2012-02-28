@@ -21,6 +21,8 @@ create table work_diary(
 	assignment_id int(11),
 	provider_id int(11),
 	comment varchar(1000),
+	percent_complete int(11),
+	status int(11) not null default 0,
 	timestamp datetime,
 	start_timestamp datetime,
 	end_timestamp datetime

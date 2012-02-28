@@ -102,6 +102,7 @@ class Contract extends BaseModel
     'application_declined'    => 151,   //An application has been declined. Check message text for job id.
     'application_restored'    => 152,   //An application has been restored. Check message text for job id.
     'job_offer_declined'      => 161,   //A job offer has been declined. Check message text for job id.
+    'file_uploaded'           => 170,   //A new file has been uploaded.
   );
 
   /**
@@ -178,6 +179,31 @@ class Contract extends BaseModel
     return parent::get( $conditions, $order_by );
   }
 
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
+  {
+    $ci = & get_instance();
+    $obj = $ci->load->model_temp('systemlog');
+    $table = $obj->_table;
+
+    $objType = SystemLog::getObjectType(get_class($this));
+
+    $conditions['successor'] = null;
+    $conditions['object_type'] = $objType;
+    $conditions['message_type'] = $messageType;
+    if(!is_null($options))
+    {
+      $filters = $this->prepareFilters( $options );
+      $conditions += $filters['filter'];
+    }
+    if (!is_null($lastProcessed))
+    {
+      $conditions['modified >='] = $lastProcessed;
+    }
+
+    $ci = &get_instance();
+    return $ci->db->where($conditions)->get($table)->result();
+  }
+  
   /**
    * returns the number of applications filtered by given parameters
    *
