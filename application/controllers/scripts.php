@@ -601,6 +601,28 @@ class Scripts extends CI_Controller {
 
   }
 
+  function fix_5119b($pass = null)
+  {
+    if( $pass !== '6810006839' )
+      return;
+
+    // fix invoices
+    $this->load->model_only('Ledger');
+    $this->load->model('invoice', 'invoice', true);
+
+    Ledger::reverseTransactionIds(array(21785, 21787));
+
+    $ledger = $this->load->model_temp('ledger', true);
+
+    $ledger->read(241);
+    $ledger->debit = 0.48;
+    $ledger->save();
+
+    $ledger->read(242);
+    $ledger->credit = 0.48;
+    $ledger->save();
+  }
+
 
 //transfer($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
 
