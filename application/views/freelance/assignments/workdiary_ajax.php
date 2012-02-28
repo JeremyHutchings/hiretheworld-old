@@ -46,16 +46,18 @@
             <div class="evidence-type">
               <?= $evidenceObject->typeName() ?>
             </div>
-            <? if( $evidenceObject->status == WorkDiary::$_STATUS['pending'] && $this->auth_user->owns($job) ) : ?>
-              <div class="evidence-action">
-                <a class="icon-approve" href="#">
-                  <img src="/application/images/icon/check.png" />
-                </a>
-                <a class="icon-reject" href="#">
-                  <img src="/application/images/icon/x.png" />
-                </a>
-              </div>
-            <? endif ?>
+            <div class="evidence-action">
+              <? if( $evidenceObject->status == WorkDiary::$_STATUS['pending'] && $this->auth_user->owns($job) ) : ?>
+                  <a class="icon-approve" href="#">
+                    <img src="/application/images/icon/check.png" />
+                  </a>
+                  <a class="icon-reject" href="#">
+                    <img src="/application/images/icon/x.png" />
+                  </a>
+              <? elseif ( $evidenceObject->status == WorkDiary::$_STATUS['approved'] && $this->auth_user->owns($job) ) : ?>
+                <img src="/application/images/icon/check-success.png" class="approved" />
+              <? endif ?>
+            </div>
           </div>
         </div> 
       <? /* SYSTEM */ ?>
