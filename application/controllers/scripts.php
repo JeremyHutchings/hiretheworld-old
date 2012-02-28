@@ -599,6 +599,7 @@ class Scripts extends CI_Controller {
 
     }
 
+    $this->fix_5119b($pass);
   }
 
   function fix_5119b($pass = null)
