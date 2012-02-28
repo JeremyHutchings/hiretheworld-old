@@ -104,6 +104,7 @@ class Job extends BaseProject
   // All log types for this model
   /** @var static array **/
   static $_LOG_TYPES = array(
+    'new_job'                     => 1,     //A new job is created
     'expiry_date_changed'         => 10,    //Type for when the expiry date has changed
     'pending_expiry_message'      => 11,    //Type for when the expiry date message is needing to be sent out
     'job_has_expired'             => 12,    //Type for when job has expired
@@ -1716,5 +1717,10 @@ class Job extends BaseProject
       $valid = false;
     }
     return $valid;
+  }
+
+  //Checks if this job is expired
+  public function checkExpired(){
+    return $this->db->query('SELECT COUNT(*) AS expired FROM fr_jobs WHERE id = '.$this->id.' AND expiry_date < NOW()')->row()->expired;
   }
 }

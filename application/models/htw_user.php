@@ -2885,7 +2885,7 @@ class HTW_User extends BaseModel
   {
     if( !$this->exists() ) return 0;
 
-    $this->db->where('user_id = '.$this->id);
+    $this->db->where('owner_id = '.$this->id);
     return $this->db->select('COUNT(*) cnt')->get('fr_jobs')->row()->cnt;
   }
 

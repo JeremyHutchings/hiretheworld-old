@@ -636,6 +636,12 @@ class Jobs extends CI_Controller {
           $this->job->status = job::$_STATUS['pending'];
           $this->job->save();
 
+
+          $this->load->model(array('Subscription','SystemLog'));
+          $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['new_job']), $this->job->id, 1, true);
+          $this->job->logClassMessage(Job::$_LOG_TYPES['new_job'], json_encode( array('count'=> 0, 'time' => time())));
+
+
           if( $payment_confidence == false )
           {
             $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');

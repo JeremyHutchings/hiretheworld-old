@@ -867,6 +867,19 @@ class Assignments extends CI_Controller
               $this->invoice->save();
             }
 
+            if($this->assignment->provider()->totalEarnedFreelance()<=($amounts->raw*0.9))
+            {
+              //send email if this is the freelancers first payment ever
+              $this->load->helper('email');
+              $data['user'] = $this->assignment->provider();
+              $data['view'] = 'emails/first-time-paid';
+              $data['subject'] = 'You got Paid!';
+              $data['from'] = 'support@hiretheworld.com';
+              $data['from_label'] = 'HiretheWorld Team';
+              $data['reply_to'] = $data['from'];
+              sendEmail($data, false);
+            }
+
             $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->raw));
 
             $this->load->model('notification', 'notification', true);
@@ -1332,19 +1345,6 @@ class Assignments extends CI_Controller
           else
           {
             // payment completed
-
-            if($this->assignment->provider()->totalEarnedFreelance()==0)
-            {
-              //send email if this is the freelancers first payment ever
-              $this->load->helper('email');
-              $data['user'] = $this->assignment->provider();
-              $data['view'] = 'emails/first-time-paid';
-              $data['subject'] = 'You got Paid!';
-              $data['from'] = 'support@hiretheworld.com';
-              $data['reply_to'] = $data['from'];
-              sendEmail($data, false);
-
-            }
 
             $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
             $this->invoice->setStatus($status);
