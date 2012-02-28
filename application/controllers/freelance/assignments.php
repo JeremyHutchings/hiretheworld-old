@@ -448,7 +448,8 @@ class Assignments extends CI_Controller
       $messages = $this->assignment->getWorkdiary($today_start, $today_end, $page);
 
       // No data for today, let's try and load another day based on the direction we are going
-      if( count($messages) <= 0 )
+      $forced = $this->input->get('forced');
+      if( count($messages) <= 0 && !$forced )
       {
         $evidences = $this->assignment->getClosestEvidence($today_start, $this->input->get('direction'));
         
@@ -510,7 +511,7 @@ class Assignments extends CI_Controller
     }
     else
     {
-      return ($a < $b) ? -1 : 1;
+      return ($a_compare < $b_compare) ? 1 : -1;
     }
 
   }

@@ -126,7 +126,7 @@ class WorkDiary extends BaseModel
                ->select('DATE_FORMAT(timestamp, \'%Y-%m-%d\') as maximum_date', false)
                ->limit(1)
                ->order_by('timestamp', 'asc')
-               ->get('work_diary');
+               ->get($this->_table);
     }
 
     // Find the closest evidence before the end date
@@ -137,7 +137,7 @@ class WorkDiary extends BaseModel
                ->select('DATE_FORMAT(MAX(timestamp), \'%Y-%m-%d\') as maximum_date', false)
                ->limit(1)
                ->order_by('timestamp', 'desc')
-               ->get('work_diary');
+               ->get($this->_table);
     }
     
     $row = $ret->row();
