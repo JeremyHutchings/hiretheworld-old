@@ -314,10 +314,16 @@ class Scripts extends CI_Controller {
   * Transfer all withdrawals to the ledger model
   *
   */
-  function w2l($pass = null)
+  function w2l($pass = null, $wid = null)
   {
     if( $pass !== '6810006839' )
       return;
+
+    if (is_null($wid))
+    {
+      return;
+    }
+
     echo 'started at '.date('Y-m-d H:i:s').'<br /><br />';
     $start_time = time();
 
@@ -325,8 +331,8 @@ class Scripts extends CI_Controller {
     $this->load->library('operation');
     $this->load->model_only('ledger');
     $this->load->model('invoice');
-    //$withdrawals = $this->withdrawal->get( array('id'=>180) );
-    $withdrawals = $this->withdrawal->all();
+    $withdrawals = $this->withdrawal->get( array('id'=>$wid) );
+    //$withdrawals = $this->withdrawal->all();
     $t_index = count( $withdrawals );
     $w_index = 0;
     foreach( $withdrawals as $withdrawal )
@@ -506,29 +512,138 @@ class Scripts extends CI_Controller {
     }
   }
 
-  function fix1447($pass = null)
+  function fix_5119($pass = null)
   {
     if( $pass !== '6810006839' )
       return;
 
-    // fix user 1447
+    // fix invoices
     $this->load->model_only('Ledger');
+    $this->load->model('invoice', 'invoice', true);
 
-    $this->db->set('invoice_id', 34)->where_in('transaction_id', array(143, 145))->update('ledger');
-    $this->db->set('invoice_id', 37)->where_in('transaction_id', array(169, 171))->update('ledger');
+    // fix for withdrawal lines
+    $this->db->set('amt_freelancer', 'amt_total - amt_htw', false)->where('note like', 'Withdrawing money to %')->update('invoices');
+    $this->db->set('status', Ledger::$_STATUS['external'])->where('status', Ledger::$_STATUS['completed'])->where('note like', 'Withdrawing money to %')->update('invoices');
 
-    Ledger::reverseTransactionIds(array(21789, 21791));
+    // unfail the following invoices
+    $invoices = array(1303, 1305, 1307, 1309, 1311);
+    foreach ($invoices as $invoice_id)
+    {
+      $this->invoice->read($invoice_id);
+      if ($this->invoice->exists())
+      {
+        echo "<p>$invoice_id</p>";
 
-    Ledger::transfer(0.50, 1447, 1880, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1447, null, Ledger::$_TYPE['default'], null, null, 'fix1447', 33);
+        // unfail affected transactions
+        $this->invoice->action &= ~(Invoice::$_ACTION['flag_fail']);
+        $this->invoice->status = Ledger::$_STATUS['completed'];
+        $this->invoice->save();
+
+        // create new ledger rows to transfer amounts into user default
+        $transaction_ids = Ledger::transfer($this->invoice->amt_total, $this->invoice->user_id, null, Ledger::$_TYPE['xdebit'], Ledger::$_ATTR['default'], $this->invoice->user_id, null, Ledger::$_TYPE['default'], null, null, 'fix_5119', $this->invoice->id + 1);
+
+        $this->db->set('modified', $this->invoice->created)->where_in('transaction_id', $transaction_ids)->update('ledger');
+        $this->db->set('payment_method_id', 530)->where('id = transaction_id')->where_in('transaction_id', $transaction_ids)->update('ledger');
+
+        // create new ledger rows to transfer amounts into user project
+        $transaction_ids = Ledger::transfer($this->invoice->amt_total, $this->invoice->user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], $this->invoice->user_id, $this->invoice->project_id, Ledger::$_TYPE['default'], null, null, 'fix_5119', $this->invoice->id);
+
+        // do split transfers
+
+        // fee
+        $transaction_ids += Ledger::transfer($this->invoice->amt_htw, $this->invoice->user_id, $this->invoice->project_id, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], $this->invoice->user_id, $this->invoice->project_id, Ledger::$_TYPE['fees'] | Ledger::$_TYPE['wage'], null, null, 'fix_5119', $this->invoice->id);
+        $transaction_ids += Ledger::transfer($this->invoice->amt_htw, $this->invoice->user_id, $this->invoice->project_id, Ledger::$_TYPE['fees'] | Ledger::$_TYPE['wage'], Ledger::$_ATTR['default'], null, $this->invoice->project_id, Ledger::$_TYPE['fees'] | Ledger::$_TYPE['wage'], null, null, 'fix_5119', $this->invoice->id);
+        $transaction_ids += Ledger::transfer($this->invoice->amt_htw, null, $this->invoice->project_id, Ledger::$_TYPE['fees'] | Ledger::$_TYPE['wage'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['fees'] | Ledger::$_TYPE['wage'], null, null, 'fix_5119', $this->invoice->id);
+        $transaction_ids += Ledger::transfer($this->invoice->amt_htw, null, null, Ledger::$_TYPE['fees'] | Ledger::$_TYPE['wage'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['default'], null, null, 'fix_5119', $this->invoice->id);
+
+        // tax
+        $transaction_ids += Ledger::transfer($this->invoice->amt_tax, $this->invoice->user_id, $this->invoice->project_id, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], $this->invoice->user_id, $this->invoice->project_id, Ledger::$_TYPE['taxes'], null, null, 'fix_5119', $this->invoice->id);
+        $transaction_ids += Ledger::transfer($this->invoice->amt_tax, $this->invoice->user_id, $this->invoice->project_id, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, $this->invoice->project_id, Ledger::$_TYPE['taxes'], null, null, 'fix_5119', $this->invoice->id);
+        $transaction_ids += Ledger::transfer($this->invoice->amt_tax, null, $this->invoice->project_id, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['taxes'], null, null, 'fix_5119', $this->invoice->id);
+        $transaction_ids += Ledger::transfer($this->invoice->amt_tax, null, null, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['default'], null, null, 'fix_5119', $this->invoice->id);
+
+        // freelancer
+        $transaction_ids += Ledger::transfer($this->invoice->amt_freelancer, $this->invoice->user_id, $this->invoice->project_id, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], $this->invoice->secondary_user_id, $this->invoice->project_id, Ledger::$_TYPE['default'], null, null, 'fix_5119', $this->invoice->id);
+        $transaction_ids += Ledger::transfer($this->invoice->amt_freelancer, $this->invoice->secondary_user_id, $this->invoice->project_id, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], $this->invoice->secondary_user_id, null, Ledger::$_TYPE['default'], null, null, 'fix_5119', $this->invoice->id);
+
+        $this->db->set('modified', $this->invoice->created)->where_in('transaction_id', $transaction_ids)->update('ledger');
+      }
+
+    }
+
+    // unfail the following invoices
+    $invoices = array(1713, 1748, 1765, 47);
+    foreach ($invoices as $invoice_id)
+    {
+      $this->invoice->read($invoice_id);
+      if ($this->invoice->exists())
+      {
+        echo "<p>$invoice_id</p>";
+
+        // unfail affected transactions
+        $this->invoice->action &= ~(Invoice::$_ACTION['flag_fail']);
+        $this->invoice->status = Ledger::$_STATUS['completed'];
+        $this->invoice->save();
+
+        // create new ledger rows to withdraw
+        $transaction_ids = Ledger::transfer($this->invoice->amt_htw, $this->invoice->user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], $this->invoice->user_id, null, Ledger::$_TYPE['fees'], null, null, 'fix_5119', $this->invoice->id);
+        $transaction_ids += Ledger::transfer($this->invoice->amt_htw, $this->invoice->user_id, null, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['fees'], null, null, 'fix_5119', $this->invoice->id);
+        $transaction_ids += Ledger::transfer($this->invoice->amt_htw, null, null, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['default'], null, null, 'fix_5119', $this->invoice->id);
+
+        $transaction_ids += Ledger::transfer($this->invoice->amt_freelancer, $this->invoice->user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], $this->invoice->user_id, null, Ledger::$_TYPE['xcredit'], null, null, 'fix_5119', $this->invoice->id);
+        $transaction_ids += Ledger::transfer($this->invoice->amt_freelancer, $this->invoice->user_id, null, Ledger::$_TYPE['xcredit'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['xcredit'], null, null, 'fix_5119', $this->invoice->id);
+
+        $this->db->set('modified', $this->invoice->created)->where_in('transaction_id', $transaction_ids)->update('ledger');
+        $this->db->set('withdrawal_method_id', 466)->where('type', Ledger::$_TYPE['xcredit'])->where('user_id', $this->invoice->user_id)->where_in('transaction_id', $transaction_ids)->update('ledger');
+        $this->db->set('status', Ledger::$_STATUS['external'])->where('type', Ledger::$_TYPE['xcredit'])->where('user_id', null)->where_in('transaction_id', $transaction_ids)->update('ledger');
+      }
+
+    }
+
+    $this->fix_5119b($pass);
+    $this->fix_5119c($pass);
   }
 
+  function fix_5119b($pass = null)
+  {
+    if( $pass !== '6810006839' )
+      return;
 
-//transfer($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
+    // fix invoices
+    $this->load->model_only('Ledger');
+    $this->load->model('invoice', 'invoice', true);
 
-    //Ledger::transfer(0.50, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['taxes'], null, null, 'fix1447', 35);
-    //Ledger::transfer(0.50, null, null, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, 1880, Ledger::$_TYPE['taxes'], null, null, 'fix1447', 35);
-    //Ledger::transfer(0.50, null, 1880, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], 1447, 1880, Ledger::$_TYPE['taxes'], null, null, 'fix1447', 35);
+    Ledger::reverseTransactionIds(array(21785, 21787));
 
+    $ledger = $this->load->model_temp('ledger', true);
+
+    $ledger->read(241);
+    $ledger->debit = 0.48;
+    $ledger->save();
+
+    $ledger->read(242);
+    $ledger->credit = 0.48;
+    $ledger->save();
+  }
+
+  function fix_5119c($pass = null)
+  {
+    if( $pass !== '6810006839' )
+      return;
+
+    // fix invoice ids in withdrawals
+
+    // for user 5119
+    $this->db->set('invoice_id', 1713)->where('id', 269)->update('withdrawals');
+    $this->db->set('invoice_id', 1748)->where('id', 304)->update('withdrawals');
+    $this->db->set('invoice_id', 1765)->where('id', 321)->update('withdrawals');
+    $this->db->set('invoice_id', 47)->where('id', 351)->update('withdrawals');
+
+    // misc users
+    $this->db->set('invoice_id', 20)->where('id', 341)->update('withdrawals');
+    $this->db->set('invoice_id', 31)->where('id', 345)->update('withdrawals');
+    $this->db->set('invoice_id', 44)->where('id', 350)->update('withdrawals');
+  }
 
 }
 

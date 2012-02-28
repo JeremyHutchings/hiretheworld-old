@@ -119,7 +119,7 @@
 
   /**
    * Invoice Description based on the subsystem and flags
-   * 
+   *
    * @param  [type] $financial [description]
    * @param  [type] $source    [description]
    * @return [type]
@@ -129,12 +129,12 @@
     // Payment initiated by the employer
     if( $financial->isAction('subsystem_fr') && $financial->isAction('rel_employer') && $financial->isAction('fr_payment') )
     {
-      return 'Credit transfer for assignment "<a href="' . site_url('freelance/assignments/view/' . $source->id) . '" title="go to assignment">'.$source->application()->provider_title.'</a>"';
+      return 'Credit transfer for assignment "<a href="' . site_url('freelance/assignments/view/' . $source->id) . '" title="go to assignment">'.$source->application()->_html->title().'</a>"';
     }
     // Releasing payment requested by the freelancer
     else if( $financial->isAction('subsystem_fr') && $financial->isAction('rel_freelancer') && $financial->isAction('fr_payment') )
     {
-      return 'Credit transfer for assignment "<a href="' . site_url('freelance/assignments/view/' . $source->id) . '" title="go to assignment">'.$source->application()->provider_title.'</a>"';
+      return 'Credit transfer for assignment "<a href="' . site_url('freelance/assignments/view/' . $source->id) . '" title="go to assignment">'.$source->application()->_html->title().'</a>"';
     }
     else if( $financial->isAction('subsystem_fr') && $financial->isAction('fr_posting') )
     {

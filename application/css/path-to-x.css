@@ -599,3 +599,7 @@
   margin-left: 20px;
 
 }
+
+#post-a-job #choose_job_type {
+  display: inline-block;
+}

@@ -2066,7 +2066,7 @@ class Projects extends CI_Controller {
 
   }
 
-  public function sendNewsletter($target='freelancer', $emailName = '')
+  public function sendNewsletter($target='freelancer', $emailName = '', $campaignCode = '')
   {
     if( ENVIRONMENT == 'production' )
     {
@@ -2080,7 +2080,7 @@ class Projects extends CI_Controller {
       $this->load->model('htw_user', 'user', true);
       $this->load->helper('email');
 
-      if($target=='freelancer') {
+      if($target == 'freelancer') {
         $data['jobs'] = $this->project->newsletterJobs(4);
       } else {
         // returns the latest 4 open jobs
@@ -2093,6 +2093,11 @@ class Projects extends CI_Controller {
       $data['newsletter'] = true;
       $data['target'] = $target;
       $data['view'] = 'emails/newsletter';
+
+      if ($campaignCode == '') {
+        $campaignCode = $target.'_newsletter_'.date('Y_m_d');
+      }
+      $data['campaignCode'] = $campaignCode;
 
       if ($emailName != '') {
         $data['user']->email_address = $emailName.'@hiretheworld.com';

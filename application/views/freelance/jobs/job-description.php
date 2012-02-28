@@ -121,7 +121,7 @@
         </div>
 
         <div class="span-7">
-          <?= form_dropdown('type', $job_types, $job->type, 'id="choose_job_type" class="required"') ?>
+          <?= form_dropdown('type', $job_types, $job->type, 'id="choose_job_type" class="required"') ?><span class="required-star">*</span>
 
           <div class="hourly job_type hidden">
             <?= form_label('How long will your project last?', 'duration', array('class'=>'lite')) ?>
