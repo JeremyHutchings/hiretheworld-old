@@ -50,7 +50,7 @@
           <?= form_label('Fee','fee') ?>
         </div>
         <div class="span-7 last" id="fee">
-          -- 
+          --
         </div>
       </div>
       <div class="span-18 append-bottom">
@@ -66,12 +66,14 @@
           <?= form_hidden('amount') ?>
           <?= form_hidden('fee') ?>
         </div>
-        <div class="span-7 align-right header-lg">
-          <?= form_label($this->auth_user->securityQuestion()->question,'answer') ?>
-        </div>
-        <div class="span-7 last">
-          <?= form_password('answer','','class="required"') ?>
-        </div>
+        <? if( !$this->auth_user->isHacked() ): ?>
+          <div class="span-7 align-right header-lg">
+            <?= form_label($this->auth_user->securityQuestion()->question,'answer') ?>
+          </div>
+          <div class="span-7 last">
+            <?= form_password('answer','','class="required"') ?>
+          </div>
+        <? endif ?>
       </div>
     </form>
   </div>

@@ -1128,11 +1128,11 @@ class Admin extends CI_Controller {
       {
         $this->withdrawal->load( $withdrawal );
         if( $this->withdrawal->date >= $last_day )
-          $data['withdrawal_fees']['daily'] += $this->withdrawal->fee( $this->withdrawal->method()->type );
+          $data['withdrawal_fees']['daily'] += $this->withdrawal->fee;
         if( $this->withdrawal->date >= $last_week )
-          $data['withdrawal_fees']['weekly'] += $this->withdrawal->fee( $this->withdrawal->method()->type );
+          $data['withdrawal_fees']['weekly'] += $this->withdrawal->fee;
         if( $this->withdrawal->date >= $last_month )
-          $data['withdrawal_fees']['monthly'] += $this->withdrawal->fee( $this->withdrawal->method()->type );
+          $data['withdrawal_fees']['monthly'] += $this->withdrawal->fee;
 
       }
 

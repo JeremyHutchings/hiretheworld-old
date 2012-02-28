@@ -16,6 +16,8 @@ class Withdrawal extends BaseModel
   var $user_id;
   /** @var float */
   var $amount;
+  /** @var float */
+  var $fee;
   /** @var integer */
   var $method_id;
   /** @var datetime */
@@ -64,20 +66,9 @@ class Withdrawal extends BaseModel
    *
    * @return integer
    */
-  public function fee($type, $date = null)
+  public function fee()
   {
-    if( is_null($date) )
-      $date = time();
-    else
-      $date = strtotime( $date );
-    foreach( self::$_METHODS as $method )
-    {
-      $start_date = strtotime( $method['start_date'] );
-      $end_date = strtotime( $method['end_date'] );
-      if( $method['type'] == $type and $start_date <= $date and ( is_null($method['end_date']) or $end_date >= $date ) )
-        return $method['fee'];
-    }
-    return 0;
+    return $this->fee;
   }
 
   /**
@@ -109,23 +100,7 @@ class Withdrawal extends BaseModel
    */
   public function fees($start_date, $end_date)
   {
-    $index = '_withdrawal_fees_'.$start_date.'_'.$end_date;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $ci = &get_instance();
-      $ci->load->model('withdrawal', $name, true);
-      $fees = 0;
-      $withdrawals = $this->db->where( array('date >='=>$start_date, 'date <'=>$end_date) )->get('withdrawals')->result();
-      foreach( $withdrawals as $withdrawal )
-      {
-        $ci->$name->load($withdrawal);
-        $fees += $ci->$name->fee( $ci->$name->method()->type, $withdrawal->date );
-      }
-      $this->$index = $fees;
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
+    // @TODO: Use the ledger and the invocies table
   }
 
   /**

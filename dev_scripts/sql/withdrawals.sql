@@ -1,0 +1,1 @@
+ALTER TABLE `withdrawals`     ADD COLUMN `fee` FLOAT NOT NULL AFTER `amount`;
