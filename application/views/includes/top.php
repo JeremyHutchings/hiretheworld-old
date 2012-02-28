@@ -28,7 +28,7 @@
     <div class="container">
       <div class="nav">
         <div class="logo span-4">
-          <a href="<?= site_url('') ?>" title="Dashboard"><img itemprop="image" class="logo" src="<?= site_url('application/images/logo-header.png') ?>" alt="Hire the World" /></a>
+          <a href="<?= site_url('') ?>" title="Dashboard" class="dashboard-link"><img itemprop="image" class="logo" src="<?= site_url('application/images/logo-header.png') ?>" alt="Hire the World" /></a>
           <meta itemprop="name" content="HiretheWorld" />
           <meta itemprop="url" content="<?= HTW ?>" />
           <meta itemprop="description" content="<?= $page_description ?>" />
@@ -80,7 +80,7 @@
         </div>
         <div class="menu home">
           <a href="/">
-            <img itemprop="image" class="home" src="<?= site_url('application/images/navigation/home.png') ?>" alt="home">
+            <img itemprop="image" class="home dashboard-link" src="<?= site_url('application/images/navigation/home.png') ?>" alt="home">
           </a>
         </div>
         <div class="icon dropdown" id="financials">

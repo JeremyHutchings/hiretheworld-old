@@ -48,6 +48,7 @@
         <td><?= money($cur->total_spent) ?></td>
         <td>
           <a href="<?= site_url('profile/'.$cur->user_name) ?>" title="View User's Profile">[Profile]</a>
+          <a href="<?= site_url('admin/ledgerCredits/'.$cur->id) ?>" title="Add/Remove User Credits">[Credits]</a>
         </td>
       </tr>
       <tr>

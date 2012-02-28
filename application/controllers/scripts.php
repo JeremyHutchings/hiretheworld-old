@@ -16,8 +16,10 @@ class Scripts extends CI_Controller {
     // ini_set('memory_limit', '64M');
   }
 
-  function createEntryThumb($entryId)
+  function createEntryThumb($entryId, $pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('entry');
     $this->load->library('s3');
     $this->load->helper('s3_auth');
@@ -27,22 +29,29 @@ class Scripts extends CI_Controller {
     $this->entry->file()->createThumb(100, './application/files/entry-small.png', 'small_thumb_bucket');
   }
 
-  function saveJob($jobId)
+  function saveJob($jobId, $pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('job');
     $this->job->read($jobId);
     $this->job->save();
   }
 
-  function saveContest($contestId)
+  function saveContest($contestId, $pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('project');
     $this->project->read($contestId);
     $this->project->save();
   }
 
-  function nonzeroledger()
+  function nonzeroledger($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
+    $this->output->enable_profiler(true);
     $this->load->model('htw_user', 'user');
     $this->load->model('ledger');
     $users = $this->user->all();
@@ -54,8 +63,10 @@ class Scripts extends CI_Controller {
     }
   }
 
-  function nonzeros()
+  function nonzeros($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('htw_user', 'user');
     $users = $this->user->all();
     foreach( $users as $user )
@@ -66,20 +77,27 @@ class Scripts extends CI_Controller {
     }
   }
 
-  /*
+/*
   * Read all the design contests and make transfers
   * for every item
   *
   */
-  function c2l()
+  function c2l($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
+    echo 'started at '.date('Y-m-d H:i:s').'<br /><br />';
+    $start_time = time();
+
     $this->load->model('project');
     $this->load->model('projectwinner', 'winner');
     $this->load->library('operation');
-    $contests = $this->project->db->where('start_date IS NOT NULL', null)->get('dt_projects')->result();
+    $contests = $this->project->db->where('start_date IS NOT NULL', null)->where('refunded',0)->get('dt_projects')->result();
+    //$contests = $this->project->db->where('id', 1198)->get('dt_projects')->result();
     $p_index = 0;
     $w_index = 0;
     $wp_index = 0;
+    $wt_index = 0;
     foreach( $contests as $contest )
     {
       $this->project->load( $contest );
@@ -96,39 +114,76 @@ class Scripts extends CI_Controller {
 
         $payment_method = $this->payment_method;
       }
-      if( $this->operation->startNewDC( $this->project, $payment_method->id ) )
+      $this->session->unset_userdata('invoice_date');
+      $this->session->set_userdata('invoice_date', $this->project->start_date);
+      $this->session->unset_userdata('ledger_date');
+      $this->session->set_userdata('ledger_date', $contest->start_date);
+      $ret = $this->operation->startNewDC( $this->project, $payment_method->id );
+      if( $ret['status'] == true )
         $p_index++;
       else
+      {
         echo 'Project id '.$this->project->id.' Was not Recorded. <br />';
+        exit;
+      }
       foreach( $this->project->winners() as $winner )
       {
+        $wt_index++;
         $this->winner->load($winner);
-        if( $this->operation->payDCWinner( $this->winner ) )
+        $this->session->unset_userdata('ledger_date');
+        if( $this->winner->confirmed )
+          $this->session->set_userdata('ledger_date', $this->winner->confirmed);
+        else
+        {
+          $date = strtotime($contest->start_date.' + '.$contest->length.' days');
+          $date = date('Y-m-d H:i:s', $date);
+          $this->session->set_userdata('ledger_date', $date );
+        }
+        $ret = $this->operation->payDCWinner( $this->winner );
+        if( $ret['status'] == true )
           $w_index++;
         else
           echo 'Winner id '.$this->winner->id.' Was not recorded in the held status<br />';
         if( $this->db->where('source_id', $this->winner->id)->where('type',5)->where('funded',1)->get('payments')->num_rows == 1 )
         {
-          if( $this->operation->payDCWinner( $this->winner, false ) )
+          $ret = $this->operation->payDCWinner( $this->winner, false );
+          if( $ret['status'] == true )
             $wp_index++;
           else
-            echo 'Winner id '.$this->winner->id. 'was not recorded in the released status<br />';
+            echo 'Winner id '.$this->winner->id. ' was not recorded in the released status<br />';
         }
+        else
+          echo 'Winner id '.$this->winner->id. ' was not released, because it wasnt found in the payments table.<br />';
       }
     }
-    echo $p_index .' out of '.count($contests).' projects were recorded';
+    echo $p_index .' out of '.count($contests).' projects were recorded<br />';
+    echo $w_index.' out of '.$wt_index.' winners were queued<br />';
+    echo $wp_index.' out of '.$wt_index.' winners were released<br /><br />';
+
+    echo 'ended at '.date('Y-m-d H:i:s').'<br /><br />';
+    $end_time = time();
+
+    echo 'Script took '.( $end_time - $start_time ).' seconds';
   }
 
   /*
   * Read all the job postings and make records in the
   * ledger table
   */
-  function j2l()
+  function j2l($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
+    echo 'started at '.date('Y-m-d H:i:s').'<br /><br />';
+    $start_time = time();
+
     $this->load->model('job');
     $this->load->library('operation');
-    $jobs = $this->job->db->where('publish_date IS NOT NULL', null)->get('fr_jobs')->result();
+    $jobs = $this->job->db->where('publish_date IS NOT NULL', null)->where('budget_type_id > ',7)->get('fr_jobs')->result();
+    //$jobs = $this->job->db->where('id', 363)->get('fr_jobs')->result();
+
     $j_index = 0;
+    $j_total = 0;
     foreach( $jobs as $job )
     {
       $this->job->load( $job );
@@ -145,23 +200,39 @@ class Scripts extends CI_Controller {
 
         $payment_method = $this->payment_method;
       }
-      if( $this->operation->postNewJob( $this->job, $payment_method->id ) )
+      $this->session->unset_userdata('invoice_date');
+      $this->session->set_userdata('invoice_date', $this->job->publish_date);
+      $this->session->unset_userdata('ledger_date');
+      $this->session->set_userdata('ledger_date', $this->job->publish_date);
+      $ret = $this->operation->postNewJob( $this->job, $payment_method->id );
+      if( $ret['status'] == true )
         $j_index++;
       else
         echo 'job id '.$this->job->id.' was not recorded<br />';
     }
-    echo $j_index .' out of '.count($jobs).' jobs were recoreded';
+    echo $j_index .' out of '.count($jobs).' jobs were recoreded.<br /><br />';
+
+    echo 'ended at '.date('Y-m-d H:i:s').'<br /><br />';
+    $end_time = time();
+
+    echo 'Script took '.( $end_time - $start_time ).' seconds';
   }
 
   /*
   * Transfer all assignment payments to the ledger model
   *
   */
-  function a2l()
+  function a2l($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
+    echo 'started at '.date('Y-m-d H:i:s').'<br /><br />';
+    $start_time = time();
+
     $this->load->model('assignment');
     $this->load->library('operation');
     $assignments = $this->assignment->all();
+    //$assignments = $this->assignment->db->where('id', 31)->get('fr_assignments')->result();
     $a_index = 0;
     $p_index = 0;
     foreach( $assignments as $assignment )
@@ -181,18 +252,35 @@ class Scripts extends CI_Controller {
       }
       foreach( $this->assignment->payments() as $payment )
       {
-        $p_index++;
-        if( $this->operation->payFRContractor( $this->assignment, $payment->amount, $payment->date, $payment_method->id ) )
-          $a_index++;
+        if( $payment->in_ledger == 0 )
+        {
+          $p_index++;
+          $this->session->unset_userdata('invoice_date');
+          $this->session->set_userdata('invoice_date', $payment->date);
+          $this->session->unset_userdata('ledger_date');
+          $this->session->set_userdata('ledger_date', $payment->date);
+          $ret = $this->operation->payFRContractor( $this->assignment, round($payment->amount,2), $payment->date, $payment_method->id );
+          if( $ret['status'] )
+            $a_index++;
+          else
+            echo 'Assignmetn id '.$this->assignment->id.' for payment '.$payment->amount.' was not recorded<br />';
+        }
         else
-          echo 'Assignmetn id '.$this->assignment->id.' for payment '.$payment->amount.' was not recorded<br />';
+          echo 'Assignmetn id '.$this->assignment->id.' for payment '.$payment->id.' was not recorded because its already in ledger<br />';
       }
     }
-    echo $a_index. ' out of '.$p_index.' were recorded';
+    echo $a_index.' out of '.$p_index.' payments<br /><br />';
+
+    echo 'ended at '.date('Y-m-d H:i:s').'<br /><br />';
+    $end_time = time();
+
+    echo 'Script took '.( $end_time - $start_time ).' seconds';
   }
 
-  function fixWithdrawals()
+  function fixWithdrawals($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('withdrawal');
     $this->load->model('withdrawalmethod', 'method');
     $withdrawals = $this->withdrawal->db->where('method_id is null', null)->get('withdrawals')->result();
@@ -226,24 +314,61 @@ class Scripts extends CI_Controller {
   * Transfer all withdrawals to the ledger model
   *
   */
-  function w2l()
+  function w2l($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
+    echo 'started at '.date('Y-m-d H:i:s').'<br /><br />';
+    $start_time = time();
+
     $this->load->model('withdrawal');
     $this->load->library('operation');
-//    $withdrawals = $this->withdrawal->all();
-    $withdrawals = $this->withdrawal->db->where('user_id', 2008)->get('withdrawals')->result();
+    $this->load->model_only('ledger');
+    $this->load->model('invoice');
+    //$withdrawals = $this->withdrawal->get( array('id'=>180) );
+    $withdrawals = $this->withdrawal->all();
     $t_index = count( $withdrawals );
     $w_index = 0;
     foreach( $withdrawals as $withdrawal )
     {
       $this->withdrawal->load( $withdrawal );
-      if( $this->db->where('source_id', $this->withdrawal->id)->where('type',4)->get('payments')->num_rows > 0 )
+      $payment_rec = $this->db->where('source_id', $this->withdrawal->id)->where('type',4)->get('payments');
+      if( $payment_rec->num_rows > 0 )
       {
-        if( $this->operation->requestWithdrawal( $this->withdrawal ) )
-          $w_index++;
+        $payment_rec = $payment_rec->row();
+        if( $payment_rec->amount != $this->withdrawal->amount + $this->withdrawal->fee( $this->withdrawal->method()->type, $this->withdrawal->date ) )
+          echo 'Withdrawal id '.$this->withdrawal->id.' says '.( $this->withdrawal->amount + $this->withdrawal->fee( $this->withdrawal->method()->type, $this->withdrawal->date ) ) .' But payment id '. $payment_rec->id.' says '.$payment_rec->amount.'<br />';
+        if( $payment_rec->in_ledger == 0 )
+        {
+          $this->session->unset_userdata('ledger_date');
+          $this->session->set_userdata('ledger_date', $this->withdrawal->date);
+          $this->session->unset_userdata('invoice_date');
+          $this->session->set_userdata('invoice_date', $this->withdrawal->date);
+          $ret = $this->operation->requestWithdrawal( $this->withdrawal );
+          if( $ret['status'] == true )
+            $w_index++;
+          else
+          {
+            echo 'Withdrawal id '.$this->withdrawal->id.' was not recorded.<strong> <a href="'.site_url('admin/loginAs/'.$this->withdrawal->user_id).'">User Id</a>: '. $this->withdrawal->user_id. '</strong> and <strong> Balance: '.ledger::balance($this->withdrawal->user_id).'</strong> and tried to withdraw <strong>'.$this->withdrawal->amount.'</strong><br />';
+          }
+        }
         else
         {
-          echo 'Withdrawal id '.$this->withdrawal->id.' was not recorded.<strong> User Id: '. $this->withdrawal->user_id. '</strong><br />';
+          $this->invoice->read( array('payment_id'=>$this->withdrawal->id) );
+          if( $this->invoice->db->where('invoice_id', $this->invoice->id)->get('ledger')->num_rows > 0 )
+            echo 'Didnt record withdrawal'.$this->withdrawal->id.' for payment '.$payment_rec->id.' becuase its already in ledger<br />';
+          else
+          {
+            $this->session->unset_userdata('ledger_date');
+            $this->session->set_userdata('ledger_date', $this->withdrawal->date);
+            $ret = $this->operation->requestWithdrawal( $this->withdrawal, $this->invoice->id );
+            if( $ret['status'] == true )
+              $w_index++;
+            else
+            {
+              echo 'Withdrawal id '.$this->withdrawal->id.' was not recorded.<strong> <a href="'.site_url('admin/loginAs/'.$this->withdrawal->user_id).'">User Id</a>: '. $this->withdrawal->user_id. '</strong> and <strong> Balance: '.ledger::balance($this->withdrawal->user_id).'</strong> and tried to withdraw <strong>'.$this->withdrawal->amount.'</strong><br />';
+            }
+          }
         }
       }
       else
@@ -253,11 +378,81 @@ class Scripts extends CI_Controller {
         $t_index--;
       }
     }
-    echo $w_index .' out of '.count($withdrawals).' was recorded';
+    echo $w_index .' out of '.$t_index.' was recorded<br /><br />';
+
+    echo 'ended at '.date('Y-m-d H:i:s').'<br /><br />';
+    $end_time = time();
+
+    echo 'Script took '.( $end_time - $start_time ).' seconds';
   }
 
-  function createSecurityQuestions()
+  /*
+  * Add credit to accounts to balance things like refunded contests
+  *
+  *
+  */
+  function fixCredits($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
+    $this->load->model('ledger');
+    $credits = array(
+      array('amount'=>180, 'user_id'=>2008, 'note'=>'Prize for refunded contest Holistic Hount'),
+      array('amount'=>20, 'user_id'=>2078, 'note'=>'Prize for refunded contest SqueezeEase Therapy'),
+      array('amount'=>1.05,'user_id'=>2743, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>2.12,'user_id'=>2594, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>1.48,'user_id'=>2471, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>1.98,'user_id'=>2369, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>2.63,'user_id'=>1703, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>1.82,'user_id'=>70, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>2,'user_id'=>2, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>2,'user_id'=>2, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>248.72,'user_id'=>5874, 'note'=>'Extra payment submitted with the web design contest. Will be used towards freelance work'),
+      array('amount'=>10,'user_id'=>6541, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>10,'user_id'=>6658, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>10,'user_id'=>6871, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>10,'user_id'=>6909, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>10,'user_id'=>6936, 'note'=>'Credit card payment to verify payment method'),
+    );
+    $index = 0;
+    $this->load->model('invoice');
+    foreach( $credits as $credit )
+    {
+      $this->invoice->clear();
+      $this->invoice->setModified();
+      $this->invoice->setCreated();
+      $this->invoice->secondary_user_id = $credit['user_id'];
+      $this->invoice->project_id = null;
+      $this->invoice->note = $credit['note'];
+      $this->invoice->amt_total = $credit['amount'];
+      $this->invoice->amt_freelancer = $credit['amount'];
+      $this->invoice->action =  Invoice::$_ACTION['subsystem_system'] | Invoice::$_ACTION['rel_system'] | Invoice::$_ACTION['sys_default'];
+      $this->invoice->status = Ledger::$_STATUS['completed'];
+      $this->invoice->save();
+      if( ledger::transfer( $credit['amount'], null, null, ledger::$_TYPE['default'], null, $credit['user_id'], null, ledger::$_TYPE['default'], null, null, $credit['note'], $this->invoice->id ) )
+        $index++;
+      else
+        echo 'failed to record '.$credit['amount'].' for '.$credit['user_id'].'<br />';
+    }
+    if( ledger::transfer( 0.24, 3476, 1895, ledger::$_TYPE['taxes'], null, 3476, null, ledger::$_TYPE['default'], null, null, 'Crediting back the extra tax charge', 45) )
+      $index++;
+    if( ledger::transfer( 0.50, 1447, 1880, ledger::$_TYPE['taxes'], null, 1447, null, ledger::$_TYPE['default'], null, null, 'Crediting back the extra tax charge', 35) )
+      $index++;
+    echo 'Fixed '.$index.' crdits';
+  }
+
+  function balance($user_id, $pass = null)
+  {
+    if( $pass !== '6810006839' )
+      return;
+    $this->load->model_only('ledger');
+    echo ledger::balance($user_id);
+  }
+
+  function createSecurityQuestions($pass = null)
+  {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('htw_user', 'user');
     $this->load->model('securityquestion', 'sq');
     $users = $this->user->db->order_by('id')->get('users')->result();
@@ -286,9 +481,10 @@ class Scripts extends CI_Controller {
     echo 'processed '.$i.' users';
   }
 
-
-  function renameCommentFiles()
+  function renameCommentFiles($pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('file');
 
     $results = $this->db->from('files')->where('type', 9)->get()->result();
@@ -308,51 +504,42 @@ class Scripts extends CI_Controller {
       }
 
     }
+  }
 
-  // Run once to update date columns which have not been set on older items
-  // Need for lastmod date for sitemap
-  function updateDatabaseDates()
+  function fix_invoices($pass = null)
   {
-    $this->db->query('UPDATE `fr_jobs` SET `last_change_date` = `close_date` WHERE `last_change_date` IS NULL AND `close_date` IS NOT NULL');
-    $this->db->query('UPDATE `fr_jobs` SET `last_change_date` = `estimated_end_date` WHERE `last_change_date` IS NULL AND `estimated_end_date` IS NOT NULL');
-    $this->db->query('UPDATE `fr_jobs` SET `last_change_date` = `estimated_start_date` WHERE `last_change_date` IS NULL AND `estimated_start_date` IS NOT NULL');
+    if( $pass !== '6810006839' )
+      return;
 
-    $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
-    $result = $this->db->get('dt_projects');
-    foreach ($result->result() as $row)
+    // fix invoices
+    $this->load->model_only('Ledger');
+
+    $invoices = array(3,15,18,25,42,46,52,53,58);
+
+    $this->load->model('invoice', 'invoice', true);
+    foreach ($invoices as $invoice_id)
     {
-      $change_date = $row->start_date;
-      $rated_date = $row->last_rated;
-      $extend_date = $row->extended;
-
-      $this->db->where(array('project_id' => $row->id));
-      $this->db->order_by('date', 'desc');
-      $result2 = $this->db->get('dt_entries');
-      foreach ($result2->result() as $row2)
+      $this->invoice->read($invoice_id);
+      if ($this->invoice->exists() && ($this->invoice->status == 4))
       {
-        $entry_date = $row2->date;
+        echo "<p>$invoice_id</p>";
+        $this->db->set('invoice_id', $invoice_id)->where_in('transaction_id', array($this->invoice->payment_transaction_id, $this->invoice->payment_transaction_id + 2))->update('ledger');
       }
 
-      if($rated_date > $change_date)
-        $change_date = $rated_date;
-
-      if($extend_date > $change_date)
-        $change_date = $extend_date;
-
-      if($entry_date > $change_date)
-        $change_date = $entry_date;
-
-      $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
-      $this->db->query('UPDATE `dt_entries` SET `date` = "'.$change_date.'" WHERE `date` IS NULL AND `project_id`='.$row->id);
     }
 
-    $this->db->query('UPDATE `users` SET `last_active` = `registration_date` WHERE registration_date IS NOT NULL AND `last_active` IS NULL ;');
-
-    $this->db->query('UPDATE fr_jobs SET subcategory_id = NULL WHERE subcategory_id NOT IN (SELECT id FROM skills_and_subcategories)');
-    echo "done";
-    exit();
-  }
+    //$this->db->set('invoice_id', 34)->where_in('transaction_id', array(143, 145))->update('ledger');
+    //$this->db->set('invoice_id', 37)->where_in('transaction_id', array(169, 171))->update('ledger');
 
   }
+
+
+//transfer($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
+
+    //Ledger::transfer(0.50, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['taxes'], null, null, 'fix1447', 35);
+    //Ledger::transfer(0.50, null, null, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, 1880, Ledger::$_TYPE['taxes'], null, null, 'fix1447', 35);
+    //Ledger::transfer(0.50, null, 1880, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], 1447, 1880, Ledger::$_TYPE['taxes'], null, null, 'fix1447', 35);
+
 
 }
+
