@@ -92,8 +92,10 @@ class WithdrawalMethod extends BaseModel
   {
     if( array_key_exists($this->type, self::$_TYPES) )
       return self::$_TYPES[$this->type]['name'];
-    else
+    elseif( $this->type == self::$_UNKNOWN_TYPE )
       return 'Unknown Method';
+    else
+      return '';
   }
 
   /**
