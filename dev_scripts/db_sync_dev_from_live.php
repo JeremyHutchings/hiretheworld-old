@@ -7,6 +7,7 @@
   // - nobackup: don't create local backup
   // - nosanitize: don't run sanitizing queries so that the local database is an exact copy of remote
   // - dumpnew: immediately dump a copy of the new database
+  // - alt: use an alternate database suffix by defining DEV_DB_SUFFIX
 
   // restrict access to cli invocation only
   // - when we are on a server, we have a REQUEST_URI
@@ -52,7 +53,7 @@
       }
 
       $backup_file = "$local_backup_dir/" . date("Ymd_Hi") . "_{$name}.sql.bz2";
-      system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options $db_name_local | $BZIP > $backup_file");
+      system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options $db_name_local | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $BZIP > $backup_file");
     }
 
   }
@@ -65,9 +66,17 @@
   );
   foreach ($argv as $index => $value)
   {
-    if ($index && array_key_exists($value, $params))
+    if (!$index)
+    {
+      // don't need to handle 0
+    }
+    if (array_key_exists($value, $params))
     {
       $params[$value] = true;
+    }
+    elseif (preg_match('/^alt=(.+)$/', $value, $matches))
+    {
+      define('DEV_DB_SUFFIX', $matches[1]);
     }
 
   }
@@ -112,8 +121,8 @@
   if (!$params['nosanitize'])
   {
     system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET email_address=CONCAT(LEFT(MD5(user_name), 4),'@mailinator.com')\"");
-    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('1234')\"");
-    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"TRUNCATE TABLE payment_methods; TRUNCATE TABLE payments;\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('1234'); UPDATE security_questions SET answer=MD5('1234')\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"TRUNCATE TABLE payment_methods; TRUNCATE TABLE payments; TRUNCATE TABLE ledger; TRUNCATE TABLE invoices;\"");
   }
 
   system("$MYSQL $MYSQL_LOGIN -e \"ALTER DATABASE $db_name_local CHARACTER SET utf8;\"");

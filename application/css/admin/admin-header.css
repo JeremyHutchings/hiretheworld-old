@@ -1,11 +1,3 @@
-#header-yellow #sub-tabs li a
-{
-  padding: 8px 10px 7px 10px; 
-}
-#header-yellow #sub-tabs li.current a
-{
-  padding: 8px 10px 16px 10px; 
-}
 #filter
 {
   background: #edd9a6;
@@ -19,18 +11,16 @@
   height: 25px;
   vertical-align: middle;
 }
-
-#datebox
-{
-  height: 25px;
-}
-
 #filter input.dateISO
 {
   width: 80px;
 }
-
 #filter input.number
 {
   width: 50px;
+}
+
+#datebox
+{
+  height: 25px;
 }

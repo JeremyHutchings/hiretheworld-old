@@ -7,6 +7,7 @@
   // - nobackup: don't create local backup
   // - nosanitize: don't run sanitizing queries so that the local database is an exact copy of remote
   // - dumpnew: immediately dump a copy of the new database
+  // - linkbase=xxx: if specified, replace https://www.hiretheworld.com with xxx
 
   // restrict access to cli invocation only
   // - when we are on a server, we have a REQUEST_URI
@@ -52,12 +53,13 @@
       }
 
       $backup_file = "$local_backup_dir/" . date("Ymd_Hi") . "_{$name}.sql.bz2";
-      system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options $db_name_local | $BZIP > $backup_file");
+      system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options $db_name_local | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $BZIP > $backup_file");
     }
 
   }
 
   // process parameters
+  $linkbase = '';
   $params = array(
     'nobackup' => false,
     'nosanitize' => false,
@@ -68,6 +70,10 @@
     if ($index && array_key_exists($value, $params))
     {
       $params[$value] = true;
+    }
+    elseif ($index && preg_match('/linkbase=(.+)/', $value, $matches))
+    {
+      $linkbase = $matches[1];
     }
 
   }
@@ -106,15 +112,24 @@
     dumpLocalDb($db_name_local);
   }
 
+  $LINKBASE = '';
+  if (!empty($linkbase))
+  {
+    $linkbase = (preg_match('/^https?:\/\//', $linkbase)) ? $linkbase : 'http://' . $linkbase;
+    $linkbase = preg_replace('/\/+$/', '/', $linkbase . '/');
+    $linkbase = preg_replace('/\//', '\\\/', $linkbase);
+    $LINKBASE = "perl -pe 's/https:\/\/www\.hiretheworld\.com\//$linkbase/g' | ";
+  }
+
   // synchronize local database with data from remote database
   system("$MYSQL $MYSQL_LOGIN -e \"DROP DATABASE $db_name_local; CREATE DATABASE $db_name_local;\"");
-  system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --create-options $db_name_remote | bzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $MYSQL $MYSQL_LOGIN $db_name_local");
+  system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --create-options $db_name_remote | bzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
 
   if (!$params['nosanitize'])
   {
     system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET email_address=CONCAT(LEFT(MD5(user_name), 4),'@mailinator.com')\"");
-    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('1234')\"");
-    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"TRUNCATE TABLE payment_methods; TRUNCATE TABLE payments;\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('1234'); UPDATE security_questions SET answer=MD5('1234')\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"TRUNCATE TABLE payment_methods; TRUNCATE TABLE payments; TRUNCATE TABLE ledger; TRUNCATE TABLE invoices;\"");
   }
 
   system("$MYSQL $MYSQL_LOGIN -e \"ALTER DATABASE $db_name_local CHARACTER SET utf8;\"");

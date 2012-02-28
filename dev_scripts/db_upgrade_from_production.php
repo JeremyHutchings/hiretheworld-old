@@ -19,6 +19,9 @@
    * environments, supply the name as the first argument: e.g.
    *   db_upgrade_from_production.php dev
    *
+   * If a second argument is provided, that will be used as the suffix
+   * to the database name.
+   *
    * The files in the sql subdirectory are moved to the 'sql/done'
    * subdirectory after they are run - only on the 'prod' environment.
    * These files may be deleted from the 'sql/done' directory after a
@@ -61,7 +64,14 @@
       $environment = 'local';
   }
 
-  echo "using environment $environment\n";
+  $alt = '';
+  if (isset($argv[2]))
+  {
+    $alt = ':' . $argv[2];
+    define('DEV_DB_SUFFIX', $argv[2]);
+  }
+
+  echo "using environment $environment$alt\n";
 
   // sql directory
   $sql_dir = 'sql';

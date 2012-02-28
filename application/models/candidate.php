@@ -34,7 +34,7 @@ class Candidate extends BaseModel
 
   /** @var {array} all the possible application statuses */
   static $_STATUS = array(
-    'draft'          => 1,  // A draft application visible only for the contractor 
+    'draft'          => 1,  // A draft application visible only for the contractor
                             // (i.e. the user doesn't confirm his email address)
     'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
     'rejected'       => 4,  // Declined by the employer
@@ -203,6 +203,17 @@ class Candidate extends BaseModel
   public function terms()
   {
     return $this->getRelatedModel('contract_terms', 'terms_id');
+  }
+
+  /**
+   * Returns the job (position) title
+   *
+   * @return {string}
+   */
+  public function title()
+  {
+    if( !empty($this->provider_title) ) return $this->provider_title;
+    else return $this->job()->title;
   }
 
   /**
@@ -413,7 +424,7 @@ class Candidate extends BaseModel
     {
       if( isset(self::$_STATUS[$cur]) )
         $cur = self::$_STATUS[$cur];
-      
+
       if( $this->status == $cur ) return true;
     }
 
@@ -480,8 +491,8 @@ class Candidate extends BaseModel
     else $userId = $user;
 
     if( $this->provider_id ==  $userId )
-      return ($this->status != self::$_STATUS['withdrawn'] 
-          and $this->status != self::$_STATUS['applied'] 
+      return ($this->status != self::$_STATUS['withdrawn']
+          and $this->status != self::$_STATUS['applied']
           and $this->status != self::$_STATUS['rejected']);
     else
       return false;
@@ -506,31 +517,6 @@ class Candidate extends BaseModel
   }
 
   /**
-   * saves the file name as a hash instead of its full path
-   *
-   * @param array $file_data
-   * @return boolean true if file saved, otherwise false
-   */
-  public function saveFile($file_data)
-  {
-    $CI = &get_instance();
-    $CI->load->model('file');
-
-    if( !empty($this->file) )
-    {
-      $CI->file->read($this->file);
-      $CI->file->delete();
-    }
-
-    $CI->file->clear();
-    $CI->file->type = $CI->file->type('fjaf')->id;
-    $CI->file->source_id = $this->id;
-    $CI->file->save( $file_data );
-    $this->file = $CI->file->id;
-    $this->save();
-  }
-
-  /**
    * changeTerms
    *
    * creates a new contract terms record for current application.
@@ -545,34 +531,34 @@ class Candidate extends BaseModel
     {
       $this->terms_id = $terms_id;
       $this->save();
+      return true;
     }
+    return false;
   } // changeTerms
 
   /**
-   * createNew
+   * saveDraft
    *
    * creates a new application for a given user and a given job.
+   * A newly created application is a DRAFT by default. It has to be released
+   * explicitly by the apply() function
    *
    * @param {integer} $jobId : a job ID
    * @param {mixed} $user : a model objec or an ID of the user who applies for a job
    * @param {string} $coverLetter : cover letter text
-   * @param {array} $coverLetter : proposed contract terms
+   * @param {array} $terms : proposed contract terms
    *
    * @return {object}
    */
-  public function createNew($jobId, $user, $coverLetter, $terms, $draft = false)
+  public function saveDraft($jobId, $user, $coverLetter, $terms)
   {
     if( is_object($user) ) $userId = $user->getPK();
-    else 
-    {
-      $userId = $user; 
-      $user = $this->load->model_temp('htw_user', true);
-      $user->read($userId);
-    }
+    else $userId = $user;
 
-    // We don't support multiple applications for the same contractor for now, so whenever a new application
-    // is created, if there is a previous application for the same user and the same job,
-    // we use that one and rewrite it's content.
+    // We don't support multiple applications for the same contractor for now, 
+    // so whenever a new application  is created, if there is a previous 
+    // application for the same user and the same job,  we use that one 
+    // and rewrite it's content.
     $currentApplication = $this->db->where( array('provider_id' => $userId, 'job_id' => $jobId) )->get($this->_table);
     if( $currentApplication->num_rows() == 1 )
       $this->read($currentApplication->row()->id);
@@ -581,20 +567,43 @@ class Candidate extends BaseModel
     $this->job_id = $jobId;
     $this->provider_id = $userId;
     $this->cover_letter = $coverLetter;
+    $this->status = self::$_STATUS['draft'];
+    $this->save();
 
-    // New status will be set to 'applied'. We assume that this function is not being called directly from UI,
-    // so we don't check here if this applicant has been rejected before.
-    // Following functions will save the model so we don't need to call 'save' explicitly
-    if( $draft )
-      $this->saveDraft();
-    else
-      $this->apply();
-
-    // If any contract terms were proposed - save them. This will also save current record once again.
+    // If any contract terms were proposed - save them. 
+    // This will also save current record once again.
     if( count($terms) > 0 ) $this->changeTerms($terms);
 
     return $this;
-  } // createNew
+  } // saveDraft
+
+  /**
+   * sets the application status to 'applied'.
+   * Subscribes the applicant to clarification board notification emails for this job.
+   */
+  public function apply()
+  {
+    $this->status = self::$_STATUS['applied'];
+    $this->save();
+
+    // Trigger the 'new applicant' event
+    $ci = &get_instance();
+    $ci->load->model('notification', 'notification', true);
+    if( $this->invited )
+      $ci->notification->invitationAccepted($this);
+    else
+      $ci->notification->newCandidate($this);
+
+    //subscribe the user to periodic job update
+    $ci->load->model(array('Subscription','SystemLog'));
+    $ci->load->model('htw_user', 'user', true);
+
+    $ci->Subscription->add($this->provider_id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']), $this->job_id, 1);
+    $ci->user->read($this->provider_id);
+
+    $ci->user->subscribe('33'); //New clarification is posted
+    $ci->user->subscribe('34'); //New question is posted
+  }
 
   /**
    * invites freelancer to work
@@ -639,9 +648,14 @@ class Candidate extends BaseModel
 
   public function restore()
   {
+    $ci = &get_instance();
     if( $this->is('rejected') )
       $this->status = self::$_STATUS['applied'];
     $this->save();
+
+    // Subscribe to the job
+    $ci->load->model(array('Subscription','SystemLog'));
+    $this->Subscription->add($this->provider_id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']), $this->job_id, 1, true);
   }
 
   /**
@@ -651,32 +665,10 @@ class Candidate extends BaseModel
   {
     $this->status = self::$_STATUS['rejected'];
     $this->save();
-  }
 
-  /**
-   * sets the application status to 'draft'
-   */
-  public function saveDraft()
-  {
-    $this->status = self::$_STATUS['draft'];
-    $this->save();
-  }
-
-  /**
-   * sets the application status to 'draft'. Call this method to release queued application
-   */
-  public function apply()
-  {
-    $this->status = self::$_STATUS['applied'];
-    $this->save();
-
-    // Trigger the 'new applicant' event
-    $ci = &get_instance();
-    $ci->load->model('notification', 'notification', true);
-    if( $this->invited )
-      $ci->notification->invitationAccepted($this);
-    else
-      $ci->notification->newCandidate($this);
+    // Unsubscribe from the job
+    $ci->load->model(array('Subscription','SystemLog'));
+    $ci->Subscription->removeSubscription($this->provider_id, 'Job',  SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']), $this->job_id);
   }
 
   /**
@@ -687,6 +679,12 @@ class Candidate extends BaseModel
     $this->status = self::$_STATUS['withdrawn'];
     $this->save();
 
+
+    // Remove subscription to this job
+    $ci = &get_instance();
+    $ci->load->model(array('Subscription','SystemLog'));
+
+    $ci->Subscription->removeSubscription($this->provider_id, 'Job',  SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']), $this->job_id);
   }
 
   /**
@@ -762,8 +760,11 @@ class Candidate extends BaseModel
     // Last activity date is now
     $this->activity_date = date('Y-m-d H:i:s');
 
+    //$entries = $this->count( array('job_id' => $this->job_id, 'status' => 'active') );
+
     // Save the record
     $ret = parent::save();
+    //echo $this->db->last_query();
 
     // update SystemProject model whenever the candidate model changes
     $entries = $this->count( array('job_id' => $this->job_id, 'status' => 'active') );

@@ -1,89 +1,167 @@
-<? if( $project->winnersSelected() and !$this->auth_user->isAdministrator() ): ?>
+<? if( $page =='view' and !$this->auth_user->loggedIn() or ($this->project->winnersSelected() and !$this->auth_user->mustCompleteWrapUp($project)  and !$this->auth_user->isAdministrator() )): ?>
   <?
     $projectTypeName = $project->projectType()->name;
-    switch ($projectTypeName)
+    $projectTypeId = $project->projectType()->id;
+    $projectId = $this->project->id;
+    $button_label = $project->projectType()->_html->name;
+    $mkt_count = $this->project->countExampleProjects($projectTypeId);
+    if($mkt_count==0)
     {
-      case 'Book Cover' :
-      case 'Button & Icon' :
-      case 'Logo' :
-      case 'Package Graphics' :
-      case 'Print' :
-      case 'Stationery' :
-        $mkt_designs = $this->project->mktProjects($projectTypeName);
-        $button_label = $project->projectType()->_html->name;
-        break;
-      case 'Custom' :
-        $mkt_designs = $this->project->mktProjects($projectTypeName);
-        $button_label = 'Custom Design';
-        break;
-      case 'Web Page' :
-        $mkt_designs = $this->project->mktProjects('website');
-        $button_label = $project->projectType()->_html->name;
-        break;
-      default :
-        $mkt_designs = array();
-        $button_label = 'Design';
+      $mkt_count = $this->project->countExampleProjects();
+      $rand = rand(0, $mkt_count-2);
+      $mkt_designs = $this->project->exampleProjects(null, 1, $rand, $projectId);
+      $projectTypeName='';
     }
+    else
+    {
+      $rand = rand(0, $mkt_count-2);
+      $mkt_designs = $this->project->exampleProjects($projectTypeId, 1, $rand, $projectId);
+    }
+    if($mkt_designs){
+      $contest = $this->project->load($mkt_designs[0]);
+      $entries = $project->getUniqueEntries(4);
+      if(count($entries)<4)
+      {
+        $filter = array();
+        foreach ($entries as $value)
+          array_push($filter, $value->id);
+        $entries = array_merge($entries, $project->getMoreEntries($filter, 4-count($entries)));
+      }
+      $example_contest_link = site_url('designtourney/project').url_title($project->name).'/'.$project->id;
+      $entry = $entryObject->load($entries[0]);
+      $example_contest_winner = $entry->file()->thumb();
+      $entry = $entryObject->load($entries[1]);
+      $example_contest_runner_0 = $entry->file()->thumb();
+      $entry = $entryObject->load($entries[2]);
+      $example_contest_runner_1 = $entry->file()->thumb();
+      $entry = $entryObject->load($entries[3]);
+      $example_contest_runner_2 = $entry->file()->thumb();
+      }
   ?>
-  <? if (count($mkt_designs)): ?>
-    <div class="button-container align-center clear">
-      <a class="action medium" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $button_label ?> Now</a>
-    </div>
-  <? endif ?>
-  <hr />
-  <? if (count($mkt_designs)): ?>
-    <? if( $page == 'entries' ): ?>
-      <h3>Other Superb <?= $project->projectType()->_html->name ?> Designs from Our Awesome <?= $project->projectType()->_html->name ?> Designers</h3>
-    <? elseif( $page == 'brief' ): ?>
-      <h3>Other Superb <?= $project->projectType()->_html->name ?> Designs Purchased Through Our <?= $project->projectType()->_html->name ?> Contest Process</h3>
-    <? endif ?>
-    <div class="span-24 prepend-top append-bottom examples">
-      <? $count = 1 ?>
-      <? foreach( $mkt_designs as $mkt_design ): $mkt_design = $projectObject->load($mkt_design) ?>
-        <? if( $count < 5 ):  // show only 4 out of the max. 5 marketing-ready designs, in case 1/5 is the same contest as the page's contest  ?>
-          <? if( $mkt_design->id != $project->id ): ?>
-            <div class="example-design <?= ($count != count($mkt_designs)) ? ('span-12 '.(($count%2) ? 'last' : '')) : '' ?>">
-              <a href="<?= site_url('designtourney/project/'.url_title( $mkt_design->_uri->name ).'/entries/'.$mkt_design->id) ?>">
-                <img src="<?= get_link($this->config->item('container_bucket'), $mkt_design->bucket().'/'.$mkt_design->winners(1)->entry()->name()) ?>" alt="<?= $mkt_design->owner()->_html->user_name ?>'s new logo" width="350px" />
-              </a>
+  <? if ($mkt_count): ?>
+    <div id="other-logos" class="span-24 append-bottom">
+      <h2 class="append-bottom">
+        Example <?= $projectTypeName ?> Design Contests
+      </h2>
+      <div id="primary" class="span-8 last">
+        <div class="example-design">
+          <a href= <?= $example_contest_link ?> >
+            <div class="winner">
+              <img src= <?= $example_contest_winner ?> />
             </div>
-          <? endif ?>
-        <? endif ?>
-        <? $count++ ?>
-      <? endforeach ?>
+          </a>
+        </div>
+      </div>
+      <div id="secondary" class="span-16 last">
+        <div class="example-design span-16 last">
+          <a href= <?= $example_contest_link ?> >
+            <div class="runner-up">
+              <img class="first" src= <?= $example_contest_runner_0 ?> />
+            </div>
+          </a>
+          <a href= <?= $example_contest_link ?> >
+            <div class="runner-up">
+              <img src= <?= $example_contest_runner_1 ?> />
+            </div>
+          </a>
+          <a href= <?= $example_contest_link ?> >
+            <div class="runner-up">
+              <img src= <?= $example_contest_runner_2 ?> />
+            </div>
+          </a>
+        </div>
+        <a href="<?= site_url('graphic-design/examples/all') ?>" class="curve-arrow span-16 align-center">see more example design contests</a>
+      </div>
     </div>
   <? endif ?>
-
-  <? // LOGO CONTESTS ?>
-  <? if( $project->projectType()->name == 'Logo' ): ?>
-    <div class="prepend-top append-bottom"><h3>Featured Logo Design Contests</h3></div>
-    <table class="design-contests span-24">
-      <thead>
+  <div class="span-24 prepend-top frame border how-it-works">
+      <h2>How Design Contests Work</h2>
+      <ul class="center">
+        <a href="<?= site_url('how-it-works/contests-employers') ?>"><li><img alt="list" src="<?= site_url('application/images/homepage-icons_18.png')?>" >Tell your Design <br /> Community what you need</li></a>
+        <a href="<?= site_url('how-it-works/contests-employers') ?>"><li><img alt="world" src="<?= site_url('application/images/howitworks-contests-icons_06.png')?>" >Receive Designs <br /> From Around the World</li></a>
+        <a href="<?= site_url('how-it-works/contests-employers') ?>"><li><img alt="speech bubble" src="<?= site_url('application/images/closed-contests_11.png')?>" >Give Feedback To Guide <br /> Designers Towards Your Goal</li></a>
+        <a href="<?= site_url('how-it-works/contests-employers') ?>"><li class="last"><img alt="ribbon" src="<?= site_url('application/images/howitworks-contests-icons_03.png')?>" >Choose Your <br /> Favourite</li></a>
+      </ul>
+      <a href="<?= site_url('how-it-works/contests-employers') ?>" id="learn-more" class="align-right">Learn more</a>
+  </div>
+  <div class="span-24 prepend-top did-you-know">
+    <h2>Did you know?</h2>
+    <h3>Our clients use design contests for all of their graphic design needs, including:</h3>
+    <table class="span-24">
+      </tbody>
         <tr>
-          <th colspan="2" class="first">Logo Design Contest</th>
-          <th class="prize">Prize Amounts</th>
-          <th class="entries">Entries</th>
-        </tr>
-      </thead>
-      <? foreach( $this->project->featuredProjects( 'logo' ) as $featured_logo ): $featured_logo = $projectObject->load($featured_logo) ?>
-        <tr>
-          <td class="span-2 center">
-            <a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->name ).'/entries/'.$featured_logo->id) ?>" class="tooltip-left"><img src="<?= get_link($this->config->item('container_bucket'), $featured_logo->thumbsBucket('small').'/'.$featured_logo->winners(1)->entry()->name()) ?>" width="60" height="60" alt="<?= $featured_logo->owner()->_html->user_name ?>'s new logo" /></a>
-            <div class="tooltip"><a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->name ).'/entries/'.$featured_logo->id) ?>" class="tooltip-left"><img src="<?= get_link($this->config->item('container_bucket'), $featured_logo->thumbsBucket().'/'.$featured_logo->winners(1)->entry()->name()) ?>" width="300" height="300" alt="<?= $featured_logo->owner()->_html->user_name ?>'s new logo" /></a></div>
+          <td id="logo-design">
+            <a href="<?= site_url('logo-design') ?>"><b>Logo Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-logo.png') ?>" /></a>
           </td>
-          <td class="span-16 last">
-            <div class="title"><a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->name ).'/entries/'.$featured_logo->id) ?>"><?= $featured_logo->_html->name ?></a></div>
-            <div><a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->name ).'/entries/'.$featured_logo->id) ?>"><?= $featured_logo->_html->product_description ?></a></div>
+          <td id="web-design">
+            <a href="<?= site_url('website-design') ?>"><b>Website Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-web.png') ?>" /></a>
           </td>
-          <td class="span-3 prize">
-            <a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->name ).'/entries/'.$featured_logo->id) ?>"><?= $featured_logo->combinedPrizeAmounts() ?></a>
-          </td>
-          <td class="span-3 last entries">
-            <a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->name ).'/entries/'.$featured_logo->id) ?>"><?= $featured_logo->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></a>
+          <td id="stationery-design">
+            <a href="<?= site_url('stationery-design') ?>"><b>Stationery Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-stationery.png') ?>" /></a>
           </td>
         </tr>
-      <? endforeach ?>
+        <tr class="bottom">
+          <td id="book-cover-design">
+            <a href="<?= site_url('book-cover-design') ?>"><b>Book Cover Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-book.png') ?>" /></a>
+          </td>
+          <td id="print-design">
+            <a href="<?= site_url('print-design') ?>"><b>Print Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-print.png') ?>" /></a>
+          </td>
+          <td id="packaging-design">
+            <a href="<?= site_url('packaging-design') ?>"><b>Packaging Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-packaging.png') ?>" /></a>
+          </td>
+        </tr>
+      </tbody>
     </table>
+    <div id="other-designs">
+      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>Banner Ad Design</a>,
+      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>Twitter Page Design</a>,
+      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>Clothing Design</a>,
+      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>Button &amp; Icon Design</a>,
+      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>and more!</a>
+    </div>
+  </div>
+  <? $contests = $this->project->exampleProjects( $projectTypeId , 10, 0, $projectId) ?>
+  <? if(count($contests)<10): ?>
+  <? $typeIds=array('1','33','13','17','18','9','11','34','7','15','35') ?>
+  <? $key=array_search($projectTypeId, $typeIds); unset($typeIds[$key]) ?>
+  <? $contests = array_merge($contests, $this->project->exampleProjects( $typeIds, 10-count($contests))) ?>
+  <? $projectTypeName = '' ?>
+  <? endif ?>
+    <div id="featured" class="prepend-top append-bottom clear">
+      <h2>Featured <?= $projectTypeName ?> Design Contests</h2>
+    </div>
+    <div class="design-contests">
+      <table class="span-24">
+        <thead>
+          <tr>
+            <th colspan="2" class="first"><?= $projectTypeName ?> Design Contest</th>
+            <th class="prize">Prize Amounts</th>
+            <th class="entries">Entries</th>
+          </tr>
+        </thead>
+        <? foreach( $contests as $featured_contest ): $featured_contest = $projectObject->load($featured_contest) ?>
+          <tr>
+            <td class="span-2 center thumb">
+              <a href="<?= site_url('designtourney/project/'.url_title( $featured_contest->name ).'/'.$featured_contest->id) ?>"><img src="<?= $featured_contest->winners(1)->entry()->file()->thumb('small_thumb_bucket') ?>" width="60" height="60" alt="<?= $featured_contest->owner()->_html->user_name ?>'s new logo" /></a>
+            </td>
+            <td class="span-16 last">
+              <div class="title"><a href="<?= site_url('designtourney/project/'.url_title( $featured_contest->name ).'/'.$featured_contest->id) ?>"><?= $featured_contest->_html->name ?></a></div>
+              <div class="desc"><a href="<?= site_url('designtourney/project/'.url_title( $featured_contest->name ).'/'.$featured_contest->id) ?>">
+              <?= $featured_contest->_html->product_description ?></a></div>
+            </td>
+            <td class="span-3 prize">
+              <a href="<?= site_url('designtourney/project/'.url_title( $featured_contest->name ).'/'.$featured_contest->id) ?>"><?= $featured_contest->combinedPrizeAmounts() ?></a>
+            </td>
+            <td class="span-3 last entries">
+              <a href="<?= site_url('designtourney/project/'.url_title( $featured_contest->name ).'/'.$featured_contest->id) ?>"><?= $featured_contest->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></a>
+            </td>
+          </tr>
+        <? endforeach ?>
+      </table>
+    </div>
+    <? // LOGO CONTESTS ?>
+    <? if( $project->projectType()->name == 'Logo' ): ?>
     <div class="span-24 questions append-bottom prepend-top">
       <div class="append-bottom">
         <h3>Questions about how to get your own unique logo design?</h3>
@@ -108,51 +186,9 @@
         After you select the winner of your contest you can ask for finishing touches from the winning designer until you are 100% satisfied.
       </div>
     </div>
-
-  <? // WEBSITE CONTESTS ?>
-  <? elseif( $project->projectType()->name == 'Small Website' or $project->projectType()->name == 'Large Website' ): ?>
-    <div class="prepend-top append-bottom"><h3>Featured Website Design Contests</h3></div>
-    <table class="design-contests span-24">
-      <thead>
-        <tr>
-          <th colspan="2" class="first">Website Design Contest</th>
-          <th class="prize">Prize Amounts</th>
-          <th class="entries">Entries</th>
-        </tr>
-      </thead>
-      <? foreach( $this->project->featuredProjects( 'website' ) as $featured_website ): $featured_website = $projectObject->load($featured_website) ?>
-        <tr>
-          <td class="span-2 center">
-            <a href="<?= site_url('designtourney/project/'.url_title( $featured_website->name ).'/entries/'.$featured_website->id) ?>"><img src="<?= get_link($this->config->item('container_bucket'), $featured_website->thumbsBucket().'/'.$featured_website->winners(1)->entry()->name()) ?>" width="60" height="60" alt="<?= $featured_website->owner()->_html->user_name ?>'s new website" /></a>
-          </td>
-          <td class="span-16 last">
-            <div class="title"><a href="<?= site_url('designtourney/project/'.url_title( $featured_website->name ).'/entries/'.$featured_website->id) ?>"><?= $featured_website->_html->name ?></a></div>
-            <div><a href="<?= site_url('designtourney/project/'.url_title( $featured_website->name ).'/entries/'.$featured_website->id) ?>"><?= $featured_website->_html->product_description ?></a></div>
-          </td>
-          <td class="span-3 prize">
-            <a href="<?= site_url('designtourney/project/'.url_title( $featured_website->name ).'/entries/'.$featured_website->id) ?>"><?= $featured_website->combinedPrizeAmounts() ?></a>
-          </td>
-          <td class="span-3 last entries">
-            <a href="<?= site_url('designtourney/project/'.url_title( $featured_website->name ).'/entries/'.$featured_website->id) ?>"><?= $featured_website->numberOfEntries() ?></a>
-          </td>
-        </tr>
-      <? endforeach ?>
-    </table>
   <? endif ?>
 
-  <div class="align-center">
-    <a class="action large" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $button_label ?> Now!</a>
-  </div>
-  <div class="span-23 prepend-top button-container silver more append-bottom">
-    <em>Did you know?</em>  You can also use design contests for your:
-    <ul class="links">
-      <? if( $project->projectType()->name != 'Logo' ): ?><li><a href="/logo-design">Logos</a></li><? endif ?>
-      <? if( $project->projectType()->name != 'Stationery' ): ?><li><a href="/stationery-design">Stationery</a></li><? endif ?>
-      <? if( $project->projectType()->name != 'Print' ): ?><li><a href="/print-design">Print</a></li><? endif ?>
-      <? if( $project->projectType()->name != 'Book Cover' ): ?><li><a href="/book-cover-design">Book Covers</a></li><? endif ?>
-      <? if( $project->projectType()->name != 'Icons and Buttons' ): ?><li><a href="/icons-buttons-design">Icons &amp; Buttons</a></li><? endif ?>
-      <? if( $project->projectType()->name != 'Small Website' and $project->projectType()->_html->name != 'Large Website' ): ?><li><a href="/website-design">Websites</a></li><? endif ?>
-      <? if( $project->projectType()->name != 'Package Graphics' ): ?><li><a href="/packaging-design">Package Graphics</a></li><? endif ?>
-    </ul>
+  <div class="align-center clear">
+    <a class="action append-bottom medium" href="<?= site_url('designtourney/projects/new') . '?pti=' . $projectTypeId . '&amp;step=2' ?>">Start a <?= $button_label ?> Design Contest!</a>
   </div>
 <? endif ?>

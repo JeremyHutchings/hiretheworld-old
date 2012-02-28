@@ -88,27 +88,11 @@
 {
   padding: 5px;
 }
-.video-interact .rank, .comment-form .comment
+.video-interact .rank, .comment-form .comment-title
 {
   font-size: 20px;
-}
-#entries .submitter
-{
-  width: 70px;
-}
-#entries textarea
-{
-  height: 130px;
-  width: 350px;
-  font-size: 13px;
-}
-#entries .comments-div .comment-body
-{
-  font-size: 13px;
-}
-#entries .comments-div .smalldate
-{
-  font-size: 11.5px;
+  float: left;
+  clear: both;
 }
 #entries .vote-span
 {
@@ -195,7 +179,7 @@
 }
 #entries .share-bubble input[name="share-url"]
 {
-  width: 260px;
+  width: 237px;
   height: 25px;
   font-size: 20px;
 }

@@ -80,9 +80,12 @@ var registrationValidator = {
 
 $(function(){
   $('select[name="countryCode"]').change(changeCountry);
+  $('select[name="countryCode"]').change(function(ev) {
+    fillCountryCode($(this).val());
+  });
 
   $('input[name="country_code"], input[name="area_code"], input[name="phone_number"]').change(function(ev) {
-    var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
+    var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="phone_number"]').val();
     $('input[name="phone"]').val( number );
   });
 });

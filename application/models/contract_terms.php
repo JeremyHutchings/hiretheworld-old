@@ -48,7 +48,7 @@ class contract_terms extends BaseModel
   /** @var array */
   static $_FEES = array(
     array('start_date'=>'2010-06-01', 'end_date'=>'2011-11-02', 'rate'=>0.15),
-    array('start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.10),
+    array('start_date'=>'2011-11-02', 'end_date'=>null, 'rate'=>0.10),
   );
 
   /** @var array */
@@ -85,7 +85,7 @@ class contract_terms extends BaseModel
     {
       foreach( self::$_TAXES as $tax )
       {
-        if( strtotime($tax['start_date']) <= strtotime($this->date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($this->date) ) and $tax['state'] == $this->client()->address($this->date)->state )
+        if( strtotime($tax['start_date']) < strtotime($this->date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($this->date) ) and $tax['state'] == $this->client()->address($this->date)->state )
         {
           return $tax['rate'];
         }
@@ -111,7 +111,7 @@ class contract_terms extends BaseModel
     {
       $start_date = strtotime( $fee['start_date'] );
       $end_date = strtotime( $fee['end_date'] );
-      if( $start_date <= $date and ( is_null($fee['end_date']) or $end_date >= $date ) )
+      if( $start_date < $date and ( is_null($fee['end_date']) or $end_date >= $date ) )
       {
         return $fee['rate'];
       }
@@ -306,7 +306,7 @@ class contract_terms extends BaseModel
     }
     if( !$this->_ov->is_natural_not_required( $this->upfront_payment) )
     {
-      $this->session->set_validationmsg('Invalid upfront payment');
+      $this->session->set_validationmsg('Invalid escrow payment');
       $valid = false;
     }
     if( !$this->_ov->is_natural_no_zero_not_required( $this->delivery) )

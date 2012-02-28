@@ -7,58 +7,113 @@
  * @package Freelance
  * @subpackage Contract
  */
-class Assignments extends CI_Controller {
-
+class Assignments extends CI_Controller
+{
   function __construct()
   {
     parent::__construct();
     $this->config->setSite('freelance');
     $this->load->helper( array('form', 's3_auth') );
     $this->load->library('form_validation');
+    $this->load->library('operation');
     $this->load->model('job', 'job', true);
     $this->load->model('assignment', 'assignment', true);
+    $this->load->model('invoice', 'invoice', true);
+    $this->load->model_only('Ledger');
+  }
+
+  /**
+   * generates a list of current user's contracts
+   *
+   * @param {string} $tab : optional filter by the application status
+   */
+  public function mine($tab = '')
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      if( empty($tab) )
+      {
+        if( $this->auth_user->numberOfAssignments('in-progress') > 0 or $this->auth_user->numberOfAssignments('completed') == 0)
+          $tab = 'in-progress';
+        else
+          $tab = 'completed';
+      }
+
+      $data['assignmentObject'] = $this->assignment;
+      $data['assignments'] = $this->auth_user->assignments($tab);
+
+      $data['page'] = 'assignments';
+      $data['view'] = 'assignments/list';
+      $data['filter_tab'] = $tab;
+
+      $data['page_title'] = 'My Work';
+      $data['page_description'] = '';
+      $data['assets'] = get_assets('freelance/list');
+      $data['assets']['category'] = 'browse';
+      $data['sidebar'] = '';
+      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
+      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
+      $data['new_project'] = $this->auth_user->new_projects;
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in to continue.');
+      redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
+  /**
+   * default controller function
+   */
+  public function index()
+  {
+    $this->mine();
   }
 
   public function view($id)
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
     {
-      $this->load->model('payment', 'payment', true);
-      $this->load->model('candidate', 'candidate', true);
-      $this->load->model('rating', 'rating', true);
-      $this->load->model('reason', 'reason', true);
-      $this->load->model('comment', 'comment', true);
-
       $this->assignment->read($id);
-      $this->job->read($this->assignment->job_id);
-      $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
+      $application = $this->assignment->application();
 
-      if( $this->candidate->is('pending') )
+      if( $application->is('pending') )
       {
-        redirect('freelance/jobs/view/'.$this->job->id);
+        redirect('freelance/jobs/view/' . $this->job->id);
+        return;
       }
-      else 
+
+      $this->payments_data($data, $this->assignment);
+
+      $data['amounts'] = $this->operation->rawFRAmountParts($this->assignment, $application->terms()->bid);
+      $data['show_tax'] = ($data['amounts']->tax > 0) && ($this->assignment->client()->id == $this->auth_user->id);
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $application;
+
+      if( $this->assignment->isEnded() )
       {
+        $this->load->model('reason');
         $data['reasons'] = prepare_for_dropdown( $this->reason->assignmentTermination(), 'name', 'id' );
         $data['provider_ratings'] = $this->assignment->feedbackRatings('provider');
         $data['client_ratings'] = $this->assignment->feedbackRatings('client');
         $data['provider_comments'] = $this->assignment->feedbackCommentsProvider();
         $data['client_comments'] = $this->assignment->feedbackCommentsClient();
-        $data['assignment'] = $this->assignment;
-        $data['job'] = $this->job;
-        $data['candidate'] = $this->candidate;
-        $data['application'] = $this->assignment->application();
-        $data['comments'] = $this->comment->application( $this->candidate );
-        $data['commentObject'] = $this->comment;
-        $data['paymentObject'] = $this->payment;
-
-        $data['view'] = 'assignments/view';
-        $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
-        $data['page_description'] = '';
-        $data['assets'] = get_assets('freelance/assignments/view');
-
-        $this->load->view('includes/main', $data);
       }
+
+      $data['assets'] = get_assets('freelance/assignments/view');
+      $data['section'] = 'terms';
+      $data['page'] = 'terms';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Contract Terms';
+      $data['page_title'] = 'Contract &raquo; ' . $this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
     }
     else
     {
@@ -67,33 +122,476 @@ class Assignments extends CI_Controller {
     }
   }
 
+  /**
+   * populate $data array with payment fields
+   * - $data passed in by reference
+   *
+   * @param array (by reference)
+   * @param object
+   * @return void
+   */
+  protected function payments_data(&$data, $assignment)
+  {
+    $employer_id = $assignment->client()->id;
+    $freelancer_id = $assignment->application()->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    $application = $this->assignment->application();
+    $terms = $application->terms();
+
+    $proposed_employer = Ledger::summary($employer_id, $project_id, false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+    $proposed_freelancer = Ledger::summary($freelancer_id, $project_id, false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+
+    $pending = Ledger::summary(false, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+    $pending_escrow = Ledger::summary($employer_id, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+
+    $summary = Ledger::summary($employer_id, $project_id);
+    $employer_paid = Ledger::summary($employer_id, $project_id, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
+    $freelancer_paid = Ledger::summary($freelancer_id, $project_id);
+
+    $escrow_payment_overlap = ($summary->balance < $proposed_freelancer->credit) ? $summary->balance : $proposed_freelancer->credit;
+    $escrow_payment_nooverlap = $summary->balance - $escrow_payment_overlap;
+    $payment_escrow_nooverlap = $proposed_freelancer->credit - $escrow_payment_overlap;
+    $total_escrow_nooverlap = $proposed_employer->credit + $payment_escrow_nooverlap;
+
+    $escrow_payment_overlap = $this->operation->totalFRAmountParts($assignment, $escrow_payment_overlap);
+    $escrow_payment_nooverlap = $this->operation->totalFRAmountParts($assignment, $escrow_payment_nooverlap);
+    $payment_escrow_nooverlap = $this->operation->totalFRAmountParts($assignment, $payment_escrow_nooverlap);
+    $total_escrow_nooverlap = $this->operation->totalFRAmountParts($assignment, $total_escrow_nooverlap);
+
+    $proposed = $this->operation->totalFRAmountParts($assignment, $proposed_employer->credit + $proposed_freelancer->credit);
+    $proposed_employer = $this->operation->totalFRAmountParts($assignment, $proposed_employer->credit);
+    $proposed_freelancer = $this->operation->totalFRAmountParts($assignment, $proposed_freelancer->credit);
+
+    $pending = $this->operation->totalFRAmountParts($assignment, $pending->credit);
+    $pending_escrow = $this->operation->totalFRAmountParts($assignment, $pending_escrow->credit);
+    $summary = $this->operation->totalFRAmountParts($assignment, $summary->balance);
+
+    $to_date = $this->operation->totalFRAmountParts($assignment, $employer_paid->debit);
+    $to_date->escrow = $freelancer_paid->credit; // use the exact amount available
+
+    $total = $this->operation->totalFRAmountParts($assignment, $pending->total + $proposed->total + $summary->total + $to_date->total);
+
+    $fixed_term = $terms->job()->isFixed();
+    if ($fixed_term)
+    {
+      $fixed_bid = $this->operation->rawFRAmountParts($assignment, $terms->bid);
+      $diff_todate = $this->operation->totalFRAmountParts($assignment, $fixed_bid->total - $to_date->total);
+      $diff_total = $this->operation->totalFRAmountParts($assignment, $fixed_bid->total - $total->total);
+    }
+    else
+    {
+      $fixed_bid = null;
+      $diff_todate = null;
+      $diff_total = null;
+    }
+
+    // employer and freelancer transaction ids may intersect
+    $employer_transaction_ids = Ledger::listTransactionIds($employer_id, $project_id, false, false);
+    $freelancer_transaction_ids = Ledger::listTransactionIds($freelancer_id, $project_id, false, false);
+
+    $employer_transaction_ids = (is_array($employer_transaction_ids)) ? $employer_transaction_ids : array();
+    $freelancer_transaction_ids = (is_array($freelancer_transaction_ids)) ? $freelancer_transaction_ids : array();
+    $transaction_ids = $employer_transaction_ids + $freelancer_transaction_ids;
+
+    $ledger = new stdClass;
+    $ledger->employer_paid = $employer_paid;
+    $ledger->freelancer_paid = $freelancer_paid;
+    $ledger->escrow_payment_overlap = $escrow_payment_overlap;
+    $ledger->escrow_payment_nooverlap = $escrow_payment_nooverlap;
+    $ledger->payment_escrow_nooverlap = $payment_escrow_nooverlap;
+    $ledger->total_escrow_nooverlap = $total_escrow_nooverlap;
+    $ledger->proposed = $proposed;
+    $ledger->proposed_employer = $proposed_employer;
+    $ledger->proposed_freelancer = $proposed_freelancer;
+    $ledger->pending = $pending;
+    $ledger->pending_escrow = $pending_escrow;
+    $ledger->summary = $summary;
+    $ledger->to_date = $to_date;
+    $ledger->diff_todate = $diff_todate;
+    $ledger->diff_total = $diff_total;
+    $ledger->total = $total;
+
+    switch ($this->auth_user->id)
+    {
+      case $employer_id :
+        $data['account_balance'] = Ledger::balance($employer_id, null);
+        $data['role'] = 'employer';
+        break;
+      case $freelancer_id :
+        $data['account_balance'] = Ledger::balance($freelancer_id, null);
+        $data['role'] = 'freelancer';
+        break;
+    }
+
+    $data['employer_id'] = $employer_id;
+    $data['freelancer_id'] = $freelancer_id;
+    $data['project_id'] = $project_id;
+
+    $data['ledger'] = $ledger;
+    $data['fixed_bid'] = $fixed_bid;
+    $data['terms'] = $terms;
+
+    $data['invoice'] = $this->invoice;
+    $data['invoices'] = Invoice::projectInvoices($project_id);
+    $data['final_invoice'] = Invoice::finalInvoice($project_id);
+    $data['final_payment'] = (is_null($data['final_invoice'])) ? 0 : $data['final_invoice']->rawTotal();
+  }
+
+  public function payments($id)
+  {
+    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    {
+      $this->assignment->read($id);
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        redirect('freelance/jobs/view/' . $this->job->id);
+        return;
+      }
+
+      $this->load->model('payment', 'payment', true);
+
+      $this->payments_data($data, $this->assignment);
+      $data['show_escrow_buttons'] = true;
+
+      $data['assignment'] = $this->assignment;
+      $data['paymentObject'] = $this->payment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $application;
+
+      $data['assets'] = get_assets('freelance/assignments/payments');
+      $data['section'] = 'payments';
+      $data['page'] = 'payments';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Payment Summary';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      redirect('users/login');
+    }
+  }
+
+  public function discussion($id)
+  {
+    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    {
+      $this->assignment->read($id);
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        redirect('freelance/jobs/view/'.$this->job->id);
+        return;
+      }
+
+      $this->load->model('comment', 'comment', true);
+      $this->load->model('file', 'file', true);
+
+      $this->payments_data($data, $this->assignment);
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $application;
+      $data['comments'] = $this->comment->application( $application );
+      $data['commentObject'] = $this->comment;
+      $data['fileObj'] = $this->file;
+
+      $data['assets'] = get_assets('freelance/assignments/discussion');
+      $data['section'] = 'discussion';
+      $data['page'] = 'discussion';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Messages';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      redirect('users/login');
+    }
+
+  }
+
+  public function files($id)
+  {
+    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    {
+      $this->assignment->read($id);
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        redirect('freelance/jobs/view/' . $this->job->id);
+        return;
+      }
+
+      $this->load->model('comment', 'comment', true);
+      $this->load->model('file', 'file', true);
+
+      $this->payments_data($data, $this->assignment);
+
+      $data['assignment'] = $this->assignment;
+      $data['application'] = $application;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['comments'] = $this->comment->application( $application );
+      $data['commentObject'] = $this->comment;
+      $data['fileObj'] = $this->file;
+
+      $data['assets'] = get_assets('freelance/assignments/files');
+      $data['section'] = 'files';
+      $data['page'] = 'files';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Files';
+      $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      redirect('users/login');
+    }
+  }
+
+  public function makePayment($id)
+  {
+    $this->assignment->read($id);
+
+    if ($this->auth_user->owns($this->assignment->job()))
+    {
+      if (!$this->assignment->isActive())
+      {
+        $this->session->set_usermsg(4, 'This assignment has already ended.');
+
+        redirect('freelance/assignments/view/' . $this->assignment->id);
+        return;
+      }
+
+      // attempt to accept any outstanding escrow requests first
+      $transaction_id = $this->getEarliestPaymentRequestTransactionId($this->assignment);
+      if ($transaction_id)
+      {
+        $this->approveEscrowRequest($id, $transaction_id);
+        return;
+      }
+
+      // employer is making payment
+      $this->load->model('payment', 'payment', true);
+
+      $this->payments_data($data, $this->assignment);
+
+      $data['assignment'] = $this->assignment;
+      $data['paymentObject'] = $this->payment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['subtypes'] = prepare_for_dropdown(payment::$_SUBTYPES, 'caption', 'id');
+
+      $data['assets'] = get_assets('freelance/assignments/payment-form');
+      $data['section'] = 'payments';
+      $data['page'] = 'payment-form';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Release Escrow';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s owner before making a payment.');
+      redirect('users/login');
+    }
+  }
+
+  public function fundEscrow($id)
+  {
+    $this->assignment->read($id);
+
+    if ($this->auth_user->owns($this->assignment->job()))
+    {
+      if (!$this->assignment->isActive())
+      {
+        $this->session->set_usermsg(4, 'This assignment has already ended.');
+
+        redirect('freelance/assignments/view/' . $this->assignment->id);
+        return;
+      }
+
+      // attempt to accept any outstanding escrow requests first
+      $transaction_id = $this->getEarliestFundEscrowTransactionId($this->assignment);
+      if ($transaction_id)
+      {
+        $this->approveEscrowRequest($id, $transaction_id);
+        return;
+      }
+
+      // employer is funding escrow
+      $this->payments_data($data, $this->assignment);
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['assets'] = get_assets('freelance/assignments/fund-escrow');
+      $data['section'] = 'payments';
+      $data['page'] = 'fund-escrow';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Fund Escrow Account';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s owner before funding escrow account.');
+      redirect('users/login');
+    }
+  }
+
+  public function requestPayment($id)
+  {
+    $this->assignment->read($id);
+
+    if ($this->auth_user->id == $this->assignment->provider_id)
+    {
+      if (!$this->assignment->isActive())
+      {
+        $this->session->set_usermsg(4, 'This assignment has already ended.');
+
+        redirect('freelance/assignments/view/' . $this->assignment->id);
+        return;
+      }
+
+      $this->payments_data($data, $this->assignment);
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['assets'] = get_assets('freelance/assignments/request');
+      $data['section'] = 'payments';
+      $data['page'] = 'request-payment';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Request Release';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as a contractor before making a fund request.');
+      redirect('users/login');
+    }
+  }
+
+  public function requestEscrow($id)
+  {
+    $this->assignment->read($id);
+
+    if ($this->auth_user->id == $this->assignment->provider_id)
+    {
+      if (!$this->assignment->isActive())
+      {
+        $this->session->set_usermsg(4, 'This assignment has already ended.');
+
+        redirect('freelance/assignments/view/' . $this->assignment->id);
+        return;
+      }
+
+      $this->payments_data($data, $this->assignment);
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['assets'] = get_assets('freelance/assignments/request');
+      $data['section'] = 'payments';
+      $data['page'] = 'request-escrow';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Request Escrow Deposit';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as a contractor before making a fund request.');
+      redirect('users/login');
+    }
+  }
+
   public function ending($id)
   {
     if ( $this->auth_user->loggedIn() ) // check for logged in
     {
-      $this->load->model('assignment', 'assignment', true);
       $this->assignment->read($id);
 
-      if( $this->auth_user->owns($this->assignment->job()) )
+      if ($this->auth_user->owns($this->assignment->job()))
       {
         $this->load->model('reason', 'reason', true);
         $this->load->model('rating', 'rating', true);
-        $this->load->model('htw_user', 'provider', true);
+        $application = $this->assignment->application();
+
+        $this->payments_data($data, $this->assignment);
+
+        $paid = $data['ledger']->to_date->raw;
+        $paid = ($paid < 0) ? 0 : $paid; // clamp to 0
+
+        $pending = $data['ledger']->pending->raw - $data['ledger']->pending_escrow->raw;
+        $pending = ($pending < 0) ? 0 : $pending; // clamp to 0
+
+        $inescrow = $data['ledger']->summary->raw + $data['ledger']->pending_escrow->raw;
+        $inescrow = ($inescrow < 0) ? 0 : $inescrow; // clamp to 0
+
+        $unapproved = $data['ledger']->payment_escrow_nooverlap->raw;
+        $unapproved = ($unapproved < 0) ? 0 : $unapproved; // clamp to 0
+
+        $unpaid = (is_null($data['fixed_bid'])) ? 0 : $data['fixed_bid']->raw;
+        $unpaid -= ($paid + $pending + $inescrow + $unapproved);
+
+        $warn = (($unpaid < 0) && ($unapproved > 0) && $this->assignment->job()->isFixed()) ? -1 * $unpaid : 0;
+        $unpaid = ($unpaid < 0) ? 0 : $unpaid; // clamp to 0
+
+        $data['assignment'] = $this->assignment;
+        $data['application'] = $application;
+        $data['amount_inescrow'] = round($inescrow, 2);
+        $data['amount_unapproved'] = round($unapproved, 2);
+        $data['amount_unpaid'] = round($unpaid, 2);
+        $data['amount_warn'] = round($warn, 2);
+
+        $data['tax_amount'] = round(($data['amount_unpaid'] + $data['amount_unapproved'] + $data['amount_inescrow']) * $this->assignment->feeRateNow() * $this->assignment->taxRateNow(), 2);
+        $data['total'] = round(($data['amount_unpaid'] + $data['amount_unapproved'] + $data['amount_inescrow']) + $data['tax_amount'], 2);
+        $data['initial_unpaid'] = round(($data['amount_unpaid'] + $data['amount_unapproved'] + $data['amount_inescrow']) - $data['amount_warn'], 2);
+
+        $data['reasons'] = $this->reason->assignmentTermination();
+        $data['provider_ratings'] = $this->rating->provider();
+        $data['site_ratings'] = $this->rating->site();
 
         $data['assets']     = get_assets('freelance/assignments/ending');
         $data['view']       = 'assignments/end-contract';
         $data['page_title'] = 'Ending Contract with '.$this->assignment->provider()->displayName(false);
         $data['page_description'] = '';
-
-        $data['assignment'] = $this->assignment;
-        $data['application'] = $this->assignment->application();
-        $data['paid'] = round($data['application']->terms()->bid - $this->assignment->paidToDate(), 2);
-        $data['tax_amount'] = round($data['paid']*$this->assignment->taxRate(), 2);
-        $data['total'] = round($data['paid']*(1+$this->assignment->taxRate()), 2);
-
-        $data['reasons'] = $this->reason->assignmentTermination();
-        $data['provider_ratings'] = $this->rating->provider();
-        $data['site_ratings'] = $this->rating->site();
 
         $this->load->view('includes/main', $data);
       }
@@ -111,33 +609,1148 @@ class Assignments extends CI_Controller {
 
   }
 
+  /**
+   * dispute a payment request
+   *
+   * A dispute is raised against a transaction id in the proposed state.
+   *
+   * $id is the id of the project
+   * $transaction_id is the transaction id under dispute
+   *
+   * @param integer
+   * @param integer
+   */
+  public function dispute_payment_request($id, $transaction_id)
+  {
+    $this->assignment->read($id);
+    $transaction_pairs = Ledger::listTransactionPairs($transaction_id);
+
+    if ($this->auth_user->owns($this->assignment->job()) && is_array($transaction_pairs))
+    {
+      $transaction_pair = $transaction_pairs[$transaction_id];
+      if (
+        $this->auth_user->owns($this->assignment->job()) &&
+        ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+      )
+      {
+        $this->session->set_usermsg(4, 'This transaction has already been handled.');
+
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
+
+      $this->payments_data($data, $this->assignment);
+
+      $data['transaction_id'] = (int)$transaction_id;
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['assets'] = get_assets('freelance/assignments/dispute');
+      $data['section'] = 'payments';
+      $data['page'] = 'dispute_payment_request';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Dispute';
+      $data['page_title'] = 'Raise dispute with ' . $this->assignment->provider()->displayName(false);
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before raising a dispute.');
+      redirect('users/login');
+    }
+
+  }
+
+  /**
+   * dispute a payment request decline
+   *
+   * A dispute is raised against a transaction id in the proposed state.
+   *
+   * $id is the id of the project
+   * $invoice_id is the invoice id under dispute
+   *
+   * @param integer
+   * @param integer
+   */
+  public function dispute_payment_decline($id, $invoice_id)
+  {
+    $this->assignment->read($id);
+    $this->invoice->read($invoice_id);
+
+    if (($this->auth_user->id == $this->assignment->provider_id) && $this->invoice->exists())
+    {
+      if ($this->invoice->isAction('flag_disputed'))
+      {
+        $this->session->set_usermsg(4, 'This transaction has already been handled.');
+
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
+
+      $this->payments_data($data, $this->assignment);
+
+      $data['invoice_id'] = $this->invoice->id;
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['assets'] = get_assets('freelance/assignments/dispute');
+      $data['section'] = 'payments';
+      $data['page'] = 'dispute_payment_decline';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Dispute';
+      $data['page_title'] = 'Raise dispute with ' . $this->assignment->client()->displayName(false);
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before raising a dispute.');
+      redirect('users/login');
+    }
+
+  }
+
+  /**
+   * dispute the amount in escrow
+   *
+   * Employers may dispute the amount in escrow so that they can
+   * withdraw the amount from the project account (back into their
+   * default account).
+   *
+   * $id is the id of the project
+   *
+   * @param integer
+   */
+  public function dispute_escrow($id)
+  {
+    $this->assignment->read($id);
+
+    if ($this->auth_user->owns($this->assignment->job()))
+    {
+      $this->payments_data($data, $this->assignment);
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['assets'] = get_assets('freelance/assignments/dispute');
+      $data['section'] = 'payments';
+      $data['page'] = 'dispute_escrow';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Withdraw Escrow';
+      $data['page_title'] = 'Withdraw Escrow';
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before raising a dispute.');
+      redirect('users/login');
+    }
+
+  }
+
+  /**
+   * return the transaction id of the earliest proposed fund escrow
+   * transaction
+   *
+   * Return false if there are no proposed escrow funding transactions.
+   *
+   * @param   object
+   * @return  integer|false
+   */
+  protected function getEarliestFundEscrowTransactionId($assignment)
+  {
+    $employer_id = $assignment->client()->id;
+    $freelancer_id = $assignment->application()->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    $transaction_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['proposed'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+
+    if ($transaction_ids === false)
+    {
+      return false;
+    }
+
+    ksort($transaction_ids);
+    return current($transaction_ids);
+  }
+
+  /**
+   * return the transaction id of the earliest proposed payment request
+   * transaction
+   *
+   * Return false if there are no proposed payment request transactions.
+   *
+   * @param   object
+   * @return  integer|false
+   */
+  protected function getEarliestPaymentRequestTransactionId($assignment)
+  {
+    $employer_id = $assignment->client()->id;
+    $freelancer_id = $assignment->application()->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    $transaction_ids = Ledger::x_listTransactionIds($employer_id, $project_id, $freelancer_id, $project_id, false, false, Ledger::$_STATUS['proposed'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+
+    if ($transaction_ids === false)
+    {
+      return false;
+    }
+
+    ksort($transaction_ids);
+    return current($transaction_ids);
+  }
+
+  /**
+   * payments come from the escrow account first, and then from a
+   * addFREscrowFunds operation if there are not enough funds
+   */
+  public function processPayment()
+  {
+    $this->assignment->read($this->input->post('source_id'));
+
+    if ($this->auth_user->owns( $this->assignment->job()))
+    {
+      // sanitize payment amount
+      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]|clamp_range[1,50000]');
+
+      if( $this->form_validation->run() )
+      {
+/// *************************** ESCROW GOES HERE ***********************
+
+        // Allow the client to pay only if he has a verified payment method or has enough money on his account
+        if ($this->assignment->client()->hasVerifiedPaymentMethod())
+        {
+          // get post values
+          $amount = $this->input->post('amount');
+          $note = $this->input->post('note');
+          $note = strip_tags($note);
+
+          $this->invoice->clear();
+          $this->invoice->setRawAmount($this->assignment, $amount);
+          $this->invoice->secondary_user_id = $this->assignment->provider_id;
+          $this->invoice->action = Invoice::$_ACTION['fr_e_payment'];
+          $this->invoice->note = $note;
+          $this->invoice->status = Ledger::$_STATUS['pending'];
+          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+          $this->invoice->save();
+
+          $amounts = $this->operation->rawFRAmountParts($this->assignment, $amount);
+          $this->operation->handleFRPayment($escrow_ok, $this->assignment, $this->invoice, $amounts->raw, $note);
+          if (($escrow_ok === false) && Ledger::ge($amounts->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
+          {
+            // payment failed
+            $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
+            $this->invoice->action |= Invoice::$_ACTION['flag_fail'] | Invoice::$_ACTION['rel_system'];
+            $this->invoice->save();
+
+            $this->session->set_usermsg(4, 'Payment failed');
+          }
+          else
+          {
+            if ($escrow_ok)
+            {
+              // payment completed
+              $this->invoice->setStatus(Ledger::$_STATUS['completed']);
+              $this->invoice->save();
+            }
+
+            $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->raw));
+
+            $this->load->model('notification', 'notification', true);
+            $this->notification->fundPayment($this->assignment, $amounts->raw);
+          }
+
+        }
+        else
+        {
+          $a = '<a href="' . site_url('/financials/payments/') . '">';
+          $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
+          redirect("freelance/applications/view/$job_id/$provider_id");
+        }
+
+      }
+      else
+      {
+        // shouldn't get to here
+        $this->session->set_usermsg(4, 'You have supplied an invalid amount.');
+      }
+
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'You may not make a payment for this job.');
+    }
+
+    redirect('freelance/assignments/payments/' . $this->assignment->id);
+  }
+
+  /**
+   * Taxes are calculated when escrow is funded, but is NOT paid out
+   * until a funds transfer occurs.
+   */
+  public function processEscrow()
+  {
+    $this->assignment->read($this->input->post('source_id'));
+
+    if ($this->auth_user->owns( $this->assignment->job()))
+    {
+      // sanitize payment amount
+      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]|clamp_range[1,50000]');
+
+      if ($this->form_validation->run())
+      {
+/// *************************** ESCROW GOES HERE ***********************
+
+        // Allow the client to pay only if he has a verified payment method or has enough money on his account
+        if ($this->assignment->client()->hasVerifiedPaymentMethod())
+        {
+          // get post values
+          $amount = $this->input->post('amount');
+          $note = $this->input->post('note');
+          $note = strip_tags($note);
+
+          $this->invoice->clear();
+          $this->invoice->setRawAmount($this->assignment, $amount);
+          $this->invoice->action = Invoice::$_ACTION['fr_e_escrow'];
+          $this->invoice->note = $note;
+          $this->invoice->status = Ledger::$_STATUS['pending'];
+          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+          $this->invoice->save();
+
+          $amounts = $this->operation->rawFRAmountParts($this->assignment, $amount);
+          $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $amounts->raw, $note, $this->invoice->id, null, false);
+          if (($escrow_ok === false) && Ledger::ge($amounts->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
+          {
+            // escrow funding failed
+            $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
+            $this->invoice->action |= Invoice::$_ACTION['flag_fail'] | Invoice::$_ACTION['rel_system'];
+            $this->invoice->save();
+
+            $this->session->set_usermsg(4, 'Escrow funding failed');
+          }
+          else
+          {
+            if ($escrow_ok)
+            {
+              // escrow funding completed
+              $this->invoice->setStatus(Ledger::$_STATUS['completed']);
+              $this->invoice->save();
+            }
+
+            $this->session->set_usermsg(2, 'You have successfully funded escrow with ' . money($amounts->raw));
+
+            $this->load->model('notification', 'notification', true);
+            $this->notification->fundEscrow($this->assignment, $amounts->raw);
+          }
+
+        }
+        else
+        {
+          $a = '<a href="' . site_url('/financials/payments/') . '">';
+          $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
+          redirect("freelance/applications/view/$job_id/$provider_id");
+        }
+
+      }
+      else
+      {
+        // shouldn't get to here
+        $this->session->set_usermsg(4, 'You have supplied an invalid amount.');
+      }
+
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'You may not fund escrow account for this job.');
+    }
+
+    redirect('freelance/assignments/payments/' . $this->assignment->id);
+  }
+
+  public function processPaymentRequest()
+  {
+    $this->assignment->read($this->input->post('source_id'));
+
+    if ($this->auth_user->id == $this->assignment->provider_id)
+    {
+      // sanitize payment amount
+      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]|clamp_range[1,50000]');
+
+      if ($this->form_validation->run())
+      {
+/// *************************** PAYMENT REQUEST GOES HERE ***********************
+
+        $amount = $this->input->post('amount');
+        $note = $this->input->post('note');
+        $note = strip_tags($note);
+
+        $this->invoice->clear();
+        $this->invoice->setRawAmount($this->assignment, $amount);
+        $this->invoice->secondary_user_id = $this->assignment->provider_id;
+        $this->invoice->action = Invoice::$_ACTION['fr_f_payment'];
+        $this->invoice->note = $note;
+        $this->invoice->status = Ledger::$_STATUS['proposed'];
+        $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+        $this->invoice->save();
+
+        $employer_id = $this->assignment->client()->id;
+        $project_id = $this->assignment->project_get_project_id();
+        $freelancer_id = $this->assignment->application()->provider_id;
+
+        $amounts = $this->operation->rawFRAmountParts($this->assignment, $amount);
+        Ledger::proposeTransfer($amounts->total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $this->invoice->id);
+
+        $this->session->set_usermsg(2, 'You have successfully requested a payment of ' . money($amounts->raw));
+
+        $this->load->model('notification', 'notification', true);
+        $this->notification->requestPayment($this->assignment, $amounts->raw);
+      }
+      else
+      {
+        // shouldn't get to here
+        $this->session->set_usermsg(4, 'You have supplied an invalid amount.');
+      }
+
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'You may not request payments for this job.');
+    }
+
+    redirect('freelance/assignments/payments/' . $this->assignment->id);
+  }
+
+  public function processEscrowRequest()
+  {
+    $this->assignment->read($this->input->post('source_id'));
+
+    if ($this->auth_user->id == $this->assignment->provider_id)
+    {
+      // sanitize payment amount
+      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]|clamp_range[1,50000]');
+
+      if ($this->form_validation->run())
+      {
+/// *************************** ESCROW REQUEST GOES HERE ***********************
+
+        $amount = $this->input->post('amount');
+        $note = $this->input->post('note');
+        $note = strip_tags($note);
+
+        $this->invoice->clear();
+        $this->invoice->setRawAmount($this->assignment, $amount);
+        $this->invoice->action = Invoice::$_ACTION['fr_f_escrow'];
+        $this->invoice->note = $note;
+        $this->invoice->status = Ledger::$_STATUS['proposed'];
+        $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+        $this->invoice->save();
+
+        $employer_id = $this->assignment->client()->id;
+        $project_id = $this->assignment->project_get_project_id();
+        $freelancer_id = $this->assignment->application()->provider_id;
+
+        $amounts = $this->operation->rawFRAmountParts($this->assignment, $amount);
+        Ledger::proposeTransfer($amounts->total, $employer_id, null, Ledger::$_TYPE['default'], $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $this->invoice->id);
+
+        $this->session->set_usermsg(2, 'You have successfully requested an escrow deposit of ' . money($amounts->raw));
+
+        $this->load->model('notification', 'notification', true);
+        $this->notification->requestEscrow($this->assignment, $amounts->raw);
+      }
+      else
+      {
+        // shouldn't get to here
+        $this->session->set_usermsg(4, 'You have supplied an invalid amount.');
+      }
+
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'You may not request funding for this job.');
+    }
+
+    redirect('freelance/assignments/payments/' . $this->assignment->id);
+  }
+
+  /**
+   * cancel escrow request with $transaction_id
+   */
+  public function cancelEscrowRequest($source_id, $transaction_id)
+  {
+    $this->assignment->read($source_id);
+    if (($this->auth_user->id == $this->assignment->provider_id) || $this->auth_user->owns($this->assignment->job()) || $this->auth_user->isAdministrator())
+    {
+      $ledger = $this->load->model_temp('ledger');
+      $ledger->readTransaction($transaction_id);
+      if (!$ledger->exists())
+      {
+        $this->session->set_usermsg(4, 'Transaction does not exist.');
+      }
+      elseif ($ledger->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+      {
+        $this->session->set_usermsg(4, 'This transaction has already been handled.');
+      }
+      else
+      {
+        if ($this->invoice->read($ledger->invoice_id))
+        {
+          $employer_id = $this->assignment->client()->id;
+          $project_id = $this->assignment->project_get_project_id();
+          $summary = Ledger::summary($employer_id, $project_id);
+
+          if
+            (
+              ($this->auth_user->id == $this->assignment->provider_id) ||
+              ($summary->balance < $this->invoice->amt_total) ||
+              $this->invoice->isAction('fr_escrow') ||
+              $this->auth_user->isAdministrator()
+            )
+          {
+            $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
+
+            if ($this->auth_user->owns($this->assignment->job()))
+            {
+              $this->invoice->action |= Invoice::$_ACTION['rel_employer'];
+            }
+
+            $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+            $this->invoice->save();
+
+            Ledger::rejectTransfer($transaction_id);
+            $this->session->set_usermsg(2, 'You have successfully cancelled this request.');
+          }
+          else
+          {
+            // may not decline this invoice
+            $this->session->set_usermsg(4, 'You may not decline this invoice.');
+          }
+
+        }
+        else
+        {
+          // bad invoice id
+          $this->session->set_usermsg(4, 'Invoice does not exist.');
+        }
+
+      }
+
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'You may not cancel this request.');
+    }
+
+    redirect('freelance/assignments/payments/' . $this->assignment->id);
+  }
+
+  /**
+   * handle approval of escrow request with $transaction_id
+   */
+  public function approveEscrowRequest($source_id, $transaction_id)
+  {
+    $this->assignment->read($source_id);
+    $transaction_pairs = Ledger::listTransactionPairs($transaction_id);
+
+    if ($this->auth_user->owns($this->assignment->job()) && is_array($transaction_pairs))
+    {
+      $transaction_pair = $transaction_pairs[$transaction_id];
+      if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+      {
+        $this->session->set_usermsg(4, 'This transaction has already been handled.');
+
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
+
+      $this->load->helper('encoding');
+
+      $amount = $transaction_pair[0]->debit;
+      $amounts = $this->operation->totalFRAmountParts($this->assignment, $amount);
+
+      $this->payments_data($data, $this->assignment);
+
+      $data['amounts'] = $amounts;
+      $data['note'] = _htmltransform($transaction_pair[0]->note);
+      $data['transaction_id'] = $transaction_id;
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['assets'] = get_assets('freelance/assignments/fund-escrow');
+      $data['section'] = 'payments';
+      $data['page'] = ($transaction_pair[1]->user_id == $data['employer_id']) ? 'approve-escrow' : 'approve-payment';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = ($transaction_pair[1]->user_id == $data['employer_id']) ? 'Fund Escrow Account' : 'Release Escrow';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s owner before funding escrow account.');
+      redirect('users/login');
+    }
+
+  }
+
+  /**
+   * process escrow request approval with $transaction_id
+   */
+  public function processEscrowApproval($source_id, $transaction_id)
+  {
+    $this->assignment->read($source_id);
+    $transaction_pairs = Ledger::listTransactionPairs($transaction_id);
+
+    if ($this->auth_user->owns( $this->assignment->job()) && is_array($transaction_pairs))
+    {
+/// *************************** ESCROW GOES HERE ***********************
+
+      // Allow the client to pay only if he has a verified payment method or has enough money on his account
+      if ($this->assignment->client()->hasVerifiedPaymentMethod())
+      {
+        $transaction_pair = $transaction_pairs[$transaction_id];
+        if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+        {
+          $this->session->set_usermsg(4, 'This transaction has already been handled.');
+
+          redirect('freelance/assignments/payments/' . $this->assignment->id);
+          return;
+        }
+
+        // get values
+        $amount = $transaction_pair[0]->debit;
+        $note = $transaction_pair[0]->note;
+        $invoice_id = $transaction_pair[0]->invoice_id;
+        $parent_id = $transaction_pair[0]->parent_id;
+
+        if (!$this->invoice->read($transaction_pair[0]->invoice_id))
+        {
+          $this->invoice->clear();
+          $this->invoice->setRawAmount($this->assignment, $amount);
+          $this->invoice->action = Invoice::$_ACTION['fr_f_escrow'];
+          $this->invoice->note = $note;
+          $this->invoice->status = Ledger::$_STATUS['pending'];
+          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+          $this->invoice->save();
+        }
+
+        $amounts = $this->operation->totalFRAmountParts($this->assignment, $amount);
+        $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $amounts->raw, $note, $invoice_id, $parent_id, false);
+
+        if (($escrow_ok === false) && Ledger::ge($amounts->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
+        {
+          // escrow funding failed; leave pending
+          $this->session->set_usermsg(4, 'Escrow funding failed');
+        }
+        else
+        {
+          // escrow funding completed
+          $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
+          $this->invoice->setStatus($status);
+          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+          $this->invoice->save();
+
+          Ledger::markTransferCompleted($transaction_id);
+
+          $this->session->set_usermsg(2, 'You have successfully funded escrow with ' . money($amounts->raw));
+
+          $this->load->model('notification', 'notification', true);
+          $this->notification->acceptEscrow($this->assignment, $amounts->raw);
+        }
+
+      }
+      else
+      {
+        $a = '<a href="' . site_url('/financials/payments/') . '">';
+        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
+        redirect("freelance/applications/view/$job_id/$provider_id");
+      }
+
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'You may not fund escrow account for this job.');
+    }
+
+    redirect('freelance/assignments/payments/' . $this->assignment->id);
+  }
+
+  /**
+   * process payment request approval with $transaction_id
+   */
+  public function processPaymentApproval($source_id, $transaction_id)
+  {
+    $this->assignment->read($source_id);
+    $transaction_pairs = Ledger::listTransactionPairs($transaction_id);
+
+    if ($this->auth_user->owns( $this->assignment->job()) && is_array($transaction_pairs))
+    {
+/// *************************** ESCROW GOES HERE ***********************
+
+      // Allow the client to pay only if he has a verified payment method or has enough money on his account
+      if ($this->assignment->client()->hasVerifiedPaymentMethod())
+      {
+        $transaction_pair = $transaction_pairs[$transaction_id];
+        if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+        {
+          $this->session->set_usermsg(4, 'This transaction has already been handled.');
+
+          redirect('freelance/assignments/payments/' . $this->assignment->id);
+          return;
+        }
+
+        if ($this->invoice->read($transaction_pair[0]->invoice_id))
+        {
+          $amount = $transaction_pair[0]->debit;
+          $note = $transaction_pair[0]->note;
+          $parent_id = $transaction_pair[0]->parent_id;
+
+          $amounts = $this->operation->totalFRAmountParts($this->assignment, $amount);
+
+          $this->operation->handleFRPayment($escrow_ok, $this->assignment, $this->invoice, $amounts->raw, $note, $parent_id);
+          if (($escrow_ok === false) && Ledger::ge($amounts->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
+          {
+            // payment failed; leave pending
+            $this->session->set_usermsg(4, 'Payment failed');
+          }
+          else
+          {
+            // payment completed
+            $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
+            $this->invoice->setStatus($status);
+            $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+            $this->invoice->save();
+
+            Ledger::markTransferCompleted($transaction_id);
+
+            $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->raw));
+
+            $this->load->model('notification', 'notification', true);
+            $this->notification->acceptPayment($this->assignment, $amounts->raw);
+          }
+
+        }
+
+      }
+      else
+      {
+        $a = '<a href="' . site_url('/financials/payments/') . '">';
+        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
+        redirect("freelance/applications/view/$job_id/$provider_id");
+      }
+
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'You may not fund escrow account for this job.');
+    }
+
+    redirect('freelance/assignments/payments/' . $this->assignment->id);
+  }
+
+  /**
+   * process dispute with $transaction_id
+   */
+  public function processDisputePaymentRequest($source_id, $transaction_id)
+  {
+    $this->assignment->read($source_id);
+    $transaction_pairs = Ledger::listTransactionPairs($transaction_id);
+
+    if ($this->auth_user->owns($this->assignment->job()) && is_array($transaction_pairs))
+    {
+      $transaction_pair = $transaction_pairs[$transaction_id];
+      if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+      {
+        $this->session->set_usermsg(4, 'This transaction has already been handled.');
+
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
+
+      // mark invoice as disputed
+      $invoice_id = $transaction_pair[0]->invoice_id;
+      if ((!is_null($invoice_id)) && $this->invoice->read($invoice_id))
+      {
+        $this->invoice->action |= Invoice::$_ACTION['flag_disputed'];
+        $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+        $this->invoice->save();
+      }
+
+      $note = $this->input->post('note');
+      $note = strip_tags($note);
+
+      $this->load->helper('email');
+      $user = new stdClass();
+      $user->email_address = (ENVIRONMENT == 'production') ? 'support@hiretheworld.com' : 'htw-support@mailinator.com';
+      $data['user'] = $user;
+      $data['subject'] = 'Dispute for assignment: ' . $this->assignment->application()->_html->title();
+      $data['message'] = _htmltransform($note);
+
+      $data['transaction_id'] = $transaction_id;
+      $data['date'] = $this->invoice->modified;
+      $data['amount'] = $this->invoice->rawTotal();
+      $data['note'] = _htmltransform($this->invoice->note);
+
+      $data['freelancer_username'] = $this->assignment->provider()->user_name;
+      $data['employer_username'] = $this->assignment->client()->user_name;
+      $data['freelancer_email'] = $this->assignment->provider()->email_address;
+      $data['employer_email'] = $this->assignment->client()->email_address;
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['from'] = (ENVIRONMENT == 'production') ? $this->auth_user->email_address : $this->auth_user->user_name . '.spam@hiretheworld.com';
+      $data['reply_to'] = $data['from'];
+      $data['view'] = 'emails/freelance-dispute-payment-request';
+      $data['exclude_footer'] = true;
+
+      sendEmail($data, false);
+
+      $data['user']->email_address = $this->assignment->provider()->email_address;
+      $data['from'] = 'support@hiretheworld.com';
+      $data['reply_to'] = $data['from'];
+      $data['view'] = 'emails/freelance-dispute-generic';
+      sendEmail($data, false);
+
+      $this->session->set_usermsg(2, 'Success! The HiretheWorld team has received your dispute description and will be in touch with both parties shortly.');
+
+      redirect('freelance/assignments/payments/' . $this->assignment->id);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before raising a dispute.');
+      redirect('users/login');
+    }
+
+  }
+
+  /**
+   * process dispute with $transaction_id
+   */
+  public function processDisputePaymentDecline($source_id, $invoice_id)
+  {
+    $this->assignment->read($source_id);
+    $this->invoice->read($invoice_id);
+
+    if (($this->auth_user->id == $this->assignment->provider_id) && $this->invoice->exists())
+    {
+      if ($this->invoice->isAction('flag_disputed'))
+      {
+        $this->session->set_usermsg(4, 'This transaction has already been handled.');
+
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
+
+      // mark invoice as disputed
+      $this->invoice->action |= Invoice::$_ACTION['flag_disputed'];
+      $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+      $this->invoice->save();
+
+      $note = $this->input->post('note');
+      $note = strip_tags($note);
+
+      $this->load->helper('email');
+      $user = new stdClass();
+      $user->email_address = (ENVIRONMENT == 'production') ? 'support@hiretheworld.com' : 'htw-support@mailinator.com';
+      $data['user'] = $user;
+      $data['subject'] = 'Dispute for assignment: ' . $this->assignment->application()->_html->title();
+      $data['message'] = _htmltransform($note);
+
+      $data['date'] = $this->invoice->modified;
+      $data['amount'] = $this->invoice->rawTotal();
+      $data['note'] = _htmltransform($this->invoice->note);
+
+      $data['freelancer_username'] = $this->assignment->provider()->user_name;
+      $data['employer_username'] = $this->assignment->client()->user_name;
+      $data['freelancer_email'] = $this->assignment->provider()->email_address;
+      $data['employer_email'] = $this->assignment->client()->email_address;
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['from'] = (ENVIRONMENT == 'production') ? $this->auth_user->email_address : $this->auth_user->user_name . '.spam@hiretheworld.com';
+      $data['reply_to'] = $data['from'];
+      $data['view'] = 'emails/freelance-dispute-payment-decline';
+      $data['exclude_footer'] = true;
+
+      sendEmail($data, false);
+
+      $data['user']->email_address = $this->assignment->client()->email_address;
+      $data['from'] = 'support@hiretheworld.com';
+      $data['reply_to'] = $data['from'];
+      $data['view'] = 'emails/freelance-dispute-generic';
+      sendEmail($data, false);
+
+      $this->session->set_usermsg(2, 'Success! The HiretheWorld team has received your dispute description and will be in touch with both parties shortly.');
+
+      redirect('freelance/assignments/payments/' . $this->assignment->id);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before raising a dispute.');
+      redirect('users/login');
+    }
+
+  }
+
+  /**
+   * process dispute with escrow funds
+   */
+  public function processDisputeEscrow($source_id)
+  {
+    $this->assignment->read($source_id);
+
+    if ($this->auth_user->owns($this->assignment->job()))
+    {
+      $note = $this->input->post('note');
+      $note = strip_tags($note);
+
+      $this->load->helper('email');
+      $user = new stdClass();
+      $user->email_address = (ENVIRONMENT == 'production') ? 'support@hiretheworld.com' : 'htw-support@mailinator.com';
+      $data['user'] = $user;
+      $data['subject'] = 'Dispute for escrow amount in assignment: ' . $this->assignment->application()->_html->title();
+      $data['message'] = _htmltransform($note);
+
+      $data['freelancer_username'] = $this->assignment->provider()->user_name;
+      $data['employer_username'] = $this->assignment->client()->user_name;
+      $data['freelancer_email'] = $this->assignment->provider()->email_address;
+      $data['employer_email'] = $this->assignment->client()->email_address;
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['from'] = (ENVIRONMENT == 'production') ? $this->auth_user->email_address : $this->auth_user->user_name . '.spam@hiretheworld.com';
+      $data['reply_to'] = $data['from'];
+      $data['view'] = 'emails/freelance-dispute-escrow';
+      $data['exclude_footer'] = true;
+
+      sendEmail($data, false);
+
+      $this->session->set_usermsg(2, 'Success! The HiretheWorld team has received your dispute description and will be in touch with both parties shortly.');
+
+      redirect('freelance/assignments/payments/' . $this->assignment->id);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before raising a dispute.');
+      redirect('users/login');
+    }
+
+  }
+
   public function endAssignment($id)
   {
     $this->load->model('comment', 'comment', true);
     $this->load->model('reason', 'reason', true);
     $this->assignment->read($id);
 
-    if( $this->auth_user->owns($this->assignment->job()) )
+    if ($this->auth_user->owns($this->assignment->job()))
     {
       // sanitize payment amount
-      $this->form_validation->set_rules('amount', 'Final Payment', 'required|abs|round[2]');
+      $this->form_validation->set_rules('amount', 'Final Payment', 'required|abs|round[2]|clamp_range[0,50000]');
+      $this->form_validation->set_rules('reason_id', 'Reason', 'required');
 
       if ($this->form_validation->run())
       {
+        $reason_id = $this->input->post('reason_id');
+
+        $employer_id = $this->assignment->job()->owner_id;
+        $freelancer_id = $this->assignment->provider_id;
+        $project_id = $this->assignment->project_get_project_id();
+
         $this->load->model('notification', 'notification', true);
         $this->load->model('payment', 'payment', true);
         $this->load->model('rating', 'rating', true);
 
-        if( $this->input->post('amount') > 0 )
+        // grab standard payments data
+        $data = array();
+        $this->payments_data($data, $this->assignment);
+
+        // always decline any proposed escrow requests
+        $proposed_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['proposed'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+        Ledger::reverseTransactionIds($proposed_ids);
+        Invoice::cancelByTransactionId($proposed_ids);
+
+        $amount = 0;
+        $invoice_id = null;
+        $parent_id = null;
+
+        if ($reason_id != 1)
         {
-          $this->payment->source_id = $this->assignment->id;
-          $this->payment->date = date('Y-m-d H:i:s');
-          $this->payment->type = payment::$_TYPES['freelance final payment'];
-          $this->payment->amount = $this->input->post('amount');
-          $this->payment->site = config_item('sites')->freelance;
-          $this->payment->save();
-          $this->notification->creditSent($this->payment);
+          // reason was 'incomplete' or 'cancelled'
+
+          // decline any proposed payment requests
+          $proposed_ids = Ledger::listTransactionIds(array($data['employer_id'], $data['freelancer_id']), $data['project_id'], false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+          Ledger::rejectTransfer($proposed_ids);
+          Invoice::cancelByTransactionId($proposed_ids);
+
+          // force pay out of the entire escrow amount
+          $amount = $data['ledger']->summary->raw;
+
+          // add on employer-entered amount
+          if ($this->input->post('amount') > 0)
+          {
+            $extra_amount = $this->input->post('amount');
+            $extra_amount = ($extra_amount < 0) ? 0 : $extra_amount; // clamp to 0
+
+            $amount += $extra_amount;
+          }
+
+          if ($amount > 0)
+          {
+            $note = 'escrow payout at end of contract';
+
+            $this->invoice->clear();
+            $this->invoice->setRawAmount($this->assignment, $amount);
+            $this->invoice->secondary_user_id = $this->assignment->provider_id;
+            $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
+            $this->invoice->note = $note;
+            $this->invoice->status = Ledger::$_STATUS['completed'];
+            $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+            $this->invoice->save();
+
+            $invoice_id = $this->invoice->id;
+
+            // leave funds in escrow until freelancer leaves feedback
+          }
+
         }
+        else
+        {
+          // reason was 'completed'
+
+          $amount_acc = 0;
+
+          // complete all proposed transactions
+          $proposed_ids = Ledger::listTransactionIds(array($data['employer_id'], $data['freelancer_id']), $data['project_id'], false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+          $transaction_pairs = Ledger::listTransactionPairs($proposed_ids);
+          $transaction_pairs = ($transaction_pairs === false) ? array() : $transaction_pairs;
+          foreach ($transaction_pairs as $transaction_pair)
+          {
+            if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+            {
+              continue;
+            }
+
+            if ($this->invoice->read($transaction_pair[0]->invoice_id))
+            {
+              $transaction_id = $transaction_pair[0]->id;
+              $amount = $transaction_pair[0]->debit;
+              $note = $transaction_pair[0]->note;
+              $parent_id = $transaction_pair[0]->parent_id;
+
+              $amounts = $this->operation->totalFRAmountParts($this->assignment, $amount);
+
+              $this->operation->handleFRPayment($escrow_ok, $this->assignment, $this->invoice, $amounts->raw, $note, $parent_id);
+              Ledger::markTransferCompleted($transaction_id);
+
+              $amount_acc += $amounts->total;
+
+              $this->notification->acceptPayment($this->assignment, $amounts->raw);
+            }
+
+          }
+
+          // create a new transaction of post amount
+          $amount = 0;
+          if ($this->input->post('amount') > 0)
+          {
+            $amount = $this->input->post('amount');
+            $amount = ($amount < 0) ? 0 : $amount; // clamp to 0
+          }
+
+          // add any escrow funds into $amount
+          $amount += $data['ledger']->escrow_payment_nooverlap->raw;
+
+          if ($amount > 0)
+          {
+            $note = 'final payment ending contract';
+            $parent_id = null;
+
+            $this->invoice->clear();
+            $this->invoice->setRawAmount($this->assignment, $amount);
+            $this->invoice->secondary_user_id = $this->assignment->provider_id;
+            $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
+            $this->invoice->note = $note;
+            $this->invoice->status = Ledger::$_STATUS['pending'];
+            $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+            $this->invoice->save();
+
+            // Do not consider escrow funds in amount to process at this
+            // time because we will not be paying out escrow funds yet.
+            // This amount is transferred into escrow pending payout.
+            $payment_amounts = $this->operation->rawFRAmountParts($this->assignment, $amount - $data['ledger']->escrow_payment_nooverlap->raw);
+            $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $payment_amounts->raw, $note, $this->invoice->id, $parent_id, false);
+
+            $amounts = $this->operation->rawFRAmountParts($this->assignment, $amount);
+            $amount_acc += $amounts->total;
+
+            $this->notification->acceptPayment($this->assignment, $amounts->raw);
+          }
+
+        }
+
+        // add transfers onto pending escrow funding transactions
+        // - these ONLY cover pending escrow funding, and NOT pending
+        //   payments (because pending payments are already transferred
+        //   to the freelancer when batch processing runs)
+        if (Ledger::gt($data['ledger']->pending_escrow->total, 0))
+        {
+          // cancel out pending escrow deposits first
+          $tx_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['pending'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+          Ledger::reverseTransactionIds($tx_ids);
+
+          // do not transfer funds to freelancer: leave in escrow until
+          // feedback is provided by the freelancer
+          $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $data['ledger']->pending_escrow->raw, 'consolidating pending escrow funding', $invoice_id, $parent_id, false);
+
+          // update invoice amount with pending escrow transfer
+          $amount += $data['ledger']->pending_escrow->raw;
+          $this->invoice->setRawAmount($this->assignment, $amount);
+          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+          $this->invoice->save();
+
+          $amount_acc += $data['ledger']->pending_escrow->total;
+        }
+
+        // feedback messages
+        if ($amount_acc > 0)
+        {
+          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amount_acc) . ' and ended the assignment "' . $this->assignment->application()->provider_title . '".');
+        }
+        else
+        {
+          $this->session->set_usermsg(2, 'You have successfully ended the assignment "' . $this->assignment->application()->provider_title . '".');
+        }
+
+        $this->load->model('notification', 'notification', true);
+        $this->notification->fundPayment($this->assignment, $amounts->raw);
+
+        // payment complete; handle ratings
         $this->rating->rateProvider( $this->assignment->id, $this->assignment->provider_id, 3, $this->input->post('provider_rating') );
         $this->assignment->rateSite( $this->input->post('site_rating'), 'client' );
         $this->assignment->reason_id = $this->input->post('reason_id');
@@ -163,11 +1776,6 @@ class Assignments extends CI_Controller {
           $this->comment->toSite($this->assignment->id, config_item('sites')->freelance);
         }
 
-        if ($this->input->post('amount') > 0)
-          $this->session->set_usermsg(2, 'You have successfully made a payment of ' .money( $this->payment->amount( $this->auth_user) ) .' and ended the assignment "'.$this->assignment->application()->provider_title.'".');
-        else
-          $this->session->set_usermsg(2, 'You have successfully ended the assignment "'.$this->assignment->application()->provider_title.'".');
-      
         $this->assignment->application()->end();
       }
       else
@@ -183,31 +1791,11 @@ class Assignments extends CI_Controller {
       $this->session->set_usermsg(4, 'Sorry, you cannot leave feedback because you are not the contractor hired for this assignment.');
     }
 
-    redirect('freelance/assignments/view/'.$this->assignment->id);
-  }
-
-  public function makePayment($id)
-  {
-    $this->load->model('assignment', 'assignment', true);
-    $this->assignment->read($id);
-
-    if( $this->auth_user->owns($this->assignment->job()) )
-    {
-      $this->load->model('payment', 'payment', true);
-      $data['subtypes'] = prepare_for_dropdown(payment::$_SUBTYPES, 'caption', 'id');
-      $data['assignment'] = $this->assignment;
-      $this->load->view('assignments/form-pay', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before making a payment.');
-      redirect('users/login');  // checked message and aware of problems
-    }
+    redirect('freelance/assignments/view/' . $this->assignment->id);
   }
 
   public function feedback($id)
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($id);
     if( $this->auth_user->loggedIn() ) // check for log in
     {
@@ -234,7 +1822,7 @@ class Assignments extends CI_Controller {
         else
         {
           $this->session->set_usermsg(4, 'You have already provided your feedback for this assignment.');
-          redirect('freelance/assignments/view/'.$this->assignment->id);
+          redirect('freelance/assignments/view/' . $this->assignment->id);
         }
       }
       else
@@ -250,15 +1838,19 @@ class Assignments extends CI_Controller {
     }
   }
 
-  public function feedbackSubmit($id)
+  /**
+   * Contractor providing feedback for the employer
+   */
+  public function processFeedback($id)
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->load->model('candidate', 'candidate', true);
     $this->load->model('comment', 'comment', true);
-    $this->assignment->read($id);
-    $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
+    $this->load->model('invoice', 'invoice', true);
 
-    if( $this->candidate->is('hired') || $this->candidate->is('completed') )
+    $this->assignment->read($id);
+    $this->candidate = $this->assignment->application();
+
+    if( $this->candidate->is('completed') )
     {
       if(!$this->auth_user->rated($this->assignment))
       {
@@ -267,18 +1859,6 @@ class Assignments extends CI_Controller {
         $this->rating->rateClient( $this->assignment->id, $this->assignment->job()->owner_id, 3, $this->input->post('client_rating') );
         $this->assignment->rateSite( $this->input->post('site_rating'), 'provider' );
         $this->assignment->save();
-
-        // Paying the freelancer after the feedback is given
-        $this->load->model('payment', 'payment', true);
-        $this->payment->readBySource($this->assignment, payment::$_TYPES['freelance final payment']);
-
-        if ($this->payment->exists())
-        {
-          $this->payment->type = payment::$_TYPES['assignment'];
-          $this->payment->save();
-          $this->load->model('notification', 'notification', true);
-          $this->notification->creditReceived($this->payment);
-        }
 
         if (trim($this->input->post('comments_for_client')))
         {
@@ -299,87 +1879,18 @@ class Assignments extends CI_Controller {
 
         $this->assignment->application()->finalize();
 
+        // transfer any remaining funds out of this project
+        $this->operation->releaseFRFinalPayment($this->assignment);
+
         $this->session->set_usermsg(2, 'Your message has been sent to '.$this->assignment->job()->owner()->displayName().'.');
       }
       else
       {
         $this->session->set_usermsg(4, 'You have already provided your feedback for this assignment.');
-        redirect('freelance/assignments/view/'.$this->assignment->id);
+        redirect('freelance/assignments/view/' . $this->assignment->id);
       }
-
-    }
-    else
-    {
-      $data['data'] = false;
     }
 
     redirect('home/dashboard');
   }
-
-  public function pay()
-  {
-    $this->load->model('assignment', 'assignment', true);
-    $this->assignment->read( $this->input->post('source_id') );
-
-    if( $this->auth_user->owns( $this->assignment->job() ) )
-    {
-      // sanitize payment amount
-      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]');
-
-      if ($this->form_validation->run())
-      {
-        $this->load->model('payment', 'payment', true);
-        $this->payment->populate($this->input);
-        $this->payment->date = date('Y-m-d H:i:s');
-        $this->payment->site = payment::$_SITES['freelance'];
-        $this->payment->type = payment::$_TYPES['assignment'];
-        $this->payment->save();
-
-        $this->load->model('notification', 'notification', true);
-        $this->notification->creditReceived($this->payment);
-        $this->notification->creditSent($this->payment);
-
-        $this->session->set_usermsg(2, 'You have successfully made a payment of '.money( $this->payment->amount( $this->auth_user ) ) );
-      }
-      else
-      {
-        // shouldn't get to here
-        $this->session->set_usermsg(4, 'You have supplied an invalid amount.');
-      }
-
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'You may not make a payment for this job.');
-    }
-
-    redirect('freelance/assignments/view/'.$this->assignment->id);
-  }
-
-  public function refund()
-  {
-    $this->load->model('assignment', 'assignment', true);
-    $this->assignment->read( $this->input->post('source_id') );
-
-    if( $this->auth_user->isAssignedTo($this->assignment) )
-    {
-      $this->load->model('payment', 'payment', true);
-      $this->payment->populate($this->input);
-      $this->payment->amount = $this->payment->amount;
-      $this->payment->date = date('Y-m-d H:i:s');
-      $this->payment->site = payment::$_SITES['freelance'];
-      $this->payment->type = payment::$_TYPES['refund'];
-      $this->payment->save();
-
-      $this->load->model('notification', 'notification', true);
-      $this->notification->creditReceived($this->payment);
-      $this->notification->creditSent($this->payment);
-
-      $data['data'] = true;
-    }
-    else
-      $data['data'] = false;
-    $this->load->view('ajax-response', $data);
-  }
 }
-?>

@@ -5,10 +5,12 @@
     xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
     xmlns:admin="http://webns.net/mvcb/"
     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-    xmlns:content="http://purl.org/rss/1.0/modules/content/">
+    xmlns:content="http://purl.org/rss/1.0/modules/content/"
+    xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
   <title><?= $feed_name; ?></title>
-  <link><?= $feed_url; ?></link>
+  <link><?= $site_url; ?></link>
+  <atom:link href="<?= $feed_url; ?>" rel="self" type="application/rss+xml" />
   <description><?= $page_description; ?></description>
   <dc:language><?= $page_language; ?></dc:language>
   <dc:creator><?= $creator_email; ?></dc:creator>
@@ -45,8 +47,8 @@
       <pubDate><?= format_GMT($proj->obj->publish_date, 'r') ?></pubDate>
     <? else: ?>
       <title><?= $proj->obj->_xml->name ?></title>
-      <link><?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/brief/' . $proj->obj->id) ?></link>
-      <guid><?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/brief/' . $proj->obj->id) ?></guid>
+      <link><?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/' . $proj->obj->id) ?></link>
+      <guid><?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/' . $proj->obj->id) ?></guid>
       <description><![CDATA[
         <strong>Contest Prize</strong>: $<?= number_format($proj->obj->combinedPrizeAmounts(), 2, '.', '') ?><br />
         <strong>Contest Type</strong>: <?= $proj->obj->_xml->getContestTypeString() ?><br />

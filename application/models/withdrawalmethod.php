@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the withdrawalmethod model
  *
@@ -125,6 +125,8 @@ class WithdrawalMethod extends BaseModel
         $ret .= $br.$cred;
         $br = ', ';
       }
+      if( empty( $ret ) )
+        $ret = self::$_TYPES[$this->type]['name'];
       return $ret;
     }
   }

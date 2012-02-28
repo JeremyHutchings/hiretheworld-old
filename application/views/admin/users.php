@@ -4,9 +4,9 @@
     <table class="span-24">
       <thead>
         <tr>
-          <th class="first">Total users registered:</th>
+          <th class="first">Total users signed up:</th>
           <th><?=$total_users ?></th>
-          <th>New users registered since <?= format($start_date,'M j, Y') ?>:</th>
+          <th>New users signed up since <?= format($start_date,'M j, Y') ?>:</th>
           <th><?=$total_new_users ?></th>
         </tr>
       </thead>

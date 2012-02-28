@@ -1,54 +1,80 @@
-<div id="contest-header">
-  <div id="header-yellow">
-    <div class="container">
-      <h1><?= $contest->name ?></h1>
+<div id="contest-header" class="container">
+  <div id="page-title" class="container span-16">
+    <h1 itemprop="name" class="span-16"><?= $contest->name ?></h1>
+    <div class="header-info span-16">
+      <div class="span-16">
+        Held by:
+        <span itemprop="performers" itemscope="itemscope" itemtype="http://schema.org/Person">
+          <a itemprop="url" rel="author" href="<?= site_url( 'profile/'.$contest->owner()->user_name ) ?>">
+            <span itemprop="name"><?= $contest->owner()->displayName() ?></span>
+          </a>
+        </span>
+      </div>
       <input type="hidden" name="contest_id" id="contest-id" value="<?= $contest->id ?>" />
-      <div class="span-12" id="sub-tabs">
-        <ul>
-          <li class="<?= $page == 'entries' ? 'current' : '' ?>">
-            <a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id ?>">Entries</a>
+      <div class="span-16">
+        <ul id="tabs" class="buttons dark-grey">
+          <li class="<?= $page == 'entries' ? 'current' : '' ?> first">
+            <a href="<?= site_url('viral-contests/contests/entries/'.$contest->id) ?>">Entries</a>
           </li>
           <li class="<?= $page == 'brief' ? 'current' : '' ?>">
-            <a href="<?= HTW.'viral-contests/contests/brief/'.$contest->id ?>">Brief</a>
+            <a href="<?= site_url('viral-contests/contests/brief/'.$contest->id) ?>">Brief</a>
           </li>
           <? if ( $this->auth_user->owns($contest) ): ?>
             <li class="<?= ( $page == 'approve-pitches' or $page == 'approve-videos' or $page == 'client-analytics' ) ? 'current' : '' ?>">
-              <a href="<?= HTW.'viral-contests/contests/approve-videos/'.$contest->id ?>">Admin</a>
+              <a href="<?= site_url('viral-contests/contests/approve-videos/'.$contest->id) ?>">Admin</a>
             </li>
           <? else: ?>
             <? if ( $this->auth_user->hasJoined($contest) ): ?>
               <li class="<?= $page == 'my-pitches' ? 'current' : '' ?>">
-                <a href="<?= HTW.'viral-contests/contests/my-pitches/'.$contest->id ?>">My Entries</a>
+                <a href="<?= site_url('viral-contests/contests/my-pitches/'.$contest->id) ?>">My Entries</a>
               </li>
             <? endif ?>
           <? endif ?>
+          <li class="<?= $page == 'leaderboards' ? 'current' : '' ?> last">
+              <a href="<?= site_url('viral-contests/contests/leaderboards/'.$contest->id) ?>">Leaderboards</a>
+          </li>
         </ul>
       </div>
-      <div class="span-12 social-links align-right last">
-        <span class="giant bold">
-          Share this contest:
-        </span>
-        <? 
-          if( $this->auth_user->exists() )
-            $share_url = shorten(site_url('viral-contests/contests/entries/'.$contest->id.'/?code='.$this->auth_user->id,true));
-          else
-            $share_url = shorten(site_url('viral-contests/contests/entries/'.$contest->id));
-        ?>
-        <span class="st_facebook_custom" st_url="<?= $share_url ?>"  title="Share on Facebook">
-          <img src="<?= site_url('application/images/social-facebook.png') ?>" />
-        </span>
-        <span class="st_twitter_custom" st_url="<?= $share_url ?>" title="Share on Twitter">
-          <img src="<?= site_url('application/images/social-twitter.png') ?>" />
-        </span>
-        <span class="st_linkedin_custom" st_url="<?= $share_url ?>" title="Share on LinkedIn">
-          <img src="<?= site_url('application/images/social-linkedin.png') ?>" />
-        </span>
-        <span class="st_email_custom" st_url="<?= $share_url ?>" title="Share on Email">
-          <img src="<?= site_url('application/images/social-email.png') ?>" />
-        </span>
-        <span class="st_sharethis_custom" st_url="<?= $share_url ?>" title="Share ...">
-          <img src="<?= site_url('application/images/social-share.png') ?>" />
-        </span>
+    </div>
+  </div>
+  <div class="social-links right">
+    <span class="small bold">
+      Share this contest for your chance to
+    </span>
+    <div class="giant bold">
+      win $500!
+    </div>
+    <div class="tiny bold">
+      <a href="<?= site_url('viral-contests/contests/brief/1/#sharing-ranking', true) ?>">view details here</a>
+    </div>
+    <div class="share-btns">
+      <? 
+        if( $this->auth_user->exists() )
+          $share_url = shorten( $contest->shareUrl( $this->auth_user ) );
+        else
+          $share_url = shorten( site_url('viral-contests/contests/entries/'.$contest->id) );
+      ?>
+      <span class="st_facebook_custom" st_url="<?= $share_url ?>"  title="Share on Facebook">
+        <img src="<?= site_url('application/images/social-facebook.png') ?>" />
+      </span>
+      <span class="st_twitter_custom" st_url="<?= $share_url ?>" title="Share on Twitter">
+        <img src="<?= site_url('application/images/social-twitter.png') ?>" />
+      </span>
+      <span class="st_linkedin_custom" st_url="<?= $share_url ?>" title="Share on LinkedIn">
+        <img src="<?= site_url('application/images/social-linkedin.png') ?>" />
+      </span>
+      <span class="st_email_custom" st_url="<?= $share_url ?>" title="Share on Email">
+        <img src="<?= site_url('application/images/social-email.png') ?>" />
+      </span>
+      <!--<span class="st_sharethis_custom" st_url="<?= $share_url ?>" title="Share ...">
+        <img src="<?= site_url('application/images/social-share.png') ?>" />
+      </span>-->
+      <a class="action" id="share-btn">share</a>
+      <div id="share-bubble">
+        <input type="text" value="<?= $share_url ?>">
+        <? if( !$this->auth_user->loggedIn() ) : ?>
+          <span><a href="<?= site_url('users/login') ?>" alt="Sign in" rel="login">Sign in</a> to get prizes for sharing this video!</span>
+        <? endif ?>
       </div>
     </div>
   </div>
@@ -144,11 +170,9 @@
           <? if ( $this->auth_user->hasJoined( $contest ) ): ?>
             <? if ( $contest->allowEntries() ): ?>
               <a href="<?= site_url('viral-contests/contests/upload-entry/'.$contest->id) ?>" class="action upload-entry"><span class="upload align-left">upload<br/>video</span></a>
-              <? if ( $contest->allowPitches() ): ?>
-                <a href="<?= site_url('viral-contests/contests/submit-pitch/'.$contest->id) ?>" class="action submit-pitch last"><span class="upload align-left">submit<br/>pitch</span></a>
-              <? endif ?>
-            <? else: ?>
-              &nbsp;
+            <? endif ?>
+            <? if ( $contest->allowPitches() ): ?>
+              <a href="<?= site_url('viral-contests/contests/submit-pitch/'.$contest->id) ?>" class="action submit-pitch last"><span class="upload align-left">submit<br/>pitch</span></a>
             <? endif ?>
           <? else: ?>
             <? if ( $contest->allowJoin() ): ?>

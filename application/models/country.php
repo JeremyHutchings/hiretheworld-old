@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the country model
  *
@@ -53,6 +53,15 @@ class Country extends BaseModel
     else
       $this->db->where(array('code' => $code));
     $this->load( $this->db->get($this->_table)->row() );
+  }
+
+  /**
+   * Overwriting the all function to exclude the unkown country
+   */
+  public function all($return_type = 'object', $order_by = null)
+  {
+    $this->db->where(array('code !=' => 'ZZ'));
+    return parent::all($return_type, $order_by);
   }
 
   public function validateChild()

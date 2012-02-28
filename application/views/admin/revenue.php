@@ -1,5 +1,5 @@
 <div id="revenue">
-  <div id="header-yellow">
+  <div>
     <div class="container">
       <div class="span-24">
         <h1>Revenue Report</h1>
@@ -71,6 +71,7 @@
               <th class="span-3">COGS</th>
               <th class="span-3">Taxes</th>
               <th class="span-3 last">HTW Income</th>
+              <th class="span-2 last">HTW Spendings</th>
             </tr>
             <tr class="clickable">
               <td class="first"><strong>Design Contests</strong></td>
@@ -79,9 +80,10 @@
               <td class="span-3"><?= wordwrap(money($dt['cogs']), 15, "<br>", true) ?></td>
               <td class="span-3"><?= wordwrap(money($dt['tax']), 15, "<br>", true) ?></td>
               <td class="span-3 last"><strong><?= wordwrap(money($dt['income']), 15, "<br>", true) ?></strong></td>
+              <td class="span-2"><?= wordwrap(money($dt['spendings']), 15, "<br>", true) ?></td>
             </tr>
             <tr class="hidden">
-              <td colspan="6">
+              <td colspan="7">
                 <table class="">
                   <? foreach($sortedProjectTypes as $projectType): ?>
                     <? if ($projectType['type'] == category::$_TYPES['dt_project']) : ?>
@@ -92,6 +94,7 @@
                       <td class="span-3"><?= wordwrap(money($projectType['cogs']), 15, "<br>", true) ?></td>
                       <td class="span-3"><?= wordwrap(money($projectType['tax']), 15, "<br>", true) ?></td>
                       <td class="span-3 last"><?= wordwrap(money($projectType['income']), 15, "<br>", true) ?></td>
+                      <td class="span-2"><?= wordwrap(money($projectType['spendings']), 15, "<br>", true) ?></td>
                     </tr>
                     <? endif ?>
                   <? endforeach ?>
@@ -105,10 +108,11 @@
               <td class="span-3"><?= wordwrap(money($ic['cogs']), 15, "<br>", true) ?></td>
               <td class="span-3"><?= wordwrap(money($ic['tax']), 15, "<br>", true) ?></td>
               <td class="span-3 last"><strong><?= wordwrap(money($ic['income']), 15, "<br>", true) ?></strong></td>
+              <td class="span-2"><?= wordwrap(money($ic['spendings']), 15, "<br>", true) ?></td>
             </tr>
             <tr class="hidden">
-              <td colspan="6">
-                <table class="">
+              <td colspan="7">
+                <table>
                   <? foreach($sortedProjectTypes as $projectType): ?>
                     <? if ($projectType['type'] == category::$_TYPES['idea_contest']) : ?>
                     <tr>
@@ -117,7 +121,8 @@
                       <td class="span-3"><?= wordwrap(money($projectType['revenue']), 15, "<br>", true) ?></td>
                       <td class="span-3"><?= wordwrap(money($projectType['cogs']), 15, "<br>", true) ?></td>
                       <td class="span-3"><?= wordwrap(money($projectType['tax']), 15, "<br>", true) ?></td>
-                      <td class="span-3 last"><?= wordwrap(money($projectType['income']), 15, "<br>", true) ?></td>
+                      <td class="span-3"><?= wordwrap(money($projectType['income']), 15, "<br>", true) ?></td>
+                      <td class="span-2 last"><?= wordwrap(money($projectType['spendings']), 15, "<br>", true) ?></td>
                     </tr>
                     <? endif ?>
                   <? endforeach ?>
@@ -131,9 +136,10 @@
               <td class="span-3"><?= wordwrap(money($fr['cogs']), 15, "<br>", true) ?></td>
               <td class="span-3"><?= wordwrap(money($fr['tax']), 15, "<br>", true) ?></td>
               <td class="span-3 last"><strong><?= wordwrap(money($fr['income']), 15, "<br>", true) ?></strong></td>
+              <td class="span-2"><?= wordwrap(money($fr['spendings']), 15, "<br>", true) ?></td>
             </tr>
             <tr class="hidden">
-              <td colspan="6">
+              <td colspan="7">
                 <table class="">
                   <? foreach($sortedSubcategories as $sortedSubcategory):  ?>
                     <tr>
@@ -143,6 +149,7 @@
                       <td class="span-3"><?= wordwrap(money($sortedSubcategory['cogs']), 15, "<br>", true) ?></td>
                       <td class="span-3"><?= wordwrap(money($sortedSubcategory['tax']), 15, "<br>", true) ?></td>
                       <td class="span-3 last"><?= wordwrap(money($sortedSubcategory['income']), 15, "<br>", true) ?></td>
+                      <td class="span-2"><?= wordwrap(money($sortedSubcategory['spendings']), 15, "<br>", true) ?></td>
                     </tr>
                   <? endforeach ?>
                 </table>
@@ -155,6 +162,7 @@
               <td class="span-3"><?= wordwrap(money($dt['cogs']+$ic['cogs']+$fr['cogs']), 15, "<br>", true) ?></td>
               <td class="span-3"><?= wordwrap(money($dt['tax']+$ic['tax']+$fr['tax']), 15, "<br>", true) ?></td>
               <td class="span-3 last"><strong><?= wordwrap(money($dt['income']+$ic['income']+$fr['income']), 15, "<br>", true) ?></strong></td>
+              <td class="span-2"><?= wordwrap(money($dt['spendings']+$ic['spendings']+$fr['spendings']), 15, "<br>", true) ?></td>
             </tr>
           </table>
           <div class="span-15">

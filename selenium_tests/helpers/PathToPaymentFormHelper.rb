@@ -8,7 +8,7 @@ module PathToPaymentFormHelper
       click $driver[:id=> 'show-more']
       sendKeys $driver[:name => 'question_41'], 'Im putting shit into question 41'
       sendKeys $driver[:name => 'question_45'], 'Im putting shit into question 45'
-
+      
     if !type.include? 'all-styles'
       click $driver[:id => 'pref']
       click $driver[:id => 'style_id_4']
@@ -38,6 +38,27 @@ module PathToPaymentFormHelper
     end
   end
 
+  def form_fill_mult_prize type = 'good'
+    if type == 'good'
+      click $driver[:id => 'add-prizes']
+      $driver[:id => 'prize_2'].clear
+
+      sendKeys $driver[:id => 'prize_2'], '350'
+
+    elsif type == 'non_numeric'
+      click $driver[:id => 'add-prizes']
+      $driver[:id => 'prize_2'].clear
+
+      sendKeys $driver[:id => 'prize_2'], 'sss'
+
+    elsif type == 'below_minimum'
+      click $driver[:id => 'add-prizes']
+      $driver[:id => 'prize_2'].clear
+
+      sendKeys $driver[:id => 'prize_2'], '200'
+    end
+  end
+   
   def form_fill_second_page type = 'good'
     if type == 'good'
       click $driver[:id => 'nda']
@@ -75,6 +96,7 @@ module PathToPaymentFormHelper
     click $driver[:id => id]
   end
 
+
   def form_fill_third_page type = 'good'
     if type.include? 'good'
       sendKeys $driver[:name => 'cardOwner'], 'Han Solo'
@@ -83,13 +105,13 @@ module PathToPaymentFormHelper
 
 
       expMonth = $driver[:name => 'expMonth']
-      click expMonth
+      # click expMonth
       expMonth.find_elements( :tag_name => 'option' ).find do |option|
         option.text == '07'
       end.click
 
       expYear = $driver[:name => 'expYear']
-      click expYear
+      # click expYear
       expYear.find_elements( :tag_name => 'option' ).find do |option|
         option.text == '2015'
       end.click
@@ -99,29 +121,29 @@ module PathToPaymentFormHelper
 
 
       countryCode = $driver[:name => 'countryCode']
-
+    
       if type.include? 'Canada'
-        click countryCode
+        #click countryCode
         countryCode.find_elements( :tag_name => 'option' ).find do |option|
           option.text == 'Canada'
         end.click
         province = $driver[:name => 'provinceCode']
-        click province
+        #click province
         province.find_elements( :tag_name => 'option').find do |option|
           option.text == 'British Columbia'
         end.click
       elsif type.include? 'US'
-        click countryCode
+        #click countryCode
         countryCode.find_elements( :tag_name => 'option' ).find do |option|
           option.text == 'United States'
         end.click
         province = $driver[:name => 'provinceCode']
-        click province
+        #click province
         province.find_elements( :tag_name => 'option').find do |option|
           option.text == 'California'
         end.click
       else
-        click countryCode
+        #click countryCode
         countryCode.find_elements( :tag_name => 'option' ).find do |option|
           option.text == 'Bermuda'
         end.click
@@ -133,6 +155,7 @@ module PathToPaymentFormHelper
       sendKeys $driver[:name => 'city'], 'Some City'
 
       sendKeys $driver[:name => 'postalCode'], 'V7H 9J9'
+
 
       sendKeys $driver[:name => 'area_code'], '778'
       sendKeys $driver[:name => 'number'], '1234567'
@@ -165,13 +188,13 @@ module PathToPaymentFormHelper
 
     elsif type.include? 'paypal'
       countryCode = $driver[:name => 'paypal-country']
-      click countryCode
+      # click countryCode
       countryCode.find_elements( :tag_name => 'option' ).find do |option|
         option.text == 'Canada'
       end.click
       sleep 1
       province = $driver[:name => 'paypal-province']
-      click province
+      # click province
       province.find_elements( :tag_name => 'option' ).find do |option|
         option.text == 'British Columbia'
       end.click

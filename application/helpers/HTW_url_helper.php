@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed'); 
+<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
 function site_url($uri = '',$has_anchor = false)
 {
@@ -9,7 +9,7 @@ function site_url($uri = '',$has_anchor = false)
 function redirect($uri = '', $has_anchor = false, $method = 'location', $http_response_code = 302)
 {
   $CI = &get_instance();
-  
+
   // If we're directing to the login page, save the request uri so that we
   // can get back to it later.
   // We save the request uri only if it is not the uri to the login page
@@ -27,41 +27,45 @@ function redirect($uri = '', $has_anchor = false, $method = 'location', $http_re
   // If $uri is not set - check the history. If there is something in it take it out and redirect to it
   if (!$uri and !$CI->history->isEmpty()) $uri = $CI->history->pop();
 
-  if ( ! preg_match('#^https?://#i', $uri)) $uri = site_url($uri,$has_anchor);
-  
+  if (!preg_match('#^https?://#i', $uri))
+  {
+    $uri = site_url($uri,$has_anchor);
+    $uri = preg_replace('/\/+$/', '/', $uri);
+  }
+
   switch($method)
   {
     case 'refresh':
       header("Refresh:0;url=".$uri);
-		break;
+    break;
     default:
       header("Location: ".$uri, TRUE, $http_response_code);
-		break;
+    break;
   }
 }
 
 function current_page()
 {
-  return urlencode(current_url()); 
+  return urlencode(current_url());
 }
 
-  /** 
+  /**
    * returns the base url path for the correct contest type (ie /designtourney/ or /idea-contests/ for now
-   * 
+   *
    * @param void
    * @return string
    */
-  
-function contest_uri( $project ) 
+
+function contest_uri( $project )
 {
   $CI =& get_instance();
   $CI->load->model('category','category',true);
   $contestType = $project->getContestType();
-  switch ($contestType) 
+  switch ($contestType)
   {
     case category::$_TYPES['dt_project']:
       return 'designtourney/';
-      break;		
+      break;
     case category::$_TYPES['idea_contest']:
       return 'idea-contests/';
       break;
@@ -83,25 +87,33 @@ function shorten($url)
 
 function url_cleanup($url)
 {
-  $url = explode('.',$url);
-  if( count($url) >= 2 )
-    $url = $url[ count( $url )-2 ].'.'.$url[ count($url)-1 ];
+  if( !empty( $url ) )
+  {
+    $url = parse_url( $url );
+    $url = $url['host'];
+
+    $url = explode('.',$url);
+    if( count($url) >= 2 )
+      $url = $url[ count( $url )-2 ].'.'.$url[ count($url)-1 ];
+    else
+      $url = implode('.',$url);
+    return $url;
+  }
   else
-    $url = implode('.',$url);
-  return $url; 
+    return '';
 }
 
-/** 
+/**
  * Corrects (mainly user-submitted) URLs.
  * Disallows mailto: and javascript URL's
- * 
+ *
  * @param $address string
  * @return string
  */
 function correct_url($address)
 {
-    if (!empty($address) AND $address{0} != '#' AND 
-    strpos(strtolower($address), 'mailto:') === FALSE AND 
+    if (!empty($address) AND $address{0} != '#' AND
+    strpos(strtolower($address), 'mailto:') === FALSE AND
     strpos(strtolower($address), 'javascript:') === FALSE)
     {
         $address = explode('/', $address);
@@ -112,9 +124,9 @@ function correct_url($address)
 
         $address = implode('/', $address);
         $address = str_replace('./', '', $address);
-        
+
         $scheme = parse_url($address);
-        
+
         if (empty($scheme['scheme']))
             $address = 'http://' . $address;
 
@@ -152,7 +164,7 @@ function correct_url($address)
 
             if (!empty($path) AND strpos($path, '.') === FALSE)
                 $path .= '/';
-                
+
             $address .= $path;
         }
 
@@ -167,27 +179,28 @@ function correct_url($address)
 }
 
 /**
- * Searches a comment for any number preceded by a hashtag, and uses the passed in array of entry objects 
+ * Searches a comment for any number preceded by a hashtag, and uses the passed in array of entry objects
  * to automatically turn it into a link to the entry, and adds the toolip class for the image preview hover.
  * The comment must contain the same entry numbers as in the array passed in
  *
  * @param string $comment , array $entries
  * @return string $comment
  */
-function entry_urls($comment, $entries) 
+function entry_urls($comment, $entries)
 {
   $CI =& get_instance();
   $entryObject = $CI->load->model_temp('entry', true);
 
-  foreach ($entries as $entry) 
+  foreach ($entries as $entry)
   {
     $entry = $entryObject->load($entry);
-    $bucket = $entry->project()->thumbsBucket();
-    $container = $CI->config->item('container_bucket');
-    $rel = get_link($container,$bucket.'/'.$entry->name());
-    $rel_small = get_link($container,$entry->project()->thumbsBucket('small').'/'.$entry->name());
+    $rel = $entry->file()->thumb();
+    $rel_small = $entry->file()->thumb('small_thumb_bucket');
 
-    $comment = preg_replace("/#".$entry->number."/", "<a class='tooltip-comment' href=".site_url('designtourney/entries/view/'.$entry->id).">#".$entry->number."</a> <div class='tooltip'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment, 1);
+    if($CI->auth_user->canView($entry))
+    {
+      $comment = preg_replace("/#".$entry->number."/", "<a class='tooltip-comment' href=".site_url('designtourney/entries/view/'.$entry->id).">#".$entry->number."</a> <div class='tooltip'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment, 1);
+    }
   }
 
   return $comment;
@@ -200,7 +213,7 @@ function entry_urls($comment, $entries)
  * @param string $comment , array $users
  * @return string $comment
  */
-function username_urls($comment, $users) 
+function username_urls($comment, $users)
 {
   $md5 = array();
   foreach ($users as $user)
@@ -214,6 +227,6 @@ function username_urls($comment, $users)
   }
 
   return str_replace(array_keys($md5), array_values($md5), $comment);
-} 
+}
 
 ?>

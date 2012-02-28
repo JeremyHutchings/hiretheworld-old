@@ -15,11 +15,10 @@ function delete_directory($directory)
  * overwriting the CI function to use PHP's native finfo
  * stuff.
  */
-	function get_mime_by_extension($file)
-	{
+  function get_mime_by_info($file)
+  {
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
-    $mime_type = finfo_file($finfo, $file);
+    $mime_type = finfo_file($finfo, realpath($file));
     finfo_close($finfo);
     return $mime_type;
   }
-

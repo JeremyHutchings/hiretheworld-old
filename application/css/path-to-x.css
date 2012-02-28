@@ -328,17 +328,18 @@
  * Freelance Job Posting Page (path-to-hired only)
  *
  */
-#post-a-job h3,
-#post-a-job label {
+#post-a-job h3 {
   display: block;
 }
 
 #post-a-job input.description_field {
   width: 320px;
+  display: block;
 }
 
 #post-a-job select{
   width: 210px;
+  display: block;
 }
 
 #start-contest #new-card select,
@@ -355,6 +356,7 @@
 #start-contest select#expMonth,
 #start-contest select#expYear {
   width: 122px;
+  display: inline;
 }
 #post-a-job textarea {
   height: 120px;
@@ -367,11 +369,9 @@
 #post-a-job div#job_types input,
 #post-a-job div#advanced_options input {
   width: auto;
-  float: left;
 }
 
-#post-a-job div#job_types label,
-#post-a-job div#advanced_options label {
+#post-a-job div#job_types label{
   margin-left: 30px;
 }
 
@@ -390,14 +390,17 @@
 #post-a-job div#job_types label.lite {
   margin: 12px 0 0 0;
   font-weight: normal;
+  display: block;
 }
 
 #post-a-job div#job_types span.dollar,
-#post-a-job label#no_search,
 #post-a-job input#unit_name {
   float: left;
 }
 
+#post-a-job label#no_search{
+  padding-left:30px;
+}
 #post-a-job div#job_types input.price {
   width: 50px;
   margin-left: 5px;
@@ -406,6 +409,10 @@
 #post-a-job h2 a#advanced_options_toggle {
   font-size: 12px;
   display: inline;
+}
+
+#post-a-job #chosen_start_date {
+  display: block;
 }
 
 /**
@@ -549,15 +556,18 @@
   top: 0;
 }
 #start-a-contest #create-brief a.file,
-#post-a-job #job-desc a.file {
+#post-a-job #job-desc a.file,
+#application a.file {
+  display: block;
   width: 300px;
   float: left;
   margin-right: 10px;
-  display: block;
-
+  margin-bottom: 5px;
 }
+
 #start-a-contest #create-brief .files hr,
-#post-a-job #job-desc .files hr {
+#post-a-job #job-desc .files hr,
+#application .files hr {
   height: 0;
   margin: 5px 0 0 0;
 }
@@ -588,4 +598,8 @@
   font-size: 18px;
   margin-left: 20px;
 
+}
+
+#post-a-job #choose_job_type {
+  display: inline-block;
 }

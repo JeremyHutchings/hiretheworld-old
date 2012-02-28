@@ -3,14 +3,13 @@ module PathToHiredFormHelper
     sendKeys $driver[:id => 'title'], 'Magic/More Magic Job'
 
     category = $driver[:name => 'category_id']
-    click category
+    # click category
     category.find_elements( :tag_name => 'option' ).find do |option|
       option.text == 'Design'
     end.click
-    sleep 1
 
     subcategory = $driver[:name => 'subcategory_id']
-    click subcategory
+    # click subcategory
     subcategory.find_elements( :tag_name => 'option' ).find do |option|
       option.text == 'Logo Design'
     end.click
@@ -22,20 +21,20 @@ module PathToHiredFormHelper
     sendKeys $driver[:id => 'skills'], 'Photoshop, Adobe Illustrator'
 
     job_type = $driver[:id => 'choose_job_type']
-    click job_type
+    # click job_type
     if type.include? 'hourly'
       job_type.find_elements( :tag_name => 'option' ).find do |option|
         option.text == 'Hourly'
       end.click
 
       duration = $driver[:id => 'duration']
-      click duration
+      # click duration
       duration.find_elements(:tag_name => 'option').find do |option|
         option.text == '1 to 3 months'
       end.click
 
       workload = $driver[:id => 'workload']
-      click workload
+     #  click workload
       workload.find_elements(:tag_name => 'option').find do |option|
         option.text == '10 to 30 hours a week'
       end.click
@@ -90,27 +89,27 @@ module PathToHiredFormHelper
     countryCode = $driver[:name => 'countryCode']
 
       if type.include? 'Canada'
-        click countryCode
+       # click countryCode
         countryCode.find_elements( :tag_name => 'option' ).find do |option|
           option.text == 'Canada'
         end.click
         province = $driver[:name => 'provinceCode']
-        click province
+      #  click province
         province.find_elements( :tag_name => 'option').find do |option|
           option.text == 'British Columbia'
         end.click
       elsif type.include? 'US'
-        click countryCode
+       # click countryCode
         countryCode.find_elements( :tag_name => 'option' ).find do |option|
           option.text == 'United States'
         end.click
         province = $driver[:name => 'provinceCode']
-        click province
+      #  click province
         province.find_elements( :tag_name => 'option').find do |option|
           option.text == 'California'
         end.click
       else
-        click countryCode
+      #  click countryCode
         countryCode.find_elements( :tag_name => 'option' ).find do |option|
           option.text == 'Bermuda'
         end.click
@@ -126,13 +125,13 @@ module PathToHiredFormHelper
       sendKeys $driver[:id => 'CVDNumber'], '123'
 
       expMonth = $driver[:name => 'expMonth']
-      click expMonth
+    #  click expMonth
       expMonth.find_elements( :tag_name => 'option' ).find do |option|
         option.text == '07'
       end.click
 
       expYear = $driver[:name => 'expYear']
-      click expYear
+    #  click expYear
       expYear.find_elements( :tag_name => 'option' ).find do |option|
         option.text == '2015'
       end.click

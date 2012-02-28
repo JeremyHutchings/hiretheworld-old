@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the dt_user model
  *
@@ -315,12 +315,17 @@ class DT_User extends HTW_User {
     // object is a project
     if( get_class($object) == 'Project' )
     {
-      if( !$object->has('see') and !$object->has('nda') )
-        return true;
-      elseif ( $this->auth_user->loggedIn() )
-        return true;
-      else
+      if( $object->has('nda') )
+      {
+        if( $this->signedNDA( $object ) )
+          return true;
+        else
+          return false; 
+      }
+      elseif ( $object->has('see') and !$this->loggedIn() )
         return false;
+      else
+        return true;
     }
     // object is an entry
     elseif( get_class($object) == 'Entry' )

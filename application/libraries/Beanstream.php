@@ -35,7 +35,7 @@ class Beanstream
 
   function Beanstream($config = array())
   {
-      $this->CI = &get_instance();
+    $this->CI = &get_instance();
   }
 
     

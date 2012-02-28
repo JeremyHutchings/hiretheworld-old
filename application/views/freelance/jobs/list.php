@@ -54,11 +54,11 @@
             </div>
             <div class="span-10 last">
               <? // CURRENT JOB STATUS BAR ?>
-              <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is
+              <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status() ?>
               <? if( $job->is('draft') ):  ?>
               <a href = "<?= site_url('freelance/jobs/delete/'.$job->id) ?>">[delete]</a>
               <? endif ?>
-              <?= $job->status() ?></span>
+              </span>
               <table class="statusbar small">
                 <thead>
                   <tr>
@@ -86,15 +86,15 @@
               <div class="contract span-16 last">
                 <div class="avatar span-1">
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
-                    <img src="<?= $person->avatar() ?>" class="avatar" />
+                    <img src="<?= $person->avatar(40) ?>" class="avatar" />
                     <? if( $badge ): ?>
-                      <img src="<?= $badge->small_url(); ?>" class = "approval_badge" alt="" />
-                      <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+                      <img src="<?= $badge->small_url(); ?>" class="badge">
+                      <div class="help-content hidden"><?= $badge->_html->description ?></div>
                     <? endif ?>
                   </a>
                 </div>
                 <div class="contract-title span-5 last">
-                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="Manage Contract">
+                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Workroom">
                     <?= $person->_html->displayName(false) ?>
                     <? if( $assignment->application()->provider_title ): ?>
                       <?= ', '.$assignment->application()->_html->provider_title ?>

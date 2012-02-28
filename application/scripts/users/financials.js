@@ -11,9 +11,9 @@ $(function()
         number: true,
         max: total_balance
       },
-      password:
+      answer:
       {
-        remote: $('#base_url').val()+'/validate/password/' 
+        remote: $('#base_url').val()+'/validate/securityAnswer/' 
       }
     },
     messages:
@@ -22,9 +22,9 @@ $(function()
       {
         max: "The total amount cannot be greater than $"+total_balance.toFixed(2) 
       },
-      password:
+      answer:
       {
-        remote: 'Invalid password' 
+        remote: 'Wrong answer!' 
       }
     }
   });

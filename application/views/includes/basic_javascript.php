@@ -13,11 +13,13 @@
     'jquery/dropdown.js',
     'jquery/fallr.js',
     'jquery/form.js',
-    'jquery/autoresize.js',
+    'jquery/jquery.autoresize.js',
+    'jquery/json2.js',
     'HTW/login-dropdown.js',
     'HTW/main.js',
     'HTW/navbar.js',
-    'HTW/validate.js'
+    'HTW/validate.js',
+    'HTW/analytics.js'
   );
 
   $scripts = array_merge($base_scripts, $assets['scripts']);

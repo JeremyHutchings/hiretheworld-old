@@ -12,14 +12,9 @@
     <div id="page-header">
       <? // SUBNAVIGATION ?>
       <ul id="tabs" class="buttons dark-grey">
-        <li class="first <?= ($filter_tab == 'hired') ? 'current' : '' ?>">
-          <a href="<?= site_url('freelance/applications/mine/hired') ?>" title="Work In Progress">
-            My Work<? $cnt = $this->auth_user->numberOfJobsApplied('hired'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
-          </a>
-        </li>
-        <li class="<?= ($filter_tab == 'open') ? 'current' : '' ?>">
+        <li class="first <?= ($filter_tab == 'open') ? 'current' : '' ?>">
           <a href="<?= site_url('freelance/applications/mine/open') ?>" title="Job Applications">
-            Job Applications<? $cnt = $this->auth_user->numberOfJobsApplied('open'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+            Applied<? $cnt = $this->auth_user->numberOfJobsApplied('open'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
         <li class="last <?= ($filter_tab == 'archive') ? 'current' : '' ?>">
@@ -68,8 +63,8 @@
                 <td class = "last-child"><?= $application->lastActivity() ?></td>
               </tr>
               <tr>
-                <td class = "action last-child"> </td>
-                <td class = "action last-child">
+                <td class = "action-td last-child"> </td>
+                <td class = "action-td last-child">
                   <? if( $application->is('pending') ): ?>
                     <a class="action yellow tiny" href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">accept offer!</a>
                   <? elseif($application->is('finalized') ): ?>

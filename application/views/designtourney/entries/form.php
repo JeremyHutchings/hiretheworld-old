@@ -2,7 +2,7 @@
   <div class="span-22 last append-bottom">
     <strong>Before you submit your design make sure to:</strong>
     <ul>
-      <li>Read the <a href="<?= site_url('designtourney/project/'.url_title($project->name).'/brief/').$project->id ?>">design brief</a></li>
+      <li>Read the <a href="#" id="open-brief">design brief</a></li>
       <li>Review the project discussion</li>
       <li>Read the feedback on your previous entries</li>
     </ul>
@@ -12,14 +12,15 @@
       <?= form_hidden('contact-complete', (int)$this->auth_user->hasCompleted('contact')) ?>
       <div class="span-22 last append-bottom">
         <div class="span-9">
-          <?= form_label('Upload your entry') ?><br />
+          <?= form_label('Upload your entry') ?>
           <?= form_upload('upload','','class="required"') ?><br />
-          <span class="hint">File size should be less than 50MB and a 1:1 pixel ratio. Files must be .gif, .jpg, or .png format.</span>
+          <span class="hint">File size should be less than 50MB. Files must be .gif, .jpg, or .png format.</span>
         </div>
       </div>
       <div class="span-22 last append-bottom">
         <div class="span-9">
-          <?= form_label('Description<br />( <span class="char-count">500</span> characters remaining )', 'description') ?><br />
+          <?= form_label('Description<a href="#" id="description-help" class="zenhelp" title="Add a note for the contest holder under your design"></a><br />( <span class="char-count">500</span> characters remaining )', 'description') ?>
+          <br />
           <?= form_textarea('description',set_value('description'),'class="char-count help" maxlength="500"') ?>
         </div>
       </div>
@@ -36,6 +37,7 @@
           </div>
           <div class="span-21 last">
             <?= form_label('My Entry is 100% original','originality') ?>
+            <a href="#" id="originality-help" class="zenhelp" title='HiretheWorld is committed to maintaining the integrity of the creative process. Any designs found to violate copyright will be removed and their owners may face suspension.'></a>
           </div>
         </div>
         <div class="span-22 last">
@@ -44,6 +46,7 @@
           </div>
           <div class="span-21 last">
             <?= form_label('My Entry does not use stock photos','no_stock_photos') ?>
+            <a href="#" id="stock-help" class="zenhelp" title='Stock photos cannot be used in logo design contests under any circumstance. Any designs found to violate this will be removed and their owners may face suspension.'></a>
           </div>
         </div>
 
@@ -95,6 +98,7 @@
         </div>
         <div class="span-21 last">
           <?= form_label('I have read the design brief', 'design_brief') ?>
+          <a href="#" id="brief-help" class="zenhelp" title='Reading the design brief is the best way to get a sense of what the contest holder is looking for and is mandatory if you hope to compete for the top prize.'></a>
         </div>
       </div>
       <div class="span-22 last">
@@ -103,6 +107,7 @@
         </div>
         <div class="span-21 last">
           <label for="user_agreement">I agree with the terms of the HiretheWorld.com <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">User agreement</a></label>
+          <a href="#" id="agreement-help" class="zenhelp" title='Please read the User Agreement to ensure you understand the rules and regulations of the contest.'></a>
         </div>
       </div>
 

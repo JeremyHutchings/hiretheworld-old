@@ -103,8 +103,8 @@
               </tr>
 
               <tr>
-                <td class = "action" colspan = '3'> </td>
-                <td class = "action last-child">
+                <td class = "action-td" colspan = '3'> </td>
+                <td class = "action-td last-child">
                   <?
                     $ret = '';
                     if($user_type == 'client')

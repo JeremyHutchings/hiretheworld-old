@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 class Pitch extends BaseModel
 {
   // db attributes;
@@ -46,12 +46,12 @@ class Pitch extends BaseModel
     parent::__construct();
     $this->_table = 'vt_pitches';
   }
-  
+
   /**
    * Returns the file corresponding to the job. @todo unverified
    *
    * @return $this->_custom_vars[$index] @todo unverified
-   */   
+   */
   public function file()
   {
     $index = '_file_'.$this->id;
@@ -63,7 +63,7 @@ class Pitch extends BaseModel
       $this->_custom_vars[$index] = $file;
     }
     return $this->_custom_vars[$index];
-  }  
+  }
 
   public function saveSpecs($specs)
   {

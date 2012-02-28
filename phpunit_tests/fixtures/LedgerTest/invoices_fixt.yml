@@ -1,0 +1,32 @@
+- id: 1001
+  created: |
+    0000-00-00 00:00:00
+  modified: |
+    0000-00-00 00:00:00
+  user_id: 1
+  secondary_user_id:
+  project_id: 99
+  action: 0
+  note:
+  amt_freelancer: 0
+  amt_htw: 0
+  amt_total: 0
+  status: 0
+  payment_transaction_id:
+  payment_id:
+- id: 1002
+  created: |
+    0000-00-00 00:00:00
+  modified: |
+    0000-00-00 00:00:00
+  user_id: 2
+  project_id: 98
+  action: 0
+  note:
+  amt_freelancer: 0
+  amt_htw: 0
+  amt_total: 0
+  status: 0
+  payment_transaction_id:
+  payment_id:
+

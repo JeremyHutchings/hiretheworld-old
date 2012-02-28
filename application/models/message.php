@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the message model
  *
@@ -36,8 +36,6 @@ class Message extends BaseModel
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
-  /** @var static string */
-  static $_FILE_BUCKET = 'messages-files';
 
   /** messages constructor */
   function __construct()
@@ -225,6 +223,27 @@ class Message extends BaseModel
       $this->_custom_vars[$index] = $file;
     }
     return $this->_custom_vars[$index];
+  }
+
+  /**
+   * Extra security checks
+   *
+   * @return boolean
+   */
+  public function save()
+  {
+    $ci = & get_instance();
+    $user = $ci->load->model_temp('htw_user');
+
+    // Check if the sender exists
+    $user->read($this->sender_id);
+    if( !$user->exists() ) return false;
+
+    // Check if the receiver exists
+    $user->read($this->receiver_id);
+    if( !$user->exists() ) return false;
+
+    return parent::save();
   }
 
   public function validateChild()

@@ -117,8 +117,8 @@
                   <?= form_label('Expiry','expMonth') ?>
                 </div>
                 <div class="span-20 last">
-                  <?= form_dropdown('expMonth',$months,'','class="span-3"') ?>
-                  <?= form_dropdown('expYear',$years,'','class="span-3"') ?>
+                  <?= form_dropdown('expMonth',$months,'') ?>
+                  <?= form_dropdown('expYear',$years,'') ?>
                 </div>
               </div>
               <div class="span-24 prepend-top">

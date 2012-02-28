@@ -480,13 +480,14 @@ class HTW_Form_validation extends CI_Form_validation {
     $CI->load->library('recaptcha');
     $CI->lang->load('recaptcha');
 
-      if ($CI->recaptcha->check_answer($CI->input->ip_address(), $CI->input->post('recaptcha_challenge_field'), $val))
+    if ($CI->recaptcha->check_answer($CI->input->ip_address(), $CI->input->post('recaptcha_challenge_field'), $val))
     {
-        return TRUE;
-      }
+      return true;
+    }
 
-      $CI->form_validation->set_message('check_captcha', $CI->lang->line('recaptcha_incorrect_response'));
-      return FALSE;
+    $CI->form_validation->set_message('check_captcha', $CI->lang->line('recaptcha_incorrect_response'));
+    
+    return false;
   }
 
   // --------------------------------------------------------------------

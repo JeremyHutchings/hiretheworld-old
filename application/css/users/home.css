@@ -48,6 +48,7 @@
   padding-left: 30px;
   clear: both;
   margin: 0px;
+  margin-bottom: 20px;
   font-size: 0.9em;
   padding-bottom: 2px;
   height: 41px;
@@ -59,6 +60,10 @@
   padding-right: 30px;
 }
 
+.contract-title .username {
+  font-weight: bold;
+}
+
 .contract a {
   text-decoration: none;
   font-size: 1em;
@@ -68,25 +73,14 @@
   text-decoration: underline;
 }
 
-.contract .approval_badge {
+.contract .badge {
   position: absolute;
   left: 27px;
   top: 23px;
   z-index: 998;
 }
 
-.contract .approval_badge_tooltip
-{
-  float: left;
-  display: none;
-  z-index: 999;
-  left: 45px;
-  top: -10px;
-  white-space: nowrap;
-  position: relative;
-  overflow: visible;
-  background: #383230;
-  color: white;
-  font-size: 9pt;
-  padding: 0px 2px 0px 2px;
+.contract .action-container {
+  height: 20px;
+  margin-top: 2px;
 }

@@ -4,7 +4,7 @@
   <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
 
-  <div id="page-content" class="span-18 last">  
+  <div id="page-content" class="span-18 last">
 
     <? // PAGE HEADER ?>
     <div id="page-header">
@@ -25,7 +25,7 @@
         <a class="action-tab btn-add" href="#">Add new method</a>
       <? endif ?>
     </div>
-    
+
     <? $this->load->view($view_tab) ?>
   </div>
 </div>

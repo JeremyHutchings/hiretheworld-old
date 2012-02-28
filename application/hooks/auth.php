@@ -24,15 +24,17 @@ function load_user()
     $ci->load->model('htw_user','auth_user',true);
   }
 
-	if( $id = $ci->session->userdata('auth_user_id') )
+  if( $id = $ci->session->userdata('auth_user_id') )
   {
-		$ci->auth_user->read( $ci->session->userdata('auth_user_id') );
-
+    $ci->auth_user->read( $ci->session->userdata('auth_user_id') );
+    if(!$ci->input->is_ajax_request())
+      $ci->session->add_event('Log in', array());
     // If we're logged in as Admin ( admin_id is set in the session ),
     // but we're looking into someone else's account
-    // Then do not update the auth_users' last_active date. 
+    // Then do not update the auth_users' last_active date.
     if( !$ci->auth_user->isHacked() )
     {
+      $ci->auth_user->getCounts();
       $ci->auth_user->last_active = date('Y-m-d H:i:s');
       $ci->auth_user->save();
     }

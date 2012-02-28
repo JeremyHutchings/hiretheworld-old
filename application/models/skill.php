@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the skill model
  *
@@ -17,13 +17,7 @@ class Skill extends BaseModel
   /** @var integer */
   var $level;
   /** @var integer */
-  var $experience;
-  /** @var integer */
   var $category_id;
-  /** @var string */
-  var $description;
-  /** @var string */
-  var $last_used;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -35,7 +29,7 @@ class Skill extends BaseModel
   function __construct()
   {
     parent::__construct();
-    $this->_table = 'skills';
+    $this->_table = 'skills_and_subcategories';
   }
 
   /**
@@ -120,49 +114,6 @@ class Skill extends BaseModel
       $CI = &get_instance();
       $CI->load->model('job', $name, true);
       $this->$index = $this->db->select('fr_jobs.*')->join('fr_jobs_skills', 'fr_jobs_skills.job_id=fr_jobs.id')->where('fr_jobs.private = 0 AND fr_jobs.deleted = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND fr_jobs_skills.skill_id = '.$this->id)->group_by('fr_jobs.id')->get('fr_jobs')->result();
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
-  }
-
-  /**
-   * Returns the number of contractors with this skill.
-   *
-   * @return integer
-   */
-  public function numberOfContractors()
-  {
-    $index = '_number_of_contractors_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->_contractors =
-        $this->db->join('users_skills', 'users_skills.user_id=users.id')
-        ->join('users_types', 'users_types.user_id=users.id')
-        ->where('users_types.type = '.htw_user::$_USER_TYPES['Provider'].' AND users_skills.skill_id = '.$this->id.' AND users.search_accept = 1')
-        ->group_by('users.id')
-        ->count_all_results('users');
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
-  }
-
-  /**
-   * Returns contractors with this skill.
-   *
-   * @return array : stdClass (users)
-   */
-  public function contractors()
-  {
-    $index = '_contractors_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->_contractors =
-        $this->db->select('users.*')
-        ->join('users_types', 'users_types.user_id=users.id')
-        ->join('users_skills', 'users_skills.user_id=users.id')
-        ->where('users_types.type = '.htw_user::$_USER_TYPES['Provider'].' AND users_skills.skill_id = '.$this->id)
-        ->group_by('users.id')->get('users')
-        ->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;

@@ -17,6 +17,10 @@
       else
         return ($number >= 0 )? '$'.format_number($number,0): '($'.format_number(abs($number),0).')';
     }
+    else
+    {
+      return $number;
+    }
   }
   
   function starRating($number)
@@ -24,10 +28,21 @@
     $number = round($number,0);
     return '<img src="/application/images/stars/stars-'.$number.'.png" alt="'.$number.' stars" />';
   }
+
+  function skillRating($number)
+  {
+    $number = round($number,0);
+    return '<img src="/application/images/bars/bars-'.$number.'.png" alt="'.$number.' bars" />';
+  }
   
   function to_number(&$money)
   {
     $money = str_replace(',', '', $money);
     $money = str_replace('$', '', $money);
     return floatval($money);
+  }
+
+  function pivotNumber($maxValue, $number, $value)
+  {
+    return ($number * $value > $maxValue) ? $maxValue : $number * $value;
   }

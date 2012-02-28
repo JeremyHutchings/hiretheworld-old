@@ -8,7 +8,7 @@
     <? if( $page == 'login' ): ?>
       <h1>Login to your Account</h1>
     <? elseif( $page == 'register' ): ?>
-      <h1>Register an Account</h1>
+      <h1>Sign Up for an Account!</h1>
     <? endif ?>
     <div id="sub-tabs">
       <ul>
@@ -16,7 +16,7 @@
           <a href="<?= site_url('users/login') ?>" title="Login">Login</a>
         </li>
         <li class="<?= ($page=='register')? 'current':'' ?>">
-          <a href="<?= site_url('users/register') ?>" title="Register">Register</a>
+          <a href="<?= site_url('users/signup') ?>" title="Register">Sign Up</a>
         </li>
     </div>
   </div>

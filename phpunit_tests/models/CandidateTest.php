@@ -7,7 +7,7 @@ use \Mockery as m;
  * Notificationtest_
  *
  * @uses CIUnit_test_Case
- * @package Modelstest_s
+ * @package Modelstests
  * @version $id$
  * @copyright 2009-2011 HireTheWorld
  * @author <samson@hiretheworld.com>
@@ -484,7 +484,7 @@ class CandidateTest extends CIUnit_TestCase
     $candidate->id = '';
     for( $status = 0; $status < 20; $status++ )
       $this->assertFalse($candidate->is($status));
-    
+
     // Existing candidate
     $candidate->id = 12345;
 
@@ -553,7 +553,7 @@ class CandidateTest extends CIUnit_TestCase
     $candidate->id = '';
     for( $status = 0; $status < 20; $status++ )
       $this->assertFalse($candidate->allowReject($status));
-    
+
     // Existing candidate
     $candidate->id = 12345;
     if( $candidate->status == 6 or $candidate->status == 7 )

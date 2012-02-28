@@ -48,7 +48,7 @@
   // read in list of application paths (directly into array $appdirs)
   require_once('app_paths.php');
 
-  /*
+  /**
    * handle campaign cookies
    *
    * Look for the campaign 'get' code and turn it into a cookie (to be
@@ -80,12 +80,15 @@
 
   }
 
-  /*
+  /**
    * handle root document
    *
    * Return the name of the root file ($mkt_root) or the empty string if
    * we are currently logged in.  If we return the empty string, the
    * request should be handled by the application.
+   *
+   * @param   string
+   * @return  string
    */
   function index_mkt_handle_root($mkt_root)
   {
@@ -145,23 +148,21 @@
     return null;
   }
 
-  /*
-   * scan dynamic routes
+  /**
+   * scan database routes
    *
-   * return true if $request_uri is a dynamic route
+   * Return the result of pre_ci_run_db_routing.
+   *
+   * @param   string
+   * @return  integer|false
    */
-  function index_mkt_dynamic_route_exists($request_uri)
+  function index_mkt_run_db_routing($request_uri)
   {
     $dbconfig = (object)pre_ci_load_dbconfig();
-
-    $request_uri = ltrim($request_uri, '/');
-
-    $data = pre_ci_get_dynamic_route($dbconfig, $request_uri);
-
-    return (count($data) > 0);
+    return pre_ci_run_db_routing($dbconfig, $request_uri);
   }
 
-  /*
+  /**
    * send cache control headers
    *
    * Scoped in this file so that the function is available everywhere.
@@ -172,6 +173,10 @@
    *
    * If we can can send a 304 header, exit immediately since we won't
    * have to do any more processing.
+   *
+   * @param   string
+   * @param   string (date)
+   * @param   integer
    */
   function index_mkt_cache_headers($data = NULL, $last_modified = NULL, $max_age = NULL)
   {
@@ -214,7 +219,7 @@
 
   }
 
-  /*
+  /**
    * send cache invalidation headers
    *
    * Scoped in this file so that the function is available everywhere.
@@ -229,10 +234,10 @@
     header("Pragma: no-cache");
   }
 
-  /*
+  /**
    * handle static files
    *
-   * exit on success or fall through
+   * Exit on success or fall through.
    */
   function index_mkt_handle_static($root_path, $request_uri)
   {
@@ -243,6 +248,9 @@
     $full_mkt_path = $root_path . '/' . $mkt_path;
     $full_mkt_path_app = $root_path . '/' . $mkt_path_app;
     $full_mkt_path_static = $root_path . '/' . $mkt_path_static;
+
+  // Get user data from session
+  $user_data = index_mkt_session_data();
 
     ////////////////////////////////////////////////////////
     // handle statics                                     //
@@ -421,11 +429,25 @@
 
   }
 
+  // need to handle db routing here because we might need to redirect
+  // a path that is already handled in $appdirs
+  // - $db_routing_subsystem === 0 means that we should be doing db
+  //   routing inside the APP side.
+  // - $db_routing_subsystem < 0 means that we should handle the
+  //   request on the marketing side regardless of what $app_dirs
+  //   contains.
+  $db_routing_subsystem = index_mkt_run_db_routing($request_uri);
+
   if ( ($request_uri !== '') &&
-       ( ! isset($appdirs[$request_dir]) ) &&
-       ( ! index_mkt_dynamic_route_exists($request_uri) )
+       (($db_routing_subsystem < 0) || (!isset($appdirs[$request_dir]))) &&
+       ($db_routing_subsystem !== 0)
      )
   {
+    $db_routing_subsystem = (is_numeric($db_routing_subsystem)) ? abs($db_routing_subsystem) : $db_routing_subsystem;
+
+    // if we get into here, we are not in the normal set of paths for
+    // the application side
+
     // divert to marketing if it is not an application directory
     $root_path = dirname(realpath(__FILE__));
 
@@ -449,6 +471,9 @@
     require_once BASEPATH . 'core/CodeIgniter' . EXT;
     exit();
   }
+
+  // don't need to know about $db_routing_subsystem anymore
+  unset($db_routing_subsystem);
 
   // Fall through to the application because we should NOT divert to
   // marketing.  This is the end of the current file.

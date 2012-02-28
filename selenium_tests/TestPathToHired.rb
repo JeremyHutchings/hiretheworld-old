@@ -21,7 +21,8 @@ class TestPathToHired < Test::Unit::TestCase
   def setup
     prime_database
     make_browser
-    $wait = Selenium::WebDriver::Wait.new(:timeout => 10) # if elem isn't ready in 10s, it's too slow and something's gone wrong
+    # if elem isn't ready in 10s, it's too slow and something's gone wrong
+    $wait = Selenium::WebDriver::Wait.new(:timeout => 10) 
   end
 
   def browse_to_new_job
@@ -165,6 +166,9 @@ class TestPathToHired < Test::Unit::TestCase
     # Post a free job
     click $driver[:id => '7']
     wait_for_page_load
+    form_fill_third_page 'free', true
+    click $driver[:id => 'post-job']
+    #wait_for_page_load
     assert_true $driver[:id => 'notification-messages'].displayed?
   end
 
@@ -305,7 +309,7 @@ class TestPathToHired < Test::Unit::TestCase
     assert_true $driver[:id => 'fallr-wrapper'].displayed?
 
     browse_to_new_job
-    click $driver[:link_text => 'Yes']
+    click $driver[:link_text => 'YES, that\'s awesome!']
     first_page_asserts
 
     click $driver[:id => 'from-job-description']
@@ -317,7 +321,7 @@ class TestPathToHired < Test::Unit::TestCase
     assert_true $driver[:id => 'fallr-wrapper'].displayed?
 
     browse_to_new_job
-    click $driver[:link_text => 'Yes']
+    click $driver[:link_text => 'YES, that\'s awesome!']
     first_page_asserts
 
     click $driver[:id => 'from-job-description']
@@ -342,9 +346,9 @@ class TestPathToHired < Test::Unit::TestCase
     first_page_asserts
 
     browse_to_new_job
-    assert_true $driver[:link_text => 'Yes'].displayed?
+    assert_true $driver[:link_text => 'YES, that\'s awesome!'].displayed?
 
-    click $driver[:link_text => 'Yes']
+    click $driver[:link_text => 'YES, that\'s awesome!']
     wait_for_page_load
 
     first_page_asserts
@@ -361,11 +365,11 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_new_job
     wait_for_page_load
 
-    assert_true $driver[:link_text => 'Yes'].displayed?
+    assert_true $driver[:link_text => 'YES, that\'s awesome!'].displayed?
 
     browse_home
-    assert_true $driver[:xpath => "//div[@id='dashboard']//div[@id='notificationsDropdown']/div/table/tbody/tr/td[1]/a"].displayed?
-    click $driver[:xpath => "//div[@id='dashboard']//div[@id='notificationsDropdown']/div/table/tbody/tr/td[1]/a"]
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"].displayed?
+    click $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"]
     first_page_asserts
   end
 

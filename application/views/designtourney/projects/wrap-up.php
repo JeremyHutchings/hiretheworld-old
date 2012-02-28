@@ -27,16 +27,12 @@
           $minimum_prize = $project->minimumPrize() * $budgetType['prize_multiplier'];
         ?>
         <? if( ( $project->prize( $winner->prize_rank )->amount >=  $minimum_prize ) and ( $this->auth_user->owns($project) or $this->auth_user->owns($projectWinner->entry()) ) ): ?>
-          <?
-            $bucket = $project->thumbsBucket('small');
-            $container = $this->config->item('container_bucket');
-          ?>
           <div class="span-24 append-bottom" id="prize-<?= $winner->prize_rank ?>">
             <div class="section span-24">
               <div class="section-header">
-                  <img src=<?= get_link($container,$bucket.'/'.$projectWinner->entry()->name()) ?> alt="Winning entry" />
+                  <img src=<?= $projectWinner->entry()->file()->thumb('small_thumb_bucket') ?> alt="Winning entry" />
                   <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount, true) ?></strong></h1>
-                  <p>Winner: <a href="<?= site_url('freelancer-profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
+                  <p>Winner: <a href="<?= site_url('profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
               </div>
               <div class="span-24">
                 <div class="section-progress-bar">
@@ -109,7 +105,7 @@
                         </div>
                       </form>
                     <? elseif( $this->auth_user->owns($project) ): ?>
-                      <p>Contractor has not uploaded any files yet.</p>
+                      <p>Contractor has not uploaded any files yet.<a href="#" id="upload-help" class="zenhelp" title='When the designer uploads your winning design files, they will appear here.'></a></p>
                     <? elseif( $this->auth_user->owns($projectWinner->entry()) ): ?>
                       <div class="span-11">
                         <form class="upload-form" method="post" action="<?= site_url('designtourney/projects/processUpload') ?>" enctype="multipart/form-data">
@@ -122,7 +118,7 @@
                               <?= form_checkbox(array('name'=>'accept','id'=>'accept','value'=>'1','checked'=>false,'class'=>'required')) ?>
                             </div>
                             <div class="span-10 last">
-                              <?= form_label('Accept the transfer of rights <a href="'.get_link($this->config->item('container_bucket'),project::$_CONTRACTS_BUCKET.'/design-contest-contract-'.$projectWinner->entry_id.'.pdf').'">contract</a>','accept') ?>
+                              <?= form_label('Accept the transfer of rights <a href="'.$projectWinner->entry()->contract()->link().'">contract</a>','accept') ?>
                             </div>
                           </div>
                           <div class="span-11 align-right prepend-top">
@@ -221,7 +217,7 @@
                       </ol>
                     </div>
                     <div class="span-22 last">
-                      <a href="<?= get_link($this->config->item('container_bucket'),project::$_CONTRACTS_BUCKET.'/design-contest-contract-'.$projectWinner->entry_id.'.pdf')?>">Download Contract</a>
+                      <a href="<?= $projectWinner->entry()->contract()->link() ?>">Download Contract</a>
                     </div>
                     <div class="span-22 align-right prepend-top last">
                       <a href="<?= site_url('designtourney/projects/new') ?>" class="action">
@@ -318,16 +314,15 @@
                       <? $deleted = ($comment->deleted) ? 'deleted' : '' ?>
                     <div class="comment clear">
                       <div class="comment-avatar">
-                        <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
+                        <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author(35)->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
                         <? $badge = $comment->author()->htwApproved(); ?>
-                        <? if ($badge): ?>
-                          <img src="<?= $badge->small_url(); ?>" class="approval_badge"/>
-                          <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+                        <? if( $badge ): ?>
+                          <img src="<?= $badge->small_url(); ?>" class="badge">
+                          <div class="help-content hidden"><?= $badge->_html->description ?></div>
                         <? endif ?>
                       </div>
                       <div class="span-19 last box <?= $deleted ?> <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">
                         <div class="span-17" id="comment-header">
-                          <? $profile = ($comment->author()->owns($project)) ? 'employer-profile' : 'freelancer-profile' ?>
                           <? $label= '' ?>
                           <? $highlight = '' ?>
                           <? $label_text = '' ?>
@@ -347,7 +342,7 @@
                             <? $label_text = 'YOU' ?>
                           <? endif ?>
 
-                          <a  rel="author" href="<?= site_url($profile.'/'.$comment->author()->_uri->user_name.'/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
+                          <a  rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
                           <? if ($label_text != ''): ?>
                             <span id="<?= $label ?>"><?= $label_text ?></span>
                           <? endif ?>
@@ -363,7 +358,7 @@
                           <? $entry_numbers = $comment->entry_numbers(); ?>
                           <? $entries = $project->getEntryByNumber($entry_numbers); ?>
                           <? $usernames = $comment->usernames(); ?>
-                          <? $users = $project->getValidUsers($usernames); ?>
+                          <? $users = htw_user::getValidUsers($usernames); ?>
                           <?= nl2br(username_urls(entry_urls(auto_link($comment->_html->body,'url',true), $entries), $users)) ?>
                         </div>
                       </div>

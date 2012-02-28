@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the paymentmethod model
  *
@@ -503,9 +503,10 @@ class PaymentMethod extends BaseModel
     {
       $city = (isset($params['city'])) ? $params['city'] : null;
       $postalCode = (isset($params['postalCode'])) ? $params['postalCode'] : null;
+      $provinceCode = (isset($params['provinceCode'])) ? $params['provinceCode'] : null;
       $countryCode = (isset($params['countryCode'])) ? $params['countryCode'] : null;
 
-      $CI->ip_validation->confidence($ip_addr, $city, $postalCode, $countryCode);
+      $CI->ip_validation->confidence($ip_addr, $city, $postalCode, $provinceCode, $countryCode);
     }
 
     $data = $CI->ip_validation->data_confidence();
@@ -670,6 +671,25 @@ class PaymentMethod extends BaseModel
     }
     return false;
   } // verify
+
+  /**
+  * Create
+  * Overwriting the default behaviour
+  * If a payment method is being added, as long as it's not
+  * external, if the owner hasn't set up a security question yet
+  * we will create a default security question for them 
+  *
+  */
+  public function create()
+  {
+    if( $this->external == 0 and !$this->owner()->securityQuestion()->exists() )
+    {
+      $ci = & get_instance();
+      $sq = $ci->load->model_temp('securityquestion');
+      $sq->createDefault( $this->owner() );
+    }
+    parent::create();
+  }
 
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY

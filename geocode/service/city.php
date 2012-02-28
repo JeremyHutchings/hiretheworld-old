@@ -2,11 +2,14 @@
   /**
    * City Service
    *
-   * Requires a city.  If a country is supplied, then filter by country
-   * as well.
+   * Requires a city.
+   * - optionally filter by state (short or long forms)
+   * - optionally filter by country
    *
    * parameters:
    * - city: city name
+   * - st: state code (short form)
+   *   - state: state (long form)
    * - cc: country code (two character)
    */
 
@@ -36,6 +39,9 @@
         $this->input->cc = $this->countryToCC($this->input->cc);
         $this->input->cc = preg_replace('/\W/', '', $this->input->cc);
       }
+
+      // want st and/or state
+      $this->input->want(array('st', 'state'));
 
       // service function
       switch ($this->input->cc)
@@ -111,6 +117,9 @@
       // success
       $this->obj->response = 1;
 
+      // also should unset any previous failure reason
+      unset($this->obj->reason);
+
       return true;
     } // function
 
@@ -144,13 +153,24 @@
         switch ($pMode)
         {
           case 0 :
-            $query .= "SELECT DISTINCT m.latitude, m.longitude, m.name AS city, IFNULL(a.short, a.region) AS state, m.country, m.fclass AS fc FROM (geonames_alt AS g INNER JOIN geonames_main AS m on g.geonameid=m.id) INNER JOIN geonames_admin1codes2 AS a ON m.country=a.cc AND m.admin1=a.code WHERE m.fclass='P' AND $field = :city$key";
+            $query .= "SELECT DISTINCT m.latitude, m.longitude, m.name AS city, IFNULL(a.short, a.region) AS state, m.country, m.fclass AS fc FROM (geonames_alt AS g INNER JOIN geonames_main AS m ON g.geonameid=m.id) INNER JOIN geonames_admin1codes2 AS a ON m.country=a.cc AND m.admin1=a.code WHERE m.fclass='P' AND $field = :city$key";
             break;
           case 1 :
-            $query .= "SELECT DISTINCT m.latitude, m.longitude, m.name AS city, IFNULL(a.short, a.region) AS state, m.country, m.fclass AS fc FROM (geonames_alt AS g INNER JOIN geonames_main AS m on g.geonameid=m.id) INNER JOIN geonames_admin1codes2 AS a ON m.country=a.cc WHERE m.fclass='P' AND $field = :city$key";
+            $query .= "SELECT DISTINCT m.latitude, m.longitude, m.name AS city, IFNULL(a.short, a.region) AS state, m.country, m.fclass AS fc FROM (geonames_alt AS g INNER JOIN geonames_main AS m ON g.geonameid=m.id) INNER JOIN geonames_admin1codes2 AS a ON m.country=a.cc WHERE m.fclass='P' AND $field = :city$key";
             break;
           default :
             return false;
+        }
+
+        if (!is_null($this->input->st))
+        {
+          $params["st_s$key"] = $this->input->st;
+          $query .= " AND a.short = :st_s$key";
+        }
+        elseif (!is_null($this->input->state))
+        {
+          $params["st_l$key"] = $this->input->state;
+          $query .= " AND a.region = :st_l$key";
         }
 
         if (!is_null($this->input->cc))
@@ -163,7 +183,7 @@
 
       // switch to the next mode if the current query fails
       $status = $this->genericQuery($query, $params);
-      if ($status === false)
+      if (($status === false) && is_null($this->input->st) && is_null($this->input->state))
       {
         $status = $this->geonames($pMode + 1);
       }
