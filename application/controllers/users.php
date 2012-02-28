@@ -2138,7 +2138,6 @@ public function invoice($id)
       $this->load->model('notification', 'notification', true);
       $this->notification->passwordReset($this->user);
       $this->session->set_usermsg(2, 'You have successfully reset your password. A notification email with the new password has been sent to your email.');
-      $this->auth_user->updateProfileCompleteness();
       redirect('users/login');
     }
   }
