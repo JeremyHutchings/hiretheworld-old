@@ -658,7 +658,7 @@ class Operation
         return array('status' => false,'confidence' => false);
       }
     }
-    $invoice->status = Ledger::$_STATUS['completed'];
+    $invoice->status = Ledger::$_STATUS['external'];
     $invoice->save();
     $withdrawal->invoice_id = $invoice->id;
     $withdrawal->save();

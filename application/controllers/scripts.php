@@ -523,6 +523,7 @@ class Scripts extends CI_Controller {
 
     // fix for withdrawal lines
     $this->db->set('amt_freelancer', 'amt_total - amt_htw', false)->where('note like', 'Withdrawing money to %')->update('invoices');
+    $this->db->set('status', Ledger::$_STATUS['external'])->where('status', Ledger::['completed'])->where('note like', 'Withdrawing money to %')->update('invoices');
 
     // unfail the following invoices
     $invoices = array(1303, 1305, 1307, 1309, 1311);
@@ -571,7 +572,7 @@ class Scripts extends CI_Controller {
     }
 
     // unfail the following invoices
-    $invoices = array(1713, 1748, 1765);
+    $invoices = array(1713, 1748, 1765, 47);
     foreach ($invoices as $invoice_id)
     {
       $this->invoice->read($invoice_id);
@@ -600,6 +601,7 @@ class Scripts extends CI_Controller {
     }
 
     $this->fix_5119b($pass);
+    $this->fix_5119c($pass);
   }
 
   function fix_5119b($pass = null)
@@ -622,6 +624,25 @@ class Scripts extends CI_Controller {
     $ledger->read(242);
     $ledger->credit = 0.48;
     $ledger->save();
+  }
+
+  function fix_5119c($pass = null)
+  {
+    if( $pass !== '6810006839' )
+      return;
+
+    // fix invoice ids in withdrawals
+
+    // for user 5119
+    $this->db->set('invoice_id', 1713)->where('id', 269)->update('withdrawals');
+    $this->db->set('invoice_id', 1748)->where('id', 304)->update('withdrawals');
+    $this->db->set('invoice_id', 1765)->where('id', 321)->update('withdrawals');
+    $this->db->set('invoice_id', 47)->where('id', 351)->update('withdrawals');
+
+    // misc users
+    $this->db->set('invoice_id', 20)->where('id', 341)->update('withdrawals');
+    $this->db->set('invoice_id', 31)->where('id', 345)->update('withdrawals');
+    $this->db->set('invoice_id', 44)->where('id', 350)->update('withdrawals');
   }
 
 
