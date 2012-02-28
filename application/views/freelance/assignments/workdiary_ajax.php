@@ -45,23 +45,24 @@
               <a href="<?= $evidenceObject->file()->link() ?>" alt="screenshot"><img src="<?= $evidenceObject->file()->thumb() ?>" class="screenshot" /></a>
             <? endif ?>
           </div>
-          <? if( isset($evidenceObject->comment) ) : ?>
-            <div class="evidence-comment">
+        
+          <div class="evidence-comment span-11">
+            <? if( isset($evidenceObject->comment) ) : ?>
               <div class="comment-text span-10">
                 <?= $evidence->comment ?>
               </div>
-            </div>
-          <? endif ?>
-          <? if( isset($evidenceObject->percent_complete) ) : ?>
-            <div class="span-9">
-                <span class="bold left">Percentage Complete:</span><span class="left">&nbsp;<?= $evidenceObject->percent_complete ?>%</span>
-              <div class="progress-bar span-3 last">
-                <div class="progress" style="width: <?= $evidenceObject->percent_complete ?>%">
+            <? endif ?>
+            <? if( isset($evidenceObject->percent_complete) ) : ?>
+              <div class="span-9">
+                  <span class="bold left">Percentage Complete:</span><span class="left">&nbsp;<?= $evidenceObject->percent_complete ?>%</span>
+                <div class="progress-bar span-3 last">
+                  <div class="progress" style="width: <?= $evidenceObject->percent_complete ?>%">
+                  </div>
                 </div>
               </div>
-            </div>
-          <? endif ?>
-        <div class="evidence-info">
+            <? endif ?> 
+          </div>
+          <div class="evidence-info">
             <div class="evidence-date <?= $type_class ?> <?= $red_text ?>">
               <? if( $evidenceObject->start_timestamp != null && $evidenceObject->end_timestamp != null ) : ?>
                 <?= date('H:i', strtotime($evidenceObject->start_timestamp)) ?> - <?= date('H:i', strtotime($evidenceObject->end_timestamp)) ?>
@@ -69,9 +70,7 @@
                 <?= date('M-d H:i', strtotime($evidenceObject->timestamp)) ?>
               <? endif ?>
             </div>
-            <div class="evidence-type">
-              <?= $evidenceObject->typeName() ?>
-            </div>
+            <div class="evidence-type"><?= $evidenceObject->typeName() ?></div>
           <div class="evidence-action">
               <form action="<?= site_url('freelance/assignments/workdiary/' . $assignment->id) ?>" id="admin-form" method="post">
                 <?= form_hidden('diary_id', $evidenceObject->id) ?>
