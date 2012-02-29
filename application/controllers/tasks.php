@@ -487,4 +487,76 @@ class Tasks extends CI_Controller {
     echo 'Exiting'.$newLine;
     exit();
   }
+
+  function generateMarketingThumbnails()
+  {
+            // Grab File From S3
+
+        // Create Thumbnail
+        $CI->load->library('image_lib');
+
+    if( $this->is('confirmed') )
+    {
+      $content = $CI->s3->getObject($this->hashed_name, $this->type()->bucket);
+      $location = self::$_UPLOAD_PATH.$this->hashed_name;
+      file_put_contents($location, $content);
+    }
+    else
+      $location = self::$_UPLOAD_PATH.$this->hashed_name;
+
+    $thumb = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
+    // Resizes image to 190px max on height or width while maintaining aspect ratio
+    unset($image_config);
+    $image_config['image_library'] = 'gd2';
+    $image_config['quality'] = 100;
+    $image_config['source_image'] = $location;
+    $image_config['new_image'] = $thumb;
+    $image_config['width'] = $size;
+    $image_config['height'] = $size;
+    $image_config['maintain_ratio'] = true;
+
+    // Overlays the resized image onto a blank background
+    if($watermark_image != null)
+    {
+      unset($watermark_config);
+      $watermark_config['quality'] = 100;
+      $watermark_config['source_image'] = $watermark_image;
+      $watermark_config['wm_overlay_path'] = $thumb;
+      $watermark_config['wm_opacity'] = 100;
+      $watermark_config['wm_vrt_alignment'] = 'middle';
+      $watermark_config['wm_hor_alignment'] = 'center';
+      $watermark_config['new_image'] = $thumb;
+    }
+
+    if(!empty($thumbBucketName))
+      $bucketname = $this->type()->$thumbBucketName;
+    else
+      $bucketname = $this->type()->thumb_bucket;
+
+    $CI->image_lib->clear();
+    $CI->image_lib->initialize($image_config);
+    $success = false;
+    if($CI->image_lib->resize())
+    {
+      if($watermark_image != null)
+      {
+        $CI->image_lib->clear();
+        $CI->image_lib->initialize($watermark_config);
+        $CI->image_lib->image_overlay();
+      }
+      $objectdata = file_get_contents($image_config['new_image']);
+      $content_type = $this->get_mime_by_info($image_config['new_image']);
+
+      if($CI->s3->putObject($this->hashed_name, $objectdata, $bucketname, 'authenticated-read', $content_type, null, true))
+        $success = true;
+    }
+
+    if($success)
+      unlink($thumb);
+
+    if( $this->is('confirmed') )
+        unlink($location);
+
+    return $success;
+  }
 }

@@ -39,8 +39,11 @@
           <td>
             <?= form_hidden('user-id', $user->id) ?>
             <?= form_hidden('pageNum', $pageNum) ?>
+            <? if($selected == 'rejected' || $selected == 'waiting'): ?>
             <?= form_submit('Yes', 'Yes') ?>
+            <? else: ?>
             <?= form_submit('No', 'No') ?>
+            <? endif ?>
             <?= form_close() ?>
             </form>
            </td>

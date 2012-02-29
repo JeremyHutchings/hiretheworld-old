@@ -1488,7 +1488,7 @@ class Admin extends CI_Controller {
    * assign to niches, etc...
    *
    */
-  function mkt($type = 'contest', $page = 1)
+  function mkt($type = 'contest', $selected = 'selected', $page = 1)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -1502,7 +1502,29 @@ class Admin extends CI_Controller {
         $projPerPage = 10;
 
         // Get the list
-        $filter['mkt_material_checked'] = 0;
+        if($selected == 'selected' || $selected == 'rejected')
+        {
+          $filter['mkt_material_checked'] = 1;
+
+          if($selected == 'selected')
+            $query = $this->db->query('SELECT `id` FROM `dt_projects` WHERE `id` IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
+          else if($selected == 'rejected')
+            $query = $this->db->query('SELECT `id` FROM `dt_projects` WHERE `id` NOT IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
+
+          $ids = array();
+          if ($query->num_rows() > 0)
+          {
+             foreach ($query->result() as $row)
+             {
+                $ids[] = $row->id;
+             }
+          }
+
+          $filter['`dt_projects`.`id`'] = $ids;
+        }
+        else
+          $filter['mkt_material_checked'] = 0;
+
         $filter['status'] = 4;
         $filter['deleted'] = 0;
         $projects = $this->project->get($filter, null, $projPerPage, ($page-1)*$projPerPage);
@@ -1583,6 +1605,8 @@ class Admin extends CI_Controller {
         $data['page_description'] = 'Marketing Material Review';
         $data['page_title'] = 'Marketing Stuff';
 
+        $data['selected'] = $selected;
+
         $this->load->view('includes/main', $data);
     }
     else
@@ -1591,6 +1615,100 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   } // mkt
+
+  function create_contest_thumb($contest_id = null, $entry_id = null)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('project');
+      $this->load->model('entry');
+
+      // Check POST to see if the user has selected a thumbnail
+      if($this->input->post('entry_id') && $this->input->post('point1') && $this->input->post('point2'))
+      {
+        $entry_id = $this->input->post('entry_id');
+        // Check entry exists
+        if(!$this->entry->read($entry_id))
+        {
+          $this->session->set_usermsg(4, 'No such entry.');
+          redirect('admin/mkt');
+          exit();
+        }
+
+        $point1 = $this->input->post('point1');
+        $point2 = $this->input->post('point2');
+
+        $point1 = explode(',', $point1);
+        $point2 = explode(',', $point2);
+
+        $x1 = substr($point1[0], 1);
+        $y1 = substr($point1[1], 0, strlen($point1[1]) - 1);
+        $x2 = substr($point2[0], 1);
+        $y2 = substr($point2[1], 0, strlen($point2[1]) - 1);
+
+        if(!is_numeric($x1) || !is_numeric($y1) || !is_numeric($x2) || !is_numeric($y2))
+        {
+          $this->session->set_usermsg(4, 'Error with corp coordinates');
+          redirect('admin/mkt');
+          exit();
+        }
+
+        // Insert into database
+        $this->db->query('INSERT INTO `mkt_metadata_contest_thumbs` (`entry_id`, `x1`, `y1`, `x2`, `y2`) '.
+        'VALUES ('.$entry_id.', '.$x1.', '.$y1.', '.$x2.', '.$y2.')'.
+        ' ON DUPLICATE KEY UPDATE x1='.$x1.', y1='.$y1.', x2='.$x2.', y2='.$y2.';');
+
+        redirect('admin/mkt');
+        exit(true);
+      }
+
+      // Grab contest_id and entry_id from POST if set
+      if($this->input->post('contest_id'))
+        $contest_id = $this->input->post('contest_id');
+
+      if($this->input->post('entry_id'))
+        $contest_id = $this->input->post('entry_id');
+
+      // Grab the top winning entry if the entry is not specified
+      if($entry_id == null)
+      {
+        if($contest_id == null)
+        {
+          $this->session->set_usermsg(4, 'No contest selected');
+          redirect('admin/mkt');
+          exit();
+        }
+        $this->project->read($contest_id);
+        $entry_id = $this->project->winners('1')->entry_id;
+      }
+
+      // Check entry exists
+      if(!$this->entry->read($entry_id))
+      {
+        $this->session->set_usermsg(4, 'No such entry. Are you sure the contest has a winner selected?');
+        redirect('admin/mkt');
+        exit();
+      }
+
+      // Show view
+      $data['assets'] = get_assets('admin/mkt');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/create_contest_thumb';
+      $data['page'] = 'mkt';
+      $data['entry'] = $this->entry;
+      $data['page_description'] = 'Create cropped thumbnail for marketing';
+      $data['page_title'] = 'Marketing Thumbnails';
+
+      $this->load->view('includes/main', $data);
+
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+      exit();
+    }
+  }
 
   function leaderboard($start_date = null, $end_date = null)
   {

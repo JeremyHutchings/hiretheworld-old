@@ -11,6 +11,9 @@
           <th class="span-4">Owner</th>
           <th class="span-2">Niche</th>
           <th class="span-2">Flag for Marketing?</th>
+          <? if($selected == 'selected'): ?>
+            <th class="span-2">Create Thumbnail</th>
+          <? endif ?>
         </tr>
       </thead>
       <tbody>
@@ -75,11 +78,24 @@
           <td>
             <?= form_hidden('contest-id', $project->id) ?>
             <?= form_hidden('pageNum', $pageNum) ?>
+            <? if($selected == 'rejected' || $selected == 'waiting'): ?>
             <?= form_submit('Yes', 'Yes') ?>
-            <?= form_submit('No', 'No') ?>
+            <? else: ?>
+            <?= form_submit('Yes', 'Update') ?>
+            <?= form_submit('No', 'Remove') ?>
+            <? endif ?>
             <?= form_close() ?>
             </form>
            </td>
+
+            <? if($selected == 'selected'): ?>
+              <td>
+                <?= form_open('admin/create_contest_thumb') ?>
+                <?= form_hidden('contest_id', $project->id) ?>
+                <?= form_submit('Create_Thumb', 'Create Thumb') ?>
+                <?= form_close() ?>
+              </td>
+            <? endif ?>
         </tr>
       <? endforeach ?>
       </tbody>
