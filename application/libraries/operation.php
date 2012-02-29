@@ -611,29 +611,28 @@ class Operation
    *
    * Patch the withdrawal object with the invoice id.
    */
-  public function requestWithdrawal( $withdrawal, $invoice_id = null )
+  public function requestWithdrawal( $withdrawal, $invoice_note = null )
   {
     $invoice = $this->ci->load->model_temp('invoice');
     $invoice->clear();
     $method = $withdrawal->method();
-    $fee = $withdrawal->fee( $method->type, $withdrawal->date );
+    $fee = $withdrawal->fee;
     $total = $withdrawal->amount;
     $transaction_ids = array();
 
     // There is going to be an invoice for this operation, so lets
     // create that invoice
 
-    if( is_numeric( $invoice_id ) )
-      $invoice->read( $invoice_id );
     $invoice->setModified();
     $invoice->user_id = $withdrawal->user_id;
-    $invoice->note = 'Withdrawing money to "'.$withdrawal->method()->credentials().'"';
+    if( !empty( $invoice_note ) )
+      $invoice->note = $invoice_note;
+    else
+      $invoice->note = 'Withdrawing money to "'.$withdrawal->method()->credentials().'"';
     $invoice->action = Invoice::$_ACTION['subsystem_withdrawal'] | invoice::$_ACTION['rel_system'];
     $invoice->amt_total = $total + $fee;
     $invoice->amt_htw = $fee;
     $invoice->amt_freelancer = $total;
-    if( !empty( $withdrawal->date ) )
-      $invoice->created = $withdrawal->date;
     $invoice->setCreated();
     $invoice->status = Ledger::$_STATUS['pending'];
     $invoice->payment_id = $withdrawal->id;
