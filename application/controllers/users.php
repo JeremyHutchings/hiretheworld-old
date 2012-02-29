@@ -1752,6 +1752,8 @@ public function invoice($id)
       }
       unset($method);
       $data['withdrawal_methods'] = prepare_for_dropdown($withdrawal_methods, 'name', 'type');
+      if( $this->auth_user->isHacked() )
+        $data['withdrawal_methods'] += array( 'Unknown' => 'Unknown' );
       $data['financials'] = Invoice::userInvoices($this->auth_user->id, $start_date . ' 00:00:00', $end_date . ' 23:59:59');
       $data['start_date'] = $start_date;
       $data['filter_tab'] = 'activities';
@@ -2057,18 +2059,31 @@ public function invoice($id)
     {
       $this->load->model('withdrawal', 'withdrawal', true);
       $this->withdrawal->populate($this->input);
+      $this->load->model('withdrawalmethod');
 
       // Check to see if there are enough credits to withdraw
       if( $this->auth_user->withdrawable() >= $this->input->post('amount') )
       {
         $this->load->library('operation');
-        $this->withdrawal->amount = $this->withdrawal->amount - $this->withdrawal->method()->fee();
+        // If Admin is withdrawing on behalf of the user,
+        // get the fee from the post
+        if( $this->auth_user->isHacked() and $this->input->post('type') == 'Unknown')
+        {
+          $this->withdrawal->method_id = $this->withdrawalmethod->makeUnknown( $this->auth_user )->id;
+          $this->withdrawal->fee = $this->input->post('fee');
+          $this->withdrawal->amount = $this->withdrawal->amount - $this->input->post('fee');
+        }
+        else
+        {
+          $this->withdrawal->fee = $this->withdrawal->method()->fee();
+          $this->withdrawal->amount = $this->withdrawal->amount - $this->withdrawal->method()->fee();
+        }
         $this->withdrawal->user_id = $this->auth_user->id;
         $this->withdrawal->date = date('Y-m-d H:i:s');
         $this->withdrawal->status = withdrawal::$_STATUS['Requested'];
         $this->withdrawal->save();
 
-        $result = $this->operation->requestWithdrawal( $this->withdrawal );
+        $result = $this->operation->requestWithdrawal( $this->withdrawal, $this->input->post('note') );
 
         if( $result['status'] == true )
         {
@@ -2078,6 +2093,8 @@ public function invoice($id)
         }
         else
         {
+          $this->withdrawal->status = withdrawal::$_STATUS['Cancelled'];
+          $this->withdrawal->save();
           $this->session->set_usermsg(4, 'Sorry, your withdrawal request was not successful. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
         }
 		    redirect('financials');
@@ -2135,6 +2152,11 @@ public function invoice($id)
       $this->user->read( $user->id );
       $this->user->_password = rand(100, 1000);
       $this->user->password = md5($this->user->_password);
+      if( $this->user->securityquestion()->system_generated )
+      {
+        $this->user->securityquestion()->answer = $this->user->password;
+       	$this->user->securityquestion()->save();
+      }
       $this->user->confirmed = 1;
       $this->user->save();
       $this->load->model('notification', 'notification', true);

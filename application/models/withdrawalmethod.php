@@ -69,6 +69,8 @@ class WithdrawalMethod extends BaseModel
     )
   );
 
+  static $_UNKNOWN_TYPE = 1001;
+
   static $_LOG_TYPES = array(
       'new_withdrawal_method'         => 110, //User has added a new withdrawal method. User id and method name in message text
       'withdrawal_method_deleted'     => 112, //User has removed a withdrawal method. User id and method name in message text
@@ -90,6 +92,8 @@ class WithdrawalMethod extends BaseModel
   {
     if( array_key_exists($this->type, self::$_TYPES) )
       return self::$_TYPES[$this->type]['name'];
+    elseif( $this->type == self::$_UNKNOWN_TYPE )
+      return 'Unknown Method';
     else
       return '';
   }
@@ -101,7 +105,7 @@ class WithdrawalMethod extends BaseModel
    */
   public function credentials()
   {
-    if ( !$this->exists() )
+    if ( !$this->exists() or $this->type == self::$_UNKNOWN_TYPE)
     {
       return 'Unknown';
     }
@@ -152,6 +156,26 @@ class WithdrawalMethod extends BaseModel
   {
     return $this->getRelatedModel('htw_user', 'user_id');
   } // owner
+
+  /**
+  * Make an unknown withdrawal method
+  * for a user
+  */
+  public function makeUnknown($owner)
+  {
+    if ( is_object($owner) ) $owner_id = $owner->id;
+    else $owner_id = $owner;
+    $this->read( array('user_id'=>$owner_id, 'type'=>self::$_UNKNOWN_TYPE) );
+    if( !$this->exists() )
+    {
+      $this->type = self::$_UNKNOWN_TYPE;
+      $this->user_id = $owner_id;
+      $this->date = date('Y-m-d H:i:s');
+      $this->deleted = 0;
+      $this->save();
+    }
+    return $this;
+  }
 
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
