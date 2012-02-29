@@ -14,12 +14,13 @@ class Ajax extends CI_Controller {
     $this->config->setSite('hiretheworld');
   }
 
-  function withdrawalFee($type = null)
+  function withdrawalFee($method_id = null)
   {
-    if( isset($type) )
+    if( isset($method_id) )
     {
-      $this->load->model('withdrawal', 'withdrawal', true);
-      $data['data'] = $this->withdrawal->fee($type);
+      $this->load->model('withdrawalmethod', 'withdrawalmethod', true);
+      $this->withdrawalmethod->read( $method_id );
+      $data['data'] = $this->withdrawalmethod->fee();
     }
     else
       $data['data'] = json_encode(false);
