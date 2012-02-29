@@ -866,7 +866,8 @@ class Assignments extends CI_Controller
               $this->invoice->setStatus(Ledger::$_STATUS['completed']);
               $this->invoice->save();
             }
-
+			
+			//send email if this is the contractors first payment ever
             if($this->assignment->provider()->totalEarnedFreelance()<=($amounts->raw*0.9))
             {
               //send email if this is the freelancers first payment ever

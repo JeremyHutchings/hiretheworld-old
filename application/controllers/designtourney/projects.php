@@ -315,7 +315,8 @@ class Projects extends CI_Controller {
       $this->load->model(array('Subscription','SystemLog'));
       $logId = SystemLog::getLastMessage('SystemProject', $this->project->project_get_project_id(), 4, true)->id;
       $this->project->logSetClassSuccessor($logId, Project::$_STATUS['Moderation']);
-
+	  
+	  //send email when users first contest is about to expire
       if($this->auth_user->numberOfActivities(array('type' => 2))==0)
         {
           $this->load->model(array('Subscription','SystemLog'));
@@ -1285,7 +1286,8 @@ class Projects extends CI_Controller {
           $data['paying_users'] = $users;
           sendEmail($data);
         }
-
+		
+		//send email if users first contest is about to expire
         if($this->auth_user->numberOfActivities(array('type' => 2))==0)
         {
           $this->load->model(array('Subscription','SystemLog'));
@@ -1626,7 +1628,8 @@ class Projects extends CI_Controller {
     {
       $this->load->model('notification', 'notification', true);
       $this->notification->filesUploaded($this->file);
-
+	
+	  //send email if the user hasnt confirmed files
       if($first)
       {
         $this->load->model(array('Subscription','SystemLog'));

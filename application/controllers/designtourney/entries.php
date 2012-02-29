@@ -239,7 +239,8 @@ class Entries extends CI_Controller {
 
         $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
         $this->history->push('designtourney/project/'.url_title($this->project->name).'/'.$this->entry->project_id);
-
+		
+		//send email if the after 15 entries the contest owner has given no feedback
         if($this->project->numberOfEntries()==15)
         {
           $this->load->model(array('Subscription','SystemLog'));
