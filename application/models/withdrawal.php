@@ -118,6 +118,7 @@ class Withdrawal extends BaseModel
   public function fees($start_date, $end_date)
   {
     // @TODO: Use the ledger and the invocies table
+	return 0;
   }
 
   /**
