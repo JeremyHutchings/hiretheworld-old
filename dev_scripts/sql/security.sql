@@ -1,2 +1,0 @@
-ALTER TABLE `security_questions`     ADD COLUMN `system_generated` TINYINT(1) DEFAULT '0' NOT NULL AFTER `date`;
-UPDATE security_questions SET system_generated = 1 WHERE question = 'What is your password';
