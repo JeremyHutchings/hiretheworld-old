@@ -3380,10 +3380,15 @@ class HTW_User extends BaseModel
   */
   public function securityQuestion()
   {
-    $ci = &get_instance();
-    $sq = $ci->load->model_temp('securityquestion');
-    $sq->read( array('user_id'=>$this->id, 'deleted'=>0) );
-    return $sq;
+    $index = '_security_question_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = &get_instance();
+      $sq = $ci->load->model_temp('securityquestion');
+      $sq->read( array('user_id'=>$this->id, 'deleted'=>0) );
+      $this->_custom_vars[$index] = $sq;
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**********************************************

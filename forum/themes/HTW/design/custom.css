@@ -46,6 +46,10 @@ a.Bookmark, a.Bookmarked, a.Bookmarking {
 }
 ul.DataList li.Item {
   border: 0;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
 }
 ul.DataList li.Item:nth-child(even)
 {
@@ -61,7 +65,7 @@ ul.DataList li.Item:nth-child(even)
   background: transparent;
 }
 .Tags ul.PanelInfo li {
-  background: F6DAA8;
+  background: #F6DAA8;
   display: inline-block;
   margin: 2px 0;
   padding: 5px 3px;
@@ -246,4 +250,22 @@ div.Comment {
 div.Comment div.Message {
   padding: 0 0.5em;
   font-size: 115%;
+}
+
+/*----------------------------------------
+ *
+ * Styles for thanked by stuff in comments
+ *
+ ----------------------------------------*/
+div.ThankedByBox {
+  background: #FFFFE6;
+  padding: 0.5em;
+  border: 1px solid #FEC802;
+
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
+}
+div.ThankedByBox > span.ThankedBy {
+  color: #666;
 }
