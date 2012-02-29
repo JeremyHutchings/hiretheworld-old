@@ -7,17 +7,14 @@
         <div class = "span-12 last">
           <div class = "header-xsm span-5 last">Estimated End Date:</div>
           <div class = "header-xsm span-3 last">Bid:</div>
-          <? if ($job->isFixed()): ?>
-            <div class = "header-xsm span-3-5 last">Initial Escrow Deposit:</div>
-          <? endif ?>
+          <div class = "header-xsm span-3-5 last">Initial Escrow Deposit:</div>
         </div>
 
         <div class = "header span-5 last" id="view-delivery"><?= $application->delivery() ?></div>
         <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(empty($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
         <div class = "header span-3 last" id="view-bid"><?= money($application->bid(), false).$increment ?></div>
-        <? if ($job->isFixed()): ?>
-          <div class = "header span-3-5 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
-        <? endif ?>
+        <div class = "header span-3-5 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
+        <div id="job-type" class="hidden"><?= $job->type ?></div>
         <?= form_hidden('initial_bid', $application->terms()->bid()) ?>
         <?= form_hidden('bid-increment', $increment); ?>
         <?= form_hidden('view-upfront-percent', $application->upfrontPaymentPercent()) ?>
@@ -120,17 +117,16 @@
               <?= form_input('bid', $application->bid(), 'class="number span-4"') ?>
             </div>
 
-            <? if ($job->isFixed()): ?>
             <div class = "span-12 last">
               <?= form_label('Change escrow deposit? (optional)', 'upfront_payment', array('class' => 'span-6 last prepend-small')) ?>
-              <?= form_input('upfront_percent', $application->upfrontPaymentPercent(), 'class="digits flipIt"') ?>
-              <span class="signs">% or $</span>
+              <? if ($job->isFixed()): ?>
+                <?= form_input('upfront_percent', $application->upfrontPaymentPercent(), 'class="digits flipIt"') ?>
+                <span class="signs">% or $</span>
+              <? else: ?>
+                <?= form_hidden('upfront_percent', 0) ?>
+              <? endif ?>
               <?= form_input('upfront_payment', $application->terms()->upfront_payment, 'class="number"') ?>
             </div>
-            <? else: ?>
-              <?= form_hidden('upfront_percent', 0) ?>
-              <?= form_hidden('upfront_payment', 0) ?>
-            <? endif ?>
 
             <div class = "span-12 last">
               <?= form_label('Change delivery date? (optional)<a href="#" id="bid-help" class="zenhelp" title="Enter a new delivery date and press the “Send” button to change your delivery date for this job."></a>', 'delivery', array('class' => 'span-6 last prepend-small')) ?>

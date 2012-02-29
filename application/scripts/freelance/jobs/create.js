@@ -114,7 +114,7 @@ $(function() {
           var job_type = $('#choose_job_type').val();
           return (job_type == 'f') ? 10 : 5;
         },
-        currencyMax: 500000
+        currencyMax: 50000
       },
       user_name: {
         remote: $('#base_url').val() + 'validate/username'
@@ -268,7 +268,7 @@ $(function() {
 
   // set the publish_date when the submit button is clicked
   $('a.btn-submit').click(function(ev) {
-	// @todo why don't do this on the back-end?
+  // @todo why don't do this on the back-end?
     ev.preventDefault();
     var now = new Date();
     var year = now.getFullYear();
