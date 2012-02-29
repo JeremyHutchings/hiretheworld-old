@@ -629,6 +629,7 @@ class Assignment extends BaseProject
 
   public function calculateWorkingPercents($start_time, $end_time, $time_scale)
   {
+    // Get all the logs of start/stop in this time period
     $this->load->model('workdiary');
     $working_hours = $this->workdiary->getWorkingTimes($this->id, $start_time, $end_time);
 
@@ -651,24 +652,33 @@ class Assignment extends BaseProject
         $working = true;
       }
 
+      // Determine the hight of each interval
       for($i = 1;$i <= $intervals;$i++)
       {
+        // End of this interval is 1 hours later in day view
         $end = strtotime('+1 hours', $start);
       
         foreach($working_hours as $index=>$working_hour)
         {
           $time = strtotime($working_hour->timestamp);
-          
+      
+          // If we have a stop work record and we are working 
+          // from some time in the past    
           if( $working_hour->type == WorkDiary::$_TYPES['stop'] )
           {
+            // If the end time is after this interval then mark this
+            // interval as 100%
             if( $time >= $end  && $working )
             {
               $result[$i] = 1;
             }
+            // If end time is inside the interval then calculate the height
             else if ( $time < $end && $working )
             {
               $result[$i] = ($end - $time) / 3600;
               $working = false;
+
+              // We are done with this record, get rid of it
               unset($working_hours[$index]);
             }
 
@@ -676,10 +686,14 @@ class Assignment extends BaseProject
           }
           else if ( $working_hour->type == WorkDiary::$_TYPES['start'] )
           {
+            // If this is a start record and falls in this interval
+            // set the working flag and the height of this interval
             if( $time >= $start && $time <= $end )
             {
               $working = true;
               $result[$i] = ($end - $time) / 3600;
+
+              // Do not need this record anymore
               unset($working_hours[$index]);
             }
             else
@@ -691,11 +705,12 @@ class Assignment extends BaseProject
           }
           else
           {
+            // Nothing found. we are not working
             $result[$i] = 0;
           }
         }
 
-        // If we are working and there are no end times !
+        // If we are working and we have not found any end times! then just work untill the end
         if( $working && (!isset($result[$i]) || $result[$i] == 0 ) )
         {
           $result[$i] = 1;
@@ -706,6 +721,8 @@ class Assignment extends BaseProject
     }
     else if ( $time_scale == 'week' )
     {
+      ///////////
+      // Very similar to the day view. Here each interval is 6 hours instead of 1 hour
       $start = strtotime($start_time);
       $working = false;
 
@@ -731,11 +748,6 @@ class Assignment extends BaseProject
             }
             else if ( $time < $end && $working )
             {
-              // echo ' AT ' . $i . ' :: ' . "\r\n";
-              // echo ' START ' . $start . ' :: ' . date('Y-m-d H:i:s', $start) . "\r\n";
-              // echo ' TIME ' . $time . ' :: ' . date('Y-m-d H:i:s', $time) . "\r\n";
-              // echo ' END ' . $end . ' :: ' . date('Y-m-d H:i:s', $end) . "\r\n";
-
               $result[$i] = ($end - $time) / 21600;
               $working = false;
               unset($working_hours[$index]);
