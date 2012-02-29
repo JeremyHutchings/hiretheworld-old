@@ -1,8 +1,12 @@
-<? if ($this->auth_user->id == $assignment->provider_id and $application->is('completed')): ?>
+<? if ($application->is('completed') && ($this->auth_user->id == $assignment->provider_id)): ?>
   <div class="notification-message-container notification-class-general">
     <div class="notification-message-content">
       <strong>Your contract is completed!</strong>
-      The final payment of <?= money($final_payment) ?> will be transferred to your account after giving the employer <a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>">feedback</a>.
+      <? if ($final_payment > 0): ?>
+        The final payment of <?= money($final_payment) ?> will be transferred to your account after giving the employer <a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>">feedback</a>.
+      <? else: ?>
+        Please give <a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>">feedback</a> to your employer.
+      <? endif ?>
     </div>
   </div>
 <? endif ?>

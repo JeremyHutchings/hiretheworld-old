@@ -71,7 +71,7 @@ class Ledger_email extends Ledger
     $data['note'] = $note;
 
     $data['user']->email_address = $this->email_address_payment();
-    $data['subject'] = 'ledger funduser success';
+    $data['subject'] = 'user funding accepted (contests/escrow)';
     $data['view'] = 'emails/admin/funduser-success';
 
     sendEmail($data);

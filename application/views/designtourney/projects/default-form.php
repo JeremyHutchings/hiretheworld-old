@@ -314,7 +314,7 @@
                 <?= form_label('Upload a file','') ?>
               </div>
               <div class="span-17 last append-bottom">
-                <?= form_upload('file_1','','class="help" id="upload"') ?>
+                <?= form_upload('attachment','','class="help" id="upload"') ?>
                 <div class="tooltip">
                   Here you can upload screen shots, logos or materials that you like or dislike or any files you'd like to share with our community. The maximum file size is 5 MB.
                 </div>

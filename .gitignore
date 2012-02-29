@@ -8,6 +8,8 @@
 /application/config/database.php
 /application/tmp
 /application/logs
+/application/sitemaps/*.gz
+/application/sitemaps/sitemap.xml
 /phpunit_tests/artefacts/*
 /selenium_tests/config/dblogin.yml
 /selenium_tests/screenshots/*

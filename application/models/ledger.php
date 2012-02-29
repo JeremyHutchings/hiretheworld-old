@@ -376,6 +376,34 @@ class Ledger extends BaseModel
   }
 
   /**
+   * self joined version of summary
+   *
+   * Note that some combinations of parameters will produce a result
+   * that isn't very useful.
+   */
+  public static function x_summary($src_user_id, $src_project_id, $dst_user_id, $dst_project_id, $src_type = false, $dst_type = false, $status = null, $currency = null, $src_attr = false, $dst_attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
+  {
+    $db = self::x_ledgerFilter($src_user_id, $src_project_id, $dst_user_id, $dst_project_id, $src_type, $dst_type, $status, $currency, $src_attr, $dst_attr, $invoice_id, $parent_id, $exclude_attr);
+    $summary = self::groupBySummaryHelper($db, null, null, true, false, true);
+
+    return (count($summary)) ? $summary[0] : false;
+  }
+
+  /**
+   * get total account summary by date
+   *
+   * @return mixed object|false
+   */
+  public static function summaryByDate($user_id = false, $start_date = null, $end_date = null, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
+  {
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $parent_id, $exclude_attr);
+    $db->where(array('modified >=' => $start_date, 'modified <=' => $end_date));
+    $summary = self::groupBySummaryHelper($db, null, null, true);
+
+    return (count($summary)) ? $summary[0] : false;
+  }
+
+  /**
    * get the total account balance for an account
    *
    * See method summary() for parameter definitions.  Returns the
@@ -395,10 +423,8 @@ class Ledger extends BaseModel
    */
   public static function x_balance($src_user_id, $src_project_id, $dst_user_id, $dst_project_id, $src_type = false, $dst_type = false, $status = null, $currency = null, $src_attr = false, $dst_attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
   {
-    $db = self::x_ledgerFilter($src_user_id, $src_project_id, $dst_user_id, $dst_project_id, $src_type, $dst_type, $status, $currency, $src_attr, $dst_attr, $invoice_id, $parent_id, $exclude_attr);
-    $summary = self::groupBySummaryHelper($db, null, null, true, false, true);
-
-    return (count($summary)) ? $summary[0]->balance : false;
+    $summary = self::x_summary($src_user_id, $src_project_id, $dst_user_id, $dst_project_id, $src_type, $dst_type, $status, $currency, $src_attr, $dst_attr, $invoice_id, $parent_id, $exclude_attr);
+    return ($summary === false) ? false : $summary->balance;
   }
 
   /**
@@ -723,6 +749,17 @@ class Ledger extends BaseModel
     }
 
     return $data;
+  }
+
+  /**
+   *
+   *
+   */
+  public static function invoiceBreakdown($invoice_id, $project_id)
+  {
+    //$db = self::x_ledgerFilter(false,false,false,false,false,false,null,null,false,false,$invoice_id,false, null);
+    $db = self::ledgerFilter(false,false,false,self::$_STATUS['completed'], null,false, $invoice_id,false,null);
+    return $db->where('note IS NOT NULL')->where('project_id IS NOT NULL')->get()->result();
   }
 
   /**
@@ -1439,12 +1476,14 @@ class Ledger extends BaseModel
     if ($payment_method_id === false)
     {
       // send failure email to admin
+      if( !$ci->input->get('forced') )
       $ci->ledger_email->failure($amount, $user_id, $payment_method, $currency, $note, $invoice_id, $parent_id);
 
       return false;
     }
 
     // send success email to admin
+    if( !$ci->input->get('forced') )
     $ci->ledger_email->success($amount, $user_id, $payment_method, $currency, $note, $invoice_id, $parent_id);
 
     // queue up transaction ids for atomic completion
@@ -1510,7 +1549,12 @@ class Ledger extends BaseModel
       // create an invoice for the transaction
       $invoice->payment($user_id, $amount, $payment_transaction_id);
       $invoice->action |= (empty($invoice_id)) ? 0 : Invoice::$_ACTION['flag_direct_payment'];
+      if( isset($ci->session) && $ci->session->userdata('invoice_date') !== false )
+        $invoice->created = $ci->session->userdata('invoice_date');
       $invoice->save();
+
+      // Patch the transactions affected by this invoice.
+      $ci->db->set('invoice_id', $invoice->id)->where_in('transaction_id', $transaction_ids)->update($self->_table);
 
       // patch the invoice id specified and also set its status to
       // completed
@@ -1526,6 +1570,36 @@ class Ledger extends BaseModel
     }
 
     return $transaction_ids;
+  }
+
+  /**
+   * fund user to amount
+   *
+   * Works like fundUser except that amount is the target amount to be
+   * put into the user's account.  i.e. make sure that that the user's
+   * account has at least $amount in it.
+   *
+   * Unlike fundUser, this function may return an empty array (if the
+   * existing balance is already greater or equal to the target amount).
+   * Amount is passed in by reference and may be modified to reflect the
+   * actual amount passed into fundUser.  Otherwise, this function
+   * behaves like fundUser.
+   */
+  public static function fundUser_toAmt(&$amount, $user_id, $payment_method = true, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
+  {
+    $existing_amount = self::balance($user_id, null, false, null, $currency);
+    if (self::compareToTolerance($existing_amount, $amount) >= 0)
+    {
+      // don't need to do anything because the account already contains
+      // adequate funds
+      $amount = 0;
+      return array();
+    }
+
+    // modify amount to charge the difference between the requested
+    // amount and the existing amount
+    $amount = self::roundExternal($amount - $existing_amount);
+    return self::fundUser($amount, $user_id, $payment_method, $currency, $note, $invoice_id, $parent_id);
   }
 
   /**
@@ -1796,7 +1870,7 @@ class Ledger extends BaseModel
     $type = (is_null($type)) ? self::$_TYPE['default'] : $type;
     if ($type != self::$_TYPE['default'])
     {
-      $last_transaction_ids = self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, $type, null, $currency);
+      $last_transaction_ids = self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, $type, null, $currency, $note, $invoice_id, $parent_id);
       if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
         return false;
@@ -2283,7 +2357,6 @@ class Ledger extends BaseModel
         self::setTransactionParentIds($batched_transaction_ids, $source->transaction_id, array($source, $target));
       }
 
-
       // set completed attribute for processed pending transactions
       $completed_transaction_ids = $last_transaction_ids;
       self::pushTransactions($completed_transaction_ids, $source->transaction_id);
@@ -2611,7 +2684,11 @@ class Ledger extends BaseModel
    */
   protected function setModified()
   {
-    $this->modified = date('Y-m-d H:i:s');
+    $ci = & get_instance();
+    if( isset($ci->session) && $ci->session->userdata('ledger_date') )
+      $this->modified = $ci->session->userdata('ledger_date');
+    else
+      $this->modified = date('Y-m-d H:i:s');
     return $this->modified;
   }
 
@@ -2808,7 +2885,17 @@ class Ledger extends BaseModel
 
     if ($invoice_id !== false)
     {
-      $ci->db->where('invoice_id', $invoice_id);
+      if( is_array($invoice_id) )
+      {
+        if( count($invoice_id) > 0 )
+        {
+          $ci->db->where_in('invoice_id', $invoice_id);
+        }
+      }
+      else
+      {
+        $ci->db->where('invoice_id', $invoice_id);
+      }
     }
 
     if ($parent_id !== false)
@@ -3183,8 +3270,8 @@ class Ledger extends BaseModel
    *
    * Does NOT check to see if funds are available.
    *
-   * Creates a separate transaction for changes in project, attr, type,
-   * user in this order.
+   * IMPORTANT!!!  Creates a separate transaction for changes in
+   * (project, attr, type, user) in this order.
    *
    * Return transaction ids or false on error.
    *
@@ -3665,11 +3752,19 @@ class Ledger extends BaseModel
 
       // charge profile
       $status = true; // debugging on development
-      $status = $payment_method->chargeProfile($amount);
+
+      if( !$ci->input->get('forced') and !$payment_method->external and $payment_method->type()->code != 'PP' )
+      {
+        $status = $payment_method->chargeProfile($amount);
+      }
+      else
+      {
+        $status = true;
+      }
 
       // for now, we also need to record the payment in the payments
       // table
-      if ($status)
+      if ($status and !$ci->input->get('forced'))
       {
         $ci = &get_instance();
         $payment = $ci->load->model_temp('payment', true);
@@ -3699,57 +3794,6 @@ class Ledger extends BaseModel
     // @TODO: validateChild not implement yet...
     $valid = true;
     return $valid;
-  }
-
-  /**
-   * stack transaction ids
-   *
-   * Stack transaction ids into an associative array of form (id => id).
-   *
-   * $transaction_ids is an existing array.  If it is not already an
-   * array, it is converted into an array if it is a positive integer.
-   *
-   * $new_transaction_ids is an integer or an array.  If it is an array,
-   * the values will be added into $transaction_ids.
-   *
-   * If $new_transaction_ids is false (or is invalid transaction id),
-   * $transaction_ids will be reversed, and pushTransactions will return
-   * false.
-   *
-   * $include_externals is passed into reverseTransactionIds if
-   * $new_transaction_ids is false (or invalid).
-   *
-   * @param array (by reference)
-   * @param integer|array|false
-   * @param bool
-   * @return array
-   */
-  protected static function pushTransactions(&$transaction_ids, $new_transaction_ids, $include_externals = false)
-  {
-    if (!is_array($transaction_ids))
-    {
-      $transaction_ids = (is_numeric($transaction_ids) && ($transaction_ids > 0)) ? array($transaction_ids => $transaction_ids) : array();
-    }
-
-    if (is_numeric($new_transaction_ids))
-    {
-      $transaction_ids[$new_transaction_ids] = $new_transaction_ids;
-    }
-    elseif (is_array($new_transaction_ids))
-    {
-      foreach ($new_transaction_ids as $transaction_id)
-      {
-        $transaction_ids[$transaction_id] = $transaction_id;
-      }
-
-    }
-    else
-    {
-      self::reverseTransactionIds($transaction_ids, $include_externals);
-      return false;
-    }
-
-    return $transaction_ids;
   }
 
   /**
@@ -3819,6 +3863,57 @@ class Ledger extends BaseModel
     }
 
     self::$_PAYMENT_METHOD_FAIL_LIST = $fail_list;
+  }
+
+  /**
+   * stack transaction ids
+   *
+   * Stack transaction ids into an associative array of form (id => id).
+   *
+   * $transaction_ids is an existing array.  If it is not already an
+   * array, it is converted into an array if it is a positive integer.
+   *
+   * $new_transaction_ids is an integer or an array.  If it is an array,
+   * the values will be added into $transaction_ids.
+   *
+   * If $new_transaction_ids is false (or is invalid transaction id),
+   * $transaction_ids will be reversed, and pushTransactions will return
+   * false.
+   *
+   * $include_externals is passed into reverseTransactionIds if
+   * $new_transaction_ids is false (or invalid).
+   *
+   * @param array (by reference)
+   * @param integer|array|false
+   * @param bool
+   * @return array
+   */
+  public static function pushTransactions(&$transaction_ids, $new_transaction_ids, $include_externals = false)
+  {
+    if (!is_array($transaction_ids))
+    {
+      $transaction_ids = (is_numeric($transaction_ids) && ($transaction_ids > 0)) ? array($transaction_ids => $transaction_ids) : array();
+    }
+
+    if (is_numeric($new_transaction_ids))
+    {
+      $transaction_ids[$new_transaction_ids] = $new_transaction_ids;
+    }
+    elseif (is_array($new_transaction_ids))
+    {
+      foreach ($new_transaction_ids as $transaction_id)
+      {
+        $transaction_ids[$transaction_id] = $transaction_id;
+      }
+
+    }
+    else
+    {
+      self::reverseTransactionIds($transaction_ids, $include_externals);
+      return false;
+    }
+
+    return $transaction_ids;
   }
 
   /**

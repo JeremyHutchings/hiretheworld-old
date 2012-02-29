@@ -14,12 +14,13 @@ class Ajax extends CI_Controller {
     $this->config->setSite('hiretheworld');
   }
 
-  function withdrawalFee($type = null)
+  function withdrawalFee($method_id = null)
   {
-    if( isset($type) )
+    if( isset($method_id) )
     {
-      $this->load->model('withdrawal', 'withdrawal', true);
-      $data['data'] = $this->withdrawal->fee($type);
+      $this->load->model('withdrawalmethod', 'withdrawalmethod', true);
+      $this->withdrawalmethod->read( $method_id );
+      $data['data'] = $this->withdrawalmethod->fee();
     }
     else
       $data['data'] = json_encode(false);
@@ -182,10 +183,11 @@ class Ajax extends CI_Controller {
   {
     $this->load->library('paypal_lib');
     $this->load->model('project');
+    $this->load->model_only('ledger');
     $this->project->read( $this->input->get('id') );
     if( $this->auth_user->loggedIn() )
     {
-      $balance_credit = $this->auth_user->balance(null, true, true);
+      $balance_credit = Ledger::userBalance($this->auth_user->id);
       if ( $balance_credit <= 0 )
         $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
     }

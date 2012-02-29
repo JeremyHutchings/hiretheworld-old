@@ -30,6 +30,9 @@ setPermissions "." "assets_cache"
 # app upload
 setPermissions "application" "tmp"
 
+# sitemap generation
+setPermissions "application" "sitemaps"
+
 # blog
 setPermissions "mkt/blog/wp-content/" "uploads"
 
