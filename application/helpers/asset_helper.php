@@ -35,10 +35,16 @@ function get_assets($path)
   $assets['style_sheets_conditional'] = array();
   $assets['scripts'] = array();
   $assets['external_scripts'] = array();
-  $assets['head_code'] = '';
-  $assets['code'] = '';
-  $assets['category'] = '';
 
+  // Defined here, but only for use by controllers, for outputting analytics conversion codes & events.
+  // Other analytics stuff goes into the appropriate file in views/includes/analytics/
+  $assets['head_top_code'] = '';
+  $assets['head_bottom_code'] = '';
+  $assets['body_top_code'] = '';
+  $assets['body_bottom_code'] = '';
+
+  $assets['category'] = '';
+  $assets['path'] = $path;
 
   /* Patterns */
   $listCSS = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css');
@@ -46,6 +52,7 @@ function get_assets($path)
 
   $ci = &get_instance();
   $site = $ci->config->getSite();
+  $assets['site'] = $site;
   if ($site == 2) // Design contests
   {
     switch($path)
@@ -53,7 +60,7 @@ function get_assets($path)
       /* assets for entries controller */
     case 'entries/add':
       $assets['style_sheets'] = array_merge($viewCSS, array('designtourney/comments.css', 'HTW/slider.css', 'designtourney/header.css', 'designtourney/contest-brief.css'));
-      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/modal.js', 'jquery/jquery.ui.slider.js', 'jquery/prompt.js', 'HTW/form-helper.js', 'HTW/validate.js', 'HTW/zenhelp.js', 'designtourney/entries/form.js', 'designtourney/projects/view.js', 'designtourney/projects/contest-brief.js');
+      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/modal.js', 'jquery/jquery.ui.slider.js', 'jquery/prompt.js', 'HTW/form-helper.js', 'HTW/expander.js', 'HTW/validate.js', 'HTW/zenhelp.js', 'designtourney/entries/form.js', 'designtourney/projects/view.js', 'designtourney/projects/contest-brief.js');
       $ci = &get_instance();
       if( !$ci->auth_user->hasCompleted('contact') )
       {
@@ -64,7 +71,7 @@ function get_assets($path)
       break;
     case 'entries/view':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/rating.css', 'designtourney/comments.css', 'designtourney/mkt.css', 'designtourney/entry.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'HTW/slider.css');
-      $assets['scripts'] = array('jquery/reverseorder.js', 'jquery/form.js', 'jquery/modal.js', 'jquery/tooltip.js', 'jquery/imagecenter.js', 'designtourney/projects/view.js', 'designtourney/entries/view.js', 'designtourney/projects/comments.js', 'jquery/timeago.js', 'designtourney/projects/contest-brief.js');
+      $assets['scripts'] = array('jquery/reverseorder.js', 'jquery/form.js', 'jquery/modal.js', 'jquery/tooltip.js', 'jquery/imagecenter.js', 'HTW/expander.js', 'designtourney/projects/view.js', 'designtourney/entries/view.js', 'designtourney/projects/comments.js', 'jquery/timeago.js', 'designtourney/projects/contest-brief.js');
       $assets['category'] = 'projects';
       break;
     case 'entries/codeofconduct':
@@ -87,7 +94,7 @@ function get_assets($path)
       break;
     case 'projects/view':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/pagination.css', 'HTW/rating.css', 'HTW/slider.css', 'designtourney/entries.css', 'designtourney/rate.css', 'designtourney/comments.css', 'designtourney/mkt.css', 'designtourney/mkt_banner.css' , 'designtourney/header.css', 'designtourney/contest-brief.css'));
-      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/modal.js', 'jquery/reverseorder.js', 'jquery/rating.js', 'jquery/dragsort.js', 'jquery/jquery.ui.draggable.js', 'HTW/zenhelp.js', 'designtourney/projects/view.js', 'designtourney/projects/entries.js', 'designtourney/projects/comments.js', 'designtourney/projects/contest-brief.js', 'designtourney/projects/example-contests.js', 'jquery/timeago.js', 'jquery/jquery.ui.slider.js');
+      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/modal.js', 'jquery/reverseorder.js', 'jquery/rating.js', 'jquery/dragsort.js', 'jquery/jquery.ui.draggable.js', 'HTW/expander.js', 'HTW/zenhelp.js', 'designtourney/projects/view.js', 'designtourney/projects/entries.js', 'designtourney/projects/comments.js', 'designtourney/projects/contest-brief.js', 'designtourney/projects/example-contests.js', 'jquery/timeago.js', 'jquery/jquery.ui.slider.js');
       $assets['category'] = 'projects';
       break;
     case 'projects/preview':
@@ -96,11 +103,11 @@ function get_assets($path)
       break;
     case 'projects/addOns':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'designtourney/comments.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'HTW/slider.css');
-      $assets['scripts'] = array('jquery/tooltip.js', 'designtourney/projects/view.js', 'designtourney/projects/add-ons.js', 'jquery/timeago.js', 'HTW/zenhelp.js', 'designtourney/projects/contest-brief.js', 'jquery/jquery.ui.slider.js');
+      $assets['scripts'] = array('jquery/tooltip.js', 'designtourney/projects/view.js', 'designtourney/projects/add-ons.js', 'jquery/timeago.js', 'HTW/expander.js', 'HTW/zenhelp.js', 'designtourney/projects/contest-brief.js', 'jquery/jquery.ui.slider.js');
       break;
     case 'projects/wrapUp':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/slider.css', 'HTW/tables.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/frames.css', 'designtourney/wrap-up.css', 'HTW/rating.css', 'designtourney/comments.css', 'designtourney/mkt.css', 'designtourney/header.css', 'designtourney/contest-brief.css');
-      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/rating.js', 'designtourney/projects/view.js', 'designtourney/projects/wrap-up.js', 'jquery/modal.js', 'jquery/timeago.js', 'designtourney/projects/comments.js', 'HTW/zenhelp.js', 'designtourney/projects/contest-brief.js', 'jquery/jquery.ui.slider.js');
+      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/rating.js', 'designtourney/projects/view.js', 'designtourney/projects/wrap-up.js', 'jquery/modal.js', 'jquery/timeago.js', 'designtourney/projects/comments.js', 'HTW/expander.js', 'HTW/zenhelp.js', 'designtourney/projects/contest-brief.js', 'jquery/jquery.ui.slider.js');
       $assets['category'] = 'projects';
       break;
     case 'projects/mine':
@@ -577,59 +584,67 @@ function get_assets($path)
       $assets['scripts'] = array('admin/surveys.js');
       break;
     case 'admin/affiliates':
-      $assets['style_sheets'] = array('HTW/sorter.css', 'admin/users.css', 'HTW/tooltip.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/sorter.css', 'admin/users.css', 'HTW/tooltip.css');
       $assets['scripts'] = array('jquery/sorter.js', 'jquery/tooltip.js', 'admin/affiliate.js');
       break;
     case 'admin/userDetails':
-      $assets['style_sheets'] = array('HTW/sorter.css', 'admin/users.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/sorter.css', 'admin/users.css');
       $assets['scripts'] = array('jquery/sorter.js', 'admin/user-details.js');
       break;
     case 'admin/financial_summary':
-      $assets['style_sheets'] = array('HTW/modal.css', 'admin/admin-header.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'admin/financial_summary.js');
       break;
     case 'admin/users':
-      $assets['style_sheets'] = array('admin/report.css', 'admin/admin-header.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'admin/users.js');
       break;
     case 'admin/campaigns':
-      $assets['style_sheets'] = array('admin/report.css', 'admin/admin-header.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'admin/campaigns.js');
       break;
     case 'admin/notifications':
-      $assets['style_sheets'] = array('admin/report.css', 'admin/admin-header.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css','admin/mkt.css');
       $assets['scripts'] = array();
       break;
     case 'admin/users-list':
-      $assets['style_sheets'] = array('admin/admin-header.css', 'HTW/pagination.css', 'admin/report.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/admin-header.css', 'HTW/pagination.css', 'admin/report.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'admin/users-list.js');
       break;
     case 'admin/withdrawals':
-      $assets['style_sheets'] = array('admin/withdrawals.css', 'admin/admin-header.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/withdrawals.css', 'admin/admin-header.css');
       break;
     case 'admin/leaderboard':
-      $assets['style_sheets'] = array('admin/leaderboard.css', 'HTW/modal.css', 'admin/admin-header.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/leaderboard.css', 'HTW/modal.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'admin/leaderboard.js');
       break;
     case 'admin/revenue':
-      $assets['style_sheets'] = array('admin/revenue.css', 'HTW/modal.css', 'admin/admin-header.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/revenue.css', 'HTW/modal.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'admin/revenue.js');
       break;
+    case 'admin/refunds':
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css','admin/mkt.css');
+      $assets['scripts'] = array();
+      break;
     case 'admin/jobs':
-      $assets['style_sheets'] = array('admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'admin/jobs.js');
       break;
     case 'admin/promoCodes':
-      $assets['style_sheets'] = array('HTW/tooltip.css', 'admin/promo-codes.css', 'admin/admin-header.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/tooltip.css', 'admin/promo-codes.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/jquery.ui.datepicker.js', 'jquery/tooltip.js', 'admin/promo-codes.js');
       break;
     case 'admin/edit':
-      $assets['style_sheets'] = array('HTW/tooltip.css', 'admin/edit.css', 'admin/admin-header.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/tooltip.css', 'admin/edit.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/jquery.ui.datepicker.js', 'jquery/tooltip.js', 'admin/edit.js');
       break;
     case 'admin/simulation':
-      $assets['style_sheets'] = array('HTW/tooltip.css', 'admin/edit.css', 'admin/admin-header.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css','HTW/tooltip.css', 'admin/edit.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/jquery.ui.datepicker.js', 'jquery/tooltip.js', 'admin/edit.js', 'admin/simulation.js');
+      break;
+    case 'admin/mkt':
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css','admin/mkt.css');
+      $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'admin/jobs.js', 'admin/mkt.js');
       break;
 
       /* assets for home controller */
@@ -780,7 +795,7 @@ function get_assets($path)
       /* assets for applications controller */
     case 'freelance/applications/form':
       $assets['style_sheets'] = array_merge($viewCSS, array('freelance/job-brief-expander.css'));
-      $assets['scripts'] = array('jquery/tooltip.js', 'HTW/form-helper.js', 'HTW/validate.js', 'freelance/applications/create.js', 'jquery/modal.js', 'HTW/zenhelp.js');
+      $assets['scripts'] = array('jquery/tooltip.js', 'HTW/form-helper.js', 'HTW/expander.js', 'HTW/validate.js', 'freelance/applications/create.js', 'jquery/modal.js', 'HTW/zenhelp.js');
       $ci = &get_instance();
       if( !$ci->auth_user->hasCompleted('contact') )
       {
@@ -808,8 +823,9 @@ function get_assets($path)
           'jquery/jquery.ui.datepicker.js',
           'jquery/autocomplete.js',
           'jquery/modal.js',
-          'freelance/jobs/create.js',
-          'HTW/zenhelp.js'
+          'HTW/form-helper.js', 
+          'HTW/zenhelp.js',
+          'freelance/jobs/create.js'          
         );
       $assets['category'] = 'freelance';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');

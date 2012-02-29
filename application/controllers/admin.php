@@ -770,6 +770,47 @@ class Admin extends CI_Controller {
     }
   }
 
+  function processCancelWithdrawal($id)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('withdrawal', 'withdrawal', true);
+      $this->withdrawal->read($id);
+      if( $this->withdrawal->exists() )
+      {
+        $this->withdrawal->status = withdrawal::$_STATUS['Cancelled'];
+        $this->withdrawal->save();
+
+        if (!empty($this->withdrawal->invoice_id))
+        {
+          $this->load->model_only('ledger');
+          $this->load->model('invoice', 'invoice', true);
+
+          // mark the invoice as cancelled
+          if ($this->invoice->read($this->withdrawal->invoice_id))
+          {
+            $this->invoice->action |= Invoice::$_ACTION['rel_system'];
+            $this->invoice->status = Ledger::$_STATUS['cancelled'];
+            $this->invoice->save();
+
+            // revert affected ledger rows
+            Ledger::reverseTransactions(false, false, false, false, false, false, $this->invoice->id);
+          }
+
+        }
+
+      }
+
+      redirect('admin/withdrawals');
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+
+  }
+
   function revenue($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
@@ -1087,11 +1128,11 @@ class Admin extends CI_Controller {
       {
         $this->withdrawal->load( $withdrawal );
         if( $this->withdrawal->date >= $last_day )
-          $data['withdrawal_fees']['daily'] += $this->withdrawal->fee( $this->withdrawal->method()->type );
+          $data['withdrawal_fees']['daily'] += $this->withdrawal->fee;
         if( $this->withdrawal->date >= $last_week )
-          $data['withdrawal_fees']['weekly'] += $this->withdrawal->fee( $this->withdrawal->method()->type );
+          $data['withdrawal_fees']['weekly'] += $this->withdrawal->fee;
         if( $this->withdrawal->date >= $last_month )
-          $data['withdrawal_fees']['monthly'] += $this->withdrawal->fee( $this->withdrawal->method()->type );
+          $data['withdrawal_fees']['monthly'] += $this->withdrawal->fee;
 
       }
 
@@ -1192,29 +1233,6 @@ class Admin extends CI_Controller {
       $result = array('result'=>false);
     $data['data'] = json_encode($result);
     $this->load->view('ajax-response', $data);
-  }
-
-  function refunds()
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('project', 'project', true);
-      $data['projects'] = $this->project->get( array('start_date !=' => 'null', 'ADDDATE(dt_projects.start_date, dt_projects.length) <' => date('Y-m-d H:i:s'), 'status' => project::$_STATUS['Open']), array('id'=>'DESC') );
-      $data['projects_in_refund'] = $this->project->get( array('status' => project::$_STATUS['Refund']), array('id'=>'DESC') );
-
-      $data['projectObject'] = $this->project;
-      $data['assets'] = get_assets('admin/refunds');
-      $data['view'] = 'admin/refunds';
-      $data['page'] = 'refunds';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Refunds';
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
   }
 
   function financial_summary($start_date = null, $end_date = null)
@@ -1396,6 +1414,183 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
+
+  /**
+   * updateMktMaterial
+   *
+   * Saves the individual item when you click yes/no in the mkt material tab
+   *
+   */
+  function updateMktMaterial()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $add = $this->input->post('Yes');
+      $niche = $this->input->post('niches');
+      $contestId = $this->input->post('contest-id');
+      $jobId = $this->input->post('job-id');
+      $userId = $this->input->post('user-id');
+      $pageNum = $this->input->post('pageNum');
+
+      if($contestId)
+      {
+        if($add)
+        {
+          $this->db->query('INSERT INTO `mkt_metadata_contest`(contest_id) VALUES('.$contestId.')');
+          if($niche)
+            $this->db->query('INSERT INTO `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_niche_id`, `mkt_metadata_type_id`) VALUES ('.$contestId.','.$niche.', 1)');
+
+        }
+        $this->db->query('UPDATE dt_projects SET mkt_material_checked = 1 WHERE dt_projects.id ='.$contestId);
+
+        redirect('admin/mkt/contest/'.$pageNum);
+      }
+      elseif($jobId)
+        {
+        $candidate = explode('|',$this->input->post('candidates'));
+
+        if($add)
+        {
+          $this->db->query('INSERT INTO `mkt_metadata_job`(job_id, user_name, total_earned) VALUES('.$jobId.',"'.$candidate[0].'",'.$candidate[1].')');
+          if($niche)
+            $this->db->query('INSERT INTO `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_niche_id`, `mkt_metadata_type_id`) VALUES ('.$jobId.','.$niche.', 2)');
+
+        }
+        $this->db->query('UPDATE fr_jobs SET mkt_material_checked = 1 WHERE fr_jobs.id ='.$jobId);
+
+        redirect('admin/mkt/job/'.$pageNum);
+      }
+      elseif($userId)
+      {
+        if($add)
+        {
+          $this->db->query('INSERT INTO `mkt_metadata_users`(user_id, last_checked_date) VALUES('.$userId.', NOW())');
+          if($niche)
+            $this->db->query('INSERT INTO `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_niche_id`, `mkt_metadata_type_id`) VALUES ('.$userId.','.$niche.', 3)');
+
+        }
+        $this->db->query('UPDATE users SET mkt_material_checked = 1 WHERE users.id ='.$userId);
+
+        redirect('admin/mkt/users/'.$pageNum);
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+
+  /**
+   * mkt
+   *
+   * Displays a list of all contest not checked for mkt material, allows you to review and mark them as mkt material,
+   * assign to niches, etc...
+   *
+   */
+  function mkt($type = 'contest', $page = 1)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      if($type == 'contest')
+      {
+        $this->load->model('project', 'project', true);
+        $this->load->model('entry', 'entry', true);
+        $this->load->helper('s3_auth');
+        $this->load->library('pagination');
+
+        $projPerPage = 10;
+
+        // Get the list
+        $filter['mkt_material_checked'] = 0;
+        $filter['status'] = 4;
+        $filter['deleted'] = 0;
+        $projects = $this->project->get($filter, null, $projPerPage, ($page-1)*$projPerPage);
+
+        $config['per_page'] = 1;
+        $config['uri_segment'] = 4;
+        $config['total_rows'] = ceil($this->project->count($filter)/$projPerPage);
+        $config['base_url'] = site_url('admin/mkt/'.$type);
+        $this->pagination->initialize($config);
+
+        $data['projects'] = $projects;
+        $data['projectObject'] = $this->project;
+        $data['entryObject'] = $this->entry;
+      }
+      elseif($type == 'job')
+      {
+        $this->load->model('job', 'job', true);
+
+        $data['jobs'] = $this->db->query(
+          'SELECT users.user_name,
+            (SELECT ((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type IN (1,7)) -
+            IFNULL((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type = 2 ), 0))) as total_paid,
+            fr_jobs.* FROM fr_jobs
+            JOIN fr_candidates ON fr_candidates.job_id = fr_jobs.id
+            JOIN users ON fr_candidates.provider_id = users.id
+            JOIN fr_assignments ON fr_assignments.application_id = fr_candidates.id
+            WHERE fr_jobs.mkt_material_checked = 0 AND fr_jobs.status =2 AND fr_jobs.deleted = 0 AND fr_jobs.private = 0 AND fr_candidates.status >=9
+            AND IFNULL(fr_candidates.bid, 0) <= (SELECT ((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type IN (1,7)) -
+            IFNULL((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type = 2 ), 0)))
+            ORDER BY fr_jobs.publish_date DESC'
+          )->result();
+
+        $data['jobObject'] = $this->job;
+      }
+      elseif($type == 'users')
+      {
+        $this->load->model('htw_user', 'user', true);
+
+        $data['users'] = $this->db->query(
+          'SELECT SUM(total_paid) AS total, paid_users.id, paid_users.first_name, paid_users.last_name, paid_users.user_name, paid_users.email_address, paid_users.profile_completeness, paid_users.last_active FROM
+            (SELECT
+            SUM(((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type IN (1,7)) -
+            IFNULL((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type = 2 ),0))) AS total_paid,
+            users.*
+            FROM users
+            JOIN fr_assignments ON fr_assignments.provider_id = users.id
+            GROUP BY user_name
+
+            UNION
+
+            SELECT
+            SUM((SELECT SUM(amount) FROM payments WHERE source_id = dt_projects_winners.id AND site = 2 AND funded = 1 AND payments.type = 5)) AS total_paid,
+            users.* FROM users
+            JOIN dt_entries ON dt_entries.designer_id=users.id
+            JOIN dt_projects_winners ON dt_projects_winners.entry_id=dt_entries.id
+            GROUP BY user_name
+            )
+
+            AS paid_users
+            WHERE mkt_material_checked = 0 AND total_paid >0
+            GROUP BY user_name
+            ORDER BY total DESC')->result();
+
+            $data['userObject'] = $this->user;
+      }
+
+        $data['niches'] = array('None');
+        $niches = $this->db->query('SELECT niche_name FROM mkt_metadata_niches')->result();
+        foreach ($niches as $value) {
+          array_push($data['niches'], $value->niche_name);
+        }
+
+        $data['assets'] = get_assets('admin/mkt');
+        $data['view'] = 'admin/wrapper';
+        $data['view_page'] = 'admin/mkt';
+        $data['page'] = 'mkt';
+        $data['pageNum'] = $page;
+        $data['page_description'] = 'Marketing Material Review';
+        $data['page_title'] = 'Marketing Stuff';
+
+        $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // mkt
 
   function leaderboard($start_date = null, $end_date = null)
   {
@@ -1770,6 +1965,128 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
+  }
+
+  /**
+   * entry point for adding or removing credits into ledger
+   *
+   * @param integer (user id)
+   */
+  function ledgerCredits($id)
+  {
+    $this->load->model_only('ledger');
+    $this->load->model('htw_user', 'user', true);
+    if ($this->auth_user->isAdministrator() && $this->user->read($id))
+    {
+      $data['assets'] = get_assets('admin/edit');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/ledgercredits-form';
+      $data['page'] = 'listUsers';
+      $data['page_title'] = 'User Credits';
+      $data['page_description'] = 'Add/Remove User Credits';
+
+      $data['user'] = $this->user;
+      $data['balance_current'] = Ledger::userBalance($id);
+      $data['balance_xdebit'] = Ledger::balance($id, null, Ledger::$_TYPE['xdebit']);
+      $data['balance_xcredit'] = Ledger::balance($id, null, Ledger::$_TYPE['xcredit']);
+      $data['balance_credit'] = Ledger::balance($id, null, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['htwcredit']);
+      $data['balance_discount'] = Ledger::balance($id, null, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['htwdiscount']);
+      $data['balance_default'] = Ledger::balance($id, null, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+
+  }
+
+  /**
+   * helper for processLedgerCredits
+   */
+  private function transferLedgerCredits($amount, $user_id, $project_id, $type, $note)
+  {
+    $amount = (empty($amount) || (!is_numeric($amount))) ? 0 : floatval($amount);
+    if (!empty($amount))
+    {
+      switch ($type)
+      {
+        case 2 :
+        case 'credits' :
+        case 'htwcredit' :
+          $ledger_type = 'htwcredit';
+          $ledger_attr = 'htwcredit';
+          break;
+        case 4 :
+        case 'discounts' :
+        case 'htwdiscount' :
+          $ledger_type = 'htwcredit';
+          $ledger_attr = 'htwdiscount';
+          break;
+        default :
+          $ledger_type = 'default';
+          $ledger_attr = 'default';
+      }
+
+      $this->invoice->systemInvoice($amount, $user_id, null, $type, $note);
+      $this->invoice->save();
+
+      if ($amount < 0)
+      {
+        $status = Ledger::transfer(abs($amount), $user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], null, null, Ledger::$_TYPE[$ledger_type], null, null, $this->invoice->note, $this->invoice->id);
+      }
+      else
+      {
+        $status = Ledger::transfer($amount, null, null, Ledger::$_TYPE[$ledger_type], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+      }
+
+      if ($status === false)
+      {
+        $this->invoice->action |= Invoice::$_ACTION['flag_fail'];
+      }
+      else
+      {
+        $this->invoice->status = Ledger::$_STATUS['completed'];
+      }
+
+      $this->invoice->save();
+    }
+
+  }
+
+  /**
+   * processor for ledger
+   *
+   * @param integer (user id)
+   */
+  function processLedgerCredits($id)
+  {
+    $this->load->model_only('ledger');
+    $this->load->model('invoice', 'invoice', true);
+    $this->load->model('htw_user', 'user', true);
+    if ($this->auth_user->isAdministrator() && $this->user->read($id))
+    {
+      $credits = $this->input->post('credits');
+      $discounts = $this->input->post('discounts');
+      $default = $this->input->post('default');
+      $note = $this->input->post('note');
+
+      $note = trim($note);
+
+      $this->transferLedgerCredits($credits, $id, null, 'credits', $note);
+      $this->transferLedgerCredits($discounts, $id, null, 'discounts', $note);
+      $this->transferLedgerCredits($default, $id, null, 'default', $note);
+
+      redirect('admin/ledgerCredits/' . $id);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+
   }
 
   function simulation($post = '', $id = 1)
@@ -2583,5 +2900,5 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
+
 }
-?>

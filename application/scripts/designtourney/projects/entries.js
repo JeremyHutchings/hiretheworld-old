@@ -28,7 +28,18 @@ $(document).ready(function() {
   }
   if ( $('select[name="ordering"]').length ) {
     $('select[name="ordering"]').live('change', function(ev) {
-      window.location.href = decodeURIComponent($('#current_url').val()) + '?order=' + $('select[name="ordering"]').val();
+      var url_split = $('#current_url').val().split('%2F');
+      var page = url_split[url_split.length - 2];
+
+      var digits = /\d+/;
+      if(digits.test(page) && url_split[url_split.length - 3] == 'all')
+      {
+        window.location.href = decodeURIComponent($('#current_url').val()).slice(0, -(page.length+1)) + '1/' + '?order=' + $('select[name="ordering"]').val();
+      }
+      else
+      {
+        window.location.href = decodeURIComponent($('#current_url').val()) + '?order=' + $('select[name="ordering"]').val();
+      }
     });
     $('.pagination a').live('click', function(ev) {
       ev.preventDefault();
@@ -52,7 +63,7 @@ $(document).ready(function() {
   {
     $.modal.close();
     $('div#entries').append(data);
-    
+
     // Do we have any entries ?
     if( $('ul.entry').length <= 0 && is_rating == 'no')
     {
@@ -120,7 +131,7 @@ $(document).ready(function() {
         }
       }
     });
-    $('a.winner-btn').click(function(ev) 
+    $('a.winner-btn').click(function(ev)
     {
       ev.preventDefault();
       if( $(this).hasClass('non-guaranteed') )

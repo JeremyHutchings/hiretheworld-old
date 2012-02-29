@@ -98,12 +98,16 @@
         <div class="files span-13 append-10 last prepend-top append-bottom">
           <?= form_label('Upload File(s):') ?>
           <a href="#" class="zenhelp" title="Upload any files you think would be useful for applicants."></a><br /></span>
-          <? foreach($job->files() as $file): $file = $fileObj->load($file) ?>
-            <a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>" target="_blank"><?= $file->name ?></a>
-            <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
-            <hr />
+
+          <div id="files-container">
+          <? foreach($job->files() as $file): ?>
+            <div class="span-11 last file">
+              <a href="<?= site_url('files/get/').$file->id ?>" class="file" target="_blank"><?= $file->name ?></a>&nbsp;
+              <a href="#" class="file-remover" id="<?= $file->id?>">(-) Remove file</a>
+            </div>
           <? endforeach  ?>
-          <?= form_upload('file_1', '', 'class="nosave"') ?><br />
+          </div>
+          <?= form_upload('attachment', '', 'class="nosave"') ?><br />
           <span class="hint">File size should be less than 50MB.</span>
         </div>
       </div>
@@ -117,7 +121,7 @@
         </div>
 
         <div class="span-7">
-          <?= form_dropdown('type', $job_types, $job->type, 'id="choose_job_type" class="required"') ?>
+          <?= form_dropdown('type', $job_types, $job->type, 'id="choose_job_type" class="required"') ?><span class="required-star">*</span>
 
           <div class="hourly job_type hidden">
             <?= form_label('How long will your project last?', 'duration', array('class'=>'lite')) ?>
@@ -134,7 +138,7 @@
 
 
           <?
-          $pricing_text = 'money';
+          $pricing_text = 'budget?';
           switch($job->type)
           {
             case Job::$_FIXED_BUDGET_TYPE:
@@ -147,13 +151,13 @@
               $pricing_text = 'per-unit price?';
               break;
             default:
-              $pricing_text = 'money?';
+              $pricing_text = 'budget?';
               break;
           }
           ?>
 
           <div class="price hidden">
-            <?= form_label('What is your '.$pricing_text, 'budget', array('class'=>'lite')) ?>
+            <?= form_label('What is your '.$pricing_text, 'budget_general', array('class'=>'lite')) ?>
             <span class="dollar">$</span>&nbsp;<?= form_input('budget_general', format_number($job->budget, 2), 'id="budget_general" class="currency price required"') ?> <span>USD</span>
           </div>
         </div>

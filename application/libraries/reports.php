@@ -381,7 +381,7 @@ class reports {
   /**
    * notifications
    *
-   * Generates users email notifications statistics 
+   * Generates users email notifications statistics
    *
    * @return {array:object} : ->event_id, ->event_name, ->total_users, ->subscribed_users, ->sharing_users
    */
@@ -392,13 +392,14 @@ class reports {
 
     $query = "
        select event_id, '' event_name, count(*) total_users, sum(if(wants_email=1,1,0)) subscribed_users, sum(if(wants_sharing=1,1,0)) sharing_users from users_settings group by event_id";
-    
-    $res = $ci->db->query($query)->result();
-    foreach( $res as $key => $value ) 
-    {
-      $value->event_name = notification::$_SUB_GROUPS[$value->event_id]['label'];
 
-      // event #26 (new jobs and contests) is a special case: we should not rely on 
+    $res = $ci->db->query($query)->result();
+    foreach( $res as $key => $value )
+    {
+      if(isset(notification::$_SUB_GROUPS[$value->event_id]['label']))
+        $value->event_name = notification::$_SUB_GROUPS[$value->event_id]['label'];
+
+      // event #26 (new jobs and contests) is a special case: we should not rely on
       // the users_settings table because there is a number of ways to subscribe for
       // this event outside the settings page
       if( $value->event_id == 26 )

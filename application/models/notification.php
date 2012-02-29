@@ -1781,7 +1781,8 @@ class Notification extends BaseModel
   {
     $data['user'] = $user;
     $data['subject'] = 'Payment Method Missing.';
-    $data['balance'] = $user->balance(null, 1);
+    $this->load->model('ledger');
+    $data['balance'] = Ledger::userBalance($user->id);
     $data['body'] = 'Please set up your payment method.';
     $user->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_missing']);
     $this->event('4', 'hiretheworld', $data);

@@ -57,7 +57,7 @@
   <div class="span-17 prepend-top">
     <span class="span-2 last header-normal">Total Paid:</span>
     <span class="span-5 prepend-quarter last header-lg">
-      <?= money($ledger->total->raw) ?>
+      <?= money($ledger->to_date->total) ?>
     </span>
   </div>
 

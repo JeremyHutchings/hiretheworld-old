@@ -174,14 +174,14 @@ class Projects extends CI_Controller
     $errors = false;
     // @todo use new upload function from the file model
     $files = $_FILES;
-    if($files['file_1']['name'] != '')
+    if($files['attachment']['name'] != '')
     {
       $config['upload_path'] = './application/tmp/';
       $config['max_size'] = 51200;
       $config['encrypt_name'] = true;
       $config['allowed_types'] = '*';
       $this->load->library('upload', $config);
-      if( !$this->upload->do_upload('file_1') )
+      if( !$this->upload->do_upload('attachment') )
         $errors = $this->upload->display_errors();
       else
         $this->_uploaded = $this->upload->data();
@@ -513,8 +513,10 @@ class Projects extends CI_Controller
       $addOns_exist = $addons;
       $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->load->model('country', 'country', true);
+      $this->load->model_only('ledger');
 
-      $balance_credit = $this->auth_user->balance(null, true, true);
+      $balance_credit = Ledger::userBlance($this->auth_user->id);
+
       if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
 
       if( $addons )
@@ -672,7 +674,7 @@ class Projects extends CI_Controller
       $this->load->view('includes/main', $data);
     }
   }
-  
+
   function statistics($project_id)
   {
     $this->project->read($project_id);
@@ -1007,12 +1009,12 @@ class Projects extends CI_Controller
       $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
       redirect('users/login');
     }
-    
+
     if( $user_type == 'client' )
       $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
     else
       $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
- 
+
     $data['projectObject'] = $this->project;
     $data['view'] = 'projects/mine';
     $data['page'] = 'mine';
@@ -1021,6 +1023,9 @@ class Projects extends CI_Controller
     $data['page_title'] = 'My Contests';
     $data['page_description'] = '';
     $data['sidebar'] = '';
+    $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
+    $data['unread_blog'] = $this->auth_user->unread_blog_posts;
+    $data['new_project'] = $this->auth_user->new_projects;
     $data['assets'] = get_assets('projects/mine');
     $this->load->view('includes/main', $data);
   }
@@ -1212,7 +1217,7 @@ class Projects extends CI_Controller
     if ( $this->upload->do_upload('file') )
     {
       $data = $this->upload->data();
-      
+
       $this->file->type = $this->file->type('icwu')->id;
       $this->file->source_id = $this->entry->winner()->id;
       $this->file->save($data, true);
@@ -1482,7 +1487,7 @@ class Projects extends CI_Controller
       $this->load->model('file');
       $this->file->read($file_id);
       if( $this->file->exists() )
-      {      
+      {
         $data['data'] = $this->file->delete();
       }
     }

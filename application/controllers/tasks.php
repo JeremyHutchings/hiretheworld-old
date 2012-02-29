@@ -42,7 +42,7 @@ class Tasks extends CI_Controller {
       // for every 500 emails, extend the execution time limit by 30 seconds
       if( $key % 500 == 0 )
         set_time_limit(30);
-      $this->email->clear();
+      $this->email->clear(true);
       $this->email->from($email->from, $email->from_label);
       $this->email->to($email->to, $email->to_label);
       $this->email->reply_to($email->reply_to, $email->reply_to_label);
@@ -190,5 +190,310 @@ class Tasks extends CI_Controller {
       }
     }
     if( $verbose ) echo 'Done';
+  }
+
+  // Run this script nightly to produce the new sitemap files for search engines
+  function generateXMLSitemap($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $newLine = '<br />';
+
+    $base_location = 'application/sitemaps/';
+    $base_url = site_url('application/sitemaps/');
+    $sitemapindex_location = 'application/sitemaps/';
+
+    $this->load->helper('xml');
+    $this->load->helper('file');
+
+    echo 'Generating XML Sitemap'.$newLine;
+    $sitemapxml = xml_dom('UTF-8');
+    $sitemapindex = xml_add_child($sitemapxml, 'sitemapindex');
+    xml_add_attribute($sitemapindex, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+
+    $sitemap = xml_add_child($sitemapindex, 'sitemap');
+    xml_add_child($sitemap, 'loc', $base_url.'sitemap-static.xml');
+    xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
+
+
+    echo 'Setting up reference arrays'.$newLine;
+    $this->db->select('id, name');
+    $categories_db = $this->db->get('categories');
+    $categories = array();
+    foreach ($categories_db->result() as $row)
+    {
+      $categories[$row->id] = $row->name;
+    }
+
+    $this->db->where('category_id > 0');
+    $this->db->select('id, category_id');
+    $subcategories_db = $this->db->get('skills_and_subcategories');
+    $subcategories = array();
+    foreach ($subcategories_db->result() as $row)
+    {
+      $subcategories[$row->id] = $row->category_id;
+    }
+
+    $this->db->select('id, name');
+    $project_types_db = $this->db->get('dt_project_types');
+    $project_types = array();
+    foreach ($project_types_db->result() as $row)
+    {
+      $project_types[$row->id] = $row->name;
+    }
+
+    echo 'Generating Jobs XML'.$newLine;
+
+    $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL');
+    $this->db->from('fr_jobs');
+    $count = $this->db->count_all_results();
+
+    $perFile = 10000;
+
+    for($i = 0; $i < ceil($count/$perFile); $i++)
+    {
+      $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL');
+      $this->db->limit($perFile, $i*$perFile);
+      $result = $this->db->get('fr_jobs');
+
+      $xml = xml_dom('UTF-8');
+      $urlset = xml_add_child($xml, 'urlset');
+      xml_add_attribute($urlset, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+
+      foreach ($result->result() as $row)
+      {
+        if( $row->status == 2)
+        {
+          $changefreq = 'monthly';
+          $priority = '0.5';
+        }
+        else
+        {
+          $changefreq = 'daily';
+          $priority = '0.8';
+        }
+
+        $url = xml_add_child($urlset, 'url');
+        xml_add_child
+        (
+          $url,
+          'loc',site_url
+            (
+              pre_ci_run_db_routing_helper_url_segment($categories[$subcategories[$row->subcategory_id]]).
+              '/projects/'.
+              pre_ci_run_db_routing_helper_url_segment($row->title).
+              '/view/'.$row->id.'/'
+            )
+        );
+        xml_add_child($url, 'lastmod', substr($row->last_change_date, 0, 10));
+        xml_add_child($url, 'changefreq', $changefreq);
+        xml_add_child($url, 'priority', $priority);
+      }
+      $data = xml_print($xml, true, false);
+
+      // Write File
+      $file = gzopen($base_location.'jobs-'.$i.'.xml.gz', 'w9');
+      gzwrite($file, $data);
+      gzclose($file);
+      echo 'Jobs File-'.$i.' Written!'.$newLine;
+
+      $sitemap = xml_add_child($sitemapindex, 'sitemap');
+      xml_add_child($sitemap, 'loc', $base_url.'jobs-'.$i.'.xml.gz');
+      xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
+    }
+    echo 'Finished Generating Jobs XML!'.$newLine;
+
+    echo 'Generating Contests XML'.$newLine;
+    $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+    $this->db->from('dt_projects');
+    $count = $this->db->count_all_results();
+
+    $perFile = 10000;
+    $entry_files = 0;
+
+    for($i = 0; $i < ceil($count/$perFile); $i++)
+    {
+      $xml = xml_dom('UTF-8');
+      $urlset = xml_add_child($xml, 'urlset');
+      xml_add_attribute($urlset, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+
+      $xml_entry = xml_dom('UTF-8');
+      $urlset_entry = xml_add_child($xml_entry, 'urlset');
+      xml_add_attribute($urlset_entry, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+      $entry_count = 0;
+
+      $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+      $this->db->limit($perFile, $i*$perFile);
+      $result = $this->db->get('dt_projects');
+      foreach ($result->result() as $row)
+      {
+        if( $row->status == 2)
+        {
+          $changefreq = 'daily';
+          $priority = '0.8';
+        }
+        else if( $row->status == 3)
+        {
+          $changefreq = 'weekly';
+          $priority = '0.7';
+        }
+        {
+          $changefreq = 'monthly';
+          $priority = '0.5';
+        }
+
+        $change_date = $row->start_date;
+        $rated_date = $row->last_rated;
+        $extend_date = $row->extended;
+
+        $this->db->where(array('project_id' => $row->id));
+        $this->db->order_by('date', 'desc');
+        $result2 = $this->db->get('dt_entries');
+        foreach ($result2->result() as $row2)
+        {
+          $entry_date = $row2->date;
+        }
+
+        if($rated_date > $change_date)
+          $change_date = $rated_date;
+
+        if($extend_date > $change_date)
+          $change_date = $extend_date;
+
+        if($entry_date > $change_date)
+          $change_date = $entry_date;
+
+        $change_date = substr($change_date, 0, 10);
+
+        $url = xml_add_child($urlset, 'url');
+        xml_add_child
+        (
+          $url,
+          'loc',site_url
+            (
+              pre_ci_run_db_routing_helper_url_segment($project_types[$row->project_type_id].' Design').
+              '/contests/'.
+              pre_ci_run_db_routing_helper_url_segment($row->name).
+              '/'.$row->id.'/'
+            )
+        );
+        xml_add_child($url, 'lastmod', $change_date);
+        xml_add_child($url, 'changefreq', $changefreq);
+        xml_add_child($url, 'priority', $priority);
+
+        $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
+        $this->db->from('dt_entries');
+        $this->db->join('users', 'dt_entries.designer_id = users.id');
+        $this->db->select('dt_entries.id, users.user_name, dt_entries.date');
+        $result2 = $this->db->get();
+        foreach ($result2->result() as $row2)
+        {
+          $url_entry = xml_add_child($urlset_entry, 'url');
+          xml_add_child
+          (
+            $url_entry,
+            'loc',site_url
+              (
+                pre_ci_run_db_routing_helper_url_segment($project_types[$row->project_type_id].' Design').'/'.
+                'contests/'.
+                pre_ci_run_db_routing_helper_url_segment($row->name).'/'.
+                pre_ci_run_db_routing_helper_url_segment($row2->user_name).'/'.
+                'entry/'.
+                $row2->id.'/'
+              )
+          );
+          xml_add_child($url_entry, 'lastmod', substr($row2->date, 0, 10));
+          xml_add_child($url_entry, 'changefreq', 'monthly');
+          xml_add_child($url_entry, 'priority', '0.5');
+
+          $entry_count++;
+          if($entry_count == $perFile)
+          {
+            $data_entry = xml_print($xml_entry, true, false);
+            $file = gzopen($base_location.'design_contests_entries-'.$entry_files.'.xml.gz', 'w9');
+            gzwrite($file, $data_entry);
+            gzclose($file);
+            echo 'Contests Entries File-'.$entry_files.' Written!'.$newLine;
+            $sitemap = xml_add_child($sitemapindex, 'sitemap');
+            xml_add_child($sitemap, 'loc', $base_url.'design_contests_entries-'.$entry_files.'.xml.gz');
+            xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
+
+            $xml_entry = xml_dom('UTF-8');
+            $urlset_entry = xml_add_child($xml_entry, 'urlset');
+            xml_add_attribute($urlset_entry, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+            $entry_files++;
+            $entry_count = 0;
+          }
+        }
+      }
+      $data = xml_print($xml, true, false);
+
+      $file = gzopen($base_location.'design_contests-'.$i.'.xml.gz', 'w9');
+      gzwrite($file, $data);
+      gzclose($file);
+      echo 'Contests File-'.$i.' Written!'.$newLine;
+      $sitemap = xml_add_child($sitemapindex, 'sitemap');
+      xml_add_child($sitemap, 'loc', $base_url.'design_contests-'.$i.'.xml.gz');
+      xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
+    }
+
+    $data_entry = xml_print($xml_entry, true, false);
+    $file = gzopen($base_location.'design_contests_entries-'.$entry_files.'.xml.gz', 'w9');
+    gzwrite($file, $data_entry);
+    gzclose($file);
+    echo 'Contests Entries File-'.$entry_files.' Written!'.$newLine;
+    $sitemap = xml_add_child($sitemapindex, 'sitemap');
+    xml_add_child($sitemap, 'loc', $base_url.'design_contests_entries-'.$entry_files.'.xml.gz');
+    xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
+    echo 'Finished Generating Contests XML!'.$newLine;
+
+    echo 'Generating Profiles XML'.$newLine;
+    $this->db->where('`private` = 0 AND `last_active` > 0');
+    $this->db->from('users');
+    $count = $this->db->count_all_results();
+
+    $perFile = 10000;
+
+    for($i = 0; $i < ceil($count/$perFile); $i++)
+    {
+      $xml = xml_dom('UTF-8');
+      $urlset = xml_add_child($xml, 'urlset');
+      xml_add_attribute($urlset, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+
+      $this->db->where('`private` = 0 AND `last_active` > 0');
+      $this->db->limit($perFile, $i*$perFile);
+      $result = $this->db->get('users');
+      foreach ($result->result() as $row)
+      {
+        $url = xml_add_child($urlset, 'url');
+        xml_add_child($url, 'loc', site_url('profile/'.$row->user_name.'/'));
+        xml_add_child($url, 'lastmod', substr($row->last_active, 0, 10));
+        xml_add_child($url, 'changefreq', 'weekly');
+        xml_add_child($url, 'priority', '0.5');
+      }
+      $data = xml_print($xml, true, false);
+
+      $file = gzopen($base_location.'profiles-'.$i.'.xml.gz', 'w9');
+      gzwrite($file, $data);
+      gzclose($file);
+      echo 'Profiles File-'.$i.' Written!'.$newLine;
+      $sitemap = xml_add_child($sitemapindex, 'sitemap');
+      xml_add_child($sitemap, 'loc', $base_url.'profiles-'.$i.'.xml.gz');
+      xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
+    }
+    echo 'Finished Generating Profiles XML!'.$newLine;
+
+
+    if(!write_file($sitemapindex_location.'sitemap.xml', xml_print($sitemapxml, true)))
+     echo 'COULD NOT WRITE XML SITEMAP!'.$newLine;
+    else
+     echo 'XML Sitemap Written!'.$newLine;
+
+    echo 'Finished Generating XML Sitemap'.$newLine;
+
+    echo 'Exiting'.$newLine;
+    exit();
   }
 }

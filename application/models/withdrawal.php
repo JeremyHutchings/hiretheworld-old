@@ -16,12 +16,16 @@ class Withdrawal extends BaseModel
   var $user_id;
   /** @var float */
   var $amount;
+  /** @var float */
+  var $fee;
   /** @var integer */
   var $method_id;
   /** @var datetime */
   var $date;
   /** @var integer */
   var $status;
+  /** @var integer */
+  var $invoice_id;
 
   var $usernames = array();
   var $users = array();
@@ -40,7 +44,7 @@ class Withdrawal extends BaseModel
     array('name'=>'Western Union', 'type'=>3, 'fee'=>5, 'start_date'=>'2011-11-03', 'end_date'=>null)
   );
   /** @var static array */
-  static $_STATUS = array('Requested'=>1, 'Processed'=>2);
+  static $_STATUS = array('Requested'=>1, 'Processed'=>2, 'Cancelled'=>3);
 
   static $_LOG_TYPES = array(
       'withdraw_request'         => 115, //User is requesting withdrawal of money in their account. User id, method name, and amount in message text
@@ -54,28 +58,10 @@ class Withdrawal extends BaseModel
     $this->_table = 'withdrawals';
   }
 
-  /**
-   * Returns the withdrawal fee based on the payment type (i.e. PayPal, Payoneer).
-   * Returns '0' on if payment type is not set.
-   *
-   * @param integer $type
-   *
-   * @return integer
-   */
-  public function fee($type, $date = null)
+
+  public function fee()
   {
-    if( is_null($date) )
-      $date = time();
-    else
-      $date = strtotime( $date );
-    foreach( self::$_METHODS as $method )
-    {
-      $start_date = strtotime( $method['start_date'] );
-      $end_date = strtotime( $method['end_date'] );
-      if( $method['type'] == $type and $start_date <= $date and ( is_null($method['end_date']) or $end_date >= $date ) )
-        return $method['fee'];
-    }
-    return 0;
+    return $this->fee;
   }
 
   /**
@@ -107,23 +93,8 @@ class Withdrawal extends BaseModel
    */
   public function fees($start_date, $end_date)
   {
-    $index = '_withdrawal_fees_'.$start_date.'_'.$end_date;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $ci = &get_instance();
-      $ci->load->model('withdrawal', $name, true);
-      $fees = 0;
-      $withdrawals = $this->db->where( array('date >='=>$start_date, 'date <'=>$end_date) )->get('withdrawals')->result();
-      foreach( $withdrawals as $withdrawal )
-      {
-        $ci->$name->load($withdrawal);
-        $fees += $ci->$name->fee( $ci->$name->method()->type, $withdrawal->date );
-      }
-      $this->$index = $fees;
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
+    // @TODO: Use the ledger and the invocies table
+	return 0;
   }
 
   /**
@@ -146,8 +117,8 @@ class Withdrawal extends BaseModel
     return $this->$index;
   }
 
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -185,5 +156,5 @@ class Withdrawal extends BaseModel
       $valid = false;
     }
     return $valid;
-	}
+  }
 }
