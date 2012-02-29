@@ -39,10 +39,10 @@
             <li class="first  <?= ($scale == 'day') ? 'current' : '' ?>">
               <a class="day-btn" href="#">Day</a>
             </li>
-            <li>
+            <li class="<?= ($scale == 'week') ? 'current' : '' ?>">
               <a class="week-btn" href="#">Week</a>
             </li>
-            <li class="last">
+            <li class="last <?= ($scale == 'month') ? 'current' : '' ?>">
               <a class="month-btn" href="#">Month</a>
             </li>
           </ul>

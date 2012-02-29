@@ -704,6 +704,79 @@ class Assignment extends BaseProject
         $start = $end;
       }
     }
+    else if ( $time_scale == 'week' )
+    {
+      $start = strtotime($start_time);
+      $working = false;
+
+      // If the very first result is a stop then we have been working.
+      if( count($working_hours) > 0 && $working_hours[0]->type == WorkDiary::$_TYPES['stop'] )
+      {
+        $working = true;
+      }
+
+      for($i = 1;$i <= $intervals;$i++)
+      {
+        $end = strtotime('+6 hours ', $start);
+      
+        foreach($working_hours as $index=>$working_hour)
+        {
+          $time = strtotime($working_hour->timestamp);
+          
+          if( $working_hour->type == WorkDiary::$_TYPES['stop'] )
+          {
+            if( $time >= $end  && $working )
+            {
+              $result[$i] = 1;
+            }
+            else if ( $time < $end && $working )
+            {
+              // echo ' AT ' . $i . ' :: ' . "\r\n";
+              // echo ' START ' . $start . ' :: ' . date('Y-m-d H:i:s', $start) . "\r\n";
+              // echo ' TIME ' . $time . ' :: ' . date('Y-m-d H:i:s', $time) . "\r\n";
+              // echo ' END ' . $end . ' :: ' . date('Y-m-d H:i:s', $end) . "\r\n";
+
+              $result[$i] = ($end - $time) / 21600;
+              $working = false;
+              unset($working_hours[$index]);
+            }
+
+            break;
+          }
+          else if ( $working_hour->type == WorkDiary::$_TYPES['start'] )
+          {
+            if( $time >= $start && $time <= $end )
+            {
+              $working = true;
+              $result[$i] = ($end - $time) / 21600;
+              unset($working_hours[$index]);
+            }
+            else
+            {
+              $result[$i] = 0;
+            }
+
+            break;
+          }
+          else
+          {
+            $result[$i] = 0;
+            $working = false;
+          }
+        }
+
+        // If we are working and there are no end times !
+        if( $working && (!isset($result[$i]) || $result[$i] == 0 ) )
+        {
+          $result[$i] = 1;
+        }
+
+        $start = $end;
+      }
+    }
+
+    //print_r($result);
+    //exit();
     
     return $result;
   }

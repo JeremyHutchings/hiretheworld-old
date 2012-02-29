@@ -24,8 +24,12 @@
   ?>
   <? for($i=0;$i<28;$i++) : ?>
     <? $indicator_class = ($i%2==0) ? (($i%4==0) ? 'major' :'significant') : 'minor' ; ?>
+    <? $filled_class = (isset($working_times[$i]) and $working_times[$i] > 0) ? 'filled' : ''; ?>
       <div class="week-scale">
-        <div class="indicator <?= $indicator_class ?> <?= ( $i%7 == 0 ) ? 'filled' : '' ?>">
+        <? if ( isset($working_times[$i]) ) : ?>
+          <div class="work" style="height: <?= $working_times[$i] * 100 ?>%;"></div>
+        <? endif ?>
+        <div class="indicator <?= $indicator_class ?> <?= $filled_class ?>">
         </div>
       <? if( $indicator_class == 'major'  && $i != 28 ) : ?>
         <? $isToday = (date('M d', strtotime($selected_date)) == date('M d',strtotime('+'.$day_count.' days', $date))) ?>

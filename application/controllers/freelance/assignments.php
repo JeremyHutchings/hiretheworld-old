@@ -522,7 +522,7 @@ class Assignments extends CI_Controller
 
   }
 
-  public function workdiary($id)
+  public function workdiary($id, $scale = 'day')
   {
 
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
@@ -543,7 +543,7 @@ class Assignments extends CI_Controller
       $data['candidate'] = $this->assignment->provider();
       $data['application'] = $application;
 
-      $data['scale'] = 'day';
+      $data['scale'] = $scale;
       $data['start_date'] = date('F d,Y');
 
       $data['assets'] = get_assets('freelance/assignments/workdiary');
