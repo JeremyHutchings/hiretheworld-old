@@ -176,13 +176,16 @@ class Api extends CI_Controller
     if( $ret->success )
     {
       $id = $this->input->post('id');
-      $list = $this->$className->apiGet($this->api_user, $id);
-      if( count($list) == 0 )
-        $ret->success = false;
-      else
+      $ret->success = false;
+      if( $id )
       {
-        $ret->data_class = $className;
-        $ret->data = $list;
+        $list = $this->$className->apiGet($this->api_user, $id);
+        if( count($list) > 0 )
+        {
+          $ret->success = true;
+          $ret->data_class = $className;
+          $ret->data = $list;
+        }
       }
     }
 

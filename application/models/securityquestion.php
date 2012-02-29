@@ -22,6 +22,8 @@ class SecurityQuestion extends BaseModel
   var $deleted;
   /** @var date */
   var $date;
+  /** @var integer */
+  var $system_generated;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -54,6 +56,7 @@ class SecurityQuestion extends BaseModel
     $this->answer = $user->password;
     $this->date = date('Y-m-d H:i:s');
     $this->deleted = 0;
+    $this->system_generated = 1;
     return $this->save();
   }
 }
