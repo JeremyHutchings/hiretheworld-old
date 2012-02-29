@@ -14,8 +14,7 @@
             Percentage Complete: 25%
           </span>
           <div class="progress-bar span-4 last">
-            <div class="progress" style="width: 25%">
-            </div>
+            <div class="progress" style="width: 25%"></div>
           </div>
         </div>
       </div>

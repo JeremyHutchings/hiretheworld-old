@@ -111,7 +111,22 @@
 {
 	height: 100%;
 	float: left;
+	position: relative;
 }
+
+#work-diary #graph .work
+{
+	background-color: #b0acac;
+	background-image: linear-gradient(top, #b0acac 0%, #a19e9d 100%);
+	background-image: -moz-linear-gradient(top, #b0acac 0%, #a19e9d 100%);
+	background-image: -webkit-linear-gradient(top, #b0acac 0%, #a19e9d 100%);
+
+	width: 100%;
+	position: absolute;
+	z-index: 0;
+	bottom: 0;
+}
+
 #work-diary #graph .day-scale {width: 27px;}
 #work-diary #graph .week-scale {width: 23px;}
 #work-diary #graph .month-28-scale {width: 12px;}
@@ -119,40 +134,36 @@
 #work-diary #graph .month-30-scale {width: 11px;}
 #work-diary #graph .month-31-scale {width: 10px;}
 
-#work-diary #graph .fill
-{
-	background: #aaa7a6;
-	position: relative;
-	width: 27px;
-	z-index: 0;
-	bottom: 0;
-}
-#work-diary #graph .indicator.filled
-{
-	position: relative;
-}
 #work-diary #graph .time-stamp.today
 {
 	color: #FAC200;
 }
+
+#work-diary #graph .indicator
+{
+	width: 100%;
+	border-right: 1px solid #bfbfbf;
+	z-index: 2;
+	position: absolute;
+}
+#work-diary #graph .indicator.filled
+{
+	border-right: 1px solid #949292;
+}
+
 #work-diary #graph .indicator.minor
 {
 	margin-top: 30px;
 	height: 13px;
-	width: 100%;
-	border-right: 1px solid #bfbfbf;
 }
 #work-diary #graph .indicator.significant
 {
 	margin-top: 25px;
 	height: 18px;
-	width: 100%;
-	border-right: 1px solid #bfbfbf;
 }
 #work-diary #graph .indicator.major
 {
 	height: 100%;
-	width: 100%;
 	border-right: 1px solid #4f4746;
 }
 #work-diary #graph .day-scale .time-stamp,
@@ -169,6 +180,7 @@
 	width: 40px;
 	height: 11px;
 	padding: 2px 0 0 3px;
+	margin: 44px 0 0 0;
 }
 #work-diary #graph .day-scale .time-stamp
 {
@@ -193,6 +205,15 @@
 	font-weight: bold;
 }
 #work-diary .evidence
+{
+	float: left;
+	border-top: 1px solid #e5e6e6;
+	padding-top: 10px;
+	margin: 0;
+	width: 100%;
+	height: 90px;
+}
+#work-diary .evidence.edit
 {
 	float: left;
 	border-top: 1px solid #e5e6e6;

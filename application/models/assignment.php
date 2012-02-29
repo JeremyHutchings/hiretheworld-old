@@ -85,6 +85,16 @@ class Assignment extends BaseProject
     'fr_assignments.provider_id'     => 'provider_id'
   );
 
+  // What are the intervals for each time scale
+  // in the work diary graph.
+  // This is used to calculate how much time the
+  // freelancer has worked in each interval
+  public static $_TIME_SCALE_DIVISIONS = array(
+    'day'   =>  24,
+    'week'  =>  28,
+    'month' =>  60
+  );
+
   /**
    * calls parent constructor to construct a table named fr_assignments
    */
@@ -609,13 +619,93 @@ class Assignment extends BaseProject
       'assignment_id' => $this->id , 
       'timestamp >='  => $start_date, 
       'timestamp <='  => $end_date,
-      'status !=' => WorkDiary::$_STATUS['deleted']
+      'status NOT ' => array(WorkDiary::$_STATUS['deleted'], WorkDiary::$_STATUS['system_generated'])
     );
-
 
     $ret = $this->workdiary->get($conditions, array('timestamp' => 'desc'), 5, ($page - 1) * 5);
 
     return $ret;
+  }
+
+  public function calculateWorkingPercents($start_time, $end_time, $time_scale)
+  {
+    $this->load->model('workdiary');
+    $working_hours = $this->workdiary->getWorkingTimes($this->id, $start_time, $end_time);
+
+    ///////////////////////////////////////
+    // CALCULATIONS BASED ON TIME SCALES
+    //////////////////////////////////////
+
+    $intervals = self::$_TIME_SCALE_DIVISIONS[$time_scale];
+    $result = array();
+
+
+    if( $time_scale == 'day' )
+    {
+      $start = strtotime($start_time);
+      $working = false;
+
+      // If the very first result is a stop then we have been working.
+      if( count($working_hours) > 0 && $working_hours[0]->type == WorkDiary::$_TYPES['stop'] )
+      {
+        $working = true;
+      }
+
+      for($i = 1;$i <= $intervals;$i++)
+      {
+        $end = strtotime('+1 hours', $start);
+      
+        foreach($working_hours as $index=>$working_hour)
+        {
+          $time = strtotime($working_hour->timestamp);
+          
+          if( $working_hour->type == WorkDiary::$_TYPES['stop'] )
+          {
+            if( $time >= $end  && $working )
+            {
+              $result[$i] = 1;
+            }
+            else if ( $time < $end && $working )
+            {
+              $result[$i] = ($end - $time) / 3600;
+              $working = false;
+              unset($working_hours[$index]);
+            }
+
+            break;
+          }
+          else if ( $working_hour->type == WorkDiary::$_TYPES['start'] )
+          {
+            if( $time >= $start && $time <= $end )
+            {
+              $working = true;
+              $result[$i] = ($end - $time) / 3600;
+              unset($working_hours[$index]);
+            }
+            else
+            {
+              $result[$i] = 0;
+            }
+
+            break;
+          }
+          else
+          {
+            $result[$i] = 0;
+          }
+        }
+
+        // If we are working and there are no end times !
+        if( $working && (!isset($result[$i]) || $result[$i] == 0 ) )
+        {
+          $result[$i] = 1;
+        }
+
+        $start = $end;
+      }
+    }
+    
+    return $result;
   }
 
   public function getClosestEvidence($date, $direction = 'back')
@@ -640,8 +730,8 @@ class Assignment extends BaseProject
     $conditions = array(
       'assignment_id' =>  $this->id, 
       'timestamp >='  =>  $new_date . ' 00:00:00',
-      'timestamp <='  =>  $new_date . ' 24:59:59',
-      'status !=' => WorkDiary::$_STATUS['deleted']
+      'timestamp <='  =>  $new_date . ' 23:59:59',
+      'status NOT ' => array(WorkDiary::$_STATUS['deleted'], WorkDiary::$_STATUS['system_generated'])
       );
 
     return array(

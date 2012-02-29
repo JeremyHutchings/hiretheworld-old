@@ -391,7 +391,7 @@ class Assignments extends CI_Controller
     $date = strtotime($date);
     $day_of_week = date('w', $date);
     $start_time = date('Y-m-d 00:00:00', strtotime('-' . $day_of_week . 'days', $date));
-    $end_time = date('Y-m-d 24:59:59', strtotime('+' . 7-$day_of_week . 'days', $date));
+    $end_time = date('Y-m-d 23:59:59', strtotime('+' . 7-$day_of_week . 'days', $date));
     return array('start'=> $start_time, 'end'=> $end_time);
   }
 
@@ -415,7 +415,7 @@ class Assignments extends CI_Controller
         default:
         case 'day':
           $start_time = date('Y-m-d 00:00:00', strtotime($start_date));
-          $end_time = date('Y-m-d 24:59:59', strtotime($start_date));  
+          $end_time = date('Y-m-d 23:59:59', strtotime($start_date));  
         break;
         case 'week':
           $date = $this->getWeek($start_date);
@@ -431,12 +431,12 @@ class Assignments extends CI_Controller
           $days_in_month = cal_days_in_month(1, $month, $year);
 
           $start_time = date('Y-m-d 00:00:00', strtotime('-' . $day+1 . 'days', $date));
-          $end_time = date('Y-m-d 24:59:59', strtotime('+' . $days_in_month-$day . 'days', $date));
+          $end_time = date('Y-m-d 23:59:59', strtotime('+' . $days_in_month-$day . 'days', $date));
         break;
       }
 
       $today_start = date('Y-m-d 00:00:00', strtotime($start_date));
-      $today_end = date('Y-m-d 24:59:59', strtotime($start_date)); 
+      $today_end = date('Y-m-d 23:59:59', strtotime($start_date)); 
      
       $data['assignment'] = $this->assignment;
       $data['job'] = $application->job();
@@ -459,9 +459,14 @@ class Assignments extends CI_Controller
           $output['new_date'] = date('F d,Y', strtotime($evidences['new_date']));
 
           $today_start = date('Y-m-d 00:00:00', strtotime($output['new_date']));
-          $today_end = date('Y-m-d 24:59:59', strtotime($output['new_date'])); 
+          $today_end = date('Y-m-d 23:59:59', strtotime($output['new_date'])); 
 
-          if( $time_scale == 'week' )
+          if( $time_scale == 'day' )
+          {
+            $start_time = $today_start;
+            $end_time = $today_end;
+          }
+          else if( $time_scale == 'week' )
           {
             $date = $this->getWeek($evidences['new_date']);
             $start_time = $date['start'];
@@ -486,6 +491,7 @@ class Assignments extends CI_Controller
       $data['selected_date'] = ( isset($output['new_date']) ) ? $output['new_date'] : $start_date;
       $data['start_date'] = $start_time;
       $data['end_date'] = $end_time;
+      $data['working_times'] = $this->assignment->calculateWorkingPercents($start_time, $end_time, $time_scale);
 
       $output['workdiary'] = $this->load->view('freelance/assignments/workdiary_ajax', $data, true);
       $output['graph'] = $this->load->view('freelance/assignments/workdiary_graph', $data, true);

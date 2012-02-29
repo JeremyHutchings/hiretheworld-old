@@ -2,8 +2,12 @@
   <? $date = strtotime($start_date); ?>
   <? for($i=1;$i<=24;$i++) : ?>
     <? $indicator_class = ($i%3==0) ? (($i%6==0) ? 'major' :'significant') : 'minor' ; ?>
+    <? $filled_class = (isset($working_times[$i]) and $working_times[$i] > 0) ? 'filled' : ''; ?>
       <div id="hour-<?= $i ?>" class="day-scale">
-        <div class="indicator <?= $indicator_class ?> <?= ( $i%7 == 0 ) ? 'filled' : '' ?>">
+        <? if ( isset($working_times[$i]) ) : ?>
+          <div class="work" style="height: <?= $working_times[$i] * 100 ?>%;"></div>
+        <? endif ?>
+        <div class="indicator <?= $indicator_class ?> <?= $filled_class ?>">
         </div>
       <? if( $indicator_class == 'major' ) : ?>
         <div class="time-stamp">
