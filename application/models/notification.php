@@ -373,8 +373,15 @@ class Notification extends BaseModel
       '39' => array(
         'label'        => 'Forced Subscriptions',
         'default'      => true,
-        'display'      => false,
         'email_forces' => true
+      ),
+      '40' => array(
+        'label'        => 'Job Reminders',
+        'group'         => '3',
+        'user'         => 'c',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'Your job requires your attention after a period of inactivity'
       )
 
     );
@@ -1456,6 +1463,7 @@ class Notification extends BaseModel
     $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
     $data['signature'] = notification::$_CUSTOM_SIGNATURE;
     $data['exclude_footer'] = true;
+    $data['exclude_header'] = true;
     $project->logClassMessage(Project::$_LOG_TYPES['contest_closed']);
     $this->event('15', $project->site(), $data);
   }
@@ -1487,6 +1495,7 @@ class Notification extends BaseModel
     $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
     $data['signature'] = notification::$_CUSTOM_SIGNATURE;
     $data['exclude_footer'] = true;
+    $data['exclude_header'] = true;
     if($attach)
       $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     //Pre-event log already handled as 50004
@@ -1646,6 +1655,7 @@ class Notification extends BaseModel
     $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
     $data['signature'] = notification::$_CUSTOM_SIGNATURE;
     $data['exclude_footer'] = true;
+    $data['exclude_header'] = true;
     $ci->load->library('s3');
     $contract = $ci->s3->getObject($projectWinner->entry()->contract()->hashed_name, $projectWinner->entry()->contract()->type()->bucket);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
@@ -1805,6 +1815,7 @@ class Notification extends BaseModel
     $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
     $data['signature'] = notification::$_CUSTOM_SIGNATURE;
     $data['exclude_footer'] = true;
+    $data['exclude_header'] = true;
     $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     $project->logClassMessage(Project::$_STATUS['Draft']);
     $this->event('51', $project->site(), $data );
@@ -1812,7 +1823,7 @@ class Notification extends BaseModel
 
   public function savedJobDraft($job)
   {
-    if(!empty($job->owner_id) && $this->auth_user->exists() && $this->auth_user->numberOfJobs() == 1)
+    if(!empty($job->owner_id) && $this->auth_user->exists())
     {
       $this->load->model(array('Subscription', 'SystemLog'));
       $this->Subscription->add($job->owner_id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['first_draft_job']), $job->id, 1, true);

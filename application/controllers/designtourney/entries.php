@@ -240,7 +240,7 @@ class Entries extends CI_Controller {
         $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
         $this->history->push('designtourney/project/'.url_title($this->project->name).'/'.$this->entry->project_id);
 
-        if($this->project->numberOfEntries()==15 and !$this->project->checkFeedback())
+        if($this->project->numberOfEntries()==15)
         {
           $this->load->model(array('Subscription','SystemLog'));
           $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['feedback_reminder']), $this->project->id, 1, true);

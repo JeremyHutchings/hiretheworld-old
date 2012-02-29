@@ -319,22 +319,29 @@ class Tasks extends CI_Controller {
 
         if($logdata->time <= time() - (24 * 60 * 60))
         {
-          $this->HTW_User->read($this->Subscription->user_id);
+          if(!$this->project->checkFeedback())
+          {
+            if($this->notification->userWantsEmail($this->Subscription->user_id, 20 ))
+            {
+              $this->HTW_User->read($this->Subscription->user_id);
 
-          $data['recipients'] = $this->HTW_User->email_address;
-          $data['pending'] = true;
+              $data['recipients'] = $this->HTW_User->email_address;
+              $data['pending'] = true;
 
-          $data['subject'] = 'Your Contest Needs Your Feedback!';
-          $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
-          $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
-          $data['reply_to']['email_address']  = 'support@hiretheworld.com';
-          $data['reply_to']['name'] = 'HiretheWorld Team';
-          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-          $data['exclude_footer'] = true;
-          $data['user']= $this->HTW_User;
-          $data['project']=$this->project;
+              $data['subject'] = 'Your Contest Needs Your Feedback!';
+              $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+              $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+              $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+              $data['reply_to']['name'] = 'HiretheWorld Team';
+              $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+              $data['exclude_footer'] = true;
+              $data['exclude_header'] = true;
+              $data['user']= $this->HTW_User;
+              $data['project']=$this->project;
 
-          sendMassEmail('emails/contest-needs-feedback', $data);
+              sendMassEmail('emails/contest-needs-feedback', $data);
+            }
+          }
 
           $this->Subscription->setProcessed(true);
           $this->Subscription->remove($this->Subscription->id);
@@ -393,6 +400,7 @@ class Tasks extends CI_Controller {
           $data['reply_to']['name'] = 'HiretheWorld Team';
           $data['signature'] = notification::$_CUSTOM_SIGNATURE;
           $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
           $data['user']= $this->HTW_User;
           $data['project']=$this->project;
 
@@ -443,21 +451,25 @@ class Tasks extends CI_Controller {
 
           if(!$confirmed)
           {
-            $this->HTW_User->read($this->Subscription->user_id);
-            $data['recipients'] = $this->HTW_User->email_address;
-            $data['pending'] = true;
+            if($this->notification->userWantsEmail($this->Subscription->user_id, 20 ))
+            {
+              $this->HTW_User->read($this->Subscription->user_id);
+              $data['recipients'] = $this->HTW_User->email_address;
+              $data['pending'] = true;
 
-            $data['subject'] = 'Reminder: Winning Files are Waiting for you!';
-            $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
-            $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
-            $data['reply_to']['email_address']  = 'support@hiretheworld.com';
-            $data['reply_to']['name'] = 'HiretheWorld Team';
-            $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-            $data['exclude_footer'] = true;
-            $data['user']= $this->HTW_User;
-            $data['project']=$this->project;
+              $data['subject'] = 'Reminder: Winning Files are Waiting for you!';
+              $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+              $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+              $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+              $data['reply_to']['name'] = 'HiretheWorld Team';
+              $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+              $data['exclude_footer'] = true;
+              $data['exclude_header'] = true;
+              $data['user']= $this->HTW_User;
+              $data['project']=$this->project;
 
-            sendMassEmail('emails/contest-upload-reminder', $data);
+              sendMassEmail('emails/contest-upload-reminder', $data);
+            }
 
             if($logdata->count)
             {

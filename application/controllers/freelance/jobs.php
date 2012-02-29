@@ -427,6 +427,10 @@ class Jobs extends CI_Controller {
     if( !$this->job->exists() )
       $this->job->budget_type_id = $this->job->budgetType('basic')->id;
 
+    //if this is the first draft, flag it
+    if($this->auth_user->numberOfJobs()==0)
+      $first = true;
+
     // If we successfully save, then set the cookie
     if( $this->job->save() )
     {
@@ -434,7 +438,8 @@ class Jobs extends CI_Controller {
       if($this->job->status == Job::$_STATUS['draft'])
       {
         $this->load->model('notification');
-        $this->notification->savedJobDraft($this->job);
+        if(isset($first))
+          $this->notification->savedJobDraft($this->job);
       }
 
 

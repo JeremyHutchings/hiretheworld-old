@@ -2304,6 +2304,7 @@ class Admin extends CI_Controller {
           $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
           $data['signature'] = notification::$_CUSTOM_SIGNATURE;
           $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
         }
         elseif($id == '16')
         {
@@ -2451,6 +2452,7 @@ class Admin extends CI_Controller {
           $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
           $data['signature'] = notification::$_CUSTOM_SIGNATURE;
           $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
         }
         elseif($id == '25')
         {
@@ -2531,6 +2533,7 @@ class Admin extends CI_Controller {
           $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
           $data['signature'] = notification::$_CUSTOM_SIGNATURE;
           $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
           $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
         }
         elseif($id == '29')
@@ -2709,6 +2712,7 @@ class Admin extends CI_Controller {
           $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
           $data['signature'] = notification::$_CUSTOM_SIGNATURE;
           $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
           $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
         }
         elseif($id == '52')

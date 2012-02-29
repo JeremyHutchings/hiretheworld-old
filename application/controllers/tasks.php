@@ -499,7 +499,7 @@ class Tasks extends CI_Controller {
       return;
 
     $this->load->helper('email');
-    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'notification'));
+    $this->load->model(array('HTW_User', 'fr_user', 'Subscription', 'SystemLog', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 10, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']));
     $processed_subscriptions = 0;
@@ -519,7 +519,8 @@ class Tasks extends CI_Controller {
         if($logdata->time <= time() - (24 * 60 * 60))
         {
           $this->HTW_User->read($this->Subscription->user_id);
-          if($this->HTW_User->numberOfActivities() == 0)
+          $this->fr_user->read($this->Subscription->user_id);
+          if($this->HTW_User->numberOfActivities() == 0 && isset($this->fr_user) && $this->fr_user->numberOfJobsApplied() == 0)
           {
             $data['recipients'] = $this->HTW_User->email_address;
             $data['pending'] = true;
@@ -531,6 +532,7 @@ class Tasks extends CI_Controller {
             $data['reply_to']['name'] = 'HiretheWorld Team';
             $data['signature'] = notification::$_CUSTOM_SIGNATURE;
             $data['exclude_footer'] = true;
+            $data['exclude_header'] = true;
 
             sendMassEmail('emails/welcome', $data);
           }
