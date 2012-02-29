@@ -621,11 +621,11 @@ class ip_validation
     $auth = hash_hmac($auth_algol, $query, $auth_secret);
     $url = "http://geocode.hiretheworld.com/$auth/location?$query";
     $reply = $this->curl($url);
-    if ($reply !== false)
+    if (!empty($reply))
     {
       $data = json_decode($reply);
 
-      if ($data->response > 0)
+      if ( !empty( $data ) and property_exists($data, 'response') and $data->response > 0)
       {
         $this->geocode_lat = $data->data[0]->latitude;
         $this->geocode_long = $data->data[0]->longitude;
@@ -662,7 +662,13 @@ class ip_validation
     $query = array();
     foreach (array('latA', 'longA', 'latB', 'longB') as $field)
     {
-      $query[] = $field . '=' . ${$field};
+      if (!is_numeric(${$field}))
+      {
+        // invalid parameters into geocode will always result in a 404
+        return false;
+      }
+
+      $query[] = $field . '=' . floatval(${$field});
     }
 
     $query = implode('&', $query);

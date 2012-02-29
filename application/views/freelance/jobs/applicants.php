@@ -51,7 +51,7 @@
             <? if( $application->is('pending') ): ?>
               <span class="header-25">Pending</span>
               <div class = "span-13 last right">
-                Your job offer has been sent, please wait for <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
+                Your offer has been sent, please wait for <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
               </div>
             <? elseif( $hired ): ?>
               <span class="header-25">
@@ -140,7 +140,7 @@
           <? endif ?>
           <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
           <div class="span-11 last header-sm">
-            <?= auto_link(nl2br($application->_html->cover_letter)) ?>
+            <?= auto_link(nl2br($application->_html->cover_letter),'url',true) ?>
           </div>
         </div>
 
@@ -152,13 +152,13 @@
           <h3>Hire <?= $candidate->_html->displayName(true) ?></h3>
         </div>
         <div class = "span-11 last bold">
-          What is the Position Title you would like to give for this job?<a href="#" class="zenhelp" title="A descriptive position title will help you keep track of multiple jobs."></a>
+          What is the Position Title you would like to give this applicant?<a href="#" class="zenhelp" title="A descriptive position title will help you keep track of multiple workers."></a>
         </div>
         <div class = "span-11 last">
           <?= form_input('provider_title',$job->title,'class = "span-7" maxlength = "100"') ?>
         </div>
         <div class = "span-11 prepend-top last bold">
-          Review the following terms and if they are correct, click Offer Contract to notify <?= $candidate->_html->displayName(true) ?> you wish to begin this job.
+          Review the following terms and if they are correct, click Offer Contract to notify <?= $candidate->_html->displayName(true) ?> you wish to begin this project.
         </div>
         <div class = "span-11 prepend-top last">
           <div class = "span-5" id = "term">
@@ -212,7 +212,7 @@
           </div>
         </div>
         <div class = "span-11 prepend-top last">
-          Would you like to keep this job open to accept more applicants or close the job posting? (You can always repost it later)<a href="#" class="zenhelp" title="If you select “I want more applicants” your job will remain public."></a>
+          Would you like to keep this project open to accept more applicants or close the posting? (You can always repost it later)<a href="#" class="zenhelp" title="If you select “I want more applicants” your project posting will remain public."></a>
         </div>
         <div class = "span-11 last">
           <div class = "span-5 last">

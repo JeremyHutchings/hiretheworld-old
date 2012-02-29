@@ -111,7 +111,6 @@ class Entries extends CI_Controller {
 
   function process()
   {
-    $this->load->helper(array('path', 'file'));
     $this->load->model('project', 'project', true);
     $this->project->read($this->input->post('project_id'));
 
@@ -192,38 +191,15 @@ class Entries extends CI_Controller {
       }
     }
 
-    $config['upload_path'] = './application/tmp/';
-    $config['allowed_types'] = 'gif|jpg|png';
-    $config['max_size'] = 51200; // 50 MB
-    $config['max_width'] = '20000';
-    $config['max_height'] = '20000';
-    $config['encrypt_name'] = true;
-
     // Activate the freelancer and design contest account views
     $this->load->model('dt_user', 'dt_user', true);
     $this->dt_user->read($this->auth_user->id);
     $this->dt_user->addInterest();
     $this->auth_user->addType('Provider');
 
-    $this->upload->initialize($config) ;
-    if ( $this->upload->do_upload('upload') )
-    {
-      $data = $this->upload->data();
-
+    // Save entry
       $this->entry->populate( $this->input );
       $this->entry->designer_id = $this->auth_user->id;
-
-      unset($config);
-      $config['image_library'] = 'gd2';
-      $config['quality'] = 100;
-      $config['source_image'] = $data['full_path'];
-      $this->load->library('image_lib');
-      $this->image_lib->clear();
-      $this->image_lib->initialize($config);
-      $this->image_lib->convert('png');
-      $original = $data['file_path'].$data['raw_name'].'.png';
-      if( strtolower( $original )  != strtolower( $data['full_path'] ) )
-        unlink($data['full_path']);
 
       $this->entry->extension = '.png';
       $this->entry->number = $this->entry->number();
@@ -233,34 +209,44 @@ class Entries extends CI_Controller {
       $this->entry->rating = 0;
       $this->entry->disclaimer = $disclaimer;
       $this->entry->save();
-      $this->load->model('notification', 'notification', true);
-      $this->notification->newEntries($this->entry->project());
 
-      $this->auth_user->watch($this->project);
+    // Upload file
+    $this->load->model('file', 'file', true);
 
-      $this->entry->createThumb($original);
-      $this->load->library('image_lib');
-      $this->load->library('s3');
-      $file_size = filesize($original);
-      $memory_limit = ini_get('memory_limit');
-      if (preg_match('/(\d+)M/u', $memory_limit, $matches))
+    if( !empty( $_FILES ) and !empty($_FILES['upload']['name']) )
       {
-        $memory_limit = $matches[1] * 1024 * 1024;
+      $ret = $this->file->upload('upload', $this->entry, 'dce', 'jpg|jpeg|png|gif', false);
       }
+    else
+    {
+      $this->session->set_usermsg(4, 'No file selected to upload.');
+      redirect('designtourney/entries/add/'.$this->project->id);
+    }
 
-      $old_memory_limit = $memory_limit;
-      $memory_limit += ($file_size * 3);
-      ini_set('memory_limit', $memory_limit);
-      $contents = file_get_contents($original);
+    if($ret['success'])
+    {
+      $data = $this->upload->data();
 
-      if( $this->s3->putObject($this->entry->name(), $contents, $this->project->bucket(), 'authenticated-read', get_mime_by_info($original)) )
+      if($this->entry->file()->isImage())
       {
-        unlink($original);
+        $this->entry->file()->createThumb(350, './application/files/entry.png');
+        $this->entry->file()->createThumb(100, './application/files/entry-small.png', 'small_thumb_bucket');
+
+        $this->load->model('notification', 'notification', true);
+        $this->notification->newEntries($this->entry->project());
+
+        $this->auth_user->watch($this->project);
+
         $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
         $this->history->push('designtourney/project/'.url_title($this->project->name).'/'.$this->entry->project_id);
       }
-      // restore old memory limit to make sure we don't leak
-      ini_set('memory_limit', $old_memory_limit);
+      else
+      {
+		$this->entry->delete();
+        $this->session->set_usermsg(4, 'The file you attempted to upload is not an image. Please upload an image file.');
+        $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
+    }
+      $this->file->release();
     }
     else
     {
@@ -366,36 +352,7 @@ class Entries extends CI_Controller {
     $this->entry->save();
     $this->entry->reposition();
 
-    /* We are not marking entries as not-interested any more
-    if($initial_rating != '-1' && $this->entry->rating == '-1')
-    {
-      $this->load->model('entry', 'entryObject', true);
-      $entry = $this->entryObject->load($this->entry);
-      $this->entry->watermark('not-interested');
-      $bucket = $this->project->thumbsBucket();
-      $container = $this->config->item('container_bucket');
-      $data['data'] = htmlspecialchars_decode(get_link($container, $bucket.'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
-    }
-    elseif($initial_rating == '-1' && $this->entry->rating != '-1')
-    {
-
-      $this->load->model('entry', 'entryObject', true);
-      $entry = $this->entryObject->load($this->entry);
-      $this->load->library('s3');
-      $container = $this->config->item('container_bucket');
-      $bucket = $this->project->bucket();
-      $image = $this->s3->getObject($entry->name(), $bucket);
-      file_put_contents('./application/tmp/'.$entry->name(), $image);
-      $image = str_replace("\\", "/", realpath('./application/tmp/'.$entry->name()));
-      $entry->createThumb($image);
-      unlink($image);
-      $data['data'] = htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket().'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
-    }
-    else
-    {
       $data['data'] = true;
-    } */
-    $data['data'] = true;
     $this->project->last_rated = date('Y-m-j H:i:s');
     $this->project->save();
     $this->load->view('ajax-response', $data);
@@ -404,6 +361,7 @@ class Entries extends CI_Controller {
   public function winner()
   {
     $this->load->helper('file');
+    $this->load->library('operation');
     $this->history->exclude();
     $this->load->model('project', 'project', true);
     $this->entry->read( $this->input->post('id') );
@@ -411,31 +369,46 @@ class Entries extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before picking a contest winner.');
       redirect('users/login');
+      exit;
     }
     else
     {
       $this->project->read( $this->entry->project_id );
       if( !$this->project->status('Wrap Up') )
       {
-        $this->project->status = project::$_STATUS['Wrap Up'];
-        $this->project->save();
+        $this->project->changeStatus(project::$_STATUS['Wrap Up']);
       }
       $this->entry->setWinner($this->input->post('prize_rank'));
       $this->project->updateEntriesRanks();
+
+      $ret = $this->operation->payDCWinner($this->entry->winner(), true);
+      if( $ret['status'] == false )
+      {
+        $this->session->set_usermsg(4, 'Unable to select this entry as the winner');
+        redirect('designtourney/projects/wrap-up/'.$this->project->id);
+        exit;
+      }
+
 
       $budgetType = $this->project->budgetType();
       $data['project'] = $this->project;
       $data['minimum_prize'] = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
       $data['prize_rank'] = $this->input->post('prize_rank');
-      $data['file'] = get_link($this->config->item('container_bucket'), $this->project->thumbsBucket().'/'.$this->entry->name());
+      $data['file'] = $this->entry->file()->thumb();
 
       $html = $this->load->view('contracts/transfer-of-rights', $data, true);
       $this->load->helper('pdf');
       pdf_create($html, 'design-contest-contract-'.$this->entry->id);
       $original = "./application/tmp/design-contest-contract-".$this->entry->id.".pdf";
-      $this->load->library('s3');
-      if( $this->s3->putObject('design-contest-contract-'.$this->entry->id.'.pdf', file_get_contents($original), $this->project->contractsBucket(), 'authenticated-read', get_mime_by_info($original)) )
-        unlink($original);
+
+      $this->load->model('file', 'file', true);
+
+      $file_data = array();
+      $file_data['orig_name'] = 'design-contest-contract-'.$this->entry->id.'.pdf';
+      $file_data['file_name'] = 'design-contest-contract-'.$this->entry->id.'.pdf';
+      $file_data['full_path'] = $original;
+
+      $this->file->uploadFromServer($file_data, $this->entry->id, 'design_contest_contracts');
 
       $this->load->model('notification', 'notification', true);
       $this->notification->winner($this->entry, $this->entry->designer());
@@ -452,6 +425,7 @@ class Entries extends CI_Controller {
   {
     $this->entry->read( $this->input->post('id') );
     $this->entry->registerVote( $this->input->post('name') );
+    $this->session->set_userdata('voted_for_' . $this->input->post('id'), '1');
   }
 
   public function delete($id)
@@ -470,7 +444,7 @@ class Entries extends CI_Controller {
         $this->entry->withdrawn = 1;
         $action = 'withdrawn';
 
-        $this->entry->watermark('withdrawn');
+        $this->entry->file()->watermark('withdrawn');
       }
       else
       {

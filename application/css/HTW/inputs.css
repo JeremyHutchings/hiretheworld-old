@@ -59,7 +59,8 @@ textarea {
  *
  ----------------------------------------*/
 input.ok, input.notok, input.focus
-label.ok, label.notok, label:focus {
+label.ok, label.notok, label:focus
+select.ok, select.notok, select:focus {
   -moz-transition: color linear 0.25s, border-color linear 0.25s;
   -webkit-transition: color linear 0.25s, border-color linear 0.25s;
   transition: color .25s linear, border-color linear 0.25s;
@@ -77,7 +78,8 @@ label.notok {
 
 input[type=text].notok,
 input[type=password].notok,
-textarea.notok {
+textarea.notok
+select.notok {
   border: 2px solid #ED1C24;
 }
 
@@ -164,7 +166,8 @@ label.focused {
 
 input[type=text]:focus,
 input[type=password]:focus,
-textarea:focus {
+textarea:focus,
+select:focus {
   border: 2px solid #0978BE;
 }
 

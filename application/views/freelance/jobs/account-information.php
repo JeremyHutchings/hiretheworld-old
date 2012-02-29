@@ -14,7 +14,7 @@
 
       <? if( empty($address->country_id)) : ?>
         <? if( !$this->auth_user->loggedIn()) : ?>
-          <p class="prepend-top span-23">It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your job.</p>
+          <p class="prepend-top span-23">It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your project.</p>
           <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>
           <p>Check out our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.</p>
         <? endif ?>
@@ -70,12 +70,10 @@
             <div class="country-code hint">(Country Code)</div>
             <div class="area-code hint">(Area Code)</div>
             <div class="local-number hint">(Dialing Number)</div>
-            <p class="hint clear">We will only contact you when needed to make sure your job is successful.</p>
+            <p class="hint clear">We will only contact you when needed to make sure your project is successful.</p>
           </div>
           </div>
         <? endif?>
-      <? else: ?>
-        <?= form_hidden('email', $this->auth_user->email_address) ?>
       <? endif ?>
 
       <? if( $total > 0 ): ?>
@@ -178,10 +176,13 @@
       <? endif ?>
     </div>
 
-    <p>By clicking Post My Job, you agree to the HiretheWorld <a href="#">terms of service</a>.</p>
+    <? if( $this->auth_user->loggedIn() ): ?>
+      <?= form_hidden('email', $this->auth_user->email_address) ?>
+    <? endif ?>
+    <p>By clicking Post My Project, you agree to the HiretheWorld <a href="#">terms of service</a>.</p>
     <div class="span-24 align-left prepend-top append-bottom">
       <a href="#" class="action save silver" id="save-for-later">Save for later</a>
-      <a href="#" id="post-job" class="action confirm">Post my Job!</a>
+      <a href="#" id="post-job" class="action confirm">Post my Project!</a>
     </div>
 
 

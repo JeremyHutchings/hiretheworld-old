@@ -14,74 +14,6 @@ class Tasks extends CI_Controller {
 		$this->load->helper( array('email') );
 	}
 
-  function processTransactions($verification = null)
-  {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-    $this->load->model('fr_user', 'user', true);
-    $this->load->library('beanstream');
-    $this->load->model('paymentmethod', 'paymentMethod', true);
-    $this->load->model('notification', 'notification', true);
-    $this->load->model('payment', 'payment', true);
-    $payments = $this->payment->get( array('funded'=>0) );
-    $processed_users = array();
-    $processed_objects = 0;
-    $users = array();
-    foreach( $payments as $payment )
-    {
-      $this->payment->load( $payment );
-      if( $this->payment->is('assignment') or $this->payment->is('freelance final payment') )
-      {
-        $user = $this->payment->source()->job()->owner();
-        if( $user->balance(null, 1) < 0 and !in_array($user->id, $processed_users) )
-        {
-          $processed_users[] = $user->id;
-          if( $this->paymentMethod->readPrimary( $user->id ) )
-          {
-            $amount = abs( $user->balance(null, 1) );
-            if( $this->paymentMethod->chargeProfile( number_format($amount, 2) ) )
-            {
-              $this->payment->clear();
-              $this->payment->site = config_item('sites')->freelance;
-              $this->payment->amount = $amount;
-              $this->payment->source_id = $this->paymentMethod->id;
-              $this->payment->date = date( 'Y-m-d H:i:s' );
-              $this->payment->type = payment::$_TYPES['payment method'];
-              $this->payment->note = 'Credit Card payment for freelance contracts';
-              $this->payment->save();
-              $this->notification->paymentReceived($this->payment);
-
-              $users[$user->user_name] = array('amount' => $amount, 'method' => $this->payment->source()->cardType(), 'note' => $this->payment->note);
-
-              $processed_objects++;
-            }
-            else
-            {
-              $this->notification->paymentFailed($this->paymentMethod, $amount);
-            }
-          }
-          if( count( $user->paymentMethods(paymentMethod::$_STATUSES['active'])) == 0 )
-          {
-            $this->notification->paymentMethodMissing($user);
-          }
-        }
-      }
-    }
-    if(!empty($users)){
-      $data['user']->email_address = 'payments@hiretheworld.com';
-      $data['subject'] = 'ChiChing';
-      $data['view'] = 'emails/admin/payment-received-admin';
-      $data['paying_users'] = $users;
-      sendEmail($data);
-    }
-    $data['processed_objects'] = $processed_objects;
-    $data['user']->email_address = 'crons@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Process Transaction Cron Complete';
-    sendEmail($data, false);
-  }
-
   /**
    * Run through all jobs and put log entries in for all jobs that will expire within the next 3 days
    */
@@ -204,6 +136,269 @@ class Tasks extends CI_Controller {
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Batch Subscriptions Cron Complete';
     sendEmail($data, false);
+  }
+
+  
+  /**
+   * Sends an email if there is any activity on the job discussion board
+   * 
+   * Processes all the users that are subscribed to clarification board for a job
+   * checks to see if the user wants emails for clarification board activity
+   * counts number of comments made on a job from the previous process time of the subscription
+   * sneds an email to each user if there is any activity on the board.
+   * 
+   * @param  int $verification
+   * @param  int $user_id
+   */
+  function processJobActivity($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
+       
+    $subscriptions = Subscription::getPendingSubscriptions(null, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']));
+    $processed_subscriptions = 0;
+
+    foreach( $subscriptions as $subscription )
+    {
+      $this->Subscription->load($subscription);
+
+      // Check to see whether we need to process the log entries or not ...
+      $this->job->read( $this->Subscription->object_key );
+      if( 
+          ( $this->job->owner_id == $this->Subscription->user_id and $this->notification->userWantsEmail( $this->Subscription->user_id, 32 ) and $this->job->numberOfQuestions() > 1 )
+          or
+          ( $this->job->owner_id != $this->Subscription->user_id and $this->notification->userWantsEmail( $this->Subscription->user_id, 33 ) )
+        )
+      {
+        $logEntries = $this->Subscription->getLogEntries( array('object_key'=>$this->Subscription->object_key) );
+        $num_messages = array();
+
+        if(count($logEntries->data))
+        {
+          foreach($logEntries->data as $logEntry)
+          {
+            $this->SystemLog->load($logEntry);
+            $logdata = json_decode($this->SystemLog->message_text);
+            
+            if(!array_key_exists($this->Subscription->object_key, $num_messages))
+            {
+              $num_messages[$this->Subscription->object_key] = 0;  
+            }
+
+            // Only count others replies. Not our own.
+            if($logdata->sender_id != $this->Subscription->user_id)
+            {
+              $num_messages[$this->Subscription->object_key]++;
+            }
+          }
+
+          // Make sure there has been an activity
+          if(count($num_messages) > 0)
+          {
+            foreach($num_messages as $job_id => $new_messages)
+            {
+              // make sure there are new messages to go out
+              if( $new_messages > 0 )
+              {
+                $this->HTW_User->read($this->Subscription->user_id);
+
+                $data['recipients'] = $this->HTW_User->email_address;
+                $data['pending'] = true;
+                $data['new_messages'] = $new_messages;
+                $data['user'] = $this->HTW_User;
+                $data['job'] = $this->job;
+
+                if( $this->job->owner_id == $this->Subscription->user_id )
+                {
+                  $data['subject'] = 'Update for "' . $this->job->title . '"';
+                  sendMassEmail('emails/batch-job-activity-owner', $data);
+                }
+                else
+                {
+                  $data['subject'] = 'New Comments on "' . $this->job->title . '"';
+                  sendMassEmail('emails/batch-job-activity', $data);
+                }
+              }
+            }
+          }
+        }
+      }
+      $this->Subscription->setProcessed(true);
+      $processed_subscriptions++;
+    }
+
+    $data['processed_objects'] = $processed_subscriptions;
+    $data['user']->email_address = 'crons@hiretheworld.com';
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Job activity Cron Complete';
+    sendEmail($data, false);
+    
+  }
+
+  /**
+   * Sends an email if there has been a direct reply to a users comment
+   * 
+   * Goes through all users that are subscribed to a comment
+   * For each user goes through all the comments they are subscribed to
+   * and sends an email if there has been a reply available.
+   * 
+   * checks only comments that have been made after the last process time of subscription
+   * 
+   * @param  int $verification
+   * @param  int $user_id
+   */
+  function processDirectReply($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'comment', 'notification', 'job'));
+       
+    $subscriptions = Subscription::getPendingSubscriptions(null, 70, SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']));
+    
+    // Nothing to process
+    if( count($subscriptions) <= 0 )
+    {
+      return;
+    }
+
+    // We get the first subscription because the subscriptions are ordered by processed time
+    $logEntries = $this->Subscription->load($subscriptions[0])->getLogEntries();
+    $logs_array = array();
+
+    //Sort all the logs based on the comment's parent_id
+    foreach($logEntries->data as $logEntry)
+    {
+      $log_data = json_decode($logEntry->message_text);
+      $logs_array[$log_data->parent_id][] = $logEntry;
+    }
+
+    $processed_subscriptions = 0;
+
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      if($this->notification->userWantsEmail($this->Subscription->user_id, 34) and array_key_exists($this->Subscription->object_key, $logs_array))
+      {
+        $logs = $logs_array[$this->Subscription->object_key];
+
+        $job_id = -1;
+        $num_replies = 0;
+
+        // If there are any logs for this comment thread
+        if(count($logs))
+        {
+          foreach($logs as $log)
+          {
+            $this->SystemLog->load($log);
+            $log_data = json_decode($this->SystemLog->message_text);
+            
+            //set the job id for this thread if not set
+            if($job_id == -1)
+            {
+              $job_id = $log_data->job_id;
+            }
+
+            // Double check the process time and sender id ....
+            if(strtotime($this->SystemLog->modified) >= strtotime($this->Subscription->processed) and $log_data->sender_id != $this->Subscription->user_id)
+            {
+              $num_replies++;
+            }
+          }
+
+          if($num_replies > 0)
+          {
+            $this->job->read($job_id);
+
+            $this->HTW_User->read($this->Subscription->user_id);
+            $data['recipients'] = $this->HTW_User->email_address;
+            $data['pending'] = true;
+            $data['num_replies'] = $num_replies;
+            $data['user'] = $this->HTW_User;
+            $data['job'] = $this->job;
+            $data['subject'] = 'Reply to comment for: ' . $this->job->_html->title;
+
+            sendMassEmail('emails/batch-comment-reply', $data);
+          }
+        }
+      }
+
+      $this->Subscription->setProcessed(true);
+      $processed_subscriptions++;
+    }
+
+    $data['processed_objects'] = $processed_subscriptions;
+    $data['user']->email_address = 'crons@hiretheworld.com';
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Job activity Cron Complete';
+    sendEmail($data, false);
+  }
+
+  /**
+   * Sends an email for the very first comment made on a job
+   * 
+   * Checks to see if the user is owner of the job and is 
+   * subscribed to the first comment email. When the email is sent
+   * user's subscription is deleted.
+   * 
+   * @param  int $verification
+   * @param  int $user_id
+   */
+  function processFirstComment($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification', 'comment'));
+    
+    $subscriptions = Subscription::getPendingSubscriptions(null, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_first_comment']));
+    $processed_subscriptions = 0;
+
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $logEntries = $this->Subscription->getLogEntries( array('object_key'=> $this->Subscription->object_key) );
+
+      if( count($logEntries->data) )
+      {
+        //Load the first log entry to the get the first comment
+        $logEntries = $logEntries->data;
+        $this->SystemLog->load($logEntries[0]);
+
+        $logdata = json_decode($this->SystemLog->message_text);
+
+        $this->job->read($this->Subscription->object_key);
+        $this->comment->read($logdata->comment_id);
+        $this->HTW_User->read($this->Subscription->user_id);
+
+        $data['recipients'] = $this->HTW_User->email_address;
+        $data['pending'] = true;
+        $data['user'] = $this->HTW_User;
+        $data['job'] = $this->job;
+        $data['log_data'] = $logdata;
+        $data['comment'] = $this->comment;
+        $data['subject'] = 'New message in your clarification board for "' . $this->job->_html->title . '"';
+
+        sendMassEmail('emails/batch-job-first-comment', $data);
+
+        //remove the subscription after we send the email.
+        $this->Subscription->remove($this->Subscription->id);
+      }
+
+      $this->Subscription->setProcessed(true);
+      $processed_subscriptions++;
+    }
+
+    $data['processed_objects'] = $processed_subscriptions;
+    $data['user']->email_address = 'crons@hiretheworld.com';
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Job activity Cron Complete';
+    sendEmail($data, false); 
   }
 
   /*

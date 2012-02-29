@@ -9,16 +9,13 @@
  */
 class Assignments extends CI_Controller
 {
-  // minimum amount to fund immediately from payment method without
-  // queuing to pending (may be set to 0)
-  static $_MIN_IMMEDIATE_AMOUNT = 10;
-
   function __construct()
   {
     parent::__construct();
     $this->config->setSite('freelance');
     $this->load->helper( array('form', 's3_auth') );
     $this->load->library('form_validation');
+    $this->load->library('operation');
     $this->load->model('job', 'job', true);
     $this->load->model('assignment', 'assignment', true);
     $this->load->model('invoice', 'invoice', true);
@@ -54,6 +51,9 @@ class Assignments extends CI_Controller
       $data['assets'] = get_assets('freelance/list');
       $data['assets']['category'] = 'browse';
       $data['sidebar'] = '';
+      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
+      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
+      $data['new_project'] = $this->auth_user->new_projects;
 
       $this->load->view('includes/main', $data);
     }
@@ -87,7 +87,7 @@ class Assignments extends CI_Controller
 
       $this->payments_data($data, $this->assignment);
 
-      $data['amounts'] = $this->rawAmountParts($this->assignment, $application->terms()->bid);
+      $data['amounts'] = $this->operation->rawFRAmountParts($this->assignment, $application->terms()->bid);
       $data['show_tax'] = ($data['amounts']->tax > 0) && ($this->assignment->client()->id == $this->auth_user->id);
 
       $data['assignment'] = $this->assignment;
@@ -154,30 +154,30 @@ class Assignments extends CI_Controller
     $payment_escrow_nooverlap = $proposed_freelancer->credit - $escrow_payment_overlap;
     $total_escrow_nooverlap = $proposed_employer->credit + $payment_escrow_nooverlap;
 
-    $escrow_payment_overlap = $this->totalAmountParts($assignment, $escrow_payment_overlap);
-    $escrow_payment_nooverlap = $this->totalAmountParts($assignment, $escrow_payment_nooverlap);
-    $payment_escrow_nooverlap = $this->totalAmountParts($assignment, $payment_escrow_nooverlap);
-    $total_escrow_nooverlap = $this->totalAmountParts($assignment, $total_escrow_nooverlap);
+    $escrow_payment_overlap = $this->operation->totalFRAmountParts($assignment, $escrow_payment_overlap);
+    $escrow_payment_nooverlap = $this->operation->totalFRAmountParts($assignment, $escrow_payment_nooverlap);
+    $payment_escrow_nooverlap = $this->operation->totalFRAmountParts($assignment, $payment_escrow_nooverlap);
+    $total_escrow_nooverlap = $this->operation->totalFRAmountParts($assignment, $total_escrow_nooverlap);
 
-    $proposed = $this->totalAmountParts($assignment, $proposed_employer->credit + $proposed_freelancer->credit);
-    $proposed_employer = $this->totalAmountParts($assignment, $proposed_employer->credit);
-    $proposed_freelancer = $this->totalAmountParts($assignment, $proposed_freelancer->credit);
+    $proposed = $this->operation->totalFRAmountParts($assignment, $proposed_employer->credit + $proposed_freelancer->credit);
+    $proposed_employer = $this->operation->totalFRAmountParts($assignment, $proposed_employer->credit);
+    $proposed_freelancer = $this->operation->totalFRAmountParts($assignment, $proposed_freelancer->credit);
 
-    $pending = $this->totalAmountParts($assignment, $pending->credit);
-    $pending_escrow = $this->totalAmountParts($assignment, $pending_escrow->credit);
-    $summary = $this->totalAmountParts($assignment, $summary->balance);
+    $pending = $this->operation->totalFRAmountParts($assignment, $pending->credit);
+    $pending_escrow = $this->operation->totalFRAmountParts($assignment, $pending_escrow->credit);
+    $summary = $this->operation->totalFRAmountParts($assignment, $summary->balance);
 
-    $to_date = $this->totalAmountParts($assignment, $employer_paid->debit);
+    $to_date = $this->operation->totalFRAmountParts($assignment, $employer_paid->debit);
     $to_date->escrow = $freelancer_paid->credit; // use the exact amount available
 
-    $total = $this->totalAmountParts($assignment, $pending->total + $proposed->total + $summary->total + $to_date->total);
+    $total = $this->operation->totalFRAmountParts($assignment, $pending->total + $proposed->total + $summary->total + $to_date->total);
 
     $fixed_term = $terms->job()->isFixed();
     if ($fixed_term)
     {
-      $fixed_bid = $this->rawAmountParts($assignment, $terms->bid);
-      $diff_todate = $this->totalAmountParts($assignment, $fixed_bid->total - $to_date->total);
-      $diff_total = $this->totalAmountParts($assignment, $fixed_bid->total - $total->total);
+      $fixed_bid = $this->operation->rawFRAmountParts($assignment, $terms->bid);
+      $diff_todate = $this->operation->totalFRAmountParts($assignment, $fixed_bid->total - $to_date->total);
+      $diff_total = $this->operation->totalFRAmountParts($assignment, $fixed_bid->total - $total->total);
     }
     else
     {
@@ -580,7 +580,7 @@ class Assignments extends CI_Controller
         $data['amount_unpaid'] = round($unpaid, 2);
         $data['amount_warn'] = round($warn, 2);
 
-        $data['tax_amount'] = round(($data['amount_unpaid'] + $data['amount_unapproved'] + $data['amount_inescrow']) * $this->assignment->feeRate() * $this->assignment->taxRate(), 2);
+        $data['tax_amount'] = round(($data['amount_unpaid'] + $data['amount_unapproved'] + $data['amount_inescrow']) * $this->assignment->feeRateNow() * $this->assignment->taxRateNow(), 2);
         $data['total'] = round(($data['amount_unpaid'] + $data['amount_unapproved'] + $data['amount_inescrow']) + $data['tax_amount'], 2);
         $data['initial_unpaid'] = round(($data['amount_unpaid'] + $data['amount_unapproved'] + $data['amount_inescrow']) - $data['amount_warn'], 2);
 
@@ -762,359 +762,6 @@ class Assignments extends CI_Controller
   }
 
   /**
-   * break down a raw amount into escrow, fee, and taxes
-   *
-   * Return an object with members: htw amount, escrow amount, tax,
-   * total amount, raw amount.
-   *
-   * @param object
-   * @param float
-   * @return object
-   */
-  protected function rawAmountParts($assignment, $raw_amount)
-  {
-    // split raw amount into:
-    // - amount for htw
-    // - amount that goes into escrow
-    // - tax
-    $raw_amount = Ledger::roundExternal($raw_amount);
-    $htw_percentage = $assignment->feeRate();
-    $tax_rate = $assignment->taxRate();
-
-    $htw_amount = Ledger::roundExternal($htw_percentage * $raw_amount);
-    $escrow_amount = Ledger::roundExternal($raw_amount - $htw_amount);
-    $tax = Ledger::roundExternal($htw_amount * $tax_rate);
-    $total_amount = Ledger::roundExternal($htw_amount + $escrow_amount + $tax);
-
-    // build return object
-    return
-      (object)array(
-        'htw' => $htw_amount,
-        'escrow' => $escrow_amount,
-        'tax' => $tax,
-        'total' => $total_amount,
-        'raw' => $raw_amount,
-      );
-  }
-
-  /**
-   * break down a total amount into escrow, fee, and taxes
-   *
-   * Return an object with members: htw amount, escrow amount, tax,
-   * total amount, raw amount.
-   *
-   * @param object
-   * @param float
-   * @return object
-   */
-  protected function totalAmountParts($assignment, $total_amount)
-  {
-    $htw_percentage = $assignment->feeRate();
-    $tax_rate = $assignment->taxRate();
-
-    $raw_amount = $total_amount / (1 + ($tax_rate * $htw_percentage));
-    return $this->rawAmountParts($assignment, $raw_amount);
-  }
-
-  /**
-   * add funds into escrow
-   *
-   * If $transfer_to_freelancer is true, transfer $amount to the
-   * freelancer, else leave the funds in the project account under
-   * the employer's ownership.
-   *
-   * $amount is the raw amount (before taxes and fees are calculated)
-   *
-   * If the raw amount is less than $_MIN_IMMEDIATE_AMOUNT, attempt to
-   * fund immediately from payment method (if we need to), and return
-   * false if the payment method charge fails.
-   *
-   * Return true if enough funds are available.
-   *
-   * @param object
-   * @param float
-   * @param string
-   * @param bool
-   * @return bool
-   */
-  protected function addEscrowFunds($assignment, $amount, $note = null, $invoice_id = null, $parent_id = null, $transfer_to_freelancer = false)
-  {
-    // get ids
-    $employer_id = $assignment->job()->owner_id;
-    $freelancer_id = $assignment->provider_id;
-    $project_id = $assignment->project_get_project_id();
-
-    // get amounts breakdown
-    $amounts = $this->rawAmountParts($assignment, $amount);
-    $default_balance = Ledger::balance($employer_id, null);
-
-    // fund escrow
-    if (Ledger::ge($default_balance, $amounts->total))
-    {
-      // pull amounts into the project account and immediately
-      // transfer to sub-accounts if $transfer_to_freelancer
-      Ledger::fundProject($amounts->total, $employer_id, $project_id, null, $note . ' (including estimated fees and taxes)', $invoice_id, $parent_id, true, false);
-      if ($transfer_to_freelancer)
-      {
-        $this->transferEscrowFunds($assignment, $amount, $note, $invoice_id, $parent_id);
-      }
-
-      return true;
-    }
-    elseif (Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT))
-    {
-      // direct funding failed, so attempt to charge payment method if
-      // $amount > min_immediate
-      $status = Ledger::fundProject($amounts->total, $employer_id, $project_id, null, $note . ' (including estimated fees and taxes)', $invoice_id, $parent_id, true, true);
-
-      // if charge fails, return false without doing any transfers
-      if ($status === false)
-      {
-        return false;
-      }
-
-      if ($transfer_to_freelancer)
-      {
-        $this->transferEscrowFunds($assignment, $amount, $note, $invoice_id, $parent_id);
-      }
-
-      // successful funding
-      return true;
-    }
-    else
-    {
-      // queue transfers (order doesn't matter)
-
-      // freelancer amount
-      if ($transfer_to_freelancer)
-      {
-        // fees and taxes
-        Ledger::pendingTransfer($amounts->htw, $employer_id, $project_id, Ledger::$_TYPE['default'], null, $project_id, Ledger::$_TYPE['fees'], null, $note . ' (htw fee)', $invoice_id, $parent_id, true, true, true);
-        Ledger::pendingTransfer($amounts->htw, null, $project_id, Ledger::$_TYPE['fees'], null, null, Ledger::$_TYPE['default'], null, 'htw fee withdrawal for assignment ' . $project_id, $invoice_id, $parent_id, true, true, true);
-
-        if ($amounts->tax > 0)
-        {
-          Ledger::pendingTransfer($amounts->tax, $employer_id, $project_id, Ledger::$_TYPE['default'], null, $project_id, Ledger::$_TYPE['taxes'], null, $note . ' (tax)', $invoice_id, $parent_id, true, true, true);
-          Ledger::pendingTransfer($amounts->tax, null, $project_id, Ledger::$_TYPE['taxes'], null, null, Ledger::$_TYPE['default'], null, 'tax withdrawal for assignment ' . $project_id, $invoice_id, $parent_id, true, true, true);
-        }
-
-        Ledger::pendingTransfer($amounts->escrow, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $note . ' (funding)', $invoice_id, $parent_id, true, true, true);
-        Ledger::pendingTransfer($amounts->escrow, $freelancer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, null, Ledger::$_TYPE['default'], null, $note, $invoice_id, $parent_id, true, true, true);
-      }
-      else
-      {
-        Ledger::pendingTransfer($amounts->total, $employer_id, null, Ledger::$_TYPE['default'], $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $invoice_id, $parent_id, true, true, true);
-      }
-
-      return false;
-    }
-
-  }
-
-  /**
-   * transfer funds to freelancer and pay fees and taxes at the same
-   * time
-   *
-   * Assume that there is enough in the escrow account to cover the
-   * transfer.
-   *
-   * $amount is the raw amount (before taxes and fees are calculated)
-   */
-  protected function transferEscrowFunds($assignment, $amount, $note = null, $invoice_id = null, $parent_id = null)
-  {
-    // get ids
-    $employer_id = $assignment->job()->owner_id;
-    $freelancer_id = $assignment->provider_id;
-    $project_id = $assignment->project_get_project_id();
-
-    // get amounts breakdown
-    $amounts = $this->rawAmountParts($assignment, $amount);
-
-    // htw amount and taxes are paid first
-    Ledger::transferProject(null, $amounts->htw, $employer_id, $project_id, Ledger::$_TYPE['fees'], null, $note . ' (htw fee)', $invoice_id, $parent_id, true, false);
-    Ledger::transfer($amounts->htw, null, $project_id, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, 'htw fee for assignment ' . $project_id, $invoice_id, $parent_id);
-    Ledger::transfer($amounts->htw, null, null, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, 'htw fee withdrawal for assignment ' . $project_id, $invoice_id, $parent_id);
-
-    if (Ledger::gt($amounts->tax, 0))
-    {
-      Ledger::transferProject(null, $amounts->tax, $employer_id, $project_id, Ledger::$_TYPE['taxes'], null, $note . ' (tax)', $invoice_id, $parent_id, true, false);
-      Ledger::transfer($amounts->tax, null, $project_id, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, 'tax for assignment ' . $project_id, $invoice_id, $parent_id);
-      Ledger::transfer($amounts->tax, null, null, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, 'tax withdrawal for assignment ' . $project_id, $invoice_id, $parent_id);
-    }
-
-    // escrow amount paid last so that credits and discounts are
-    // used first
-    Ledger::transferProject($freelancer_id, $amounts->escrow, $employer_id, $project_id, null, null, $note, $invoice_id, $parent_id, true, false);
-  }
-
-  /**
-   * handle payment process
-   *
-   * $amount is a raw amount (total before taxes).  Updates the status
-   * of $invoice when done.
-   *
-   * Returns true if fully funded.
-   *
-   * @param object
-   * @param object
-   * @param double
-   * @param string
-   * @param integer
-   * @return bool
-   */
-  protected function handlePayment($assignment, $invoice, $amount, $note = null, $parent_id = null)
-  {
-    $employer_id = $assignment->job()->owner_id;
-    $freelancer_id = $assignment->provider_id;
-    $project_id = $assignment->project_get_project_id();
-
-    $balance = Ledger::balance($employer_id, $project_id);
-    $amounts = $this->rawAmountParts($assignment, $amount);
-    $invoice_id = $invoice->id;
-
-    $escrow_ok = true;
-    if (Ledger::ge($balance, $amounts->total))
-    {
-      // enough funds in escrow: do a direct transfer
-      $this->transferEscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id);
-      Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
-    }
-    elseif (Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT))
-    {
-      // direct funding failed, so attempt to charge payment method if
-      // $amount > min_immediate
-      $status = Ledger::fundProject($amounts->total - $balance, $employer_id, $project_id, null, $note, $invoice_id, $parent_id, true, true);
-
-      // if charge fails, return false without doing any transfers
-      if ($status === false)
-      {
-        return false;
-      }
-
-      // enough funds in escrow: do a direct transfer
-      $this->transferEscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id);
-      Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
-    }
-    else
-    {
-      // not enough funds in escrow: transfer into escrow first
-      // - ignore differences of $0.01 or less
-      $amount_diff = $amounts->total - $balance;
-      if (Ledger::le($amount_diff, 0.01))
-      {
-        // try direct transfer with raw amount - $0.01
-        $amounts = $this->rawAmountParts($assignment, $amount - 0.01);
-        $this->transferEscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id);
-        Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
-      }
-      else
-      {
-        $amounts_diff = $this->totalAmountParts($assignment, $amount_diff);
-
-        if ($this->addEscrowFunds($assignment, $amounts_diff->raw, $note . ' (funding)', $invoice_id, $parent_id, true))
-        {
-          // project account is fully funded: do a direct transfer
-          Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
-        }
-        else
-        {
-          // project account has a pending amount: queue up the rest
-          // and transfer the balance.
-          if (Ledger::gt($balance, 0))
-          {
-            $amounts_balance = $this->totalAmountParts($assignment, $balance);
-            $this->transferEscrowFunds($assignment, $amounts_balance->raw, $note, $invoice_id, $parent_id);
-            Ledger::withdrawProject($amounts_balance->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
-          }
-
-          $escrow_ok = false;
-        }
-
-      }
-
-    }
-
-    $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
-    $invoice->setStatus($status);
-    $invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
-    $invoice->save();
-
-    return $escrow_ok;
-  }
-
-  /**
-   * release all escrow funds to the freelancer
-   *
-   * @param object
-   */
-  protected function releaseFinalPayment($assignment)
-  {
-    $employer_id = $assignment->client()->id;
-    $freelancer_id = $assignment->application()->provider_id;
-    $project_id = $assignment->project_get_project_id();
-
-    $summary = Ledger::summary($employer_id, $project_id);
-    $amounts = $this->totalAmountParts($assignment, $summary->balance);
-
-    $invoice = Invoice::finalInvoice($assignment->project_get_project_id());
-
-    // no final invoice means no final payment
-    if (empty($invoice))
-    {
-      // should also be empty($amounts->raw)
-      return;
-    }
-
-    $note = $invoice->note . ' (payment release on feedback)';
-    $invoice_id = $invoice->id;
-    $parent_id = null;
-
-    // directly transfer any funds currently in escrow
-    if (Ledger::gt($amounts->raw, 0))
-    {
-      $this->transferEscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id);
-      Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
-    }
-
-    // reroute any funds that are currently transferring into escrow
-    // - these ONLY cover pending escrow funding, and NOT pending
-    //   payments (because pending payments are already transferred
-    //   to the freelancer when batch processing runs)
-    $pending_escrow = Ledger::summary($employer_id, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
-    $pending_escrow = $this->totalAmountParts($assignment, $pending_escrow->credit);
-
-    $escrow_ok = true;
-    if (Ledger::gt($pending_escrow->raw, 0))
-    {
-      // cancel out pending escrow deposits first
-      $tx_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['pending'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
-      Ledger::reverseTransactionIds($tx_ids);
-
-      $escrow_ok = $this->addEscrowFunds($this->assignment, $pending_escrow->raw, 'consolidating pending escrow funding and transferring to freelancer', $invoice_id, $parent_id, true);
-      Ledger::withdrawProject($pending_escrow->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
-    }
-
-    if (($escrow_ok === false) && Ledger::ge($pending_escrow->raw, self::$_MIN_IMMEDIATE_AMOUNT))
-    {
-      // payment failed - not handled well here
-      $invoice->setStatus(Ledger::$_STATUS['cancelled']);
-      $invoice->action |= Invoice::$_ACTION['flag_fail'] | Invoice::$_ACTION['rel_system'];
-      $invoice->save();
-
-      $this->session->set_usermsg(4, 'Payment failed');
-    }
-    elseif ($escrow_ok)
-    {
-      // payment completed
-      $invoice->setStatus(Ledger::$_STATUS['completed']);
-    }
-
-    // release final payment in invoice
-    $invoice->action |= Invoice::$_ACTION['flag_final_released'];
-    $invoice->save();
-  }
-
-  /**
    * return the transaction id of the earliest proposed fund escrow
    * transaction
    *
@@ -1168,7 +815,7 @@ class Assignments extends CI_Controller
 
   /**
    * payments come from the escrow account first, and then from a
-   * addEscrowFunds operation if there are not enough funds
+   * addFREscrowFunds operation if there are not enough funds
    */
   public function processPayment()
   {
@@ -1194,15 +841,15 @@ class Assignments extends CI_Controller
           $this->invoice->clear();
           $this->invoice->setRawAmount($this->assignment, $amount);
           $this->invoice->secondary_user_id = $this->assignment->provider_id;
-          $this->invoice->action = Invoice::$_ACTION['fr_e payment'];
+          $this->invoice->action = Invoice::$_ACTION['fr_e_payment'];
           $this->invoice->note = $note;
           $this->invoice->status = Ledger::$_STATUS['pending'];
           $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
 
-          $amounts = $this->rawAmountParts($this->assignment, $amount);
-          $escrow_ok = $this->handlePayment($this->assignment, $this->invoice, $amounts->raw, $note);
-          if (($escrow_ok === false) && Ledger::ge($amounts->raw, self::$_MIN_IMMEDIATE_AMOUNT))
+          $amounts = $this->operation->rawFRAmountParts($this->assignment, $amount);
+          $this->operation->handleFRPayment($escrow_ok, $this->assignment, $this->invoice, $amounts->raw, $note);
+          if (($escrow_ok === false) && Ledger::ge($amounts->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
             // payment failed
             $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
@@ -1283,9 +930,9 @@ class Assignments extends CI_Controller
           $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
 
-          $amounts = $this->rawAmountParts($this->assignment, $amount);
-          $escrow_ok = $this->addEscrowFunds($this->assignment, $amounts->raw, $note, $this->invoice->id, null, false);
-          if (($escrow_ok === false) && Ledger::ge($amounts->raw, self::$_MIN_IMMEDIATE_AMOUNT))
+          $amounts = $this->operation->rawFRAmountParts($this->assignment, $amount);
+          $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $amounts->raw, $note, $this->invoice->id, null, false);
+          if (($escrow_ok === false) && Ledger::ge($amounts->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
             // escrow funding failed
             $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
@@ -1363,7 +1010,7 @@ class Assignments extends CI_Controller
         $project_id = $this->assignment->project_get_project_id();
         $freelancer_id = $this->assignment->application()->provider_id;
 
-        $amounts = $this->rawAmountParts($this->assignment, $amount);
+        $amounts = $this->operation->rawFRAmountParts($this->assignment, $amount);
         Ledger::proposeTransfer($amounts->total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $this->invoice->id);
 
         $this->session->set_usermsg(2, 'You have successfully requested a payment of ' . money($amounts->raw));
@@ -1415,7 +1062,7 @@ class Assignments extends CI_Controller
         $project_id = $this->assignment->project_get_project_id();
         $freelancer_id = $this->assignment->application()->provider_id;
 
-        $amounts = $this->rawAmountParts($this->assignment, $amount);
+        $amounts = $this->operation->rawFRAmountParts($this->assignment, $amount);
         Ledger::proposeTransfer($amounts->total, $employer_id, null, Ledger::$_TYPE['default'], $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $this->invoice->id);
 
         $this->session->set_usermsg(2, 'You have successfully requested an escrow deposit of ' . money($amounts->raw));
@@ -1531,7 +1178,7 @@ class Assignments extends CI_Controller
       $this->load->helper('encoding');
 
       $amount = $transaction_pair[0]->debit;
-      $amounts = $this->totalAmountParts($this->assignment, $amount);
+      $amounts = $this->operation->totalFRAmountParts($this->assignment, $amount);
 
       $this->payments_data($data, $this->assignment);
 
@@ -1603,10 +1250,10 @@ class Assignments extends CI_Controller
           $this->invoice->save();
         }
 
-        $amounts = $this->totalAmountParts($this->assignment, $amount);
-        $escrow_ok = $this->addEscrowFunds($this->assignment, $amounts->raw, $note, $invoice_id, $parent_id, false);
+        $amounts = $this->operation->totalFRAmountParts($this->assignment, $amount);
+        $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $amounts->raw, $note, $invoice_id, $parent_id, false);
 
-        if (($escrow_ok === false) && Ledger::ge($amounts->raw, self::$_MIN_IMMEDIATE_AMOUNT))
+        if (($escrow_ok === false) && Ledger::ge($amounts->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
         {
           // escrow funding failed; leave pending
           $this->session->set_usermsg(4, 'Escrow funding failed');
@@ -1674,10 +1321,10 @@ class Assignments extends CI_Controller
           $note = $transaction_pair[0]->note;
           $parent_id = $transaction_pair[0]->parent_id;
 
-          $amounts = $this->totalAmountParts($this->assignment, $amount);
+          $amounts = $this->operation->totalFRAmountParts($this->assignment, $amount);
 
-          $escrow_ok = $this->handlePayment($this->assignment, $this->invoice, $amounts->raw, $note, $parent_id);
-          if (($escrow_ok === false) && Ledger::ge($amounts->raw, self::$_MIN_IMMEDIATE_AMOUNT))
+          $this->operation->handleFRPayment($escrow_ok, $this->assignment, $this->invoice, $amounts->raw, $note, $parent_id);
+          if (($escrow_ok === false) && Ledger::ge($amounts->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
             // payment failed; leave pending
             $this->session->set_usermsg(4, 'Payment failed');
@@ -2016,9 +1663,9 @@ class Assignments extends CI_Controller
               $note = $transaction_pair[0]->note;
               $parent_id = $transaction_pair[0]->parent_id;
 
-              $amounts = $this->totalAmountParts($this->assignment, $amount);
+              $amounts = $this->operation->totalFRAmountParts($this->assignment, $amount);
 
-              $this->handlePayment($this->assignment, $this->invoice, $amounts->raw, $note, $parent_id);
+              $this->operation->handleFRPayment($escrow_ok, $this->assignment, $this->invoice, $amounts->raw, $note, $parent_id);
               Ledger::markTransferCompleted($transaction_id);
 
               $amount_acc += $amounts->total;
@@ -2056,10 +1703,10 @@ class Assignments extends CI_Controller
             // Do not consider escrow funds in amount to process at this
             // time because we will not be paying out escrow funds yet.
             // This amount is transferred into escrow pending payout.
-            $payment_amounts = $this->rawAmountParts($this->assignment, $amount - $data['ledger']->escrow_payment_nooverlap->raw);
-            $this->addEscrowFunds($this->assignment, $payment_amounts->raw, $note, $this->invoice->id, $parent_id, false);
+            $payment_amounts = $this->operation->rawFRAmountParts($this->assignment, $amount - $data['ledger']->escrow_payment_nooverlap->raw);
+            $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $payment_amounts->raw, $note, $this->invoice->id, $parent_id, false);
 
-            $amounts = $this->rawAmountParts($this->assignment, $amount);
+            $amounts = $this->operation->rawFRAmountParts($this->assignment, $amount);
             $amount_acc += $amounts->total;
 
             $this->notification->acceptPayment($this->assignment, $amounts->raw);
@@ -2079,7 +1726,7 @@ class Assignments extends CI_Controller
 
           // do not transfer funds to freelancer: leave in escrow until
           // feedback is provided by the freelancer
-          $this->addEscrowFunds($this->assignment, $data['ledger']->pending_escrow->raw, 'consolidating pending escrow funding', $invoice_id, $parent_id, false);
+          $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $data['ledger']->pending_escrow->raw, 'consolidating pending escrow funding', $invoice_id, $parent_id, false);
 
           // update invoice amount with pending escrow transfer
           $amount += $data['ledger']->pending_escrow->raw;
@@ -2191,10 +1838,15 @@ class Assignments extends CI_Controller
     }
   }
 
+  /**
+   * Contractor providing feedback for the employer
+   */
   public function processFeedback($id)
   {
     $this->load->model('candidate', 'candidate', true);
     $this->load->model('comment', 'comment', true);
+    $this->load->model('invoice', 'invoice', true);
+
     $this->assignment->read($id);
     $this->candidate = $this->assignment->application();
 
@@ -2207,18 +1859,6 @@ class Assignments extends CI_Controller
         $this->rating->rateClient( $this->assignment->id, $this->assignment->job()->owner_id, 3, $this->input->post('client_rating') );
         $this->assignment->rateSite( $this->input->post('site_rating'), 'provider' );
         $this->assignment->save();
-
-        // Paying the freelancer after the feedback is given
-        $this->load->model('payment', 'payment', true);
-        $this->payment->readBySource($this->assignment, payment::$_TYPES['freelance final payment']);
-
-        if ($this->payment->exists())
-        {
-          $this->payment->type = payment::$_TYPES['assignment'];
-          $this->payment->save();
-          $this->load->model('notification', 'notification', true);
-          $this->notification->creditReceived($this->payment);
-        }
 
         if (trim($this->input->post('comments_for_client')))
         {
@@ -2240,7 +1880,7 @@ class Assignments extends CI_Controller
         $this->assignment->application()->finalize();
 
         // transfer any remaining funds out of this project
-        $this->releaseFinalPayment($this->assignment);
+        $this->operation->releaseFRFinalPayment($this->assignment);
 
         $this->session->set_usermsg(2, 'Your message has been sent to '.$this->assignment->job()->owner()->displayName().'.');
       }
@@ -2252,30 +1892,5 @@ class Assignments extends CI_Controller
     }
 
     redirect('home/dashboard');
-  }
-
-  public function refund()
-  {
-    $this->assignment->read($this->input->post('source_id'));
-
-    if( $this->auth_user->id == $this->assignment->provider_id )
-    {
-      $this->load->model('payment', 'payment', true);
-      $this->payment->populate($this->input);
-      $this->payment->amount = $this->payment->amount;
-      $this->payment->date = date('Y-m-d H:i:s');
-      $this->payment->site = payment::$_SITES['freelance'];
-      $this->payment->type = payment::$_TYPES['refund'];
-      $this->payment->save();
-
-      $this->load->model('notification', 'notification', true);
-      $this->notification->creditReceived($this->payment);
-      $this->notification->creditSent($this->payment);
-
-      $data['data'] = true;
-    }
-    else
-      $data['data'] = false;
-    $this->load->view('ajax-response', $data);
   }
 }

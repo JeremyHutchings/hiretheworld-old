@@ -14,12 +14,13 @@ class Ajax extends CI_Controller {
     $this->config->setSite('hiretheworld');
   }
 
-  function withdrawalFee($type = null)
+  function withdrawalFee($method_id = null)
   {
-    if( isset($type) )
+    if( isset($method_id) )
     {
-      $this->load->model('withdrawal', 'withdrawal', true);
-      $data['data'] = $this->withdrawal->fee($type);
+      $this->load->model('withdrawalmethod', 'withdrawalmethod', true);
+      $this->withdrawalmethod->read( $method_id );
+      $data['data'] = $this->withdrawalmethod->fee();
     }
     else
       $data['data'] = json_encode(false);
@@ -60,14 +61,12 @@ class Ajax extends CI_Controller {
     $this->load->helper('s3_auth');
     if( $ajax )
     {
-      $container = $this->config->item('container_bucket');
       $entries = $this->entry->featured($start, $end);
       $featured_entries = array();
       foreach($entries as $entry)
       {
         $this->entry = $this->entry->load($entry);
-        $bucket = $this->entry->project()->thumbsBucket();
-        $rel = get_link($container, $bucket.'/'.$this->entry->name());
+        $rel = $this->entry->file()->thumb();
         $featured_entry = new stdClass();
         $featured_entry->link = HTW.'designtourney/project/'.url_title($this->entry->project()->name).'/'.$this->entry->project()->id;
         $featured_entry->image = $rel;
@@ -184,10 +183,11 @@ class Ajax extends CI_Controller {
   {
     $this->load->library('paypal_lib');
     $this->load->model('project');
+    $this->load->model_only('ledger');
     $this->project->read( $this->input->get('id') );
     if( $this->auth_user->loggedIn() )
     {
-      $balance_credit = $this->auth_user->balance(null, true, true);
+      $balance_credit = Ledger::userBalance($this->auth_user->id);
       if ( $balance_credit <= 0 )
         $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
     }

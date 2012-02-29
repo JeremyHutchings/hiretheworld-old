@@ -1,4 +1,5 @@
 <h3>You Have Received a New Private Message</h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   <?= $sender->_html->user_name ?> has sent you the following private message:

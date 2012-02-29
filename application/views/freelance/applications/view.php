@@ -40,7 +40,7 @@
 
         <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
       </div>
-      <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= auto_link(nl2br($application->_html->cover_letter)) ?></div>
+      <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= auto_link(nl2br($application->_html->cover_letter),'url',true) ?></div>
 
       <a href = "#" id = "read-more" class="span-11 hidden">Read More</a>
     </div>
@@ -104,7 +104,7 @@
       <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">
         <?= form_hidden('job_id', $job->id) ?>
         <?= form_hidden('application_id', $application->id) ?>
-        <?= form_hidden('htw-fee-percent', $assignment->feeRate()) ?>
+        <?= form_hidden('htw-fee-percent', $assignment->feeRateNow()) ?>
         <div class="bg-dark-grey message-box">
           <div class = "span-12 last red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp</div>
 
@@ -167,5 +167,6 @@
       </div>
       <? endif ?>
     </div>
+      <?= $this->load->view('jobs/discussion-board') ?>
   </div>
 </div>

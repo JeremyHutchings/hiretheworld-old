@@ -72,7 +72,7 @@ class Home extends CI_Controller {
       $data['cl_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up', 'Moderation', 'Draft'), 'owner_id' => $this->auth_user->id, 'deleted' => 0), array('end_date' => 'DESC'), 5);
       $data['pr_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up'), 'provider_id' => $this->auth_user->id, 'dt_projects.deleted' => 0), array('end_date' => 'DESC'), 5);
       $data['cl_jobs'] = array_merge(
-        $this->job->get(array('owner_id' => $this->auth_user->id, 'deleted' => 0, 'status' => 'active'), array( 'last_change_date' => 'DESC' ), 5), 
+        $this->job->get(array('owner_id' => $this->auth_user->id, 'deleted' => 0, 'status' => 'active'), array( 'last_change_date' => 'DESC' ), 5),
         $this->job->get(array('owner_id' => $this->auth_user->id, 'deleted' => 0, 'status' => 'draft'), array( 'last_change_date' => 'DESC' ), 5));
       $data['pr_jobs'] = $this->fr_user->jobsApplied( 'hired', 5 );
       $data['pr_applications'] = $this->fr_user->jobsApplied( 'open', 5 );
@@ -95,7 +95,9 @@ class Home extends CI_Controller {
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
       $data['sidebar'] = '';
-
+      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
+      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
+      $data['new_project'] = $this->auth_user->new_projects;
       $this->load->view('includes/main', $data);
     }
     else
@@ -119,6 +121,9 @@ class Home extends CI_Controller {
     $data['page_title'] ='My Home';
     $data['page_description'] = '';
     $data['sidebar'] = '';
+    $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
+    $data['unread_blog'] = $this->auth_user->unread_blog_posts;
+    $data['new_project'] = $this->auth_user->new_projects;
 
     $this->load->view('includes/main', $data);
   }
@@ -233,7 +238,7 @@ class Home extends CI_Controller {
     $data['page_description'] = '';
     $data['page_title'] = '';
     $this->load->view('includes/main', $data);
-    // This function is supposed to do what it says: produce a blank page 
+    // This function is supposed to do what it says: produce a blank page
   }
 
 }

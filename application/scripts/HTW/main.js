@@ -44,7 +44,7 @@ function getParameterByName(name) {
 function checkLoginStatus( popup, p_window ) {
   if( popup.closed ) {
     p_window.location.reload();
-  } 
+  }
   else
     setTimeout(function(){ checkLoginStatus(popup, p_window); }, 500);
 }
@@ -459,11 +459,50 @@ $(function() {
     ev.preventDefault();
     var url = $(this).attr('href');
     var size = "width=200,heigh=300,scrollbars=yes";
-    
+
     var popup = window.open(url, 'Facebook Login', size);
     setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
   });
 
+  // Check links on click and add a target=_blank if they don't point to our site
+  $("a").live('click', function(){
+    var link = $(this).attr('href');
+    var target = $(this).attr('target');
+    var baseURL = $('#base_url').val();
+
+    var web_link = false;
+
+    if(link.indexOf('http://') === 0)
+    {
+      link = link.substr(7);
+      web_link = true;
+    }
+    else if(link.indexOf('https://') === 0)
+    {
+      link = link.substr(8);
+      web_link = true;
+    }
+
+    if(baseURL.indexOf('http://') === 0)
+    {
+      baseURL = baseURL.substr(7);
+    }
+    else if(baseURL.indexOf('https://') === 0)
+    {
+      baseURL = baseURL.substr(8);
+    }
+
+    if(web_link && link.indexOf(baseURL) != 0 && target != '_blank')
+    {
+      $(this).attr('target', '_blank');
+    }
+
+    if($(this).parents('div.ui-tooltip').length > 0)
+    {
+      $(this).parents('div.ui-tooltip').hide();
+    }
+
+  });
 });
 
 $(window).load(function() {

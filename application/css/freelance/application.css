@@ -105,3 +105,21 @@
   width: 225px;
   padding-right: 2px;
 }
+
+.reply-form {
+  display: none;
+  margin: 10px 0 0 0;
+}
+
+.reply-form .chat {
+  height: 100px !important;
+}
+
+#discussion-board {
+  float: left;
+  margin-top: 30px;
+}
+
+.board-title {
+  font-size: 200%;
+}

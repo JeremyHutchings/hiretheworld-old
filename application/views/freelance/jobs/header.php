@@ -1,11 +1,11 @@
-<? // USER WAS HIRED FOR THIS JOB BUT NOT CONFIRMED ?>
+<? // USER WAS HIRED FOR THIS PROJECT BUT NOT CONFIRMED ?>
 <? if( !$this->auth_user->owns($job) and $job->candidate($this->auth_user)->is('pending') ): ?>
   <div id="span-24 notification-message-container">
     <div class="notification-message-container notification-class-general">
       <div class="notification-message-content">
         <strong>Congratulations!</strong><br />
         <div class="span-17">
-          <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this job. Do you wish to accept the assignment?
+          <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this project. Do you wish to accept the assignment?
         </div>
         <div class = "append-bottom">
           <a href="<?= site_url('freelance/applications/hireConfirm/'.$job->id) ?>" class="action">Yes</a>
@@ -30,7 +30,7 @@
   }
 ?>
 <div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
-  <? // JOB TITLE ?>
+  <? // PROJECT TITLE ?>
   <div id = "page-title" class = "container span-24">
     <h1 class="word-wrap">
       <?= $job->_html->title ?>
@@ -49,16 +49,16 @@
     <span class="<?= $job->getStatusIcon() ?> icon-right status right">
     <? if( $job->is('pending') ): ?>
       <a href="#" class="pending">Job Posting is <?= $job->status() ?></a>
-      <div class = "prepend-small span-6 hidden pending-content"> Your job posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your job has been approved, it will appear on the <a href=<?= site_url('browse/OPEN') ?> target="_blank">Find Work</a> page. Should your job require any changes before being approved, we will contact you.</div>
+      <div class = "prepend-small span-6 hidden pending-content"> Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href=<?= site_url('browse/OPEN') ?> target="_blank">Find Work</a> page. Should your project require any changes before being approved, we'll contact you.</div>
     <? else: ?>
-      Job Posting is <?= $job->status();?>
+      Project Posting is <?= $job->status();?>
     <?endif?>
     </span>
   </div>
 
   <? if ($job->deleted): ?>
   <div class="span-17">
-    <strong class="red big-text">This job is deleted</strong>
+    <strong class="red big-text">This project is deleted</strong>
   </div>
   <? endif ?>
 
@@ -67,10 +67,10 @@
     <? if( $this->auth_user->owns($job) ): ?>
       <ul class="links right">
         <? if( $job->is('draft') ): ?>
-          <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-edit">Edit Job</a></li>
+          <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-edit">Edit Project</a></li>
           <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="icon-delete">Delete</a></li>
         <? elseif( $job->is('open') or $job->is('pending') ): ?>
-          <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-edit">Edit Job</a></li>
+          <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-edit">Edit Project</a></li>
           <? if( $job->private ): ?>
           <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-unlock">Make Public</a></li>
           <? else: ?>
@@ -112,7 +112,7 @@
         <a class="notification-message-x" href="#">X</a>
         <div class="notification-message-content span-22">
           <? $invMsg = $job->candidate($this->auth_user)->inviteMsg() ?>
-          <strong>You have been invited to apply for this job
+          <strong>You have been invited to apply for this project
           <? if( !empty($invMsg) ): ?>
            with the following message:</strong><br /><?= $invMsg ?>
           <? else: ?>
@@ -127,7 +127,7 @@
 <? if( $this->auth_user->owns($job) or ($this->auth_user->hasApplied($job) and !isset($this->applying)) ): ?>
   <ul id="tabs" class="buttons dark-grey">
     <li class="first <?= ($page == 'description') ? 'current' : '' ?>">
-      <a href = "<?= site_url('freelance/jobs/'.$job->id) ?>">Job Posting</a>
+      <a href = "<?= site_url('freelance/jobs/'.$job->id) ?>">Project Posting</a>
     </li>
     <? if( $this->auth_user->hasApplied($job) ): ?>
       <li class="last <?= ($page == 'application')? 'current' :'' ?>">
@@ -152,13 +152,13 @@
    ?>
     <a href = "<?= $job_approved ? site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) : '#' ?>" class = "action-tab invite <?= $job_approved ? '':'disabled'?>">Invite Contractors</a>
     <? if( !$job_approved ): ?>
-    <div class = "prepend-small span-6 hidden invite-content">You job posting is currently being reviewed to ensure it meets our quality standards. Once your job is approved you will be able to invite contractors.</div>
+    <div class = "prepend-small span-6 hidden invite-content">You project posting is currently being reviewed to ensure it meets our quality standards. Once your project is approved you will be able to invite contractors.</div>
     <? endif ?>
   <? endif ?>
 
 <? elseif( !isset($this->applying) and $this->job->allowApplication($this->auth_user) ): ?>
-  <a class="action-tab first" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">Apply to this Job</a>
-  <a class="action link small" href="<?= site_url('freelance/jobs/create') ?>">Post Your Own Job</a>
+  <a class="action-tab first" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">Apply to this Project</a>
+  <a class="action link small" href="<?= site_url('freelance/jobs/create') ?>">Post Your Own Project</a>
 <? endif ?>
 
 <? if( !isset($this->applying) and $job->candidate($this->auth_user)->allowWithdraw() ): ?>

@@ -21,6 +21,10 @@
      */
     public function process()
     {
+      // pre-initialize $this->response - won't be changed if no
+      // serverObj succeeds
+      $this->obj->response = -1;
+
       $services = array('Postalcode', 'City');
       foreach ($services as $service)
       {
@@ -37,6 +41,11 @@
           $this->obj->data = array_merge($this->obj->data, $serviceObj->obj->data);
         }
 
+      }
+
+      if ($this->obj->response === -1)
+      {
+        $this->setError(404, "not found");
       }
 
       return property_exists($this->obj, 'data');

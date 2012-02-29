@@ -130,10 +130,9 @@ class Projects extends CI_Controller {
       $this->project->project_type_id = $this->input->post('project_type_id');
       $this->project->initializeProject( $this->project->project_type_id );
       $this->project->budget_type_id = $this->project->budgetType('standard')->id;
-      $this->project->status = project::$_STATUS['Draft'];
       $this->project->length = $this->project->budgetType('standard')->max_length;
       $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1, 5) ];
-      $this->project->save();
+      $this->project->changeStatus(project::$_STATUS['Draft']);
       $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) );
       $budgetType = $this->project->budgetType();
       $this->project->saveFeatures( null, $budgetType['features'] );
@@ -190,7 +189,8 @@ class Projects extends CI_Controller {
 
         if( $this->auth_user->loggedIn() )
         {
-          $balance_credit = $this->auth_user->balance(null, true, true);
+          $this->load->model('ledger');
+          $balance_credit = Ledger::userBalance($this->auth_user->id);
           if ( $balance_credit <= 0 )
             $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
         }
@@ -366,8 +366,7 @@ class Projects extends CI_Controller {
       // track of it.  Decrease the length by the time that we're going
       // to add back on if we immediately undo moderation with approve.
       $this->project->length -= diff('now', $this->project->start_date)->days + 1;
-      $this->project->status = project::$_STATUS['Moderation'];
-      $this->project->save();
+      $this->project->changeStatus(project::$_STATUS['Moderation']);
 
       // succeed the 'open' message on moderation
       $logId = $this->project->logClassMessage(Project::$_STATUS['Moderation'])->id;
@@ -438,8 +437,7 @@ class Projects extends CI_Controller {
     if ($this->auth_user->isAdministrator())
     {
       $this->project->read($id);
-      $this->project->status = project::$_STATUS['Wrap Up'];
-      $this->project->save();
+      $this->project->changeStatus(project::$_STATUS['Wrap Up']);
       $this->session->set_usermsg(2, 'The contest status was changed to "Wrap Up"');
     }
     else
@@ -544,6 +542,7 @@ class Projects extends CI_Controller {
   {
     $order = $this->input->get('order');
     $data['canViewRatings'] = false;
+
     $this->history->exclude();
     $this->load->model('entry', 'entry', true);
     $this->project->read($project_id);
@@ -580,6 +579,13 @@ class Projects extends CI_Controller {
     }
     else
     {
+      // Force the ordering to be marketing order if the contest winner is selected and
+      // the user viewing is not the owner or a winner.
+      if( $this->project->winnersSelected() and !$this->auth_user->owns($this->project) and !$this->auth_user->wins($this->project) )
+      {
+        $order = 'mkt';
+      }
+
       if($this->auth_user->canViewRatings($this->project) || $this->session->userdata('canVote'.$this->project->id))
       {
         $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, null, $order);
@@ -596,6 +602,8 @@ class Projects extends CI_Controller {
     $data['prizes'] = prepare_for_dropdown($this->project->prizes(true), array('Award $1 : $$2', 'prize_rank', 'amount'), 'prize_rank');
     $data['entryObject'] = $this->entry;
     $data['project'] = $this->project;
+    $data['page_number'] = $page_number;
+    $data['order'] = $order;
 
     $this->load->view('projects/entries_ajax', $data);
   }
@@ -650,8 +658,7 @@ class Projects extends CI_Controller {
       {
         if( $this->project->ended() and $this->project->status('Open') )
         {
-          $this->project->status = project::$_STATUS['Wrap Up'];
-          $this->project->save();
+          $this->project->changeStatus(project::$_STATUS['Wrap Up']);
         }
 
         //If a redirect from closed has been requested, do that instead
@@ -722,7 +729,7 @@ class Projects extends CI_Controller {
         $data['view'] = 'projects/view';
 
         $data['assets'] = get_assets('projects/view');
-        $data['assets']['code'] .= self::getConversionCode();
+        $data['assets']['body_bottom_code'] .= self::getConversionCode();
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
 
@@ -814,8 +821,9 @@ class Projects extends CI_Controller {
       $addOns_exist = $addons;
       $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->load->model('country', 'country', true);
+      $this->load->model('ledger', 'ledger', true);
 
-      $balance_credit = $this->auth_user->balance(null, true, true);
+      $balance_credit = Ledger::userBalance($this->auth_user->id);
       if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
 
       if( $addons )
@@ -953,6 +961,13 @@ class Projects extends CI_Controller {
     $this->load->view('projects/statistics', $data);
   }
 
+  /**
+   *
+   * @param  [type] $id      [description]
+   * @param  string $type    [description]
+   * @param  string $purpose [description]
+   * @return [type]
+   */
   function pay($id, $type = "credit card", $purpose = 'publish')
   {
     $this->project->read($id);
@@ -981,62 +996,27 @@ class Projects extends CI_Controller {
       setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
     }
 
-    if( $this->auth_user->owns($this->project) or $type == "paypal" )
+    if( $this->auth_user->owns($this->project) or $type == 'paypal')
     {
+      $this->load->library('operation');
 
-      $paymentMethodAdded = false;
-      $paymentReceived = false;
+      $payment_info = null;
       $prizes = false;
       $extended = false;
+      $paymentReceived = false;
 
       switch( $type )
       {
         case 'credit card':
-
-          $balance_credit = $this->auth_user->balance(null, true, true);
-          if ( $balance_credit <= 0 )
-            $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
-          // recalculate amount from data (and don't trust the browser)
-          if( $purpose == 'publish' )
-            $amount = $this->project->amount();
-          else
-            $amount = $this->input->post('amount');
-          if ( $amount <= $balance_credit )
-          {
-            $paymentReceived = true; // we don't need payment; set it to true
-          }
-          else
-          {
-            if( is_numeric($this->input->post('payment_method_id')) )
-            {
-              $this->paymentMethod->read($this->input->post('payment_method_id'));
-              if( $this->paymentMethod->exists() and $this->paymentMethod->chargeProfile( $amount - $balance_credit ) ) // when charging the card, subtract from existing credits first
-              {
-                $paymentReceived = true;
-              }
-            }
-            else
-            {
-              if( !$this->paymentMethod = $this->auth_user->addPaymentMethod( $this->input->post(), $amount - $balance_credit ) )
-              {
-                $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-                redirect('designtourney/projects/new/'.$this->project->id.'?pti='.$this->project->project_type_id.'&step=4', true);
-                exit;
-              }
-              else
-              {
-                $paymentMethodAdded = true;
-                $paymentReceived = true;
-                $this->load->model('notification', 'notification', true);
-                // send out a notification about the new payment method that was added
-                $this->notification->newPaymentMethod($this->paymentMethod, 'designtourney');
-              }
-            }
-          }
-        break;
+        {
+          $this->paymentMethod->read($this->input->post('payment_method_id'));
+          break;
+        }
         case 'paypal':
+        {
           $this->load->library('paypal_lib');
           if( $this->paypal_lib->validate_ipn() )
+          //if( true ) # @TODO REMOVE TEST LINE
           {
             $amount = $this->paypal_lib->ipn_data['custom'];
             $amount = json_decode( $amount );
@@ -1048,78 +1028,56 @@ class Projects extends CI_Controller {
             $this->auth_user->read($this->project->owner()->id);
 
             $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
-            $paymentReceived = true;
           }
-        break;
+          break;
+        }
         case 'manual':
+        {
+          // @TODO What to do?
           if( $this->auth_user->isAdministrator() )
           {
             $this->auth_user->read($this->project->owner()->id);
             $this->paymentMethod = $this->auth_user->unknownPaymentMethod();
-            $amount = $this->project->amount()  - $balance_credit;
-            $paymentReceived = true;
+            //$amount = $this->project->amount()  - $balance_credit;
+            //$paymentReceived = true;
           }
-        break;
-      }
-      if( $paymentReceived )
-      {
-        $this->load->model('payment', 'payment', true);
-        $this->load->model('notification', 'notification', true);
-
-        // Charging the account for the contest
-        $this->payment->source_id = $this->project->id;
-        $this->payment->site = config_item('sites')->designtourney;
-        $this->payment->amount = $amount; // when creating the fee, we don't subtract the credits; this is the cost of the contest
-        $this->payment->date = date('Y-m-d H:i:s');
-        $this->payment->type = payment::$_TYPES['design contest fee'];
-        $this->payment->note = 'Credit transfer to HiretheWorld for design contest "'.$this->project->name.'"';
-        $this->payment->funded = 1;
-        $this->payment->save();
-        $date = $this->payment->date;
-
-        // If there is a paymentMethod that the user paid with( not paypal or existing credits )
-        // - log paymentmethod before the payment object is updated
-        //   because we get the payment confidence from here
-        if ($this->paymentMethod->exists() and $this->paymentMethod->type()->code != 'PP')
-        {
-          // Read the systemProject based on the child id and the project type
-          // In order to understand this bit, you need to know how the project
-          // hierarchy works ( or talk to Samson, because he's awesome ).
-          $this->load->model('systemproject', 'systemProject');
-          $paymentConfidence = $this->systemProject->read_job(config_item('sites')->designtourney, $this->project->id)->savePaymentMethod($this->paymentMethod);
-          // confident in the payment if greater than threshold
-          $paymentConfident = ($paymentConfidence > 0.80);
+          break;
         }
-        // If we used exising credits, or paypal
-        // then the payment is confident
-        else
-          $paymentConfident = true;
+      } #  end case $type
 
-        // Payment for paying for the contest
-        $this->payment->clear();
-        $this->payment->source_id = $this->paymentMethod->id;
-        $this->payment->site = config_item('sites')->designtourney;
-        // when paying it off, we pay what our existing credits can't pay off. If credits cover costs, amount is 0
-        $this->payment->amount = ($amount - $balance_credit > 0) ? $amount - $balance_credit : 0;
-        $this->payment->date = date('Y-m-d H:i:s');
-        $this->payment->type = payment::$_TYPES['payment method'];
-        $this->payment->funded = 1;
-        switch( $purpose )
+      // Do we have a payment method
+      if( !$this->paymentMethod->exists() )
+      {
+        $payment_info = $this->input->post();
+      }
+      else
+      {
+        $payment_info = $this->paymentMethod->id;
+      }
+
+      $date = date('Y-m-d H:i:s');
+
+      switch( $purpose )
+      {
+        case 'publish':
         {
-          case 'publish':
-            if( !$this->project->published() )
+          if( !$this->project->published() )
+          {
+            // Try to pay for a new contest to be published
+            $result = $this->operation->startNewDC($this->project, $payment_info);
+            if( $result['status'] == true)
             {
+              // We have payment
+              // Publish the contest
+              $paymentReceived = true;
               $this->project->start_date = date('Y-m-d H:i:s');
-              $this->project->status = project::$_STATUS['Open'];
-              $this->project->save();
+              $this->project->changeStatus(project::$_STATUS['Open']);
               $this->project->saveFeatures(null, null, $date);
               $this->project->savePrizes(null, $date);
-              $this->payment->note = 'Payment to start Design Contest "'.$this->project->name.'"';
-              $this->notification->published($this->project);
+              $paymentConfident = $result['confidence'];
 
-        //More specific contest start message. Not meaningful yet, but if we want
-        //A designtourney specific creation message, the type is here already.
-              //$this->project->logClassMessage(project::$_LOG_TYPES['new_project']); //2000
+              $this->load->model('notification', 'notification', true);
+              $this->notification->published($this->project);
 
               // additional processing if we're not confident in the
               // payment - do this first so that this message is at the
@@ -1127,8 +1085,7 @@ class Projects extends CI_Controller {
               if (!$paymentConfident)
               {
                 $this->project->start_date = null;
-                $this->project->status = project::$_STATUS['Moderation'];
-                $this->project->save();
+                $this->project->changeStatus(project::$_STATUS['Moderation']);
 
                 $contactUrl = site_url('users/settings');
                 $this->session->set_usermsg(3, "Thanks for hosting your contest with us at HiretheWorld! Your contest, \"{$this->project->_html->name}\", is currently being held for payment verification. We may contact you at the <a href=\"$contactUrl\">phone number you supplied with your contact information</a> to confirm your payment.  Please make sure that the phone number is correct.");
@@ -1171,69 +1128,121 @@ class Projects extends CI_Controller {
                 // do not tweet this contest: check for !isset
                 $noTweet = true;
               }
-
-              $this->session->add_event('Start Design Contest', array('Contest Type' => $this->project->getContestTypeName(), 'Total Value' => $this->project->amount()));
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/20646268-running-a-design-contest-step-by-step-guide" target="_blank">best practices</a>!');
             }
+          }
           break;
-          case 'features':
-            $this->payment->note = 'Payment to add features, prizes or extend Design Contest "'.$this->project->name.'"';
+        }
+        case 'features':
+        {
+          if( $type == 'credit card' )
+            $addOns = $this->input->post('addOns');
+          elseif( $type == 'paypal' )
+            $addOns = $this->paypal_lib->ipn_data['custom'];
+          $addOns = json_decode($addOns, true);
 
-            if( $type == 'credit card' )
-              $addOns = $this->input->post('addOns');
-            elseif( $type == 'paypal' )
-              $addOns = $this->paypal_lib->ipn_data['custom'];
-            $addOns = json_decode($addOns, true);
 
-            foreach( $addOns as $key => $collection )
+          foreach( $addOns as $key => $collection )
+          {
+            if( $key == 'features' )
             {
-              if( $key == 'features' )
-                $this->project->saveFeatures($collection, null, $date);
-              elseif( $key == 'prizes' )
+              $paying_features = array();
+
+              // Make a list of features we need to pay for.
+              foreach($collection as $feature)
               {
-                $oldPrizeAmounts = $this->project->combinedPrizeAmounts();
-                $this->project->savePrizes($collection, $date);
-                if ( $this->project->combinedPrizeAmounts() > $oldPrizeAmounts)
+                if( !$this->project->has($feature) )
                 {
+                  $paying_features[] = $feature;
+                }
+              }
+
+              // Pay for the features
+              if( $this->operation->addDCFeatures($this->project, $paying_features, $payment_info) )
+              {
+                // We have payment
+                $paymentReceived = true;
+
+                // Save these features
+                $this->project->saveFeatures($collection, null, $date);
+              }
+            }
+            elseif( $key == 'prizes' )
+            {
+              // Figure out how much more we have to pay
+              $old_amount = $this->project->combinedPrizeAmounts();
+              $prizes = array();
+              $collection_copy = $collection;
+
+              foreach( $collection_copy as $prize )
+              {
+                if( $old_amount > 0 )
+                {
+                  $old_amount -= $prize;
+
+                  // Add the remainder
+                  if( $old_amount < 0 )
+                  {
+                    $prizes[] = abs($old_amount);
+                  }
+                }
+                else
+                {
+                  $prizes[] = $prize;
+                }
+              }
+
+              if( count($prizes) > 0 )
+              {
+                if( $this->operation->addDCPrizes($this->project, $prizes, $payment_info) )
+                {
+                  $paymentReceived = true;
+
+                  $this->project->savePrizes($collection, $date);
+
                   // Store that prizes were upgraded
                   $prizes = true;
                 }
               }
-              elseif( $key == 'extend' )
+            }
+            elseif( $key == 'extend' )
+            {
+              // Pay for the extension
+              if( $this->operation->extendDC($this->project, $payment_info) )
               {
+                // We have payment
+                $paymentReceived = true;
+
                 // Store that contest was extended
                 $extended = true;
                 $this->project->extended = $date;
                 $this->project->length += project::$_EXTENSION_LENGTH;
               }
             }
-            $this->project->save();
+          }
 
-            //This will be useful for marking when a feature upgrade happens. If we log every
-            //Feature type separately, this will be useful to mark the beginning of a set
-            //of features.
-            $this->project->logClassMessage(project::$_LOG_TYPES['feature_upgrade']); //2100
-            if ($prizes)
-            {
-              $prizes_log = $this->project->logClassMessage(project::$_LOG_TYPES['higher_total_prizes']); //2102
-              $this->project->logSetClassSuccessor($prizes_log->id, project::$_LOG_TYPES['feature_upgrade']);
-            }
-            if ($extended)
-            {
-              $extend_log = $this->project->logClassMessage(project::$_LOG_TYPES['paid_extension']); //2101
-              $this->project->logSetClassSuccessor($extend_log->id, project::$_LOG_TYPES['feature_upgrade']);
-            }
+          $this->project->save();
 
-            $this->session->set_usermsg(2, 'Thank you. Your payment of ' .money($this->payment->amount($this->auth_user) ). ' has been received and the changes have been applied to your contest.');
+          //This will be useful for marking when a feature upgrade happens. If we log every
+          //Feature type separately, this will be useful to mark the beginning of a set
+          //of features.
+          $this->project->logClassMessage(project::$_LOG_TYPES['feature_upgrade']); //2100
+          if( $prizes )
+          {
+            $prizes_log = $this->project->logClassMessage(project::$_LOG_TYPES['higher_total_prizes']); //2102
+            $this->project->logSetClassSuccessor($prizes_log->id, project::$_LOG_TYPES['feature_upgrade']);
+          }
+          if( $extended )
+          {
+            $extend_log = $this->project->logClassMessage(project::$_LOG_TYPES['paid_extension']); //2101
+            $this->project->logSetClassSuccessor($extend_log->id, project::$_LOG_TYPES['feature_upgrade']);
+          }
           break;
         }
+      } # end case $purpose
 
-        if (($amount - $balance_credit) > 0)
-        {
-          $this->payment->save();
-          $this->notification->paymentReceived($this->payment);
-        }
-
+      if($paymentReceived)
+      {
         if ($this->project->has('tp') && (!$this->project->has('nda')) && (!isset($noTweet)))
         {
           $this->load->library('bitly');
@@ -1291,7 +1300,6 @@ class Projects extends CI_Controller {
       }
     }
   }
-
 
   function refundStart($id)
   {
@@ -1425,6 +1433,9 @@ class Projects extends CI_Controller {
     $data['page_title'] = 'My Contests';
     $data['page_description'] = '';
     $data['sidebar'] = '';
+    $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
+    $data['unread_blog'] = $this->auth_user->unread_blog_posts;
+    $data['new_project'] = $this->auth_user->new_projects;
     $data['assets'] = get_assets('projects/mine');
     if( $user_type == 'client' )
       $data['assets']['category'] = 'start-a-contest';
@@ -1475,22 +1486,6 @@ class Projects extends CI_Controller {
 
     $data['page_description'] = 'World&#8217;s best logo, website, T-shirt and other creative contests. Hire the World for all your design needs!';
 
-    $this->load->view('includes/main', $data);
-  }
-
-  function featured()
-  {
-    $this->load->model('entry', 'entry', true);
-    $data['project']  = $this->project;
-    $data['projects'] = $this->project->featured();
-    $data['container_bucket'] = $this->config->item('container_bucket');
-    $data['view'] = 'projects/list-featured';
-    $data['page'] = 'list';
-    $data['projectObject'] = $this->project;
-    $data['entryObject'] = $this->entry;
-    $data['assets'] = get_assets('projects/featured');
-    $data['page_title'] = 'Browse Design Contests';
-    $data['page_description'] = 'World&#8217;s best logo, website, T-shirt and other creative contests. Hire the World for all your design needs!';
     $this->load->view('includes/main', $data);
   }
 
@@ -1724,12 +1719,20 @@ class Projects extends CI_Controller {
       $this->load->model('notification', 'notification', true);
       $this->notification->filesConfirmDesigner($this->projectWinner);
 
+
+      // Move funs from Employer Project account into Client's project account
+      $this->load->library('operation');
+
       if( !$this->projectWinner->requiresRating() )
       {
         $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_no_feedback'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
-        $this->project->payWinner($prize_rank);
+
+        //No feedback is necessary so release the funds from the employer
+        $this->operation->payDCWinner($this->projectWinner, false);
+
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
+
       redirect('designtourney/projects/wrap-up/'.$id.'/#prize-'.$prize_rank, true);
     }
     elseif( $this->project->isConfirmed($prize_rank) )
@@ -1797,7 +1800,11 @@ class Projects extends CI_Controller {
         // Only pay the winner, if the project has not been refuned
         if( !$this->project->refunded )
         {
-          $this->project->payWinner($this->projectWinner->prize_rank);
+          // This winner has provided feedback
+          // realease the funds
+          $this->load->library('operation');
+          $this->operation->payDCWinner($this->projectWinner, false);
+
           $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_provider'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
           $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
         }
@@ -1818,37 +1825,6 @@ class Projects extends CI_Controller {
       $this->project->last_rated = date('Y-m-d H:i:s');
       $this->project->save();
 
-      // Now that the project is saved, let's make sure it's
-      // a complete project before we try to auto-verify
-      // the payment method that was used to start it.
-      if( $this->project->status('Complete') )
-      {
-        // get the paymentMethod that was used to start this project.
-        $this->load->model('systemproject', 'systemProject');
-        $this->systemProject->read_job( config_item('sites')->designtourney, $this->project->id );
-        $paymentMethod = $this->systemProject->paymentMethod( 'initial', false );
-
-        // Now if the payment method is unverified and the user does not have
-        // another verified primary payment methods, then let's mark this one
-        // a primary verified payment method and notify them.
-        if( $paymentMethod->is('unverified') and !$paymentMethod->owner()->hasVerifiedPaymentMethod() )
-        {
-          $paymentMethod->markPrimaryVerified();
-          $this->load->model('notification', 'notification', true);
-          $this->notification->paymentMethodAuto($paymentMethod);
-        }
-
-        // If the user does have another verified primary payment method,
-        // then let's just mark this as verified ( but not primary ), and let
-        // them know that this card's also verified.
-        elseif( $paymentMethod->owner()->hasVerifiedPaymentMethod() )
-        {
-          $paymentMethod->markVerified();
-          $this->load->model('notification', 'notification', true);
-          $this->notification->paymentMethodVerified($paymentMethod, true);
-        }
-      }
-
       redirect('designtourney/projects/wrap-up/'.$this->project->id.'/#prize-'.$this->projectWinner->prize_rank, true);
     }
     else
@@ -1858,6 +1834,7 @@ class Projects extends CI_Controller {
     }
   }
 
+  // @todo join with the firls controller delete()
   function removeFile($project_id, $file_id = null)
   {
     $this->project->read($project_id);
@@ -2020,7 +1997,8 @@ class Projects extends CI_Controller {
       }
       if( $this->auth_user->loggedIn() )
       {
-        $balance_credit = $this->auth_user->balance(null, true, true);
+        $this->load->model('ledger');
+        $balance_credit = Ledger::userBalance($this->auth_user->id);
         if ( $balance_credit <= 0 )
           $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
       }
@@ -2086,6 +2064,49 @@ class Projects extends CI_Controller {
     $data['page_description'] = '';
     $this->load->view('includes/main', $data);
 
+  }
+
+  public function sendNewsletter($target='freelancer', $emailName = '', $campaignCode = '')
+  {
+    if( ENVIRONMENT == 'production' )
+    {
+      redirect('home');
+      exit;
+    }
+    else
+    {
+      $this->load->model('entry', 'entry', true);
+      $this->load->model('job', 'job', true);
+      $this->load->model('htw_user', 'user', true);
+      $this->load->helper('email');
+
+      if($target == 'freelancer') {
+        $data['jobs'] = $this->project->newsletterJobs(4);
+      } else {
+        // returns the latest 4 open jobs
+        $data['jobs'] = $this->job->get(array('status' => 'open', 'private' => 0), null, 4);
+      }
+
+      $data['contests'] = $this->project->exampleProjects(null,2);
+      $data['entryObject'] = $this->entry;
+      $data['jobObject'] = $this->job;
+      $data['newsletter'] = true;
+      $data['target'] = $target;
+      $data['view'] = 'emails/newsletter';
+
+      if ($campaignCode == '') {
+        $campaignCode = $target.'_newsletter_'.date('Y_m_d');
+      }
+      $data['campaignCode'] = $campaignCode;
+
+      if ($emailName != '') {
+        $data['user']->email_address = $emailName.'@hiretheworld.com';
+        $data['subject'] = 'Newsletter';
+        sendEmail($data);
+      }
+
+      $this->load->view('emails/email', $data);
+    }
   }
 
 /**********************************************************

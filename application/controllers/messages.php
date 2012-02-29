@@ -86,14 +86,14 @@ class Messages extends CI_Controller {
       $receiver_ids = array( $this->input->post('receiver_id') );
     elseif( $this->input->post('receiver_ids') )
       $receiver_ids = $this->input->post('receiver_ids');
-    
+
     if( empty($receiver_ids) )
     {
       $this->session->set_usermsg(9, 'Your message was not sent.');
       redirect('messages');
       exit;
     }
-    
+
     if( ! $this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9, 'Please log in before sending a message.');
@@ -129,22 +129,22 @@ class Messages extends CI_Controller {
         $this->message->sender_id = $this->auth_user->id;
         $this->message->date_sent = date('Y-m-j H:i:s');
         $this->message->read = 0;
+
         if( $this->input->post('interview') or $this->input->post('invite') )
         {
-          $this->load->model('job', 'job', true);
-          $this->job->read($this->input->post('job_id'));
-          $this->message->body .= '<br /><a href="'.site_url('freelance/jobs/view/'.$this->job->id).'">View job posting here</a>';
+          $this->message->body .= '<br /><a href="'.site_url('freelance/jobs/view/'.$this->input->post('job_id')).'">View job posting here</a>';
         }
+
         if(! isset($this->message->thread_id) )
           $this->message->thread_id = $this->message->thread_id();
-        
+
         if( !$this->message->save() )
         {
           $this->session->set_usermsg(9, 'Your message was not sent.');
           redirect('messages');
           exit;
         }
-        
+
         if ( isset($data) )
         {
           $this->file->type = $this->file->type('mf')->id;
@@ -216,7 +216,7 @@ class Messages extends CI_Controller {
     $data['messageObject'] = $this->message;
 
     // If we're not accessing the user's account through
-    // the admin panel, mark the notification as read 
+    // the admin panel, mark the notification as read
     if( ($this->auth_user->id == $this->message->receiver_id) and !$this->auth_user->isHacked() )
     {
       $this->message->markRead();
@@ -237,6 +237,9 @@ class Messages extends CI_Controller {
     $data['page_title'] ='Messages &raquo; '.$this->message->subject;
     $data['page_description'] = '';
     $data['sidebar'] = '';
+    $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
+    $data['unread_blog'] = $this->auth_user->unread_blog_posts;
+    $data['new_project'] = $this->auth_user->new_projects;
     $this->load->view('includes/main', $data);
   }
 }

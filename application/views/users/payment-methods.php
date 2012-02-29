@@ -169,10 +169,7 @@
           <?= $paymentMethod->cardType() ?> ending in <?= $paymentMethod->_html->identifier ?>
         </td>
         <td>
-        <? if ($paymentMethod->is('unverified')): ?>
-          <strong class="red"><?= $paymentMethod->status() ?></strong>
-          <a class="start_verification" href="<?= site_url('users/sendVerificationAmounts/'.$paymentMethod->id) ?>" title="Start verification process">[start verification]</a>
-        <? elseif( $paymentMethod->is('inProgress') ): ?>
+        <? if( $paymentMethod->is('inProgress') ): ?>
           <strong class="blue"><?= $paymentMethod->status() ?></strong>
           <br />
           <a href="#" class="verify" title="Complete verification">Why must my card be verified?</a>

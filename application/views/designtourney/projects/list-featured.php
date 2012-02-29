@@ -61,7 +61,7 @@
         </div>
         <div class="span-12 last">
           <div class="top">
-            <img src="<?= get_link( $container_bucket, $project->thumbsBucket().'/'.$top_entry->name() ); ?>" class="top-img" />
+            <img src="<?= $top_entry->file()->thumb() ); ?>" class="top-img" />
             <? if ( $top_entry->isWinner() ): ?>
               <img src="<?= HTW.'application/images/contest-winner-ribbon.png' ?>" class="ribbon" />
             <? endif; ?>
@@ -69,7 +69,7 @@
           <div class="randoms">
             <? foreach ( $rand_entries as $entry ): ?>
               <? $entry = $entryObject->load( $entries[$entry] ); ?>
-              <img src="<?= get_link( $container_bucket, $entry->project()->thumbsBucket('small').'/'.$entry->name()); ?>" />
+              <img src="<?= $entry->file()->thumb('small_thumb_bucket'); ?>" />
             <? endforeach; ?>
           </div>
         </div>

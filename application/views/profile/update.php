@@ -64,9 +64,7 @@
     if($project->project_get_type() == 2 and $activity->user_type == 'pr')
     {
       $entry = $entryObj->read($activity->object_id);
-      $bucket = $entry->project()->thumbsBucket();
-      $container = $this->config->item('container_bucket');
-      $link = get_link($container, $bucket.'/'.$entry->name());
+      $link = $entry->file()->thumb();
     }
   ?>
   <hr class="span-14 activity-separator"/>
@@ -98,7 +96,7 @@
                 <meta itemprop="reviewCount" content="<?= round($cur->rating_count) ?>" />
               <? endforeach ?>
             </div>
-            <div class = "detail-star-rating"><?= starRating($stars/5)?><img src="/application/images/icon/help.png" alt="Details"/></div>
+            <div class = "detail-star-rating"><?= starRating($stars/5)?></div>
           </div>
         <? endif ?>
       </div>

@@ -333,6 +333,7 @@ class SystemLog extends BaseModel
     $obj = new self();
     $table = $obj->_table;
 
+
     $conditions['successor'] = null;
     $conditions['object_type'] = $objectType;
     $conditions['message_type'] = $messageType;

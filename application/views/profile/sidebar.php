@@ -1,4 +1,4 @@
-<? if($owns and $edit): ?>
+<? if( $owns and $edit ): ?>
   <a href="#" class="hidden action-tab span-7 append-bottom portfolio-upload last">Upload Items</a>
 <? elseif( $owns and !$edit): ?>
   <a href="#" class="action-tab span-7 append-bottom last">Invite This Contractor</a>
@@ -51,8 +51,9 @@
 <? endif ?>
 
 <div id="checklist">
-  <? if($owns and $edit)
-       $this->load->view('profile/checklist') ?>
+  <? if( $owns and $edit ): ?>
+    <? $this->load->view('profile/checklist') ?>
+  <? endif ?>
 </div>
 
 <div class ="span-7" id = "portfolio-sidebar-container">

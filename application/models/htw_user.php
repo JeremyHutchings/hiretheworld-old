@@ -73,6 +73,10 @@ class HTW_User extends BaseModel
   var $status;
   /** $var_string */
   var $keyword_description;
+  /** @var integer */
+  var $unread_blog_posts;
+  /** @var integer */
+  var $new_projects;
   /**#@-*/
 
   // Any NON-DB Attribute MUST start with _
@@ -576,7 +580,7 @@ class HTW_User extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('withdrawalmethod', 'withdrawalMethod', true);
-    return $CI->withdrawalMethod->get( array('type' => $type, 'user_id' => $this->id, 'deleted' => 0) );
+    return $CI->withdrawalMethod->get( array('type' => $type, 'user_id' => $this->id, 'deleted' => 0, 'type !='=>withdrawalmethod::$_UNKNOWN_TYPE) );
   }
 
   /**
@@ -611,6 +615,11 @@ class HTW_User extends BaseModel
     }
   }
 
+  /*****************************************
+    WE SHOULD NOT USE THIS FUNCTION ANYMORE
+    USE Ledger::userBalance(user_id)
+    KEEPING IT FOR SCRIPTS
+  ******************************************/
   /**
    * Returns the balance (total credits and total debits added).
    *
@@ -999,6 +1008,25 @@ class HTW_User extends BaseModel
   {
       $end_date = date('Y-m-d H:i:s');
 
+      //Get user balance where project_id is NULL (default account)
+      // and is type of default
+      $this->load->model('ledger', 'ledger', true);
+      $balance =  Ledger::userBalance($this->id, null, null, Ledger::$_TYPE['default'], false, false, null);
+
+      if( $balance < 0 )
+      {
+        return 0;
+      }
+      else
+      {
+        return $balance;
+      }
+
+
+      /***********
+      * OLD CODE *
+      ************/
+
       // The equation for calculating how much you can withdraw:
       // credits = ( earned_credits + withdrawal_debits )
       // debits = ( promo_credits + spent_debits )
@@ -1008,27 +1036,30 @@ class HTW_User extends BaseModel
       //          if withdrawable < 0; withdrawable = 0
       //
       // * withdrawable_debits, spent_debits, debits are negative numbers
+      //$earned_credits = $this->totalCredits($this->registration_date, $end_date, true, true, false);
+      //$promo_credits = $this->promoCredits();
 
-      $earned_credits = $this->totalCredits($this->registration_date, $end_date, true, true, false);
-      $promo_credits = $this->promoCredits();
+      //$spent_debits = $this->totalDebits($this->registration_date, $end_date, null, false);
+      //$withdrawal_debits = $this->totalDebits($this->registration_date, $end_date, null, true) - $spent_debits;
 
-      $spent_debits = $this->totalDebits($this->registration_date, $end_date, null, false);
-      $withdrawal_debits = $this->totalDebits($this->registration_date, $end_date, null, true) - $spent_debits;
+      //$max_withdrawable = $earned_credits + $withdrawal_debits;
+      //if ($max_withdrawable <= 0) $max_withdrawable = 0; // if max_withdrawable is negative, this means all the earned credits cannot cover the withdrawn debits
 
-      $max_withdrawable = $earned_credits + $withdrawal_debits;
-      if ($max_withdrawable <= 0) $max_withdrawable = 0; // if max_withdrawable is negative, this means all the earned credits cannot cover the withdrawn debits
-
-      $remaining_promo_credits = $promo_credits + $spent_debits;
-      if ($remaining_promo_credits >= 0) $remaining_promo_credits = 0; // if remaining_promo_credits is positive, this means the promo credits cover all the spent debits
+      //$remaining_promo_credits = $promo_credits + $spent_debits;
+      //if ($remaining_promo_credits >= 0) $remaining_promo_credits = 0; // if remaining_promo_credits is positive, this means the promo credits cover all the spent debits
 
       // If $remaining_promo_credits is negative, it represents the remaining debits that promo codes don't cover. Otherwise, it has been set to zero.
       // If $withdrawable_balance is <= 0, then you can't withdraw anything and thus the balance is set to 0.
-      $withdrawable_balance = round( ($max_withdrawable + $remaining_promo_credits), 2 );
-      if ($withdrawable_balance <= 0) $withdrawable_balance = 0;
 
-      return $withdrawable_balance;
+      //$withdrawable_balance = round( ($max_withdrawable + $remaining_promo_credits), 2 );
+      //if ($withdrawable_balance <= 0) $withdrawable_balance = 0;
+
+      //return $withdrawable_balance;
   }
 
+  /*************************************
+    WE DONT USE THIS FUNCTION ANYWHERE
+  ***************************************/
   /**
    * Returns the total number of promotional credits. Used to calculate withdrawable amounts.
    * @return float
@@ -1053,6 +1084,10 @@ class HTW_User extends BaseModel
     return round($total, 2);
   }
 
+  /*************************************
+    WE DONT USE THIS FUNCTION ANYWHERE
+    KEEPING THIS FOR SCRIPTS
+  ***************************************/
   /**
    * Returns the total number of credits over a period of time.
    *
@@ -1078,6 +1113,10 @@ class HTW_User extends BaseModel
     return round($total, 2);
   }
 
+  /*************************************
+    WE DONT USE THIS FUNCTION ANYWHERE
+    KEEPING THIS FOR SCRIPTS
+  ***************************************/
   /**
    * Returns the total number of debits over a period of time.
    *
@@ -1112,7 +1151,20 @@ class HTW_User extends BaseModel
     $index = '_total_spent_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = - $this->totalDebits($this->registration_date, date('Y-m-d H:i:s'), null, false);
+      // Query the invoices that we have paid for
+      $this->load->model_only('ledger');
+      $result = $this->db->where(array('secondary_user_id'=> $this->id, 'status'=>Ledger::$_STATUS['external']))
+               ->select('SUM(amt_freelancer) as spent')
+               ->get('invoices');
+
+      if( $result->num_rows() <= 0 )
+      {
+        $this->$index = 0;
+      }
+      else
+      {
+        $this->$index = ( $result->row()->spent ) ? $result->row()->spent : 0;
+      }
     }
     return $this->$index;
   }
@@ -1128,7 +1180,20 @@ class HTW_User extends BaseModel
     $index = '_total_earned_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->totalCredits($this->registration_date, date('Y-m-d H:i:s'), null, false, false);
+      // Query the invoices that are pays to us
+      $this->load->model_only('ledger');
+      $result = $this->db->where(array('secondary_user_id'=> $this->id, 'status'=>Ledger::$_STATUS['completed']))
+               ->select('SUM(amt_freelancer) as earned')
+               ->get('invoices');
+
+      if( $result->num_rows() <= 0 )
+      {
+        $this->$index = 0;
+      }
+      else
+      {
+        $this->$index = ( $result->row()->earned ) ? $result->row()->earned : 0;
+      }
     }
     return $this->$index;
   }
@@ -1435,7 +1500,7 @@ class HTW_User extends BaseModel
       }
       else
         $this->db->select('users.*, users_badges.badge_id');
-      
+
       $this->$index = $this->db
         ->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
         ->join('subcategories', 'subcategories.id=users_subcategories.subcategory_id', 'left')
@@ -1472,7 +1537,7 @@ class HTW_User extends BaseModel
     {
       if( !isNull($condition) )
         $this->db->where($condition, '', false);
-      
+
       $this->$index =
         $this->db
         ->select('count(distinct users.id) as num')
@@ -1802,14 +1867,31 @@ class HTW_User extends BaseModel
   public function avatar($size = 120, $avatar_type = null)
   {
     $CI = &get_instance();
-    $pic = 'https://s3.amazonaws.com/'.$CI->config->item('container_bucket').'/avatars/'.$this->id.'.png?'.time();
-
     if( is_null($avatar_type) ) $avatar_type = $this->avatar_type;
 
     if( $avatar_type == self::$_AVATAR_TYPES['Hiretheworld'] )
-      return $pic;
+      return $this->avatarFile()->thumb();
     else
       return 'https://secure.gravatar.com/avatar/'.md5( strtolower($this->email_address) ).'?s='.$size.'&d=mm';
+  }
+
+  /**
+   * Returns the file object if the user has uploaded an avatar
+   *
+   * @access public
+   * @return file if the user has uploaded an avatar to our site
+   */
+  public function avatarFile()
+  {
+    $index = '_file_avatar_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) or !$this->_custom_vars[$index]->exists() or ($this->_custom_vars[$index]->deleted == 1) )
+    {
+      $ci = & get_instance();
+      $file = $ci->load->model_temp('file', true);
+      $file->read( array('source_id' => $this->id, 'type' => $file->type('avatar')->id, 'deleted'=>0) );
+      $this->_custom_vars[$index] = $file;
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -2362,6 +2444,7 @@ class HTW_User extends BaseModel
    */
   public function getsDebitedFor($payment)
   {
+
     $source = $payment->source();
     if( $payment->is('assignment') or $payment->is('freelance final payment') )
       return $this->id == $source->job()->owner_id;
@@ -2377,6 +2460,8 @@ class HTW_User extends BaseModel
       return $this->id == $source->owner_id;
     elseif( $payment->is('viral contest fee') )
       return $this->id == $source->user_id;
+
+
   }
 
   /**
@@ -2538,6 +2623,9 @@ class HTW_User extends BaseModel
       else
         return false;
       break;
+    case 'Invoice':
+      return ($object->user_id == $this->id) or ( !$strict && $this->isModerator() );
+      break;
     case 'Candidate':
       return ( $object->provider_id == $this->id );
       break;
@@ -2603,65 +2691,6 @@ class HTW_User extends BaseModel
       }
       break;
     }
-  }
-
-  /**
-   * Creates an avatar for the user using the file with the filename $original.
-   *
-   * @param string $original : The filename of the image
-   */
-  public function createAvatar($original)
-  {
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    $CI->load->library('image_lib');
-    $CI->load->helper('file');
-
-    // Upload original
-    $contents = file_get_contents($original);
-    $fileType = get_mime_by_info($original);
-    if( !$CI->s3->putObject($this->id.'.png', $contents, 'avatars/originals', 'public-read', $fileType, null, true) )
-    {
-      unlink($original);
-      return false;
-    }
-
-    // Resize
-    $folder_path = pathinfo($original);
-    $avatar = $folder_path['dirname'].'/'.$folder_path['filename'].'_avatar.'.$folder_path['extension'];
-
-    $config['image_library'] = 'gd2';
-    $config['quality'] = 85;
-    $config['source_image'] = $original;
-    $config['maintain_ratio'] = true;
-    $config['width'] = 120;
-    $config['height'] = 120;
-
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    $CI->image_lib->resize();
-    $CI->image_lib->convert('png');
-
-    unset($config);
-    $config['quality'] = 100;
-    $config['source_image'] = './application/files/avatar.png';
-    $config['wm_overlay_path'] = $original;
-    $config['wm_opacity'] = 100;
-    $config['wm_vrt_alignment'] = 'middle';
-    $config['wm_hor_alignment'] = 'center';
-    $config['new_image'] = $avatar;
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    if ( $CI->image_lib->image_overlay() )
-      unlink($original);
-
-    $contents = file_get_contents($avatar);
-    $fileType = get_mime_by_info($avatar);
-    if( $CI->s3->putObject($this->id.'.png', $contents, 'avatars', 'public-read', $fileType, null, true) )
-    {
-      unlink($avatar);
-    }
-    $this->updateProfileCompleteness();
   }
 
   public function isActive()
@@ -3002,9 +3031,9 @@ class HTW_User extends BaseModel
 
         // Default profile sections
         $this->notifications = $this->defaultProfileOrder();
-       
+
         if( !is_numeric( $this->fb_id ) )
-        { 
+        {
           // Send a confirmation email
           $ci->load->helper('email');
           $data['user'] = $this;
@@ -3276,6 +3305,35 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Checks to see if the user is subscribed to a specific
+   * subscription type of a specific object
+   *
+   * @param  string  $objectType
+   * @param  int  $objectKey
+   * @param  int  $messageType
+   *
+   * @return boolean
+   */
+  public function hasSubscription($objectType, $objectKey, $messageType)
+  {
+    $index = '_user_has_subscribed_' . $objectKey . '_' . $messageType;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = & get_instance();
+      $subscription = $ci->load->model_temp('subscription', true);
+      $systemLog = $ci->load->model_temp('systemlog', true);
+      $conditions['user_id'] = $this->id;
+      $conditions['object_key'] = $objectKey;
+      $conditions['object_type'] = SystemLog::getObjectType( $objectType );
+      $conditions['message_type'] = $messageType;
+
+      $subscription->read( $conditions );
+      $this->_custom_vars[$index] = $subscription->exists();
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
   * GenerateUsername
   * This function generates a username
   * based on other information of this
@@ -3288,7 +3346,7 @@ class HTW_User extends BaseModel
     if( $this->company_name ) $baseUsername[] = substr( $this->company_name, 0, 20 );
     // Combinations of firstname + last_name
     if( $this->first_name and $this->last_name )
-    { 
+    {
       $baseUsername[] = substr( substr( $this->first_name, 0, 1 ).$this->last_name, 0, 20 );
       $baseUsername[] = substr( $this->first_name.substr($this->last_name, 0, 1), 0, 20 );
       $baseUsername[] = substr( $this->first_name.$this->last_name, 0, 20 );
@@ -3322,11 +3380,17 @@ class HTW_User extends BaseModel
   */
   public function securityQuestion()
   {
-    $ci = &get_instance();
-    $sq = $ci->load->model_temp('securityquestion');
-    $sq->read( array('user_id'=>$this->id, 'deleted'=>0) );
-    return $sq;
+    $index = '_security_question_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = &get_instance();
+      $sq = $ci->load->model_temp('securityquestion');
+      $sq->read( array('user_id'=>$this->id, 'deleted'=>0) );
+      $this->_custom_vars[$index] = $sq;
+    }
+    return $this->_custom_vars[$index];
   }
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/
@@ -3493,5 +3557,15 @@ class HTW_User extends BaseModel
       $valid = false;
     }
     return $valid;
+  }
+  public function getCounts() {
+    if(isset($this->last_active)){
+      $lastBlogPosts = $this->db->query('SELECT COUNT(*) AS cnt FROM wp_posts WHERE post_date > "'.$this->last_active.'" AND post_type = "post" AND post_status = "publish"')->row()->cnt;
+      $this->unread_blog_posts+=$lastBlogPosts;
+      $dateTime = new DateTime ($this->last_active);
+      $dateTime = $dateTime->setTimezone(new DateTimeZone('UTC'));
+      $projCount = $this->db->query('SELECT COUNT(*) AS cnt FROM projects WHERE project_modified > "'.$dateTime->format('Y-m-d H:i:s').'" AND project_status = 4 AND project_deleted = 0 AND project_visible = 1')->row()->cnt;
+      $this->new_projects+=$projCount;
+    }
   }
 }

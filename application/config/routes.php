@@ -146,8 +146,6 @@ $route['viral-contests/contests/new'] = "viral-contests/contests/newContest";
 $route['viral-contests/contests/submit-pitch/(:num)'] = "viral-contests/contests/submitPitch/$1";
 $route['viral-contests/brief/(:any)/(:num)'] = "viral-contests/contests/brief/$2";
 
-$route['graphic-design/examples/(:any)'] = "designtourney/projects/exampleContests/$1";
-
 $route['users/notify/all'] = "users/notifyAll";
 $route['users/notify/all/(:num)'] = "users/notifyAll/$1";
 

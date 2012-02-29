@@ -11,6 +11,7 @@
  * @subpackage Contract
  * @todo verification of documentation
  */
+
 // project model depends on the BaseProject model
 $CI = & get_instance();
 $CI->load->model_only('BaseProject');
@@ -287,6 +288,18 @@ class Assignment extends BaseProject
   }
 
   /**
+   * returns the tax rate for 'now'
+   *
+   * If $date is null, return the tax rate for 'now'.
+   *
+   * @return float
+   */
+  public function taxRateNow($date = null)
+  {
+    return parent::taxRate(is_null($date) ? date('Y-m-d H:i:s') : $date);
+  }
+
+  /**
    * returns the fee rate
    *
    * @return float
@@ -295,6 +308,19 @@ class Assignment extends BaseProject
   {
     if( is_null( $date ) and isset( $this->start_date ) ) $date = $this->start_date;
     return $this->application()->terms()->feeRate( $date );
+  }
+
+  /**
+   * returns the fee rate for 'now'
+   *
+   * If $date is null, return the fee rate for 'now'.
+   *
+   * @param string
+   * @return float
+   */
+  public function feeRateNow($date = null)
+  {
+    return $this->application()->terms()->feeRate($date);
   }
 
   /**
@@ -324,33 +350,17 @@ class Assignment extends BaseProject
   }
 
   /**
-   * returns the amount the client has paid so far
+   * returns the amount the freelancer has been paid so far
    *
    * @return float
    */
   public function paidToDate()
   {
-    $total = 0;
+    $this->load->model('ledger', 'ledger', true);
 
-    foreach( $this->payments() as $payment ) $total += $payment->amount;
-    foreach( $this->refunds() as $refund ) $total -= $refund->amount;
-
-    return $total;
-  }
-
-  /**
-   * returns the amount the provider has been paid so far, or returns the amount the client has paid so far
-   *
-   * @return float
-   */
-  public function receivedToDate()
-  {
-    $total = 0;
-
-    foreach( $this->payments() as $payment ) $total += ( $payment->amount - $this->feeRate() * $payment->amount );
-    foreach( $this->refunds() as $refund ) $total -= ( $refund->amount - $this->feeRate() * $refund->amount );
-
-    return $total;
+    $summary_to_freelancer = Ledger::x_summary($this->job()->owner_id, $this->project_get_project_id(), $this->provider_id, $this->project_get_project_id(), false, false, Ledger::$_STATUS['completed'], null, false, false, false, false, null);
+    $summary_to_htw = Ledger::x_summary($this->job()->owner_id, $this->project_get_project_id(), null, $this->project_get_project_id(), false, false, Ledger::$_STATUS['completed'], null, false, false, false, false, null);
+    return ($summary_to_freelancer->balance + $summary_to_htw->balance);
   }
 
   /**

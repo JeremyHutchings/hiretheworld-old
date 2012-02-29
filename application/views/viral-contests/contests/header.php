@@ -50,9 +50,9 @@
     <div class="share-btns">
       <? 
         if( $this->auth_user->exists() )
-          $share_url = shorten(site_url('viral-contests/contests/entries/'.$contest->id.'/?code='.$this->auth_user->id,true));
+          $share_url = shorten( $contest->shareUrl( $this->auth_user ) );
         else
-          $share_url = shorten(site_url('viral-contests/contests/entries/'.$contest->id));
+          $share_url = shorten( site_url('viral-contests/contests/entries/'.$contest->id) );
       ?>
       <span class="st_facebook_custom" st_url="<?= $share_url ?>"  title="Share on Facebook">
         <img src="<?= site_url('application/images/social-facebook.png') ?>" />

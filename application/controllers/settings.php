@@ -167,6 +167,7 @@ class Settings extends CI_Controller {
     $this->load->model('htw_user', 'htw_user', true);
     $this->load->model('userfilter', 'userfilter', true);
     $this->load->model('subscription', 'subscription', true);
+    $this->load->model('systemlog', 'systemlog', true);
 
     // @todo: if any of the filters is checked to be emailed,
     // need to make sure one of the days is checked as well
@@ -217,6 +218,39 @@ class Settings extends CI_Controller {
         $this->htw_user->notifications .= $value.'|';
       $notifications[] = '26';
     }
+
+    //Reset all the subscription processed times to now,
+    //so that the user will only get updates from now on
+    // -New Question available
+    // -New Clarification made
+    if(in_array('33', $this->input->post('notifications')))
+    {
+      if( !$this->auth_user->prefers('33') )
+      {
+        $this->load->model_only('job');
+        Subscription::setProcessedAll($this->auth_user->id, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']));
+      }
+    }
+
+    if(in_array('34', $this->input->post('notifications')))
+    {
+      if( !$this->auth_user->prefers('34') )
+      {
+        $this->load->model_only('comment');
+        Subscription::setProcessedAll($this->auth_user->id, SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']));
+      }
+    }
+
+    if(in_array('37', $this->input->post('notifications')))
+    {
+      if( !$this->auth_user->prefers('37') )
+      {
+        $this->load->model_only('Subscription');
+        Subscription::setProcessedAll($this->auth_user->id, SystemLog::getMessageOffset('Project', Comment::$_LOG_TYPES['new_entries']));
+        Subscription::setProcessedAll($this->auth_user->id, SystemLog::getMessageOffset('Project', Comment::$_LOG_TYPES['first_entry']));
+      }
+    }
+
 
     $this->auth_user->updateSetting($notifications, 'wants_email');
 
@@ -327,27 +361,31 @@ class Settings extends CI_Controller {
     else if(trim($_FILES['image']['name']) != '')
     {
       $this->changeAvatar();
-      $data['avatarlink'] = $this->auth_user->avatar();
+      $data['avatarlink'] = htmlspecialchars_decode($this->auth_user->avatar());
     }
     else
       $data['avatarlink'] = '';
-    $this->load->view('ajax-response', array('data'=>json_encode($data)));
+    $this->load->view('ajax-response', array('data'=>json_encode($data, JSON_HEX_AMP)));
   }
 
   private function changeAvatar()
   {
-    $this->load->library('upload');
-    $config['upload_path'] = './application/tmp/';
-    $config['allowed_types'] = 'gif|jpg|png';
-    $config['encrypt_name'] = true;
-
-    $this->upload->initialize($config) ;
-    if( $this->upload->do_upload('image') )
+    $this->auth_user->avatarFile()->delete();
+    $this->load->model('file');
+    $ret = $this->file->upload('image', $this->auth_user, 'avatar', '*', false);
+    if($ret['success'])
     {
-      $data = $this->upload->data();
+      if($this->auth_user->avatarFile()->isImage()) {
+        $this->auth_user->avatarFile()->createThumb(120, './application/files/avatar.png');
+		$this->file->release();
+	  }
+      else
+        $this->auth_user->avatarFile()->delete();
+
+
       $this->auth_user->avatar_type = htw_user::$_AVATAR_TYPES['Hiretheworld'];
-      $this->auth_user->createAvatar($data['full_path']);
       $this->auth_user->save();
+      $this->auth_user->updateProfileCompleteness();
     }
     else
     {
@@ -361,6 +399,11 @@ class Settings extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->auth_user->changePassword( $this->input->post('new_password') );
+      if( $this->auth_user->securityQuestion()->system_generated )
+      {
+        $this->auth_user->securityQuestion()->answer = $this->auth_user->password;
+        $this->auth_user->securityQuestion()->save();
+      }
       $this->session->set_usermsg(2, 'Success! You have changed your password.');
       $this->load->model('notification', 'notification', true);
       $this->notification->passwordChange($this->auth_user, $this->input->post('new_password'));

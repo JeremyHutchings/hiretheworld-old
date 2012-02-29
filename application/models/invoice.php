@@ -4,7 +4,7 @@
  *
  * Stores invoices by user and project id.
  *
- * Requires the ledger model to be loaded.
+ * Requires the ledger model and operation library to be loaded.
  *
  * @package Application
  * @subpackage Models
@@ -48,9 +48,9 @@ class Invoice extends BaseModel
 
   // action that created the invoice
   // - bit positions (0..6 are subsystem-defined):
-  //   0  - escrow
-  //   1  - payment
-  //   2  -
+  //   0  - fr.escrow, dc.payment, system.default
+  //   1  - fr.payment, system.htwcredit
+  //   2  - system.htwdiscount
   //   3  -
   //   4  -
   //   5  -
@@ -85,6 +85,7 @@ class Invoice extends BaseModel
     // subsystem constants
     'subsystem_dc'          => 0x01000000,  // design contests
     'subsystem_fr'          => 0x02000000,  // freelance
+    'subsystem_system'      => 0x7d000000,  // system transfers (includes manual transactions by admin)
     'subsystem_payment'     => 0x7e000000,  // payments
     'subsystem_withdrawal'  => 0x7f000000,  // withdrawals
 
@@ -104,13 +105,30 @@ class Invoice extends BaseModel
     // freelance separated constants
     'fr_escrow'             => 0x00000001,  // escrow
     'fr_payment'            => 0x00000002,  // payment
+    'fr_posting'            => 0x00000004,  // job posting
 
     // freelance combined constants
     'fr_f_escrow'           => 0x02100001,  // freelancer created escrow request
     'fr_f_payment'          => 0x02100002,  // freelancer created payment request
     'fr_e_escrow'           => 0x02200001,  // employer initiated escrow funding
-    'fr_e payment'          => 0x02200002,  // employer initiated payment
+    'fr_e_payment'          => 0x02200002,  // employer initiated payment
     'fr_final_payment'      => 0x02240002,  // final payment
+    'fr_final_released'     => 0x02280002,
+    'fr_posting_payment'    => 0x02200004,
+
+    // Design contest constants
+    'dc_payment'            => 0x00000001,
+    'dc_e_payment'          => 0x01200001,
+    'dc_final_released'     => 0x01480000,
+    'dc_final_pending'      => 0x01440000,
+
+    // system separated constants
+    'sys_default'           => 0x00000001,
+    'sys_htwcredit'         => 0x00000002,
+    'sys_htwdiscount'       => 0x00000004,
+
+    // Charge PM but failed to start project
+    'pay_resume'            => 0X7e440001,
   );
 
   /**
@@ -152,7 +170,7 @@ class Invoice extends BaseModel
         // per-invoice payments
         $assignment = $systemProject->project_factory($this->project_id);
 
-        if (!empty($assignment))
+        if (!empty($assignment) and !$this->input->get('forced'))
         {
           $payment->clear();
           $payment->source_id = $assignment->id;
@@ -194,13 +212,13 @@ class Invoice extends BaseModel
   {
     if (isset(self::$_ACTION[$type]))
     {
-      $action = $this->action & ~self::$_ACTION['enumeration_mask'];
       $enumeration = $this->action & self::$_ACTION['enumeration_mask'];
+      $action = $this->action & ~self::$_ACTION['enumeration_mask'];
 
-      $action_bits = self::$_ACTION[$type] & ~self::$_ACTION['enumeration_mask'];
       $action_enum = self::$_ACTION[$type] & self::$_ACTION['enumeration_mask'];
+      $action_bits = self::$_ACTION[$type] & ~self::$_ACTION['enumeration_mask'];
 
-      return ((($action & $action_bits) == $action_bits) && $action_bits) || ($enumeration == $action_enum);
+      return ($enumeration == $action_enum) || ((($action & $action_bits) == $action_bits) && $action_bits);
     }
 
     return false;
@@ -228,7 +246,11 @@ class Invoice extends BaseModel
    */
   public function setModified()
   {
-    $this->modified = date('Y-m-d H:i:s');
+    $ci = & get_instance();
+    if( $ci->session->userdata('invoice_date') )
+      $this->modified = $ci->session->userdata('invoice_date');
+    else
+      $this->modified = date('Y-m-d H:i:s');
     return $this->modified;
   }
 
@@ -248,19 +270,14 @@ class Invoice extends BaseModel
     // - amount for htw
     // - amount that goes into escrow
     // - tax
-    $raw_amount = Ledger::roundExternal($raw_amount);
-    $htw_percentage = $assignment->feeRate();
-    $tax_rate = $assignment->taxRate();
+    $ci = & get_instance();
+    $ci->load->library('operation');
+    $amounts = $ci->operation->rawFRAmountParts($assignment, $raw_amount);
 
-    $htw_amount = Ledger::roundExternal($htw_percentage * $raw_amount);
-    $escrow_amount = Ledger::roundExternal($raw_amount - $htw_amount);
-    $tax = Ledger::roundExternal($htw_amount * $tax_rate);
-    $total_amount = Ledger::roundExternal($htw_amount + $escrow_amount + $tax);
-
-    $this->amt_freelancer = $escrow_amount;
-    $this->amt_htw = $htw_amount;
-    $this->amt_tax = $tax;
-    $this->amt_total = $total_amount;
+    $this->amt_freelancer = $amounts->freelancer;
+    $this->amt_htw = $amounts->htw;
+    $this->amt_tax = $amounts->tax;
+    $this->amt_total = $amounts->total;
 
     if ($autoset)
     {
@@ -285,20 +302,32 @@ class Invoice extends BaseModel
    */
   public function setTotalAmount($assignment, $total_amount, $autoset = true)
   {
-    $htw_percentage = $assignment->feeRate();
-    $tax_rate = $assignment->taxRate();
-
-    $raw_amount = $total_amount / (1 + ($tax_rate * $htw_percentage));
-    return $this->setRawAmount($assignment, $raw_amount, $autoset);
+    $ci = &get_instance();
+    $ci->load->library('operation');
+    $amounts = $ci->operation->totalFRAmountParts($assignment, $total_amount);
+    return $this->setRawAmount($assignment, $amounts->raw, $autoset);
   }
 
   /**
    * set status and modified at the same time
    */
-  public function setStatus($status)
+  public function setStatus($status, $save = false)
   {
     $this->setModified();
     $this->status = $status;
+    if( $save )
+      $this->save();
+  }
+
+  /**
+   * set action and modified at the same time
+   */
+  public function setActionFlag($action, $save = false)
+  {
+    $this->setModified();
+    $this->action |= $action;
+    if( $save )
+      $this->save();
   }
 
   /**
@@ -330,7 +359,7 @@ class Invoice extends BaseModel
     $this->secondary_user_id = $user_id;
     $this->project_id = null;
     $this->action = self::$_ACTION['subsystem_payment'] | self::$_ACTION['rel_system'];
-    $this->note = 'charge to payment method';
+    $this->note = 'Charge to payment method';
 
     $this->amt_freelancer = $amount;
     $this->amt_htw = 0;
@@ -364,6 +393,73 @@ class Invoice extends BaseModel
 
     $this->status = Ledger::$_STATUS['external'];
     $this->payment_id = $withdrawal_method_id;
+  }
+
+  /**
+   * populate for system generated invoice
+   * (doesn't save)
+   *
+   * If $type is null, use the 'default' type.  The Subsystem for system
+   * invoices is subsystem_system.  If $amount is negative, $user_id
+   * will be stored in $user_id, else stored in $secondary_user_id.
+   * Status is explicitly set to be 'undefined'.
+   *
+   * Return immediately if $amount == 0.
+   */
+  public function systemInvoice($amount, $user_id, $project_id = null, $type = null, $note = null)
+  {
+    $amount = Ledger::roundExternal($amount);
+    if (empty($amount))
+    {
+      return;
+    }
+
+    $this->clear();
+    $this->setCreated();
+    $this->setModified();
+
+    $this->project_id = $project_id;
+    $this->action = self::$_ACTION['subsystem_system'] | self::$_ACTION['rel_system'];
+    $this->status = Ledger::$_STATUS['undefined'];
+
+    $this->amt_freelancer = 0;
+    $this->amt_htw = 0;
+    $this->amt_tax = 0;
+
+    $type_description = '';
+    switch ($type)
+    {
+      case 2 :
+      case 'credits' :
+      case 'htwcredit' :
+        $type_description = 'credit';
+        $this->action |= self::$_ACTION['sys_htwcredit'];
+        break;
+      case 4 :
+      case 'discounts' :
+      case 'htwdiscount' :
+        $type_description = 'discount';
+        $this->action |= self::$_ACTION['sys_htwdiscount'];
+        break;
+      default :
+        $type_description = 'cash';
+        $this->action |= self::$_ACTION['sys_default'];
+    }
+
+    if ($amount < 0)
+    {
+      $this->user_id = $user_id;
+      $this->amt_htw = abs($amount);
+      $this->note = (!empty($note)) ? $note : "system-initiated $type_description transfer from user to system";
+    }
+    else
+    {
+      $this->secondary_user_id = $user_id;
+      $this->amt_freelancer = $amount;
+      $this->note = (!empty($note)) ? $note : "system-initiated $type_description transfer from system to user";
+    }
+
+    $this->amt_total = $this->amt_freelancer + $this->amt_htw + $this->amt_tax;
   }
 
   /**
@@ -546,6 +642,52 @@ class Invoice extends BaseModel
 
     }
 
+  }
+
+  public function getBreakdown()
+  {
+    $ci = &get_instance();
+    $ci->load->library('operation');
+    return $ci->operation->invoiceBreakdown($this);
+  }
+
+  /**
+   * get an invoice based on user id and project id
+   *
+   * @param  integer $user_id    [description]
+   * @param  integer $project_id [description]
+   * @return Invoice Model
+   */
+  public static function getInvoice($user_id, $project_id)
+  {
+    $self = new self;
+
+    $ci = &get_instance();
+    $invoice = $ci->db->where(array('project_id'=>$project_id, 'user_id'=>$user_id))->get('invoices')->result();
+
+    $self->load($invoice);
+
+    return $self;
+  }
+
+  /**
+   * Gets all of invoices that are attached to a user_id
+   * conditions:
+   *   invoices.user_id           = user_id
+   *   invoices.secondary_user_id = user_id
+   *
+   * @param  Y-m-d H:i:s $start_date
+   * @param  Y-m-d H:i:s $end_date
+   * @return array
+   */
+  public static function userInvoices($user_id, $start_date, $end_date)
+  {
+    $ci = &get_instance();
+    $flag_fr_escrow = self::$_ACTION['subsystem_fr'] |  self::$_ACTION['fr_escrow']; 
+    return $ci->db->where(array('( user_id = \'' . $user_id . '\' OR secondary_user_id = \'' . $user_id . '\' )' => NULL,'created <='=>$end_date, 'created >='=> $start_date))
+                  ->where_in('status', array(Ledger::$_STATUS['completed'], Ledger::$_STATUS['undefined'], Ledger::$_STATUS['external']))
+                  ->order_by('created desc, id desc')
+                  ->get('invoices')->result();
   }
 
   /**

@@ -85,8 +85,6 @@ class Job extends BaseProject
   static $_FIXED_BUDGET_TYPE = 'f';
   /** @var static string */
   static $_PER_UNIT_TYPE = 'p';
-  /** @var static string */
-  static $_FILE_BUCKET = 'fr-jobs-files';
 
   /** @var static array */
   static $_WORK_LOADS = array(
@@ -105,13 +103,15 @@ class Job extends BaseProject
 
   // All log types for this model
   /** @var static array **/
-    static $_LOG_TYPES = array(
-    'expiry_date_changed'     => 10,    //Type for when the expiry date has changed
-    'pending_expiry_message'  => 11,    //Type for when the expiry date message is needing to be sent out
-    'job_has_expired'         => 12,    //Type for when job has expired
-    'admin_delete'            => 25,    //Admin deleted this job
-    'job_criteria_changed'    => 101,   //The job has been edited
-    'new_invitee'             => 110,   //Someone has been invited to the job. Invitee id in message text
+  static $_LOG_TYPES = array(
+    'expiry_date_changed'         => 10,    //Type for when the expiry date has changed
+    'pending_expiry_message'      => 11,    //Type for when the expiry date message is needing to be sent out
+    'job_has_expired'             => 12,    //Type for when job has expired
+    'admin_delete'                => 25,    //Admin deleted this job
+    'job_criteria_changed'        => 101,   //The job has been edited
+    'job_clarification_activity'  => 103,   //Type for when there has been an activity on the job clarification board
+    'job_first_comment'           => 104,
+    'new_invitee'                 => 110,   //Someone has been invited to the job. Invitee id in message text
   );
 
   /** fr_job constructor */
@@ -813,21 +813,6 @@ class Job extends BaseProject
     return $this->_custom_vars[$index];
   }
 
-  /**
-   * Saves a file associated with this job to Amazon's S3 Simple Storage Service.
-   *
-   * @param array $file_data: file data to be saved
-   */
-  public function saveFile($file_data)
-  {
-    $CI = &get_instance();
-    $CI->load->model('file');
-    $CI->file->clear();
-    $CI->file->type = $CI->file->type('fjpf')->id;
-    $CI->file->source_id = $this->id;
-    $CI->file->save( $file_data );
-  }
-
   /*
    APPLICATIONS & ASSIGNMENTS
    */
@@ -997,13 +982,13 @@ class Job extends BaseProject
   /**
    * returns the detailed feedback score for the given user on the current project
    *
-   * @param {id} $user_id : 
+   * @param {id} $user_id :
    *
    * @return array
    */
   public function feedback( $user_id, $assignment_id )
   {
-    if( !$this->exists() ) 
+    if( !$this->exists() )
       return false;
     $CI = &get_instance();
     $CI->load->model('htw_user', 'htw_user', true);
@@ -1026,7 +1011,7 @@ class Job extends BaseProject
     $rating->score = rating::average(false, $user_id, null, $assignment_id, $this->id);
 
     $rating->comment = $CI->comment->feedbackComments($assignment_id, $user_type);
-    if (is_object($rating->comment)) 
+    if (is_object($rating->comment))
       $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
     else $rating->comment = null;
 
@@ -1131,6 +1116,15 @@ class Job extends BaseProject
       if( $this->save() )
       {
         $ci = & get_instance();
+
+        // Set owner subscription for job activity
+        $ci->load->model(array('Subscription', 'SystemLog'));
+
+        // Subscire to activity and first comment emails
+        $ci->Subscription->add($this->owner_id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id, 1);
+        $ci->Subscription->add($this->owner_id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_first_comment']), $this->id, 1);
+
+        // Approve Payment Method
         $ci->load->model_only('ProjectsPaymentMethod');
 
         return ProjectsPaymentMethod::setConfidences($this->project_get_project_id());
@@ -1172,6 +1166,12 @@ class Job extends BaseProject
 
     $this->status = self::$_STATUS['closed'];
     $this->close_date = date('Y-m-d H:i:s');
+
+    //Remove all the subscriptions to this job
+    $this->load->model(array('Subscription', 'SystemLog'));
+    $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id);
+    $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_first_comment']), $this->id);
+
     return $this->save();
   }
 
@@ -1191,6 +1191,49 @@ class Job extends BaseProject
   {
     $this->deleted = 0;
     return $this->save();
+  }
+
+  /**
+   * Return all top-level (no parents) comments for this job.
+   *
+   * @return array : stdClass (comments)
+   */
+  public function comments($isAdmin = false)
+  {
+    if( !isset($this->_custom_vars['_comments']) )
+    {
+      $conditions = array('fr_job_comments.job_id'=>$this->id, 'comments.thread_id' => null);
+      if (!$isAdmin)
+      {
+        $conditions['comments.deleted'] = 0;
+      }
+
+      $this->_comments = $this->db->select('comments.*, fr_job_comments.anonymous')->from('comments')->join('fr_job_comments', 'fr_job_comments.comment_id=comments.id')->where($conditions)->order_by('comments.date', 'desc')->get()->result();
+      $this->_custom_vars['_comments'] = true;
+    }
+    return $this->_comments;
+  }
+
+
+  public function isCommentAnonymous($comment_id)
+  {
+  
+    return $this->db->select('anonymous')->where( array('job_id' => $this->id, 'comment_id'=> $comment_id) )->get('fr_job_comments')->row()->anonymous;
+  }
+
+  /**
+   * Returns number of comments on a project (Does not include replies)
+   * @return Integer
+   */
+  public function numberOfQuestions()
+  {
+    // make sure we don't count non-approved anonymous comments
+    // make sure we don't count owner's posts as "questions"
+    $this->load->model_temp('comment', true);
+    $this->db->where(array('fr_job_comments.anonymous !='=> Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation'], 'comments.user_id !=' => $this->owner()->id ));
+    $count = count($this->comments());
+    $this->db->_reset_select();
+    return $count;
   }
 
   /**
@@ -1553,6 +1596,32 @@ class Job extends BaseProject
       return $this->db->where('feature_id', $feature['id'])->where('budget_type_id', $budgetType['id'])->where('default', 1)->get('job_budget_types_features')->num_rows == 1;
     }
     return false;
+  }
+
+
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
+  {
+    $ci = & get_instance();
+    $obj = $ci->load->model_temp('systemlog');
+    $table = $obj->_table;
+
+    $objType = SystemLog::getObjectType(get_class($this));
+
+    $conditions['successor'] = null;
+    $conditions['object_type'] = $objType;
+    $conditions['message_type'] = $messageType;
+    if(!is_null($options))
+    {
+      $filters = $this->prepareFilters( $options );
+      $conditions += $filters['filter'];
+    }
+    if (!is_null($lastProcessed))
+    {
+      $conditions['modified >='] = $lastProcessed;
+    }
+
+    $ci = &get_instance();
+    return $ci->db->where($conditions)->get($table)->result();
   }
 
 

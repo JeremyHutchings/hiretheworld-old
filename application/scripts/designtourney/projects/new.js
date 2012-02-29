@@ -474,7 +474,7 @@ $(function()
     saveBrief();
   });
 
- $('input[name="file_1"], input[name="promo_code"], input[name="name"], textarea[name="public_description"]').live('change', function(ev) {
+ $('input[name="attachment"], input[name="promo_code"], input[name="name"], textarea[name="public_description"]').live('change', function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     saveBrief( "$.modal.close();" );
 

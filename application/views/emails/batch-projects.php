@@ -111,7 +111,7 @@
   <p>Hello <?= $user->user_name ?></p>
 <? endif ?>
 <p>
-  Here are some new jobs posted recently that we thought you would be perfect for!
+  Here are some new projects posted recently that we thought you would be perfect for!
 </p>
 <hr />
 <?= $buf ?>

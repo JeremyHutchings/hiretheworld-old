@@ -1,4 +1,12 @@
+var hash;
+if(window.location.hash == '#overview' || window.location.hash == '#feedback' || window.location.hash == '#portfolio')
+{
+  hash = window.location.hash;
+  window.location.hash = '';
+}
+
 $(function(){
+
   $('ul#tabs li#overview').addClass('current');
 
   $('a.portfolio-detail').live('click', function(ev){
@@ -21,14 +29,8 @@ $(function(){
 
   $('ul#tabs li').live('click', function(ev){
     ev.preventDefault();
-    $('a.add-info:not(.hidden)').show();
-    $('div#body:not(.hidden)').show();
-    $(this).parent().find('li').removeClass('current');
-    $(this).addClass('current');
-    $('div.page-container').hide();
     var name = $(this).attr('id');
-    window.location.hash = name;
-    $(this).parents('div#tabs-container').nextAll('div.page-container#'+name).show();
+    window.History.pushState({state:name}, null, '?'+name);
   });
 
   $('a.view-tabs').live('click', function(ev){
@@ -104,12 +106,6 @@ $(function(){
     }
   });
 
-  if(window.location.hash == "#portfolio")
-    $('ul#tabs li#portfolio').click();
-  else if(window.location.hash == "#feedback")
-    $('ul#tabs li#feedback').click();
-
-
   $("img.approval_badge").each(function(){
     $(this).qtip({
       content: $(this).next('.approval_badge_tooltip').html(),
@@ -124,4 +120,23 @@ $(function(){
       hide: 'mouseout'
     });
   });
+
+  $(window).bind('statechange',
+    function()
+    {
+      var name = History.getState().data.state;
+      $('a.add-info:not(.hidden)').show();
+      $('div#body:not(.hidden)').show();
+      $('ul#tabs').find('li').removeClass('current');
+      $('ul#tabs').find('li#'+name).addClass('current');
+      $('div.page-container').hide();
+      $('div#tabs-container').nextAll('div.page-container#'+name).show();
+    }
+  );
+
+  var re = /\?portfolio|\?feedback/i;
+  if(re.test(window.location.search))
+    window.History.Adapter.trigger(window, 'statechange');
+  else if(hash)
+    window.History.pushState({state:hash.substring(1)}, null, '?'+hash.substring(1));
 })

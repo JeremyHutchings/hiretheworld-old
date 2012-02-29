@@ -28,9 +28,16 @@
 </div>
 <div id='projects'>
   <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
-  <? foreach($projects as $project): $numEntries = $project->cnt; $project = $projectObject->load($project) ?>
+  <? foreach($projects as $project): $numEntries = $project->entryCount; $project = $projectObject->load($project) ?>
       <div class="span-24">
       <? $entries = $project->getUniqueEntries(); ?>
+      <? if(count($entries)<4): ?>
+        <? $filter = array() ?>
+        <? foreach ($entries as $value): ?>
+          <? array_push($filter, $value->id) ?>
+        <? endforeach ?>
+        <? $entries = array_merge($entries, $project->getMoreEntries($filter, 4-count($entries))) ?>
+      <? endif ?>
       <? foreach ($entries as $key => $value): ?>
       <? $entry = $entryObject->load($value);
           if($value->is_winner)
@@ -41,8 +48,7 @@
           else
             $place='runner-up';
       ?>
-      <? $container = $this->config->item('container_bucket'); ?>
-      <? $image = get_link($container, $project->thumbsBucket().'/'.$entry->name()); ?>
+      <? $image = $entry->file()->thumb(); ?>
       <div id="thumbnail" class="thumb">
         <a class="image_preview" href="<?= site_url('designtourney/project').url_title($project->name).'/'.$project->id ?>">
           <img src="<?= $image ?>" alt="#<?= $key ?>"/>

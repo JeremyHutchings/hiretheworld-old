@@ -12,7 +12,7 @@
       <? if ( !is_null($project->owner_url )): ?>
         <a href="<?= $project->owner_url ?>">
       <? endif ?>
-      <img src="<?= get_link($this->config->item('container_bucket'), $project->thumbsBucket().'/'.$winning_entry->name()) ?>" id="winning-entry" alt="New <?= $name ?> by <?= $winning_entry->designer()->_html->user_name ?> for <?= $project->owner()->_html->user_name ?>" width="300" height="300" />
+      <img src="<?= $winning_entry->file()->thumb() ?>" id="winning-entry" alt="New <?= $name ?> by <?= $winning_entry->designer()->_html->user_name ?> for <?= $project->owner()->_html->user_name ?>" width="300" height="300" />
       <? if ( !is_null($project->owner_url )): ?>
         </a>
       <? endif ?>
@@ -50,10 +50,8 @@
           <a href="<?= site_url('website-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
         <? elseif( $name == 'button &amp; icon'): ?>
           <a href="<?= site_url('icons-buttons-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
-        <? elseif( $name != 'banner ad' || $name != 'clothing' || $name != 'twitter background'): ?>
-          <a href="<?= site_url(url_title($name . "-design")) ?>">see more <?= $name_plural ?> designed for happy customers</a>
         <? else: ?>
-          <a href="<?= site_url('graphic-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
+          <a href="<?= site_url('graphic-design/examples/all') ?>">see more <?= $name_plural ?> designed for happy customers</a>
         <? endif ?>
       </div>
   </div>
