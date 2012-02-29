@@ -1,2 +1,0 @@
-ALTER TABLE `withdrawals`     ADD COLUMN `fee` FLOAT NOT NULL AFTER `amount`;
-ALTER TABLE `withdrawals`     CHANGE `amount` `amount` DECIMAL(9,2) NOT NULL,     CHANGE `fee` `fee` DECIMAL(9,2) NOT NULL;

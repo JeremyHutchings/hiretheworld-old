@@ -65,30 +65,6 @@ class Withdrawal extends BaseModel
   }
 
   /**
-   * Returns the withdrawal fee based on the payment type (i.e. PayPal, Payoneer).
-   * Returns '0' on if payment type is not set.
-   *
-   * @param integer $type
-   *
-   * @return integer
-   */
-  public function legacyFee($type, $date = null)
-  {
-    if( is_null($date) )
-      $date = time();
-    else
-      $date = strtotime( $date );
-    foreach( self::$_METHODS as $method )
-    {
-      $start_date = strtotime( $method['start_date'] );
-      $end_date = strtotime( $method['end_date'] );
-      if( $method['type'] == $type and $start_date <= $date and ( is_null($method['end_date']) or $end_date >= $date ) )
-        return $method['fee'];
-    }
-    return 0;
-  }
-
-  /**
    * Returns the withdrawal method of this withdrawal.
    *
    * @return WithdrawalMethod Object
