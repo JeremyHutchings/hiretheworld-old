@@ -15,9 +15,9 @@
             <table border="0" cellpadding="10" cellspacing="0">
               <tr>
                   <td style="font-family: Arial, sans-serif">
-                    <img src="http://d1cfso2aqgdxg0.cloudfront.net/team-pics/evan.jpg" width="120" height="120" alt="" />
-                    <p style="font-size: 100%;">Evan Duxbury<br />
-                      <span style="font-size: 70%;">Community Engagement Officer</span></p>
+                    <img src="http://d1cfso2aqgdxg0.cloudfront.net/team-pics/evan_five.jpg" width="120" height="120" alt="" style="border: 3px solid #ccc;" />
+                    <p style="font-size: 100%; margin: 0.1em 0;">Evan Duxbury</p>
+                    <p style="font-size: 70%; line-height: 1.1; margin: 0;">Community Engagement Officer</p>
                   </td>
               </tr>
             </table>
@@ -35,7 +35,7 @@
       <table cellpadding="10">
         <tr>
           <td>
-            <a href="#?c=fnl1" style="border:none"><img src="http://d1cfso2aqgdxg0.cloudfront.net/fnl1/new-profiles-thumbnail-250.png" alt="" width="280" height="250"/></a>
+            <a href="http://www.hiretheworld.com/blog/company/announcements/new-look-profile-pages-are-now-live?c=fnl1" style="border:none"><img src="http://d1cfso2aqgdxg0.cloudfront.net/fnl1/new-profiles-thumbnail-250.png" alt="" width="280" height="250" style="border: 3px solid #ccc;" /></a>
           </td>
           <td style="font-family: Arial, sans-serif">
             <h3>New Profile Pages - Designed to get you Hired!</h3>
@@ -62,7 +62,8 @@
             <p>Tell us what kind of content, design and functionality you'd like to see in the next edition and we'll do our best to deliver it to you. Help us show the world how our community helps to build our site and make it awesome by posting your ideas in the <a href="https://www.hiretheworld.com/forum/?c=<?=$campaignCode?>" style="color:#0978be;" >newsletter discussion on our forum!</a></p>
           </td>
           <td>
-            <a href="https://www.hiretheworld.com/forum/?c=<?=$campaignCode?>" style="border:none"><img src="http://dummyimage.com/280x220/d4d4d4/909199" alt="" width="280" height="220" /></a>
+            <a href="https://www.hiretheworld.com/forum/?c=<?=$campaignCode?>" style="border:none"><img src="http://d1cfso2aqgdxg0.cloudfront.net/fnl1/htw_label_1.png
+" alt="" width="280" height="220" style="border: 3px solid #ccc;" /></a>
           </td>
         </tr>
       </table>
