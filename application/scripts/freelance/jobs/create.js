@@ -57,6 +57,13 @@ function saveJob( params ) {
         budgetField.val( priceField.val() );
     }
 
+    var unitnameField = $('input[name="unit_name"]');
+    var unitnameGeneralField = $('input[name="unit_name_general"]');
+    if (unitnameGeneralField.length > 0)
+    {
+      unitnameField.val(unitnameGeneralField.val());
+    }
+
     $('#job-form').ajaxSubmit({
       url : url,
       dataType: 'json',
@@ -268,7 +275,7 @@ $(function() {
 
   // set the publish_date when the submit button is clicked
   $('a.btn-submit').click(function(ev) {
-	// @todo why don't do this on the back-end?
+    // @todo why don't do this on the back-end?
     ev.preventDefault();
     var now = new Date();
     var year = now.getFullYear();
