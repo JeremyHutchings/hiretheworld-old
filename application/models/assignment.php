@@ -92,7 +92,7 @@ class Assignment extends BaseProject
   public static $_TIME_SCALE_DIVISIONS = array(
     'day'   =>  24,
     'week'  =>  28,
-    'month' =>  60
+    'month' =>  58
   );
 
   /**
@@ -786,10 +786,74 @@ class Assignment extends BaseProject
         $start = $end;
       }
     }
+    else if ($time_scale == 'month')
+    {
+      ///////////
+      // Very similar to the day view. Here each interval is 6 hours instead of 1 hour
+      $start = strtotime($start_time);
+      $working = false;
 
-    //print_r($result);
-    //exit();
-    
+      // If the very first result is a stop then we have been working.
+      if( count($working_hours) > 0 && $working_hours[0]->type == WorkDiary::$_TYPES['stop'] )
+      {
+        $working = true;
+      }
+
+      for($i = 3;$i <= $intervals;$i++)
+      {
+        $end = strtotime('+12 hours', $start);
+
+        foreach($working_hours as $index=>$working_hour)
+        {
+          $time = strtotime($working_hour->timestamp);
+          
+          if( $working_hour->type == WorkDiary::$_TYPES['stop'] )
+          {
+            if( $time >= $end  && $working )
+            {
+              $result[$i] = 1;
+              break;
+            }
+            else if ( $time < $end  && $time >= $start && $working )
+            {
+              if( !isset($result[$i]) )
+                $result[$i] = 0;
+              $result[$i] += ($time - $start) / 43200;
+              $working = false;
+
+              unset($working_hours[$index]);
+            }
+          }
+          else if ( $working_hour->type == WorkDiary::$_TYPES['start'] )
+          {
+            if( $time >= $start && $time <= $end )
+            {
+              if( !isset($result[$i]) )
+                $result[$i] = 0;
+
+              $working = true;
+              $result[$i] += ($end - $time) / 43200;
+              unset($working_hours[$index]);
+              break;
+            }
+          }
+
+          if( !isset($result[$i]) )
+          {
+            $result[$i] = 0;
+          }
+        }
+
+        // If we are working and there are no end times !
+        if( $working && (!isset($result[$i]) || $result[$i] == 0 ) )
+        {
+          $result[$i] = 1;
+        }
+
+        $start = $end;
+      }
+    }
+
     return $result;
   }
 

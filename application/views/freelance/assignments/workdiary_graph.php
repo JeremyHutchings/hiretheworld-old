@@ -50,8 +50,13 @@
   ?>
   <? for($i=1;$i<($days * 2);$i++) : ?>
     <? $indicator_class = ($i%2==0) ? (($i%4==0) ? 'major' :'significant') : 'minor' ; ?>
+    <? $filled_class = (isset($working_times[$i]) and $working_times[$i] > 0) ? 'filled' : ''; ?>
       <div id="day-<?= $i ?>" class="month-<?= $days ?>-scale">
-        <div class="indicator <?= $indicator_class ?> <?= ( $i%7 == 0 ) ? 'filled' : '' ?>">
+        <? if ( isset($working_times[$i]) ) : ?>
+          <? $percent = ($working_times[$i] > 1) ? 1 : $working_times[$i]; ?>
+          <div class="work" style="height: <?= $percent * 100 ?>%;"></div>
+        <? endif ?>
+        <div class="indicator <?= $indicator_class ?> <?= $filled_class ?>">
         </div>
       <? if( $indicator_class == 'major'  && $i != ($days * 2) ) : ?>
         <? $isToday = (date('M d', strtotime($selected_date)) == date('M d',strtotime('+'.$day_count.' days', $date))) ?>
