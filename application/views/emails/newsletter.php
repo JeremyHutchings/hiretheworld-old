@@ -61,10 +61,6 @@
 
             <p>Tell us what kind of content, design and functionality you'd like to see in the next edition and we'll do our best to deliver it to you. Help us show the world how our community helps to build our site and make it awesome by posting your ideas in the <a href="https://www.hiretheworld.com/forum/?c=<?=$campaignCode?>" style="color:#0978be;" >newsletter discussion on our forum!</a></p>
           </td>
-          <td>
-            <a href="https://www.hiretheworld.com/forum/?c=<?=$campaignCode?>" style="border:none"><img src="http://d1cfso2aqgdxg0.cloudfront.net/fnl1/htw_label_1.png
-" alt="" width="280" height="220" style="border: 3px solid #ccc;" /></a>
-          </td>
         </tr>
       </table>
     </td>
