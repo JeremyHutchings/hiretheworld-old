@@ -27,18 +27,6 @@
         break;
       case 3:
         # Freelance
-        switch ($assets['path']) {
-          case 'freelance/jobs/create':
-            // Output Clicktale top part
-            ?>
-              <!-- ClickTale Top part -->
-              <script type="text/javascript">
-              var WRInitTime=(new Date()).getTime();
-              </script>
-              <!-- ClickTale end of Top part -->
-            <?
-            break;
-        }
         break;
       case 4:
         # Idea Contests

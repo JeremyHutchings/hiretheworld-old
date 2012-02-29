@@ -42,30 +42,6 @@
         break;
       case 3:
         # Freelance
-        switch ($assets['path']) {
-          case 'freelance/jobs/create':
-            // Output Clicktale bottom part
-            ?>
-              <!-- ClickTale Bottom part -->
-              <div id="ClickTaleDiv" style="display: none;"></div>
-              <script type='text/javascript'>
-              document.write(unescape("%3Cscript%20src='"+
-               (document.location.protocol=='https:'?
-                'https://clicktale.pantherssl.com/':
-                'http://s.clicktale.net/')+
-               "WRc9.js'%20type='text/javascript'%3E%3C/script%3E"));
-              </script>
-              <script type="text/javascript">
-              ClickTaleFetchFromWithCookies.setFromCookie(/^ci_session.*/);
-              ClickTaleFetchFromWithCookies.setFromCookie(/^htw_.*/);
-              ClickTaleFetchFrom = ClickTaleFetchFromWithCookies.constructFetchFromUrl();
-              var ClickTaleSSL=1;
-              if(typeof ClickTale=='function') ClickTale(4252,1,"www09");
-              </script>
-              <!-- ClickTale end of Bottom part -->
-            <?
-            break;
-        }
         break;
       case 4:
         # Idea Contests
