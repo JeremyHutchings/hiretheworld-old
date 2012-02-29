@@ -580,7 +580,7 @@ class HTW_User extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('withdrawalmethod', 'withdrawalMethod', true);
-    return $CI->withdrawalMethod->get( array('type' => $type, 'user_id' => $this->id, 'deleted' => 0) );
+    return $CI->withdrawalMethod->get( array('type' => $type, 'user_id' => $this->id, 'deleted' => 0, 'type !='=>withdrawalmethod::$_UNKNOWN_TYPE) );
   }
 
   /**
@@ -1050,7 +1050,7 @@ class HTW_User extends BaseModel
 
       // If $remaining_promo_credits is negative, it represents the remaining debits that promo codes don't cover. Otherwise, it has been set to zero.
       // If $withdrawable_balance is <= 0, then you can't withdraw anything and thus the balance is set to 0.
-      
+
       //$withdrawable_balance = round( ($max_withdrawable + $remaining_promo_credits), 2 );
       //if ($withdrawable_balance <= 0) $withdrawable_balance = 0;
 
@@ -2460,8 +2460,8 @@ class HTW_User extends BaseModel
       return $this->id == $source->owner_id;
     elseif( $payment->is('viral contest fee') )
       return $this->id == $source->user_id;
-    
-   
+
+
   }
 
   /**
@@ -3380,10 +3380,15 @@ class HTW_User extends BaseModel
   */
   public function securityQuestion()
   {
-    $ci = &get_instance();
-    $sq = $ci->load->model_temp('securityquestion');
-    $sq->read( array('user_id'=>$this->id, 'deleted'=>0) );
-    return $sq;
+    $index = '_security_question_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = &get_instance();
+      $sq = $ci->load->model_temp('securityquestion');
+      $sq->read( array('user_id'=>$this->id, 'deleted'=>0) );
+      $this->_custom_vars[$index] = $sq;
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**********************************************
