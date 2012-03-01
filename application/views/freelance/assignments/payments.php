@@ -19,6 +19,11 @@
         {
           $invoice->load($invoice_data);
 
+          if ($invoice->isAction('flag_fail'))
+          {
+            continue;
+          }
+
           $modified = $invoice->modified;
           $created = $invoice->created;
           $note = $invoice->_html->note;

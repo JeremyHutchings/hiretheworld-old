@@ -117,16 +117,12 @@
       <div class="left-col span-12 last">
         <div class = "span-11 last coverletter">
           <div class = "span-5 last bold">Estimated End Date:</div>
-          <div class = "span-2 last bold">Bid:</div>
-          <? if( $job->isFixed() ): ?>
-          <div class = "span-4 last bold">Initial Escrow Deposit:</div>
-          <? endif ?>
+          <div class = "span-2-5 last bold">Bid:</div>
+          <div class = "span-3-5 last bold">Initial Escrow Deposit:</div>
           <div class = "header span-5 last"><?= $application->delivery() ?></div>
           <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(empty($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
-          <div class = "header span-3 last"><?= money($application->bid(), true).$increment ?></div>
-          <? if( $job->isFixed() ): ?>
-          <div class = "span-3 last"><?= $application->upfrontPayment() ?></div>
-          <? endif ?>
+          <div class = "header span-2-5 last"><?= money($application->bid(), true).$increment ?></div>
+          <div class = "header span-3-5 last"><?= $application->upfrontPayment() ?></div>
           <? if( false ): ?>
             <div class = "warning span-11">
               <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
@@ -180,28 +176,26 @@
               <span class = "span-2 align-right last money"><?= money($total) ?></span>
             </div>
           </div>
-          <? if($job->isFixed()): ?>
-            <div class = "span-5 last" id = "term">
-              <?
-                $up_amount = $application->terms()->upfront_payment ;
-                $up_amount = $up_amount == '' ? 0 : $up_amount;
-                $up_tax = $tax * $application->upfrontpaymentPercent() /100;
-                $up_total = $up_amount + $up_tax;
-              ?>
-              <div class = "span-5 last">
-                <span class = "span-3 align-right last">Escrow Deposit:</span>
-                <span class = "span-2 align-right money"><?= money($up_amount) ?></span>
-              </div>
-              <div class = "span-5 last">
-                <span class = "span-3 align-right last">+ Tax:</span>
-                <span class = "span-2 align-right money"><?= money($up_tax)?></span>
-              </div>
-              <div class = "span-5 last bold" id = "sub-total">
-                <span class = "span-3 header-sm align-right last">Escrow Total:</span>
-                <span class = "span-2 align-right money"><?= money($up_total) ?></span>
-              </div>
+          <div class = "span-5 last" id = "term">
+            <?
+              $up_amount = $application->terms()->upfront_payment ;
+              $up_amount = $up_amount == '' ? 0 : $up_amount;
+              $up_tax = $tax * $application->upfrontpaymentPercent() /100;
+              $up_total = $up_amount + $up_tax;
+            ?>
+            <div class = "span-5 last">
+              <span class = "span-3 align-right last">Escrow Deposit:</span>
+              <span class = "span-2 align-right money"><?= money($up_amount) ?></span>
             </div>
-          <? endif ?>
+            <div class = "span-5 last">
+              <span class = "span-3 align-right last">+ Tax:</span>
+              <span class = "span-2 align-right money"><?= money($up_tax)?></span>
+            </div>
+            <div class = "span-5 last bold" id = "sub-total">
+              <span class = "span-3 header-sm align-right last">Escrow Total:</span>
+              <span class = "span-2 align-right money"><?= money($up_total) ?></span>
+            </div>
+          </div>
         </div>
         <div class = "span-11 prepend-top">
           <div class = "span-4 last header-sm">

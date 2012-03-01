@@ -335,7 +335,7 @@ class Jobs extends CI_Controller {
     // If we are on step 1, then put the
     // google conversion code in
     if( $step == 1 )
-      $data['assets']['head_code'] .= self::getConversionCode('home-to-post-a-job');
+      $data['assets']['head_top_code'] .= self::getConversionCode('home-to-post-a-job');
     $this->load->view('includes/main', $data);
   }
 
@@ -380,7 +380,7 @@ class Jobs extends CI_Controller {
   public function save()
   {
     // Running validation in order to strip ,'s and $'s from budget input
-    $this->form_validation->set_rules('budget', 'Fixed Budget', 'parseMoney|clamp_range[5, 500000]|abs');
+    $this->form_validation->set_rules('budget', 'Fixed Budget', 'parseMoney|clamp_range[5, 50000]|abs');
     $this->form_validation->run();
 
     // Success is true by default

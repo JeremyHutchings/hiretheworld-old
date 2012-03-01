@@ -48,7 +48,7 @@ class contract_terms extends BaseModel
   /** @var array */
   static $_FEES = array(
     array('start_date'=>'2010-06-01', 'end_date'=>'2011-11-02', 'rate'=>0.15),
-    array('start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.10),
+    array('start_date'=>'2011-11-02', 'end_date'=>null, 'rate'=>0.10),
   );
 
   /** @var array */
@@ -85,7 +85,7 @@ class contract_terms extends BaseModel
     {
       foreach( self::$_TAXES as $tax )
       {
-        if( strtotime($tax['start_date']) <= strtotime($this->date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($this->date) ) and $tax['state'] == $this->client()->address($this->date)->state )
+        if( strtotime($tax['start_date']) < strtotime($this->date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($this->date) ) and $tax['state'] == $this->client()->address($this->date)->state )
         {
           return $tax['rate'];
         }
@@ -111,7 +111,7 @@ class contract_terms extends BaseModel
     {
       $start_date = strtotime( $fee['start_date'] );
       $end_date = strtotime( $fee['end_date'] );
-      if( $start_date <= $date and ( is_null($fee['end_date']) or $end_date >= $date ) )
+      if( $start_date < $date and ( is_null($fee['end_date']) or $end_date >= $date ) )
       {
         return $fee['rate'];
       }
@@ -221,12 +221,19 @@ class contract_terms extends BaseModel
    *
    * @return {float}
    */
-  public function upfrontPayment()
+  public function upfrontPayment($type)
   {
-    if ($this->upfront_payment)
-      return money($this->upfront_payment).' ( '.$this->upfrontPaymentPercent().'% )';
-    else
-      return '( 0% )';
+    switch ($type)
+    {
+      case 'f' :
+        if ($this->upfront_payment)
+          return money($this->upfront_payment).' ( '.$this->upfrontPaymentPercent().'% )';
+        else
+          return '( 0% )';
+      default :
+        return money($this->upfront_payment);
+    }
+
   }
 
   /**
