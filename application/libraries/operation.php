@@ -973,6 +973,14 @@ class Operation
    * Return an object with members: htw amount, escrow amount, tax,
    * total amount, raw amount.
    *
+   * This method also does a sanity check to make sure that the total
+   * amount of the returned object is the same as $total_amount.
+   *
+   * The difference will be less than or equal to 0.01.  If the
+   * difference is positive, apply it to the htw amount.  If the
+   * difference is negative, apply it to the following amounts in order:
+   * htw, tax, freelancer.
+   *
    * @param object (assignment model)
    * @param float
    * @return object
@@ -983,7 +991,37 @@ class Operation
     $tax_rate = $assignment->taxRateNow();
 
     $raw_amount = $total_amount / (1 + ($tax_rate * $htw_percentage));
-    return $this->rawFRAmountParts($assignment, $raw_amount);
+    $parts = $this->rawFRAmountParts($assignment, $raw_amount);
+
+    // make sure that $total_amount matches $parts->total
+    $total_amount = Ledger::roundExternal($total_amount);
+    if (!Ledger::eq($total_amount, $parts->total))
+    {
+      $diff = Ledger::roundExternal($total_amount - $parts->total);
+      if (Ledger::ge($diff, 0))
+      {
+        $parts->htw = Ledger::roundExternal($parts->htw + $diff);
+      }
+      else
+      {
+        if ($parts->htw > 0)
+        {
+          $parts->htw = Ledger::roundExternal($parts->htw - $diff);
+        }
+        elseif ($parts->tax > 0)
+        {
+          $parts->tax = Ledger::roundExternal($parts->tax - $diff);
+        }
+        elseif ($parts->freelancer > 0)
+        {
+          $parts->freelancer = Ledger::roundExternal($parts->freelancer - $diff);
+        }
+
+      }
+
+    }
+
+    return $parts;
   }
 
   /**
