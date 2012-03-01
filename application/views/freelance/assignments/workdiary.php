@@ -14,8 +14,7 @@
             Percentage Complete: 25%
           </span>
           <div class="progress-bar span-4 last">
-            <div class="progress" style="width: 25%">
-            </div>
+            <div class="progress" style="width: 25%"></div>
           </div>
         </div>
       </div>
@@ -40,10 +39,10 @@
             <li class="first  <?= ($scale == 'day') ? 'current' : '' ?>">
               <a class="day-btn" href="#">Day</a>
             </li>
-            <li>
+            <li class="<?= ($scale == 'week') ? 'current' : '' ?>">
               <a class="week-btn" href="#">Week</a>
             </li>
-            <li class="last">
+            <li class="last <?= ($scale == 'month') ? 'current' : '' ?>">
               <a class="month-btn" href="#">Month</a>
             </li>
           </ul>

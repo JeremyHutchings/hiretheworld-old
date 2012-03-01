@@ -236,6 +236,20 @@ $(function()
 		form.submit();
 	});
 
+	$('.edit-btn').live('click',function(ev)
+	{
+		ev.preventDefault();
+		var evidence = $(this).parent().parent();
+		var edit_form = $(this).parent().parent().find('#edit-form');
+		var comment_text = $(this).parent().parent().find('.comment-text');
+
+		evidence.addClass('edit');
+		comment_text.hide();
+		edit_form.children('#edit-comment').show();
+
+
+	});
+
 	$('.reject-btn').live('click',function(ev)
 	{
 		ev.preventDefault();

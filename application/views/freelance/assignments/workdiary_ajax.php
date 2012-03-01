@@ -51,13 +51,17 @@
               <div class="comment-text span-10">
                 <?= $evidence->comment ?>
               </div>
+              <? if( $evidenceObject->is('delayed') && $assignment->provider_id == $this->auth_user->id ) : ?>
+                <form id="edit-form" action="<?= site_url('freelance/assignments/edit/' . $assignment->id) ?>" method="post">
+                  <textarea id="edit-comment" name="comment" class="hidden"><?= $evidence->comment ?></textarea>
+                </form>
+              <? endif ?>
             <? endif ?>
             <? if( isset($evidenceObject->percent_complete) ) : ?>
               <div class="span-9">
                   <span class="bold left">Percentage Complete:</span><span class="left">&nbsp;<?= $evidenceObject->percent_complete ?>%</span>
                 <div class="progress-bar span-3 last">
-                  <div class="progress" style="width: <?= $evidenceObject->percent_complete ?>%">
-                  </div>
+                  <div class="progress" style="width: <?= $evidenceObject->percent_complete ?>%"></div>
                 </div>
               </div>
             <? endif ?> 
@@ -109,18 +113,3 @@
     <? endif ?>
   <? endforeach ?>
 <? endif ?>
-<? 
-/*
-<div class="evidence system">
-  <div class="evidence-info">
-    <div class="evidence-date">10:00</div>
-  </div>
-  <div class="evidence-message span-10">
-    Payment period ends. Past evidences are locked and billed.
-  </div>
-  <div class="evidence-type">
-    System
-  </div>
-</div>
-*/ 
-?>

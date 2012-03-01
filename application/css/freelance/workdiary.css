@@ -11,7 +11,10 @@
 	background-image: linear-gradient(top, #2b8abe, #065c90);
 	background-image: -moz-linear-gradient(top, #2b8abe, #065c90);
 	background-image: -webkit-linear-gradient(top, #2b8abe, #065c90);
-
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#2b8abe), color-stop(100%,#065c90)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #2b8abe 0%,#065c90 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #2b8abe 0%,#065c90 100%); /* IE10+ */
+	
 	height: 8px;
 }
 #work-diary .progress-bar
@@ -28,6 +31,9 @@
 	background-image: linear-gradient(top, #aaaaaa, #dedfdf);
 	background-image: -moz-linear-gradient(top, #aaaaaa, #dedfdf);
 	background-image: -webkit-linear-gradient(top, #aaaaaa, #dedfdf);
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#aaaaaa), color-stop(100%,#dedfdf)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #aaaaaa 0%,#dedfdf 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #aaaaaa 0%,#dedfdf 100%); /* IE10+ */
 
 	-webkit-border-radius: 2px;
 	-moz-border-radius: 2px;
@@ -95,6 +101,9 @@
 	background-image: linear-gradient(top, #fefefe, #e5e6e6);
 	background-image: -moz-linear-gradient(top, #fefefe, #e5e6e6);
 	background-image: -webkit-linear-gradient(top, #fefefe, #e5e6e6);
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#fefefe), color-stop(100%,#e5e6e6)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #fefefe 0%,#e5e6e6 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #fefefe 0%,#e5e6e6 100%); /* IE10+ */
 
 	border-color: #e5e6e6 transparent  #4b4b4b transparent;
 	border-width: 1px 0 1px 0;
@@ -111,7 +120,25 @@
 {
 	height: 100%;
 	float: left;
+	position: relative;
 }
+
+#work-diary #graph .work
+{
+	background-color: #b0acac;
+	background-image: linear-gradient(top, #b0acac 0%, #a19e9d 100%);
+	background-image: -moz-linear-gradient(top, #b0acac 0%, #a19e9d 100%);
+	background-image: -webkit-linear-gradient(top, #b0acac 0%, #a19e9d 100%);
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#b0acac), color-stop(100%,#a19e9d)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #b0acac 0%,#a19e9d 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #b0acac 0%,#a19e9d 100%); /* IE10+ */
+
+	width: 100%;
+	position: absolute;
+	z-index: 0;
+	bottom: 0;
+}
+
 #work-diary #graph .day-scale {width: 27px;}
 #work-diary #graph .week-scale {width: 23px;}
 #work-diary #graph .month-28-scale {width: 12px;}
@@ -119,40 +146,36 @@
 #work-diary #graph .month-30-scale {width: 11px;}
 #work-diary #graph .month-31-scale {width: 10px;}
 
-#work-diary #graph .fill
-{
-	background: #aaa7a6;
-	position: relative;
-	width: 27px;
-	z-index: 0;
-	bottom: 0;
-}
-#work-diary #graph .indicator.filled
-{
-	position: relative;
-}
 #work-diary #graph .time-stamp.today
 {
 	color: #FAC200;
 }
+
+#work-diary #graph .indicator
+{
+	width: 100%;
+	border-right: 1px solid #bfbfbf;
+	z-index: 2;
+	position: absolute;
+}
+#work-diary #graph .indicator.filled
+{
+	border-right: 1px solid #949292;
+}
+
 #work-diary #graph .indicator.minor
 {
 	margin-top: 30px;
 	height: 13px;
-	width: 100%;
-	border-right: 1px solid #bfbfbf;
 }
 #work-diary #graph .indicator.significant
 {
 	margin-top: 25px;
 	height: 18px;
-	width: 100%;
-	border-right: 1px solid #bfbfbf;
 }
 #work-diary #graph .indicator.major
 {
 	height: 100%;
-	width: 100%;
 	border-right: 1px solid #4f4746;
 }
 #work-diary #graph .day-scale .time-stamp,
@@ -169,6 +192,7 @@
 	width: 40px;
 	height: 11px;
 	padding: 2px 0 0 3px;
+	margin: 44px 0 0 0;
 }
 #work-diary #graph .day-scale .time-stamp
 {
@@ -193,6 +217,15 @@
 	font-weight: bold;
 }
 #work-diary .evidence
+{
+	float: left;
+	border-top: 1px solid #e5e6e6;
+	padding-top: 10px;
+	margin: 0;
+	width: 100%;
+	height: 90px;
+}
+#work-diary .evidence.edit
 {
 	float: left;
 	border-top: 1px solid #e5e6e6;
@@ -308,6 +341,10 @@
 	background-image: linear-gradient(top, #6cc545 0%, #57bd2b 2%, #38b317 100%);
 	background-image: -moz-linear-gradient(top, #6cc545 0%, #57bd2b 2%, #38b317 100%);
 	background-image: -webkit-linear-gradient(top, #6cc545 0%, #57bd2b 2%, #38b317 100%);
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#6cc545), color-stop(2%,#38b317), color-stop(100%,#38b317)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #6cc545 0%,#57bd2b 2%,#38b317 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #6cc545 0%,#57bd2b 2%,#38b317 100%); /* IE10+ */
+
 	-webkit-border-top-left-radius: 3px;
 	-webkit-border-bottom-left-radius: 3px;
 	-moz-border-radius-topleft: 3px;
@@ -322,6 +359,9 @@
 	background-image: linear-gradient(top, #6cc545 0%, #38b317 2%, #57bd2b 100%);
 	background-image: -moz-linear-gradient(top, #6cc545 0%, #38b317 2%, #57bd2b 100%);
 	background-image: -webkit-linear-gradient(top, #6cc545 0%, #38b317 2%, #57bd2b 100%);
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#6cc545), color-stop(2%,#38b317), color-stop(100%,#57bd2b)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #6cc545 0%,#38b317 2%,#57bd2b 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #6cc545 0%,#38b317 2%,#57bd2b 100%); /* IE10+ */
 }
 #work-diary a.icon-reject
 {
@@ -333,6 +373,10 @@
 	background-image: linear-gradient(top, #fb535b 0%, #f93a43 2%, #eb031e 100%);
 	background-image: -moz-linear-gradient(top, #fb535b 0%, #f93a43 2%, #eb031e 100%);
 	background-image: -webkit-linear-gradient(top, #fb535b 0%, #f93a43 2%, #eb031e 100%);
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#fb535b), color-stop(2%,#f93a43), color-stop(100%,#eb031e)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #fb535b 0%,#f93a43 2%,#eb031e 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #fb535b 0%,#f93a43 2%,#eb031e 100%); /* IE10+ */
+
 	border: 1px solid #eb031e;
 	-webkit-border-top-right-radius: 3px;
 	-webkit-border-bottom-right-radius: 3px;
@@ -347,6 +391,9 @@
 	background-image: linear-gradient(top, #fb535b 0%, #eb031e 2%, #f93a43 100%);
 	background-image: -moz-linear-gradient(top, #fb535b 0%, #eb031e 2%, #f93a43 100%);
 	background-image: -webkit-linear-gradient(top, #fb535b 0%, #eb031e 2%, #f93a43 100%);	
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#fb535b), color-stop(2%,#eb031e), color-stop(100%,#f93a43)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #fb535b 0%,#eb031e 2%,#f93a43 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #fb535b 0%,#eb031e 2%,#f93a43 100%); /* IE10+ */
 }
 #work-diary #evidence-loading 
 {

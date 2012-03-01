@@ -44,7 +44,8 @@ class WorkDiary extends BaseModel
     'delayed'   => 2,
     'approved'  => 3,
     'deleted'   => 4,
-    'rejected'  => 5
+    'rejected'  => 5,
+    'system_generated' => 6
   );
 
   /**
@@ -111,6 +112,12 @@ class WorkDiary extends BaseModel
     }
 
     return parent::get( $conditions, $order_by );
+  }
+
+
+  public function getWorkingTimes($assignment_id, $start_time, $end_time)
+  {
+    return $this->get(array('assignment_id'=>$assignment_id, 'timestamp <='=> $end_time, 'timestamp >='=> $start_time, 'type'=> array(self::$_TYPES['start'], self::$_TYPES['stop'])), array('timestamp'=>'asc'));
   }
 
   /**

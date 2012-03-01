@@ -85,6 +85,16 @@ class Assignment extends BaseProject
     'fr_assignments.provider_id'     => 'provider_id'
   );
 
+  // What are the intervals for each time scale
+  // in the work diary graph.
+  // This is used to calculate how much time the
+  // freelancer has worked in each interval
+  public static $_TIME_SCALE_DIVISIONS = array(
+    'day'   =>  24,
+    'week'  =>  28,
+    'month' =>  58
+  );
+
   /**
    * calls parent constructor to construct a table named fr_assignments
    */
@@ -609,13 +619,242 @@ class Assignment extends BaseProject
       'assignment_id' => $this->id , 
       'timestamp >='  => $start_date, 
       'timestamp <='  => $end_date,
-      'status !=' => WorkDiary::$_STATUS['deleted']
+      'status NOT ' => array(WorkDiary::$_STATUS['deleted'], WorkDiary::$_STATUS['system_generated'])
     );
-
 
     $ret = $this->workdiary->get($conditions, array('timestamp' => 'desc'), 5, ($page - 1) * 5);
 
     return $ret;
+  }
+
+  public function calculateWorkingPercents($start_time, $end_time, $time_scale)
+  {
+    // Get all the logs of start/stop in this time period
+    $this->load->model('workdiary');
+    $working_hours = $this->workdiary->getWorkingTimes($this->id, $start_time, $end_time);
+
+    ///////////////////////////////////////
+    // CALCULATIONS BASED ON TIME SCALES
+    //////////////////////////////////////
+
+    $intervals = self::$_TIME_SCALE_DIVISIONS[$time_scale];
+    $result = array();
+
+
+    if( $time_scale == 'day' )
+    {
+      $start = strtotime($start_time);
+      $working = false;
+
+      // If the very first result is a stop then we have been working.
+      if( count($working_hours) > 0 && $working_hours[0]->type == WorkDiary::$_TYPES['stop'] )
+      {
+        $working = true;
+      }
+
+      // Determine the hight of each interval
+      for($i = 1;$i <= $intervals;$i++)
+      {
+        // End of this interval is 1 hours later in day view
+        $end = strtotime('+1 hours', $start);
+      
+        foreach($working_hours as $index=>$working_hour)
+        {
+          $time = strtotime($working_hour->timestamp);
+      
+          // If we have a stop work record and we are working 
+          // from some time in the past    
+          if( $working_hour->type == WorkDiary::$_TYPES['stop'] )
+          {
+            // If the end time is after this interval then mark this
+            // interval as 100%
+            if( $time >= $end  && $working )
+            {
+              $result[$i] = 1;
+            }
+            // If end time is inside the interval then calculate the height
+            else if ( $time < $end && $working )
+            {
+              $result[$i] = ($end - $time) / 3600;
+              $working = false;
+
+              // We are done with this record, get rid of it
+              unset($working_hours[$index]);
+            }
+
+            break;
+          }
+          else if ( $working_hour->type == WorkDiary::$_TYPES['start'] )
+          {
+            // If this is a start record and falls in this interval
+            // set the working flag and the height of this interval
+            if( $time >= $start && $time <= $end )
+            {
+              $working = true;
+              $result[$i] = ($end - $time) / 3600;
+
+              // Do not need this record anymore
+              unset($working_hours[$index]);
+            }
+            else
+            {
+              $result[$i] = 0;
+            }
+
+            break;
+          }
+          else
+          {
+            // Nothing found. we are not working
+            $result[$i] = 0;
+          }
+        }
+
+        // If we are working and we have not found any end times! then just work untill the end
+        if( $working && (!isset($result[$i]) || $result[$i] == 0 ) )
+        {
+          $result[$i] = 1;
+        }
+
+        $start = $end;
+      }
+    }
+    else if ( $time_scale == 'week' )
+    {
+      ///////////
+      // Very similar to the day view. Here each interval is 6 hours instead of 1 hour
+      $start = strtotime($start_time);
+      $working = false;
+
+      // If the very first result is a stop then we have been working.
+      if( count($working_hours) > 0 && $working_hours[0]->type == WorkDiary::$_TYPES['stop'] )
+      {
+        $working = true;
+      }
+
+      for($i = 1;$i <= $intervals;$i++)
+      {
+        $end = strtotime('+6 hours ', $start);
+      
+        foreach($working_hours as $index=>$working_hour)
+        {
+          $time = strtotime($working_hour->timestamp);
+          
+          if( $working_hour->type == WorkDiary::$_TYPES['stop'] )
+          {
+            if( $time >= $end  && $working )
+            {
+              $result[$i] = 1;
+            }
+            else if ( $time < $end && $working )
+            {
+              $result[$i] = ($end - $time) / 21600;
+              $working = false;
+              unset($working_hours[$index]);
+            }
+
+            break;
+          }
+          else if ( $working_hour->type == WorkDiary::$_TYPES['start'] )
+          {
+            if( $time >= $start && $time <= $end )
+            {
+              $working = true;
+              $result[$i] = ($end - $time) / 21600;
+              unset($working_hours[$index]);
+            }
+            else
+            {
+              $result[$i] = 0;
+            }
+
+            break;
+          }
+          else
+          {
+            $result[$i] = 0;
+            $working = false;
+          }
+        }
+
+        // If we are working and there are no end times !
+        if( $working && (!isset($result[$i]) || $result[$i] == 0 ) )
+        {
+          $result[$i] = 1;
+        }
+
+        $start = $end;
+      }
+    }
+    else if ($time_scale == 'month')
+    {
+      ///////////
+      // Very similar to the day view. Here each interval is 6 hours instead of 1 hour
+      $start = strtotime($start_time);
+      $working = false;
+
+      // If the very first result is a stop then we have been working.
+      if( count($working_hours) > 0 && $working_hours[0]->type == WorkDiary::$_TYPES['stop'] )
+      {
+        $working = true;
+      }
+
+      for($i = 3;$i <= $intervals;$i++)
+      {
+        $end = strtotime('+12 hours', $start);
+
+        foreach($working_hours as $index=>$working_hour)
+        {
+          $time = strtotime($working_hour->timestamp);
+          
+          if( $working_hour->type == WorkDiary::$_TYPES['stop'] )
+          {
+            if( $time >= $end  && $working )
+            {
+              $result[$i] = 1;
+              break;
+            }
+            else if ( $time < $end  && $time >= $start && $working )
+            {
+              if( !isset($result[$i]) )
+                $result[$i] = 0;
+              $result[$i] += ($time - $start) / 43200;
+              $working = false;
+
+              unset($working_hours[$index]);
+            }
+          }
+          else if ( $working_hour->type == WorkDiary::$_TYPES['start'] )
+          {
+            if( $time >= $start && $time <= $end )
+            {
+              if( !isset($result[$i]) )
+                $result[$i] = 0;
+
+              $working = true;
+              $result[$i] += ($end - $time) / 43200;
+              unset($working_hours[$index]);
+              break;
+            }
+          }
+
+          if( !isset($result[$i]) )
+          {
+            $result[$i] = 0;
+          }
+        }
+
+        // If we are working and there are no end times !
+        if( $working && (!isset($result[$i]) || $result[$i] == 0 ) )
+        {
+          $result[$i] = 1;
+        }
+
+        $start = $end;
+      }
+    }
+
+    return $result;
   }
 
   public function getClosestEvidence($date, $direction = 'back')
@@ -640,8 +879,8 @@ class Assignment extends BaseProject
     $conditions = array(
       'assignment_id' =>  $this->id, 
       'timestamp >='  =>  $new_date . ' 00:00:00',
-      'timestamp <='  =>  $new_date . ' 24:59:59',
-      'status !=' => WorkDiary::$_STATUS['deleted']
+      'timestamp <='  =>  $new_date . ' 23:59:59',
+      'status NOT ' => array(WorkDiary::$_STATUS['deleted'], WorkDiary::$_STATUS['system_generated'])
       );
 
     return array(
