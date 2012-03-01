@@ -221,12 +221,19 @@ class contract_terms extends BaseModel
    *
    * @return {float}
    */
-  public function upfrontPayment()
+  public function upfrontPayment($type)
   {
-    if ($this->upfront_payment)
-      return money($this->upfront_payment).' ( '.$this->upfrontPaymentPercent().'% )';
-    else
-      return '( 0% )';
+    switch ($type)
+    {
+      case 'f' :
+        if ($this->upfront_payment)
+          return money($this->upfront_payment).' ( '.$this->upfrontPaymentPercent().'% )';
+        else
+          return '( 0% )';
+      default :
+        return money($this->upfront_payment);
+    }
+
   }
 
   /**
