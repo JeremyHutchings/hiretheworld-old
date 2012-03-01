@@ -7,7 +7,7 @@
   if( empty( $fb_link ) )
     $fb_link = current_url();
 ?>
-<div id="social-sharing-widget" class="span-24 append-bottom">
+<div class="social-sharing-widget span-24 append-bottom">
   <fb:like
     send="false"
     layout="box_count"

@@ -1,8 +1,8 @@
 <? if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
 /**
- * Entries 
- * 
+ * Entries
+ *
  * @uses CI_Controller
  * @package Idea-Contests
  */

@@ -71,4 +71,5 @@
     </div>
   </div>
 </div>
+<?= $this->load->view('includes/social-widgets/social-widget-vert') ?>
 
