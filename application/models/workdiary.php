@@ -22,6 +22,8 @@ class WorkDiary extends BaseModel
   public $percent_complete;
   /** @var integer */
   public $status;
+  /** @var boolean */
+  public $deleted;
   /** @var datetime */
   public $timestamp;
   /** @var datetime */
@@ -43,9 +45,7 @@ class WorkDiary extends BaseModel
     'locked'    => 1,
     'delayed'   => 2,
     'approved'  => 3,
-    'deleted'   => 4,
-    'rejected'  => 5,
-    'system_generated' => 6
+    'rejected'  => 5
   );
 
   /**
@@ -78,12 +78,12 @@ class WorkDiary extends BaseModel
       $this->id = 0;
 
       // Generate proper status for the new records:
-      if( $this->type == self::$_TYPES['auto'] )
+      if( $this->isType('auto') )
+        $this->status = self::$_STATUS['delayed'];
+      elseif( $this->isType('manual'))
+        $this->status = self::$_STATUS['delayed'];
+      elseif( $this->isType('start') or $this->isType('stop') )
         $this->status = self::$_STATUS['approved'];
-      elseif( $this->type == self::$_TYPES['system'] 
-           or $this->type == self::$_TYPES['start'] 
-           or $this->type == self::$_TYPES['start'] )
-        $this->status = self::$_STATUS['system_generated'];
 
       $this->save();
       return true;
@@ -216,7 +216,7 @@ class WorkDiary extends BaseModel
 
   public function reject()
   {
-    if( $this->exists() )
+    if( $this->exists() && $this->is('pending') )
     {
       $this->status = self::$_STATUS['rejected'];
       $this->save();
@@ -228,7 +228,7 @@ class WorkDiary extends BaseModel
     // Can only delete delayed records
     if( $this->exists() && $this->is('delayed') )
     {
-      $this->status = self::$_STATUS['deleted'];
+      $this->deleted = 1;
       $this->save();
     }
   }
@@ -238,7 +238,11 @@ class WorkDiary extends BaseModel
     // Can only submit delayed records
     if( $this->exists() && $this->is('delayed') )
     {
-      $this->status = self::$_STATUS['pending'];
+      if( $this->isType('manual') )
+        $this->status = self::$_STATUS['pending'];
+      elseif( $this->isType('auto') )
+        $this->status = self::$_STATUS['approved'];
+
       $this->save();
     }
   }
