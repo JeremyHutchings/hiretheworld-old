@@ -266,7 +266,7 @@ class WorkDiary extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->model_only(array('SystemLog', 'Contract'));
-    if( $log->message_type == SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']) )
+    if( isset($log->message_type) && $log->message_type == SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']) )
     {
       return 'File uploaded.';
     }
