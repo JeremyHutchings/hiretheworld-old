@@ -8,6 +8,7 @@
           <div class = "header-xsm span-5 last">Estimated End Date:</div>
           <div class = "header-xsm span-3 last">Bid:</div>
           <div class = "header-xsm span-3-5 last">Initial Escrow Deposit:</div>
+          <?= zenhelp('escrow', 'This escrow deposit will be funded immediately upon being hired. <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">More about escrow</a>.') ?>
         </div>
 
         <div class = "header span-5 last" id="view-delivery"><?= $application->delivery() ?></div>
@@ -118,7 +119,7 @@
             </div>
 
             <div class = "span-12 last">
-              <?= form_label('Change escrow deposit? (optional)', 'upfront_payment', array('class' => 'span-6 last prepend-small')) ?>
+              <?= form_label('Change escrow deposit? (optional)' . zenhelp('escrow-change', 'An escrow deposit protects you by ensuring the employer is willing and able to pay for the project before you do any work. <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">More about escrow</a>.'), 'upfront_payment', array('class' => 'span-6 last prepend-small')) ?>
               <? if ($job->isFixed()): ?>
                 <?= form_input('upfront_percent', $application->upfrontPaymentPercent(), 'class="digits flipIt"') ?>
                 <span class="signs">% or $</span>
