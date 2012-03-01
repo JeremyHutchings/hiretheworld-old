@@ -8,14 +8,23 @@
     $share_link = current_url();
 ?>
 <div class="social-sharing-widget span-24 append-bottom">
-  <fb:like
-    send="false"
-    layout="box_count"
-    show_faces="false"
-    ref="<?= $share_ref ?>"
-    href="<?= $share_link ?>"
-    ></fb:like>
-  <g:plusone size="tall" href="<?= $share_link ?>"></g:plusone>
-  <script type="IN/Share" data-counter="top" data-url="<?= $share_link ?>"></script>
-  <a href="https://twitter.com/share" class="twitter-share-button" data-count="vertical">Tweet</a>
+  <div class="fb-like-box" style="margin-right: 5px; float:left">
+    <fb:like
+      send="false"
+      layout="box_count"
+      show_faces="false"
+      ref="<?= $share_ref ?>"
+      href="<?= $share_link ?>"
+      >
+    </fb:like>
+  </div>
+  <div class="g-plus-box" style="margin-right: 10px; float:left; margin-top: 2px">
+    <g:plusone size="tall" href="<?= $share_link ?>"></g:plusone>
+  </div>
+  <div class="linkedin-share-box" style="margin-right: 10px; float:left">
+    <script type="IN/Share" data-counter="top" data-url="<?= $share_link ?>"></script>
+  </div>
+  <div class="tweet-box" style="margin-right: 10px; float:left">
+    <a href="https://twitter.com/share" class="twitter-share-button" data-count="vertical">Tweet</a>
+  </div>
 </div>
