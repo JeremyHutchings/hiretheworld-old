@@ -504,6 +504,125 @@ class Invoice extends BaseModel
   }
 
   /**
+   * create an object compatible with amountParts
+   *
+   * see Operation::rawFRAmountParts
+   *
+   * @return object
+   */
+  public function amountParts()
+  {
+    // build return object
+    return
+      (object)array(
+        'htw' => Ledger::roundExternal($this->amt_htw),
+        'freelancer' => Ledger::roundExternal($this->amt_freelancer),
+        'tax' => Ledger::roundExternal($this->amt_tax),
+        'total' => Ledger::roundExternal($this->amt_htw + $this->amt_tax + $this->amt_freelancer),
+        'raw' => Ledger::roundExternal($this->amt_htw + $this->amt_freelancer),
+      );
+  }
+
+  /**
+   * nudge the invoice values to match the target value up to threshold
+   *
+   * Order is amt_htw, amt_tax, amt_freelancer.  Amounts must not go
+   * negative.  All amt_* fields must be set before calling this method.
+   *
+   * Granularity is in cents.
+   *
+   * Return the amount nudged by, or false on failure.
+   *
+   * @param float
+   * @param float
+   * @return float|false
+   */
+  public function nudge($target, $threshold = 0.01)
+  {
+    // all internal working values in this method are in cents
+    $target = (int)round(Ledger::roundExternal($target) * 100);
+    $threshold = (int)round($threshold * 100);
+
+    $nudge_amount = $target - (int)round($this->amt_total * 100);
+    if (abs($nudge_amount) > $threshold)
+    {
+      return false;
+    }
+
+    // pre-set nudge amounts
+    $nudge_htw = (int)($nudge_amount / 3);
+    $nudge_tax = $nudge_htw;
+    $nudge_freelancer = $nudge_htw;
+
+    $remainder = $nudge_amount - ($nudge_htw * 3);
+
+    if ($remainder < 0)
+    {
+      if (($this->amt_htw > 0) && ($remainder < 0))
+      {
+        $nudge_htw -= 1;
+        $remainder += 1;
+      }
+
+      if (($this->amt_tax > 0) && ($remainder < 0))
+      {
+        $nudge_tax -= 1;
+        $remainder += 1;
+      }
+
+      if (($this->amt_freelancer > 0) && ($remainder < 0))
+      {
+        $nudge_freelancer += $remainder;
+        $remainder = 0;
+      }
+
+    }
+    elseif ($remainder > 0)
+    {
+      if (($this->amt_htw > 0) && ($remainder > 0))
+      {
+        $nudge_htw += 1;
+        $remainder -= 1;
+      }
+
+      if (($this->amt_tax > 0) && ($remainder > 0))
+      {
+        $nudge_tax += 1;
+        $remainder -= 1;
+      }
+
+      if (($this->amt_freelancer > 0) && ($remainder > 0))
+      {
+        $nudge_freelancer += $remainder;
+        $remainder = 0;
+      }
+
+    }
+
+    // convert working value in cents back to dollars
+    $this->amt_htw = Ledger::roundExternal($this->amt_htw - ($nudge_htw / 100));
+    $this->amt_tax = Ledger::roundExternal($this->amt_tax - ($nudge_tax / 100));
+    $this->amt_freelancer = Ledger::roundExternal($this->amt_freelancer - ($nudge_freelancer / 100));
+
+    return $nudge_amount;
+  }
+
+  /**
+   * nudge the invoice values by $diff
+   *
+   * See method nudge.
+   *
+   * @param float
+   * @param float
+   * @return float|false
+   */
+  public function nudgeDiff($diff, $threshold = 0.01)
+  {
+    $target = $this->amt_total + $diff;
+    return $this->nudge($target, $threshold);
+  }
+
+  /**
    * get final invoice for project_id
    *
    * Return final invoice object or null if the final invoice doesn't
@@ -683,7 +802,7 @@ class Invoice extends BaseModel
   public static function userInvoices($user_id, $start_date, $end_date)
   {
     $ci = &get_instance();
-    $flag_fr_escrow = self::$_ACTION['subsystem_fr'] |  self::$_ACTION['fr_escrow']; 
+    $flag_fr_escrow = self::$_ACTION['subsystem_fr'] |  self::$_ACTION['fr_escrow'];
     return $ci->db->where(array('( user_id = \'' . $user_id . '\' OR secondary_user_id = \'' . $user_id . '\' )' => NULL,'created <='=>$end_date, 'created >='=> $start_date))
                   ->where_in('status', array(Ledger::$_STATUS['completed'], Ledger::$_STATUS['undefined'], Ledger::$_STATUS['external']))
                   ->order_by('created desc, id desc')
