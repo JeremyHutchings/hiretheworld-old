@@ -1,10 +1,11 @@
 <br />
-<div id='buttons'>
-  <a href="<?= site_url('admin/mkt/contest/'.$selected.'/1') ?>" class="action<?= isset($projects) ? ' current' : '' ?>">Contests</a>
-  <a href="<?= site_url('admin/mkt/job/'.$selected.'/1') ?>" class="action<?= isset($jobs) ? ' current' : '' ?>">Jobs</a>
-  <a href="<?= site_url('admin/mkt/users/'.$selected.'/1') ?>" class="action<?= isset($users) ? ' current' : '' ?>">Users</a>
-</div>
+<ul id='tabs' class="buttons dark-grey">
+  <li class="first <?= isset($projects) ? ' current' : '' ?>"><a href="<?= site_url('admin/mkt/contest/'.$selected.'/1') ?>">Contests</a></li>
+  <li class="<?= isset($jobs) ? ' current' : '' ?>"><a href="<?= site_url('admin/mkt/job/'.$selected.'/1') ?>">Jobs</a></li>
+  <li class="last <?= isset($users) ? 'current' : '' ?>"><a href="<?= site_url('admin/mkt/users/'.$selected.'/1') ?>">Users</a></li>
+</ul>
 
+<br class="clear" />
 <br />
 <?
   $section = 'contest';

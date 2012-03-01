@@ -1488,7 +1488,7 @@ class Admin extends CI_Controller {
    * assign to niches, etc...
    *
    */
-  function mkt($type = 'contest', $selected = 'selected', $page = 1)
+  function mkt($type = 'contest', $selected = 'waiting', $page = 1)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -1530,9 +1530,9 @@ class Admin extends CI_Controller {
         $projects = $this->project->get($filter, null, $projPerPage, ($page-1)*$projPerPage);
 
         $config['per_page'] = 1;
-        $config['uri_segment'] = 4;
+        $config['uri_segment'] = 5;
         $config['total_rows'] = ceil($this->project->count($filter)/$projPerPage);
-        $config['base_url'] = site_url('admin/mkt/'.$type);
+        $config['base_url'] = site_url('admin/mkt/'.$type.'/'.$selected);
         $this->pagination->initialize($config);
 
         $data['projects'] = $projects;
@@ -1648,7 +1648,7 @@ class Admin extends CI_Controller {
 
         if(!is_numeric($x1) || !is_numeric($y1) || !is_numeric($x2) || !is_numeric($y2))
         {
-          $this->session->set_usermsg(4, 'Error with corp coordinates');
+          $this->session->set_usermsg(4, 'Error with crop coordinates');
           redirect('admin/mkt');
           exit();
         }

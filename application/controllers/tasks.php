@@ -490,73 +490,140 @@ class Tasks extends CI_Controller {
 
   function generateMarketingThumbnails()
   {
-            // Grab File From S3
+    $this->load->library('image_lib');
+    $this->load->library('s3');
 
-        // Create Thumbnail
-        $CI->load->library('image_lib');
+    $this->db->select('entry_id, hashed_name, temp_path, status, x1, x2, y1, y2');
+    $this->db->from('mkt_metadata_contest_thumbs');
+    $this->db->join('files', 'entry_id=source_id');
+    $this->db->where('type','13');
+    $res = $this->db->get();
 
-    if( $this->is('confirmed') )
+    foreach($res->result() as $row)
     {
-      $content = $CI->s3->getObject($this->hashed_name, $this->type()->bucket);
-      $location = self::$_UPLOAD_PATH.$this->hashed_name;
-      file_put_contents($location, $content);
-    }
-    else
-      $location = self::$_UPLOAD_PATH.$this->hashed_name;
+      // Grab File From S3
+      if( $row->status == 3)
+      {
+        $image = $this->s3->getObject($row->hashed_name, 'dt-contest-entries');
+        $location = './application/tmp/'.$row->hashed_name;
+        file_put_contents($location, $image);
+      }
+      else
+        $location = $row->temp_path;
 
-    $thumb = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
-    // Resizes image to 190px max on height or width while maintaining aspect ratio
-    unset($image_config);
-    $image_config['image_library'] = 'gd2';
-    $image_config['quality'] = 100;
-    $image_config['source_image'] = $location;
-    $image_config['new_image'] = $thumb;
-    $image_config['width'] = $size;
-    $image_config['height'] = $size;
-    $image_config['maintain_ratio'] = true;
+      // Create Thumbnail
+      $thumb = './mkt/images/featured-marketing-cropped/contest_entries/'.$row->hashed_name;
 
-    // Overlays the resized image onto a blank background
-    if($watermark_image != null)
-    {
+      unset($crop_config);
+      $crop_config['quality'] = 100;
+      $crop_config['source_image'] = $location;
+      $crop_config['new_image'] = $thumb;
+      $crop_config['x_axis'] = $row->x1;
+      $crop_config['y_axis'] = $row->y1;
+      $crop_config['width'] = $row->x2 - $row->x1;
+      $crop_config['height'] = $row->y2 - $row->y1;
+      $crop_config['maintain_ratio'] = false;
+
+      unset($resize_config);
+      $resize_config['quality'] = 100;
+      $resize_config['source_image'] = $thumb;
+      $resize_config['new_image'] = $thumb;
+      $resize_config['width'] = 130;
+      $resize_config['height'] = 130;
+      $resize_config['maintain_ratio'] = true;
+
       unset($watermark_config);
       $watermark_config['quality'] = 100;
-      $watermark_config['source_image'] = $watermark_image;
+      $watermark_config['source_image'] = './mkt/images/contest_entry_crop_overlay.png';
       $watermark_config['wm_overlay_path'] = $thumb;
       $watermark_config['wm_opacity'] = 100;
       $watermark_config['wm_vrt_alignment'] = 'middle';
       $watermark_config['wm_hor_alignment'] = 'center';
       $watermark_config['new_image'] = $thumb;
-    }
 
-    if(!empty($thumbBucketName))
-      $bucketname = $this->type()->$thumbBucketName;
-    else
-      $bucketname = $this->type()->thumb_bucket;
-
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($image_config);
-    $success = false;
-    if($CI->image_lib->resize())
-    {
-      if($watermark_image != null)
+      $this->image_lib->clear();
+      $this->image_lib->initialize($crop_config);
+      if(!$this->image_lib->crop())
       {
-        $CI->image_lib->clear();
-        $CI->image_lib->initialize($watermark_config);
-        $CI->image_lib->image_overlay();
+        echo $this->image_lib->display_errors();
+        unlink($location);
+        break;
       }
-      $objectdata = file_get_contents($image_config['new_image']);
-      $content_type = $this->get_mime_by_info($image_config['new_image']);
 
-      if($CI->s3->putObject($this->hashed_name, $objectdata, $bucketname, 'authenticated-read', $content_type, null, true))
-        $success = true;
+      $this->image_lib->clear();
+      $this->image_lib->initialize($resize_config);
+      if(!$this->image_lib->resize())
+      {
+        echo $this->image_lib->display_errors();
+        unlink($thumb);
+        unlink($location);
+        break;
+      }
+
+      $this->image_lib->clear();
+      $this->image_lib->initialize($watermark_config);
+      if(!$this->image_lib->image_overlay())
+      {
+        echo $this->image_lib->display_errors();
+        unlink($thumb);
+        unlink($location);
+        break;
+      }
+
+      if( $row->status == 3)
+      {
+        unlink($location);
+      }
+    }
+  }
+
+  function updateCredibilityNumbers()
+  {
+    $res = $this->db->query('SELECT COUNT(*) AS total, countries.code AS country_code FROM users '.
+    'INNER JOIN addresses ON users.id = addresses.user_id INNER JOIN countries ON countries.id = addresses.country_id '.
+    'WHERE country_id IS NOT NULL AND countries.id > 0 GROUP BY country_name ORDER BY COUNT(*) desc;');
+    $country_codes = '';
+    $counts = '';
+
+    foreach($res->result() as $row)
+    {
+      $country_codes .= $row->country_code;
+      $counts .= $row->total.',';
     }
 
-    if($success)
-      unlink($thumb);
+    $counts = substr($counts, 0, strlen($counts) - 1);
 
-    if( $this->is('confirmed') )
-        unlink($location);
+    $url = 'http://chart.apis.google.com/chart'.
+   '?chf=bg,s,FFFFFF'.
+   '&chs=270x135'.
+   '&cht=t'.
+   '&chco=ffffff,e6f1f8,cee4f2,b5d6eb,9dc9e5,84bbde,6baed8,52a0d1,3a93cb,2185c4,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be'.
+   '&chld='.$country_codes.
+   '&chd=t:'.$counts.
+   '&chtm=world';
 
-    return $success;
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, $url);
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
+    curl_setopt($ch, CURLOPT_HEADER, 0);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+    file_put_contents('./mkt/images/home4/htw-users-chart.png', curl_exec($ch));
+
+    $res = $this->db->query('SELECT COUNT(DISTINCT countries.id) AS total FROM users '.
+      'INNER JOIN addresses ON users.id = addresses.user_id '.
+      'INNER JOIN countries ON countries.id = addresses.country_id '.
+      'WHERE country_id IS NOT NULL AND countries.id > 0;');
+
+    if($res->num_rows() > 0)
+      $row = $res->row();
+
+    file_put_contents('./mkt/static/includes/credibility_numbers/countries.txt', $row->total);
+
+    $res = $this->db->query('SELECT COUNT(*) AS total FROM dt_entries;');
+
+    if($res->num_rows() > 0)
+      $row = $res->row();
+
+    file_put_contents('./mkt/static/includes/credibility_numbers/entries.txt', number_format($row->total));
   }
 }

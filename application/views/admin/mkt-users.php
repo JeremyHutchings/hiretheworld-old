@@ -39,10 +39,14 @@
           <td>
             <?= form_hidden('user-id', $user->id) ?>
             <?= form_hidden('pageNum', $pageNum) ?>
-            <? if($selected == 'rejected' || $selected == 'waiting'): ?>
-            <?= form_submit('Yes', 'Yes') ?>
+            <? if($selected == 'waiting'): ?>
+              <?= form_submit('Yes', 'Yes') ?>
+              <?= form_submit('No', 'No') ?>
+            <? elseif($selected == 'rejected'): ?>
+              <?= form_submit('Yes', 'Yes') ?>
             <? else: ?>
-            <?= form_submit('No', 'No') ?>
+              <?= form_submit('Yes', 'Update') ?>
+              <?= form_submit('No', 'Remove') ?>
             <? endif ?>
             <?= form_close() ?>
             </form>

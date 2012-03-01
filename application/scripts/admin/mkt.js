@@ -27,9 +27,11 @@ $(document).ready(function() {
   var y1 =  $('#y1').html();
   var x2 =  $('#x2').html();
   var y2 =  $('#y2').html();
-  $('#picture-container img').Jcrop({onSelect: updateCoords, minSize: [120, 120], setSelect: [x1, y1, x2, y2] });
 
-  if(x1 != '0' || y1 != '0' || x2 != '0' || y2 != '0')
+  $('#picture-container img').Jcrop({onSelect: updateCoords, minSize: [130, 130], setSelect: [x1, y1, x2, y2] });
+
+
+  if(x1 != '0' && y1 != '0' && x2 != '0' && y2 != '0')
   {
     $('input[name=point1]').val('('+x1+','+y1+')');
     $('input[name=point2]').val('('+x2+','+y2+')');
