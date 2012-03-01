@@ -1657,8 +1657,11 @@ class Users extends CI_Controller {
   }
 
 
-public function invoice($id)
+  public function invoice($id)
   {
+    // allow extra memory just for invoices
+    ini_set('memory_limit', '64M');
+
     $this->load->model('invoice', 'invoice', true);
     $this->load->model('ledger', 'ledger', true);
 
@@ -2095,7 +2098,7 @@ public function invoice($id)
           $this->withdrawal->save();
           $this->session->set_usermsg(4, 'Sorry, your withdrawal request was not successful. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
         }
-		    redirect('financials');
+        redirect('financials');
       }
       else
       {
@@ -2153,7 +2156,7 @@ public function invoice($id)
       if( $this->user->securityquestion()->system_generated )
       {
         $this->user->securityquestion()->answer = $this->user->password;
-       	$this->user->securityquestion()->save();
+        $this->user->securityquestion()->save();
       }
       $this->user->confirmed = 1;
       $this->user->save();
