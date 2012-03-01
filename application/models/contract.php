@@ -110,7 +110,8 @@ class Contract extends BaseModel
   public static $_API_FIELDS = array(
     'fr_candidates.id'              => 'id',
     'fr_candidates.provider_title'  => 'name',
-    'fr_candidates.terms_id'        => 'terms_id'
+    'fr_candidates.terms_id'        => 'terms_id',
+    'fr_contract_terms.interval'    => 'update_interval'
   );
 
   /**
@@ -177,6 +178,7 @@ class Contract extends BaseModel
     $userId = self::checkId($user);
     if( !$userId ) return array();
 
+    $this->db->join('fr_contract_terms', 'fr_candidates.id = fr_contract_terms.application_id');
     $conditions = array('provider_id' => $userId);
     if( $id ) $conditions['id'] = $id;
     $ret = $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS);
@@ -194,7 +196,7 @@ class Contract extends BaseModel
    *
    * @return {array} : a list of applications satisfying giving filters
    */
-  public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
+  public function get( $conditions = null, $order_by = null, $limit = null, $start = null, $format = 'object', $fields = null )
   {
     if ( isset($conditions['status']) )
       $conditions['status'] = self::statusFilter($conditions['status']);
@@ -205,7 +207,7 @@ class Contract extends BaseModel
       if ( !is_null($start) ) $this->db->limit( $limit, $start );
       else $this->db->limit( $limit );
     }
-    return parent::get( $conditions, $order_by );
+    return parent::get( $conditions, $order_by, $format, $fields );
   }
 
   public function logMessageList($messageType, $lastProcessed = null, $options = null)

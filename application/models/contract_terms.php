@@ -61,27 +61,6 @@ class contract_terms extends BaseModel
 
   // Any NON-DB Attribute MUST start with _
 
-  // API metadata
-  public static $_API = array(
-    // API calls are accepted
-    'enabled'   => true,  
-    
-    // Allowed API calls
-    'functions' => array(
-      'read'      => 'apiRead',
-      'get'       => 'apiGet',
-      'post'      => false
-    ),
-
-    // Map model's fields to API request's fields
-    'fields'    => array(
-      'fr_contract_terms.id'              => 'id',
-      'fr_contract_terms.application_id'  => 'contract_id',
-      'fr_contract_terms.date'            => 'date',
-      'fr_contract_terms.interval'        => 'interval'
-    )
-  );
-
   /** @var {array} a list of all fields considered as contract terms. Is being used for loop checks instead of copy-pasted if statements */
   static $_TERMS_FIELDS = array(
     'bid', 'upfront_payment', 'delivery'
@@ -119,7 +98,7 @@ class contract_terms extends BaseModel
     array('state'=>'YT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05)
   );
 
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->_table = 'fr_contract_terms';
