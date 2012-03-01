@@ -1682,6 +1682,11 @@ class Assignments extends CI_Controller
             $note = 'final payment ending contract';
             $parent_id = null;
 
+            // Do not consider escrow funds in amount to process at this
+            // time because we will not be paying out escrow funds yet.
+            // This amount is transferred into escrow pending payout.
+            $payment_amounts = $this->operation->rawFRAmountParts($this->assignment, $amount - $data['ledger']->escrow_payment_nooverlap->raw);
+
             $this->invoice->clear();
             $this->invoice->setRawAmount($this->assignment, $amount);
             $this->invoice->secondary_user_id = $this->assignment->provider_id;
@@ -1689,12 +1694,13 @@ class Assignments extends CI_Controller
             $this->invoice->note = $note;
             $this->invoice->status = Ledger::$_STATUS['pending'];
             $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+
+            // nudge the invoice by the difference between what will
+            // actually be charged, and the invoice amount
+            $this->invoice->nudge($data['ledger']->escrow_payment_nooverlap->total + $payment_amounts->total);
+
             $this->invoice->save();
 
-            // Do not consider escrow funds in amount to process at this
-            // time because we will not be paying out escrow funds yet.
-            // This amount is transferred into escrow pending payout.
-            $payment_amounts = $this->operation->rawFRAmountParts($this->assignment, $amount - $data['ledger']->escrow_payment_nooverlap->raw);
             $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $payment_amounts, $note, $this->invoice->id, $parent_id, false);
 
             $amounts = $this->operation->rawFRAmountParts($this->assignment, $amount);

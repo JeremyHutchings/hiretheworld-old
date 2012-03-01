@@ -526,6 +526,8 @@ class Invoice extends BaseModel
   /**
    * nudge the invoice values to match the target value up to threshold
    *
+   * $target is the total invoice amount.
+   *
    * Order is amt_htw, amt_tax, amt_freelancer.  Amounts must not go
    * negative.  All amt_* fields must be set before calling this method.
    *
@@ -600,9 +602,11 @@ class Invoice extends BaseModel
     }
 
     // convert working value in cents back to dollars
-    $this->amt_htw = Ledger::roundExternal($this->amt_htw - ($nudge_htw / 100));
-    $this->amt_tax = Ledger::roundExternal($this->amt_tax - ($nudge_tax / 100));
-    $this->amt_freelancer = Ledger::roundExternal($this->amt_freelancer - ($nudge_freelancer / 100));
+    $this->amt_htw = Ledger::roundExternal($this->amt_htw + ($nudge_htw / 100));
+    $this->amt_tax = Ledger::roundExternal($this->amt_tax + ($nudge_tax / 100));
+    $this->amt_freelancer = Ledger::roundExternal($this->amt_freelancer + ($nudge_freelancer / 100));
+
+    $this->amt_total = Ledger::roundExternal($this->amt_htw + $this->amt_tax + $this->amt_freelancer);
 
     return $nudge_amount;
   }
