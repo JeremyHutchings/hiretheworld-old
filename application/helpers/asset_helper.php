@@ -45,6 +45,8 @@ function get_assets($path)
 
   $assets['category'] = '';
   $assets['path'] = $path;
+  $assets['fb_ref'] = '';
+  $assets['fb_link'] = '';
 
   /* Patterns */
   $listCSS = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css');
@@ -823,9 +825,9 @@ function get_assets($path)
           'jquery/jquery.ui.datepicker.js',
           'jquery/autocomplete.js',
           'jquery/modal.js',
-          'HTW/form-helper.js', 
+          'HTW/form-helper.js',
           'HTW/zenhelp.js',
-          'freelance/jobs/create.js'          
+          'freelance/jobs/create.js'
         );
       $assets['category'] = 'freelance';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');

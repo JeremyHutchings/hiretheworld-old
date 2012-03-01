@@ -55,7 +55,6 @@
     <a href="#" class="icon-facebook span-3">Share on Facebook</a>
     <a href="#" class="icon-twitter">Share On Twitter</a> -->
   </div>
-
   <? // Show project status bar and toolbar only for contest owners, contest winners and for open projects ?>
   <? // For other users on closed projects show marketing banner ?>
   <? if( $project->winnersSelected() and !$this->auth_user->owns($project) and !$this->auth_user->wins($project) ): ?>
@@ -161,6 +160,8 @@
     </table>
   </div>
   <? endif ?>
+
+  <?= $this->load->view('includes/social-widgets/social-widget-standard') ?>
 
   <div id="statsContainer" class = "hidden"></div>
   <? if ($this->session->userdata('canVote'.$project->id) and ($this->project->owner()->id != $this->auth_user->id) and $page == 'entries'): ?>
