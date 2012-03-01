@@ -178,6 +178,6 @@ $(function(){
   $('.expander').removeClass('frame light-grey');
   $('.expander').toggleClass('closed');
 
-  var handler = expanderHandler('Hide Job Posting', 'View Job Posting');
+  var handler = expanderHandler('Hide Project Details', 'View Project Details');
   $('.expander li#brief-button a').click(handler);
 });

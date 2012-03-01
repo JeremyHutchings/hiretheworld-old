@@ -130,7 +130,7 @@
             </div>
 
             <div class = "span-12 last">
-              <?= form_label('Change delivery date? (optional)<a href="#" id="bid-help" class="zenhelp" title="Enter a new delivery date and press the “Send” button to change your delivery date for this job."></a>', 'delivery', array('class' => 'span-6 last prepend-small')) ?>
+              <?= form_label('Change delivery date? (optional)<a href="#" id="bid-help" class="zenhelp" title="Enter a new delivery date and press the “Send” button to change your delivery date for this project."></a>', 'delivery', array('class' => 'span-6 last prepend-small')) ?>
               <?= form_dropdown('delivery', $deliveries, $application->terms()->delivery, 'class="span-4"') ?>
             </div>
           <? endif ?>

@@ -30,7 +30,7 @@
     </div>
     <div class = "span-6 hidden append-bottom" id = "invite-box">
       <div class = "span-6 header-xlg ">Invite contractor to work</div>
-      <?= form_label('Job Opening', 'job_id', array('class'=>'span-6')) ?>
+      <?= form_label('Project Opening', 'job_id', array('class'=>'span-6')) ?>
       <?= form_dropdown('job_id', $filteredJobs, '', 'class="span-6 append-bottom required"') ?>
       <?= form_hidden('candidate_id',$user->id) ?>
       <?= form_label('Message (Optional)', 'invite_msg', array('class'=>'span-6')) ?>
@@ -43,10 +43,10 @@
           <a href = "#" class = "action send-invitation">Invite</a>
         </div>
       </div>
-      <div class = "prepend-3 span-7 hidden red" id = "disabled-tooltip">You can only invite contractors once the job is approved.</div>
+      <div class = "prepend-3 span-7 hidden red" id = "disabled-tooltip">You can only invite contractors once the project is approved.</div>
     </div>
   <? else: ?>
-  <a href="<?=site_url('freelance/jobs/create')?>" class="action-tab span-7 append-bottom">Post a Job and Invite</a>
+  <a href="<?=site_url('freelance/jobs/create')?>" class="action-tab span-7 append-bottom">Post a Project and Invite</a>
   <? endif ?>
 <? endif ?>
 

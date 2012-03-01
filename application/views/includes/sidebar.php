@@ -35,7 +35,7 @@
         <span>I am managing:</span>
       </div>
       <div class="list">
-        <h5 <?= ($view == 'jobs/list')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/jobs/mine/active') ?>">Jobs<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
+        <h5 <?= ($view == 'jobs/list')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/jobs/mine/active') ?>">Projects<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
         <h5 <?= ($view == 'projects/mine' && $user_type == 'client')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/client/all') ?>">Contests<?= ( $myContests > 0 ) ? ' ('.$myContests.')' : '' ?></a></h5>
         <h5><a href="<?= site_url('contractors/browse-by-category/search/') ?>">Contractors</a></h5>
       </div>
@@ -53,7 +53,7 @@
         <span>I am working on:</span>
       </div>
       <div class="list">
-        <h5 <?= ($view == 'applications/list' && $filter_tab == 'open')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/') ?>">Job Applications<?= ( $myApplications > 0 ) ? ' ('.$myApplications.')' : '' ?></a></h5>
+        <h5 <?= ($view == 'applications/list' && $filter_tab == 'open')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/') ?>">Project Applications<?= ( $myApplications > 0 ) ? ' ('.$myApplications.')' : '' ?></a></h5>
         <h5 <?= ($view == 'projects/mine' && $user_type == 'provider')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/provider') ?>">Contest Entries<? $myContests = $auth_dt_user->numberOfContests('provider', 'active'); ?><?=($myContests > 0)? ' ('.$myContests.')':'' ?></a></h5>
         <h5 <?= ($view == 'applications/list' && $filter_tab == 'hired')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/assignments/mine/') ?>">My Work<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
       </div>
@@ -112,7 +112,7 @@
   <div class="section">
     <div class="header"><h4>Quick Links</h4></div>
     <div class="list">
-      <h5><a href="<?= site_url('browse/OPEN') ?>" title="Find Jobs &amp; Contests">Browse <?= (isset($new_project) && $new_project && $this->auth_user->isProvider()) ? '<div class="messageCount yellow" >'.$new_project.'</div>': "" ?></a></h5>
+      <h5><a href="<?= site_url('browse/OPEN') ?>" title="Find Projects &amp; Contests">Browse <?= (isset($new_project) && $new_project && $this->auth_user->isProvider()) ? '<div class="messageCount yellow" >'.$new_project.'</div>': "" ?></a></h5>
       <h5><a href="/forum/">Forum <?=(isset($forum_count->CountUnreadDiscussions) ? '<div class="messageCount yellow" >'.$forum_count->CountUnreadDiscussions.'</div>' : "") ?></a></h5>
       <h5><a href="/blog/">Blog <?= (isset ($unread_blog) && $unread_blog) ? '<div class="messageCount yellow" >'.$unread_blog.'</div>' : "" ?></a></h5>
       <h5><a href="http://hiretheworld.zendesk.com/">Help</a></h5>

@@ -11,6 +11,6 @@
 </p>
 <p>
   <strong>
-    You will also be featured in all our employer searches and receive early notifications on all the jobs in your expert category!
+    You will also be featured in all our employer searches and receive early notifications on all the projects in your expert category!
   </strong>
 </strong>

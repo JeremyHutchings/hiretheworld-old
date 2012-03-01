@@ -4,9 +4,9 @@
       <div class="span-16">
         <strong class="font-dark board-title">Clarification Board</strong>
       <? if(!$this->auth_user->owns($job)) : ?>
-        <a href="#" id="filter-help" class="zenhelp" title="<strong>Do:</strong> Ask questions about the details of the job <br /><strong>Don't:</strong> Post bids or Contact Information.<br/>Click <a target='_blank' href='https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines' rel='info'>here</a> for more about the Clarification Board."></a>
+        <a href="#" id="filter-help" class="zenhelp" title="<strong>Do:</strong> Ask questions about the details of the project <br /><strong>Don't:</strong> Post bids or Contact Information.<br/>Click <a target='_blank' href='https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines' rel='info'>here</a> for more about the Clarification Board."></a>
       <? else : ?>
-        <a href="#" id="filter-help" class="zenhelp" title="The Clarification Board is for prospective applicants to ask questions about your job before applying."></a>
+        <a href="#" id="filter-help" class="zenhelp" title="The Clarification Board is for prospective applicants to ask questions about your project before applying."></a>
       <? endif ?>
       </div>
       </div>
@@ -42,7 +42,7 @@
   <div class="span-24 comments">
   <? if(count($job_comments) <= 0) : ?>
     <p> No commets yet.</p>
-  <? else : ?>    
+  <? else : ?>
     <? foreach($job_comments as $comment): ?>
       <? $job_commentObject->clear(); $commentModel = $job_commentObject->load($comment); $commentModel->id = $comment->id; ?>
       <?= $this->load->view('jobs/comment', array('commentArray'=>$comment,'job'=>$job, 'reply'=> false, 'thread_id' => $comment->id)) ?>

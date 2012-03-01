@@ -623,7 +623,7 @@ class Job extends BaseProject
       elseif( $this->numberOfCandidates('pending') > 0 )
       {
         $diff = diffToString(diff($now, $this->last_change_date));
-        return 'Job offer sent '.$diff;
+        return 'Project offer sent '.$diff;
       }
       elseif( $this->status == self::$_STATUS['open'] )
       {

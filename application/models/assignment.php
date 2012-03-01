@@ -809,12 +809,12 @@ class Assignment extends BaseProject
     }
     if( !$this->_ov->required( $this->job_id ) )
     {
-      $this->session->set_validationmsg('Job is required');
+      $this->session->set_validationmsg('Project is required');
       $valid = false;
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->job_id ) )
     {
-      $this->session->set_validationmsg('Invalid job');
+      $this->session->set_validationmsg('Invalid Project');
       $valid = false;
     }
     if( !$this->_ov->required( $this->provider_id ) )

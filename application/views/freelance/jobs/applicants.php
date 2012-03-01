@@ -98,7 +98,7 @@
         <div id = "divider"></div>
         <div class = "left">Total Earned: <?= money($candidate->totalEarned(), true) ?></div>
         <div id = "divider"></div>
-        <div class = "left">Jobs Completed: <?= $candidate->numberOfAssignments('completed') ?></div>
+        <div class = "left">Projects Completed: <?= $candidate->numberOfAssignments('completed') ?></div>
       </div>
 <!--        <div class = "span-<?= ( $application->is('completed') or $application->is('finalized') ) ? '5' : '8' ?> last align-right" id = "rating-container">
           &nbsp;

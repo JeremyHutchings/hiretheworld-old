@@ -112,7 +112,7 @@
               <? else: ?>
                 <?= $jobObject->budget() ?>
               <? endif ?>
-              <?= " Job with ".$jobObject->numberOfCandidates()." applicants" ?>
+              <?= " Project with ".$jobObject->numberOfCandidates()." applicants" ?>
               <?= $jobObject->title ?></a>
             <? endif ?>
             </td>

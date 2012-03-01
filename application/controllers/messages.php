@@ -132,7 +132,7 @@ class Messages extends CI_Controller {
 
         if( $this->input->post('interview') or $this->input->post('invite') )
         {
-          $this->message->body .= '<br /><a href="'.site_url('freelance/jobs/view/'.$this->input->post('job_id')).'">View job posting here</a>';
+          $this->message->body .= '<br /><a href="'.site_url('freelance/jobs/view/'.$this->input->post('job_id')).'">View project posting here</a>';
         }
 
         if(! isset($this->message->thread_id) )

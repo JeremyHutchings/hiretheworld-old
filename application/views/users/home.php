@@ -172,7 +172,7 @@
     <div class="widget">
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
-        <h4>Jobs I Am Managing
+        <h4>Projects I Am Managing
         <span class="status">
           ( <?= $fr_user->numberOfJobs('draft', true); ?> Draft
           <span class="divide"></span>
@@ -194,7 +194,7 @@
             <th class="title">Title</th>
             <th class="applicants"><span class="icon-entries-small">applicants</span></th>
             <th class="status"><span class="icon-time-small">status</span></th>
-            <th class="status-icon">job&nbsp;posting</th>
+            <th class="status-icon">project&nbsp;posting</th>
           </tr>
             <tr><th colspan='4'><hr /></th></tr>
           </thead>
@@ -216,7 +216,7 @@
                   <? if (strlen($short_name) > 25): ?>
                     <? $short_name = substr($short_name, 0, 25) . '...' ?>
                   <? endif ?>
-                <a class="bluelink" href=" <?= $link ?>" title = "View Job Summary For <?= $job->_html->title ?>"><?= $short_name ?></a>
+                <a class="bluelink" href=" <?= $link ?>" title = "View Project Summary For <?= $job->_html->title ?>"><?= $short_name ?></a>
               </td>
               <td><a class="bluetext number" href = "<?= site_url('freelance/jobs/applicants/'.$job->id); ?>"><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $job->lastActivity() ?></span></td>
@@ -293,7 +293,7 @@
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/jobs/mine/active') ?>" class="bluelink">View All</a></div>
         <span class="divide"></span>
-        <div class="bluetext"><a href="<?= site_url('freelance/jobs/create/') ?>" class="bluelink"> Post a New Job</a></div>
+        <div class="bluetext"><a href="<?= site_url('freelance/jobs/create/') ?>" class="bluelink"> Post a New Project</a></div>
       </div>
     </div>
     <? endif ?>
@@ -408,7 +408,7 @@
     <div class="widget">
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
-        <h4>Jobs I am Working On
+        <h4>Projects I am Working On
         <span class="status">
           ( <?= $fr_user->numberOfAssignments('in-progress') ?> In Progress
           <span class="divide"></span>
@@ -472,7 +472,7 @@
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/applications/mine/hired') ?>" class="bluelink">View All</a></div>
         <span class="divide"></span>
-        <div class="bluetext"><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>" class="bluelink">Browse Jobs</a></div>
+        <div class="bluetext"><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>" class="bluelink">Browse Projects</a></div>
       </div>
     </div>
 
@@ -480,7 +480,7 @@
     <div class="widget">
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
-        <h4>Jobs I have applied to
+        <h4>Projects I have applied to
         <span class="status">
           ( <?= $hire = $this->fr_user->numberOfJobsApplied('invited') ?>
           <?= ($hire != 1)? 'Invitations' : 'Invitation' ?>
@@ -501,7 +501,7 @@
             <th class="title">Title</th>
             <th class="applicants"><span class="icon-entries-small">applicants</span></th>
             <th class="status"><span class="icon-time-small">status</span></th>
-            <th class="status-icon">job&nbsp;posting</th>
+            <th class="status-icon">project&nbsp;posting</th>
           </tr>
           <tr><th colspan = '4'><hr></th></tr>
           </thead>
@@ -547,7 +547,7 @@
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/applications/') ?>" class="bluelink">View All</a></div>
         <span class="divide"></span>
-        <div class="bluetext"><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>" class="bluelink">Browse Jobs</a></div>
+        <div class="bluetext"><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>" class="bluelink">Browse Projects</a></div>
       </div>
     </div>
     <? endif ?>

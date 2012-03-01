@@ -2318,7 +2318,7 @@ class Admin extends CI_Controller {
 
           $data['user'] = $this->user;
           $data['assignment'] = $this->assignment;
-          $data['subject'] = 'Assignment Started';
+          $data['subject'] = 'Project Started';
         }
         elseif($id == '17')
         {
