@@ -243,11 +243,11 @@ $(function()
 		var edit_form = $(this).parent().parent().find('#edit-form');
 		var comment_text = $(this).parent().parent().find('.comment-text');
 
+		$(this).children('img').attr('src', '/application/images/icon/profile-icons-blue-edit.png');
+
 		evidence.addClass('edit');
 		comment_text.hide();
 		edit_form.children('#edit-comment').show();
-
-
 	});
 
 	$('.reject-btn').live('click',function(ev)
