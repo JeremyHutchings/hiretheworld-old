@@ -488,10 +488,16 @@ class Tasks extends CI_Controller {
     exit();
   }
 
-  function generateMarketingThumbnails()
+  // Creates cropped images from winning design contest entries to display on the front page
+  function generateMarketingThumbnails($verification = null)
   {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
     $this->load->library('image_lib');
     $this->load->library('s3');
+    $this->load->model('file');
 
     $this->db->select('entry_id, hashed_name, temp_path, status, x1, x2, y1, y2');
     $this->db->from('mkt_metadata_contest_thumbs');
@@ -545,30 +551,73 @@ class Tasks extends CI_Controller {
       $this->image_lib->initialize($crop_config);
       if(!$this->image_lib->crop())
       {
+        echo 'Error cropping';
         echo $this->image_lib->display_errors();
         unlink($location);
-        break;
+        continue;
       }
 
       $this->image_lib->clear();
       $this->image_lib->initialize($resize_config);
       if(!$this->image_lib->resize())
       {
+        echo 'Error resizing';
         echo $this->image_lib->display_errors();
         unlink($thumb);
         unlink($location);
-        break;
+        continue;
       }
 
       $this->image_lib->clear();
       $this->image_lib->initialize($watermark_config);
       if(!$this->image_lib->image_overlay())
       {
+        echo 'Error overlaying';
         echo $this->image_lib->display_errors();
         unlink($thumb);
         unlink($location);
-        break;
+        continue;
       }
+
+      // Upload to S3
+      $this->s3->setContainerBucket('htw-mkt');
+
+      // increase the memory limit by (n) times the file upload size
+      // - n > 1: currently 3 because memory is not handled very
+      //   efficiently
+      $file_size = filesize($thumb);
+      $memory_limit = ini_get('memory_limit');
+      if( preg_match('/(\d+)M/u', $memory_limit, $matches) )
+      {
+        $memory_limit = $matches[1] * 1024 * 1024;
+      }
+
+      $old_memory_limit = $memory_limit;
+      $memory_limit += ($file_size * 3);
+      ini_set('memory_limit', $memory_limit);
+
+      // buffer file in memory to pass into the s3 library
+      $contents = file_get_contents($thumb);
+      $file_type = $this->file->get_mime_by_info($thumb);
+      if(!$this->s3->putObject($row->hashed_name, $contents, 'images/featured-marketing-cropped/contest_entries', 'public-read', $file_type, null, true))
+      {
+        // Wait 30 seconds and try again
+        echo 'Error writing to S3. Going to try again.';
+        sleep(30);
+        echo 'Trying again...';
+        if(!$this->s3->putObject($row->hashed_name, $contents, 'images/featured-marketing-cropped/contest_entries', 'public-read', $file_type, null, true))
+        {
+          echo 'Could not put file on S3. Giving up and deleting thumb.';
+          unlink($thumb);
+        }
+        else
+          echo 'Put file on S3.';
+      }
+
+      // restore old memory limit to make sure we don't leak
+      ini_set('memory_limit', $old_memory_limit);
+
+      $this->s3->setContainerBucket($this->config->item('container_bucket'));
 
       if( $row->status == 3)
       {
@@ -577,9 +626,18 @@ class Tasks extends CI_Controller {
     }
   }
 
-  function updateCredibilityNumbers()
+  // Updates the credibility numbers which are shown on the home page
+  function updateCredibilityNumbers($verification = null)
   {
-    $res = $this->db->query('SELECT COUNT(*) AS total, countries.code AS country_code FROM users '.
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->library('s3');
+    $this->s3->setContainerBucket('htw-mkt');
+    $this->load->model('file');
+
+    $res = $this->db->query('SELECT COUNT(*) AS total, countries.code AS country_name FROM users '.
     'INNER JOIN addresses ON users.id = addresses.user_id INNER JOIN countries ON countries.id = addresses.country_id '.
     'WHERE country_id IS NOT NULL AND countries.id > 0 GROUP BY country_name ORDER BY COUNT(*) desc;');
     $country_codes = '';
@@ -587,7 +645,7 @@ class Tasks extends CI_Controller {
 
     foreach($res->result() as $row)
     {
-      $country_codes .= $row->country_code;
+      $country_codes .= $row->country_name;
       $counts .= $row->total.',';
     }
 
@@ -608,6 +666,31 @@ class Tasks extends CI_Controller {
     curl_setopt($ch, CURLOPT_HEADER, 0);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
     file_put_contents('./mkt/images/home4/htw-users-chart.png', curl_exec($ch));
+
+    // Upload the chart to the S3 marketing bucket
+
+    // increase the memory limit by (n) times the file upload size
+    // - n > 1: currently 3 because memory is not handled very
+    //   efficiently
+    $file_size = filesize('./mkt/images/home4/htw-users-chart.png');
+    $memory_limit = ini_get('memory_limit');
+    if( preg_match('/(\d+)M/u', $memory_limit, $matches) )
+    {
+      $memory_limit = $matches[1] * 1024 * 1024;
+    }
+
+    $old_memory_limit = $memory_limit;
+    $memory_limit += ($file_size * 3);
+    ini_set('memory_limit', $memory_limit);
+
+    // buffer file in memory to pass into the s3 library
+    $contents = file_get_contents('./mkt/images/home4/htw-users-chart.png');
+    $file_type = $this->file->get_mime_by_info('./mkt/images/home4/htw-users-chart.png');
+    $this->s3->putObject('htw-users-chart.png', $contents, 'images/home4', 'public-read', $file_type, null, true);
+
+    // restore old memory limit to make sure we don't leak
+    ini_set('memory_limit', $old_memory_limit);
+
 
     $res = $this->db->query('SELECT COUNT(DISTINCT countries.id) AS total FROM users '.
       'INNER JOIN addresses ON users.id = addresses.user_id '.
