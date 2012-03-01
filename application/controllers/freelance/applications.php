@@ -587,8 +587,8 @@ class Applications extends CI_Controller
         if( $this->application->allowBidChange() )
         {
           // sanitize bid amount
-          $this->form_validation->set_rules('bid', 'Bid', 'abs|clamp_range[0, 500000]|round[2]');
-          $this->form_validation->set_rules('upfront_payment', 'Upfront Payment', 'abs|clamp_range[0, 500000]|round[2]|parseNumber');
+          $this->form_validation->set_rules('bid', 'Bid', 'abs|clamp_range[0, 50000]|round[2]');
+          $this->form_validation->set_rules('upfront_payment', 'Upfront Payment', 'abs|clamp_range[0, 50000]|round[2]|parseNumber');
 
           if ($this->form_validation->run())
           {
@@ -767,8 +767,7 @@ class Applications extends CI_Controller
           $this->notification->assignmentStarted($this->application->assignment());
           $this->notification->assignmentStartedOwner($this->application->assignment());
 
-          // only freelance has upfront payments (for now)
-          if (($this->application->terms()->upfront_payment > 0) && ($this->job->type == 'f'))
+          if ($this->application->terms()->upfront_payment > 0)
           {
             $this->load->model_only('Ledger');
 
