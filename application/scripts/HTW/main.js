@@ -467,37 +467,31 @@ $(function() {
   // Check links on click and add a target=_blank if they don't point to our site
   $("a").live('click', function(){
     var link = $(this).attr('href');
+    if (typeof(link) === 'undefined')
+    {
+      // ignore if no link defined
+      return;
+    }
+
     var target = $(this).attr('target');
     var baseURL = $('#base_url').val();
 
     var web_link = false;
 
-    if(link.indexOf('http://') === 0)
+    if (link.search(/^https?:\/\//) != -1)
     {
-      link = link.substr(7);
-      web_link = true;
-    }
-    else if(link.indexOf('https://') === 0)
-    {
-      link = link.substr(8);
+      link = link.replace(/https?:\/\//, '');
       web_link = true;
     }
 
-    if(baseURL.indexOf('http://') === 0)
-    {
-      baseURL = baseURL.substr(7);
-    }
-    else if(baseURL.indexOf('https://') === 0)
-    {
-      baseURL = baseURL.substr(8);
-    }
+    baseURL = baseURL.replace(/https?:\/\//, '');
 
-    if(web_link && link.indexOf(baseURL) != 0 && target != '_blank')
+    if (web_link && (link.indexOf(baseURL) != 0) && (target != '_blank'))
     {
       $(this).attr('target', '_blank');
     }
 
-    if($(this).parents('div.ui-tooltip').length > 0)
+    if ($(this).parents('div.ui-tooltip').length > 0)
     {
       $(this).parents('div.ui-tooltip').hide();
     }
