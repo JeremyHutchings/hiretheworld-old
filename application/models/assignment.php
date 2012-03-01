@@ -634,6 +634,14 @@ class Assignment extends BaseProject
     $this->load->model('workdiary');
     $working_hours = $this->workdiary->getWorkingTimes($this->id, $start_time, $end_time);
 
+    // Manually adding an end time which is NOW.
+    $now = new WorkDiary();
+    $now->load(array('type' => WorkDiary::$_TYPES['stop'], 'timestamp' => date('Y-m-d H:i:s')));
+    $working_hours[] = $now;
+
+    //print_r($working_hours);
+    //exit();
+
     ///////////////////////////////////////
     // CALCULATIONS BASED ON TIME SCALES
     //////////////////////////////////////
@@ -671,7 +679,7 @@ class Assignment extends BaseProject
           {
             // If the end time is after this interval then mark this
             // interval as 100%
-            if( $time >= $end  && $working )
+            if( $time >= $end  && $working && !isset($result[$i]) )
             {
               $result[$i] = 1;
               break;
@@ -682,7 +690,8 @@ class Assignment extends BaseProject
               if( !isset($result[$i]) )
                 $result[$i] = 0;
 
-              $result[$i] += ($time - $last_start) / 3600;
+              $check_start = ($last_start > $start) ? $last_start : $start;
+              $result[$i] += ($time - $check_start) / 3600;
               $working = false;
               // We are done with this record, get rid of it
               unset($working_hours[$index]);
