@@ -79,11 +79,11 @@ class WorkDiary extends BaseModel
 
       // Generate proper status for the new records:
       if( $this->type == self::$_TYPES['auto'] )
-        $this->status = self::$_STATUS['approved']
+        $this->status = self::$_STATUS['approved'];
       elseif( $this->type == self::$_TYPES['system'] 
            or $this->type == self::$_TYPES['start'] 
            or $this->type == self::$_TYPES['start'] )
-        $this->status = self::$_STATUS['system_generated']
+        $this->status = self::$_STATUS['system_generated'];
 
       $this->save();
       return true;
