@@ -50,16 +50,21 @@
   </tr>
 
   <tr>
-    <td bgcolor="#dfdfdf" height="30" style="font-size:18px; font-weight:bold; font-family: Arial, sans-serif; padding-left: 0.5em;"><h2 style="margin: 0.2em;">Newsletter Ideas</h2></td>
+    <td bgcolor="#dfdfdf" height="30" style="font-size:18px; font-weight:bold; font-family: Arial, sans-serif; padding-left: 0.5em;"><h2 style="margin: 0.2em;">We Need Your Newsletter Ideas</h2></td>
   </tr>
   <tr>
     <td>
       <table cellpadding="10">
         <tr>
-          <td style="font-family: Arial, sans-serif">
+          <td style="font-family: Arial, sans-serif;">
             <p>We are very fortunate to have extremely talented people like yourself working with us at HiretheWorld. Because many heads are better than one, we'd love to know what you think about our newsletter!</p>
 
             <p>Tell us what kind of content, design and functionality you'd like to see in the next edition and we'll do our best to deliver it to you. Help us show the world how our community helps to build our site and make it awesome by posting your ideas in the <a href="https://www.hiretheworld.com/forum/?c=<?=$campaignCode?>" style="color:#0978be;" >newsletter discussion on our forum!</a></p>
+          </td>
+          <td>
+            <a href="https://www.hiretheworld.com/forum/?c=<?=$campaignCode?>" style="border:none"><img src="http://i.istockimg.com/file_thumbview_approve/17462623/2/stock-photo-17462623-cheerful-businesspeople-looking-at-the-report.jpg
+" alt="" width="298" height="218" style="border: 3px solid #ccc;" /></a>
+            <p style="font-size: 70%; line-height: 1.1; margin: 0;">This was the cheesiest stock photo we could find - you have the power to stop this happening again :)</p>
           </td>
         </tr>
       </table>
