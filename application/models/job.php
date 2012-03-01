@@ -288,7 +288,7 @@ class Job extends BaseProject
       if ( !is_null($start) ) $this->db->limit( $limit, $start );
       else $this->db->limit( $limit );
     }
-    return parent::get( $conditions, $order_by );
+    return parent::get( $conditions, $order_by, $format, $fields );
   }
 
   /**

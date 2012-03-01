@@ -33,7 +33,9 @@ class WorkDiary extends BaseModel
   public static $_TYPES = array(
     'manual' => 1,
     'auto'   => 2,
-    'system' => 3
+    'system' => 3,
+    'start'  => 4,
+    'stop'   => 5
   );
 
   public static $_STATUS = array(
