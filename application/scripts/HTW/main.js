@@ -467,14 +467,14 @@ $(function() {
   // Check links on click and add a target=_blank if they don't point to our site
   $("a").live('click', function(){
     var link = $(this).attr('href');
-    if (typeof(link) === 'undefined')
-    {
-      // ignore if no link defined
-      return;
-    }
-
     var target = $(this).attr('target');
     var baseURL = $('#base_url').val();
+
+    if ((typeof(link) === 'undefined') || (typeof(baseURL) === 'undefined'))
+    {
+      // ignore if no link or base url defined
+      return;
+    }
 
     var web_link = false;
 
