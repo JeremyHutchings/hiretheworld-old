@@ -21,7 +21,7 @@
   </div>
   <div class = "span-19 last prepend-top">
     <?= form_label('Country:', 'country_id') ?>
-    <?= form_dropdown('country_id', $countries, $this->auth_user->address()->country_id, 'class="required span-5"') ?>
+    <?= form_dropdown_with_separator('country_id', $countries, $this->auth_user->address()->country_id, 'class="required span-5"') ?>
   </div>
 
   <div class = "span-19 last prepend-top">
