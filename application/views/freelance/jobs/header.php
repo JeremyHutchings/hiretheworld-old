@@ -123,7 +123,7 @@
     </div>
   <? endif ?>
 
-  <?= $this->load->view('includes/social-widgets/social-widget-standard') ?>
+  <?= $this->load->view('includes/social-widgets/social-widget-vert') ?>
 
   <? // SUBNAVIGATION ?>
 <? if( $this->auth_user->owns($job) or ($this->auth_user->hasApplied($job) and !isset($this->applying)) ): ?>

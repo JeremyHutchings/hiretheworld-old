@@ -161,7 +161,7 @@
   </div>
   <? endif ?>
 
-  <?= $this->load->view('includes/social-widgets/social-widget-standard') ?>
+  <?= $this->load->view('includes/social-widgets/social-widget-vert') ?>
 
   <div id="statsContainer" class = "hidden"></div>
   <? if ($this->session->userdata('canVote'.$project->id) and ($this->project->owner()->id != $this->auth_user->id) and $page == 'entries'): ?>
