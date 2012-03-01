@@ -260,7 +260,13 @@
 }
 #work-diary .evidence.edit textarea
 {
-	height: 50px;
+	height: 40px;
+}
+#work-diary .evidence .edit-submit
+{
+	display: none;
+	margin: 7px 12px;
+	float: right;
 }
 
 #work-diary .system .evidence-message

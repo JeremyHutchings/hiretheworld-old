@@ -54,6 +54,7 @@
               <? if( $evidenceObject->is('delayed') && $assignment->provider_id == $this->auth_user->id ) : ?>
                 <form id="edit-form" action="<?= site_url('freelance/assignments/edit/' . $assignment->id) ?>" method="post">
                   <textarea id="edit-comment" name="comment" class="hidden"><?= $evidence->comment ?></textarea>
+                  <a href="#" class="edit-submit action small">Submit</a>
                 </form>
               <? endif ?>
             <? endif ?>

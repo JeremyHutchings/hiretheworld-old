@@ -447,6 +447,8 @@ class Assignments extends CI_Controller
 
       $messages = $this->assignment->getWorkdiary($today_start, $today_end, $page);
 
+      //print_r($this->db->last_query());
+
       // No data for today, let's try and load another day based on the direction we are going
       $forced = $this->input->get('forced');
       if( count($messages) <= 0 && !$forced )
@@ -474,7 +476,6 @@ class Assignments extends CI_Controller
           }
         }
       }
-
 
       // @TODO more system messages.
       $file_uploads = $application->logMessageList(SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']), null, array('object_key'=> $application->id, 'modified >=' => $today_start, 'modified <=' => $today_end));

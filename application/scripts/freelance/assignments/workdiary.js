@@ -248,6 +248,7 @@ $(function()
 		evidence.addClass('edit');
 		comment_text.hide();
 		edit_form.children('#edit-comment').show();
+		edit_form.children('.edit-submit').show();
 	});
 
 	$('.reject-btn').live('click',function(ev)

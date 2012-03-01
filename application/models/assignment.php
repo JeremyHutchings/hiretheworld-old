@@ -619,7 +619,8 @@ class Assignment extends BaseProject
       'assignment_id' => $this->id , 
       'timestamp >='  => $start_date, 
       'timestamp <='  => $end_date,
-      'status NOT ' => array(WorkDiary::$_STATUS['deleted'], WorkDiary::$_STATUS['system_generated'])
+      'type NOT '     =>  array(WorkDiary::$_TYPES['start'], WorkDiary::$_TYPES['stop']),
+      'deleted  != '  => 1
     );
 
     $ret = $this->workdiary->get($conditions, array('timestamp' => 'desc'), 5, ($page - 1) * 5);
@@ -644,6 +645,8 @@ class Assignment extends BaseProject
     if( $time_scale == 'day' )
     {
       $start = strtotime($start_time);
+      $last_start = $start;
+
       $working = false;
 
       // If the very first result is a stop then we have been working.
@@ -671,18 +674,19 @@ class Assignment extends BaseProject
             if( $time >= $end  && $working )
             {
               $result[$i] = 1;
+              break;
             }
             // If end time is inside the interval then calculate the height
             else if ( $time < $end && $working )
             {
-              $result[$i] = ($end - $time) / 3600;
-              $working = false;
+              if( !isset($result[$i]) )
+                $result[$i] = 0;
 
+              $result[$i] += ($time - $last_start) / 3600;
+              $working = false;
               // We are done with this record, get rid of it
               unset($working_hours[$index]);
             }
-
-            break;
           }
           else if ( $working_hour->type == WorkDiary::$_TYPES['start'] )
           {
@@ -690,22 +694,18 @@ class Assignment extends BaseProject
             // set the working flag and the height of this interval
             if( $time >= $start && $time <= $end )
             {
+              if( !isset($result[$i]) )
+                $result[$i] = 0;
               $working = true;
-              $result[$i] = ($end - $time) / 3600;
-
+              $result[$i] += ($end - $time) / 3600;
               // Do not need this record anymore
               unset($working_hours[$index]);
+              $last_start = $time;
             }
-            else
-            {
-              $result[$i] = 0;
-            }
-
-            break;
           }
-          else
+
+          if( !isset($result[$i]) )
           {
-            // Nothing found. we are not working
             $result[$i] = 0;
           }
         }
@@ -713,6 +713,7 @@ class Assignment extends BaseProject
         // If we are working and we have not found any end times! then just work untill the end
         if( $working && (!isset($result[$i]) || $result[$i] == 0 ) )
         {
+          // @TODO
           $result[$i] = 1;
         }
 
@@ -847,7 +848,7 @@ class Assignment extends BaseProject
         // If we are working and there are no end times !
         if( $working && (!isset($result[$i]) || $result[$i] == 0 ) )
         {
-          $result[$i] = 1;
+          //$result[$i] = 1;
         }
 
         $start = $end;
@@ -880,7 +881,8 @@ class Assignment extends BaseProject
       'assignment_id' =>  $this->id, 
       'timestamp >='  =>  $new_date . ' 00:00:00',
       'timestamp <='  =>  $new_date . ' 23:59:59',
-      'status NOT ' => array(WorkDiary::$_STATUS['deleted'], WorkDiary::$_STATUS['system_generated'])
+      'type NOT '     =>  array(WorkDiary::$_TYPES['start'], WorkDiary::$_TYPES['stop']),
+      'deleted  != '  => 1
       );
 
     return array(

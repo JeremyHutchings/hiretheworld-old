@@ -170,7 +170,7 @@ class WorkDiary extends BaseModel
 
   public function findNextEvidence($assignment_id, $start_date = null, $end_date = null)
   {
-    $conditions = array('assignment_id' => $assignment_id, 'status !=' => self::$_STATUS['deleted']);
+    $conditions = array('assignment_id' => $assignment_id, 'deleted =' => 0);
 
     // Find the closest evidence after the start date
     if( isset($start_date) && $start_date != null )
