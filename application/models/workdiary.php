@@ -72,7 +72,7 @@ class WorkDiary extends BaseModel
       
     $id = isset($postData['id']) ? $postData['id'] : 0;
     
-    if( !$recordId ) 
+    if( !$id ) 
     {
       $this->populate($postData);
       $this->id = 0;
