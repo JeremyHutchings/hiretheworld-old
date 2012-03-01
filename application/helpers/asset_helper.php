@@ -45,8 +45,8 @@ function get_assets($path)
 
   $assets['category'] = '';
   $assets['path'] = $path;
-  $assets['fb_ref'] = '';
-  $assets['fb_link'] = '';
+  $assets['share_ref'] = '';
+  $assets['share_link'] = '';
 
   /* Patterns */
   $listCSS = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css');

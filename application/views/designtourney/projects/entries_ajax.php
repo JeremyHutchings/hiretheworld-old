@@ -269,9 +269,8 @@
                   <? endif ?>
                 </li>
                 <li class="social-buttons">
-                  <? $data['assets']['fb_link'] = site_url('designtourney/entries/view/'.$entry->id); ?>
-                  <? $data['assets']['fb_ref'] = ''; ?>
-                  <?= $this->load->view('includes/social-widgets/social-widget-vert', $data) ?>
+                  <? $data['assets']['share_link'] = site_url('designtourney/entries/view/'.$entry->id); ?>
+                  <? $data['assets']['share_ref'] = ''; ?>
                 </li>
               </ul>
             </div>

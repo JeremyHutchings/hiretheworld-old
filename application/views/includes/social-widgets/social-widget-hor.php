@@ -1,18 +1,18 @@
 <?
-  $fb_ref = $assets['fb_ref'];
-  $fb_link = $assets['fb_link'];
+  $share_ref = $assets['share_ref'];
+  $share_link = $assets['share_link'];
 
-  if( empty($fb_ref) )
-    $fb_ref = 'unspecified';
-  if( empty( $fb_link ) )
-    $fb_link = current_url();
+  if( empty($share_ref) )
+    $share_ref = 'unspecified';
+  if( empty( $share_link ) )
+    $share_link = current_url();
 ?>
 <div class="social-sharing-widget">
   <fb:like
     send="false"
     layout="button_count"
     show_faces="false"
-    ref="<?= $fb_ref ?>"
-    href="<?= $fb_link ?>"
+    ref="<?= $share_ref ?>"
+    href="<?= $share_link ?>"
     ></fb:like>
 </div>
