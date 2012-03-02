@@ -1,6 +1,6 @@
 <div>
   <div class="container">
-    <h1>Withdrawls</h1>
+    <h1>Withdrawals</h1>
     <? $this->load->view('admin/admin-header') ?>
   </div>
 </div>
