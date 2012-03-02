@@ -503,6 +503,15 @@ $(function() {
     }
 
   });
+
+  // disable clicking buttons multiple times.
+  $('.action').live("click", function(ev){
+    var clone = $(this).clone(false).addClass('current').die();
+   $(this).before(clone);
+   $(this).hide();
+    ev.preventDefault();
+  });
+
 });
 
 $(window).load(function() {
