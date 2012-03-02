@@ -44,7 +44,7 @@ function getParameterByName(name) {
 function checkLoginStatus( popup, p_window ) {
   if( popup.closed ) {
     p_window.location.reload();
-  } 
+  }
   else
     setTimeout(function(){ checkLoginStatus(popup, p_window); }, 500);
 }
@@ -469,7 +469,7 @@ $(function() {
     ev.preventDefault();
     var url = $(this).attr('href');
     var size = "width=200,heigh=300,scrollbars=yes";
-    
+
     var popup = window.open(url, 'Facebook Login', size);
     setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
   });
@@ -515,13 +515,15 @@ $(function() {
   });
 
   //disable clicking buttons multiple times.
-  $('.action').click(function(ev){
+  $('a.action').click(function(ev){
     if(!$(this).hasClass('multi-click'))
     {
-     $(this).before('<a href="#" class="'+$(this).attr('class')+' current dummy-button">'+$(this).html()+'</a>');
-     $(this).hide();
-     $(this).addClass('replaced-by-dummy');
-   }
+      var dummyButton = $('<a href="#" class="'+$(this).attr('class')+' current dummy-button"></a>');
+      dummyButton.html($(this).html());
+      $(this).before(dummyButton);
+      $(this).hide();
+      $(this).addClass('replaced-by-dummy');
+    }
   });
 
   $('.dummy-button').live("click", function(ev){
