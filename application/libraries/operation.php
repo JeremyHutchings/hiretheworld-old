@@ -60,7 +60,7 @@ class Operation
     $invoice->action = Invoice::$_ACTION['dc_e_payment'];
     $invoice->amt_total = $contest->amount();
     $invoice->amt_tax = $contest->tax();
-    $invoice->amt_htw = $contest->tourneyCharge() + $contest->adminFee();
+    $invoice->amt_htw = $contest->tourneyCharge() + $contest->fees();
     if( !empty( $contest->start_date ) )
       $invoice->created = $contest->start_date;
     $invoice->setCreated();
