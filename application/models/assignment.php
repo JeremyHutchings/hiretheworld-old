@@ -657,7 +657,9 @@ class Assignment extends BaseProject
       $working = false;
 
       // If the very first result is a stop then we have been working.
-      if( count($working_hours) > 0 && $working_hours[0]->type == WorkDiary::$_TYPES['stop'] && $working_hours[0]->timestamp != $date_now )
+      if( count($working_hours) > 0 
+          && $working_hours[0]->type == WorkDiary::$_TYPES['stop'] 
+          && $working_hours[0]->timestamp != $date_now )
       {
         $working = true;
       }
@@ -730,7 +732,9 @@ class Assignment extends BaseProject
       $working = false;
 
       // If the very first result is a stop then we have been working.
-      if( count($working_hours) > 0 && $working_hours[0]->type == WorkDiary::$_TYPES['stop'] )
+      if( count($working_hours) > 0 
+        && $working_hours[0]->type == WorkDiary::$_TYPES['stop']
+        && $working_hours[0]->timestamp != $date_now )
       {
         $working = true;
       }
@@ -797,7 +801,9 @@ class Assignment extends BaseProject
       $working = false;
 
       // If the very first result is a stop then we have been working.
-      if( count($working_hours) > 0 && $working_hours[0]->type == WorkDiary::$_TYPES['stop'] )
+      if( count($working_hours) > 0 
+        && $working_hours[0]->type == WorkDiary::$_TYPES['stop']
+        && $working_hours[0]->timestamp != $date_now )
       {
         $working = true;
       }
