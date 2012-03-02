@@ -14,12 +14,13 @@ class Ajax extends CI_Controller {
     $this->config->setSite('hiretheworld');
   }
 
-  function withdrawalFee($type = null)
+  function withdrawalFee($method_id = null)
   {
-    if( isset($type) )
+    if( isset($method_id) )
     {
-      $this->load->model('withdrawal', 'withdrawal', true);
-      $data['data'] = $this->withdrawal->fee($type);
+      $this->load->model('withdrawalmethod', 'withdrawalmethod', true);
+      $this->withdrawalmethod->read( $method_id );
+      $data['data'] = $this->withdrawalmethod->fee();
     }
     else
       $data['data'] = json_encode(false);
@@ -247,6 +248,18 @@ class Ajax extends CI_Controller {
     $this->country->country_code = preg_replace( "/\D/", "", $this->country->country_code );
     $data['data'] = json_encode($this->country);
     $this->load->view('ajax-response', $data);
+  }
+
+  public function saveHeardAboutUs()
+  {
+    if(!isset($this->auth_user->id))
+      return;
+
+    $heardID = $this->input->post('heard_id');
+    $custom = $this->input->post('custom_response');
+    if( !empty($heardID) )
+      $this->auth_user->saveHeardSource($heardID, $custom);
+
   }
 }
 ?>

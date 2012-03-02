@@ -112,9 +112,9 @@
   <div class="section">
     <div class="header"><h4>Quick Links</h4></div>
     <div class="list">
-      <h5><a href="<?= site_url('browse/OPEN') ?>" title="Find Jobs &amp; Contests">Browse <?=($new_project ? '<div class="messageCount yellow" >'.$new_project.'</div>': "") ?></a></h5>
+      <h5><a href="<?= site_url('browse/OPEN') ?>" title="Find Jobs &amp; Contests">Browse <?= (isset($new_project) && $new_project && $this->auth_user->isProvider()) ? '<div class="messageCount yellow" >'.$new_project.'</div>': "" ?></a></h5>
       <h5><a href="/forum/">Forum <?=(isset($forum_count->CountUnreadDiscussions) ? '<div class="messageCount yellow" >'.$forum_count->CountUnreadDiscussions.'</div>' : "") ?></a></h5>
-      <h5><a href="/blog/">Blog <?=($unread_blog ? '<div class="messageCount yellow" >'.$unread_blog.'</div>' : "") ?></a></h5>
+      <h5><a href="/blog/">Blog <?= (isset ($unread_blog) && $unread_blog) ? '<div class="messageCount yellow" >'.$unread_blog.'</div>' : "" ?></a></h5>
       <h5><a href="http://hiretheworld.zendesk.com/">Help</a></h5>
     </div>
   </div>

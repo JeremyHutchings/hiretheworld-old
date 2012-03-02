@@ -35,10 +35,16 @@ function get_assets($path)
   $assets['style_sheets_conditional'] = array();
   $assets['scripts'] = array();
   $assets['external_scripts'] = array();
-  $assets['head_code'] = '';
-  $assets['code'] = '';
-  $assets['category'] = '';
 
+  // Defined here, but only for use by controllers, for outputting analytics conversion codes & events.
+  // Other analytics stuff goes into the appropriate file in views/includes/analytics/
+  $assets['head_top_code'] = '';
+  $assets['head_bottom_code'] = '';
+  $assets['body_top_code'] = '';
+  $assets['body_bottom_code'] = '';
+
+  $assets['category'] = '';
+  $assets['path'] = $path;
 
   /* Patterns */
   $listCSS = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css');
@@ -46,6 +52,7 @@ function get_assets($path)
 
   $ci = &get_instance();
   $site = $ci->config->getSite();
+  $assets['site'] = $site;
   if ($site == 2) // Design contests
   {
     switch($path)
@@ -605,8 +612,12 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/jquery.ui.datepicker.js', 'jquery/tooltip.js', 'admin/edit.js', 'admin/simulation.js');
       break;
     case 'admin/mkt':
-      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css','admin/mkt.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'admin/jobs.js', 'admin/mkt.js');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/jquery.Jcrop.css', 'admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css','admin/mkt.css');
+      $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'jquery/jquery.Jcrop.js', 'jquery/jquery.color.js', 'admin/jobs.js', 'admin/mkt.js');
+      break;
+    case 'admin/heard_about_us':
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/pagination.css', 'admin/admin-header.css');
+      $assets['scripts'] = array();
       break;
 
       /* assets for home controller */
@@ -776,9 +787,9 @@ function get_assets($path)
           'jquery/jquery.ui.datepicker.js',
           'jquery/autocomplete.js',
           'jquery/modal.js',
-          'HTW/form-helper.js', 
+          'HTW/form-helper.js',
           'HTW/zenhelp.js',
-          'freelance/jobs/create.js'          
+          'freelance/jobs/create.js'
         );
       $assets['category'] = 'freelance';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');

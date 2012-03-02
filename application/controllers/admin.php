@@ -1128,11 +1128,11 @@ class Admin extends CI_Controller {
       {
         $this->withdrawal->load( $withdrawal );
         if( $this->withdrawal->date >= $last_day )
-          $data['withdrawal_fees']['daily'] += $this->withdrawal->fee( $this->withdrawal->method()->type );
+          $data['withdrawal_fees']['daily'] += $this->withdrawal->fee;
         if( $this->withdrawal->date >= $last_week )
-          $data['withdrawal_fees']['weekly'] += $this->withdrawal->fee( $this->withdrawal->method()->type );
+          $data['withdrawal_fees']['weekly'] += $this->withdrawal->fee;
         if( $this->withdrawal->date >= $last_month )
-          $data['withdrawal_fees']['monthly'] += $this->withdrawal->fee( $this->withdrawal->method()->type );
+          $data['withdrawal_fees']['monthly'] += $this->withdrawal->fee;
 
       }
 
@@ -1488,7 +1488,7 @@ class Admin extends CI_Controller {
    * assign to niches, etc...
    *
    */
-  function mkt($type = 'contest', $page = 1)
+  function mkt($type = 'contest', $selected = 'waiting', $page = 1)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -1502,15 +1502,37 @@ class Admin extends CI_Controller {
         $projPerPage = 10;
 
         // Get the list
-        $filter['mkt_material_checked'] = 0;
+        if($selected == 'selected' || $selected == 'rejected')
+        {
+          $filter['mkt_material_checked'] = 1;
+
+          if($selected == 'selected')
+            $query = $this->db->query('SELECT `id` FROM `dt_projects` WHERE `id` IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
+          else if($selected == 'rejected')
+            $query = $this->db->query('SELECT `id` FROM `dt_projects` WHERE `id` NOT IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
+
+          $ids = array();
+          if ($query->num_rows() > 0)
+          {
+             foreach ($query->result() as $row)
+             {
+                $ids[] = $row->id;
+             }
+          }
+
+          $filter['`dt_projects`.`id`'] = $ids;
+        }
+        else
+          $filter['mkt_material_checked'] = 0;
+
         $filter['status'] = 4;
         $filter['deleted'] = 0;
         $projects = $this->project->get($filter, null, $projPerPage, ($page-1)*$projPerPage);
 
         $config['per_page'] = 1;
-        $config['uri_segment'] = 4;
+        $config['uri_segment'] = 5;
         $config['total_rows'] = ceil($this->project->count($filter)/$projPerPage);
-        $config['base_url'] = site_url('admin/mkt/'.$type);
+        $config['base_url'] = site_url('admin/mkt/'.$type.'/'.$selected);
         $this->pagination->initialize($config);
 
         $data['projects'] = $projects;
@@ -1583,6 +1605,8 @@ class Admin extends CI_Controller {
         $data['page_description'] = 'Marketing Material Review';
         $data['page_title'] = 'Marketing Stuff';
 
+        $data['selected'] = $selected;
+
         $this->load->view('includes/main', $data);
     }
     else
@@ -1591,6 +1615,100 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   } // mkt
+
+  function create_contest_thumb($contest_id = null, $entry_id = null)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('project');
+      $this->load->model('entry');
+
+      // Check POST to see if the user has selected a thumbnail
+      if($this->input->post('entry_id') && $this->input->post('point1') && $this->input->post('point2'))
+      {
+        $entry_id = $this->input->post('entry_id');
+        // Check entry exists
+        if(!$this->entry->read($entry_id))
+        {
+          $this->session->set_usermsg(4, 'No such entry.');
+          redirect('admin/mkt');
+          exit();
+        }
+
+        $point1 = $this->input->post('point1');
+        $point2 = $this->input->post('point2');
+
+        $point1 = explode(',', $point1);
+        $point2 = explode(',', $point2);
+
+        $x1 = substr($point1[0], 1);
+        $y1 = substr($point1[1], 0, strlen($point1[1]) - 1);
+        $x2 = substr($point2[0], 1);
+        $y2 = substr($point2[1], 0, strlen($point2[1]) - 1);
+
+        if(!is_numeric($x1) || !is_numeric($y1) || !is_numeric($x2) || !is_numeric($y2))
+        {
+          $this->session->set_usermsg(4, 'Error with crop coordinates');
+          redirect('admin/mkt');
+          exit();
+        }
+
+        // Insert into database
+        $this->db->query('INSERT INTO `mkt_metadata_contest_thumbs` (`entry_id`, `x1`, `y1`, `x2`, `y2`) '.
+        'VALUES ('.$entry_id.', '.$x1.', '.$y1.', '.$x2.', '.$y2.')'.
+        ' ON DUPLICATE KEY UPDATE x1='.$x1.', y1='.$y1.', x2='.$x2.', y2='.$y2.';');
+
+        redirect('admin/mkt');
+        exit(true);
+      }
+
+      // Grab contest_id and entry_id from POST if set
+      if($this->input->post('contest_id'))
+        $contest_id = $this->input->post('contest_id');
+
+      if($this->input->post('entry_id'))
+        $contest_id = $this->input->post('entry_id');
+
+      // Grab the top winning entry if the entry is not specified
+      if($entry_id == null)
+      {
+        if($contest_id == null)
+        {
+          $this->session->set_usermsg(4, 'No contest selected');
+          redirect('admin/mkt');
+          exit();
+        }
+        $this->project->read($contest_id);
+        $entry_id = $this->project->winners('1')->entry_id;
+      }
+
+      // Check entry exists
+      if(!$this->entry->read($entry_id))
+      {
+        $this->session->set_usermsg(4, 'No such entry. Are you sure the contest has a winner selected?');
+        redirect('admin/mkt');
+        exit();
+      }
+
+      // Show view
+      $data['assets'] = get_assets('admin/mkt');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/create_contest_thumb';
+      $data['page'] = 'mkt';
+      $data['entry'] = $this->entry;
+      $data['page_description'] = 'Create cropped thumbnail for marketing';
+      $data['page_title'] = 'Marketing Thumbnails';
+
+      $this->load->view('includes/main', $data);
+
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+      exit();
+    }
+  }
 
   function leaderboard($start_date = null, $end_date = null)
   {
@@ -2086,7 +2204,133 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
+  }
 
+ /**
+   * heard_about_us
+   *
+   * displays a list of users who have filled out heard about us
+   *
+   */
+  function heard_about_us()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $input = array();
+      $filter = array();
+
+      $input['registration_date'] = false;
+      $input['category_id'] = false;
+      $input['order'] = array();
+
+      if($this->input->post('filter'))
+      {
+        $array = explode('&', $this->input->post('filter'));
+        foreach($array as $a)
+        {
+          $array2 = explode('=', $a);
+          if($array2[0] == 'order')
+            $input[$array2[0]] = array_merge($input[$array2[0]], explode(',', $array2[1]));
+          else
+            $input[$array2[0]] = $array2[1];
+        }
+      }
+
+      if($this->input->get('registration_date'))
+        $input['registration_date'] = $this->input->get('registration_date');
+
+      if($this->input->get('category_id'))
+        $input['category_id'] = $this->input->get('category_id');
+
+      if($this->input->get('order'))
+        $input['order'] = array_merge($input['order'], explode(',', $this->input->get('order')));
+
+      if($this->input->post('order'))
+        $input['order'][] = array_merge($input['order'], explode(',', $this->input->post('order')));
+
+      if($this->input->post('ordering'))
+        $input['order'][] = $this->input->post('ordering');
+
+
+      if($input['registration_date'])
+      {
+        $date = $input['registration_date'];
+        $filter['registration_date'] = 'registration_date='.$date;
+        $this->db->where('u.registration_date', $date);
+      }
+
+      if($input['category_id'])
+      {
+        $category = $input['category_id'];
+        $filter['category_id'] = 'category_id='.$category;
+        $this->db->where('h.heard_id', $category);
+      }
+
+      $order = $input['order'];
+      $orderings = array('Registration Date' => 'Registration Date', 'Category' => 'Category');
+
+      if(count($order) == 0)
+      {
+        $this->db->order_by('u.registration_date', 'DESC');
+        $order_list = 'Registration Date DESC';
+      }
+      else
+      {
+        foreach($order as $o)
+        {
+          $asc = 'asc';
+          if(strstr($o, 'DESC'))
+            $asc = 'desc';
+
+          if(strstr($o, 'Registration Date'))
+          {
+            $this->db->order_by('u.registration_date', $asc);
+            unset($orderings['Registration Date']);
+          }
+          else if(strstr($o, 'Category'))
+          {
+            $this->db->order_by('category', $asc);
+            unset($orderings['Category']);
+          }
+        }
+        $order_list = implode(',', $order);
+      }
+
+      $order_options = array();
+      foreach($orderings as $option)
+      {
+        $order_options[$option.' ASC'] = $option.' ASC';
+        $order_options[$option.' DESC'] = $option.' DESC';
+      }
+
+      if(count($order))
+        $filter['order'] = 'order='.implode(',', $order);
+
+      $data['assets'] = get_assets('admin/heard_about_us');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/heard-about-us';
+      $data['page'] = 'heard_about_us';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Heard About Us Sources';
+
+      $this->db->select('u.user_name, u.registration_date, c.name AS category, c.id AS category_id, h.description');
+      $this->db->from('users_heard_about_us AS h');
+      $this->db->join('heard_about_us_sources AS c', 'h.heard_id = c.id');
+      $this->db->join('users AS u', 'h.user_id = u.id');
+
+      $data['users'] = $this->db->get();
+      $data['filter'] = $filter;
+      $data['order_options'] = $order_options;
+      $data['order_list'] = $order_list;
+
+      $this->load->helper('form');
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
   }
 
   function simulation($post = '', $id = 1)
@@ -2900,5 +3144,5 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
-
 }
+?>
