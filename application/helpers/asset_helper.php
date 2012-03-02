@@ -645,8 +645,12 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/jquery.ui.datepicker.js', 'jquery/tooltip.js', 'admin/edit.js', 'admin/simulation.js');
       break;
     case 'admin/mkt':
-      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css','admin/mkt.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'admin/jobs.js', 'admin/mkt.js');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/jquery.Jcrop.css', 'admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css','admin/mkt.css');
+      $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'jquery/jquery.Jcrop.js', 'jquery/jquery.color.js', 'admin/jobs.js', 'admin/mkt.js');
+      break;
+    case 'admin/heard_about_us':
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/pagination.css', 'admin/admin-header.css');
+      $assets['scripts'] = array();
       break;
 
       /* assets for home controller */
