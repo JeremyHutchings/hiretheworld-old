@@ -2204,7 +2204,133 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
+  }
 
+ /**
+   * heard_about_us
+   *
+   * displays a list of users who have filled out heard about us
+   *
+   */
+  function heard_about_us()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $input = array();
+      $filter = array();
+
+      $input['registration_date'] = false;
+      $input['category_id'] = false;
+      $input['order'] = array();
+
+      if($this->input->post('filter'))
+      {
+        $array = explode('&', $this->input->post('filter'));
+        foreach($array as $a)
+        {
+          $array2 = explode('=', $a);
+          if($array2[0] == 'order')
+            $input[$array2[0]] = array_merge($input[$array2[0]], explode(',', $array2[1]));
+          else
+            $input[$array2[0]] = $array2[1];
+        }
+      }
+
+      if($this->input->get('registration_date'))
+        $input['registration_date'] = $this->input->get('registration_date');
+
+      if($this->input->get('category_id'))
+        $input['category_id'] = $this->input->get('category_id');
+
+      if($this->input->get('order'))
+        $input['order'] = array_merge($input['order'], explode(',', $this->input->get('order')));
+
+      if($this->input->post('order'))
+        $input['order'][] = array_merge($input['order'], explode(',', $this->input->post('order')));
+
+      if($this->input->post('ordering'))
+        $input['order'][] = $this->input->post('ordering');
+
+
+      if($input['registration_date'])
+      {
+        $date = $input['registration_date'];
+        $filter['registration_date'] = 'registration_date='.$date;
+        $this->db->where('u.registration_date', $date);
+      }
+
+      if($input['category_id'])
+      {
+        $category = $input['category_id'];
+        $filter['category_id'] = 'category_id='.$category;
+        $this->db->where('h.heard_id', $category);
+      }
+
+      $order = $input['order'];
+      $orderings = array('Registration Date' => 'Registration Date', 'Category' => 'Category');
+
+      if(count($order) == 0)
+      {
+        $this->db->order_by('u.registration_date', 'DESC');
+        $order_list = 'Registration Date DESC';
+      }
+      else
+      {
+        foreach($order as $o)
+        {
+          $asc = 'asc';
+          if(strstr($o, 'DESC'))
+            $asc = 'desc';
+
+          if(strstr($o, 'Registration Date'))
+          {
+            $this->db->order_by('u.registration_date', $asc);
+            unset($orderings['Registration Date']);
+          }
+          else if(strstr($o, 'Category'))
+          {
+            $this->db->order_by('category', $asc);
+            unset($orderings['Category']);
+          }
+        }
+        $order_list = implode(',', $order);
+      }
+
+      $order_options = array();
+      foreach($orderings as $option)
+      {
+        $order_options[$option.' ASC'] = $option.' ASC';
+        $order_options[$option.' DESC'] = $option.' DESC';
+      }
+
+      if(count($order))
+        $filter['order'] = 'order='.implode(',', $order);
+
+      $data['assets'] = get_assets('admin/heard_about_us');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/heard-about-us';
+      $data['page'] = 'heard_about_us';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Heard About Us Sources';
+
+      $this->db->select('u.user_name, u.registration_date, c.name AS category, c.id AS category_id, h.description');
+      $this->db->from('users_heard_about_us AS h');
+      $this->db->join('heard_about_us_sources AS c', 'h.heard_id = c.id');
+      $this->db->join('users AS u', 'h.user_id = u.id');
+
+      $data['users'] = $this->db->get();
+      $data['filter'] = $filter;
+      $data['order_options'] = $order_options;
+      $data['order_list'] = $order_list;
+
+      $this->load->helper('form');
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
   }
 
   function simulation($post = '', $id = 1)
@@ -3018,5 +3144,5 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
-
 }
+?>
