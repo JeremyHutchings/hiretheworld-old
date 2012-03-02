@@ -1,8 +1,8 @@
---//////////////////////////////////////////
+-- //////////////////////////////////////////
 --
 --    Tidy up skills_and_subcategories
 --
---//////////////////////////////////////////
+-- //////////////////////////////////////////
 
 -- Add some extra info to skills_and_subcategories & categories
 ALTER TABLE `skills_and_subcategories`
@@ -131,11 +131,11 @@ set @video_capture = 1454;
 set @final_cut_pro = 1000;
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --  Assign named variables to categories
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 set @cat_software_and_web = 1;
 set @cat_writing = 4;
@@ -147,11 +147,11 @@ set @cat_databases = 11;
 set @cat_design = 25;
 set @cat_system_admin = 14;
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --  Rename Some Categories
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 update categories set name = 'Graphic Design', display_order = 1 where id = @cat_design;
 update categories set name = 'Websites, IT & Software' where id = @cat_software_and_web;
@@ -161,11 +161,11 @@ update categories set name = 'Office & Admin Support' where id = @cat_office_adm
 update categories set name = 'Sales & Marketing' where id = @cat_sales_and_marketing;
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --  Merge some categories
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 -- merge 'Legal' into 'Business, Accounting & Legal'
 update skills_and_subcategories           set category_id = @cat_business where category_id in (38);
@@ -184,11 +184,11 @@ delete from categories                                          where id        
 
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --    Rename Some skills
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 update skills_and_subcategories set name = 'Adobe PageMaker' where id = @adobe_pagemaker;
 update skills_and_subcategories set name = 'QuarkXPress' where id = @quarkxpress;
@@ -219,11 +219,11 @@ update skills_and_subcategories set name = 'SEO - Search Engine Optimization' wh
 update skills_and_subcategories set name = 'Database Development' where id = @database_dev;
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --  Add some new skills
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 insert into skills_and_subcategories (name, category_id) values ('Adobe Premiere', @cat_video_and_multimedia);
 set @abobe_premiere = LAST_INSERT_ID();
@@ -291,11 +291,11 @@ set @audio_capture = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Audio Production & Editing', @cat_video_and_multimedia);
 set @audio_production_editing = LAST_INSERT_ID();
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --  Add Langugages
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 -- From here: http://en.wikipedia.org/wiki/List_of_languages_by_number_of_native_speakers
 -- Added in order until I'd covered our five largest countries by visits
@@ -402,11 +402,11 @@ insert into skills_and_subcategories (name, category_id) values ('Serbian', @cat
 set @lang_serbian = LAST_INSERT_ID();
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --   Add categories for all skills
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 -- Into Design
 update skills_and_subcategories set category_id = @cat_design where id in (@coreldraw, @adobe_in_design, @adobe_creative_suite, @adobe_photoshop, @adobe_dreamweaver, @adobe_illustrator, @adobe_pagemaker, @adobe_flash, @adobe_fireworks, @logo_design, @illustration, @infographics, @graphic_design, @web_design, @packaging_design, @print_design, @cover_design, @page_layout, @drawing, @quarkxpress, @autocad, @django);
@@ -434,12 +434,12 @@ update skills_and_subcategories set category_id = @cat_sales_and_marketing where
 -- Into Other ??
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --   Move all users who are using a subcategory as a skill,
 --   to a corresponding skill. Ugh.
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 -- Migrate 'SEO - Search Engine Optimization'
 update ignore users_skills   set skill_id = @seo where skill_id in (1965);
@@ -452,11 +452,11 @@ update ignore fr_jobs_skills set skill_id = @database_dev where skill_id in (189
 delete from users_skills where   skill_id in                                (1892);
 delete from fr_jobs_skills where skill_id in                                (1892);
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --   Cleanup by deleting orphans and other junk
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 -- Remove junk
 
@@ -465,11 +465,11 @@ delete from users_skills where skill_id in (select id from skills_and_subcategor
 delete from skills_and_subcategories where name like 'Etc.%' or name like 'bazaar)%' or name like 'Familiar with JSON%' or name like '%•%';
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --    Consolidate HTML, CSS, etc
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 -- Consolidate HTML
 update ignore users_skills   set skill_id = @html where skill_id in (146);
 update ignore fr_jobs_skills set skill_id = @html where skill_id in (146);
@@ -485,7 +485,7 @@ delete from users_skills where   skill_id in                              (1502)
 delete from fr_jobs_skills where skill_id in                              (1502);
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --    Consolidate and split some skills_and_subcategories
 --    These are entered as one long string and need
@@ -493,7 +493,7 @@ delete from fr_jobs_skills where skill_id in                              (1502)
 --
 --    Can be done in one go with the following gnarly SQL ;)
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 -- Consolidate and split 'HTML/CSS' - 1107
 -- Consolidate and split 'HTML / CSS' - 1845
@@ -713,11 +713,11 @@ delete from users_skills where   skill_id in                              (1149,
 delete from fr_jobs_skills where skill_id in                              (1149, 1227, 1420);
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --    Consolidate * Design/ * Designer type stuff
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 -- Consolidate Graphic Design
 update ignore users_skills   set skill_id = @graphic_design where skill_id in (1161, 1076, 1334, 1203, 1277, 1304, 1150, 284, 44, 1166, 99, 1119, 1705);
@@ -781,11 +781,11 @@ delete from users_skills where   skill_id in                           (1240, 14
 delete from fr_jobs_skills where skill_id in                           (1240, 1442, 1498, 1518);
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --    Consolidate Creative Suite
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 -- Consolidate Creative Suite
 update ignore users_skills   set skill_id = @adobe_creative_suite where skill_id in (1089, 1129, 1441, 738, 1400, 1322, 1396, 1736);
 update ignore fr_jobs_skills set skill_id = @adobe_creative_suite where skill_id in (1089, 1129, 1441, 738, 1400, 1322, 1396, 1736);
@@ -855,11 +855,11 @@ delete from users_skills where   skill_id in                               (1069
 delete from fr_jobs_skills where skill_id in                               (1069, 1235);
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --    Consolidate Microsoft Office
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 -- Consolidate Office
 update ignore users_skills   set skill_id = @ms_office where skill_id in (1128, 1129, 1193, 1163, 1031, 1029);
 update ignore fr_jobs_skills set skill_id = @ms_office where skill_id in (1128, 1129, 1193, 1163, 1031, 1029);
@@ -891,11 +891,11 @@ delete from skills_and_subcategories where id in                         (1347);
 delete from users_skills where   skill_id in                             (1347);
 delete from fr_jobs_skills where skill_id in                             (1347);
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --    Consolidate Programming stuff
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 -- Consolidate Java
 update ignore users_skills   set skill_id = @java where skill_id in (1006);
@@ -935,11 +935,11 @@ delete from skills_and_subcategories where id in                           (1751
 delete from users_skills where   skill_id in                               (1751, 1018, 1265);
 delete from fr_jobs_skills where skill_id in                               (1751, 1018, 1265);
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --    Consolidate Accounting stuff
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 -- Consolidate Quicken/QuickBooks
 update ignore users_skills   set skill_id = @quickbooks_quicken where skill_id in (1182);
 update ignore fr_jobs_skills set skill_id = @quickbooks_quicken where skill_id in (1182);
@@ -960,11 +960,11 @@ delete from users_skills where   skill_id in                           (1168, 11
 delete from fr_jobs_skills where skill_id in                           (1168, 1177, 1183, 1316, 1317);
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --    Consolidate 3D skills_and_subcategories
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 -- Consolidate '3D Modelling'
 update ignore users_skills   set skill_id = @3d_modelling where skill_id in (1281, 1090, 1126);
 update ignore fr_jobs_skills set skill_id = @3d_modelling where skill_id in (1281, 1090, 1126);
@@ -991,11 +991,11 @@ delete from users_skills where   skill_id in                                   (
 delete from fr_jobs_skills where skill_id in                                   (1299);
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --    Consolidate Video skills_and_subcategories
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 -- Consolidate 'Video Production & Editing'
 update ignore users_skills   set skill_id = @video_production_editing where skill_id in (1241, 1245, 1333, 1854);
 update ignore fr_jobs_skills set skill_id = @video_production_editing where skill_id in (1241, 1245, 1333, 1854);
@@ -1004,11 +1004,11 @@ delete from users_skills where   skill_id in                                    
 delete from fr_jobs_skills where skill_id in                                            (1241, 1245, 1333, 1854);
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --    Consolidate Audio skills_and_subcategories
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 -- Consolidate 'Audio Post Production' - 1429
 -- Consolidate 'audio production' - 1447
 -- Consolidate 'Audio Files' - 1467
@@ -1019,11 +1019,11 @@ delete from skills_and_subcategories where id in                                
 delete from users_skills where   skill_id in                                            (1429, 1447, 1467, 1805);
 delete from fr_jobs_skills where skill_id in                                            (1429, 1447, 1467, 1805);
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --    Consolidate Writing
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 -- Consolidate 'Article Writing'
 update ignore users_skills   set skill_id = @article_writing where skill_id in (1323, 925);
 update ignore fr_jobs_skills set skill_id = @article_writing where skill_id in (1323, 925);
@@ -1057,7 +1057,7 @@ delete from fr_jobs_skills where skill_id in                           (1521, 14
 
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --    Split up people who've entered multiple skills_and_subcategories
 --    like this:
@@ -1071,14 +1071,14 @@ delete from fr_jobs_skills where skill_id in                           (1521, 14
 --    Create any new skills_and_subcategories required.
 --    Split on: , / and & ( using
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --    Stuff with commas
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 delete from users_skills where user_id = 6222;
 insert into users_skills
@@ -1305,11 +1305,11 @@ values
 
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --    Stuff with ands
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 delete from users_skills where user_id = 1477 and skill_id = 1218;
 insert into users_skills
@@ -1350,11 +1350,11 @@ values
 
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --    Stuff with /'s
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 delete from users_skills where user_id = 570 and skill_id = 1098;
 insert into users_skills
 (user_id, skill_id, `level`)
@@ -1407,11 +1407,11 @@ values
 (6887, @bus_development, 4)
 ;
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --    Stuff with &'s
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 delete from users_skills where user_id = 6306;
 insert into users_skills
@@ -1477,11 +1477,11 @@ values
 (3918, @audio_production_editing, 3)
 ;
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --   Cleanup languages and translation
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 delete from users_skills where user_id = 3384 and skill_id = 236;
 insert into users_skills
@@ -1579,11 +1579,11 @@ values
 ;
 
 
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 --
 --   Cleanup by deleting any orphans
 --
---//////////////////////////////////////////
+-- /////////////////////////////////////////
 
 -- Delete skills_and_subcategories that aren't referenced in either user_skills_and_subcategories or fr_jobs_skills
 drop table if exists orphans;
