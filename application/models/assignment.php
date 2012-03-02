@@ -635,12 +635,10 @@ class Assignment extends BaseProject
     $working_hours = $this->workdiary->getWorkingTimes($this->id, $start_time, $end_time);
 
     // Manually adding an end time which is NOW.
+    $date_now = date('Y-m-d H:i:s');
     $now = new WorkDiary();
-    $now->load(array('type' => WorkDiary::$_TYPES['stop'], 'timestamp' => date('Y-m-d H:i:s')));
+    $now->populate(array('type' => WorkDiary::$_TYPES['stop'], 'timestamp' => $date_now));
     $working_hours[] = $now;
-
-    //print_r($working_hours);
-    //exit();
 
     ///////////////////////////////////////
     // CALCULATIONS BASED ON TIME SCALES
@@ -659,7 +657,7 @@ class Assignment extends BaseProject
       $working = false;
 
       // If the very first result is a stop then we have been working.
-      if( count($working_hours) > 0 && $working_hours[0]->type == WorkDiary::$_TYPES['stop'] )
+      if( count($working_hours) > 0 && $working_hours[0]->type == WorkDiary::$_TYPES['stop'] && $working_hours[0]->timestamp != $date_now )
       {
         $working = true;
       }
@@ -667,6 +665,8 @@ class Assignment extends BaseProject
       // Determine the hight of each interval
       for($i = 1;$i <= $intervals;$i++)
       {
+        $result[$i] = 0;
+
         // End of this interval is 1 hours later in day view
         $end = strtotime('+1 hours', $start);
       
@@ -682,9 +682,6 @@ class Assignment extends BaseProject
             // interval as 100%
             if( $time >= $end  && $working )
             {
-              if( !isset($result[$i]) )
-                $result[$i] = 0;
-
               $check_start = ($last_start > $start) ? $last_start : $start;
               $result[$i] += ($end - $check_start) / 3600;
 
@@ -693,12 +690,10 @@ class Assignment extends BaseProject
             // If end time is inside the interval then calculate the height
             else if ( $time < $end && $working )
             {
-              if( !isset($result[$i]) )
-                $result[$i] = 0;
-
               $check_start = ($last_start > $start) ? $last_start : $start;
               $result[$i] += ($time - $check_start) / 3600;
               $working = false;
+
               // We are done with this record, get rid of it
               unset($working_hours[$index]);
               $last_end = $time;
@@ -710,26 +705,17 @@ class Assignment extends BaseProject
             // set the working flag and the height of this interval
             if( $time >= $start && $time <= $end )
             {
-              if( !isset($result[$i]) )
-                $result[$i] = 0;
               $working = true;
-
               // Do not need this record anymore
               unset($working_hours[$index]);
               $last_start = $time;
             }
-          }
-
-          if( !isset($result[$i]) )
-          {
-            $result[$i] = 0;
           }
         }
 
         // If we are working and we have not found any end times! then just work untill the end
         if( $working && (!isset($result[$i]) || $result[$i] == 0 ) )
         {
-          // @TODO
           $result[$i] = 1;
         }
 

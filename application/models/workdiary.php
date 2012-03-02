@@ -78,11 +78,12 @@ class WorkDiary extends BaseModel
       $this->id = 0;
 
       // Generate proper status for the new records:
-      if( $this->isType('auto') )
+      if( $this->type == self::$_TYPES['auto'] )
         $this->status = self::$_STATUS['delayed'];
-      elseif( $this->isType('manual'))
+      elseif( $this->type == self::$_TYPES['manual'] )
         $this->status = self::$_STATUS['delayed'];
-      elseif( $this->isType('start') or $this->isType('stop') )
+      elseif( $this->type == self::$_TYPES['start'] 
+              or $this->type == self::$_TYPES['stop'] )
         $this->status = self::$_STATUS['approved'];
 
       $this->save();
