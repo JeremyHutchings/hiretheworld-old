@@ -196,7 +196,7 @@
           <?= form_checkbox(array('name' => 'email', 'checked' => '', 'value' => 'checked', 'id' => 'email')) ?>
           <?= form_label('Subscribe to Email', 'email') ?>
         </div>
-        <a href="<?= site_url('projects/saveFilter') ?>" class="action align-right right save-filter">Save</a>
+        <a href="<?= site_url('projects/saveFilter') ?>" class="action multi-click align-right right save-filter">Save</a>
       </div>
     <? endif ?>
     <?= form_close() ?>
