@@ -42,7 +42,7 @@
 
           <? // Current application status ?>
           <? if( $acceptable and !$pending and !$hired ) : ?>
-            <a href="#" title="Offer Contract" class="action medium narrow" id = "hire-button">Hire</a>
+            <a href="#" title="Offer Contract" class="action multi-click medium narrow" id = "hire-button">Hire</a>
            <div class = "span-8 last right">
             <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link">Decline Application</a>
           </div>
@@ -217,7 +217,7 @@
             <?= form_label('I have enough applicants', 'job-close'.$candidate->id) ?>
           </div>
           <div class = "span-6 prepend-top align-right" id = "hire-action">
-            <a class = "cancel-hire-button action silver small" href = "#">Cancel</a>
+            <a class = "cancel-hire-button action multi-click silver small" href = "#">Cancel</a>
             <a class = "offer-contract-button action small" href = "#">Offer Contract</a>
           </div>
         </div>
@@ -272,7 +272,7 @@
                     <span class = "span-5 last" id = "upload-file-name"></span>
                 </div>
               </div>
-              <div class = "span-2 last float-right"><a class="btn-submit action small" href="#" >Send</a></div>
+              <div class = "span-2 last float-right"><a class="btn-submit multi-click action small" href="#" >Send</a></div>
             </div>
           </form>
         <? endif ?>
