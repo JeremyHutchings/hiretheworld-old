@@ -247,17 +247,17 @@
                   </li>
                 <? endif ?>
 
-                  <? if (isset($project) && !$project->winnersSelected() && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
-                    <? if ( $project->ended() and !$project->status('Complete') ): ?>
+                <? if (isset($project) && !$project->winnersSelected() && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
+                  <? if ( $project->ended() and !$project->status('Complete') ): ?>
                     <li class="winner-select">
                       <div class="not-interested">
                         [ <a href="#" class="winner-btn">winner</a> ]
                         <?= form_hidden('entry_id', $entry->id) ?>
                       </div>
                     </li>
-                    <? endif ?>
                   <? endif ?>
-              <?
+                <? endif ?>
+              	<?
                   $diff = diff('now', $this->entry->date);
                   $action = (($diff->days > 0) || ($diff->hours > 0)) ? 'withdraw' : 'delete';
                 ?>
