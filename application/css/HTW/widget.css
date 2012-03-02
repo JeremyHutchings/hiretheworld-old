@@ -41,6 +41,17 @@
   height: 25px;
 }
 
+/* properties of X for closing */
+.widget .close-x {
+  float: right;
+  font-family: sans-serif;
+  font-weight: 900;
+  padding: 3px 5px 1px 5px;
+  text-decoration: none;
+  color: #777;
+  cursor: default;
+}
+
 /* Blue Text */
 .widget .bluetext{
   display: inline;
@@ -314,8 +325,34 @@
   color:#0978BE;
 }
 
-.widget.announcement.menshealth p{;
+.widget.announcement.menshealth p{
   font-size:120%;
   color:#0978BE;
   line-height: 25px;
+}
+
+.widget#heard-about-us-message
+{
+  border-color: #fdbc04;
+}
+
+.widget#heard-about-us-message .widget-header
+{
+  background-color: #fdbc04;
+}
+
+.widget#heard-about-us-message .widget-dropdown div
+{
+  padding:10px 5px 10px 5px;
+}
+
+.widget#heard-about-us-message .widget-dropdown input
+{
+  margin-bottom: 0;
+}
+
+.widget#heard-about-us-message .widget-dropdown select
+{
+  margin-bottom: 14px;
+  margin-left: 5px;
 }

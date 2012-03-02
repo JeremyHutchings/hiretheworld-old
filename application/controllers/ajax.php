@@ -249,5 +249,17 @@ class Ajax extends CI_Controller {
     $data['data'] = json_encode($this->country);
     $this->load->view('ajax-response', $data);
   }
+
+  public function saveHeardAboutUs()
+  {
+    if(!isset($this->auth_user->id))
+      return;
+
+    $heardID = $this->input->post('heard_id');
+    $custom = $this->input->post('custom_response');
+    if( !empty($heardID) )
+      $this->auth_user->saveHeardSource($heardID, $custom);
+
+  }
 }
 ?>
