@@ -1217,7 +1217,6 @@ class Job extends BaseProject
 
   public function isCommentAnonymous($comment_id)
   {
-  
     return $this->db->select('anonymous')->where( array('job_id' => $this->id, 'comment_id'=> $comment_id) )->get('fr_job_comments')->row()->anonymous;
   }
 
