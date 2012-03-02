@@ -1389,7 +1389,7 @@ class Project extends BaseProject
    */
   public function fees()
   {
-    return $this->adminFee() + $this->featuresFee();
+    return $this->adminFee() + $this->featuresFee() + $this->extensionFee();
   }
 
   /**
