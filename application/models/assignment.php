@@ -654,6 +654,7 @@ class Assignment extends BaseProject
     {
       $start = strtotime($start_time);
       $last_start = $start;
+      $last_end = 5000000;
 
       $working = false;
 
@@ -679,9 +680,14 @@ class Assignment extends BaseProject
           {
             // If the end time is after this interval then mark this
             // interval as 100%
-            if( $time >= $end  && $working && !isset($result[$i]) )
+            if( $time >= $end  && $working )
             {
-              $result[$i] = 1;
+              if( !isset($result[$i]) )
+                $result[$i] = 0;
+
+              $check_start = ($last_start > $start) ? $last_start : $start;
+              $result[$i] += ($end - $check_start) / 3600;
+
               break;
             }
             // If end time is inside the interval then calculate the height
@@ -695,6 +701,7 @@ class Assignment extends BaseProject
               $working = false;
               // We are done with this record, get rid of it
               unset($working_hours[$index]);
+              $last_end = $time;
             }
           }
           else if ( $working_hour->type == WorkDiary::$_TYPES['start'] )
@@ -706,7 +713,7 @@ class Assignment extends BaseProject
               if( !isset($result[$i]) )
                 $result[$i] = 0;
               $working = true;
-              $result[$i] += ($end - $time) / 3600;
+
               // Do not need this record anymore
               unset($working_hours[$index]);
               $last_start = $time;
