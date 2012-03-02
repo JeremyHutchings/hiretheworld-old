@@ -54,8 +54,15 @@
           <td>
             <?= form_hidden('job-id', $job->id) ?>
             <?= form_hidden('pageNum', $pageNum) ?>
-            <?= form_submit('Yes', 'Yes') ?>
-            <?= form_submit('No', 'No') ?>
+            <? if($selected == 'waiting'): ?>
+              <?= form_submit('Yes', 'Yes') ?>
+              <?= form_submit('No', 'No') ?>
+            <? elseif($selected == 'rejected'): ?>
+              <?= form_submit('Yes', 'Yes') ?>
+            <? else: ?>
+              <?= form_submit('Yes', 'Update') ?>
+              <?= form_submit('No', 'Remove') ?>
+            <? endif ?>
             <?= form_close() ?>
             </form>
            </td>

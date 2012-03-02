@@ -44,7 +44,7 @@ function getParameterByName(name) {
 function checkLoginStatus( popup, p_window ) {
   if( popup.closed ) {
     p_window.location.reload();
-  }
+  } 
   else
     setTimeout(function(){ checkLoginStatus(popup, p_window); }, 500);
 }
@@ -459,7 +459,7 @@ $(function() {
     ev.preventDefault();
     var url = $(this).attr('href');
     var size = "width=200,heigh=300,scrollbars=yes";
-
+    
     var popup = window.open(url, 'Facebook Login', size);
     setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
   });

@@ -1,6 +1,12 @@
 <div id="report" class="container">
   <div class="span-24 prepend-top">
-    <p>These contests haven't been reviewed for their suitability for use in marketing yet. Go through them and choose yes or no for each one and choose a niche that the contest falls into.</p>
+    <? if($selected == 'selected' ): ?>
+      <p>These contests have been selected fo use in marketing. You can change their niche, select the thumbnail to use when displaying them on the front page or remove them from the list of marketing contests.</p>
+    <? elseif($selected == 'rejected' ): ?>
+      <p>These contests were marked as not suitable for use in marketing.</p>
+    <? elseif($selected == 'waiting' ): ?>
+      <p>These contests haven't been reviewed for their suitability for use in marketing yet. Go through them and choose yes or no for each one and choose a niche that the contest falls into.</p>
+    <? endif ?>
   </div>
     <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
     <table>
@@ -11,6 +17,9 @@
           <th class="span-4">Owner</th>
           <th class="span-2">Niche</th>
           <th class="span-2">Flag for Marketing?</th>
+          <? if($selected == 'selected'): ?>
+            <th class="span-2">Create Thumb</th>
+          <? endif ?>
         </tr>
       </thead>
       <tbody>
@@ -75,11 +84,27 @@
           <td>
             <?= form_hidden('contest-id', $project->id) ?>
             <?= form_hidden('pageNum', $pageNum) ?>
-            <?= form_submit('Yes', 'Yes') ?>
-            <?= form_submit('No', 'No') ?>
+            <? if($selected == 'waiting'): ?>
+              <?= form_submit('Yes', 'Yes') ?>
+              <?= form_submit('No', 'No') ?>
+            <? elseif($selected == 'rejected'): ?>
+              <?= form_submit('Yes', 'Yes') ?>
+            <? else: ?>
+              <?= form_submit('Yes', 'Update') ?>
+              <?= form_submit('No', 'Remove') ?>
+            <? endif ?>
             <?= form_close() ?>
             </form>
            </td>
+
+            <? if($selected == 'selected'): ?>
+              <td>
+                <?= form_open('admin/create_contest_thumb') ?>
+                <?= form_hidden('contest_id', $project->id) ?>
+                <?= form_submit('Create_Thumb', 'Create Thumb') ?>
+                <?= form_close() ?>
+              </td>
+            <? endif ?>
         </tr>
       <? endforeach ?>
       </tbody>
