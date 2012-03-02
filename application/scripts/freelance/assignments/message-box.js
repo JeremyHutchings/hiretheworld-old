@@ -51,7 +51,7 @@ $(function(){
   var inProgress = false;
   $('a.btn-submit').click(function(ev){
     ev.preventDefault();
-    $('div#error-box').html("");
+    $('div#error-box').html("&nbsp;");
 
     if( inProgress ) return;
     inProgress = true;
