@@ -755,7 +755,7 @@ function get_assets($path)
       break;
     case 'users/paymentMethods':
       $assets['style_sheets'] = array_merge($listCSS, array('HTW/modal.css', 'HTW/tooltip.css', 'HTW/portal.css'));
-      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/modal.js', 'users/payment-methods.js', 'HTW/zenhelp.js');
+      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/modal.js', 'users/payment-methods.js', 'HTW/zenhelp.js', 'HTW/ip-auto-fill.js');
       $assets['category'] = 'account';
       $assets['feedback_widget'] = true;
       break;
@@ -823,9 +823,9 @@ function get_assets($path)
           'jquery/jquery.ui.datepicker.js',
           'jquery/autocomplete.js',
           'jquery/modal.js',
-          'HTW/form-helper.js', 
+          'HTW/form-helper.js',
           'HTW/zenhelp.js',
-          'freelance/jobs/create.js'          
+          'freelance/jobs/create.js'
         );
       $assets['category'] = 'freelance';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
