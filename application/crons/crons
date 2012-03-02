@@ -18,3 +18,6 @@ MAILTO=""
 */15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sendFilesToS3/6810006839/
 */30 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/confirmFilesOnS3/6810006839/
 0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/generateXMLSitemap/6810006839/
+0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/generateMarketingThumbnails/6810006839/
+0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/updateCredibilityNumbers/6810006839/
+

@@ -310,6 +310,16 @@ function moneyFormat(amount, currency)
   return money;
 }
 
+//restore disabled buttons
+function replaceDummyButtons()
+{
+  if ($('.dummy-button').length) {
+    $('.dummy-button').remove();
+    $('.replaced-by-dummy').show();
+    $('.replaced-by-dummy').removeClass('replaced-by-dummy');
+  }
+}
+
 /*
  * Here lies the on-document-ready function.  Abandon hope all ye who enter here
  */
@@ -503,7 +513,25 @@ $(function() {
     }
 
   });
+
+  //disable clicking buttons multiple times.
+  $('a.action').click(function(ev){
+    if(!$(this).hasClass('multi-click'))
+    {
+      var dummyButton = $('<a href="#" class="'+$(this).attr('class')+' current dummy-button"></a>');
+      dummyButton.html($(this).html());
+      $(this).before(dummyButton);
+      $(this).hide();
+      $(this).addClass('replaced-by-dummy');
+    }
+  });
+
+  $('.dummy-button').live("click", function(ev){
+      ev.preventDefault();
+  });
+
 });
+
 
 $(window).load(function() {
   // this adds an ID to the "Copyright" spiel at the bottom of the page to

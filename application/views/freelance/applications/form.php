@@ -220,7 +220,7 @@
     <? endif ?>
       <a href="#" class="btn-submit action right confirm" id="submit">Apply</a>
       <? if( $this->auth_user->loggedIn() ): ?>
-       <a href="#" class="action right save silver" id="save-for-later">Save for later</a>
+       <a href="#" class="action multi-click right save silver" id="save-for-later">Save for later</a>
       <? endif ?>
     </div>
   </form>
