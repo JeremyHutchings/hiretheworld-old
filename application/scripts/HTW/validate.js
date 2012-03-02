@@ -14,6 +14,7 @@ function suck(element) {
   if( elem.is('input:text, input:password, select, textarea') ) {
     elem.addClass('notok').prev('label').addClass('notok');
   }
+  replaceDummyButtons(); //replaces the buttons that were disabled on click
 }
 function notsuck(element) {
   makeZen(element);
