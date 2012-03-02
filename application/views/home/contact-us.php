@@ -14,7 +14,7 @@
         </div>
       </div>
     </div>
-    
+
     <div class="contact-box">
       <form action=<?= site_url('home/contactUsSubmit') ?> method="post" id="ticket_submission">
         <fieldset>
@@ -51,8 +51,8 @@
           </div>
         <? endif ?>
         <div class="span-17 prepend-half last">
-          <a class="btn-submit action-right medium right" href="#">Ask Us!</a>
-        
+          <a class="btn-submit action align-right medium right" href="#">Ask Us!</a>
+
         </div>
       </form>
     </div>

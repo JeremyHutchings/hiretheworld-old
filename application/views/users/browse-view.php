@@ -6,7 +6,7 @@
       </div>
       <div class="span-24">
         <h1 class="left"><a href="<?= site_url('contractors/browse-by-category') ?>"><?= $page_title ?></a></h1>
-        <a href="<?= site_url('freelance/jobs/create') ?>" class="action-right right medium wide">Post a Project</a>
+        <a href="<?= site_url('freelance/jobs/create') ?>" class="action align-right right medium wide">Post a Project</a>
       </div>
       <? $this->load->view($view_tab) ?>
     </div>

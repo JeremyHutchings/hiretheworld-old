@@ -19,7 +19,7 @@
 </ul>
   <!--
   <div id="brief-button" class="span-5 frame light-grey expander">
-    <a href="#" class="action-right current dark-grey">Show Brief</a>
+    <a href="#" class="action align-right current dark-grey">Show Brief</a>
   </div> -->
   <div id="button-controls">
   <? if( $this->project->published() ): ?>
