@@ -250,12 +250,31 @@ class Ajax extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  public function saveHeardAboutUs()
+  {
+    if(!isset($this->auth_user->id))
+      return;
+
+    $heardID = $this->input->post('heard_id');
+    $custom = $this->input->post('custom_response');
+    if( !empty($heardID) )
+      $this->auth_user->saveHeardSource($heardID, $custom);
+
+  }
+
   // Returns a json object of current location
   // based on the current iplocation of the suer
   public function getLocationByIP()
   {
-    $data['data'] = json_encode( array('country'=>'US', 'province'=>'CA') );
+    $this->load->library('ip_validation');
+    if( ENVIRONMENT == 'production' )
+      $this->ip_validation->ip_geolocate( $this->session->userdata('ip_address') );
+    else
+      $this->ip_validation->ip_geolocate('24.84.201.210');
+    $ip_geo = $this->ip_validation->data_ipgeo();
+    $data['data'] = json_encode( array('country'=>$ip_geo->country, 'province'=>$ip_geo->region) );
     $this->load->view('ajax-response', $data );
   }
+
 }
 ?>
