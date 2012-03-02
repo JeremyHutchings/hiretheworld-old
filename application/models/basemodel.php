@@ -37,7 +37,7 @@ class BaseModel extends CI_Model
   /** @var string */
   var $_pk = 'id';
   protected $_table;
- 
+
   /**
    * calls parent constructor and initializes encoding helpers
    */
@@ -87,10 +87,10 @@ class BaseModel extends CI_Model
       return $ci->$name;
     }
   }
-  
+
   /**
    * checks if a given object exists and returns it's id.
-   * If the parameter is not an instance of baseModel or any of it's descendants 
+   * If the parameter is not an instance of baseModel or any of it's descendants
    * it is concedered as a PK of some object and the function simply returns parameter's value.
    * Otherwise function returns 0
    *
@@ -132,9 +132,9 @@ class BaseModel extends CI_Model
   {
     $ci = &get_instance();
     $ret = $ci->load->model_temp($className, true);
-    
+
     if( $this->exists() ) $ret->read($this->getPK());
-    
+
     return $ret;
   }
 
@@ -199,13 +199,13 @@ class BaseModel extends CI_Model
    *
    * @return object if object is created, otherwise false
    */
-  protected function readFirstRow( $conditions )
+  public function readFirstRow( $conditions, $force = false )
   {
     $this->clear();
 
     $filters = $this->prepareFilters( $conditions );
     $query = $this->db->where( $filters['filter'] )->get( $this->_table );
-    if( $query and $query->num_rows() === 1)
+    if( $force or $query and $query->num_rows() === 1)
     {
       $this->populate( $query->row_array() );
       return $this;

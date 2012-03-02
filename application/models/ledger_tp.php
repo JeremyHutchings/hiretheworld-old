@@ -996,6 +996,9 @@ class Ledger_TP extends Ledger
 
                   $transaction_pair = $pairs[$transaction_id];
 
+                  // transferHelper will do project conversion before
+                  // type conversion so the type crosses the project
+                  // boundary.  User is converted last.
                   self::pushTransactions($transaction_ids, self::transferHelper($amount, $source_user_id, $source_project_id, $transaction_pair[0]->type, self::$_ATTR['default'], $target_user_id, $target_project_id, $transaction_pair[1]->type, self::$_ATTR['default'], $currency, $transaction_pair[0]->note, $transaction_pair[0]->invoice_id, $transaction_pair[0]->id, $transaction_id));
 
                   $amount = 0;

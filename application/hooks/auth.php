@@ -34,6 +34,7 @@ function load_user()
     // Then do not update the auth_users' last_active date.
     if( !$ci->auth_user->isHacked() )
     {
+      $ci->auth_user->getCounts();
       $ci->auth_user->last_active = date('Y-m-d H:i:s');
       $ci->auth_user->save();
     }

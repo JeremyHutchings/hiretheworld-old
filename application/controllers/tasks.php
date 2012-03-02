@@ -42,7 +42,7 @@ class Tasks extends CI_Controller {
       // for every 500 emails, extend the execution time limit by 30 seconds
       if( $key % 500 == 0 )
         set_time_limit(30);
-      $this->email->clear();
+      $this->email->clear(true);
       $this->email->from($email->from, $email->from_label);
       $this->email->to($email->to, $email->to_label);
       $this->email->reply_to($email->reply_to, $email->reply_to_label);
@@ -181,5 +181,532 @@ class Tasks extends CI_Controller {
       }
     }
     if( $verbose ) echo 'Done';
+  }
+
+  // Run this script nightly to produce the new sitemap files for search engines
+  function generateXMLSitemap($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $newLine = '<br />';
+
+    $base_location = 'sitemaps/';
+    $base_url = site_url('sitemaps/');
+    $sitemapindex_location = 'sitemaps/';
+
+    $this->load->helper('xml');
+    $this->load->helper('file');
+
+    echo 'Generating XML Sitemap'.$newLine;
+    $sitemapxml = xml_dom('UTF-8');
+    $sitemapindex = xml_add_child($sitemapxml, 'sitemapindex');
+    xml_add_attribute($sitemapindex, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+
+    $sitemap = xml_add_child($sitemapindex, 'sitemap');
+    xml_add_child($sitemap, 'loc', $base_url.'sitemap-static.xml');
+    xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
+
+
+    echo 'Setting up reference arrays'.$newLine;
+    $this->db->select('id, name');
+    $categories_db = $this->db->get('categories');
+    $categories = array();
+    foreach ($categories_db->result() as $row)
+    {
+      $categories[$row->id] = $row->name;
+    }
+
+    $this->db->where('category_id > 0');
+    $this->db->select('id, category_id');
+    $subcategories_db = $this->db->get('skills_and_subcategories');
+    $subcategories = array();
+    foreach ($subcategories_db->result() as $row)
+    {
+      $subcategories[$row->id] = $row->category_id;
+    }
+
+    $this->db->select('id, name');
+    $project_types_db = $this->db->get('dt_project_types');
+    $project_types = array();
+    foreach ($project_types_db->result() as $row)
+    {
+      $project_types[$row->id] = $row->name;
+    }
+
+    echo 'Generating Jobs XML'.$newLine;
+
+    $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL');
+    $this->db->from('fr_jobs');
+    $count = $this->db->count_all_results();
+
+    $perFile = 10000;
+
+    for($i = 0; $i < ceil($count/$perFile); $i++)
+    {
+      $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL');
+      $this->db->limit($perFile, $i*$perFile);
+      $result = $this->db->get('fr_jobs');
+
+      $xml = xml_dom('UTF-8');
+      $urlset = xml_add_child($xml, 'urlset');
+      xml_add_attribute($urlset, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+
+      foreach ($result->result() as $row)
+      {
+        if( $row->status == 2)
+        {
+          $changefreq = 'monthly';
+          $priority = '0.5';
+        }
+        else
+        {
+          $changefreq = 'daily';
+          $priority = '0.8';
+        }
+
+        $url = xml_add_child($urlset, 'url');
+        xml_add_child
+        (
+          $url,
+          'loc',site_url
+            (
+              pre_ci_run_db_routing_helper_url_segment($categories[$subcategories[$row->subcategory_id]]).
+              '/projects/'.
+              pre_ci_run_db_routing_helper_url_segment($row->title).
+              '/view/'.$row->id.'/'
+            )
+        );
+        xml_add_child($url, 'lastmod', substr($row->last_change_date, 0, 10));
+        xml_add_child($url, 'changefreq', $changefreq);
+        xml_add_child($url, 'priority', $priority);
+      }
+      $data = xml_print($xml, true, false);
+
+      // Write File
+      $file = gzopen($base_location.'jobs-'.$i.'.xml.gz', 'w9');
+      gzwrite($file, $data);
+      gzclose($file);
+      echo 'Jobs File-'.$i.' Written!'.$newLine;
+
+      $sitemap = xml_add_child($sitemapindex, 'sitemap');
+      xml_add_child($sitemap, 'loc', $base_url.'jobs-'.$i.'.xml.gz');
+      xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
+    }
+    echo 'Finished Generating Jobs XML!'.$newLine;
+
+    echo 'Generating Contests XML'.$newLine;
+    $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+    $this->db->from('dt_projects');
+    $count = $this->db->count_all_results();
+
+    $perFile = 10000;
+    $entry_files = 0;
+
+    for($i = 0; $i < ceil($count/$perFile); $i++)
+    {
+      $xml = xml_dom('UTF-8');
+      $urlset = xml_add_child($xml, 'urlset');
+      xml_add_attribute($urlset, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+
+      $xml_entry = xml_dom('UTF-8');
+      $urlset_entry = xml_add_child($xml_entry, 'urlset');
+      xml_add_attribute($urlset_entry, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+      $entry_count = 0;
+
+      $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+      $this->db->limit($perFile, $i*$perFile);
+      $result = $this->db->get('dt_projects');
+      foreach ($result->result() as $row)
+      {
+        if( $row->status == 2)
+        {
+          $changefreq = 'daily';
+          $priority = '0.8';
+        }
+        else if( $row->status == 3)
+        {
+          $changefreq = 'weekly';
+          $priority = '0.7';
+        }
+        {
+          $changefreq = 'monthly';
+          $priority = '0.5';
+        }
+
+        $change_date = $row->start_date;
+        $rated_date = $row->last_rated;
+        $extend_date = $row->extended;
+
+        $this->db->where(array('project_id' => $row->id));
+        $this->db->order_by('date', 'desc');
+        $result2 = $this->db->get('dt_entries');
+        foreach ($result2->result() as $row2)
+        {
+          $entry_date = $row2->date;
+        }
+
+        if($rated_date > $change_date)
+          $change_date = $rated_date;
+
+        if($extend_date > $change_date)
+          $change_date = $extend_date;
+
+        if($entry_date > $change_date)
+          $change_date = $entry_date;
+
+        $change_date = substr($change_date, 0, 10);
+
+        $url = xml_add_child($urlset, 'url');
+        xml_add_child
+        (
+          $url,
+          'loc',site_url
+            (
+              pre_ci_run_db_routing_helper_url_segment($project_types[$row->project_type_id].' Design').
+              '/contests/'.
+              pre_ci_run_db_routing_helper_url_segment($row->name).
+              '/'.$row->id.'/'
+            )
+        );
+        xml_add_child($url, 'lastmod', $change_date);
+        xml_add_child($url, 'changefreq', $changefreq);
+        xml_add_child($url, 'priority', $priority);
+
+        $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
+        $this->db->from('dt_entries');
+        $this->db->join('users', 'dt_entries.designer_id = users.id');
+        $this->db->select('dt_entries.id, users.user_name, dt_entries.date');
+        $result2 = $this->db->get();
+        foreach ($result2->result() as $row2)
+        {
+          $url_entry = xml_add_child($urlset_entry, 'url');
+          xml_add_child
+          (
+            $url_entry,
+            'loc',site_url
+              (
+                pre_ci_run_db_routing_helper_url_segment($project_types[$row->project_type_id].' Design').'/'.
+                'contests/'.
+                pre_ci_run_db_routing_helper_url_segment($row->name).'/'.
+                pre_ci_run_db_routing_helper_url_segment($row2->user_name).'/'.
+                'entry/'.
+                $row2->id.'/'
+              )
+          );
+          xml_add_child($url_entry, 'lastmod', substr($row2->date, 0, 10));
+          xml_add_child($url_entry, 'changefreq', 'monthly');
+          xml_add_child($url_entry, 'priority', '0.5');
+
+          $entry_count++;
+          if($entry_count == $perFile)
+          {
+            $data_entry = xml_print($xml_entry, true, false);
+            $file = gzopen($base_location.'design_contests_entries-'.$entry_files.'.xml.gz', 'w9');
+            gzwrite($file, $data_entry);
+            gzclose($file);
+            echo 'Contests Entries File-'.$entry_files.' Written!'.$newLine;
+            $sitemap = xml_add_child($sitemapindex, 'sitemap');
+            xml_add_child($sitemap, 'loc', $base_url.'design_contests_entries-'.$entry_files.'.xml.gz');
+            xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
+
+            $xml_entry = xml_dom('UTF-8');
+            $urlset_entry = xml_add_child($xml_entry, 'urlset');
+            xml_add_attribute($urlset_entry, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+            $entry_files++;
+            $entry_count = 0;
+          }
+        }
+      }
+      $data = xml_print($xml, true, false);
+
+      $file = gzopen($base_location.'design_contests-'.$i.'.xml.gz', 'w9');
+      gzwrite($file, $data);
+      gzclose($file);
+      echo 'Contests File-'.$i.' Written!'.$newLine;
+      $sitemap = xml_add_child($sitemapindex, 'sitemap');
+      xml_add_child($sitemap, 'loc', $base_url.'design_contests-'.$i.'.xml.gz');
+      xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
+    }
+
+    $data_entry = xml_print($xml_entry, true, false);
+    $file = gzopen($base_location.'design_contests_entries-'.$entry_files.'.xml.gz', 'w9');
+    gzwrite($file, $data_entry);
+    gzclose($file);
+    echo 'Contests Entries File-'.$entry_files.' Written!'.$newLine;
+    $sitemap = xml_add_child($sitemapindex, 'sitemap');
+    xml_add_child($sitemap, 'loc', $base_url.'design_contests_entries-'.$entry_files.'.xml.gz');
+    xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
+    echo 'Finished Generating Contests XML!'.$newLine;
+
+    echo 'Generating Profiles XML'.$newLine;
+    $this->db->where('`private` = 0 AND `last_active` > 0');
+    $this->db->from('users');
+    $count = $this->db->count_all_results();
+
+    $perFile = 10000;
+
+    for($i = 0; $i < ceil($count/$perFile); $i++)
+    {
+      $xml = xml_dom('UTF-8');
+      $urlset = xml_add_child($xml, 'urlset');
+      xml_add_attribute($urlset, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+
+      $this->db->where('`private` = 0 AND `last_active` > 0');
+      $this->db->limit($perFile, $i*$perFile);
+      $result = $this->db->get('users');
+      foreach ($result->result() as $row)
+      {
+        $url = xml_add_child($urlset, 'url');
+        xml_add_child($url, 'loc', site_url('profile/'.$row->user_name.'/'));
+        xml_add_child($url, 'lastmod', substr($row->last_active, 0, 10));
+        xml_add_child($url, 'changefreq', 'weekly');
+        xml_add_child($url, 'priority', '0.5');
+      }
+      $data = xml_print($xml, true, false);
+
+      $file = gzopen($base_location.'profiles-'.$i.'.xml.gz', 'w9');
+      gzwrite($file, $data);
+      gzclose($file);
+      echo 'Profiles File-'.$i.' Written!'.$newLine;
+      $sitemap = xml_add_child($sitemapindex, 'sitemap');
+      xml_add_child($sitemap, 'loc', $base_url.'profiles-'.$i.'.xml.gz');
+      xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
+    }
+    echo 'Finished Generating Profiles XML!'.$newLine;
+
+
+    if(!write_file($sitemapindex_location.'sitemap.xml', xml_print($sitemapxml, true)))
+     echo 'COULD NOT WRITE XML SITEMAP!'.$newLine;
+    else
+     echo 'XML Sitemap Written!'.$newLine;
+
+    echo 'Finished Generating XML Sitemap'.$newLine;
+
+    echo 'Exiting'.$newLine;
+    exit();
+  }
+
+  // Creates cropped images from winning design contest entries to display on the front page
+  function generateMarketingThumbnails($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->library('image_lib');
+    $this->load->library('s3');
+    $this->load->model('file');
+
+    $this->db->select('entry_id, hashed_name, temp_path, status, x1, x2, y1, y2');
+    $this->db->from('mkt_metadata_contest_thumbs');
+    $this->db->join('files', 'entry_id=source_id');
+    $this->db->where('type','13');
+    $res = $this->db->get();
+
+    foreach($res->result() as $row)
+    {
+      // Grab File From S3
+      if( $row->status == 3)
+      {
+        $image = $this->s3->getObject($row->hashed_name, 'dt-contest-entries');
+        $location = './application/tmp/'.$row->hashed_name;
+        file_put_contents($location, $image);
+      }
+      else
+        $location = $row->temp_path;
+
+      // Create Thumbnail
+      $thumb = './mkt/images/featured-marketing-cropped/contest_entries/'.$row->hashed_name;
+
+      unset($crop_config);
+      $crop_config['quality'] = 100;
+      $crop_config['source_image'] = $location;
+      $crop_config['new_image'] = $thumb;
+      $crop_config['x_axis'] = $row->x1;
+      $crop_config['y_axis'] = $row->y1;
+      $crop_config['width'] = $row->x2 - $row->x1;
+      $crop_config['height'] = $row->y2 - $row->y1;
+      $crop_config['maintain_ratio'] = false;
+
+      unset($resize_config);
+      $resize_config['quality'] = 100;
+      $resize_config['source_image'] = $thumb;
+      $resize_config['new_image'] = $thumb;
+      $resize_config['width'] = 130;
+      $resize_config['height'] = 130;
+      $resize_config['maintain_ratio'] = true;
+
+      unset($watermark_config);
+      $watermark_config['quality'] = 100;
+      $watermark_config['source_image'] = './mkt/images/contest_entry_crop_overlay.png';
+      $watermark_config['wm_overlay_path'] = $thumb;
+      $watermark_config['wm_opacity'] = 100;
+      $watermark_config['wm_vrt_alignment'] = 'middle';
+      $watermark_config['wm_hor_alignment'] = 'center';
+      $watermark_config['new_image'] = $thumb;
+
+      $this->image_lib->clear();
+      $this->image_lib->initialize($crop_config);
+      if(!$this->image_lib->crop())
+      {
+        echo 'Error cropping';
+        echo $this->image_lib->display_errors();
+        unlink($location);
+        continue;
+      }
+
+      $this->image_lib->clear();
+      $this->image_lib->initialize($resize_config);
+      if(!$this->image_lib->resize())
+      {
+        echo 'Error resizing';
+        echo $this->image_lib->display_errors();
+        unlink($thumb);
+        unlink($location);
+        continue;
+      }
+
+      $this->image_lib->clear();
+      $this->image_lib->initialize($watermark_config);
+      if(!$this->image_lib->image_overlay())
+      {
+        echo 'Error overlaying';
+        echo $this->image_lib->display_errors();
+        unlink($thumb);
+        unlink($location);
+        continue;
+      }
+
+      // Upload to S3
+      $this->s3->setContainerBucket('htw-mkt');
+
+      // increase the memory limit by (n) times the file upload size
+      // - n > 1: currently 3 because memory is not handled very
+      //   efficiently
+      $file_size = filesize($thumb);
+      $memory_limit = ini_get('memory_limit');
+      if( preg_match('/(\d+)M/u', $memory_limit, $matches) )
+      {
+        $memory_limit = $matches[1] * 1024 * 1024;
+      }
+
+      $old_memory_limit = $memory_limit;
+      $memory_limit += ($file_size * 3);
+      ini_set('memory_limit', $memory_limit);
+
+      // buffer file in memory to pass into the s3 library
+      $contents = file_get_contents($thumb);
+      $file_type = $this->file->get_mime_by_info($thumb);
+      if(!$this->s3->putObject($row->hashed_name, $contents, 'images/featured-marketing-cropped/contest_entries', 'public-read', $file_type, null, true))
+      {
+        // Wait 30 seconds and try again
+        echo 'Error writing to S3. Going to try again.';
+        sleep(30);
+        echo 'Trying again...';
+        if(!$this->s3->putObject($row->hashed_name, $contents, 'images/featured-marketing-cropped/contest_entries', 'public-read', $file_type, null, true))
+        {
+          echo 'Could not put file on S3. Giving up and deleting thumb.';
+          unlink($thumb);
+        }
+        else
+          echo 'Put file on S3.';
+      }
+
+      // restore old memory limit to make sure we don't leak
+      ini_set('memory_limit', $old_memory_limit);
+
+      $this->s3->setContainerBucket($this->config->item('container_bucket'));
+
+      if( $row->status == 3)
+      {
+        unlink($location);
+      }
+    }
+  }
+
+  // Updates the credibility numbers which are shown on the home page
+  function updateCredibilityNumbers($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->library('s3');
+    $this->s3->setContainerBucket('htw-mkt');
+    $this->load->model('file');
+
+    $res = $this->db->query('SELECT COUNT(*) AS total, countries.code AS country_name FROM users '.
+    'INNER JOIN addresses ON users.id = addresses.user_id INNER JOIN countries ON countries.id = addresses.country_id '.
+    'WHERE country_id IS NOT NULL AND countries.id > 0 GROUP BY country_name ORDER BY COUNT(*) desc;');
+    $country_codes = '';
+    $counts = '';
+
+    foreach($res->result() as $row)
+    {
+      $country_codes .= $row->country_name;
+      $counts .= $row->total.',';
+    }
+
+    $counts = substr($counts, 0, strlen($counts) - 1);
+
+    $url = 'http://chart.apis.google.com/chart'.
+   '?chf=bg,s,FFFFFF'.
+   '&chs=270x135'.
+   '&cht=t'.
+   '&chco=ffffff,e6f1f8,cee4f2,b5d6eb,9dc9e5,84bbde,6baed8,52a0d1,3a93cb,2185c4,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be'.
+   '&chld='.$country_codes.
+   '&chd=t:'.$counts.
+   '&chtm=world';
+
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, $url);
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
+    curl_setopt($ch, CURLOPT_HEADER, 0);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+    file_put_contents('./mkt/images/home4/htw-users-chart.png', curl_exec($ch));
+
+    // Upload the chart to the S3 marketing bucket
+
+    // increase the memory limit by (n) times the file upload size
+    // - n > 1: currently 3 because memory is not handled very
+    //   efficiently
+    $file_size = filesize('./mkt/images/home4/htw-users-chart.png');
+    $memory_limit = ini_get('memory_limit');
+    if( preg_match('/(\d+)M/u', $memory_limit, $matches) )
+    {
+      $memory_limit = $matches[1] * 1024 * 1024;
+    }
+
+    $old_memory_limit = $memory_limit;
+    $memory_limit += ($file_size * 3);
+    ini_set('memory_limit', $memory_limit);
+
+    // buffer file in memory to pass into the s3 library
+    $contents = file_get_contents('./mkt/images/home4/htw-users-chart.png');
+    $file_type = $this->file->get_mime_by_info('./mkt/images/home4/htw-users-chart.png');
+    $this->s3->putObject('htw-users-chart.png', $contents, 'images/home4', 'public-read', $file_type, null, true);
+
+    // restore old memory limit to make sure we don't leak
+    ini_set('memory_limit', $old_memory_limit);
+
+
+    $res = $this->db->query('SELECT COUNT(DISTINCT countries.id) AS total FROM users '.
+      'INNER JOIN addresses ON users.id = addresses.user_id '.
+      'INNER JOIN countries ON countries.id = addresses.country_id '.
+      'WHERE country_id IS NOT NULL AND countries.id > 0;');
+
+    if($res->num_rows() > 0)
+      $row = $res->row();
+
+    file_put_contents('./mkt/static/includes/credibility_numbers/countries.txt', $row->total);
+
+    $res = $this->db->query('SELECT COUNT(*) AS total FROM dt_entries;');
+
+    if($res->num_rows() > 0)
+      $row = $res->row();
+
+    file_put_contents('./mkt/static/includes/credibility_numbers/entries.txt', number_format($row->total));
   }
 }

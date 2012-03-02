@@ -294,7 +294,8 @@ class Candidate extends BaseModel
    */
   public function upfrontPayment()
   {
-    return $this->terms()->upfrontPayment();
+    $type = $this->job()->type;
+    return $this->terms()->upfrontPayment($type);
   }
 
   /**
@@ -555,9 +556,9 @@ class Candidate extends BaseModel
     if( is_object($user) ) $userId = $user->getPK();
     else $userId = $user;
 
-    // We don't support multiple applications for the same contractor for now, 
-    // so whenever a new application  is created, if there is a previous 
-    // application for the same user and the same job,  we use that one 
+    // We don't support multiple applications for the same contractor for now,
+    // so whenever a new application  is created, if there is a previous
+    // application for the same user and the same job,  we use that one
     // and rewrite it's content.
     $currentApplication = $this->db->where( array('provider_id' => $userId, 'job_id' => $jobId) )->get($this->_table);
     if( $currentApplication->num_rows() == 1 )
@@ -570,7 +571,7 @@ class Candidate extends BaseModel
     $this->status = self::$_STATUS['draft'];
     $this->save();
 
-    // If any contract terms were proposed - save them. 
+    // If any contract terms were proposed - save them.
     // This will also save current record once again.
     if( count($terms) > 0 ) $this->changeTerms($terms);
 
@@ -648,6 +649,7 @@ class Candidate extends BaseModel
 
   public function restore()
   {
+    $ci = &get_instance();
     if( $this->is('rejected') )
       $this->status = self::$_STATUS['applied'];
     $this->save();

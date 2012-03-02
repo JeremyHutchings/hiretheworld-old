@@ -44,6 +44,7 @@ class VT_Contest extends BaseProject
   static $_SEXUAL_CONTENT = array(1=>'No Preference', 2=>'G', 3=>'PG-13', 4=>'Edgy, but not R-rated');
   static $_LANGUAGE = array(1=>'No Preference', 2=>'G', 3=>'PG-13', 4=>'Edgy, but not R-rated');
   static $_TONE_AND_MANNER = array(1=>'Family-oriented', 2=>'Edgy', 3=>'Funny', 4=>'Informative', 5=>'Professional', 6=>'Silly', 7=>'No Preference - Be Creative!');
+  static $_SHARE_URL = 'share-contest/(:contest-name)/(:contest-id)/(:user-id)';
   /** @var static array */
   static $_TAXES = array(
     array('state'=>'AB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
@@ -856,7 +857,9 @@ class VT_Contest extends BaseProject
                        ->not_like( 'user_agent', 'API')
                        ->not_like( 'user_agent', 'Fetcher')
                        ->not_like( 'user_agent', 'RockMeltEmbedService')
-                       ->not_like( 'user_agent', 'MEF_expand')      
+                       ->not_like( 'user_agent', 'MEF_expand')
+                       ->not_like( 'user_agent', 'HTMLParser')
+                       ->not_like( 'user_agent', 'PyCurl') 
                        ->where('user_agent is not null', NULL)
                        ->group_by('date')
                        ->get('vt_contests_shares');
@@ -893,6 +896,8 @@ class VT_Contest extends BaseProject
                     ->not_like( 'user_agent', 'Fetcher')
                     ->not_like( 'user_agent', 'RockMeltEmbedService')
                     ->not_like( 'user_agent', 'MEF_expand')
+                    ->not_like( 'user_agent', 'HTMLParser')
+                    ->not_like( 'user_agent', 'PyCurl')                    
                     ->where('user_agent is not null', null)
                     ->group_by('user_id')
                     ->order_by('clicks', 'desc')
@@ -973,7 +978,7 @@ class VT_Contest extends BaseProject
     $source_type = $this->sourceType($referer);
     $referer_id = $source_type->id;
     $user_agent = $ci->session->userdata('user_agent');
-    $this->db->insert('vt_contests_shares', array('contest_id'=>$this->id, 'user_id'=>$user->id, 'ip'=>$ip, 'user_agent'=>$user_agent, 'referer_id'=>$referer_id, 'date'=>date('Y-m-d'), 'raw_referrer'=>$referer) );
+    $this->db->insert('vt_contests_shares', array('contest_id'=>$this->id, 'user_id'=>$user->id, 'ip'=>$ip, 'user_agent'=>$user_agent, 'referer_id'=>$referer_id, 'date'=>date('Y-m-d'), 'raw_referrer'=>$_SERVER['HTTP_REFERER']) );
   }
 
   public function clientBonuses()
@@ -1502,6 +1507,19 @@ class VT_Contest extends BaseProject
   public function project_get_entries()
   {
     return $this->numberOfVideos('approved');
+  }
+
+  /* 
+  * Returns the URL that gets shared
+  */
+  public function shareUrl( $user )
+  {
+    $url = self::$_SHARE_URL;
+    $url = str_replace('(:contest-name)', url_title($this->name), $url);
+    $url = str_replace('(:contest-id)', $this->id, $url);
+    if( !empty($user ) && $user->exists() )
+      $url = str_replace('(:user-id)', $user->id, $url);
+    return site_url( $url );
   }
 
   public function validateChild()

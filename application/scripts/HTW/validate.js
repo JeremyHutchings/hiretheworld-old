@@ -14,6 +14,7 @@ function suck(element) {
   if( elem.is('input:text, input:password, select, textarea') ) {
     elem.addClass('notok').prev('label').addClass('notok');
   }
+  replaceDummyButtons(); //replaces the buttons that were disabled on click
 }
 function notsuck(element) {
   makeZen(element);
@@ -91,7 +92,7 @@ function feedbackPlacement(error, element, style) {
     },
     hide: false,
     style: {
-      classes: style 
+      classes: style
     }
   }) // no semi-colon here! we'll chain it with the next statement for a slight performance gain
 
@@ -218,9 +219,16 @@ jQuery.validator.addMethod("has", function(value, element, param) {
 
 jQuery.validator.addMethod('currencyMin', function(value, element, param) {
   value = value.replace(/\,/g,'');
-  return parseFloat(value) > param;
+  return parseFloat(value) >= param;
 }, function(param) {
-  return "Value must be greater than"+param;
+  return "Value must be at least "+param;
+});
+
+jQuery.validator.addMethod('currencyMax', function(value, element, param) {
+  value = value.replace(/\,/g,'');
+  return parseFloat(value) <= param;
+}, function(param) {
+  return "Value must be at most "+param;
 });
 
 jQuery.validator.addMethod("currency", function(value, element) {

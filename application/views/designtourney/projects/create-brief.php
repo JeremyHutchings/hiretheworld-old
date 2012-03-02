@@ -132,7 +132,7 @@
           <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
           <hr />
         <? endforeach ?>
-        <?= form_upload('file_1','','class="help"') ?>
+        <?= form_upload('attachment','','class="help"') ?>
       </div>
       <? if( !$this->auth_user->loggedIn() ): ?>
         <div class="span-13 append-10 last prepend-top">
@@ -145,7 +145,7 @@
         </div>
       <? endif ?>
       <div class="span-24 align-left prepend-top append-bottom">
-        <a href="#" class="action save silver cancel">Save for Later</a>
+        <a href="#" class="action multi-click save silver cancel">Save for Later</a>
         <a href="#" id="from-create-brief" class="action confirm last">Continue</a>
       </div>
     </div>

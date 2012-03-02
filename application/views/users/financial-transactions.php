@@ -22,44 +22,130 @@
       <th class="span-4">Date</th>
       <th class="span-2">Ref #</th>
       <th class="span-9">Description</th>
-      <th class="span-3">Amount</th>
+      <th class="span-3">Credit</th>
+      <th class="span-3">Debit</th>
     </tr>
-    <? foreach( $financials as $financial ): $financial = $financialObject->load($financial) ?>
+    <? $invoice_ids = array(); ?>
+    <?
+       $total_credits = 0;
+       $total_debits = 0;
+    ?>
+
+    <? foreach( $financials as $financial ): $financial = $financialObject->load($financial); ?>
+      <?
+        $invoice_ids[] = $financial->id;
+
+        // Skip escrow fund or escrow request invoices
+        if ( ($financial->isAction('subsystem_fr') && $financial->isAction('fr_escrow'))
+          or ( ($financial->isAction('subsystem_fr') or $financial->isAction('subsystem_dc')) && $financial->isAction('flag_final')  && !$financial->isAction('flag_final_released') && $financial->secondary_user_id == $this->auth_user->id )
+          or ( $financial->isAction('rel_system') && $financial->isAction('flag_final') && $financial->isAction('subsystem_payment') )
+          )
+        {
+          continue;
+        }
+
+        $credit = 0;
+        $debit = 0;
+        $credit_class = '';
+        $debit_class = '';
+
+        if( $financial->secondary_user_id == $this->auth_user->id )
+        {
+          $credit = $financial->amt_freelancer;
+          $total_credits += $credit;
+          $debit = '-';
+          $debit_class = 'align-center';
+        }
+        else if( $financial->user_id == $this->auth_user->id  )
+        {
+          $debit = $financial->amt_total;
+          $total_debits += $debit;
+          $credit = '-';
+          $credit_class = 'align-center';
+        }
+
+        // Load the project if there is any attached to this invoice
+        if( $financial->project_id != NULL )
+        {
+          $projectObject->read($financial->project_id);
+        }
+
+        $description = '';
+        if( $financial->isAction('subsystem_fr') )
+        {
+          // If this is a job posting load the job model not assignment model
+          if( $financial->isAction('fr_posting') )
+          {
+            $source = $this->load->model_temp('job', true);
+          }
+          else
+          {
+            $source = $this->load->model_temp('assignment', true);
+          }
+
+          $source->read($projectObject->project_job_id);
+
+          $description = financial_description($financial, $source );
+        }
+        // Use the note field for design contests
+        else
+        {
+          $source = $this->load->model_temp('project', true);
+          $source->read($projectObject->project_job_id);
+
+          $description = $financial->note;
+        }
+      ?>
       <tr>
-        <td><?= format($financial->date) ?></td>
+        <td><?= format($financial->created) ?></td>
         <td>
-          <? if ( $this->auth_user->getsDebitedFor( $financial ) and !$financial->is('withdrawal') ): ?>
-            <a href="<?= site_url('invoice/'.$financial->id) ?>"><?= $financial->id ?></a>
+          <? if( (!$financial->isAction('rel_system') || ($financial->isAction('subsystem_fr') && !$financial->isAction('fr_escrow'))) && $financial->user_id == $this->auth_user->id): ?>
+            <a href="<?= site_url('invoice/' . $financial->id) ?>"><?= $financial->id ?></a>
           <? else: ?>
             <?= $financial->id ?>
           <? endif ?>
         </td>
-        <td><?= financial_description( $financial,$this->auth_user ) ?></td>
-        <td class="<?= ($financial->funded)? '' : 'not-funded' ?>">
-          <?= money($financial->amount($this->auth_user)) ?>
-        </td> 
+        <td>
+          <? if( $financial->project_id != NULL && $financial->isAction('subsystem_dc') ) : ?>
+            <a href="<?= site_url('designtourney/project/view/' . $source->id ) ?>"><?= $description ?></a>
+          <? else : ?>
+            <?= $description ?>
+          <? endif ?>
+        </td>
+        <td class="<?= $credit_class ?>">
+          <?= money($credit) ?>
+        </td>
+        <td class="<?= $debit_class ?>">
+          <?= money($debit); ?>
+        </td>
       </tr>
     <? endforeach ?>
   </table>
   <div class="span-18 last">
     <div class="span-8 prepend-10 last text-right">
       <h4 class="alt">Statement Period <?= format($start_date,'M j, Y') ?> to <?= format($end_date,'M j, Y') ?></h4>
+      <? $balance = ledger::userBalance( $this->auth_user->id, false, null, null, $invoice_ids); ?>
+      <? $prev_summary = ledger::summaryByDate($this->auth_user->id, $this->auth_user->registration_date, $start_date); ?>
       <table class="statement">
         <tr>
           <th>Previous Balance</th>
-          <td><?= money($this->auth_user->balance($start_date)) ?></td>
+          <td><?= money($prev_summary->balance) ?></td>
         </tr>
         <tr>
           <th>Credits</th>
-          <td><?= money($this->auth_user->totalCredits($start_date,$end_date)) ?></td>
+          <td>+ <?= money($total_credits) ?></td>
         </tr>
         <tr>
           <th>Debits</th>
-          <td><?= money($this->auth_user->totalDebits($start_date,$end_date)) ?></td>
+          <td>- <?= money($total_debits) ?></td>
         </tr>
         <tr>
           <th>Balance</th>
-          <td><?= money($this->auth_user->balance($end_date, null)) ?></td>
+          <td><?= money($balance) ?></td>
+        </tr>
+        <tr>
+          <th>Withdrawable Balance</th>
+          <td><?= money(Ledger::userBalance($this->auth_user->id)) ?></td>
         </tr>
       </table>
     </div>

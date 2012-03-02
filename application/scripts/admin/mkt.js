@@ -1,0 +1,46 @@
+$(document).ready(function() {
+  $('.thumb').each(function() {
+     $(this).qtip({
+        content: $(this).children('.image-tip'),
+        position: {
+          my: 'top center',
+          at: 'bottom center',
+          adjust: {
+            method: "flip flip"
+          },
+          viewport: $(window)
+        },
+       style: {
+          classes: 'ui-tooltip-light'
+       }
+    });
+  });
+
+  $('#selected').live('change', function()
+  {
+    var len = $(this).next('input[type=hidden]').length;
+    var val = $(this).next('input[type=hidden]').val();
+    window.location = $(this).next('input[type=hidden]').val();
+  });
+
+  var x1 = $('#x1').html();
+  var y1 =  $('#y1').html();
+  var x2 =  $('#x2').html();
+  var y2 =  $('#y2').html();
+
+  $('#picture-container img').Jcrop({onSelect: updateCoords, minSize: [130, 130], setSelect: [x1, y1, x2, y2] });
+
+
+  if(x1 != '0' && y1 != '0' && x2 != '0' && y2 != '0')
+  {
+    $('input[name=point1]').val('('+x1+','+y1+')');
+    $('input[name=point2]').val('('+x2+','+y2+')');
+  }
+
+  function updateCoords(coords)
+  {
+      $('input[name=point1]').val('('+coords.x+','+coords.y+')');
+      $('input[name=point2]').val('('+coords.x2+','+coords.y2+')');
+  };
+
+});

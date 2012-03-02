@@ -12,7 +12,7 @@
       </div>
       <form id="brief-form" action="<?= site_url('designtourney/projects/process') ?>" method="post" enctype="multipart/form-data">
         <div class="span-24 align-right prepend-top">
-          <a href="#" class="action save cancel">Save for later</a>
+          <a href="#" class="action multi-click save cancel">Save for later</a>
           <a href="#" class="action confirm last">Continue to next step</a>
         </div>
         <? if ($project->project_type_id == '1' ): ?>
@@ -314,7 +314,7 @@
                 <?= form_label('Upload a file','') ?>
               </div>
               <div class="span-17 last append-bottom">
-                <?= form_upload('file_1','','class="help" id="upload"') ?>
+                <?= form_upload('attachment','','class="help" id="upload"') ?>
                 <div class="tooltip">
                   Here you can upload screen shots, logos or materials that you like or dislike or any files you'd like to share with our community. The maximum file size is 5 MB.
                 </div>
@@ -348,7 +348,7 @@
           </div>
         </div>
         <div class="span-24 align-right prepend-top">
-          <a href="#" class="action save cancel">Save for later</a>
+          <a href="#" class="action multi-click save cancel">Save for later</a>
           <a href="#" class="action confirm last">Continue to next step</a>
         </div>
         <?= form_hidden('id',$project->id) ?>

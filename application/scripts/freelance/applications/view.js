@@ -1,9 +1,14 @@
 $(function(){
+  // check job type on load
+  var job_type = $('#job-type');
+  job_type = (job_type.length) ? job_type.html() : false;
+
+  var max_bid = 50000;
   var min_bid = 10;
   var min_percent = 10;
   var min_payment = 10;
 
-  min_bid = ($('#view-upfront-payment').length == 0) ? 5 : min_bid;
+  min_bid = (job_type == 'f') ? min_bid : 5;
 
   var base_url = $('#base_url').val();
   var job_id = $('input[name="job_id"]').val();
@@ -11,22 +16,30 @@ $(function(){
   function messageBoxValidation() {
     return $('form#message-box').validate({
       rules: {
-        bid: {min: min_bid},
-        upfront_percent: {min: min_percent, max: 100},
+        bid: {
+          currencyMin: min_bid,
+          currencyMax: max_bid
+        },
+        upfront_percent: {
+          min: min_percent,
+          max: 100
+        },
         upfront_payment: {
-          min: min_payment,
-          max: function(element) {
-            var val = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
-            val = (isNaN(val)) ? $('input[name="initial_bid"]').val() : val;
-            val = (val > min_payment) ? val : min_payment;
-            return val;
+          currencyMin: min_payment,
+          currencyMax: function(element) {
+            if (job_type == 'f')
+            {
+              var val = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
+              val = (isNaN(val)) ? $('input[name="initial_bid"]').val() : val;
+              val = (val > min_payment) ? val : min_payment;
+              return val;
+            }
+
+            return max_bid;
           }
         }
       },
       messages: {
-        bid: {
-          min: 'Bids must be at least $' + min_bid
-        },
         upfront_percent: {
           min: 'Please enter a valid percentage (at least 10%)',
           max: 'Please enter a valid percentage'
@@ -79,7 +92,7 @@ $(function(){
     var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
     $('input[name="bid"]').val(bid.toFixed(2));
 
-    if (bid >= min_bid)
+    if ((job_type == 'f') && (bid >= min_bid))
     {
       calculate_upfront();
     }
@@ -90,7 +103,7 @@ $(function(){
     var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
     var percent = parseFloat($('input[name="upfront_percent"]').val().replace(/,/g, ''));
 
-    if ((bid >= min_bid) && (percent >= min_percent) && (percent <= 100))
+    if ((job_type == 'f') && (bid >= min_bid) && (percent >= min_percent) && (percent <= 100))
     {
       calculate_upfront();
     }
@@ -104,7 +117,7 @@ $(function(){
     bid = (isNaN(bid) || (bid < min_bid)) ? min_bid : bid;
     payment = (isNaN(payment)) ? min_payment : payment;
 
-    if ((bid >= min_bid) && (payment >= min_payment) && (payment <= bid))
+    if ((job_type == 'f') && (bid >= min_bid) && (payment >= min_payment) && (payment <= bid))
     {
       var percent = (payment / bid) * 100;
       $('input[name="upfront_percent"]').val(Math.round(percent));

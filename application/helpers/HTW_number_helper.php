@@ -17,6 +17,10 @@
       else
         return ($number >= 0 )? '$'.format_number($number,0): '($'.format_number(abs($number),0).')';
     }
+    else
+    {
+      return $number;
+    }
   }
   
   function starRating($number)

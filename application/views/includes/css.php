@@ -14,7 +14,8 @@
         'HTW/buttons.css',
         'HTW/fallr.css',
         'HTW/qtip.css',
-        'HTW/inputs.css'
+        'HTW/inputs.css',
+        'HTW/message-counter.css'
       );
       if( ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
       {

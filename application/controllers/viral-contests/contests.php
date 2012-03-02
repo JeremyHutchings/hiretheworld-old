@@ -411,22 +411,18 @@ class Contests extends CI_Controller
               $this->session->set_userdata('voted_for_vc_'.$this->contest->id.'_'.$this->user->id, '1');
               $this->contest->saveSharingPoints( $this->user );
             }
-            redirect('viral-contests/contests/brief/'.$this->contest->id);
           }
-          else
-          {
-            $this->load->model('file');
-            $this->load->model('vt_user', 'user', true);
-            $data['contest'] = $this->contest;
-            $data['fileObj'] = $this->file;
-            $data['page'] = 'brief';
-            $data['assets'] = get_assets('contests/brief');
-            $data['page_title'] = 'Brief for '.$this->contest->name;
-            $data['page_description'] = '';
-            $data['view'] = 'contests/brief';
-            $data['fb_img'] = $this->_fb_img;
-            $this->load->view('includes/main', $data);
-          }
+          $this->load->model('file');
+          $this->load->model('vt_user', 'user', true);
+          $data['contest'] = $this->contest;
+          $data['fileObj'] = $this->file;
+          $data['page'] = 'brief';
+          $data['assets'] = get_assets('contests/brief');
+          $data['page_title'] = 'Brief for '.$this->contest->name;
+          $data['page_description'] = '';
+          $data['view'] = 'contests/brief';
+          $data['fb_img'] = $this->_fb_img;
+          $this->load->view('includes/main', $data);
         }
         else
         {
@@ -595,43 +591,43 @@ class Contests extends CI_Controller
               $this->session->set_userdata( 'voted_for_vc_'.$this->contest->id.'_'.$this->user->id, 1);
               $this->contest->saveSharingPoints( $this->user );
             }
-            redirect('viral-contests/contests/entries/'.$this->contest->id);
           }
           if ( $this->input->get('share') and $this->input->get('video') )
           {
             $this->entry->readByIdentifier( $this->input->get('video') );
-            $source = vt_entry::sourceType( $this->input->get('share') );
-            $url = rtrim(base_url(), '/').$_SERVER['REQUEST_URI'];
-            $url = $this->db->where( 'url', $url )->get('vt_entries_urls')->row();
-            if ( isset( $source->action ) )
+            if( $this->entry->exists() )
             {
-              $redirect = call_user_func_array( array($this->entry, $source->action), array($source, $url) );
-              redirect($redirect);
+              $source = vt_entry::sourceType( $this->input->get('share') );
+              $url = $this->entry->buildUrl( $this->input->get('share') );
+              $url = $this->db->where( 'url', $url )->get('vt_entries_urls')->row();
+              if ( isset( $source->action ) )
+                call_user_func_array( array($this->entry, $source->action), array($source, $url) );
+            }
+            else
+            {
+              redirect('viral-contests/contests/entries/'.$id.'/no');
               exit;
             }
           }
-          else
-          {
-            $this->load->library('pagination');
-            $config['base_url'] = site_url('viral-contests/contests/getEntryList/'.$this->contest->id);
-            $config['total_rows'] = ceil( $this->contest->numberOfVideos('approved') / 10 );
-            $config['per_page'] = 1;
-            $config['num_links'] = 1;
-            $this->pagination->initialize($config);
-            $this->load->model('vt_user', 'user', true);
-            $this->load->model('vt_sort', 'sort', true);
-            $data['contest'] = $this->contest;
-            $data['entries'] = $this->contest->videos('approved', 0, 10);
-            $data['entryObject'] = $this->entry;
-            $data['sortObject'] = $this->sort;
-            $data['page'] = 'entries';
-            $data['assets'] = get_assets('contests/entries');
-            $data['page_title'] = 'Video Entries for '.$this->contest->name;
-            $data['page_description'] = '';
-            $data['view'] = 'contests/entries';
-            $data['fb_img'] = $this->_fb_img;
-            $this->load->view('includes/main', $data);
-          }
+          $this->load->library('pagination');
+          $config['base_url'] = site_url('viral-contests/contests/getEntryList/'.$this->contest->id);
+          $config['total_rows'] = ceil( $this->contest->numberOfVideos('approved') / 10 );
+          $config['per_page'] = 1;
+          $config['num_links'] = 1;
+          $this->pagination->initialize($config);
+          $this->load->model('vt_user', 'user', true);
+          $this->load->model('vt_sort', 'sort', true);
+          $data['contest'] = $this->contest;
+          $data['entries'] = $this->contest->videos('approved', 0, 10);
+          $data['entryObject'] = $this->entry;
+          $data['sortObject'] = $this->sort;
+          $data['page'] = 'entries';
+          $data['assets'] = get_assets('contests/entries');
+          $data['page_title'] = 'Video Entries for '.$this->contest->name;
+          $data['page_description'] = '';
+          $data['view'] = 'contests/entries';
+          $data['fb_img'] = $this->_fb_img;
+          $this->load->view('includes/main', $data);
         }
         else
         {

@@ -8,9 +8,9 @@ function countChars(ev) {
   var name = $(this).attr('name');
   var span = $('.char-count', 'label[for="'+name+'"]');
   span.text(max_length - current_length);
-  
+
   if( length_remaining < 10 && !span.hasClass('error') )
-    span.addClass('error'); 
+    span.addClass('error');
   else if( length_remaining > 10 )
     span.removeClass('error');
 }
@@ -33,10 +33,12 @@ function changeCountry(ev) {
       }
       options += '</select><span style = "color: red;"> *</span>';
       state_div.html(options);
+      state_div.children('select').focus();
     } else {
       var input = $('<input type="text" name="state" class="account-info cc-info" maxlength = "50" />');
       state_div.html('');
       $('#state-div').append(input);
+      state_div.children('input').focus();
     }
   });
 }
