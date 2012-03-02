@@ -68,6 +68,7 @@
       <?= form_hidden('step', $step) ?>
       <?= form_hidden('budget_type_id', $job->budget_type_id) ?>
       <?= form_hidden('amount', $job->amount()) ?>
+      <?= form_hidden('unit_name', $job->unit_name) ?>
     </form>
   </div>
 </div>
