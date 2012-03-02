@@ -281,5 +281,17 @@ Email='.$this->auth_user->email_address;
     $this->load->helper('s3_auth');
     echo get_link($this->config->item('container_bucket'), $folder.'/'.$file);
   }
+
+  public function saveHeardAboutUs()
+  {
+    if(!isset($this->auth_user->id))
+      return;
+
+    $heardID = $this->input->post('heard_id');
+    $custom = $this->input->post('custom_response');
+    if( !empty($heardID) )
+      $this->auth_user->saveHeardSource($heardID, $custom);
+
+  }
 }
 ?>

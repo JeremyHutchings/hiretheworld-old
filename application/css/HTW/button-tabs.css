@@ -198,6 +198,7 @@ a.action-tab.right {
 #tabs.buttons.compact li a {
   font-size: 90%;
   min-width: 10px;
+  padding: 0 0.2em 0 0.2em;
 }
 
 #tabs.buttons.small li a {
