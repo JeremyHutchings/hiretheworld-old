@@ -222,7 +222,7 @@
       <? endif ?>
 
       <div class="span-24 align-left append-bottom">
-        <a href="#" class="action save silver cancel">Save for Later</a>
+        <a href="#" class="action multi-click save silver cancel">Save for Later</a>
         <? if( $balance_credit < $project->amount() ): ?>
           <a href="#" id="from-start-contest" class="action confirm last">Pay and Start Your Contest!</a>
         <? else: ?>
