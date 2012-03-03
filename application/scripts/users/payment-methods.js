@@ -63,4 +63,5 @@ $(function(){
        ev.preventDefault();
   });
   $('select[name="countryCode"]').autoFill({ callChange: true });
+  $('input[name="city"]').autoFill({ type : 'city' });
 });
