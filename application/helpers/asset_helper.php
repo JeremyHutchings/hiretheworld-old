@@ -824,6 +824,7 @@ function get_assets($path)
         );
       $assets['scripts'] =
         array(
+          'HTW/ip-auto-fill.js',
           'jquery/jquery.ui.datepicker.js',
           'jquery/autocomplete.js',
           'jquery/modal.js',

@@ -525,6 +525,7 @@ $(function() {
         $('#province').append(input);
         $('#province').append(provinceCode);
       }
+      $('select[name="provinceCode"]').autoFill( { type : 'province' } );
       $('#province').show();
     });
   });
@@ -623,4 +624,6 @@ $(function() {
 
   $('textarea').autoResize();
 
+  $('#countryCode').autoFill( {callChange: true} );
+  $('#city').autoFill( {type : 'city'} );
 });

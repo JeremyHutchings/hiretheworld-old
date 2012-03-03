@@ -272,7 +272,7 @@ class Ajax extends CI_Controller {
     else
       $this->ip_validation->ip_geolocate('24.84.201.210');
     $ip_geo = $this->ip_validation->data_ipgeo();
-    $data['data'] = json_encode( array('country'=>$ip_geo->country, 'province'=>$ip_geo->region) );
+    $data['data'] = json_encode( array('country'=>$ip_geo->country, 'province'=>$ip_geo->region, 'city'=>$ip_geo->city) );
     $this->load->view('ajax-response', $data );
   }
 
