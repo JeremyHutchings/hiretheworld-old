@@ -668,7 +668,7 @@ class Project extends BaseProject
    * @param array $typeIDs contest type ids
    * @param int $limit the number of contest objects in the array
    * @param int $offset for pagination
-   * @param int $exclude - list of contest id's to exclude from the results
+   * @param int $exclude list of contest id's to exclude from the results
    * @return array :stdClass
    */
   public function exampleProjects( $typeIds = null, $limit = null, $offset = 0, $exclude = -1 )
@@ -704,10 +704,12 @@ class Project extends BaseProject
 
   }
 
-  public function newsletterJobs( $limit=4 )
+  public function newsletterJobs( $limit=3 )
   {
-    return $this->db->select('mkt_metadata_job.user_name, mkt_metadata_job.total_earned, fr_jobs.*')
+    return $this->db->select('mkt_metadata_job.user_name, mkt_metadata_job.total_earned, categories.name as category_name, fr_jobs.*')
       ->join('mkt_metadata_job', 'fr_jobs.id=mkt_metadata_job.job_id')
+      ->join('skills_and_subcategories', 'fr_jobs.subcategory_id=skills_and_subcategories.id')
+      ->join('categories', 'skills_and_subcategories.category_id=categories.id')
       ->order_by('fr_jobs.publish_date')
       ->limit($limit)
       ->get('fr_jobs')
@@ -857,7 +859,7 @@ class Project extends BaseProject
   /**
    * returns entries for a project. Maybe be filtered by 'rated' or 'unrated',
    * userid, and any custom conditions. results  by prize_rank, rating,
-
+   *
    * @param mixed $filter specify rated or unrated entries only
    * @param int $page specify offset from page 1 (1 page = 40 entries (12 entries for closed contests));
    *    defaults to 1

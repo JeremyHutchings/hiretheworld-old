@@ -31,7 +31,7 @@ setPermissions "." "assets_cache"
 setPermissions "application" "tmp"
 
 # sitemap generation
-setPermissions "application" "sitemaps"
+setPermissions "." "sitemaps"
 
 # marketing home images
 setPermissions "mkt/images" "home4"
