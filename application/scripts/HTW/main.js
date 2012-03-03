@@ -3,6 +3,9 @@ var unreadNotifications = 0;
 var checkTimeout = 60000;
 var emailValidator;
 
+//make firefox reload on back
+$(window).unload(function() {});
+
 function checkUserMsgs() {
   $.getJSON('/users/pollMsgs', function(data) {
     if (data.loggedIn !== false) {
@@ -320,6 +323,7 @@ function replaceDummyButtons()
   }
 }
 
+
 /*
  * Here lies the on-document-ready function.  Abandon hope all ye who enter here
  */
@@ -328,6 +332,7 @@ $(function() {
   displaySystemMessage();
   displayFallr();
   closeWindow();
+  replaceDummyButtons();
 
   $('a#confirm-email').live('click', function(ev) {
     ev.preventDefault();

@@ -80,6 +80,7 @@ $(function()
     else
     {
       alert('Did you forget to type your comment?');
+      replaceDummyButtons();
     }
   });
 
@@ -162,7 +163,7 @@ $(function()
     $('div#statsContainer').load(
       url,
       function()
-      { 
+      {
         $.fallr('show', {content: $('div#statsContainer').html(),
         position: 'center',
         icon: 'form',
@@ -189,7 +190,7 @@ $(function()
       value: $('input[name="'+id+'"]').val(),
       disabled: true
     });
-  }); 
+  });
 
   $('input#page_link').focus(function(ev)
   {
@@ -201,11 +202,11 @@ $(function()
     $('#more-prizes').qtip({
       content: $('#more-prizes-content').html(),
       style : {
-        classes : 'more-prize' 
+        classes : 'more-prize'
       },
       hide: {
         delay: 500,
-        fixed: true 
+        fixed: true
       }
     });
   }
@@ -215,7 +216,7 @@ $(function()
     $('#add-prize').qtip({
       content: $('#add-prize-content').html(),
       style : {
-        classes : 'more-prize' 
+        classes : 'more-prize'
       },
       hide : {
         delay: 500,
@@ -223,13 +224,13 @@ $(function()
       }
     });
   }
-  
+
   // Event handler for contest extension
   if( $('#contest-extension').length ) {
     $('#contest-extension').qtip({
       content: $('#contest-extension-content').html(),
       style : {
-        classes : 'more-prize' 
+        classes : 'more-prize'
       },
       hide : {
         delay: 500,

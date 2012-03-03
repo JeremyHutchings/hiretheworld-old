@@ -12,8 +12,8 @@
 <div class="span-14 append-bottom" id="results">
   <? if (!empty($projects)): ?>
     <div class="expand-buttons last">
-      <a href="#" class="action small expand-all">Expand All</a>
-      <a href="#" class="action small last collapse-all">Collapse All</a>
+      <a href="#" class="action multi-click small expand-all">Expand All</a>
+      <a href="#" class="action multi-click small last collapse-all">Collapse All</a>
       <? if ($resultCount == 1): ?>
         <span class="results"><?= $resultCount ?> Result</span>
       <? else: ?>

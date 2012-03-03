@@ -95,8 +95,8 @@
         </div>
         <? if ( $project->amount() > $balance_credit ): ?>
           <div class="span-24 prepend-top">
-            <a href="<?= HTW.'idea-contests/projects/pay/'.$project->id ?>" id="pay-with-cc" class="action">Pay with Credit Card</a>
-            <a href="#" id="pay-with-paypal" class="action">Pay with Paypal</a>
+            <a href="<?= HTW.'idea-contests/projects/pay/'.$project->id ?>" id="pay-with-cc" class="action multi-click">Pay with Credit Card</a>
+            <a href="#" id="pay-with-paypal" class="action multi-click">Pay with Paypal</a>
             <?= $paypal_form ?>
           </div>
           <div class="span-24">
@@ -203,8 +203,8 @@
         </div>
         <? if ( ( $amount + $tax ) > $balance_credit ): ?>
           <div class="span-24 prepend-top">
-            <a href="<?= HTW.'idea-contests/projects/pay/'.$project->id.'/credit card/features' ?>" id="pay-with-cc" class="action">Pay with Credit Card</a>
-            <a href="#" id="pay-with-paypal" class="action">Pay with Paypal</a>
+            <a href="<?= HTW.'idea-contests/projects/pay/'.$project->id.'/credit card/features' ?>" id="pay-with-cc" class="action multi-click">Pay with Credit Card</a>
+            <a href="#" id="pay-with-paypal" class="action multi-click">Pay with Paypal</a>
             <?= $paypal_form ?>
           </div>
           <div class="span-24">

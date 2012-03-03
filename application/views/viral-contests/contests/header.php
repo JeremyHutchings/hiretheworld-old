@@ -48,7 +48,7 @@
       <a href="<?= site_url('viral-contests/contests/brief/1/#sharing-ranking', true) ?>">view details here</a>
     </div>
     <div class="share-btns">
-      <? 
+      <?
         if( $this->auth_user->exists() )
           $share_url = shorten( $contest->shareUrl( $this->auth_user ) );
         else
@@ -69,7 +69,7 @@
       <!--<span class="st_sharethis_custom" st_url="<?= $share_url ?>" title="Share ...">
         <img src="<?= site_url('application/images/social-share.png') ?>" />
       </span>-->
-      <a class="action" id="share-btn">share</a>
+      <a class="action multi-click" id="share-btn">share</a>
       <div id="share-bubble">
         <input type="text" value="<?= $share_url ?>">
         <? if( !$this->auth_user->loggedIn() ) : ?>

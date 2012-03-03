@@ -76,7 +76,7 @@
           <a id="invited-x-text" class="invited-x" href="#">X</a>
         </div>
         <div class="invite-button span-17 last">
-          <a href="#" class="invitation action right">Invite</a>
+          <a href="#" class="invitation action multi-click right">Invite</a>
         </div>
         <div class="span-17 last invitation-details hide prepend-top">
           <div class="span-17 last invite-header">
@@ -110,8 +110,8 @@
               </div>
             </div>
             <div class="prepend-3 span-10 prepend-top append-bottom">
-              <a href="#" class="action send-invitation">Invite Contractor</a>
-              <a href="#" class="action cancel-invitation">Cancel Invitation</a>
+              <a href="#" class="action multi-click send-invitation">Invite Contractor</a>
+              <a href="#" class="action multi-click cancel-invitation">Cancel Invitation</a>
             </div>
             <div class = "prepend-3 span-10 hidden red" id = "disabled-tooltip">You can only invite contractors once the job is approved.</div>
           </div>
