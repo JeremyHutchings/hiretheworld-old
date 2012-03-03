@@ -1697,35 +1697,7 @@ class Assignments extends CI_Controller
 
             // nudge the payment_amounts total by what is necesary to
             // make it match the invoice amount (limit to $0.01)
-            $diff_total = ($data['ledger']->escrow_payment_nooverlap->total + $payment_amounts->total) - $this->invoice->amt_total;
-            if (Ledger::eq($diff_total, -0.01))
-            {
-              $payment_amounts->htw += 0.01;
-              $payment_amounts->total += 0.01;
-            }
-            elseif (Ledger::eq($diff_total, 0.01))
-            {
-              if (Ledger::gt($this->invoice->amt_htw, 0))
-              {
-                $payment_amounts->htw -= 0.01;
-              }
-              elseif (Ledger::gt($this->invoice->amt_tax, 0))
-              {
-                $payment_amounts->tax -= 0.01;
-              }
-              else
-              {
-                $payment_amounts->freelancer -= 0.01;
-              }
-
-              $payment_amounts->total -= 0.01;
-            }
-
-            // nudge the invoice by the difference between what will
-            // actually be charged, and the invoice amount (this
-            // shouldn't do anything, but will make sure that the
-            // amount charged and the invoice amount are synchronized)
-            $this->invoice->nudge($data['ledger']->escrow_payment_nooverlap->total + $payment_amounts->total);
+            $this->invoice->nudgeAmountParts($data['ledger']->escrow_payment_nooverlap->total + $payment_amounts->total, $payment_amounts);
 
             $this->invoice->save();
 
