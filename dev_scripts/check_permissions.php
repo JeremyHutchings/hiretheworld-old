@@ -129,7 +129,13 @@
   $failed = array_merge($failed, checkPermissions("application", "tmp"));
 
   # sitemap generation
-  $failed = array_merge($failed, checkPermissions("application", "sitemaps"));
+  $failed = array_merge($failed, checkPermissions(".", "sitemaps"));
+
+  # marketing images
+  $failed = array_merge($failed, checkPermissions("mkt/images", "home4 featured-marketing-cropped"));
+
+  # marketing credibility numbers
+  $failed = array_merge($failed, checkPermissions("mkt/static/includes", "credibility_numbers"));
 
   # blog
   $failed = array_merge($failed, checkPermissions("mkt/blog/wp-content/", "uploads"));

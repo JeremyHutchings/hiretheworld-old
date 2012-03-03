@@ -251,6 +251,10 @@ div.Comment div.Message {
   padding: 0 0.5em;
   font-size: 115%;
 }
+div.Comment div.Message img {
+  border: 4px solid #999;
+  border-radius: 5px;
+}
 
 /*----------------------------------------
  *

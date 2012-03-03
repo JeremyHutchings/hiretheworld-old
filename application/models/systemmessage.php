@@ -1,7 +1,7 @@
 <?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
- * SystemMessage 
- * 
+ * SystemMessage
+ *
  * @uses BaseModel
  * @package HTW
  * @copyright 2009-2011 HiretheWorld Enterprises
@@ -35,11 +35,16 @@ class SystemMessage extends BaseModel
       'id' => 5,
       'sticky' => false
     ),
-    // check if user has released job applications queued up awaiting email confirmation 
+    // check if user has released job applications queued up awaiting email confirmation
     // 6 is a bad number as well, skip it!
     'release_drafts' => array(
       'id' => 7,
       'sticky' => false
+    ),
+    'heard_about_us' => array(
+      'id' => 8,
+      'sticky' => false,
+      'message' => 'How did you hear about us?'
     )
   );
   static $_ACTIONS = array(
@@ -55,9 +60,9 @@ class SystemMessage extends BaseModel
     //$this->_table = '';
   }
 
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     return $valid;
-	}
+  }
 }
