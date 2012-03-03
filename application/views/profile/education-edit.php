@@ -38,10 +38,10 @@
     </div>
   </div>
   <div class="span-16 align-right">
-    <a href="#" class="action cancel cancel-education small">Cancel</a>
+    <a href="#" class="action multi-click cancel cancel-education small">Cancel</a>
     <? if(!empty($education->id)): ?>
-      <a href="#" class="action delete-education small">Delete</a>
+      <a href="#" class="action multi-click delete-education small">Delete</a>
     <? endif ?>
-    <a class="btn-submit-education action small" href="#">Save</a>
+    <a class="btn-submit-education multi-click action small" href="#">Save</a>
   </div>
 </form>
