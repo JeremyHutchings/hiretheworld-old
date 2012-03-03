@@ -132,7 +132,7 @@
           </div>
           <div class="per_unit job_type hidden">
             <?= form_label('Please provide a brief definition of your unit:', 'unit_name', array('class'=>'lite')) ?>
-            <?= form_input('unit_name', $job->unit_name, 'id="unit_name" maxlength="10"') ?>
+            <?= form_input('unit_name_general', $job->unit_name, 'id="unit_name" maxlength="10"') ?>
           <br />
           </div>
 
@@ -241,7 +241,7 @@
 
       <div class="span-24 align-left prepend-top append-bottom">
         <? if( !$job->published() ): ?>
-          <a href="#" class="action save silver" id="save-for-later">Save for later</a>
+          <a href="#" class="action multi-click save silver" id="save-for-later">Save for later</a>
         <? endif ?>
         <a href="#" id="from-job-description" class="action confirm">Continue</a>
         <span>Don't worry: You can always edit this stuff later.</span>

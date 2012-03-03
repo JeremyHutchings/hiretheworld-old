@@ -42,7 +42,7 @@
 
           <? // Current application status ?>
           <? if( $acceptable and !$pending and !$hired ) : ?>
-            <a href="#" title="Offer Contract" class="action medium narrow" id = "hire-button">Hire</a>
+            <a href="#" title="Offer Contract" class="action multi-click medium narrow" id = "hire-button">Hire</a>
            <div class = "span-8 last right">
             <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link">Decline Application</a>
           </div>
@@ -117,16 +117,12 @@
       <div class="left-col span-12 last">
         <div class = "span-11 last coverletter">
           <div class = "span-5 last bold">Estimated End Date:</div>
-          <div class = "span-2 last bold">Bid:</div>
-          <? if( $job->isFixed() ): ?>
-          <div class = "span-4 last bold">Initial Escrow Deposit:</div>
-          <? endif ?>
+          <div class = "span-2-5 last bold">Bid:</div>
+          <div class = "span-3-5 last bold">Initial Escrow Deposit:</div>
           <div class = "header span-5 last"><?= $application->delivery() ?></div>
           <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(empty($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
-          <div class = "header span-3 last"><?= money($application->bid(), true).$increment ?></div>
-          <? if( $job->isFixed() ): ?>
-          <div class = "span-3 last"><?= $application->upfrontPayment() ?></div>
-          <? endif ?>
+          <div class = "header span-2-5 last"><?= money($application->bid(), true).$increment ?></div>
+          <div class = "header span-3-5 last"><?= $application->upfrontPayment() ?></div>
           <? if( false ): ?>
             <div class = "warning span-11">
               <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
@@ -180,28 +176,27 @@
               <span class = "span-2 align-right last money"><?= money($total) ?></span>
             </div>
           </div>
-          <? if($job->isFixed()): ?>
-            <div class = "span-5 last" id = "term">
-              <?
-                $up_amount = $application->terms()->upfront_payment ;
-                $up_amount = $up_amount == '' ? 0 : $up_amount;
-                $up_tax = $tax * $application->upfrontpaymentPercent() /100;
-                $up_total = $up_amount + $up_tax;
-              ?>
-              <div class = "span-5 last">
-                <span class = "span-3 align-right last">Escrow Deposit:</span>
-                <span class = "span-2 align-right money"><?= money($up_amount) ?></span>
-              </div>
-              <div class = "span-5 last">
-                <span class = "span-3 align-right last">+ Tax:</span>
-                <span class = "span-2 align-right money"><?= money($up_tax)?></span>
-              </div>
-              <div class = "span-5 last bold" id = "sub-total">
-                <span class = "span-3 header-sm align-right last">Escrow Total:</span>
-                <span class = "span-2 align-right money"><?= money($up_total) ?></span>
-              </div>
+          <div class = "span-6 last" id = "term">
+            <?
+              $up_amount = $application->terms()->upfront_payment ;
+              $up_amount = $up_amount == '' ? 0 : $up_amount;
+              $up_tax = $tax * $application->upfrontpaymentPercent() /100;
+              $up_total = $up_amount + $up_tax;
+            ?>
+            <div class = "span-5 last">
+              <span class = "span-3 align-right last">Escrow Deposit:</span>
+              <span class = "span-2 align-right money"><?= money($up_amount) ?></span>
             </div>
-          <? endif ?>
+            <?= zenhelp('escrow', 'Escrow allows you to deposit funds towards a project without releasing them to the contractor until after you receive quality work. The initial escrow deposit will be funded immediately upon hiring this candidate. <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">More about escrow</a>.') ?>
+            <div class = "span-5 last">
+              <span class = "span-3 align-right last">+ Tax:</span>
+              <span class = "span-2 align-right money"><?= money($up_tax)?></span>
+            </div>
+            <div class = "span-5 last bold" id = "sub-total">
+              <span class = "span-3 header-sm align-right last">Escrow Total:</span>
+              <span class = "span-2 align-right money"><?= money($up_total) ?></span>
+            </div>
+          </div>
         </div>
         <div class = "span-11 prepend-top">
           <div class = "span-4 last header-sm">
@@ -222,7 +217,7 @@
             <?= form_label('I have enough applicants', 'job-close'.$candidate->id) ?>
           </div>
           <div class = "span-6 prepend-top align-right" id = "hire-action">
-            <a class = "cancel-hire-button action silver small" href = "#">Cancel</a>
+            <a class = "cancel-hire-button action multi-click silver small" href = "#">Cancel</a>
             <a class = "offer-contract-button action small" href = "#">Offer Contract</a>
           </div>
         </div>
@@ -277,7 +272,7 @@
                     <span class = "span-5 last" id = "upload-file-name"></span>
                 </div>
               </div>
-              <div class = "span-2 last float-right"><a class="btn-submit action small" href="#" >Send</a></div>
+              <div class = "span-2 last float-right"><a class="btn-submit multi-click action small" href="#" >Send</a></div>
             </div>
           </form>
         <? endif ?>

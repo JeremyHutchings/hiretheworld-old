@@ -16,14 +16,14 @@
                     <table>
                       <tr>
                         <td style="padding-right:20px;"><a href="http://twitter.com/#!/hiretheworld" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif;">
-                          <img src="http://www.hiretheworld.com/mkt/images/twitter-icon.png" style="border: none; margin-right: 2px;" width="16px" height="16px" /> Twitter</a></td>
+                          <img src="http://www.hiretheworld.com/mkt/images/twitter-icon.png" style="border: none; margin-right: 2px;" width="16px" height="16px" alt="t" /> Twitter</a></td>
                         <td style="padding-right:20px;"><a href="https://www.facebook.com/hiretheworld" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif;">
-                          <img src="http://www.hiretheworld.com/mkt/images/facebook-icon.png" style="border: none; margin-right: 2px;" width="16px" height="16px" /> Facebook</a></td>
-                        <td style="padding-right:20px;"><a href="https://plus.google.com/103333971498824555615/posts" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif;"><img src="http://www.hiretheworld.com/mkt/images/google-plus-icon.png" style="border: none;" width="16px" height="16px" /> Google+</a></td>
+                          <img src="http://www.hiretheworld.com/mkt/images/facebook-icon.png" style="border: none; margin-right: 2px;" width="16px" height="16px" alt="f" /> Facebook</a></td>
+                        <td style="padding-right:20px;"><a href="https://plus.google.com/103333971498824555615/posts" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif;"><img src="http://www.hiretheworld.com/mkt/images/google-plus-icon.png" style="border: none;" width="16px" height="16px" alt="g+" /> Google+</a></td>
                         <td style="padding-right:20px;"><a href="http://www.youtube.com/hiretheworld" id="youtube" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif;">
-                          <img src="http://www.hiretheworld.com/mkt/images/youtube-icon.png" style="border: none; margin-right: 2px;" width="16px" height="16px" /> YouTube</a></td>
+                          <img src="http://www.hiretheworld.com/mkt/images/youtube-icon.png" style="border: none; margin-right: 2px;" width="16px" height="16px" alt="y" /> YouTube</a></td>
                         <td><a href="http://www.linkedin.com/company/hiretheworld-com" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif;">
-                          <img src="http://www.hiretheworld.com/mkt/images/linkedin-icon.png" style="border: none; margin-right: 2px;" width="16px" height="16px" /> LinkedIn</a></td>
+                          <img src="http://www.hiretheworld.com/mkt/images/linkedin-icon.png" style="border: none; margin-right: 2px;" width="16px" height="16px" alt="ln" /> LinkedIn</a></td>
                       </tr>
                     </table>
                   </td>

@@ -60,7 +60,7 @@ class Operation
     $invoice->action = Invoice::$_ACTION['dc_e_payment'];
     $invoice->amt_total = $contest->amount();
     $invoice->amt_tax = $contest->tax();
-    $invoice->amt_htw = $contest->tourneyCharge() + $contest->adminFee();
+    $invoice->amt_htw = $contest->tourneyCharge() + $contest->fees();
     if( !empty( $contest->start_date ) )
       $invoice->created = $contest->start_date;
     $invoice->setCreated();
@@ -1212,8 +1212,8 @@ class Operation
    * of $invoice when done.
    *
    * Sets $escrow_ok to true if fully funded (else $escrow_ok should be
-   * false).  If we return false, then escrow is not fully funded even
-   * if $escrow_ok is true.
+   * false).  If we return false, then escrow is not fully funded and
+   * $escrow_ok is false.
    *
    * @parm bool (by reference)
    * @param object
@@ -1240,11 +1240,13 @@ class Operation
       // enough funds in escrow: do a direct transfer
       if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $invoice->amountParts(), $note, $invoice_id, $parent_id)) === false)
       {
+        $escrow_ok = false;
         return false;
       }
 
       if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($invoice->amt_freelancer, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id)) === false)
       {
+        $escrow_ok = false;
         return false;
       }
 
@@ -1256,17 +1258,20 @@ class Operation
       if (Ledger::pushTransactions($transaction_ids, Ledger::fundProject($invoice->amt_total - $balance, $employer_id, $project_id, null, $note, $invoice_id, $parent_id, true, true)) === false)
       {
         // if charge fails, return false without doing any transfers
+        $escrow_ok = false;
         return false;
       }
 
       // enough funds in escrow: do a direct transfer
       if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $invoice->amountParts(), $note, $invoice_id, $parent_id)) === false)
       {
+        $escrow_ok = false;
         return false;
       }
 
       if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($invoice->amt_freelancer, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id)) === false)
       {
+        $escrow_ok = false;
         return false;
       }
 
@@ -1283,11 +1288,13 @@ class Operation
         $invoice_clone->nudgeDiff(-0.01);
         if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $invoice_clone->rawTotal(), $note, $invoice_id, $parent_id)) === false)
         {
+          $escrow_ok = false;
           return false;
         }
 
         if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($invoice_clone->amt_freelancer, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id)) === false)
         {
+          $escrow_ok = false;
           return false;
         }
 
@@ -1305,6 +1312,7 @@ class Operation
           // project account is fully funded: do a direct transfer
           if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($invoice->amt_freelancer, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id)) === false)
           {
+            $escrow_ok = false;
             return false;
           }
 
@@ -1318,11 +1326,13 @@ class Operation
             $amounts_balance = $this->totalFRAmountParts($assignment, $balance);
             if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $amounts_balance->raw, $note, $invoice_id, $parent_id)) === false)
             {
+              $escrow_ok = false;
               return false;
             }
 
             if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($amounts_balance->freelancer, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id)) === false)
             {
+              $escrow_ok = false;
               return false;
             }
 
