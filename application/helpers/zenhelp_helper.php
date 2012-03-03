@@ -15,8 +15,11 @@
  */
 function zenhelp($id, $title)
 {
-  $id = '';
-  if (!empty($id))
+  if (empty($id))
+  {
+    $id = '';
+  }
+  else
   {
     $id = (preg_match('/-help/', $id)) ? $id : $id . '-help';
     $id = " id=\"$id\"";
