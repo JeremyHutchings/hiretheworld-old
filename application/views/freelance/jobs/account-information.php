@@ -97,28 +97,28 @@
           <div class="span-12 append-bottom">
             <?= form_label('Full Name', 'cardOwner') ?>
             <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'needed nosave account-info cc-info') ) ?>
-            <a href="#" id="name-help" class="zenhelp" title='Enter the name that appears on your card'></a>
+            <?= zenhelp('name', 'Enter the name that appears on your card') ?>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Card Number', 'cardNumber') ?>
             <?= form_input( array('name'=>'cardNumber', 'id'=>'cardNumber', 'class'=>'needed digits nosave cc-info') ) ?>
-           <a href="#" id="card-help" class="zenhelp" title='Enter the card number without spaces'></a>
+            <?= zenhelp('card', 'Enter the card number without spaces') ?>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('CVD / CVV Number', 'CVDNumber') ?>
             <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'needed digits nosave cc-info') ) ?>
-            <a href="#" id="cvd-help" class="zenhelp" title='The CVD/CVV is a 3 digit number that appears on the back of your card'></a>
+            <?= zenhelp('cvd', 'The CVD/CVV is a 3 digit number that appears on the back of your card') ?>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Expiry', 'expMonth') ?>
             <?= form_dropdown( 'expMonth', $months, '', 'class="needed nosave cc-info" id="expMonth"' ) ?>
             <?= form_dropdown( 'expYear', $years, '', 'class="needed nosave cc-info" id="expYear"' ) ?>
-            <a href="#" id="expiry-help" class="zenhelp" title='Please enter the expiry date as it appears on your card'></a>
+            <?= zenhelp('expiry', 'Please enter the expiry date as it appears on your card') ?>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Address', 'address1') ?>
             <?= form_input( array('name'=>'address1', 'id'=>'address1', 'class'=>'needed nosave account-info cc-info', 'maxlength'=>30) ) ?>
-             <a href="#" id="address-help" class="zenhelp" title='Please enter the address you used to apply for your card'></a>
+            <?= zenhelp('address', 'Please enter the address you used to apply for your card') ?>
             <?= form_input( array('name'=>'address2', 'id'=>'address2', 'maxlength'=>30, 'placeholder'=>'Optional', 'class="nosave account-info cc-info"') ) ?>
           </div>
           <div class="span-12 append-bottom">
@@ -144,7 +144,7 @@
             <div class="area-code hint">(Area Code)</div>
             <div class="local-number hint">(Dialing Number)</div>
             <?= form_hidden('phone', '') ?>
-            <a href="#" id="phone-help" class="zenhelp" title='Please enter only digits'></a>
+            <?= zenhelp('phone', 'Please enter only digits') ?>
           </div>
         </div>
         <div class="span-12 append-bottom">
