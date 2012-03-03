@@ -105,7 +105,10 @@
                         </div>
                       </form>
                     <? elseif( $this->auth_user->owns($project) ): ?>
-                      <p>Contractor has not uploaded any files yet.<a href="#" id="upload-help" class="zenhelp" title='When the designer uploads your winning design files, they will appear here.'></a></p>
+                      <p>
+                        Contractor has not uploaded any files yet.
+                        <?= zenhelp('upload', 'When the designer uploads your winning design files, they will appear here.') ?>
+                      </p>
                     <? elseif( $this->auth_user->owns($projectWinner->entry()) ): ?>
                       <div class="span-11">
                         <form class="upload-form" method="post" action="<?= site_url('designtourney/projects/processUpload') ?>" enctype="multipart/form-data">

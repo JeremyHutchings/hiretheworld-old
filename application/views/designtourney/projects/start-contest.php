@@ -62,7 +62,7 @@
             <div class="span-4">
               <?= form_label('<img src="/application/images/amex.png" alt="American Express"/><img src="/application/images/paypal.png" alt="Paypal"/>', 'paypal')  ?>
             </div>
-            <a href="#" id="payment-help" class="zenhelp" title='We accept Visa, MasterCard and Paypal. We can accept American Express indirectly if you use your card to fund your Paypal account and use your Paypal account to pay us.'></a>
+            <?= zenhelp('payment', 'We accept Visa, MasterCard and Paypal. We can accept American Express indirectly if you use your card to fund your Paypal account and use your Paypal account to pay us.') ?>
           </div>
 
           <div id="cc-section" class="span-23 append-bottom">
@@ -187,7 +187,7 @@
         <div class="text-right span-8">
           <div class="span-3">- promo discount</div>
           <div class="span-4 promo-amount"><?= money( $project->adjustment() ) ?></div>
-          <a href="#" id="promo-help" class="zenhelp" title='Enter your promotional code to get a percentage discount off your contest fees.'></a>
+          <?= zenhelp('promo', 'Enter your promotional code to get a percentage discount off your contest fees.') ?>
         </div>
         <div class="span-5 append-9 last">
           <a href="#" id="add-promo-code">Insert a promo code</a>
