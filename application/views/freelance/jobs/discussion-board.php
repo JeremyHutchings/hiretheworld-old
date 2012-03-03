@@ -3,13 +3,13 @@
     <div class="span-24">
       <div class="span-16">
         <strong class="font-dark board-title">Clarification Board</strong>
-      <? if(!$this->auth_user->owns($job)) : ?>
-        <a href="#" id="filter-help" class="zenhelp" title="<strong>Do:</strong> Ask questions about the details of the job <br /><strong>Don't:</strong> Post bids or Contact Information.<br/>Click <a target='_blank' href='https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines' rel='info'>here</a> for more about the Clarification Board."></a>
-      <? else : ?>
-        <a href="#" id="filter-help" class="zenhelp" title="The Clarification Board is for prospective applicants to ask questions about your job before applying."></a>
-      <? endif ?>
+        <? if(!$this->auth_user->owns($job)) : ?>
+          <?= zenhelp('filter', '<strong>Do:</strong> Ask questions about the details of the job <br /><strong>Don\'t:</strong> Post bids or Contact Information.<br/>Click <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines" rel="info">here</a> for more about the Clarification Board.') ?>
+        <? else : ?>
+          <?= zenhelp('filter', 'The Clarification Board is for prospective applicants to ask questions about your job before applying.') ?>
+        <? endif ?>
       </div>
-      </div>
+    </div>
   <? if( $this->auth_user->loggedIn() && $job->isVisible($this->auth_user) && $job->is('open') ): ?>
     <div class="span-24">
       <form id="formcomment-form" action="<?= site_url('freelance/comments/add') ?>" method="post">
@@ -42,7 +42,7 @@
   <div class="span-24 comments">
   <? if(count($job_comments) <= 0) : ?>
     <p> No commets yet.</p>
-  <? else : ?>    
+  <? else : ?>
     <? foreach($job_comments as $comment): ?>
       <? $job_commentObject->clear(); $commentModel = $job_commentObject->load($comment); $commentModel->id = $comment->id; ?>
       <?= $this->load->view('jobs/comment', array('commentArray'=>$comment,'job'=>$job, 'reply'=> false, 'thread_id' => $comment->id)) ?>
