@@ -64,7 +64,7 @@
         <span class="span-6-5 prepend-3 last align-right">Already in Escrow:</span>
         <span class="span-2-5 align-right bold"><?= money($amount_inescrow) ?></span>
         <?= form_hidden('amount_inescrow', $amount_inescrow) ?>
-        <a href="#" id="inescrow-help" class="zenhelp" title="The full amount currently in escrow will be paid out when you end the contract."></a>
+        <?= zenhelp('inescrow', 'The full amount currently in escrow will be paid out when you end the contract.') ?>
       </div>
 
       <div class="span-24 append-bottom last">
@@ -74,7 +74,7 @@
         <div class="span-10">
           <?= form_input('amount_number', ($amount_unpaid > 0) ? str_replace('$', '', money($amount_unpaid)) : 0, 'class="forget required"') ?>
           <?= form_hidden('amount', $amount_unpaid) ?>
-          <a href="#" id="final-payment-help" class="zenhelp" title="The amount suggested in the 'Additional Payment' field will pay out everything left in the contract terms."></a>
+          <?= zenhelp('final-payment', 'The amount suggested in the \'Additional Payment\' field will pay out everything left in the contract terms.') ?>
           <div class="unpaid-warning hidden"><span><b>Warning</b>: This amount exceeds the remaining budget for this project.</span></div>
           <span class="unpaid-warning-amount hidden" id="unpaid-warning-amount"><?= money($amount_unpaid_warn) ?></span>
           <div class="overpaid-warning hidden"><span>warning: overpayment by <span class="overpaid-warning-amount" id="overpaid-warning-amount"><?= money($amount_warn) ?> (from original contract terms)</span></span></div>
@@ -85,13 +85,13 @@
         <span class="span-6-5 prepend-3 last align-right">+ Outstanding Payment Requests:</span>
         <span class="span-2-5 align-right bold"><?= money($amount_unapproved) ?></span>
         <?= form_hidden('amount_unapproved', $amount_unapproved) ?>
-        <a href="#" id="unapproved-help" class="zenhelp" title="You have <?= money($amount_unapproved) ?> in unapproved payment requests.  If you end the contract now, <?= money($amount_unapproved) ?> will be paid out to the freelancer.  You may <a href=&quot;<?= site_url('freelance/assignments/payments/'.$assignment->id) ?>&quot;>go back to the workroom</a> to decline payment requests.  Remember that you may only decline payment requests that cannot be funded from escrow."></a>
+        <?= zenhelp('unapproved', 'You have ' . money($amount_unapproved) . ' in unapproved payment requests.  If you end the contract now, ' . money($amount_unapproved) . ' will be paid out to the freelancer.  You may <a href="' . site_url('freelance/assignments/payments/'.$assignment->id) . '">go back to the workroom</a> to decline payment requests.  Remember that you may only decline payment requests that cannot be funded from escrow.') ?>
       </div>
 
       <div class="span-24 last append-bottom<?= ($assignment->feeRateNow() * $assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
         <span class="span-6-5 prepend-3 last align-right">+ Tax:</span>
         <span class="span-2-5 align-right bold" id="tax"><?= money($tax_amount) ?></span>
-        <a href="#" id="tax-help" class="zenhelp" title="Sorry! Employers based in Canada are required to pay provincial taxes on the success fee charged to contractors. <a href=&quot;http://hiretheworld.zendesk.com/entries/20972133-death-and-taxes&quot; target=&quot;_blank&quot;>Click here to learn more</a>."></a>
+        <?= zenhelp('tax', 'Sorry! Employers based in Canada are required to pay provincial taxes on the success fee charged to contractors. <a href="http://hiretheworld.zendesk.com/entries/20972133-death-and-taxes" target="_blank">Click here to learn more</a>.') ?>
       </div>
 
       <div class="span-17 prepend-7 append-bottom last">
@@ -122,7 +122,7 @@
           <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
           <span class="required">*</span>
           <?= form_label('I understand my account will be charged', 'agree') ?>
-          <a href="#" id="contract-help" class="zenhelp" title="For more information about how your account will be charged, click <a href=&quot;http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account&quot; target=&quot;_blank&quot;>here</a>."></a>
+          <?= zenhelp('contract', 'For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?>
         </div>
       </div>
 

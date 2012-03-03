@@ -9,7 +9,7 @@
 
     <div class="span-15 prepend-top last hidden">
       <?= form_label('Payment Type:','subtype', array('class'=>'span-4 last align-right')) ?>
-      <a href="#" id="payment-help" class="zenhelp" title="<ul><li>A milestone payment is a part of the overall project budget, paid out as work is completed.</li><li>A bonus payment is not part of the overall budget and is used when your contractor has exceeded your expectations.</li><li>An expense reimbursement covers any costs your contractor incurred while completing your project</li></ul>"></a>
+      <?= zenhelp('payment', '<ul><li>A milestone payment is a part of the overall project budget, paid out as work is completed.</li><li>A bonus payment is not part of the overall budget and is used when your contractor has exceeded your expectations.</li><li>An expense reimbursement covers any costs your contractor incurred while completing your project</li></ul>') ?>
       <span class="required-spacer">*</span>
       <?= form_dropdown('subtype', $subtypes, '', 'class="span-5 last"') ?>
     </div>
@@ -75,7 +75,7 @@
         <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
         <span class="required">*</span>
         <?= form_label('I understand my account will be charged', 'agree') ?>
-        <a href="#" id="contract-help" class="zenhelp" title="For more information about how your account will be charged, click <a href=&quot;http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account&quot; target=&quot;_blank&quot;>here</a>."></a>
+        <?= zenhelp('contract', 'For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?>
       </div>
     <? endif ?>
 
