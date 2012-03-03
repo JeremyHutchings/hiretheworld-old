@@ -192,9 +192,9 @@ class Tasks extends CI_Controller {
 
     $newLine = '<br />';
 
-    $base_location = 'application/sitemaps/';
-    $base_url = site_url('application/sitemaps/');
-    $sitemapindex_location = 'application/sitemaps/';
+    $base_location = 'sitemaps/';
+    $base_url = site_url('sitemaps/');
+    $sitemapindex_location = 'sitemaps/';
 
     $this->load->helper('xml');
     $this->load->helper('file');
