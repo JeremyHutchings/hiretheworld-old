@@ -75,7 +75,7 @@
             <a href="#" id="contract-help" class="zenhelp" title="A contract may not end while an escrow deposit is pending."></a>
           <? else: ?>
             <a href="<?= site_url('freelance/assignments/ending/' . $assignment->id) ?>" class="icon-delete">End Contract</a>
-            <a href="#" id="contract-help" class="zenhelp" title="Ending the contract allows you to make a final payment and end the job. You will also be asked to provide feedback on your contractor’s performance."></a>
+            <?= zenhelp('ending', 'Ending the contract allows you to make a final payment and end the job. You will also be asked to provide feedback on your contractor\'s performance.') ?>
           <? endif ?>
         </li>
       <? endif ?>
