@@ -20,7 +20,7 @@
         <div id="anonymous-checkbox" class="span-12">
           <?= form_label('Post anonymously?','anonymous') ?>
           <?= form_checkbox('anonymous','yes', FALSE, 'id="anonymous"') ?>
-          <a href="#" id="filter-help" class="zenhelp" title="Ask questions without revealing who you are to the employer. These comments will pass through a moderation process to ensure they follow <a target='_blank' href='https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines' rel='guidelines'>HiretheWorld guidelines</a>."></a>
+          <?= zenhelp('anonymous', 'Ask questions without revealing who you are to the employer. These comments will pass through a moderation process to ensure they follow <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines" rel="guidelines">HiretheWorld guidelines</a>.') ?>
         </div>
       <? endif ?>
       <div id="discussion_rules" class="span-20">
