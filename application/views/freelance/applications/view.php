@@ -114,7 +114,7 @@
 
           <? if ($bidChange): ?>
             <div class = "span-12 last">
-              <?= form_label('Change your bid? (optional)' . zenhelp('bid', 'Enter a new bid and press the “Send” button to change your bid for this job.'), 'bid', array('class' => 'span-6 last prepend-small')) ?>
+              <?= form_label('Change your bid? (optional)' . zenhelp('bid', 'Enter a new bid and press the “Send” button to change your bid for this project.'), 'bid', array('class' => 'span-6 last prepend-small')) ?>
               <?= form_input('bid', $application->bid(), 'class="number span-4"') ?>
             </div>
 
