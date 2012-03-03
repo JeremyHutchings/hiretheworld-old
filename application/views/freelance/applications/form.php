@@ -118,7 +118,7 @@
       </div>
       <div class="span-7 last">
         <div class="dollar-sign">$</div><?= form_input('bid', format_number($initial_bid, 2), 'class="span-3 required currency"') ?><?= !$job->isFixed() ? '<span style="position: relative; top: 5px; left: -7px;"> per '.$increment.'</span>' : '' ?><span style = "color: red;"> *</span>
-        <a href="#" id="bid-help" class="zenhelp" title='Payment for jobs is open to negotiation. Feel free to bid an amount that makes sense for you.'></a>
+        <?= zenhelp('bid', 'Payment for jobs is open to negotiation. Feel free to bid an amount that makes sense for you.') ?>
       </div>
     </div>
 
@@ -147,7 +147,8 @@
         <? endif ?>
         <span class="dollar-sign">$</span>
         <?= form_input('upfront_payment', format_number($upfront_payment, 2), 'class="span-3 currency"') ?><span style = "color: red;"> *</span>
-        <a href="#" id="deposit-help" class="zenhelp" title="Note: The deposit includes the 10% HTW fee. (A $10 deposit will make $9 available to you.)"></a>
+        <?= zenhelp('deposit', 'Note: The deposit includes the 10% HTW fee. (A $10 deposit will make $9 available to you.)') ?>
+
         <span class="span-11 last hint">
           <? if ($job->isFixed()): ?>
             To help protect our community, all applications require a 10% (minimum $10) initial escrow deposit, though we recommend asking for up to 50% in escrow.
@@ -164,7 +165,7 @@
       </div>
       <div class="span-10 last htw-delivery">
         <?= form_dropdown('delivery', $deliveries, $application->terms()->delivery, 'class="span-7 required"') ?><span style = "color: red;"> *</span>
-        <a href="#" id="delivery-help" class="zenhelp" title='Consider the scope of this project as well as your commitments to other projects when selecting your estimated delivery timeline.'></a>
+        <?= zenhelp('delivery', 'Consider the scope of this project as well as your commitments to other projects when selecting your estimated delivery timeline.') ?>
       </div>
     </div>
 
@@ -176,14 +177,14 @@
         <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count" maxlength="1500"') ?>
       </div>
       <span style = "color: red;"> *</span>
-      <a href="#" class="zenhelp" title='Your cover letter is the first thing the employer will see so it’s important to spend some quality time on it. Click <a href="http://hiretheworld.zendesk.com/entries/20693347-the-application">here</a> for additional tips on writing a cover letter.'>
-      </a>
+      <?= zenhelp(false, 'Your cover letter is the first thing the employer will see so it’s important to spend some quality time on it. Click <a href="http://hiretheworld.zendesk.com/entries/20693347-the-application">here</a> for additional tips on writing a cover letter.') ?>
     </div>
 
     <div class="span-24 last prepend-top">
       <div class="files prepend-6 span-11 last">
         <?= form_label('Attached File(s):') ?>
-        <a href="#" id="attachment-help" class="zenhelp" title='Be sure to attach any documents, designs, or other files that demonstrate your abilities. Our employers are used to looking at applicant profiles, so there is no need to send a resume.'></a><br/>
+        <?= zenhelp('attachment', 'Be sure to attach any documents, designs, or other files that demonstrate your abilities. Our employers are used to looking at applicant profiles, so there is no need to send a resume.') ?>
+        <br/>
         <div id="files-container">
         <? foreach($application->files() as $file): ?>
           <div class="span-11 last file">
