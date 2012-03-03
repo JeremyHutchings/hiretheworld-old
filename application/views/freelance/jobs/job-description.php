@@ -6,7 +6,7 @@
 
         <div class="append-bottom span-13 append-10">
           <?= form_label('Project Title:', 'title') ?>
-          <a href="#" id="title-help" class="zenhelp" title="The project title is the first thing that contractors see when looking at your posting. Try to be as specific as possible."></a>
+          <?= zenhelp('title', 'The project title is the first thing that contractors see when looking at your posting. Try to be as specific as possible.') ?>
           <?= form_input( array(
             'id' => 'title',
             'name' => 'title',
@@ -17,7 +17,7 @@
 
         <div class="append-bottom span-13 append-10">
           <?= form_label('Project Category:', 'category_id') ?>
-          <a href="#" id="category-help" class="zenhelp" title="Choosing the proper category allows contractors to find your project more easily."></a>
+          <?= zenhelp('category', 'Choosing the proper category allows contractors to find your project more easily.') ?>
           <?= form_dropdown('category_id', $categories, $category_id, 'id="category_id" class="required description_field"') ?>
           <? if( $job->published() ): ?>
             <strong><a href="/designtourney/projects/new/" id="consider-contest" >Consider creating a Design Contest!</a></strong>
@@ -56,14 +56,12 @@
 
         <div class="prepend-top append-bottom span-17 append-6">
           <?= form_label('Specify the detailed project requirements. Be clear and concise about what kind of help you’re looking for:','description') ?>
-          <a href="#" id="description-help" class="zenhelp" title=
-            "What does the task involve? Describe:
+          <?= zenhelp('description', 'What does the task involve? Describe:
             <ul><li>Detailed project responsibilities and requirements</li>
                 <li>Your expected timeline </li>
                 <li>What portfolio items or work samples you’re looking for</li></ul>
-            <p>Click <a href='http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title'>here</a> for more information</p>
-            <p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>">
-          </a>
+            <p>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information</p>
+            <p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?>
           <?= form_textarea( array(
             'id' => 'description',
             'name' => 'description',
@@ -73,13 +71,11 @@
 
         <div class="append-bottom span-17 append-6">
           <?= form_label('Describe what the end deliverables are for your project:','deliverables') ?>
-          <a href="#" id="deliverables-help" class="zenhelp" title="
-              When the project is finished, what will it be? Describe:
+          <?= zenhelp('deliverables', 'When the project is finished, what will it be? Describe:
               <ul><li>File type</li>
                 <li>Functionality</li>
                 <li>Other relevant characteristics</li></ul>
-              Click <a href='http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title'>here</a> for more information">
-          </a>
+              Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information') ?>
           <?= form_textarea( array(
             'id' => 'deliverables',
             'name' => 'deliverables',
@@ -89,15 +85,15 @@
 
         <div class="append-bottom span-13 append-10">
           <?= form_label('Skills Required:', 'skills') ?>
-          <a href="#" id="skills-help" class="zenhelp" title="Describe the skills you are looking for in a successful applicant. Separate them with a comma “,” to ensure they display properly.">
-          </a>
+          <?= zenhelp('skills', 'Describe the skills you are looking for in a successful applicant. Separate them with a comma “,” to ensure they display properly.') ?>
           <div>E.g. Programming, Photoshop, HTML</div>
           <?= form_input('skills', commaDelimit($job->skills(), 'name'), 'class="description_field" id="skills"') ?>
         </div>
 
         <div class="files span-13 append-10 last prepend-top append-bottom">
           <?= form_label('Upload File(s):') ?>
-          <a href="#" class="zenhelp" title="Upload any files you think would be useful for applicants."></a><br /></span>
+          <?= zenhelp(false, 'Upload any files you think would be useful for applicants.') ?>
+          <br /></span>
 
           <div id="files-container">
           <? foreach($job->files() as $file): ?>
@@ -201,8 +197,7 @@
             <div>
               <?= form_radio( array('id' => 'choose', 'name'=>'now_or_later', 'value'=>2, 'checked'=> !$job->startsImmediately() ) ); ?>
               <?= form_label('Choose start date.', 'choose') ?>
-              <a href="#" class="zenhelp" title="Use this to give your applicants an idea of when they will be expected to begin working.">
-              </a>
+              <?= zenhelp(false, 'Use this to give your applicants an idea of when they will be expected to begin working.') ?>
               <?= form_input( array(
                 'name' => 'chosen_start_date',
                 'id' => 'chosen_start_date',
@@ -216,7 +211,8 @@
             <div class="span-12 append-bottom">
               <?= form_radio( array('id' => 'public', 'name'=>'private', 'value'=>0, 'checked'=> !$job->private) ); ?>
               <?= form_label('Public', 'public') ?>
-               <a href="#" class="zenhelp" title="Public projects are visible to applicants and search engines. You can hide your project from search engines if you’d like to minimize your exposure."></a><br/>
+              <?= zenhelp(false, 'Public projects are visible to applicants and search engines. You can hide your project from search engines if you’d like to minimize your exposure.') ?>
+              <br/>
               <? $sej = $job->feature('sej', true); ?>
               <?= form_label('Don’t allow search engines to view?', 'feature['.$sej->code.']', array('id' => "no_search")) ?>
               <?= form_checkbox(array(
@@ -230,7 +226,7 @@
             <div class="clear">
               <?= form_radio( array('id' => 'private', 'name'=>'private', 'value'=>1, 'checked'=> $job->private) ); ?>
               <?= form_label('Private', 'private') ?>
-               <a href="#" class="zenhelp" title="Private projects do not appear in the browse page and are only visible to contractors you personally invite to apply to your posting."></a>
+              <?= zenhelp(false, 'Private projects do not appear in the browse page and are only visible to contractors you personally invite to apply to your posting.') ?>
             </div>
           </div>
 
