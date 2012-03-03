@@ -1668,6 +1668,9 @@ class Users extends CI_Controller {
     $this->invoice->read($id);
     if( $this->auth_user->owns($this->invoice) )
     {
+      $data['auth_user'] = $this->auth_user;
+      $data['auth_user_owns_invoice'] = $this->auth_user->owns($this->invoice);
+
       $this->load->helper('pdf');
       $this->load->model('SystemProject','systemproject', true);
 
