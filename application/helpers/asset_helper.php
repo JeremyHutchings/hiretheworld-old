@@ -120,7 +120,7 @@ function get_assets($path)
       break;
     case 'projects/newProject':
       $assets['style_sheets'] = array('HTW/slider.css', 'HTW/modal.css', 'HTW/button-tabs.css', 'designtourney/new.css', 'designtourney/budget-level.css', 'path-to-x.css');
-      $assets['scripts'] = array('jquery/jquery.ui.slider.js', 'jquery/modal.js', 'designtourney/projects/new.js', 'HTW/zenhelp.js');
+      $assets['scripts'] = array('jquery/jquery.ui.slider.js', 'jquery/modal.js', 'HTW/ip-auto-fill.js', 'designtourney/projects/new.js', 'HTW/zenhelp.js');
       $assets['category'] = 'projects';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;

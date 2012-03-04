@@ -41,12 +41,11 @@ $(function(){
       {
         for( var i = 0; i < data.length; i++ )
           $('select[name="provinceCode"]').append('<option value="'+data[i].code+'">'+data[i].name+'</option>');
+        $('select[name="provinceCode"]').autoFill( { type : 'province' } );
         $('#province').show();
       }
       else
         $('select[name="provinceCode"]').html('<option value="--">Select One ...');
-
-      $('select[name="provinceCode"]').autoFill( { type : 'province' } );
     });
   })
 

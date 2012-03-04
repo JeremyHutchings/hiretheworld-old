@@ -270,7 +270,7 @@ class Ajax extends CI_Controller {
     if( ENVIRONMENT == 'production' )
       $this->ip_validation->ip_geolocate( $this->session->userdata('ip_address') );
     else
-      $this->ip_validation->ip_geolocate('24.84.201.210');
+      $this->ip_validation->ip_geolocate('62.4.128.0');
     $ip_geo = $this->ip_validation->data_ipgeo();
     $data['data'] = json_encode( array('country'=>$ip_geo->country, 'province'=>$ip_geo->region, 'city'=>$ip_geo->city) );
     $this->load->view('ajax-response', $data );
