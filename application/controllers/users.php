@@ -1793,7 +1793,8 @@ class Users extends CI_Controller {
 
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
 
-      $data['countries'] = $this->country->countryDropDownList();
+      // #3333 reverted
+      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['years'] = array();
 
       for( $i = 0; $i <= 10; $i++ )

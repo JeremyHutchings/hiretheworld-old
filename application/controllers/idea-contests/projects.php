@@ -406,7 +406,8 @@ class Projects extends CI_Controller
         $this->load->model('country', 'country', true);
         $data['paymentMethodObject'] = $this->paymentMethod;
         $data['budgetType'] = $this->project->budgetType();
-        $data['countries'] = $this->country->countryDropDownList();
+        // #3333 reverted
+        $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
         $data['commentObject'] = $this->comment;
         $data['comments'] = $this->project->comments();
         $data['project'] = $this->project;
@@ -617,7 +618,8 @@ class Projects extends CI_Controller
       $data['balance_credit'] = $balance_credit;
       $data['budgetType'] = $this->project->budgetType();
       $data['paymentMethodObject'] = $this->paymentMethod;
-      $data['countries'] = $this->country->countryDropDownList();
+      // #3333 reverted
+      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['project'] = $this->project;
       $data['page'] = 'preview';
       $data['view'] = 'projects/payment';
