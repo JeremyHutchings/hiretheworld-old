@@ -40,7 +40,7 @@
     <div class="span-14 prepend-top">
       <? $countryCode = $this->auth_user->address()->country()->code; ?>
       <?= form_label('Country:', 'countryCode') ?>
-      <?= form_dropdown( 'countryCode', $countries, $countryCode, 'class="required nosave cc-info" id="countryCode"') ?>
+      <?= form_dropdown_with_separator( 'countryCode', $countries, $countryCode, 'class="required nosave cc-info" id="countryCode"') ?>
       <span style = "color: red;"> *</span>
     </div>
     <div class="span-14 prepend-top">
@@ -88,7 +88,7 @@
     <div class="span-14 prepend-top">
       <? $countryCode = $this->auth_user->address()->country()->code; ?>
       <?= form_label('Country:', 'countryCode') ?>
-      <?= form_dropdown( 'countryCode', $countries, $countryCode, 'class="required nosave cc-info" id="countryCode"') ?>
+      <?= form_dropdown_with_separator( 'countryCode', $countries, $countryCode, 'class="required nosave cc-info" id="countryCode"') ?>
       <span style = "color: red;"> *</span>
     </div>
 
