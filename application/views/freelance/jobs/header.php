@@ -9,7 +9,7 @@
         </div>
         <div class = "append-bottom">
           <a href="<?= site_url('freelance/applications/hireConfirm/'.$job->id) ?>" class="action">Yes</a>
-          <a href="<?= site_url('freelance/applications/declineJobOffer/'.$job->id) ?>" class="action reject-offer reject">No</a>
+          <a href="<?= site_url('freelance/applications/declineJobOffer/'.$job->id) ?>" class="action multi-click reject-offer reject">No</a>
         </div>
       </div>
     </div>

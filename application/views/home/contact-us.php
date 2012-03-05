@@ -51,7 +51,7 @@
           </div>
         <? endif ?>
         <div class="span-17 prepend-half last">
-          <a class="btn-submit action align-right medium right" href="#">Ask Us!</a>
+          <a class="btn-submit action multi-click align-right medium right" href="#">Ask Us!</a>
 
         </div>
       </form>
