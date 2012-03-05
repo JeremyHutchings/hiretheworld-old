@@ -3,12 +3,11 @@
 
     // Use some default settings here
     var settings = $.extend(  {
-      'url'         : $('#base_url').val()+'ajax/getLocationByIP',
-      'type'        : 'country',
-      'callChange'  : false,
-      'data_tag_id'    : 'ip-auto-fill-div'
+      'url'           : $('#base_url').val()+'ajax/getLocationByIP',
+      'type'          : 'country',
+      'callChange'    : false,
+      'data_tag_id'   : 'ip-auto-fill-div'
     }, options);
-
 
     var data_holder = $( '#'+settings.data_tag_id );
     var data_val = '';
@@ -29,7 +28,7 @@
       }
     };
 
-    if( data_holder.length && data_holder.val() != '' ) {
+    if( data_holder.length && data_holder.html() != '' ) {
       var data_val = $.parseJSON( data_holder.val() );
       setProperty();
       if( settings.callChange )
@@ -38,8 +37,9 @@
     else {
       $.get( settings.url, function(data) {
         // Set the data in the body
+        test_data = data;
         data_holder = $('<div id="'+settings.data_tag_id+'" style="display:none;"></div>');
-        data_holder.val( data ).appendTo('body');
+        data_holder.html( data ).appendTo('body');
         data_val = $.parseJSON( data );
         setProperty();
         if( settings.callChange )
