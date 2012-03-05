@@ -38,7 +38,7 @@
     else {
       $.get( settings.url, function(data) {
         // Set the data in the body
-        data_holder = $('<div id="'+settings.data_tag_id+'"></div>');
+        data_holder = $('<div id="'+settings.data_tag_id+'" style="display:none;"></div>');
         data_holder.val( data ).appendTo('body');
         data_val = $.parseJSON( data );
         setProperty();
