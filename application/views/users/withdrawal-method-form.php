@@ -5,7 +5,7 @@
   </div>
   <div class="span-10 last">
   <? if (array_key_exists('validation', $field)) $extra = $field['validation']; else $extra = ""; ?>
-  <? 
+  <?
     $attr = '';
     if ( array_key_exists('attributes', $field) )
     {
@@ -17,7 +17,7 @@
   ?>
 
   <? if( array_key_exists('field_type', $field) and $field['field_type'] == 'dropdown' ): ?>
-    <?= form_dropdown($field['field'], $countries, false,'class="required '.$extra.'" '.$attr) ?>
+    <?= form_dropdown_with_separator($field['field'], $countries, false,'class="required '.$extra.'" '.$attr) ?>
   <? else: ?>
     <?= form_input($field['field'],'','class="required '.$extra.'" '.$attr) ?>
   <? endif ?>
