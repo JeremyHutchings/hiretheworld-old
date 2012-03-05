@@ -182,7 +182,7 @@ class Applications extends CI_Controller
         $this->load->model('file');
         $this->load->model('country', 'country', true);
 
-        $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+        $data['countries'] = $this->country->countryDropDownList();
         $data['fileObj'] = $this->file;
         $data['deliveries'] = prepare_for_dropdown(contract_terms::$_DELIVERY);
         $data['job'] = $this->job;

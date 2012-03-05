@@ -1340,7 +1340,6 @@ class Users extends CI_Controller {
     $data['fr_user'] = $this->fr_user;
     $data['dt_user'] = $this->dt_user;
     $data['roles'] = $this->getRoles();
-    $data['countries'] = $this->getCountries();
     $data['skills'] = $this->skill->all();
     $data['entryObj'] = $this->entry;
 
@@ -1793,7 +1792,8 @@ class Users extends CI_Controller {
       $data['methods'] = $this->auth_user->paymentMethods();
 
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+
+      $data['countries'] = $this->country->countryDropDownList();
       $data['years'] = array();
 
       for( $i = 0; $i <= 10; $i++ )
@@ -1991,7 +1991,7 @@ class Users extends CI_Controller {
       if( $typeId == 3 )
       {
         $this->load->model('country');
-        $data['countries'] = $this->getCountries();
+        $data['countries'] = $this->country->countryDropDownList();
       }
       $this->load->view('users/withdrawal-method-form', $data);
     }
@@ -2297,24 +2297,6 @@ class Users extends CI_Controller {
     $temp = array(''=>'Select One');
     foreach( $this->role->all() as $role)
       $temp[$role->id] = $role->name;
-    return $temp;
-  }
-
-  /**
-   * getCountries:
-   *    performs a query of the db to get all countries, then puts
-   *    them in a value=>label format for the dropdown function
-   *    in the view page.
-   */
-  private function getCountries()
-  {
-    $this->load->model('country', 'country', 'true');
-    $countries = $this->country->all('object', array('name'=>'ASC'));
-    $temp[''] = 'Select One';
-
-    foreach($countries as $country)
-      $temp[$country->id] = $country->name;
-
     return $temp;
   }
 
