@@ -51,7 +51,7 @@
         <? if( $total == 0 ): ?>
           <div class="span-12 append-bottom">
             <?= form_label('Country', 'countryCode') ?>
-            <?= form_dropdown( 'countryCode', $countries, '', 'class="required nosave account-info cc-info" id="countryCode"') ?>
+            <?= form_dropdown_with_separator( 'countryCode', $countries, '', 'class="required nosave account-info cc-info" id="countryCode"') ?>
           </div>
           <div class="span-12 append-bottom hidden" id="province">
             <?= form_label('State / Province', 'provinceCode') ?>
@@ -127,7 +127,7 @@
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Country', 'countryCode') ?>
-            <?= form_dropdown( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info" id="countryCode"') ?>
+            <?= form_dropdown_with_separator( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info" id="countryCode"') ?>
           </div>
           <div class="span-12 append-bottom hidden" id="province">
           </div>
@@ -181,7 +181,7 @@
     <? endif ?>
     <p>By clicking Post My Project, you agree to the HiretheWorld <a href="#">terms of service</a>.</p>
     <div class="span-24 align-left prepend-top append-bottom">
-      <a href="#" class="action save silver" id="save-for-later">Save for later</a>
+      <a href="#" class="action multi-click save silver" id="save-for-later">Save for later</a>
       <a href="#" id="post-job" class="action confirm">Post my Project!</a>
     </div>
 
