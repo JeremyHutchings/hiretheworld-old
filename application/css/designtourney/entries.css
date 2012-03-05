@@ -276,3 +276,14 @@
 {
   width: 50px;
 }
+
+.tooltip img.entry-thumb
+{
+  width: 350px;
+  height: 350px;
+}
+
+.ui-tooltip.entry-thumb, .qtip.entry-thumb
+{
+  max-width: 380px;
+}
