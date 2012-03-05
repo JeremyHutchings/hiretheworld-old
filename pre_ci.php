@@ -454,21 +454,34 @@
           }
 
           // check to see if $target has a '?'
-          $joiner = (strpos($target, '?') !== false) ? '?' : '&';
+          $joiner = (strpos($target, '?') === false) ? '?' : '&';
 
           // if $target does not start with http:// or https://:
           if (!preg_match('/^https?:\/\//', $target))
           {
             // force a trailing slash onto all target urls (unless
-            // $target contains a '?'
-            $target = ($joiner === '?') ? $target : preg_replace('/([^\/])$/', '$1/', $target);
+            // $target contains a '?'.  If it does, remove the trailing
+            // slash
+            $target = ($joiner !== '?') ? preg_replace('/\/+$/', '', $target) : preg_replace('/([^\/])$/', '$1/', $target);
+
+            // remove trailing slash from target urls that contain a '?'
+            if (preg_match('/^([^\?]+?[^\/])\?(.+)$/', $target, $matches))
+            {
+              $target = $matches[1] . '/?' . $matches[2];
+            }
 
             // prepend with '/' to start at the server root
             $target = '/' . $target;
           }
 
           // run in QSA mode
-          $target = (empty($request_qs)) ? $target : "$target$joiner$request_qs";
+          if (!empty($request_qs))
+          {
+            // if $joiner is not '?' (must be '&'), remove trailing
+            // slash (because that is invalid)
+            $target = ($joiner === '?') ? $target : preg_replace('/\/+$/', '', $target);
+            $target .= $joiner . $request_qs;
+          }
 
           pre_ci_run_db_routing_helper_update_stats($link, $row->id);
           header("Location: $target", true, $row->mode);
