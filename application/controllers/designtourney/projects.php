@@ -2099,7 +2099,7 @@ class Projects extends CI_Controller {
       }
       $data['campaignCode'] = $campaignCode;
 
-      if ($emailName != '') {
+      if ($emailName != '' && $emailName != 'NULL') {
         $data['user']->email_address = $emailName.'@hiretheworld.com';
         $data['subject'] = 'Newsletter';
         sendEmail($data);

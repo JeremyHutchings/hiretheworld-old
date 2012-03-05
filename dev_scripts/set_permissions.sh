@@ -31,7 +31,16 @@ setPermissions "." "assets_cache"
 setPermissions "application" "tmp"
 
 # sitemap generation
-setPermissions "application" "sitemaps"
+setPermissions "." "sitemaps"
+
+# marketing home images
+setPermissions "mkt/images" "home4"
+
+# marketing cropped images
+setPermissions "mkt/images" "featured-marketing-cropped"
+
+# marketing credibility numbers
+setPermissions "mkt/static/includes" "credibility_numbers"
 
 # blog
 setPermissions "mkt/blog/wp-content/" "uploads"

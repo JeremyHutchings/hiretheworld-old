@@ -103,6 +103,7 @@
   </div>
 
   <form id="application" name="application" action="<?= site_url('freelance/applications/save/') ?>" method="post" enctype="multipart/form-data">
+    <div id="job-type" class="hidden"><?= $job->type ?></div>
     <?= form_hidden('draft', 0) ?>
     <?= form_hidden('job_id', $job->id) ?>
     <?= form_hidden('application_id', $application->id) ?>
@@ -132,27 +133,31 @@
       <strong class="span-6 align-right header-sm">Paid to you:</strong>
       <div class="span-6" id="paid-to-contractor"><?= money(0)?></div>
     </div>
-    <? if( $job->isFixed() ): ?>
-      <div class="span-24 last prepend-top append-bottom">
-        <div class="span-6 align-right header-xlg">
-          <?= form_label('Initial Escrow Deposit:', 'upfront_percent') ?><br/>
-        </div>
-        <div class="span-12 last" >
+    <div class="span-24 last prepend-top append-bottom">
+      <div class="span-6 align-right header-xlg">
+        <?= form_label('Initial Escrow Deposit:', 'upfront_percent') ?><br/>
+      </div>
+      <div class="span-12 last" >
+        <? if ($job->isFixed()): ?>
           <?= form_input('upfront_percent', round($upfront_percent * 100), 'class="span-2 digits flipIt"') ?>
           <span class="span-1 header-xlg">%</span>
           <span class="span-1 header-xlg">or</span>
-          <span class="dollar-sign">$</span>
-          <?= form_input('upfront_payment', format_number($upfront_payment, 2), 'class="span-3 currency"') ?><span style = "color: red;"> *</span>
-          <a href="#" id="deposit-help" class="zenhelp" title="Note: The deposit includes the 10% HTW fee. (A $10 deposit will make $9 available to you.)"></a>
-          <span class="span-11 last hint">
-            To help protect our community, all applications require a 10% (minimum $10) initial escrow deposit, though we recommend asking for up to 50% in escrow. <a href="http://hiretheworld.zendesk.com/entries/20891853-what-is-an-upfront-escrow-deposit" target="_blank" class="noDecor">What is an initial escrow deposit?</a>
-          </span>
-        </div>
+        <? else: ?>
+          <? form_hidden('upfront_percent', 0) ?>
+        <? endif ?>
+        <span class="dollar-sign">$</span>
+        <?= form_input('upfront_payment', format_number($upfront_payment, 2), 'class="span-3 currency"') ?><span style = "color: red;"> *</span>
+        <a href="#" id="deposit-help" class="zenhelp" title="Note: The deposit includes the 10% HTW fee. (A $10 deposit will make $9 available to you.)"></a>
+        <span class="span-11 last hint">
+          <? if ($job->isFixed()): ?>
+            To help protect our community, all applications require a 10% (minimum $10) initial escrow deposit, though we recommend asking for up to 50% in escrow.
+          <? else: ?>
+            To help protect our community, all applications require a minimum $10 initial escrow deposit.
+          <? endif ?>
+          <a href="http://hiretheworld.zendesk.com/entries/20891853-what-is-an-upfront-escrow-deposit" target="_blank" class="noDecor">What is an initial escrow deposit?</a>
+        </span>
       </div>
-    <? else: ?>
-      <?= form_hidden('upfront_percent', 0) ?>
-      <?= form_hidden('upfront_payment', 0) ?>
-    <? endif ?>
+    </div>
     <div class="span-24 last prepend-top append-bottom">
       <div class="span-6 align-right header-xlg">
         <?= form_label('Estimated Delivery:', 'delivery') ?>
@@ -215,7 +220,7 @@
     <? endif ?>
       <a href="#" class="btn-submit action right confirm" id="submit">Apply</a>
       <? if( $this->auth_user->loggedIn() ): ?>
-       <a href="#" class="action right save silver" id="save-for-later">Save for later</a>
+       <a href="#" class="action multi-click right save silver" id="save-for-later">Save for later</a>
       <? endif ?>
     </div>
   </form>

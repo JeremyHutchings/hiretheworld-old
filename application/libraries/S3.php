@@ -139,6 +139,23 @@ class S3 {
     require_once 'HTTP/Request2.php';
   }
 
+  /*
+  * Method: setContainerBucket
+  * Sets the name of the container bucket
+  */
+  function setContainerBucket ($bucket) {
+    $this->_container_bucket = $bucket;
+  }
+
+
+  /*
+  * Method: getContainerBucket
+  * Gets the name of the container bucket
+  */
+  function getContainerBucket () {
+    return $this->_container_bucket;
+  }
+
 
   /*
   * Method: setBucketName
@@ -159,7 +176,7 @@ class S3 {
 
 
   /*
-  * Method: setBucketName
+  * Method: setObjectName
   * Sets the name of the default bucket
   */
   function setObjectName ($object) {
