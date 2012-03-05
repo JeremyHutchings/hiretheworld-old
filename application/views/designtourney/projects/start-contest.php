@@ -119,7 +119,7 @@
               </div>
               <div class="span-12 append-bottom">
                 <?= form_label('Country', 'countryCode') ?>
-                <?= form_dropdown( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info" id="countryCode"') ?>
+                <?= form_dropdown_with_separator( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info" id="countryCode"') ?>
               </div>
               <div class="span-12 append-bottom hidden province">
               </div>
@@ -143,7 +143,7 @@
           <div id="paypal-section" class="hide span-23">
             <div class="span-12 append-bottom">
               <?= form_label('Country','paypal-country') ?>
-              <?= form_dropdown('paypal-country',$countries,$this->auth_user->address()->country()->code, 'class="nosave needed"') ?>
+              <?= form_dropdown_with_separator('paypal-country',$countries,$this->auth_user->address()->country()->code, 'class="nosave needed"') ?>
             </div>
             <div class="span-12 append-bottom province">
             </div>
