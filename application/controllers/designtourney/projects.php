@@ -703,7 +703,7 @@ class Projects extends CI_Controller {
         $data['paymentMethodObject'] = $this->paymentMethod;
         $data['project_type'] = $this->project->projectType();
         $data['budgetType'] = $this->project->budgetType();
-        $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+        $data['countries'] = $this->country->countryDropDownList();
         $data['commentObject'] = $this->comment;
         $data['comments'] = $this->project->comments($this->auth_user->isAdministrator());
         $data['budgetType'] = $this->project->budgetType();
@@ -924,7 +924,7 @@ class Projects extends CI_Controller {
       $data['balance_credit'] = $balance_credit;
       $data['budgetType'] = $this->project->budgetType();
       $data['paymentMethodObject'] = $this->paymentMethod;
-      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+      $data['countries'] = $this->country->countryDropDownList();
       $data['project'] = $this->project;
       $data['page'] = 'preview';
       $data['view'] = 'projects/payment';
@@ -1987,7 +1987,7 @@ class Projects extends CI_Controller {
 
     if( $this->input->get('step') == 4 )
     {
-      $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
+      $data['countries'] = $this->country->countryDropDownList();
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['years'] = array();
       for( $i = 0; $i <= 10; $i++ )
@@ -2099,7 +2099,7 @@ class Projects extends CI_Controller {
       }
       $data['campaignCode'] = $campaignCode;
 
-      if ($emailName != '') {
+      if ($emailName != '' && $emailName != 'NULL') {
         $data['user']->email_address = $emailName.'@hiretheworld.com';
         $data['subject'] = 'Newsletter';
         sendEmail($data);

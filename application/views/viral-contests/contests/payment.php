@@ -134,7 +134,7 @@
                   <?= form_label('Country','countryCode') ?>
                 </div>
                 <div class="span-20 last">
-                  <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->code) ?>
+                  <?= form_dropdown_with_separator('countryCode',$countries,$this->auth_user->address()->country()->code) ?>
                 </div>
               </div>
               <div class="span-24 prepend-top">
