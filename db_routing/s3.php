@@ -5,16 +5,18 @@
 
   /**
    * freelance jobs view
-   * - rewrite to a 302 because we need to re-generate an authenticated
+   * - rewrite to a 307 because we need to re-generate an authenticated
    *   link every time
    */
   function db_routing_handler_auth(&$mode, $key, $target, $request_uri)
   {
-    // only handle 301 and 302 redirects
+    // filter for valid modes
     switch ($mode)
     {
       case 301 :
       case 302 :
+      case 303 :
+      case 307 :
         break;
       default :
         return null;
@@ -26,8 +28,9 @@
       $container = $matches[3];
       $resource = $matches[4];
 
-      // rewrite mode to 302
-      $mode = 302;
+      // rewrite mode to 307 (which will be re-written to 302 for
+      // HTTP/1.0 clients
+      $mode = 307;
 
       // hard-coded path to s3_auth_helper.php
       require_once(BASEPATH . '../application/helpers/s3_auth_helper.php');
@@ -46,11 +49,13 @@
    */
   function db_routing_handler_noauth(&$mode, $key, $target, $request_uri)
   {
-    // only handle 301 and 302 redirects
+    // filter for valid modes
     switch ($mode)
     {
       case 301 :
       case 302 :
+      case 303 :
+      case 307 :
         break;
       default :
         return null;
