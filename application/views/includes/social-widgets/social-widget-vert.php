@@ -7,7 +7,7 @@
   if( empty( $share_link ) )
     $share_link = current_url();
 ?>
-<div class="social-sharing-widget span-24 append-bottom">
+<div class="social-sharing-widget-vert span-24 append-bottom">
   <div class="fb-like-box" style="margin-right: 5px; float:left">
     <fb:like
       send="false"

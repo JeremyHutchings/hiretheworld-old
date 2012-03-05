@@ -266,9 +266,13 @@
                     [ <a href="<?= site_url('designtourney/entries/delete/'.$entry->id) ?>" title="<?= $action ?>"> <?= $action ?> </a> ]
                   <? endif ?>
                 </li>
-
               </ul>
             </div>
+            <?
+              $data['assets']['share_ref'] = 'Gallery';
+              $data['assets']['share_link'] = $href;
+            ?>
+            <?= $this->load->view('includes/social-widgets/social-widget-hor', $data) ?>
           </li>
         <? endif ?>
       <? endforeach ?>
