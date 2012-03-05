@@ -266,6 +266,7 @@
 #post-a-job #job-desc #consider-contest img {
   position: absolute;
   right: -12px;
+  top: -20px
 }
 #post-a-job #job-desc #close {
   margin-right: 20px;
