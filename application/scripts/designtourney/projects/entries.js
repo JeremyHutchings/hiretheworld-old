@@ -208,7 +208,6 @@ $(document).ready(function() {
 
   $('.design-contests table tr').find('.thumb').each(function()
   {
-    var c = $(this).children('.tooltip').length;
     $(this).qtip({
       content: $(this).children('.tooltip').html(),
       position: {
