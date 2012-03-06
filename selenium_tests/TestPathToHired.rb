@@ -22,7 +22,7 @@ class TestPathToHired < Test::Unit::TestCase
     prime_database
     make_browser
     # if elem isn't ready in 10s, it's too slow and something's gone wrong
-    $wait = Selenium::WebDriver::Wait.new(:timeout => 10) 
+    $wait = Selenium::WebDriver::Wait.new(:timeout => 10)
   end
 
   def browse_to_new_job
@@ -296,7 +296,7 @@ class TestPathToHired < Test::Unit::TestCase
 
     browse_to_register
     register_form_fill_lando
-    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"].displayed?
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[3]/div[2]/table/tbody/tr/td[1]/a"].displayed?
   end
 
   def test_save_for_later
@@ -368,8 +368,8 @@ class TestPathToHired < Test::Unit::TestCase
     assert_true $driver[:link_text => 'YES, that\'s awesome!'].displayed?
 
     browse_home
-    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"].displayed?
-    click $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"]
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[3]/div[2]/table/tbody/tr/td[1]/a"].displayed?
+    click $driver[:xpath => "//div[@id='dashboard']/div[2]/div[3]/div[2]/table/tbody/tr/td[1]/a"]
     first_page_asserts
   end
 

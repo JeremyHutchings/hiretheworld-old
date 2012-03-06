@@ -192,12 +192,6 @@ $(document).ready(function() {
     url = $('#base_url').val()+'/application/scripts/designtourney/entries/rate.js';
     $.getScript(url+='?'+token);
   });
-  if( $('.tooltip-left').length >= 1 ) {
-    $('.tooltip-left').tooltip({
-      position: 'center left',
-      offset: [-25,-20]
-    }).dynamic();
-  }
 
   $('.design-contests .desc').hide();
   $('.design-contests table tr').hover(function() {
@@ -206,18 +200,22 @@ $(document).ready(function() {
     $('.design-contests .desc').hide();
   })
 
-  $('.design-contests table tr').find('.thumb').qtip({
-    content: {
-      /*In implementation, the img src would contain php so its dynamically generated */
-      text: '<img src="elements/example-contests/img/winnipeg_jets.png" width="300px" height="300px"/>'
-    },
-    position: {
-      my: 'left bottom',
-      at: 'right top'
-    },
-    style: {
-      classes: 'ui-tooltip-blue ui-tooltip-rounded'
-    }
+  $('.design-contests table tr').find('.thumb').each(function()
+  {
+    $(this).qtip({
+      content: $(this).children('.tooltip').html(),
+      position: {
+        my: 'left bottom',
+        at: 'right top',
+        adjust: {
+          method: "flip flip"
+        },
+        viewport: $(window)
+      },
+      style: {
+        classes: 'ui-tooltip-light ui-tooltip-rounded entry-thumb',
+      }
+    });
   });
 
 });
