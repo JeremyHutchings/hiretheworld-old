@@ -272,7 +272,7 @@
               $data['assets']['share_ref'] = 'Gallery';
               $data['assets']['share_link'] = $href;
             ?>
-            <?= $this->load->view('includes/social-widgets/social-widget-hor', $data) ?>
+            <?= $this->load->view('includes/social-widgets/social-widget-gallery', $data) ?>
           </li>
         <? endif ?>
       <? endforeach ?>
