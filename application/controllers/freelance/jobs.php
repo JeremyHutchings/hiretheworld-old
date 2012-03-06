@@ -322,7 +322,8 @@ class Jobs extends CI_Controller {
 
     $this->load->model_only('candidate');
     $this->load->model('country');
-    $data['countries'] = $this->country->countryDropDownList();
+    // #3333 reverted
+    $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
 
     $data['duration_types'] = $this->durations();
     $data['workload_types'] = $this->workloads();

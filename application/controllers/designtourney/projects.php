@@ -703,7 +703,8 @@ class Projects extends CI_Controller {
         $data['paymentMethodObject'] = $this->paymentMethod;
         $data['project_type'] = $this->project->projectType();
         $data['budgetType'] = $this->project->budgetType();
-        $data['countries'] = $this->country->countryDropDownList();
+        // #3333 reverted
+        $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
         $data['commentObject'] = $this->comment;
         $data['comments'] = $this->project->comments($this->auth_user->isAdministrator());
         $data['budgetType'] = $this->project->budgetType();
@@ -744,32 +745,6 @@ class Projects extends CI_Controller {
         }
         $this->load->view('includes/main', $data);
       }
-    }
-  }
-
-  function preview($id)
-  {
-    $this->project->read( $id );
-
-    $this->checkDeleted();
-
-    $this->checkType();
-    if( !$this->auth_user->owns($this->project) )
-    {
-      $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before previewing it.');
-      redirect('users/login'); // checked message and aware of problems
-    }
-    else
-    {
-      $data['budgetType'] = $this->project->budgetType();
-      $data['project'] = $this->project;
-      $data['page'] = 'preview';
-      $data['view'] = 'projects/default-preview';
-
-      $data['assets'] = get_assets('projects/preview');
-      $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; Preview';
-      $data['page_description'] = '';
-      $this->load->view('includes/main', $data);
     }
   }
 
@@ -924,7 +899,8 @@ class Projects extends CI_Controller {
       $data['balance_credit'] = $balance_credit;
       $data['budgetType'] = $this->project->budgetType();
       $data['paymentMethodObject'] = $this->paymentMethod;
-      $data['countries'] = $this->country->countryDropDownList();
+      // #3333 reverted
+      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['project'] = $this->project;
       $data['page'] = 'preview';
       $data['view'] = 'projects/payment';
@@ -1987,7 +1963,8 @@ class Projects extends CI_Controller {
 
     if( $this->input->get('step') == 4 )
     {
-      $data['countries'] = $this->country->countryDropDownList();
+      // #3333 reverted
+      $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['years'] = array();
       for( $i = 0; $i <= 10; $i++ )
