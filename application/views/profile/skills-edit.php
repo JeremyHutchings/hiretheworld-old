@@ -1,11 +1,17 @@
-<?= form_hidden('all_skills',json_encode($skills) ) ?>
 <form id="skills-form" action="<?= site_url('users/processSkill') ?>" method="post">
   <? $disable = ( $numberOfFeatured == 5 and (empty($skillData) or !$skillData->featured) )?'disabled':''?>
   <div class="container span-15">
     <?= form_hidden('numberOfFeatured', $numberOfFeatured) ?>
     <?= form_label('Skill', 'skill', array('class'=>'span-2 last prepend-top1')) ?>
     <?= form_input('skill_id', empty($skillData)?'':$skillData->id, 'class="hidden"') ?>
-    <?= form_input('skill',empty($skillData)?'':$skillData->name,'class="required span-4" maxlength="50" id = "skill"') ?>
+    <? if( isset($skillData) ) { $skills[] = $skillData; } ?>
+    <? $this->load->helper('array_helper') ?>
+    <? $skill_names = array_unique(extract_subelements_from_array($skills, 'name')) ?>
+    <select id="skill" class="skill-dropdown required span-4" maxlength="50" name="skill" data-placeholder="Choose">
+      <? foreach($skill_names as $skill) : ?>
+        <option value="<?= $skill ?>" <?= ( isset($skillData) && $skill == $skillData->name ) ? 'selected' : '' ?> ><?= $skill ?></option>
+      <? endforeach ?>
+    </select>
     <div class="span-2 bold prepend-top1 last">Level:</div>
     <?= form_dropdown('level',skill::$_LEVELS, empty($skillData)?'':$skillData->level, 'class="span-4"') ?>
       <?= form_checkbox( array('name'=>'featured', 'class'=>'span-1', 'value'=> 1, 'id' => 'featured', 'checked' =>empty($skillData)?'':$skillData->featured, $disable=>true) )?>
