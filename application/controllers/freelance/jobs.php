@@ -43,12 +43,9 @@ class Jobs extends CI_Controller {
 
       $data['page_title'] = 'My Job Postings';
       $data['page_description'] = '';
-      $data['sidebar'] = '';
-      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-      $data['new_project'] = $this->auth_user->new_projects;
       $data['assets'] = get_assets('freelance/list');
       $data['assets']['category'] = 'my jobs';
+      $data['sidebar'] = '';
 
       $this->load->view('includes/main', $data);
     }
@@ -322,6 +319,7 @@ class Jobs extends CI_Controller {
 
     $this->load->model_only('candidate');
     $this->load->model('country');
+    // #3333 reverted
     $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
 
     $data['duration_types'] = $this->durations();
@@ -380,7 +378,7 @@ class Jobs extends CI_Controller {
   public function save()
   {
     // Running validation in order to strip ,'s and $'s from budget input
-    $this->form_validation->set_rules('budget', 'Fixed Budget', 'parseMoney|clamp_range[5, 500000]|abs');
+    $this->form_validation->set_rules('budget', 'Fixed Budget', 'parseMoney|clamp_range[5, 50000]|abs');
     $this->form_validation->run();
 
     // Success is true by default
@@ -969,18 +967,16 @@ class Jobs extends CI_Controller {
     {
       case 'home-to-post-a-job':
         return "
-        <!-- Google Website Optimizer Tracking Script -->
         <script type=\"text/javascript\">
-          var _gaq = _gaq || [];
-          _gaq.push(['gwo._setAccount', 'UA-16971460-1']);
-          _gaq.push(['gwo._trackPageview', '/3919712099/goal']);
-          (function() {
-            var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
-            ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
-            var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
-          })();
-        </script>
-        <!-- End of Google Website Optimizer Tracking Script -->";
+            var _gaq = _gaq || [];
+            _gaq.push(['gwo._setAccount', 'UA-16971460-1']);
+            _gaq.push(['gwo._trackPageview', '/2324835550/goal']);
+            (function() {
+              var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+              ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+              var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+            })();
+          </script>";
       break;
       default:
         return '';

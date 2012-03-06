@@ -12,7 +12,7 @@
       </div>
       <form id="brief-form" action="<?= site_url('designtourney/projects/process') ?>" method="post" enctype="multipart/form-data">
         <div class="span-24 align-right prepend-top">
-          <a href="#" class="action save cancel">Save for later</a>
+          <a href="#" class="action multi-click save cancel">Save for later</a>
           <a href="#" class="action confirm last">Continue to next step</a>
         </div>
         <? if ($project->project_type_id == '1' ): ?>
@@ -348,7 +348,7 @@
           </div>
         </div>
         <div class="span-24 align-right prepend-top">
-          <a href="#" class="action save cancel">Save for later</a>
+          <a href="#" class="action multi-click save cancel">Save for later</a>
           <a href="#" class="action confirm last">Continue to next step</a>
         </div>
         <?= form_hidden('id',$project->id) ?>
