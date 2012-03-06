@@ -3384,6 +3384,71 @@ class HTW_User extends BaseModel
     return $this->_custom_vars[$index];
   }
 
+  /********************************************************************
+   * ACTIVITY LOGGING, BROWSE UPDATE COUNTER, BLOG & FORUM INTEGRATION
+   ********************************************************************/
+  /**
+   * returns number of forum diiscussions unread by this user
+   * @return {integer}
+   */
+  public function countUnreadDiscussions()
+  {
+    if( !$this->exists() ) return 0;
+
+    $index = '_unread_discussions_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = $this->db
+        ->select('CountUnreadDiscussions cnt')
+        ->where(array('GDN_User.Name' => $this->user_name))
+        ->get('GDN_User')->row()->cnt;
+    }
+
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * Records user's last activity date
+   * 
+   * Counts new blog posts and projects modifications since the last time 
+   * this user checked browse page/blog and saves result in the database.
+   * 
+   * We set these counters to zero only when the user goes to specific pages,
+   * so we cannot count this data on the fly
+   */
+  public function recordActivity() 
+  {
+    if( !$this->exists() ) return;
+
+    if( isset($this->last_active) )
+    {
+      $lastBlogPosts = $this->db
+        ->select('count(*) cnt')
+        ->where(array(
+          'post_date >' => $this->last_active, 
+          'post_type' => 'post', 
+          'post_status' => 'publish'))
+        ->get('wp_posts')->row()->cnt;
+      $this->unread_blog_posts += $lastBlogPosts;
+
+      $dateTime = new DateTime($this->last_active);
+      $dateTime = $dateTime->setTimezone(new DateTimeZone('UTC'));
+
+      $projCount = $this->db
+        ->select('count(*) cnt')
+        ->where(array(
+          'project_modified >' => $dateTime->format('Y-m-d H:i:s'),
+          'project_status' => 4,
+          'project_deleted' => 0,
+          'project_visible' => 1))
+        ->get('projects')->row()->cnt;
+      $this->new_projects += $projCount;
+    }
+
+    $this->last_active = date('Y-m-d H:i:s');
+    $this->save();
+  }
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/
@@ -3550,15 +3615,5 @@ class HTW_User extends BaseModel
       $valid = false;
     }
     return $valid;
-  }
-  public function getCounts() {
-    if(isset($this->last_active)){
-      $lastBlogPosts = $this->db->query('SELECT COUNT(*) AS cnt FROM wp_posts WHERE post_date > "'.$this->last_active.'" AND post_type = "post" AND post_status = "publish"')->row()->cnt;
-      $this->unread_blog_posts+=$lastBlogPosts;
-      $dateTime = new DateTime ($this->last_active);
-      $dateTime = $dateTime->setTimezone(new DateTimeZone('UTC'));
-      $projCount = $this->db->query('SELECT COUNT(*) AS cnt FROM projects WHERE project_modified > "'.$dateTime->format('Y-m-d H:i:s').'" AND project_status = 4 AND project_deleted = 0 AND project_visible = 1')->row()->cnt;
-      $this->new_projects+=$projCount;
-    }
   }
 }
