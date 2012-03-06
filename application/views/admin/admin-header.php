@@ -12,6 +12,7 @@
     <li <?= ($page == 'revenue')? 'class="current"' : '' ?>><a href="<?= site_url('admin/revenue') ?>">Revenue</a></li>
     <li <?= ($page == 'financial_summary')? 'class="current"' : '' ?>><a href="<?= site_url('admin/financial_summary') ?>">Financials</a></li>
     <li <?= ($page == 'simulation')? 'class="current"' : '' ?>><a href="<?= site_url('admin/simulation') ?>">Simulation</a></li>
-    <li <?= ($page == 'mkt')? 'class="last current"' : 'class="last"' ?>><a href="<?= site_url('admin/mkt/contest/1') ?>">Mkt</a></li>
+    <li <?= ($page == 'mkt')? 'class="current"' : '' ?>><a href="<?= site_url('admin/mkt/contest/waiting/1') ?>">Mkt</a></li>
+    <li <?= ($page == 'heard_about_us')? 'class="last current"' : 'class="last"' ?>><a href="<?= site_url('admin/heard_about_us') ?>">Heard About Us</a></li>
   </ul>
 </div>

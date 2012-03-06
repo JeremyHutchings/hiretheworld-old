@@ -1,4 +1,3 @@
-
 <? $dt_user = $this->auth_user->childModel('dt_user'); ?>
 <? $fr_user = $this->auth_user->childModel('fr_user'); ?>
 
@@ -56,6 +55,25 @@
         <p class = "plain-text">You have no notifications</p>
       <? endif ?>
     </div>
+    <? endif ?>
+
+    <? /****************** How Did You Hear About Us *****************/ ?>
+    <? if( $this->auth_user->showHeardMessage() ): ?>
+      <div class="widget" id="heard-about-us-message">
+      <div class="widget-header prepend-quarter">
+        <h4>How did you hear about HiretheWorld?</h4>
+        <div class="close-x">X</div>
+        <span class="down-arrow"></span>
+      </div>
+      <div class="widget-dropdown append-bottom ">
+        <div>It's completely optional, but we'd really appreciate it! Thanks! </div>
+        <?= form_open(site_url('ajax/saveHeardAboutUs'), 'id="heard-system-message"'); ?>
+        <?= form_dropdown('heard_id', prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' ), null, 'class = "span-5"'); ?>
+        <?= form_input(array('name' => 'custom_response', 'id' => 'custom_response', 'class' => 'hidden span-5 ', 'placeholder'=>'Additional Details (Optional)')); ?>
+        <?= form_submit('submit', 'Submit', 'class="hidden"'); ?>
+        <?= form_close(); ?>
+      </div>
+      </div>
     <? endif ?>
 
     <? /****************** Widget *****************/ ?>

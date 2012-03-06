@@ -295,7 +295,8 @@ class Candidate extends BaseModel
    */
   public function upfrontPayment()
   {
-    return $this->terms()->upfrontPayment();
+    $type = $this->job()->type;
+    return $this->terms()->upfrontPayment($type);
   }
 
   /**

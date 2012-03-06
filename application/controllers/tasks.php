@@ -192,9 +192,9 @@ class Tasks extends CI_Controller {
 
     $newLine = '<br />';
 
-    $base_location = 'application/sitemaps/';
-    $base_url = site_url('application/sitemaps/');
-    $sitemapindex_location = 'application/sitemaps/';
+    $base_location = 'sitemaps/';
+    $base_url = site_url('sitemaps/');
+    $sitemapindex_location = 'sitemaps/';
 
     $this->load->helper('xml');
     $this->load->helper('file');
@@ -488,6 +488,228 @@ class Tasks extends CI_Controller {
     exit();
   }
 
+  // Creates cropped images from winning design contest entries to display on the front page
+  function generateMarketingThumbnails($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->library('image_lib');
+    $this->load->library('s3');
+    $this->load->model('file');
+
+    $this->db->select('entry_id, hashed_name, temp_path, status, x1, x2, y1, y2');
+    $this->db->from('mkt_metadata_contest_thumbs');
+    $this->db->join('files', 'entry_id=source_id');
+    $this->db->where('type','13');
+    $res = $this->db->get();
+
+    foreach($res->result() as $row)
+    {
+      // Grab File From S3
+      if( $row->status == 3)
+      {
+        $image = $this->s3->getObject($row->hashed_name, 'dt-contest-entries');
+        $location = './application/tmp/'.$row->hashed_name;
+        file_put_contents($location, $image);
+      }
+      else
+        $location = $row->temp_path;
+
+      // Create Thumbnail
+      $thumb = './mkt/images/featured-marketing-cropped/contest_entries/'.$row->hashed_name;
+
+      unset($crop_config);
+      $crop_config['quality'] = 100;
+      $crop_config['source_image'] = $location;
+      $crop_config['new_image'] = $thumb;
+      $crop_config['x_axis'] = $row->x1;
+      $crop_config['y_axis'] = $row->y1;
+      $crop_config['width'] = $row->x2 - $row->x1;
+      $crop_config['height'] = $row->y2 - $row->y1;
+      $crop_config['maintain_ratio'] = false;
+
+      unset($resize_config);
+      $resize_config['quality'] = 100;
+      $resize_config['source_image'] = $thumb;
+      $resize_config['new_image'] = $thumb;
+      $resize_config['width'] = 130;
+      $resize_config['height'] = 130;
+      $resize_config['maintain_ratio'] = true;
+
+      unset($watermark_config);
+      $watermark_config['quality'] = 100;
+      $watermark_config['source_image'] = './mkt/images/contest_entry_crop_overlay.png';
+      $watermark_config['wm_overlay_path'] = $thumb;
+      $watermark_config['wm_opacity'] = 100;
+      $watermark_config['wm_vrt_alignment'] = 'middle';
+      $watermark_config['wm_hor_alignment'] = 'center';
+      $watermark_config['new_image'] = $thumb;
+
+      $this->image_lib->clear();
+      $this->image_lib->initialize($crop_config);
+      if(!$this->image_lib->crop())
+      {
+        echo 'Error cropping';
+        echo $this->image_lib->display_errors();
+        unlink($location);
+        continue;
+      }
+
+      $this->image_lib->clear();
+      $this->image_lib->initialize($resize_config);
+      if(!$this->image_lib->resize())
+      {
+        echo 'Error resizing';
+        echo $this->image_lib->display_errors();
+        unlink($thumb);
+        unlink($location);
+        continue;
+      }
+
+      $this->image_lib->clear();
+      $this->image_lib->initialize($watermark_config);
+      if(!$this->image_lib->image_overlay())
+      {
+        echo 'Error overlaying';
+        echo $this->image_lib->display_errors();
+        unlink($thumb);
+        unlink($location);
+        continue;
+      }
+
+      // Upload to S3
+      $this->s3->setContainerBucket('htw-mkt');
+
+      // increase the memory limit by (n) times the file upload size
+      // - n > 1: currently 3 because memory is not handled very
+      //   efficiently
+      $file_size = filesize($thumb);
+      $memory_limit = ini_get('memory_limit');
+      if( preg_match('/(\d+)M/u', $memory_limit, $matches) )
+      {
+        $memory_limit = $matches[1] * 1024 * 1024;
+      }
+
+      $old_memory_limit = $memory_limit;
+      $memory_limit += ($file_size * 3);
+      ini_set('memory_limit', $memory_limit);
+
+      // buffer file in memory to pass into the s3 library
+      $contents = file_get_contents($thumb);
+      $file_type = $this->file->get_mime_by_info($thumb);
+      if(!$this->s3->putObject($row->hashed_name, $contents, 'images/featured-marketing-cropped/contest_entries', 'public-read', $file_type, null, true))
+      {
+        // Wait 30 seconds and try again
+        echo 'Error writing to S3. Going to try again.';
+        sleep(30);
+        echo 'Trying again...';
+        if(!$this->s3->putObject($row->hashed_name, $contents, 'images/featured-marketing-cropped/contest_entries', 'public-read', $file_type, null, true))
+        {
+          echo 'Could not put file on S3. Giving up and deleting thumb.';
+          unlink($thumb);
+        }
+        else
+          echo 'Put file on S3.';
+      }
+
+      // restore old memory limit to make sure we don't leak
+      ini_set('memory_limit', $old_memory_limit);
+
+      $this->s3->setContainerBucket($this->config->item('container_bucket'));
+
+      if( $row->status == 3)
+      {
+        unlink($location);
+      }
+    }
+  }
+
+  // Updates the credibility numbers which are shown on the home page
+  function updateCredibilityNumbers($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->library('s3');
+    $this->s3->setContainerBucket('htw-mkt');
+    $this->load->model('file');
+
+    $res = $this->db->query('SELECT COUNT(*) AS total, countries.code AS country_name FROM users '.
+    'INNER JOIN addresses ON users.id = addresses.user_id INNER JOIN countries ON countries.id = addresses.country_id '.
+    'WHERE country_id IS NOT NULL AND countries.id > 0 GROUP BY country_name ORDER BY COUNT(*) desc;');
+    $country_codes = '';
+    $counts = '';
+
+    foreach($res->result() as $row)
+    {
+      $country_codes .= $row->country_name;
+      $counts .= $row->total.',';
+    }
+
+    $counts = substr($counts, 0, strlen($counts) - 1);
+
+    $url = 'http://chart.apis.google.com/chart'.
+   '?chf=bg,s,FFFFFF'.
+   '&chs=270x135'.
+   '&cht=t'.
+   '&chco=ffffff,e6f1f8,cee4f2,b5d6eb,9dc9e5,84bbde,6baed8,52a0d1,3a93cb,2185c4,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be'.
+   '&chld='.$country_codes.
+   '&chd=t:'.$counts.
+   '&chtm=world';
+
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, $url);
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
+    curl_setopt($ch, CURLOPT_HEADER, 0);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+    file_put_contents('./mkt/images/home4/htw-users-chart.png', curl_exec($ch));
+
+    // Upload the chart to the S3 marketing bucket
+
+    // increase the memory limit by (n) times the file upload size
+    // - n > 1: currently 3 because memory is not handled very
+    //   efficiently
+    $file_size = filesize('./mkt/images/home4/htw-users-chart.png');
+    $memory_limit = ini_get('memory_limit');
+    if( preg_match('/(\d+)M/u', $memory_limit, $matches) )
+    {
+      $memory_limit = $matches[1] * 1024 * 1024;
+    }
+
+    $old_memory_limit = $memory_limit;
+    $memory_limit += ($file_size * 3);
+    ini_set('memory_limit', $memory_limit);
+
+    // buffer file in memory to pass into the s3 library
+    $contents = file_get_contents('./mkt/images/home4/htw-users-chart.png');
+    $file_type = $this->file->get_mime_by_info('./mkt/images/home4/htw-users-chart.png');
+    $this->s3->putObject('htw-users-chart.png', $contents, 'images/home4', 'public-read', $file_type, null, true);
+
+    // restore old memory limit to make sure we don't leak
+    ini_set('memory_limit', $old_memory_limit);
+
+
+    $res = $this->db->query('SELECT COUNT(DISTINCT countries.id) AS total FROM users '.
+      'INNER JOIN addresses ON users.id = addresses.user_id '.
+      'INNER JOIN countries ON countries.id = addresses.country_id '.
+      'WHERE country_id IS NOT NULL AND countries.id > 0;');
+
+    if($res->num_rows() > 0)
+      $row = $res->row();
+
+    file_put_contents('./mkt/static/includes/credibility_numbers/countries.txt', $row->total);
+
+    $res = $this->db->query('SELECT COUNT(*) AS total FROM dt_entries;');
+
+    if($res->num_rows() > 0)
+      $row = $res->row();
+
+    file_put_contents('./mkt/static/includes/credibility_numbers/entries.txt', number_format($row->total));
+  }
+  
     /**
    * Sends an email if 24 hours have passed since the user signed up and they have done no actions
    *

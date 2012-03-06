@@ -15,7 +15,7 @@
       </div>
     </div>
 
-    <a class="btn-submit action small right" href="#" >Send</a>
+    <a class="btn-submit action multi-click small right" href="#" >Send</a>
     <div class = "red bold span-17" id = "error-box">&nbsp</div>
   </div>
 </form>

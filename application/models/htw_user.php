@@ -3107,7 +3107,7 @@ class HTW_User extends BaseModel
   public static function heardAboutSources()
   {
     $ci = & get_instance();
-    return $ci->db->select('id, name')->where('show', 1)->get('heard_about_us_sources')->result();
+    return $ci->db->select('id, name')->where('show', 1)->order_by('id', 'ASC')->get('heard_about_us_sources')->result();
   }
 
   /**
@@ -3122,37 +3122,30 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * returns whether or not we should show this user the How Did You Hear About Us message on the dashboard
+   *
+   * @return bool
+   */
+
+  public function showHeardMessage()
+  {
+    return (($this->isClient() || $this->isProvider()) && !$this->hasHeardSource() && $this->mustSee('heard_about_us') && strtotime($this->registration_date) >= strtotime('now - 14 days'));
+  }
+
+  /**
    * saves the user's chosen source of where they heard about HireTheWorld if there isn't an existing record --
    *
    *
-   * @param mixed $source: Int if it's a default dropdown, or string if it's 'other'
+   * @param int $source_id: the id of the drop down selection
+   * @param string $description: the additional text the user entered
    */
 
-  public function saveHeardSource( $source )
+  public function saveHeardSource($source_id,  $description)
   {
-
     // Make sure we have max one row per user
     if ( $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows == 0 )
-    {
-      // if the client did not choose the "other" option, and the number corresponds to an actual entry in the table, then save it.
-      if ( is_numeric( $source ) and $this->db->where('id', $source)->get('heard_about_us_sources')->num_rows == 1 )
-      {
-        $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$source ) );
+      $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$source_id, 'description'=>$description ) );
       }
-      else
-      {
-        if ( $this->db->where('name', $source)->get('heard_about_us_sources')->num_rows === 0 )
-        {
-          $this->db->insert('heard_about_us_sources', array('name'=>$source) );
-          $heard_new_id = $this->db->insert_id();
-        }
-        // If we didn't JUST insert this into the table, then
-        if( !isset($heard_new_id) )
-          $heard_new_id = $this->db->select('id')->from('heard_about_us_sources')->where('name', $source)->get()->row()->id;
-        $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$heard_new_id ) );
-      }
-    }
-  }
 
   /**
    * gets all the user filters for the currently logged in user
@@ -3406,6 +3399,71 @@ class HTW_User extends BaseModel
     return $this->_custom_vars[$index];
   }
 
+  /********************************************************************
+   * ACTIVITY LOGGING, BROWSE UPDATE COUNTER, BLOG & FORUM INTEGRATION
+   ********************************************************************/
+  /**
+   * returns number of forum diiscussions unread by this user
+   * @return {integer}
+   */
+  public function countUnreadDiscussions()
+  {
+    if( !$this->exists() ) return 0;
+
+    $index = '_unread_discussions_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = $this->db
+        ->select('CountUnreadDiscussions cnt')
+        ->where(array('GDN_User.Name' => $this->user_name))
+        ->get('GDN_User')->row()->cnt;
+    }
+
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * Records user's last activity date
+   * 
+   * Counts new blog posts and projects modifications since the last time 
+   * this user checked browse page/blog and saves result in the database.
+   * 
+   * We set these counters to zero only when the user goes to specific pages,
+   * so we cannot count this data on the fly
+   */
+  public function recordActivity() 
+  {
+    if( !$this->exists() ) return;
+
+    if( isset($this->last_active) )
+    {
+      $lastBlogPosts = $this->db
+        ->select('count(*) cnt')
+        ->where(array(
+          'post_date >' => $this->last_active, 
+          'post_type' => 'post', 
+          'post_status' => 'publish'))
+        ->get('wp_posts')->row()->cnt;
+      $this->unread_blog_posts += $lastBlogPosts;
+
+      $dateTime = new DateTime($this->last_active);
+      $dateTime = $dateTime->setTimezone(new DateTimeZone('UTC'));
+
+      $projCount = $this->db
+        ->select('count(*) cnt')
+        ->where(array(
+          'project_modified >' => $dateTime->format('Y-m-d H:i:s'),
+          'project_status' => 4,
+          'project_deleted' => 0,
+          'project_visible' => 1))
+        ->get('projects')->row()->cnt;
+      $this->new_projects += $projCount;
+    }
+
+    $this->last_active = date('Y-m-d H:i:s');
+    $this->save();
+  }
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/
@@ -3572,16 +3630,6 @@ class HTW_User extends BaseModel
       $valid = false;
     }
     return $valid;
-  }
-  public function getCounts() {
-    if(isset($this->last_active)){
-      $lastBlogPosts = $this->db->query('SELECT COUNT(*) AS cnt FROM wp_posts WHERE post_date > "'.$this->last_active.'" AND post_type = "post" AND post_status = "publish"')->row()->cnt;
-      $this->unread_blog_posts+=$lastBlogPosts;
-      $dateTime = new DateTime ($this->last_active);
-      $dateTime = $dateTime->setTimezone(new DateTimeZone('UTC'));
-      $projCount = $this->db->query('SELECT COUNT(*) AS cnt FROM projects WHERE project_modified > "'.$dateTime->format('Y-m-d H:i:s').'" AND project_status = 4 AND project_deleted = 0 AND project_visible = 1')->row()->cnt;
-      $this->new_projects+=$projCount;
-    }
   }
 
 }

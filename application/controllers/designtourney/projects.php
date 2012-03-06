@@ -711,6 +711,7 @@ class Projects extends CI_Controller {
         $data['paymentMethodObject'] = $this->paymentMethod;
         $data['project_type'] = $this->project->projectType();
         $data['budgetType'] = $this->project->budgetType();
+        // #3333 reverted
         $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
         $data['commentObject'] = $this->comment;
         $data['comments'] = $this->project->comments($this->auth_user->isAdministrator());
@@ -752,32 +753,6 @@ class Projects extends CI_Controller {
         }
         $this->load->view('includes/main', $data);
       }
-    }
-  }
-
-  function preview($id)
-  {
-    $this->project->read( $id );
-
-    $this->checkDeleted();
-
-    $this->checkType();
-    if( !$this->auth_user->owns($this->project) )
-    {
-      $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before previewing it.');
-      redirect('users/login'); // checked message and aware of problems
-    }
-    else
-    {
-      $data['budgetType'] = $this->project->budgetType();
-      $data['project'] = $this->project;
-      $data['page'] = 'preview';
-      $data['view'] = 'projects/default-preview';
-
-      $data['assets'] = get_assets('projects/preview');
-      $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; Preview';
-      $data['page_description'] = '';
-      $this->load->view('includes/main', $data);
     }
   }
 
@@ -932,6 +907,7 @@ class Projects extends CI_Controller {
       $data['balance_credit'] = $balance_credit;
       $data['budgetType'] = $this->project->budgetType();
       $data['paymentMethodObject'] = $this->paymentMethod;
+      // #3333 reverted
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['project'] = $this->project;
       $data['page'] = 'preview';
@@ -1449,9 +1425,6 @@ class Projects extends CI_Controller {
     $data['page_title'] = 'My Contests';
     $data['page_description'] = '';
     $data['sidebar'] = '';
-    $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-    $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-    $data['new_project'] = $this->auth_user->new_projects;
     $data['assets'] = get_assets('projects/mine');
     if( $user_type == 'client' )
       $data['assets']['category'] = 'start-a-contest';
@@ -2016,6 +1989,7 @@ class Projects extends CI_Controller {
 
     if( $this->input->get('step') == 4 )
     {
+      // #3333 reverted
       $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['years'] = array();
@@ -2128,7 +2102,7 @@ class Projects extends CI_Controller {
       }
       $data['campaignCode'] = $campaignCode;
 
-      if ($emailName != '') {
+      if ($emailName != '' && $emailName != 'NULL') {
         $data['user']->email_address = $emailName.'@hiretheworld.com';
         $data['subject'] = 'Newsletter';
         sendEmail($data);

@@ -1,5 +1,9 @@
 $(function(){
-  var max_bid = 500000;
+  // check job type on load
+  var job_type = $('#job-type');
+  job_type = (job_type.length) ? job_type.html() : false;
+
+  var max_bid = 50000;
   var min_bid = 10;
   var min_percent = 10;
   var min_payment= 10;
@@ -20,10 +24,15 @@ $(function(){
   formValidator.rules.upfront_payment = {
     currencyMin: min_payment,
     currencyMax: function(element) {
-      var val = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
-      val = (isNaN(val)) ? $('input[name="initial_bid"]').val() : val;
-      val = (val > min_payment) ? val : min_payment;
-      return val;
+      if (job_type == 'f')
+      {
+        var val = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
+        val = (isNaN(val)) ? $('input[name="initial_bid"]').val() : val;
+        val = (val > min_payment) ? val : min_payment;
+        return val;
+      }
+
+      return max_bid;
     }
   };
   formValidator.messages.upfront_percent = {
@@ -107,9 +116,6 @@ $(function(){
     var payment = parseFloat($('input[name="upfront_payment"]').val().replace(/,/g, ''));
     $('input[name="upfront_payment"]').val(payment.toFixed(2));
   });
-
-  $('input.help').tooltip({position:"center right", offset: [0,10]});
-  $('textarea.help').tooltip({position:"center right", offset: [0,10]});
 
   $('input.char-count , textarea.char-count').keyup(countChars).keyup();
 
