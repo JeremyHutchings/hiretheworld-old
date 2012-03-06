@@ -106,7 +106,8 @@ class Contests extends CI_Controller
       $this->load->model('file');
       $data['contestObj'] = $this->contest;
       $data['fileObj'] = $this->file;
-      $data['countries'] = $this->country->countryDropDownList();
+      // #3333 reverted
+      $data['countries'] = prepare_for_dropdown($this->country->all(), 'name', 'id');
       $data['fb_img'] = $this->_fb_img;
       $this->load->view('includes/main', $data);
     }

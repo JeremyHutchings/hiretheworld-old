@@ -1769,9 +1769,7 @@ class Users extends CI_Controller {
       $data['assets'] = get_assets('users/financials');
       $data['view'] = 'users/financials';
       $data['view_tab'] = 'users/financial-transactions';
-      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-      $data['new_project'] = $this->auth_user->new_projects;
+
       $this->load->view('includes/main', $data);
     }
     else
@@ -1794,7 +1792,8 @@ class Users extends CI_Controller {
 
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
 
-      $data['countries'] = $this->country->countryDropDownList();
+      // #3333 reverted
+      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['years'] = array();
 
       if($this->session->userdata('payment_method_add_failed'))
@@ -1818,9 +1817,6 @@ class Users extends CI_Controller {
       $data['sidebar']    = '';
       $data['view'] = 'users/financials';
       $data['view_tab'] = 'users/payment-methods';
-      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-      $data['new_project'] = $this->auth_user->new_projects;
 
       $this->load->view('includes/main', $data);
     }
@@ -1979,9 +1975,6 @@ class Users extends CI_Controller {
       $data['sidebar']    = '';
       $data['view'] = 'users/financials';
       $data['view_tab'] = 'users/withdrawal-methods';
-      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-      $data['new_project'] = $this->auth_user->new_projects;
 
       $this->load->view('includes/main', $data);
     }

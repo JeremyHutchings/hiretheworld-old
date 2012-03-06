@@ -703,7 +703,8 @@ class Projects extends CI_Controller {
         $data['paymentMethodObject'] = $this->paymentMethod;
         $data['project_type'] = $this->project->projectType();
         $data['budgetType'] = $this->project->budgetType();
-        $data['countries'] = $this->country->countryDropDownList();
+        // #3333 reverted
+        $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
         $data['commentObject'] = $this->comment;
         $data['comments'] = $this->project->comments($this->auth_user->isAdministrator());
         $data['budgetType'] = $this->project->budgetType();
@@ -899,7 +900,8 @@ class Projects extends CI_Controller {
       $data['balance_credit'] = $balance_credit;
       $data['budgetType'] = $this->project->budgetType();
       $data['paymentMethodObject'] = $this->paymentMethod;
-      $data['countries'] = $this->country->countryDropDownList();
+      // #3333 reverted
+      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['project'] = $this->project;
       $data['page'] = 'preview';
       $data['view'] = 'projects/payment';
@@ -1408,9 +1410,6 @@ class Projects extends CI_Controller {
     $data['page_title'] = 'My Contests';
     $data['page_description'] = '';
     $data['sidebar'] = '';
-    $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-    $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-    $data['new_project'] = $this->auth_user->new_projects;
     $data['assets'] = get_assets('projects/mine');
     if( $user_type == 'client' )
       $data['assets']['category'] = 'start-a-contest';
@@ -1963,7 +1962,8 @@ class Projects extends CI_Controller {
 
     if( $this->input->get('step') == 4 )
     {
-      $data['countries'] = $this->country->countryDropDownList();
+      // #3333 reverted
+      $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['years'] = array();
       for( $i = 0; $i <= 10; $i++ )
