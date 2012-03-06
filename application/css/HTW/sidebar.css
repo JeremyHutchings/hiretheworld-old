@@ -132,8 +132,8 @@
 .sidebar .list a {
   font-size: 12px;
   display: inline-block;
-  width: 100%;
 }
+
 .sidebar .list h5.current a {
   text-decoration: underline;
 }
@@ -349,14 +349,4 @@
   left: 38px;
   top: 48px;
   cursor: help;
-}
-
-/* Yellow notification number */
-.sidebar .list h5 a div.messageCount {
-  padding: 0 2px 4px 2px;
-  display: block;
-}
-
-.sidebar .list h5 a div.messageCount:hover {
-  text-decoration:none;
 }

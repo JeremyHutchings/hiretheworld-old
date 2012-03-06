@@ -225,11 +225,11 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_first_page
 
     click $driver[:id => 'from-create-brief']
-    
+
     wait_for_page_load
 
     click_add_additional
-    
+
     form_fill_mult_prize 'below_minimum'
 
     #did we get a warning?
@@ -243,7 +243,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
         #No exceptions raised => warning still exists
         assert_false true
     rescue Selenium::WebDriver::Error::NoSuchElementError
-        # Could not find the element 
+        # Could not find the element
         # Reminder is gone
         assert_true true
     end
@@ -260,8 +260,8 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_settings
 
     profile_asserts
-    
-    #more asserts?    
+
+    #more asserts?
   end
 
   def test_start_logo_default
@@ -467,7 +467,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_register
     register_form_fill_hansolo
     wait_for_page_load
-    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[1]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo"
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo"
 
     browse_to_new_project
     click $driver[:link_text => 'YES, that\'s awesome!']
@@ -491,7 +491,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_login
     login_form_fill_hansolo
 
-    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[1]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo"
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo"
     browse_to_new_project
     click $driver[:link_text => 'YES, that\'s awesome!']
 
