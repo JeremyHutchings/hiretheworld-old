@@ -1634,14 +1634,20 @@ class Users extends CI_Controller {
   }
 
 
-public function invoice($id)
+  public function invoice($id)
   {
+    // allow extra memory just for invoices
+    ini_set('memory_limit', '64M');
+
     $this->load->model('invoice', 'invoice', true);
     $this->load->model('ledger', 'ledger', true);
 
     $this->invoice->read($id);
     if( $this->auth_user->owns($this->invoice) )
     {
+      $data['auth_user'] = $this->auth_user;
+      $data['auth_user_owns_invoice'] = $this->auth_user->owns($this->invoice);
+
       $this->load->helper('pdf');
       $this->load->model('SystemProject','systemproject', true);
 
@@ -2073,7 +2079,7 @@ public function invoice($id)
           $this->withdrawal->save();
           $this->session->set_usermsg(4, 'Sorry, your withdrawal request was not successful. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
         }
-		    redirect('financials');
+        redirect('financials');
       }
       else
       {
@@ -2131,7 +2137,7 @@ public function invoice($id)
       if( $this->user->securityquestion()->system_generated )
       {
         $this->user->securityquestion()->answer = $this->user->password;
-       	$this->user->securityquestion()->save();
+        $this->user->securityquestion()->save();
       }
       $this->user->confirmed = 1;
       $this->user->save();
@@ -2168,44 +2174,6 @@ public function invoice($id)
   {
     if(!$this->input->cookie('no_standards'))
       $this->input->set_cookie('no_standards', 'true', '40000000');
-  }
-
-  public function myContests($user_type = 'client', $tab = 'all')
-  {
-    if( !$this->auth_user->loggedIn() )
-    {
-      $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
-      redirect('users/login');
-    }
-
-    $this->load->model('project', 'project', true);
-    $this->load->model('vt_contest', 'contest', true);
-
-    if( $user_type == 'client' )
-    {
-      $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
-      $data['vt_contests'] = $this->contest->get( array(), array('end_date'=>'desc') );
-    }
-    else
-    {
-      $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
-      $data['vt_contests'] = $this->contest->get( array(), array('end_date'=>'desc') );
-    }
-
-    $data['projectObject'] = $this->project;
-    $data['vt_contestObject'] = $this->contest;
-    $data['view'] = 'users/mine';
-    $data['page'] = 'mine';
-    $data['filter_tab'] = $tab;
-    $data['user_type'] = $user_type;
-    $data['page_title'] = 'My Contests';
-    $data['page_description'] = '';
-    $data['sidebar'] = '';
-    $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-    $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-    $data['new_project'] = $this->auth_user->new_projects;
-    $data['assets'] = get_assets('users/mine');
-    $this->load->view('includes/main', $data);
   }
 
   /**********************************************************
