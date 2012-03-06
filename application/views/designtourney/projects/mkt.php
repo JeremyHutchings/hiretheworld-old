@@ -144,6 +144,9 @@
           <tr>
             <td class="span-2 center thumb">
               <a href="<?= site_url('designtourney/project/'.url_title( $featured_contest->name ).'/'.$featured_contest->id) ?>"><img src="<?= $featured_contest->winners(1)->entry()->file()->thumb('small_thumb_bucket') ?>" width="60" height="60" alt="<?= $featured_contest->owner()->_html->user_name ?>'s new logo" /></a>
+              <div class="hidden tooltip" >
+                <img class="entry-thumb" src="<?= $featured_contest->winners(1)->entry()->file()->thumb() ?>"/>
+              </div>
             </td>
             <td class="span-16 last">
               <div class="title"><a href="<?= site_url('designtourney/project/'.url_title( $featured_contest->name ).'/'.$featured_contest->id) ?>"><?= $featured_contest->_html->name ?></a></div>
