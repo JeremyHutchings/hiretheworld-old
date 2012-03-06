@@ -307,7 +307,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     browse_to_settings
 
-    profile_asserts
+    profile_asserts 'Canada'
 
     # add asserts here to check final output
   end
