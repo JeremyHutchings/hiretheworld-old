@@ -178,6 +178,13 @@
       </div>
       <span style = "color: red;"> *</span>
       <?= zenhelp(false, 'Your cover letter is the first thing the employer will see so it’s important to spend some quality time on it. Click <a href="http://hiretheworld.zendesk.com/entries/20693347-the-application">here</a> for additional tips on writing a cover letter.') ?>
+      <br />
+    </div>
+    <div class="span-24 last">
+      <div class="span-18 last right">
+        Important: <span class="red" >Do not</span> post contact information in your cover letter.
+        <a href="#" class="zenhelp" title="To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target='_blank' href='https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct' rel='guidelines'>guidelines</a>."></a>
+      </div>
     </div>
 
     <div class="span-24 last prepend-top">

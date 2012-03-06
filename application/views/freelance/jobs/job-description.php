@@ -27,19 +27,17 @@
         <? if( !$job->published() ): ?>
           <div class="notification-message-container notification-class-general span-21 " id="consider-contest">
             <div class="notification-message-content">
-              <img src="<?= site_url('mkt/images/satisfaction-guarantee.png') ?>" alt="Satisfaction Guaranteed" title="" />
-              <h2>Consider creating a Design Contest!</h2>
+              <img src="<?= site_url('application/images/starting-from-265_03.png') ?>" alt="Starting From $265" title="" />
+              <h2>Consider starting a Design Contest!</h2>
               <p>Have thousands of designers compete to create your perfect design</p>
               <ul class="ticks">
                 <li>See your design concepts within hours</li>
                 <li>The average contest receives 100+ unique designs</li>
                 <li>Only pay for your favourite design</li>
-                <li>Starting from only $265</li>
               </ul>
-              <div class="right">
-                <strong>
+              <strong><a href="<?= site_url('how-it-works/contests-employers') ?>">Learn more about Design Contests</a></strong>
+              <div class="right prepend-top">
                   <a href="#" id="close">No, thanks! I wish to continue posting my design project.</a>
-                </strong>
                 <a href="<?= site_url('designtourney/projects/new') ?>" class="action">Get Started Now</a>
               </div>
             </div>

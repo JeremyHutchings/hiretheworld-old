@@ -41,7 +41,7 @@
   <!-- COMMENTS -->
   <div class="span-24 comments">
   <? if(count($job_comments) <= 0) : ?>
-    <p> No commets yet.</p>
+    <p> No comments yet.</p>
   <? else : ?>
     <? foreach($job_comments as $comment): ?>
       <? $job_commentObject->clear(); $commentModel = $job_commentObject->load($comment); $commentModel->id = $comment->id; ?>

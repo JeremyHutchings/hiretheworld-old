@@ -305,7 +305,15 @@
                     <div class="span-22 last">
                       <?= form_textarea('body','','class="span-21 box required"') ?>
                     </div>
-                    <div class="span-21 prepend-small align-right prepend-top last">
+                    <div class="span-18 prepend-top">
+                      <? if( $this->auth_user->owns($project)): ?>
+                        Did you know that HiretheWorld makes it easy to hire your designers for ongoing work? Our hiring tools, like our escrow system, are 100% free to use.
+                        <a href="#" class="zenhelp" title="No fees for employers, ever. HiretheWorld makes money by charging our community of freelancers a small fee for using our site and having access to our job board. If you'd like to learn more about hiring individual workers, click <a target='_blank' href='<?= site_url('how-it-works/projects-employers') ?>'>here</a>."></a>
+                      <? else: ?>
+                        Remember, any payment for ongoing or maintenance work should be handled through HiretheWorld. Using our escrow service will help keep you secure and help us find more clients for you. It's also an important part of our <a target='_blank' href='<?= site_url('https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct') ?>' rel='guidelines'>user guidelines</a>.
+                      <? endif ?>
+                    </div>
+                    <div class="span-3 prepend-small align-right prepend-top last">
                       <a href="#" class="action submit-comment">Submit</a>
                     </div>
                     <?= form_hidden('entry_id',$projectWinner->entry()->id) ?>

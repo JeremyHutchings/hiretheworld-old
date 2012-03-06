@@ -1,6 +1,6 @@
 $(function()
 {
-  $('.help').tooltip({position: "center right"});
+  $('.help').each(function(){ $(this).qtip({ content: { text: $(this).next('div.tooltip').html() }, position: { my: 'left center', at: 'right center', adjust: { method: "flip flip" }, viewport: $(window) }, style: { classes: 'ui-tooltip-light ui-tooltip-rounded' } }); });
   $('input.date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
   $('form#promo-form').validate(
   {
@@ -8,31 +8,31 @@ $(function()
     {
       code:
       {
-        remote: $('#base_url').val()+'validate/unique/promo_code' 
+        remote: $('#base_url').val()+'validate/unique/promo_code'
       },
       domain:
       {
-        remote: $('#base_url').val()+'validate/active_promo_domain_exists' 
+        remote: $('#base_url').val()+'validate/active_promo_domain_exists'
       }
     },
     messages:
     {
       code:
       {
-        remote: 'This code has already been used' 
+        remote: 'This code has already been used'
       },
       domain:
       {
-        remote: 'This domain is already active' 
+        remote: 'This domain is already active'
       }
     }
   });
   $('a.action').click(function(ev)
   {
     ev.preventDefault();
-    $(this).closest('form').submit(); 
+    $(this).closest('form').submit();
   });
-  
+
   $('a.toggle_expired').click(function(ev)
   {
     ev.preventDefault();
@@ -47,7 +47,7 @@ $(function()
       $('table#expired_codes').attr('class','hidden');
     }
   });
-  
+
   $('select#promo_type').change(function()
   {
     if ( $('select$promo_type option:selected').val() == 1 ) // percentage
@@ -62,5 +62,5 @@ $(function()
       $('input#amount_input').removeAttr('max');
       $('input#amount_input').val('');
     }
-  }); 
+  });
 });
