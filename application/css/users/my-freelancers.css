@@ -1,0 +1,51 @@
+#freelancer-panel {
+  position: relative;
+  margin: 5px;
+
+}
+
+#freelancer-info {
+  position:absolute;
+  left:80px;
+  top: 10px;
+  font-size:110%;
+  color:#848485;
+}
+
+#freelancer-avatar {
+  width:50px;
+  height:50px;
+}
+
+#freelancer-name {
+  text-decoration:none;
+  font-size:170%;
+  font-weight:bold;
+}
+
+#hire-button {
+  position:absolute;
+  right:0;
+  top:10px;
+}
+
+#remove-button {
+  position: absolute;
+  right:10px;
+  bottom:5px;
+}
+
+#remove-button img {
+  vertical-align: middle;
+}
+
+#remove-button a {
+  text-decoration: none;
+}
+
+.badge {
+  position:absolute;
+  left:50px;
+  top:50px;
+
+}

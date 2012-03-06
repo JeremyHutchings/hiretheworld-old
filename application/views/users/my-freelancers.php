@@ -33,77 +33,24 @@
     <? // LIST CONTENT ?>
     <table class="records-list">
       <tbody>
-      <? foreach($jobs as $job): $job = $jobObject->load($job) ?>
-        <tr>
-          <td class="job-posting">
-            <div class="span-8 last">
-              <? // CURRENT JOB TITLE: use a 'div' tag to keep the table CSS background colour ?>
-              <div class="title <?= $job->getTypeIcon() ?>">
-                <a class="name" href="<?= site_url('freelance/jobs/view/'.$job->id) ?>"><?= $job->_html->title ?></a>
-                <span class="category">
-                  <?= $job->subcategory()->category()->_html->name ?>s&nbsp;&raquo;&nbsp;<?= $job->subcategory()->_html->name ?>
-                </span>
-              </div>
-            </div>
-            <div class="span-10 last">
-              <? // CURRENT JOB STATUS BAR ?>
-              <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status() ?>
-              <? if( $job->is('draft') ):  ?>
-              <a href = "<?= site_url('freelance/jobs/delete/'.$job->id) ?>">[delete]</a>
-              <? endif ?>
-              </span>
-              <table class="statusbar small">
-                <thead>
-                  <tr>
-                    <th class="span-3"><span class="icon-bid-small">terms</span></th>
-                    <th class="span-2"><span class="icon-entries-small">applicants</span></th>
-                    <th class="span-6 last-child"><span class="icon-time-small">status</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><?= $job->terms('short') ?></td>
-                    <td><?= $job->numberOfCandidates('active') ?></td>
-                    <td class = "last-child"><?= $job->lastActivity() ?></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <? if( $job->numberOfAssignments() > 0 ): ?>
-              <? foreach( $job->assignments() as $assignment ): ?>
-              <?
-                $assignment = $assignmentObject->load($assignment);
-                $person = $assignment->provider();
-                $badge = $person->htwApproved();
-              ?>
-              <div class="contract span-16 last">
-                <div class="avatar span-1">
-                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
-                    <img src="<?= $person->avatar(40) ?>" class="avatar" />
-                    <? if( $badge ): ?>
-                      <img src="<?= $badge->small_url(); ?>" class="badge">
-                      <div class="help-content hidden"><?= $badge->_html->description ?></div>
-                    <? endif ?>
-                  </a>
-                </div>
-                <div class="contract-title span-5 last">
-                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Workroom">
-                    <?= $person->_html->displayName(false) ?>
-                    <? if( $assignment->application()->provider_title ): ?>
-                      <?= ', '.$assignment->application()->_html->provider_title ?>
-                    <? endif ?>
-                  </a>
-                  <br/>Paid to Date: <?= money($assignment->paidToDate($this->auth_user)) ?>
-                </div>
-                <div class = "span-6 last">
-                  <strong>Terms: </strong><?= $assignment->terms($this->auth_user, 'full') ?><br />
-                  <strong>Status: </strong><?= $assignment->application()->lastActivity() ?>
-                </div>
-              </div>
-              <? endforeach ?>
-            <? endif ?>
-          </td>
-        </tr>
+      <? foreach($users as $user): $user = $userObject->read($user->freelancer_id) ?>
+        <div class="span-18 frame grey" id="freelancer-panel">
+          <? $date = new DateTime($user->last_active) ?>
+          <img src="<?= $user->avatar(50) ?>" alt="<?=$user->user_name ?>" id="freelancer-avatar"/>
+          <? $badge = $user->htwApproved() ?>
+          <? $numJobs = $user->countHiredJobs() ?>
+          <? if( $badge ): ?>
+            <img src="<?= $badge->url(); ?>" class="badge">
+            <div class="help-content hidden"><?= $badge->_html->description ?></div>
+          <? endif ?>
+          <span id="freelancer-info"><a href="#" id="freelancer-name"><?= $user->user_name ?></a><br/>
+            <?= starRating(round($user->feedbackScore('provider'),0)).' ('.number_format($user->rating_provider,1).')'.' | Last Active: '.$date->format('F j, Y').' | '.money($user->totalEarned()).' Earned | '.$numJobs.($numJobs == 1 ? ' job' : ' jobs').' | '?>
+            <img src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>"  title="<?= $user->address()->country()->_html->name ?>" />
+            | <a href="#">View Portfolio</a>
+          </span>
+          <a href="#" class="action align-right" id="hire-button">Hire</a>
+          <span id="remove-button"><a href="#">Remove <img src="<?= site_url('application/images/icon').'list-item-delete.png' ?>"/></a></span>
+        </div>
       <? endforeach ?>
       </tbody>
     </table>

@@ -2240,27 +2240,20 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->load->model(array('job','assignment'));
+      $this->load->model('fr_user', 'fr_user', true);
       $this->history->push('freelance/jobs/');
 
-      $data['jobObject'] = $this->job;
-      $data['assignmentObject'] = $this->assignment;
-      $data['jobs'] = $this->job->get(
-        array('owner_id' => $this->auth_user, 'status' => $tab, 'deleted' => 0),
-        array('start_date' => 'DESC', 'publish_date' => 'DESC')
-      );
+      $data['users'] = $this->db->query('SELECT freelancer_id FROM users_my_freelancers WHERE employer_id = '.$this->auth_user->id)->result();
       $data['view'] = 'users/my-freelancers';
       $data['filter_tab'] = $tab;
-
-      $data['page_title'] = 'My Job Postings';
+      $data['userObject'] = $this->fr_user;
+      $data['page_title'] = 'My Freelancers';
       $data['page_description'] = '';
       $data['sidebar'] = '';
       $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
       $data['unread_blog'] = $this->auth_user->unread_blog_posts;
       $data['new_project'] = $this->auth_user->new_projects;
-      $data['assets'] = get_assets('freelance/list');
-      $data['assets']['category'] = 'my jobs';
-
+      $data['assets'] = get_assets('users/myFreelancers');
       $this->load->view('includes/main', $data);
     }
     else

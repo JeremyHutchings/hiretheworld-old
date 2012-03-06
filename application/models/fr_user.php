@@ -285,7 +285,7 @@ class FR_User extends HTW_User
 
   /**
    * checks if this user is invited to apply for a job
-   * 
+   *
    * @param {mixed} $job
    *
    * @return {boolean}
@@ -514,5 +514,10 @@ class FR_User extends HTW_User
       $valid = false;
     }
     return $valid;
+  }
+
+  public function countHiredJobs()
+  {
+    return $this->db->query('SELECT COUNT(*) AS cnt FROM fr_candidates WHERE provider_id = '.$this->id.' AND fr_candidates.status >= 9')->row()->cnt;
   }
 }
