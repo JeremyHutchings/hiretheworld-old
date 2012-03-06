@@ -99,10 +99,10 @@ class Country extends BaseModel
   {
     $countries = $this->all('object', array('name'=>'ASC'));
     $temp[''] = 'Select One ...';
-    $temp['0233'] = 'United States';
+    /*$temp['0233'] = 'United States';
     $temp['039'] = 'Canada';
     $temp['0247'] = 'United Kingdom';
-    $temp['-'] = '&mdash;';
+    $temp['-'] = '&mdash;';*/
     foreach($countries as $country)
       $temp[$country->id] = $country->name;
 

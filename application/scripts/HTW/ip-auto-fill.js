@@ -7,16 +7,25 @@
     var settings = $.extend(  {
       'url'           : $('#base_url').val()+'ajax/getLocationByIP',
       'type'          : 'country',
-      'callChange'    : false
+      'callChange'    : false,
+      'useID'         : false
     }, options);
 
     var input = this;
+    var url = settings.url;
+
+    if( settings.useID ) {
+      url += '?use_id=true';
+    }
 
     // Specify the return property of the json object
     // we will use to populate the input
     var setProperty = function() {
       if( settings.type == 'country' ){
-        input.val( data_val.country );
+        if( settings.useID )
+          input.val( data_val.country_id );
+        else
+          input.val( data_val.country_code );
       }
       else if( settings.type == 'province' || settings.type == 'state' ){
         input.val( data_val.province );
@@ -33,7 +42,7 @@
       setProperty();
     }
     else {
-      $.getJSON( settings.url, function(data) {
+      $.getJSON( url, function(data) {
         data_val = data;
         setProperty();
       });
