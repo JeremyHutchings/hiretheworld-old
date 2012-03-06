@@ -1,8 +1,5 @@
 $(function() {
-  $(".help").tooltip({
-    position: "center right",
-    offset: [ 10, 10 ]
-  });
+  $('.help').each(function() { $(this).qtip({content:{text: $(this).next('div.tooltip').html()}, position:{my:'left center', at: 'right center'}, style:{classes:'tooltip ui-tooltip-light'} }); });
   $("#pitch-form").validate({
     rules: {
       title: {

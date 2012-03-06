@@ -1,26 +1,26 @@
 $(function()
 {
-  $('.help').tooltip({position: "center right"});
+  $('.help').each(function(){ $(this).qtip({ content: { text: $(this).next('div.tooltip').html() }, position: { my: 'left center', at: 'right center', adjust: { method: "flip flip" }, viewport: $(window) }, style: { classes: 'ui-tooltip-light ui-tooltip-rounded' } }); });
   $('input.date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
   $('form#edit-form').validate({
     rules:
     {
       campaign_code:
       {
-        remote: $('#base_url').val()+'admin/uniqueCode/campaign' 
+        remote: $('#base_url').val()+'admin/uniqueCode/campaign'
       }
     },
     messages:
     {
       code:
       {
-        remote: 'This code has already been used' 
+        remote: 'This code has already been used'
       }
     }
   });
   $('a.action').click(function(ev){
     ev.preventDefault();
-    $(this).closest('form').submit(); 
+    $(this).closest('form').submit();
   });
   $('select#promo_type').change(function()
   {

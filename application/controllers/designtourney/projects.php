@@ -748,32 +748,6 @@ class Projects extends CI_Controller {
     }
   }
 
-  function preview($id)
-  {
-    $this->project->read( $id );
-
-    $this->checkDeleted();
-
-    $this->checkType();
-    if( !$this->auth_user->owns($this->project) )
-    {
-      $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before previewing it.');
-      redirect('users/login'); // checked message and aware of problems
-    }
-    else
-    {
-      $data['budgetType'] = $this->project->budgetType();
-      $data['project'] = $this->project;
-      $data['page'] = 'preview';
-      $data['view'] = 'projects/default-preview';
-
-      $data['assets'] = get_assets('projects/preview');
-      $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; Preview';
-      $data['page_description'] = '';
-      $this->load->view('includes/main', $data);
-    }
-  }
-
   function addOns($id)
   {
     $this->project->read($id);
