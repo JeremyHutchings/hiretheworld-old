@@ -726,6 +726,66 @@ class Notification extends BaseModel
     '70' => array(
       'parent' => '34',
       //'email' => 'emails/answered-question'
+    ),
+    '71' => array(
+      'label' => 'Welcome',
+      'parent'  => '',
+      'email'  => 'emails/welcome'
+    ),
+    '72' => array(
+      'label' => 'Contest Feedback Reminder',
+      'parent'  => '20',
+      'email'  => 'emails/contest-needs-feedback'
+    ),
+    '73' => array(
+      'label' => 'Extension Reminder',
+      'parent'  => '',
+      'email'  => 'emails/contest-near-complete'
+    ),
+    '74' => array(
+      'label' => 'Reminder to confirm Files',
+      'parent'  => '',
+      'email'  => 'emails/contest-upload-reminder'
+    ),
+    '75' => array(
+      'label' => 'Draft Job Reminder',
+      'parent'  => '',
+      'email'  => 'emails/job-draft-saved'
+    ),
+    '76' => array(
+      'label' => 'First Applicant',
+      'parent'  => '',
+      'email'  => 'emails/job-first-applicant'
+    ),
+    '77' => array(
+      'label' => 'Reminder you have X applicants',
+      'parent'  => '40',
+      'email'  => 'emails/job-applicant-reminder'
+    ),
+    '78' => array(
+      'label' => 'Tips for finding the right candidate',
+      'parent'  => '',
+      'email'  => 'emails/candidate-tips'
+    ),
+    '79' => array(
+      'label' => 'Expiry Reminder',
+      'parent'  => '40',
+      'email'  => 'emails/job-expiry-reminder'
+    ),
+    '80' => array(
+      'label' => 'Your job as expired',
+      'parent'  => '40',
+      'email'  => 'emails/job-expiry-reminder'
+    ),
+    '81' => array(
+      'label' => 'How to get Hired',
+      'parent'  => '',
+      'email'  => 'emails/how-to-get-hired'
+    ),
+    '82' => array(
+      'label' => 'You got paid',
+      'parent'  => '',
+      'email'  => 'emails/first-time-paid'
     )
   );
 
