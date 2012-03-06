@@ -1,10 +1,10 @@
 $(function(){
   var timeOut;
-  $('a.help').tooltip({predelay:300});
+  $('a.help').each(function() { $(this).qtip({content:{text: $(this).next('div.tooltip').html()}, show:{delay: 300}, position:{my:'bottom center', at: 'top center'}, style:{classes:'tooltip ui-tooltip-light ui-tooltip-rounded'} }); });
   $('a.help').hover(function() { $(this).css('cursor','default'); });
   $('a.help').click(function(ev){ev.preventDefault();});
-  
-  var submit = function() 
+
+  var submit = function()
   {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     $("form#filter-form").ajaxSubmit(
@@ -13,7 +13,7 @@ $(function(){
         $('#browse-results').html(data);
         $('#browse-results .pagination a').attr('href','#');
         $.modal.close();
-        $('a.help').tooltip({predelay:300});
+        $('a.help').each(function() { $(this).qtip({content:{text: $(this).next('div.tooltip').html()}, show:{delay: 300}, position:{my:'bottom center', at: 'top center'}, style:{classes:'tooltip ui-tooltip-light ui-tooltip-rounded'} }); });
         $('a.help').hover(function() { $(this).css('cursor','default'); });
         $('a.help').click(function(ev){ev.preventDefault();});
       }
@@ -21,9 +21,9 @@ $(function(){
   };
 
   $(':checkbox').live('change',function(ev){
-    
+
     var context = $(this).parents('div.portalContent');
-    if ($(this).is('.filterAll') || $(this).attr('allow_multiple') === 'false') 
+    if ($(this).is('.filterAll') || $(this).attr('allow_multiple') === 'false')
     {
       var name = $(this).attr('name').split('[');
       name = name[0];
@@ -32,13 +32,13 @@ $(function(){
     }
     else {
       $(':checkbox.filterAll',context).attr('checked',false);
-		}
-    
+    }
+
     $('input[name="page_number"]','form#filter-form').val(1);
 
     if (typeof timeOut !== 'undefined') {
-			clearTimeout(timeOut);
-		}
+      clearTimeout(timeOut);
+    }
     timeOut = setTimeout(submit, 600);
   });
 
@@ -55,7 +55,7 @@ $(function(){
     $(".qtip").hide();
     $(this).parents('.invitation-details').hide().siblings('.invited-message-box').hide().siblings('.invite-button').show();
   });
-  
+
   $('select[name="job_id"]').change(function(ev)
   {
     var job_id = $(this).val();
@@ -122,7 +122,7 @@ $(function(){
     ev.preventDefault();
     $(this).parent().hide();
   });
-  
+
   $('textarea[name="invite_msg"]').keyup(function(ev)
   {
     ev.preventDefault();
@@ -147,13 +147,13 @@ $(function(){
     ev.preventDefault();
     var page_number = '';
     if( $(this).parent('span').hasClass('next-link') )
-      page_number = $('div.pagination:first span.current-link').text() * 1 + 1; 
+      page_number = $('div.pagination:first span.current-link').text() * 1 + 1;
     else if( $(this).parent('span').hasClass('previous-link') )
-      page_number = $('div.pagination:first span.current-link').text() * 1 - 1; 
+      page_number = $('div.pagination:first span.current-link').text() * 1 - 1;
     else if( $(this).parent('span').hasClass('first-link') )
-      page_number = 1; 
+      page_number = 1;
     else if( $(this).parent('span').hasClass('last-link') )
-      page_number = $('input[name="last-page-number"]').val(); 
+      page_number = $('input[name="last-page-number"]').val();
     else
       page_number = $(this).text();
     $('input[name="page_number"]','form#filter-form').val(page_number);
@@ -165,7 +165,7 @@ $(function(){
     var keyword = $('input[name="search"]',this).val();
     if( $('form#filter-form').length === 1 )
     {
-      ev.preventDefault(); 
+      ev.preventDefault();
       $('input[name="search"]','form#filter-form').val(keyword);
       timeOut = setTimeout(submit, 1);
     }
@@ -174,6 +174,6 @@ $(function(){
   $('a#search-button').live('click',function(ev)
   {
     ev.preventDefault();
-    $('form#search-form').submit(); 
+    $('form#search-form').submit();
   });
 });

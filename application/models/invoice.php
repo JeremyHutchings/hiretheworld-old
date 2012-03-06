@@ -504,6 +504,239 @@ class Invoice extends BaseModel
   }
 
   /**
+   * create an object compatible with amountParts
+   *
+   * see Operation::rawFRAmountParts
+   *
+   * @return object
+   */
+  public function amountParts()
+  {
+    // build return object
+    return
+      (object)array(
+        'htw' => Ledger::roundExternal($this->amt_htw),
+        'freelancer' => Ledger::roundExternal($this->amt_freelancer),
+        'tax' => Ledger::roundExternal($this->amt_tax),
+        'total' => Ledger::roundExternal($this->amt_htw + $this->amt_tax + $this->amt_freelancer),
+        'raw' => Ledger::roundExternal($this->amt_htw + $this->amt_freelancer),
+      );
+  }
+
+  /**
+   * nudge the invoice values to match the target value up to threshold
+   *
+   * $target is the total invoice amount.
+   *
+   * Order is amt_htw, amt_tax, amt_freelancer.  Amounts must not go
+   * negative.  All amt_* fields must be set before calling this method.
+   *
+   * Granularity is in cents.
+   *
+   * Return the amount nudged by, or false on failure.
+   *
+   * @param float
+   * @param float
+   * @return float|false
+   */
+  public function nudge($target, $threshold = 0.01)
+  {
+    $diff = $target - $this->amt_total;
+    return $this->nudgeDiff($diff, $threshold);
+  }
+
+  /**
+   * nudge the invoice values by $diff
+   *
+   * See method nudge.
+   *
+   * @param float
+   * @param float
+   * @return float|false
+   */
+  public function nudgeDiff($diff, $threshold = 0.01)
+  {
+    // all internal working values in this method are in cents
+    $threshold = (int)round($threshold * 100);
+    $nudge_amount = (int)round($diff * 100);
+
+    if ($nudge_amount == 0)
+    {
+      return 0;
+    }
+    elseif (abs($nudge_amount) > $threshold)
+    {
+      return false;
+    }
+
+    // pre-set nudge amounts
+    $nudge_htw = (int)($nudge_amount / 3);
+    $nudge_tax = $nudge_htw;
+    $nudge_freelancer = $nudge_htw;
+
+    $remainder = $nudge_amount - ($nudge_htw * 3);
+
+    if ($remainder < 0)
+    {
+      if (($this->amt_htw > 0) && ($remainder < 0))
+      {
+        $nudge_htw -= 1;
+        $remainder += 1;
+      }
+
+      if (($this->amt_tax > 0) && ($remainder < 0))
+      {
+        $nudge_tax -= 1;
+        $remainder += 1;
+      }
+
+      if (($this->amt_freelancer > 0) && ($remainder < 0))
+      {
+        $nudge_freelancer += $remainder;
+        $remainder = 0;
+      }
+
+    }
+    elseif ($remainder > 0)
+    {
+      if (($this->amt_htw > 0) && ($remainder > 0))
+      {
+        $nudge_htw += 1;
+        $remainder -= 1;
+      }
+
+      if (($this->amt_tax > 0) && ($remainder > 0))
+      {
+        $nudge_tax += 1;
+        $remainder -= 1;
+      }
+
+      if (($this->amt_freelancer > 0) && ($remainder > 0))
+      {
+        $nudge_freelancer += $remainder;
+        $remainder = 0;
+      }
+
+    }
+
+    // convert working value in cents back to dollars
+    $this->amt_htw = Ledger::roundExternal($this->amt_htw + ($nudge_htw / 100));
+    $this->amt_tax = Ledger::roundExternal($this->amt_tax + ($nudge_tax / 100));
+    $this->amt_freelancer = Ledger::roundExternal($this->amt_freelancer + ($nudge_freelancer / 100));
+
+    $this->amt_total = Ledger::roundExternal($this->amt_htw + $this->amt_tax + $this->amt_freelancer);
+
+    return Ledger::roundExternal($nudge_amount / 100);
+  }
+
+  /**
+   * nudge an amount parts object to the invoice amount
+   *
+   * $ext_amount is the external amount we diff the internal amount on.
+   * $partsObj is a standard object as returned by amountParts.  This is
+   * passed by reference and will be nudged by the difference between
+   * $ext_amount and $this->amt_total.
+   *
+   * Return the amount changed.
+   *
+   * @param float
+   * @param object
+   * @param float
+   * @return float|false
+   */
+  public function nudgeAmountParts($ext_amount, &$partsObj, $threshold = 0.01)
+  {
+    $diff = $ext_amount - $this->amt_total;
+    return $this->nudgeAmountPartsDiff($diff, $partsObj, $threshold);
+  }
+
+  /**
+   * nudge an amount parts object by $diff
+   *
+   * see method nudgeAmountParts.
+   *
+   * @param float
+   * @param object
+   * @param float
+   * @return float|false
+   */
+  public function nudgeAmountPartsDiff($diff, &$partsObj, $threshold = 0.01)
+  {
+    // all internal working values in this method are in cents
+    $threshold = (int)round($threshold * 100);
+    $nudge_amount = (int)round($diff * 100);
+
+    if ($nudge_amount == 0)
+    {
+      return 0;
+    }
+    elseif (abs($nudge_amount) > $threshold)
+    {
+      return false;
+    }
+
+    // pre-set nudge amounts
+    $nudge_htw = (int)($nudge_amount / 3);
+    $nudge_tax = $nudge_htw;
+    $nudge_freelancer = $nudge_htw;
+
+    $remainder = $nudge_amount - ($nudge_htw * 3);
+
+    if ($remainder < 0)
+    {
+      if (($partsObj->htw > 0) && ($remainder < 0))
+      {
+        $nudge_htw -= 1;
+        $remainder += 1;
+      }
+
+      if (($partsObj->tax > 0) && ($remainder < 0))
+      {
+        $nudge_tax -= 1;
+        $remainder += 1;
+      }
+
+      if (($partsObj->freelancer > 0) && ($remainder < 0))
+      {
+        $nudge_freelancer += $remainder;
+        $remainder = 0;
+      }
+
+    }
+    elseif ($remainder > 0)
+    {
+      if (($partsObj->htw > 0) && ($remainder > 0))
+      {
+        $nudge_htw += 1;
+        $remainder -= 1;
+      }
+
+      if (($partsObj->tax > 0) && ($remainder > 0))
+      {
+        $nudge_tax += 1;
+        $remainder -= 1;
+      }
+
+      if (($partsObj->freelancer > 0) && ($remainder > 0))
+      {
+        $nudge_freelancer += $remainder;
+        $remainder = 0;
+      }
+
+    }
+
+    // convert working value in cents back to dollars
+    $partsObj->htw = Ledger::roundExternal($partsObj->htw + ($nudge_htw / 100));
+    $partsObj->tax = Ledger::roundExternal($partsObj->tax + ($nudge_tax / 100));
+    $partsObj->freelancer = Ledger::roundExternal($partsObj->freelancer + ($nudge_freelancer / 100));
+
+    $partsObj->total = Ledger::roundExternal($partsObj->htw + $partsObj->tax + $partsObj->freelancer);
+    $partsObj->raw = Ledger::roundExternal($partsObj->htw + $partsObj->freelancer);
+
+    return Ledger::roundExternal($nudge_amount / 100);
+  }
+
+  /**
    * get final invoice for project_id
    *
    * Return final invoice object or null if the final invoice doesn't
@@ -683,7 +916,7 @@ class Invoice extends BaseModel
   public static function userInvoices($user_id, $start_date, $end_date)
   {
     $ci = &get_instance();
-    $flag_fr_escrow = self::$_ACTION['subsystem_fr'] |  self::$_ACTION['fr_escrow']; 
+    $flag_fr_escrow = self::$_ACTION['subsystem_fr'] |  self::$_ACTION['fr_escrow'];
     return $ci->db->where(array('( user_id = \'' . $user_id . '\' OR secondary_user_id = \'' . $user_id . '\' )' => NULL,'created <='=>$end_date, 'created >='=> $start_date))
                   ->where_in('status', array(Ledger::$_STATUS['completed'], Ledger::$_STATUS['undefined'], Ledger::$_STATUS['external']))
                   ->order_by('created desc, id desc')

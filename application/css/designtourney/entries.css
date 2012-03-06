@@ -107,7 +107,7 @@
   margin-left: 10px;
 }
 #entries .delete {
-  margin-left: 5px;
+  margin-left: 10px;
 }
 
 #entries .deleted {
@@ -151,6 +151,10 @@
   margin: 11px 0 0 0;
 }
 
+#entries .winner-select {
+  clear: left;
+  margin-left:10px;
+}
 
 #entries .winner .num,
 #entries .winner .name {
@@ -271,4 +275,15 @@
 .votes_tooltip p
 {
   width: 50px;
+}
+
+.tooltip img.entry-thumb
+{
+  width: 350px;
+  height: 350px;
+}
+
+.ui-tooltip.entry-thumb, .qtip.entry-thumb
+{
+  max-width: 400px;
 }

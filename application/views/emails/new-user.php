@@ -10,8 +10,8 @@
   <strong>Password: </strong> <?= $temp_password ?>
 </p>
 <p>
-  You can change your password at anytime, by <a href="<?= site_url('users/changePassword') ?>">clicking here</a>:<br />
-  <a href="<?= site_url('users/changePassword') ?>"><?= site_url('users/changePassword') ?></a>
+  You can change your password at anytime, by <a href="<?= site_url('settings/password') ?>">clicking here</a>:<br />
+  <a href="<?= site_url('settings/password') ?>"><?= site_url('settings/password') ?></a>
 </p>
 <p>
   To activate your account, please click the following link:<br />

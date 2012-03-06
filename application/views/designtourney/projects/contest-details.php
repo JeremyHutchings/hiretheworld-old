@@ -279,7 +279,7 @@
         </div> -->
       </div>
       <div class="span-24 align-left prepend-top append-bottom contest-additional-features">
-        <a href="#" class="action save silver cancel">Save for Later</a>
+        <a href="#" class="action multi-click save silver cancel">Save for Later</a>
         <a href="#" id="from-contest-details" class="action confirm last">Continue</a>
       </div>
     </div>

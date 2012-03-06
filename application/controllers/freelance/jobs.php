@@ -322,7 +322,7 @@ class Jobs extends CI_Controller {
 
     $this->load->model_only('candidate');
     $this->load->model('country');
-    $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
+    $data['countries'] = $this->country->countryDropDownList();
 
     $data['duration_types'] = $this->durations();
     $data['workload_types'] = $this->workloads();
@@ -335,7 +335,7 @@ class Jobs extends CI_Controller {
     // If we are on step 1, then put the
     // google conversion code in
     if( $step == 1 )
-      $data['assets']['head_code'] .= self::getConversionCode('home-to-post-a-job');
+      $data['assets']['head_top_code'] .= self::getConversionCode('home-to-post-a-job');
     $this->load->view('includes/main', $data);
   }
 
@@ -380,7 +380,7 @@ class Jobs extends CI_Controller {
   public function save()
   {
     // Running validation in order to strip ,'s and $'s from budget input
-    $this->form_validation->set_rules('budget', 'Fixed Budget', 'parseMoney|clamp_range[5, 500000]|abs');
+    $this->form_validation->set_rules('budget', 'Fixed Budget', 'parseMoney|clamp_range[5, 50000]|abs');
     $this->form_validation->run();
 
     // Success is true by default
@@ -969,18 +969,16 @@ class Jobs extends CI_Controller {
     {
       case 'home-to-post-a-job':
         return "
-        <!-- Google Website Optimizer Tracking Script -->
         <script type=\"text/javascript\">
-          var _gaq = _gaq || [];
-          _gaq.push(['gwo._setAccount', 'UA-16971460-1']);
-          _gaq.push(['gwo._trackPageview', '/3919712099/goal']);
-          (function() {
-            var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
-            ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
-            var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
-          })();
-        </script>
-        <!-- End of Google Website Optimizer Tracking Script -->";
+            var _gaq = _gaq || [];
+            _gaq.push(['gwo._setAccount', 'UA-16971460-1']);
+            _gaq.push(['gwo._trackPageview', '/2324835550/goal']);
+            (function() {
+              var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+              ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+              var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+            })();
+          </script>";
       break;
       default:
         return '';

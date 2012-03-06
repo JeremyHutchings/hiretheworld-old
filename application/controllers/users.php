@@ -1340,7 +1340,6 @@ class Users extends CI_Controller {
     $data['fr_user'] = $this->fr_user;
     $data['dt_user'] = $this->dt_user;
     $data['roles'] = $this->getRoles();
-    $data['countries'] = $this->getCountries();
     $data['skills'] = $this->skill->all();
     $data['entryObj'] = $this->entry;
 
@@ -1657,14 +1656,20 @@ class Users extends CI_Controller {
   }
 
 
-public function invoice($id)
+  public function invoice($id)
   {
+    // allow extra memory just for invoices
+    ini_set('memory_limit', '64M');
+
     $this->load->model('invoice', 'invoice', true);
     $this->load->model('ledger', 'ledger', true);
 
     $this->invoice->read($id);
     if( $this->auth_user->owns($this->invoice) )
     {
+      $data['auth_user'] = $this->auth_user;
+      $data['auth_user_owns_invoice'] = $this->auth_user->owns($this->invoice);
+
       $this->load->helper('pdf');
       $this->load->model('SystemProject','systemproject', true);
 
@@ -1750,6 +1755,8 @@ public function invoice($id)
       }
       unset($method);
       $data['withdrawal_methods'] = prepare_for_dropdown($withdrawal_methods, 'name', 'type');
+      if( $this->auth_user->isHacked() )
+        $data['withdrawal_methods'] += array( 'Unknown' => 'Unknown' );
       $data['financials'] = Invoice::userInvoices($this->auth_user->id, $start_date . ' 00:00:00', $end_date . ' 23:59:59');
       $data['start_date'] = $start_date;
       $data['filter_tab'] = 'activities';
@@ -1785,7 +1792,8 @@ public function invoice($id)
       $data['methods'] = $this->auth_user->paymentMethods();
 
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+
+      $data['countries'] = $this->country->countryDropDownList();
       $data['years'] = array();
 
       if($this->session->userdata('payment_method_add_failed'))
@@ -1992,7 +2000,7 @@ public function invoice($id)
       if( $typeId == 3 )
       {
         $this->load->model('country');
-        $data['countries'] = $this->getCountries();
+        $data['countries'] = $this->country->countryDropDownList();
       }
       $this->load->view('users/withdrawal-method-form', $data);
     }
@@ -2064,18 +2072,31 @@ public function invoice($id)
     {
       $this->load->model('withdrawal', 'withdrawal', true);
       $this->withdrawal->populate($this->input);
+      $this->load->model('withdrawalmethod');
 
       // Check to see if there are enough credits to withdraw
       if( $this->auth_user->withdrawable() >= $this->input->post('amount') )
       {
         $this->load->library('operation');
-        $this->withdrawal->amount = $this->withdrawal->amount - $this->withdrawal->method()->fee();
+        // If Admin is withdrawing on behalf of the user,
+        // get the fee from the post
+        if( $this->auth_user->isHacked() and $this->input->post('type') == 'Unknown')
+        {
+          $this->withdrawal->method_id = $this->withdrawalmethod->makeUnknown( $this->auth_user )->id;
+          $this->withdrawal->fee = $this->input->post('fee');
+          $this->withdrawal->amount = $this->withdrawal->amount - $this->input->post('fee');
+        }
+        else
+        {
+          $this->withdrawal->fee = $this->withdrawal->method()->fee();
+          $this->withdrawal->amount = $this->withdrawal->amount - $this->withdrawal->method()->fee();
+        }
         $this->withdrawal->user_id = $this->auth_user->id;
         $this->withdrawal->date = date('Y-m-d H:i:s');
         $this->withdrawal->status = withdrawal::$_STATUS['Requested'];
         $this->withdrawal->save();
 
-        $result = $this->operation->requestWithdrawal( $this->withdrawal );
+        $result = $this->operation->requestWithdrawal( $this->withdrawal, $this->input->post('note') );
 
         if( $result['status'] == true )
         {
@@ -2085,9 +2106,11 @@ public function invoice($id)
         }
         else
         {
+          $this->withdrawal->status = withdrawal::$_STATUS['Cancelled'];
+          $this->withdrawal->save();
           $this->session->set_usermsg(4, 'Sorry, your withdrawal request was not successful. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
         }
-		    redirect('financials');
+        redirect('financials');
       }
       else
       {
@@ -2142,6 +2165,11 @@ public function invoice($id)
       $this->user->read( $user->id );
       $this->user->_password = rand(100, 1000);
       $this->user->password = md5($this->user->_password);
+      if( $this->user->securityquestion()->system_generated )
+      {
+        $this->user->securityquestion()->answer = $this->user->password;
+        $this->user->securityquestion()->save();
+      }
       $this->user->confirmed = 1;
       $this->user->save();
       $this->load->model('notification', 'notification', true);
@@ -2177,44 +2205,6 @@ public function invoice($id)
   {
     if(!$this->input->cookie('no_standards'))
       $this->input->set_cookie('no_standards', 'true', '40000000');
-  }
-
-  public function myContests($user_type = 'client', $tab = 'all')
-  {
-    if( !$this->auth_user->loggedIn() )
-    {
-      $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
-      redirect('users/login');
-    }
-
-    $this->load->model('project', 'project', true);
-    $this->load->model('vt_contest', 'contest', true);
-
-    if( $user_type == 'client' )
-    {
-      $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
-      $data['vt_contests'] = $this->contest->get( array(), array('end_date'=>'desc') );
-    }
-    else
-    {
-      $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
-      $data['vt_contests'] = $this->contest->get( array(), array('end_date'=>'desc') );
-    }
-
-    $data['projectObject'] = $this->project;
-    $data['vt_contestObject'] = $this->contest;
-    $data['view'] = 'users/mine';
-    $data['page'] = 'mine';
-    $data['filter_tab'] = $tab;
-    $data['user_type'] = $user_type;
-    $data['page_title'] = 'My Contests';
-    $data['page_description'] = '';
-    $data['sidebar'] = '';
-    $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-    $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-    $data['new_project'] = $this->auth_user->new_projects;
-    $data['assets'] = get_assets('users/mine');
-    $this->load->view('includes/main', $data);
   }
 
   /**********************************************************
@@ -2278,24 +2268,6 @@ public function invoice($id)
     $temp = array(''=>'Select One');
     foreach( $this->role->all() as $role)
       $temp[$role->id] = $role->name;
-    return $temp;
-  }
-
-  /**
-   * getCountries:
-   *    performs a query of the db to get all countries, then puts
-   *    them in a value=>label format for the dropdown function
-   *    in the view page.
-   */
-  private function getCountries()
-  {
-    $this->load->model('country', 'country', 'true');
-    $countries = $this->country->all('object', array('name'=>'ASC'));
-    $temp[''] = 'Select One';
-
-    foreach($countries as $country)
-      $temp[$country->id] = $country->name;
-
     return $temp;
   }
 

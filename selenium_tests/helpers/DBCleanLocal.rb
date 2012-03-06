@@ -5,7 +5,7 @@ require "mysql"
 require "yaml"
 require "erb"
 
-if( File.dirname(__FILE__) != 'helpers' and File.dirname(__FILE__) != './helpers')
+if( File.dirname(__FILE__) != 'helpers' and File.dirname(__FILE__) != './helpers' and !(File.dirname(__FILE__) =~ /selenium_tests\/helpers$/))
   puts File.dirname(__FILE__) 
   puts 'Please call this from the selenium_tests root directory!'
   exit

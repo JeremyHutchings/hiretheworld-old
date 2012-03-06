@@ -61,7 +61,7 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_dropdown('countryCode',$countries, set_value('countryCode', $this->auth_user->address()->country()->code),'class="required popup"') ?>
+            <?= form_dropdown_with_separator('countryCode',$countries,set_value('countryCode', $this->auth_user->address()->country()->code),'class="required popup"') ?>
           </div>
         </div>
         <div class="span-18 last prepend-top">

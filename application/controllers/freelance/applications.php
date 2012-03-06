@@ -182,7 +182,7 @@ class Applications extends CI_Controller
         $this->load->model('file');
         $this->load->model('country', 'country', true);
 
-        $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+        $data['countries'] = $this->country->countryDropDownList();
         $data['fileObj'] = $this->file;
         $data['deliveries'] = prepare_for_dropdown(contract_terms::$_DELIVERY);
         $data['job'] = $this->job;
@@ -576,8 +576,8 @@ class Applications extends CI_Controller
         if( $this->application->allowBidChange() )
         {
           // sanitize bid amount
-          $this->form_validation->set_rules('bid', 'Bid', 'abs|clamp_range[0, 500000]|round[2]');
-          $this->form_validation->set_rules('upfront_payment', 'Upfront Payment', 'abs|clamp_range[0, 500000]|round[2]|parseNumber');
+          $this->form_validation->set_rules('bid', 'Bid', 'abs|clamp_range[0, 50000]|round[2]');
+          $this->form_validation->set_rules('upfront_payment', 'Upfront Payment', 'abs|clamp_range[0, 50000]|round[2]|parseNumber');
 
           if ($this->form_validation->run())
           {
@@ -756,8 +756,7 @@ class Applications extends CI_Controller
           $this->notification->assignmentStarted($this->application->assignment());
           $this->notification->assignmentStartedOwner($this->application->assignment());
 
-          // only freelance has upfront payments (for now)
-          if (($this->application->terms()->upfront_payment > 0) && ($this->job->type == 'f'))
+          if ($this->application->terms()->upfront_payment > 0)
           {
             $this->load->model_only('Ledger');
 
@@ -774,7 +773,7 @@ class Applications extends CI_Controller
             $this->invoice->save();
 
             $amounts = $this->operation->rawFRAmountParts($assignment, $amount);
-            $this->operation->addFREscrowFunds($escrow_ok, $assignment, $amount, $note, $this->invoice->id);
+            $this->operation->addFREscrowFunds($escrow_ok, $assignment, $this->invoice->amountParts(), $note, $this->invoice->id);
 
             // update invoice to reflect escrow status
             $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];

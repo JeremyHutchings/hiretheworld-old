@@ -580,7 +580,7 @@ class HTW_User extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('withdrawalmethod', 'withdrawalMethod', true);
-    return $CI->withdrawalMethod->get( array('type' => $type, 'user_id' => $this->id, 'deleted' => 0) );
+    return $CI->withdrawalMethod->get( array('type' => $type, 'user_id' => $this->id, 'deleted' => 0, 'type !='=>withdrawalmethod::$_UNKNOWN_TYPE) );
   }
 
   /**
@@ -1050,7 +1050,7 @@ class HTW_User extends BaseModel
 
       // If $remaining_promo_credits is negative, it represents the remaining debits that promo codes don't cover. Otherwise, it has been set to zero.
       // If $withdrawable_balance is <= 0, then you can't withdraw anything and thus the balance is set to 0.
-      
+
       //$withdrawable_balance = round( ($max_withdrawable + $remaining_promo_credits), 2 );
       //if ($withdrawable_balance <= 0) $withdrawable_balance = 0;
 
@@ -2460,8 +2460,8 @@ class HTW_User extends BaseModel
       return $this->id == $source->owner_id;
     elseif( $payment->is('viral contest fee') )
       return $this->id == $source->user_id;
-    
-   
+
+
   }
 
   /**
@@ -3092,7 +3092,7 @@ class HTW_User extends BaseModel
   public static function heardAboutSources()
   {
     $ci = & get_instance();
-    return $ci->db->select('id, name')->where('show', 1)->get('heard_about_us_sources')->result();
+    return $ci->db->select('id, name')->where('show', 1)->order_by('id', 'ASC')->get('heard_about_us_sources')->result();
   }
 
   /**
@@ -3107,36 +3107,29 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * returns whether or not we should show this user the How Did You Hear About Us message on the dashboard
+   *
+   * @return bool
+   */
+
+  public function showHeardMessage()
+  {
+    return (($this->isClient() || $this->isProvider()) && !$this->hasHeardSource() && $this->mustSee('heard_about_us') && strtotime($this->registration_date) >= strtotime('now - 14 days'));
+  }
+
+  /**
    * saves the user's chosen source of where they heard about HireTheWorld if there isn't an existing record --
    *
    *
-   * @param mixed $source: Int if it's a default dropdown, or string if it's 'other'
+   * @param int $source_id: the id of the drop down selection
+   * @param string $description: the additional text the user entered
    */
 
-  public function saveHeardSource( $source )
+  public function saveHeardSource($source_id,  $description)
   {
-
     // Make sure we have max one row per user
     if ( $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows == 0 )
-    {
-      // if the client did not choose the "other" option, and the number corresponds to an actual entry in the table, then save it.
-      if ( is_numeric( $source ) and $this->db->where('id', $source)->get('heard_about_us_sources')->num_rows == 1 )
-      {
-        $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$source ) );
-      }
-      else
-      {
-        if ( $this->db->where('name', $source)->get('heard_about_us_sources')->num_rows === 0 )
-        {
-          $this->db->insert('heard_about_us_sources', array('name'=>$source) );
-          $heard_new_id = $this->db->insert_id();
-        }
-        // If we didn't JUST insert this into the table, then
-        if( !isset($heard_new_id) )
-          $heard_new_id = $this->db->select('id')->from('heard_about_us_sources')->where('name', $source)->get()->row()->id;
-        $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$heard_new_id ) );
-      }
-    }
+      $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$source_id, 'description'=>$description ) );
   }
 
   /**
@@ -3380,10 +3373,15 @@ class HTW_User extends BaseModel
   */
   public function securityQuestion()
   {
-    $ci = &get_instance();
-    $sq = $ci->load->model_temp('securityquestion');
-    $sq->read( array('user_id'=>$this->id, 'deleted'=>0) );
-    return $sq;
+    $index = '_security_question_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = &get_instance();
+      $sq = $ci->load->model_temp('securityquestion');
+      $sq->read( array('user_id'=>$this->id, 'deleted'=>0) );
+      $this->_custom_vars[$index] = $sq;
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**********************************************
