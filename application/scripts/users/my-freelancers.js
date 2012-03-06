@@ -1,0 +1,16 @@
+$(function()
+{
+  $('.freelancer-panel').live({
+        mouseenter:
+           function()
+           {
+             $(this).children('.remove-button').show();
+           },
+        mouseleave:
+           function()
+           {
+            $(this).children('.remove-button').hide();
+           }
+       }
+    );
+});

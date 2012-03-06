@@ -31,30 +31,25 @@
     </div>
 
     <? // LIST CONTENT ?>
-    <table class="records-list">
-      <tbody>
       <? foreach($users as $user): $user = $userObject->read($user->freelancer_id) ?>
-        <div class="span-18 frame grey" id="freelancer-panel">
+        <div class="span-18 frame grey freelancer-panel">
           <? $date = new DateTime($user->last_active) ?>
-          <img src="<?= $user->avatar(50) ?>" alt="<?=$user->user_name ?>" id="freelancer-avatar"/>
+          <img src="<?= $user->avatar(50) ?>" alt="<?=$user->user_name ?>" class="freelancer-avatar"/>
           <? $badge = $user->htwApproved() ?>
           <? $numJobs = $user->countHiredJobs() ?>
           <? if( $badge ): ?>
             <img src="<?= $badge->url(); ?>" class="badge">
             <div class="help-content hidden"><?= $badge->_html->description ?></div>
           <? endif ?>
-          <span id="freelancer-info"><a href="#" id="freelancer-name"><?= $user->user_name ?></a><br/>
+          <span class="freelancer-info"><a href="#" class="freelancer-name"><?= $user->user_name ?></a><br/>
             <?= starRating(round($user->feedbackScore('provider'),0)).' ('.number_format($user->rating_provider,1).')'.' | Last Active: '.$date->format('F j, Y').' | '.money($user->totalEarned()).' Earned | '.$numJobs.($numJobs == 1 ? ' job' : ' jobs').' | '?>
             <img src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>"  title="<?= $user->address()->country()->_html->name ?>" />
             | <a href="#">View Portfolio</a>
           </span>
-          <a href="#" class="action align-right" id="hire-button">Hire</a>
-          <span id="remove-button"><a href="#">Remove <img src="<?= site_url('application/images/icon').'list-item-delete.png' ?>"/></a></span>
+          <a href="#" class="action align-right hire-button">Hire</a>
+          <span class="remove-button hidden"><a href="#">Remove <img src="<?= site_url('application/images/icon').'list-item-delete.png' ?>"/></a></span>
         </div>
       <? endforeach ?>
-      </tbody>
-    </table>
-
     <? else: ?>
       <? $this->load->view('users/employer-roadmap') ?>
     <? endif ?>

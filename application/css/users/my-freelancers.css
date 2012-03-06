@@ -1,10 +1,10 @@
-#freelancer-panel {
+.freelancer-panel {
   position: relative;
   margin: 5px;
 
 }
 
-#freelancer-info {
+.freelancer-info {
   position:absolute;
   left:80px;
   top: 10px;
@@ -12,34 +12,34 @@
   color:#848485;
 }
 
-#freelancer-avatar {
+.freelancer-avatar {
   width:50px;
   height:50px;
 }
 
-#freelancer-name {
+.freelancer-name {
   text-decoration:none;
   font-size:170%;
   font-weight:bold;
 }
 
-#hire-button {
+.hire-button {
   position:absolute;
   right:0;
   top:10px;
 }
 
-#remove-button {
+.remove-button {
   position: absolute;
   right:10px;
   bottom:5px;
 }
 
-#remove-button img {
+.remove-button img {
   vertical-align: middle;
 }
 
-#remove-button a {
+.remove-button a {
   text-decoration: none;
 }
 
