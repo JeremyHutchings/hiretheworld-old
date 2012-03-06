@@ -36,34 +36,35 @@
         <div class="menu dropdown">
           <b>Hire <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
           <ul class="list">
-            <li class="first-element"><a href="<?= site_url('/freelance/jobs/create/') ?>">Start a Project</a></li>
-            <li><a href="<?= site_url('/designtourney/projects/new/') ?>">Start a Design Contest</a></li>
-            <li><a href="<?= site_url('/contests-vs-freelance') ?>">How it Works</a></li>
+            <li class="first-element"><a href="<?= site_url('freelance/jobs/create/') ?>">Start a Project</a></li>
+            <li><a href="<?= site_url('how-it-works/projects-employers') ?>">How Projects Work</a></li>
+            <li><a href="<?= site_url('designtourney/projects/new/') ?>">Start a Design Contest</a></li>
+            <li><a href="<?= site_url('how-it-works/contests-employers') ?>">How Design Contests Work</a></li>
             <li class="last-element"><a href="<?= site_url('pricing') ?>">Pricing</a></li>
           </ul>
         </div>
         <div class="menu dropdown">
           <b>Earn Money <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
           <ul class="list">
-            <li class="first-element last-element"><a href="<?= site_url('browse/OPEN') ?>">Find Work</a></li>
+            <li class="first-element last-element"><a href="<?= site_url('browse/ALL') ?>">Find Work</a></li>
           </ul>
         </div>
         <div class="menu dropdown">
           <b>Browse <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
           <ul class="list">
-            <li class="first-element"><a href="<?= site_url('browse/OPEN') ?>">Browse Projects</a></li>
-            <li><a href="<?= site_url('browse/Design-Contests~(DESIGN)" ') ?>">Browse Design Contests</a></li>
+            <li class="first-element"><a href="<?= site_url('browse/ALL') ?>">Browse Projects</a></li>
+            <li><a href="<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>">Browse Design Contests</a></li>
             <li class="last-element"><a href="<?= site_url('contractors/browse-by-category/') ?>">Browse People</a></li>
           </ul>
         </div>
         <div class="menu dropdown">
           <b>Help <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
           <ul class="list">
-            <li class="first-element"><a href="http://hiretheworld.zendesk.com/entries/470873-for-employers" target="_blank">Help with Hiring</a></li>
-            <li><a href="http://hiretheworld.zendesk.com/entries/470991-for-freelancers" target="_blank">Help with Working</a></li>
-            <li><a href="<?= site_url('graphic-design') ?>">How Design Contests Work</a></li>
+            <li class="first-element"><a href="<?= site_url('contests-vs-freelance') ?>">Looking for Workers?</a></li>
+            <li><a href="<?= site_url('users/signup/') ?>">Looking for Work?</a></li>
+            <li><a href="<?= site_url('how-it-works/projects-employers') ?>">How Projects Work</a></li>
+            <li><a href="<?= site_url('how-it-works/contests-employers') ?>">How Design Contests Work</a></li>
             <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
-          <li><a href="<?= site_url('forum') ?>">Forum</a></li>
             <li class="last-element"><a href="<?= site_url('contact-us') ?>">Contact Us</a></li>
           </ul>
         </div>
