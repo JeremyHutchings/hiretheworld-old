@@ -231,6 +231,7 @@ class Contests extends CI_Controller
       $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->load->model('payment');
       $this->load->model('country');
+      $this->load->model('province');
       $data['paypal_form'] = $this->setupPayPal('initial');
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['years'] = array();
@@ -828,24 +829,24 @@ class Contests extends CI_Controller
   {
     $this->contest->read($this->input->post('contest_id'));
     if ( $this->auth_user->hasJoined($this->contest) )
-		{
-			$config['upload_path'] = './application/tmp/';
-			$config['allowed_types'] = '*';
-			$config['max_size'] = '4096';
-			$config['encrypt_name'] = true;
+    {
+      $config['upload_path'] = './application/tmp/';
+      $config['allowed_types'] = '*';
+      $config['max_size'] = '4096';
+      $config['encrypt_name'] = true;
 
-			$this->load->library('upload');
-			$this->upload->initialize($config) ;
-			$upload_errors = false;
-			$file_data = array();
+      $this->load->library('upload');
+      $this->upload->initialize($config) ;
+      $upload_errors = false;
+      $file_data = array();
 
-			$this->load->model('pitch', 'pitch', true);
+      $this->load->model('pitch', 'pitch', true);
       $this->load->model('file');
-			$this->pitch->populate($this->input);
-			$this->pitch->status = $this->pitch->statusId('queued');
-			$this->pitch->submit_date = date('Y-m-d H:i:s', strtotime('now'));
+      $this->pitch->populate($this->input);
+      $this->pitch->status = $this->pitch->statusId('queued');
+      $this->pitch->submit_date = date('Y-m-d H:i:s', strtotime('now'));
       $this->pitch->user_id = $this->auth_user->id;
-			$this->pitch->save();
+      $this->pitch->save();
       $this->load->model('notification', 'notification', true);
       $this->notification->pitchSubmitted($this->pitch);
 
@@ -859,65 +860,65 @@ class Contests extends CI_Controller
       $this->pitch->saveSpecs($video_specs);
 
       $this->session->set_usermsg(2, 'Your pitch was successfully submitted!');
-			redirect('viral-contests/contests/entries/'.$this->contest->id);
-		}
-		else
-		{
-			$this->session->set_usermsg(9, 'Please log in before uploading your pitch.');
-			redirect('users/login/');
-		}
+      redirect('viral-contests/contests/entries/'.$this->contest->id);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before uploading your pitch.');
+      redirect('users/login/');
+    }
   }
 
-	public function approvePitches($id)
-	{
-		$this->contest->read($id);
-		if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')))
-		{
-			$data['page'] = 'approve-pitches';
-			$this->load->model('pitch', 'pitch', true);
-			$data['contest'] = $this->contest;
-			$data['pitches'] = $this->contest->pitches();
-			$data['pitchObject'] = $this->pitch;
-			$data['assets'] = get_assets('contests/approvePitches');
-			$data['page_title'] = 'Queued Pitches for '.$this->contest->name;
-			$data['page_description'] = '';
-			$data['view'] = 'contests/approve-pitches';
+  public function approvePitches($id)
+  {
+    $this->contest->read($id);
+    if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')))
+    {
+      $data['page'] = 'approve-pitches';
+      $this->load->model('pitch', 'pitch', true);
+      $data['contest'] = $this->contest;
+      $data['pitches'] = $this->contest->pitches();
+      $data['pitchObject'] = $this->pitch;
+      $data['assets'] = get_assets('contests/approvePitches');
+      $data['page_title'] = 'Queued Pitches for '.$this->contest->name;
+      $data['page_description'] = '';
+      $data['view'] = 'contests/approve-pitches';
       $data['fb_img'] = $this->_fb_img;
-			$this->load->view('includes/main', $data);
-		}
-		elseif ( !$this->auth_user->loggedIn() )
-		{
-			$this->session->set_usermsg(9, 'Please log in before approving pitches.');
-			redirect('users/login/');
-		}
-		else
-		{
-			$this->session->set_usermsg(9, 'Please fill out your contact information before approving pitches.');
-			redirect('settings');
-		}
-	}
+      $this->load->view('includes/main', $data);
+    }
+    elseif ( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(9, 'Please log in before approving pitches.');
+      redirect('users/login/');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please fill out your contact information before approving pitches.');
+      redirect('settings');
+    }
+  }
 
-	public function processReply()
-	{
-		$this->load->model('pitch', 'pitch', true);
-		$this->pitch->read( $this->input->post('id') );
-		if ($this->auth_user->owns($this->pitch->contest()))
-		{
-			$this->pitch->populate($this->input);
-			$this->pitch->status = $this->pitch->statusId('processed');
-			$this->pitch->save();
-			$this->load->model('notification', 'notification', true);
-			$this->notification->pitchReplied($this->pitch);
-			$data['response'] = true;
-			$data['data'] = json_encode($data);
-			$this->load->view('ajax-response', $data);
-		}
-		else
-		{
-			$this->session->set_usermsg(9, 'Please log in before replying to the pitch.');
-			redirect('users/login/');
-		}
-	}
+  public function processReply()
+  {
+    $this->load->model('pitch', 'pitch', true);
+    $this->pitch->read( $this->input->post('id') );
+    if ($this->auth_user->owns($this->pitch->contest()))
+    {
+      $this->pitch->populate($this->input);
+      $this->pitch->status = $this->pitch->statusId('processed');
+      $this->pitch->save();
+      $this->load->model('notification', 'notification', true);
+      $this->notification->pitchReplied($this->pitch);
+      $data['response'] = true;
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before replying to the pitch.');
+      redirect('users/login/');
+    }
+  }
 
   public function approveVideos($id)
   {

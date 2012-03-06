@@ -322,6 +322,7 @@ class Jobs extends CI_Controller {
 
     $this->load->model_only('candidate');
     $this->load->model('country');
+    $this->load->model('province');
     $data['countries'] = $this->country->countryDropDownList();
 
     $data['duration_types'] = $this->durations();

@@ -795,6 +795,7 @@ class Projects extends CI_Controller {
       $addOns_exist = $addons;
       $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->load->model('country', 'country', true);
+      $this->load->model('province', 'province', true);
       $this->load->model('ledger', 'ledger', true);
 
       $balance_credit = Ledger::userBalance($this->auth_user->id);
@@ -1854,6 +1855,7 @@ class Projects extends CI_Controller {
     $this->load->helper( array('encoding', 'form', 'cookie') );
     $this->load->model('file');
     $this->load->model('country');
+    $this->load->model('province');
     $this->load->model('category');
     $this->load->model('paymentmethod');
 

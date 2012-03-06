@@ -81,8 +81,8 @@ function get_assets($path)
 
       /* assets for projects controller */
     case 'projects/payment':
-    $assets['style_sheets'] = array('designtourney/payment.css');
-      $assets['scripts'] = array('designtourney/projects/payment.js', 'jquery/jquery.ui.draggable.js');
+    $assets['style_sheets'] = array('designtourney/payment.css', 'forms/new_credit_card.css');
+      $assets['scripts'] = array('designtourney/projects/payment.js', 'jquery/jquery.ui.draggable.js', 'HTW/form-helper.js', 'forms/new_credit_card.js');
       break;
     case 'projects/featured':
       $assets['style_sheets'] = array('designtourney/list.css');
@@ -115,8 +115,8 @@ function get_assets($path)
       $assets['category'] = 'projects';
       break;
     case 'projects/newProject':
-      $assets['style_sheets'] = array('HTW/slider.css', 'HTW/modal.css', 'HTW/button-tabs.css', 'designtourney/new.css', 'designtourney/budget-level.css', 'path-to-x.css');
-      $assets['scripts'] = array('jquery/jquery.ui.slider.js', 'jquery/modal.js', 'designtourney/projects/new.js', 'HTW/zenhelp.js');
+      $assets['style_sheets'] = array('HTW/slider.css', 'HTW/modal.css', 'HTW/button-tabs.css', 'designtourney/new.css', 'designtourney/budget-level.css', 'path-to-x.css', 'forms/new_credit_card.css');
+      $assets['scripts'] = array('jquery/jquery.ui.slider.js', 'jquery/modal.js', 'designtourney/projects/new.js', 'HTW/zenhelp.js', 'HTW/form-helper.js', 'forms/new_credit_card.js');
       $assets['category'] = 'projects';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;
@@ -718,8 +718,8 @@ function get_assets($path)
       $assets['feedback_widget'] = true;
       break;
     case 'users/paymentMethods':
-      $assets['style_sheets'] = array_merge($listCSS, array('HTW/modal.css', 'HTW/portal.css'));
-      $assets['scripts'] = array('jquery/modal.js', 'users/payment-methods.js', 'HTW/zenhelp.js');
+      $assets['style_sheets'] = array_merge($listCSS, array('HTW/modal.css', 'HTW/portal.css', 'forms/new_credit_card.css'));
+      $assets['scripts'] = array('jquery/modal.js', 'users/payment-methods.js', 'HTW/zenhelp.js', 'HTW/form-helper.js', 'forms/new_credit_card.js');
       $assets['category'] = 'account';
       $assets['feedback_widget'] = true;
       break;
@@ -774,23 +774,8 @@ function get_assets($path)
 
       /* assets for jobs controller */
     case 'freelance/jobs/create':
-      $assets['style_sheets'] =
-        array(
-          'HTW/autocomplete.css',
-          'HTW/modal.css',
-          'path-to-x.css',
-          'HTW/qtip.css',
-          'freelance/posting-level.css'
-        );
-      $assets['scripts'] =
-        array(
-          'jquery/jquery.ui.datepicker.js',
-          'jquery/autocomplete.js',
-          'jquery/modal.js',
-          'HTW/form-helper.js',
-          'HTW/zenhelp.js',
-          'freelance/jobs/create.js'
-        );
+      $assets['style_sheets'] = array('HTW/autocomplete.css', 'HTW/modal.css', 'path-to-x.css', 'HTW/qtip.css', 'freelance/posting-level.css', 'forms/new_credit_card.css');
+      $assets['scripts'] = array('jquery/jquery.ui.datepicker.js', 'jquery/autocomplete.js', 'jquery/modal.js', 'HTW/form-helper.js', 'HTW/zenhelp.js', 'freelance/jobs/create.js', 'HTW/form-helper.js', 'forms/new_credit_card.js');
       $assets['category'] = 'freelance';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;

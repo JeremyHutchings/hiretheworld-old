@@ -1787,6 +1787,7 @@ class Users extends CI_Controller {
     {
       $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->load->model('country', 'country', true);
+      $this->load->model('province', 'province', true);
       $data['orderNumber'] = date('YmdHis');
       $data['paymentMethodObject'] = $this->paymentMethod;
       $data['methods'] = $this->auth_user->paymentMethods();
