@@ -480,34 +480,28 @@ $(function() {
     var target = $(this).attr('target');
     var baseURL = $('#base_url').val();
 
+    if ((typeof(link) === 'undefined') || (typeof(baseURL) === 'undefined'))
+    {
+      // ignore if no link or base url defined
+      return;
+    }
+
     var web_link = false;
 
-    if(link.indexOf('http://') === 0)
+    if (link.search(/^https?:\/\//) != -1)
     {
-      link = link.substr(7);
-      web_link = true;
-    }
-    else if(link.indexOf('https://') === 0)
-    {
-      link = link.substr(8);
+      link = link.replace(/https?:\/\//, '');
       web_link = true;
     }
 
-    if(baseURL.indexOf('http://') === 0)
-    {
-      baseURL = baseURL.substr(7);
-    }
-    else if(baseURL.indexOf('https://') === 0)
-    {
-      baseURL = baseURL.substr(8);
-    }
+    baseURL = baseURL.replace(/https?:\/\//, '');
 
-    if(web_link && link.indexOf(baseURL) != 0 && target != '_blank')
+    if (web_link && (link.indexOf(baseURL) != 0) && (target != '_blank'))
     {
       $(this).attr('target', '_blank');
     }
 
-    if($(this).parents('div.ui-tooltip').length > 0)
+    if ($(this).parents('div.ui-tooltip').length > 0)
     {
       $(this).parents('div.ui-tooltip').hide();
     }
@@ -515,20 +509,20 @@ $(function() {
   });
 
   //disable clicking buttons multiple times.
-  $('a.action').click(function(ev){
-    if(!$(this).hasClass('multi-click'))
-    {
-      var dummyButton = $('<a href="#" class="'+$(this).attr('class')+' current dummy-button"></a>');
-      dummyButton.html($(this).html());
-      $(this).before(dummyButton);
-      $(this).hide();
-      $(this).addClass('replaced-by-dummy');
-    }
-  });
+  // $('a.action').click(function(ev){
+  //   if(!$(this).hasClass('multi-click'))
+  //   {
+  //     var dummyButton = $('<a href="#" class="'+$(this).attr('class')+' current dummy-button"></a>');
+  //     dummyButton.html($(this).html());
+  //     $(this).before(dummyButton);
+  //     $(this).hide();
+  //     $(this).addClass('replaced-by-dummy');
+  //   }
+  // });
 
-  $('.dummy-button').live("click", function(ev){
-      ev.preventDefault();
-  });
+  // $('.dummy-button').live("click", function(ev){
+  //     ev.preventDefault();
+  // });
 
 });
 
