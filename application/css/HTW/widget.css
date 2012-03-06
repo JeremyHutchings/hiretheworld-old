@@ -302,7 +302,76 @@
   margin-bottom: 10px;
   vertical-align: top;
 }
+.widget.announcement.escrow
+{
+  background: #fff;
+  border-color: #0978BE;
+  width: 167px;
+}
 
+#escrow-announcement h2
+{
+  font-weight: bold;
+  background: #fff;
+  color: #000;
+  font-size: 145%;
+  margin: 0;
+  text-align: left;
+  margin: 15px 0 15px 20px;
+}
+
+#escrow-announcement h3
+{
+  font-weight: bold !important;
+  background: #fff;
+  color: #000;
+  font-size: 140%;
+  margin: 0;
+  text-align: left;
+  margin: 0 0 0 20px;
+  font-size: 105%;
+}
+
+#escrow-announcement p
+{
+  padding: 0;
+  width: 98px;
+  text-align: left;
+  margin: 5px 0 15px 30px;
+}
+
+#escrow-announcement .free,
+#escrow-announcement .secure,
+#escrow-announcement .support
+{
+  text-align: right;
+  margin:  0 0 0 20px;
+  width: 100px;
+}
+
+#escrow-announcement .free
+{
+  background: url('/application/images/widget/free.png') 0px 10px no-repeat;
+}
+
+#escrow-announcement .secure
+{
+  background: url('/application/images/widget/free.png') 0px 10px no-repeat;
+}
+
+#escrow-announcement .support
+{
+  background: url('/application/images/widget/free.png') 0px 10px no-repeat;
+}
+
+#escrow-announcement .design-contest-note
+{
+  float: left;
+  font-size: 103%;
+  width: 120px;
+  font-style: italic;
+  margin: 10px 10px 15px 10px;
+}
 .widget.announcement.menshealth {
   background-image: url('/application/images/sidebar/mens-health-sidebar-bg.png');
   background-position: 0% 100%;

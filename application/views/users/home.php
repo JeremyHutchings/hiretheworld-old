@@ -582,7 +582,7 @@
      else:
       <? $this->load->view('announcements/dashboard-welcome');
      endif */
-      $this->load->view('announcements/menshealth');
+      $this->load->view('announcements/escrow');
     ?>
   </div>
 </div>
