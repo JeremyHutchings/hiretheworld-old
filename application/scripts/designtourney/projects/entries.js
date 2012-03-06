@@ -192,12 +192,6 @@ $(document).ready(function() {
     url = $('#base_url').val()+'/application/scripts/designtourney/entries/rate.js';
     $.getScript(url+='?'+token);
   });
-  if( $('.tooltip-left').length >= 1 ) {
-    $('.tooltip-left').tooltip({
-      position: 'center left',
-      offset: [-25,-20]
-    }).dynamic();
-  }
 
   $('.design-contests .desc').hide();
   $('.design-contests table tr').hover(function() {
@@ -208,7 +202,6 @@ $(document).ready(function() {
 
   $('.design-contests table tr').find('.thumb').each(function()
   {
-    var c = $(this).children('.tooltip').length;
     $(this).qtip({
       content: $(this).children('.tooltip').html(),
       position: {
