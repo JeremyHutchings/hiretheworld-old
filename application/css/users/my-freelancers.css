@@ -1,20 +1,33 @@
 .freelancer-panel {
-  position: relative;
   margin: 5px;
+  background-color: #E6E6E6;
+  border:solid;
+  border-color:#E6E6E6;
+  border-width:1px;
+}
 
+.global-info {
+  background-color: #FFF;
+  color:#808080;
+  padding:5px 10px 5px 10px;
+  width:690px;
 }
 
 .freelancer-info {
-  position:absolute;
-  left:80px;
-  top: 10px;
-  font-size:110%;
-  color:#848485;
+  position: relative;
+  padding:10px 10px 5px 10px;
+  width:690px;
+}
+
+.relation-info {
+  position: absolute;
+  left: 80px;
+  top:15px;
 }
 
 .freelancer-avatar {
-  width:50px;
-  height:50px;
+  width:60px;
+  height:60px;
 }
 
 .freelancer-name {
@@ -35,7 +48,8 @@
   bottom:5px;
 }
 
-.remove-button img {
+.remove-button img,
+.stars img {
   vertical-align: middle;
 }
 

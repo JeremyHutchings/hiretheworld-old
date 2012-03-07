@@ -1175,13 +1175,15 @@ class HTW_User extends BaseModel
    * @access public
    * @return double
    */
-  public function totalEarned()
+  public function totalEarned($employer = null)
   {
     $index = '_total_earned_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       // Query the invoices that are pays to us
       $this->load->model_only('ledger');
+      if(isset($employer))
+        $this->db->where(array('user_id'=>$employer));
       $result = $this->db->where(array('secondary_user_id'=> $this->id, 'status'=>Ledger::$_STATUS['completed']))
                ->select('SUM(amt_freelancer) as earned')
                ->get('invoices');
@@ -3388,12 +3390,13 @@ class HTW_User extends BaseModel
   * myFreelancers
   * Returns a list of users for the myFreelancers tab, filtered by the specified filter
   */
-  public function myFreelancers($filter='all')
+  public function myFreelancers($filter='all', $limit = null, $offset = 0)
   {
     if($filter=='all')
     {
       return $this->db->select('freelancer_id')
       ->where(array('employer_id' => $this->auth_user->id))
+      ->limit( $limit, $offset )
       ->get('users_my_freelancers')->result();
     }
     elseif($filter=='active')
@@ -3404,12 +3407,14 @@ class HTW_User extends BaseModel
       ->where('fr_jobs.owner_id = users_my_freelancers.employer_id')
       ->where(array('users_my_freelancers.employer_id' => $this->auth_user->id, 'fr_candidates.status' => 9))
       ->group_by('users_my_freelancers.freelancer_id')
+      ->limit( $limit, $offset )
       ->get('users_my_freelancers')->result();
     }
     elseif($filter=='favorite')
     {
       return $this->db->select('freelancer_id')
       ->where(array('employer_id' => $this->auth_user->id, 'favorite' => 1))
+      ->limit( $limit, $offset )
       ->get('users_my_freelancers')->result();
     }
   }

@@ -1,6 +1,6 @@
 $(function()
 {
-  $('.freelancer-panel').live({
+  $('.freelancer-info').live({
         mouseenter:
            function()
            {
@@ -13,4 +13,11 @@ $(function()
            }
        }
     );
+    $('.stars').each(function(){
+      $(this).qtip({
+        content: {
+          text: $(this).siblings('.feedback-summary')
+        }
+      });
+    });
 });

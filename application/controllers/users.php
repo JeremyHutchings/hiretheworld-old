@@ -2226,17 +2226,28 @@ class Users extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  public function myFreelancers($tab = 'all')
+  public function myFreelancers($tab = 'all', $page = 1)
   {
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('fr_user', 'fr_user', true);
       $this->history->push('freelance/jobs/');
 
-      $data['users'] = $this->fr_user->myFreelancers($tab);
+      $freelancersPerPage = 10;
+
+      $data['users'] = $this->fr_user->myFreelancers($tab, $freelancersPerPage, ($page-1)*$freelancersPerPage);
+      echo $this->db->last_query();
       $data['activeCount'] = $this->fr_user->countMyFreelancers('active');
       $data['allCount'] = $this->fr_user->countMyFreelancers('all');
-      $data['favCount'] = $this->fr_user->countMyFreelancers('favorite');
+      $data['favoriteCount'] = $this->fr_user->countMyFreelancers('favorite');
+
+      $this->load->library('pagination');
+      $config['per_page'] = 1;
+      $config['uri_segment'] = 4;
+      $config['total_rows'] = ceil($data[$tab.'Count']/$freelancersPerPage);
+      $config['base_url'] = site_url('users/myFreelancers/'.$tab);
+      $this->pagination->initialize($config);
+
       $data['view'] = 'users/my-freelancers';
       $data['filter_tab'] = $tab;
       $data['userObject'] = $this->fr_user;

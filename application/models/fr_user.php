@@ -516,8 +516,25 @@ class FR_User extends HTW_User
     return $valid;
   }
 
-  public function countHiredJobs()
+  public function countHiredJobs($completed = null, $employer = null)
   {
-    return $this->db->query('SELECT COUNT(*) AS cnt FROM fr_candidates WHERE provider_id = '.$this->id.' AND fr_candidates.status >= 9')->row()->cnt;
+    if(isset($employer))
+      $this->db->join("fr_jobs", 'fr_candidates.job_id = fr_jobs.id')->where(array('fr_jobs.owner_id' => $employer));
+
+    return $this->db->select('COUNT(*) AS cnt')
+            ->where(array('provider_id' => $this->id, 'fr_candidates.status'.($completed ? ' >' : '') => 9))
+            ->get('fr_candidates')
+            ->row()->cnt;
+  }
+
+  public function lastWorked($employer = null)
+  {
+    if(isset($employer))
+      $this->db->join("fr_jobs", 'fr_candidates.job_id = fr_jobs.id')->where(array('fr_jobs.owner_id' => $employer));
+
+    return $this->db->select('MAX(fr_candidates.activity_date) AS last_worked')
+            ->where(array('provider_id' => $this->id, 'fr_candidates.status >' => 9))
+            ->get('fr_candidates')
+            ->row()->last_worked;
   }
 }

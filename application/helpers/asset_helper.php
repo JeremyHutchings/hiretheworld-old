@@ -681,7 +681,7 @@ function get_assets($path)
       $assets['category'] = 'mine';
       break;
     case 'users/myFreelancers':
-      $assets['style_sheets'] = array_merge($listCSS, array('freelance/list.css', 'users/my-freelancers.css','HTW/portal.css', 'HTW/icons.css', 'HTW/frames.css'));
+      $assets['style_sheets'] = array_merge($listCSS, array('HTW/pagination.css', 'freelance/list.css', 'users/my-freelancers.css','HTW/portal.css', 'HTW/icons.css', 'HTW/frames.css'));
       $assets['scripts'] = array('users/my-freelancers.js');
       break;
     case 'users/profile':
