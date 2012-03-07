@@ -2681,17 +2681,20 @@ class Project extends BaseProject
   {
     $this->status = $status;
     $this->save();
+    $ci = &get_instance();
     if($status == project::$_STATUS['Open'])
     {
-      $this->load->model('Subscription');
-      $this->Subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id, 1, true);
-      $this->Subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id, 1, true);
+      $ci->load->model_only('systemlog');
+      $subscription = $ci->load->model_temp('Subscription');
+      $subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id, 1, true);
+      $subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id, 1, true);
     }
     else if($status == project::$_STATUS['Wrap Up'])
     {
-      $this->load->model('Subscription');
-      $this->Subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id);
-      $this->Subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id);
+      $ci->load->model_only('systemlog');
+      $subscription = $ci->load->model_temp('Subscription');
+      $subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id);
+      $subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id);
     }
   }
 

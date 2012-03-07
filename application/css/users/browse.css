@@ -77,8 +77,13 @@
 
 #content .provider-result-box-top-content
 {
-  padding: 1.5em;
+  padding: 1em;
   width: 100%;
+}
+
+#content .provider-result-box-top-content .header-lg a {
+  font-size: 24px;
+  text-decoration: none;
 }
 
 /* adding margin-top to invite button (i.e. not using align-right in custom.css)
@@ -153,3 +158,24 @@
   left: 65px;
   top: -25px;
 }
+
+#content .provider-result-box-top-content .facts span {
+  line-height: 15px;
+  color: #666;
+  display: block;
+  float: left;
+  margin-top: -1px;
+  margin-right: 10px;
+  border-right: 1px #666 solid;
+}
+
+#content .provider-result-box-top-content .facts span.star-rating {
+  width: 100px;
+  margin-top: 0;
+  border: none;
+}
+
+#content .provider-result-box-top-content .facts span.feedback-score {
+  width: 35px;
+}
+

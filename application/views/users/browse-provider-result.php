@@ -1,5 +1,5 @@
 <? if( isset( $error ) ): ?>
-<div class="span-17 last"><div class="error text-center"><?= $error ?></div></div>
+<div class="span-18 last"><div class="error text-center"><?= $error ?></div></div>
 <? endif ?>
 <? foreach($contractors as $contractor): $contractor = $contractorObject->load($contractor) ?>
 
@@ -17,36 +17,42 @@
         <? endif ?>
       </div>
     </div>
-    <div class="span-14 last container">
-      <div class="span-14 last">
+    <div class="span-15 last container">
+      <div class="span-15 last">
         <div class="span-11 header-lg">
-          <a rel="author" href="<?= site_url('profile/'.$contractor->_uri->user_name) ?>" title="view complete profile"><b><?= $contractor->_html->displayName(false) ?></b></a>,
-          <b class="header-sm"><?= $contractor->_html->title ?></b>
+          <a rel="author" href="<?= site_url('profile/'.$contractor->_uri->user_name) ?>" title="view complete profile"><?= $contractor->_html->displayName(false) ?></a>
         </div>
-        <div class="span-3 last align-right">
-          <a href="#" class="help"><?= starRating(round($contractor->feedbackScore('provider'),0)) ?></a>
+        <div class="span-4 last">
+          <a class="action span-2 right" href="#">Hire</a>
+          <!-- <a href="#" class="help"><?= starRating(round($contractor->feedbackScore('provider'),0)) ?></a>
           <div class="tooltip">
             Contractor has scored <?= format_number($contractor->feedbackScore('provider'),2) ?> / 5 over <br/><?= $contractor->numberOfAssignments('completed') ?> assignments
             and <?= $contractor->numberOfTourneysWon(); ?> contests
-          </div>
+          </div> -->
         </div>
       </div>
-      <div class="span-13 append-bottom">
-        <div class="span-3 last medium">$<?= format_number($contractor->hourly_rate,2) ?>/hour</div>
+      <div class="span-13 append-bottom facts">
+        <span class="star-rating">
+          <?= starRating(round($contractor->feedbackScore('provider'),0)) ?>
+        </span>
+        <span class="feedback-score">(<?= format_number($contractor->feedbackScore('provider'),1) ?>)</span>
+        <span class="last-active">Last Active: <?= dateShort($contractor->last_active) ?></span>
+        <span class="money-earned"><?= money( $contractor->totalEarned(), true ) ?> Earned</span>
+        <!--<div class="span-3 last medium">$<?= format_number($contractor->hourly_rate,2) ?>/hour</div>
         <div class="span-3 last medium">Availability:<br/><?= format_number($contractor->availability,0) ?> hours/week</div>
         <div class="span-3 last medium">Last Worked:<br/><?= dateShort($contractor->last_active) ?></div>
-        <div class="span-4 last medium right">Location:<br/><?= $contractor->address()->country()->_html->name ?></div>
+        <div class="span-4 last medium right">Location:<br/><?= $contractor->address()->country()->_html->name ?></div>-->
       </div>
       <div class="span-1 last">
         <img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->_uri->flag()) ?>"  title="<?= $contractor->address()->country()->_html->name ?>" />
       </div>
-      <div class="span-14">
+      <div class="span-15">
         <strong>Primary Role:&nbsp;</strong><?= $contractor->role()->_html->name ?>
       </div>
-      <div class="span-14">
+      <div class="span-15">
         <strong>Skills:&nbsp;</strong><?= commaDelimit($contractor->skills(),'name') ?>
       </div>
-      <div class="span-14">
+      <div class="span-15">
         <strong>About:&nbsp;</strong><?= $contractor->_html->about ?>
       </div>
     </div>

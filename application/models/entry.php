@@ -307,10 +307,10 @@ class Entry extends BaseModel
     $CI->category->readByName('Design');
 
     if( $this->file()->is('confirmed') )
-      $image = $this->s3->getObject($this->file()->hashed_name, $this->file()->type()->bucket); 
+      $image = $this->s3->getObject($this->file()->hashed_name, $this->file()->type()->bucket);
       // Grabbing the image object from the s3 server
     else
-      $image = file_get_contents($this->file()->temp_path); 
+      $image = file_get_contents($this->file()->temp_path);
 
     file_put_contents('./application/tmp/WinningDesign_'.$this->name(), $image); // Temporarily saves $image to './application/tmp/WinningDesign'.$this->name()
 

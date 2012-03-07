@@ -634,6 +634,7 @@ class Projects extends CI_Controller {
 
   function view($id, $filter='all', $page_number=1, $rating=false)
   {
+    $this->load->model_only('entry');
     $this->project->read( $id );
 
     $this->checkDeleted();
@@ -678,7 +679,7 @@ class Projects extends CI_Controller {
         }
         else
         {
-          $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 40);
+          $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / entry::$_PER_PAGE);
         }
         $config['base_url'] = HTW.'designtourney/project/'.url_title($this->project->name).'/'.$this->project->id.'/'.$filter;
         $this->pagination->initialize($config);
