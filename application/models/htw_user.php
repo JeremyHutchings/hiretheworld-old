@@ -3384,6 +3384,93 @@ class HTW_User extends BaseModel
     return $this->_custom_vars[$index];
   }
 
+  /*
+  * myFreelancers
+  * Returns a list of users for the myFreelancers tab, filtered by the specified filter
+  */
+  public function myFreelancers($filter='all')
+  {
+    if($filter=='all')
+    {
+      return $this->db->select('freelancer_id')
+      ->where(array('employer_id' => $this->auth_user->id))
+      ->get('users_my_freelancers')->result();
+    }
+    elseif($filter=='active')
+    {
+      return $this->db->select('users_my_freelancers.freelancer_id')
+      ->join('fr_candidates', 'fr_candidates.provider_id = users_my_freelancers.freelancer_id')
+      ->join('fr_jobs', 'fr_candidates.job_id = fr_jobs.id')
+      ->where('fr_jobs.owner_id = users_my_freelancers.employer_id')
+      ->where(array('users_my_freelancers.employer_id' => $this->auth_user->id, 'fr_candidates.status' => 9))
+      ->group_by('users_my_freelancers.freelancer_id')
+      ->get('users_my_freelancers')->result();
+    }
+    elseif($filter=='favorite')
+    {
+      return $this->db->select('freelancer_id')
+      ->where(array('employer_id' => $this->auth_user->id, 'favorite' => 1))
+      ->get('users_my_freelancers')->result();
+    }
+  }
+
+  /*
+  * countMyFreelancers
+  * Returns the number of users for the myFreelancers tab, filtered by the specified filter
+  */
+  public function countMyFreelancers($filter='all')
+  {
+    if($filter=='all')
+    {
+      return $this->db->select('count(*) as cnt')
+      ->where(array('employer_id' => $this->auth_user->id))
+      ->get('users_my_freelancers')->row()->cnt;
+    }
+    elseif($filter=='active')
+    {
+      return $this->db->select('users_my_freelancers.freelancer_id')
+      ->join('fr_candidates', 'fr_candidates.provider_id = users_my_freelancers.freelancer_id')
+      ->join('fr_jobs', 'fr_candidates.job_id = fr_jobs.id')
+      ->where('fr_jobs.owner_id = users_my_freelancers.employer_id')
+      ->where(array('users_my_freelancers.employer_id' => $this->auth_user->id, 'fr_candidates.status' => 9))
+      ->group_by('users_my_freelancers.freelancer_id')
+      ->get('users_my_freelancers')->num_rows();
+    }
+    elseif($filter=='favorite')
+    {
+      return $this->db->select('count(*) as cnt')
+      ->where(array('employer_id' => $this->auth_user->id, 'favorite' => 1))
+      ->get('users_my_freelancers')->row()->cnt;
+    }
+  }
+
+  /*
+  * addMyfreelancer
+  * Adds a freelancer to users my freelancer list
+  */
+  public function addMyFreelancer($id=null)
+  {
+    if(isset($id))
+    {
+      if(!$this->db->select('count(*) as cnt')->where(array('employer_id' => $this->id, 'freelancer_id' => $id))->get('users_my_freelancers')->row()->cnt)
+      {
+        $this->db->insert('users_my_freelancers', array('employer_id' => $this->id, 'freelancer_id' => $id));
+      }
+    }
+  }
+
+  /*
+  * removeMyfreelancer
+  * remove a freelancer to users my freelancer list
+  */
+  public function removeMyFreelancer($id=null)
+  {
+    if(isset($id))
+    {
+      $this->db->delete('users_my_freelancers', array('employer_id' => $this->id, 'freelancer_id' => $id));
+    }
+  }
+
   /********************************************************************
    * ACTIVITY LOGGING, BROWSE UPDATE COUNTER, BLOG & FORUM INTEGRATION
    ********************************************************************/
@@ -3409,14 +3496,14 @@ class HTW_User extends BaseModel
 
   /**
    * Records user's last activity date
-   * 
-   * Counts new blog posts and projects modifications since the last time 
+   *
+   * Counts new blog posts and projects modifications since the last time
    * this user checked browse page/blog and saves result in the database.
-   * 
+   *
    * We set these counters to zero only when the user goes to specific pages,
    * so we cannot count this data on the fly
    */
-  public function recordActivity() 
+  public function recordActivity()
   {
     if( !$this->exists() ) return;
 
@@ -3425,8 +3512,8 @@ class HTW_User extends BaseModel
       $lastBlogPosts = $this->db
         ->select('count(*) cnt')
         ->where(array(
-          'post_date >' => $this->last_active, 
-          'post_type' => 'post', 
+          'post_date >' => $this->last_active,
+          'post_type' => 'post',
           'post_status' => 'publish'))
         ->get('wp_posts')->row()->cnt;
       $this->unread_blog_posts += $lastBlogPosts;

@@ -749,6 +749,8 @@ class Applications extends CI_Controller
         if( $hire_ok )
         {
           $this->application->acceptJobOffer();
+          //add to job owners my freelancers page
+          $this->job->owner()->addMyFreelancer($this->application->provider_id);
 
           $this->load->model('notification', 'notification', true);
           $this->notification->assignmentStarted($this->application->assignment());

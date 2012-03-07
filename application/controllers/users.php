@@ -2222,32 +2222,53 @@ class Users extends CI_Controller {
     $data['page_title'] = 'My Contests';
     $data['page_description'] = '';
     $data['sidebar'] = '';
-    $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-    $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-    $data['new_project'] = $this->auth_user->new_projects;
     $data['assets'] = get_assets('users/mine');
     $this->load->view('includes/main', $data);
   }
 
-  public function myFreelancers($tab = 'active')
+  public function myFreelancers($tab = 'all')
   {
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('fr_user', 'fr_user', true);
       $this->history->push('freelance/jobs/');
 
-      $data['users'] = $this->db->query('SELECT freelancer_id FROM users_my_freelancers WHERE employer_id = '.$this->auth_user->id)->result();
+      $data['users'] = $this->fr_user->myFreelancers($tab);
+      $data['activeCount'] = $this->fr_user->countMyFreelancers('active');
+      $data['allCount'] = $this->fr_user->countMyFreelancers('all');
+      $data['favCount'] = $this->fr_user->countMyFreelancers('favorite');
       $data['view'] = 'users/my-freelancers';
       $data['filter_tab'] = $tab;
       $data['userObject'] = $this->fr_user;
       $data['page_title'] = 'My Freelancers';
       $data['page_description'] = '';
       $data['sidebar'] = '';
-      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-      $data['new_project'] = $this->auth_user->new_projects;
       $data['assets'] = get_assets('users/myFreelancers');
       $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in to continue.');
+      redirect('users/login');
+    }
+  }
+
+  public function updateMyFreelancers($action = '', $id = null)
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      if(isset($id))
+      {
+        if( $action=='add' )
+        {
+          $this->auth_user->addMyFreelancer($id);
+        }
+        elseif( $action == 'remove' )
+        {
+          $this->auth_user->removeMyFreelancer($id);
+        }
+        redirect('users/myFreelancers');
+      }
     }
     else
     {

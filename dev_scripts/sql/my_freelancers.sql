@@ -3,6 +3,7 @@ CREATE TABLE `users_my_freelancers` (
   `id` INT(11) NOT NULL AUTO_INCREMENT,
   `employer_id` INT(11) DEFAULT NULL,
   `freelancer_id` INT(11) DEFAULT NULL,
+  `favorite` TINYINT(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`));
   
 INSERT INTO users_my_freelancers (employer_id,freelancer_id)
