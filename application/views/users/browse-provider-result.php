@@ -3,7 +3,7 @@
 <? endif ?>
 <? foreach($contractors as $contractor): $contractor = $contractorObject->load($contractor) ?>
 
-<div class="provider-result-box span-18">
+<div class="provider-result-box span-18 <?= $contractor->hasRelationship()? 'related' : '' ?>">
   <div class="provider-result-box-top-content container">
     <div class="span-3 last container">
       <div class="span-3 last">
@@ -22,107 +22,107 @@
         <div class="span-11 header-lg">
           <a rel="author" href="<?= site_url('profile/'.$contractor->_uri->user_name) ?>" title="view complete profile"><?= $contractor->_html->displayName(false) ?></a>
         </div>
-        <div class="span-4 last">
-          <a class="action span-2 right" href="#">Hire</a>
-          <!-- <a href="#" class="help"><?= starRating(round($contractor->feedbackScore('provider'),0)) ?></a>
-          <div class="tooltip">
-            Contractor has scored <?= format_number($contractor->feedbackScore('provider'),2) ?> / 5 over <br/><?= $contractor->numberOfAssignments('completed') ?> assignments
-            and <?= $contractor->numberOfTourneysWon(); ?> contests
-          </div> -->
-        </div>
+        <? if ($this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0): ?>
+          <?
+            // manually create the dropdown list here because we want to exclude users who have withdrawn
+            $filteredJobs = array();
+            foreach ($openJobs as $k => $v)
+              if ( !isset($openRestrictedJobs[$k]) )
+              {
+                $filteredJobs[$k] = $v;
+              }
+              elseif ( !in_array($contractor->id, $openRestrictedJobs[$k]) )
+              {
+                if ( !isset($openRestrictedJobs[$k]) )
+                {
+                  $filteredJobs[$k] = $v;
+                }
+                elseif ( !in_array($contractor->id, $openRestrictedJobs[$k]) )
+                {
+                  $filteredJobs[$k] = $v;
+                }
+              }
+          ?>
+          <? if(  (count($filteredJobs) > 1) and ($this->auth_user->id != $contractor->id) ): ?>
+            <div class="span-4 last">
+              <a class="invitation action span-2 right" href="#">Invite</a>
+            </div>
+          <? else: ?>
+            <div class="span-4 last">
+              <span class="already-invited">Invited to your projects</span>
+            </div>
+          <? endif ?>
+        <? endif ?>
       </div>
       <div class="span-13 append-bottom facts">
         <span class="star-rating">
           <?= starRating(round($contractor->feedbackScore('provider'),0)) ?>
         </span>
         <span class="feedback-score">(<?= format_number($contractor->feedbackScore('provider'),1) ?>)</span>
-        <span class="last-active">Last Active: <?= dateShort($contractor->last_active) ?></span>
         <span class="money-earned"><?= money( $contractor->totalEarned(), true ) ?> Earned</span>
-        <!--<div class="span-3 last medium">$<?= format_number($contractor->hourly_rate,2) ?>/hour</div>
-        <div class="span-3 last medium">Availability:<br/><?= format_number($contractor->availability,0) ?> hours/week</div>
-        <div class="span-3 last medium">Last Worked:<br/><?= dateShort($contractor->last_active) ?></div>
-        <div class="span-4 last medium right">Location:<br/><?= $contractor->address()->country()->_html->name ?></div>-->
+        <span class="num-of-projects"><?= $contractor->numberOfAssignments('completed') ?> Projects</span>
+        <span class="num-of-projects"><?= $contractor->numberOfTourneysWon() ?> Contests</span>
+        <span class="flag"><img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->_uri->flag()) ?>"  title="<?= $contractor->address()->country()->_html->name ?>" /></span>
+        <span class="portfolio-link"><a href="<?= site_url('profile/'.$contractor->user_name.'/?portfolio', true) ?>">View Portfolio</a></span>
       </div>
-      <div class="span-1 last">
-        <img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->_uri->flag()) ?>"  title="<?= $contractor->address()->country()->_html->name ?>" />
-      </div>
-      <div class="span-15">
-        <strong>Primary Role:&nbsp;</strong><?= $contractor->role()->_html->name ?>
-      </div>
-      <div class="span-15">
-        <strong>Skills:&nbsp;</strong><?= commaDelimit($contractor->skills(),'name') ?>
-      </div>
-      <div class="span-15">
-        <strong>About:&nbsp;</strong><?= $contractor->_html->about ?>
+      <div class="span-14">
+       <?= nl2br( $contractor->_html->about ) ?>
       </div>
     </div>
-  <? if ($this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0): ?>
+    <? if( count( $contractor->getFeaturedSkills() ) ): ?>
+      <div class="span-18" id="featured-skills-container">
+        <strong class="left">Skills : </strong>
+        <? foreach($contractor->getFeaturedSkills() as $skill): ?>
+          <div class="featured-skill left">
+            <span class = "action yellow narrow small append-bottom1"><?= htmlentities($skill->name) ?></span>
+          </div>
+        <? endforeach ?>
+      </div>
+    <? endif ?>
     <?
-      // manually create the dropdown list here because we want to exclude users who have withdrawn
-      $filteredJobs = array();
-      foreach ($openJobs as $k => $v)
-        if ( !isset($openRestrictedJobs[$k]) )
-        {
-          $filteredJobs[$k] = $v;
-        }
-        elseif ( !in_array($contractor->id, $openRestrictedJobs[$k]) )
-        {
-          if ( !isset($openRestrictedJobs[$k]) )
-          {
-            $filteredJobs[$k] = $v;
-          }
-          elseif ( !in_array($contractor->id, $openRestrictedJobs[$k]) )
-          {
-            $filteredJobs[$k] = $v;
-          }
-        }
-      ?>
-      <? if ( (count($filteredJobs) > 1) and ($this->auth_user->id != $contractor->id) ): ?>
-        <div class="invited-message-box span-16 hide">
-          <a id="invited-x-text" class="invited-x" href="#">X</a>
-        </div>
-        <div class="invite-button span-17 last">
-          <a href="#" class="invitation action right">Invite</a>
-        </div>
-        <div class="span-17 last invitation-details hide prepend-top">
-          <div class="span-17 last invite-header">
-            <div class="span-8 prepend-3 last">
-              Invite contractor to work
-            </div>
-          </div>
-          <div class="span-17 last invite-box">
-            <div class="span-17 last prepend-top">
-              <div class="prepend-3 span-4 prepend-top header-sm">
-                <?= form_label('Job Opening') ?>
-              </div>
-              <div class="span-10 prepend-top last">
-                <form>
-                  <?= form_dropdown('job_id', $filteredJobs, '', 'class="required job_id"') ?>
-                  <?= form_hidden('candidate_id', $contractor->id) ?>
-                </form>
-              </div>
-              <div class="prepend-3 span-4 prepend-top">
-                <div class="header-sm">
-                  <?= form_label('Message (Optional)','invite_msg') ?>
-                </div>
-                <div class="charRemaining">
-                  (<span class="count">500</span> characters remaining)
-                </div>
-              </div>
-              <div class="span-7 prepend-top last">
-                <form class="invMsgForm">
-                  <?= form_textarea( 'invite_msg', '', 'class="invTxt" maxlength="500" style="resize: none"' ) ?>
-                </form>
-              </div>
-            </div>
-            <div class="prepend-3 span-10 prepend-top append-bottom">
-              <a href="#" class="action send-invitation">Invite Contractor</a>
-              <a href="#" class="action cancel-invitation">Cancel Invitation</a>
-            </div>
-            <div class = "prepend-3 span-10 hidden red" id = "disabled-tooltip">You can only invite contractors once the job is approved.</div>
+      $data['assets']['share_link'] = site_url('profile/'.$contractor->user_name);
+      $data['assets']['share_ref'] = 'Browse-Page';
+    ?>
+
+  <? if ($this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0 &&  (count($filteredJobs) > 1) && ($this->auth_user->id != $contractor->id)): ?>
+      <div class="span-17 last invitation-details hide prepend-top">
+        <div class="span-17 last invite-header">
+          <div class="span-8 prepend-3 last">
+            Invite contractor to work
           </div>
         </div>
-      <? endif ?>
+        <div class="span-17 last invite-box">
+          <div class="span-17 last prepend-top">
+            <div class="prepend-3 span-4 prepend-top header-sm">
+              <?= form_label('Job Opening') ?>
+            </div>
+            <div class="span-10 prepend-top last">
+              <form>
+                <?= form_dropdown('job_id', $filteredJobs, '', 'class="required job_id"') ?>
+                <?= form_hidden('candidate_id', $contractor->id) ?>
+              </form>
+            </div>
+            <div class="prepend-3 span-4 prepend-top">
+              <div class="header-sm">
+                <?= form_label('Message (Optional)','invite_msg') ?>
+              </div>
+              <div class="charRemaining">
+                (<span class="count">500</span> characters remaining)
+              </div>
+            </div>
+            <div class="span-7 prepend-top last">
+              <form class="invMsgForm">
+                <?= form_textarea( 'invite_msg', '', 'class="invTxt" maxlength="500" style="resize: none"' ) ?>
+              </form>
+            </div>
+          </div>
+          <div class="prepend-7 span-10 prepend-top append-bottom">
+            <a href="#" class="action silver cancel-invitation">Cancel Invitation</a>
+            <a href="#" class="action send-invitation">Invite Contractor</a>
+          </div>
+          <div class = "prepend-3 span-10 hidden red" id = "disabled-tooltip">You can only invite contractors once the job is approved.</div>
+        </div>
+      </div>
     <? endif ?>
   </div>
 

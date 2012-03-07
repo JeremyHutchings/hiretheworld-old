@@ -45,15 +45,15 @@ $(function(){
   $("a.invitation").live('click',function(ev)
   {
     ev.preventDefault();
-    var parent = $(this).parent().hide();
-    parent.siblings('.invitation-details').show();
+    $(this).addClass('disabled');
+    $('.invitation-details', $(this).closest('.provider-result-box')).show();
   });
 
   $('a.cancel-invitation').live('click',function(ev)
   {
     ev.preventDefault();
     $(".qtip").hide();
-    $(this).parents('.invitation-details').hide().siblings('.invited-message-box').hide().siblings('.invite-button').show();
+    $(this).closest('.invitation-details').hide().closest('.provider-result-box').find('a.invitation').removeClass('disabled');
   });
 
   $('select[name="job_id"]').change(function(ev)
@@ -98,22 +98,10 @@ $(function(){
         function(data){
           if( data === true )
           {
-            invite_msg = 'Invited to \"<a href="'+$('#base_url').val()+'freelance/jobs/view/'+job_id+'/invited/#applicants">'+job_name+'</a>\"<br />';
-            invite_msg_div.append(invite_msg).show();
-            // remove option from dropdown menu to prevent employer from re-inviting freelancer without refreshing
-            data_div.find('select option:selected').remove();
-            // clear message text
-            $('textarea[name="invite_msg"]', box).val("");
-            // hides invite buttons (except for invited message) if no more jobs ("Select One ..." option always there)
-            if ( $('option',box).size() == 1 )
-            {
-              data_div.parents('.invitation-details').slideUp().siblings('.invite-button').slideUp();
-            }
+            $(':checkbox:checked:first').change();
           }
-          $.modal.close();
         }
       );
-      $(this).parents('.invitation-details').hide().siblings('.invited-message-box').hide().siblings('.invite-button').show();
     }
   });
 
