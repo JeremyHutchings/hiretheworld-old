@@ -183,7 +183,7 @@
     <div class="span-24 last">
       <div class="span-18 last right">
         Important: <span class="red" >Do not</span> post contact information in your cover letter.
-        <a href="#" class="zenhelp" title="To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target='_blank' href='https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct' rel='guidelines'>guidelines</a>."></a>
+        <?= zenhelp(false, 'To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">guidelines</a>.') ?>
       </div>
     </div>
 
