@@ -61,6 +61,10 @@
     case 'stage.hiretheworld.com':
       define('ENVIRONMENT', 'stage');
     break;
+    case 'test.localhost':
+    case 'www.test.localhost':
+      define(ENVIRONMENT, 'testing');
+    break;
     default:
       if ( preg_match('/^(.+?)\.dev\.hiretheworld\.com$/', $_SERVER['HTTP_HOST'], $matches) )
       {

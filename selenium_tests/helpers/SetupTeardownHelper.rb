@@ -2,18 +2,18 @@
 module SetupTeardownHelper
 
   def prime_database
-    `ruby #{File.dirname(__FILE__)}/DBCleanLocal.rb`
 
     db = YAML.load(ERB.new(File.read(File.dirname(__FILE__) + "/../config/database.yml")).result)
-    db_host     = db['local']['host']
-    db_username = db['local']['username']
-    db_password = db['local']['password']
-    db_database = db['local']['database']
-    $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database) if $dbh.nil?
+    db_host     = db['local_test']['host']
+    db_username = db['local_test']['username']
+    db_password = db['local_test']['password']
+    db_database = db['local_test']['database']
+    $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database)
+    directorylist = %x[echo "call selenium_truncate;" | mysql -uroot htw_test]
   end
 
   def make_browser
-    $site = 'http://localhost' if $site.nil?
+    $site = 'http://test.localhost' if $site.nil?
     $browser = :firefox if $browser.nil?
     $driver = Selenium::WebDriver.for $browser
     #$driver = Selenium::WebDriver.for :chrome

@@ -149,7 +149,8 @@ class Entries extends CI_Controller {
         $data['years'][$year] = date('Y') + $i;
       }
       $this->load->model('country', 'country', true);
-      $data['countries'] = $this->country->countryDropDownList();
+      // #3333 reverted
+      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['comments'] = $this->comment->designs( $this->entry->designer() );
       $data['author'] = $this->author;
       $data['designer'] = $this->entry->designer();

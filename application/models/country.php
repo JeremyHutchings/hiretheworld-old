@@ -104,7 +104,7 @@ class Country extends BaseModel
     $temp['0247'] = 'United Kingdom';
     $temp['-'] = '&mdash;';*/
     foreach($countries as $country)
-      $temp[$country->code] = $country->name;
+      $temp[$country->id] = $country->name;
 
     return $temp;
   }
