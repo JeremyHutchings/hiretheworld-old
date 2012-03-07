@@ -866,16 +866,16 @@ class Assignment extends BaseProject
     return $result;
   }
 
-  public function getClosestEvidence($date, $direction = 'back')
+  public function getClosestUpdate($date, $direction = 'back')
   {
     $this->load->model('workdiary');
     if($direction == 'forward')
     {
-      $new_date = $this->workdiary->findNextEvidence($this->id, $date, null);
+      $new_date = $this->workdiary->findNextUpdate($this->id, $date, null);
     }
     else
     {
-      $new_date = $this->workdiary->findNextEvidence($this->id, null, $date);
+      $new_date = $this->workdiary->findNextUpdate($this->id, null, $date);
     }
 
     // Nothing to show,

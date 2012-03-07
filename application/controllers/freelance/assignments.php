@@ -438,7 +438,7 @@ class Assignments extends CI_Controller
       $data['assignment'] = $this->assignment;
       $data['job'] = $application->job();
       $data['scale'] = $time_scale;
-      $data['evidenceObject'] = $this->workdiary;
+      $data['updateObject'] = $this->workdiary;
 
       $this->load->model_temp('systemlog');
 
@@ -450,12 +450,12 @@ class Assignments extends CI_Controller
       $forced = $this->input->get('forced');
       if( count($messages) <= 0 && !$forced )
       {
-        $evidences = $this->assignment->getClosestEvidence($today_start, $this->input->get('direction'));
+        $updates = $this->assignment->getClosestUpdate($today_start, $this->input->get('direction'));
         
-        if( count($evidences['result']) > 0 )
+        if( count($updates['result']) > 0 )
         {
-          $messages = $evidences['result'];
-          $output['new_date'] = date('F d,Y', strtotime($evidences['new_date']));
+          $messages = $updates['result'];
+          $output['new_date'] = date('F d,Y', strtotime($updates['new_date']));
 
           $today_start = date('Y-m-d 00:00:00', strtotime($output['new_date']));
           $today_end = date('Y-m-d 23:59:59', strtotime($output['new_date'])); 
@@ -467,7 +467,7 @@ class Assignments extends CI_Controller
           }
           else if( $time_scale == 'week' )
           {
-            $date = $this->getWeek($evidences['new_date']);
+            $date = $this->getWeek($updates['new_date']);
             $start_time = $date['start'];
             $end_time = $date['end'];
           }
@@ -480,7 +480,7 @@ class Assignments extends CI_Controller
       if( $file_uploads )
       {
         $messages = array_merge($messages, $file_uploads);
-        uasort($messages, array($this, 'sort_evidences'));
+        uasort($messages, array($this, 'sort_updates'));
       }
 
 
@@ -500,11 +500,11 @@ class Assignments extends CI_Controller
   }
 
   /**
-   * Sorts Evidences.
+   * Sorts Updates.
    * Looks at modified time for system logs
    * and timestamp for workdiary rows
    */
-  private function sort_evidences($a, $b)
+  private function sort_updates($a, $b)
   {
     $a_compare = ( isset($a->modified) ) ? strtotime($a->modified) : strtotime($a->timestamp);
     $b_compare = ( isset($b->modified) ) ? strtotime($b->modified) : strtotime($b->timestamp);
@@ -560,7 +560,7 @@ class Assignments extends CI_Controller
     }
   }
 
-  public function approveEvidence($id)
+  public function approveUpdate($id)
   {
     $this->assignment->read($id);
     if( ( $this->auth_user->owns($this->assignment->job()) && $this->auth_user->inContract($id) ) or $this->auth_user->isAdministrator() )
@@ -587,7 +587,7 @@ class Assignments extends CI_Controller
     }
   }
 
-  public function rejectEvidence($id)
+  public function rejectUpdate($id)
   {
     $this->assignment->read($id);
     if( ( $this->auth_user->owns($this->assignment->job()) && $this->auth_user->inContract($id) ) or $this->auth_user->isAdministrator() )
@@ -614,7 +614,7 @@ class Assignments extends CI_Controller
     }
   }
 
-  public function deleteEvidence($id)
+  public function deleteUpdate($id)
   {
     $this->assignment->read($id);
     if( ($this->assignment->provider_id == $this->auth_user->id && $this->auth_user->inContract($id)) or $this->auth_user->isAdministrator() )
@@ -641,7 +641,7 @@ class Assignments extends CI_Controller
     }
   }
 
-  public function sendEvidence($id)
+  public function sendUpdate($id)
   {
     $this->assignment->read($id);
     if( ($this->assignment->provider_id == $this->auth_user->id && $this->auth_user->inContract($id)) or $this->auth_user->isAdministrator() )

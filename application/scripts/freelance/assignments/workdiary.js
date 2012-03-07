@@ -16,19 +16,19 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options)
 	var url = base_url + 'freelance/assignments/workdiary_ajax';
 	loading = true;
 
-	$('#evidence-loading').show();
+	$('#update-loading').show();
 
 	$.get(url+'/' + id + '/' + start_date + '/' + time_scale + '/' + current_page, options, function(data)
 	{
 		//got a response.
 		loading = false;
-		$('#evidence-loading').hide();
+		$('#update-loading').hide();
 
 		if( data['workdiary'] )
 		{
 			if( clear )
 			{
-				$('#evidences').html(data['workdiary']);
+				$('#updates').html(data['workdiary']);
 
 				// If we are down the page, come to the top since the diary
 				// has been reset
@@ -39,14 +39,14 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options)
 			}
 			else
 			{
-				$('#evidences').append(data['workdiary']);
+				$('#updates').append(data['workdiary']);
 			}
 		}
 		else
 		{
 			if( clear )
 			{
-				$('#evidences').html('<p class="error">No records for this date.</p>');
+				$('#updates').html('<p class="error">No records for this date.</p>');
 			}
 		}
 
@@ -232,20 +232,20 @@ $(function()
 	{
 		ev.preventDefault();
 		var form = $(this).siblings('#action-form');
-		form.attr('action', base_url + 'freelance/assignments/deleteEvidence/' + assignment_id);
+		form.attr('action', base_url + 'freelance/assignments/deleteUpdate/' + assignment_id);
 		form.submit();
 	});
 
 	$('.edit-btn').live('click',function(ev)
 	{
 		ev.preventDefault();
-		var evidence = $(this).parent().parent();
+		var update = $(this).parent().parent();
 		var edit_form = $(this).parent().parent().find('#edit-form');
 		var comment_text = $(this).parent().parent().find('.comment-text');
 
 		$(this).children('img').attr('src', '/application/images/icon/profile-icons-blue-edit.png');
 
-		evidence.addClass('edit');
+		update.addClass('edit');
 		comment_text.hide();
 		edit_form.children('#edit-comment').show();
 		edit_form.children('.edit-submit').show();
@@ -255,7 +255,7 @@ $(function()
 	{
 		ev.preventDefault();
 		var form = $(this).siblings('#admin-form');
-		form.attr('action', base_url + 'freelance/assignments/rejectEvidence/' + assignment_id);
+		form.attr('action', base_url + 'freelance/assignments/rejectUpdate/' + assignment_id);
 		form.submit();
 	});
 
@@ -263,7 +263,7 @@ $(function()
 	{
 		ev.preventDefault();
 		var form = $(this).siblings('#admin-form');
-		form.attr('action', base_url + 'freelance/assignments/approveEvidence/' + assignment_id);
+		form.attr('action', base_url + 'freelance/assignments/approveUpdate/' + assignment_id);
 		form.submit();
 	});
 
@@ -271,11 +271,11 @@ $(function()
 	{
 		ev.preventDefault();
 		var form = $(this).siblings('#admin-form');
-		form.attr('action', base_url + 'freelance/assignments/sendEvidence/' + assignment_id);
+		form.attr('action', base_url + 'freelance/assignments/sendUpdate/' + assignment_id);
 		form.submit();
 	});
 
-	// Get current evidences
+	// Get current updates
 	fetchWorkdiary(assignment_id, current_date, current_scale, true);
 
 	var original_document_height = $(document).height();
@@ -298,9 +298,9 @@ $(function()
 	{
 		if($(this).val() == 'Manual')
 		{
-			$('.evidence').each(function()
+			$('.update').each(function()
 			{
-				if($(this).find('.evidence-type').html().trim() != 'Manual')
+				if($(this).find('.update-type').html().trim() != 'Manual')
 				{
 					$(this).hide();
 				}
@@ -312,9 +312,9 @@ $(function()
 		}
 		else if($(this).val() == 'Auto')
 		{
-			$('.evidence').each(function()
+			$('.update').each(function()
 			{
-				if($(this).find('.evidence-type').html().trim() != 'Auto')
+				if($(this).find('.update-type').html().trim() != 'Auto')
 				{
 					$(this).hide();
 				}
@@ -326,7 +326,7 @@ $(function()
 		}
 		else if($(this).val() == 'All')
 		{
-			$('.evidence').each(function()
+			$('.update').each(function()
 			{
 				$(this).show();
 			});

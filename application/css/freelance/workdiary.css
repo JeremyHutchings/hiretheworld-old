@@ -209,14 +209,14 @@
 #work-diary #graph .month-30-scale .time-stamp {margin-left: 11px;}
 #work-diary #graph .month-31-scale .time-stamp {margin-left: 10px;}
 
-#work-diary #evidences .error
+#work-diary #updates .error
 {
 	float: left;
 	clear: both;
 	margin: 20px 0 0 40px;
 	font-weight: bold;
 }
-#work-diary .evidence
+#work-diary .update
 {
 	float: left;
 	border-top: 1px solid #e5e6e6;
@@ -226,7 +226,7 @@
 	height: 90px;
 }
 
-#work-diary .evidence.system
+#work-diary .update.system
 {
 	float: left;
 	border-top: 1px solid #e5e6e6;
@@ -235,7 +235,7 @@
 	background: #dff3ff;
 	width: 100%;
 }
-#work-diary .evidence.delayed
+#work-diary .update.delayed
 {
 	float: left;
 	border-top: 1px solid #e5e6e6;
@@ -244,11 +244,11 @@
 	background: #ebebeb;
 	width: 100%;
 }
-#work-diary .evidence.back-grey { background: #ebebeb; }
-#work-diary .evidence.back-yellow { background: #fffbe5; }
-#work-diary .evidence.back-red { background: #fde8e9; }
+#work-diary .update.back-grey { background: #ebebeb; }
+#work-diary .update.back-yellow { background: #fffbe5; }
+#work-diary .update.back-red { background: #fde8e9; }
 
-#work-diary .evidence.edit
+#work-diary .update.edit
 {
 	float: left;
 	border: 2px solid #0978be;
@@ -258,18 +258,18 @@
 	width: 100%;
 	height: 90px;
 }
-#work-diary .evidence.edit textarea
+#work-diary .update.edit textarea
 {
 	height: 40px;
 }
-#work-diary .evidence .edit-submit
+#work-diary .update .edit-submit
 {
 	display: none;
 	margin: 7px 12px;
 	float: right;
 }
 
-#work-diary .system .evidence-message
+#work-diary .system .update-message
 {
 	float: left;
 	margin: 12px 0 0 75px;
@@ -280,38 +280,38 @@
 	color: #ff0000;
 	font-style: italic;
 }
-#work-diary .evidence-info
+#work-diary .update-info
 {
 	float: right;
 	margin: 0 15px 0 0;
 }
-#work-diary .evidence-date
+#work-diary .update-date
 {
 	font-size: 118%;
 	float: right;
 	font-style: normal;
 }
-#work-diary .evidence-date.auto,
-#work-diary .delayed .evidence-date
+#work-diary .update-date.auto,
+#work-diary .delayed .update-date
 {
 	font-weight: bold;
 }
-#work-diary .evidence .lock
+#work-diary .update .lock
 {
 	float: left;
 	width: 50px;
 	height: 100%;
 }
-#work-diary .evidence .lock img
+#work-diary .update .lock img
 {
 	margin: 10px 0 0 30px;
 }
-#work-diary .evidence-comment
+#work-diary .update-comment
 {
 	float: left;
 	margin: 0 0 0 20px;
 }
-#work-diary .evidence-screenshot 
+#work-diary .update-screenshot 
 {
 	float: left;
 	margin: 0 0 0 20px;
@@ -319,25 +319,25 @@
 	height: 75px;
 	background: #eee;
 }
-#work-diary .evidence-screenshot img
+#work-diary .update-screenshot img
 {
 	width: 120px;
 	height: 75px;
 }
-#work-diary .evidence-type
+#work-diary .update-type
 {
 	float: right;
 	clear: both;
 	display: block;
 }
-#work-diary .evidence-action
+#work-diary .update-action
 {
 	display: block;
 	float: right;
 	clear: both;
 }
-#work-diary .evidence-action .approved,
-#work-diary .evidence-action .rejected
+#work-diary .update-action .approved,
+#work-diary .update-action .rejected
 {
 	margin: 5px 0 0 0;
 }
@@ -407,7 +407,7 @@
 	background-image: -o-linear-gradient(top, #fb535b 0%,#eb031e 2%,#f93a43 100%); /* Opera 11.10+ */
 	background-image: -ms-linear-gradient(top, #fb535b 0%,#eb031e 2%,#f93a43 100%); /* IE10+ */
 }
-#work-diary #evidence-loading 
+#work-diary #update-loading 
 {
 	position: relative;
 	text-align: center;

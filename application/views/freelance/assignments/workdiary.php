@@ -63,10 +63,10 @@
       </div>
     </div>
   </div>
-  <div id="evidences">
+  <div id="updates">
     <!-- AJAX FROM WORKDIARY_AJAX.php -->
   </div>
-  <div id="evidence-loading">
+  <div id="update-loading">
     <img src="<?= site_url('application/images/ajax.gif') ?>" alt="loading..." />
   </div>
 </div>
