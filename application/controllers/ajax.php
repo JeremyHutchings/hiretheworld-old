@@ -293,5 +293,32 @@ Email='.$this->auth_user->email_address;
       $this->auth_user->saveHeardSource($heardID, $custom);
 
   }
+
+  // Returns a json object of current location
+  // based on the current iplocation of the suer
+  public function getLocationByIP()
+  {
+    $this->load->library('ip_validation');
+    if( ENVIRONMENT == 'production' )
+      $this->ip_validation->ip_geolocate( $this->session->userdata('ip_address') );
+    else
+      $this->ip_validation->ip_geolocate('24.84.201.210');
+    $ip_geo = $this->ip_validation->data_ipgeo();
+
+    $info = array('country_code'=>$ip_geo->country, 'province'=>$ip_geo->region, 'city'=>$ip_geo->city);
+
+    if( $this->input->get('use_id') )
+    {
+      $this->load->model('country');
+      $this->country->readByCode( $ip_geo->country );
+      if( $this->country->exists() )
+        $info['country_id'] = $this->country->id;
+      else
+        $info['country_id'] = '';
+    }
+    $data['data'] = json_encode( $info );
+    $this->load->view('ajax-response', $data );
+  }
+
 }
 ?>
