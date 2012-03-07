@@ -90,6 +90,7 @@ $(function()
         $('#province_input_div').append(label);
         $('#province_input_div').find('label').append('<span style="color: red;"> *</span>');
         $('#province_input_div', '#cc-section').append(select);
+
       }
       else
       {
@@ -115,6 +116,11 @@ $(function()
     ev.preventDefault();
     fillCountryCode($('#countryCode').val());
   });
+
+  if( $('select[name="countryCode"]').length ) {
+    $('#countryCode').autoFill( {callChange: true} );
+    $('#city').autoFill( {type : 'city'} );
+  }
 
   // Building the phone number from the
   // country code, area code and number

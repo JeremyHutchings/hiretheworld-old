@@ -16,6 +16,7 @@ function ordinal(n) {
   return str;
 }
 
+
 function registerUser( new_location ) {
   if( $.trim( $('input[name="email_address"]').val() ) != '' ) {
     var reg_url = $('#base_url').val()+'ajax/autoRegister/';
@@ -626,8 +627,8 @@ $(function()
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     saveBrief( "$.modal.close();" );
+    $('select[name="provinceCode"], select[name="paypal-province"]').val( $(this).val() );
   });
-
   $('#pay-with-paypal').live('click',function(ev)
   {
     $('#cc-section').hide().find('input, select').qtip('destroy');
@@ -697,6 +698,13 @@ $(function()
     saveBrief();
   });
 
+  // Building the phone number from the
+  // country code, area code and number
+  $('input[name="country_code"], input[name="area_code"], input[name="number"]').change(function(ev) {
+    var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
+    $('input[name="phone"]').val( number );
+  });
+
   setup();
   setRequired();
 
@@ -720,6 +728,12 @@ $(function()
     }
 
   }
+
+
+  $('#countryCode').change(function(ev) {
+    ev.preventDefault();
+    fillCountryCode($('#countryCode').val());
+  });
 
   $('.satisfaction-guarantee-ribbon').qtip({
     content: "If your contest does not receive at least 25 submissions, we will refund 100% of the prize amount to you. If your contest receives 25+ submissions but you are not satisfied with the results, we will refund 85% of the prize amount to you.",
