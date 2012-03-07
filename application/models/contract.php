@@ -84,11 +84,11 @@ class Contract extends BaseModel
     'draft'          => 1,  // A draft application visible only for the contractor
     'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
     'rejected'       => 4,  // Declined by the employer
-    'invited'        => 5,  // A contractor was invited by the job owner, but hasn't replied yet
+    'invited'        => 5,  // Contractor was invited by the job owner, but hasn't replied yet
     'applied'        => 6,  // An application was submitted or an invitation was accepted by the contractor
     'interviewing'   => 7,  // An interview process has started.
-    'pending'        => 8,  // A job offer was made by the employer (usually after a successful interview)
-    'hired'          => 9,  // A job offer was accepted, contract started
+    'pending'        => 8,  // Job offer was made by the employer (usually after a successful interview)
+    'hired'          => 9,  // Job offer was accepted, contract started
     'completed'      => 10, // The contract is completed. A contractor needs to provide feedback
     'finalized'      => 11  // Feedback is provided by both sides
   );

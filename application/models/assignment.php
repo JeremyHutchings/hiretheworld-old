@@ -204,11 +204,24 @@ class Assignment extends BaseProject
    */
   public function status()
   {
+    if( $this->isActive() )
+      return 'In Progress';
+    elseif( $this->isEnded() )
+      return 'Ended';
+  }
+
+  /**
+   * Returns the last activitiy of this assignment
+   *
+   * @return string
+   */
+  public function lastActivity()
+  {
     $now = date('Y-m-d H:i:s');
     if( $this->isActive() )
     {
       $started = diffToString(diff($now, $this->start_date));
-      return 'Started '.$started;
+      return 'Work started '.$started;
     }
     elseif( $this->isEnded() )
     {
