@@ -1,0 +1,1 @@
+update users set show_name = 0 where first_name is null and show_name = 1;
