@@ -1,53 +1,7 @@
 <? if( $owns and $edit ): ?>
   <a href="#" class="hidden action-tab span-7 append-bottom portfolio-upload last">Upload Items</a>
-<? elseif( $owns and !$edit): ?>
-  <a href="#" class="action-tab span-7 append-bottom last">Invite This Contractor</a>
 <? else: ?>
-  <?
-  // manually create the dropdown list here because we want to exclude users who have withdrawn
-  $filteredJobs = array();
-  foreach ($openJobs as $k => $v)
-    if ( !isset($openRestrictedJobs[$k]) )
-    {
-      $filteredJobs[$k] = $v;
-    }
-    elseif ( !in_array($user->id, $openRestrictedJobs[$k]) )
-    {
-      if ( !isset($openRestrictedJobs[$k]) )
-      {
-        $filteredJobs[$k] = $v;
-      }
-      elseif ( !in_array($user->id, $openRestrictedJobs[$k]) )
-      {
-        $filteredJobs[$k] = $v;
-      }
-    }
-  ?>
-  <? if(count($filteredJobs) > 1): ?>
-    <a href="#" class="action-tab span-7 append-bottom invite-button last">Invite This Contractor</a>
-    <div class="invited-message-box span-7 hidden">
-      <a id="invited-x-text" class="invited-x" href="#">X</a>
-    </div>
-    <div class = "span-6 hidden append-bottom" id = "invite-box">
-      <div class = "span-6 header-xlg ">Invite contractor to work</div>
-      <?= form_label('Job Opening', 'job_id', array('class'=>'span-6')) ?>
-      <?= form_dropdown('job_id', $filteredJobs, '', 'class="span-6 append-bottom required"') ?>
-      <?= form_hidden('candidate_id',$user->id) ?>
-      <?= form_label('Message (Optional)', 'invite_msg', array('class'=>'span-6')) ?>
-      <?= form_textarea('invite_msg','','class = "span-6 append" maxlength = "500"') ?>
-      <div class = "span-7 prepend-top align-center">
-        <div class = "span-3">
-          <a href = "#" class = "action cancel-invitation">Cancel</a>
-        </div>
-        <div class = "span-3">
-          <a href = "#" class = "action send-invitation">Invite</a>
-        </div>
-      </div>
-      <div class = "prepend-3 span-7 hidden red" id = "disabled-tooltip">You can only invite contractors once the job is approved.</div>
-    </div>
-  <? else: ?>
-  <a href="<?=site_url('freelance/jobs/create')?>" class="action-tab span-7 append-bottom">Post a Job and Invite</a>
-  <? endif ?>
+  <a href="#" id="hire-me" class="action-tab span-7 append-bottom last">Hire Me</a>
 <? endif ?>
 
 <div id="checklist">

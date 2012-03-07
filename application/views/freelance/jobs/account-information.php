@@ -13,91 +13,18 @@
         <? endif ?>
       </div>
 
-      <? if( empty($address->country_id)) : ?>
-        <? if( !$this->auth_user->loggedIn()) : ?>
-          <p class="prepend-top span-23">It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your project.</p>
-          <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>
-          <p>Check out our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.</p>
-        <? endif ?>
 
-        <? if( $total == 0 ): ?>
-          <div class="span-12 prepend-top append-bottom">
-            <?= form_label('First & Last Name', 'cardOwner') // TODO jquery to add asterisk if field is required ?>
-            <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required account-info nosave') ) ?>
-          </div>
-        <? endif ?>
-
-        <? if( !$this->auth_user->loggedIn()) : ?>
-          <div class="span-12 append-bottom">
-            <?= form_label('Email', 'email') ?>
-            <?= form_input( array('name'=>'email', 'class'=>'required account-info cc-info email nosave', 'id'=>'email') ) ?>
-          </div>
-
-          <div class="span-12 append-bottom">
-            <?= form_label('Username', 'user_name') ?>
-            <?= form_input('user_name', '', 'class="required account-info nosave" id="user_name" maxlength="20"') ?>
-          </div>
-
-          <div class="span-12 append-bottom">
-            <?= form_label('Password', 'password') ?>
-            <?= form_password('password', '', 'class="required account-info nosave" id="password"') ?>
-          </div>
-
-          <div class="span-12 append-bottom">
-            <?= form_label('Retype Password', 'confirm_password') ?>
-            <?= form_password('confirm_password', '', 'class="required nosave" id="confirm_password"') ?>
-          </div>
-        <? endif ?>
-
-        <? if( $total == 0 ): ?>
-          <div class="span-12 append-bottom">
-            <?= form_label('Country', 'countryCode') ?>
-            <?= form_dropdown_with_separator( 'countryCode', $countries, '', 'class="required nosave account-info cc-info" id="countryCode"') ?>
-          </div>
-          <div class="span-12 append-bottom hidden" id="province">
-            <?= form_label('State / Province', 'provinceCode') ?>
-            <select name="provinceCode" id="provinceCode" class="nosave account-info needed cc-info"></select>
-          </div>
-        <? endif ?>
-
-        <? if( $total == 0 ): ?>
-          <div class="span-15 append-bottom">
-            <?= form_label('Phone Number', 'country_code') ?></th>
-            <?= form_input('country_code', '', 'class="country-code digits nosave required" id="country_code"') ?>
-            <?= form_input('area_code', '', 'class="area-code digits nosave required" id="area_code"') ?>
-            <?= form_input('number', '', 'class="local-number digits nosave required" id="number"') ?>
-            <?= form_hidden('phone', '') ?>
-          <div class="span-15 append-bottom">
-            <div class="country-code hint">(Country Code)</div>
-            <div class="area-code hint">(Area Code)</div>
-            <div class="local-number hint">(Dialing Number)</div>
-            <p class="hint clear">We will only contact you when needed to make sure your project is successful.</p>
-          </div>
-          </div>
-        <? endif?>
+      <? if( !$this->auth_user->loggedIn()) : ?>
+        <p class="prepend-top span-23">It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your project.</p>
+        <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>
+        <p>Check out our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.</p>
       <? endif ?>
+
+      <?= $this->load->view('forms/registration') ?>
 
       <? if( $total > 0 ): ?>
         <hr />
-        <? if( $this->auth_user->loggedIn() and count( $this->auth_user->paymentMethods() ) > 0 ): ?>
-          <? $count = 1; $hidden = 'hidden'; ?>
-          <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObj->load( $paymentMethod ) ?>
-            <div class="span-15 append-bottom pmi">
-              <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is(paymentMethod::$_STATUSES['active']),'class'=>'required cc-info')) ?>
-              <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
-            </div>
-            <? $count++ ?>
-          <? endforeach ?>
-          <div class="span-15 append-bottom pmi">
-            <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id_new','value'=>'','checked'=>count( $this->auth_user->paymentMethods() ) == 0,'class'=>'required')) ?>
-            <?= form_label('Add a new Visa or Master Card', 'payment_method_id_new') ?>
-          </div>
-        <? else: $hidden = '' ?>
-        <? endif ?>
-        <div id="new-card" class="<?= $hidden ?>">
-          <?= $this->load->view('forms/new_credit_card') ?>
-        </div>
-        <div class="span-12 append-bottom">
+        <?= $this->load->view('forms/payment_methods') ?>
           <? if( $total  > 0 ): ?>
             <h2 class="span-5 last total">Total: <?= money( $total ) ?> <a href="#" id="price-help" class="zenhelp" title='
             <div>

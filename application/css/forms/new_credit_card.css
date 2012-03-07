@@ -58,3 +58,19 @@ div.add-credit-card-form select#expYear
   width: 122px;
   display: inline;
 }
+
+div.add-credit-card-form div.use_account_info label
+{
+  float:none;
+  padding:0;
+  margin:0;
+  width: 440px;
+}
+
+#profile div.add-credit-card-form div.use_account_info input[type=checkbox],
+div.add-credit-card-form div.use_account_info input[type=checkbox]
+{
+  width:auto;
+  padding:0;
+  margin:0;
+}

@@ -1,0 +1,23 @@
+$(function()
+{
+  $('div.login-form form').submit(function(ev) {
+    ev.preventDefault();
+
+    if($('div.login-form input[name=user_name]').val().length > 0 && $('div.login-form input[name=password]').val().length > 0 )
+    {
+      $('div.login-form div.login-error').slideUp(100);
+      $('div.login-form form').ajaxSubmit({
+        success: function(data)
+        {
+          $('div.login-form div.login-error').addClass('success').html("Logged In").slideDown(100);
+          $('div.login-form').trigger('login-success');
+        },
+        error: function(data)
+        {
+          $('div.login-form div.login-error').addClass('error').html("Invalid Username or Password").slideDown(100);
+        }
+      });
+    }
+
+  });
+});

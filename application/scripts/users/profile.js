@@ -1,5 +1,5 @@
 var hash;
-if(window.location.hash == '#overview' || window.location.hash == '#feedback' || window.location.hash == '#portfolio')
+if(window.location.hash == '#overview' || window.location.hash == '#feedback' || window.location.hash == '#portfolio' || window.location.hash == '#hire-me')
 {
   hash = window.location.hash;
   window.location.hash = '';
@@ -8,6 +8,13 @@ if(window.location.hash == '#overview' || window.location.hash == '#feedback' ||
 $(function(){
 
   $('ul#tabs li#overview').addClass('current');
+
+
+  $('#hire-me.action-tab').live('click', function(ev){
+    ev.preventDefault();
+    var name = $(this).attr('id');
+    window.History.pushState({state:name}, null, '?'+name);
+  });
 
   $('a.portfolio-detail').live('click', function(ev){
     ev.preventDefault();
@@ -121,6 +128,38 @@ $(function(){
     });
   });
 
+  $('div.login-form').bind('login-success', function() {
+    $('div.user-form').parent().delay(800).slideUp();
+  });
+
+  $('input[name=existing_user]').live('change', function() {
+    if($(this).val() == 'login')
+    {
+      $('div.login-form').parent().show();
+      $('div.registration-form').parent().hide();
+    }
+    else
+    {
+      $('div.login-form').parent().hide();
+      $('div.registration-form').parent().show();
+    }
+  })
+
+  $('input[name=price]').live('change', function() {
+    if($(this).val() == 'free')
+    {
+      $('div#payment-methods').hide();
+      $('div#total').hide();
+    }
+    else
+    {
+      $('div#payment-methods').show();
+      $('div#total').show();
+    }
+  })
+
+  setRequired();
+
   $(window).bind('statechange',
     function()
     {
@@ -128,13 +167,23 @@ $(function(){
       $('a.add-info:not(.hidden)').show();
       $('div#body:not(.hidden)').show();
       $('ul#tabs').find('li').removeClass('current');
-      $('ul#tabs').find('li#'+name).addClass('current');
+      $('#hire-me.action-tab').removeClass('current');
+      if(name == 'hire-me')
+      {
+        $('#hire-me.action-tab').addClass('current');
+        $('#portfolio-sidebar-container').hide();
+      }
+      else
+      {
+        $('ul#tabs').find('li#'+name).addClass('current');
+        $('#portfolio-sidebar-container').show();
+      }
       $('div.page-container').hide();
       $('div#tabs-container').nextAll('div.page-container#'+name).show();
     }
   );
 
-  var re = /\?portfolio|\?feedback/i;
+  var re = /\?portfolio|\?feedback|\?hire-me/i;
   if(re.test(window.location.search))
     window.History.Adapter.trigger(window, 'statechange');
   else if(hash)

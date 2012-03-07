@@ -19,6 +19,9 @@
             <? $this->load->view('profile/portfolio') ?>
           </div>
         <? endif ?>
+        <div class = "span-17 page-container <?= !$user->overviewEmpty() && $numberOfActivities != 0 && empty($portfolio) ? '' : 'hidden' ?>" id = "hire-me">
+          <? $this->load->view('profile/hire-me') ?>
+        </div>
       <? else: ?>
         <div class = "span-17 page-container" id = "overview">
           <? $this->load->view('profile/overview') ?>

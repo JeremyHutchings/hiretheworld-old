@@ -1343,6 +1343,8 @@ class Users extends CI_Controller {
     $data['skills'] = $this->skill->all();
     $data['entryObj'] = $this->entry;
 
+    $data = $this->hireMeData($data, $this->user);
+
     if(!$data['owns'])
     {
       $openJobs = $this->auth_user->childModel('fr_user')->jobs('open', true);
@@ -1370,6 +1372,60 @@ class Users extends CI_Controller {
     $data['update_view'] = 'profile/update';
     $data['filter_type'] = 'all';
     $this->load->view('includes/main', $data);
+  }
+
+  // Generate data to pass to the hire-me view
+  private function hireMeData($data, $user)
+  {
+    // Retrieve cookie information, if you can find it
+    $cookie = $this->input->cookie('htw_freelance_job_for_user_'.$user->user_name);
+    if(!$this->job->exists() and $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ))
+    {
+      $this->job->read( $cookie_job->id );
+
+      if( $this->job->deleted )
+        $this->job->clear();
+    }
+
+    $this->load->model_only('contract_terms');
+    $this->load->model('skill');
+    $this->load->model('country');
+    $this->load->model('province');
+    $this->load->model('paymentMethod');
+
+    $data['displayName'] = $user->displayName();
+    $data['job'] = $this->job;
+    $data['job_types'] = array(''=>'Select One') + job:: $_TYPES;;
+    $data['durations'] = array(''=>'Select One') + contract_terms::$_DELIVERY;;
+    $data['workloads'] = array(''=>'Select One') + job:: $_WORK_LOADS;
+    $data['skills'] = $this->skill->all();
+    $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+
+    $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
+    $data['years'] = array();
+    for( $i = 0; $i <= 10; $i++ )
+    {
+      $year = date('y') + $i;
+      $data['years'][$year] = date('Y') + $i;
+    }
+
+    switch($this->job->type)
+    {
+      case Job::$_FIXED_BUDGET_TYPE:
+        $data['pricing_text'] = 'total budget?';
+        break;
+      case Job::$_HOURLY_TYPE:
+        $data['pricing_text'] = 'rate per hour?';
+        break;
+      case Job::$_PER_UNIT_TYPE:
+        $data['pricing_text'] = 'per-unit price?';
+        break;
+      default:
+        $data['pricing_text'] = 'budget?';
+        break;
+    }
+
+    return $data;
   }
 
   public function updateFeedback($username,  $entry_filter = null, $order_by = null)

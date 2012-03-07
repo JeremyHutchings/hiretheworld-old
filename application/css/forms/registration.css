@@ -1,0 +1,60 @@
+div.registration-form p
+{
+  margin: 0.5em 0;
+}
+
+div.registration-form label
+{
+  float: left;
+  width: 150px;
+  text-align: right;
+  padding-right: 10px;
+  margin-top: 5px;
+}
+
+div.registration-form input
+{
+  width: 266px;
+}
+
+
+div.registration-form .country-code
+{
+  width: 43px;
+}
+
+div.registration-form .area-code
+{
+  width: 43px;
+}
+
+div.registration-form .local-number
+{
+  width: 118px;
+}
+
+div.registration-form div.country-code,
+div.registration-form div.area-code,
+div.registration-form div.local-number
+{
+  font-size: 9px;
+  margin: 1px 5px 1px 30px;
+  float: left;
+}
+
+div.registration-form div.country-code.hint
+{
+  margin-left: 0;
+}
+
+div.registration-form select
+{
+  width: 185px;
+}
+
+div.registration-form select#expMonth,
+div.registration-form select#expYear
+{
+  width: 122px;
+  display: inline;
+}
