@@ -230,7 +230,7 @@
             <? else: ?>
             <tr>
             <? endif ?>
-              <? $link = site_url('freelance/applicants/'.$job->id); ?>
+              <? $link = site_url('freelance/jobs/applicants/'.$job->id); ?>
               <td>
                 <? $short_name = $job->_html->title ?>
                   <? if (strlen($short_name) > 25): ?>
