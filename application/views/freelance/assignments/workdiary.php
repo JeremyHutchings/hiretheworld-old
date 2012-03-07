@@ -7,11 +7,11 @@
       <div class="header-xlg span-12">Project Status:</div>
       <div class="span-18">
         <div class="delivery-date span-9 last">
-          Estimated Delivery Date: <?= $assignment->application()->delivery() ?>
+          <strong>Estimated Delivery Date:</strong> <?= $assignment->application()->delivery() ?>
         </div>
         <div class="span-9">
           <span class="progress-title">
-            Percentage Complete: 25%
+            <strong>Percentage Complete:</strong> 25%
           </span>
           <div class="progress-bar span-4 last">
             <div class="progress" style="width: 25%"></div>

@@ -235,6 +235,37 @@
 	background: #dff3ff;
 	width: 100%;
 }
+#work-diary .update.start
+{
+	float: left;
+	border-top: 1px solid #0978BE;
+	margin: 0 0 20px 20px;
+	height: 20px;
+	padding-top: 3px;
+	color: #0978BE;
+	width: 95%;
+}
+#work-diary .update.stop
+{
+	float: left;
+	border-top: 1px solid #0978BE;
+	margin: 0 0 20px 20px;
+	height: 20px;
+	padding-top: 3px;
+	color: #0978BE;
+	width: 95%;
+}
+#work-diary .update.stop .timestamp
+{
+	float: left;
+}
+#work-diary .update.stop .total
+{
+	float: right;
+	font-size: 120%;
+	font-weight: bold;
+}
+
 #work-diary .update.delayed
 {
 	float: left;
@@ -247,6 +278,14 @@
 #work-diary .update.back-grey { background: #ebebeb; }
 #work-diary .update.back-yellow { background: #fffbe5; }
 #work-diary .update.back-red { background: #fde8e9; }
+
+#work-diary .day-indicator
+{
+	float: left;
+	font-weight: bold;
+	font-size: 150%;
+	margin: 0 0 10px 23px;
+}
 
 #work-diary .update.edit
 {
@@ -283,13 +322,24 @@
 #work-diary .update-info
 {
 	float: right;
-	margin: 0 15px 0 0;
 }
 #work-diary .update-date
 {
-	font-size: 118%;
 	float: right;
 	font-style: normal;
+	margin: 0 23px 0 0;
+	font-size: 90%;
+	clear: both;
+	text-align: right;
+}
+#work-diary .update-interval
+{
+	float: right;
+	color: #0978be;
+	font-weight: bold;
+	margin: 0 23px 0 0;
+	font-size: 110%;
+	clear: both;
 }
 #work-diary .update-date.auto,
 #work-diary .delayed .update-date
@@ -317,12 +367,19 @@
 	margin: 0 0 0 20px;
 	width: 120px;
 	height: 75px;
-	background: #eee;
+	background: #928e8d;
+	color: #fff;
 }
 #work-diary .update-screenshot img
 {
 	width: 120px;
 	height: 75px;
+}
+#work-diary .update-screenshot .update-number
+{
+	position: relative;
+	left: 100px;
+	top: 55px;
 }
 #work-diary .update-type
 {

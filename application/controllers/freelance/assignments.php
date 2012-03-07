@@ -439,6 +439,7 @@ class Assignments extends CI_Controller
       $data['job'] = $application->job();
       $data['scale'] = $time_scale;
       $data['updateObject'] = $this->workdiary;
+      $data['page'] = $page;
 
       $this->load->model_temp('systemlog');
 
@@ -486,6 +487,7 @@ class Assignments extends CI_Controller
 
       $data['work_diary'] = $messages;
 
+      $data['interval'] = $this->assignment->application()->terms()->interval;
       $data['selected_date'] = ( isset($output['new_date']) ) ? $output['new_date'] : $start_date;
       $data['start_date'] = $start_time;
       $data['end_date'] = $end_time;

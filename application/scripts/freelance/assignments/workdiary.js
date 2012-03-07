@@ -336,6 +336,7 @@ $(function()
 	// GO BACK IN TIME... FOREVER!!
 	$(window).scroll(function()
 	{
+		/*
 		if($(window).scrollTop() >= $(document).height() - $(window).height() - 200)
 		{
 			fetchWorkdiary(assignment_id, current_date, current_scale, false);
@@ -366,5 +367,6 @@ $(function()
 				$('.section-header').css('top', '0');
 			}
 		}
+		*/
 	});
 });

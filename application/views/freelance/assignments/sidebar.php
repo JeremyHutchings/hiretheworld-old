@@ -15,7 +15,7 @@
         <a href="<?= site_url('freelance/assignments/files/').$assignment->id ?>">Files</a>
       </h5>
       <h5 <?= ($section == 'workdiary')? 'class="current"' : '' ?>>
-        <a href="<?= site_url('freelance/assignments/workdiary/').$assignment->id ?>">Work Diary</a>
+        <a href="<?= site_url('freelance/assignments/workdiary/').$assignment->id ?>">Time Line</a>
       </h5>
     </div>
   </div>
