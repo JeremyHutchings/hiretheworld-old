@@ -127,7 +127,7 @@ class Assignment extends BaseProject
     if( $id ) $conditions['id'] = $id;
     $ret = $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS);
 
-    // For now: only contractors
+    // For now: assignments list only works for contractors
     //$conditions = array('owner_id' => $userId);
     //$ret = array_merge($ret, $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS));
 
@@ -141,7 +141,7 @@ class Assignment extends BaseProject
    *
    * @return {array}
    */
-  protected function parseConditions($conditions = null)
+  protected static function parseConditions($conditions = null)
   {
     if ( !is_array($conditions) ) $conditions = array();
 
@@ -150,6 +150,15 @@ class Assignment extends BaseProject
       $this->db->join('fr_jobs', 'fr_jobs.id = '.$this->_table.'.job_id', 'LEFT');
       $conditions['fr_jobs.owner_id'] = $conditions['owner_id'];
       unset($conditions['owner_id']);
+    }
+
+    if( isset($conditions['status']) )
+    {
+      if( $conditions['status'] == 'completed' )
+        $conditions['end_date_not_null'] = array('sql' => 'end_date IS NOT null');
+      elseif( $conditions['status'] == 'in-progress' )
+        $conditions['end_date_null'] = array('sql' => 'end_date IS null');
+      unset($conditions['status']);
     }
 
     return $conditions;
@@ -167,7 +176,7 @@ class Assignment extends BaseProject
    */
   public function get( $conditions = null, $order_by = null, $limit = null, $start = null, $format = 'object', $fields = null )
   {
-    $conditions = $this->parseConditions($conditions);
+    $conditions = self::parseConditions($conditions);
 
     $this->db->group_by($this->_table.'.id');
     if( is_null($order_by) ) 
@@ -193,7 +202,7 @@ class Assignment extends BaseProject
    */
   public function count( $conditions = null )
   {
-    $conditions = $this->parseConditions($conditions);
+    $conditions = self::parseConditions($conditions);
     return parent::count( $conditions );
   }
 
@@ -1131,7 +1140,8 @@ class Assignment extends BaseProject
   }
 
   /****************************************************************
-    METHODS REQUIRED FOR THE BaseProject FUNCTIONALITY */
+   * BaseProject FUNCTIONALITY 
+   ****************************************************************/
   /**
    * See superclass documentation.
    *

@@ -57,7 +57,7 @@ class JobTest extends CIUnit_TestCase
   *************************************/
   public function testOwner()
   {
-    $mockedJob = $this->getMock('Job',array('getRelatedModel'));
+    $mockedJob = $this->getMock('Job', array('getRelatedModel'));
     $mockedJob->expects($this->once())
               ->method('getRelatedModel')
               ->with('fr_user', 'owner_id')
@@ -67,7 +67,7 @@ class JobTest extends CIUnit_TestCase
 
   public function testSubcategory()
   {
-    $mockedJob = $this->getMock('Job',array('getRelatedModel'));
+    $mockedJob = $this->getMock('Job', array('getRelatedModel'));
     $mockedJob->expects($this->once())
               ->method('getRelatedModel')
               ->with('subcategory', 'subcategory_id')
@@ -130,7 +130,6 @@ class JobTest extends CIUnit_TestCase
     // this job should be fixed rate
     $job->type = 'f';
     $this->assertTrue($job->isFixed());
-
   }
 
   public function testOpenRestricted()
@@ -188,7 +187,7 @@ class JobTest extends CIUnit_TestCase
     for( $status = 0; $status < 10; $status++ ) 
     {
       $job->status = $status;
-      if( $job->status == Job::$_STATUS['draft'] or $job->status == Job::$_STATUS['canceled'] )
+      if( $job->status == Job::$_STATUS['draft'] or $job->status == Job::$_STATUS['closed'] )
         $this->assertEquals('Not Active', $job->visibility());
       elseif( $job->status == Job::$_STATUS['pending'] )
         $this->assertEquals('Invite Only', $job->visibility());
@@ -202,7 +201,7 @@ class JobTest extends CIUnit_TestCase
     for( $status = 0; $status < 10; $status++ ) 
     {
       $job->status = $status;
-      if( $job->status == Job::$_STATUS['draft'] or $job->status == Job::$_STATUS['canceled'] )
+      if( $job->status == Job::$_STATUS['draft'] or $job->status == Job::$_STATUS['closed'] )
         $this->assertEquals('Not Active', $job->visibility());
       else
         $this->assertEquals('Invite Only', $job->visibility());
@@ -214,7 +213,7 @@ class JobTest extends CIUnit_TestCase
     for( $status = 0; $status < 10; $status++ ) 
     {
       $job->status = $status;
-      if( $job->status == Job::$_STATUS['draft'] or $job->status == Job::$_STATUS['canceled'] )
+      if( $job->status == Job::$_STATUS['draft'] or $job->status == Job::$_STATUS['closed'] )
         $this->assertEquals('Not Active', $job->visibility());
       else
         $this->assertEquals('Closed', $job->visibility());
@@ -226,7 +225,7 @@ class JobTest extends CIUnit_TestCase
     for( $status = 0; $status < 10; $status++ ) 
     {
       $job->status = $status;
-      if( $job->status == Job::$_STATUS['draft'] or $job->status == Job::$_STATUS['canceled'] )
+      if( $job->status == Job::$_STATUS['draft'] or $job->status == Job::$_STATUS['closed'] )
         $this->assertEquals('Not Active', $job->visibility());
       else
         $this->assertEquals('Closed', $job->visibility());

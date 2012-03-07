@@ -192,27 +192,29 @@ class HTW_User extends BaseModel
    *
    * @return {array}
    */
-  protected function parseConditions($conditions = null, $withStats = false)
+  protected static function parseConditions($conditions = null, $withStats = false)
   {
     if ( !is_array($conditions) ) $conditions = array();
+
+    $ci = &get_instance();
 
     // Expert category & subcategory
     if ( isset($conditions['subcategory_id']) )
     {
-      $this->db->join('users_subcategories', 'users.id = users_subcategories.user_id');
+      $ci->db->join('users_subcategories', 'users.id = users_subcategories.user_id');
       $conditions['users_subcategories.subcategory_id'] = $conditions['subcategory_id'];
       unset($conditions['subcategory_id']);
     }
     elseif ( isset($conditions['category_id']) )
     {
-      $this->db->join('users_subcategories', 'users.id = users_subcategories.user_id');
-      $this->db->join('subcategories', 'subcategories.id = users_subcategories.subcategory_id');
+      $ci->db->join('users_subcategories', 'users.id = users_subcategories.user_id');
+      $ci->db->join('subcategories', 'subcategories.id = users_subcategories.subcategory_id');
       $conditions['subcategories.category_id'] = $conditions['category_id'];
       unset($conditions['category_id']);
     }
     elseif ( isset($conditions['promo_code_id']) )
     {
-      $this->db->join('users_promo_codes', 'users.id = users_promo_codes.user_id');
+      $ci->db->join('users_promo_codes', 'users.id = users_promo_codes.user_id');
       $conditions['users_promo_codes.promo_code_id'] = $conditions['promo_code_id'];
       unset($conditions['promo_code_id']);
     }
@@ -220,7 +222,7 @@ class HTW_User extends BaseModel
     // Campaign
     if ( isset($conditions['campaign_id']) )
     {
-      $this->db->join('users_campaigns', 'users.id = users_campaigns.user_id');
+      $ci->db->join('users_campaigns', 'users.id = users_campaigns.user_id');
       $conditions['users_campaigns.campaign_id'] = $conditions['campaign_id'];
       unset($conditions['campaign_id']);
     }
@@ -243,7 +245,7 @@ class HTW_User extends BaseModel
     // Joining user activity statistics (view) if needed
     if( isset($conditions['last_record']) ) $withStats = true;
     if( $withStats )
-      $this->db->select('user_activity_summary.*')->join('user_activity_summary', 'user_activity_summary.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
+      $ci->db->select('user_activity_summary.*')->join('user_activity_summary', 'user_activity_summary.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
 
     // Search by name: username, first or last name
     if ( isset($conditions['name']) )
@@ -326,7 +328,7 @@ class HTW_User extends BaseModel
    */
   public function get( $conditions = null, $order_by = null, $limit = null, $start = null, $withStats = false )
   {
-    $conditions = $this->parseConditions($conditions, $withStats);
+    $conditions = self::parseConditions($conditions, $withStats);
     $this->db->group_by($this->_table.'.id');
     if ( is_null($order_by) ) $order_by = array( 'first_name' => 'ASC', 'last_name' => 'ASC' );
     if ( !is_null($limit) )
@@ -346,7 +348,7 @@ class HTW_User extends BaseModel
    */
   public function count( $conditions = null )
   {
-    $conditions = $this->parseConditions( $conditions );
+    $conditions = self::parseConditions( $conditions );
     return parent::count( $conditions );
   }
 

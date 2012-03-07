@@ -275,7 +275,7 @@ class Campaign extends BaseModel
   /**
    * returns a string representation of this object
    */
-  public function description()
+  public function name()
   {
     return $this->description;
   }
