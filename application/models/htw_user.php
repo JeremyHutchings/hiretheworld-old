@@ -3414,7 +3414,7 @@ class HTW_User extends BaseModel
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $this->_custom_vars[$index] = $this->db
-        ->select('CountUnreadDiscussions cnt')
+        ->select('AVG(CountUnreadDiscussions) cnt')
         ->where(array('GDN_User.Name' => $this->user_name))
         ->get('GDN_User')->row()->cnt;
     }
@@ -3424,14 +3424,14 @@ class HTW_User extends BaseModel
 
   /**
    * Records user's last activity date
-   * 
-   * Counts new blog posts and projects modifications since the last time 
+   *
+   * Counts new blog posts and projects modifications since the last time
    * this user checked browse page/blog and saves result in the database.
-   * 
+   *
    * We set these counters to zero only when the user goes to specific pages,
    * so we cannot count this data on the fly
    */
-  public function recordActivity() 
+  public function recordActivity()
   {
     if( !$this->exists() ) return;
 
@@ -3440,8 +3440,8 @@ class HTW_User extends BaseModel
       $lastBlogPosts = $this->db
         ->select('count(*) cnt')
         ->where(array(
-          'post_date >' => $this->last_active, 
-          'post_type' => 'post', 
+          'post_date >' => $this->last_active,
+          'post_type' => 'post',
           'post_status' => 'publish'))
         ->get('wp_posts')->row()->cnt;
       $this->unread_blog_posts += $lastBlogPosts;
