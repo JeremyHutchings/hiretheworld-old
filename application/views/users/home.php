@@ -212,7 +212,7 @@
             <th class="title">Title</th>
             <th class="applicants"><span class="icon-entries-small">applicants</span></th>
             <th class="status"><span class="icon-time-small">status</span></th>
-            <th class="status-icon">job&nbsp;posting</th>
+            <th class="status-icon">&nbsp;</th>
           </tr>
             <tr><th colspan='4'><hr /></th></tr>
           </thead>
@@ -223,12 +223,13 @@
           <? $counter = 0 ?>
           <? foreach ( $cl_jobs as $job ): $job = $jobObject->load($job) ?>
             <? $counter++ ?>
-            <? if($counter == count($cl_jobs) or $job->numberOfAssignments() > 0): ?>
+            <? $liveAssignments = $job->numberOfAssignments('in-progress') ?>
+            <? if($counter == count($cl_jobs) or $liveAssignments > 0): ?>
             <tr class="last-child">
             <? else: ?>
             <tr>
             <? endif ?>
-              <? $link = site_url('freelance/jobs/'.$job->id); ?>
+              <? $link = site_url('freelance/jobs/applicants/'.$job->id); ?>
               <td>
                 <? $short_name = $job->_html->title ?>
                   <? if (strlen($short_name) > 25): ?>
@@ -236,35 +237,40 @@
                   <? endif ?>
                 <a class="bluelink" href=" <?= $link ?>" title = "View Job Summary For <?= $job->_html->title ?>"><?= $short_name ?></a>
               </td>
-              <td><a class="bluetext number" href = "<?= site_url('freelance/jobs/applicants/'.$job->id); ?>"><?= $job->numberOfCandidates() ?></span></td>
-              <td><span><?= $job->lastActivity() ?></span></td>
-              <td><span class="<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status() ?></span></td>
+              <td>
+                <a class="bluetext number" href="<?= $link ?>"><?= $job->numberOfCandidates() ?></a>
+              </td>
+              <? if( !$liveAssignments ): ?>
+                <td><?= $job->lastActivity() ?></td>
+                <td><span class="<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status() ?></span></td>
+              <? else: ?>
+                <td colspan="2">&nbsp;</td>
+              <? endif ?>
             </tr>
-            <? if( $job->numberOfAssignments('in-progress') > 0 ): ?>
-            <tr>
-              <td colspan="4">
+            <? if( $liveAssignments > 0 ): ?>
               <? foreach( $job->assignments('in-progress') as $assignment ): ?>
               <?
-                $assignment = $assignmentObject->load($assignment);
-                $person = $assignment->provider();
+                  $assignment = $assignmentObject->load($assignment);
+                  $person = $assignment->provider();
+                  $title = $assignment->application()->_html->provider_title;
 
-                $employer_id = $assignment->client()->id;
-                $freelancer_id = $assignment->application()->provider_id;
-                $project_id = $assignment->project_get_project_id();
+                  $employer_id = $assignment->client()->id;
+                  $freelancer_id = $assignment->application()->provider_id;
+                  $project_id = $assignment->project_get_project_id();
 
-                $employer_paid = Ledger::summary($employer_id, $project_id, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
-                $employer_tax = Ledger::summary($employer_id, $project_id, Ledger::$_TYPE['taxes'], null, null, Ledger::$_ATTR['default']);
-                $freelancer_paid = Ledger::summary($freelancer_id, $project_id);
+                  $employer_paid = Ledger::summary($employer_id, $project_id, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
+                  $employer_tax = Ledger::summary($employer_id, $project_id, Ledger::$_TYPE['taxes'], null, null, Ledger::$_ATTR['default']);
+                  $freelancer_paid = Ledger::summary($freelancer_id, $project_id);
 
-                $to_date = new stdClass;
-                $to_date->total = $employer_paid->debit;
-                $to_date->raw = $employer_paid->debit - $employer_tax->debit;
-                $to_date->escrow = $freelancer_paid->credit;
+                  $to_date = new stdClass;
+                  $to_date->total = $employer_paid->debit;
+                  $to_date->raw = $employer_paid->debit - $employer_tax->debit;
+                  $to_date->escrow = $freelancer_paid->credit;
               ?>
-              <div class="contract">
-                <div class="avatar span-1">
-                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
-                    <img src="<?= $person->avatar(40) ?>" class="avatar" alt="" />
+              <tr class="contract">
+                <td colspan="2">
+                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Workroom">
+                    <img src="<?= $person->avatar(40) ?>" class="contract avatar" alt="" />
 
                     <? $badge = $person->htwApproved(); ?>
                     <? if( $badge ): ?>
@@ -272,21 +278,17 @@
                       <div class="help-content hidden"><?= $badge->_html->description ?></div>
                     <? endif ?>
                   </a>
-                </div>
-                <div class="contract-title span-5 last">
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Workroom" class="username">
                     <?= $person->_html->displayName(false) ?>
-                    <? if( $assignment->application()->provider_title ): ?>
-                      <?= ', '.$assignment->application()->_html->provider_title ?>
-                    <? endif ?>
+                    <?= ( $title and $title != $job->title ) ? ', '.$title : '' ?>
                   </a>
                   <div>
                     <a href="<?= site_url('freelance/assignments/discussion/'.$assignment->id).'#message-form' ?>" class="icon-messages" title="send message"></a>
                     <a href="<?= site_url('freelance/assignments/payments/'.$assignment->id) ?>" class="icon-payments" title="paid to date: <?= money($to_date->raw) ?>"></a>
                   </div>
-                </div>
-                <div class="span-6 last">
-                  <?= $assignment->_html->status() ?><br />
+                </td>
+                <td>
+                  <?= $assignment->_html->lastActivity() ?><br />
                   <div class="action-container">
                     <? if (Ledger::listTransactionIds($employer_id, $project_id, false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed'])): ?>
                       <a class="action yellow tiny" href="<?= site_url('freelance/assignments/payments/'.$assignment->id) ?>">
@@ -296,11 +298,14 @@
                       &nbsp;
                     <? endif ?>
                   </div>
-                </div>
-              </div>
+                </td>
+                <td>
+                  <span class="<?= $assignment->application()->getStatusIcon() ?> icon-left status status-icon">
+                    <?= $assignment->status() ?>
+                  </span>
+                </td>
+              </tr>
               <? endforeach ?>
-              </td>
-            </tr>
             <? endif ?>
           <? endforeach ?>
           </tbody>

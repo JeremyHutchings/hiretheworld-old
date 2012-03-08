@@ -95,7 +95,6 @@ class Assignments extends CI_Controller
       if( $this->assignment->isEnded() )
       {
         $this->load->model('reason');
-        $data['reasons'] = prepare_for_dropdown( $this->reason->assignmentTermination(), 'name', 'id' );
         $data['provider_ratings'] = $this->assignment->feedbackRatings('provider');
         $data['client_ratings'] = $this->assignment->feedbackRatings('client');
         $data['provider_comments'] = $this->assignment->feedbackCommentsProvider();
