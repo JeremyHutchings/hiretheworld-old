@@ -25,21 +25,21 @@
 }
 
 .icon-job-fixed {
-  background: url("/application/images/project-types/job-fixed.png") no-repeat left !important;
+  background: url("/application/images/project-types/job-fixed.png") no-repeat left;
   padding-left: 56px !important;
   display: inline-block;
   min-height: 50px;
 }
 
 .icon-job-hourly {
-  background: url("/application/images/project-types/job-hourly.png") no-repeat left !important;
+  background: url("/application/images/project-types/job-hourly.png") no-repeat left;
   padding-left: 56px !important;
   display: inline-block;
   min-height: 50px;
 }
 
 .icon-job-per-unit {
-  background: url("/application/images/project-types/job-per-unit.png") no-repeat left !important;
+  background: url("/application/images/project-types/job-per-unit.png") no-repeat left;
   padding-left: 56px !important;
   display: inline-block;
   min-height: 50px;

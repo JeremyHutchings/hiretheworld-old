@@ -72,14 +72,14 @@
   float: left;
 }
 
-.contract .badge {
+#dashboard .contract .badge {
   position: absolute;
   left: 27px;
   top: 23px;
   z-index: 998;
 }
 
-.contract .action-container {
+#dashboard .contract .action-container {
   height: 20px;
   margin-top: 2px;
 }
