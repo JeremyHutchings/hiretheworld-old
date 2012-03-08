@@ -18,13 +18,6 @@
     <script type="IN/Share" data-counter="right" data-url="<?= $share_link ?>"></script>
   </div>
   <div class="fb-like-box" style="float:left; margin-right: 5px;">
-    <fb:like
-      send="false"
-      layout="button_count"
-      show_faces="false"
-      ref="<?= $share_ref ?>"
-      href="<?= $share_link ?>"
-      >
-    </fb:like>
+    <div class="fb-like" data-send="false" data-layout="button_count" data-show-face="false" data-href="<?= $share_link ?>" data-ref="<?= $share_ref ?>"></div>
   </div>
 </div>

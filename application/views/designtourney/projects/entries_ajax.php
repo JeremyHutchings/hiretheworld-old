@@ -269,10 +269,10 @@
               </ul>
             </div>
             <?
-              $data['assets']['share_ref'] = 'Gallery';
-              $data['assets']['share_link'] = $href;
+              $data['assets']['share_ref'] = 'contest-gallery';
+              $data['assets']['share_link'] = share_url( $entry );
+              $this->load->view('includes/social-widgets/social-widget-gallery', $data)
             ?>
-            <?= $this->load->view('includes/social-widgets/social-widget-gallery', $data) ?>
           </li>
         <? endif ?>
       <? endforeach ?>

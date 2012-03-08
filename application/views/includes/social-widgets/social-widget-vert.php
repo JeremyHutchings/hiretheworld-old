@@ -9,14 +9,7 @@
 ?>
 <div class="social-sharing-widget-vert span-24 append-bottom">
   <div class="fb-like-box" style="margin-right: 5px; float:left">
-    <fb:like
-      send="false"
-      layout="box_count"
-      show_faces="false"
-      ref="<?= $share_ref ?>"
-      href="<?= $share_link ?>"
-      >
-    </fb:like>
+    <div class="fb-like" data-send="false" data-layout="box_count" data-show-face="false" data-href="<?= $share_link ?>" data-ref="<?= $share_ref ?>"></div>
   </div>
   <div class="g-plus-box" style="margin-right: 10px; float:left; margin-top: 2px">
     <g:plusone size="tall" href="<?= $share_link ?>"></g:plusone>

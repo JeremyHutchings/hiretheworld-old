@@ -80,8 +80,8 @@
       </div>
     <? endif ?>
     <?
-      $data['assets']['share_link'] = site_url('profile/'.$contractor->user_name);
-      $data['assets']['share_ref'] = 'Browse-Page';
+      $data['assets']['share_link'] = share_url( $contractor );
+      $data['assets']['share_ref'] = 'contractor-browse';
       $this->load->view('includes/social-widgets/social-widget-hor', $data);
     ?>
 

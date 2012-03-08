@@ -123,7 +123,11 @@
     </div>
   <? endif ?>
 
-  <?= $this->load->view('includes/social-widgets/social-widget-vert') ?>
+  <?
+    $data['assets']['share_ref'] = 'project-description';
+    $data['assets']['share_link'] = share_url( $job );
+    $this->load->view('includes/social-widgets/social-widget-vert', $data);
+  ?>
 
   <? // SUBNAVIGATION ?>
 <? if( $this->auth_user->owns($job) or ($this->auth_user->hasApplied($job) and !isset($this->applying)) ): ?>

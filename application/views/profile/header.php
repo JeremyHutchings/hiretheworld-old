@@ -71,5 +71,9 @@
     </div>
   </div>
 </div>
-<?= $this->load->view('includes/social-widgets/social-widget-vert') ?>
+<?
+  $data['assets']['share_ref'] = 'profile-page';
+  $data['assets']['share_link'] = share_url( $user );
+  $this->load->view('includes/social-widgets/social-widget-vert')
+?>
 
