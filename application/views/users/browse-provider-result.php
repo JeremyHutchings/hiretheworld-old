@@ -65,7 +65,7 @@
         <span class="flag"><img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->_uri->flag()) ?>"  title="<?= $contractor->address()->country()->_html->name ?>" /></span>
         <span class="portfolio-link"><a href="<?= site_url('profile/'.$contractor->user_name.'/?portfolio', true) ?>">View Portfolio</a></span>
       </div>
-      <div class="span-14">
+      <div class="span-14 about">
        <?= nl2br( $contractor->_html->about ) ?>
       </div>
     </div>

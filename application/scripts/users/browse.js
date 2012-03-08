@@ -16,6 +16,7 @@ $(function(){
         $('a.help').each(function() { $(this).qtip({content:{text: $(this).next('div.tooltip').html()}, show:{delay: 300}, position:{my:'bottom center', at: 'top center'}, style:{classes:'tooltip ui-tooltip-light ui-tooltip-rounded'} }); });
         $('a.help').hover(function() { $(this).css('cursor','default'); });
         $('a.help').click(function(ev){ev.preventDefault();});
+        createExcerpts();
       }
     });
   };
@@ -164,4 +165,28 @@ $(function(){
     ev.preventDefault();
     $('form#search-form').submit();
   });
+  $('a.show_more').live('click', function(ev) {
+    ev.preventDefault();
+    $(this).prev('span.hidden').show();
+    $(this).addClass('show_less').removeClass('show_more').html(' &laquo;less');
+  });
+  $('a.show_less').live('click', function(ev) {
+    ev.preventDefault();
+    $(this).prev('span.hidden').hide();
+    $(this).addClass('show_more').removeClass('show_less').html('more &raquo;');
+  });
+
+  createExcerpts();
 });
+
+function createExcerpts() {
+  var visibleText, hiddenText;;
+  $('.about').each(function(index, element) {
+    visibleText = $(element).html().substring(1, 250);
+    hiddenText = $(element).html().substring(250);
+    $(element).html(visibleText + ('<span class="hidden">' + hiddenText + '</span>'));
+    if( hiddenText != '' ) {
+      $(element).append(' <a href="#" class="show_more">more &raquo;</a>' );
+    }
+  });
+}
