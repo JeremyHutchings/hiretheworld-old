@@ -25,14 +25,14 @@
 
     <meta http-equiv="imagetoolbar" content="no" />
 
-    <? if( isset( $fb_img ) ): ?>
-    <meta property="og:image" content="<?= $fb_img ?>" />
+    <? if( !empty( $og_img ) ): ?>
+    <meta property="og:image" content="<?= $og_img ?>" />
     <? endif ?>
-    <meta property="og:title" content="<?= $page_title ?>" />
+    <meta property="og:title" content="<?= !empty($og_title)? $og_title : $page_title ?>" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="<?= current_url() ?>" />
     <meta property="og:site_name" content="HiretheWorld" />
-    <meta property="og:description" content="<?= $page_description ?>" />
+    <meta property="og:description" content="<?= !empty($og_description)? $og_description : $page_description ?>" />
     <? $fb_config = config_item('facebook'); ?>
     <meta property="fb:app_id" content="<?= $fb_config['appId'] ?>" />
 

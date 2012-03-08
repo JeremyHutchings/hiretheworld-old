@@ -261,6 +261,7 @@ class Entries extends CI_Controller {
   {
     $this->load->model('paymentmethod', 'paymentMethod', true);
     $this->entry->read($id);
+    set_OG_data( $this->entry );
 
     // redirect to project if entry is deleted or withdrawn
     if ((!$this->auth_user->isAdministrator()) && ($this->entry->deleted || $this->entry->withdrawn))

@@ -1322,6 +1322,7 @@ class Users extends CI_Controller {
 
     $this->load->helper( 'encoding_helper' );
 
+    set_OG_data( $this->user, $data );
     // Passing models to the view
     $data['categoryObject'] = $this->category;
     $data['subcategoryObject'] = $this->subcategory;
