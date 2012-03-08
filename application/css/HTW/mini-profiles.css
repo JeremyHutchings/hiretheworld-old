@@ -59,6 +59,7 @@ div.mini-profile {
 /* Stuff to the left of the avatar */
 .mini-profile div.left {
   margin-left: 14px;
+  width: 65%;
 }
 .mini-profile div.left p {
   margin: 0;
@@ -73,16 +74,26 @@ div.mini-profile {
 }
 .mini-profile p.about {
   clear: both;
-  height: 6ex;
+  height: 11ex;
   width: 100%;
 }
+.span-8 .mini-profile p.about {
+  height: 11ex;
+}
+.span-12 .mini-profile p.about {
+  height: 6ex;
+}
+
 .mini-profile img.stars {
   display: block;
   margin-top: 3px;
 }
 
 /* Skills section */
-.mini-profile div.skills {
+.span-8 .mini-profile div.skills {
+  height: 12ex;
+}
+.span-12 .mini-profile div.skills {
   height: 8ex;
 }
 .mini-profile a.action.yellow {
