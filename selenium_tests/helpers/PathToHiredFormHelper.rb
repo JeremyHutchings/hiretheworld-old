@@ -7,6 +7,7 @@ module PathToHiredFormHelper
     category.find_elements( :tag_name => 'option' ).find do |option|
       option.text == 'Design'
     end.click
+    sleep 1
 
     subcategory = $driver[:name => 'subcategory_id']
     # click subcategory
