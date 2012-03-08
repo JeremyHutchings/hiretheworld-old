@@ -16,8 +16,7 @@ import boto
 import gravatar
 
 image_path = sys.path[0] + '/../../mkt/images/avatars/'
-s3_image_path = '/htw/avatars/'
-s3_folder = 'avatars'
+s3_folder = 'avatars/thumbs'
 profile_path = sys.path[0] + '/../../mkt/static/includes/mini-profiles/'
 
 avatar_url = '<?=$img_path?>/avatars/'
@@ -33,18 +32,13 @@ def smart_truncate(content='', length=100, suffix='...'):
 
 # Get calling paramters
 if len(sys.argv) < 2:
-    print 'Usage: %s "\'user_name\',\'user_name\',\'user_name\',..."' % sys.argv[0]
+    print 'Usage: %s "\'user_name\',\'user_name\',\'user_name\',..." [description length]' % sys.argv[0]
     sys.exit(1)
 
 user_names = sys.argv[1]
 
 if len(sys.argv) > 2:
-    span = int(sys.argv[2])
-else:
-    span = 8
-
-if len(sys.argv) > 3:
-    description_length = int(sys.argv[3])
+    description_length = int(sys.argv[2])
 else:
     description_length = 150
 
@@ -55,21 +49,21 @@ skills_cursor = conn.cursor(pymysql.cursors.DictCursor)
 # Get user_id's for user_names passed in
 users_sql = """select distinct
     users.id,
-    lcase(user_name) as user_name,
-    first_name,
-    last_name,
-    show_name,
-    (select count(*) from users_badges where user_id = users.id and badge_id = 1) as `htw_approved`,
-    coalesce(description, '') as description,
-    email_address,
-    title,
-    private,
-    avatar_type,
+    lcase(users.user_name) as user_name,
+    users.first_name,
+    users.last_name,
+    users.show_name,
+    (select count(*) from users_badges where users_badges.user_id = users.id and users_badges.badge_id = 1) as `htw_approved`,
+    coalesce(users.about, '') as description,
+    users.email_address,
+    users.title,
+    users.private,
+    users.avatar_type,
     countries.name as country_name,
     lcase(countries.code) as country_code,
-    greatest(rating_client, rating_provider) as rating,
-    hourly_rate,
-    total_earned
+    greatest(users.rating_client, users.rating_provider) as rating,
+    users.hourly_rate,
+    user_financial_activity.total_earned
 from
     users
     inner join addresses on addresses.user_id = users.id
@@ -144,7 +138,8 @@ for c_user in r_users:
             users_skills
             inner join skills on skill_id = skills.id
             where user_id = %d
-            order by level, experience
+            and featured = 1
+            order by level
             limit 5
             ;""" % (c_user['id'])
 
