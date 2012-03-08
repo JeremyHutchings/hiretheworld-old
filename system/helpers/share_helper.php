@@ -53,6 +53,7 @@ function set_OG_data( $object, &$data )
       }
       $data['og_description'] .='and more';
     }
+    $data['og_title'] .= ' '.$data['og_description'];
     return $data;
   }
   elseif( strstr(get_class($object), 'Entry') )
