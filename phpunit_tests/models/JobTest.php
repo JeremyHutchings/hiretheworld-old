@@ -30,7 +30,7 @@ class JobTest extends CIUnit_TestCase
   public function __construct()
   {
     // Name this test bundle
-    parent::__construct('jobModel');
+    parent::__construct('Freelance module: Job model unit test');
 
     $this->CI->load->model('Job');
 
