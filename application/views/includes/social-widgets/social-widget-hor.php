@@ -1,6 +1,6 @@
 <?
   $share_ref = $assets['share_ref'];
-  $sahre_link = $assets['share_link'];
+  $share_link = $assets['share_link'];
 
   if( empty($share_ref) )
     $share_ref = 'unspecified';

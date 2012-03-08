@@ -82,6 +82,7 @@
     <?
       $data['assets']['share_link'] = site_url('profile/'.$contractor->user_name);
       $data['assets']['share_ref'] = 'Browse-Page';
+      $this->load->view('includes/social-widgets/social-widget-hor', $data);
     ?>
 
   <? if ($this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0 &&  (count($filteredJobs) > 1) && ($this->auth_user->id != $contractor->id)): ?>
