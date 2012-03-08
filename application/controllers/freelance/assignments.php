@@ -830,6 +830,8 @@ class Assignments extends CI_Controller
         // Allow the client to pay only if he has a verified payment method or has enough money on his account
         if ($this->assignment->client()->hasVerifiedPaymentMethod())
         {
+
+          $first = (!$this->assignment->provider()->totalEarnedFreelance());
           // get post values
           $amount = $this->input->post('amount');
           $note = $this->input->post('note');
@@ -862,9 +864,9 @@ class Assignments extends CI_Controller
               $this->invoice->setStatus(Ledger::$_STATUS['completed']);
               $this->invoice->save();
             }
-			
+
 			//send email if this is the contractors first payment ever
-            if($this->assignment->provider()->totalEarnedFreelance()<=($amounts->raw*0.9))
+            if($first)
             {
               //send email if this is the freelancers first payment ever
               $this->load->helper('email');

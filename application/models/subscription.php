@@ -34,6 +34,8 @@ class Subscription extends BaseModel
   public $modified;
   /** @var date */
   public $processed;
+  /** @var date */
+  public $trigger_time;
   /** @var integer */
   public $user_id;
   /** @var integer */
@@ -161,6 +163,12 @@ class Subscription extends BaseModel
    */
   public function shouldRun()
   {
+    if(isset($this->trigger_time) && date('Y-m-d H:i:s')<$this->trigger_time)
+    {
+      echo 'trigger not passed!';
+      return false;
+    }
+
     $options = $this->getDeliveryOptions();
 
     if ($options & 1)

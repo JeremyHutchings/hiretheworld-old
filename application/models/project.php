@@ -1059,6 +1059,21 @@ class Project extends BaseProject
     return count($this->comments());
   }
 
+  /*
+  * countUserComments
+  * returns the number of comments for the specified user
+  *
+  * @param int $user_id
+  * @return int
+  */
+  public function countUserComments($user_id)
+  {
+    return $this->db->select('COUNT(*) AS cnt')
+                    ->join('comments', 'dt_projects_comments.comment_id = comments.id')
+                    ->where(array('comments.user_id' => $user_id, 'dt_projects_comments.project_id' => $this->id, 'comments.deleted' => 0))
+                    ->get('dt_projects_comments')->row()->cnt;
+  }
+
   /**
    * Returns the total number of designers for this project.
    *
@@ -1509,25 +1524,17 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns 'true' if there are any files uploaded by any of the contest winners of this project.
-   *
-   * @return boolean
+   * Returns the number of files uploaded by a specified winner or by all winners if user id is null
+   * @return int
    */
   public function fileUploaded($user_id = null)
   {
-    $index = '_fileUploaded'.$user_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->db->select('COUNT(*) cnt')->from('files')->join('dt_projects_winners', 'files.source_id = dt_projects_winners.id')->where('files.type = 6 AND dt_projects_winners.project_id = '.$this->id);
+    $this->db->select('COUNT(*) cnt')->from('files')->join('dt_projects_winners', 'files.source_id = dt_projects_winners.id')->where('files.type = 6 AND dt_projects_winners.project_id = '.$this->id);
 
-      if( !is_null($user_id) )
-        $this->db->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_entries.designer_id' => $user_id) );
+    if( !is_null($user_id) )
+      $this->db->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_entries.designer_id' => $user_id) );
 
-      $result = $this->db->get()->row()->cnt;
-      $this->_custom_vars['_fileUploaded'] = true;
-      $this->_fileUploaded = $result > 0;
-    }
-    return $this->_fileUploaded;
+    return $this->db->get()->row()->cnt;
   }
 
   /**
@@ -2809,14 +2816,5 @@ class Project extends BaseProject
       $valid = false;
     }
     return $valid;
-  }
-
-  public function checkFeedback()
-  {
-    return $this->db->query('SELECT dt_projects_comments.comment_id, dt_projects.* FROM dt_projects
-                                    LEFT JOIN dt_projects_comments ON dt_projects.id = dt_projects_comments.project_id
-                                    JOIN comments ON dt_projects_comments.comment_id = comments.id
-                                    WHERE (dt_projects.last_rated IS NOT NULL OR comments.user_id = dt_projects.owner_id) AND dt_projects.id = '.$this->id)->num_rows();
-
   }
 }

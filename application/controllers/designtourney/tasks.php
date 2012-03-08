@@ -319,7 +319,7 @@ class Tasks extends CI_Controller {
 
         if($logdata->time <= time() - (24 * 60 * 60))
         {
-          if(!$this->project->checkFeedback())
+          if(!$this->project->countUserComments($this->project->owner_id) and !isset($this->project->last_rated))
           {
             if($this->notification->userWantsEmail($this->Subscription->user_id, 20 ))
             {

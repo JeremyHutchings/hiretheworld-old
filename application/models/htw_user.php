@@ -1198,9 +1198,14 @@ class HTW_User extends BaseModel
     return $this->$index;
   }
 
+  /*
+  * Returns the total money earned from freelance jobs
+  *
+  * @return float
+  */
   public function totalEarnedFreelance()
   {
-    return $this->db->query('SELECT IFNULL(SUM(amt_freelancer), 0) AS total_paid FROM invoices
+    return (float)$this->db->query('SELECT IFNULL(SUM(amt_freelancer), 0) AS total_paid FROM invoices
             WHERE secondary_user_id = '.$this->id.' AND
             (invoices.action & 0xFF000000) = 0x02000000')->row()->total_paid;
   }

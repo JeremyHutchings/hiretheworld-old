@@ -336,7 +336,7 @@ class Applications extends CI_Controller
     if( $ret['success'] )
     {
       //if this is the users first application set up email incase they don't get hired
-      if(intval($this->fr_user->numberOfJobsApplied('all'))==1)
+      if($this->fr_user->numberOfJobsApplied('all')==1)
       {
         $this->load->model(array('Subscription','SystemLog'));
         $this->Subscription->add($this->application->provider_id, 'Candidate', SystemLog::getMessageOffset('Candidate', Candidate::$_LOG_TYPES['first_application']), $this->application->id, 1, true);

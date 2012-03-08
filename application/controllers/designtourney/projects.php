@@ -1588,11 +1588,6 @@ class Projects extends CI_Controller {
       exit;
     }
 
-    //flag if this is the first file uploaded
-    $first = false;
-    if(!$this->entry->project()->fileUploaded())
-      $first = true;
-
     $this->load->helper('path');
     $this->load->model('file');
     $ret = $this->file->upload('file', $this->entry->winner()->id, 'dcwu');
@@ -1603,7 +1598,7 @@ class Projects extends CI_Controller {
       $this->notification->filesUploaded($this->file);
 	
 	  //send email if the user hasnt confirmed files
-      if($first)
+      if($this->entry->project()->fileUploaded()==1)
       {
         $this->load->model(array('Subscription','SystemLog'));
         $this->Subscription->add($this->entry->project()->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['files_uploaded']), $this->entry->project()->id, 1, true);

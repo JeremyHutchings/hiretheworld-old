@@ -709,7 +709,7 @@ class Tasks extends CI_Controller {
 
     file_put_contents('./mkt/static/includes/credibility_numbers/entries.txt', number_format($row->total));
   }
-  
+
     /**
    * Sends an email if 24 hours have passed since the user signed up and they have done no actions
    *
@@ -759,8 +759,8 @@ class Tasks extends CI_Controller {
             sendMassEmail('emails/welcome', $data);
           }
 
-          $this->Subscription->setProcessed(true);
-          $this->Subscription->remove($this->Subscription->id);
+          // $this->Subscription->setProcessed(true);
+          // $this->Subscription->remove($this->Subscription->id);
         }
       }
     }
