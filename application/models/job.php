@@ -294,6 +294,117 @@ class Job extends BaseProject
     return parent::count( $conditions );
   }
 
+  /**
+   * Returns a list of exclusions to open jobs owned by a given user
+   *
+   * this is used to prevent an employer from inviting a candidate who
+   * has applied already, is being interviewed with the employer, has been invited already,
+   * (has accepted, ) has withdrawn, has been hired,
+   * has not accepted a hiring offer from the employer yet, or has not completed registration yet
+   *
+   * @param {mixed} $owner : Jobs' owner user object or jobs' owner id
+   *
+   * @return {array} : a list of jobs => array(provider_id) satisfying given filters
+   */
+  public function open_restricted($owner)
+  {
+    if (is_object($owner)) $ownerId = $owner->id;
+    else $ownerId = $owner;
+
+    if( !$ownerId ) return array();
+
+    $xlist = $this->db
+      ->select('fr_candidates.job_id, fr_candidates.provider_id')
+      ->where( array('owner_id' => $ownerId, 'fr_jobs.deleted' => 0, 'fr_jobs.status' => 4) )
+      ->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id and fr_candidates.status != 3')
+      ->group_by('fr_candidates.job_id, fr_candidates.provider_id')
+      ->get($this->_table)->result();
+
+    $arr = array();
+    foreach ($xlist as $obj)
+    {
+      if ( !isset($arr[$obj->job_id]) )
+      {
+        $arr[$obj->job_id] = array();
+      }
+
+      $arr[$obj->job_id][] = $obj->provider_id;
+    }
+
+    return $arr;
+  }
+
+  /**
+   * Returns the list of jobs which will expire in three days or less
+   *
+   * @return array
+   */
+  public function soonExpiring()
+  {
+    $this->load->model_only('systemlog');
+    $this->load->helper('array');
+    
+    $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['pending_expiry_message']);
+    $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
+    
+    $pending_job_ids = extract_subelements_from_array($pending_job_expiry, 'object_key');
+    if( !empty($pending_job_ids) )
+      $this->db->where_not_in('id', $pending_job_ids);
+    
+    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s', strtotime("+3 day")))->where('expiry_date >=', date('Y-m-d H:i:s'))->where('close_date', null)->where('status', 4)->get($this->_table)->result();
+  }
+
+
+  /**
+   * Returns the list of jobs which have expired
+   *
+   * @return array
+   */
+  public function hasExpired()
+  {
+    $this->load->model_only('systemlog');
+    $this->load->helper('array');
+
+    $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['job_has_expired']);
+    $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
+
+    $pending_job_ids = extract_subelements_from_array($pending_job_expiry, 'object_key');
+    if( !empty($pending_job_ids) )
+      $this->db->where_not_in('id', $pending_job_ids);
+
+    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s'))->where('close_date', null)->where('status', 4)->get($this->_table)->result();
+  }
+
+  /**
+   * Retrieves 6 jobs for the footer display.
+   *
+   * @return array : stdClass (fr_jobs)
+   */
+  public function footer_jobs()
+  {
+    $index = '_footer_jobs';
+
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->db->limit( 6);
+      $this->db->where('fr_jobs.status = '.self::$_STATUS['open']);
+      $this->db->where('fr_jobs.private = 0 ');
+      $this->db->where('fr_jobs.deleted = 0 ');
+      $this->db->group_by('fr_jobs.publish_date DESC');
+      $this->$index = $this->db->select('fr_jobs.id, fr_jobs.title')->get('fr_jobs')->result();
+      $this->_custom_vars[$index] = true;
+      foreach($this->$index as $job)
+      {
+        if (strlen($job->title)>25)
+        {
+          $job->title = substr($job->title, 0, 25);
+          $job->title .= '...';
+        }
+      }
+    }
+    return $this->$index;
+  }
+
   /*******************************************************************
    * API
    *******************************************************************/
@@ -730,8 +841,7 @@ class Job extends BaseProject
   {
     if( !$this->exists() ) return '';
     
-    elseif( empty($this->estimated_start_date)
-        or (date('Y-m-d', strtotime($this->estimated_start_date)) == date('Y-m-d', strtotime($this->publish_date))) )
+    elseif( $this->startsImmediately() )
       return 'Immediately after hiring';
 
     else
@@ -937,175 +1047,33 @@ class Job extends BaseProject
    */
   public function startsImmediately()
   {
-    return empty( $this->estimated_start_date );
+    return( empty( $this->estimated_start_date ) or (date('Y-m-d', strtotime($this->estimated_start_date)) == date('Y-m-d', strtotime($this->publish_date))) );
   }
 
   /**
    * checks if the given user can apply for this job.
    * Currently any contractor can apply to any active jobs that accept applications
-   * (not draft, not canceled) unless his application was already rejectet
+   * (live open job) unless his application was already rejectet
    *
    * @param {mixed} $user
    *
-   * @return boolean
+   * @return {boolean}
    */
   public function allowApplication($user)
   {
     if( !$this->acceptsApplications() ) return false;
 
-    // We should allow non-existing users to apply: they should be redirected to the login/registration page
+    // We always allow non-existing users to apply: 
+    // they will be prompted to register/login on the application page
     $user_id = self::checkId($user);
     if( !$user_id ) return true;
 
+    // Job owner cannot apply
+    if( $user_id == $this->owner_id ) return false;
+
+    // Existing users can apply if their application wasn't rejected by the employer
     $candidate = $this->candidate($user_id);
     return( !$candidate->exists() or !$candidate->is('rejected') );
-  }
-
-  /**
-   * checks if the given user can invite contractors for this job.
-   * Currently the job owner is the only person who can invite contractors to work
-   * and the invitation can only happen for pending, open and hired jobs that are not deleted
-   *
-   * @param {mixed} $user
-   *
-   * @return boolean
-   */
-  public function allowInvitation($user)
-  {
-    // The job should exist
-    if( !$this->exists() or $this->deleted ) return false;
-
-    // The user should exist
-    $user_id = self::checkId($user);
-    if( !$user_id ) return false;
-
-    return ($this->owner_id == $user_id
-        and $this->is('active'));
-  }
-
-  /**
-   * checks if the given user can view and contact (interview) applicants for this job.
-   * Currently the job owner is the only person who can do this.
-   * The applications can be submited for any live non-draft job
-   *
-   * @param {mixed} $user
-   *
-   * @return boolean
-   */
-  public function allowInterview($user)
-  {
-    // The job should exist
-    if( !$this->exists() or $this->deleted ) return false;
-
-    // The user should exist
-    $user_id = self::checkId($user);
-    if( !$user_id ) return false;
-
-    return ($this->owner_id == $user_id
-        and $this->status != self::$_STATUS['draft']);
-  }
-
-  /**
-   * checks if the given user can post messages on this job.
-   *
-   * @param {mixed} $user
-   *
-   * @return boolean
-   */
-  public function allowMessage($user)
-  {
-    // The job should exist and should not be in the 'draft' stage
-    if( !$this->exists() or $this->deleted or $this->status == self::$_STATUS['draft'] ) return false;
-
-    // The user should exist
-    $user_id = self::checkId($user);
-    if( !$user_id ) return false;
-
-    // Employers can message on their jobs
-    if( $this->owner_id == $user_id ) return true;
-
-    // Contractors can not message on jobs unless:
-    // - they are hired for the job, pending or being interviewed
-    $candidate = $this->candidate($user_id);
-    if( !$candidate->exists() ) return false;
-    return ($candidate->is('hired') or $candidate->is('interviewing') or $candidate->is('pending'));
-  }
-
-  /**
-   * Returns a list of exclusions to open jobs owned by a given user
-   *
-   * this is used to prevent an employer from inviting a candidate who
-   * has applied already, is being interviewed with the employer, has been invited already,
-   * (has accepted, ) has withdrawn, has been hired,
-   * has not accepted a hiring offer from the employer yet, or has not completed registration yet
-   *
-   * @param {mixed} $owner : Jobs' owner user object or jobs' owner id
-   *
-   * @return {array} : a list of jobs => array(provider_id) satisfying given filters
-   */
-  public function open_restricted($owner)
-  {
-    if (is_object($owner)) $ownerId = $owner->id;
-    else $ownerId = $owner;
-
-    if( !$ownerId ) return array();
-
-    $xlist = $this->db
-      ->select('fr_candidates.job_id, fr_candidates.provider_id')
-      ->where( array('owner_id' => $ownerId, 'fr_jobs.deleted' => 0, 'fr_jobs.status' => 4) )
-      ->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id and fr_candidates.status != 3')
-      ->group_by('fr_candidates.job_id, fr_candidates.provider_id')
-      ->get($this->_table)->result();
-
-    $arr = array();
-    foreach ($xlist as $obj)
-    {
-      if ( !isset($arr[$obj->job_id]) )
-      {
-        $arr[$obj->job_id] = array();
-      }
-
-      $arr[$obj->job_id][] = $obj->provider_id;
-    }
-
-    return $arr;
-  }
-
-  /**
-   * Returns the list of jobs which will expire in three days or less
-   *
-   * @return array
-   */
-  public function soonExpiring(){
-    $this->load->model_only('systemlog');
-    $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['pending_expiry_message']);
-    $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
-    $this->load->helper('array');
-    $pending_job_ids = extract_subelements_from_array($pending_job_expiry, 'object_key');
-    if ( !empty($pending_job_ids) )
-    {
-      $this->db->where_not_in('id', $pending_job_ids);
-    }
-    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s', strtotime("+3 day")))->where('expiry_date >=', date('Y-m-d H:i:s'))->where('close_date', null)->where('status', 4)->get($this->_table)->result();
-  }
-
-
-  /**
-   * Returns the list of jobs which have expired
-   *
-   * @return array
-   */
-  public function hasExpired(){
-    $this->load->model_only('systemlog');
-    $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['job_has_expired']);
-    $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
-    $this->load->helper('array');
-    $pending_job_ids = extract_subelements_from_array($pending_job_expiry, 'object_key');
-    if ( !empty($pending_job_ids) )
-    {
-      $this->db->where_not_in('id', $pending_job_ids);
-    }
-    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s'))->where('close_date', null)->where('status', 4)->get($this->_table)->result();
   }
 
   /*******************************************************************
@@ -1122,7 +1090,7 @@ class Job extends BaseProject
   {
     $CI = &get_instance();
     $CI->load->model('rating', 'rating', true);
-    if ($userType == 'client' or $userType == 'cl')
+    if( $userType == 'client' or $userType == 'cl' )
     {
       return rating::score($this->owner_id, 0, $this->id);
     }
@@ -1195,7 +1163,7 @@ class Job extends BaseProject
    */
   public function read($id)
   {
-    if(parent::read($id))
+    if( parent::read($id) )
     {
       $this->initialize($this->budget_type_id);
       return $this;
@@ -1412,37 +1380,6 @@ class Job extends BaseProject
     return $count;
   }
 
-  /**
-   * Retrieves 6 jobs for the footer display.
-   *
-   * @return array : stdClass (fr_jobs)
-   */
-  public function footer_jobs()
-  {
-    $index = '_footer_jobs';
-
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->db->limit( 6);
-      $this->db->where('fr_jobs.status = '.self::$_STATUS['open']);
-      $this->db->where('fr_jobs.private = 0 ');
-      $this->db->where('fr_jobs.deleted = 0 ');
-      $this->db->group_by('fr_jobs.publish_date DESC');
-      $this->$index = $this->db->select('fr_jobs.id, fr_jobs.title')->get('fr_jobs')->result();
-      $this->_custom_vars[$index] = true;
-      foreach($this->$index as $job)
-      {
-        if (strlen($job->title)>25)
-        {
-          $job->title = substr($job->title, 0, 25);
-          $job->title .= '...';
-        }
-      }
-    }
-    return $this->$index;
-  }
-
-
   public function has( $code )
   {
     return parent::has( $code, config_item('sites')->freelance );
@@ -1579,15 +1516,15 @@ class Job extends BaseProject
    */
   public function project_get_visible()
   {
-    $parent_visible = parent::project_get_visible();
-    if( $parent_visible )
-    {
-      // Visibility returns false on private jobs, but we only have to
-      // consider private jobs if the job is otherwise visible.
-      return( !$this->private and ($this->status == self::$_STATUS['closed'] or $this->status == self::$_STATUS['open']) ) ? 1 : 0;
-    }
+    // Non-existing, deleted and private jobs are invisible on the browse page
+    if( !$this->exists() or $this->deleted or $this->private ) return 0;
 
-    return 0;
+    // Draft and pending jobs are also invisible
+    if( $this->status == self::$_STATUS['closed'] 
+     or $this->status == self::$_STATUS['open'] )
+      return 1;
+    else
+      return 0;
   }
 
   public function project_get_name()
@@ -1636,7 +1573,7 @@ class Job extends BaseProject
    */
   public function project_get_date()
   {
-    if ($this->publish_date)
+    if( $this->publish_date )
     {
       return $this->publish_date;
     }
@@ -1679,7 +1616,6 @@ class Job extends BaseProject
   /**
   * Returns 1 if the current job is featured
   * See superclass definition
-  *
   */
   public function project_get_featured()
   {
@@ -1692,7 +1628,6 @@ class Job extends BaseProject
   /**
   * Returns 1 if the current job is highlighted
   * See superclass definition
-  *
   */
   public function project_get_display()
   {
