@@ -1,4 +1,3 @@
-
 <? $dt_user = $this->auth_user->childModel('dt_user'); ?>
 <? $fr_user = $this->auth_user->childModel('fr_user'); ?>
 
