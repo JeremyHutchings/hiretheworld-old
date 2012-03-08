@@ -863,19 +863,24 @@ class PaymentMethod extends BaseModel
 
     if (abs($ratio - $this->verification_ratio) < $tolerance)
     {
-      $this->status = self::$_STATUSES['active'];
-      $this->confidence = 1;
-      $this->save();
-
       $ci = &get_instance();
       $ci->load->model_only('Ledger');
 
       $invoice = $ci->load->model_temp('Invoice', true, true);
       $invoice->readRatioTemp($this->id);
+      if (!$invoice->exists())
+      {
+        return false;
+      }
+
       $invoice->action |= Invoice::$_ACTION['flag_fail'];
       $invoice->save();
 
       Invoice::unfailRatioInvoices($this->id);
+
+      $this->status = self::$_STATUSES['active'];
+      $this->confidence = 1;
+      $this->save();
 
       return true;
     }
