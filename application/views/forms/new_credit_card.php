@@ -11,17 +11,33 @@
 
   if(!empty($provinces))
     $provinces = prepare_for_dropdown($provinces, 'name', 'code');
+
+  $phone = explode('-', $this->auth_user->address()->phone_number);
+  if(count($phone) == 3)
+  {
+    $phone_country = $phone[0];
+    $phone_area = $phone[1];
+    $phone_local = $phone[2];
+  }
+  else
+  {
+    $phone_country = '';
+    $phone_area = '';
+    $phone_local = '';
+  }
 ?>
 
 <div class="add-credit-card-form span-12">
-  <div class="span-13 append-bottom">
-    <div class="span-11 left first use_account_info">
-      <div>
-        <?= form_label('Populate billing information using your account information:') ?>
-      </div>
+  <div class="append-bottom">
+    <h2> New Credit Card:</h2>
+  </div>
+
+  <div class="span-13 append-bottom different_billing hidden">
+    <div class="span-11 left first align-right">
+      <?= form_label('My billing address is different from my account address:', 'different_billing') ?>
     </div>
-    <div class="span-1 last use_account_info">
-      <?= form_checkbox( array('name'=>'use_account_info') ) ?>
+    <div class="span-1 last">
+      <?= form_checkbox( array('name'=>'different_billing') ) ?>
     </div>
   </div>
 
@@ -30,8 +46,7 @@
       <?= form_label('Full Name', 'cardOwner') ?>
     </div>
     <div class="span-8 last">
-      <?= form_input( array('name'=>'cardOwner', 'value' => set_value('cardOwner'), 'class'=>'needed nosave account-info cc-info') ) ?>
-      <?= form_hidden( 'account_name', $this->auth_user->first_name.' '.$this->auth_user->first_name ) ?>
+      <?= form_input( array('name'=>'cardOwner', 'value' => set_value('cardOwner', $this->auth_user->first_name.' '.$this->auth_user->first_name), 'class'=>'needed nosave account-info cc-info') ) ?>
     </div>
     <div class="span-1 last">
       <a href="#" class="zenhelp" title='Enter the name that appears on your card'></a>
@@ -74,8 +89,7 @@
       <?= form_label('Address', 'address1') ?>
     </div>
     <div class="span-8 left last">
-      <?= form_input( array('name'=>'address1', 'value' => set_value('address1'), 'class'=>'needed nosave account-info cc-info', 'maxlength'=>30) ) ?>
-      <?= form_hidden( 'account_address', $this->auth_user->address()->street ) ?>
+      <?= form_input( array('name'=>'address1', 'value' => set_value('address1', $this->auth_user->address()->street), 'class'=>'needed nosave account-info cc-info', 'maxlength'=>30) ) ?>
       <?= form_input( array('name'=>'address2', 'value' => set_value('address2'), 'maxlength'=>30, 'placeholder'=>'Optional', 'class="nosave account-info cc-info"') ) ?>
     </div>
     <div class="span-1 last">
@@ -87,8 +101,7 @@
       <?= form_label('City', 'city') ?>
     </div>
     <div class="span-8 left last">
-      <?= form_input( array('name'=>'city', 'value' => set_value('city'), 'class'=>'needed nosave account-info cc-info') ) ?>
-      <?= form_hidden( 'account_city', $this->auth_user->address()->city ) ?>
+      <?= form_input( array('name'=>'city', 'value' => set_value('city', $this->auth_user->address()->city), 'class'=>'needed nosave account-info cc-info') ) ?>
     </div>
   </div>
   <div class="span-12 append-bottom">
@@ -97,7 +110,6 @@
     </div>
     <div class="span-8 left last">
       <?= form_dropdown( 'countryCode', $countries, $country, 'class="needed nosave account-info cc-info"') ?>
-      <?= form_hidden( 'account_country', $this->auth_user->address()->country()->code ) ?>
     </div>
   </div>
   <div id="province_input_div" class="<?= empty($country) ? 'hidden' : '' ?> span-12 append-bottom">
@@ -118,8 +130,7 @@
       <?= form_label('Zip / Postal Code', 'postalCode') ?>
     </div>
     <div class="span-8 left last">
-      <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'value' => set_value('postalCode'), 'class'=>'needed nosave account-info cc-info') ) ?>
-      <?= form_hidden( 'account_postal', $this->auth_user->address()->zip_code ) ?>
+      <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'value' => set_value('postalCode', $this->auth_user->address()->zip_code), 'class'=>'needed nosave account-info cc-info') ) ?>
     </div>
   </div>
   <div class="span-12 append-bottom">
@@ -127,13 +138,12 @@
       <?= form_label('Phone Number', 'country_code') ?></th>
     </div>
     <div class="span-8 left last">
-      <?= form_input('country_code', set_value('country_code'), 'class="needed country-code digits" id="country_code"') ?>
-      <?= form_input('area_code', set_value('area_code'), 'class="needed area-code digits" id="area_code"') ?>
-      <?= form_input('number', set_value('number'), 'class="needed local-number digits" id="number"') ?>
+      <?= form_input('country_code', set_value('country_code', $phone_country), 'class="needed country-code digits" id="country_code"') ?>
+      <?= form_input('area_code', set_value('area_code', $phone_area), 'class="needed area-code digits" id="area_code"') ?>
+      <?= form_input('number', set_value('number', $phone_local), 'class="needed local-number digits" id="number"') ?>
       <div class="country-code hint">(Country Code)</div>
       <div class="area-code hint">(Area Code)</div>
       <div class="local-number hint">(Dialing Number)</div>
-      <?= form_hidden( 'account_phone', $this->auth_user->address()->phone_number ) ?>
     </div>
     <?= form_hidden('phone', '') ?>
   </div>

@@ -64,6 +64,12 @@ function validateNewCreditCardForm(f)
 
 $(function()
 {
+  $('div.registration-form .add-credit-card-info').hide();
+  if($('div.registration-form').length > 0)
+  {
+    $('div.add-credit-card-form .different_billing').show();
+  }
+
   setRequired();
 
   // Event handler for getting province / state details
@@ -86,10 +92,10 @@ $(function()
         var label = '<label for="provinceCode">State / Province</label>';
         var select = $('<select name="provinceCode" class="required cc-info account-info"></select>');
 
-        select.append(options);
+        select.append(options).autoFill( { type: 'province' } );
         $('#province_input_div').append(label);
         $('#province_input_div').find('label').append('<span style="color: red;"> *</span>');
-        $('#province_input_div', '#cc-section').append(select);
+        $('#province_input_div').append(select);
 
       }
       else
@@ -111,15 +117,14 @@ $(function()
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
     $('select[name="provinceCode"], select[name="paypal-province"]').val( $(this).val() );
   });
-
-  $('#countryCode').change(function(ev) {
+  $('select[name="countryCode"]').change(function(ev) {
     ev.preventDefault();
-    fillCountryCode($('#countryCode').val());
+    fillCountryCode($('select[name="countryCode"]').val());
   });
 
-  if( $('select[name="countryCode"]').length ) {
-    $('#countryCode').autoFill( {callChange: true} );
-    $('#city').autoFill( {type : 'city'} );
+  if( $('select[name="countryCode"]').length && $('select[name="countryCode"]').val() == '' ) {
+    $('select[name="countryCode"]').autoFill( {callChange: true} );
+    $('input[name="city"]').autoFill( {type : 'city'} );
   }
 
   // Building the phone number from the
@@ -129,6 +134,18 @@ $(function()
   $('input[name="country_code"], input[name="area_code"], input[name="number"]').change(function(ev) {
     var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
     $('input[name="phone"]').val( number );
+  });
+
+  $('input[name=different_billing]').live('change', function()
+  {
+    if($(this).attr('checked'))
+    {
+      $('div.registration-form .add-credit-card-info:not(.hidden)').slideDown();
+    }
+    else
+    {
+      $('div.registration-form .add-credit-card-info').slideUp();
+    }
   });
 
 });

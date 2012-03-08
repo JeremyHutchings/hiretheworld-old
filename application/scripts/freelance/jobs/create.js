@@ -88,31 +88,6 @@ function saveJob( params ) {
     });
   }
 }
-
-function setRequired() {
-  $('input.required, select.required, textarea.required').each(function() {
-    if (!/\*/i.test($(this).siblings('label').children('span').text())) {
-      $(this).siblings('label').append('<span style="color: red;"> *</span>');
-    }
-    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
-  });
-}
-
-function unsetRequired() {
-  $('input.required, select.required, textarea.required').each(function() {
-    $('span', $(this).siblings('label')).remove();
-    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
-  });
-}
-
-function fillCountryCode(oSel)
-{
-  var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
-  $.getJSON(url, function(country){
-  $('#country_code').val(country.country_code);
-  });
-}
-
 $(function() {
   $('form#job-form').validate({
     rules: {

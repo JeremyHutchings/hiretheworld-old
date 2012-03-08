@@ -15,10 +15,15 @@ function countChars(ev) {
     span.removeClass('error');
 }
 
-function fillCountryCode(oSel) {
+function fillCountryCode(oSel, input) {
   var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
-  $.getJSON(url, function(country){
-    $('input[name="country_code"]').val(country.country_code).change();
+
+  if(input == undefined)
+    input = $('input[name="country_code"]');
+
+  $.getJSON(url, function(country)
+  {
+    $(input).val(country.country_code).change();
   });
 }
 

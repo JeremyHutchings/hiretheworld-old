@@ -51,10 +51,3 @@ div.registration-form select
 {
   width: 185px;
 }
-
-div.registration-form select#expMonth,
-div.registration-form select#expYear
-{
-  width: 122px;
-  display: inline;
-}

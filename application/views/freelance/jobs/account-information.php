@@ -25,43 +25,42 @@
       <? if( $total > 0 ): ?>
         <hr />
         <?= $this->load->view('forms/payment_methods') ?>
-          <? if( $total  > 0 ): ?>
-            <h2 class="span-5 last total">Total: <?= money( $total ) ?> <a href="#" id="price-help" class="zenhelp" title='
-            <div>
-              <? if( $budgetType->fee > 0 ): ?>
-                <strong>Posting fee: <?= money( $budgetType->fee ) ?></strong>
-                <br />
-                <strong class="tax">
-                  <? if( $job->tax() > 0 ): ?>
-                    Tax: <?= money( $job->tax() ) ?>
-                    <br />
-                  <? endif ?>
-                </strong>
-              <? endif ?>
-              <? if( count( $this->auth_user->paymentMethods('active') ) == 0 and $budgetType->deposit > 0 ): ?>
-                <strong>Verification Deposit: <?= money( $budgetType->deposit ) ?></strong>
-                <br />
-              <? endif ?>
-              <? if( $balance_credits > 0 ): ?>
-                <strong class="existing-credits">
-                  Existing Credits: <?= money( - $balance_credits ) ?>
-                </strong>
-              <? endif ?>
-            </div>'></a></h2>
-          <? endif ?>
+          <div class="span-16">
+            <? if( $total  > 0 ): ?>
+              <h2 class="span-5 last total">Total: <?= money( $total ) ?> <a href="#" id="price-help" class="zenhelp" title='
+              <div>
+                <? if( $budgetType->fee > 0 ): ?>
+                  <strong>Posting fee: <?= money( $budgetType->fee ) ?></strong>
+                  <br />
+                  <strong class="tax">
+                    <? if( $job->tax() > 0 ): ?>
+                      Tax: <?= money( $job->tax() ) ?>
+                      <br />
+                    <? endif ?>
+                  </strong>
+                <? endif ?>
+                <? if( count( $this->auth_user->paymentMethods('active') ) == 0 and $budgetType->deposit > 0 ): ?>
+                  <strong>Verification Deposit: <?= money( $budgetType->deposit ) ?></strong>
+                  <br />
+                <? endif ?>
+                <? if( $balance_credits > 0 ): ?>
+                  <strong class="existing-credits">
+                    Existing Credits: <?= money( - $balance_credits ) ?>
+                  </strong>
+                <? endif ?>
+              </div>'></a></h2>
+            <? endif ?>
+          </div>
         </div>
       <? endif ?>
+      <? if( $this->auth_user->loggedIn() ): ?>
+        <?= form_hidden('email', $this->auth_user->email_address) ?>
+      <? endif ?>
+      <div class="span-16">By clicking Post My Project, you agree to the HiretheWorld <a href="#">terms of service</a>.</div>
+      <div class="span-16 align-left prepend-top append-bottom">
+        <a href="#" class="action multi-click save silver" id="save-for-later">Save for later</a>
+        <a href="#" id="post-job" class="action confirm">Post my Project!</a>
+      </div>
     </div>
-
-    <? if( $this->auth_user->loggedIn() ): ?>
-      <?= form_hidden('email', $this->auth_user->email_address) ?>
-    <? endif ?>
-    <p>By clicking Post My Project, you agree to the HiretheWorld <a href="#">terms of service</a>.</p>
-    <div class="span-24 align-left prepend-top append-bottom">
-      <a href="#" class="action multi-click save silver" id="save-for-later">Save for later</a>
-      <a href="#" id="post-job" class="action confirm">Post my Project!</a>
-    </div>
-
-
   </div>
 </div>

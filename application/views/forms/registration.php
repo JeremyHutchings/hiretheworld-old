@@ -1,22 +1,40 @@
+<?
+  $country = set_value('registration_countryCode');
+  $province = set_value('registration_state');
+  if(empty($province))
+    $province = set_value('registration_provinceCode');
+
+  if(!empty($country))
+    $provinces = $this->province->getByCountryCode($country);
+  else
+    $provinces = array();
+
+  if(!empty($provinces))
+    $provinces = prepare_for_dropdown($provinces, 'name', 'code');
+?>
+
 <div class="registration-form span-12">
-  <div class="span-12 prepend-top append-bottom">
+  <div class="append-bottom">
+    <h2> Account Information:</h2>
+  </div>
+  <div class="span-12 prepend-top append-bottom add-credit-card-info">
     <?= form_label('First Name', 'first_name') ?>
     <?= form_input( array('name'=>'first_name', 'value' => set_value('first_name', $this->auth_user->first_name), 'class'=>'required account-info nosave') ) ?>
   </div>
-  <div class="span-12 append-bottom">
+  <div class="span-12 append-bottom add-credit-card-info">
     <?= form_label('Last Name', 'last_name') ?>
-    <?= form_input( array('name'=>'last_name', 'value' => set_value('last_name', $this->auth_user->first_name), 'class'=>'required account-info nosave') ) ?>
+    <?= form_input( array('name'=>'last_name', 'value' => set_value('last_name', $this->auth_user->last_name), 'class'=>'required account-info nosave') ) ?>
   </div>
 
   <? if( !$this->auth_user->loggedIn()) : ?>
     <div class="span-12 append-bottom">
       <?= form_label('Email', 'email') ?>
-      <?= form_input( array('name'=>'email', 'class'=>'required account-info email nosave', 'id'=>'email') ) ?>
+      <?= form_input( array('name'=>'email', 'value' => set_value('email'), 'class'=>'required account-info email nosave', 'id'=>'email') ) ?>
     </div>
 
     <div class="span-12 append-bottom">
       <?= form_label('Username', 'user_name') ?>
-      <?= form_input('user_name', '', 'class="required account-info nosave" id="user_name" maxlength="20"') ?>
+      <?= form_input('user_name', set_value('username'), 'class="required account-info nosave" id="user_name" maxlength="20"') ?>
     </div>
 
     <div class="span-12 append-bottom">
@@ -31,30 +49,34 @@
   <? endif ?>
 
   <? if( !$this->auth_user->address()->country()->exists() ): ?>
-    <div class="span-12 append-bottom">
-      <?= form_label('Country', 'countryCode') ?>
-      <?= form_dropdown_with_separator( 'countryCode', $countries, '', 'class="required nosave account-info cc-info" id="countryCode"') ?>
+    <div class="span-12 append-bottom add-credit-card-info">
+      <?= form_label('Country', 'registration_countryCode') ?>
+      <?= form_dropdown_with_separator( 'registration_countryCode', $countries, set_value('registration_countryCode'), 'class="required nosave account-info cc-info"') ?>
     </div>
-    <div class="span-12 append-bottom hidden" id="province">
-      <?= form_label('State / Province', 'provinceCode') ?>
-      <select name="provinceCode" id="provinceCode" class="nosave account-info needed cc-info"></select>
+    <div class="span-12 append-bottom hidden add-credit-card-info" id="registration_province_input_div">
+      <?= form_label('State / Province', 'registration_provinceCode') ?>
+      <? if(count($provinces) > 0): ?>
+        <?= form_dropdown( 'registration_provinceCode', $provinces, $province, 'class="needed nosave account-info"') ?>
+      <? else: ?>
+        <?= form_input( array('name'=>'registration_state', 'value' => set_value('registration_state'), 'class'=>'account-info') ) ?>
+      <? endif ?>
     </div>
   <? endif ?>
 
   <? if(empty($this->auth_user->address()->phone_number)): ?>
-    <div class="span-12 append-bottom">
+    <div class="span-12 append-bottom add-credit-card-info">
       <div class="span-4 left first">
         <?= form_label('Phone Number', 'country_code') ?></th>
       </div>
       <div class="span-8 left last">
-        <?= form_input('country_code', set_value('country_code'), 'class="needed country-code digits" id="country_code"') ?>
-        <?= form_input('area_code', set_value('area_code'), 'class="needed area-code digits" id="area_code"') ?>
-        <?= form_input('number', set_value('number'), 'class="needed local-number digits" id="number"') ?>
+        <?= form_input('registration_country_code', set_value('registration_country_code'), 'class="needed country-code digits" id="country_code"') ?>
+        <?= form_input('registration_area_code', set_value('registration_area_code'), 'class="needed area-code digits" id="area_code"') ?>
+        <?= form_input('registration_number', set_value('registration_phone_number'), 'class="needed local-number digits" id="number"') ?>
         <div class="country-code hint">(Country Code)</div>
         <div class="area-code hint">(Area Code)</div>
         <div class="local-number hint">(Dialing Number)</div>
       </div>
-      <?= form_hidden('phone', '') ?>
+      <?= form_hidden('registration_phone', '') ?>
     </div>
   <? endif ?>
 </div>
