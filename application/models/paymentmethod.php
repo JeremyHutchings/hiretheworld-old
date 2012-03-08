@@ -393,49 +393,13 @@ class PaymentMethod extends BaseModel
   /**
    * chargeProfile
    *
-   * Charges the user $amount, and returns 'true' if charging is
-   * approved.  If the profile is currently unverified, attempt to
-   * do ratio verification, else directly charge the profile.
-   *
-   * If $amount < 1.00 or $force is true, directly charge the profile.
+   * Charges the user $amount, and returns 'true' if charging is approved.
    *
    * @param integer $amount
-   * @param bool
-   * @return bool
-   */
-  public function chargeProfile($amount, $force = false)
-  {
-    // if the payment method is not external and is unverified, attempt
-    // to ratio verify the payment method; else directly charge profile
-    if
-    (
-      ($amount < 1.00) ||
-      $force ||
-      $this->external ||
-      ($this->status != self::$_STATUSES['unverified']) ||
-      (!empty($this->verification_amount)) ||
-      (!empty($this->verification_ratio))
-    )
-    {
-      return $this->chargeProfile($amount);
-    }
-    else
-    {
-      return $this->startVerificationRatio($amount);
-    }
-
-  } // chargeProfile
-
-  /**
-   * call to beanstream chargeProfile
    *
-   * Charges the user $amount, and returns 'true' if charging is
-   * approved.
-   *
-   * @param float
-   * @return bool
+   * @return boolean
    */
-  protected function chargeProfileInternal($amount)
+  public function chargeProfile($amount)
   {
     $CI = &get_instance();
     $CI->load->library('beanstream');
@@ -448,7 +412,7 @@ class PaymentMethod extends BaseModel
       return true;
     else
       return false;
-  }
+  } // chargeProfile
 
   /**
    * delete
@@ -746,10 +710,35 @@ class PaymentMethod extends BaseModel
     $ratio = $amount1 / $amount;
 
     // attempt to charge payment method
-    if ((!$this->chargeProfileInternal($amount1)) || (!$this->chargeProfileInternal($amount2)))
+    $transaction_ids = array();
+
+    $transactions1 = Ledger::fundUser($amount1, $this->user_id, $this->id, null, 'verification amount 1');
+    if (Ledger::pushTransactions($transaction_ids, $transactions1) === false)
     {
       return false;
     }
+
+    $ledger = $ci->load->model_temp('Ledger', true);
+    $ledger->read(current($transactions1));
+
+    $invoice1 = $ci->load->model_temp('Invoice', true);
+    $invoice1->read($ledger->invoice_id);
+    $invoice1->action |= Invoice::$_ACTION['pay_parts'] | Invoice::$_ACTION['flag_fail'];
+    $invoice1->save();
+
+    $transactions2 = Ledger::fundUser($amount2, $this->user_id, $this->id, null, 'verification amount 2');
+    if (Ledger::pushTransactions($transaction_ids, $transactions2) === false)
+    {
+      return false;
+    }
+
+    $ledger = $ci->load->model_temp('Ledger', true);
+    $ledger->read(current($transactions2));
+
+    $invoice2 = $ci->load->model_temp('Invoice', true);
+    $invoice2->read($ledger->invoice_id);
+    $invoice2->action |= Invoice::$_ACTION['pay_parts'] | Invoice::$_ACTION['flag_fail'];
+    $invoice2->save();
 
     // only if both charge attemps succeed do we put the payment method
     // into verification inProgress
@@ -758,20 +747,12 @@ class PaymentMethod extends BaseModel
     $this->verification_ratio = $ratio;
     $this->save();
 
-    // create invoices
-    $ci = &get_instance();
-
-    $invoice = $ci->load->model_temp('Invoice', true);
-    $invoice->payment($this->user_id, $amount1, null);
-    $invoice->action |= Invoice::$_ACTION['subsystem_payment'] | Invoice::$_ACTION['pay_parts'] | Invoice::$_ACTION['flag_fail'];
-    $invoice->note = $this->id;
-    $invoice->save();
-
-    $invoice = $ci->load->model_temp('Invoice', true);
-    $invoice->payment($this->user_id, $amount2, null);
-    $invoice->action |= Invoice::$_ACTION['subsystem_payment'] | Invoice::$_ACTION['pay_parts'] | Invoice::$_ACTION['flag_fail'];
-    $invoice->note = $this->id;
-    $invoice->save();
+    // create temporary invoice
+    $invoice_temp = $ci->load->model_temp('Invoice', true);
+    $invoice_temp->payment($this->user_id, $amount, $invoice1->payment_transaction_id);
+    $invoice_temp->action |= Invoice::$_ACTION['subsystem_payment'] | Invoice::$_ACTION['pay_temp'];
+    $invoice_temp->note = "temporary invoice for payment verification; please verify this payment method";
+    $invoice_temp->save();
 
     return true;
   }
@@ -887,6 +868,8 @@ class PaymentMethod extends BaseModel
       $this->save();
 
       $ci = &get_instance();
+      $ci->load->model_only('Ledger');
+
       $invoice = $ci->load->model_temp('Invoice', true, true);
       $invoice->readRatioTemp($this->id);
       $invoice->action |= Invoice::$_ACTION['flag_fail'];

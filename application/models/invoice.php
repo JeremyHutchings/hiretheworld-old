@@ -221,7 +221,7 @@ class Invoice extends BaseModel
 
     $ci = &get_instance();
 
-    $payment_method = $ci->load->model_temp('payment_method', true);
+    $payment_method = $ci->load->model_temp('paymentmethod', true);
     $payment_method->read($payment_method_id);
     if (!$payment_method->exists())
     {
@@ -229,7 +229,7 @@ class Invoice extends BaseModel
     }
 
     // need to join into the ledger to get payment method id
-    $data = $ci->db->select('invoices.*')->from($this->_table)->join('ledger', 'invoices.payment_transaction_id=ledger.id')->where('invoices.action & ' . self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_temp'] . ' > 0')->where('ledger.payment_method_id', $payment_method_id)->get()->result();
+    $data = $ci->db->select('invoices.*')->from($this->_table)->join('ledger', 'invoices.payment_transaction_id=ledger.transaction_id')->where('(invoices.action & ' . (self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_temp']) . ')=', self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_temp'])->where('ledger.payment_method_id', $payment_method_id)->get()->result();
 
     if (count($data))
     {
@@ -878,21 +878,6 @@ class Invoice extends BaseModel
   }
 
   /**
-   * fail ratio parts invoices for a payment method id
-   *
-   * This must be called as soon as the first two invoices for a payment
-   * method are created because they modify all invoices that are
-   * attached to $payment_method_id.
-   *
-   * @param integer
-   */
-  public static function failRatioInvoices($payment_method_id)
-  {
-    $ci = &get_instance();
-    return $ci->db->set('invoices.action', 'invoice.action | ' . self::$_ACTION['flag_fail'])->where('ledger.payment_method_id', $payment_method_id)->update('invoices INNER JOIN ledger ON invoices.payment_transaction_id=ledger.id');
-  }
-
-  /**
    * unfail ratio parts invoices for a payment method id
    *
    * @param integer
@@ -900,7 +885,7 @@ class Invoice extends BaseModel
   public static function unfailRatioInvoices($payment_method_id)
   {
     $ci = &get_instance();
-    return $ci->db->set('invoices.action', 'invoice.action & ~' . self::$_ACTION['flag_fail'])->where('invoices.action & ' . self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_temp'] . ' > 0')->where('ledger.payment_method_id', $payment_method_id)->update('invoices INNER JOIN ledger ON invoices.payment_transaction_id=ledger.id');
+    return $ci->db->set('invoices.action', '(invoices.action & ~' . self::$_ACTION['flag_fail'] . ')', false)->where('(invoices.action & ' . (self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_parts']) . ')=', self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_parts'])->where('ledger.payment_method_id', $payment_method_id)->update('invoices INNER JOIN ledger ON invoices.payment_transaction_id=ledger.transaction_id');
   }
 
   /**
