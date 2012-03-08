@@ -343,7 +343,29 @@ class Job extends BaseProject
     return $this->getRelatedModel('subcategory', 'subcategory_id');
   }
 
-  /* ATTACHMENTS */
+  /**
+   * Returns skills listed for this job.
+   *
+   * @return array : stdClass (skills JOIN fr_jobs_skills)
+   */
+  public function skills()
+  {
+    if( !$this->exists() ) return array();
+    
+    $index = '_skills_job_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->_custom_vars[$index] = $this->db
+        ->from('skills')
+        ->join('fr_jobs_skills', 'fr_jobs_skills.skill_id = skills.id')
+        ->where(array('fr_jobs_skills.job_id' => $this->id))
+        ->get()->result();
+    }
+
+    return $this->_custom_vars[$index];
+  }
+
+  /* FILES */
   /**
    * returns files attached to the job posting 
    * 
@@ -522,7 +544,7 @@ class Job extends BaseProject
    */
   public function typeFull()
   {
-    return 'Freelance Job';
+    return 'Freelance Project';
   }
 
   /**
@@ -542,17 +564,14 @@ class Job extends BaseProject
    */
   public function type()
   {
-    if( $this->exists() ) 
-    {
-      if( $this->type == self::$_FIXED_BUDGET_TYPE )
-        return 'Fixed Budget';
-      elseif( $this->type == self::$_PER_UNIT_TYPE )
-        return 'Per Unit';
-      elseif( $this->type == self::$_HOURLY_TYPE )
-        return 'Hourly Rate';
-    }
-
-    return 'Undefined';
+    if( $this->type == self::$_FIXED_BUDGET_TYPE )
+      return 'Fixed Budget';
+    elseif( $this->type == self::$_PER_UNIT_TYPE )
+      return 'Per Unit';
+    elseif( $this->type == self::$_HOURLY_TYPE )
+      return 'Hourly Rate';
+    else
+      return 'Undefined';
   }
 
   /**
@@ -571,19 +590,13 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns if the job is 'Public' or 'Invite Only'.
+   * Returns if the published job is 'Public' or 'Invite Only'.
    *
    * @return string
    */
   public function visibility()
   {
-    if( !$this->exists() ) return 'Undefined';
-
-    if( $this->is('draft') )
-      return 'Draft';
-    elseif( $this->is('closed') )
-      return 'Closed';
-    elseif( $this->private == 1 )
+    if( $this->private == 1 )
       return 'Invite Only';
     else
       return 'Public';
@@ -596,10 +609,13 @@ class Job extends BaseProject
    */
   public function status()
   {
-    if( !$this->exists() ) return 'Undefined';
-    if( $this->deleted ) return 'Deleted';
+    if( !$this->exists() ) 
+      return 'Draft';
+    
+    elseif( $this->deleted ) 
+      return 'Deleted';
 
-    if( $this->status == self::$_STATUS['draft'] )
+    elseif( $this->status == self::$_STATUS['draft'] )
       return 'Draft';
 
     elseif( $this->status == self::$_STATUS['pending'] )
@@ -611,8 +627,9 @@ class Job extends BaseProject
 
     elseif( $this->status == self::$_STATUS['closed'] )
       return 'Closed';
-
-    return 'Undefined';
+    
+    else
+      return 'Undefined';
   }
 
   /**
@@ -622,14 +639,21 @@ class Job extends BaseProject
    */
   public function getStatusIcon()
   {
-    if( !$this->exists() or $this->deleted ) return 'icon-status-red';
-
-    if( $this->status == self::$_STATUS['draft'] )
+    if( !$this->exists() ) 
       return 'icon-status-white';
+    
+    elseif( $this->deleted ) 
+      return 'icon-status-red';
+
+    elseif( $this->status == self::$_STATUS['draft'] )
+      return 'icon-status-white';
+
     elseif( $this->status == self::$_STATUS['pending'] )
       return 'icon-status-yellow';
+
     elseif( $this->status == self::$_STATUS['open'] )
       return 'icon-status-green';
+
     else
       return 'icon-status-red';
   }
@@ -647,19 +671,15 @@ class Job extends BaseProject
 
     if( $this->status == self::$_STATUS['draft'] )
     {
-      if( !is_null($this->last_change_date) )
-      {
-        $diff = diffToString(diff($now, $this->last_change_date));
-        return 'Created '.$diff;
-      }
-      else return '';
+      $diff = diffToString(diff($now, $this->last_change_date));
+      return 'Saved '.$diff;
     }
     elseif( $this->status == self::$_STATUS['pending'] )
     {
       $diff = diffToString(diff($now, $this->publish_date));
       return 'Posted '.$diff;
     }
-   elseif( $this->status == self::$_STATUS['open'] )
+    elseif( $this->status == self::$_STATUS['open'] )
     {
       $diff = diffToString(diff($now, $this->publish_date));
       return 'Published '.$diff;
@@ -680,8 +700,11 @@ class Job extends BaseProject
    */
   public function duration()
   {
+    if( !$this->exists() or empty($this->duration) ) return '';
+
     $this->load->model_only('contract_terms');
-    if( !$this->exists() or empty($this->duration) or !isset(contract_terms::$_DELIVERY[$this->duration]) ) return '';
+    if( !isset(contract_terms::$_DELIVERY[$this->duration]) ) return '';
+
     return contract_terms::$_DELIVERY[$this->duration];
   }
 
@@ -692,7 +715,9 @@ class Job extends BaseProject
    */
   public function workload()
   {
-    if( !$this->exists() or empty($this->workload) or !isset(self::$_WORK_LOADS[$this->workload]) ) return '';
+    if( !$this->exists() or empty($this->workload) 
+     or !isset(self::$_WORK_LOADS[$this->workload]) ) return '';
+    
     return self::$_WORK_LOADS[$this->workload];
   }
 
@@ -704,32 +729,38 @@ class Job extends BaseProject
   public function startDate()
   {
     if( !$this->exists() ) return '';
+    
     elseif( empty($this->estimated_start_date)
         or (date('Y-m-d', strtotime($this->estimated_start_date)) == date('Y-m-d', strtotime($this->publish_date))) )
       return 'Immediately after hiring';
+
     else
-      return date('Y-m-d', strtotime($this->estimated_start_date));
+    {
+      $ci = &get_instance();
+      $ci->load->helper('date');
+      return dateShort($this->estimated_start_date);
+    }
   }
 
   /**
-   * Returns either the fixed price of the job or the hourly rate of the job, depending on the job type.
+   * Returns either the fixed price of the job or the hourly rate of the job, 
+   * depending on the job type.
    *
    * @return string
    */
   public function terms()
   {
     if( $this->isFixed() )
-    {
       return 'Fixed - '.money($this->budget);
-    }
+
     elseif( $this->isHourly() )
-    {
       return money($this->budget).' / hr';
-    }
+
     elseif( $this->isPerUnit() )
-    {
       return money( $this->budget ).' / '. (empty($this->unit_name) ? 'Unit' : $this->unit_name);
-    }
+
+    else
+      return '';
   }
 
   /**
@@ -743,26 +774,7 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns skills listed for this job.
-   *
-   * @return array : stdClass (skills JOIN fr_jobs_skills)
-   */
-  public function skills()
-  {
-    if( !isset($this->_custom_vars['_skills']) )
-    {
-      $this->_custom_vars['_candidate'] = true;
-      if( $this->exists() )
-        $this->_skills = $this->db->from('skills')->join('fr_jobs_skills', 'fr_jobs_skills.skill_id = skills.id')->where('fr_jobs_skills.job_id = '.$this->id)->get()->result();
-      else
-        $this->_skills = array();
-    }
-    return $this->_skills;
-  }
-
-  /**
    * Returns the total tax for this job.
-   *
    */
   public function tax($item=null, $state = null)
   {
@@ -773,8 +785,10 @@ class Job extends BaseProject
       $date = $this->publish_date;
     else
       $date = date('Y-m-d H:i:s');
+
     if( empty($state) and $this->owner()->address($date)->country()->code == 'CA' )
       $state = $this->owner()->address($date)->state;
+
     if( !empty( $state ) )
     {
       if( is_null($item) )
@@ -783,6 +797,7 @@ class Job extends BaseProject
         $feature_tax = $this->featuresFee() * $this->taxRate( $state );
       }
     }
+
     return $job_tax + $feature_tax;
   }
 
@@ -862,8 +877,9 @@ class Job extends BaseProject
     elseif( is_object($user) ) $user_id = $user->id;
     else $user_id = $user;
 
-    return ( ($user_id == $this->owner_id) or $this->candidate($user_id)->exists()
-          or (!$this->is('draft') and !$this->is('pending') and !$this->private and !$this->deleted) );
+    return( ($user_id == $this->owner_id) or $this->candidate($user_id)->exists()
+          or (!$this->is('draft') and !$this->is('pending') 
+            and !$this->private and !$this->deleted) );
   }
 
   /**
@@ -873,7 +889,7 @@ class Job extends BaseProject
   */
   public function published()
   {
-    return !empty( $this->publish_date );
+    return( !empty($this->publish_date) );
   }
 
   /**
@@ -883,7 +899,7 @@ class Job extends BaseProject
    */
   public function isHourly()
   {
-    return ($this->type == self:: $_HOURLY_TYPE);
+    return( $this->type == self:: $_HOURLY_TYPE );
   }
 
   /**
@@ -893,7 +909,7 @@ class Job extends BaseProject
    */
   public function isFixed()
   {
-    return ($this->type == self:: $_FIXED_BUDGET_TYPE);
+    return( $this->type == self:: $_FIXED_BUDGET_TYPE );
   }
 
   /**
@@ -903,7 +919,7 @@ class Job extends BaseProject
    */
   public function isPerUnit()
   {
-    return ($this->type == self:: $_PER_UNIT_TYPE);
+    return( $this->type == self:: $_PER_UNIT_TYPE );
   }
 
   /**
@@ -914,6 +930,14 @@ class Job extends BaseProject
   public function acceptsApplications()
   {
     return( $this->exists() and !$this->deleted and $this->is('open') );
+  }
+
+  /**
+   * Returns true if the job will have to start immediately after hiring
+   */
+  public function startsImmediately()
+  {
+    return empty( $this->estimated_start_date );
   }
 
   /**
@@ -1418,15 +1442,6 @@ class Job extends BaseProject
     return $this->$index;
   }
 
-  /**
-   * Returns true if the job will have to start immediately after hiring
-   *
-   *
-   */
-  Public function startsImmediately()
-  {
-    return empty( $this->estimated_start_date );
-  }
 
   public function has( $code )
   {

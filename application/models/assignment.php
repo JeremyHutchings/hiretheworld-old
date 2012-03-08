@@ -145,9 +145,11 @@ class Assignment extends BaseProject
   {
     if ( !is_array($conditions) ) $conditions = array();
 
+    $ci = &get_instance();
+
     if( isset($conditions['owner_id']) )
     {
-      $this->db->join('fr_jobs', 'fr_jobs.id = '.$this->_table.'.job_id', 'LEFT');
+      $ci->db->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id', 'LEFT');
       $conditions['fr_jobs.owner_id'] = $conditions['owner_id'];
       unset($conditions['owner_id']);
     }
