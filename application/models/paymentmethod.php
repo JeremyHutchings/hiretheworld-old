@@ -341,6 +341,33 @@ class PaymentMethod extends BaseModel
   } // isVerified
 
   /**
+   * canVerifyRatio
+   *
+   * Return true if ratio verification can start.  If $amount is
+   * provided, return true only if $amount >= 1.00.
+   *
+   * @return bool
+   */
+  public function canVerifyRatio($amount = null)
+  {
+    if
+    (
+      $this->external ||
+      ($this->status == self::$_STATUSES['active']) ||
+      (
+        ((!empty($this->verification_amount)) && ($this->verification_amount > 0)) &&
+        (!empty($this->verification_ratio))
+      ) ||
+      ((!empty($amount)) && ($amount < 1.00))
+    )
+    {
+      return false;
+    }
+
+    return true;
+  }
+
+  /**
    * returns true if the payment method is the primary payment method
    *
    * @return boolean
