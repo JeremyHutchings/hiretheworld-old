@@ -174,7 +174,7 @@ class Invoice extends BaseModel
         // per-invoice payments
         $assignment = $systemProject->project_factory($this->project_id);
 
-        if (!empty($assignment) and !$this->input->get('forced'))
+        if (!empty($assignment))
         {
           $payment->clear();
           $payment->source_id = $assignment->id;
@@ -285,10 +285,7 @@ class Invoice extends BaseModel
   public function setModified()
   {
     $ci = & get_instance();
-    if( isset($ci->session) && $ci->session->userdata('invoice_date') )
-      $this->modified = $ci->session->userdata('invoice_date');
-    else
-      $this->modified = date('Y-m-d H:i:s');
+    $this->modified = date('Y-m-d H:i:s');
     return $this->modified;
   }
 

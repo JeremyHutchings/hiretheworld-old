@@ -1476,14 +1476,11 @@ class Ledger extends BaseModel
     if ($payment_method_id === false)
     {
       // send failure email to admin
-      if( !$ci->input->get('forced') )
       $ci->ledger_email->failure($amount, $user_id, $payment_method, $currency, $note, $invoice_id, $parent_id);
-
       return false;
     }
 
     // send success email to admin
-    if( !$ci->input->get('forced') )
     $ci->ledger_email->success($amount, $user_id, $payment_method, $currency, $note, $invoice_id, $parent_id);
 
     // queue up transaction ids for atomic completion
@@ -1550,8 +1547,6 @@ class Ledger extends BaseModel
         // create an invoice for the transaction
         $invoice->payment($user_id, $amount, $payment_transaction_id);
         $invoice->action |= (empty($invoice_id)) ? 0 : Invoice::$_ACTION['flag_direct_payment'];
-        if( isset($ci->session) && $ci->session->userdata('invoice_date') !== false )
-          $invoice->created = $ci->session->userdata('invoice_date');
         $invoice->save();
 
         // Patch the transactions affected by this invoice.
@@ -1686,8 +1681,7 @@ class Ledger extends BaseModel
             $invoice1->action |= Invoice::$_ACTION['pay_parts'] | Invoice::$_ACTION['flag_fail'];
             $invoice1->note = 'verification amount 1';
           }
-          if( isset($ci->session) && $ci->session->userdata('invoice_date') !== false )
-            $invoice1->created = $ci->session->userdata('invoice_date');
+
           $invoice1->save();
 
           // Patch the transactions affected by this invoice.
@@ -1705,8 +1699,6 @@ class Ledger extends BaseModel
           $invoice2->action |= (empty($invoice_id)) ? 0 : Invoice::$_ACTION['flag_direct_payment'];
           $invoice2->action |= Invoice::$_ACTION['pay_parts'] | Invoice::$_ACTION['flag_fail'];
           $invoice2->note = 'verification amount 2';
-          if( isset($ci->session) && $ci->session->userdata('invoice_date') !== false )
-            $invoice2->created = $ci->session->userdata('invoice_date');
           $invoice2->save();
 
           // Patch the transactions affected by this invoice.
@@ -1727,8 +1719,6 @@ class Ledger extends BaseModel
           $invoice->action |= (empty($invoice_id)) ? 0 : Invoice::$_ACTION['flag_direct_payment'];
           $invoice->action |= Invoice::$_ACTION['subsystem_payment'] | Invoice::$_ACTION['pay_temp'];
           $invoice->note = "temporary invoice for payment verification; please verify this payment method";
-          if( isset($ci->session) && $ci->session->userdata('invoice_date') !== false )
-            $invoice->created = $ci->session->userdata('invoice_date');
           $invoice->save();
 
           // patch the invoice id specified and also set its status to
@@ -2873,10 +2863,7 @@ class Ledger extends BaseModel
   protected function setModified()
   {
     $ci = & get_instance();
-    if( isset($ci->session) && $ci->session->userdata('ledger_date') )
-      $this->modified = $ci->session->userdata('ledger_date');
-    else
-      $this->modified = date('Y-m-d H:i:s');
+    $this->modified = date('Y-m-d H:i:s');
     return $this->modified;
   }
 
@@ -3941,20 +3928,15 @@ class Ledger extends BaseModel
       }
 
       // charge profile
-      $status = true; // debugging on development
-
-      if( !$ci->input->get('forced') and !$payment_method->external and $payment_method->type()->code != 'PP' )
+      $status = true;
+      if (!$payment_method->external)
       {
         $status = $payment_method->chargeProfile($amount);
-      }
-      else
-      {
-        $status = true;
       }
 
       // for now, we also need to record the payment in the payments
       // table
-      if ($status and !$ci->input->get('forced'))
+      if ($status)
       {
         $ci = &get_instance();
         $payment = $ci->load->model_temp('payment', true);
