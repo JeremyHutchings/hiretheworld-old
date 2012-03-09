@@ -61,6 +61,7 @@ class Operation
     $invoice->amt_total = $contest->amount();
     $invoice->amt_tax = $contest->tax();
     $invoice->amt_htw = $contest->tourneyCharge() + $contest->fees();
+    $invoice->amt_freelancer = $invoice->total - $invoice->amt_tax - $invoice->amt_htw;
     if( !empty( $contest->start_date ) )
       $invoice->created = $contest->start_date;
     $invoice->setCreated();
@@ -372,6 +373,7 @@ class Operation
     $invoice->amt_total = ($total + $tax + $com);
     $invoice->amt_tax = $tax;
     $invoice->amt_htw = $com;
+    $invoice->amt_freelancer = $invoice->amt_total - $invoice->amt_tax - $invoice->amt_htw;
 
   // Transfer the commision from the project to HTW
     if( $com > 0 )
