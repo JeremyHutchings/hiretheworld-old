@@ -5,29 +5,13 @@
 <? endif ?>
 <? if( count($work_diary) > 0 ) : ?>
   <? $interval = $assignment->application()->terms()->interval; ?>
-  <? $update_queue = array(); 
-     $last_message = '';
-     $show_update = true;
-  ?>
+  <? $end_time_number = 1 ?>
   <? foreach($work_diary as $update) :  ?>
-   <? /*
-   <? if( $update->comment == $last_message && $update->comment != NULL ) : ?>
-      <? $update_queue[] = $update; ?>
-      <? $show_update = false; ?>
-    <? elseif ( $update->comment != $last_message && count($update_queue) > 0 ) : ?>
-      <? foreach( $update_queue as $hide_update ) : ?>
-        <? $updateObject->load($hide_update); ?>
-        <div class="hidden">
-          <?= $this->load->view('assignments/update') ?>
-        </div>
-      <? endforeach ?>
-      <? $update_queue = array() ?>
-      <? $show_update = true; ?>
-    <? else :?>
-      <? $show_update = true; ?>
-    <? endif ?>
-    */?>
-    <? if( $show_update ) : ?>
+    <? if( is_array($update)) : ?>
+      <div class="collapsed">
+        <?= $this->load->view('assignments/update-batch', array('updates' => $update)) ?>
+      </div>
+    <? else : ?>
       <? $updateObject->load($update); ?>
       <? if ( $updateObject->isType('start') ) : ?>
         <div class="update start">
@@ -40,12 +24,28 @@
             End time - <?= date('H:i', strtotime($updateObject->timestamp)) ?>
           </div>
           <div class="total">
-            Total: -- mins
+            <? $hours = (int)($end_time_totals[$end_time_number] / 3600) ?>
+            <? $minutes = ((($end_time_totals[$end_time_number] / 3600) - $hours) * 60)?>
+            Total: <?= ($hours == 1) ? $hours . ' hour and ' : (($hours > 1) ? $hours . ' hours and ' : '') ?> <?= ($minutes > 0) ? round($minutes) . ' mins' : '' ?>
           </div>
         </div>
+        <? $end_time_number++; ?>
       <? else : ?>
-        <? $last_message = $updateObject->comment; ?>
-        <?= $this->load->view('assignments/update') ?>
+        <? if( isset($updateObject->type) && $updateObject->type !=  WorkDiary::$_TYPES['system'] ) : ?>
+          <? $last_message = $updateObject->comment; ?>
+          <?= $this->load->view('assignments/update', array('collapsed' => false)) ?>
+        <? else : ?>
+          <div class="update system">
+            <div class="update-message span-10">
+              <?= WorkDiary::systemLogMessage($update) ?>
+            </div>
+            <div class="update-info">
+              <div class="update-date ">
+                <?= date('g:ia', strtotime($updateObject->timestamp)) ?>, <span class="update-type">System</span>
+              </div>
+            </div>
+          </div>
+        <? endif ?>
       <? endif ?>
     <? endif ?>
   <? endforeach ?>

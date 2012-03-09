@@ -4,7 +4,17 @@
 	position: relative;
 	top: 0;
 	width: 768px;
+	z-index: 20;
 }
+.section-header
+{
+	z-index: 20;
+}
+.section .list
+{
+	z-index: 21;
+}
+
 #work-diary .progress
 {
 	background-color: #065c90;
@@ -40,20 +50,26 @@
 	border-radius: 2px;
 	margin: 10px 15px;
 }
-#work-diary .delivery-date
+#work-diary .delivery-date,
+#work-diary .progress-title,
+#work-diary .time-logged
 {
 	font-size: 115%;
 }
 #work-diary .progress-title
 {
 	float: left;
-	font-size: 115%;
 }
 #work-diary .delivery-date,
 #work-diary .progress-title
 {
-	margin: 5px 0 15px 0;
+	margin: 5px 0 5px 0;
 }
+#work-diary .time-logged
+{
+	margin: 0 0 15px 0;
+}
+
 /** OVERWRITING DATE PICKER SIZING **/
 #work-diary .date-picker
 {
@@ -225,12 +241,28 @@
 	width: 100%;
 	height: 90px;
 }
+#work-diary .update.parent.narrow
+{
+	height: 80px;
+}
+#work-diary .update.narrow
+{
+	height: 60px;
+}
+#work-diary .update.parent
+{
+	height: 120px;
+}
 
+#work-diary .update.no-border
+{
+	border: 0;
+}
 #work-diary .update.system
 {
 	float: left;
-	border-top: 1px solid #e5e6e6;
-	margin: 0 0 0 0;
+	border-top: 1px solid #0978BE;
+	margin: 0 0 20px 0;
 	height: 50px;
 	background: #dff3ff;
 	width: 100%;
@@ -284,7 +316,10 @@
 	float: left;
 	font-weight: bold;
 	font-size: 150%;
-	margin: 0 0 10px 23px;
+	margin: 0 0 10px 0;
+	border-top: #000 1px solid;
+	width: 100%;
+	line-height: 40px;
 }
 
 #work-diary .update.edit
@@ -341,6 +376,32 @@
 	font-size: 110%;
 	clear: both;
 }
+
+#work-diary a.open-close-btn
+{
+	float: right;
+	color: #0978be;
+	clear: both;
+	padding: 0 20px 0 0;
+	margin: 20px 23px 0 0;
+	font-weight: bold;
+	text-decoration: none;
+	cursor: pointer;
+}
+#work-diary a.expand
+{
+	background: url('/application/images/expandPitch.png') top right no-repeat;
+}
+#work-diary a.collapse
+{
+	background: url('/application/images/collapsePitch.png') top right no-repeat;
+}
+
+
+#work-diary .collapsed
+{
+}
+
 #work-diary .update-date.auto,
 #work-diary .delayed .update-date
 {
@@ -369,17 +430,67 @@
 	height: 75px;
 	background: #928e8d;
 	color: #fff;
+	position: relative;
 }
 #work-diary .update-screenshot img
 {
 	width: 120px;
 	height: 75px;
+	position: absolute;
 }
-#work-diary .update-screenshot .update-number
+
+#work-diary .screenshot-1,
+#work-diary .screenshot-2,
+#work-diary .screenshot-3
+{
+	position: absolute;
+}
+#work-diary .screenshot-1
+{
+	top: 0;
+	left: 0;
+	z-index: 3;
+}
+#work-diary .screenshot-2
+{
+	top: 4px;
+	left: 4px;
+	z-index: 2;
+}
+#work-diary .screenshot-3
+{
+	top: 8px;
+	left: 8px;
+	z-index: 1;
+}
+#work-diary .update-screenshot .update-number-back
 {
 	position: relative;
-	left: 100px;
-	top: 55px;
+	background: #333;
+	-ms-filter:"progid:DXImageTransform.Microsoft.Alpha(Opacity=30)";
+	filter: alpha(opacity=30);
+	-moz-opacity:0.3;
+	-khtml-opacity: 0.3;
+	opacity: 0.5;
+	height: 75px;
+	z-index: 4;
+}
+#work-diary .update-screenshot .update-number 
+{
+   	color: #fff;
+    left: 95px;
+    position: absolute;
+    top: 55px;
+    z-index: 5;
+}
+#work-diary .update-screenshot .update-count
+{
+	text-align: center;
+	display: block;
+	position: absolute;
+	top: 85px;
+	color: #000;
+	width: 100%;
 }
 #work-diary .update-type
 {

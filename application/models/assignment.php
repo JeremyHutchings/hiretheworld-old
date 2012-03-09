@@ -612,107 +612,111 @@ class Assignment extends BaseProject
     return $this->job()->getTypeIcon();
   }
 
-  public function calculateWorkingPercents($start_time, $end_time, $time_scale)
+  /**
+   * Private Function used to calculate time line work heights
+   * generalized to work with all time scales
+   */
+  private function calculateIntervalHeights($start_time, &$working_hours, &$result, $intervals, $increments, $increment_seconds)
   {
-    // Get all the logs of start/stop in this time period
-    $this->load->model('workdiary');
-    $working_hours = $this->workdiary->getWorkingTimes($this->id, $start_time, $end_time);
-
     // Manually adding an end time which is NOW.
     $date_now = date('Y-m-d H:i:s');
     $now = new WorkDiary();
     $now->populate(array('type' => WorkDiary::$_TYPES['stop'], 'timestamp' => $date_now));
     $working_hours[] = $now;
 
-    ///////////////////////////////////////
-    // CALCULATIONS BASED ON TIME SCALES
-    //////////////////////////////////////
+    $start = strtotime($start_time);
+    $last_start = $start;
+
+    $working = false;
+
+    // If the very first result is a stop then we have been working.
+    if( count($working_hours) > 0 && $working_hours[0]->type == WorkDiary::$_TYPES['stop'] && $working_hours[0]->timestamp != $date_now )
+    {
+      $working = true;
+    }
+
+    // Determine the hight of each interval
+    for($i = 1;$i <= $intervals;$i++)
+    {
+      $result[$i] = 0;
+
+      // End of this interval is 1 hours later in day view
+      $end = strtotime('+' . $increments, $start);
+    
+      foreach($working_hours as $index=>$working_hour)
+      {
+        $time = strtotime($working_hour->timestamp);
+    
+        // If we have a stop work record and we are working 
+        // from some time in the past    
+        if( $working_hour->type == WorkDiary::$_TYPES['stop'] )
+        {
+          // If the end time is after this interval then mark this
+          // interval as 100%
+          if( $time >= $end  && $working )
+          {
+            $check_start = ($last_start > $start) ? $last_start : $start;
+            $result[$i] += ($end - $check_start) / $increment_seconds;
+
+            break;
+          }
+          // If end time is inside the interval then calculate the height
+          else if ( $time < $end && $working )
+          {
+            $check_start = ($last_start > $start) ? $last_start : $start;
+            $result[$i] += ($time - $check_start) / $increment_seconds;
+            $working = false;
+
+            // We are done with this record, get rid of it
+            unset($working_hours[$index]);
+          }
+        }
+        else if ( $working_hour->type == WorkDiary::$_TYPES['start'] )
+        {
+          // If this is a start record and falls in this interval
+          // set the working flag and the height of this interval
+          if( $time >= $start && $time <= $end )
+          {
+            $working = true;
+            // Do not need this record anymore
+            unset($working_hours[$index]);
+            $last_start = $time;
+          }
+        }
+      }
+
+      // If we are working and we have not found any end times! then just work untill the end
+      if( $working && (!isset($result[$i]) || $result[$i] == 0 ) )
+      {
+        $result[$i] = 1;
+      }
+
+      $start = $end;
+    }
+  }
+
+  public function calculateWorkingPercents($start_time, $end_time, $time_scale)
+  {
+    // Get all the logs of start/stop in this time period
+    $this->load->model('workdiary');
+    $working_hours = $this->workdiary->getWorkingTimes($this->id, $start_time, $end_time);
 
     $intervals = self::$_TIME_SCALE_DIVISIONS[$time_scale];
     $result = array();
 
-
+    // Working_hours is changed inside the function
+    // result array is set inside the function
     if( $time_scale == 'day' )
     {
-      $start = strtotime($start_time);
-      $last_start = $start;
-
-      $working = false;
-
-      // If the very first result is a stop then we have been working.
-      if( count($working_hours) > 0 
-          && $working_hours[0]->type == WorkDiary::$_TYPES['stop'] 
-          && $working_hours[0]->timestamp != $date_now )
-      {
-        $working = true;
-      }
-
-      // Determine the hight of each interval
-      for($i = 1;$i <= $intervals;$i++)
-      {
-        $result[$i] = 0;
-
-        // End of this interval is 1 hours later in day view
-        $end = strtotime('+1 hours', $start);
-      
-        foreach($working_hours as $index=>$working_hour)
-        {
-          $time = strtotime($working_hour->timestamp);
-      
-          // If we have a stop work record and we are working 
-          // from some time in the past    
-          if( $working_hour->type == WorkDiary::$_TYPES['stop'] )
-          {
-            // If the end time is after this interval then mark this
-            // interval as 100%
-            if( $time >= $end  && $working )
-            {
-              $check_start = ($last_start > $start) ? $last_start : $start;
-              $result[$i] += ($end - $check_start) / 3600;
-
-              break;
-            }
-            // If end time is inside the interval then calculate the height
-            else if ( $time < $end && $working )
-            {
-              $check_start = ($last_start > $start) ? $last_start : $start;
-              $result[$i] += ($time - $check_start) / 3600;
-              $working = false;
-
-              // We are done with this record, get rid of it
-              unset($working_hours[$index]);
-            }
-          }
-          else if ( $working_hour->type == WorkDiary::$_TYPES['start'] )
-          {
-            // If this is a start record and falls in this interval
-            // set the working flag and the height of this interval
-            if( $time >= $start && $time <= $end )
-            {
-              $working = true;
-              // Do not need this record anymore
-              unset($working_hours[$index]);
-              $last_start = $time;
-            }
-          }
-        }
-
-        // If we are working and we have not found any end times! then just work untill the end
-        if( $working && (!isset($result[$i]) || $result[$i] == 0 ) )
-        {
-          $result[$i] = 1;
-        }
-
-        $start = $end;
-      }
+      $this->calculateIntervalHeights($start_time, $working_hours, $result, $intervals, '1 hours', 3600);
     }
     else if ( $time_scale == 'week' )
     {
-      //@TODO REWRITE
+      $this->calculateIntervalHeights($start_time, $working_hours, $result, $intervals, '6 hours', 21600);
     }
     else if ($time_scale == 'month')
     {
-      //@TODO REWRITE
+      $this->calculateIntervalHeights($start_time, $working_hours, $result, $intervals, '12 hours', 43200);
     }
 
     return $result;

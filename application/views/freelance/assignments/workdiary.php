@@ -17,6 +17,9 @@
             <div class="progress" style="width: 25%"></div>
           </div>
         </div>
+        <div class="span-15 time-logged">
+          <strong>Total Time Logged:</strong>
+        </div>
       </div>
       <hr />
     </div>

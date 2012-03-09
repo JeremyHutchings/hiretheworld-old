@@ -231,7 +231,7 @@ $(function()
 	$('.delete-btn').live('click',function(ev)
 	{
 		ev.preventDefault();
-		var form = $(this).siblings('#action-form');
+		var form = $(this).siblings('.action-form');
 		form.attr('action', base_url + 'freelance/assignments/deleteUpdate/' + assignment_id);
 		form.submit();
 	});
@@ -247,14 +247,13 @@ $(function()
 
 		update.addClass('edit');
 		comment_text.hide();
-		edit_form.children('#edit-comment').show();
-		edit_form.children('.edit-submit').show();
+		edit_form.show();
 	});
 
 	$('.reject-btn').live('click',function(ev)
 	{
 		ev.preventDefault();
-		var form = $(this).siblings('#admin-form');
+		var form = $(this).siblings('.action-form');
 		form.attr('action', base_url + 'freelance/assignments/rejectUpdate/' + assignment_id);
 		form.submit();
 	});
@@ -262,7 +261,7 @@ $(function()
 	$('.approve-btn').live('click',function(ev)
 	{
 		ev.preventDefault();
-		var form = $(this).siblings('#admin-form');
+		var form = $(this).siblings('.action-form');
 		form.attr('action', base_url + 'freelance/assignments/approveUpdate/' + assignment_id);
 		form.submit();
 	});
@@ -270,7 +269,7 @@ $(function()
 	$('.send-btn').live('click',function(ev)
 	{
 		ev.preventDefault();
-		var form = $(this).siblings('#admin-form');
+		var form = $(this).siblings('.action-form');
 		form.attr('action', base_url + 'freelance/assignments/sendUpdate/' + assignment_id);
 		form.submit();
 	});
@@ -333,10 +332,59 @@ $(function()
 		}
 	});
 
+	$('.open-close-btn').live('click', function()
+	{
+		var interval_div = $(this).siblings('.update-interval');
+		var update_div = $(this).parents('.update');
+
+		if($(this).html() == 'expand')
+		{
+			$(this).html('collapse').addClass('collapse').removeClass('expand');	
+			interval_div.find('.update-total-time').hide();
+			interval_div.find('.update-single-time').show();
+
+			update_div.find('.screenshot-2').animate({top: 0, left: 0, opacity: 0}, 200);
+			update_div.find('.screenshot-3').animate({top: 0, left: 0, opacity: 0}, 400);
+			update_div.find('.update-count').fadeOut('fast');
+
+			update_div.find('.start-time').hide();
+			update_div.find('.update-time').show();
+		}
+		else
+		{
+			$(this).html('expand').addClass('expand').removeClass('collapse');	
+			interval_div.find('.update-total-time').show();
+			interval_div.find('.update-single-time').hide();
+			update_div.find('.screenshot-2').animate({top: 4, left: 4, opacity: 1}, 200);
+			update_div.find('.screenshot-3').animate({top: 8, left: 8, opacity: 1}, 400);
+			update_div.find('.update-count').fadeIn('fast');
+			update_div.find('.start-time').show();
+			update_div.find('.update-time').hide();
+
+		}
+		$(this).parents('.update').siblings('.collapse').fadeToggle('fast');
+	});
+
+	$('.update-screenshot').live('mouseover', function()
+	{
+		$(this).find('.update-number-back').stop(true, true).fadeIn('fast');
+		$(this).find('.update-number').stop(true, true).fadeIn('fast');
+	});
+	$('.update-screenshot').live('mouseout', function()
+	{
+		$(this).find('.update-number-back').stop(true, true).fadeOut('fast');
+		$(this).find('.update-number').stop(true, true).fadeOut('fast');
+	});
+
+	$('.start').live('mouseover', function()
+	{
+
+	});
+
 	// GO BACK IN TIME... FOREVER!!
 	$(window).scroll(function()
 	{
-		/*
+		
 		if($(window).scrollTop() >= $(document).height() - $(window).height() - 200)
 		{
 			fetchWorkdiary(assignment_id, current_date, current_scale, false);
@@ -367,6 +415,5 @@ $(function()
 				$('.section-header').css('top', '0');
 			}
 		}
-		*/
 	});
 });
