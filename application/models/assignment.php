@@ -748,6 +748,12 @@ class Assignment extends BaseProject
     return $result;
   }
 
+  /**
+   * Returns workdiary updates for this assignment
+   * @param  {datetime}  $start_date : Y-m-d H:i:s
+   * @param  {datetime}  $end_date : Y-m-d H:i:s
+   * @param  {integer} $page : pagination
+   */
   public function getWorkdiary($start_date = null, $end_date = null, $page = 1)
   {
     $this->load->model('workdiary');
@@ -763,6 +769,11 @@ class Assignment extends BaseProject
     return $ret;
   }
 
+  /**
+   * Gets closest updates based on date and direction
+   * @param  {datetime}  $date : Y-m-d H:i:s
+   * @param  {string} $direction : back or forward 
+   */
   public function getClosestUpdate($date, $direction = 'back')
   {
     $this->load->model('workdiary');

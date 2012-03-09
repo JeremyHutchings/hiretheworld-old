@@ -28,19 +28,19 @@ class WorkDiary extends BaseModel
   public $timestamp;
 
   public static $_TYPES = array(
-    'manual' => 1,
-    'auto'   => 2,
-    'system' => 3,
-    'start'  => 4,
-    'stop'   => 5
+    'manual' => 1,    // Freelancer manualy sent this update
+    'auto'   => 2,    // Update submitted by the client automaticaly
+    'system' => 3,    // System generated update
+    'start'  => 4,    // When the client started recording
+    'stop'   => 5     // When the client stoped recording
   );
 
   public static $_STATUS = array(
-    'pending'   => 0,
-    'locked'    => 1,
-    'delayed'   => 2,
-    'approved'  => 3,
-    'rejected'  => 5
+    'pending'   => 0,   // Update is sent to employer and is waiting to be approved/rejected
+    'locked'    => 1,   // Update has been paid for and is locked
+    'delayed'   => 2,   // Update has been sent from the client but is delayed before the employer can see it
+    'approved'  => 3,   // Update has been approved by the employer
+    'rejected'  => 5    // Update has been rejected by the employer
   );
 
   /**
@@ -125,7 +125,13 @@ class WorkDiary extends BaseModel
     return parent::get( $conditions, $order_by );
   }
 
-
+  /**
+   * Gets all the start/stop records for this assignment
+   * between start_time and end_time
+   * @param  {integer} $assignment_id
+   * @param  {timestamp} $start_time : Y-m-d H:i:s
+   * @param  {timestamp} $end_time : Y-m-d H:i:s
+   */
   public function getWorkingTimes($assignment_id, $start_time, $end_time)
   {
     return $this->get(array('assignment_id'=>$assignment_id, 'timestamp <='=> $end_time, 'timestamp >='=> $start_time, 'type'=> array(self::$_TYPES['start'], self::$_TYPES['stop'])), array('timestamp'=>'asc'));
@@ -170,6 +176,15 @@ class WorkDiary extends BaseModel
     }
   }
 
+  /**
+   * Finds the next available update
+   * if start_date is set 
+   *   Finds the next update AFTER the start_date
+   * if end_date is set
+   *   Finds the next update BEFORE the end_date
+   *   
+   *  @return TimeStamp 
+   */
   public function findNextUpdate($assignment_id, $start_date = null, $end_date = null)
   {
     $conditions = array('assignment_id' => $assignment_id, 'deleted =' => 0);
@@ -225,6 +240,9 @@ class WorkDiary extends BaseModel
     }
   }
 
+  /**
+   * Delete the update
+   */
   public function delete()
   {
     // Can only delete delayed records
@@ -235,6 +253,9 @@ class WorkDiary extends BaseModel
     }
   }
 
+  /**
+   * Marks the update as approved or pending based on type
+   */
   public function sendToEmployer()
   {
     // Can only submit delayed records
@@ -249,12 +270,10 @@ class WorkDiary extends BaseModel
     }
   }
 
-  public function validateChild()
-  {
-    $valid = true;
-    return $valid;
-  }
-
+  /**
+   * Update file (screenshot)
+   * @return File
+   */
   public function file()
   {
     $index = '_work_diary_file_'.$this->id;
@@ -267,6 +286,10 @@ class WorkDiary extends BaseModel
     return $this->_custom_vars[$index];
   }
 
+  /**
+   * Return string representation of the update type
+   * @return string
+   */
   public function typeName()
   {
     if( $this->type == 1 )
@@ -277,6 +300,11 @@ class WorkDiary extends BaseModel
       return 'System';
   }
 
+  /**
+   * Returns what message to show based on the systemlog
+   * @param  SystemLog $log 
+   * @return string
+   */
   public static function systemLogMessage($log)
   {
     $ci = &get_instance();
@@ -285,5 +313,12 @@ class WorkDiary extends BaseModel
     {
       return 'File uploaded.';
     }
+  }
+
+
+  public function validateChild()
+  {
+    $valid = true;
+    return $valid;
   }
 }

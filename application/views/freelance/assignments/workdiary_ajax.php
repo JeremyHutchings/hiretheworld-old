@@ -14,13 +14,13 @@
       <? $updateObject->load($update); ?>
       <? if ( $updateObject->isType('start') ) : ?>
         <div class="update start">
-          Start time - <?= date('H:i', strtotime($updateObject->timestamp)) ?>
+          Start time - <?= date('g:ia', strtotime($updateObject->timestamp)) ?>
         </div>
       <? elseif ( $updateObject->isType('stop') ) : ?>
 
         <div class="update stop">
           <div class="timstamp span-5">
-            End time - <?= date('H:i', strtotime($updateObject->timestamp)) ?>
+            End time - <?= date('g:ia', strtotime($updateObject->timestamp)) ?>
           </div>
           <div class="total">
             <? $hours = (int)($end_time_totals[$end_time_number] / 3600) ?>
