@@ -165,7 +165,6 @@ class Subscription extends BaseModel
   {
     if(isset($this->trigger_time) && date('Y-m-d H:i:s')<$this->trigger_time)
     {
-      echo 'trigger not passed!';
       return false;
     }
 
