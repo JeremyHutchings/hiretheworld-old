@@ -189,17 +189,17 @@ class DT_User extends HTW_User {
   {
     $CI = &get_instance();
     $CI->load->model('project', 'project', true);
-   
+
     $filter = array(
       'status'    => $status,
       'dt_projects.deleted'   => 0
     );
 
-    if( strtolower($user_type) == 'client' ) 
+    if( strtolower($user_type) == 'client' )
       $filter['owner_id'] = $this->id;
     else
       $filter['provider_id'] = $this->id;
-    
+
     return $filter;
   }
 
@@ -312,20 +312,24 @@ class DT_User extends HTW_User {
    */
   public function canView($object)
   {
+
     // object is a project
     if( get_class($object) == 'Project' )
     {
       if( $object->has('nda') )
       {
+
         if( $this->signedNDA( $object ) )
           return true;
         else
-          return false; 
+          return false;
       }
       elseif ( $object->has('see') and !$this->loggedIn() )
         return false;
       else
+      {
         return true;
+      }
     }
     // object is an entry
     elseif( get_class($object) == 'Entry' )
@@ -507,10 +511,10 @@ class DT_User extends HTW_User {
   {
     $this->db->delete('dt_projects_watchers', array('project_id'=>$project->id, 'designer_id'=>$this->id));
   }
-  
+
   public function rated($object, $type = 'user', $site = 'designtourney')
   {
-    return parent::rated($object, $type, $site); 
+    return parent::rated($object, $type, $site);
   }
 
   /**
@@ -520,21 +524,21 @@ class DT_User extends HTW_User {
    *
    * @params project object $project, bool $daily
    * @return int
-   */  
+   */
   public function entriesPerProject($project, $daily = false)
   {
-    if ( $daily ) 
+    if ( $daily )
     {
-      $last_24_hours = date( 'Y-m-d H:i:s', strtotime('-24 hours') ); 
+      $last_24_hours = date( 'Y-m-d H:i:s', strtotime('-24 hours') );
       $this->db->where( array( 'date >=' => $last_24_hours ) );
     }
     $this->db->where( array(  'designer_id' => $this->id,
                               'project_id' => $project->id,
                               'deleted' => 0) );
-   
+
     return $this->db->count_all_results('dt_entries');
   }
-  
+
    /**
    * returns an array of design projects that the user must be notified about
    *
@@ -580,7 +584,7 @@ class DT_User extends HTW_User {
       {
         if( $this->owns( $project->winners($i)->entry() ) and $project->prize( $project->winners($i)->prize_rank )->amount >= $project->minimumPrize() * $budgetType['prize_multiplier'] )
         {
-          return true; 
+          return true;
         }
       }
       return false;
