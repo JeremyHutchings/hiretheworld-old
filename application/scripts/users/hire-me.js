@@ -7,6 +7,7 @@ function registerUserAJAX()
     $('div.login-form form').submit();
     $('div.login-form').bind('login-success', function()
     {
+      $('input[name=email]').val(data.email);
       saveProjectAJAX();
     });
     return;
@@ -22,6 +23,7 @@ function registerUserAJAX()
       if( data.response === true )
       {
         $('div.login-form').trigger('login-success');
+        $('input[name=email]').val(data.email);
         saveProjectAJAX();
       }
       else
@@ -75,9 +77,19 @@ function payForProjectAJAX(id)
     url: url,
     success: function(data)
     {
-      if( data.response === true )
+      if( data.sucess === true  && data.rejected === false)
       {
         inviteContractorAJAX(id);
+      }
+      else if(data.rejected === true)
+      {
+        $.fallr('show', {
+          icon    : 'error',
+          position: 'center',
+          width   : '350px',
+          content : 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).',
+          buttons : { 'close' : { text : 'Close' } }
+        });
       }
       else
       {

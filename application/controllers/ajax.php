@@ -135,6 +135,7 @@ class Ajax extends CI_Controller {
     }
 
     $data['response'] = $this->auth_user->exists();
+    $data['email'] = $this->auth_user->email_address;
     $data['data'] = json_encode( $data );
     $this->load->view('ajax-response', $data);
   }

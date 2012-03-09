@@ -1388,6 +1388,7 @@ class Users extends CI_Controller {
         $this->job->clear();
     }
 
+    $this->load->model_only('ledger');
     $this->load->model_only('contract_terms');
     $this->load->model('skill');
     $this->load->model('country');

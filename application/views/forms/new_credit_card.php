@@ -151,4 +151,6 @@
     </div>
     <?= form_hidden('phone', '') ?>
   </div>
+
+  <?= form_hidden('email', $this->auth_user->email_address); ?>
 </div>

@@ -560,7 +560,6 @@ class HTW_User extends BaseModel
       $ci->beanstream->orderNumber = time();
       $ci->beanstream->amount = $amount;
       $result = $ci->beanstream->chargeCard();
-
       if( array_key_exists('trnApproved', $result) and $result['trnApproved'] == 1 )
         $add_profile = true;
       else
