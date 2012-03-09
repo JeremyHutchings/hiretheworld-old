@@ -59,7 +59,7 @@
                 $min_prize = round( $budgetType['prize_multiplier'] * $project->minimumPrize() );
               ?>
               <?= form_hidden('min_prize_amount', $min_prize); ?>
-              <strong>Ownership:</strong> For your <?= $budgetType['name'].' '.( $projectType->name == 'Web Page' ? $number_of_pages.' page ' : '' ).$projectType->name ?> Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than <?= money( $min_prize, true ) ?>.
+              <strong>Ownership:</strong> For your <?= $budgetType['name'].' '.( $projectType->name == 'Web Page' ? $project->getAnswer( $project->question('number_of_pages')->id ).' page ' : '' ).$projectType->name ?> Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than <?= money( $min_prize, true ) ?>.
 
             </div>
             <? foreach( $project->prizes() as $prize ): ?>
