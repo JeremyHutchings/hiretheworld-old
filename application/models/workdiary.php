@@ -72,6 +72,12 @@ class WorkDiary extends BaseModel
       $this->populate($postData);
       $this->id = 0;
 
+      // If this is not a system message and the comment is not set force it to empty string
+      if( $this->type == self::$_TYPES['auto'] || $this->type == self::$_TYPES['manual'] && $this->comment == NULL)
+      {
+        $this->comment = '';
+      }
+
       // Generate proper status for the new records:
       if( $this->type == self::$_TYPES['auto'] )
         $this->status = self::$_STATUS['delayed'];
