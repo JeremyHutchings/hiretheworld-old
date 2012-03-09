@@ -1835,12 +1835,41 @@ class Users extends CI_Controller {
       $params = array();
       foreach( $_POST as $key => $value) $params[$key] = $this->input->post($key);
 
-$this->load->model_only('Ledger');
-Ledger::fundUser(10, $this->auth_user->id, $params, null, 'ratio verification');
-exit;
+      $this->load->model_only('Ledger');
+      $transaction_ids = Ledger::fundUser(10, $this->auth_user->id, $params, null, 'ratio verification');
 
+      // if fundUser failed, a payment method may still have been
+      // created, but the charges on it would not have been completed
+      $paymentMethod = false;
+      if (is_array($transaction_ids))
+      {
+        // if fundUser returns an array, it may contain one or two
+        // external charges.  Either of these charges will contain a
+        // reference to the new payment method id
+        $transaction_rows = Ledger::listTransactionRows($transaction_ids);
+        if (is_array($transaction_rows))
+        {
+          $paymentMethod = $this->load->model_temp('paymentmethod', true);
+          foreach ($transaction_rows as $transaction_row)
+          {
+            if (is_numeric($transaction_row->payment_method_id) && $paymentMethod->read($transaction_row->payment_method_id))
+            {
+              break;
+            }
 
-      $paymentMethod = $this->auth_user->addPaymentMethod($params);
+          }
+
+          // make sure that we have a valid payment method
+          if (!$paymentMethod->exists())
+          {
+            $paymentMethod = false;
+          }
+
+        }
+
+      }
+
+      // process paymentMethod
       if ($paymentMethod)
       {
         $this->load->model('notification', 'notification', true);

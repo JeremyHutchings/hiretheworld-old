@@ -4,6 +4,9 @@
       <div class="span-10 prepend-1 last">Add Payment Method</div>
     </div>
     <div class="span-18 last">
+      <div class="span-15 prepend-2 last prepend-top">
+        All new payment methods will be charged $10 for verification purposes.  This amount will be split into two separate charges onto your payment method which you will be asked to provide to fully activate your payment method.
+      </div>
       <div class="span-18 last prepend-top">
         <div class="span-8 align-right header-lg">
           <label for="cardImages">Accepted Cards</label>
@@ -140,6 +143,17 @@
             </div>
           </div>
         <? endif ?>
+        <div class="span-18 last append-bottom">
+          <div class="span-8 align-right header-lg">
+            &nbsp;
+          </div>
+          <div class="span-10 last">
+            <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
+            <span class="red">*</span>
+            <?= form_label('I understand my credit card will be charged $10', 'agree') ?>
+            <a href="#" id="contract-help" class="zenhelp" title="For more information about how your account will be charged, click <a href=&quot;http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account&quot; target=&quot;_blank&quot;>here</a>."></a>
+          </div>
+        </div>
         <?= form_hidden('email',$this->auth_user->email_address) ?>
         <?= form_hidden('orderNumber',$orderNumber) ?>
       </form>
