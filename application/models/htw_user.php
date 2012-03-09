@@ -626,7 +626,7 @@ class HTW_User extends BaseModel
     // charge with amount 1
     $ci->beanstream->clear();
     $ci->beanstream->populate($params);
-    $ci->beanstream->orderNumber = $orderNumber;
+    $ci->beanstream->orderNumber = $this->id . 'T' . $orderNumber;
     $ci->beanstream->amount = $amount1;
 
     $result = $ci->beanstream->chargeCard();
@@ -651,7 +651,7 @@ class HTW_User extends BaseModel
     // charge with amount 2
     $ci->beanstream->clear();
     $ci->beanstream->populate($params);
-    $ci->beanstream->orderNumber = $orderNumber + 1;
+    $ci->beanstream->orderNumber = $this->id . 'T' . ($orderNumber + 1);
     $ci->beanstream->amount = $amount2;
 
     $result = $ci->beanstream->chargeCard();

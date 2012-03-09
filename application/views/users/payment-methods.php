@@ -186,7 +186,9 @@
         <? if( $paymentMethod->is('inProgress') ): ?>
           <strong class="blue"><?= $paymentMethod->status() ?></strong>
           <br />
-          <a href="#" class="verify" title="Complete verification">Why must my card be verified?</a>
+          <a href="<?= site_url('users/verifyPaymentMethod/' . $paymentMethod->id) ?>" class="verify-complete" title="Complete verification">Complete verification process</a>
+          <br />
+          <a href="#" class="verify" title="Why verify">Why must my card be verified?</a>
           <?= form_hidden('id',$paymentMethod->id) ?>
           <?= form_hidden('tries',3 - $paymentMethod->tried) ?>
         <? elseif( $paymentMethod->is('active') ): ?>

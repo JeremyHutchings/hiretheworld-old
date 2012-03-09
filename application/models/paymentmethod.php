@@ -846,7 +846,7 @@ class PaymentMethod extends BaseModel
    * @param float
    * @return bool
    */
-  public function verifyRatio($amount1, $amount2 = null, $strict = false, $tolerance = 0.01)
+  public function verifyRatio($amount1, $amount2 = null, $strict = true, $tolerance = 0.01)
   {
     // check exceptional values
     if ($this->external)
@@ -886,7 +886,7 @@ class PaymentMethod extends BaseModel
       $ratio = min($amount1, $amount2) / ($amount1 + $amount2);
     }
 
-    $verification_ratio = $this->ratio_amt_1 / $this->ratio_amt_2;
+    $verification_ratio = min($this->ratio_amt_1, $this->ratio_amt_2) / ($this->ratio_amt_1 + $this->ratio_amt_2);
     if (abs($ratio - $verification_ratio) < $tolerance)
     {
       $ci = &get_instance();

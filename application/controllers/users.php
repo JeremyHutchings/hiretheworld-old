@@ -1912,6 +1912,113 @@ class Users extends CI_Controller {
     }
   }
 
+  /**
+   * enter verification amounts
+   *
+   * $id is the id of the payment method to verify.  This payment method
+   * must belong to $this->id.
+   *
+   * @param integer
+   */
+  public function verifyPaymentMethod($id)
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->history->push($_SERVER['HTTP_REFERER']);
+
+      $this->load->model('paymentmethod', 'paymentMethod', true);
+      if ($this->paymentMethod->read($id) && $this->paymentMethod->exists() && ($this->paymentMethod->user_id == $this->auth_user->id))
+      {
+        if ($this->paymentMethod->tried < 3)
+        {
+          $data['paymentMethod'] = $this->paymentMethod;
+
+          $data['page_title'] = 'Financials &raquo; Verify Payment Method';
+          $data['page_description'] = '';
+          $data['filter_tab'] = 'payments';
+          $data['assets'] = get_assets('users/paymentMethods');
+          $data['sidebar']    = '';
+          $data['view'] = 'users/financials';
+          $data['view_tab'] = 'users/verify-payment-method';
+
+          $this->load->view('includes/main', $data);
+        }
+        else
+        {
+          $this->session->set_usermsg(4, 'You have exceeded the maximum number of verification attempts.  Please contact us by phone (1-888-771-9675) or email (support@hiretheworld.com) to complete the verification process.');
+          redirect($this->history->pop());
+        }
+
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'This payment method can not be verified.');
+        redirect($this->history->pop());
+      }
+
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before viewing your payment methods.');
+      redirect('users/login');
+    }
+
+  }
+
+  /**
+   * process verification amounts
+
+   * $id is the id of the payment method to verify.  This payment method
+   * must belong to $this->id.  $amt1 and $amt2 are used for ratio
+   * verification.
+   *
+   * @param integer
+   */
+  public function processVerifyPaymentMethod($id)
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->history->push($_SERVER['HTTP_REFERER']);
+
+      $this->load->model('paymentmethod', 'paymentMethod', true);
+      if ($this->paymentMethod->read($id) && $this->paymentMethod->exists() && ($this->paymentMethod->user_id == $this->auth_user->id))
+      {
+        $amt1 = $this->input->post('amt1');
+        $amt2 = $this->input->post('amt2');
+
+        $verified = $this->paymentMethod->verifyRatio($amt1, $amt2);
+        if ($verified)
+        {
+          $this->session->set_usermsg(2, 'This payment method has been verified.');
+          $this->history->pop();
+        }
+        else
+        {
+          $this->paymentMethod->tried++;
+          $this->paymentMethod->save();
+
+          $tries_left = 3 - $this->paymentMethod->tried;
+          $tries_left_string = ($tries_left > 1) ? "$tries_left tries" : "1 try";
+
+          $this->session->set_usermsg(4, "You have provided incorrect verification amounts.  You have $tries_left_string left.");
+        }
+
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'This payment method can not be verified.');
+      }
+
+      redirect($this->history->pop());
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before viewing your payment methods.');
+      redirect('users/login');
+    }
+
+  }
+
   public function sendVerificationAmounts($id)
   {
     $this->load->model('paymentmethod', 'paymentMethod', true);
