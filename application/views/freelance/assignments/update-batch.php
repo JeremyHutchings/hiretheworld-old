@@ -41,15 +41,16 @@
         </div>
       <? endif ?>
       <div class="update-comment span-11">
-        <? if( !$updateObject->is('delayed') ) : ?>
+        <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) ) ) : ?>
           <? if( isset($updateObject->comment) ) : ?>
             <div class="comment-text span-10">
               <?= $updateObject->comment ?>
             </div>
             <? if( $updateObject->is('delayed') && $assignment->provider_id == $this->auth_user->id ) : ?>
-              <form id="edit-form" action="<?= site_url('freelance/assignments/editUpdate/' . $assignment->id) ?>" method="post">
-                <textarea id="edit-comment" name="comment" class="hidden"><?= $updateObject->comment ?></textarea>
-                <a href="#" class="edit-submit action small">Submit</a>
+              <form id="edit-form" class="hidden" action="<?= site_url('freelance/assignments/editUpdate/' . $assignment->id) ?>" method="post">
+                <textarea id="edit-comment" name="comment"><?= $updateObject->comment ?></textarea>
+                <?= form_hidden('update_id', $updateObject->id) ?>
+                <input type="submit" class="action small" value="Submit" />
               </form>
             <? endif ?>
           <? endif ?>

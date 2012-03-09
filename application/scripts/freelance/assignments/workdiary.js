@@ -243,11 +243,22 @@ $(function()
 		var edit_form = $(this).parent().parent().find('#edit-form');
 		var comment_text = $(this).parent().parent().find('.comment-text');
 
-		$(this).children('img').attr('src', '/application/images/icon/profile-icons-blue-edit.png');
+		if( !update.hasClass('edit') )
+		{
+			$(this).children('img').attr('src', '/application/images/icon/profile-icons-blue-edit.png');
 
-		update.addClass('edit');
-		comment_text.hide();
-		edit_form.show();
+			update.addClass('edit');
+			comment_text.hide();
+			edit_form.show();
+		}
+		else
+		{
+			$(this).children('img').attr('src', '/application/images/icon/toolbars-icons-edit.png');
+
+			update.removeClass('edit');
+			comment_text.show();
+			edit_form.hide();
+		}
 	});
 
 	$('.reject-btn').live('click',function(ev)

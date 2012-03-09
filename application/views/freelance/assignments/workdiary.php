@@ -18,7 +18,7 @@
           </div>
         </div>
         <div class="span-15 time-logged">
-          <strong>Total Time Logged:</strong>
+          <strong>Total Time Logged: <?= $total_time_logged ?></strong>
         </div>
       </div>
       <hr />

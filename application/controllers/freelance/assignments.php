@@ -485,7 +485,8 @@ class Assignments extends CI_Controller
       $last_message = '';
       foreach( $messages  as $message)
       {
-        if( isset($message->comment) && $message->comment != NULL && $message->comment == $last_message)
+        if( isset($message->comment) && $message->comment != NULL && $message->comment == $last_message 
+            && (isset($message->status) && $message->status != workdiary::$_STATUS['delayed']) )
         {
           $index = count($grouped_updates) - 1;
           if( !is_array($grouped_updates[$index]) )
@@ -576,6 +577,7 @@ class Assignments extends CI_Controller
       $data['job'] = $this->assignment->job();
       $data['candidate'] = $this->assignment->provider();
       $data['application'] = $application;
+      $data['total_time_logged'] = $this->assignment->hours();
 
       $data['scale'] = $scale;
       $data['start_date'] = date('F d,Y');
