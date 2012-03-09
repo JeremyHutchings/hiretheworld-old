@@ -23,7 +23,9 @@ class PaymentMethod extends BaseModel
   /** @var double */
   var $verification_amount;
   /** @var double */
-  var $verification_ratio;
+  var $ratio_amt_1;
+  /** @var double */
+  var $ratio_amt_2;
   /** @var datetime */
   var $date;
   /** @var integer */
@@ -67,10 +69,14 @@ class PaymentMethod extends BaseModel
   );
   /** @var static array */
   static $_MONTHS = array('01'=>'01', '02'=>'02', '03'=>'03', '04'=>'04', '05'=>'05', '06'=>'06', '07'=>'07', '08'=>'08', '09'=>'09', '10'=>'10', '11'=>'11', '12'=>'12');
+
   /** @var static array */
+  // the preRatio state is for ratio verification payment methods that
+  // fail the second charge
   static $_STATUSES = array(
     'unverified'  => 1,
     'inProgress'  => 4,
+    'preRatio'    => 8,
     'active'      => 2
   );
 
@@ -261,7 +267,8 @@ class PaymentMethod extends BaseModel
       $this->date = date('Y-m-d H:i:s');
       $this->status = self::$_STATUSES['active'];
       $this->verification_amount = -1;
-      $this->verification_ratio = null;
+      $this->ratio_amt_1 = null;
+      $this->ratio_amt_2 = null;
       $this->primary = 0;
       $this->deleted = 0;
       $this->external = 1;
@@ -354,10 +361,9 @@ class PaymentMethod extends BaseModel
     (
       $this->external ||
       ($this->status == self::$_STATUSES['active']) ||
-      (
-        ((!empty($this->verification_amount)) && ($this->verification_amount > 0)) &&
-        (!empty($this->verification_ratio))
-      ) ||
+      ((!empty($this->verification_amount)) && ($this->verification_amount > 0)) ||
+      (!empty($this->ratio_amt_1)) ||
+      (!empty($this->ratio_amt_2)) ||
       ((!empty($amount)) && ($amount < 1.00))
     )
     {
@@ -485,7 +491,8 @@ class PaymentMethod extends BaseModel
       $this->primary = ($this->primary) ? 1 : 0;
 
       $this->verification_amount = -1;
-      $this->verification_ratio = null;
+      $this->ratio_amt_1 = null;
+      $this->ratio_amt_2 = null;
       $this->deleted = 0;
       $this->external = 0;
 
@@ -655,7 +662,8 @@ class PaymentMethod extends BaseModel
     {
       $amount = number_format(9.00+lcg_value()*(1.00), 2);
       $this->verification_amount = $amount;
-      $this->verification_ratio = null;
+      $this->ratio_amt_1 = null;
+      $this->ratio_amt_2 = null;
       $res = $this->chargeProfile( $amount );
       if ( $res )
       {
@@ -701,18 +709,7 @@ class PaymentMethod extends BaseModel
     {
       return true;
     }
-    elseif
-    (
-      empty($amount) ||
-      ($amount < 1.00) ||
-      (
-        ($this->status != self::$_STATUSES['unverified']) &&
-        (
-          ((!empty($this->verification_amount)) && ($this->verification_amount > 0)) ||
-          (!empty($this->verification_ratio))
-        )
-      )
-    )
+    elseif (!$this->canVerifyRatio($amount))
     {
       return false;
     }
@@ -837,8 +834,8 @@ class PaymentMethod extends BaseModel
    * is empty.  Else, $amount1 and $amount2 will both need to be
    * supplied.
    *
-   * if $this->verification_amount or $this->verification_ratio is
-   * empty, return false.  If tried >= 3, return false.
+   * if either ratio_amt_1 or ratio_amt_2 is empty, or if tried >= 3,
+   * return false.
    *
    * If we return true, also unfail the failed invoices for the ratio
    * parts, and fail the temporary invoice for the total.
@@ -865,7 +862,8 @@ class PaymentMethod extends BaseModel
       ($strict && ($amount2 < 0)) ||
       ($this->verification_amount < 0) ||
       empty($this->verification_amount) ||
-      empty($this->verification_ratio)
+      empty($this->ratio_amt_1) ||
+      empty($this->ratio_amt_2)
     )
     {
       return false;
@@ -888,7 +886,8 @@ class PaymentMethod extends BaseModel
       $ratio = min($amount1, $amount2) / ($amount1 + $amount2);
     }
 
-    if (abs($ratio - $this->verification_ratio) < $tolerance)
+    $verification_ratio = $this->ratio_amt_1 / $this->ratio_amt_2;
+    if (abs($ratio - $verification_ratio) < $tolerance)
     {
       $ci = &get_instance();
       $ci->load->model_only('Ledger');

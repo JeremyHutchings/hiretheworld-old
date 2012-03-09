@@ -1834,6 +1834,12 @@ class Users extends CI_Controller {
 
       $params = array();
       foreach( $_POST as $key => $value) $params[$key] = $this->input->post($key);
+
+$this->load->model_only('Ledger');
+Ledger::fundUser(10, $this->auth_user->id, $params, null, 'ratio verification');
+exit;
+
+
       $paymentMethod = $this->auth_user->addPaymentMethod($params);
       if ($paymentMethod)
       {
