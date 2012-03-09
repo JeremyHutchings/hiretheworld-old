@@ -115,7 +115,7 @@ class Applications extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as contractor to view your job application.');
+      $this->session->set_usermsg(9, 'Please log in as freelancer to view your job application.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -365,7 +365,7 @@ class Applications extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as a contractor before withdrawing your application for this job.');
+      $this->session->set_usermsg(9, 'Please log in as a freelancer before withdrawing your application for this job.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -382,18 +382,18 @@ class Applications extends CI_Controller
         $this->load->model('notification', 'notification', true);
         $this->notification->rejectApplication($this->application, $this->auth_user);
 
-        $this->session->set_usermsg(2, 'You have successfully rejected the contractor\'s application.');
+        $this->session->set_usermsg(2, 'You have successfully rejected the freelancer\'s application.');
         redirect('freelance/jobs/view/'.$this->job->id);
       }
       else
       {
-        $this->session->set_usermsg(4, 'You can not reject a hired contractor.');
+        $this->session->set_usermsg(4, 'You can not reject a hired freelancer.');
         redirect('freelance/jobs/view/'.$this->job->id);
       }
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before rejecting the contractor\'s application.');
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before rejecting the freelancer\'s application.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -409,12 +409,12 @@ class Applications extends CI_Controller
       $this->load->model('notification', 'notification', true);
       $this->notification->ApplicationRestore($this->application, $this->auth_user);
 
-      $this->session->set_usermsg(2, 'You have successfully restored the contractor\'s application.');
+      $this->session->set_usermsg(2, 'You have successfully restored the freelancer\'s application.');
       redirect('freelance/jobs/lists/'.$this->job->id.'/archive');
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before rejecting the contractor\'s application.');
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before rejecting the freelancer\'s application.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -477,7 +477,7 @@ class Applications extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as the employer of this job or a contractor who applied for this job to continue.');
+      $this->session->set_usermsg(9, 'Please log in as the employer of this job or a freelancer who applied for this job to continue.');
       return array(
         'success' => false,
         'action' => 'login'
@@ -621,7 +621,7 @@ class Applications extends CI_Controller
       }
       else
       {
-        $this->session->set_usermsg(9, 'Please log in as a contractor who applied for this job to continue.');
+        $this->session->set_usermsg(9, 'Please log in as a freelancer who applied for this job to continue.');
         $ret = array(
           'success' => false,
           'action' => 'login'
@@ -649,7 +649,7 @@ class Applications extends CI_Controller
     $this->application->read($this->input->post('application_id'));
     if($this->input->post('contract_terms_id') != $this->application->terms_id)
     {
-      $this->session->set_usermsg(9, 'The contractor has changed the terms of their application. Please review the new terms before hiring them.');
+      $this->session->set_usermsg(9, 'The freelancer has changed the terms of their application. Please review the new terms before hiring them.');
     }
     else if( $this->auth_user->owns($this->job) )
     {
@@ -675,7 +675,7 @@ class Applications extends CI_Controller
       else
       {
         $a = '<a href="' . site_url('/financials/payments/'). '">';
-        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
+        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
         redirect('freelance/jobs/applicants/'.$job_id);
       }
 
@@ -705,7 +705,7 @@ class Applications extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as a contractor before declining this job offer.');
+      $this->session->set_usermsg(9, 'Please log in as a freelancer before declining this job offer.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -802,7 +802,7 @@ class Applications extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as a contractor before accepting this job offer.');
+      $this->session->set_usermsg(9, 'Please log in as a freelancer before accepting this job offer.');
       redirect('users/login');  // checked message and aware of problems
     }
   }

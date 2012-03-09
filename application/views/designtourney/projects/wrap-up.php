@@ -105,7 +105,7 @@
                         </div>
                       </form>
                     <? elseif( $this->auth_user->owns($project) ): ?>
-                      <p>Contractor has not uploaded any files yet.<a href="#" id="upload-help" class="zenhelp" title='When the designer uploads your winning design files, they will appear here.'></a></p>
+                      <p>Designer has not uploaded any files yet.<a href="#" id="upload-help" class="zenhelp" title='When the designer uploads your winning design files, they will appear here.'></a></p>
                     <? elseif( $this->auth_user->owns($projectWinner->entry()) ): ?>
                       <div class="span-11">
                         <form class="upload-form" method="post" action="<?= site_url('designtourney/projects/processUpload') ?>" enctype="multipart/form-data">
@@ -146,7 +146,7 @@
                       <div class="span-22 last">
                         <div class="span-22 last">
                           <div class="span-22 last">
-                            <?= form_label('How would you rate the contractor?') ?>
+                            <?= form_label('How would you rate the designer?') ?>
                           </div>
                           <div class="span-14 prepend-8 last">
                             <? foreach( $provider_ratings as $rating ): ?>
@@ -165,7 +165,7 @@
                         </div>
                         <div class="span-22 prepend-top last">
                           <div class="span-8">
-                            <?= form_label('Do you have any comments on the contractor?') ?>
+                            <?= form_label('Do you have any comments on the designer?') ?>
                           </div>
                           <div class="span-14 last">
                             <?= form_textarea('comments_for_provider','','class="span-9 last"') ?>

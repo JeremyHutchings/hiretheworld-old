@@ -10,6 +10,6 @@
 </p>
 <? if (!$user->owns($assignment->job())): ?>
 <p>
-  Please take the time to provide feedback for your <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">contrator</a> as this will help employers decide which contractors to work with.
+  Please take the time to provide feedback for your <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">contrator</a> as this will help employers decide which freelancers to work with.
 </p>
 <? endif ?>

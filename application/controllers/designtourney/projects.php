@@ -1629,7 +1629,7 @@ class Projects extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this contest\'s employer or winning contractor before continuing to the wrap up.');
+      $this->session->set_usermsg(9, 'Please log in as this contest\'s employer or winning designer before continuing to the wrap up.');
       redirect('users/login'); // checked message and aware of problems
     }
   }

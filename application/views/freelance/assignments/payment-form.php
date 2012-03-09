@@ -9,7 +9,7 @@
 
     <div class="span-15 prepend-top last hidden">
       <?= form_label('Payment Type:','subtype', array('class'=>'span-4 last align-right')) ?>
-      <a href="#" id="payment-help" class="zenhelp" title="<ul><li>A milestone payment is a part of the overall project budget, paid out as work is completed.</li><li>A bonus payment is not part of the overall budget and is used when your contractor has exceeded your expectations.</li><li>An expense reimbursement covers any costs your contractor incurred while completing your project</li></ul>"></a>
+      <a href="#" id="payment-help" class="zenhelp" title="<ul><li>A milestone payment is a part of the overall project budget, paid out as work is completed.</li><li>A bonus payment is not part of the overall budget and is used when your freelancer has exceeded your expectations.</li><li>An expense reimbursement covers any costs your freelancer incurred while completing your project</li></ul>"></a>
       <span class="required-spacer">*</span>
       <?= form_dropdown('subtype', $subtypes, '', 'class="span-5 last"') ?>
     </div>

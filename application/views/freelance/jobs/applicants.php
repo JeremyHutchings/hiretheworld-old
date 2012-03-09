@@ -187,7 +187,7 @@
               <span class = "span-3 align-right last">Escrow Deposit:</span>
               <span class = "span-2 align-right money"><?= money($up_amount) ?></span>
             </div>
-            <?= zenhelp('escrow', 'Escrow allows you to deposit funds towards a project without releasing them to the contractor until after you receive quality work. The initial escrow deposit will be funded immediately upon hiring this candidate. <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">More about escrow</a>.') ?>
+            <?= zenhelp('escrow', 'Escrow allows you to deposit funds towards a project without releasing them to the freelancer until after you receive quality work. The initial escrow deposit will be funded immediately upon hiring this candidate. <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">More about escrow</a>.') ?>
             <div class = "span-5 last">
               <span class = "span-3 align-right last">+ Tax:</span>
               <span class = "span-2 align-right money"><?= money($up_tax)?></span>

@@ -823,7 +823,7 @@ class Candidate extends BaseModel
     }
     if( !$this->_ov->max_length( $this->provider_title, 100 ) )
     {
-      $this->session->set_validationmsg('Contractor title cannot exceed max length of 100');
+      $this->session->set_validationmsg('freelancer title cannot exceed max length of 100');
       $valid = false;
     }
     return $valid;

@@ -161,7 +161,7 @@ class Notification extends BaseModel
         'user'         => 'c',
         'default'      => true,
         'display'      => true,
-        'tip'          => 'Your invited contractor has applied to your job'
+        'tip'          => 'Your invited freelancer has applied to your job'
 
       ),
       '12' => array(
@@ -170,7 +170,7 @@ class Notification extends BaseModel
         'user'         => 'c',
         'default'      => true,
         'display'      => true,
-        'tip'          => 'Your contractor has commented on your job'
+        'tip'          => 'Your freelancer has commented on your job'
 
       ),
       '13' => array(
@@ -179,7 +179,7 @@ class Notification extends BaseModel
         'user'         => 'c',
         'default'      => true,
         'display'      => true,
-        'tip'          => 'One of your invited contractors has declined your job offer'
+        'tip'          => 'One of your invited freelancers has declined your job offer'
 
       ),
       '14' => array(
@@ -352,7 +352,7 @@ class Notification extends BaseModel
         'display'      => true,
         'shareable'    => 'I posted a job',
         'email_forced' => true,
-        'tip'          => 'A contractor accepts your job offer.'
+        'tip'          => 'A freelancer accepts your job offer.'
       ),
       '37' => array(
         'label'        => 'New Entries',
@@ -1957,7 +1957,7 @@ class Notification extends BaseModel
         if( !$data['user']->owns($data['assignment']->job()) )
           $message = 'I just got hired for "'.$data['assignment']->job()->_html->title.'" @HiretheWorld. Check out my profile: '.$this->bitly->shorten(site_url('profile/'.$data['user']->_html->user_name));
         else
-          $message = 'I just hired a contractor on @HiretheWorld. Take a look at their profile:'.shorten(site_url('profile/'.$data['assignment']->provider()->_html->user_name));
+          $message = 'I just hired a freelancer on @HiretheWorld. Take a look at their profile:'.shorten(site_url('profile/'.$data['assignment']->provider()->_html->user_name));
         break;
       case '17':
         $message = 'I just won a design contest @HiretheWorld. Check out my winning design: '.shorten(site_url('designtourney/project/'.url_title($data['project']->name).'/'.$data['project']->id));

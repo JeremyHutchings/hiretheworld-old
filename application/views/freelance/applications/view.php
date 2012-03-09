@@ -75,7 +75,7 @@
             if ($this->auth_user->id == $application->provider_id)
               echo '<b>If the Employer decides to initiate contact, their message will show here.</b>';
             elseif ($this->auth_user->isAdministrator())
-              echo '<b>The contractor\'s application status has been changed, and they cannot currently send messages</b>';
+              echo '<b>The freelancer\'s application status has been changed, and they cannot currently send messages</b>';
 
           elseif (!$application->is(array('hired', 'completed', 'finalized')))
             if ($this->auth_user->id == $application->provider_id)

@@ -6,7 +6,7 @@
 
         <div class="append-bottom span-13 append-10">
           <?= form_label('Project Title:', 'title') ?>
-          <a href="#" id="title-help" class="zenhelp" title="The project title is the first thing that contractors see when looking at your posting. Try to be as specific as possible."></a>
+          <a href="#" id="title-help" class="zenhelp" title="The project title is the first thing that freelancers see when looking at your posting. Try to be as specific as possible."></a>
           <?= form_input( array(
             'id' => 'title',
             'name' => 'title',
@@ -17,7 +17,7 @@
 
         <div class="append-bottom span-13 append-10">
           <?= form_label('Project Category:', 'category_id') ?>
-          <a href="#" id="category-help" class="zenhelp" title="Choosing the proper category allows contractors to find your project more easily."></a>
+          <a href="#" id="category-help" class="zenhelp" title="Choosing the proper category allows freelancers to find your project more easily."></a>
           <?= form_dropdown('category_id', $categories, $category_id, 'id="category_id" class="required description_field"') ?>
           <? if( $job->published() ): ?>
             <strong><a href="/designtourney/projects/new/" id="consider-contest" >Consider creating a Design Contest!</a></strong>
@@ -228,7 +228,7 @@
             <div class="clear">
               <?= form_radio( array('id' => 'private', 'name'=>'private', 'value'=>1, 'checked'=> $job->private) ); ?>
               <?= form_label('Private', 'private') ?>
-               <a href="#" class="zenhelp" title="Private projects do not appear in the browse page and are only visible to contractors you personally invite to apply to your posting."></a>
+               <a href="#" class="zenhelp" title="Private projects do not appear in the browse page and are only visible to freelancers you personally invite to apply to your posting."></a>
             </div>
           </div>
 

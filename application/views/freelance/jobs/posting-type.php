@@ -10,7 +10,7 @@
       <ul id="posting-levels">
         <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
           <li id="basic" class="span-7">
-            <div class="posting-type">Basic<a href="#" id="free-help" class="zenhelp" title='A free posting allows you to post your project, but you’ll still need to verify your payment method before hiring a contractor.'></a></div>
+            <div class="posting-type">Basic<a href="#" id="free-help" class="zenhelp" title='A free posting allows you to post your project, but you’ll still need to verify your payment method before hiring a freelancer.'></a></div>
             <div class="posting-level-top">Free
             </div>
             <div class="posting-level-bottom"></div>
@@ -56,12 +56,12 @@
 
         <li id="highlighted" class="span-7 last append-bottom">
           <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
-          <div class="posting-type">Highlighted<a href="#" id="highlighted-help" class="zenhelp" title='A highlighted posting gets your project featured at the top of all project searches so contractors can’t miss it. <br/><br/>$10 of your payment acts as a deposit towards your project to verify your payment method immediately: allowing you to hire faster and show applicants your committment to your project.'></a></div>
+          <div class="posting-type">Highlighted<a href="#" id="highlighted-help" class="zenhelp" title='A highlighted posting gets your project featured at the top of all project searches so freelancers can’t miss it. <br/><br/>$10 of your payment acts as a deposit towards your project to verify your payment method immediately: allowing you to hire faster and show applicants your committment to your project.'></a></div>
           <div class="posting-level-top">
               $30
               <p class="fine-print">$10 is credited towards your project</p>
             <? else: ?>
-             <div class="posting-type">Highlighted<a href="#" id="highlighted-help" class="zenhelp" title='A highlighted posting gets your project featured at the top of all project searches so contractors can’t miss it.'></a></div>
+             <div class="posting-type">Highlighted<a href="#" id="highlighted-help" class="zenhelp" title='A highlighted posting gets your project featured at the top of all project searches so freelancers can’t miss it.'></a></div>
             <div class="posting-level-top">
               $20
             <? endif ?>

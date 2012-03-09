@@ -113,7 +113,7 @@ class Assignments extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
       redirect('users/login');
     }
   }
@@ -270,7 +270,7 @@ class Assignments extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
       redirect('users/login');
     }
   }
@@ -313,7 +313,7 @@ class Assignments extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
       redirect('users/login');
     }
 
@@ -357,7 +357,7 @@ class Assignments extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
       redirect('users/login');
     }
   }
@@ -494,7 +494,7 @@ class Assignments extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as a contractor before making a fund request.');
+      $this->session->set_usermsg(9, 'Please log in as a freelancer before making a fund request.');
       redirect('users/login');
     }
   }
@@ -532,7 +532,7 @@ class Assignments extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as a contractor before making a fund request.');
+      $this->session->set_usermsg(9, 'Please log in as a freelancer before making a fund request.');
       redirect('users/login');
     }
   }
@@ -872,7 +872,7 @@ class Assignments extends CI_Controller
         else
         {
           $a = '<a href="' . site_url('/financials/payments/') . '">';
-          $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
+          $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
           redirect("freelance/applications/view/$job_id/$provider_id");
         }
 
@@ -954,7 +954,7 @@ class Assignments extends CI_Controller
         else
         {
           $a = '<a href="' . site_url('/financials/payments/') . '">';
-          $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
+          $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
           redirect("freelance/applications/view/$job_id/$provider_id");
         }
 
@@ -1269,7 +1269,7 @@ class Assignments extends CI_Controller
       else
       {
         $a = '<a href="' . site_url('/financials/payments/') . '">';
-        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
+        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
         redirect("freelance/applications/view/$job_id/$provider_id");
       }
 
@@ -1340,7 +1340,7 @@ class Assignments extends CI_Controller
       else
       {
         $a = '<a href="' . site_url('/financials/payments/') . '">';
-        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
+        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
         redirect("freelance/applications/view/$job_id/$provider_id");
       }
 
@@ -1781,7 +1781,7 @@ class Assignments extends CI_Controller
     else
     {
       $data['data'] = false;
-      $this->session->set_usermsg(4, 'Sorry, you cannot leave feedback because you are not the contractor hired for this assignment.');
+      $this->session->set_usermsg(4, 'Sorry, you cannot leave feedback because you are not the freelancer hired for this assignment.');
     }
 
     redirect('freelance/assignments/view/' . $this->assignment->id);
@@ -1820,7 +1820,7 @@ class Assignments extends CI_Controller
       }
       else
       {
-        $this->session->set_usermsg(4, 'Sorry, you cannot leave feedback because you are not the contractor hired for this assignment.');
+        $this->session->set_usermsg(4, 'Sorry, you cannot leave feedback because you are not the freelancer hired for this assignment.');
         redirect('home');
       }
     }
