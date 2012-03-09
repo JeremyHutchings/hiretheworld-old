@@ -374,6 +374,7 @@ class Tasks extends CI_Controller {
         xml_add_child($url, 'changefreq', $changefreq);
         xml_add_child($url, 'priority', $priority);
 
+        echo 'Generating sitemap for Contest Entries'.$newLine;
         $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
         $this->db->from('dt_entries');
         $this->db->join('users', 'dt_entries.designer_id = users.id');

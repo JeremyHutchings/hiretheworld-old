@@ -41,8 +41,8 @@ class Candidate extends BaseModel
     'invited'        => 5,  // A contractor was invited by the job owner, but did not reply yet
     'applied'        => 6,  // An application was submitted or an invitation was accepted by the contractor
     'interviewing'   => 7,  // An interview process has started.
-    'pending'        => 8,  // A job offer was made by the employer (usually after a successful interview)
-    'hired'          => 9,  // A job offer was accepted
+    'pending'        => 8,  // Job offer is made by the employer (usually after a successful interview)
+    'hired'          => 9,  // Job offer is accepted
 
     /* Following are technical statuses. They are not directly related to the application workflow
        and only indicate the status of the related assignment. We keep this information in the application
