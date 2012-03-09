@@ -172,7 +172,7 @@ class Category extends BaseModel
   /**
    * returns a string representation of this object
    */
-  function description()
+  function name()
   {
     return $this->name;
   }

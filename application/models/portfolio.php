@@ -65,11 +65,11 @@ class Portfolio extends BaseModel
     {
       // No featured items? Is there any item in this portfolio?
       $conditions = array('user_id' => $ownerId, 'deleted' => 0);
-      $cnt = $ci->portfolio->count($conditions);
+      $cnt = $ci->portfolio->count( $conditions );
       if( $cnt > 0 )
       {
         $ci->db->limit(1);
-        $data = $ci->portfolio->get($conditions, array('ddate' => 'DESC'));
+        $data = $ci->portfolio->get( $conditions, array('ddate' => 'DESC') );
         $ci->portfolio->load($data[0]);
       }
       else $ci->portfolio->clear();
