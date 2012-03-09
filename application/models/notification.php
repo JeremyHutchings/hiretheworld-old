@@ -1886,8 +1886,8 @@ class Notification extends BaseModel
     if(!empty($job->owner_id) && $this->auth_user->exists())
     {
       $this->load->model(array('Subscription', 'SystemLog'));
-      $this->Subscription->add($job->owner_id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['first_draft_job']), $job->id, 1, true);
-      $job->logClassMessage(Job::$_LOG_TYPES['first_draft_job'], json_encode( array('time' => time(), 'job_id' => $job->id)));
+      $this->Subscription->add($job->owner_id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['first_draft_job']), $job->id, 1, true, Subscription::generateTrigger(1));
+      $job->logClassMessage(Job::$_LOG_TYPES['first_draft_job']);
     }
   }
 

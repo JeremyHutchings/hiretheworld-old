@@ -724,45 +724,31 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'fr_user', 'Subscription', 'SystemLog', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 10, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']));
-    $processed_subscriptions = 0;
+
     foreach($subscriptions as $subscription)
     {
       $this->Subscription->load($subscription);
-      $logEntries = $this->Subscription->getLogEntries( array('object_key'=> $this->Subscription->object_key) );
+      $this->HTW_User->read($this->Subscription->user_id);
+      $this->fr_user->read($this->Subscription->user_id);
 
-      if( count($logEntries->data) )
+      if($this->HTW_User->numberOfActivities() == 0 && isset($this->fr_user) && $this->fr_user->numberOfJobsApplied() == 0)
       {
-        //Load the first log entry to the get the first comment
-        $logEntries = $logEntries->data;
-        $this->SystemLog->load($logEntries[0]);
+        $data['recipients'] = $this->HTW_User->email_address;
+        $data['pending'] = true;
 
-        $logdata = json_decode($this->SystemLog->message_text);
+        $data['subject'] = 'Welcome to HiretheWorld!';
+        $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+        $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+        $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+        $data['reply_to']['name'] = 'HiretheWorld Team';
+        $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+        $data['exclude_footer'] = true;
+        $data['exclude_header'] = true;
 
-        if($logdata->time <= time() - (24 * 60 * 60))
-        {
-          $this->HTW_User->read($this->Subscription->user_id);
-          $this->fr_user->read($this->Subscription->user_id);
-          if($this->HTW_User->numberOfActivities() == 0 && isset($this->fr_user) && $this->fr_user->numberOfJobsApplied() == 0)
-          {
-            $data['recipients'] = $this->HTW_User->email_address;
-            $data['pending'] = true;
-
-            $data['subject'] = 'Welcome to HiretheWorld!';
-            $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
-            $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
-            $data['reply_to']['email_address']  = 'support@hiretheworld.com';
-            $data['reply_to']['name'] = 'HiretheWorld Team';
-            $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-            $data['exclude_footer'] = true;
-            $data['exclude_header'] = true;
-
-            sendMassEmail('emails/welcome', $data);
-          }
-
-          // $this->Subscription->setProcessed(true);
-          // $this->Subscription->remove($this->Subscription->id);
-        }
+        sendMassEmail('emails/welcome', $data);
       }
+
+      $this->Subscription->remove($this->Subscription->id);
     }
   }
 }

@@ -31,13 +31,13 @@ class Tasks extends CI_Controller {
     {
       $this->job->load($job);
       $job_class = get_class($this->job);
-	  
+
 	  //send email when users job is about to expire
       $this->load->model('Subscription','Subscription', true);
-      $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['pending_expiry_message']), $this->job->id, 1, true);
+      $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['pending_expiry_message']), $this->job->id, 1, true, Subscription::generateTrigger(2));
 
       $messageType = SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']);
-      SystemLog::log(1, 0, $job_class, $this->job->id, $messageType, json_encode( array('time' => time())));
+      SystemLog::log(1, 0, $job_class, $this->job->id, $messageType);
     }
   }
 
@@ -58,13 +58,13 @@ class Tasks extends CI_Controller {
     {
       $this->job->load($job);
       $job_class = get_class($this->job);
-	  
+
 	  //send weekly email if users job is expired
       $this->load->model('Subscription','Subscription', true);
-      $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_has_expired']), $this->job->id, 1, true);
+      $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_has_expired']), $this->job->id, 1, true, Subscription::generateTrigger(7));
 
       $messageType = SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['job_has_expired']);
-      $expired_log = SystemLog::log(1, 0, $job_class, $this->job->id, $messageType, json_encode( array('time' => time())));
+      $expired_log = SystemLog::log(1, 0, $job_class, $this->job->id, $messageType);
 
       //Set all related "pending expiry" messages with this "has expired" message as their successor
       SystemLog::setSuccessor($expired_log->id, $job_class, $this->job->id, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
@@ -454,47 +454,32 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['first_draft_job']));
-    $processed_subscriptions = 0;
 
     foreach($subscriptions as $subscription)
     {
       $this->Subscription->load($subscription);
-      $logEntries = $this->Subscription->getLogEntries( array('object_key'=> $this->Subscription->object_key) );
+      $this->job->read($this->Subscription->object_key);
 
-      if( count($logEntries->data) )
+      if($this->job->status == Job::$_STATUS['draft'])
       {
-        //Load the first log entry to the get the first comment
-        $logEntries = $logEntries->data;
-        $this->SystemLog->load($logEntries[0]);
+        $this->HTW_User->read($this->Subscription->user_id);
 
-        $logdata = json_decode($this->SystemLog->message_text);
+        $data['recipients'] = $this->HTW_User->email_address;
+        $data['pending'] = true;
 
-        $this->job->read($this->Subscription->object_key);
-        if($logdata->time <= time() - (24 * 60 * 60) )
-        {
-          if($this->job->status == Job::$_STATUS['draft'])
-          {
-            $this->HTW_User->read($this->Subscription->user_id);
+        $data['subject'] = 'Reminder: Your Draft Project at HiretheWorld';
+        $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+        $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+        $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+        $data['reply_to']['name'] = 'HiretheWorld Team';
+        $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+        $data['exclude_footer'] = true;
+        $data['exclude_header'] = true;
 
-            $data['recipients'] = $this->HTW_User->email_address;
-            $data['pending'] = true;
-
-            $data['subject'] = 'Reminder: Your Draft Project at HiretheWorld';
-            $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
-            $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
-            $data['reply_to']['email_address']  = 'support@hiretheworld.com';
-            $data['reply_to']['name'] = 'HiretheWorld Team';
-            $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-            $data['exclude_footer'] = true;
-            $data['exclude_header'] = true;
-
-            sendMassEmail('emails/job-draft-saved', $data);
-          }
-
-          $this->Subscription->setProcessed(true);
-          $this->Subscription->remove($this->Subscription->id);
-        }
+        sendMassEmail('emails/job-draft-saved', $data);
       }
+
+      $this->Subscription->remove($this->Subscription->id);
     }
   }
 
@@ -512,51 +497,33 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'candidate', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 30, SystemLog::getMessageOffset('Candidate', Candidate::$_LOG_TYPES['first_application']));
-    $processed_subscriptions = 0;
 
     foreach($subscriptions as $subscription)
     {
       $this->Subscription->load($subscription);
-      $logEntries = $this->Subscription->getLogEntries( array('object_key'=> $this->Subscription->object_key) );
+      $this->candidate->read($this->Subscription->object_key);
 
-      if( count($logEntries->data) )
+      if($this->candidate->status < Candidate::$_STATUS['hired'])
       {
-        //Load the first log entry to the get the first comment
-        $logEntries = $logEntries->data;
-        $this->SystemLog->load($logEntries[0]);
+        $this->HTW_User->read($this->Subscription->user_id);
 
-        $logdata = json_decode($this->SystemLog->message_text);
+        $data['recipients'] = $this->HTW_User->email_address;
+        $data['pending'] = true;
 
-        $this->candidate->read($this->Subscription->object_key);
+        $data['subject'] = 'How to get Hired';
+        $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+        $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+        $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+        $data['reply_to']['name'] = 'HiretheWorld Team';
+        $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+        $data['exclude_footer'] = true;
+        $data['exclude_header'] = true;
+        $data['job'] = $this->candidate->job();
+        $data['user'] = $this->HTW_User;
 
-        if($logdata->time <= time() - (2 * 24 * 60 * 60))
-        {
-          if($this->candidate->status < Candidate::$_STATUS['hired'])
-          {
-            $this->HTW_User->read($this->Subscription->user_id);
-            $this->job->read($logdata->job_id);
-
-            $data['recipients'] = $this->HTW_User->email_address;
-            $data['pending'] = true;
-
-            $data['subject'] = 'How to get Hired';
-            $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
-            $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
-            $data['reply_to']['email_address']  = 'support@hiretheworld.com';
-            $data['reply_to']['name'] = 'HiretheWorld Team';
-            $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-            $data['exclude_footer'] = true;
-            $data['exclude_header'] = true;
-            $data['job'] = $this->job;
-            $data['user'] = $this->HTW_User;
-
-            sendMassEmail('emails/how-to-get-hired', $data);
-          }
-
-          $this->Subscription->setProcessed(true);
-          $this->Subscription->remove($this->Subscription->id);
-        }
+        sendMassEmail('emails/how-to-get-hired', $data);
       }
+      $this->Subscription->remove($this->Subscription->id);
     }
   }
 
@@ -579,72 +546,59 @@ class Tasks extends CI_Controller {
     foreach($subscriptions as $subscription)
     {
       $this->Subscription->load($subscription);
-      $logEntries = $this->Subscription->getLogEntries( array('object_key'=> $this->Subscription->object_key) );
 
-      if( count($logEntries->data) )
+      $this->job->read($this->Subscription->object_key);
+
+      //if no messages and at least 2 applicants
+      if(!$this->Subscription->processed())
       {
-        //Load the first log entry to the get the first comment
-        $logEntries = $logEntries->data;
-        $this->SystemLog->load($logEntries[0]);
-
-        $logdata = json_decode($this->SystemLog->message_text);
-
-        $this->job->read($this->Subscription->object_key);
-        if($logdata->time <= time() - ((2+$logdata->count) * 24 * 60 * 60))
+        if($this->job->numberOfCandidates('applied')==$this->job->numberOfCandidates() && $this->job->numberOfCandidates('applied') >= 2)
         {
-          //if no messages and at least 2 applicants
-          if($logdata->count==0)
+          if($this->notification->userWantsEmail($this->Subscription->user_id, 40 ))
           {
-            if($this->job->numberOfCandidates('applied')==$this->job->numberOfCandidates() && $this->job->numberOfCandidates('applied') >= 2)
-            {
-              if($this->notification->userWantsEmail($this->Subscription->user_id, 40 ))
-              {
-                $this->HTW_User->read($this->Subscription->user_id);
+            $this->HTW_User->read($this->Subscription->user_id);
 
-                $data['recipients'] = $this->HTW_User->email_address;
-                $data['pending'] = true;
+            $data['recipients'] = $this->HTW_User->email_address;
+            $data['pending'] = true;
 
-                $data['subject'] = 'Reminder: '.$this->job->numberOfCandidates('applied').' Applicants for '.$this->job->title;
-                $data['numberOfApplicants'] = $this->job->numberOfCandidates('applied');
-                $data['job'] = $this->job;
-                $data['user'] = $this->HTW_User;
+            $data['subject'] = 'Reminder: '.$this->job->numberOfCandidates('applied').' Applicants for '.$this->job->title;
+            $data['numberOfApplicants'] = $this->job->numberOfCandidates('applied');
+            $data['job'] = $this->job;
+            $data['user'] = $this->HTW_User;
 
-                sendMassEmail('emails/job-applicant-reminder', $data);
-              }
-
-              $this->SystemLog->message_text = json_encode(array('count' => 1 , 'time' => time()));
-              $this->SystemLog->save();
-            }
+            sendMassEmail('emails/job-applicant-reminder', $data);
           }
-          else
+          $this->Subscription->setProcessed(true);
+        }
+        $this->Subscription->trigger_time = Subscription::generateTrigger(3);
+        $this->Subscription->save();
+      }
+      else
+      {
+        if($this->job->numberOfCandidates('application')==$this->job->numberOfCandidates() && $this->job->numberOfCandidates('application') >= 2)
+        {
+          if($this->notification->userWantsEmail($this->Subscription->user_id, 40 ))
           {
-            if($this->job->numberOfCandidates('application')==$this->job->numberOfCandidates() && $this->job->numberOfCandidates('application') >= 2)
-            {
-              if($this->notification->userWantsEmail($this->Subscription->user_id, 40 ))
-              {
-                $this->HTW_User->read($this->Subscription->user_id);
+            $this->HTW_User->read($this->Subscription->user_id);
 
-                $data['recipients'] = $this->HTW_User->email_address;
-                $data['pending'] = true;
+            $data['recipients'] = $this->HTW_User->email_address;
+            $data['pending'] = true;
 
-                $data['subject'] = 'Tips for Finding the Right Candidate';
-                $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
-                $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
-                $data['reply_to']['email_address']  = 'support@hiretheworld.com';
-                $data['reply_to']['name'] = 'HiretheWorld Team';
-                $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-                $data['exclude_footer'] = true;
-                $data['exclude_header'] = true;
-                $data['job'] = $this->job;
-                $data['user'] = $this->HTW_User;
+            $data['subject'] = 'Tips for Finding the Right Candidate';
+            $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+            $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+            $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+            $data['reply_to']['name'] = 'HiretheWorld Team';
+            $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+            $data['exclude_footer'] = true;
+            $data['exclude_header'] = true;
+            $data['job'] = $this->job;
+            $data['user'] = $this->HTW_User;
 
-                sendMassEmail('emails/candidate-tips', $data);
-              }
-            }
-            $this->Subscription->setProcessed(true);
-            $this->Subscription->remove($this->Subscription->id);
+            sendMassEmail('emails/candidate-tips', $data);
           }
         }
+        $this->Subscription->remove($this->Subscription->id);
       }
     }
   }
@@ -663,42 +617,29 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['pending_expiry_message']));
-    $processed_subscriptions = 0;
 
     foreach($subscriptions as $subscription)
     {
       $this->Subscription->load($subscription);
-      $logEntries = $this->Subscription->getLogEntries( array('object_key'=> $this->Subscription->object_key) );
+      $this->job->read($this->Subscription->object_key);
 
-      if( count($logEntries->data) )
+      if($this->job->status == Job::$_STATUS['open'])
       {
-        //Load the first log entry to the get the first comment
-        $logEntries = $logEntries->data;
-        $this->SystemLog->load($logEntries[0]);
-
-        $logdata = json_decode($this->SystemLog->message_text);
-
-        $this->job->read($this->Subscription->object_key);
-        if($logdata->time <= time() - (2 * 24 * 60 * 60) && $this->job->status == Job::$_STATUS['open'])
+        if($this->notification->userWantsEmail($this->Subscription->user_id, 40 ))
         {
-          if($this->notification->userWantsEmail($this->Subscription->user_id, 40 ))
-          {
-            $this->HTW_User->read($this->Subscription->user_id);
+          $this->HTW_User->read($this->Subscription->user_id);
 
-            $data['recipients'] = $this->HTW_User->email_address;
-            $data['pending'] = true;
+          $data['recipients'] = $this->HTW_User->email_address;
+          $data['pending'] = true;
 
-            $data['subject'] = 'Reminder: '.$this->job->title.' is about to expire';
-            $data['numberOfApplicants'] = $this->job->numberOfCandidates('applied');
-            $data['job'] = $this->job;
-            $data['user'] = $this->HTW_User;
+          $data['subject'] = 'Reminder: '.$this->job->title.' is about to expire';
+          $data['numberOfApplicants'] = $this->job->numberOfCandidates('applied');
+          $data['job'] = $this->job;
+          $data['user'] = $this->HTW_User;
 
-            sendMassEmail('emails/job-expiry-reminder', $data);
-          }
-
-          $this->Subscription->setProcessed(true);
-          $this->Subscription->remove($this->Subscription->id);
+          sendMassEmail('emails/job-expiry-reminder', $data);
         }
+        $this->Subscription->remove($this->Subscription->id);
       }
     }
   }
@@ -722,46 +663,32 @@ class Tasks extends CI_Controller {
     foreach($subscriptions as $subscription)
     {
       $this->Subscription->load($subscription);
-      $logEntries = $this->Subscription->getLogEntries( array('object_key'=> $this->Subscription->object_key) );
 
-      if( count($logEntries->data) )
+      $this->job->read($this->Subscription->object_key);
+      if($this->job->checkExpired())
       {
-        //Load the first log entry to the get the first comment
-        $logEntries = $logEntries->data;
-        $this->SystemLog->load($logEntries[0]);
-
-        $logdata = json_decode($this->SystemLog->message_text);
-
-        $this->job->read($this->Subscription->object_key);
-        if($logdata->time <= time() - (7 * 24 * 60 * 60))
+        if($this->notification->userWantsEmail($this->Subscription->user_id, 40 ))
         {
-          if($this->job->checkExpired())
-          {
-            if($this->notification->userWantsEmail($this->Subscription->user_id, 40 ))
-            {
-              $this->HTW_User->read($this->Subscription->user_id);
+          $this->HTW_User->read($this->Subscription->user_id);
 
-              $data['recipients'] = $this->HTW_User->email_address;
-              $data['pending'] = true;
+          $data['recipients'] = $this->HTW_User->email_address;
+          $data['pending'] = true;
 
-              $data['subject'] = 'Reminder: Your Job Posting has expired';
-              $data['numberOfApplicants'] = $this->job->numberOfCandidates('applied');
-              $data['job'] = $this->job;
-              $data['user'] = $this->HTW_User;
-              $data['expired'] = true;
+          $data['subject'] = 'Reminder: Your Job Posting has expired';
+          $data['numberOfApplicants'] = $this->job->numberOfCandidates('applied');
+          $data['job'] = $this->job;
+          $data['user'] = $this->HTW_User;
+          $data['expired'] = true;
 
-              sendMassEmail('emails/job-expiry-reminder', $data);
-            }
-
-            $this->SystemLog->message_text = json_encode(array('time' => time()));
-            $this->SystemLog->save();
-          }
-          else
-          {
-            $this->Subscription->setProcessed(true);
-            $this->Subscription->remove($this->Subscription->id);
-          }
+          sendMassEmail('emails/job-expiry-reminder', $data);
         }
+        $this->Subscription->setProcessed(true);
+        $this->Subscription->trigger_time = Subscription::generateTrigger(7);
+        $this->Subscription->save();
+      }
+      else
+      {
+        $this->Subscription->remove($this->Subscription->id);
       }
     }
   }

@@ -113,8 +113,8 @@ class Users extends CI_Controller {
     {
      // Log that the user is created and send email if no action after 24 hours
       $this->load->model(array('Subscription','SystemLog'));
-      $this->Subscription->add($this->user->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']), $this->user->id, 1, true);
-      $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user'], json_encode(array('time' => time())));
+      $this->Subscription->add($this->user->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']), $this->user->id, 1, true, Subscription::generateTrigger(1));
+      $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user']);
 
       if( $this->tweet->logged_in() )
       {

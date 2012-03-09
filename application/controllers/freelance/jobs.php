@@ -428,7 +428,7 @@ class Jobs extends CI_Controller {
     // If we successfully save, then set the cookie
     if( $this->job->save() )
     {
-	  
+
 	  //sends email if the user doesn't do anything with their first draft
       if($this->job->status == Job::$_STATUS['draft'])
       {
@@ -638,8 +638,8 @@ class Jobs extends CI_Controller {
 
 		  //send email if the users job has applicants and they have not communicated or hired anyone
           $this->load->model(array('Subscription','SystemLog'));
-          $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['new_job']), $this->job->id, 1, true);
-          $this->job->logClassMessage(Job::$_LOG_TYPES['new_job'], json_encode( array('count'=> 0, 'time' => time())));
+          $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['new_job']), $this->job->id, 1, true, Subscription::generateTrigger(2));
+          $this->job->logClassMessage(Job::$_LOG_TYPES['new_job']);
 
 
           if( $payment_confidence == false )

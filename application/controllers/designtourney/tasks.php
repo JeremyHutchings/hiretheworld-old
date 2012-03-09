@@ -300,53 +300,36 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['feedback_reminder']));
-    $processed_subscriptions = 0;
 
     foreach($subscriptions as $subscription)
     {
       $this->Subscription->load($subscription);
-      $logEntries = $this->Subscription->getLogEntries( array('object_key'=> $this->Subscription->object_key) );
+      $this->project->read($this->Subscription->object_key);
 
-      if( count($logEntries->data) )
+      if(!$this->project->countUserComments($this->project->owner_id) and !isset($this->project->last_rated))
       {
-        //Load the first log entry to the get the first comment
-        $logEntries = $logEntries->data;
-        $this->SystemLog->load($logEntries[0]);
-
-        $logdata = json_decode($this->SystemLog->message_text);
-
-        $this->project->read($this->Subscription->object_key);
-
-        if($logdata->time <= time() - (24 * 60 * 60))
+        if($this->notification->userWantsEmail($this->Subscription->user_id, 20 ))
         {
-          if(!$this->project->countUserComments($this->project->owner_id) and !isset($this->project->last_rated))
-          {
-            if($this->notification->userWantsEmail($this->Subscription->user_id, 20 ))
-            {
-              $this->HTW_User->read($this->Subscription->user_id);
+          $this->HTW_User->read($this->Subscription->user_id);
 
-              $data['recipients'] = $this->HTW_User->email_address;
-              $data['pending'] = true;
+          $data['recipients'] = $this->HTW_User->email_address;
+          $data['pending'] = true;
 
-              $data['subject'] = 'Your Contest Needs Your Feedback!';
-              $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
-              $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
-              $data['reply_to']['email_address']  = 'support@hiretheworld.com';
-              $data['reply_to']['name'] = 'HiretheWorld Team';
-              $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-              $data['exclude_footer'] = true;
-              $data['exclude_header'] = true;
-              $data['user']= $this->HTW_User;
-              $data['project']=$this->project;
+          $data['subject'] = 'Your Contest Needs Your Feedback!';
+          $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+          $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+          $data['reply_to']['name'] = 'HiretheWorld Team';
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
+          $data['user']= $this->HTW_User;
+          $data['project']=$this->project;
 
-              sendMassEmail('emails/contest-needs-feedback', $data);
-            }
-          }
-
-          $this->Subscription->setProcessed(true);
-          $this->Subscription->remove($this->Subscription->id);
+          sendMassEmail('emails/contest-needs-feedback', $data);
         }
       }
+      $this->Subscription->remove($this->Subscription->id);
     }
   }
 
@@ -360,56 +343,37 @@ class Tasks extends CI_Controller {
     if($verification != '6810006839')
       return;
 
-    echo '<script type="text/javascript">console.log("'.$this->auth_user->numberOfActivities(array('type' => 2)).'");</script>';
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']));
-    $processed_subscriptions = 0;
 
     foreach($subscriptions as $subscription)
     {
       $this->Subscription->load($subscription);
-      $logEntries = $this->Subscription->getLogEntries( array('object_key'=> $this->Subscription->object_key) );
+      $this->project->read($this->Subscription->object_key);
 
-      if( count($logEntries->data) )
+      if(!isset($this->project->extended))
       {
-        //Load the first log entry to the get the first comment
-        $logEntries = $logEntries->data;
-        $this->SystemLog->load($logEntries[0]);
+        $this->HTW_User->read($this->Subscription->user_id);
 
-        $logdata = json_decode($this->SystemLog->message_text);
+        $data['recipients'] = $this->HTW_User->email_address;
+        $data['pending'] = true;
 
-        $this->project->read($this->Subscription->object_key);
+        $data['subject'] = 'Your Contest is Nearing Completion';
+        $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+        $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+        $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+        $data['reply_to']['name'] = 'HiretheWorld Team';
+        $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+        $data['exclude_footer'] = true;
+        $data['exclude_header'] = true;
+        $data['user']= $this->HTW_User;
+        $data['project']=$this->project;
 
-        $end_date = $dateTime = new DateTime ($this->project->end_date());
-        $day_from_end = mktime(0, 0, 0, $end_date->format("m"), $end_date->format("d")-1, $end_date->format("y"));
-
-        if(time() >= $day_from_end && $this->project->status == 2)
-        {
-          $this->HTW_User->read($this->Subscription->user_id);
-
-          $data['recipients'] = $this->HTW_User->email_address;
-          $data['pending'] = true;
-
-          $data['subject'] = 'Your Contest is Nearing Completion';
-          $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
-          $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
-          $data['reply_to']['email_address']  = 'support@hiretheworld.com';
-          $data['reply_to']['name'] = 'HiretheWorld Team';
-          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-          $data['exclude_footer'] = true;
-          $data['exclude_header'] = true;
-          $data['user']= $this->HTW_User;
-          $data['project']=$this->project;
-
-          sendMassEmail('emails/contest-near-complete', $data);
-
-          $this->Subscription->setProcessed(true);
-          $this->Subscription->remove($this->Subscription->id);
-        }
+        sendMassEmail('emails/contest-near-complete', $data);
       }
+      $this->Subscription->remove($this->Subscription->id);
     }
   }
 
@@ -422,70 +386,57 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['files_uploaded']));
-    $processed_subscriptions = 0;
 
     foreach($subscriptions as $subscription)
     {
       $this->Subscription->load($subscription);
-      $logEntries = $this->Subscription->getLogEntries( array('object_key'=> $this->Subscription->object_key) );
+      $this->project->read($this->Subscription->object_key);
 
-      if( count($logEntries->data) )
+      $confirmed = false;
+
+      for($i = 1; $i<=$this->project->numberOfPrizes(); $i++)
       {
-        //Load the first log entry to the get the first comment
-        $logEntries = $logEntries->data;
-        $this->SystemLog->load($logEntries[0]);
+        if($this->project->isConfirmed($i))
+          $confirmed = true;
+      }
 
-        $logdata = json_decode($this->SystemLog->message_text);
-
-        $this->project->read($this->Subscription->object_key);
-
-        if($logdata->time <= time() - (2 * 24 * 60 * 60))
+      if(!$confirmed)
+      {
+        if($this->notification->userWantsEmail($this->Subscription->user_id, 20 ))
         {
-          $confirmed = false;
+          $this->HTW_User->read($this->Subscription->user_id);
+          $data['recipients'] = $this->HTW_User->email_address;
+          $data['pending'] = true;
 
-          for($i = 1; $i<=$this->project->numberOfPrizes(); $i++)
-          {
-            if($this->project->isConfirmed($i))
-              $confirmed = true;
-          }
+          $data['subject'] = 'Reminder: Winning Files are Waiting for you!';
+          $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+          $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+          $data['reply_to']['name'] = 'HiretheWorld Team';
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
+          $data['user']= $this->HTW_User;
+          $data['project']=$this->project;
 
-          if(!$confirmed)
-          {
-            if($this->notification->userWantsEmail($this->Subscription->user_id, 20 ))
-            {
-              $this->HTW_User->read($this->Subscription->user_id);
-              $data['recipients'] = $this->HTW_User->email_address;
-              $data['pending'] = true;
-
-              $data['subject'] = 'Reminder: Winning Files are Waiting for you!';
-              $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
-              $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
-              $data['reply_to']['email_address']  = 'support@hiretheworld.com';
-              $data['reply_to']['name'] = 'HiretheWorld Team';
-              $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-              $data['exclude_footer'] = true;
-              $data['exclude_header'] = true;
-              $data['user']= $this->HTW_User;
-              $data['project']=$this->project;
-
-              sendMassEmail('emails/contest-upload-reminder', $data);
-            }
-
-            if($logdata->count)
-            {
-              $this->Subscription->setProcessed(true);
-              $this->Subscription->remove($this->Subscription->id);
-            }
-            else
-            {
-              $this->SystemLog->message_text = json_encode(array('count' => 1 , 'time' => time()));
-              $this->SystemLog->save();
-            }
-          }else{
-            $this->Subscription->setProcessed(true);
-            $this->Subscription->remove($this->Subscription->id);
-          }
+          sendMassEmail('emails/contest-upload-reminder', $data);
         }
+
+        if(!$this->Subscription->processed())
+        {
+          $this->Subscription->setProcessed(true);
+          $this->Subscription->trigger_time = Subscription::generateTrigger(2);
+          $this->Subscription->save();
+        }
+        else
+        {
+          $this->Subscription->remove($this->Subscription->id);
+        }
+
+      }
+      else
+      {
+        $this->Subscription->remove($this->Subscription->id);
       }
     }
   }
