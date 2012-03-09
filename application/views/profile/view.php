@@ -1,5 +1,6 @@
 <div id="content" class="container prepend-top">
   <div class="container" id = "profile">
+    <?= form_hidden('user_id', $user->id) ?>
     <? $this->load->view('profile/header', array("user" => $user)) ?>
     <div class="span-17">
       <? $this->load->view('profile/tabBar') ?>
