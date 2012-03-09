@@ -13,7 +13,7 @@
       <div class="rate-freelancer">
         <div class="span-22 last">
           <div class="span-22 last">
-            <?= form_label('How would you rate the contractor?') ?>
+            <?= form_label('How would you rate the designer?') ?>
           </div>
           <div class="span-14 prepend-8 last">
             <? foreach( $provider_ratings as $rating ): ?>
@@ -32,7 +32,7 @@
         </div>
         <div class="span-22 prepend-top last">
           <div class="span-8">
-            <?= form_label('Do you have any comments on the contractor?') ?>
+            <?= form_label('Do you have any comments on the designer?') ?>
           </div>
           <div class="span-14 last">
             <?= form_textarea('comments_for_provider','','class="span-9 last"') ?>

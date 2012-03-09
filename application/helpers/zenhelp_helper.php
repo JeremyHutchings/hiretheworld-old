@@ -15,8 +15,17 @@
  */
 function zenhelp($id, $title)
 {
-  $id = (preg_match('/-help/', $id)) ? $id : $id . '-help';
+  if (empty($id))
+  {
+    $id = '';
+  }
+  else
+  {
+    $id = (preg_match('/-help/', $id)) ? $id : $id . '-help';
+    $id = " id=\"$id\"";
+  }
+
   $title = preg_replace('/"/', '&quot;', $title);
 
-  return "<a href=\"#\" id=\"$id\" class=\"zenhelp\" title=\"$title\"></a>";
+  return "<a href=\"#\"$id class=\"zenhelp\" title=\"$title\"></a>";
 }

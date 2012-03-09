@@ -154,7 +154,7 @@
 
     <? else: ?>
       <? if( $user_type == 'client' ): ?>
-        <h4 class="span-10">Run a creative contest and get hundreds of contractors working for you on demand, but only pay for the one finished product you love.</h4>
+        <h4 class="span-10">Run a creative contest and get hundreds of designers working for you on demand, but only pay for the one finished product you love.</h4>
         <div class="span-8">
           <a href="/designtourney/projects/new" class="action medium">Start a Contest</a>
         </div>
