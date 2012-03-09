@@ -195,7 +195,7 @@ class Job extends BaseProject
       }
     }
 
-    // Dates and Search 
+    // Dates and Search
     if ( isset($conditions['date_from']) )
     {
       $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($conditions['date_from']));
@@ -1616,7 +1616,22 @@ class Job extends BaseProject
     return $ci->db->where($conditions)->get($table)->result();
   }
 
+  public function postJob()
+  {
+    $conditions['staus'] = Job::$_STATUS['open'];
+    $count = $this->auth_user->numberOfJobs($conditions);
 
+    if($this->budget_type_id == 7) // Free job
+      $this->status = Job::$_STATUS['pending'];
+    else if(count($this->auth_user->paymentMethods('active')) > 0)
+      $this->status = Job::$_STATUS['open'];
+    else if(count($this->auth_user->paymentMethods('inProgress')) > 0 && $count == 0)
+      $this->status = Job::$_STATUS['open'];
+    else
+      $this->status = Job::$_STATUS['pending'];
+
+    return $this->status;
+  }
 
   public function validateChild()
   {
