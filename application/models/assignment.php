@@ -82,7 +82,9 @@ class Assignment extends BaseProject
     'fr_assignments.title'           => 'name',
     'fr_assignments.job_id'          => 'job_id',
     'fr_assignments.application_id'  => 'contract_id',
-    'fr_assignments.provider_id'     => 'provider_id'
+    'fr_assignments.provider_id'     => 'provider_id',
+    'fr_assignments.start_date'      => 'start_date',
+    'fr_assignments.end_date'        => 'end_date'
   );
 
   // What are the intervals for each time scale
