@@ -586,7 +586,14 @@
      else:
       <? $this->load->view('announcements/dashboard-welcome');
      endif */
+	  if( $this->auth_user->isClient() )
+    {
+      $this->load->view('announcements/escrow');
+    }
+    else
+    {
       $this->load->view('announcements/menshealth');
+    }
     ?>
   </div>
 </div>

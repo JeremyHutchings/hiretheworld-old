@@ -131,7 +131,7 @@
   {
     system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET email_address=CONCAT(LEFT(MD5(user_name), 4),'@mailinator.com')\"");
     system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('1234'); UPDATE security_questions SET answer=MD5('1234')\"");
-    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE payment_methods SET code=''\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE payment_methods SET identifier='0000', code='4A51FF19DE3240e797959FFEAD38361a'\"");
   }
   elseif (!$params['nosanitize'])
   {
