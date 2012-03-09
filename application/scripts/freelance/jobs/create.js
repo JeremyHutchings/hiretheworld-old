@@ -516,7 +516,7 @@ $(function() {
         $('#province').append(label);
         $('#province').find('label').append('<span style="color: red;"> *</span>');
         $('#province').append(select);
-        $('#province').show();
+        $('select[name="provinceCode"]').autoFill( { type : 'province' } );
       } else {
         var label = '<label for="state">State / Province</label>';
         var input = $('<input type="text" name="state" class="account-info" />');
@@ -526,6 +526,7 @@ $(function() {
         $('#province').append(label);
         $('#province').append(input);
         $('#province').append(provinceCode);
+        $('input[name="state"]').autoFill( { type : 'province' } );
       }
       $('#province').show();
     });
@@ -594,22 +595,6 @@ $(function() {
   // get the class required, if they are visible
   $('.needed:visible').addClass('required');
 
-  // Display the qtip for the satisfaction guarantee image
-  $('#consider-contest img').qtip({
-    content: "<p>If your contest does not receive at least 25 submissions, we will refund 100% of the prize amount to you. If your contest receives 25+ submissions but you are not satisfied with the results, we will refund 85% of the prize amount to you.</p>",
-    style: {
-      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction'
-    },
-    position: {
-      my: 'top right',
-      at: 'bottom left'
-    },
-    hide: {
-      fixed: true,
-      delay: 100
-    }
-  });
-
   $('#countryCode').change(function(ev) {
     ev.preventDefault();
     fillCountryCode($('#countryCode').val());
@@ -625,4 +610,6 @@ $(function() {
 
   $('textarea').autoResize();
 
+  $('#countryCode').autoFill( {callChange: true} );
+  $('#city').autoFill( {type : 'city'} );
 });

@@ -79,7 +79,7 @@ var registrationValidator = {
 };
 
 $(function(){
-  $('select[name="countryCode"]').change(changeCountry);
+  $('select[name="countryCode"]').change(changeCountry).autoFill( {callChange : true } );
   $('select[name="countryCode"]').change(function(ev) {
     fillCountryCode($(this).val());
   });

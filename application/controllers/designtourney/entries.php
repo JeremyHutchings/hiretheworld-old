@@ -77,6 +77,7 @@ class Entries extends CI_Controller {
     $this->comment->project_id = $this->project->id;
 
     $this->load->model('country', 'country', true);
+    // #3333 reverted
     $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
 
     if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
@@ -198,25 +199,25 @@ class Entries extends CI_Controller {
     $this->auth_user->addType('Provider');
 
     // Save entry
-    $this->entry->populate( $this->input );
-    $this->entry->designer_id = $this->auth_user->id;
+      $this->entry->populate( $this->input );
+      $this->entry->designer_id = $this->auth_user->id;
 
-    $this->entry->extension = '.png';
-    $this->entry->number = $this->entry->number();
-    $this->entry->position = $this->project->numberOfEntries('unrated');
-    $this->entry->description = quotes_to_entities(strip_tags(trim($this->entry->description)));
-    $this->entry->date = date('Y-m-d H:i:s');
-    $this->entry->rating = 0;
-    $this->entry->disclaimer = $disclaimer;
-    $this->entry->save();
+      $this->entry->extension = '.png';
+      $this->entry->number = $this->entry->number();
+      $this->entry->position = $this->project->numberOfEntries('unrated');
+      $this->entry->description = quotes_to_entities(strip_tags(trim($this->entry->description)));
+      $this->entry->date = date('Y-m-d H:i:s');
+      $this->entry->rating = 0;
+      $this->entry->disclaimer = $disclaimer;
+      $this->entry->save();
 
     // Upload file
     $this->load->model('file', 'file', true);
 
     if( !empty( $_FILES ) and !empty($_FILES['upload']['name']) )
-    {
+      {
       $ret = $this->file->upload('upload', $this->entry, 'dce', 'jpg|jpeg|png|gif', false);
-    }
+      }
     else
     {
       $this->session->set_usermsg(4, 'No file selected to upload.');
@@ -245,7 +246,7 @@ class Entries extends CI_Controller {
 		$this->entry->delete();
         $this->session->set_usermsg(4, 'The file you attempted to upload is not an image. Please upload an image file.');
         $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
-      }
+    }
       $this->file->release();
     }
     else
@@ -293,6 +294,7 @@ class Entries extends CI_Controller {
         $data['years'][$year] = date('Y') + $i;
       }
       $this->load->model('country', 'country', true);
+      // #3333 reverted
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['comments'] = $this->comment->designs( $this->entry->designer(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator() );
       $data['author'] = $this->author;
@@ -352,7 +354,7 @@ class Entries extends CI_Controller {
     $this->entry->save();
     $this->entry->reposition();
 
-    $data['data'] = true;
+      $data['data'] = true;
     $this->project->last_rated = date('Y-m-j H:i:s');
     $this->project->save();
     $this->load->view('ajax-response', $data);
@@ -388,6 +390,7 @@ class Entries extends CI_Controller {
         redirect('designtourney/projects/wrap-up/'.$this->project->id);
         exit;
       }
+
 
       $budgetType = $this->project->budgetType();
       $data['project'] = $this->project;

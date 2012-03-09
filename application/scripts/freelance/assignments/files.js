@@ -2,6 +2,8 @@ function updateMessage(){
   var base_url = $('#base_url').val();
   var assignment_id = $('input[name="assignment_id"]').val();
   var ts = new Date().getTime();
+  $("div#uploads").slideUp();
+  $("div#files").animate({ 'marginTop':'18px'});
   $('div#files').load(base_url+'freelance/assignments/files/'+assignment_id+' div#files table', {NoCache: ts});
 }
 

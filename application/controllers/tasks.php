@@ -192,9 +192,9 @@ class Tasks extends CI_Controller {
 
     $newLine = '<br />';
 
-    $base_location = 'application/sitemaps/';
-    $base_url = site_url('application/sitemaps/');
-    $sitemapindex_location = 'application/sitemaps/';
+    $base_location = 'sitemaps/';
+    $base_url = site_url('sitemaps/');
+    $sitemapindex_location = 'sitemaps/';
 
     $this->load->helper('xml');
     $this->load->helper('file');
@@ -374,6 +374,7 @@ class Tasks extends CI_Controller {
         xml_add_child($url, 'changefreq', $changefreq);
         xml_add_child($url, 'priority', $priority);
 
+        echo 'Generating sitemap for Contest Entries'.$newLine;
         $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
         $this->db->from('dt_entries');
         $this->db->join('users', 'dt_entries.designer_id = users.id');

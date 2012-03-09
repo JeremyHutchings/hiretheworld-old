@@ -1,8 +1,5 @@
 $(function() {
-  $(".help").tooltip({
-    position: "center right",
-    offset: [ 0, 10 ]
-  });
+  $('.help').each(function() { $(this).qtip({content:{text: $(this).next('div.tooltip').html()}, position:{my:'left center', at: 'right center'}, style:{classes:'tooltip ui-tooltip-light'} }); });
   $(".approve-form .approve-submitter").click(function(ev) {
     ev.preventDefault();
     var approve_form = $(this).closest(".approve-form");
@@ -23,7 +20,7 @@ $(function() {
             },
             'slow',
             function() {
-              $(this).remove(); 
+              $(this).remove();
             });
             $(".video-queue").html(parseInt($(".video-queue").html(), 10) - 1);
           } else {

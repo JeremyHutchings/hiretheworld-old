@@ -69,13 +69,20 @@ class Home extends CI_Controller {
       $data['contests'] = array();
 
       $data['now'] = date('Y-m-d H:i:s', now());
+      
+      // Contests
       $data['cl_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up', 'Moderation', 'Draft'), 'owner_id' => $this->auth_user->id, 'deleted' => 0), array('end_date' => 'DESC'), 5);
+      
       $data['pr_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up'), 'provider_id' => $this->auth_user->id, 'dt_projects.deleted' => 0), array('end_date' => 'DESC'), 5);
+
+      // Jobs
       $data['cl_jobs'] = array_merge(
         $this->job->get(array('owner_id' => $this->auth_user->id, 'deleted' => 0, 'status' => 'active'), array( 'last_change_date' => 'DESC' ), 5),
         $this->job->get(array('owner_id' => $this->auth_user->id, 'deleted' => 0, 'status' => 'draft'), array( 'last_change_date' => 'DESC' ), 5));
+
       $data['pr_jobs'] = $this->fr_user->jobsApplied( 'hired', 5 );
       $data['pr_applications'] = $this->fr_user->jobsApplied( 'open', 5 );
+
       $data['htw_user'] = $this->auth_user;
       $data['dt_user'] = $this->dt_user;
       $data['fr_user'] = $this->fr_user;
@@ -95,9 +102,7 @@ class Home extends CI_Controller {
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
       $data['sidebar'] = '';
-      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-      $data['new_project'] = $this->auth_user->new_projects;
+
       $this->load->view('includes/main', $data);
     }
     else
@@ -121,9 +126,6 @@ class Home extends CI_Controller {
     $data['page_title'] ='My Home';
     $data['page_description'] = '';
     $data['sidebar'] = '';
-    $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-    $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-    $data['new_project'] = $this->auth_user->new_projects;
 
     $this->load->view('includes/main', $data);
   }

@@ -146,9 +146,10 @@
 <? else: ?>
   <? if ( count($entries) > 0 ): $c=0; ?>
     <ul class="entry prepend-1 append-1 last">
-      <? foreach ( $entries as $entry ): $c++;?>
-        <? $entry = $entryObject->load($entry) ?>
-        <? if ( $this->auth_user->canView($entry) or $this->session->userdata('canVote'.$project->id) ): ?>
+      <? if ( $this->auth_user->canView($project) or $this->session->userdata('canVote'.$project->id) ): ?>
+        <? foreach ( $entries as $entry ): $c++;?>
+          <? $entry = $entryObject->load($entry) ?>
+
           <? $deleted_class = ($isAdmin && $entry->deleted) ? 'deleted' : ''; ?>
           <? $runner_up_class = ( $order == 'mkt' && !$entry->isWinner() && $c < 5 && $project->winnersSelected() && $page_number == 1) ? 'runner-up' : ''; ?>
           <? $container = $this->config->item('container_bucket') ?>
@@ -236,18 +237,6 @@
                     <span itemprop="name"><?= $contestType ?> #<?= $entry->number ?></span>
                   </a>
                 </li>
-
-                <?
-                  $diff = diff('now', $this->entry->date);
-                  $action = (($diff->days > 0) || ($diff->hours > 0)) ? 'withdraw' : 'delete';
-                ?>
-                <li class="delete" onClick ="return confirm('Are you sure you wish to <?= $action ?> this entry?')">
-                  <? if ($this->auth_user->owns($entry) && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
-                    <a href="<?= site_url('designtourney/entries/delete/'.$entry->id) ?>" title="<?= $action ?>"><?= $action ?></a>
-                  <? endif ?>
-                </li>
-
-
                 <li class="name <?= $project->winnersSelected() ? 'closed-contest' : '' ?>">
                   <a rel="author" href="<?= site_url('profile/'.$entry->designer()->_uri->user_name) ?>" title="view <?= $entry->designer()->_html->user_name ?>'s profile" class="<?= $entry->isWinner() ? 'action small narrow' : '' ?>">
                     <span itemprop="author"><?=  $entry->designer()->_html->user_name ?></span>
@@ -258,21 +247,32 @@
                     <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->_uri->flag()) ?>" alt="Flag of <?= $entry->designer()->address()->country()->_html->name ?>" />
                   </li>
                 <? endif ?>
-                <li class="winner-select">
-                  <? if (isset($project) && !$project->winnersSelected() && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
-                    <? if ( $project->ended() and !$project->status('Complete') ): ?>
+
+                <? if (isset($project) && !$project->winnersSelected() && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
+                  <? if ( $project->ended() and !$project->status('Complete') ): ?>
+                    <li class="winner-select">
                       <div class="not-interested">
                         [ <a href="#" class="winner-btn">winner</a> ]
                         <?= form_hidden('entry_id', $entry->id) ?>
                       </div>
-                    <? endif ?>
+                    </li>
+                  <? endif ?>
+                <? endif ?>
+              	<?
+                  $diff = diff('now', $this->entry->date);
+                  $action = (($diff->days > 0) || ($diff->hours > 0)) ? 'withdraw' : 'delete';
+                ?>
+                <li class="delete" onClick ="return confirm('Are you sure you wish to <?= $action ?> this entry?')">
+                  <? if ($this->auth_user->owns($entry) && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
+                    [ <a href="<?= site_url('designtourney/entries/delete/'.$entry->id) ?>" title="<?= $action ?>"> <?= $action ?> </a> ]
                   <? endif ?>
                 </li>
+
               </ul>
             </div>
           </li>
-        <? endif ?>
-      <? endforeach ?>
+        <? endforeach ?>
+      <? endif ?>
     </ul>
   <? endif ?>
 <? endif ?>

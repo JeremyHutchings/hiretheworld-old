@@ -165,6 +165,8 @@ class Job extends BaseProject
   protected function parseConditions($conditions = null)
   {
     if ( !is_array($conditions) ) $conditions = array();
+
+    // Admin portal filters
     if ( isset($conditions['category_id']) )
     {
       $this->db->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id');
@@ -177,11 +179,14 @@ class Job extends BaseProject
       $conditions['users_campaigns.campaign_id'] = $conditions['campaign_id'];
       unset($conditions['campaign_id']);
     }
+
+    // Freelancer filters
     if ( isset($conditions['provider_id']) )
     {
       $this->db->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id');
       $conditions['fr_candidates.provider_id'] = $conditions['provider_id'];
       unset($conditions['provider_id']);
+
       if ( isset($conditions['application_status']) )
       {
         $this->load->model_only('candidate');
@@ -189,6 +194,27 @@ class Job extends BaseProject
         unset($conditions['application_status']);
       }
     }
+
+    // Dates and Search 
+    if ( isset($conditions['date_from']) )
+    {
+      $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($conditions['date_from']));
+      unset($conditions['date_from']);
+    }
+    if ( isset($conditions['date_to']) )
+    {
+      $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d', strtotime($conditions['date_to']));
+      unset($conditions['date_to']);
+    }
+    if ( isset($conditions['search']) )
+    {
+      $this->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left');
+      $keyword = $conditions['search'];
+      $conditions["concat(fr_jobs.title, ' ', fr_jobs.description, ' ', skills.name) like"] = "%$keyword%";
+      unset($conditions['search']);
+    }
+
+    // Status filters
     if ( isset($conditions['active']) )
     {
       $conditions['active_jobs'] = array('sql' => '(exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status > 7 and fr_candidates.status < 10))');
@@ -215,23 +241,6 @@ class Job extends BaseProject
         $conditions['fr_jobs.status'] = self::statusFilter($conditions['status']);
 
       unset($conditions['status']);
-    }
-    if ( isset($conditions['date_from']) )
-    {
-      $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($conditions['date_from']));
-      unset($conditions['date_from']);
-    }
-    if ( isset($conditions['date_to']) )
-    {
-      $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d', strtotime($conditions['date_to']));
-      unset($conditions['date_to']);
-    }
-    if ( isset($conditions['search']) )
-    {
-      $this->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left');
-      $keyword = $conditions['search'];
-      $conditions["concat(fr_jobs.title, ' ', fr_jobs.description, ' ', skills.name) like"] = "%$keyword%";
-      unset($conditions['search']);
     }
 
     return $conditions;
@@ -327,7 +336,7 @@ class Job extends BaseProject
     elseif( $this->type == self::$_HOURLY_TYPE )
       return 'icon-job-hourly';
     else
-      return 'icon-job-perunit';
+      return 'icon-job-per-unit';
   }
 
   /**
@@ -579,7 +588,7 @@ class Job extends BaseProject
       return 'icon-status-white';
     elseif( $this->status == self::$_STATUS['pending'] )
       return 'icon-status-yellow';
-    elseif( $this->status() == 'Open' )
+    elseif( $this->status == self::$_STATUS['open'] )
       return 'icon-status-green';
     else
       return 'icon-status-red';
@@ -610,31 +619,15 @@ class Job extends BaseProject
       $diff = diffToString(diff($now, $this->publish_date));
       return 'Posted '.$diff;
     }
-    else
+   elseif( $this->status == self::$_STATUS['open'] )
     {
-      if( $this->numberOfAssignments('in-progress') > 0 )
-      {
-        return 'In Progress';
-      }
-      elseif( $this->numberOfAssignments('completed') > 0 )
-      {
-        return 'Completed';
-      }
-      elseif( $this->numberOfCandidates('pending') > 0 )
-      {
-        $diff = diffToString(diff($now, $this->last_change_date));
-        return 'Job offer sent '.$diff;
-      }
-      elseif( $this->status == self::$_STATUS['open'] )
-      {
-        $diff = diffToString(diff($now, $this->publish_date));
-        return 'Published '.$diff;
-      }
-      elseif( $this->status == self::$_STATUS['closed'] )
-      {
-        $diff = diffToString(diff($now, $this->close_date));
-        return 'Closed '.$diff;
-      }
+      $diff = diffToString(diff($now, $this->publish_date));
+      return 'Published '.$diff;
+    }
+    elseif( $this->status == self::$_STATUS['closed'] )
+    {
+      $diff = diffToString(diff($now, $this->close_date));
+      return 'Closed '.$diff;
     }
 
     return 'No activity';
