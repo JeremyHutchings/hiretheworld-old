@@ -73,7 +73,7 @@ class WorkDiary extends BaseModel
       $this->id = 0;
 
       // If this is not a system message and the comment is not set force it to empty string
-      if( $this->type == self::$_TYPES['auto'] || $this->type == self::$_TYPES['manual'] && $this->comment == NULL)
+      if( $this->type == self::$_TYPES['manual'] && $this->comment == NULL)
       {
         $this->comment = '';
       }
