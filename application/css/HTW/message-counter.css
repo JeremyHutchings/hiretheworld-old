@@ -48,4 +48,11 @@
   background: -o-linear-gradient(top, #f9c000 0%,#ec9e04 100%); /* Opera 11.10+ */
   background: -ms-linear-gradient(top, #f9c000 0%,#ec9e04 100%); /* IE10+ */
   background: linear-gradient(top, #f9c000 0%,#ec9e04 100%); /* W3C */
+  text-decoration: none;
+}
+
+/* Sidebar new message numbers */
+.sidebar .messageCount {
+  padding: 0 2px 4px 2px;
+  display: block;
 }

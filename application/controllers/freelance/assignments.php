@@ -51,9 +51,6 @@ class Assignments extends CI_Controller
       $data['assets'] = get_assets('freelance/list');
       $data['assets']['category'] = 'browse';
       $data['sidebar'] = '';
-      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-      $data['new_project'] = $this->auth_user->new_projects;
 
       $this->load->view('includes/main', $data);
     }
@@ -98,7 +95,6 @@ class Assignments extends CI_Controller
       if( $this->assignment->isEnded() )
       {
         $this->load->model('reason');
-        $data['reasons'] = prepare_for_dropdown( $this->reason->assignmentTermination(), 'name', 'id' );
         $data['provider_ratings'] = $this->assignment->feedbackRatings('provider');
         $data['client_ratings'] = $this->assignment->feedbackRatings('client');
         $data['provider_comments'] = $this->assignment->feedbackCommentsProvider();

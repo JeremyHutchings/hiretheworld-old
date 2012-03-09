@@ -90,9 +90,13 @@ $(function()
   });
 
   $('select[name="country_id"]').change(changeCountry);
+
   $('select[name="country_id"]').change(function(ev) {
     fillCountryCode($(this).val());
   });
+  if( $('select[name="country_id"]').val() == '' ) {
+    $('select[name="country_id"]').autoFill( {callChange : true, useID : true } );
+  }
 
   $('input[name="country_code"],input[name="area_code"],input[name="number"]').change(function(ev) {
     var phone = $('input[name="country_code"]').val()+'-'+$('input[name="area_code"]').val()+'-'+$('input[name="number"]').val();
