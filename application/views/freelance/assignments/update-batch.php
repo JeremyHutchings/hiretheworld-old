@@ -1,0 +1,92 @@
+<? $number = 0 ?>
+<? foreach( $updates as $update ) : ?>
+  <? $updateObject->load($update) ?>
+  <? if( $number == 0 ) : ?>
+    <? $type_class = strtolower($updateObject->typeName()); ?>
+    <? if( $updateObject->is('delayed') )
+        $background = 'back-grey';
+      else if ( $updateObject->is('pending') )
+        $background = 'back-yellow';
+      else if ( $updateObject->is('overtime') || $updateObject->is('rejected') )
+        $background = 'back-red';
+      else
+        $background = '';
+    ?>
+    <? $narrow_class = (!$updateObject->file()->exists() ||  ($updateObject->is('delayed') && $this->auth_user->owns($assignment))) ? 'narrow' : ''; ?>
+    <? $red_text = ( $updateObject->is('overtime') || $updateObject->is('pending') || $updateObject->is('delayed') ) ? 'urgent' : '' ?>
+    <div class="update <?= $background ?> parent  <?=$narrow_class?> ">
+      <div class="lock">
+        <? if( $updateObject->is('locked') ) : ?>
+          <img src="/application/images/icon/profile-icons-grey-lock.png" />
+        <? elseif( $updateObject->is('delayed') && !$this->auth_user->owns($assignment) ) : ?>
+          <form action="<?= site_url('freelance/assignments/workdiary/' . $assignment->id) ?>" id="action-form" method="post">
+            <?= form_hidden('diary_id', $updateObject->id) ?>
+          </form>
+          <a href="#" class="delete-btn"><img src="/application/images/icon/toolbars-icons-close.png" alt="delete" /></a>
+          <a href="#" class="edit-btn"><img src="/application/images/icon/toolbars-icons-edit.png" alt="edit" /></a>
+        <? endif ?>
+      </div>
+      <? if( $updateObject->file()->exists() && ( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment)) )) : ?>
+        <div class="update-screenshot">
+          <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) )  ) : ?>
+            <a href="" alt="screenshot">
+              <img src="<?= $updateObject->file()->thumb() ?>" class="screenshot-1" />
+              <img src="<?= $updateObject->file()->thumb() ?>" class="screenshot-2" />
+              <img src="<?= $updateObject->file()->thumb() ?>" class="screenshot-3" />
+            </a>
+          <? endif ?>
+          <div class="update-number-back hidden"></div>
+          <div class="update-number hidden">#<?= $updateObject->id ?></div>
+          <div class="update-count">(<?=count($updates)?> screenshots)</div>
+        </div>
+      <? endif ?>
+      <div class="update-comment span-11">
+        <? if( !$updateObject->is('delayed') ) : ?>
+          <? if( isset($updateObject->comment) ) : ?>
+            <div class="comment-text span-10">
+              <?= $updateObject->comment ?>
+            </div>
+            <? if( $updateObject->is('delayed') && $assignment->provider_id == $this->auth_user->id ) : ?>
+              <form id="edit-form" action="<?= site_url('freelance/assignments/editUpdate/' . $assignment->id) ?>" method="post">
+                <textarea id="edit-comment" name="comment" class="hidden"><?= $updateObject->comment ?></textarea>
+                <a href="#" class="edit-submit action small">Submit</a>
+              </form>
+            <? endif ?>
+          <? endif ?>
+          <? if( isset($updateObject->percent_complete) ) : ?>
+            <div class="span-9">
+                <span class="bold left">Percentage Complete:</span><span class="left">&nbsp;<?= $updateObject->percent_complete ?>%</span>
+              <div class="progress-bar span-3 last">
+                <div class="progress" style="width: <?= $updateObject->percent_complete ?>%"></div>
+              </div>
+            </div>
+          <? endif ?>
+        <? else : ?>
+          <div class="comment-text span-10">
+            Update
+          </div>
+        <? endif ?>
+      </div>
+      <div class="update-info">
+        <? if( $updateObject->isType('auto') ) : ?>
+          <div class="update-interval">
+            <span class="update-total-time"><?= $interval * count($updates) ?></span><span class="update-single-time hidden"><?=$interval?></span>  mins
+          </div>
+        <? endif ?>
+        <div class="update-date">
+            <span class="start-time"><?= date('g:ia', strtotime($updates[count($updates) - 1]->timestamp)) ?>+</span><span class="update-time hidden"><?= date('g:ia', strtotime($updateObject->timestamp)) ?></span>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span>
+            <? if( $updateObject->is('delayed') ) : ?>
+              <br />
+              <em>Delayed</em>
+            <? endif ?>
+        </div>
+        <a class="open-close-btn expand">expand</a>
+      </div>
+    </div> 
+  <? else : ?>
+    <div class="hidden collapse">
+      <?= $this->load->view('assignments/update', array('collapsed'=>true)) ?>
+    </div>
+  <? endif ?>
+  <? $number++ ?>
+<? endforeach ?>

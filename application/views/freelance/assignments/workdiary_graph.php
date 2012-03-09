@@ -46,7 +46,7 @@
     $month = Date('m', $date);
     $year = Date('Y', $date);
     $days = cal_days_in_month(1, $month, $year);
-    $day_count = 1;
+    $day_count = 2;
   ?>
   <? for($i=1;$i<($days * 2);$i++) : ?>
     <? $indicator_class = ($i%2==0) ? (($i%4==0) ? 'major' :'significant') : 'minor' ; ?>

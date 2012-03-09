@@ -1,0 +1,86 @@
+<? $type_class = strtolower($updateObject->typeName()); ?>
+<? if( $updateObject->is('delayed') )
+    $background = 'back-grey';
+  else if ( $updateObject->is('pending') )
+    $background = 'back-yellow';
+  else if ( $updateObject->is('overtime') || $updateObject->is('rejected') )
+    $background = 'back-red';
+  else
+    $background = '';
+?>
+<? $collapsed_class = (isset($collapsed) && $collapsed === true) ? 'no-border' : '';
+   $narrow_class = (!$updateObject->file()->exists()) ? 'narrow' : ''; 
+?>
+<? $red_text = ( $updateObject->is('overtime') || $updateObject->is('pending') || $updateObject->is('delayed') ) ? 'urgent' : '' ?>
+<div class="update <?= $background ?> <?=$collapsed_class?> <?=$narrow_class?> ">
+  <div class="lock">
+    <? if( $updateObject->is('locked') ) : ?>
+      <img src="/application/images/icon/profile-icons-grey-lock.png" />
+    <? elseif( $updateObject->is('delayed') && !$this->auth_user->owns($assignment) ) : ?>
+      <form action="<?= site_url('freelance/assignments/workdiary/' . $assignment->id) ?>" class="action-form" method="post">
+        <?= form_hidden('update_id', $updateObject->id) ?>
+      </form>
+      <a href="#" class="delete-btn"><img src="/application/images/icon/toolbars-icons-close.png" alt="delete" /></a>
+      <a href="#" class="edit-btn"><img src="/application/images/icon/toolbars-icons-edit.png" alt="edit" /></a>
+    <? endif ?>
+  </div>
+  <? if( $updateObject->file()->exists() && ( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment)) )) : ?>
+    <div class="update-screenshot">
+      <a href="<?= $updateObject->file()->link() ?>" alt="screenshot">
+      <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) )  ) : ?>
+        <img src="<?= $updateObject->file()->thumb() ?>" class="screenshot" />
+      <? endif ?>
+      <div class="update-number-back hidden"></div>
+      <div class="update-number <?= $updateObject->is('delayed') ? '' : 'hidden' ?>">#<?= $updateObject->id ?></div>
+      </a>
+    </div>
+  <? endif ?>
+  <div class="update-comment span-11">
+    <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) ) ) : ?>
+      <? if( isset($updateObject->comment) ) : ?>
+        <div class="comment-text span-10">
+          <?= $updateObject->comment ?>
+        </div>
+        <? if( $updateObject->is('delayed') && $assignment->provider_id == $this->auth_user->id ) : ?>
+          <form id="edit-form" class="hidden" action="<?= site_url('freelance/assignments/editUpdate/' . $assignment->id) ?>" method="post">
+            <textarea id="edit-comment" name="comment"><?= $updateObject->comment ?></textarea>
+            <?= form_hidden('update_id', $updateObject->id) ?>
+            <input type="submit" class="action small" value="Submit" />
+          </form>
+        <? endif ?>
+      <? endif ?>
+      <? if( isset($updateObject->percent_complete) ) : ?>
+        <div class="span-9">
+            <span class="bold left">Percentage Complete:</span><span class="left">&nbsp;<?= $updateObject->percent_complete ?>%</span>
+          <div class="progress-bar span-3 last">
+            <div class="progress" style="width: <?= $updateObject->percent_complete ?>%"></div>
+          </div>
+        </div>
+      <? endif ?>
+    <? else : ?>
+      <div class="comment-text span-10">
+        Update
+      </div>
+    <? endif ?>
+  </div>
+  <div class="update-info">
+    <? if( $updateObject->isType('auto') ) : ?>
+      <div class="update-interval">
+        <?=$interval?> mins
+      </div>
+    <? endif ?>
+    <div class="update-date">
+        <?= date('g:ia', strtotime($updateObject->timestamp)) ?>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span>
+        <? if( $updateObject->is('delayed') ) : ?>
+          <br />
+          <em>Delayed</em>
+          <? if( !$this->auth_user->owns($assignment) ) : ?>
+            - <a class="send-btn" href="#">Send now</a>
+            <form action="<?= site_url('freelance/assignments/sendUpdate/' . $assignment->id) ?>" class="action-form" method="post">
+              <input type="hidden" name="update_id" value="<?= $updateObject->id ?>" />
+            </form>
+          <? endif  ?>
+        <? endif ?>
+    </div>
+  </div>
+</div> 

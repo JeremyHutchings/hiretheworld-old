@@ -434,11 +434,6 @@ class Assignments extends CI_Controller
       $today_start = date('Y-m-d 00:00:00', strtotime($start_date));
       $today_end = date('Y-m-d 23:59:59', strtotime($start_date)); 
      
-      $data['assignment'] = $this->assignment;
-      $data['job'] = $application->job();
-      $data['scale'] = $time_scale;
-      $data['evidenceObject'] = $this->workdiary;
-
       $this->load->model_temp('systemlog');
 
       $messages = $this->assignment->getWorkdiary($today_start, $today_end, $page);
@@ -449,12 +444,14 @@ class Assignments extends CI_Controller
       $forced = $this->input->get('forced');
       if( count($messages) <= 0 && !$forced )
       {
-        $evidences = $this->assignment->getClosestEvidence($today_start, $this->input->get('direction'));
+        $updates = $this->assignment->getClosestUpdate($today_start, $this->input->get('direction'));
         
-        if( count($evidences['result']) > 0 )
+        if( count($updates['result']) > 0 )
         {
-          $messages = $evidences['result'];
-          $output['new_date'] = date('F d,Y', strtotime($evidences['new_date']));
+          $messages = $updates['result'];
+          $page = 1;
+
+          $output['new_date'] = date('F d,Y', strtotime($updates['new_date']));
 
           $today_start = date('Y-m-d 00:00:00', strtotime($output['new_date']));
           $today_end = date('Y-m-d 23:59:59', strtotime($output['new_date'])); 
@@ -466,29 +463,69 @@ class Assignments extends CI_Controller
           }
           else if( $time_scale == 'week' )
           {
-            $date = $this->getWeek($evidences['new_date']);
+            $date = $this->getWeek($updates['new_date']);
             $start_time = $date['start'];
             $end_time = $date['end'];
           }
         }
       }
 
-      // @TODO more system messages.
+      // @TODO check for more system messages.
       $file_uploads = $application->logMessageList(SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']), null, array('object_key'=> $application->id, 'modified >=' => $today_start, 'modified <=' => $today_end));
 
       if( $file_uploads )
       {
         $messages = array_merge($messages, $file_uploads);
-        uasort($messages, array($this, 'sort_evidences'));
+        uasort($messages, array($this, 'sort_updates'));
       }
 
+      $grouped_updates = array();
+      $timeTotals = array();
+      $timeTotals[] = strtotime('now');
+      $last_message = '';
+      foreach( $messages  as $message)
+      {
+        if( isset($message->comment) && $message->comment != NULL && $message->comment == $last_message)
+        {
+          $index = count($grouped_updates) - 1;
+          if( !is_array($grouped_updates[$index]) )
+          {
+            $temp = $grouped_updates[$index];
+            $grouped_updates[$index] = array();
+            $grouped_updates[$index][] = $temp;
+          }
+          $grouped_updates[$index][] = $message;
+        }
+        else
+        {
+          $grouped_updates[] = $message;
+        }
 
-      $data['work_diary'] = $messages;
+        if( isset($message->type) && $message->type == workdiary::$_TYPES['stop'] )
+        {
+          $timeTotals[] = strtotime($message->timestamp);
+        }
+        else if ( isset($message->type) && $message->type == workdiary::$_TYPES['start'] )
+        {
+          $last_index = count($timeTotals) - 1;
+          $timeTotals[$last_index] = $timeTotals[$last_index] - strtotime($message->timestamp);
+        }
+        $last_message = (isset($message->comment)) ? $message->comment : '';
+      }
 
+      $data['work_diary'] = $grouped_updates;
+      $data['end_time_totals'] = $timeTotals;
+      $data['interval'] = $this->assignment->application()->terms()->interval;
       $data['selected_date'] = ( isset($output['new_date']) ) ? $output['new_date'] : $start_date;
       $data['start_date'] = $start_time;
       $data['end_date'] = $end_time;
       $data['working_times'] = $this->assignment->calculateWorkingPercents($start_time, $end_time, $time_scale);
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $application->job();
+      $data['scale'] = $time_scale;
+      $data['updateObject'] = $this->workdiary;
+      $data['page'] = $page;
+
 
       $output['workdiary'] = $this->load->view('freelance/assignments/workdiary_ajax', $data, true);
       $output['graph'] = $this->load->view('freelance/assignments/workdiary_graph', $data, true);
@@ -499,11 +536,11 @@ class Assignments extends CI_Controller
   }
 
   /**
-   * Sorts Evidences.
+   * Sorts Updates.
    * Looks at modified time for system logs
    * and timestamp for workdiary rows
    */
-  private function sort_evidences($a, $b)
+  private function sort_updates($a, $b)
   {
     $a_compare = ( isset($a->modified) ) ? strtotime($a->modified) : strtotime($a->timestamp);
     $b_compare = ( isset($b->modified) ) ? strtotime($b->modified) : strtotime($b->timestamp);
@@ -559,7 +596,7 @@ class Assignments extends CI_Controller
     }
   }
 
-  public function approveEvidence($id)
+  public function approveUpdate($id)
   {
     $this->assignment->read($id);
     if( ( $this->auth_user->owns($this->assignment->job()) && $this->auth_user->inContract($id) ) or $this->auth_user->isAdministrator() )
@@ -573,10 +610,10 @@ class Assignments extends CI_Controller
       }
 
       $this->load->model('workdiary');
-      $this->workdiary->read($this->input->post('diary_id'));
+      $this->workdiary->read($this->input->post('update_id'));
       $this->workdiary->approve();
 
-      $this->session->set_usermsg(2, 'You have successfully approved a work evidece.');
+      $this->session->set_usermsg(2, 'You have successfully approved a work update.');
       redirect('freelance/assignments/workdiary/' . $this->assignment->id);
     }
     else
@@ -586,7 +623,35 @@ class Assignments extends CI_Controller
     }
   }
 
-  public function rejectEvidence($id)
+  public function editUpdate($id)
+  {
+    $this->assignment->read($id);
+    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    {
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        redirect('freelance/jobs/view/' . $this->job->id);
+        return;
+      }
+
+      $this->load->model('workdiary');
+      $this->workdiary->read($this->input->post('update_id'));
+      $this->workdiary->comment = $this->input->post('comment');
+      $this->workdiary->save();
+
+      $this->session->set_usermsg(2, 'You have successfully editted your work update.');
+      redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      redirect('users/login');
+    }
+  }
+
+  public function rejectUpdate($id)
   {
     $this->assignment->read($id);
     if( ( $this->auth_user->owns($this->assignment->job()) && $this->auth_user->inContract($id) ) or $this->auth_user->isAdministrator() )
@@ -600,10 +665,10 @@ class Assignments extends CI_Controller
       }
 
       $this->load->model('workdiary');
-      $this->workdiary->read($this->input->post('diary_id'));
+      $this->workdiary->read($this->input->post('update_id'));
       $this->workdiary->reject();
 
-      $this->session->set_usermsg(2, 'You have successfully rejected a work evidece.');
+      $this->session->set_usermsg(2, 'You have successfully rejected a work update.');
       redirect('freelance/assignments/workdiary/' . $this->assignment->id);
     }
     else
@@ -613,7 +678,7 @@ class Assignments extends CI_Controller
     }
   }
 
-  public function deleteEvidence($id)
+  public function deleteUpdate($id)
   {
     $this->assignment->read($id);
     if( ($this->assignment->provider_id == $this->auth_user->id && $this->auth_user->inContract($id)) or $this->auth_user->isAdministrator() )
@@ -627,10 +692,10 @@ class Assignments extends CI_Controller
       }
 
       $this->load->model('workdiary');
-      $this->workdiary->read($this->input->post('diary_id'));
+      $this->workdiary->read($this->input->post('update_id'));
       $this->workdiary->delete();
 
-      $this->session->set_usermsg(2, 'You have successfully deleted a work evidece.');
+      $this->session->set_usermsg(2, 'You have successfully deleted a work update.');
       redirect('freelance/assignments/workdiary/' . $this->assignment->id);
     }
     else
@@ -640,7 +705,7 @@ class Assignments extends CI_Controller
     }
   }
 
-  public function sendEvidence($id)
+  public function sendUpdate($id)
   {
     $this->assignment->read($id);
     if( ($this->assignment->provider_id == $this->auth_user->id && $this->auth_user->inContract($id)) or $this->auth_user->isAdministrator() )
@@ -654,10 +719,10 @@ class Assignments extends CI_Controller
       }
 
       $this->load->model('workdiary');
-      $this->workdiary->read($this->input->post('diary_id'));
+      $this->workdiary->read($this->input->post('update_id'));
       $this->workdiary->sendToEmployer();
 
-      $this->session->set_usermsg(2, 'You have successfully sent a work evidece to the employer.');
+      $this->session->set_usermsg(2, 'You have successfully sent a work update to the employer.');
       redirect('freelance/assignments/workdiary/' . $this->assignment->id);
     }
     else

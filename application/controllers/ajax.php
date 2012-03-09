@@ -319,6 +319,5 @@ Email='.$this->auth_user->email_address;
     $data['data'] = json_encode( $info );
     $this->load->view('ajax-response', $data );
   }
-
 }
 ?>

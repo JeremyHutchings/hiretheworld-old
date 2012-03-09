@@ -23,7 +23,5 @@ create table work_diary(
 	percent_complete int(11),
 	status tinyint(1) not null default 0,
 	deleted tinyint(1) not null default 0,
-	timestamp datetime,
-	start_timestamp datetime,
-	end_timestamp datetime
+	timestamp datetime
 );

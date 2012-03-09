@@ -26,11 +26,6 @@ class WorkDiary extends BaseModel
   public $deleted;
   /** @var datetime */
   public $timestamp;
-  /** @var datetime */
-  public $start_timestamp;
-  /** @var datetime */
-  public $end_timestamp;
-  
 
   public static $_TYPES = array(
     'manual' => 1,
@@ -131,7 +126,7 @@ class WorkDiary extends BaseModel
   }
 
   /**
-   * returns true if work diary evidence status field is set
+   * returns true if work diary update status field is set
    * 
    * @param  string $status
    * @return boolean
@@ -169,11 +164,11 @@ class WorkDiary extends BaseModel
     }
   }
 
-  public function findNextEvidence($assignment_id, $start_date = null, $end_date = null)
+  public function findNextUpdate($assignment_id, $start_date = null, $end_date = null)
   {
     $conditions = array('assignment_id' => $assignment_id, 'deleted =' => 0);
 
-    // Find the closest evidence after the start date
+    // Find the closest update after the start date
     if( isset($start_date) && $start_date != null )
     {
       $conditions['timestamp >='] = $start_date;
@@ -184,7 +179,7 @@ class WorkDiary extends BaseModel
                ->get($this->_table);
     }
 
-    // Find the closest evidence before the end date
+    // Find the closest update before the end date
     if( isset($end_date) && $end_date != null )
     {
       $conditions['timestamp <='] = $end_date;
