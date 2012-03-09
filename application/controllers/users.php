@@ -2236,7 +2236,6 @@ class Users extends CI_Controller {
       $freelancersPerPage = 10;
 
       $data['users'] = $this->fr_user->myFreelancers($tab, $freelancersPerPage, ($page-1)*$freelancersPerPage);
-      echo $this->db->last_query();
       $data['activeCount'] = $this->fr_user->countMyFreelancers('active');
       $data['allCount'] = $this->fr_user->countMyFreelancers('all');
       $data['favoriteCount'] = $this->fr_user->countMyFreelancers('favorite');

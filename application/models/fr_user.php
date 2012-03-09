@@ -522,7 +522,8 @@ class FR_User extends HTW_User
       $this->db->join("fr_jobs", 'fr_candidates.job_id = fr_jobs.id')->where(array('fr_jobs.owner_id' => $employer));
 
     return $this->db->select('COUNT(*) AS cnt')
-            ->where(array('provider_id' => $this->id, 'fr_candidates.status'.($completed ? ' >' : '') => 9))
+            ->where(array('provider_id' => $this->id))
+            ->where('fr_candidates.status'.($completed ? ' >' : ' >=').'9')
             ->get('fr_candidates')
             ->row()->cnt;
   }

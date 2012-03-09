@@ -3392,31 +3392,53 @@ class HTW_User extends BaseModel
   */
   public function myFreelancers($filter='all', $limit = null, $offset = 0)
   {
-    if($filter=='all')
-    {
-      return $this->db->select('freelancer_id')
-      ->where(array('employer_id' => $this->auth_user->id))
-      ->limit( $limit, $offset )
-      ->get('users_my_freelancers')->result();
-    }
-    elseif($filter=='active')
-    {
-      return $this->db->select('users_my_freelancers.freelancer_id')
-      ->join('fr_candidates', 'fr_candidates.provider_id = users_my_freelancers.freelancer_id')
-      ->join('fr_jobs', 'fr_candidates.job_id = fr_jobs.id')
-      ->where('fr_jobs.owner_id = users_my_freelancers.employer_id')
-      ->where(array('users_my_freelancers.employer_id' => $this->auth_user->id, 'fr_candidates.status' => 9))
-      ->group_by('users_my_freelancers.freelancer_id')
-      ->limit( $limit, $offset )
-      ->get('users_my_freelancers')->result();
-    }
-    elseif($filter=='favorite')
-    {
-      return $this->db->select('freelancer_id')
-      ->where(array('employer_id' => $this->auth_user->id, 'favorite' => 1))
-      ->limit( $limit, $offset )
-      ->get('users_my_freelancers')->result();
-    }
+    return $this->db->query('SELECT  users.user_name,
+                            users_my_freelancers.freelancer_id,
+                            SUM(i.summ) AS total_earned,
+                            SUM(IF(a.end_date IS NULL, 0, 1)) AS projects_complete,
+                            MAX(c.activity_date) AS last_worked
+
+                          FROM users_my_freelancers
+                          JOIN users ON users.id = users_my_freelancers.freelancer_id
+
+                          LEFT JOIN
+                            (SELECT secondary_user_id, project_id, SUM(invoices.amt_freelancer) summ
+                            FROM invoices WHERE user_id = '.$this->auth_user->id.'  GROUP BY secondary_user_id, project_id) i
+                            ON users_my_freelancers.freelancer_id = i.secondary_user_id
+
+                          LEFT JOIN projects ON i.project_id = projects.project_id
+                          LEFT JOIN fr_assignments a ON projects.project_job_id = a.id AND a.start_date IS NOT NULL
+                          LEFT JOIN `fr_candidates` c ON a.application_id = c.id
+
+                          WHERE `users_my_freelancers`.`employer_id` = '.$this->auth_user->id.'
+
+                          GROUP BY `users_my_freelancers`.`freelancer_id`')->result();
+
+    // if($filter=='all')
+    // {
+    //   return $this->db->select('freelancer_id')
+    //   ->where(array('employer_id' => $this->auth_user->id))
+    //   ->limit( $limit, $offset )
+    //   ->get('users_my_freelancers')->result();
+    // }
+    // elseif($filter=='active')
+    // {
+    //   return $this->db->select('users_my_freelancers.freelancer_id')
+    //   ->join('fr_candidates', 'fr_candidates.provider_id = users_my_freelancers.freelancer_id')
+    //   ->join('fr_jobs', 'fr_candidates.job_id = fr_jobs.id')
+    //   ->where('fr_jobs.owner_id = users_my_freelancers.employer_id')
+    //   ->where(array('users_my_freelancers.employer_id' => $this->auth_user->id, 'fr_candidates.status' => 9))
+    //   ->group_by('users_my_freelancers.freelancer_id')
+    //   ->limit( $limit, $offset )
+    //   ->get('users_my_freelancers')->result();
+    // }
+    // elseif($filter=='favorite')
+    // {
+    //   return $this->db->select('freelancer_id')
+    //   ->where(array('employer_id' => $this->auth_user->id, 'favorite' => 1))
+    //   ->limit( $limit, $offset )
+    //   ->get('users_my_freelancers')->result();
+    // }
   }
 
   /*
