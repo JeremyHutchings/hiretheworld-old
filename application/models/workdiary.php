@@ -26,6 +26,8 @@ class WorkDiary extends BaseModel
   public $deleted;
   /** @var datetime */
   public $timestamp;
+  /** @var interval */
+  public $interval;
 
   public static $_TYPES = array(
     'manual' => 1,    // Freelancer manualy sent this update
@@ -73,9 +75,17 @@ class WorkDiary extends BaseModel
       $this->id = 0;
 
       // If this is not a system message and the comment is not set force it to empty string
-      if( $this->type == self::$_TYPES['manual'] && $this->comment == NULL)
+      if( ($this->type == self::$_TYPES['auto'] || $this->type == self::$_TYPES['manual']) && $this->comment == NULL)
       {
         $this->comment = '';
+      }
+
+
+      if( $this->interval == NULL)
+      {
+        $this->load->model('assignment');
+        $this->assignment->read($this->assignment_id);
+        $this->interval = $this->assignment->application()->terms()->interval;
       }
 
       // Generate proper status for the new records:

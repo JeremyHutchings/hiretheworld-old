@@ -79,6 +79,12 @@
             <? if( $updateObject->is('delayed') ) : ?>
               <br />
               <em>Delayed</em>
+              <? if( !$this->auth_user->owns($assignment) ) : ?>
+                - <a class="send-btn" href="#">Send now</a>
+                <form action="<?= site_url('freelance/assignments/sendUpdate/' . $assignment->id) ?>" class="action-form" method="post">
+                  <input type="hidden" name="update_id" value="<?= $updateObject->id ?>" />
+                </form>
+              <? endif  ?>
             <? endif ?>
         </div>
         <a class="open-close-btn expand">expand</a>

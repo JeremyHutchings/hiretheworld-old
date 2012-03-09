@@ -25,7 +25,7 @@
           <div class="total">
             <? $hours = (int)($end_time_totals[$end_time_number] / 3600) ?>
             <? $minutes = ((($end_time_totals[$end_time_number] / 3600) - $hours) * 60)?>
-            Total: <?= ($hours == 1) ? $hours . ' hour and ' : (($hours > 1) ? $hours . ' hours and ' : '') ?> <?= ($minutes > 0) ? round($minutes) . ' mins' : '' ?>
+            Total: <?= ($hours == 1) ? $hours . ' hour and ' : (($hours > 1 && $hours < 8765) ? $hours . ' hours and ' : '') ?> <?= ($minutes > 0) ? round($minutes) . ' mins' : '' ?>
           </div>
         </div>
         <? $end_time_number++; ?>
