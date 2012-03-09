@@ -430,5 +430,45 @@ class Tasks extends CI_Controller {
     $data['subject'] = 'Expire Jobs Cron Complete';
     sendEmail($data, false);
   }
+
+  /**
+   * Goes through all the processes that are delayed 
+   * Puts them in to pending if 2 hours has passed
+   */
+  function processTimelineUpdates($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+    $now = strtotime(date('Y-m-d H:i:s'));
+
+    // 2 HOURS
+    $DELAY = 2*60*60;
+
+    $this->load->model('workdiary');
+    $updates = $this->workdiary->get(array(
+      'status' => workdiary::$_STATUS['delayed'],
+      'type'   => array(workdiary::$_TYPES['auto'], workdiary::$_TYPES['manual'])
+      ));
+
+    $num_processed = 0;
+    foreach($updates as $update)
+    {
+      if( ($now - strtotime($update->timestamp)) >= $DELAY )
+      {
+        $this->workdiary->clear();
+        $this->workdiary->load($update);
+        $this->workdiary->sendToEmployer();
+      }
+
+      $num_processed++;
+    }
+
+    $data['processed_objects'] = $num_processed;
+    $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Project Time Line Cron Complete';
+    sendEmail($data, false);
+  }
 }
 ?>

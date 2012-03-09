@@ -4,7 +4,6 @@
   </div>
 <? endif ?>
 <? if( count($work_diary) > 0 ) : ?>
-  <? $interval = $assignment->application()->terms()->interval; ?>
   <? $end_time_number = 1 ?>
   <? foreach($work_diary as $update) :  ?>
     <? if( is_array($update)) : ?>

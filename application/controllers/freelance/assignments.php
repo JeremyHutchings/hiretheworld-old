@@ -516,7 +516,7 @@ class Assignments extends CI_Controller
 
       $data['work_diary'] = $grouped_updates;
       $data['end_time_totals'] = $timeTotals;
-      $data['interval'] = $this->assignment->application()->terms()->interval;
+      $data['interval'] = $this->assignment->application()->terms()->interval / 60000;
       $data['selected_date'] = ( isset($output['new_date']) ) ? $output['new_date'] : $start_date;
       $data['start_date'] = $start_time;
       $data['end_date'] = $end_time;
