@@ -32,14 +32,11 @@ WHERE fr_assignments.provider_id = users_my_freelancers.freelancer_id AND fr_job
 
 last_worked =
 
-(SELECT MAX(last_worked) FROM 
-	(SELECT MAX(fr_candidates.activity_date) AS last_worked FROM fr_candidates
-	JOIN fr_jobs ON fr_candidates.job_id = fr_jobs.id
-	WHERE fr_candidates.provider_id = users_my_freelancers.freelancer_id AND fr_jobs.owner_id = users_my_freelancers.employer_id
+GREATEST(IFNULL((SELECT MAX(fr_candidates.activity_date) AS last_worked FROM fr_candidates
+JOIN fr_jobs ON fr_candidates.job_id = fr_jobs.id
+WHERE fr_candidates.provider_id = users_my_freelancers.freelancer_id AND fr_jobs.owner_id = users_my_freelancers.employer_id),0),
 
-	UNION
-
-	SELECT MAX(confirmed) AS last_worked FROM dt_projects_winners
-	JOIN dt_projects ON dt_projects_winners.project_id = dt_projects.id
-	JOIN dt_entries ON dt_projects_winners.entry_id = dt_entries.id
-	WHERE dt_projects.owner_id = users_my_freelancers.employer_id AND dt_entries.designer_id = users_my_freelancers.freelancer_id ) worked_dates);
+IFNULL((SELECT MAX(confirmed) AS last_worked FROM dt_projects_winners
+JOIN dt_projects ON dt_projects_winners.project_id = dt_projects.id
+JOIN dt_entries ON dt_projects_winners.entry_id = dt_entries.id
+WHERE dt_projects.owner_id = users_my_freelancers.employer_id AND dt_entries.designer_id = users_my_freelancers.freelancer_id ),0));

@@ -46,7 +46,7 @@
             <? endif ?>
             <span class="relation-info">
               <a href="<?= site_url('profile/'.$user->user_name) ?>" class="freelancer-name"><?= $user->user_name ?></a><br/>
-              <b>You and <?= $user->user_name ?>: </b>Total Earned: <?= money($value->total_earned) ?> | Projects Completed: <?= $value->projects_complete ?> | Last Worked: <?= $date ?>
+              <b>You and <?= $user->user_name ?>: </b>Total Earned: <?= money($value->total_earned) ?> | Projects Completed: <?= $value->projects_completed ?> | Last Worked: <?= $date ?>
             </span>
             <a href="<?= site_url('profile/'.$user->user_name).'#hire-me' ?>" class="action align-right hire-button">Hire</a>
             <span class="remove-button hidden"><a href="<?= site_url('users/updateMyFreelancers/remove/'.$user->id) ?>">Remove <img src="<?= site_url('application/images/icon').'list-item-delete.png' ?>"/></a></span>
