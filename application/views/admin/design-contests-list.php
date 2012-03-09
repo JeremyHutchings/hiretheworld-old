@@ -66,6 +66,7 @@
             <? elseif ($project->status('Complete')): ?>
               <a href="<?= site_url('designtourney/projects/adminWrapUp/'.$project->id) ?>" title="set the contest status to Wrap Up">[Wrap Up]</a>
             <? endif ?>
+            <a href="<?= site_url('designtourney/projects/adminRefund/'.$project->id) ?>" class="refund">[ Refund ]</a>
             <a href="<?= site_url('designtourney/projects/adminDelete/'.$project->id) ?>" class="delete">[Delete]</a>
           <? endif ?>
          </td>
