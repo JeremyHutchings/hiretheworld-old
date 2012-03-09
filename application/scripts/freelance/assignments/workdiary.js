@@ -396,7 +396,7 @@ $(function()
 	$(window).scroll(function()
 	{
 		
-		if($(window).scrollTop() >= $(document).height() - $(window).height() - 200)
+		if($(window).scrollTop() >= $(document).height() - $(window).height())
 		{
 			fetchWorkdiary(assignment_id, current_date, current_scale, false);
 		}
