@@ -33,11 +33,13 @@ function changeCountry(ev) {
       }
       options += '</select><span style = "color: red;"> *</span>';
       state_div.html(options);
+      state_div.children('select').autoFill( { type : 'province' } );
       state_div.children('select').focus();
     } else {
       var input = $('<input type="text" name="state" class="account-info cc-info" maxlength = "50" />');
       state_div.html('');
       $('#state-div').append(input);
+      input.autoFill( { type : 'province' } );
       state_div.children('input').focus();
     }
   });

@@ -1244,17 +1244,6 @@ class Projects extends CI_Controller {
           }
         }
 
-        if (ENVIRONMENT == 'production')
-        {
-          $users[$this->auth_user->user_name] = array('amount' => $amount, 'method' => $this->payment->source()->cardType(), 'note' => $this->payment->note, 'balance_credit' => $balance_credit);
-          $this->load->helper('email');
-          $data['user']->email_address = 'payments@hiretheworld.com';
-          $data['subject'] = 'WOOT';
-          $data['view'] = 'emails/admin/payment-received-admin';
-          $data['paying_users'] = $users;
-          sendEmail($data);
-        }
-
         redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
         exit;
       }
@@ -1409,9 +1398,6 @@ class Projects extends CI_Controller {
     $data['page_title'] = 'My Contests';
     $data['page_description'] = '';
     $data['sidebar'] = '';
-    $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-    $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-    $data['new_project'] = $this->auth_user->new_projects;
     $data['assets'] = get_assets('projects/mine');
     if( $user_type == 'client' )
       $data['assets']['category'] = 'start-a-contest';

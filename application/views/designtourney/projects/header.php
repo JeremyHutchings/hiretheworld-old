@@ -72,7 +72,7 @@
     <? if( $this->auth_user->owns($project) ): ?>
       <? if( $project->published() ): ?> <!--  and $project->has('gt') -->
         <li><a href="#" id="vote" class="mail icon-colleagues" rel="#ask_div">Ask Your Colleagues</a></li>
-        <div id="ask_div" class="tooltip">
+        <div id="ask_div" class="hidden">
         <h5> Ask Your Friends </h5>
           Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
           <br /><br />
@@ -85,7 +85,7 @@
         </div>
         <? if( !$project->ended() ): ?>
         <li><a href="#" class="close icon-delete">Close Contest Early</a></li>
-        <div id="close_div" class="tooltip">
+        <div id="close_div" class="hidden">
         <h5>End Contest</h5>
           Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
         </div>

@@ -5,7 +5,7 @@ if [ $# -eq 0 ]; then
   echo 'YOU FIAL. WHERE IS YOUR TEST NAME?'
   exit
 fi
-if [ $# -eq 2 ]; then
+if [ $# -ge 2 ]; then
   RUNDB=$2
 fi
 if [ $RUNDB == "db" ]; then
@@ -18,5 +18,8 @@ if [ $RUNDB == "db" ]; then
 
 fi
 
-
-ruby $1
+if [ $# -eq 3 ]; then
+  ruby $1 --name $3
+else
+  ruby $1
+fi

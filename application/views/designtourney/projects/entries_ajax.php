@@ -146,9 +146,10 @@
 <? else: ?>
   <? if ( count($entries) > 0 ): $c=0; ?>
     <ul class="entry prepend-1 append-1 last">
-      <? foreach ( $entries as $entry ): $c++;?>
-        <? $entry = $entryObject->load($entry) ?>
-        <? if ( $this->auth_user->canView($entry) or $this->session->userdata('canVote'.$project->id) ): ?>
+      <? if ( $this->auth_user->canView($project) or $this->session->userdata('canVote'.$project->id) ): ?>
+        <? foreach ( $entries as $entry ): $c++;?>
+          <? $entry = $entryObject->load($entry) ?>
+
           <? $deleted_class = ($isAdmin && $entry->deleted) ? 'deleted' : ''; ?>
           <? $runner_up_class = ( $order == 'mkt' && !$entry->isWinner() && $c < 5 && $project->winnersSelected() && $page_number == 1) ? 'runner-up' : ''; ?>
           <? $container = $this->config->item('container_bucket') ?>
@@ -270,8 +271,8 @@
               </ul>
             </div>
           </li>
-        <? endif ?>
-      <? endforeach ?>
+        <? endforeach ?>
+      <? endif ?>
     </ul>
   <? endif ?>
 <? endif ?>
