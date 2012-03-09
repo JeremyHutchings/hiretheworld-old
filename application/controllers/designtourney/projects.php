@@ -1252,17 +1252,6 @@ class Projects extends CI_Controller {
           }
         }
 
-        if (ENVIRONMENT == 'production')
-        {
-          $users[$this->auth_user->user_name] = array('amount' => $amount, 'method' => $this->payment->source()->cardType(), 'note' => $this->payment->note, 'balance_credit' => $balance_credit);
-          $this->load->helper('email');
-          $data['user']->email_address = 'payments@hiretheworld.com';
-          $data['subject'] = 'WOOT';
-          $data['view'] = 'emails/admin/payment-received-admin';
-          $data['paying_users'] = $users;
-          sendEmail($data);
-        }
-
 		//send email if users first contest is about to expire
         if($this->auth_user->numberOfActivities(array('type' => 2))==0)
         {
