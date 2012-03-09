@@ -128,36 +128,6 @@ $(function(){
     });
   });
 
-  $('div.login-form').bind('login-success', function() {
-    $('div.user-form').parent().delay(800).slideUp();
-  });
-
-  $('input[name=existing_user]').live('change', function() {
-    if($(this).val() == 'login')
-    {
-      $('div.login-form').parent().show();
-      $('div.registration-form').parent().hide();
-    }
-    else
-    {
-      $('div.login-form').parent().hide();
-      $('div.registration-form').parent().show();
-    }
-  })
-
-  $('input[name=price]').live('change', function() {
-    if($(this).val() == 'free')
-    {
-      $('div#payment-methods').hide();
-      $('div#total').hide();
-    }
-    else
-    {
-      $('div#payment-methods').show();
-      $('div#total').show();
-    }
-  })
-
   setRequired();
 
   $(window).bind('statechange',

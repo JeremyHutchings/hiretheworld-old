@@ -51,7 +51,7 @@
   <? if( !$this->auth_user->address()->country()->exists() ): ?>
     <div class="span-12 append-bottom add-credit-card-info">
       <?= form_label('Country', 'registration_countryCode') ?>
-      <?= form_dropdown_with_separator( 'registration_countryCode', $countries, set_value('registration_countryCode'), 'class="required nosave account-info cc-info"') ?>
+      <?= form_dropdown_with_separator( 'registration_countryCode', $countries, set_value('registration_countryCode'), 'class="required nosave account-info"') ?>
     </div>
     <div class="span-12 append-bottom hidden add-credit-card-info" id="registration_province_input_div">
       <?= form_label('State / Province', 'registration_provinceCode') ?>

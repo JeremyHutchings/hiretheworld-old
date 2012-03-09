@@ -1,7 +1,7 @@
 <div class="payment-methods" />
   <? if( $this->auth_user->loggedIn() and count( $this->auth_user->paymentMethods() ) > 0 ): ?>
     <? $count = 1; $hidden = 'hidden'; ?>
-    <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObj->load( $paymentMethod ) ?>
+    <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $this->paymentMethod->load( $paymentMethod ) ?>
       <div class="span-15 append-bottom pmi">
         <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is(paymentMethod::$_STATUSES['active']),'class'=>'required cc-info')) ?>
         <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>

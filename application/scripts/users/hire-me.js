@@ -1,0 +1,150 @@
+function registerUserAJAX()
+{
+  $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
+
+  if($('input[name=existing_user]').val() == 'login')
+  {
+    $('div.login-form form').submit();
+    $('div.login-form').bind('login-success', function()
+    {
+      saveProjectAJAX();
+    });
+    return;
+  }
+
+  var registration_url = $('#base_url').val() + 'ajax/autoRegister/';
+  $('#registration-form').ajaxSubmit(
+  {
+    url: url,
+    dataType: 'json',
+    success: function(data)
+    {
+      if( data.response === true )
+      {
+        $('div.login-form').trigger('login-success');
+        saveProjectAJAX();
+      }
+      else
+      {
+        $.modal.close();
+      }
+    },
+    error: function()
+    {
+      $.modal.close();
+    }
+  });
+}
+
+function saveProjectAJAX()
+{
+  if($('div.user-form').length > 0)
+  {
+    registerUserAJAX();
+    return;
+  }
+
+  $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
+  $('#job-form').ajaxSubmit(
+  {
+    dataType: 'json',
+    success: function(data)
+    {
+      if( data.response === true )
+      {
+        payForProjectAJAX(data.id);
+      }
+      else
+      {
+        $.modal.close();
+      }
+    },
+    error: function()
+    {
+      $.modal.close();
+    }
+  });
+}
+
+function payForProjectAJAX(id)
+{
+  var url = $('#base_url').val() + 'freelance/jobs/pay/' + id + '/true';
+  $('#payment-form').ajaxSubmit(
+  {
+    dataType: 'json',
+    url: url,
+    success: function(data)
+    {
+      if( data.response === true )
+      {
+        inviteContractorAJAX(id);
+      }
+      else
+      {
+        $.modal.close();
+      }
+    },
+    error: function()
+    {
+      $.modal.close();
+    }
+  });
+}
+
+function inviteContractorAJAX(id)
+{
+  var url = $('#base_url').val() + 'freelance/' + id;
+}
+
+$(function()
+{
+  $('div.login-form').bind('login-success', function() {
+    $('div.user-form').parent().delay(800).slideUp().remove();
+  });
+
+  $('input[name=existing_user]').live('change', function() {
+    if($(this).val() == 'login')
+    {
+      $('div.login-form').parent().show();
+      $('div.registration-form').parent().hide();
+    }
+    else
+    {
+      $('div.login-form').parent().hide();
+      $('div.registration-form').parent().show();
+    }
+  })
+
+  $('input[name=budget_type]').live('change', function()
+  {
+    $('input[name=budget_type_id]').val($(this).val());
+
+    if($(this).val() == '7')
+    {
+      $('div#payment-methods').hide();
+      $('div#total').hide();
+    }
+    else
+    {
+      $('div#payment-methods').show();
+      $('div#total').show();
+    }
+  })
+
+  $('#hire-me-submit').click( function(ev)
+  {
+    ev.preventDefault();
+
+    if( $('#job-form').valid() )
+    {
+      if($('.user-form').length > 0)
+      {
+        registerUserAJAX();
+      }
+      else
+      {
+        saveProjectAJAX();
+      }
+    }
+  });
+})

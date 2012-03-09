@@ -131,47 +131,7 @@ class Ajax extends CI_Controller {
     // from their credit card and fill the database with it
     if( $this->auth_user->loggedIn() )
     {
-      if( !$this->auth_user->hasCompleted('company') and $source == 'credit-card' )
-      {
-        $this->load->model('country');
-        $name = explode( ' ', $this->input->post('cardOwner'), 2 );
-        if( empty( $this->auth_user->first_name ) )
-          $this->auth_user->first_name = $name[0];
-        if( empty( $this->auth_user->last_name ) and count( $name ) > 1 )
-          $this->auth_user->last_name = $name[1];
-        if( $this->input->post('countryCode') )
-          $this->country->readByCode( $this->input->post('countryCode') );
-        if( empty($this->auth_user->address()->phone_number) )
-          $this->auth_user->address()->phone_number = $this->input->post('phone');
-        if( empty( $this->auth_user->address()->state ) )
-        {
-          if( $this->input->post('state') )
-            $this->auth_user->address()->state = $this->input->post('state');
-          elseif( $this->input->post('provinceCode') )
-            $this->auth_user->address()->state = $this->input->post('provinceCode');
-        }
-        $this->auth_user->save();
-        if( !$this->auth_user->address()->country()->exists() )
-          $this->auth_user->address()->country_id = $this->country->id;
-        $this->auth_user->address()->date = date('Y-m-d H:i:s');
-        $this->auth_user->address()->user_id = $this->auth_user->id;
-        if( $this->country->exists() )
-          $this->auth_user->address()->save();
-      }
-      elseif( !$this->auth_user->hasCompleted('company') and $source == 'paypal' )
-      {
-        $this->load->model('country');
-        if( $this->input->post('countryCode') )
-          $this->country->readByCode( $this->input->post('countryCode') );
-        if( empty( $this->auth_user->address()->state ) )
-          $this->auth_user->address()->state = $this->input->post('provinceCode');
-        if( !$this->auth_user->address()->country()->exists() )
-          $this->auth_user->address()->country_id = $this->country->id;
-        $this->auth_user->address()->date = date('Y-m-d H:i:s');
-        $this->auth_user->address()->user_id = $this->auth_user->id;
-        if( $this->country->exists() )
-          $this->auth_user->address()->save();
-      }
+      $this->auth_user->saveAddressFromPayment();
     }
 
     $data['response'] = $this->auth_user->exists();

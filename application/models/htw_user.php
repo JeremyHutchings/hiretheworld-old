@@ -560,6 +560,7 @@ class HTW_User extends BaseModel
       $ci->beanstream->orderNumber = time();
       $ci->beanstream->amount = $amount;
       $result = $ci->beanstream->chargeCard();
+
       if( array_key_exists('trnApproved', $result) and $result['trnApproved'] == 1 )
         $add_profile = true;
       else
@@ -724,50 +725,109 @@ class HTW_User extends BaseModel
    */
   function saveAddressFromPayment()
   {
-  if(!$this->exists())
-  {
-    return false;
-  }
-
-    $name = explode( ' ', $this->input->post('cardOwner'), 2 );
-    if( empty( $this->first_name ) )
-      $this->first_name = $name[0];
-    if( empty( $this->last_name ) and count( $name ) > 1 )
-      $this->last_name = $name[1];
-
-    $this->load->model('country');
-    if( $this->input->post('countryCode') )
+    if(!$this->exists())
     {
-      $this->country->readByCode( $this->input->post('countryCode') );
+      return false;
     }
 
-    if( empty( $this->address()->state ) )
-    {
-      $this->address()->state = $this->input->post('provinceCode');
-    }
-    if (empty( $this->address()->city ))
-    {
-      $this->address()->city = $this->input->post('city');
-    }
-    if (empty( $this->address()->zip_code ))
-    {
-      $this->address()->zip_code = $this->input->post('postalCode');
-    }
-    if (empty( $this->address()->phone_number))
-    {
-      $this->address()->phone_number = $this->input->post('phone');
-    }
+    $fname = $this->input->post('first_name');
+    $lname = $this->input->post('last_name');
+    $name = $this->input->post('cardOwner');
+    $country = $this->input->post('countryCode');
+    $state = $this->input->post('state');
+    $prov = $this->input->post('provinceCode');
+    $city = $this->input->post('city');
+    $postal = $this->input->post('postalCode');
+    $phone = $this->input->post('phone');
+    $address = $this->input->post('address1');
 
-    if (empty( $this->address()->street))
+    if($this->input->post('different_billing'))
     {
-      $this->address()->street = $this->input->post('address1') . ' ' . $this->input->post('address2');
-    }
+      $this->load->model('country');
 
-    if( !$this->address()->country()->exists() )
+      $country = $this->input->post('registration_countryCode');
+      $state = $this->input->post('registration_provinceCode');
+      $prov = $this->input->post('registration_provinceCode');
+      $phone = $this->input->post('registration_number');
+
+      if($fname != false && !empty($fname) && empty($this->first_name))
+      {
+        $this->first_name = $fname;
+      }
+      if($lname != false && !empty($lname) && empty($this->last_name))
+      {
+        $this->last_name = $lname;
+      }
+      if($country != false && !empty($country) && !$this->address()->country()->exists())
+      {
+        $this->country->readByCode($country);
+        $this->address()->country_id = $this->country->id;
+      }
+      if($state != false && !empty($state) && empty( $this->address()->state))
+      {
+        $this->address()->state = $state;
+      }
+      if($prov != false && !empty($prov) && empty( $this->address()->state))
+      {
+        $this->address()->state = $prov;
+      }
+      if($phone != false && !empty($phone) && empty($this->address()->phone_number))
+      {
+        $this->address()->phone_number = $phone;
+      }
+    }
+    else
     {
-      $this->address()->country_id = $this->country->id;
-    }
+      $this->load->model('country');
 
+      if($fname != false && !empty($fname) && empty($this->first_name))
+      {
+        $this->first_name = $fname;
+      }
+      if($lname != false && !empty($lname) && empty($this->last_name))
+      {
+        $this->last_name = $lname;
+      }
+      if($name != false && !empty($name) && empty($this->first_name) && empty($this->last_name))
+      {
+        $name = explode( ' ', $this->input->post('cardOwner'), 2 );
+        $this->first_name = $name[0];
+        if( count( $name ) > 1 )
+          $this->last_name = $name[1];
+      }
+      if($country != false && !empty($country) && !$this->address()->country()->exists())
+      {
+        $this->country->readByCode($country);
+        $this->address()->country_id = $this->country->id;
+      }
+      if($state != false && !empty($state) && empty( $this->address()->state))
+      {
+        $this->address()->state = $state;
+      }
+      if($prov != false && !empty($prov) && empty( $this->address()->state))
+      {
+        $this->address()->state = $prov;
+      }
+      if($city != false && !empty($city) && empty( $this->address()->city))
+      {
+        $this->address()->city = $city;
+      }
+      if($postal != false && !empty($postal) && empty( $this->address()->zip_code ))
+      {
+        $this->address()->zip_code = $postal;
+      }
+      if($phone != false && !empty($phone) && empty($this->address()->phone_number))
+      {
+        $this->address()->phone_number = $phone;
+      }
+      if($address != false && !empty($address) && empty( $this->address()->street))
+      {
+        if($this->input->post('address2'))
+          $address .= ' ' . $this->input->post('address2');
+
+        $this->address()->street =  $address;
+      }
+    }
     $this->address()->date = date('Y-m-d H:i:s');
     $this->address()->user_id = $this->id;
 
@@ -2981,6 +3041,7 @@ class HTW_User extends BaseModel
       // Creating a new user, use input data
       if( $input !== false ) $this->populate($input);
       $this->email_address = $emailAddr;
+      unset($this->id);
 
       // Remember registration and last activity dates
       $this->registration_date = date('Y-m-d');

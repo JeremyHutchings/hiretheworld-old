@@ -15,7 +15,9 @@
       <?= $this->load->view('forms/login') ?>
     </div>
     <div class="prepend-top append-bottom hidden" >
-      <?= $this->load->view('forms/registration') ?>
+      <form id="registration-form">
+        <?= $this->load->view('forms/registration') ?>
+      </form>
     </div>
   </div>
   <? endif ?>
@@ -141,20 +143,30 @@
         </div>
       </div>
     </div>
+    <?= form_hidden('cookie_name', $cookie_name, array('class' => 'nosave')) ?>
 
-    <hr class="dark" />
+    <input type="hidden" name="estimated_start_date" value="" class="nosave">
+    <input type="hidden" name="unit_name" value="" class="nosave">
+    <input type="hidden" name="amount" value="0" class="nosave">
+    <input type="hidden" name="budget_type_id" value="" class="nosave">
+    <input type="hidden" name="budget" value="" class="nosave">
+    <input type="hidden" name="private" value="1" class="nosave">
+  </form>
 
+  <hr class="dark" />
+
+  <form id="payment-form" action="<?= site_url('freelance/jobs/save') ?>" method="post" enctype="multipart/form-data">
     <div id="payment prepend-top append-bottom">
       <h3> Not sure about the copy here...</h3>
 
       <div class="prepend-1 prepend-top append-bottom" >
         <div class="span-10 append-bottom">
-          <?= form_radio(array('name' => 'price', 'value' => 'free', 'checked' => TRUE)) ?>
+          <?= form_radio(array('name' => 'budget_type', 'value' => '7', 'checked' => TRUE)) ?>
           <?= form_label('Basic (Free)', 'price') ?>
           <div class="prepend-25px hint">A free posting allows you to post your project, but you'll still need to verify your payment method before hiring a contractor</div>
         </div>
         <div class="span-10 append-bottom">
-          <?= form_radio(array('name' => 'price', 'value' => 'verified')) ?>
+          <?= form_radio(array('name' => 'budget_type', 'value' => '8')) ?>
           <?= form_label('Verified ($10 deposit towards your project)', 'price') ?>
           <div class="prepend-25px hint">A verified posting uses the $10 deposit towards your project to verify your payment method immediately. This allows you to hire faster and shows applicants you are committed to this project</div>
         </div>
@@ -175,8 +187,9 @@
 
     <div class="span-24 align-left prepend-top append-bottom">
       <a href="#" class="action multi-click save silver" id="save-for-later">Save for later</a>
-      <a href="#" id="from-job-description" class="action confirm">Continue</a>
+      <a href="#" id="hire-me-submit" class="action">Continue</a>
       <span>Don't worry: You can always edit this stuff later.</span>
     </div>
+    <?= form_hidden('cookie_name', $cookie_name) ?>
   </form>
 </div>

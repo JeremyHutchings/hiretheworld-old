@@ -1378,7 +1378,8 @@ class Users extends CI_Controller {
   private function hireMeData($data, $user)
   {
     // Retrieve cookie information, if you can find it
-    $cookie = $this->input->cookie('htw_freelance_job_for_user_'.$user->user_name);
+    $cookie_name = 'htw_freelance_job_for_user_'.$user->user_name;
+    $cookie = $this->input->cookie($cookie_name);
     if(!$this->job->exists() and $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ))
     {
       $this->job->read( $cookie_job->id );
@@ -1393,6 +1394,7 @@ class Users extends CI_Controller {
     $this->load->model('province');
     $this->load->model('paymentMethod');
 
+    $data['cookie_name'] = $cookie_name;
     $data['displayName'] = $user->displayName();
     $data['job'] = $this->job;
     $data['job_types'] = array(''=>'Select One') + job:: $_TYPES;;

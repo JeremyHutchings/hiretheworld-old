@@ -390,7 +390,13 @@ class Jobs extends CI_Controller {
       $this->job->read($this->input->post('id'));
     else
     {
-      $cookie = $this->input->cookie('htw_freelance_job');
+      $cookie_name = 'htw_freelance_job';
+
+      if($this->input->post('cookie_name'))
+        $cookie_name = $this->input->post('cookie_name');
+
+      $cookie = $this->input->cookie($cookie_name);
+
       if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
         $this->job->read( $cookie_job->id );
     }
@@ -422,7 +428,7 @@ class Jobs extends CI_Controller {
     // If the job doesn't exist yet, set the budget type
     // to basic
 
-    if( !$this->job->exists() )
+    if( !$this->job->exists() && empty($this->job->budget_type_id))
       $this->job->budget_type_id = $this->job->budgetType('basic')->id;
 
     // If we successfully save, then set the cookie
@@ -452,7 +458,7 @@ class Jobs extends CI_Controller {
 
       // If we're past step 1, then
       // add sej, if it's already been selected
-      if( $this->input->post('step') > 1 )
+      if( $this->input->post('step') > 1  || !$this->input->post('step'))
       {
         if( $this->job->has('sej') )
           $free_features[] = $this->job->feature('sej', true)->id;
@@ -492,6 +498,9 @@ class Jobs extends CI_Controller {
       if( !$this->job->published() )
       {
         $job_cookie_name = 'htw_freelance_job';
+        if($this->input->post('cookie_name'))
+          $job_cookie_name = $this->input->post('cookie_name');
+
         $job_cookie_expire = 5 * 365 * 24 * 60 * 60;
         $cookie_object->id = $this->job->id;
         $cookie_object->step = 1;
@@ -505,6 +514,7 @@ class Jobs extends CI_Controller {
         $this->session->set_userdata('job_id', $this->job->id);
 
       $data['response'] = true;
+      $data['id'] = $this->job->id;
 
       // return the tax and the total for the job posting
       $tax = 0;
@@ -558,7 +568,7 @@ class Jobs extends CI_Controller {
    * @param  [type] $id [description]
    * @return [type]
    */
-  public function pay($id)
+  public function pay($id, $ajax = false)
   {
     $this->job->read( $id );
 
@@ -570,7 +580,11 @@ class Jobs extends CI_Controller {
         $this->job->owner_id = $this->auth_user->id;
       $this->job->save();
       $this->session->unset_userdata('job_id');
+
       $job_cookie_name = 'htw_freelance_job';
+      if($this->input->post('cookie_name'))
+        $job_cookie_name = $this->input->post('cookie_name');
+
       $job_cookie_expire = 0;
       $cookie_object->id = 0;
       $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
@@ -623,7 +637,7 @@ class Jobs extends CI_Controller {
 
         if( $result['status'] == true )
         {
-          $this->job->publish_date = date('Y-m-d H:i:s');
+          $this->job->publish_date = gmdate('Y-m-d H:i:s');
           $this->job->status = job::$_STATUS['pending'];
           $this->job->save();
 
@@ -632,15 +646,27 @@ class Jobs extends CI_Controller {
             $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
           }
 
-          $this->session->set_usermsg(2, 'Congratulations on posting a new job! Your job posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your job has been approved, it will appear on the <a href="'. site_url('browse/OPEN').'" target="_blank">Find Work</a> page. Should your job require any changes before being approved, we will contact you.');
-
-          $this->session->add_event('Post Project', array('Category' => $this->job->subcategory()->category()->name, 'Subcategory' => $this->job->subcategory()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
+          if(!$this->input->is_ajax_request() || !$ajax)
+          {
+            $this->session->set_usermsg(2, 'Congratulations on posting a new job! Your job posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your job has been approved, it will appear on the <a href="'. site_url('browse/OPEN').'" target="_blank">Find Work</a> page. Should your job require any changes before being approved, we will contact you.');
+            $this->session->add_event('Post Project', array('Category' => $this->job->subcategory()->category()->name, 'Subcategory' => $this->job->subcategory()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
+          }
         }
         else
         {
-          $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-          redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
-          exit;
+          if($this->input->is_ajax_request() || $ajax)
+          {
+            $data['sucess'] = false;
+            $data['rejected'] = true;
+            $this->load->view('ajax-response', json_encode($data));
+            exit;
+          }
+          else
+          {
+            $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+            redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
+            exit;
+          }
         }
       }
       else
@@ -671,7 +697,15 @@ class Jobs extends CI_Controller {
         $this->job->logClassMessage($this->job->status, 'No payment method');
         sendEmail($data, false);
       }
-      redirect('freelance/jobs/view/'.$this->job->id);
+
+      $data['sucess'] = true;
+      $data['rejected'] = false;
+
+      if($this->input->is_ajax_request() || $ajax)
+        $this->load->view('ajax-response', json_encode($data));
+      else
+        redirect('freelance/jobs/view/'.$this->job->id);
+
     }
     else
     {

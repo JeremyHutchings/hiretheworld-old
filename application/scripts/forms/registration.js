@@ -20,13 +20,13 @@ $(function()
         }
 
         var label = '<label for="registration_provinceCode">State / Province</label>';
-        var select = $('<select name="registration_provinceCode" class="required cc-info account-info"></select>');
+        var select = $('<select name="registration_provinceCode" class="required account-info"></select>');
 
         select.append(options).autoFill( { type: 'province' } );
         $('#registration_province_input_div').append(label);
         $('#registration_province_input_div').find('label').append('<span style="color: red;"> *</span>');
         $('#registration_province_input_div').append(select);
-
+        $('select[name="registration_provinceCode"]').autoFill( { type : 'province' } );
       }
       else
       {
@@ -35,10 +35,11 @@ $(function()
 
         // If the country is not CA or US, then we need to add a provinceCode
         // With the value of -- for beanstream
-        var provinceCode = $('<input type="hidden" name="registration_provinceCode" value="--" class="cc-info" />');
+        var provinceCode = $('<input type="hidden" name="registration_provinceCode" value="--" class="account-info" />');
         $('#registration_province_input_div').append(label);
         $('#registration_province_input_div').append(input);
         $('#registration_province_input_div').append(provinceCode);
+        $('input[name="registration_state"]').autoFill( { type : 'province' } );
       }
       $('#registration_province_input_div').removeClass('hidden');
     });

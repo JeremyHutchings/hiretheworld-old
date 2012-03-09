@@ -96,6 +96,7 @@ $(function()
         $('#province_input_div').append(label);
         $('#province_input_div').find('label').append('<span style="color: red;"> *</span>');
         $('#province_input_div').append(select);
+        $('select[name="provinceCode"]').autoFill( { type : 'province' } );
 
       }
       else
@@ -109,6 +110,7 @@ $(function()
         $('#province_input_div').append(label);
         $('#province_input_div').append(input);
         $('#province_input_div').append(provinceCode);
+        $('input[name="state"]').autoFill( { type : 'province' } );
       }
       $('#province_input_div').show();
     });

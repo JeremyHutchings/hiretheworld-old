@@ -25,6 +25,10 @@
     $phone_area = '';
     $phone_local = '';
   }
+
+  $name = $this->auth_user->first_name.' '.$this->auth_user->last_name;
+  if($name == ' ')
+    $name = '';
 ?>
 
 <div class="add-credit-card-form span-12">
@@ -37,7 +41,7 @@
       <?= form_label('My billing address is different from my account address:', 'different_billing') ?>
     </div>
     <div class="span-1 last">
-      <?= form_checkbox( array('name'=>'different_billing') ) ?>
+      <?= form_checkbox( array('name'=>'different_billing', 'value' => 'true') ) ?>
     </div>
   </div>
 
@@ -46,7 +50,7 @@
       <?= form_label('Full Name', 'cardOwner') ?>
     </div>
     <div class="span-8 last">
-      <?= form_input( array('name'=>'cardOwner', 'value' => set_value('cardOwner', $this->auth_user->first_name.' '.$this->auth_user->first_name), 'class'=>'needed nosave account-info cc-info') ) ?>
+      <?= form_input( array('name'=>'cardOwner', 'value' => set_value('cardOwner', $name), 'class'=>'needed nosave account-info cc-info') ) ?>
     </div>
     <div class="span-1 last">
       <a href="#" class="zenhelp" title='Enter the name that appears on your card'></a>
