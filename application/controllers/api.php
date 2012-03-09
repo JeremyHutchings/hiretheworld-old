@@ -96,7 +96,8 @@ class Api extends CI_Controller
   protected function authenticate() 
   {
     return new response(array(
-      'success' => true
+      'success'   => true,
+      'global_id' => $this->api_user->id
     ));
   }
 
