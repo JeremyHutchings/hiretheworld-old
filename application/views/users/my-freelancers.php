@@ -30,12 +30,13 @@
     </div>
     <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
     <? // LIST CONTENT ?>
-      <? foreach($users as $user): $user = $userObject->read($user->freelancer_id) ?>
+      <? foreach($users as $value): $user = $userObject->read($value->freelancer_id) ?>
         <div class="span-18 freelancer-panel">
           <? $badge = $user->htwApproved() ?>
           <? $hiredJobs = $user->countHiredJobs() ?>
           <? $employerJobs = $user->countHiredJobs(true, $this->auth_user->id) ?>
-          <? $date = new DateTime($user->lastWorked($this->auth_user->id)) ?>
+          <? $date = new DateTime($value->last_worked) ?>
+          <? $date = isset($value->last_worked) ? $date->format("F j, Y") : 'never' ?>
           <? $feedbackScore = round($user->feedbackScore('provider'),0) ?>
           <div class="freelancer-info">
             <a href="<?= site_url('profile/'.$user->user_name) ?>"><img src="<?= $user->avatar(60) ?>" alt="<?=$user->user_name ?>" class="freelancer-avatar"/></a>
@@ -45,7 +46,7 @@
             <? endif ?>
             <span class="relation-info">
               <a href="<?= site_url('profile/'.$user->user_name) ?>" class="freelancer-name"><?= $user->user_name ?></a><br/>
-              <b>You and <?= $user->user_name ?>: </b>Total Earned: <?= money($user->totalEarned($this->auth_user->id)) ?> | Projects Completed: <?= $employerJobs ?> | Last Worked: <?= $date->format("F j, Y") ?>
+              <b>You and <?= $user->user_name ?>: </b>Total Earned: <?= money($value->total_earned) ?> | Projects Completed: <?= $value->projects_complete ?> | Last Worked: <?= $date ?>
             </span>
             <a href="<?= site_url('profile/'.$user->user_name).'#hire-me' ?>" class="action align-right hire-button">Hire</a>
             <span class="remove-button hidden"><a href="<?= site_url('users/updateMyFreelancers/remove/'.$user->id) ?>">Remove <img src="<?= site_url('application/images/icon').'list-item-delete.png' ?>"/></a></span>
