@@ -343,8 +343,8 @@ $(function()
 			interval_div.find('.update-total-time').hide();
 			interval_div.find('.update-single-time').show();
 
-			update_div.find('.screenshot-2').animate({top: 0, left: 0, opacity: 0}, 200);
-			update_div.find('.screenshot-3').animate({top: 0, left: 0, opacity: 0}, 400);
+			update_div.find('.screenshot-2').animate({top: 0, left: 0, opacity: 0.7}, 200);
+			update_div.find('.screenshot-3').animate({top: 0, left: 0, opacity: 0.7}, 400);
 			update_div.find('.update-count').fadeOut('fast');
 
 			update_div.find('.start-time').hide();
