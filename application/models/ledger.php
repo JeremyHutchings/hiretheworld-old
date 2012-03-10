@@ -1476,61 +1476,268 @@ class Ledger extends BaseModel
     if ($payment_method_id === false)
     {
       // send failure email to admin
-      if( !$ci->input->get('forced') )
       $ci->ledger_email->failure($amount, $user_id, $payment_method, $currency, $note, $invoice_id, $parent_id);
-
       return false;
     }
 
     // send success email to admin
-    if( !$ci->input->get('forced') )
     $ci->ledger_email->success($amount, $user_id, $payment_method, $currency, $note, $invoice_id, $parent_id);
 
     // queue up transaction ids for atomic completion
     $self = new self;
     $transaction_ids = array();
 
-    // post the amount charged as a credit to the user's default
-    // account
-    // - this is recorded as a credit from htw to the user's xdebit
-    //   type, and from the user's xdebit type to the user's default
-    //   type
-    $transaction_id = self::transferHelperPrimitive($amount, null, null, self::$_TYPE['xdebit'], self::$_ATTR['default'] | self::$_ATTR['external'], $user_id, null, self::$_TYPE['xdebit'], null, $currency, $note, $invoice_id, $parent_id);
-    if ($transaction_id === false)
+    // The normal flow through this method is if a payment method id is
+    // present here.  This means that the payment method was charged
+    // normally.  Otherwise, a new payment method has been created, and
+    // up to two invoices and their associated ledger transactions will
+    // need to be created.
+    if (is_numeric($payment_method_id))
     {
-      // @TODO: need to do special handling here if the transfer fails
-      // because we've alrady withdrawn something from the payment
-      // method
-      return false;
-    }
-    self::pushTransactions($transaction_ids, $transaction_id);
+      // payment method was charged
 
-    $payment_transaction_id = $transaction_id;
+      // post the amount charged as a credit to the user's default
+      // account
+      // - this is recorded as a credit from htw to the user's xdebit
+      //   type, and from the user's xdebit type to the user's default
+      //   type
+      $transaction_id = self::transferHelperPrimitive($amount, null, null, self::$_TYPE['xdebit'], self::$_ATTR['default'] | self::$_ATTR['external'], $user_id, null, self::$_TYPE['xdebit'], null, $currency, $note, $invoice_id, $parent_id);
+      if ($transaction_id === false)
+      {
+        // @TODO: need to do special handling here if the transfer fails
+        // because we've alrady withdrawn something from the payment
+        // method
+        return false;
+      }
+      self::pushTransactions($transaction_ids, $transaction_id);
 
-    $self->readTransaction($transaction_id);
-    $self->status = self::$_STATUS['external'];
-    $self->save();
+      $payment_transaction_id = $transaction_id;
 
-    $self->readTransaction($transaction_id, false);
-    $self->payment_method_id = $payment_method_id;
-    $self->save();
+      $self->readTransaction($transaction_id);
+      $self->status = self::$_STATUS['external'];
+      $self->save();
 
-    $transaction_id = self::transferHelperPrimitive($amount, $user_id, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $user_id, null, self::$_TYPE['default'], null, $currency, null, $invoice_id, $parent_id);
-    if ($transaction_id === false)
-    {
-      // @TODO: need to do special handling here if the transfer fails
-      // because we've alrady withdrawn something from the payment
-      // method.  It's not as bad here because there was already an
-      // initial credit to the user's xdebit type.
+      $self->readTransaction($transaction_id, false);
+      $self->payment_method_id = $payment_method_id;
+      $self->save();
+
+      $transaction_id = self::transferHelperPrimitive($amount, $user_id, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $user_id, null, self::$_TYPE['default'], null, $currency, null, $invoice_id, $parent_id);
+      if ($transaction_id === false)
+      {
+        // @TODO: need to do special handling here if the transfer fails
+        // because we've alrady withdrawn something from the payment
+        // method.  It's not as bad here because there was already an
+        // initial credit to the user's xdebit type.
+      }
+      else
+      {
+        self::pushTransactions($transaction_ids, $transaction_id);
+      }
+
+      $self->readTransaction($transaction_id);
+      $self->payment_method_id = $payment_method_id;
+      $self->save();
+
+      if (!empty($user_id))
+      {
+        // record funding operation as a transaction, and patch existing
+        // invoice if necessary
+        $invoice = $ci->load->model_temp('Invoice', true);
+
+        // create an invoice for the transaction
+        $invoice->payment($user_id, $amount, $payment_transaction_id);
+        $invoice->action |= (empty($invoice_id)) ? 0 : Invoice::$_ACTION['flag_direct_payment'];
+        $invoice->save();
+
+        // Patch the transactions affected by this invoice.
+        $ci->db->set('invoice_id', $invoice->id)->where_in('transaction_id', $transaction_ids)->update($self->_table);
+
+        // patch the invoice id specified and also set its status to
+        // completed
+        if (!empty($invoice_id))
+        {
+          $invoice->read($invoice_id);
+          $invoice->setModified();
+          $invoice->status = self::$_STATUS['completed'];
+          $invoice->payment_transaction_id = $payment_transaction_id;
+          $invoice->save();
+        }
+
+      }
+
     }
     else
     {
-      self::pushTransactions($transaction_ids, $transaction_id);
-    }
+      // payment method was created
 
-    $self->readTransaction($transaction_id);
-    $self->payment_method_id = $payment_method_id;
-    $self->save();
+      // post the amount charged as a credit to the user's default
+      // account
+      // - this is recorded as a credit from htw to the user's xdebit
+      //   type, and from the user's xdebit type to the user's default
+      //   type
+
+      // for ratio_amt_1
+      $transaction_ids_1 = array();
+      if (!empty($payment_method_id->ratio_amt_1))
+      {
+        $transaction_id = self::transferHelperPrimitive($payment_method_id->ratio_amt_1, null, null, self::$_TYPE['xdebit'], self::$_ATTR['default'] | self::$_ATTR['external'], $user_id, null, self::$_TYPE['xdebit'], null, $currency, $note, $invoice_id, $parent_id);
+        if ($transaction_id === false)
+        {
+          // @TODO: need to do special handling here if the transfer fails
+          // because we've alrady withdrawn something from the payment
+          // method
+          return false;
+        }
+        self::pushTransactions($transaction_ids_1, $transaction_id);
+
+        $payment_transaction_id_1 = $transaction_id;
+
+        $self->readTransaction($transaction_id);
+        $self->status = self::$_STATUS['external'];
+        $self->save();
+
+        $self->readTransaction($transaction_id, false);
+        $self->payment_method_id = $payment_method_id->id;
+        $self->save();
+
+        $transaction_id = self::transferHelperPrimitive($payment_method_id->ratio_amt_1, $user_id, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $user_id, null, self::$_TYPE['default'], null, $currency, null, $invoice_id, $parent_id);
+        if ($transaction_id === false)
+        {
+          // @TODO: need to do special handling here if the transfer fails
+          // because we've alrady withdrawn something from the payment
+          // method.  It's not as bad here because there was already an
+          // initial credit to the user's xdebit type.
+        }
+        else
+        {
+          self::pushTransactions($transaction_ids_1, $transaction_id);
+        }
+
+        $self->readTransaction($transaction_id);
+        $self->payment_method_id = $payment_method_id->id;
+        $self->save();
+      }
+
+      // for ratio_amt_2
+      $transaction_ids_2 = array();
+      if (!empty($payment_method_id->ratio_amt_2))
+      {
+        $transaction_id = self::transferHelperPrimitive($payment_method_id->ratio_amt_2, null, null, self::$_TYPE['xdebit'], self::$_ATTR['default'] | self::$_ATTR['external'], $user_id, null, self::$_TYPE['xdebit'], null, $currency, $note, $invoice_id, $parent_id);
+        if ($transaction_id === false)
+        {
+          // @TODO: need to do special handling here if the transfer fails
+          // because we've alrady withdrawn something from the payment
+          // method
+          return false;
+        }
+        self::pushTransactions($transaction_ids_2, $transaction_id);
+
+        $payment_transaction_id_2 = $transaction_id;
+
+        $self->readTransaction($transaction_id);
+        $self->status = self::$_STATUS['external'];
+        $self->save();
+
+        $self->readTransaction($transaction_id, false);
+        $self->payment_method_id = $payment_method_id->id;
+        $self->save();
+
+        $transaction_id = self::transferHelperPrimitive($payment_method_id->ratio_amt_2, $user_id, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $user_id, null, self::$_TYPE['default'], null, $currency, null, $invoice_id, $parent_id);
+        if ($transaction_id === false)
+        {
+          // @TODO: need to do special handling here if the transfer fails
+          // because we've alrady withdrawn something from the payment
+          // method.  It's not as bad here because there was already an
+          // initial credit to the user's xdebit type.
+        }
+        else
+        {
+          self::pushTransactions($transaction_ids_2, $transaction_id);
+        }
+
+        $self->readTransaction($transaction_id);
+        $self->payment_method_id = $payment_method_id->id;
+        $self->save();
+      }
+
+      if (!empty($user_id))
+      {
+        if (!empty($transaction_ids_1))
+        {
+          // record funding operation as a transaction, and patch existing
+          // invoice if necessary
+          $invoice1 = $ci->load->model_temp('Invoice', true);
+
+          // create an invoice for the transaction
+          $invoice1->payment($user_id, $payment_method_id->ratio_amt_1, $payment_transaction_id_1);
+          $invoice1->action |= (empty($invoice_id)) ? 0 : Invoice::$_ACTION['flag_direct_payment'];
+
+          if (empty($payment_method_id->ratio_amt_2))
+          {
+            $invoice1->note = "ratio verification attempt failed.  Full amount of $amount was NOT charged!";
+          }
+          else
+          {
+            $invoice1->action |= Invoice::$_ACTION['pay_parts'] | Invoice::$_ACTION['flag_fail'];
+            $invoice1->note = 'verification amount 1';
+          }
+
+          $invoice1->save();
+
+          // Patch the transactions affected by this invoice.
+          $ci->db->set('invoice_id', $invoice1->id)->where_in('transaction_id', $transaction_ids_1)->update($self->_table);
+        }
+
+        if (!empty($transaction_ids_2))
+        {
+          // record funding operation as a transaction, and patch existing
+          // invoice if necessary
+          $invoice2 = $ci->load->model_temp('Invoice', true);
+
+          // create an invoice for the transaction
+          $invoice2->payment($user_id, $payment_method_id->ratio_amt_2, $payment_transaction_id_2);
+          $invoice2->action |= (empty($invoice_id)) ? 0 : Invoice::$_ACTION['flag_direct_payment'];
+          $invoice2->action |= Invoice::$_ACTION['pay_parts'] | Invoice::$_ACTION['flag_fail'];
+          $invoice2->note = 'verification amount 2';
+          $invoice2->save();
+
+          // Patch the transactions affected by this invoice.
+          $ci->db->set('invoice_id', $invoice2->id)->where_in('transaction_id', $transaction_ids_2)->update($self->_table);
+        }
+
+        // create temporary invoice
+        if ($payment_method_id->status == PaymentMethod::$_STATUSES['inProgress'])
+        {
+          // record funding operation as a transaction, and patch existing
+          // invoice if necessary
+          $invoice = $ci->load->model_temp('Invoice', true);
+
+          // create an invoice for the transaction
+          // - we need one of the payment transaction ids in order to get
+          //   the payment method id later
+          $invoice->payment($user_id, $amount, $payment_transaction_id_1);
+          $invoice->action |= (empty($invoice_id)) ? 0 : Invoice::$_ACTION['flag_direct_payment'];
+          $invoice->action |= Invoice::$_ACTION['subsystem_payment'] | Invoice::$_ACTION['pay_temp'];
+          $invoice->note = "temporary invoice for payment verification; please verify this payment method";
+          $invoice->save();
+
+          // patch the invoice id specified and also set its status to
+          // completed
+          if (!empty($invoice_id))
+          {
+            $invoice->read($invoice_id);
+            $invoice->setModified();
+            $invoice->status = self::$_STATUS['completed'];
+            $invoice->payment_transaction_id = $payment_transaction_id_1;
+            $invoice->save();
+          }
+
+        }
+
+      }
+
+      $transaction_ids = $transaction_ids_1 + $transaction_ids_2;
+    }
 
     // patch status to completed (unless the status is external)
     $status = $ci->db->set('status', self::$_STATUS['completed'])->where_in('transaction_id', $transaction_ids)->where('status', self::$_STATUS['undefined'])->update($self->_table);
@@ -1538,35 +1745,6 @@ class Ledger extends BaseModel
     {
       // @TODO: same special handling as above...
       return false;
-    }
-
-    if (!empty($user_id))
-    {
-      // record funding operation as a transaction, and patch existing
-      // invoice if necessary
-      $invoice = $ci->load->model_temp('Invoice', true);
-
-      // create an invoice for the transaction
-      $invoice->payment($user_id, $amount, $payment_transaction_id);
-      $invoice->action |= (empty($invoice_id)) ? 0 : Invoice::$_ACTION['flag_direct_payment'];
-      if( isset($ci->session) && $ci->session->userdata('invoice_date') !== false )
-        $invoice->created = $ci->session->userdata('invoice_date');
-      $invoice->save();
-
-      // Patch the transactions affected by this invoice.
-      $ci->db->set('invoice_id', $invoice->id)->where_in('transaction_id', $transaction_ids)->update($self->_table);
-
-      // patch the invoice id specified and also set its status to
-      // completed
-      if (!empty($invoice_id))
-      {
-        $invoice->read($invoice_id);
-        $invoice->setModified();
-        $invoice->status = self::$_STATUS['completed'];
-        $invoice->payment_transaction_id = $payment_transaction_id;
-        $invoice->save();
-      }
-
     }
 
     return $transaction_ids;
@@ -2685,10 +2863,7 @@ class Ledger extends BaseModel
   protected function setModified()
   {
     $ci = & get_instance();
-    if( isset($ci->session) && $ci->session->userdata('ledger_date') )
-      $this->modified = $ci->session->userdata('ledger_date');
-    else
-      $this->modified = date('Y-m-d H:i:s');
+    $this->modified = date('Y-m-d H:i:s');
     return $this->modified;
   }
 
@@ -3656,11 +3831,13 @@ class Ledger extends BaseModel
    * positive integer.
    *
    * $payment_method may be an integer payment method id, a payment
-   * method object, an array to pass into addPaymentMethod, or a boolean
-   * value.
+   * method object, an array to pass into addPaymentMethodRatio, or a
+   * boolean value.
    *
    * Return payment method id if the payment method was successfully
-   * charged (else return false).
+   * charged (else return false).  If a payment method was just created,
+   * return the new payment method.  This payment method will have at
+   * least one amount to create ledger rows and an invoice for.
    *
    * For unit testing, do not try to charge any profiles, but
    * immediately return true.  This means that the payment profiles will
@@ -3670,7 +3847,7 @@ class Ledger extends BaseModel
    * @param double
    * @param integer
    * @param bool|integer|object|array
-   * @return integer|false
+   * @return object|integer|false
    */
   protected static function chargePaymentMethod($amount, $user_id, $payment_method = true)
   {
@@ -3702,8 +3879,8 @@ class Ledger extends BaseModel
         return $payment_method->id;
       }
 
-      $payment_method = $user->addPaymentMethod($payment_method, $amount);
-      $status = $payment_method;
+      $payment_method = $user->addPaymentMethodRatio($payment_method, $amount);
+      return $payment_method;
     }
     else
     {
@@ -3751,20 +3928,15 @@ class Ledger extends BaseModel
       }
 
       // charge profile
-      $status = true; // debugging on development
-
-      if( !$ci->input->get('forced') and !$payment_method->external and $payment_method->type()->code != 'PP' )
+      $status = true;
+      if (!$payment_method->external)
       {
         $status = $payment_method->chargeProfile($amount);
-      }
-      else
-      {
-        $status = true;
       }
 
       // for now, we also need to record the payment in the payments
       // table
-      if ($status and !$ci->input->get('forced'))
+      if ($status)
       {
         $ci = &get_instance();
         $payment = $ci->load->model_temp('payment', true);

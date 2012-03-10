@@ -570,6 +570,105 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * add a new payment method that does a ratio verification
+   *
+   * Works like addPaymentMethod, except that the credit card is charged
+   * twice before the profile is created.
+   *
+   * If ratio_amt_1 is properly set, a payment profile is initially
+   * created with status 'preRatio'.  If ratio_amt_2 is properly set too
+   * then the status is set to 'inProgress'.
+   *
+   * Ensure that $amount is at least 1.  It really should be at least 2,
+   * and ideally at least 10.
+   *
+   * If the payment method object was created return the object EVEN IF
+   * the second charge does NOT succeed.  If the second charge does not
+   * succeed, ratio_amt_2 will be empty.
+   *
+   * @param array
+   * @param float
+   * @return object|false
+   */
+  public function addPaymentMethodRatio($params, $amount)
+  {
+    if
+    (
+      (!$this->exists()) ||
+      (!is_array($params)) ||
+      (!is_numeric($amount)) ||
+      ($amount < 1.00)
+    )
+    {
+      return false;
+    }
+
+    // create amounts
+    // - ratio should be <= 0.5
+    $ratio = rand() / getrandmax();
+    $ratio = ($ratio <= 0.5) ? $ratio : (1 - $ratio);
+
+    $amount = Ledger::roundExternal($amount);
+
+    $amount1 = $ratio * $amount;
+    $amount1 = ($amount1 < 0.20) ? 0.20 : $amount1;
+    $amount1 = Ledger::roundExternal($amount1);
+
+    $amount2 = Ledger::roundExternal($amount - $amount1);
+
+    // charge card
+    $ci = &get_instance();
+    $ci->load->library('beanstream');
+    $paymentmethod = $ci->load->model_temp('paymentmethod', true, true);
+
+    $orderNumber = time();
+
+    // charge with amount 1
+    $ci->beanstream->clear();
+    $ci->beanstream->populate($params);
+    $ci->beanstream->orderNumber = $this->id . 'T' . $orderNumber;
+    $ci->beanstream->amount = $amount1;
+
+    $result = $ci->beanstream->chargeCard();
+    if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
+    {
+      if ($paymentmethod->add($this->id, $params) === false)
+      {
+        return false;
+      }
+
+      // patch the payment method to preRatio status
+      $paymentmethod->status = PaymentMethod::$_STATUSES['preRatio'];
+      $paymentmethod->verification_amount = $amount;
+      $paymentmethod->ratio_amt_1 = $amount1;
+      $paymentmethod->save();
+    }
+    else
+    {
+      return false;
+    }
+
+    // charge with amount 2
+    $ci->beanstream->clear();
+    $ci->beanstream->populate($params);
+    $ci->beanstream->orderNumber = $this->id . 'T' . ($orderNumber + 1);
+    $ci->beanstream->amount = $amount2;
+
+    $result = $ci->beanstream->chargeCard();
+    if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
+    {
+      // patch the payment method to preRatio status
+      $paymentmethod->status = PaymentMethod::$_STATUSES['inProgress'];
+      $paymentmethod->ratio_amt_2 = $amount2;
+      $paymentmethod->save();
+    }
+
+    // NOTE!  The second charge may NOT have succeeded.  Always check to
+    // see if ratio_amt_2 is not empty!
+    return $paymentmethod;
+  }
+
+  /**
    * Return the undeleted withdrawal methods of this user.
    *
    * @param $type : Can be used to specify the type of withdrawal method. Default null.

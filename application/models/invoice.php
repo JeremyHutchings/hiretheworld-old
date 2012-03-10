@@ -48,8 +48,8 @@ class Invoice extends BaseModel
 
   // action that created the invoice
   // - bit positions (0..6 are subsystem-defined):
-  //   0  - fr.escrow, dc.payment, system.default
-  //   1  - fr.payment, system.htwcredit
+  //   0  - fr.escrow, dc.payment, payment.parts, system.default
+  //   1  - fr.payment, payment.temp, system.htwcredit
   //   2  - system.htwdiscount
   //   3  -
   //   4  -
@@ -116,11 +116,15 @@ class Invoice extends BaseModel
     'fr_final_released'     => 0x02280002,
     'fr_posting_payment'    => 0x02200004,
 
-    // Design contest constants
+    // design contest constants
     'dc_payment'            => 0x00000001,
     'dc_e_payment'          => 0x01200001,
     'dc_final_released'     => 0x01480000,
     'dc_final_pending'      => 0x01440000,
+
+    // payment separated constants
+    'pay_parts'             => 0x00000001,  // payment parts used for ratio verification
+    'pay_temp'              => 0x00000002,  // temporary invoice generated during ratio verification
 
     // system separated constants
     'sys_default'           => 0x00000001,
@@ -170,7 +174,7 @@ class Invoice extends BaseModel
         // per-invoice payments
         $assignment = $systemProject->project_factory($this->project_id);
 
-        if (!empty($assignment) and !$this->input->get('forced'))
+        if (!empty($assignment))
         {
           $payment->clear();
           $payment->source_id = $assignment->id;
@@ -200,6 +204,40 @@ class Invoice extends BaseModel
     }
 
     return parent::save();
+  }
+
+  /**
+   * read the ratio verification temporary invoice for
+   * $payment_method_id
+   *
+   * Only read invoices that are not currently failed.
+   *
+   * @param integer
+   * @return object|false
+   */
+  public function readRatioTemp($payment_method_id)
+  {
+    $this->clear();
+
+    $ci = &get_instance();
+
+    $payment_method = $ci->load->model_temp('paymentmethod', true);
+    $payment_method->read($payment_method_id);
+    if (!$payment_method->exists())
+    {
+      return false;
+    }
+
+    // need to join into the ledger to get payment method id
+    $data = $ci->db->select('invoices.*')->from($this->_table)->join('ledger', 'invoices.payment_transaction_id=ledger.transaction_id')->where('(invoices.action & ' . (self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_temp']) . ')=', self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_temp'])->where('ledger.payment_method_id', $payment_method_id)->get()->result();
+
+    if (count($data))
+    {
+      $this->load($data[0]);
+      return $this;
+    }
+
+    return false;
   }
 
   /**
@@ -247,10 +285,7 @@ class Invoice extends BaseModel
   public function setModified()
   {
     $ci = & get_instance();
-    if( $ci->session->userdata('invoice_date') )
-      $this->modified = $ci->session->userdata('invoice_date');
-    else
-      $this->modified = date('Y-m-d H:i:s');
+    $this->modified = date('Y-m-d H:i:s');
     return $this->modified;
   }
 
@@ -837,6 +872,17 @@ class Invoice extends BaseModel
 
     }
 
+  }
+
+  /**
+   * unfail ratio parts invoices for a payment method id
+   *
+   * @param integer
+   */
+  public static function unfailRatioInvoices($payment_method_id)
+  {
+    $ci = &get_instance();
+    return $ci->db->set('invoices.action', '(invoices.action & ~' . self::$_ACTION['flag_fail'] . ')', false)->where('(invoices.action & ' . (self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_parts']) . ')=', self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_parts'])->where('ledger.payment_method_id', $payment_method_id)->update('invoices INNER JOIN ledger ON invoices.payment_transaction_id=ledger.transaction_id');
   }
 
   /**

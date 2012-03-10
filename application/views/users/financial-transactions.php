@@ -35,6 +35,12 @@
       <?
         $invoice_ids[] = $financial->id;
 
+        // skip failed transactions
+        if ($financial->isAction('flag_fail'))
+        {
+          continue;
+        }
+
         // Skip escrow fund or escrow request invoices
         if ( ($financial->isAction('subsystem_fr') && $financial->isAction('fr_escrow'))
           or ( ($financial->isAction('subsystem_fr') or $financial->isAction('subsystem_dc')) && $financial->isAction('flag_final')  && !$financial->isAction('flag_final_released') && $financial->secondary_user_id == $this->auth_user->id )

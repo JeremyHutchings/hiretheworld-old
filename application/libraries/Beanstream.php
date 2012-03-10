@@ -1,8 +1,8 @@
-<?php if (!defined('BASEPATH')) exit('No direct script access allowed'); 
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 class Beanstream
 {
-  var $CI = null; 
-    
+  var $CI = null;
+
   // DEV merchant ID
   var $_production_merchantId = '117493279';
   var $_development_merchantId = '117493342';
@@ -31,14 +31,14 @@ class Beanstream
   var $postalCode;
   var $countryCode;
 
-    
+
 
   function Beanstream($config = array())
   {
     $this->CI = &get_instance();
   }
 
-    
+
   function chargeProfile()
   {
     if( ENVIRONMENT == 'production' )
@@ -54,7 +54,7 @@ class Beanstream
     );
 
     $post_str = implode('&', $pf);
-    $hash_string = $post_str; 
+    $hash_string = $post_str;
     $hash_string .= $this->_hashCode;
     $hash_string = md5($hash_string);
     $post_str = $post_str.'&hashValue='.urlencode($hash_string);
@@ -65,16 +65,16 @@ class Beanstream
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
     curl_setopt($ch, CURLOPT_URL, "https://www.beanstream.com/scripts/process_transaction.asp");
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $post_str);        
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $post_str);
     $txResult = curl_exec($ch);
-    curl_close($ch); 
-        
+    curl_close($ch);
+
     $response = array();
     parse_str($txResult, $response);
-        
+
     return $response;
 
-    
+
   }
 
   function chargeCard()
@@ -105,7 +105,7 @@ class Beanstream
     );
 
     $post_str = implode('&', $pf);
-    $hash_string = $post_str; 
+    $hash_string = $post_str;
     $hash_string .= $this->_hashCode;
     $hash_string = md5($hash_string);
     $post_str = $post_str.'&hashValue='.urlencode($hash_string);
@@ -116,14 +116,14 @@ class Beanstream
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
     curl_setopt($ch, CURLOPT_URL, "https://www.beanstream.com/scripts/process_transaction.asp");
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $post_str);        
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $post_str);
     $txResult = curl_exec($ch);
-    curl_close($ch); 
+    curl_close($ch);
     $response = array();
     parse_str($txResult, $response);
-        
+
     return $response;
-     
+
   }
 
   function createProfile()
@@ -165,13 +165,13 @@ class Beanstream
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
     curl_setopt($ch, CURLOPT_URL, "https://www.beanstream.com/scripts/payment_profile.asp");
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $post_str);        
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $post_str);
     $txResult = curl_exec($ch);
-    curl_close($ch); 
-        
+    curl_close($ch);
+
     $response = array();
     parse_str($txResult, $response);
-        
+
     return $response;
 
   }
@@ -201,13 +201,13 @@ class Beanstream
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
     curl_setopt($ch, CURLOPT_URL, "https://www.beanstream.com/scripts/payment_profile.asp");
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $post_str);        
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $post_str);
     $txResult = curl_exec($ch);
-    curl_close($ch); 
-        
+    curl_close($ch);
+
     $response = array();
     parse_str($txResult, $response);
-        
+
     return $response;
   }
 
@@ -247,47 +247,47 @@ class Beanstream
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
     curl_setopt($ch, CURLOPT_URL, "https://www.beanstream.com/scripts/payment_profile.asp");
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $post_str);        
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $post_str);
     $txResult = curl_exec($ch);
-    curl_close($ch); 
-        
+    curl_close($ch);
+
     $response = array();
     parse_str($txResult, $response);
-        
+
     return $response;
   }
 
   private function fields()
-	{
-		$fields = array();
-		foreach($this as $key => $value)
-		{
-			if(!is_object($value) and substr($key,0,1) != '_' )
-			{
-				$fields[] = $key;
-			}
-		}
-		return $fields;
-	}
+  {
+    $fields = array();
+    foreach($this as $key => $value)
+    {
+      if(!is_object($value) and substr($key,0,1) != '_' )
+      {
+        $fields[] = $key;
+      }
+    }
+    return $fields;
+  }
 
   public function populate($params)
-	{
-		$fields = $this->fields();
-		foreach($fields as $field)
-		{
+  {
+    $fields = $this->fields();
+    foreach($fields as $field)
+    {
       if( array_key_exists($field,$params) )
       {
-			  $value = trim( $params[$field] );
-			  if( $value !== false and $value != '' )
-				  $this->$field = $value;
+        $value = trim( $params[$field] );
+        if( $value !== false and $value != '' )
+          $this->$field = $value;
       }
-		}
-	}
+    }
+  }
 
   public function clear()
-	{
+  {
     foreach($this->fields() as $field)
-			$this->$field = NULL;
-	}
+      $this->$field = NULL;
+  }
 }
 ?>
