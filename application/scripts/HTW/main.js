@@ -410,29 +410,33 @@ $(function() {
     $('#countUnreadNotifications').show();
   }
 
+  // Anthony, 03/2012
+  // The following code used to deal with the topnav 'help search' feature.
+  // Since we are not using it any more, the code is commented out.
+  // 
   // search stuff
-  $('#searchText').val("Search...").css("font-style", "italic");
-  $('#searchText').focus(function(ev) {
-    $(this).val("").css("font-style", "");
-  });
-  $('#searchText').click(function(ev) {
-    ev.stopPropagation();
-  });
-  $('#searchText').keypress(function(ev) {
-    if (ev.which === 13) {
-      $('#searchBtn').click();
-      ev.preventDefault();
-    }
-  });
-  $('#searchBtn').click(function(ev) {
-    ev.preventDefault();
+  // $('#searchText').val("Search...").css("font-style", "italic");
+  // $('#searchText').focus(function(ev) {
+  //   $(this).val("").css("font-style", "");
+  // });
+  // $('#searchText').click(function(ev) {
+  //   ev.stopPropagation();
+  // });
+  // $('#searchText').keypress(function(ev) {
+  //   if (ev.which === 13) {
+  //     $('#searchBtn').click();
+  //     ev.preventDefault();
+  //   }
+  // });
+  // $('#searchBtn').click(function(ev) {
+  //   ev.preventDefault();
 
-    var searchTxtCtrl = $('#searchText');
-    var searchTxt = searchTxtCtrl.val();
-    searchTxtCtrl.val("Search...").css("font-style", "italic");
+  //   var searchTxtCtrl = $('#searchText');
+  //   var searchTxt = searchTxtCtrl.val();
+  //   searchTxtCtrl.val("Search...").css("font-style", "italic");
 
-    window.open("http://hiretheworld.zendesk.com/search?query=" + encodeURIComponent(searchTxt));
-  });
+  //   window.open("http://hiretheworld.zendesk.com/search?query=" + encodeURIComponent(searchTxt));
+  // });
 
   // toggle image in profile
   $("div.toggleBtn").hover(function() {
@@ -468,7 +472,7 @@ $(function() {
   $('.fb-login').click(function(ev) {
     ev.preventDefault();
     var url = $(this).attr('href');
-    var size = "width=200,heigh=300,scrollbars=yes";
+    var size = "width=200, height=300, scrollbars=yes";
 
     var popup = window.open(url, 'Facebook Login', size);
     setTimeout(function(){ checkLoginStatus(popup, window); }, 500);

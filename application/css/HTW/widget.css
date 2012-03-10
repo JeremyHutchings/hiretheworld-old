@@ -305,8 +305,8 @@
 .widget.announcement.escrow
 {
   background: #fff;
-  border-color: #0978BE;
   width: 167px;
+  border: 1px solid #0978BE;
 }
 
 #escrow-announcement h2
