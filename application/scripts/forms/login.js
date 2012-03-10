@@ -7,10 +7,11 @@ $(function()
     {
       $('div.login-form div.login-error').slideUp(100);
       $('div.login-form form').ajaxSubmit({
+        dataType: 'json',
         success: function(data)
         {
           $('div.login-form div.login-error').addClass('success').html("Logged In").slideDown(100);
-          $('div.login-form').trigger('login-success');
+          $('div.login-form').trigger('login-success', [data.email]);
         },
         error: function(data)
         {

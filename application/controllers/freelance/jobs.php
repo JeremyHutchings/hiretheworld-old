@@ -900,17 +900,17 @@ class Jobs extends CI_Controller {
     }
   }
 
-  public function invite($candidate_id, $job_id)
+  public function invite($candidate_id, $job_id, $hireme)
   {
     $this->job->read($job_id);
-    if( $this->job->is('open') )
+    if( $this->job->is('open') || $hireme )
     {
       $this->load->model('candidate', 'application', true);
       $message = $this->input->get('msg');
       if(!$message)
         $message = 'You have been invited to a job';
 
-      $this->application->invite($job_id, $candidate_id, );
+      $this->application->invite($job_id, $candidate_id, $message );
 
       $this->load->model('notification', 'notification', true);
       $this->load->model('fr_user', 'fr_user', true);

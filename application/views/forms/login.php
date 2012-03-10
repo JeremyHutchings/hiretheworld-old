@@ -1,6 +1,6 @@
 <div class="login-form">
   <div class="login-error append-bottom span-14 center hidden"></div>
-  <form action="<?= site_url('users/processLogin/true') ?>" method="post">
+  <form action="<?= site_url('users/processLogin/true/true') ?>" method="post">
     <div class="append-bottom span-10">
       <div class="append-bottom">
         <div class="span-3 align-right">

@@ -5,9 +5,9 @@ function registerUserAJAX()
   if($('input[name=existing_user]').val() == 'login')
   {
     $('div.login-form form').submit();
-    $('div.login-form').bind('login-success', function()
+    $('div.login-form').bind('login-success', function(ev, email)
     {
-      $('input[name=email]').val(data.email);
+      $('input[name=email]').val(email);
       saveProjectAJAX();
     });
     return;
@@ -106,12 +106,12 @@ function payForProjectAJAX(id)
 function inviteContractorAJAX(id)
 {
   var candidate_id = $('input[name="user_id"]').val();
-  var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + id;
-  $.getJSON(url, {msg: invMsg}, function(data)
+  var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + id + '/true';
+  $.getJSON(url, function(data)
   {
       if( data === true )
       {
-        window.loaction = $('#base_url').val()+'freelance/jobs/view/'+job_id+'/invited/#applicants';
+        window.location = $('#base_url').val()+'freelance/jobs/view/'+id+'/invited/#applicants';
       }
       $.modal.close();
     }
