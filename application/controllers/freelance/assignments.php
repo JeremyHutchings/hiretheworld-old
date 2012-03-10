@@ -486,7 +486,7 @@ class Assignments extends CI_Controller
       foreach( $messages  as $message)
       {
         // We have to check for isset() because $message could be a systemlog not a workdiary object
-        if( isset($message->comment) && $message->comment != NULL && $message->comment == $last_message 
+        if( isset($message->comment) && $message->comment !== NULL && $message->comment == $last_message 
             && (isset($message->status) && $message->status != workdiary::$_STATUS['delayed']) )
         {
           $index = count($grouped_updates) - 1;
