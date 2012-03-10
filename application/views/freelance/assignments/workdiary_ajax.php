@@ -1,6 +1,6 @@
 <? if( $page == 1 ) : ?>
   <div class="day-indicator">
-    <?= date('F j, Y', strtotime($selected_date)) ?>
+    <h2><?= date('F j, Y', strtotime($selected_date)) ?></h2>
   </div>
 <? endif ?>
 <? if( count($work_diary) > 0 ) : ?>

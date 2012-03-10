@@ -1,4 +1,13 @@
 <? $number = 0 ?>
+<? $thumbs = array(); ?>
+<? $total_mins = 0; ?>
+<? foreach( $updates as $update ) :
+    $updateObject->load($update);
+    $thumbs[] = $updateObject->file()->thumb();
+    $total_mins += $updateObject->interval;
+  endforeach;
+?>
+
 <? foreach( $updates as $update ) : ?>
   <? $updateObject->load($update) ?>
   <? if( $number == 0 ) : ?>
@@ -19,8 +28,8 @@
         <? if( $updateObject->is('locked') ) : ?>
           <img src="/application/images/icon/profile-icons-grey-lock.png" />
         <? elseif( $updateObject->is('delayed') && !$this->auth_user->owns($assignment) ) : ?>
-          <form action="<?= site_url('freelance/assignments/workdiary/' . $assignment->id) ?>" id="action-form" method="post">
-            <?= form_hidden('diary_id', $updateObject->id) ?>
+          <form action="<?= site_url('freelance/assignments/workdiary/' . $assignment->id) ?>" class="action-form" method="post">
+            <?= form_hidden('update_id', $updateObject->id) ?>
           </form>
           <a href="#" class="delete-btn"><img src="/application/images/icon/toolbars-icons-close.png" alt="delete" /></a>
           <a href="#" class="edit-btn"><img src="/application/images/icon/toolbars-icons-edit.png" alt="edit" /></a>
@@ -30,9 +39,10 @@
         <div class="update-screenshot">
           <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) )  ) : ?>
             <a href="" alt="screenshot">
-              <img src="<?= $updateObject->file()->thumb() ?>" class="screenshot-1" />
-              <img src="<?= $updateObject->file()->thumb() ?>" class="screenshot-2" />
-              <img src="<?= $updateObject->file()->thumb() ?>" class="screenshot-3" />
+              <? $count = min(count($thumbs), 3); ?>
+              <? for($i=0;$i<$count; $i++) ?>
+                <img src="<?= $thumb[$i] ?>" class="screenshot-<?= $i + 1 ?>" />
+              <? endfor ?>
             </a>
           <? endif ?>
           <div class="update-number-back hidden"></div>
@@ -71,7 +81,7 @@
       <div class="update-info">
         <? if( $updateObject->isType('auto') ) : ?>
           <div class="update-interval">
-            <span class="update-total-time"><?= $interval * count($updates) ?></span><span class="update-single-time hidden"><?=$interval?></span>  mins
+            <span class="update-total-time"><?= $total_mins / 60000 ?></span><span class="update-single-time hidden"><?=$interval?></span>  mins
           </div>
         <? endif ?>
         <div class="update-date">

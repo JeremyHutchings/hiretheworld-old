@@ -315,13 +315,20 @@
 #work-diary .day-indicator
 {
 	float: left;
-	font-weight: bold;
-	font-size: 150%;
 	margin: 0 0 10px 0;
 	border-top: #000 1px solid;
 	width: 100%;
-	line-height: 40px;
+
 }
+#work-diary .day-indicator h2
+{
+	line-height: 40px;
+	font-weight: bold;
+	font-size: 150%;
+	margin: 0 0 0 20px;
+	text-align: left;
+}
+
 
 #work-diary .update.edit
 {

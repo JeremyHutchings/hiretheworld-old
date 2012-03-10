@@ -66,7 +66,7 @@
   <div class="update-info">
     <? if( $updateObject->isType('auto') ) : ?>
       <div class="update-interval">
-        <?=$interval?> mins
+        <?= $updateObject->interval / 60000?> mins
       </div>
     <? endif ?>
     <div class="update-date">
