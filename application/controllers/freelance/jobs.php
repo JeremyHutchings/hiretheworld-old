@@ -969,6 +969,7 @@ class Jobs extends CI_Controller {
     switch( $type )
     {
       case 'home-to-post-a-job':
+        // Homepage v3 vs Homepage v4
         return "
         <script type=\"text/javascript\">
             var _gaq = _gaq || [];
