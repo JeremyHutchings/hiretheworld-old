@@ -3062,6 +3062,21 @@ class HTW_User extends BaseModel
     return $this->_custom_vars[$index];
   }
 
+
+  public function numberOfJobs($conditions)
+  {
+    if( !$this->exists() ) return 0;
+
+    if( isset($conditions['status']) )
+        $this->db->where('status in ('.$conditions['status'].')');
+
+    if( isset($conditions['not_status']) )
+        $this->db->where('status not in ('.$conditions['not_status'].')');
+
+    $this->db->where('owner_id = '.$this->id);
+    return $this->db->select('COUNT(*) cnt')->get('fr_jobs')->row()->cnt;
+  }
+
   /**
    * newsletterSubscription
    *
