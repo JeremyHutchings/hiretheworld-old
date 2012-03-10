@@ -305,8 +305,8 @@
 .widget.announcement.escrow
 {
   background: #fff;
-  border-color: #0978BE;
   width: 167px;
+  border: 1px solid #0978BE;
 }
 
 #escrow-announcement h2
@@ -366,7 +366,6 @@
 
 #escrow-announcement .design-contest-note
 {
-  float: left;
   font-size: 103%;
   width: 120px;
   font-style: italic;
