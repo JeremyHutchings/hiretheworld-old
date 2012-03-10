@@ -26,7 +26,7 @@
           <strong class="red">*</strong>
         </div>
         <div class="span-7 last">
-          <?= form_input('amt1','','class="required"') ?>
+          <?= form_input('amt1','','class="currency required"') ?>
         </div>
       </div>
 
@@ -36,7 +36,7 @@
           <strong class="red">*</strong>
         </div>
         <div class="span-7 last">
-          <?= form_input('amt2','','class="required"') ?>
+          <?= form_input('amt2','','class="currency required"') ?>
         </div>
       </div>
 

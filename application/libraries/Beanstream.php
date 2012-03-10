@@ -126,12 +126,13 @@ class Beanstream
 
   }
 
-  function createProfile()
+  function createProfile($card_validation = false)
   {
     if( ENVIRONMENT == 'production' )
       $this->_merchantId = $this->_production_merchantId;
     else
       $this->_merchantId = $this->_development_merchantId;
+
     $pf = array(
       'serviceVersion='. urlencode($this->_serviceVersion),
       'merchantId='. urlencode($this->_merchantId),
@@ -153,9 +154,13 @@ class Beanstream
       'ordPostalCode='. urlencode($this->postalCode),
       'ordEmailAddress='. urlencode($this->email),
       'ordPhoneNumber='. urlencode($this->phone),
-      'ordName='. urlencode($this->cardOwner),
-      'cardValidation='.urlencode(1)
+      'ordName='. urlencode($this->cardOwner)
     );
+
+    if ($card_validation)
+    {
+      $pf[] = 'cardValidation='.urlencode(1);
+    }
 
     $post_str = implode('&', $pf);
 
