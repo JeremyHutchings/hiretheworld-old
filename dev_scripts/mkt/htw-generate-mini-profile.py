@@ -49,12 +49,13 @@ skills_cursor = conn.cursor(pymysql.cursors.DictCursor)
 # Get user_id's for user_names passed in
 users_sql = """select distinct
     users.id,
-    lcase(users.user_name) as user_name,
+    user_name,
+    lcase(users.user_name) as lcase_user_name,
     users.first_name,
     users.last_name,
     users.show_name,
     (select count(*) from users_badges where users_badges.user_id = users.id and users_badges.badge_id = 1) as `htw_approved`,
-    coalesce(users.about, '') as description,
+    coalesce(nullif(users.keyword_description, ''), nullif(users.about, ''), '') as description,
     users.email_address,
     users.title,
     users.private,
@@ -85,20 +86,20 @@ for c_user in r_users:
     user_count += 1
 
     # Fetch and save the users avatar, if we don't already have it
-    if not os.path.exists('%s%s.png' % (image_path, c_user['user_name'])):
+    if not os.path.exists('%s%s.png' % (image_path, c_user['lcase_user_name'])):
         if c_user['avatar_type'] == 1:
             # Fetch from Gravatar
             mime, bytes = gravatar.get_image(c_user['email_address'])
             if mime == 'image/png':
-                avatar_file = open('%s%s.png' % (image_path, c_user['user_name']), "wb")
+                avatar_file = open('%s%s.png' % (image_path, c_user['lcase_user_name']), "wb")
                 avatar_file.write(bytes)
                 avatar_file.close()
             else:
-                avatar_file = open('%s%s.tmp' % (image_path, c_user['user_name']), "wb")
+                avatar_file = open('%s%s.tmp' % (image_path, c_user['lcase_user_name']), "wb")
                 avatar_file.write(bytes)
                 avatar_file.close()
-                os.system('convert "%s%s.tmp" "%s%s.png"' % (image_path, c_user['user_name'], image_path, c_user['user_name']))
-                os.remove("%s%s.tmp" % (image_path, c_user['user_name']))
+                os.system('convert "%s%s.tmp" "%s%s.png"' % (image_path, c_user['lcase_user_name'], image_path, c_user['lcase_user_name']))
+                os.remove("%s%s.tmp" % (image_path, c_user['lcase_user_name']))
 
         elif c_user['avatar_type'] == 2:
             # Fetch from s3
@@ -114,7 +115,7 @@ for c_user in r_users:
                 # Output avatar image to appropriate place
                 key.get_contents_to_filename('%s%s.tmp' % (image_path, c_user['id']))
                 # Make sure it's a .png file - quite a lot of them aren't, even through they're .png files.
-                os.system('convert "%s%d.tmp" "%s%s.png"' % (image_path, c_user['id'], image_path, c_user['user_name']))
+                os.system('convert "%s%d.tmp" "%s%s.png"' % (image_path, c_user['id'], image_path, c_user['lcase_user_name']))
                 os.remove("%s%d.tmp" % (image_path, c_user['id']))
             else:
                 print 'Missing image for user %d' % (c_user['id'])
@@ -124,7 +125,7 @@ for c_user in r_users:
             print "Sorry, unknown avatar type for user %d" % (c_user['id'])
 
     # Output the users mini-profile, if we don't already have it
-    if not os.path.exists('%s%s.html' % (profile_path, c_user['user_name'])):
+    if not os.path.exists('%s%s.html' % (profile_path, c_user['lcase_user_name'])):
         if c_user['show_name']:
             output_name = c_user['first_name'] + ' ' + c_user['last_name']
         else:
@@ -159,7 +160,7 @@ for c_user in r_users:
         s += '  <div class="mini-profile frame grey">\n'
         s += '    <a href="%s" itemprop="url">\n' % (profile_url + c_user['user_name'])
         s += '      <div class="avatar">\n'
-        s += '        <img src="%s%s.png" alt="" class="left" itemprop="image" />\n' % (avatar_url, c_user['user_name'])
+        s += '        <img src="%s%s.png" alt="" class="left" itemprop="image" />\n' % (avatar_url, c_user['lcase_user_name'])
 
         if c_user['htw_approved']:
             s += '        <img class="approved" src="/application/images/badges/htw-approved.png" title="HiretheWorld Approved Freelancer" />\n'
@@ -187,7 +188,7 @@ for c_user in r_users:
         s += '  </div>\n'
         # s += '</div>\n'
 
-        profile_file = open('%s%s.html' % (profile_path, c_user['user_name']), "w")
+        profile_file = open('%s%s.html' % (profile_path, c_user['lcase_user_name']), "w")
         profile_file.write(s)
         profile_file.close()
 
