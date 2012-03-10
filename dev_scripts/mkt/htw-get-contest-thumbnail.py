@@ -67,7 +67,7 @@ for r_winner in r_winners:
         os.system('composite -gravity NorthEast "%s" "%scontest_%s_thumb.png" "%sview_contest_%s.png"' % (flash_path, image_path, c_id, image_path, c_id))
         os.remove("%s%s.png" % (image_path, c_id))
         os.remove("%scontest_%s_thumb.png" % (image_path, c_id))
-        # todo: Upload back to Amazon
+        # Upload back to Amazon
         from boto.s3.key import Key
         b = s3.get_bucket('htw-mkt')
         k = Key(b)
