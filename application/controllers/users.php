@@ -2226,32 +2226,32 @@ class Users extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  public function myFreelancers($tab = 'all', $page = 1)
+  public function myFreelancers($filter = 'name', $page = 1)
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->load->model('fr_user', 'fr_user', true);
+      $this->load->model('htw_user', 'fr_user', true);
       $this->history->push('freelance/jobs/');
 
-      $freelancersPerPage = 10;
+      $freelancersPerPage = 5;
 
-      $data['users'] = $this->fr_user->myFreelancers('worked', $freelancersPerPage, ($page-1)*$freelancersPerPage);
-      $data['activeCount'] = $this->fr_user->countMyFreelancers('active');
-      $data['allCount'] = $this->fr_user->countMyFreelancers('all');
-      $data['favoriteCount'] = $this->fr_user->countMyFreelancers('favorite');
+      $data['users'] = $this->auth_user->myFreelancers($filter, $freelancersPerPage, ($page-1)*$freelancersPerPage);
 
       $this->load->library('pagination');
       $config['per_page'] = 1;
       $config['uri_segment'] = 4;
-      $config['total_rows'] = ceil($data[$tab.'Count']/$freelancersPerPage);
-      $config['base_url'] = site_url('users/myFreelancers/'.$tab);
+      $config['total_rows'] = ceil($this->auth_user->countMyFreelancers()/$freelancersPerPage);
+      $config['base_url'] = site_url('users/myFreelancers/'.$filter);
       $this->pagination->initialize($config);
 
+      $data['filter'] = array('name' => 'Name', 'earned' => 'Money Earned', 'projects' => 'Projects Completed', 'worked' => 'Last Worked');
+      $data['currentFilter'] = $filter;
+
       $data['view'] = 'users/my-freelancers';
-      $data['filter_tab'] = $tab;
       $data['userObject'] = $this->fr_user;
       $data['page_title'] = 'My Freelancers';
       $data['page_description'] = '';
+      $data['page_num'] = $page;
       $data['sidebar'] = '';
       $data['assets'] = get_assets('users/myFreelancers');
       $this->load->view('includes/main', $data);

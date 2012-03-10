@@ -20,4 +20,19 @@ $(function()
         }
       });
     });
+
+    $('select[name=filter]').change(function() {
+      $('#ajax-loader').show();
+      $('#my-freelancers').load($('#base_url').val()+'users/myFreelancers/'+$(this).val()+'/'+$('#page_num').val()+' #my-freelancers', function(){
+        $('.stars').each(function(){
+          $(this).qtip({
+            content: {
+              text: $(this).siblings('.feedback-summary')
+            }
+          });
+        });
+        $('#ajax-loader').hide();
+      });
+   });
+
 });

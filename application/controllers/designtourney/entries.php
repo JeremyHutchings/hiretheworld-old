@@ -417,9 +417,6 @@ class Entries extends CI_Controller {
       $this->notification->pickWinner($this->entry);
       $this->session->set_usermsg(2, 'Congratulations! The contest winner has now been notified via email.');
 
-      //add to contest owners my freelancers page
-      $this->project->owner()->addMyFreelancer($this->entry->designer_id);
-
       if( $this->project->winnersSelected() )
         redirect('designtourney/projects/wrap-up/'.$this->project->id);
       else
