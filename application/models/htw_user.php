@@ -540,36 +540,6 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Adds a payment method $params. @todo
-   *
-   * @param mixed $params : Can be string or array
-   *
-   * Returns payment method object on success or false on failure.
-   *
-   * @return mixed object|boolean
-   */
-  public function addPaymentMethod($params, $amount = null)
-  {
-    $ci = &get_instance();
-    $ci->load->library('beanstream');
-    $paymentmethod = $ci->load->model_temp('paymentmethod', true, true);
-    $add_profile = true;
-    if( is_numeric( $amount ) )
-    {
-      $ci->beanstream->populate( $params );
-      $ci->beanstream->orderNumber = time();
-      $ci->beanstream->amount = $amount;
-      $result = $ci->beanstream->chargeCard();
-      if( array_key_exists('trnApproved', $result) and $result['trnApproved'] == 1 )
-        $add_profile = true;
-      else
-        $add_profile = false;
-    }
-    if ( $this->exists() and $add_profile and $paymentmethod->add($this->id, $params) !== false ) return $paymentmethod;
-    else return false;
-  }
-
-  /**
    * add a new payment method that does a ratio verification
    *
    * Works like addPaymentMethod, except that the credit card is charged
