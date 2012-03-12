@@ -822,6 +822,37 @@ class Assignment extends BaseProject
   }
 
   /**
+   * 
+   * @return {integer}
+   */
+  public function totalLoggedHours()
+  {
+    $this->load->model('workdiary');
+    $times = $this->workdiary->getWorkingTimes($this->id, null, null);
+    $total = 0;
+
+    foreach( $times as $time )
+    {
+      if( $time->type == WorkDiary::$_TYPES['start'] )
+      {
+        $total -= strtotime($time->timestamp);
+      }
+      else
+      {
+        $total += strtotime($time->timestamp); 
+      }
+    }
+
+    if( $total < 0 )
+    {
+      $total += strtotime('now');
+    }
+
+    $total = ( $total < 0) ? 0 : $total;
+    return $total;
+  }
+
+  /**
    * returns the number of hours that has been billed
    *
    * @return float

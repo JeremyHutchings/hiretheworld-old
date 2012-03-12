@@ -482,15 +482,15 @@ class Assignments extends CI_Controller
       $grouped_updates = array();
       $timeTotals = array();
       $timeTotals[] = strtotime('now');
-      $last_message = '';
+      $last_message = null;
       foreach( $messages  as $message)
       {
         // We have to check for isset() because $message could be a systemlog not a workdiary object
-        if( isset($message->comment) && $message->comment !== NULL && $message->comment == $last_message 
+        if( isset($message->comment) && $message->comment !== NULL && $message->comment === $last_message 
             && (isset($message->status) && $message->status != workdiary::$_STATUS['delayed']) )
         {
           $index = count($grouped_updates) - 1;
-          if( !is_array($grouped_updates[$index]) )
+          if( !is_array($grouped_updates[$index]) && $grouped_updates[$index]->status != workdiary::$_STATUS['delayed']) )
           {
             $temp = $grouped_updates[$index];
             $grouped_updates[$index] = array();
@@ -577,7 +577,7 @@ class Assignments extends CI_Controller
       $data['job'] = $this->assignment->job();
       $data['candidate'] = $this->assignment->provider();
       $data['application'] = $application;
-      $data['total_time_logged'] = $this->assignment->hours();
+      $data['total_time_logged'] = $this->assignment->totalLoggedHours();
 
       $data['scale'] = $scale;
       $data['start_date'] = date('F d,Y');

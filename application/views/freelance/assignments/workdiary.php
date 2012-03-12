@@ -18,7 +18,14 @@
           </div>
         </div>
         <div class="span-15 time-logged">
-          <strong>Total Time Logged: <?= $total_time_logged ?></strong>
+          <? $total_hours = (int)($total_time_logged / 3600) ?>
+          <? $total_minutes = ((($total_time_logged / 3600) - $total_hours) * 60)?>
+          <strong>Total Time Logged:</strong> 
+          <? if( $total_hours > 0 ) : ?>
+            <?= $total_hours ?> hours and 
+          <? endif ?>
+          
+          <?= round($total_minutes,0)?> mins
         </div>
       </div>
       <hr />

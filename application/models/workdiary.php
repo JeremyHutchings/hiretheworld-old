@@ -144,7 +144,21 @@ class WorkDiary extends BaseModel
    */
   public function getWorkingTimes($assignment_id, $start_time, $end_time)
   {
-    return $this->get(array('assignment_id'=>$assignment_id, 'timestamp <='=> $end_time, 'timestamp >='=> $start_time, 'type'=> array(self::$_TYPES['start'], self::$_TYPES['stop'])), array('timestamp'=>'asc'));
+    $conditions = array();
+    $conditions['assignment_id'] = $assignment_id;
+    $conditions['type'] = array(self::$_TYPES['start'], self::$_TYPES['stop']);
+
+    if( $start_time != null )
+    {
+      $conditions['timestamp >='] = $start_time;
+    }
+
+    if( $end_time != null )
+    {
+      $conditions['timestamp <='] = $end_time;
+    }
+
+    return $this->get($conditions, array('timestamp'=>'asc'));
   }
 
   /**

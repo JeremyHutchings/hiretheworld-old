@@ -3,7 +3,11 @@
 <? $total_mins = 0; ?>
 <? foreach( $updates as $update ) :
     $updateObject->load($update);
-    $thumbs[] = $updateObject->file()->thumb();
+    if( $updateObject->file()->exists() )
+    {
+      $thumbs[] = $updateObject->file()->thumb();
+    }
+
     $total_mins += $updateObject->interval;
   endforeach;
 ?>
@@ -40,8 +44,8 @@
           <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) )  ) : ?>
             <a href="" alt="screenshot">
               <? $count = min(count($thumbs), 3); ?>
-              <? for($i=0;$i<$count; $i++) ?>
-                <img src="<?= $thumb[$i] ?>" class="screenshot-<?= $i + 1 ?>" />
+              <? for($i=0;$i<$count; $i++) : ?>
+                <img src="<?= $thumbs[$i] ?>" class="screenshot-<?= $i + 1 ?>" />
               <? endfor ?>
             </a>
           <? endif ?>
@@ -81,7 +85,7 @@
       <div class="update-info">
         <? if( $updateObject->isType('auto') ) : ?>
           <div class="update-interval">
-            <span class="update-total-time"><?= $total_mins / 60000 ?></span><span class="update-single-time hidden"><?=$interval?></span>  mins
+            <span class="update-total-time"><?= $total_mins / 60000 ?></span><span class="update-single-time hidden"><?=$updateObject->interval / 60000?></span>  mins
           </div>
         <? endif ?>
         <div class="update-date">
