@@ -40,7 +40,7 @@
       <?= form_label('Full Name', 'cardOwner') ?>
     </div>
     <div class="span-8 last">
-      <?= form_input( array('name'=>'cardOwner', 'value' => set_value('cardOwner', $name), 'class'=>'needed nosave account-info cc-info') ) ?>
+      <?= form_input( array('name'=>'cardOwner', 'value' => set_value('cardOwner', $name), 'class'=>'needed nosave account-info cc-info" id="cardOwner') ) ?>
     </div>
     <div class="span-1 last">
       <a href="#" class="zenhelp" title='Enter the name that appears on your card'></a>
