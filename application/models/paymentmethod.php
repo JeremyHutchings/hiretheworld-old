@@ -16,6 +16,8 @@ class PaymentMethod extends BaseModel
   var $type;
   /** @var string */
   var $identifier;
+  /** @var date */
+  var $expired;
   /** @var string */
   var $code;
   /** @var integer */
@@ -26,14 +28,14 @@ class PaymentMethod extends BaseModel
   var $ratio_amt_1;
   /** @var double */
   var $ratio_amt_2;
+  /** @var integer */
+  var $tried;
   /** @var datetime */
   var $date;
   /** @var integer */
   var $status;
   /** @var integer */
   var $primary;
-  /** @var integer */
-  var $tried;
   /** @var integer */
   var $deleted;
   /** @var integer */
@@ -336,6 +338,16 @@ class PaymentMethod extends BaseModel
   } // is
 
   /**
+   * isExpired
+   *
+   * Returns true if this payment method is expired.
+   */
+  public function isExpired()
+  {
+    return (date('Y-m-d') >= $this->expired);
+  }
+
+  /**
    * isVerified
    *
    * Returns 'true' if the payment method is not unverified and not deleted
@@ -434,6 +446,10 @@ class PaymentMethod extends BaseModel
    */
   public function chargeProfile($amount)
   {
+    if ($this->isExpired())
+      return false;
+    }
+
     $CI = &get_instance();
     $CI->load->library('beanstream');
     $CI->beanstream->amount = $amount;
@@ -481,6 +497,7 @@ class PaymentMethod extends BaseModel
 
       $this->type = self::getTypeByCode($result['cardType']);
       $this->identifier = self::extractIdentifier($result['trnCardNumber']);
+      $this->expired = date('Y-m-d', strtotime("20{$params['expYear']}-{$params['expMonth']}-01 first day of next month"));
       $this->code = $result['customerCode'];
       $this->user_id = $owner_id;
 
@@ -649,33 +666,6 @@ class PaymentMethod extends BaseModel
   } // close
 
   /**
-   * startVerification
-   *
-   * Starts the verification process for this payment method.
-   * Generates the verification that is charged to the user's credit card.
-   * The user then verifies the card by correctly giving the amount charged.
-   */
-  public function startVerification()
-  {
-    // We are not verifying methods that were already verified or disabled
-    if( $this->status == self::$_STATUSES['unverified'] )
-    {
-      $amount = number_format(9.00+lcg_value()*(1.00), 2);
-      $this->verification_amount = $amount;
-      $this->ratio_amt_1 = null;
-      $this->ratio_amt_2 = null;
-      $res = $this->chargeProfile( $amount );
-      if ( $res )
-      {
-        $this->status = self::$_STATUSES['inProgress'];
-        $this->save();
-      }
-      return $res;
-    }
-    return false;
-  } // startVerification
-
-  /**
    * type
    *
    * returns a stdObject of the type of the current object
@@ -690,27 +680,6 @@ class PaymentMethod extends BaseModel
 
     return (object)self::$_TYPES[ 10 ];
   }
-
-  /**
-   * verify
-   *
-   * Performs payment method verification. If verification is successful,
-   * changes payment method status to 'active' and returns true.
-   *
-   * @param {integer} $amount1 : Amount to be verified
-   *
-   * @return {boolean}
-   */
-  public function verify($amount1)
-  {
-    if( $this->verification_amount == $amount1 and $this->tried < 3 )
-    {
-      $this->status = self::$_STATUSES['active'];
-      $this->save();
-      return true;
-    }
-    return false;
-  } // verify
 
   /**
    * verifyRatio
