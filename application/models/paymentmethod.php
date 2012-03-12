@@ -52,6 +52,10 @@ class PaymentMethod extends BaseModel
   var $geo_lat;
   /** @var double */
   var $geo_long;
+  /** @var integer */
+  var $avs_addr_match;
+  /** @var integer */
+  var $avs_postal_match;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */

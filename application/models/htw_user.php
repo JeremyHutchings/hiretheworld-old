@@ -607,6 +607,10 @@ class HTW_User extends BaseModel
         return false;
       }
 
+      // avs address and postal match fields from beanstream
+      $avs_addr_match = (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
+      $avs_postal_match = (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
+
       // patch the payment method to preRatio status
       $paymentmethod->status = PaymentMethod::$_STATUSES['preRatio'];
       $paymentmethod->verification_amount = $amount;
@@ -627,6 +631,14 @@ class HTW_User extends BaseModel
     $result = $ci->beanstream->chargeCard();
     if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
     {
+      // both avs_*_match fields must have been '1' to store as '1' in
+      // the payment method
+      $avs_addr_match = (!$avs_addr_match) ? false : (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
+      $avs_postal_match = (!$avs_postal_match) ? false : (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
+
+      $payment_method->avs_addr_match = ($avs_addr_match) ? 1 : 0;
+      $payment_method->avs_postal_match = ($avs_postal_match) ? 1 : 0;
+
       // patch the payment method to preRatio status
       $paymentmethod->status = PaymentMethod::$_STATUSES['inProgress'];
       $paymentmethod->ratio_amt_2 = $amount2;
