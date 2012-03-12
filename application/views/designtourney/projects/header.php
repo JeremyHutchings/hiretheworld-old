@@ -71,24 +71,26 @@
     <? endif ?>
     <? if( $this->auth_user->owns($project) ): ?>
       <? if( $project->published() ): ?> <!--  and $project->has('gt') -->
-        <li><a href="#" id="vote" class="mail icon-colleagues" rel="#ask_div">Ask Your Colleagues</a></li>
-        <div id="ask_div" class="hidden">
-        <h5> Ask Your Friends </h5>
-          Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
-          <br /><br />
-          <form action = ''>
-          <input type = 'text' readonly = 'true' id = 'page_link' value = '<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>'>
-          </form>
-          <a href="<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>">
+        <? if( !$project->refunded ): ?>
+          <li><a href="#" id="vote" class="mail icon-colleagues" rel="#ask_div">Ask Your Colleagues</a></li>
+          <div id="ask_div" class="hidden">
+          <h5> Ask Your Friends </h5>
+            Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
+            <br /><br />
+            <form action = ''>
+            <input type = 'text' readonly = 'true' id = 'page_link' value = '<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>'>
+            </form>
+            <a href="<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>">
 
-          </a>
-        </div>
-        <? if( !$project->ended() ): ?>
-        <li><a href="#" class="close icon-delete">Close Contest Early</a></li>
-        <div id="close_div" class="hidden">
-        <h5>End Contest</h5>
-          Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
-        </div>
+            </a>
+          </div>
+          <? if( !$project->ended() ): ?>
+          <li><a href="#" class="close icon-delete">Close Contest Early</a></li>
+          <div id="close_div" class="hidden">
+          <h5>End Contest</h5>
+            Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
+          </div>
+          <? endif ?>
         <? endif ?>
       <? else: ?>
         <li><a href="<?= site_url('designtourney/projects/new/'.$this->project->id) ?>" class="update icon-EDIT">Update brief</a></li>
@@ -140,7 +142,7 @@
                 <? $num++; ?>
                 <? endforeach ?>
               </div>
-            <? elseif ($this->auth_user->owns($project)): ?>
+            <? elseif ($this->auth_user->owns($project) && !$project->refunded): ?>
               <a href="#" id="add-prize">no secondary prize</a>
               <div class="hidden" id="add-prize-content">
                 <p><a href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrade your contest</a> and add more prizes to receive more and higher quality entries</a></p>
