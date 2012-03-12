@@ -125,6 +125,10 @@ class Project extends BaseProject
     'contest_complete'            => 240    //Contest Complete.
   );
 
+  static $_REFUND_PRIZE_PCT = 0.05;
+  static $_REFUND_PCT_EMP = 0.85;
+  static $_MIN_REFUND_AMT = 20;
+
   /** dt_projects constructor */
   function __construct()
   {
@@ -2260,16 +2264,12 @@ class Project extends BaseProject
   }
 
   /*
-   * Changes the projects status to 'Refund'
-   * @todo: Perform the refund transfers - 85% back to client, 10% to HTW
-   *
-   * @access public
-   * @return void
+   * Changes the projects status to 'Completed' and sets the refunded flag
    */
   public function refund()
   {
-    $this->status = self::$_STATUS['Refund'];
-    $this->save();
+    $this->refunded = 1;
+    $this->complete();
   }
 
   /**

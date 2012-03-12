@@ -126,6 +126,7 @@ class Invoice extends BaseModel
     'sys_default'           => 0x00000001,
     'sys_htwcredit'         => 0x00000002,
     'sys_htwdiscount'       => 0x00000004,
+    'sys_refund'            => 0x00000008,
 
     // Charge PM but failed to start project
     'pay_resume'            => 0X7e440001,
