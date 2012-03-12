@@ -536,7 +536,7 @@ class Operation
     $prize_amt = 0;
     foreach( $contest->prizes() as $prize )
     {
-      $amt_to_fr = ( ($prize->amount * project::$_REFUND_PRIZE_PCT) >= project::$_MIN_REFUND_AMT ) ? project::$_MIN_REFUND_AMT : $prize->amount * project::$_REFUND_PRIZE_PCT;
+      $amt_to_fr = ( ($prize->amount * project::$_REFUND_PRIZE_PCT) < project::$_MIN_REFUND_AMT ) ? project::$_MIN_REFUND_AMT : $prize->amount * project::$_REFUND_PRIZE_PCT;
       // If the prize amount is less than $20 dollars, lets keep that as the prize amount
       if( $amt_to_fr > $prize->amount )
         $amt_to_fr = $prize->amount;
