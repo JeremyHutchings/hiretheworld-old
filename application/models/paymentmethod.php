@@ -62,16 +62,17 @@ class PaymentMethod extends BaseModel
   var $_table;
   /** @var static array */
   static $_TYPES = array(
-    1  =>array('name'=>'Master Card', 'code'=>'MC', 'external' => 0),
-    2  =>array('name'=>'Visa Card', 'code'=>'VI', 'external' => 0),
-    3  =>array('name'=>'American Express Card', 'code'=>'AM', 'external' => 0),
-    4  =>array('name'=>'Diners Club Card', 'code'=>'DI', 'external' => 0),
-    5  =>array('name'=>'Discover Card', 'code'=>'NN', 'external' => 0),
-    6  =>array('name'=>'JCB Card', 'code'=>'JB', 'external' => 0),
-    7  =>array('name'=>'Nextwave Card', 'code'=>'NW', 'external' => 0),
-    8  =>array('name'=>'Sears Card', 'code'=>'SE', 'external' => 0),
-    9  =>array('name'=>'Paypal', 'code'=>'PP', 'external' => 1),
-    10 =>array('name'=>'Unknown', 'code'=>'UN', 'external' => 1)
+    0  =>array('name' => 'Error', 'code' => '', 'external' => 0),
+    1  =>array('name' => 'Master Card', 'code' => 'MC', 'external' => 0),
+    2  =>array('name' => 'Visa Card', 'code' => 'VI', 'external' => 0),
+    3  =>array('name' => 'American Express Card', 'code' => 'AM', 'external' => 0),
+    4  =>array('name' => 'Diners Club Card', 'code' => 'DI', 'external' => 0),
+    5  =>array('name' => 'Discover Card', 'code' => 'NN', 'external' => 0),
+    6  =>array('name' => 'JCB Card', 'code' => 'JB', 'external' => 0),
+    7  =>array('name' => 'Nextwave Card', 'code' => 'NW', 'external' => 0),
+    8  =>array('name' => 'Sears Card', 'code' => 'SE', 'external' => 0),
+    9  =>array('name' => 'Paypal', 'code' => 'PP', 'external' => 1),
+    10 =>array('name' => 'Unknown', 'code' => 'UN', 'external' => 1)
   );
   /** @var static array */
   static $_MONTHS = array('01'=>'01', '02'=>'02', '03'=>'03', '04'=>'04', '05'=>'05', '06'=>'06', '07'=>'07', '08'=>'08', '09'=>'09', '10'=>'10', '11'=>'11', '12'=>'12');
@@ -531,6 +532,45 @@ class PaymentMethod extends BaseModel
 
     return false;
   } // add
+
+  /**
+   * addFailed
+   *
+   * Creates a new payment method, but assume that profile creation will
+   * fail.  addFailed will always return true;
+   *
+   * @param mixed object|int
+   * @param array
+   * @return boolean
+   */
+  public function addFailed($owner, $params)
+  {
+    $owner_id = (is_object($owner)) ? $owner->id : $owner;
+
+    $this->type = 0;
+    $this->identifier = self::extractIdentifier($params['cardNumber']);
+    $this->expired = date('Y-m-d', strtotime("20{$params['expYear']}-{$params['expMonth']}-01 first day of next month"));
+    $this->code = '';
+    $this->user_id = $owner_id;
+
+    $this->verification_amount = -1;
+    $this->ratio_amt_1 = null;
+    $this->ratio_amt_2 = null;
+
+    $this->date = date('Y-m-d H:i:s');
+    $this->status = 0;
+
+    $this->primary = 0;
+    $this->deleted = 0;
+
+    $this->avs_addr_match = 0;
+    $this->avs_postal_match = 0;
+
+    $this->ipValidationHelper($params);
+
+    $this->save();
+    return true;
+  } // addFailed
 
   /**
    * populate ip validation fields

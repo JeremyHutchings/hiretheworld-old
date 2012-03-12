@@ -602,9 +602,14 @@ class HTW_User extends BaseModel
     $result = $ci->beanstream->chargeCard();
     if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
     {
-      if ($paymentmethod->add($this->id, $params) === false)
+      $profileOk = $paymentmethod->add($this->id, $params);
+      if ($profileOk === false)
       {
-        return false;
+        // we've already successfully charged the card, so even if the
+        // profile isn't created successfully, we still need to create
+        // a payment method record to record the charge operation
+        $paymentmethod->clear();
+        $paymentmethod->addFailed($this->id, $params);
       }
 
       // avs address and postal match fields from beanstream
@@ -616,6 +621,15 @@ class HTW_User extends BaseModel
       $paymentmethod->verification_amount = $amount;
       $paymentmethod->ratio_amt_1 = $amount1;
       $paymentmethod->save();
+
+      if ($profileOk === false)
+      {
+        // don't want to do anything more with the payment method, but
+        // since the payment method was created, we should return it for
+        // the caller to handle
+        return $paymentmethod;
+      }
+
     }
     else
     {
