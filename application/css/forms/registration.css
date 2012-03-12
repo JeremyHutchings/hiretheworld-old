@@ -49,5 +49,10 @@ div.registration-form div.country-code.hint
 
 div.registration-form select
 {
-  width: 185px;
+  width: 294px;
+}
+
+div.recaptcha
+{
+  margin: 0 0 10px 152px;
 }

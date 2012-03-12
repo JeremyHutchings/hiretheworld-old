@@ -14,9 +14,15 @@
 ?>
 
 <div class="registration-form span-12">
-  <div class="append-bottom">
-    <h2> Account Information:</h2>
-  </div>
+
+  <? if(!isset($captcha)): ?>
+    <div class="append-bottom">
+      <h2> Account Information:</h2>
+    </div>
+  <? endif ?>
+
+  <?= form_hidden('save_user_info', '1') ?>
+
   <div class="span-12 prepend-top append-bottom add-credit-card-info">
     <?= form_label('First Name', 'first_name') ?>
     <?= form_input( array('name'=>'first_name', 'value' => set_value('first_name', $this->auth_user->first_name), 'class'=>'required account-info nosave') ) ?>
@@ -79,4 +85,11 @@
       <?= form_hidden('registration_phone', '') ?>
     </div>
   <? endif ?>
+
+  <? if( !$this->auth_user->loggedIn() && isset($captcha)) : ?>
+    <div class="span-14 recaptcha">
+      <?= $captcha ?>
+    </div>
+  <? endif ?>
+
 </div>

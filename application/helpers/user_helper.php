@@ -17,7 +17,7 @@
       $ci->load->model('campaign', 'campaign', true);
       $ci->campaign->readByCode($campaign->code);
       $ci->campaign->addUser($user);
-    
+
       //unset the cookie, because it's already been saved into the database now
       $cookie = array('name'=>'campaign', 'value'=>$ci->campaign->id, 'expire'=>'');
       $ci->input->set_cookie($cookie);
@@ -25,9 +25,9 @@
   } // register_user_to_campaign
 
   /**
-   * rocesses user contact/registration info and creates a new 
+   * rocesses user contact/registration info and creates a new
    * user if the current user doesn't exist. Returns true if
-   * the user is created/saved successfully and false in case 
+   * the user is created/saved successfully and false in case
    * of an error
    *
    * @return {boolean}
@@ -41,25 +41,29 @@
     // If current user is not defined - try to create a new account
     if( !$user->loggedIn() )
       if( $user->createNew($input->post('email'), $input) === false ) return false;
-    
+
     // Saving user's contact information
     $user->first_name = $input->post('first_name');
     $user->last_name = $input->post('last_name');
     $user->save();
 
     $ci->load->model('country');
-    if( $input->post('countryCode') )
+    if( $input->post('registration_countryCode') )
     {
-      $ci->country->readByCode( $input->post('countryCode') );
-      $user->address()->state = $input->post('state');
+      $ci->country->readByCode( $input->post('registration_countryCode') );
+      $sate = $input->post('registration_state');
+      if(!$state)
+        $state = $input->post('registration_provinceCode');
+
+      $user->address()->state = $state;
     }
 
     $user->address()->user_id = $user->id;
-    $user->address()->phone_number = $input->post('phone');
+    $user->address()->phone_number = $input->post('registration_phone');
     $user->address()->country_id = $ci->country->id;
     $user->address()->date = date('Y-m-d H:i:s');
     $user->address()->save();
-    
+
     return true;
   }
 ?>

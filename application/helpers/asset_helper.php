@@ -64,8 +64,8 @@ function get_assets($path)
       $ci = &get_instance();
       if( !$ci->auth_user->hasCompleted('contact') )
       {
-        $assets['style_sheets'][] = 'HTW/registration-widget.css';
-        $assets['scripts'][] = 'HTW/registration-helper.js';
+        $assets['style_sheets'][] = 'forms/registration.css';
+        $assets['scripts'][] = 'forms/registration.js';
       }
       $assets['category'] = 'projects';
       break;
@@ -763,8 +763,8 @@ function get_assets($path)
       $ci = &get_instance();
       if( !$ci->auth_user->hasCompleted('contact') )
       {
-        $assets['style_sheets'][] = 'HTW/registration-widget.css';
-        $assets['scripts'][] = 'HTW/registration-helper.js';
+        $assets['style_sheets'][] = 'forms/registration.css';
+        $assets['scripts'][] = 'forms/registration.js';
       }
       break;
     case 'freelance/applications/view':
