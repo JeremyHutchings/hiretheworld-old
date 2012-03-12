@@ -573,16 +573,20 @@ class HTW_User extends BaseModel
       return false;
     }
 
-    // create amounts
-    // - ratio should be <= 0.5
-    $ratio = rand() / getrandmax();
-    $ratio = ($ratio <= 0.5) ? $ratio : (1 - $ratio);
-
     $amount = Ledger::roundExternal($amount);
 
-    $amount1 = $ratio * $amount;
-    $amount1 = ($amount1 < 0.20) ? 0.20 : $amount1;
-    $amount1 = Ledger::roundExternal($amount1);
+    // create amounts
+    // - amount1 must be at least 0.20
+    // - ratio should be <= 0.5
+    $amount1 = 0;
+    while ($amount1 < 0.20)
+    {
+      $ratio = rand() / getrandmax();
+      $ratio = ($ratio <= 0.5) ? $ratio : (1 - $ratio);
+
+      $amount1 = $ratio * $amount;
+      $amount1 = Ledger::roundExternal($amount1);
+    }
 
     $amount2 = Ledger::roundExternal($amount - $amount1);
 
