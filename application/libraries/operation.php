@@ -432,6 +432,8 @@ class Operation
     $invoice = $this->ci->load->model_temp('invoice');
     $invoice->clear();
 
+    $prize = $projectWinner->project()->prize( $projectWinner->prize_rank )->amount;
+
     // If this is a refunded contest, calculate the prize for it
     if( $projectWinner->project()->refunded )
     {
@@ -439,11 +441,9 @@ class Operation
     }
     else
     {
-      $prize = $projectWinner->project()->prize( $projectWinner->prize_rank )->amount;
       // Deduct the commision from the prize
       $prize = $prize - $prize * project::$_TOURNEY_PERCENT;
     }
-
     $designer_id = $projectWinner->entry()->designer_id;
     $owner_id = $projectWinner->project()->owner_id;
     $contest = $projectWinner->project();
