@@ -447,6 +447,7 @@ class PaymentMethod extends BaseModel
   public function chargeProfile($amount)
   {
     if ($this->isExpired())
+    {
       return false;
     }
 
