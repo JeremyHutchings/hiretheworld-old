@@ -52,8 +52,8 @@
     </div>
 
     <div class="span-12 append-bottom">
+      <?= form_password('password', '', 'class="required account-info nosave forget" id="password"') ?>
       <?= form_label('Password', 'password') ?>
-      <?= form_password('password', '', 'class="required account-info nosave forget"') ?>
     </div>
 
     <div class="span-12 append-bottom">
