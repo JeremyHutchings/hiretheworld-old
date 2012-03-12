@@ -109,6 +109,7 @@ class Ajax extends CI_Controller {
         $email = $this->input->post('email');
       else
         $email = $this->input->post('email_address');
+
       if( $this->form_validation->email( $email ) )
       {
         if( $this->db->where( "email_address = '".$email."'" )->from('users')->get()->num_rows() == 0 )
@@ -131,7 +132,8 @@ class Ajax extends CI_Controller {
     // from their credit card and fill the database with it
     if( $this->auth_user->loggedIn() )
     {
-      $this->auth_user->saveAddressFromPayment();
+      $this->load->helper('user_helper');
+      processUserInfo();
     }
 
     $data['response'] = $this->auth_user->exists();

@@ -22,32 +22,32 @@ var registrationValidator = {
     },
     confirm_password: {
       required: true,
-      equalTo: $('#account-info input[name="password"]')
+      equalTo: $('div.registration-form input[name="password"]')
     },
-    phone_number: {
+    registration_number: {
       required: true,
       minlength: 4,
       maxlength: 15
     },
-    country_code: {
+    registration_country_code: {
       required: true,
       maxlength: 6
     },
-    area_code: {
+    registration_area_code: {
       required: true,
       maxlength: 6
     }
   },
   messages: {
-    country_code: {
+    registration_country_code: {
       required: 'Please enter a country code',
       maxlength: 'Please enter a valid country code'
     },
-    area_code: {
+    registration_area_code: {
       required: 'Please enter an area code',
       maxlength: 'Please enter a valid area code'
     },
-    phone_number: {
+    registration_number: {
       required: 'Please enter a local number',
       minlength: 'This is not a valid phone number',
       maxlength: 'This phone number is too long'

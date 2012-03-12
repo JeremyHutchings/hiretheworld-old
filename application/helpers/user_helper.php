@@ -51,7 +51,7 @@
     if( $input->post('registration_countryCode') )
     {
       $ci->country->readByCode( $input->post('registration_countryCode') );
-      $sate = $input->post('registration_state');
+      $state = $input->post('registration_state');
       if(!$state)
         $state = $input->post('registration_provinceCode');
 

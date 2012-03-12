@@ -2,7 +2,7 @@ function registerUserAJAX()
 {
   $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
 
-  if($('input[name=existing_user]').val() == 'login')
+  if($('input[name=existing_user]:checked').val() == 'login')
   {
     $('div.login-form form').submit();
     $('div.login-form').bind('login-success', function(ev, email)
@@ -16,7 +16,7 @@ function registerUserAJAX()
   var registration_url = $('#base_url').val() + 'ajax/autoRegister/';
   $('#registration-form').ajaxSubmit(
   {
-    url: url,
+    url: registration_url,
     dataType: 'json',
     success: function(data)
     {
@@ -120,6 +120,7 @@ function inviteContractorAJAX(id)
 
 $(function()
 {
+  $('form#registration-form').validate(registrationValidator);
   hideDifferentBilling = true;
 
   $('div.login-form').bind('login-success', function() {

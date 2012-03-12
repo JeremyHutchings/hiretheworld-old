@@ -61,7 +61,7 @@
       <?= $this->load->view('forms/login') ?>
     </div>
     <div class="prepend-top append-bottom hidden" >
-      <form id="registration-form">
+      <form id="registration-form" method="post" >
         <?= $this->load->view('forms/registration') ?>
       </form>
     </div>
