@@ -3500,7 +3500,7 @@ class HTW_User extends BaseModel
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $this->_custom_vars[$index] = $this->db
-        ->select('CountUnreadDiscussions cnt')
+        ->select('AVG(CountUnreadDiscussions) cnt')
         ->where(array('GDN_User.Name' => $this->user_name))
         ->get('GDN_User')->row()->cnt;
     }

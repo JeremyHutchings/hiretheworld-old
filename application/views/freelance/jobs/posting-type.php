@@ -6,9 +6,8 @@
       <div class="span-22 append-bottom">
         <h2 class="center">Supercharge Your Project Posting &amp; Get More Applications</h2>
       </div>
-
       <ul id="posting-levels">
-        <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
+        <? if( count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0  ): ?>
           <li id="basic" class="span-7">
             <div class="posting-type">Basic<a href="#" id="free-help" class="zenhelp" title='A free posting allows you to post your project, but you’ll still need to verify your payment method before hiring a contractor.'></a></div>
             <div class="posting-level-top">Free
@@ -25,9 +24,9 @@
           </li>
         <? endif ?>
 
-        <? if( count( $this->auth_user->paymentMethods('active') ) > 0 ) $class="space-left"; else $class=''; ?>
+        <? if( count( $this->auth_user->paymentMethods('active') ) > 0 || count( $this->auth_user->paymentMethods('inProgress') ) > 0 ) $class="space-left"; else $class=''; ?>
         <li id="verified" class="span-7 <?= $class ?>">
-        <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
+        <? if( count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0  ): ?>
           <div class="posting-type">Verified<a href="#" id="verified-help" class="zenhelp" title='A verified posting uses a $10 deposit towards your project to verify your payment method immediately. This allows you to hire faster and shows applicants you are committed to this project.'></a></div>
           <div class="posting-level-top">
               $10 deposit
@@ -46,7 +45,7 @@
               <li>Faster Process</li>
               <li>More Applicants</li>
             </ul>
-            <? if( count( $this->auth_user->paymentMethods('active') ) === 0  || empty($address->country_id)): ?>
+            <? if( count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0  || empty($address->country_id)): ?>
               <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Project</a>
             <? else: ?>
               <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Project</a>
@@ -55,7 +54,7 @@
         </li>
 
         <li id="highlighted" class="span-7 last append-bottom">
-          <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
+          <? if( count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0  ): ?>
           <div class="posting-type">Highlighted<a href="#" id="highlighted-help" class="zenhelp" title='A highlighted posting gets your project featured at the top of all project searches so contractors can’t miss it. <br/><br/>$10 of your payment acts as a deposit towards your project to verify your payment method immediately: allowing you to hire faster and show applicants your committment to your project.'></a></div>
           <div class="posting-level-top">
               $30

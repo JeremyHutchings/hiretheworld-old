@@ -52,6 +52,8 @@ elseif( ENVIRONMENT == 'development' )
   $active_group = 'dev';
 elseif( ENVIRONMENT == 'local' )
   $active_group = 'local';
+elseif( ENVIRONMENT == 'testing' )
+  $active_group = 'local_test';
 
 if(defined('CIUnit_Version')){
   $active_group = 'local_test';

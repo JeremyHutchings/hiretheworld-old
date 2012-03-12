@@ -255,7 +255,8 @@ function setup()
   else if( $('input[name="step"]').val() == 4 ) {
     $('#tab4').closest('li').removeClass('hidden');
     if( $('select[name="countryCode"]').length ) {
-      $('select[name="countryCode"]').change();
+      $('#countryCode').autoFill( {callChange: true} );
+      $('#city').autoFill( {type : 'city'} );
     }
     var i, collection = $('input, select, radio', '.payment-details');
     if( collection.length > 0 ) {
@@ -721,7 +722,7 @@ $(function()
         $('.province').find('label').append('<span style="color: red;"> *</span>');
         $('.province', '#cc-section').append(select);
         $('.province', '#paypal-section').append(select_paypal);
-        $('.province').show();
+        $('select[name="provinceCode"]').autoFill( { type : 'province', callChange : true } );
       } else {
         var label = '<label for="state">State / Province</label>';
         var input = $('<input type="text" name="state" class="account-info" />');
@@ -731,6 +732,7 @@ $(function()
         $('.province').append(label);
         $('.province').append(input);
         $('.province').append(provinceCode);
+        $('input[name="state"]').autoFill( { type : 'province' } );
       }
       $('.province').show();
     });
