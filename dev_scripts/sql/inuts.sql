@@ -24,5 +24,5 @@ create table work_diary(
 	status tinyint(1) not null default 0,
 	deleted tinyint(1) not null default 0,
 	timestamp datetime,
-	interval integer(11) default 0
+	`interval` integer(11) default 0
 );
