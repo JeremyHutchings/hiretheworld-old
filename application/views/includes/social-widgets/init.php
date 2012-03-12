@@ -1,12 +1,42 @@
 <? // FB JSDK INITIALIZATION ?>
+
   <div id="fb-root"></div>
-  <script>(function(d, s, id) {
-    var js, fjs = d.getElementsByTagName(s)[0];
-    if (d.getElementById(id)) return;
-    js = d.createElement(s); js.id = id;
-    js.src = "//connect.facebook.net/en_GB/all.js#xfbml=1&appId=<?= $fb_config['appId'] ?>";
-    fjs.parentNode.insertBefore(js, fjs);
-  }(document, 'script', 'facebook-jssdk'));</script>
+  <script>
+  window.fbAsyncInit = function() {
+    FB.init({
+      appId      : '<?= $fb_config['appId'] ?>', // App ID
+      status     : true, // check login status
+      cookie     : true, // enable cookies to allow the server to access the session
+      xfbml      : true  // parse XFBML
+    });
+
+    <?
+      // When fb like is clicked
+      if( $this->auth_user->exists() )
+        $user_id = $this->auth_user->id;
+      else
+        $user_id = 'null';
+    ?>
+    FB.Event.subscribe('edge.create', function(response) {
+      captureClicks(response, <?= $user_id ?>, "<?= current_url() ?>" );
+    });
+
+    FB.Event.subscribe('edge.remove', function(response) {
+      removeClicks(response, <?= $user_id ?>, "<?= current_url() ?>" );
+    });
+
+    // Additional initialization code here
+  };
+
+  // Load the SDK Asynchronously
+  (function(d){
+     var js, id = 'facebook-jssdk', ref = d.getElementsByTagName('script')[0];
+     if (d.getElementById(id)) {return;}
+     js = d.createElement('script'); js.id = id; js.async = true;
+     js.src = "//connect.facebook.net/en_US/all.js";
+     ref.parentNode.insertBefore(js, ref);
+   }(document));
+  </script>
 
 <? // GOOGLE PLUSE ?>
 <script type="text/javascript">
@@ -22,3 +52,13 @@
 
 <? // TWITTER ?>
 <script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script>
+
+<? // Capturing Clicks ?>
+<script>
+  function captureClicks( url, clicker_id, current_page ) {
+    alert(url + clicker_id + current_page);
+  }
+  function removeClicks( url, clicker_id, current_page ) {
+    alert(url + clicker_id + current_page);
+  }
+</script>

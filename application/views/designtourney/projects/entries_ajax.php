@@ -146,9 +146,10 @@
 <? else: ?>
   <? if ( count($entries) > 0 ): $c=0; ?>
     <ul class="entry prepend-1 append-1 last">
-      <? foreach ( $entries as $entry ): $c++;?>
-        <? $entry = $entryObject->load($entry) ?>
-        <? if ( $this->auth_user->canView($entry) or $this->session->userdata('canVote'.$project->id) ): ?>
+      <? if ( $this->auth_user->canView($project) or $this->session->userdata('canVote'.$project->id) ): ?>
+        <? foreach ( $entries as $entry ): $c++;?>
+          <? $entry = $entryObject->load($entry) ?>
+
           <? $deleted_class = ($isAdmin && $entry->deleted) ? 'deleted' : ''; ?>
           <? $runner_up_class = ( $order == 'mkt' && !$entry->isWinner() && $c < 5 && $project->winnersSelected() && $page_number == 1) ? 'runner-up' : ''; ?>
           <? $container = $this->config->item('container_bucket') ?>
@@ -248,7 +249,7 @@
                 <? endif ?>
 
                 <? if (isset($project) && !$project->winnersSelected() && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
-                  <? if ( $project->ended() and !$project->status('Complete') ): ?>
+                  <? if ( ($project->ended() and !$project->status('Complete') ) || ( $project->refunded && $this->auth_user->isAdministrator() )  ): ?>
                     <li class="winner-select">
                       <div class="not-interested">
                         [ <a href="#" class="winner-btn">winner</a> ]
@@ -274,8 +275,8 @@
               $this->load->view('includes/social-widgets/social-widget-gallery', $data)
             ?>
           </li>
-        <? endif ?>
-      <? endforeach ?>
+        <? endforeach ?>
+      <? endif ?>
     </ul>
   <? endif ?>
 <? endif ?>

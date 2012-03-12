@@ -150,11 +150,19 @@
 }
 
 /* Style for text inside marketing text container */
-.nav-footer p {
+.nav-footer p,
+.nav-footer .mkt-text a {
   color: #757575;
   font: 10px Arial, Helvetica, sans-serif;
   line-height: 14px;
   margin: 2em;
+}
+.nav-footer .mkt-text a {
+  margin: 0;
+  text-decoration: underline;
+}
+.nav-footer .mkt-text a:hover {
+  color: #000;
 }
 
 /* Style for section breaks */

@@ -178,7 +178,6 @@ class Entry extends BaseModel
       if( $this->project()->prize($prize_rank)->amount < $this->project()->minimumPrize() * $budgetType['prize_multiplier'] )
       {
         $this->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank, 'confirmed'=>date('Y-m-d H:i:s')));
-        $this->project()->payWinner($prize_rank, $site, $type);
       }
       else
       {

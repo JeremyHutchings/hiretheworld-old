@@ -30,7 +30,9 @@
         <td>
           <? if( $project->deleted ): ?>
           <strong class="red">deleted</strong>
-          <? else: ?>
+          <? elseif( $project->refunded ): ?>
+          <strong class="red">refunded</strong>
+          <? else : ?>
           <?= $project->status() ?>
           <? endif ?>
         </td>
@@ -66,6 +68,11 @@
             <? elseif ($project->status('Complete')): ?>
               <a href="<?= site_url('designtourney/projects/adminWrapUp/'.$project->id) ?>" title="set the contest status to Wrap Up">[Wrap Up]</a>
             <? endif ?>
+            <br />
+            <? if ( !$project->refunded and !$project->status('Complete') ): ?>
+              <a href="<?= site_url('designtourney/projects/adminRefund/'.$project->id) ?>" class="refund">[ Refund ]</a>
+            <? endif ?>
+            <br />
             <a href="<?= site_url('designtourney/projects/adminDelete/'.$project->id) ?>" class="delete">[Delete]</a>
           <? endif ?>
          </td>
