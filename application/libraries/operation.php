@@ -448,6 +448,7 @@ class Operation
       if( !empty( $projectWinner->confirmed ) )
         $invoice->created = $projectWinner->confirmed;
       $invoice->setCreated();
+      $invoice->origin_user_id = $owner_id;
       $invoice->secondary_user_id = $designer_id;
       $invoice->project_id = $global_project_id;
       $invoice->note = 'Prize transfer for design contest ' . $contest->name;
@@ -704,6 +705,7 @@ class Operation
     // create that invoice
     $invoice->setModified();
     $invoice->user_id = $owner_id;
+    $invoice->origin_user_id = $owner_id;
     $invoice->secondary_user_id = $assignment->provider_id;
     $invoice->project_id = $global_project_id;
     $invoice->note = 'Credit transfer for "'.$title.'"';
