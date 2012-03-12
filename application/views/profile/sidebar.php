@@ -46,7 +46,7 @@
       <div class = "prepend-3 span-7 hidden red" id = "disabled-tooltip">You can only invite contractors once the project is approved.</div>
     </div>
   <? else: ?>
-  <a href="<?=site_url('freelance/jobs/create')?>" class="action-tab span-7 append-bottom">Post a Project and Invite</a>
+  <a href="<?=site_url('freelance/jobs/create')?>" class="action-tab span-7 append-bottom">Start a Project and Invite</a>
   <? endif ?>
 <? endif ?>
 

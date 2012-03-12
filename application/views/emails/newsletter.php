@@ -123,7 +123,7 @@
         <? if($target=='freelancer'): ?>
           <a href="http://www.hiretheworld.com/browse/FREELANCE/?c=<?=$campaignCode?>"><img src="http://www.hiretheworld.com/application/images/browse-jobs-static.png"style="border:none" alt="Browse Projects"/></a>
         <? else: ?>
-          <a href="http://www.hiretheworld.com/freelance/jobs/create?c=<?=$campaignCode?>"><img src="http://www.hiretheworld.com/application/images/post-project-static.png"style="border:none" alt="Post a Project"/></a>
+          <a href="http://www.hiretheworld.com/freelance/jobs/create?c=<?=$campaignCode?>"><img src="http://www.hiretheworld.com/application/images/post-project-static.png"style="border:none" alt="Start a Project"/></a>
         <? endif ?>
       </td></tr>
 </table>

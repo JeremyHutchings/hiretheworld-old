@@ -34,7 +34,7 @@
         </li>
      </ul>
 
-      <a class="action-tab right" href="<?= site_url('freelance/jobs/create/') ?>" title="Post a Project">Post a Project</a>
+      <a class="action-tab right" href="<?= site_url('freelance/jobs/create/') ?>" title="Start a Project">Start a Project</a>
     </div>
 
     <? // LIST CONTENT ?>
