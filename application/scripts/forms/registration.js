@@ -80,6 +80,18 @@ var registrationValidator = {
 
 $(function()
 {
+
+  if($('input[name=budget_type]').length === 0)
+  {
+    $('div.registration-form .add-credit-card-info').hide();
+  }
+
+  if($('div.add-credit-card-form').length > 0 && typeof hideDifferentBilling == 'undefined')
+  {
+    $('div.registration-form .different_billing').show();
+  }
+
+
   setRequired();
 
   // Event handler for getting province / state details
@@ -141,6 +153,18 @@ $(function()
   $('input[name="registration_country_code"], input[name="registration_area_code"], input[name="registration_phone_number"]').change(function(ev) {
     var number = $('input[name="registration_country_code"]').val() + '-' + $('input[name="registration_area_code"]').val() + '-' + $('input[name="registration_phone_number"]').val();
     $('input[name="registration_phone"]').val( number );
+  });
+
+  $('input[name=different_billing]').live('change', function()
+  {
+    if($(this).attr('checked'))
+    {
+      $('div.registration-form .add-credit-card-info:not(.hidden)').slideDown();
+    }
+    else
+    {
+      $('div.registration-form .add-credit-card-info').slideUp();
+    }
   });
 });
 

@@ -13,15 +13,6 @@
         <? endif ?>
       </div>
 
-
-      <? if( !$this->auth_user->loggedIn()) : ?>
-        <p class="prepend-top span-23">It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your project.</p>
-        <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>
-        <p>Check out our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.</p>
-      <? endif ?>
-
-      <?= $this->load->view('forms/registration') ?>
-
       <? if( $total > 0 ): ?>
         <hr />
         <?= $this->load->view('forms/payment_methods') ?>
@@ -53,9 +44,17 @@
           </div>
         </div>
       <? endif ?>
-      <? if( $this->auth_user->loggedIn() ): ?>
+
+      <? if( !$this->auth_user->loggedIn()) : ?>
+        <p class="prepend-top span-23">It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your project.</p>
+        <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>
+        <p>Check out our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.</p>
+      <? else: ?>
         <?= form_hidden('email', $this->auth_user->email_address) ?>
       <? endif ?>
+
+      <?= $this->load->view('forms/registration') ?>
+
       <div class="span-16">By clicking Post My Project, you agree to the HiretheWorld <a href="#">terms of service</a>.</div>
       <div class="span-16 align-left prepend-top append-bottom">
         <a href="#" class="action multi-click save silver" id="save-for-later">Save for later</a>

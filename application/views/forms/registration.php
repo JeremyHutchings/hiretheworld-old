@@ -22,6 +22,14 @@
   <? endif ?>
 
   <?= form_hidden('save_user_info', '1') ?>
+  <div class="span-13 append-bottom different_billing hidden">
+    <div class="span-11 left first align-right">
+      <?= form_label('My account address is different from my billing address:', 'different_billing') ?>
+    </div>
+    <div class="span-1 last">
+      <?= form_checkbox( array('name'=>'different_billing', 'value' => 'true') ) ?>
+    </div>
+  </div>
 
   <div class="span-12 prepend-top append-bottom add-credit-card-info">
     <?= form_label('First Name', 'first_name') ?>

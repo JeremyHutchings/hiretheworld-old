@@ -64,12 +64,6 @@ function validateNewCreditCardForm(f)
 
 $(function()
 {
-  $('div.registration-form .add-credit-card-info').hide();
-  if($('div.registration-form').length > 0)
-  {
-    $('div.add-credit-card-form .different_billing').show();
-  }
-
   setRequired();
 
   // Event handler for getting province / state details
@@ -137,17 +131,4 @@ $(function()
     var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
     $('input[name="phone"]').val( number );
   });
-
-  $('input[name=different_billing]').live('change', function()
-  {
-    if($(this).attr('checked'))
-    {
-      $('div.registration-form .add-credit-card-info:not(.hidden)').slideDown();
-    }
-    else
-    {
-      $('div.registration-form .add-credit-card-info').slideUp();
-    }
-  });
-
 });

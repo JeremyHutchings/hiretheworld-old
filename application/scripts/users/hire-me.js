@@ -120,6 +120,8 @@ function inviteContractorAJAX(id)
 
 $(function()
 {
+  hideDifferentBilling = true;
+
   $('div.login-form').bind('login-success', function() {
     $('div.user-form').parent().delay(800).slideUp().remove();
   });
@@ -128,12 +130,12 @@ $(function()
     if($(this).val() == 'login')
     {
       $('div.login-form').parent().show();
-      $('div.registration-form').parent().hide();
+      $('form#registration-form').parent().hide();
     }
     else
     {
       $('div.login-form').parent().hide();
-      $('div.registration-form').parent().show();
+      $('form#registration-form').parent().show();
     }
   })
 
@@ -145,11 +147,15 @@ $(function()
     {
       $('div#payment-methods').hide();
       $('div#total').hide();
+      $('div.registration-form .add-credit-card-info').show();
+      $('div.different_billing').hide();
     }
     else
     {
       $('div#payment-methods').show();
       $('div#total').show();
+      $('div.registration-form .add-credit-card-info').hide();
+      $('div.different_billing').show();
     }
   });
 

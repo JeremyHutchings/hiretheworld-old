@@ -56,3 +56,20 @@ div.recaptcha
 {
   margin: 0 0 10px 152px;
 }
+
+
+div.registration-form div.different_billing label
+{
+  float:none;
+  padding:0;
+  margin:0;
+  width: 440px;
+}
+
+#profile div.registration-form div.different_billing input[type=checkbox],
+div.registration-form div.different_billing input[type=checkbox]
+{
+  width:auto;
+  padding:0;
+  margin:0;
+}
