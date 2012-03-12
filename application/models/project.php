@@ -2650,6 +2650,7 @@ class Project extends BaseProject
   {
     $this->status = $status;
     $this->save();
+    $this->load->model_only('systemlog');
     if($status == project::$_STATUS['Open'])
     {
       $this->load->model('Subscription');
