@@ -3156,7 +3156,7 @@ class HTW_User extends BaseModel
       // Creating a new user, use input data
       if( $input !== false ) $this->populate($input);
       $this->email_address = $emailAddr;
-      unset($this->id);
+      $this->id = null;
 
       // Remember registration and last activity dates
       $this->registration_date = date('Y-m-d');

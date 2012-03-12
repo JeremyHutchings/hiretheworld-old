@@ -34,9 +34,9 @@
    */
   function processUserInfo()
   {
-    $ci = & get_instance();
-    $input = & $ci->input;
-    $user = & $ci->auth_user;
+    $ci = &get_instance();
+    $input = $ci->input;
+    $user = $ci->auth_user;
 
     // If current user is not defined - try to create a new account
     if( !$user->loggedIn() )
@@ -47,22 +47,25 @@
     $user->last_name = $input->post('last_name');
     $user->save();
 
-    $ci->load->model('country');
-    if( $input->post('registration_countryCode') )
+    if($input->post('registration_countryCode') && ($input->post('registration_state') || $input->post('registration_provinceCode')) && $input->post('registration_phone') && (!$input->post('countryCode') || $input->post('different_billing')))
     {
-      $ci->country->readByCode( $input->post('registration_countryCode') );
-      $state = $input->post('registration_state');
-      if(!$state)
-        $state = $input->post('registration_provinceCode');
+      $ci->load->model('country');
+      if( $input->post('registration_countryCode') )
+      {
+        $ci->country->readByCode( $input->post('registration_countryCode') );
+        $state = $input->post('registration_state');
+        if(!$state)
+          $state = $input->post('registration_provinceCode');
 
-      $user->address()->state = $state;
+        $user->address()->state = $state;
+      }
+
+      $user->address()->user_id = $user->id;
+      $user->address()->phone_number = $input->post('registration_phone');
+      $user->address()->country_id = $ci->country->id;
+      $user->address()->date = date('Y-m-d H:i:s');
+      $user->address()->save();
     }
-
-    $user->address()->user_id = $user->id;
-    $user->address()->phone_number = $input->post('registration_phone');
-    $user->address()->country_id = $ci->country->id;
-    $user->address()->date = date('Y-m-d H:i:s');
-    $user->address()->save();
 
     return true;
   }
