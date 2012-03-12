@@ -431,10 +431,19 @@ class Operation
 
     $invoice = $this->ci->load->model_temp('invoice');
     $invoice->clear();
-    $prize = $projectWinner->project()->prize( $projectWinner->prize_rank )->amount;
 
-    // Deduct the commision from the prize
-    $prize = $prize - $prize * project::$_TOURNEY_PERCENT;
+    // If this is a refunded contest, calculate the prize for it
+    if( $projectWinner->project()->refunded )
+    {
+      $prize = ( ($prize * project::$_REFUND_PRIZE_PCT) < project::$_MIN_REFUND_AMT ) ? project::$_MIN_REFUND_AMT : $prize * project::$_REFUND_PRIZE_PCT;
+    }
+    else
+    {
+      $prize = $projectWinner->project()->prize( $projectWinner->prize_rank )->amount;
+      // Deduct the commision from the prize
+      $prize = $prize - $prize * project::$_TOURNEY_PERCENT;
+    }
+
     $designer_id = $projectWinner->entry()->designer_id;
     $owner_id = $projectWinner->project()->owner_id;
     $contest = $projectWinner->project();
@@ -452,7 +461,6 @@ class Operation
       $invoice->setCreated();
       $invoice->secondary_user_id = $designer_id;
       $invoice->project_id = $global_project_id;
-      $invoice->note = 'Prize transfer for design contest ' . $contest->name;
       $invoice->amt_total = $prize;
       $invoice->amt_freelancer = $prize;
       $invoice->action =  Invoice::$_ACTION['dc_final_pending'];
@@ -484,7 +492,10 @@ class Operation
       // Update the invoice
       if( $invoice->exists() )
       {
-        $invoice->note = 'Releasing prize for design contest ' . $contest->name;
+        if( $contest->refunded )
+          $invoice->note = 'Releasing prize for refunded design contest ' . $contest->name;
+        else
+          $invoice->note = 'Releasing prize for design contest ' . $contest->name;
         $invoice->action = Invoice::$_ACTION['dc_final_released'];
         $invoice->setModified();
         $invoice->save();
