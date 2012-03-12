@@ -529,13 +529,14 @@ class Operation
     $invoice->setCreated();
     $invoice->secondary_user_id = $contest->owner_id;
     $invoice->project_id = $global_project_id;
+    $invoice->amt_freelancer = 0;
     $invoice->note = 'Refund for contest "' . $contest->name. '"';
     $invoice->action =  Invoice::$_ACTION['subsystem_system'] | Invoice::$_ACTION['sys_refund'];
     $invoice->status = Ledger::$_STATUS['pending'];
     $invoice->save();
 
     // Get the original invoice for comparison
-    $old_invoice->read( array('user_id'=>$contest->owner_id, 'project_id'=>$global_project_id) );
+    $old_invoice->readFirstRow( array('user_id'=>$contest->owner_id, 'project_id'=>$global_project_id), true );
     if( !$old_invoice->exists() )
     {
       $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
@@ -554,7 +555,7 @@ class Operation
       $prize_amt += $amt_to_fr;
     }
     $commission = $contest->tourneyCharge();
-    $amt_kept = $contest->combinedPrizeAmounts() - ( $contest->combinedPrizeAmounts() *  project::$_REFUND_PCT_EMP );
+    $amt_kept = $contest->combinedPrizeAmounts() * ( 1 -  project::$_REFUND_PCT_EMP );
 
     // aha, We have collected too much tax ...
     if( $amt_kept - $prize_amt < $commission )
@@ -592,6 +593,7 @@ class Operation
 
     // Set the invoice amount
     $invoice->amt_freelancer += $contest->combinedPrizeAmounts() * project::$_REFUND_PCT_EMP;
+    $invoice->amt_total = $invoice->amt_freelancer;
     $invoice->save();
 
     // Now transfer the refund for the prize
@@ -606,7 +608,7 @@ class Operation
       $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
       return array('status' => false);
     }
-    if( ledger::pushTransactions( $transaction_ids, ledger::withdrawProject($refund_amt + $tax_balance, $contest->owner_id, $global_project_id, null, 'Refunding The prize for contest '.$contest->name, $invoice->id) ) === false )
+    if( ledger::pushTransactions( $transaction_ids, ledger::withdrawProject(true, $contest->owner_id, $global_project_id, null, 'Refunding The prize for contest '.$contest->name, $invoice->id) ) === false )
     {
       $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
       return array('status' => false);
