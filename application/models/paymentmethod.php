@@ -52,6 +52,8 @@ class PaymentMethod extends BaseModel
   var $geo_lat;
   /** @var double */
   var $geo_long;
+  /** @var string */
+  var $avs_id;
   /** @var integer */
   var $avs_addr_match;
   /** @var integer */

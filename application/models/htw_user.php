@@ -620,6 +620,7 @@ class HTW_User extends BaseModel
       $paymentmethod->status = PaymentMethod::$_STATUSES['preRatio'];
       $paymentmethod->verification_amount = $amount;
       $paymentmethod->ratio_amt_1 = $amount1;
+      $paymentmethod->avs_id = (array_key_exists('avsId', $result)) ? $result['avsId'] : null;
       $paymentmethod->save();
 
       if ($profileOk === false)

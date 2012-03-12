@@ -6,7 +6,8 @@ ALTER TABLE `payment_methods` ADD COLUMN `ratio_amt_2` DECIMAL(9,2)  DEFAULT NUL
 ALTER TABLE `payment_methods` ADD COLUMN `expired` DATE  DEFAULT NULL COMMENT 'expired date of credit card (if applicable); this is the actual expired date, i.e. the FIRST day of the month after the expiry date printed on the credit card' AFTER `identifier`;
 
 -- add avs_addr_match and avsPostMatch support
-ALTER TABLE `payment_methods` ADD COLUMN `avs_addr_match` TINYINT(1)  DEFAULT NULL COMMENT 'avs_addr_match field in beanstream results' AFTER `geo_long`;
+ALTER TABLE `payment_methods` ADD COLUMN `avs_id` CHAR(1)  DEFAULT NULL COMMENT 'avsId field in beanstream results' AFTER `geo_long`;
+ALTER TABLE `payment_methods` ADD COLUMN `avs_addr_match` TINYINT(1)  DEFAULT NULL COMMENT 'avs_addr_match field in beanstream results' AFTER `avs_id`;
 ALTER TABLE `payment_methods` ADD COLUMN `avs_postal_match` TINYINT(1)  DEFAULT NULL AFTER `avs_addr_match`;
 
 -- changing comments only
