@@ -594,7 +594,6 @@ class Jobs extends CI_Controller {
     // deposit amount is used to determine how much to transfer into
     // the employer's default account
     $deposit_amount = 0;
-
     if( $this->auth_user->owns( $this->job ) )
     {
       $this->load->model( 'paymentmethod', 'paymentMethod', true );

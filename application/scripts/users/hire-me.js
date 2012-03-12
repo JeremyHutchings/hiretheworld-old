@@ -151,7 +151,7 @@ $(function()
       $('div#payment-methods').show();
       $('div#total').show();
     }
-  })
+  });
 
   $('#hire-me-submit').click( function(ev)
   {
@@ -169,4 +169,14 @@ $(function()
       }
     }
   });
+
+  $('select[name=job_id]').live('change', function()
+  {
+    if($(this).val() == '0')
+    {
+      $('div#invite-box').slideUp();
+      $('div#post-a-job').slideDown();
+    }
+  });
+
 })

@@ -550,6 +550,7 @@ class HTW_User extends BaseModel
    */
   public function addPaymentMethod($params, $amount = null)
   {
+    error_log("addPaymentMethod");
     $ci = &get_instance();
     $ci->load->library('beanstream');
     $paymentmethod = $ci->load->model_temp('paymentmethod', true, true);
@@ -592,6 +593,7 @@ class HTW_User extends BaseModel
    */
   public function addPaymentMethodRatio($params, $amount)
   {
+    error_log("addPaymentMethodRatio");
     if
     (
       (!$this->exists()) ||
