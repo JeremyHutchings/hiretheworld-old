@@ -68,6 +68,12 @@ class Assignment extends BaseProject
    */
   public $end_date;
 
+  /**
+   * @var  {integer} assignment percent completed
+   * @access  public
+   */
+  public $percent_completed;
+
   // Any NON-DB Attribute MUST start with _
   static $_LOG_TYPES = array (
     'job_offer_accepted'      => 160,   //A job offer has been accepted and the assignment has started. Check message text for job id.
@@ -636,6 +642,12 @@ class Assignment extends BaseProject
   public function getTypeIcon()
   {
     return $this->job()->getTypeIcon();
+  }
+
+  public function setPercentCompleted($percent)
+  {
+    $this->percent_completed = $percent;
+    $this->save();
   }
 
   /**

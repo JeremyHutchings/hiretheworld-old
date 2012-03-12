@@ -27,7 +27,7 @@
     ?>
     <? $narrow_class = (!$updateObject->file()->exists() ||  ($updateObject->is('delayed') && $this->auth_user->owns($assignment))) ? 'narrow' : ''; ?>
     <? $red_text = ( $updateObject->is('overtime') || $updateObject->is('pending') || $updateObject->is('delayed') ) ? 'urgent' : '' ?>
-    <div class="update <?= $background ?> parent  <?=$narrow_class?> ">
+    <div class="update <?= $background ?> parent">
       <div class="lock">
         <? if( $updateObject->is('locked') ) : ?>
           <img src="/application/images/icon/profile-icons-grey-lock.png" />
@@ -42,7 +42,7 @@
       <? if( $updateObject->file()->exists() && ( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment)) )) : ?>
         <div class="update-screenshot">
           <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) )  ) : ?>
-            <a href="" alt="screenshot">
+            <a href="<?= $updateObject->file()->link() ?>" alt="screenshot">
               <? $count = min(count($thumbs), 3); ?>
               <? for($i=0;$i<$count; $i++) : ?>
                 <img src="<?= $thumbs[$i] ?>" class="screenshot-<?= $i + 1 ?>" />

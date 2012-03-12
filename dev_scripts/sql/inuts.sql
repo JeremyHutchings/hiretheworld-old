@@ -7,6 +7,8 @@ alter table fr_contract_terms add column `interval` integer(11) default 0;
 alter table fr_candidates add column `employer_id` integer(11) not null default 0;
 update fr_candidates set employer_id = (select owner_id from fr_jobs where fr_jobs.id = fr_candidates.job_id);
 
+alter table fr_assignments add column `percent_completed` integer(3);
+
 alter table fr_assignments add column `title` varchar(100);
 update fr_assignments 
 	 set title = (select fr_candidates.provider_title from fr_candidates where fr_candidates.id = fr_assignments.application_id)

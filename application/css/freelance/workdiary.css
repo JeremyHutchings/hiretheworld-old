@@ -149,7 +149,7 @@
 	background-image: -o-linear-gradient(top, #b0acac 0%,#a19e9d 100%); /* Opera 11.10+ */
 	background-image: -ms-linear-gradient(top, #b0acac 0%,#a19e9d 100%); /* IE10+ */
 
-	width: 100%;
+	width: 105%;
 	position: absolute;
 	z-index: 0;
 	bottom: 0;

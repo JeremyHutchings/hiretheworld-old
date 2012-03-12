@@ -74,18 +74,26 @@ class WorkDiary extends BaseModel
       $this->populate($postData);
       $this->id = 0;
 
+      $this->load->model('assignment');
+      $this->assignment->read($this->assignment_id);
+
       // If this is not a system message and the comment is not set force it to empty string
       if( ($this->type == self::$_TYPES['auto'] || $this->type == self::$_TYPES['manual']) && $this->comment == NULL)
       {
         $this->comment = '';
       }
 
-
+      // If the interval is not set, set it to be the same as the current interval
+      // time of the assignment.
       if( $this->interval == NULL)
       {
-        $this->load->model('assignment');
-        $this->assignment->read($this->assignment_id);
         $this->interval = $this->assignment->application()->terms()->interval;
+      }
+
+      // Set the percent completed field on the assignment based on this record
+      if( $this->percent_complete != NULL )
+      {
+        $this->assignment->setPercentCompleted($this->percent_complete);
       }
 
       // Generate proper status for the new records:
