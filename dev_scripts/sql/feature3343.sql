@@ -1,3 +1,9 @@
 ALTER TABLE `payment_methods` ADD COLUMN `ratio_amt_1` DECIMAL(9,2)  DEFAULT NULL COMMENT 'if ratio_amt_1 is set, ratio_amt_2 should also be set' AFTER `verification_amount`;
 ALTER TABLE `payment_methods` ADD COLUMN `ratio_amt_2` DECIMAL(9,2)  DEFAULT NULL COMMENT 'if ratio_amt_1 is set, and ratio_amt_2 is not set, the ratio verification process failed with beamstream' AFTER `ratio_amt_1`;
 
+ALTER TABLE `payment_methods` ADD COLUMN `expiry` DATE  DEFAULT NULL COMMENT 'expiry date of credit card (if applicable)' AFTER `identifier`;
+
+-- changing comments only
+ALTER TABLE `payment_methods` MODIFY COLUMN `verification_amount` DOUBLE  NOT NULL COMMENT 'total verification amount: should be the sum of ratio_amt_1 and ratio_amt_2 if both ratio amounts are charged properly';
+ALTER TABLE `payment_methods` MODIFY COLUMN `tried` SMALLINT(6)  DEFAULT 0 COMMENT 'how many times verification has been tried on this payment method' AFTER ratio_amt_2;
+
