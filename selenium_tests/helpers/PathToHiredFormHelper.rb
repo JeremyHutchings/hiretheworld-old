@@ -70,6 +70,10 @@ module PathToHiredFormHelper
 
   def form_fill_third_page type = 'free', logged_in = false
 
+    if type.include? 'different_billing'
+      province = $driver[:name => 'registration_provinceCode']
+    end
+
     if( !logged_in )
       sendKeys $driver[:id => 'email'], 'han_solo1@mailinator.com'
     end
@@ -86,7 +90,7 @@ module PathToHiredFormHelper
       sendKeys $driver[:name => 'confirm_password'], '1234'
     end
 
-    if type.include? 'free'
+    if type.include? 'free' || type.include? 'different_billing'
       sendKeys $driver[:name => 'first_name'], 'Han'
       sendKeys $driver[:name => 'last_name'], 'Solo'
 
@@ -94,7 +98,8 @@ module PathToHiredFormHelper
       sendKeys $driver[:name => 'registration_number'], '1234567'
 
       countryCode = $driver[:name => 'registration_countryCode']
-    else if type.include? 'paid'
+    end
+    if type.include? 'paid'
       sendKeys $driver[:name => 'cardOwner'], 'Han Solo'
 
       sendKeys $driver[:name => 'cardNumber'], '4030000010001234'
@@ -132,7 +137,15 @@ module PathToHiredFormHelper
         countryCode.find_elements( :tag_name => 'option' ).find do |option|
           option.text == 'Canada'
         end.click
-        province = $driver[:name => 'provinceCode']
+
+        if type.include? 'free' || type.include? 'different_billing'
+          province = $driver[:name => 'registration_provinceCode']
+        end
+
+        if type.include? 'paid'
+          province = $driver[:name => 'provinceCode']
+        end
+
       #  click province
         province.find_elements( :tag_name => 'option').find do |option|
           option.text == 'British Columbia'
@@ -142,7 +155,15 @@ module PathToHiredFormHelper
         countryCode.find_elements( :tag_name => 'option' ).find do |option|
           option.text == 'United States'
         end.click
-        province = $driver[:name => 'provinceCode']
+
+        if type.include? 'free' || type.include? 'different_billing'
+          province = $driver[:name => 'registration_provinceCode']
+        end
+
+        if type.include? 'paid'
+          province = $driver[:name => 'provinceCode']
+        end
+
       #  click province
         province.find_elements( :tag_name => 'option').find do |option|
           option.text == 'California'
@@ -152,8 +173,14 @@ module PathToHiredFormHelper
         countryCode.find_elements( :tag_name => 'option' ).find do |option|
           option.text == 'Bermuda'
         end.click
-        $driver[:name => 'state'].clear
-        sendKeys $driver[:name => 'state'], 'Bermudian State'
+        if type.include? 'free' || type.include? 'different_billing'
+          $driver[:name => 'registration_state'].clear
+          sendKeys $driver[:name => 'registration_state'], 'Bermudian State'
+        end
+        if type.include? 'paid'
+          $driver[:name => 'state'].clear
+          sendKeys $driver[:name => 'state'], 'Bermudian State'
+        end
       end
     end
   end
