@@ -79,6 +79,7 @@ set @drupal = 1784;
 
 set @cakephp = 1474;
 
+set @web_development = 990;
 set @html = 292;
 set @html5 = 232;
 set @ajax = 2;
@@ -111,6 +112,7 @@ set @database_dev = 446;
 
 set @bus_plans = 1173;
 set @bus_writing = 1145;
+set @web_management = 1757;
 
 set @article_writing = 644;
 set @academic_writing = 642;
@@ -217,6 +219,7 @@ update skills_and_subcategories set name = 'Video Capture', long_name = "Video C
 update skills_and_subcategories set name = 'Drawing & Sketching', long_name = "Freehand Drawing & Sketching" where id = @drawing;
 update skills_and_subcategories set name = 'SEO - Search Engine Optimization' where id = @seo;
 update skills_and_subcategories set name = 'Database Development' where id = @database_dev;
+update skills_and_subcategories set name = 'Web Project Management' where id = @web_management;
 
 
 -- /////////////////////////////////////////
@@ -226,70 +229,97 @@ update skills_and_subcategories set name = 'Database Development' where id = @da
 -- /////////////////////////////////////////
 
 insert into skills_and_subcategories (name, category_id) values ('Adobe Premiere', @cat_video_and_multimedia);
-set @abobe_premiere = LAST_INSERT_ID();
+-- set @abobe_premiere = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Visual Effects (VFX)', @cat_video_and_multimedia);
-set @vfx = LAST_INSERT_ID();
+-- set @vfx = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Vegas Pro', @cat_video_and_multimedia);
-set @vegas_pro = LAST_INSERT_ID();
+-- set @vegas_pro = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('Stationery Design', @cat_design);
-set @stationery_design = LAST_INSERT_ID();
+-- set @stationery_design = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('ZBrush', @cat_design);
-set @zbrush = LAST_INSERT_ID();
+-- set @zbrush = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('C#', @cat_software_and_web);
-set @c_sharp = LAST_INSERT_ID();
+-- set @c_sharp = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('JSP', @cat_software_and_web);
-set @jsp = LAST_INSERT_ID();
+-- set @jsp = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Shopify', @cat_software_and_web);
-set @shopify = LAST_INSERT_ID();
+-- set @shopify = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('eCommerce', @cat_software_and_web);
-set @ecommerce = LAST_INSERT_ID();
+-- set @ecommerce = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Facebook', @cat_software_and_web);
-set @facebook = LAST_INSERT_ID();
+-- set @facebook = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('C Programming', @cat_software_and_web);
-set @c_programming = LAST_INSERT_ID();
+-- set @c_programming = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Objective C', @cat_software_and_web);
-set @objective_c = LAST_INSERT_ID();
+-- set @objective_c = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('C# Programming', @cat_software_and_web);
-set @c_sharp = LAST_INSERT_ID();
+-- set @c_sharp = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('Zen Cart', @cat_software_and_web);
-set @zen_cart = LAST_INSERT_ID();
+-- set @zen_cart = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('MODx', @cat_software_and_web);
-set @modx = LAST_INSERT_ID();
+-- set @modx = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('DotNetNuke', @cat_software_and_web);
-set @dot_net_nuke = LAST_INSERT_ID();
+-- set @dot_net_nuke = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('Infosphere Datastage', @cat_databases);
-set @infosphere = LAST_INSERT_ID();
+-- set @infosphere = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Oracle Database', @cat_databases);
-set @oracle = LAST_INSERT_ID();
+-- set @oracle = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('PL/SQL', @cat_databases);
-set @pl_sql = LAST_INSERT_ID();
+-- set @pl_sql = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('UNIX', @cat_system_admin);
-set @unix = LAST_INSERT_ID();
+-- set @unix = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Linux', @cat_system_admin);
-set @linux = LAST_INSERT_ID();
-insert into skills_and_subcategories (name, category_id) values ('Linux', @cat_system_admin);
-set @linux = LAST_INSERT_ID();
+-- set @linux = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Apache', @cat_system_admin);
-set @apache = LAST_INSERT_ID();
+-- set @apache = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('IIS', @cat_system_admin);
-set @iis = LAST_INSERT_ID();
+-- set @iis = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('Finance', @cat_business);
-set @finance = LAST_INSERT_ID();
+-- set @finance = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Business Development', @cat_business);
-set @bus_development = LAST_INSERT_ID();
+-- set @bus_development = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('Audio Capture', @cat_video_and_multimedia);
-set @audio_capture = LAST_INSERT_ID();
+-- set @audio_capture = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Audio Production & Editing', @cat_video_and_multimedia);
-set @audio_production_editing = LAST_INSERT_ID();
+-- set @audio_production_editing = LAST_INSERT_ID();
+
+
+set @abobe_premiere = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Adobe Premiere' AND skills.category_id= @cat_video_and_multimedia);
+set @vfx = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Visual Effects (VFX)' AND skills.category_id= @cat_video_and_multimedia);
+set @vegas_pro = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Vegas Pro' AND skills.category_id= @cat_video_and_multimedia);
+set @stationery_design = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Stationery Design' AND skills.category_id= @cat_design);
+set @zbrush = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='ZBrush' AND skills.category_id= @cat_design);
+set @c_sharp = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='C#' AND skills.category_id= @cat_software_and_web);
+set @jsp = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='JSP' AND skills.category_id= @cat_software_and_web);
+set @shopify = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Shopify' AND skills.category_id= @cat_software_and_web);
+set @ecommerce = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='eCommerce' AND skills.category_id= @cat_software_and_web);
+set @facebook = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Facebook' AND skills.category_id= @cat_software_and_web);
+set @c_programming = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='C Programming' AND skills.category_id= @cat_software_and_web);
+set @objective_c = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Objective C' AND skills.category_id= @cat_software_and_web);
+set @c_sharp = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='C# Programming' AND skills.category_id= @cat_software_and_web);
+set @zen_cart = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Zen Cart' AND skills.category_id= @cat_software_and_web);
+set @modx = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='MODx' AND skills.category_id= @cat_software_and_web);
+set @dot_net_nuke = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='DotNetNuke' AND skills.category_id= @cat_software_and_web);
+set @infosphere = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Infosphere Datastage' AND skills.category_id= @cat_databases);
+set @oracle = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Oracle Database' AND skills.category_id= @cat_databases);
+set @pl_sql = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='PL/SQL' AND skills.category_id= @cat_databases);
+set @unix = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='UNIX' AND skills.category_id=  @cat_system_admin);
+set @linux = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Linux' AND skills.category_id=  @cat_system_admin);
+set @apache = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Apache' AND skills.category_id=  @cat_system_admin);
+set @iis = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='IIS' AND skills.category_id=  @cat_system_admin);
+set @finance = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Finance' AND skills.category_id= @cat_business);
+set @bus_development = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Business Development' AND skills.category_id= @cat_business);
+set @audio_capture = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Audio Capture' AND skills.category_id= @cat_video_and_multimedia);
+set @audio_production_editing = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Audio Production & Editing' AND skills.category_id= @cat_video_and_multimedia);
 
 -- /////////////////////////////////////////
 --
@@ -414,10 +444,10 @@ update skills_and_subcategories set category_id = @cat_design where id in (@core
 update skills_and_subcategories set category_id = @cat_design where id in (@2d_animation, @3d_animation, @3d_modelling, @3ds_max, @maya, @google_sketchup, @cinema_4d);
 
 -- Into Websites, IT & Software
-update skills_and_subcategories set category_id = @cat_software_and_web where id in (@html, @html5, @jquery, @ajax, @javascript, @jquery, @css, @eforms, @seo, @cms, @joomla, @wordpress, @social_media, @php, @asp_net, @mysql, @ms_sql_server, @java, @windows, @magento, @drupal, @cakephp, @c_plus_plus, @database_dev);
+update skills_and_subcategories set category_id = @cat_software_and_web where id in (@web_development, @html, @html5, @jquery, @ajax, @javascript, @jquery, @css, @eforms, @seo, @cms, @joomla, @wordpress, @social_media, @php, @asp_net, @mysql, @ms_sql_server, @java, @windows, @magento, @drupal, @cakephp, @c_plus_plus, @database_dev);
 
 -- Into Business, Accounting & Legal
-update skills_and_subcategories set category_id = @cat_business where id in (@accounting, @quickbooks_quicken, @bus_development, @bus_writing, @bus_plans);
+update skills_and_subcategories set category_id = @cat_business where id in (@web_management, @accounting, @quickbooks_quicken, @bus_development, @bus_writing, @bus_plans);
 
 -- Into Writing & Research
 update skills_and_subcategories set category_id = @cat_writing where id in (@article_writing, @academic_writing, @copywriting, @technical_writing, @creative_writing, @blog_writing, @translation, @editing, @scriptwriting, @resume_writing, @press_release_writing);
@@ -451,6 +481,11 @@ update ignore users_skills   set skill_id = @database_dev where skill_id in (189
 update ignore fr_jobs_skills set skill_id = @database_dev where skill_id in (1892);
 delete from users_skills where   skill_id in                                (1892);
 delete from fr_jobs_skills where skill_id in                                (1892);
+-- Migrate 'Other - Writing & Translation'
+update ignore users_skills   set skill_id = @translation where skill_id in (1921);
+update ignore fr_jobs_skills set skill_id = @translation where skill_id in (1921);
+delete from users_skills where   skill_id in                               (1921);
+delete from fr_jobs_skills where skill_id in                               (1921);
 
 -- /////////////////////////////////////////
 --
@@ -750,11 +785,11 @@ delete from skills_and_subcategories where id in                            (124
 delete from users_skills where   skill_id in                                (1249, 1285, 1162, 1207);
 delete from fr_jobs_skills where skill_id in                                (1249, 1285, 1162, 1207);
 -- Consolidate Banner Ad Design
-update ignore users_skills   set skill_id = @banner_ad_design where skill_id in (1037, 1283);
-update ignore fr_jobs_skills set skill_id = @banner_ad_design where skill_id in (1037, 1283);
-delete from skills_and_subcategories where id in                                (1037, 1283);
-delete from users_skills where   skill_id in                                    (1037, 1283);
-delete from fr_jobs_skills where skill_id in                                    (1037, 1283);
+update ignore users_skills   set skill_id = @banner_ad_design where skill_id in (1037, 1714, 1037, 1732);
+update ignore fr_jobs_skills set skill_id = @banner_ad_design where skill_id in (1037, 1714, 1037, 1732);
+delete from skills_and_subcategories where id in                                (1037, 1714, 1037, 1732);
+delete from users_skills where   skill_id in                                    (1037, 1714, 1037, 1732);
+delete from fr_jobs_skills where skill_id in                                    (1037, 1714, 1037, 1732);
 -- Consolidate Cover Design
 update ignore users_skills   set skill_id = @cover_design where skill_id in (1191, 1286, 1330);
 update ignore fr_jobs_skills set skill_id = @cover_design where skill_id in (1191, 1286, 1330);
@@ -780,6 +815,35 @@ delete from skills_and_subcategories where id in                       (1240, 14
 delete from users_skills where   skill_id in                           (1240, 1442, 1498, 1518);
 delete from fr_jobs_skills where skill_id in                           (1240, 1442, 1498, 1518);
 
+-- Consolidate and split 'Logo, Graphic and Web Designer' - 1841
+-- Consolidate and split 'Graphic Designing, Web Services, Web Development' - 1848
+-- Consolidate and split 'Web design  and  Development' - 1828
+-- Consolidate and split 'Web Development Management' - 1822
+insert ignore into users_skills (user_id, skill_id, level)
+select user_id, @logo_design, level from users_skills where skill_id = 1841
+union
+select user_id, @graphic_design, level from users_skills where skill_id in (1841, 1848)
+union
+select user_id, @web_design, level from users_skills where skill_id in (1841, 1848, 1828)
+union
+select user_id, @web_development, level from users_skills where skill_id in (1848, 1828)
+union
+select user_id, @web_management, level from users_skills where skill_id in (1822)
+;
+insert ignore into fr_jobs_skills (job_id, skill_id)
+select job_id, @logo_design from fr_jobs_skills where skill_id = 1841
+union
+select job_id, @graphic_design from fr_jobs_skills where skill_id in (1841, 1848)
+union
+select job_id, @web_design from fr_jobs_skills where skill_id in (1841, 1848, 1828)
+union
+select job_id, @web_development from fr_jobs_skills where skill_id in (1848, 1828)
+union
+select job_id, @web_management from fr_jobs_skills where skill_id in (1822)
+;
+delete from users_skills where skill_id in       (1841, 1848, 1828, 1822);
+delete from fr_jobs_skills where skill_id in     (1841, 1848, 1828, 1822);
+delete from skills_and_subcategories where id in (1841, 1848, 1828, 1822);
 
 -- /////////////////////////////////////////
 --
@@ -1119,7 +1183,7 @@ values
 (129, @joomla, 5),
 -- after effect, adobe premier
 (129, @adobe_after_effects, 5),
-(129, @abobe_premier, 5)
+(129, @abobe_premiere, 5)
 ;
 
 delete from users_skills where user_id = 6886;
@@ -1431,9 +1495,7 @@ values
 -- 'Web development & graphics designer'
 (6033, @graphic_design, 4),
 (6033, @web_design, 4),
-(6033, @html, 4),
-(6033, @css, 4),
-(6033, @javascript, 4)
+(6033, @web_development, 4)
 ;
 
 delete from users_skills where user_id = 6928;
@@ -1443,9 +1505,7 @@ values
 -- 'Web Designer & Developer'
 (6928, @graphic_design, 5),
 (6928, @web_design, 5),
-(6928, @html, 5),
-(6928, @css, 5),
-(6928, @javascript, 5)
+(6928, @web_development, 5)
 ;
 
 delete from users_skills where user_id = 6322;
@@ -1455,9 +1515,7 @@ values
 -- 'Web Designer & Developer'
 (6322, @graphic_design, 2),
 (6322, @web_design, 2),
-(6322, @html, 2),
-(6322, @css, 2),
-(6322, @javascript, 2),
+(6322, @web_development, 2)
 -- '3D Architectural Modeling'
 (6322, @3d_modelling, 4),
 (6322, @3d_animation, 4),
@@ -1492,6 +1550,27 @@ values
 (3384, @lang_english, 4),
 (3384, @lang_japanese, 4)
 ;
+
+delete from users_skills where user_id = 7373 and skill_id = 1883;
+insert into users_skills
+(user_id, skill_id, `level`)
+values
+-- Dutch Translation
+(7373, @translation, 4),
+(7373, @lang_english, 4),
+(7373, @lang_dutch, 4)
+;
+
+delete from users_skills where user_id = 7412 and skill_id = 1886;
+insert into users_skills
+(user_id, skill_id, `level`)
+values
+-- Translations English-Spanish, Spanish- English
+(7412, @translation, 1),
+(7412, @lang_english, 1),
+(7412, @lang_spanish, 1)
+;
+
 
 delete from users_skills where user_id = 6555;
 insert into users_skills

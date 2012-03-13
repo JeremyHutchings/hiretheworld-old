@@ -1,11 +1,22 @@
 -- Broad numbers
-select 
-(select count(*) from skills where category_id is not null) as skills_in_categories,
-(select count(*) from skills where category_id is null) as skills_not_categories,
-count(*) as total_number_of_skills
-from skills;
+SELECT 
+(SELECT COUNT(*) FROM skills WHERE category_id IS NOT NULL) AS skills_in_categories,
+(SELECT COUNT(*) FROM skills WHERE category_id IS NULL) AS skills_not_categories,
+COUNT(*) AS total_number_of_skills
+FROM skills;
 
-select * from skills;
+SELECT * FROM skills;
+
+SELECT * FROM
+(
+SELECT
+id, user_name,
+(SELECT COUNT(*) FROM htw.users_skills WHERE htw.users_skills.user_id = htw.users.id) AS skillsBefore,
+(SELECT COUNT(*) FROM htw_after.users_skills WHERE htw_after.users_skills.user_id = htw.users.id) AS skillsAfter
+FROM htw.users
+) AS a
+WHERE a.skillsBefore != a.skillsAfter
+ORDER BY (a.skillsBefore-a.skillsAfter) DESC;
 
 /*****************************************************
 
@@ -14,38 +25,41 @@ select * from skills;
     and peole 'belong' to each category.
 
 *****************************************************/
-select categories.*,
-(select count(*) from skills where skills.category_id = categories.id) as skills_in_category,
-(select count(*) from users_skills where users_skills.skill_id in 
-    (select id from skills where skills.category_id = categories.id)
-) as users_skills_in_category
-from
+SELECT categories.*,
+(SELECT COUNT(*) FROM skills WHERE skills.category_id = categories.id) AS skills_in_category,
+(SELECT COUNT(*) FROM users_skills WHERE users_skills.skill_id IN 
+    (SELECT id FROM skills WHERE skills.category_id = categories.id)
+) AS users_skills_in_category
+FROM
 categories
 -- where
 -- type = 1
-group by id, name, type, fr_ready
-order by type, fr_ready desc, skills_in_category desc
+GROUP BY id, NAME, TYPE, fr_ready
+ORDER BY TYPE, fr_ready DESC, skills_in_category DESC
 ;
 
-select * from fr_jobs_skills
-where skill_id in (1645)
+SELECT * FROM fr_jobs_skills
+WHERE skill_id IN (1645)
 ;
 
-select * from subcategories;
+SELECT * FROM subcategories;
 
-select * from skills
+SELECT * FROM skills
 -- where category_id = 3
-where name like '%trans%'
+WHERE NAME LIKE '%trans%'
 ;
 
-select * from users_skills
-where skill_id = 1461
+SELECT * FROM users_skills
+WHERE user_id = 7099
 ;
+
+SELECT * FROM skills
+WHERE id = 1992;
 
 -- New skills
-select * from skills
-where id > (select max(id) - 500 from skills)
-and category_id is null
+SELECT * FROM skills
+WHERE id > (SELECT MAX(id) - 500 FROM skills)
+AND category_id IS NULL
 ;
 
 /*****************************************************
@@ -55,22 +69,22 @@ and category_id is null
 *****************************************************/
 
 -- Orphan skills, with no matching records in user_skills or fr_jobs_skills (before: 195, after: 37)
-select * from skills where 
-id not in (select skill_id from users_skills)
-and
-id not in (select skill_id from fr_jobs_skills)
+SELECT * FROM skills WHERE 
+id NOT IN (SELECT skill_id FROM users_skills)
+AND
+id NOT IN (SELECT skill_id FROM fr_jobs_skills)
 ;
 -- Orphan user_skills, with no matching skills record (before: 588, after: 25)
-select * from users_skills where 
-skill_id not in (select id from skills)
+SELECT * FROM users_skills WHERE 
+skill_id NOT IN (SELECT id FROM skills)
 ;
 -- Orphan fr_jobs_skills, with no matching skills record (before: 0, after: 0)
-select * from fr_jobs_skills where 
-skill_id not in (select id from skills)
+SELECT * FROM fr_jobs_skills WHERE 
+skill_id NOT IN (SELECT id FROM skills)
 ;
 -- Orphan user_skills, with no matching users record (before: 6, after: 0)
-select * from users_skills where 
-user_id not in (select id from users)
+SELECT * FROM users_skills WHERE 
+user_id NOT IN (SELECT id FROM users)
 ;
 
 /*****************************************************
@@ -105,32 +119,31 @@ user_id not in (select id from users)
   using joins rather than subqueries, be my guest.
 
 *****************************************************/
-select
-skills.id as skill_id,
-skills.name as skill_name,
+SELECT
+skills.id AS skill_id,
+skills.name AS skill_name,
 skills.category_id,
 skills.is_subcategory,
-(select count(*) from users_skills where users_skills.skill_id = skills.id) as total_users,
-(select user_id from users_skills where users_skills.skill_id = skills.id limit 1) as first_or_only_user_id,
-(select count(*) from fr_jobs_skills where fr_jobs_skills.skill_id = skills.id) as total_jobs,
-(select job_id from fr_jobs_skills where fr_jobs_skills.skill_id = skills.id limit 1) as first_or_only_job_id,
+(SELECT COUNT(*) FROM users_skills WHERE users_skills.skill_id = skills.id) AS total_users,
+(SELECT user_id FROM users_skills WHERE users_skills.skill_id = skills.id LIMIT 1) AS first_or_only_user_id,
+(SELECT COUNT(*) FROM fr_jobs_skills WHERE fr_jobs_skills.skill_id = skills.id) AS total_jobs,
+(SELECT job_id FROM fr_jobs_skills WHERE fr_jobs_skills.skill_id = skills.id LIMIT 1) AS first_or_only_job_id,
 fr_ready
-from skills_and_subcategories as skills
-where 
-is_subcategory = 1
--- name like '%seo%'
+FROM skills_and_subcategories AS skills
+WHERE 
+NAME LIKE '%interf%'
 -- name like '%web%'
--- or name like '%spanish%'
+-- name like '%spanish%'
 -- or name like '%write%'
-order by total_users desc
+ORDER BY total_users DESC
 ;
 
 
-select *,
-(select name from skills where users_skills.skill_id = skills.id) as skill_name
-from users_skills
-where
-description like '%arab%'
+SELECT *,
+(SELECT NAME FROM skills WHERE users_skills.skill_id = skills.id) AS skill_name
+FROM users_skills
+WHERE
+description LIKE '%arab%'
 ;
 
 
@@ -143,9 +156,11 @@ description like '%arab%'
   Use this to see their other skills.
 
 *****************************************************/
-select
+SELECT
+users.user_name,
 users_skills.*,
-skills.name as skill_name
-from users_skills
-inner join skills on skills.id = users_skills.skill_id
-where user_id = 5791;
+skills.name AS skill_name
+FROM users_skills
+INNER JOIN skills_and_subcategories AS skills ON skills.id = users_skills.skill_id
+JOIN users ON users.id = user_id
+WHERE user_id = 7099;
