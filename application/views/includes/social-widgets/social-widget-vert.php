@@ -12,10 +12,10 @@
     <div class="fb-like" data-send="false" data-layout="box_count" data-show-face="false" data-href="<?= $share_link ?>" data-ref="<?= $share_ref ?>"></div>
   </div>
   <div class="g-plus-box" style="margin-right: 10px; float:left; margin-top: 2px">
-    <g:plusone size="tall" href="<?= $share_link ?>"></g:plusone>
+    <g:plusone size="tall" href="<?= $share_link ?>" callback="captureClicks"></g:plusone>
   </div>
   <div class="linkedin-share-box" style="margin-right: 10px; float:left">
-    <script type="IN/Share" data-counter="top" data-url="<?= $share_link ?>"></script>
+    <script type="IN/Share" data-counter="top" data-url="<?= $share_link ?>" data-onsuccess="linkedInClicks"></script>
   </div>
   <div class="tweet-box" style="margin-right: 10px; float:left">
     <a href="https://twitter.com/share" class="twitter-share-button" data-count="vertical">Tweet</a>

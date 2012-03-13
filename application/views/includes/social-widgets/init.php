@@ -18,11 +18,13 @@
         $user_id = 'null';
     ?>
     FB.Event.subscribe('edge.create', function(response) {
-      captureClicks(response, 'fb' );
+      var param = {'href' : response, 'state' : 'on' };
+      captureClicks( param, 'fb' );
     });
 
     FB.Event.subscribe('edge.remove', function(response) {
-      removeClicks(response, 'fb' );
+      var param = {'href' : response, 'state' : 'off' };
+      captureClicks( param, 'fb' );
     });
 
     // Additional initialization code here
@@ -55,12 +57,16 @@
 
 <? // Capturing Clicks ?>
 <script>
-  function captureClicks( link, type) {
-    var url = $('#base_url').val()+'ajax/saveClicks';
-    $.get(url , { url : link, type : type} );
+  function captureClicks(param, type) {
+    if( param.state === 'on' )
+      var url = $('#base_url').val()+'ajax/saveClicks';
+    else
+      var url = $('#base_url').val()+'ajax/removeClicks';
+    $.get(url , { url : param.href, type : type} );
   }
-  function removeClicks( link, type ) {
-    var url = $('#base_url').val()+'ajax/removeClicks';
-    $.get(url , { url : link, type : type} );
+
+  function linkedInClicks(href) {
+    var param = { 'href' : href, 'state' : 'on' };
+    captureClicks(param, 'li');
   }
 </script>
