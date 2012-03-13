@@ -84,9 +84,10 @@ class PaymentMethod extends BaseModel
   // fail the second charge
   static $_STATUSES = array(
     'unverified'  => 1,
-    'inProgress'  => 4,
     'preRatio'    => 8,
-    'active'      => 2
+    'inProgress'  => 4,
+    'active'      => 2,
+    'expired'     => 16
   );
 
   static $_LOG_TYPES = array(
@@ -235,6 +236,7 @@ class PaymentMethod extends BaseModel
     else $owner_id = $owner;
 
     $ret = $this->read(array(
+      'expired >'  => date('Y-m-d'),
       'user_id = ' => $owner_id,
       'deleted = ' => 0,
       'primary = ' => 1
@@ -351,7 +353,7 @@ class PaymentMethod extends BaseModel
    */
   public function isExpired()
   {
-    return (date('Y-m-d') >= $this->expired);
+    return (($this->status == self::$_STATUSES['expired']) || (date('Y-m-d') >= $this->expired));
   }
 
   /**
@@ -682,6 +684,7 @@ class PaymentMethod extends BaseModel
    * close
    *
    * Closes the payment method, sets the payment status to disabled, and returns 'true' if successful.
+   * It is ok to re-close a previously closed profile.
    *
    * @return boolean
    */
@@ -701,7 +704,7 @@ class PaymentMethod extends BaseModel
       if ( $this->primary )
       {
         $this->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
-        $this->db->limit(1)->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status !='=>self::$_STATUSES['unverified']));
+        $this->db->limit(1)->where('expired >=', date('Y-m-d'))->where('status !=', self::$_STATUSES['expired'])->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status !='=>self::$_STATUSES['unverified']));
       }
 
       return true;
@@ -854,6 +857,19 @@ class PaymentMethod extends BaseModel
       $sq->createDefault( $this->owner() );
     }
     parent::create();
+  }
+
+  /**
+   * get a list of expiring payment methods
+   *
+   * Return an array of codeigniter results.
+   *
+   * @return array
+   */
+  public static function getExpiring()
+  {
+    $ci = &get_instance();
+    return $ci->db->where('expired <=', date('Y-m-d'))->where('status !=', self::$_STATUSES['expired'])->get('payment_methods')->result();
   }
 
   /**********************************************
