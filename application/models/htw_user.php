@@ -3397,10 +3397,10 @@ class HTW_User extends BaseModel
         $this->db->order_by('total_earned DESC');
         break;
       case 'projects':
-        $this->db->order_by('users_my_freelancers.projects_completed DESC');
+        $this->db->order_by('projects_completed DESC');
         break;
       case 'contests':
-        $this->db->order_by('users_my_freelancers.contests_won DESC');
+        $this->db->order_by('contests_won DESC');
         break;
       default:
         $this->db->order_by('users.user_name');

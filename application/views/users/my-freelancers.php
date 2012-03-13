@@ -14,7 +14,8 @@
     <div id="page-header">
       <h3>My Freelancers</h3><br/>
     </div>
-    <?= form_dropdown('filter', $filter, $currentFilter) ?>
+    <?= form_label('Sort By:','filter') ?>
+    <?= form_dropdown('filter', $filter, $currentFilter, 'id = "filter"')?>
     <div id="my-freelancers">
       <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
       <? // LIST CONTENT ?>
@@ -43,13 +44,13 @@
                   </div>
                 <? endif ?>
                 <br/><b>Work Completed:</b><br/>
-                <b>&nbsp;For You: </b> Total Earned: <?= money((isset($user->total_earned) ? $user->total_earned : 0))  ?> | Projects Completed: <?= $user->projects_completed ?> | Contests Won: <?= $user->contests_won ?>
+                <b>&nbsp;For You: </b> Total Earned: <div class="money-display"><?= money((isset($user->total_earned) ? $user->total_earned : 0))  ?></div> | Projects Completed: <div class="number-display"><?= $user->projects_completed ?></div> | Contests Won: <div class="number-display"><?= $user->contests_won ?></div>
               </span>
               <a href="<?= site_url('profile/'.$userObject->user_name).'#hire-me' ?>" class="action align-right hire-button">Hire</a>
               <span class="remove-button hidden"><a href="<?= site_url('users/updateMyFreelancers/remove/'.$userObject->id) ?>">Remove <img src="<?= site_url('application/images/icon').'list-item-delete.png' ?>"/></a></span>
             </div>
             <div class ="global-info">
-              <b>&nbsp;All HiretheWorld: </b><?='Total Earned: '.money($userObject->totalEarned()).' | Projects Completed: '.$hiredJobs.' | Contests Won: '.$contestsWon ?>
+              <b>&nbsp;All HiretheWorld: </b>Total Earned: <div class="money-display"><?=money($userObject->totalEarned()) ?></div> | Projects Completed: <div class="number-display"><?=$hiredJobs ?></div> | Contests Won: <div class="number-display"><?=$contestsWon ?></div>
             </div>
           </div>
         <? endforeach ?>
