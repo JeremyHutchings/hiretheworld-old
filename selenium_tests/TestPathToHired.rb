@@ -563,23 +563,23 @@ class TestPathToHired < Test::Unit::TestCase
       assert_equal 'han_solo1@mailinator.com', $driver[:id => 'email'].attribute('value')
     end
     if( !logged_in )
-      assert_equal 'han_solo1', $driver[:id => 'user_name'].attribute('value')
+      assert_equal 'han_solo1', $driver[:name => 'user_name'].attribute('value')
     end
     if( !logged_in )
-      assert_equal '1234', $driver[:id => 'password'].attribute('value')
+      assert_equal '1234', $driver[:name => 'password'].attribute('value')
     end
     if( !logged_in )
-      assert_equal '1234', $driver[:id => 'confirm_password'].attribute('value')
+      assert_equal '1234', $driver[:name => 'confirm_password'].attribute('value')
     end
-    assert_equal '778', $driver[:id => 'area_code'].attribute('value')
-    assert_equal '1234567', $driver[:id => 'number'].attribute('value')
+    assert_equal '778', $driver[:name => 'area_code'].attribute('value')
+    assert_equal '1234567', $driver[:name => 'number'].attribute('value')
 
     if type == 'paid'
-      assert_equal '4030000010001234', $driver[:id => 'cardNumber'].attribute('value')
-      assert_equal '123', $driver[:id => 'CVDNumber'].attribute('value')
-      assert_equal '123 Fake St.', $driver[:id => 'address1'].attribute('value')
-      assert_equal 'vancouver', $driver[:id => 'city'].attribute('value').downcase
-      assert_equal 'V1V 2V2', $driver[:id => 'postalCode'].attribute('value')
+      assert_equal '4030000010001234', $driver[:name => 'cardNumber'].attribute('value')
+      assert_equal '123', $driver[:name => 'CVDNumber'].attribute('value')
+      assert_equal '123 Fake St.', $driver[:name => 'address1'].attribute('value')
+      assert_equal 'vancouver', $driver[:name => 'city'].attribute('value').downcase
+      assert_equal 'V1V 2V2', $driver[:name => 'postalCode'].attribute('value')
     end
   end
 

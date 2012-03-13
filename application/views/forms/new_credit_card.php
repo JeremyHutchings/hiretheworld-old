@@ -40,7 +40,7 @@
       <?= form_label('Full Name', 'cardOwner') ?>
     </div>
     <div class="span-8 last">
-      <?= form_input( array('name'=>'cardOwner', 'value' => set_value('cardOwner', $name), 'class'=>'needed nosave account-info cc-info" id="cardOwner') ) ?>
+      <?= form_input( array('name'=>'cardOwner', 'value' => set_value('cardOwner', $name), 'class'=>'needed nosave account-info cc-info"') ) ?>
     </div>
     <div class="span-1 last">
       <a href="#" class="zenhelp" title='Enter the name that appears on your card'></a>
@@ -51,7 +51,7 @@
       <?= form_label('Card Number', 'cardNumber') ?>
     </div>
     <div class="span-8 last">
-      <?= form_input( array('name'=>'cardNumber','class'=>'needed digits nosave cc-info forget creditcard" id="cardNumber', 'maxlength'=>'19') ) ?>
+      <?= form_input( array('name'=>'cardNumber','class'=>'needed digits nosave cc-info forget creditcard"', 'maxlength'=>'19') ) ?>
     </div>
     <div class="span-1 last">
       <a href="#" class="zenhelp" title='Enter the card number without spaces'></a>

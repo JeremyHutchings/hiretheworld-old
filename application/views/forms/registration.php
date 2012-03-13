@@ -48,11 +48,11 @@
 
     <div class="span-12 append-bottom">
       <?= form_label('Username', 'user_name') ?>
-      <?= form_input('user_name', set_value('username'), 'class="required account-info nosave" id="user_name" maxlength="20"') ?>
+      <?= form_input('user_name', set_value('username'), 'class="required account-info nosave" maxlength="20"') ?>
     </div>
 
     <div class="span-12 append-bottom">
-      <?= form_password('password', '', 'class="required account-info nosave forget" id="password"') ?>
+      <?= form_password('password', '', 'class="required account-info nosave forget"') ?>
       <?= form_label('Password', 'password') ?>
     </div>
 
