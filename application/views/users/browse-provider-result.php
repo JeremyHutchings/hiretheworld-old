@@ -1,6 +1,11 @@
 <? if( isset( $error ) ): ?>
 <div class="span-18 last"><div class="error text-center"><?= $error ?></div></div>
 <? endif ?>
+<?
+  // Set some social parameters in the session
+  $this->session->set_userdata('social_ref', 'contractor-browse');
+  $this->session->set_userdata('social_page', 'pr');
+?>
 <? foreach($contractors as $contractor): $contractor = $contractorObject->load($contractor) ?>
 
 <div class="provider-result-box span-18 <?= $contractor->hasRelationship()? 'related' : '' ?>">

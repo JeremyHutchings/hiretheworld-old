@@ -18,11 +18,11 @@
         $user_id = 'null';
     ?>
     FB.Event.subscribe('edge.create', function(response) {
-      captureClicks(response, <?= $user_id ?>, "<?= current_url() ?>" );
+      captureClicks(response, 'fb' );
     });
 
     FB.Event.subscribe('edge.remove', function(response) {
-      removeClicks(response, <?= $user_id ?>, "<?= current_url() ?>" );
+      captureClicks(response, 'fb' );
     });
 
     // Additional initialization code here
@@ -55,10 +55,12 @@
 
 <? // Capturing Clicks ?>
 <script>
-  function captureClicks( url, clicker_id, current_page ) {
-    alert(url + clicker_id + current_page);
+  function captureClicks( link, type) {
+    var url = $('#base_url').val()+'ajax/saveClicks';
+    $.get(url , { url : link, type : type} );
   }
   function removeClicks( url, clicker_id, current_page ) {
+    var ref = '<?= $this->session->userdata('social_ref'); ?>';
     alert(url + clicker_id + current_page);
   }
 </script>

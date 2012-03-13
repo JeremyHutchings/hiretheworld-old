@@ -288,5 +288,20 @@ class Ajax extends CI_Controller {
     $this->load->view('ajax-response', $data );
   }
 
+  // Save a social click into the database
+  public function saveClicks()
+  {
+    $type = $this->input->get('type');
+    $url = $this->input->get('url');
+    $page = $this->session->userdata('social_page');
+    $this->load->model('socialclick', 'sc');
+    $this->sc->type = socialclick::getType($type)->id;
+    $this->sc->clicker_id = $this->auth_user->id;
+    $this->sc->receiver_id = socialclick::getReceiver( $url, $page )->id;
+    $this->sc->page = socialclick::getPage( $page )->id;
+    $this->sc->ref = $this->session->userdata('social_ref');
+    $this->sc->link = $url;
+    $this->sc->save();
+  }
 }
 ?>
