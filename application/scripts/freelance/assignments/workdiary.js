@@ -16,7 +16,7 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options)
 	var url = base_url + 'freelance/assignments/workdiary_ajax';
 	loading = true;
 
-	$('#update-loading').show();
+	//$('#update-loading').show();
 
 	$.get(url+'/' + id + '/' + start_date + '/' + time_scale + '/' + current_page, options, function(data)
 	{
@@ -93,8 +93,10 @@ $(function()
 
 	var assignment_id = $('input[name=assignment_id]').val();
 	
-	$('.today-btn').click(function()
+	$('.today-btn').click(function(ev)
 	{
+		ev.preventDefault();
+		
 		var date = new Date();
 		current_date = monthNames[date.getMonth()] + ' ' + date.getDate() + ',' + date.getFullYear();
 		current_page = 0;
@@ -102,8 +104,10 @@ $(function()
 		fetchWorkdiary(assignment_id, current_date, current_scale, true);
 	});
 
-	$('.prev-day').click(function()
+	$('.prev-day').click(function(ev)
 	{
+		ev.preventDefault();
+
 		var date = new Date(current_date);
 		date.setDate(date.getDate() - 1);
 		current_date = monthNames[date.getMonth()] + ' ' + date.getDate() + ',' + date.getFullYear();
@@ -112,8 +116,10 @@ $(function()
 		fetchWorkdiary(assignment_id, current_date, current_scale, true);
 	});
 	
-	$('.next-day').click(function()
+	$('.next-day').click(function(ev)
 	{
+		ev.preventDefault();
+
 		var date = new Date(current_date);
 		date.setDate(date.getDate() + 1);
 		current_date = monthNames[date.getMonth()] + ' ' + date.getDate() + ',' + date.getFullYear();
@@ -387,14 +393,17 @@ $(function()
 
 	$('.HTW-scroll').htwScroll().change(function(ev)
 	{
-		ev.preventDefault();
 		var beforeScroll = $(this).scrollTop();
 		var oldHeight = $(this).getHeight();
 
 		if( $(this).scrollTop() >= $(this).getHeight() - 100 )
 		{
-			fetchWorkdiary(assignment_id, current_date, current_scale, false);	
-			$(this).scroll(0, beforeScroll, true);
+			fetchWorkdiary(assignment_id, current_date, current_scale, false);
+			if( $(this).getHeight() > oldHeight )
+			{
+				$(this).scrollTop(beforeScroll + 290);
+				$(this).siblings('.htwScrollBar').css('top', $(this).height() - 290);
+			}
 		}
 	});
 });
