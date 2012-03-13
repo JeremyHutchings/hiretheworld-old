@@ -90,7 +90,7 @@ module PathToHiredFormHelper
       sendKeys $driver[:name => 'confirm_password'], '1234'
     end
 
-    if type.include? 'free' || type.include? 'different_billing'
+    if (type.include? 'free' || type.include? 'different_billing')
       sendKeys $driver[:name => 'first_name'], 'Han'
       sendKeys $driver[:name => 'last_name'], 'Solo'
 
@@ -138,7 +138,7 @@ module PathToHiredFormHelper
           option.text == 'Canada'
         end.click
 
-        if type.include? 'free' || type.include? 'different_billing'
+        if (type.include? 'free' || type.include? 'different_billing')
           province = $driver[:name => 'registration_provinceCode']
         end
 
@@ -156,7 +156,7 @@ module PathToHiredFormHelper
           option.text == 'United States'
         end.click
 
-        if type.include? 'free' || type.include? 'different_billing'
+        if (type.include? 'free' || type.include? 'different_billing')
           province = $driver[:name => 'registration_provinceCode']
         end
 
@@ -173,7 +173,7 @@ module PathToHiredFormHelper
         countryCode.find_elements( :tag_name => 'option' ).find do |option|
           option.text == 'Bermuda'
         end.click
-        if type.include? 'free' || type.include? 'different_billing'
+        if (type.include? 'free' || type.include? 'different_billing')
           $driver[:name => 'registration_state'].clear
           sendKeys $driver[:name => 'registration_state'], 'Bermudian State'
         end
