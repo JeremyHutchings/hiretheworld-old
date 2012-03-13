@@ -303,5 +303,23 @@ class Ajax extends CI_Controller {
     $this->sc->link = $url;
     $this->sc->save();
   }
+
+  // Remove a social click from the database
+  public function removeClicks()
+  {
+    $type = $this->input->get('type');
+    $url = $this->input->get('url');
+    $ref = $this->session->userdata('social_ref');
+    $this->load->model('socialclick', 'sc');
+    $conds = array();
+    $conds['type'] = socialclick::getType($type)->id;
+    $conds['clicker_id'] = $this->auth_user->id;
+    $conds['page'] = socialclick::getPageByUrl( $url )->id;
+    $conds['receiver_id'] = socialclick::getReceiver( $url, $conds['page'] )->id;
+    $conds['ref'] = $this->session->userdata('social_ref');
+    $conds['link'] = $url;
+    $this->sc->read( $conds );
+    $this->sc->delete();
+  }
 }
 ?>

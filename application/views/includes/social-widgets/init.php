@@ -22,7 +22,7 @@
     });
 
     FB.Event.subscribe('edge.remove', function(response) {
-      captureClicks(response, 'fb' );
+      removeClicks(response, 'fb' );
     });
 
     // Additional initialization code here
@@ -59,8 +59,8 @@
     var url = $('#base_url').val()+'ajax/saveClicks';
     $.get(url , { url : link, type : type} );
   }
-  function removeClicks( url, clicker_id, current_page ) {
-    var ref = '<?= $this->session->userdata('social_ref'); ?>';
-    alert(url + clicker_id + current_page);
+  function removeClicks( link, type ) {
+    var url = $('#base_url').val()+'ajax/removeClicks';
+    $.get(url , { url : link, type : type} );
   }
 </script>
