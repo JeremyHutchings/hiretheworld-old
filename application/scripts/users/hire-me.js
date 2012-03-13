@@ -120,6 +120,8 @@ function inviteContractorAJAX(id)
 
 $(function()
 {
+  $('div.registration-form .different_billing').hide();
+
   $('form#registration-form').validate(registrationValidator);
   hideDifferentBilling = true;
 
