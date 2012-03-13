@@ -392,6 +392,8 @@ $(function()
 
 	});
 
+	$('.HTW-scroll').htwScroll();
+/*
 	// GO BACK IN TIME... FOREVER!!
 	$(window).scroll(function()
 	{
@@ -427,4 +429,5 @@ $(function()
 			}
 		}
 	});
+*/
 });

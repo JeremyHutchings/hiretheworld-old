@@ -231,6 +231,7 @@
 	clear: both;
 	margin: 20px 0 0 40px;
 	font-weight: bold;
+	height: 500px;
 }
 #work-diary .update
 {
@@ -631,4 +632,18 @@
 	-moz-border-radius-bottomright: 3px;
 	border-top-right-radius: 3px;
 	border-bottom-right-radius: 3px;
+}
+
+/******************
+ SCROLLER
+ ******************/
+
+div.HTW-scroll {
+    overflow: hidden;
+}
+div.HTW-scroll:hover {
+    overflow-y: scroll;
+}
+ul {
+    list-style-type: none;
 }

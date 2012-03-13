@@ -490,7 +490,7 @@ class Assignments extends CI_Controller
             && (isset($message->status) && $message->status != workdiary::$_STATUS['delayed']) )
         {
           $index = count($grouped_updates) - 1;
-          if( $index >= 0 && )
+          if( $index >= 0 )
           {
             if( !is_array($grouped_updates[$index]) )
             {
