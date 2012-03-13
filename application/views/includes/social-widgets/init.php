@@ -53,7 +53,33 @@
   <script src="https://platform.linkedin.com/in.js" type="text/javascript"></script>
 
 <? // TWITTER ?>
-<script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script>
+<script>
+  window.twttr = (function (d,s,id) {
+  var t, js, fjs = d.getElementsByTagName(s)[0];
+  if (d.getElementById(id)) return; js=d.createElement(s); js.id=id;
+  js.src="//platform.twitter.com/widgets.js"; fjs.parentNode.insertBefore(js, fjs);
+  return window.twttr || (t = { _e: [], ready: function(f){ t._e.push(f) } });
+  }(document, "script", "twitter-wjs"));
+
+  // Capture Tweet clicks
+  twttr.ready(function( twttr ) {
+    twttr.events.bind('tweet', function(ev) {
+      if( ev.type === 'tweet')
+      {
+        var url = $(ev.target).attr('src');
+        url = url.split('&');
+        for( var i = 0; i < url.length; i++ ) {
+          if( url[i].slice(0,3) === 'url' ) {
+            url = url[i].slice(4, url[i].length);
+            var param = { 'href' : url, 'state' : 'on'};
+            captureClicks(param, 'tw');
+            break;
+          }
+        }
+      }
+    });
+  });
+</script>
 
 <? // Capturing Clicks ?>
 <script>
