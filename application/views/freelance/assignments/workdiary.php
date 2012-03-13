@@ -73,7 +73,7 @@
       </div>
     </div>
   </div>
-  <div id="updates">
+  <div id="updates" class="HTW-scroll">
     <!-- AJAX FROM WORKDIARY_AJAX.php -->
   </div>
   <div id="update-loading">

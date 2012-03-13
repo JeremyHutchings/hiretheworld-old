@@ -645,6 +645,12 @@ class Assignment extends BaseProject
     return $this->job()->getTypeIcon();
   }
 
+  public function setPercentCompletes($percent)
+  {
+    $this->percent_complete = $percent;
+    $this->save();
+  }
+
   /**
    * Private Function used to calculate time line work heights
    * generalized to work with all time scales

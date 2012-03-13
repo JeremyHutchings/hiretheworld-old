@@ -815,7 +815,7 @@ function get_assets($path)
       break;
     case 'freelance/assignments/workdiary':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css', 'freelance/workdiary.css'));
-      $assets['scripts'] = array('jquery/modal.js', 'HTW/zenhelp', 'freelance/assignments/workdiary.js');
+      $assets['scripts'] = array('jquery/modal.js', 'HTW/zenhelp', 'freelance/assignments/workdiary.js', 'jquery/jquery.htwscroll.js');
       break;
     case 'freelance/assignments/payments':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css'));

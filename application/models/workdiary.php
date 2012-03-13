@@ -99,7 +99,10 @@ class WorkDiary extends BaseModel
 
       // Update assignment's current percent completed
       if( $assignment->percent_complete != $this->percent_complete )
+      {
         $assignment->percent_complete = $this->percent_complete;
+        $assignment->save();
+      }
 
       return true;
     }
