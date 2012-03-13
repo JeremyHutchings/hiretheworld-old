@@ -70,11 +70,21 @@ class Badge extends BaseModel
     * @param integer $user_id
     * @param integer $badge_id
     */
-  private function setBadge($user_id, $badge_id)
+  public function setBadge($user_id, $badge_id)
   { // user_id and badge_id is a unique index in the database, multiple inserts would fail
     $this->db->insert('users_badges', array('user_id'=>$user_id, 'badge_id'=>$badge_id));
   }
-  
+
+  /**
+   * unsets a badge for a user
+   * @param integer
+   * @param integer
+   */
+  public function unsetBadge($user_id, $badge_id)
+  {
+    $this->db->delete('users_badges', array('user_id'=>$user_id, 'badge_id'=>$badge_id));
+  }
+
   public function validateChild()
   {
     $valid = true;

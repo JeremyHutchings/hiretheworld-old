@@ -14,3 +14,7 @@ ALTER TABLE `payment_methods` ADD COLUMN `avs_postal_match` TINYINT(1)  DEFAULT 
 ALTER TABLE `payment_methods` MODIFY COLUMN `verification_amount` DOUBLE  NOT NULL COMMENT 'total verification amount: should be the sum of ratio_amt_1 and ratio_amt_2 if both ratio amounts are charged properly';
 ALTER TABLE `payment_methods` MODIFY COLUMN `tried` SMALLINT(6)  DEFAULT 0 COMMENT 'how many times verification has been tried on this payment method' AFTER ratio_amt_2;
 
+-- add new badges for 'has current verified payment method', and 'has ever had a verified payment method'
+INSERT INTO `badges` VALUES (2,'Successfully Paid','User has successfully paid someone through HiretheWorld','has-paid');
+INSERT INTO `badges` VALUES (3,'Verified Payment Method','User currently has a verified payment method','verified-payment');
+

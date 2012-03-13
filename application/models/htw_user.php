@@ -2813,12 +2813,30 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns '1' if the user has the HTW approval badge. Returns '0' otherwise.
-   * @return integer
+   * Returns object if the user has the HTW approval badge
+   * @return object|null
    */
   function htwApproved()
   {
     return $this->getBadge(1); // id #1 is the approval badge
+  }
+
+  /**
+   * Returns object if the user has ever had a valid payment method
+   * @return object|null
+   */
+  function hasPaidSuccessfully()
+  {
+    return $this->getBadge(2); // id #2 is the successfully paid badge
+  }
+
+  /**
+   * Returns object if the user currently has a valid payment method
+   * @return object|null
+   */
+  function hasValidPaymentMethod()
+  {
+    return $this->getBadge(3); // id #3 is the valid payment method badge
   }
 
   /**
@@ -2838,6 +2856,50 @@ class HTW_User extends BaseModel
     {
       return null;
     }
+  }
+
+  /**
+   * sets a badge
+   *
+   * Return false if the badge already exists
+   *
+   * @return bool
+   */
+  function setBadge($badge_id)
+  {
+    if ($this->getBadge($badge_id))
+    {
+      return false;
+    }
+
+    $ci = &get_instance();
+    $badge = $ci->load->model_temp('badge', true);
+
+    $badge->setBadge($this->id, $badge_id);
+
+    return true;
+  }
+
+  /**
+   * unsets a badge
+   *
+   * Return false if the badge doesn't exist
+   *
+   * @return bool
+   */
+  function unsetBadge($badge_id)
+  {
+    if (!$this->getBadge($badge_id))
+    {
+      return false;
+    }
+
+    $ci = &get_instance();
+    $badge = $ci->load->model_temp('badge', true);
+
+    $badge->unsetBadge($this->id, $badge_id);
+
+    return true;
   }
 
   /**
