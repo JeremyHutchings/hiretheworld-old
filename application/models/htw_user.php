@@ -566,7 +566,11 @@ class HTW_User extends BaseModel
       else
         $add_profile = false;
     }
-    if ( $this->exists() and $add_profile and $paymentmethod->add($this->id, $params) !== false ) return $paymentmethod;
+    if ( $this->exists() and $add_profile and $paymentmethod->add($this->id, $params) !== false )
+    {
+      $this->auth_user->saveAddressFromPayment();
+      return $paymentmethod;
+    }
     else return false;
   }
 
@@ -664,6 +668,8 @@ class HTW_User extends BaseModel
       $paymentmethod->ratio_amt_2 = $amount2;
       $paymentmethod->save();
     }
+
+    $this->auth_user->saveAddressFromPayment();
 
     // NOTE!  The second charge may NOT have succeeded.  Always check to
     // see if ratio_amt_2 is not empty!
@@ -841,7 +847,7 @@ class HTW_User extends BaseModel
     $phone = $this->input->post('phone');
     $address = $this->input->post('address1');
 
-    if($this->input->post('different_billing'))
+    if($this->input->post('different_billing') == true)
     {
       $this->load->model('country');
 
@@ -880,17 +886,9 @@ class HTW_User extends BaseModel
     {
       $this->load->model('country');
 
-      if($fname != false && !empty($fname) && empty($this->first_name))
-      {
-        $this->first_name = $fname;
-      }
-      if($lname != false && !empty($lname) && empty($this->last_name))
-      {
-        $this->last_name = $lname;
-      }
       if($name != false && !empty($name) && empty($this->first_name) && empty($this->last_name))
       {
-        $name = explode( ' ', $this->input->post('cardOwner'), 2 );
+        $name = explode( ' ', $name, 2 );
         $this->first_name = $name[0];
         if( count( $name ) > 1 )
           $this->last_name = $name[1];
@@ -922,7 +920,7 @@ class HTW_User extends BaseModel
       }
       if($address != false && !empty($address) && empty( $this->address()->street))
       {
-        if($this->input->post('address2'))
+        if($this->input->post('address2') != false)
           $address .= ' ' . $this->input->post('address2');
 
         $this->address()->street =  $address;

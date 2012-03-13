@@ -1953,9 +1953,6 @@ class Users extends CI_Controller {
         elseif( $paymentMethod->is('inProgress') )
           $this->session->set_usermsg(3, 'Your payment method has been saved, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('settings'). '">email address and the phone number</a> listed in your profile are correct.');
 
-        //Update User profile if there is no address
-        $this->auth_user->saveAddressFromPayment();
-
         // Let moderation know there is a new paymentmethod
         if( ENVIRONMENT == 'production' )
         {
