@@ -419,7 +419,9 @@ class Contests extends CI_Controller
           $data['fileObj'] = $this->file;
           $data['page'] = 'brief';
           $data['assets'] = get_assets('contests/brief');
-          $data['page_title'] = 'Brief for '.$this->contest->name;
+          
+          // strip_tags because menshealth has a <br /> in its title
+          $data['page_title'] = 'Brief for ' . strip_tags($this->contest->name);
           $data['page_description'] = '';
           $data['view'] = 'contests/brief';
           $data['og_img'] = $this->_og_img;
