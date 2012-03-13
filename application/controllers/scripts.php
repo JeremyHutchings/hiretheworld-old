@@ -65,5 +65,41 @@ class Scripts extends CI_Controller {
     }
 
   }
+
+  /**
+   * patch expiry dates of credit cards
+   */
+  function patchExpiryDates($pass = null)
+  {
+    if( $pass !== '6810006839' )
+      return;
+
+    $this->load->library('beanstream');
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+
+    $results = $this->db->where('expired', null)->get('payment_methods')->result();
+    foreach ($results as $data)
+    {
+      $this->paymentMethod->load($data);
+      $response = $this->beanstream->queryProfile($this->paymentMethod->code);
+
+      if (isset($response['trnCardExpiry']))
+      {
+        $expiryString = $response['trnCardExpiry'];
+        if (preg_match('/(\d\d)(\d\d)/', $expiryString, $matches))
+        {
+          $month = $matches[1];
+          $year = $matches[2];
+
+          $this->paymentMethod->expired = date('Y-m-d', strtotime("20{$year}-{$month}-01 first day of next month"));
+          $this->paymentMethod->save();
+        }
+
+      }
+
+    }
+
+  }
+
 }
 
