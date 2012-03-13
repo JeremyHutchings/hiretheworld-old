@@ -407,6 +407,35 @@ class Projects extends CI_Controller {
   }
 
   /**
+   * Refund a contest
+   *
+   * @param int
+   */
+  function adminRefund($id)
+  {
+    if ($this->auth_user->isAdministrator())
+    {
+      $this->project->read($id);
+
+      $this->checkType();
+      $this->project->refund();
+      $this->load->library('operation');
+      $this->load->model('invoice');
+ 	  $ret = $this->operation->refundDC( $this->project );
+      if( $ret['status'] == true )
+        $this->session->set_usermsg(2, 'This contest has been refunded. <strong>MAKE SURE YOU SELECT THE WINNERS FOR THIS CONTEST</strong>.');
+      else
+        $this->session->set_usermsg(4, 'Couldn\'t refund the contest.');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+    }
+    redirect('admin/designContests');
+  }
+
+  /**
    * Changes a status of a wrap-up contest to 'Complete'
    *
    * @param {integer} : contest id
