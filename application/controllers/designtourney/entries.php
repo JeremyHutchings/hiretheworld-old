@@ -376,7 +376,7 @@ class Entries extends CI_Controller {
     else
     {
       $this->project->read( $this->entry->project_id );
-      if( !$this->project->status('Wrap Up') )
+      if( !$this->project->status('Wrap Up') && !$this->project->refunded )
       {
         $this->project->changeStatus(project::$_STATUS['Wrap Up']);
       }
@@ -390,11 +390,23 @@ class Entries extends CI_Controller {
         redirect('designtourney/projects/wrap-up/'.$this->project->id);
         exit;
       }
-
-
+      // If the prize is less than the required amount, or the contest is refunded
+      // just release the prize to the freelancer
       $budgetType = $this->project->budgetType();
+      $min_prize = $budgetType['prize_multiplier'] * $this->project->minimumPrize();
+      if( $this->project->prize($this->input->post('prize_rank'))->amount < $min_prize || $this->project->refunded )
+      {
+        $ret = $this->operation->payDCWinner($this->entry->winner(), false);
+        if( $ret['status'] == false )
+        {
+          $this->session->set_usermsg(4, 'Unable to select this entry as the winner');
+          redirect('designtourney/projects/wrap-up/'.$this->project->id);
+          exit;
+        }
+      }
+
       $data['project'] = $this->project;
-      $data['minimum_prize'] = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
+      $data['minimum_prize'] = $min_prize;
       $data['prize_rank'] = $this->input->post('prize_rank');
       $data['file'] = $this->entry->file()->thumb();
 

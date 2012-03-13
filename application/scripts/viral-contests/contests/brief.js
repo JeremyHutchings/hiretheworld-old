@@ -6,7 +6,7 @@ $(function()
       scrollTop: $("body").offset().top
     }, 1111);
   });
-  $("#brief div.listFilter a").click(function(ev) {
+  $("#brief a.read-btn").click(function(ev) {
     ev.preventDefault();
     $("html, body").animate({
       scrollTop: $($(this).attr("href")).offset().top

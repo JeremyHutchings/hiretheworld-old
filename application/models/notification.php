@@ -1037,7 +1037,10 @@ class Notification extends BaseModel
         $CI = &get_instance();
         $CI->load->model('project', 'project', true);
         $CI->project->read($this->source_id);
-        return site_url( contest_uri( $CI->project ) . 'projects/wrap-up/' . $this->source_id );
+        if( !$CI->project->refunded )
+          return site_url( contest_uri( $CI->project ) . 'projects/wrap-up/' . $this->source_id );
+        else
+          return site_url('financials');
       break;
       // source_id here is an entry id
       case '27':

@@ -407,6 +407,35 @@ class Projects extends CI_Controller {
   }
 
   /**
+   * Refund a contest
+   *
+   * @param int
+   */
+  function adminRefund($id)
+  {
+    if ($this->auth_user->isAdministrator())
+    {
+      $this->project->read($id);
+
+      $this->checkType();
+      $this->project->refund();
+      $this->load->library('operation');
+      $this->load->model('invoice');
+ 	  $ret = $this->operation->refundDC( $this->project );
+      if( $ret['status'] == true )
+        $this->session->set_usermsg(2, 'This contest has been refunded. <strong>MAKE SURE YOU SELECT THE WINNERS FOR THIS CONTEST</strong>.');
+      else
+        $this->session->set_usermsg(4, 'Couldn\'t refund the contest.');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+    }
+    redirect('admin/designContests');
+  }
+
+  /**
    * Changes a status of a wrap-up contest to 'Complete'
    *
    * @param {integer} : contest id
@@ -730,7 +759,7 @@ class Projects extends CI_Controller {
         $data['view'] = 'projects/view';
 
         $data['assets'] = get_assets('projects/view');
-        $data['assets']['body_bottom_code'] .= self::getConversionCode();
+        $data['assets']['body_bottom_code'] .= self::getConversionCode('p2p-completion');
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
 
@@ -1939,7 +1968,14 @@ class Projects extends CI_Controller {
     $data['page_title'] = 'Start a New Contest';
     $data['page_description'] = 'Start a new design project. You can choose from a variety of categories such as logo design, website design, stationery design, T-shirt design and many more.';
 
-    if( $this->input->get('step') == 2 )
+    $step = $this->input->get('step');
+
+    if( $step == null || $step == 1 || $step == 2 ) {
+      // Put the google conversion code in.
+      $data['assets']['head_top_code'] .= self::getConversionCode('home-to-start-a-contest');
+    }
+
+    if( $step == 2 )
     {
       $data['mandatoryQuestions'] = $this->project->questions('mandatory');
       $data['optionalQuestions'] = $this->project->questions('optional');
@@ -1947,7 +1983,7 @@ class Projects extends CI_Controller {
       $data['paymentMethodObject'] = $this->paymentmethod;
     }
 
-    if( $this->input->get('step') == 4 )
+    if( $step == 4 )
     {
       // #3333 reverted
       $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
@@ -2135,9 +2171,11 @@ class Projects extends CI_Controller {
   /**
    * returns the google conversion code to be included in view pages
    */
-  private function getConversionCode()
+  private function getConversionCode( $type )
   {
-    if
+    switch ($type) {
+      case 'p2p-completion':
+        if
         (
           ENVIRONMENT == 'production' and
           $this->project->published() and
@@ -2178,6 +2216,27 @@ class Projects extends CI_Controller {
           }
         }
         return '';
+
+        break;
+
+      case 'home-to-start-a-contest':
+        // Homepage v3 vs Homepage v4
+        return "
+        <script type=\"text/javascript\">
+            var _gaq = _gaq || [];
+            _gaq.push(['gwo._setAccount', 'UA-16971460-1']);
+            _gaq.push(['gwo._trackPageview', '/2324835550/goal']);
+            (function() {
+              var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+              ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+              var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+            })();
+          </script>";
+        break;
+
+      default:
+        break;
+    }
   }
 
 

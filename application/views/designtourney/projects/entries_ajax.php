@@ -249,7 +249,7 @@
                 <? endif ?>
 
                 <? if (isset($project) && !$project->winnersSelected() && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
-                  <? if ( $project->ended() and !$project->status('Complete') ): ?>
+                  <? if ( ($project->ended() and !$project->status('Complete') ) || ( $project->refunded && $this->auth_user->isAdministrator() )  ): ?>
                     <li class="winner-select">
                       <div class="not-interested">
                         [ <a href="#" class="winner-btn">winner</a> ]
