@@ -74,6 +74,7 @@
 <?
   $data['assets']['share_ref'] = 'profile-page';
   $data['assets']['share_link'] = share_url( $user );
-  $this->load->view('includes/social-widgets/social-widget-vert')
+  $this->session->set_userdata('social_ref', 'profile-page');
+  $this->load->view('includes/social-widgets/social-widget-vert', $data)
 ?>
 

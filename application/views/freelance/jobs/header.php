@@ -126,6 +126,7 @@
   <?
     $data['assets']['share_ref'] = 'project-description';
     $data['assets']['share_link'] = share_url( $job );
+    $this->session->set_userdata('social_ref', 'project-description');
     $this->load->view('includes/social-widgets/social-widget-vert', $data);
   ?>
 

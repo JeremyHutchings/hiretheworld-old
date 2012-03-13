@@ -169,11 +169,13 @@
     {
       $data['assets']['share_ref'] = 'single-entry';
       $data['assets']['share_link'] = share_url( $entry );
+      $this->session->set_userdata('social_ref', 'single-entry');
     }
     else
     {
       $data['assets']['share_ref'] = 'contest-gallery';
       $data['assets']['share_link'] = share_url( $project );
+      $this->session->set_userdata('social_ref', 'contest-gallery');
     }
     $this->load->view('includes/social-widgets/social-widget-vert', $data);
   ?>

@@ -4,7 +4,6 @@
 <?
   // Set some social parameters in the session
   $this->session->set_userdata('social_ref', 'contractor-browse');
-  $this->session->set_userdata('social_page', 'pr');
 ?>
 <? foreach($contractors as $contractor): $contractor = $contractorObject->load($contractor) ?>
 

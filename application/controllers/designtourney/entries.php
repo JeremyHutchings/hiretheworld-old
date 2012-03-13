@@ -261,7 +261,6 @@ class Entries extends CI_Controller {
   {
     $this->load->model('paymentmethod', 'paymentMethod', true);
     $this->entry->read($id);
-    set_OG_data( $this->entry );
 
     // redirect to project if entry is deleted or withdrawn
     if ((!$this->auth_user->isAdministrator()) && ($this->entry->deleted || $this->entry->withdrawn))
@@ -314,6 +313,7 @@ class Entries extends CI_Controller {
       $data['view'] = 'entries/view';
       $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design No. '. $this->entry->number .' by '.$this->entry->designer()->_html->user_name;
       $data['page_description'] = 'Original submission of design entry #'.$this->entry->number.' by '.$this->entry->designer()->_html->user_name.' for &quot;'.$this->entry->project()->_html->name.'&quot; listed under '.$this->entry->project()->projectType()->category()->_html->name.' - '.$this->entry->project()->projectType()->_html->name.'.';
+      set_OG_data( $this->entry, $data );
       $this->load->view('includes/main', $data);
     }
   }

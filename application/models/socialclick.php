@@ -34,10 +34,10 @@ class SocialClick extends BaseModel
   );
 
   static $_PAGES = array(
-    array('id'=>1, 'code'=>'pr', 'name'=>'profile'),
-    array('id'=>2, 'code'=>'dc', 'name'=>'design contest'),
-    array('id'=>3, 'code'=>'fp', 'name'=>'project'),
-    array('id'=>4, 'code'=>'de', 'name'=>'design entry'),
+    array('id'=>1, 'code'=>'pr', 'name'=>'profile', 'ref'=>array('contractor-browse', 'profile-page')),
+    array('id'=>2, 'code'=>'dc', 'name'=>'design contest', 'ref'=>array('contest-gallery')),
+    array('id'=>3, 'code'=>'fp', 'name'=>'project', 'ref'=>array('project-description')),
+    array('id'=>4, 'code'=>'de', 'name'=>'design entry', 'ref'=>array('single-entry', 'contest-gallery')),
   );
 
   // Any NON-DB Attribute MUST start with _
@@ -71,7 +71,7 @@ class SocialClick extends BaseModel
     {
       foreach( self::$_TYPES as $type )
       {
-        if( $type['code'] == $param or $type['name'] == $param )
+        if( $type['code'] == $param || $type['name'] == $param )
           return (object) $type;
       }
     }
@@ -85,27 +85,55 @@ class SocialClick extends BaseModel
   public static function getReceiver( $url, $page )
   {
     $ci = &get_instance();
+    if( preg_match('/\/([^\/]+)\/?$/', $url, $matches) )
+      $id = $matches[1];
+    else
+      return false;
     switch( self::getPage( $page )->code )
     {
       case 'pr':
-        if( preg_match('/\/([^\/]+)\/?$/', $url, $matches) )
-        {
-          $user = $ci->load->model_temp('htw_user', true);
-          $username = $matches[1];
-          $user->read( array('user_name'=>$username) );
-          return $user;
-        }
-        else
-        {
-          return false;
-        }
+        $user = $ci->load->model_temp('htw_user', true);
+        $username = $id;
+        $user->read( array('user_name'=>$username) );
+        return $user;
+      break;
+      case 'de':
+        $entry = $ci->load->model_temp('entry', true);
+        $entry->read( $id );
+        return $entry->designer();
+      break;
+      case 'dc':
+        $contest = $ci->load->model_temp('project', true);
+        $contest->read( $id );
+        return $contest->owner();
       break;
     }
   }
 
   /**
   * Returns a proper page that's being
-  * shared, given the id or code or name
+  * shared, given a url
+  */
+  public static function getPageByUrl( $url )
+  {
+    if( preg_match('/.*\/entry\/(\d+)\/?$/', $url, $matches) )
+    {
+      return self::getPage('de');
+    }
+    elseif( preg_match('/.*\/profile\/([\w-]+)\/?$/', $url, $matches) )
+    {
+      return self::getPage('pr');
+    }
+    elseif( preg_match('/.*\/contests\/[\w-]+\/(\d+)\/?$/', $url, $matches) )
+    {
+      return self::getPage('dc');
+    }
+
+  }
+
+  /**
+  * Returns a proper page that's being
+  * shared, given a parameter
   */
   public static function getPage( $param )
   {
@@ -113,7 +141,7 @@ class SocialClick extends BaseModel
     {
       foreach( self::$_PAGES as $page )
       {
-        if( $page['page'] == $param )
+        if( $page['id'] == $param )
           return (object) $page;
       }
     }
@@ -121,7 +149,7 @@ class SocialClick extends BaseModel
     {
       foreach( self::$_PAGES as $page )
       {
-        if( $page['code'] == $param or $page['name'] == $param )
+        if( $page['code'] == $param || $page['name'] == $param )
           return (object) $page;
       }
     }
