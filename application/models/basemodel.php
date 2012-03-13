@@ -204,7 +204,7 @@ class BaseModel extends CI_Model
     $this->clear();
 
     $filters = $this->prepareFilters( $conditions );
-    $query = $this->db->where( $filters['filter'] )->get( $this->_table );
+    $query = $this->db->where( $filters['filter'] )->order_by($this->_pk, 'asc')->get( $this->_table );
     if( $force or $query and $query->num_rows() === 1)
     {
       $this->populate( $query->row_array() );
