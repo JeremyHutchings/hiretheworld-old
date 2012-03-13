@@ -4,7 +4,7 @@
 <p>
   Your have won an award for the "<?= $project->_html->name ?>" contest hosted by <?= $project->owner()->_html->displayName() ?>. Take a bow, you've earned it.
 </p>
-<? if( $project->prize($prize_rank)->amount >= $minimum_prize ): ?>
+<? if( $project->prize($prize_rank)->amount >= $minimum_prize && !$project->refunded ): ?>
   <p>
     To get paid, we need you to upload your design files to the "Wrap Up" page. Please click the following link to get started:
     <br />

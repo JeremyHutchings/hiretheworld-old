@@ -125,6 +125,10 @@ class Project extends BaseProject
     'contest_complete'            => 240    //Contest Complete.
   );
 
+  static $_REFUND_PRIZE_PCT = 0.05;
+  static $_REFUND_PCT_EMP = 0.85;
+  static $_MIN_REFUND_AMT = 20;
+
   /** dt_projects constructor */
   function __construct()
   {
@@ -1869,37 +1873,6 @@ class Project extends BaseProject
     return $this->paymentMethod->load($contestPaymentMethod);
   }
 
-  /**
-   * The project pays the winners their prize money and saves the database.
-   *
-   * @param integer $prize_rank
-   */
-  public function payWinner( $prize_rank, $site = null, $type = null )
-  {
-    if (!isset($site))
-    {
-      $site = 'designtourney';
-    }
-
-    if (!isset($type))
-    {
-      $type = 'design contest';
-    }
-
-    $index = '_payment_'.$this->id.'_'.$prize_rank;
-    $name = $index.'_model';
-    $winner = $this->winners($prize_rank);
-    $prize = $this->prize($winner->entry()->rank())->amount - $this->tourneyCharge($winner->entry()->rank());
-    $CI = &get_instance();
-    $CI->load->model('payment', $name, true);
-    $CI->$name->amount = $prize;
-    $CI->$name->source_id = $winner->id;
-    $CI->$name->site = payment::$_SITES[$site];
-    $CI->$name->date = date('Y-m-d H:i:s');
-    $CI->$name->type = payment::$_TYPES[$type];
-    $CI->$name->funded = 1;
-    $CI->$name->save();
-  }
 
   /**
    * It inserts a record in the database, for the designer to sign the NDA on this project.
@@ -2291,16 +2264,12 @@ class Project extends BaseProject
   }
 
   /*
-   * Changes the projects status to 'Refund'
-   * @todo: Perform the refund transfers - 85% back to client, 10% to HTW
-   *
-   * @access public
-   * @return void
+   * Changes the projects status to 'Completed' and sets the refunded flag
    */
   public function refund()
   {
-    $this->status = self::$_STATUS['Refund'];
-    $this->save();
+    $this->refunded = 1;
+    $this->complete();
   }
 
   /**
@@ -2681,6 +2650,7 @@ class Project extends BaseProject
   {
     $this->status = $status;
     $this->save();
+    $this->load->model_only('systemlog');
     if($status == project::$_STATUS['Open'])
     {
       $this->load->model('Subscription');
