@@ -1,5 +1,6 @@
 <? $budgetType = $job->budgetType(); $budgetType = $budgetTypeObj->load( $budgetType ); ?>
 <? $address = $this->auth_user->address(); ?>
+
 <div class="span-24 box container" id="account-info">
   <div class="boxContent">
 
@@ -51,7 +52,7 @@
         <? if( $total == 0 ): ?>
           <div class="span-12 append-bottom">
             <?= form_label('Country', 'countryCode') ?>
-            <?= form_dropdown( 'countryCode', $countries, '', 'class="required nosave account-info cc-info" id="countryCode"') ?>
+            <?= form_dropdown_with_separator( 'countryCode', $countries, '', 'class="required nosave account-info cc-info" id="countryCode"') ?>
           </div>
           <div class="span-12 append-bottom hidden" id="province">
             <?= form_label('State / Province', 'provinceCode') ?>
@@ -127,7 +128,7 @@
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Country', 'countryCode') ?>
-            <?= form_dropdown( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info" id="countryCode"') ?>
+            <?= form_dropdown_with_separator( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info" id="countryCode"') ?>
           </div>
           <div class="span-12 append-bottom hidden" id="province">
           </div>

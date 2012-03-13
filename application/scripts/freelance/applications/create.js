@@ -117,9 +117,6 @@ $(function(){
     $('input[name="upfront_payment"]').val(payment.toFixed(2));
   });
 
-  $('input.help').tooltip({position:"center right", offset: [0,10]});
-  $('textarea.help').tooltip({position:"center right", offset: [0,10]});
-
   $('input.char-count , textarea.char-count').keyup(countChars).keyup();
 
   $('a.btn-submit').click(function(ev){

@@ -51,9 +51,6 @@ class Applications extends CI_Controller
       $data['assets'] = get_assets('freelance/list');
       $data['assets']['category'] = 'browse';
       $data['sidebar'] = '';
-      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-      $data['new_project'] = $this->auth_user->new_projects;
 
       $this->load->view('includes/main', $data);
     }
@@ -182,6 +179,7 @@ class Applications extends CI_Controller
         $this->load->model('file');
         $this->load->model('country', 'country', true);
 
+        // #3333 reverted
         $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
         $data['fileObj'] = $this->file;
         $data['deliveries'] = prepare_for_dropdown(contract_terms::$_DELIVERY);
@@ -773,7 +771,7 @@ class Applications extends CI_Controller
             $this->invoice->save();
 
             $amounts = $this->operation->rawFRAmountParts($assignment, $amount);
-            $this->operation->addFREscrowFunds($escrow_ok, $assignment, $amount, $note, $this->invoice->id);
+            $this->operation->addFREscrowFunds($escrow_ok, $assignment, $this->invoice->amountParts(), $note, $this->invoice->id);
 
             // update invoice to reflect escrow status
             $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];

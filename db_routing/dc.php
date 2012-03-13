@@ -8,11 +8,13 @@
    */
   function db_routing_handler_brief(&$mode, $key, $target, $request_uri)
   {
-    // only handle 301 and 302 redirects
+    // filter for valid modes
     switch ($mode)
     {
       case 301 :
       case 302 :
+      case 303 :
+      case 307 :
         break;
       default :
         return null;
@@ -41,7 +43,9 @@
 
       }
 
-      $mode = 302;
+      // rewrite mode to 307 (which will be re-written to 302 for
+      // HTTP/1.0 clients
+      $mode = 307;
       return 'browse/Design-Contests~(DESIGN)';
     }
 
@@ -53,11 +57,13 @@
    */
   function db_routing_handler_entries(&$mode, $key, $target, $request_uri)
   {
-    // only handle 301 and 302 redirects
+    // filter for valid modes
     switch ($mode)
     {
       case 301 :
       case 302 :
+      case 303 :
+      case 307 :
         break;
       default :
         return null;
@@ -88,7 +94,9 @@
 
       }
 
-      $mode = 302;
+      // rewrite mode to 307 (which will be re-written to 302 for
+      // HTTP/1.0 clients
+      $mode = 307;
       return 'browse/Design-Contests~(DESIGN)';
     }
 

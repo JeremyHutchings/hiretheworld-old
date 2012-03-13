@@ -112,9 +112,27 @@
   <div class="section">
     <div class="header"><h4>Quick Links</h4></div>
     <div class="list">
-      <h5><a href="<?= site_url('browse/OPEN') ?>" title="Find Projects &amp; Contests">Browse <?= (isset($new_project) && $new_project && $this->auth_user->isProvider()) ? '<div class="messageCount yellow" >'.$new_project.'</div>': "" ?></a></h5>
-      <h5><a href="/forum/">Forum <?=(isset($forum_count->CountUnreadDiscussions) ? '<div class="messageCount yellow" >'.$forum_count->CountUnreadDiscussions.'</div>' : "") ?></a></h5>
-      <h5><a href="/blog/">Blog <?= (isset ($unread_blog) && $unread_blog) ? '<div class="messageCount yellow" >'.$unread_blog.'</div>' : "" ?></a></h5>
+      <h5>
+        <a href="<?= site_url('browse/OPEN') ?>" title="Find Jobs &amp; Contests">Browse</a>
+        <? $projectCount = $this->auth_user->new_projects ?>
+        <? if( $this->auth_user->isProvider() and ($projectCount > 0) ): ?>
+          <a href="<?= site_url('browse/OPEN') ?>" class="messageCount yellow"><?= $projectCount ?></a>
+        <? endif ?>
+        </h5>
+      <h5>
+        <a href="/forum/">Forum</a>
+        <? $forumCount = $this->auth_user->countUnreadDiscussions() ?>
+        <? if( $forumCount > 0 ): ?>
+          <a href="/forum/" class="messageCount yellow"><?= $forumCount ?></a>
+        <? endif ?>
+      </h5>
+      <h5>
+        <a href="/blog/">Blog</a>
+        <? $blogCount = $this->auth_user->unread_blog_posts ?>
+        <? if( $blogCount ): ?>
+          <a href="/blog/" class="messageCount yellow"><?= $blogCount ?></a>
+        <? endif ?>
+      </h5>
       <h5><a href="http://hiretheworld.zendesk.com/">Help</a></h5>
     </div>
   </div>

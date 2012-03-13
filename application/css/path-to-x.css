@@ -266,6 +266,7 @@
 #post-a-job #job-desc #consider-contest img {
   position: absolute;
   right: -12px;
+  top: -20px
 }
 #post-a-job #job-desc #close {
   margin-right: 20px;
@@ -314,13 +315,6 @@
 
 #start-a-contest #start-contest fieldset {
   padding: 0;
-}
-
-/**
- * tiptip p override
- */
-#tiptip_content p {
-  line-height: 1em;
 }
 
 /**

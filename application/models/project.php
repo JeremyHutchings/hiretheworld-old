@@ -125,6 +125,10 @@ class Project extends BaseProject
     'contest_complete'            => 240    //Contest Complete.
   );
 
+  static $_REFUND_PRIZE_PCT = 0.05;
+  static $_REFUND_PCT_EMP = 0.85;
+  static $_MIN_REFUND_AMT = 20;
+
   /** dt_projects constructor */
   function __construct()
   {
@@ -668,7 +672,7 @@ class Project extends BaseProject
    * @param array $typeIDs contest type ids
    * @param int $limit the number of contest objects in the array
    * @param int $offset for pagination
-   * @param int $exclude - list of contest id's to exclude from the results
+   * @param int $exclude list of contest id's to exclude from the results
    * @return array :stdClass
    */
   public function exampleProjects( $typeIds = null, $limit = null, $offset = 0, $exclude = -1 )
@@ -704,10 +708,12 @@ class Project extends BaseProject
 
   }
 
-  public function newsletterJobs( $limit=4 )
+  public function newsletterJobs( $limit=3 )
   {
-    return $this->db->select('mkt_metadata_job.user_name, mkt_metadata_job.total_earned, fr_jobs.*')
+    return $this->db->select('mkt_metadata_job.user_name, mkt_metadata_job.total_earned, categories.name as category_name, fr_jobs.*')
       ->join('mkt_metadata_job', 'fr_jobs.id=mkt_metadata_job.job_id')
+      ->join('skills_and_subcategories', 'fr_jobs.subcategory_id=skills_and_subcategories.id')
+      ->join('categories', 'skills_and_subcategories.category_id=categories.id')
       ->order_by('fr_jobs.publish_date')
       ->limit($limit)
       ->get('fr_jobs')
@@ -857,7 +863,7 @@ class Project extends BaseProject
   /**
    * returns entries for a project. Maybe be filtered by 'rated' or 'unrated',
    * userid, and any custom conditions. results  by prize_rank, rating,
-
+   *
    * @param mixed $filter specify rated or unrated entries only
    * @param int $page specify offset from page 1 (1 page = 40 entries (12 entries for closed contests));
    *    defaults to 1
@@ -1867,37 +1873,6 @@ class Project extends BaseProject
     return $this->paymentMethod->load($contestPaymentMethod);
   }
 
-  /**
-   * The project pays the winners their prize money and saves the database.
-   *
-   * @param integer $prize_rank
-   */
-  public function payWinner( $prize_rank, $site = null, $type = null )
-  {
-    if (!isset($site))
-    {
-      $site = 'designtourney';
-    }
-
-    if (!isset($type))
-    {
-      $type = 'design contest';
-    }
-
-    $index = '_payment_'.$this->id.'_'.$prize_rank;
-    $name = $index.'_model';
-    $winner = $this->winners($prize_rank);
-    $prize = $this->prize($winner->entry()->rank())->amount - $this->tourneyCharge($winner->entry()->rank());
-    $CI = &get_instance();
-    $CI->load->model('payment', $name, true);
-    $CI->$name->amount = $prize;
-    $CI->$name->source_id = $winner->id;
-    $CI->$name->site = payment::$_SITES[$site];
-    $CI->$name->date = date('Y-m-d H:i:s');
-    $CI->$name->type = payment::$_TYPES[$type];
-    $CI->$name->funded = 1;
-    $CI->$name->save();
-  }
 
   /**
    * It inserts a record in the database, for the designer to sign the NDA on this project.
@@ -2289,16 +2264,12 @@ class Project extends BaseProject
   }
 
   /*
-   * Changes the projects status to 'Refund'
-   * @todo: Perform the refund transfers - 85% back to client, 10% to HTW
-   *
-   * @access public
-   * @return void
+   * Changes the projects status to 'Completed' and sets the refunded flag
    */
   public function refund()
   {
-    $this->status = self::$_STATUS['Refund'];
-    $this->save();
+    $this->refunded = 1;
+    $this->complete();
   }
 
   /**
@@ -2679,6 +2650,7 @@ class Project extends BaseProject
   {
     $this->status = $status;
     $this->save();
+    $this->load->model_only('systemlog');
     if($status == project::$_STATUS['Open'])
     {
       $this->load->model('Subscription');
