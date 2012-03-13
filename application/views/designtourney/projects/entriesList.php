@@ -1,10 +1,10 @@
 <div class = "left">
   <? if ( ($project->numberOfEntries() > 0 and !( $rating == 'yes' or $rating == 1 ) )
-      and ( 
-        $this->auth_user->owns($project) 
-        or 
-        ($project->winnersSelected() and $this->auth_user->wins($project)) 
-      ) 
+      and (
+        $this->auth_user->owns($project)
+        or
+        ($project->winnersSelected() and $this->auth_user->wins($project))
+      )
     ): ?>
     <?= form_label('Sort by:', 'ordering') ?>
     <?= form_dropdown('ordering', array('rating'=>'Rating', 'number'=>'Submission #', 'newest'=>'Newest', 'feedback'=>'Feedback'), $order) ?>
@@ -18,7 +18,7 @@
   <? if ( isset( $designer ) ): ?>
     <input type="hidden" name="designer_id" value="<?= $designer->id ?>" />
   <? endif ?>
-  <? if ( $this->auth_user->owns($project) and $project->ended() and !$project->winnersSelected() ): ?>
+  <? if ( $this->auth_user->owns($project) and $project->ended() and !$project->winnersSelected() and !$project->refunded ): ?>
     <?
       $end_date = strtotime($project->end_date().' + 7 days');
       $end_date = date('Y-m-d H:i:s',$end_date);
