@@ -392,7 +392,10 @@ $(function()
 
 	});
 
-	$('.HTW-scroll').htwScroll();
+	$('.HTW-scroll').htwScroll().change(function()
+	{
+		//console.log($(this).scrollTop());
+	});
 /*
 	// GO BACK IN TIME... FOREVER!!
 	$(window).scroll(function()

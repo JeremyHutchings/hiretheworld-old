@@ -3,10 +3,13 @@
 	jQuery.fn.extend({
 		htwScroll: function()
 		{
+			var htw_scroll = this;
+
 			this.each(function()
 			{
 				var isOverPanel, isOverBar, isDragg, queueHide, barHeight;
 				var wheel_step = 15;
+				htw_scroll.delta = 0;
 
 				var scrollWrapper = $('<div></div>');
 				var me = $(this);
@@ -17,14 +20,14 @@
 					position: 'relative',
 					overflow: 'hidden',
 					height: '500px',
-					width: 'auto',
+					width: '100%',
 					float: 'left'
 				}).attr('class', 'htwScrollDiv');
 
 				me.css({
 					overflow: 'hidden',
 					height: '500px',
-					width: 'auto'
+					width: '100%'
 				});
 
 				// The bar
@@ -94,9 +97,9 @@
 
 				var _mouseWheel = function(ev)
 				{
-					// Wheel scrolled but not over 
-					// this div
-					if( !isOverPanel ) 
+					// Make sure wheel is scroller over this panel and there are
+					// things to scroll
+					if( !isOverPanel || me.outerHeight() == me[0].scrollHeight ) 
 						return;
 
 					// event that's being sent
@@ -114,7 +117,7 @@
 					{
 						d = ev.detail / 3;
 					}
-					
+
 					// scroll
 					scroll(0, d, true);
 
@@ -147,6 +150,14 @@
 
 					me.scrollTop(d);
 
+					// Call the change call back if set.
+					if( d != htw_scroll.delta)
+					{
+						me.trigger('change');
+					}
+
+					htw_scroll.delta = d;
+					
 					// Make sure the scroller is shown
 					showBar();
 				}
@@ -179,14 +190,14 @@
 						return;
 					}
 
-					scroller.fadeIn('fast');
+					scroller.stop(true, true).fadeIn('fast');
 				}
 
              var hideBar = function()
              {
                   queueHide = setTimeout(function()
                   {
-                      if (!isOverBar && !isDragg)
+                      if ( !isOverBar && !isDragg )
                       {
                       	scroller.fadeOut('slow');
                       }
