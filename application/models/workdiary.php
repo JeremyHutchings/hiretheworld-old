@@ -30,11 +30,11 @@ class WorkDiary extends BaseModel
   public $interval;
 
   public static $_TYPES = array(
-    'manual' => 1,    // Freelancer manualy sent this update
-    'auto'   => 2,    // Update submitted by the client automaticaly
-    'system' => 3,    // System generated update
-    'start'  => 4,    // When the client started recording
-    'stop'   => 5     // When the client stoped recording
+    'manual'    => 1,   // Freelancer manualy sent this update
+    'auto'      => 2,   // Update submitted by the client automaticaly
+    'system'    => 3,   // System generated update
+    'start'     => 4,   // When the client started recording
+    'stop'      => 5    // When the client stoped recording
   );
 
   public static $_STATUS = array(
@@ -80,13 +80,11 @@ class WorkDiary extends BaseModel
         $this->comment = '';
       }
 
+      // Get assignment object for this update
+      $assignment = $this->assignment();
 
       if( $this->interval == NULL)
-      {
-        $this->load->model('assignment');
-        $this->assignment->read($this->assignment_id);
-        $this->interval = $this->assignment->application()->terms()->interval;
-      }
+        $this->interval = $assignment->application()->terms()->interval;
 
       // Generate proper status for the new records:
       if( $this->type == self::$_TYPES['auto'] )
@@ -98,6 +96,11 @@ class WorkDiary extends BaseModel
         $this->status = self::$_STATUS['approved'];
 
       $this->save();
+
+      // Update assignment's current percent completed
+      if( $assignment->percent_complete != $this->percent_complete )
+        $assignment->percent_complete = $this->percent_complete;
+
       return true;
     }
     else
@@ -159,6 +162,16 @@ class WorkDiary extends BaseModel
     }
 
     return $this->get($conditions, array('timestamp'=>'asc'));
+  }
+
+  /**
+   * returns an instance of the fr_assignments model object for this work diary update
+   *
+   * @return object
+   */
+  public function assignment()
+  {
+    return $this->getRelatedModel('fr_assignment', 'assignment_id');
   }
 
   /**

@@ -68,6 +68,12 @@ class Assignment extends BaseProject
    */
   public $end_date;
 
+  /** 
+   * @var {integer} current percent of completion
+   * @access public
+   */
+  public $percent_complete;
+
   // Any NON-DB Attribute MUST start with _
   static $_LOG_TYPES = array (
     'job_offer_accepted'      => 160,   //A job offer has been accepted and the assignment has started. Check message text for job id.
@@ -78,13 +84,14 @@ class Assignment extends BaseProject
   // API metadata
   // Map model's fields to API request's fields
   public static $_API_FIELDS = array(
-    'fr_assignments.id'              => 'id',
-    'fr_assignments.title'           => 'name',
-    'fr_assignments.job_id'          => 'job_id',
-    'fr_assignments.application_id'  => 'contract_id',
-    'fr_assignments.provider_id'     => 'provider_id',
-    'fr_assignments.start_date'      => 'start_date',
-    'fr_assignments.end_date'        => 'end_date'
+    'fr_assignments.id'               => 'id',
+    'fr_assignments.title'            => 'name',
+    'fr_assignments.job_id'           => 'job_id',
+    'fr_assignments.application_id'   => 'contract_id',
+    'fr_assignments.provider_id'      => 'provider_id',
+    'fr_assignments.start_date'       => 'start_date',
+    'fr_assignments.end_date'         => 'end_date',
+    'fr_assignments.percent_complete' => 'percent_complete'
   );
 
   // What are the intervals for each time scale
