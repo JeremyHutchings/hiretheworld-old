@@ -8,7 +8,7 @@ module PathToPaymentFormHelper
       click $driver[:id=> 'show-more']
       sendKeys $driver[:name => 'question_41'], 'Im putting shit into question 41'
       sendKeys $driver[:name => 'question_45'], 'Im putting shit into question 45'
-      
+
     if !type.include? 'all-styles'
       click $driver[:id => 'pref']
       click $driver[:id => 'style_id_4']
@@ -58,7 +58,7 @@ module PathToPaymentFormHelper
       sendKeys $driver[:id => 'prize_2'], '200'
     end
   end
-   
+
   def form_fill_second_page type = 'good'
     if type == 'good'
       click $driver[:id => 'nda']
@@ -121,38 +121,44 @@ module PathToPaymentFormHelper
 
 
       countryCode = $driver[:name => 'countryCode']
-    
-      if type.include? 'Canada'
-        #click countryCode
-        countryCode.find_elements( :tag_name => 'option' ).find do |option|
-          option.text == 'Canada'
-        end.click
-        province = $driver[:name => 'provinceCode']
-        #click province
-        province.find_elements( :tag_name => 'option').find do |option|
-          option.text == 'British Columbia'
-        end.click
-      elsif type.include? 'US'
-        #click countryCode
-        countryCode.find_elements( :tag_name => 'option' ).find do |option|
-          option.text == 'United States'
-        end.click
-        province = $driver[:name => 'provinceCode']
-        #click province
-        province.find_elements( :tag_name => 'option').find do |option|
-          option.text == 'California'
-        end.click
-      else
-        #click countryCode
-        countryCode.find_elements( :tag_name => 'option' ).find do |option|
-          option.text == 'Bermuda'
-        end.click
-        sendKeys $driver[:name => 'state'], 'Bermudian State'
+
+      if !type.include? 'autofill'
+        if type.include? 'Canada'
+          #click countryCode
+          countryCode.find_elements( :tag_name => 'option' ).find do |option|
+            option.text == 'Canada'
+          end.click
+          province = $driver[:name => 'provinceCode']
+          #click province
+          province.find_elements( :tag_name => 'option').find do |option|
+            option.text == 'British Columbia'
+          end.click
+        elsif type.include? 'US'
+          #click countryCode
+          countryCode.find_elements( :tag_name => 'option' ).find do |option|
+            option.text == 'United States'
+          end.click
+          province = $driver[:name => 'provinceCode']
+          #click province
+          province.find_elements( :tag_name => 'option').find do |option|
+            option.text == 'California'
+          end.click
+        else
+          #click countryCode
+          countryCode.find_elements( :tag_name => 'option' ).find do |option|
+            option.text == 'Bermuda'
+          end.click
+          $driver[:name => 'state'].clear
+          sendKeys $driver[:name => 'state'], 'Bermudian State'
+        end
       end
 
       sendKeys $driver[:name => 'address1'], '123 Somewhere'
 
-      sendKeys $driver[:name => 'city'], 'Some City'
+      if !type.include? 'autofill'
+        $driver[:name => 'city'].clear
+        sendKeys $driver[:name => 'city'], 'Some City'
+      end
 
       sendKeys $driver[:name => 'postalCode'], 'V7H 9J9'
 
@@ -187,17 +193,19 @@ module PathToPaymentFormHelper
       sendKeys $driver[:name => 'email_address'], 'abc'
 
     elsif type.include? 'paypal'
-      countryCode = $driver[:name => 'paypal-country']
-      # click countryCode
-      countryCode.find_elements( :tag_name => 'option' ).find do |option|
-        option.text == 'Canada'
-      end.click
-      sleep 1
-      province = $driver[:name => 'paypal-province']
-      # click province
-      province.find_elements( :tag_name => 'option' ).find do |option|
-        option.text == 'British Columbia'
-      end.click
+      if !type.include? 'autofill'
+        countryCode = $driver[:name => 'paypal-country']
+        # click countryCode
+        countryCode.find_elements( :tag_name => 'option' ).find do |option|
+          option.text == 'Canada'
+        end.click
+        sleep 1
+        province = $driver[:name => 'paypal-province']
+        # click province
+        province.find_elements( :tag_name => 'option' ).find do |option|
+          option.text == 'British Columbia'
+        end.click
+      end
       if( $driver[:name => 'email_address'].displayed? )
         sendKeys $driver[:name => 'email_address'], 'han_solo_dude@mailinator.com'
       end

@@ -238,7 +238,7 @@
                     <? foreach($contestObj->geoBonuses() as $b): ?>
                       <div>
                         <?= form_label('Views in', 'point_multiplier', array('class'=>'span-2')); ?>
-                        <?= form_dropdown('country[]', $countries, array($b->country_id), 'class="span-4 last"'); ?>
+                        <?= form_dropdown_with_separator('country[]', $countries, array($b->country_id), 'class="span-4 last"'); ?>
                       </div>
                       <div class="prepend-2">
                         <?= form_input(array('name'=>'point_multiplier[]', 'class'=>'span-2', 'value'=>$b->multiplier,'min'=>'2')); ?>
@@ -248,7 +248,7 @@
                   <? else: ?>
                     <div>
                       <?= form_label('Views in', 'point_multiplier', array('class'=>'span-2')); ?>
-                      <?= form_dropdown('country[]', $countries, null, 'class="span-4 last"'); ?>
+                      <?= form_dropdown_with_separator('country[]', $countries, null, 'class="span-4 last"'); ?>
                     </div>
                     <div class="prepend-2">
                       <?= form_input(array('name'=>'point_multiplier[]', 'class'=>'span-2','min'=>'2')); ?>
