@@ -22,7 +22,7 @@ class TestPathToHired < Test::Unit::TestCase
     prime_database
     make_browser
     # if elem isn't ready in 10s, it's too slow and something's gone wrong
-    $wait = Selenium::WebDriver::Wait.new(:timeout => 10) 
+    $wait = Selenium::WebDriver::Wait.new(:timeout => 10)
   end
 
   def browse_to_new_job
@@ -91,6 +91,7 @@ class TestPathToHired < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-messages"].displayed? }
 
     assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
 
     browse_to_settings
     profile_asserts
@@ -113,6 +114,29 @@ class TestPathToHired < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-messages"].displayed? }
 
     assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+    profile_asserts 'Canada'
+  end
+
+  def test_deposit_job_logged_out_autofill
+    browse_to_new_job
+
+    form_fill_first_page 'good hourly'
+    first_page_asserts
+    click $driver[:id => 'from-job-description']
+
+    # Post a deposit job
+    click $driver[:id => '8']
+
+    form_fill_third_page 'paid autofill'
+    third_page_asserts 'paid'
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+
+    assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
 
     browse_to_settings
     profile_asserts 'Canada'
@@ -134,9 +158,46 @@ class TestPathToHired < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-messages"].displayed? }
 
     assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
 
     browse_to_settings
     profile_asserts 'US'
+
+    browse_to_logout
+    browse_to_register
+    register_form_fill_hansolo
+
+    # Make this guy the admin
+    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
+
+    browse_to_admin_jobs
+    click $driver[:link_text => '[Approve]']
+    wait_for_page_load
+
+    browse_to_jobs
+    assert_true $driver[:xpath => "//div[@id='results']/div[3]"].attribute('class').include? 'featured highlight'
+  end
+
+  def test_highlighted_job_logged_out_autofill
+    browse_to_new_job
+
+    form_fill_first_page 'good per_unit'
+    first_page_asserts
+    click $driver[:id => 'from-job-description']
+
+    # Post a highlighted job
+    click $driver[:id => '9']
+
+    form_fill_third_page 'paid autofill'
+    third_page_asserts 'paid'
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+
+    assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+    profile_asserts 'Canada'
 
     browse_to_logout
     browse_to_register
@@ -170,6 +231,10 @@ class TestPathToHired < Test::Unit::TestCase
     click $driver[:id => 'post-job']
     #wait_for_page_load
     assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+    profile_asserts
   end
 
   def test_deposit_logged_in
@@ -191,9 +256,35 @@ class TestPathToHired < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-messages"].displayed? }
 
     assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
 
     browse_to_settings
     profile_asserts
+  end
+
+  def test_deposit_logged_in_autofill
+    browse_to_register
+    register_form_fill_lando
+
+    browse_to_new_job
+
+    form_fill_first_page
+    first_page_asserts
+    click $driver[:id => 'from-job-description']
+
+    # Post a deposit
+    click $driver[:id => '8']
+
+    form_fill_third_page 'paid autofill', true
+    third_page_asserts 'paid', true
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+
+    assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+    profile_asserts 'Canada'
   end
 
   def test_highlighted_logged_in
@@ -215,6 +306,7 @@ class TestPathToHired < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-messages"].displayed? }
 
     assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
 
     browse_to_settings
     profile_asserts
@@ -253,6 +345,7 @@ class TestPathToHired < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-messages"].displayed? }
 
     assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
 
     browse_to_settings
     profile_asserts
@@ -284,6 +377,7 @@ class TestPathToHired < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-messages"].displayed? }
 
     assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
 
   end
 
@@ -296,7 +390,7 @@ class TestPathToHired < Test::Unit::TestCase
 
     browse_to_register
     register_form_fill_lando
-    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"].displayed?
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[3]/div[2]/table/tbody/tr/td[1]/a"].displayed?
   end
 
   def test_save_for_later
@@ -334,6 +428,7 @@ class TestPathToHired < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-messages"].displayed? }
 
     assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
 
     browse_to_settings
     profile_asserts
@@ -368,8 +463,8 @@ class TestPathToHired < Test::Unit::TestCase
     assert_true $driver[:link_text => 'YES, that\'s awesome!'].displayed?
 
     browse_home
-    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"].displayed?
-    click $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"]
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[3]/div[2]/table/tbody/tr/td[1]/a"].displayed?
+    click $driver[:xpath => "//div[@id='dashboard']/div[2]/div[3]/div[2]/table/tbody/tr/td[1]/a"]
     first_page_asserts
   end
 
@@ -393,6 +488,7 @@ class TestPathToHired < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-messages"].displayed? }
 
     assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
 
     browse_to_settings
     profile_asserts
@@ -414,6 +510,7 @@ class TestPathToHired < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-messages"].displayed? }
 
     assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
 
     browse_to_settings
     profile_asserts
@@ -481,7 +578,7 @@ class TestPathToHired < Test::Unit::TestCase
       assert_equal '4030000010001234', $driver[:id => 'cardNumber'].attribute('value')
       assert_equal '123', $driver[:id => 'CVDNumber'].attribute('value')
       assert_equal '123 Fake St.', $driver[:id => 'address1'].attribute('value')
-      assert_equal 'Vancouver', $driver[:id => 'city'].attribute('value')
+      assert_equal 'vancouver', $driver[:id => 'city'].attribute('value').downcase
       assert_equal 'V1V 2V2', $driver[:id => 'postalCode'].attribute('value')
     end
   end

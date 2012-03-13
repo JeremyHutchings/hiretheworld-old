@@ -238,7 +238,7 @@ a.action-right.yellow:visited {
 .action-right.disabled, .action-right.disabled:visited {
   background: #7f7f7f;
   color: #bfbfbf;
-  border: none;
+  border: 1px solid #575757;
 }
 .action.disabled:hover,
 .action-right.disabled:hover {
