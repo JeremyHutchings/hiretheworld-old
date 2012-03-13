@@ -1,7 +1,7 @@
 <div id="contract-terms" class="span-18 prepend-1 append-bottom">
   <? if( $this->assignment->isEnded() ): ?>
     <span class="header-lg span-11 append-bottom">
-      <?= $reasons[$this->assignment->reason_id] ?>
+      <?= $this->assignment->reason()->name ?>
     </span>
   <? endif ?>
 

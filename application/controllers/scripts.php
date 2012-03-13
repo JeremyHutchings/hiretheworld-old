@@ -65,5 +65,31 @@ class Scripts extends CI_Controller {
     }
 
   }
+
+  function fixMensHealth($pass)
+  {
+    if( $pass !== '6810006839' )
+      return;
+
+    // FIX SHARINGS
+    $this->db->delete('vt_prizes', array('type'=>4, 'contest_id' => 1));
+    $this->db->insert('vt_prizes', array(
+      'contest_id' => 1,
+      'amount'=>100,
+      'type' =>4
+      ));
+
+    // EARLY BIRD
+    $this->db->insert('vt_prizes', array(
+      'contest_id'=> 1,
+      'amount'=> 400,
+      'type' => 2,
+      'award_date' => '2012-03-31 23:59:59'
+      ));
+
+    // FIX TITLE
+    $this->db->where(array('id'=> 1));
+    $this->db->update('vt_contests', array('name', '$5000 Man Up <br />Viral Video Contest'));
+  }
 }
 

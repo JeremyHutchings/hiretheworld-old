@@ -96,15 +96,15 @@ class VT_Contest extends BaseProject
       array(
         'id'=>2,
         'name'=>'ul_period',
-        'label'=>'Upload Period',
-        'timeline_label'=>'Upload',
+        'label'=>'Upload & Scoring Periodd',
+        'timeline_label'=>'Upload & Scoring Period',
         'description'=>'Videographers upload their videos and tracking begins.'
       ),
       array(
         'id'=>3,
         'name'=>'tracking_period',
-        'label'=>'Tracking Period',
-        'timeline_label'=>'Tracking',
+        'label'=>'Additional Scoring',
+        'timeline_label'=>'Additional Scoring',
         'description'=>'Contest is closed for new entries and data is collected for running videos.'
       ),
       array(
