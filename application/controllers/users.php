@@ -2230,10 +2230,10 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->load->model('htw_user', 'fr_user', true);
+      $this->load->model(array('fr_user', 'dt_user'));
       $this->history->push('freelance/jobs/');
 
-      $freelancersPerPage = 5;
+      $freelancersPerPage = 10;
 
       $data['users'] = $this->auth_user->myFreelancers($filter, $freelancersPerPage, ($page-1)*$freelancersPerPage);
 
@@ -2244,11 +2244,12 @@ class Users extends CI_Controller {
       $config['base_url'] = site_url('users/myFreelancers/'.$filter);
       $this->pagination->initialize($config);
 
-      $data['filter'] = array('name' => 'Name', 'earned' => 'Money Earned', 'projects' => 'Projects Completed', 'worked' => 'Last Worked');
+      $data['filter'] = array('name' => 'Name', 'earned' => 'Money Earned', 'projects' => 'Projects Completed', 'contests' => 'Contests Won');
       $data['currentFilter'] = $filter;
 
       $data['view'] = 'users/my-freelancers';
       $data['userObject'] = $this->fr_user;
+      $data['dtUserObject'] = $this->dt_user;
       $data['page_title'] = 'My Freelancers';
       $data['page_description'] = '';
       $data['page_num'] = $page;

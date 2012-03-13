@@ -3390,7 +3390,7 @@ class HTW_User extends BaseModel
   * myFreelancers
   * Returns a list of users for the myFreelancers tab, filtered by the specified filter
   */
-  public function myFreelancers($filter='name', $limit = null, $offset = 0)
+  public function myFreelancers($filter = 'name', $limit = 10, $offset=0)
   {
     switch ($filter) {
       case 'earned':
@@ -3399,20 +3399,27 @@ class HTW_User extends BaseModel
       case 'projects':
         $this->db->order_by('users_my_freelancers.projects_completed DESC');
         break;
-      case 'worked':
-        $this->db->order_by('users_my_freelancers.last_worked DESC');
+      case 'contests':
+        $this->db->order_by('users_my_freelancers.contests_won DESC');
         break;
       default:
         $this->db->order_by('users.user_name');
         break;
     }
-      return $this->db->select('users.user_name, IFNULL(SUM(invoices.amt_freelancer),0) AS total_earned, users_my_freelancers.*', false)
-      ->join('users', 'users_my_freelancers.freelancer_id = users.id')
-      ->join('invoices', 'users_my_freelancers.freelancer_id = invoices.secondary_user_id AND users_my_freelancers.employer_id = invoices.user_id', 'left')
-      ->where('employer_id', $this->id)
-      ->where('users_my_freelancers.deleted', 0)
-      ->group_by('users_my_freelancers.freelancer_id')
-      ->limit($limit,$offset)->get('users_my_freelancers')->result();
+
+    return $this->db->select('users.user_name, users_my_freelancers.freelancer_id, SUM(i.summ) AS total_earned, SUM(IF(a.end_date IS NULL, 0, 1)) AS projects_completed, COUNT(dt_entries.id) AS contests_won', false)
+                    ->join('users', 'users.id = users_my_freelancers.freelancer_id')
+                    ->join('(SELECT secondary_user_id, project_id, SUM(invoices.amt_freelancer) summ FROM invoices WHERE origin_user_id = '.$this->id.'  GROUP BY secondary_user_id, project_id) i', 'users_my_freelancers.freelancer_id = i.secondary_user_id', 'left')
+                    ->join('projects','i.project_id = projects.project_id', 'left')
+                    ->join('fr_assignments AS a','projects.project_job_id = a.id AND a.start_date IS NOT NULL AND a.reason_id = 1', 'left')
+                    ->join('dt_projects_winners','projects.project_job_id = dt_projects_winners.project_id', 'left')
+                    ->join('dt_entries','dt_projects_winners.entry_id = dt_entries.id AND dt_entries.designer_id = users_my_freelancers.freelancer_id', 'left')
+                    ->where('users_my_freelancers.employer_id', $this->id)
+                    ->where('users_my_freelancers.deleted', 0)
+                    ->group_by('users_my_freelancers.freelancer_id')
+                    ->limit($limit, $offset)
+                    ->get('users_my_freelancers')->result();
+
   }
 
   /*
@@ -3441,32 +3448,7 @@ class HTW_User extends BaseModel
         $this->db->where(array('employer_id' => $this->id, 'freelancer_id' => $id));
          $this->db->update('users_my_freelancers', array('deleted' => 0));
       }
-      $this->updateMyFreelancerInfo($id);
     }
-  }
-
-  public function updateMyFreelancerInfo($id = null)
-  {
-    $this->db->query('UPDATE users_my_freelancers
-
-                      SET projects_completed =
-
-                      (SELECT COUNT(*) FROM fr_assignments
-                      JOIN fr_jobs ON fr_assignments.job_id = fr_jobs.id
-                      WHERE fr_assignments.provider_id = users_my_freelancers.freelancer_id AND fr_jobs.owner_id = users_my_freelancers.employer_id AND fr_assignments.end_date IS NOT NULL AND fr_assignments.reason_id = 1),
-
-                      last_worked =
-
-                      GREATEST(IFNULL((SELECT MAX(fr_candidates.activity_date) AS last_worked FROM fr_candidates
-                      JOIN fr_jobs ON fr_candidates.job_id = fr_jobs.id
-                      WHERE fr_candidates.provider_id = users_my_freelancers.freelancer_id AND fr_jobs.owner_id = users_my_freelancers.employer_id),0),
-
-                      IFNULL((SELECT MAX(confirmed) AS last_worked FROM dt_projects_winners
-                      JOIN dt_projects ON dt_projects_winners.project_id = dt_projects.id
-                      JOIN dt_entries ON dt_projects_winners.entry_id = dt_entries.id
-                      WHERE dt_projects.owner_id = users_my_freelancers.employer_id AND dt_entries.designer_id = users_my_freelancers.freelancer_id ),0))
-
-                      WHERE users_my_freelancers.employer_id = '.$this->id.' AND users_my_freelancers.freelancer_id = '.$id);
   }
 
   /*

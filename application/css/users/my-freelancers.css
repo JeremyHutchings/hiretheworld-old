@@ -1,5 +1,5 @@
 .freelancer-panel {
-  margin: 5px;
+  margin: 10px;
   background-color: #E6E6E6;
   border:solid;
   border-color:#E6E6E6;
@@ -9,13 +9,13 @@
 .global-info {
   background-color: #FFF;
   color:#808080;
-  padding:5px 10px 5px 10px;
+  padding:5px 10px 5px 30px;
   width:690px;
 }
 
 .freelancer-info {
   position: relative;
-  padding:10px 10px 5px 10px;
+  padding:10px 10px 5px 15px;
   width:690px;
 }
 
@@ -47,8 +47,7 @@
   bottom:5px;
 }
 
-.remove-button img,
-.stars img {
+.remove-button img{
   vertical-align: middle;
 }
 
