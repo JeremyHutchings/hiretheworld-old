@@ -1175,15 +1175,13 @@ class HTW_User extends BaseModel
    * @access public
    * @return double
    */
-  public function totalEarned($employer = null)
+  public function totalEarned()
   {
     $index = '_total_earned_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       // Query the invoices that are pays to us
       $this->load->model_only('ledger');
-      if(isset($employer))
-        $this->db->where(array('user_id'=>$employer));
       $result = $this->db->where(array('secondary_user_id'=> $this->id, 'status'=>Ledger::$_STATUS['completed']))
                ->select('SUM(amt_freelancer) as earned')
                ->get('invoices');
@@ -3428,43 +3426,61 @@ class HTW_User extends BaseModel
   */
   public function countMyFreelancers()
   {
-    return $this->db->select('count(*) as count')->where('employer_id', $this->id)->where('users_my_freelancers.deleted', 0)->get('users_my_freelancers')->row()->count;
+    $index = '_count_my_freelancers_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = $this->db
+        ->select('count(*) as count')
+        ->where(array('employer_id' => $this->id, 'users_my_freelancers.deleted' => 0))
+        ->get('users_my_freelancers')->row()->count;
+    }
+    return $this->_custom_vars[$index];
   }
 
-  /*
+  /**
   * addMyfreelancer
   * Adds a freelancer to users my freelancer list
+  *
+  * @param {mixed} $user : a freelancer or a user id to add
   */
-  public function addMyFreelancer($id=null)
+  public function addMyFreelancer($user)
   {
-    if(isset($id))
+    if( !$this->exists() ) return false;
+
+    $user_id = self::checkId($user);
+    if( !$user_id ) return false;
+
+    $conditions = array('employer_id' => $this->id, 'freelancer_id' => $user_id);
+    if( !$this->db->select('count(*) as cnt')->where($conditions)->get('users_my_freelancers')->row()->cnt )
     {
-      if(!$this->db->select('count(*) as cnt')->where(array('employer_id' => $this->id, 'freelancer_id' => $id))->get('users_my_freelancers')->row()->cnt)
-      {
-        $this->db->insert('users_my_freelancers', array('employer_id' => $this->id, 'freelancer_id' => $id));
-      }
-      else
-      {
-        $this->db->where(array('employer_id' => $this->id, 'freelancer_id' => $id));
-         $this->db->update('users_my_freelancers', array('deleted' => 0));
-      }
+      $this->db->insert('users_my_freelancers', $conditions);
     }
+    else
+    {
+      $this->db->where($conditions)->update('users_my_freelancers', array('deleted' => 0));
+    }
+
+    return true;
   }
 
   /*
   * removeMyfreelancer
   * remove a freelancer to users my freelancer list
   */
-  public function removeMyFreelancer($id=null)
+  public function removeMyFreelancer($user)
   {
-    if(isset($id))
+    if( !$this->exists() ) return false;
+
+    $user_id = self::checkId($user);
+    if( !$user_id ) return false;
+
+    $conditions = array('employer_id' => $this->id, 'freelancer_id' => $user_id);
+    if( $this->db->select('count(*) as cnt')->where($conditions)->get('users_my_freelancers')->row()->cnt )
     {
-      if($this->db->select('count(*) as cnt')->where(array('employer_id' => $this->id, 'freelancer_id' => $id))->get('users_my_freelancers')->row()->cnt)
-      {
-        $this->db->where(array('employer_id' => $this->id, 'freelancer_id' => $id));
-        $this->db->update('users_my_freelancers', array('deleted' => 1));
-      }
+      $this->db->where($conditions)->update('users_my_freelancers', array('deleted' => 1));
     }
+
+    return true;
   }
 
   /********************************************************************

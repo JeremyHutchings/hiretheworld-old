@@ -153,13 +153,15 @@ class DT_User extends HTW_User {
    */
   public function countTourneysWon()
   {
-    $index = '_tourneys_won_count'.$this->id;
+    $index = '_tourneys_won_count_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('COUNT(*) as cnt')->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id AND dt_entries.designer_id = '.$this->id)->get('dt_projects_winners')->row()->cnt;
-      $this->_custom_vars[$index] = true;
+      $this->_custom_vars[$index] = $this->db
+        ->select('COUNT(*) as cnt')
+        ->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id AND dt_entries.designer_id = '.$this->id)
+        ->get('dt_projects_winners')->row()->cnt;
     }
-    return $this->$index;
+    return $this->_custom_vars[$index];
   }
 
   /**

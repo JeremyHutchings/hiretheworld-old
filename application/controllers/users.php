@@ -2191,47 +2191,11 @@ class Users extends CI_Controller {
       $this->input->set_cookie('no_standards', 'true', '40000000');
   }
 
-  public function myContests($user_type = 'client', $tab = 'all')
-  {
-    if( !$this->auth_user->loggedIn() )
-    {
-      $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
-      redirect('users/login');
-    }
-
-    $this->load->model('project', 'project', true);
-    $this->load->model('vt_contest', 'contest', true);
-
-    if( $user_type == 'client' )
-    {
-      $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
-      $data['vt_contests'] = $this->contest->get( array(), array('end_date'=>'desc') );
-    }
-    else
-    {
-      $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
-      $data['vt_contests'] = $this->contest->get( array(), array('end_date'=>'desc') );
-    }
-
-    $data['projectObject'] = $this->project;
-    $data['vt_contestObject'] = $this->contest;
-    $data['view'] = 'users/mine';
-    $data['page'] = 'mine';
-    $data['filter_tab'] = $tab;
-    $data['user_type'] = $user_type;
-    $data['page_title'] = 'My Contests';
-    $data['page_description'] = '';
-    $data['sidebar'] = '';
-    $data['assets'] = get_assets('users/mine');
-    $this->load->view('includes/main', $data);
-  }
-
   public function myFreelancers($filter = 'name', $page = 1)
   {
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model(array('fr_user', 'dt_user'));
-      $this->history->push('freelance/jobs/');
 
       $freelancersPerPage = 10;
 
@@ -2248,7 +2212,7 @@ class Users extends CI_Controller {
       $data['currentFilter'] = $filter;
 
       $data['view'] = 'users/my-freelancers';
-      $data['userObject'] = $this->fr_user;
+      $data['frUserObject'] = $this->fr_user;
       $data['dtUserObject'] = $this->dt_user;
       $data['page_title'] = 'My Freelancers';
       $data['page_description'] = '';

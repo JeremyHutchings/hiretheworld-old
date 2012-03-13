@@ -22,8 +22,10 @@ $(function()
     });
 
     $('select[name=filter]').change(function() {
-      $('#ajax-loader').show();
-      $('#my-freelancers').load($('#base_url').val()+'users/myFreelancers/'+$(this).val()+'/'+$('#page_num').val()+' #my-freelancers', function(){
+      var url = $('#base_url').val()+'users/myFreelancers/'+$(this).val()+'/'+$('#page_num').val()+' #my-freelancers';
+
+      $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
+      $('#my-freelancers').load(url, function(){
         $('.stars').each(function(){
           $(this).qtip({
             content: {
@@ -31,7 +33,7 @@ $(function()
             }
           });
         });
-        $('#ajax-loader').hide();
+        $.modal.close();
       });
    });
 

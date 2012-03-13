@@ -1,54 +1,57 @@
 .freelancer-panel {
-  margin: 10px;
+  margin-top: 10px;
+  margin-bottom: 10px;
   background-color: #E6E6E6;
-  border:solid;
-  border-color:#E6E6E6;
-  border-width:1px;
-}
+  border: solid;
+  border-color: #E6E6E6;
+  border-width: 1px;
+
+/*  -webkit-border-radius: 5px;
+  -khtml-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+*/}
 
 .global-info {
   background-color: #FFF;
-  color:#808080;
-  padding:5px 0px 5px 30px;
-  width:680px;
+  color: #808080;
+  padding: 5px 0px 5px 30px;
+  width: 680px;
 }
 
 .freelancer-info {
   position: relative;
-  padding:10px 10px 5px 15px;
-  width:690px;
-}
-
-.relation-info {
-  position: absolute;
-  left: 80px;
+  padding: 10px 10px 5px 15px;
+  width: 690px;
 }
 
 .freelancer-avatar {
-  width:60px;
-  height:60px;
+  width: 60px;
+  height: 60px;
+}
+
+a.freelancer-avatar {
+  display: block;
+  float: left;
+  margin-right: 5px;
 }
 
 .freelancer-name {
-  text-decoration:none;
-  font-size:170%;
-  font-weight:bold;
+  text-decoration: none;
+  font-size: 170%;
+  font-weight: bold;
 }
 
 .hire-button {
-  position:absolute;
-  right:0;
-  top:10px;
+  position: absolute;
+  right: 0;
+  top: 10px;
 }
 
 .remove-button {
   position: absolute;
-  right:10px;
-  bottom:5px;
-}
-
-.remove-button img{
-  vertical-align: middle;
+  right: 10px;
+  bottom: 5px;
 }
 
 .remove-button a {
@@ -63,18 +66,12 @@
 
 .money-display {
   display: inline-block;
-  width:64px;
-  text-align:right;
+  width: 64px;
+  text-align: right;
 }
 
 .number-display {
   display: inline-block;
-  width:24px;
-  text-align:right;
-}
-
-#ajax-loader {
-  position:absolute;
-  left:50%;
-  top:50%;
+  width: 24px;
+  text-align: right;
 }
