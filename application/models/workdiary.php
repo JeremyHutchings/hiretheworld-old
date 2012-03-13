@@ -174,7 +174,7 @@ class WorkDiary extends BaseModel
    */
   public function assignment()
   {
-    return $this->getRelatedModel('fr_assignment', 'assignment_id');
+    return $this->getRelatedModel('assignment', 'assignment_id');
   }
 
   /**
