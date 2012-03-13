@@ -69,22 +69,22 @@ module PathToHiredFormHelper
   end
 
   def form_fill_third_page type = 'free', logged_in = false
-    sendKeys $driver[:id => 'cardOwner'], 'Han Solo'
+    sendKeys $driver[:name => 'cardOwner'], 'Han Solo'
 
     if( !logged_in )
       sendKeys $driver[:id => 'email'], 'han_solo1@mailinator.com'
     end
 
     if( !logged_in )
-      sendKeys $driver[:id => 'user_name'], 'han_solo1'
+      sendKeys $driver[:name => 'user_name'], 'han_solo1'
     end
 
     if( !logged_in )
-      sendKeys $driver[:id => 'password'], '1234'
+      sendKeys $driver[:name => 'password'], '1234'
     end
 
     if( !logged_in )
-      sendKeys $driver[:id => 'confirm_password'], '1234'
+      sendKeys $driver[:name => 'confirm_password'], '1234'
     end
 
     countryCode = $driver[:name => 'countryCode']
@@ -119,13 +119,13 @@ module PathToHiredFormHelper
         end
       end
 
-    sendKeys $driver[:id => 'area_code'], '778'
-    sendKeys $driver[:id => 'number'], '1234567'
+    sendKeys $driver[:name => 'area_code'], '778'
+    sendKeys $driver[:name => 'number'], '1234567'
 
     if type.include? 'paid'
-      sendKeys $driver[:id => 'cardNumber'], '4030000010001234'
+      sendKeys $driver[:name => 'cardNumber'], '4030000010001234'
 
-      sendKeys $driver[:id => 'CVDNumber'], '123'
+      sendKeys $driver[:name => 'CVDNumber'], '123'
 
       expMonth = $driver[:name => 'expMonth']
     #  click expMonth
@@ -139,13 +139,13 @@ module PathToHiredFormHelper
         option.text == '2015'
       end.click
 
-      sendKeys $driver[:id => 'address1'], '123 Fake St.'
+      sendKeys $driver[:name => 'address1'], '123 Fake St.'
       if !type.include? 'autofill'
-        $driver[:id => 'city'].clear
-        sendKeys $driver[:id => 'city'], 'Vancouver'
+        $driver[:name => 'city'].clear
+        sendKeys $driver[:name => 'city'], 'Vancouver'
       end
 
-      sendKeys $driver[:id => 'postalCode'], 'V1V 2V2'
+      sendKeys $driver[:name => 'postalCode'], 'V1V 2V2'
     end
   end
 end
