@@ -1,9 +1,22 @@
 (function($)
 {
 	jQuery.fn.extend({
-		htwScroll: function()
+		htwScroll: function(options)
 		{
 			var htw_scroll = this;
+			var defaults = {
+				wheel_step: 8,
+				width: '100%',
+				height: '500px',
+				scroll_bar_width: '10px',
+				scroller_width: '7px',
+				scroller_min_height: '30px',
+				scroller_color: '#000',
+				scroller_opacity: 0.4,
+				scroller_border_radius: '5px'
+			};
+
+			options = $.extend({} , defaults, options || {} );
 
 			this.each(function()
 			{
@@ -19,21 +32,21 @@
 				scrollWrapper.css({
 					position: 'relative',
 					overflow: 'hidden',
-					height: '500px',
-					width: '100%',
+					height: options.height,
+					width: options.width,
 					float: 'left'
 				}).attr('class', 'htwScrollDiv');
 
 				me.css({
 					overflow: 'hidden',
-					height: '500px',
-					width: '100%'
+					height: options.height,
+					width: options.width
 				});
 
 				// The bar
 				var scrollBar = $('<div></div>').css(
 				{
-					width: '10px',
+					width: options.scroll_bar_width,
 					height: '100%',
 					position: 'absolute',
 					top: 0,
@@ -42,16 +55,16 @@
 
 				// The knob
 				var scroller = $('<div></div>').attr({'class': 'htwScrollBar'}).css({
-					background: '#000',
-					width: '7px',
+					background: options.scroller_color,
+					width: options.scroller_width,
 					position: 'absolute',
 					top: 0,
 					right: '1px',
-					opacity: 0.4,
+					opacity: options.scroller_opacity,
 					display: 'none',
-					borderRadius: '5px',
-					MozBorderRadius: '5px',
-					WebkitBorderRadius: '5px' ,
+					borderRadius: options.scroller_border_radius,
+					MozBorderRadius: options.scroller_border_radius,
+					WebkitBorderRadius: options.scroller_border_radius,
 					zIndex: 19
 				});
 
@@ -137,7 +150,7 @@
 
 					if( isWheel )
 					{
-						d = scroller.position().top + y * wheel_step;
+						d = scroller.position().top + y * options.wheel_step;
 						d = Math.max(d, 0);
 						d = Math.min(d, maxTop);
 
@@ -180,8 +193,8 @@
 
 				var showBar = function()
 				{
-              barHeight = Math.max((me.outerHeight() / me[0].scrollHeight) * me.outerHeight(), 30);
-              scroller.css({ height: barHeight + 'px' });
+					barHeight = Math.max((me.outerHeight() / me[0].scrollHeight) * me.outerHeight(), parseInt(options.scroller_min_height));
+					scroller.css({ height: barHeight + 'px' });
 
 					clearTimeout(queueHide);
 					
@@ -203,12 +216,14 @@
                       }
                   }, 200);
              }
-
 			});
 
-
-
 			return this;
+		},
+		getHeight: function()
+		{
+			var me = $(this);
+			return (me[0].scrollHeight - me.outerHeight());
 		}
 	});
 

@@ -29,13 +29,6 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options)
 			if( clear )
 			{
 				$('#updates').html(data['workdiary']);
-
-				// If we are down the page, come to the top since the diary
-				// has been reset
-				if( $(window).scrollTop() >  original_header_offset )
-				{
-					$(window).scrollTop(original_header_offset - 50);
-				}
 			}
 			else
 			{
@@ -392,45 +385,16 @@ $(function()
 
 	});
 
-	$('.HTW-scroll').htwScroll().change(function()
+	$('.HTW-scroll').htwScroll().change(function(ev)
 	{
-		//console.log($(this).scrollTop());
-	});
-/*
-	// GO BACK IN TIME... FOREVER!!
-	$(window).scroll(function()
-	{
-		
-		if($(window).scrollTop() >= $(document).height() - $(window).height())
-		{
-			fetchWorkdiary(assignment_id, current_date, current_scale, false);
-		}
+		ev.preventDefault();
+		var beforeScroll = $(this).scrollTop();
+		var oldHeight = $(this).getHeight();
 
-		// Make sure the top part of the work diary sticks
-		if($('.fixed').offset().top < original_header_offset)
+		if( $(this).scrollTop() >= $(this).getHeight() - 100 )
 		{
-			// Reset everything to normal view
-			$('.fixed').css('position', 'relative');
-			$('.section-header').css('position', 'relative');
-			$('.sidebar .section').css('position', 'relative');
-
-			$('.sidebar .section').css('top', '0');
-			$('.section-header').css('top', '0');
-			$('.fixed').css('top', '0');
-		}
-		else
-		{
-			if($('.fixed').offset().top < $(window).scrollTop() )
-			{
-				$('.fixed').css('position', 'fixed');
-				$('.fixed').css('top', '37px');
-				$('.sidebar .section').css('position', 'fixed');
-				$('.sidebar .section').css('top', '37px');
-				$('.sidebar .section').css('width', '190px');
-				$('.section-header').css('position', 'fixed');
-				$('.section-header').css('top', '0');
-			}
+			fetchWorkdiary(assignment_id, current_date, current_scale, false);	
+			$(this).scroll(0, beforeScroll, true);
 		}
 	});
-*/
 });
