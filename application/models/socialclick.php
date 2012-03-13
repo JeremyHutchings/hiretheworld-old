@@ -107,6 +107,11 @@ class SocialClick extends BaseModel
         $contest->read( $id );
         return $contest->owner();
       break;
+      case 'fp':
+        $project = $ci->load->model_temp('job', true);
+        $project->read( $id );
+        return $project->owner();
+      break;
     }
   }
 
@@ -127,6 +132,10 @@ class SocialClick extends BaseModel
     elseif( preg_match('/.*\/contests\/[\w-]+\/(\d+)\/?$/', $url, $matches) )
     {
       return self::getPage('dc');
+    }
+    elseif( preg_match('/.*\/projects\/[\w-]+\/view\/(\d+)\/?$/', $url, $matches) )
+    {
+      return self::getPage('fp');
     }
 
   }
