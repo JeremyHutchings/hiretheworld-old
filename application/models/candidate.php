@@ -787,7 +787,7 @@ class Candidate extends BaseModel
     }
     if( !$this->_ov->is_natural_no_zero( $this->job_id) )
     {
-      $this->session->set_validationmsg('Job ID is required');
+      $this->session->set_validationmsg('Project ID is required');
       $valid = false;
     }
     if( !$this->_ov->is_natural_no_zero( $this->provider_id) )

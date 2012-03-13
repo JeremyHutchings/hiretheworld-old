@@ -26,7 +26,7 @@
         <div class="span-3 last align-right">
           <a href="#" class="help"><?= starRating(round($contractor->feedbackScore('provider'),0)) ?></a>
           <div class="tooltip">
-            Freelancer has scored <?= format_number($contractor->feedbackScore('provider'),2) ?> / 5 over <br/><?= $contractor->numberOfAssignments('completed') ?> assignments
+            Freelancer has scored <?= format_number($contractor->feedbackScore('provider'),2) ?> / 5 over <br/><?= $contractor->numberOfAssignments('completed') ?> projects
             and <?= $contractor->numberOfTourneysWon(); ?> contests
           </div>
         </div>
@@ -87,7 +87,7 @@
           <div class="span-17 last invite-box">
             <div class="span-17 last prepend-top">
               <div class="prepend-3 span-4 prepend-top header-sm">
-                <?= form_label('Job Opening') ?>
+                <?= form_label('Project Opening') ?>
               </div>
               <div class="span-10 prepend-top last">
                 <form>
@@ -113,7 +113,7 @@
               <a href="#" class="action send-invitation">Invite Freelancer</a>
               <a href="#" class="action cancel-invitation">Cancel Invitation</a>
             </div>
-            <div class = "prepend-3 span-10 hidden red" id = "disabled-tooltip">You can only invite freelancers once the job is approved.</div>
+            <div class = "prepend-3 span-10 hidden red" id = "disabled-tooltip">You can only invite freelancers once the project is approved.</div>
           </div>
         </div>
       <? endif ?>

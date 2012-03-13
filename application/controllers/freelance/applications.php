@@ -154,12 +154,12 @@ class Applications extends CI_Controller
 
     if( $this->auth_user->owns($this->job) )
     {
-      $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
+      $this->session->set_usermsg(4, 'You cannot apply to a project you have created.');
       redirect('freelance/jobs/view/'.$jobID);
     }
     elseif( !$this->job->acceptsApplications() )
     {
-      $this->session->set_usermsg(4, 'This job doesn\'t accept applications.');
+      $this->session->set_usermsg(4, 'This project doesn\'t accept applications.');
       redirect('freelance/jobs/view/'.$jobID);
     }
     else
@@ -209,7 +209,7 @@ class Applications extends CI_Controller
       }
       else
       {
-        $this->session->set_usermsg(3, 'You\'ve already applied to this job!');
+        $this->session->set_usermsg(3, 'You\'ve already applied to this project!');
         redirect('freelance/jobs/view/'.$jobID);
       }
     }
@@ -233,7 +233,7 @@ class Applications extends CI_Controller
     {
       $ret = array(
         'success' => false,
-        'message' => 'You cannot apply to a job you have created.'
+        'message' => 'You cannot apply to a project you have created.'
       );
     }
     else
@@ -297,7 +297,7 @@ class Applications extends CI_Controller
     // Ownership check
     if( $this->auth_user->id == $this->job->owner_id )
     {
-      $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
+      $this->session->set_usermsg(4, 'You cannot apply to a project you have created.');
       redirect('freelance/jobs/view/'.$this->input->post('job_id'));
       return;
     }
@@ -365,7 +365,7 @@ class Applications extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as a freelancer before withdrawing your application for this job.');
+      $this->session->set_usermsg(9, 'Please log in as a freelancer before withdrawing your application for this project.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -393,7 +393,7 @@ class Applications extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before rejecting the freelancer\'s application.');
+      $this->session->set_usermsg(9, 'Please log in as this project\'s employer before rejecting the freelancer\'s application.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -414,7 +414,7 @@ class Applications extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before rejecting the freelancer\'s application.');
+      $this->session->set_usermsg(9, 'Please log in as this project\'s employer before rejecting the freelancer\'s application.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -477,7 +477,7 @@ class Applications extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as the employer of this job or a freelancer who applied for this job to continue.');
+      $this->session->set_usermsg(9, 'Please log in as the employer of this project or a freelancer who applied for this project to continue.');
       return array(
         'success' => false,
         'action' => 'login'
@@ -616,12 +616,12 @@ class Applications extends CI_Controller
           $ret = array(
             'success' => false,
             'action' => 'error',
-            'message' => 'Sorry, you may not change your bid after a job offer has been made to you.'
+            'message' => 'Sorry, you may not change your bid after a project offer has been made to you.'
           );
       }
       else
       {
-        $this->session->set_usermsg(9, 'Please log in as a freelancer who applied for this job to continue.');
+        $this->session->set_usermsg(9, 'Please log in as a freelancer who applied for this project to continue.');
         $ret = array(
           'success' => false,
           'action' => 'login'
@@ -670,7 +670,7 @@ class Applications extends CI_Controller
         $this->load->model('notification', 'notification', true);
         $this->notification->jobOffer($this->job, $this->application);
 
-        $this->session->set_usermsg(2, 'You have successfully sent a job offer to '.$this->application->provider()->displayName().'.');
+        $this->session->set_usermsg(2, 'You have successfully sent a project offer to '.$this->application->provider()->displayName().'.');
       }
       else
       {
@@ -696,7 +696,7 @@ class Applications extends CI_Controller
         $this->load->model('notification', 'notification', true);
         $this->notification->declineJobOffer($this->application, $this->auth_user);
 
-        $this->session->set_usermsg(2, 'You have declined this job offer.');
+        $this->session->set_usermsg(2, 'You have declined this project offer.');
       }
       else
         $this->session->set_usermsg(9, 'Invalid application status');
@@ -705,7 +705,7 @@ class Applications extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as a freelancer before declining this job offer.');
+      $this->session->set_usermsg(9, 'Please log in as a freelancer before declining this project offer.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -784,7 +784,7 @@ class Applications extends CI_Controller
             $this->notification->fundEscrow($assignment, $amounts->total);
           }
 
-          $this->session->set_usermsg(2, 'Success! You are now hired for the job!');
+          $this->session->set_usermsg(2, 'Success! You are now hired for the project!');
           redirect('freelance/assignments/view/'.$this->application->assignment()->id);
         }
         else
@@ -802,7 +802,7 @@ class Applications extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as a freelancer before accepting this job offer.');
+      $this->session->set_usermsg(9, 'Please log in as a freelancer before accepting this project offer.');
       redirect('users/login');  // checked message and aware of problems
     }
   }

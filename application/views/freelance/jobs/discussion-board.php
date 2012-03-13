@@ -3,8 +3,9 @@
     <div class="span-24">
       <div class="span-16">
         <strong class="font-dark board-title">Clarification Board</strong>
+<<<<<<< HEAD
         <? if(!$this->auth_user->owns($job)) : ?>
-          <?= zenhelp('filter', '<strong>Do:</strong> Ask questions about the details of the job <br /><strong>Don\'t:</strong> Post bids or Contact Information.<br/>Click <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines" rel="info">here</a> for more about the Clarification Board.') ?>
+          <?= zenhelp('filter', '<strong>Do:</strong> Ask questions about the details of the project <br /><strong>Don\'t:</strong> Post bids or Contact Information.<br/>Click <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines" rel="info">here</a> for more about the Clarification Board.') ?>
         <? else : ?>
           <?= zenhelp('filter', 'The Clarification Board is for prospective applicants to ask questions about your project before applying.') ?>
         <? endif ?>

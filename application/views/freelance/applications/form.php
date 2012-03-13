@@ -18,7 +18,7 @@
 
 <ul id="tabs" class="buttons append-bottom dark-grey light-grey expander">
     <li class="first last" id="brief-button">
-      <a href="#">View Job Posting</a>
+      <a href="#">View Project Details</a>
     </li>
 </ul>
 
@@ -32,7 +32,7 @@
         <hr/>
       <? endif ?>
       <? if( $job->duration() != '' ): ?>
-        <h3>Job Duration</h3>
+        <h3>Project Duration</h3>
         <p><?= $job->duration() ?></p>
         <hr/>
       <? endif ?>
@@ -86,7 +86,7 @@
 
     <? // RIGHT SECTION ?>
     <div class="span-17 last prepend-quarter">
-      <h3>Job Description</h3>
+      <h3>Project Description</h3>
       <p><?= nl2br($job->_html->description) ?></p>
       <h3>Deliverables</h3>
       <p><?= nl2br($job->_html->deliverables) ?></p>
@@ -209,7 +209,7 @@
     <? if( !$this->auth_user->hasCompleted('contact') ): ?>
       <div id="account-info" class="span-24 last prepend-top frame grey align-center">
         <div class="prepend-1 span-18">
-          <h3>We need a little extra information since this is your first job application.</h3>
+          <h3>We need a little extra information since this is your first project application.</h3>
           <? if( !$this->auth_user->loggedIn() ): ?>
             <br/><h3>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></h3>
           <? endif ?>
