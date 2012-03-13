@@ -81,7 +81,7 @@ var registrationValidator = {
 $(function()
 {
 
-  if($('input[name=budget_type]').length === 0)
+  if($('div.add-credit-card-form').length > 0 && $('div#profile.container').length == 0)
   {
     $('div.registration-form .add-credit-card-info').hide();
   }

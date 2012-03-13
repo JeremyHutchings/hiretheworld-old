@@ -157,7 +157,10 @@ $(function()
     {
       $('div#payment-methods').show();
       $('div#total').show();
-      $('div.registration-form .add-credit-card-info').hide();
+      if($('input[name=different_billing]:checked').length == 0)
+      {
+        $('div.registration-form .add-credit-card-info').hide();
+      }
       $('div.different_billing').show();
     }
   });

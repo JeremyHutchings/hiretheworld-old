@@ -69,7 +69,6 @@ module PathToHiredFormHelper
   end
 
   def form_fill_third_page type = 'free', logged_in = false
-    sendKeys $driver[:name => 'cardOwner'], 'Han Solo'
 
     if( !logged_in )
       sendKeys $driver[:id => 'email'], 'han_solo1@mailinator.com'
@@ -87,42 +86,17 @@ module PathToHiredFormHelper
       sendKeys $driver[:name => 'confirm_password'], '1234'
     end
 
-    countryCode = $driver[:name => 'countryCode']
-      if !type.include? 'autofill'
-        if type.include? 'Canada'
-         # click countryCode
-          countryCode.find_elements( :tag_name => 'option' ).find do |option|
-            option.text == 'Canada'
-          end.click
-          province = $driver[:name => 'provinceCode']
-        #  click province
-          province.find_elements( :tag_name => 'option').find do |option|
-            option.text == 'British Columbia'
-          end.click
-        elsif type.include? 'US'
-         # click countryCode
-          countryCode.find_elements( :tag_name => 'option' ).find do |option|
-            option.text == 'United States'
-          end.click
-          province = $driver[:name => 'provinceCode']
-        #  click province
-          province.find_elements( :tag_name => 'option').find do |option|
-            option.text == 'California'
-          end.click
-        else
-        #  click countryCode
-          countryCode.find_elements( :tag_name => 'option' ).find do |option|
-            option.text == 'Bermuda'
-          end.click
-          $driver[:name => 'state'].clear
-          sendKeys $driver[:name => 'state'], 'Bermudian State'
-        end
-      end
+    if type.include? 'free'
+      sendKeys $driver[:name => 'first_name'], 'Han'
+      sendKeys $driver[:name => 'last_name'], 'Solo'
 
-    sendKeys $driver[:name => 'area_code'], '778'
-    sendKeys $driver[:name => 'number'], '1234567'
+      sendKeys $driver[:name => 'registration_area_code'], '778'
+      sendKeys $driver[:name => 'registration_number'], '1234567'
 
-    if type.include? 'paid'
+      countryCode = $driver[:name => 'registration_countryCode']
+    else if type.include? 'paid'
+      sendKeys $driver[:name => 'cardOwner'], 'Han Solo'
+
       sendKeys $driver[:name => 'cardNumber'], '4030000010001234'
 
       sendKeys $driver[:name => 'CVDNumber'], '123'
@@ -146,6 +120,41 @@ module PathToHiredFormHelper
       end
 
       sendKeys $driver[:name => 'postalCode'], 'V1V 2V2'
+      sendKeys $driver[:name => 'area_code'], '778'
+      sendKeys $driver[:name => 'number'], '1234567'
+
+      countryCode = $driver[:name => 'countryCode']
+    end
+
+    if !type.include? 'autofill'
+      if type.include? 'Canada'
+       # click countryCode
+        countryCode.find_elements( :tag_name => 'option' ).find do |option|
+          option.text == 'Canada'
+        end.click
+        province = $driver[:name => 'provinceCode']
+      #  click province
+        province.find_elements( :tag_name => 'option').find do |option|
+          option.text == 'British Columbia'
+        end.click
+      elsif type.include? 'US'
+       # click countryCode
+        countryCode.find_elements( :tag_name => 'option' ).find do |option|
+          option.text == 'United States'
+        end.click
+        province = $driver[:name => 'provinceCode']
+      #  click province
+        province.find_elements( :tag_name => 'option').find do |option|
+          option.text == 'California'
+        end.click
+      else
+      #  click countryCode
+        countryCode.find_elements( :tag_name => 'option' ).find do |option|
+          option.text == 'Bermuda'
+        end.click
+        $driver[:name => 'state'].clear
+        sendKeys $driver[:name => 'state'], 'Bermudian State'
+      end
     end
   end
 end
