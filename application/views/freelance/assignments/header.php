@@ -20,7 +20,7 @@
     <a href="<?= site_url('profile/'.$user->_uri->user_name.'/') ?>" class="font-blue">
       <img src="<?= $user->avatar(60) ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>
     </a>
-    <? $badge = ($this->auth_user->owns($job)) ? $user->getBadge('htw-approved') : $user->getBadge('verified-payment'); ?>
+    <? $badge = $user->getBadge('htw-approved'); ?>
     <? if ($badge): ?>
       <img src="<?= $badge->url(); ?>" class="badge">
       <div class="help-content hidden"><?= $badge->_html->description ?></div>
@@ -43,13 +43,25 @@
       <a href="<?= site_url('profile/'.$user->_uri->user_name.'/') ?>">View Profile</a>
 
       <? if ($this->auth_user->owns($job)): ?>
-      <span class="divider">&nbsp;</span>
-      <a href = "<?= site_url('profile/'.$user->_uri->user_name).'#portfolio' ?>">View Portfolio</a>
+        <span class="divider">&nbsp;</span>
+        <a href = "<?= site_url('profile/'.$user->_uri->user_name).'#portfolio' ?>">View Portfolio</a>
         <? if ($application->invited): ?>
           <span class="divider">&nbsp;</span>
           <span class = "icon-invitation-applied">Invited Freelancer</span>
         <? endif ?>
       <? endif ?>
+
+      <span class="divider">&nbsp;</span>
+      <strong>
+      <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
+        <span class="green">Verified payment method</span>
+      <? elseif( $job->owner()->primaryPaymentMethod()->is('inProgress') ): ?>
+        <span class="blue">Payment method verification in progress</span>
+      <? else: ?>
+        <span class="red">No payment method</span>
+      <? endif ?>
+      </strong>
+
     </div>
   </div>
 
