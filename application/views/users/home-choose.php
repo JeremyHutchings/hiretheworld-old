@@ -12,7 +12,7 @@
     <hr class="space">
     <hr class="space">
     <hr class="space" />
-    
+
     <div class="span-17 prepend-2 last">
      <div class="frame grey choose-role">
         <hr class="space" />
@@ -25,7 +25,7 @@
 
       <div class="frame grey choose-role">
         <hr class="space" />
-        <h3 class="bold">I'm a Contractor</h3>
+        <h3 class="bold">I'm a Freelancer</h3>
         <hr class="space" />
         <hr class="space" />
         <a class="action" href="<?= site_url('home/freelance') ?>" title="Start Working">Start Working</a>

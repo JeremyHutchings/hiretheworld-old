@@ -5,7 +5,7 @@
 
   <p class="span-24 prepend-top">
     We hope you had a pleasant experience using HireTheWorld. Please fill out the following short feedback on your employer and our services.
-    <br>Shortly after completing this feedback form, the final payment for this job will be transferred to your account. Thank you.
+    <br>Shortly after completing this feedback form, the final payment for this project will be transferred to your account. Thank you.
   </p>
 
   <form id="form" action="<?= site_url('freelance/assignments/processFeedback/'.$assignment->id) ?>" method="post">

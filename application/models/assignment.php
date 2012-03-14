@@ -631,7 +631,7 @@ class Assignment extends BaseProject
     }
     elseif ($score and ($userType == 'provider' or $userType == 'pr'))
     {
-      $text = 'Contractor has scored '.round($score, 2).'/5 on this assignment';
+      $text = 'freelancer has scored '.round($score, 2).'/5 on this assignment';
     }
     else
     {
@@ -822,22 +822,22 @@ class Assignment extends BaseProject
     }
     if( !$this->_ov->required( $this->job_id ) )
     {
-      $this->session->set_validationmsg('Job is required');
+      $this->session->set_validationmsg('Project is required');
       $valid = false;
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->job_id ) )
     {
-      $this->session->set_validationmsg('Invalid job');
+      $this->session->set_validationmsg('Invalid Project');
       $valid = false;
     }
     if( !$this->_ov->required( $this->provider_id ) )
     {
-      $this->session->set_validationmsg('Contractor is required');
+      $this->session->set_validationmsg('freelancer is required');
       $valid = false;
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->provider_id ) )
     {
-      $this->session->set_validationmsg('Invalid Contractor');
+      $this->session->set_validationmsg('Invalid freelancer');
       $valid = false;
     }
     if( !$this->_ov->required( $this->start_date ) )

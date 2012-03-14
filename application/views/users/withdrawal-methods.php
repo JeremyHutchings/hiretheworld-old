@@ -25,8 +25,8 @@
             <?= form_label('Type in a security question:', 'question') ?>
             </div>
             <div class="span-9 last">
-            <?= form_input('question','','class="required" maxlength=500') ?>
-            <a href="#" class="zenhelp" title="The answer to this question will be used to secure all of your account's payment activities"></a>
+              <?= form_input('question','','class="required" maxlength=500') ?>
+              <?= zenhelp(false, 'The answer to this question will be used to secure all of your account\'s payment activities') ?>
             </div>
           </div>
           <div class="span-18 append-bottom">

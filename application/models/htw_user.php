@@ -3764,7 +3764,7 @@ class HTW_User extends BaseModel
     }
     if( !$this->_ov->is_numeric_not_required( $this->rating_weight_provider ) )
     {
-      $this->session->set_validationmsg('Invalid Contractor rating weight');
+      $this->session->set_validationmsg('Invalid freelancer rating weight');
       $valid = false;
     }*/
     if( !$this->_ov->is_numeric_not_required( $this->rating_client ) )
@@ -3774,7 +3774,7 @@ class HTW_User extends BaseModel
     }
     if( !$this->_ov->is_numeric_not_required( $this->rating_provider ) )
     {
-      $this->session->set_validationmsg('Invalid Contractor rating');
+      $this->session->set_validationmsg('Invalid freelancer rating');
       $valid = false;
     }
     if( !$this->_ov->is_natural_not_required( $this->newsletters ) )
