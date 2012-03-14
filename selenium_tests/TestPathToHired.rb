@@ -142,6 +142,27 @@ class TestPathToHired < Test::Unit::TestCase
     profile_asserts 'Canada'
   end
 
+  def test_deposit_job_logged_out_different_billing
+    browse_to_new_job
+
+    form_fill_first_page 'good hourly'
+    first_page_asserts
+    click $driver[:id => 'from-job-description']
+
+    # Post a deposit job
+    click $driver[:id => '8']
+
+    form_fill_third_page 'paid autofill different_billing'
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+
+    assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+    profile_asserts 'Canada'
+  end
+
   def test_highlighted_job_logged_out
     browse_to_new_job
 
@@ -190,6 +211,41 @@ class TestPathToHired < Test::Unit::TestCase
 
     form_fill_third_page 'paid autofill'
     third_page_asserts 'paid'
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+
+    assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+    profile_asserts 'Canada'
+
+    browse_to_logout
+    browse_to_register
+    register_form_fill_hansolo
+
+    # Make this guy the admin
+    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
+
+    browse_to_admin_jobs
+    click $driver[:link_text => '[Approve]']
+    wait_for_page_load
+
+    browse_to_jobs
+    assert_true $driver[:xpath => "//div[@id='results']/div[3]"].attribute('class').include? 'featured highlight'
+  end
+
+  def test_highlighted_job_logged_out_different_billing
+    browse_to_new_job
+
+    form_fill_first_page 'good per_unit'
+    first_page_asserts
+    click $driver[:id => 'from-job-description']
+
+    # Post a highlighted job
+    click $driver[:id => '9']
+
+    form_fill_third_page 'paid autofill different_billing'
     click $driver[:id => 'post-job']
     $wait.until { $driver[:id => "notification-messages"].displayed? }
 
@@ -277,6 +333,30 @@ class TestPathToHired < Test::Unit::TestCase
 
     form_fill_third_page 'paid autofill', true
     third_page_asserts 'paid', true
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+
+    assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+    profile_asserts 'Canada'
+  end
+
+  def test_deposit_logged_in_different_billing
+    browse_to_register
+    register_form_fill_lando
+
+    browse_to_new_job
+
+    form_fill_first_page
+    first_page_asserts
+    click $driver[:id => 'from-job-description']
+
+    # Post a deposit
+    click $driver[:id => '8']
+
+    form_fill_third_page 'paid autofill different_billing', true
     click $driver[:id => 'post-job']
     $wait.until { $driver[:id => "notification-messages"].displayed? }
 

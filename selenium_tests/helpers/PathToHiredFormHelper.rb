@@ -71,7 +71,7 @@ module PathToHiredFormHelper
   def form_fill_third_page type = 'free', logged_in = false
 
     if type.include? 'different_billing'
-      province = $driver[:name => 'registration_provinceCode']
+      check $driver[:name => 'different_billing']
     end
 
     if( !logged_in )
@@ -100,7 +100,17 @@ module PathToHiredFormHelper
       countryCode = $driver[:name => 'registration_countryCode']
     end
     if type.include? 'paid'
-      sendKeys $driver[:name => 'cardOwner'], 'Han Solo'
+      if type.include? 'different_billing'
+        sendKeys $driver[:name => 'cardOwner'], 'Not Name'
+        sendKeys $driver[:name => 'registration_area_code'], '778'
+        sendKeys $driver[:name => 'registration_number'], '1234567'
+        sendKeys $driver[:name => 'area_code'], '604'
+        sendKeys $driver[:name => 'number'], '7654321'
+      else
+        sendKeys $driver[:name => 'cardOwner'], 'Han Solo'
+        sendKeys $driver[:name => 'area_code'], '778'
+        sendKeys $driver[:name => 'number'], '1234567'
+      end
 
       sendKeys $driver[:name => 'cardNumber'], '4030000010001234'
 
@@ -125,8 +135,6 @@ module PathToHiredFormHelper
       end
 
       sendKeys $driver[:name => 'postalCode'], 'V1V 2V2'
-      sendKeys $driver[:name => 'area_code'], '778'
-      sendKeys $driver[:name => 'number'], '1234567'
 
       countryCode = $driver[:name => 'countryCode']
     end
@@ -182,6 +190,18 @@ module PathToHiredFormHelper
           sendKeys $driver[:name => 'state'], 'Bermudian State'
         end
       end
+    end
+
+    if type.include? 'different_billing'
+      # click countryCode
+      countryCode = $driver[:name => 'countryCode']
+      countryCode.find_elements( :tag_name => 'option' ).find do |option|
+        option.text == 'Antartica'
+      end.click
+
+      #  click province
+      $driver[:name => 'state'].clear
+      sendKeys $driver[:name => 'state'], 'Zooropa'
     end
   end
 end
