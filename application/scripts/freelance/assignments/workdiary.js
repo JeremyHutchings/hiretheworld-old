@@ -6,7 +6,7 @@ var current_date;
 var current_scale;
 var loading = false;
 
-function fetchWorkdiary(id, start_date, time_scale, clear, options)
+function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
 {
 	// safty check
 	if( loading )
@@ -53,6 +53,12 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options)
 			$('#time').html(data['graph']);
 		}
 		$('.date-picker').val(current_date);
+
+		if( typeof callback == 'function' )
+		{
+			var loaded_data = (data['workdiary'].length > 0);
+			callback.call(undefined, loaded_data);
+		}
 	}, 'json');
 }
 
@@ -386,24 +392,23 @@ $(function()
 		$(this).find('.update-number').stop(true, true).fadeOut('fast');
 	});
 
-	$('.start').live('mouseover', function()
+	$('.HTW-scroll').htwScroll().change(function(ev, y)
 	{
-
-	});
-
-	$('.HTW-scroll').htwScroll().change(function(ev)
-	{
-		var beforeScroll = $(this).scrollTop();
-		var oldHeight = $(this).getHeight();
+		var scroller = $(this).siblings('.htwScrollBar');
+		var updates_div = $(this);
 
 		if( $(this).scrollTop() >= $(this).getHeight() - 100 )
 		{
-			fetchWorkdiary(assignment_id, current_date, current_scale, false);
-			if( $(this).getHeight() > oldHeight )
+			// Load new updates, and update the scroller when done
+			fetchWorkdiary(assignment_id, current_date, current_scale, false, null, function(new_data)
 			{
-				$(this).scrollTop(beforeScroll + 290);
-				$(this).siblings('.htwScrollBar').css('top', $(this).height() - 290);
-			}
+				// Only update if we have new data
+				if( new_data )
+				{
+					//Update the scroller height because we may have added new content
+					updates_div.update();
+				}
+			});
 		}
 	});
 });

@@ -65,6 +65,9 @@
 					borderRadius: options.scroller_border_radius,
 					MozBorderRadius: options.scroller_border_radius,
 					WebkitBorderRadius: options.scroller_border_radius,
+					borderColor: '#fff',
+					borderStyle: 'solid',
+					borderWidth: '1px',
 					zIndex: 19
 				});
 
@@ -158,7 +161,7 @@
 					}
 
 					// How much we ned to scroll
-					scroll_percent = parseInt(scroller.position().top) / maxTop;
+					var scroll_percent = parseInt(scroller.position().top) / maxTop;
 					d = scroll_percent * (me[0].scrollHeight - me.outerHeight());
 
 					me.scrollTop(d);
@@ -166,7 +169,7 @@
 					// Call the change call back if set.
 					if( d != htw_scroll.delta)
 					{
-						me.trigger('change');
+						me.trigger('change', [y]);
 					}
 
 					htw_scroll.delta = d;
@@ -224,6 +227,20 @@
 		{
 			var me = $(this);
 			return (me[0].scrollHeight - me.outerHeight());
+		},
+		update: function()
+		{
+			var me = $(this);
+
+			var barHeight = Math.max((me.outerHeight() / me[0].scrollHeight) * me.outerHeight(), 30);
+			var scroller = me.parent().find('.htwScrollBar');
+			scroller.css({ height: barHeight + 'px' });
+
+			//move the scroller to the correct position
+			var maxTop = me.outerHeight() - scroller.outerHeight();
+			var d = me.scrollTop();
+			var t = (d * maxTop) / ( me[0].scrollHeight - me.outerHeight());
+			scroller.css({top: t + 'px'});
 		}
 	});
 
