@@ -540,40 +540,6 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Adds a payment method $params. @todo
-   *
-   * @param mixed $params : Can be string or array
-   *
-   * Returns payment method object on success or false on failure.
-   *
-   * @return mixed object|boolean
-   */
-  public function addPaymentMethod($params, $amount = null)
-  {
-    $ci = &get_instance();
-    $ci->load->library('beanstream');
-    $paymentmethod = $ci->load->model_temp('paymentmethod', true, true);
-    $add_profile = true;
-    if( is_numeric( $amount ) )
-    {
-      $ci->beanstream->populate( $params );
-      $ci->beanstream->orderNumber = time();
-      $ci->beanstream->amount = $amount;
-      $result = $ci->beanstream->chargeCard();
-      if( array_key_exists('trnApproved', $result) and $result['trnApproved'] == 1 )
-        $add_profile = true;
-      else
-        $add_profile = false;
-    }
-    if ( $this->exists() and $add_profile and $paymentmethod->add($this->id, $params) !== false )
-    {
-      $this->addPaymentMethodHelper();
-      return $paymentmethod;
-    }
-    else return false;
-  }
-
-  /**
    * add a new payment method that does a ratio verification
    *
    * Works like addPaymentMethod, except that the credit card is charged
@@ -596,7 +562,6 @@ class HTW_User extends BaseModel
    */
   public function addPaymentMethodRatio($params, $amount)
   {
-    error_log("addPaymentMethodRatio");
     if
     (
       (!$this->exists()) ||
@@ -608,16 +573,20 @@ class HTW_User extends BaseModel
       return false;
     }
 
-    // create amounts
-    // - ratio should be <= 0.5
-    $ratio = rand() / getrandmax();
-    $ratio = ($ratio <= 0.5) ? $ratio : (1 - $ratio);
-
     $amount = Ledger::roundExternal($amount);
 
-    $amount1 = $ratio * $amount;
-    $amount1 = ($amount1 < 0.20) ? 0.20 : $amount1;
-    $amount1 = Ledger::roundExternal($amount1);
+    // create amounts
+    // - amount1 must be at least 0.20
+    // - ratio should be <= 0.5
+    $amount1 = 0;
+    while ($amount1 < 0.20)
+    {
+      $ratio = rand() / getrandmax();
+      $ratio = ($ratio <= 0.5) ? $ratio : (1 - $ratio);
+
+      $amount1 = $ratio * $amount;
+      $amount1 = Ledger::roundExternal($amount1);
+    }
 
     $amount2 = Ledger::roundExternal($amount - $amount1);
 
@@ -637,16 +606,35 @@ class HTW_User extends BaseModel
     $result = $ci->beanstream->chargeCard();
     if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
     {
-      if ($paymentmethod->add($this->id, $params) === false)
+      $profileOk = $paymentmethod->add($this->id, $params);
+      if ($profileOk === false)
       {
-        return false;
+        // we've already successfully charged the card, so even if the
+        // profile isn't created successfully, we still need to create
+        // a payment method record to record the charge operation
+        $paymentmethod->clear();
+        $paymentmethod->addFailed($this->id, $params);
       }
+
+      // avs address and postal match fields from beanstream
+      $avs_addr_match = (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
+      $avs_postal_match = (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
 
       // patch the payment method to preRatio status
       $paymentmethod->status = PaymentMethod::$_STATUSES['preRatio'];
       $paymentmethod->verification_amount = $amount;
       $paymentmethod->ratio_amt_1 = $amount1;
+      $paymentmethod->avs_id = (array_key_exists('avsId', $result)) ? $result['avsId'] : null;
       $paymentmethod->save();
+
+      if ($profileOk === false)
+      {
+        // don't want to do anything more with the payment method, but
+        // since the payment method was created, we should return it for
+        // the caller to handle
+        return $paymentmethod;
+      }
+
     }
     else
     {
@@ -662,24 +650,20 @@ class HTW_User extends BaseModel
     $result = $ci->beanstream->chargeCard();
     if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
     {
+      // both avs_*_match fields must have been '1' to store as '1' in
+      // the payment method
+      $avs_addr_match = (!$avs_addr_match) ? false : (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
+      $avs_postal_match = (!$avs_postal_match) ? false : (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
+
+      $payment_method->avs_addr_match = ($avs_addr_match) ? 1 : 0;
+      $payment_method->avs_postal_match = ($avs_postal_match) ? 1 : 0;
+
       // patch the payment method to preRatio status
       $paymentmethod->status = PaymentMethod::$_STATUSES['inProgress'];
       $paymentmethod->ratio_amt_2 = $amount2;
       $paymentmethod->save();
     }
 
-    $this->addPaymentMethodHelper();
-
-    // NOTE!  The second charge may NOT have succeeded.  Always check to
-    // see if ratio_amt_2 is not empty!
-    return $paymentmethod;
-  }
-
-  /**
-   * Helper function for addPaymentMethod and addPaymentMethodRatio
-   */
-  private function addPaymentMethodHelper()
-  {
     // Update the users address
     $this->auth_user->saveAddressFromPayment();
 
@@ -693,6 +677,10 @@ class HTW_User extends BaseModel
       $this->securityquestion->date = date('Y-m-d H:i:s');
       $this->securityquestion->save();
     }
+
+    // NOTE!  The second charge may NOT have succeeded.  Always check to
+    // see if ratio_amt_2 is not empty!
+    return $paymentmethod;
   }
 
   /**
@@ -2890,31 +2878,80 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns '1' if the user has the HTW approval badge. Returns '0' otherwise.
-   * @return integer
-   */
-  function htwApproved()
-  {
-    return $this->getBadge(1); // id #1 is the approval badge
-  }
-
-  /**
-   * Returns the badge object if the user has it. Returns null if user does not have badge.
+   * Returns the badge object if the user has it. Returns null if user
+   * does not have badge.
+   *
+   * See Badge::getBadgeId for documentation on the $badge_id parameter.
+   *
    * @param integer $badge_id
    * @return badge object
    */
   function getBadge($badge_id)
   {
-    if (count( $this->db->select('users_badges.badge_id')->from('users_badges')->where(array('user_id'=>$this->id, 'badge_id'=>$badge_id))->limit(1)->get()->row() ))
+    $ci = &get_instance();
+    $ci->load->model_only('Badge');
+
+    return Badge::getBadge($this->id, $badge_id);
+  }
+
+  /**
+   * sets a badge
+   *
+   * Return false if the badge already exists.  See Badge::setBadge for
+   * documentation on the $badge_id parameter.
+   *
+   * @param integer|string
+   * @return bool
+   */
+  function setBadge($badge_id)
+  {
+    if ($this->getBadge($badge_id))
     {
-      $this->load->model('badge', 'badge', true);
-      $this->badge->read($badge_id);
-      return $this->badge;
+      return false;
+    }
+
+    return Badge::setBadge($this->id, $badge_id);
+  }
+
+  /**
+   * unsets a badge
+   *
+   * Return false if the badge doesn't exist.  See Badge::unsetBadge for
+   * documentation on the $badge_id parameter.
+   *
+   * @param integer|string
+   * @return bool
+   */
+  function unsetBadge($badge_id)
+  {
+    if (!$this->getBadge($badge_id))
+    {
+      return false;
+    }
+
+    return Badge::unsetBadge($this->id, $badge_id);
+  }
+
+  /**
+   * update the verified payment badge
+   *
+   * Sets or unsets the verified payment badge according to if the user
+   * has an active default payment method.
+   */
+  function updateVerifiedPaymentBadge()
+  {
+    $ci = &get_instance();
+    $paymentMethod = $ci->load->model_temp('paymentmethod', 'paymentMethod', true);
+
+    if ($paymentMethod->readPrimary($this->id) && ($paymentMethod->status == PaymentMethod::$_STATUSES['active']))
+    {
+      $this->setBadge('verified-payment');
     }
     else
     {
-      return null;
+      $this->unsetBadge('verified-payment');
     }
+
   }
 
   /**

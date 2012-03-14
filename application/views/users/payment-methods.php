@@ -62,6 +62,8 @@
           <? if( !$paymentMethod->primary ): ?>
           <a href="<?= site_url('users/choosePrimaryPaymentMethod/'.$paymentMethod->id) ?>" title="make this payment method primary">[make primary]</a>
           <? endif ?>
+        <? elseif ($paymentMethod->is('expired')): ?>
+          <strong><?= $paymentMethod->status() ?></strong>
         <? endif ?>
         </td>
         <td><?= format($paymentMethod->date) ?></td>

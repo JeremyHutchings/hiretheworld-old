@@ -17,6 +17,7 @@
       <div class="span-18 last">
         <div class="span-15 prepend-2 last prepend-top">
           You have <?= $tries_left_string ?> left.
+          Actual amounts are: <?= $paymentMethod->ratio_amt_1 ?>, <?= $paymentMethod->ratio_amt_2 ?>
         </div>
       </div>
 
@@ -26,7 +27,7 @@
           <strong class="red">*</strong>
         </div>
         <div class="span-7 last">
-          <?= form_input('amt1','','class="required"') ?>
+          <?= form_input('amt1','','class="currency required"') ?>
         </div>
       </div>
 
@@ -36,7 +37,7 @@
           <strong class="red">*</strong>
         </div>
         <div class="span-7 last">
-          <?= form_input('amt2','','class="required"') ?>
+          <?= form_input('amt2','','class="currency required"') ?>
         </div>
       </div>
 

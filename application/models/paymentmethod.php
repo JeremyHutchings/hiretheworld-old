@@ -16,6 +16,8 @@ class PaymentMethod extends BaseModel
   var $type;
   /** @var string */
   var $identifier;
+  /** @var date */
+  var $expired;
   /** @var string */
   var $code;
   /** @var integer */
@@ -26,14 +28,14 @@ class PaymentMethod extends BaseModel
   var $ratio_amt_1;
   /** @var double */
   var $ratio_amt_2;
+  /** @var integer */
+  var $tried;
   /** @var datetime */
   var $date;
   /** @var integer */
   var $status;
   /** @var integer */
   var $primary;
-  /** @var integer */
-  var $tried;
   /** @var integer */
   var $deleted;
   /** @var integer */
@@ -50,22 +52,29 @@ class PaymentMethod extends BaseModel
   var $geo_lat;
   /** @var double */
   var $geo_long;
+  /** @var string */
+  var $avs_id;
+  /** @var integer */
+  var $avs_addr_match;
+  /** @var integer */
+  var $avs_postal_match;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
   /** @var static array */
   static $_TYPES = array(
-    1  =>array('name'=>'Master Card', 'code'=>'MC', 'external' => 0),
-    2  =>array('name'=>'Visa Card', 'code'=>'VI', 'external' => 0),
-    3  =>array('name'=>'American Express Card', 'code'=>'AM', 'external' => 0),
-    4  =>array('name'=>'Diners Club Card', 'code'=>'DI', 'external' => 0),
-    5  =>array('name'=>'Discover Card', 'code'=>'NN', 'external' => 0),
-    6  =>array('name'=>'JCB Card', 'code'=>'JB', 'external' => 0),
-    7  =>array('name'=>'Nextwave Card', 'code'=>'NW', 'external' => 0),
-    8  =>array('name'=>'Sears Card', 'code'=>'SE', 'external' => 0),
-    9  =>array('name'=>'Paypal', 'code'=>'PP', 'external' => 1),
-    10 =>array('name'=>'Unknown', 'code'=>'UN', 'external' => 1)
+    0  =>array('name' => 'Error', 'code' => '', 'external' => 0),
+    1  =>array('name' => 'Master Card', 'code' => 'MC', 'external' => 0),
+    2  =>array('name' => 'Visa Card', 'code' => 'VI', 'external' => 0),
+    3  =>array('name' => 'American Express Card', 'code' => 'AM', 'external' => 0),
+    4  =>array('name' => 'Diners Club Card', 'code' => 'DI', 'external' => 0),
+    5  =>array('name' => 'Discover Card', 'code' => 'NN', 'external' => 0),
+    6  =>array('name' => 'JCB Card', 'code' => 'JB', 'external' => 0),
+    7  =>array('name' => 'Nextwave Card', 'code' => 'NW', 'external' => 0),
+    8  =>array('name' => 'Sears Card', 'code' => 'SE', 'external' => 0),
+    9  =>array('name' => 'Paypal', 'code' => 'PP', 'external' => 1),
+    10 =>array('name' => 'Unknown', 'code' => 'UN', 'external' => 1)
   );
   /** @var static array */
   static $_MONTHS = array('01'=>'01', '02'=>'02', '03'=>'03', '04'=>'04', '05'=>'05', '06'=>'06', '07'=>'07', '08'=>'08', '09'=>'09', '10'=>'10', '11'=>'11', '12'=>'12');
@@ -75,9 +84,10 @@ class PaymentMethod extends BaseModel
   // fail the second charge
   static $_STATUSES = array(
     'unverified'  => 1,
-    'inProgress'  => 4,
     'preRatio'    => 8,
-    'active'      => 2
+    'inProgress'  => 4,
+    'active'      => 2,
+    'expired'     => 16
   );
 
   static $_LOG_TYPES = array(
@@ -226,6 +236,7 @@ class PaymentMethod extends BaseModel
     else $owner_id = $owner;
 
     $ret = $this->read(array(
+      'expired >'  => date('Y-m-d'),
       'user_id = ' => $owner_id,
       'deleted = ' => 0,
       'primary = ' => 1
@@ -336,6 +347,16 @@ class PaymentMethod extends BaseModel
   } // is
 
   /**
+   * isExpired
+   *
+   * Returns true if this payment method is expired.
+   */
+  public function isExpired()
+  {
+    return (($this->status == self::$_STATUSES['expired']) || (date('Y-m-d') >= $this->expired));
+  }
+
+  /**
    * isVerified
    *
    * Returns 'true' if the payment method is not unverified and not deleted
@@ -434,6 +455,11 @@ class PaymentMethod extends BaseModel
    */
   public function chargeProfile($amount)
   {
+    if ($this->isExpired())
+    {
+      return false;
+    }
+
     $CI = &get_instance();
     $CI->load->library('beanstream');
     $CI->beanstream->amount = $amount;
@@ -481,6 +507,7 @@ class PaymentMethod extends BaseModel
 
       $this->type = self::getTypeByCode($result['cardType']);
       $this->identifier = self::extractIdentifier($result['trnCardNumber']);
+      $this->expired = date('Y-m-d', strtotime("20{$params['expYear']}-{$params['expMonth']}-01 first day of next month"));
       $this->code = $result['customerCode'];
       $this->user_id = $owner_id;
 
@@ -509,6 +536,45 @@ class PaymentMethod extends BaseModel
 
     return false;
   } // add
+
+  /**
+   * addFailed
+   *
+   * Creates a new payment method, but assume that profile creation will
+   * fail.  addFailed will always return true;
+   *
+   * @param mixed object|int
+   * @param array
+   * @return boolean
+   */
+  public function addFailed($owner, $params)
+  {
+    $owner_id = (is_object($owner)) ? $owner->id : $owner;
+
+    $this->type = 0;
+    $this->identifier = self::extractIdentifier($params['cardNumber']);
+    $this->expired = date('Y-m-d', strtotime("20{$params['expYear']}-{$params['expMonth']}-01 first day of next month"));
+    $this->code = '';
+    $this->user_id = $owner_id;
+
+    $this->verification_amount = -1;
+    $this->ratio_amt_1 = null;
+    $this->ratio_amt_2 = null;
+
+    $this->date = date('Y-m-d H:i:s');
+    $this->status = 0;
+
+    $this->primary = 0;
+    $this->deleted = 0;
+
+    $this->avs_addr_match = 0;
+    $this->avs_postal_match = 0;
+
+    $this->ipValidationHelper($params);
+
+    $this->save();
+    return true;
+  } // addFailed
 
   /**
    * populate ip validation fields
@@ -618,6 +684,7 @@ class PaymentMethod extends BaseModel
    * close
    *
    * Closes the payment method, sets the payment status to disabled, and returns 'true' if successful.
+   * It is ok to re-close a previously closed profile.
    *
    * @return boolean
    */
@@ -637,7 +704,7 @@ class PaymentMethod extends BaseModel
       if ( $this->primary )
       {
         $this->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
-        $this->db->limit(1)->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status !='=>self::$_STATUSES['unverified']));
+        $this->db->limit(1)->where('expired >=', date('Y-m-d'))->where('status !=', self::$_STATUSES['expired'])->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status !='=>self::$_STATUSES['unverified']));
       }
 
       return true;
@@ -647,139 +714,6 @@ class PaymentMethod extends BaseModel
       return false;
     }
   } // close
-
-  /**
-   * startVerification
-   *
-   * Starts the verification process for this payment method.
-   * Generates the verification that is charged to the user's credit card.
-   * The user then verifies the card by correctly giving the amount charged.
-   */
-  public function startVerification()
-  {
-    // We are not verifying methods that were already verified or disabled
-    if( $this->status == self::$_STATUSES['unverified'] )
-    {
-      $amount = number_format(9.00+lcg_value()*(1.00), 2);
-      $this->verification_amount = $amount;
-      $this->ratio_amt_1 = null;
-      $this->ratio_amt_2 = null;
-      $res = $this->chargeProfile( $amount );
-      if ( $res )
-      {
-        $this->status = self::$_STATUSES['inProgress'];
-        $this->save();
-      }
-      return $res;
-    }
-    return false;
-  } // startVerification
-
-  /**
-   * startVerificationRatio
-   *
-   * Starts the ratio verification process for this payment method.
-   * Because this method is meant to do ratio verification on the
-   * initial payment on the payment method, $amount (as float) is passed
-   * in so that we can charge the payment method the correct total
-   * amount at the same time.
-   *
-   * $amount must be >= 1.00, else return false.
-   *
-   * Attempt to charge credit card for both parts of $amount.  If either
-   * payment fails, return false.
-   *
-   * Mark the invoices generated by the charge attempts as failed.
-   * These should only be shown again (unfailed) once verification
-   * passes.  In the meantime, create an invoice that says that we
-   * charged the payment method for the total amount.
-   *
-   * If external, don't do anything and return true.
-   *
-   * @param float
-   * @return bool
-   */
-  public function startVerificationRatio($amount)
-  {
-    if
-    (
-      $this->external ||
-      ($this->status == self::$_STATUSES['active'])
-    )
-    {
-      return true;
-    }
-    elseif (!$this->canVerifyRatio($amount))
-    {
-      return false;
-    }
-
-    $ci = &get_instance();
-
-    $ci->load->model_only('Ledger');
-
-    // create amounts
-    // - ratio should be <= 0.5
-    $ratio = rand() / getrandmax();
-    $ratio = ($ratio <= 0.5) ? $ratio : (1 - $ratio);
-
-    $amount = Ledger::roundExternal($amount);
-
-    $amount1 = $ratio * $amount;
-    $amount1 = ($amount1 < 0.20) ? 0.20 : $amount1;
-    $amount1 = Ledger::roundExternal($amount1);
-
-    $amount2 = Ledger::roundExternal($amount - $amount1);
-
-    $ratio = $amount1 / $amount;
-
-    // attempt to charge payment method
-    $transaction_ids = array();
-
-    $transactions1 = Ledger::fundUser($amount1, $this->user_id, $this->id, null, 'verification amount 1');
-    if (Ledger::pushTransactions($transaction_ids, $transactions1) === false)
-    {
-      return false;
-    }
-
-    $ledger = $ci->load->model_temp('Ledger', true);
-    $ledger->read(current($transactions1));
-
-    $invoice1 = $ci->load->model_temp('Invoice', true);
-    $invoice1->read($ledger->invoice_id);
-    $invoice1->action |= Invoice::$_ACTION['pay_parts'] | Invoice::$_ACTION['flag_fail'];
-    $invoice1->save();
-
-    $transactions2 = Ledger::fundUser($amount2, $this->user_id, $this->id, null, 'verification amount 2');
-    if (Ledger::pushTransactions($transaction_ids, $transactions2) === false)
-    {
-      return false;
-    }
-
-    $ledger = $ci->load->model_temp('Ledger', true);
-    $ledger->read(current($transactions2));
-
-    $invoice2 = $ci->load->model_temp('Invoice', true);
-    $invoice2->read($ledger->invoice_id);
-    $invoice2->action |= Invoice::$_ACTION['pay_parts'] | Invoice::$_ACTION['flag_fail'];
-    $invoice2->save();
-
-    // only if both charge attemps succeed do we put the payment method
-    // into verification inProgress
-    $this->status = self::$_STATUSES['inProgress'];
-    $this->verification_amount = $amount;
-    $this->verification_ratio = $ratio;
-    $this->save();
-
-    // create temporary invoice
-    $invoice_temp = $ci->load->model_temp('Invoice', true);
-    $invoice_temp->payment($this->user_id, $amount, $invoice1->payment_transaction_id);
-    $invoice_temp->action |= Invoice::$_ACTION['subsystem_payment'] | Invoice::$_ACTION['pay_temp'];
-    $invoice_temp->note = "temporary invoice for payment verification; please verify this payment method";
-    $invoice_temp->save();
-
-    return true;
-  }
 
   /**
    * type
@@ -796,27 +730,6 @@ class PaymentMethod extends BaseModel
 
     return (object)self::$_TYPES[ 10 ];
   }
-
-  /**
-   * verify
-   *
-   * Performs payment method verification. If verification is successful,
-   * changes payment method status to 'active' and returns true.
-   *
-   * @param {integer} $amount1 : Amount to be verified
-   *
-   * @return {boolean}
-   */
-  public function verify($amount1)
-  {
-    if( $this->verification_amount == $amount1 and $this->tried < 3 )
-    {
-      $this->status = self::$_STATUSES['active'];
-      $this->save();
-      return true;
-    }
-    return false;
-  } // verify
 
   /**
    * verifyRatio
@@ -840,13 +753,17 @@ class PaymentMethod extends BaseModel
    * If we return true, also unfail the failed invoices for the ratio
    * parts, and fail the temporary invoice for the total.
    *
+   * The default tolerance is 0.002 on a $10 charge.  If $tolerance is
+   * not numeric, dynamically calculate the tolerance so that it is
+   * within 2 times the total charge's resolution.
+   *
    * External payment methods always verify.
    *
    * @param float
    * @param float
    * @return bool
    */
-  public function verifyRatio($amount1, $amount2 = null, $strict = true, $tolerance = 0.01)
+  public function verifyRatio($amount1, $amount2 = null, $strict = true, $tolerance = null)
   {
     // check exceptional values
     if ($this->external)
@@ -869,6 +786,13 @@ class PaymentMethod extends BaseModel
       return false;
     }
 
+    // dynamically calculate tolerance
+    if (!is_numeric($tolerance))
+    {
+      $tolerance = 0.01 / ($this->ratio_amt_1 + $this->ratio_amt_2);
+      $tolerance *= 2;
+    }
+
     if (empty($amount2))
     {
       // calculate ratio using only one value
@@ -886,12 +810,14 @@ class PaymentMethod extends BaseModel
       $ratio = min($amount1, $amount2) / ($amount1 + $amount2);
     }
 
+    // compare ratios
     $verification_ratio = min($this->ratio_amt_1, $this->ratio_amt_2) / ($this->ratio_amt_1 + $this->ratio_amt_2);
     if (abs($ratio - $verification_ratio) < $tolerance)
     {
       $ci = &get_instance();
       $ci->load->model_only('Ledger');
 
+      // reveal the actual invoices and fail the temporary invoice
       $invoice = $ci->load->model_temp('Invoice', true, true);
       $invoice->readRatioTemp($this->id);
       if (!$invoice->exists())
@@ -931,6 +857,19 @@ class PaymentMethod extends BaseModel
       $sq->createDefault( $this->owner() );
     }
     parent::create();
+  }
+
+  /**
+   * get a list of expiring payment methods
+   *
+   * Return an array of codeigniter results.
+   *
+   * @return array
+   */
+  public static function getExpiring()
+  {
+    $ci = &get_instance();
+    return $ci->db->where('expired <=', date('Y-m-d'))->where('status !=', self::$_STATUSES['expired'])->get('payment_methods')->result();
   }
 
   /**********************************************

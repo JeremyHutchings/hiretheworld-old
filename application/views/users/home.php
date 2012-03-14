@@ -272,7 +272,7 @@
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Workroom">
                     <img src="<?= $person->avatar(40) ?>" class="contract avatar" alt="" />
 
-                    <? $badge = $person->htwApproved(); ?>
+                    <? $badge = $person->getBadge('htw-approved'); ?>
                     <? if( $badge ): ?>
                       <img src="<?= $badge->small_url(); ?>" class="badge">
                       <div class="help-content hidden"><?= $badge->_html->description ?></div>
@@ -586,7 +586,7 @@
      else:
       <? $this->load->view('announcements/dashboard-welcome');
      endif */
-	  if( $this->auth_user->isClient() )
+    if( $this->auth_user->isClient() )
     {
       $this->load->view('announcements/escrow');
     }

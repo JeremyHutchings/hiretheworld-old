@@ -33,13 +33,13 @@
 
     <? foreach( $financials as $financial ): $financial = $financialObject->load($financial); ?>
       <?
-        $invoice_ids[] = $financial->id;
-
         // skip failed transactions
         if ($financial->isAction('flag_fail'))
         {
           continue;
         }
+
+        $invoice_ids[] = $financial->id;
 
         // Skip escrow fund or escrow request invoices
         if ( ($financial->isAction('subsystem_fr') && $financial->isAction('fr_escrow'))

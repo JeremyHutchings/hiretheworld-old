@@ -710,4 +710,49 @@ class Tasks extends CI_Controller {
 
     file_put_contents('./mkt/static/includes/credibility_numbers/entries.txt', number_format($row->total));
   }
+
+  /**
+   * expire credit cards
+   *
+   * If the expired date is >= today's date, expire the payment method
+   * by setting the status to 'expired'
+   */
+  function expirePaymentMethods($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    // loop through the expired cards so that we can have the chance to
+    // set a new primary payment method and to notify somebody
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+    $expiring = PaymentMethod::getExpiring();
+    foreach ($expiring as $data)
+    {
+      $this->paymentMethod->load($data);
+
+      // close the profile because we can't use this profile anymore,
+      // but don't set the deleted flag because we still want to show it
+      $user_id = $this->paymentMethod->user_id;
+      $this->paymentMethod->close();
+
+      $user = $this->load->model_temp('htw_user', true);
+      if ($user->read($user_id))
+      {
+        $user->updateVerifiedPaymentBadge();
+      }
+
+      // re-load after close because close modifies the database
+      $pk = $this->paymentMethod->getPK();
+      $this->paymentMethod->clear();
+      $this->paymentMethod->read($pk);
+
+      $this->paymentMethod->deleted = 0;
+      $this->paymentMethod->status = PaymentMethod::$_STATUSES['expired'];
+
+      $this->paymentMethod->save();
+    }
+
+  }
+
 }

@@ -1717,7 +1717,7 @@ class Ledger extends BaseModel
           //   the payment method id later
           $invoice->payment($user_id, $amount, $payment_transaction_id_1);
           $invoice->action |= (empty($invoice_id)) ? 0 : Invoice::$_ACTION['flag_direct_payment'];
-          $invoice->action |= Invoice::$_ACTION['subsystem_payment'] | Invoice::$_ACTION['pay_temp'];
+          $invoice->action |= Invoice::$_ACTION['pay_temp'];
           $invoice->note = "temporary invoice for payment verification; please verify this payment method";
           $invoice->save();
 
