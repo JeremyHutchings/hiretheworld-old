@@ -11,7 +11,7 @@ SELECT * FROM
 (
 SELECT
 id, user_name,
-(SELECT COUNT(*) FROM htw.users_skills WHERE htw.users_skills.user_id = htw.users.id) AS skillsBefore,
+(SELECT COUNT(*) FROM htw.users_skills JOIN htw.skills_and_subcategories AS skills ON htw.users_skills.skill_id = skills.id WHERE htw.users_skills.user_id = htw.users.id) AS skillsBefore,
 (SELECT COUNT(*) FROM htw_after.users_skills WHERE htw_after.users_skills.user_id = htw.users.id) AS skillsAfter
 FROM htw.users
 ) AS a
@@ -131,7 +131,7 @@ skills.is_subcategory,
 fr_ready
 FROM skills_and_subcategories AS skills
 WHERE 
-NAME LIKE '%interf%'
+NAME LIKE '%comedy%'
 -- name like '%web%'
 -- name like '%spanish%'
 -- or name like '%write%'

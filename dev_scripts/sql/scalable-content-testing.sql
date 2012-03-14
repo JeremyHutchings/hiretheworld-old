@@ -1,3 +1,4 @@
+USE htw_after;
 SET @coreldraw = 161;
 
 SET @adobe_creative_suite = 1192;
@@ -75,6 +76,8 @@ SET @ms_sql_server = 1015;
 SET @windows = 355;
 SET @java = 98;
 
+SET @game_development = 1896;
+
 SET @accounting = 387;
 SET @quickbooks_quicken = 1172;
 SET @eforms = 1496;
@@ -101,6 +104,7 @@ SET @scriptwriting = 1003;
 SET @resume_writing = 1061;
 SET @press_release_writing = 1053;
 SET @proofreading = 1431;
+SET @comedy_writing = 1726;
 
 SET @video_production_editing = 1414;
 SET @video_capture = 1454;
@@ -131,6 +135,7 @@ SET @facebook = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills W
 SET @c_programming = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='C Programming' AND skills.category_id= @cat_software_and_web);
 SET @objective_c = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Objective C' AND skills.category_id= @cat_software_and_web);
 SET @c_sharp = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='C# Programming' AND skills.category_id= @cat_software_and_web);
+SET @udk = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Unreal Development Kit' AND skills.category_id= @cat_software_and_web);
 SET @zen_cart = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Zen Cart' AND skills.category_id= @cat_software_and_web);
 SET @modx = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='MODx' AND skills.category_id= @cat_software_and_web);
 SET @dot_net_nuke = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='DotNetNuke' AND skills.category_id= @cat_software_and_web);
@@ -197,5 +202,4 @@ SET @lang_hungarian = (SELECT MAX(skills.id) FROM skills_and_subcategories AS sk
 SET @lang_serbian = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Serbian' AND skills.category_id= @cat_writing);
 
 
-SELECT * FROM skills_and_subcategories WHERE id = @lang_dutch
 

@@ -100,6 +100,8 @@ set @ms_sql_server = 1015;
 set @windows = 355;
 set @java = 98;
 
+set @game_development = 1896;
+
 set @accounting = 387;
 set @quickbooks_quicken = 1172;
 set @eforms = 1496;
@@ -126,6 +128,7 @@ set @scriptwriting = 1003;
 set @resume_writing = 1061;
 set @press_release_writing = 1053;
 set @proofreading = 1431;
+set @comedy_writing = 1726;
 
 set @video_production_editing = 1414;
 set @video_capture = 1454;
@@ -220,6 +223,7 @@ update skills_and_subcategories set name = 'Drawing & Sketching', long_name = "F
 update skills_and_subcategories set name = 'SEO - Search Engine Optimization' where id = @seo;
 update skills_and_subcategories set name = 'Database Development' where id = @database_dev;
 update skills_and_subcategories set name = 'Web Project Management' where id = @web_management;
+update skills_and_subcategories set name = 'Comedy Writing' where id = @comedy_writing;
 
 
 -- /////////////////////////////////////////
@@ -258,6 +262,9 @@ insert into skills_and_subcategories (name, category_id) values ('Objective C', 
 set @objective_c = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('C# Programming', @cat_software_and_web);
 set @c_sharp = LAST_INSERT_ID();
+
+insert into skills_and_subcategories (name, category_id) values ('Unreal Development Kit', @cat_software_and_web);
+set @udk = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('Zen Cart', @cat_software_and_web);
 set @zen_cart = LAST_INSERT_ID();
@@ -423,7 +430,7 @@ update skills_and_subcategories set category_id = @cat_software_and_web where id
 update skills_and_subcategories set category_id = @cat_business where id in (@web_management, @accounting, @quickbooks_quicken, @bus_development, @bus_writing, @bus_plans);
 
 -- Into Writing & Research
-update skills_and_subcategories set category_id = @cat_writing where id in (@article_writing, @academic_writing, @copywriting, @technical_writing, @creative_writing, @blog_writing, @translation, @editing, @scriptwriting, @resume_writing, @press_release_writing);
+update skills_and_subcategories set category_id = @cat_writing where id in (@comedy_writing, @article_writing, @academic_writing, @copywriting, @technical_writing, @creative_writing, @blog_writing, @translation, @editing, @scriptwriting, @resume_writing, @press_release_writing);
 
 -- Into Office & Admin Support
 update skills_and_subcategories set category_id = @cat_office_admin where id in (@cust_service, @ms_excel, @ms_access, @ms_office, @ms_word, @ms_powerpoint, @data_entry, @transcription);
@@ -1492,11 +1499,21 @@ values
 -- '3D Architectural Modeling'
 (6322, @3d_modelling, 4),
 (6322, @3d_animation, 4),
+(6322, @3ds_max, 5),
 -- 'Audio & Video Productions'
 (6322, @video_production_editing, 2),
 (6322, @video_capture, 2),
 (6322, @audio_production_editing, 2),
-(6322, @audio_capture, 2)
+(6322, @audio_capture, 2),
+-- Adobe
+(6322, @adobe_photoshop, 5),
+(6322, @adobe_illustrator, 5),
+(6322, @adobe_dreamweaver, 5),
+(6322, @adobe_flash, 5),
+(6322, @adobe_premire, 4),
+-- UDK-Unreal Development Kit
+(6322, @game_development, 1),
+(6322, @udk, 1)
 ;
 
 delete from users_skills where user_id = 3918;
@@ -1505,7 +1522,11 @@ insert into users_skills
 values
 -- 'Audio & Video Productions'
 (3918, @video_production_editing, 3),
-(3918, @audio_production_editing, 3)
+(3918, @audio_production_editing, 3),
+-- 'logo design'
+(3918, @logo_design, 4),
+-- 'comedy writer'
+(3918, @comedy_writing, 4)
 ;
 
 -- /////////////////////////////////////////
