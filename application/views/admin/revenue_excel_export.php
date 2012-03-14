@@ -164,7 +164,7 @@ header("Expires: 0");
                  		<td><?=$numDesignContests ?></td>
                  	</tr>
                  	<tr>
-                 		<td><strong>Contractors</strong></td>
+                 		<td><strong>Freelancers</strong></td>
                  		<td><?=0 ?></td>
                  	</tr>
                  </table>
@@ -378,7 +378,7 @@ header("Expires: 0");
                  		<td><?=$numDesignContests ?></td>
                  	</tr>
                  	<tr>
-                 		<td><strong>Contractors</strong></td>
+                 		<td><strong>Freelancers</strong></td>
                  		<td><?=0 ?></td>
                  	</tr>
                  </table>

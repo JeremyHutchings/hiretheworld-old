@@ -64,7 +64,7 @@
 
     <? // RIGHT SECTION ?>
     <div class="span-17 last prepend-quarter">
-      <h3>Job Description</h3>
+      <h3>Project Description</h3>
       <p><?= nl2br($job->_html->description) ?></p>
       <h3>Deliverables</h3>
       <p><?= nl2br($job->_html->deliverables) ?></p>

@@ -41,10 +41,10 @@ class Jobs extends CI_Controller {
       $data['view'] = 'jobs/list';
       $data['filter_tab'] = $tab;
 
-      $data['page_title'] = 'My Job Postings';
+      $data['page_title'] = 'My Project Postings';
       $data['page_description'] = '';
       $data['assets'] = get_assets('freelance/list');
-      $data['assets']['category'] = 'my jobs';
+      $data['assets']['category'] = 'my projects';
       $data['sidebar'] = '';
 
       $this->load->view('includes/main', $data);
@@ -62,14 +62,14 @@ class Jobs extends CI_Controller {
 
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
     {
-      $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
+      $this->session->set_usermsg(9, 'The project posting you are trying to access has been deleted.');
       redirect();
     }
     elseif( $this->auth_user->isAdministrator() or $this->job->isVisible() )
     {
       if( $this->job->has('sej') and !$this->auth_user->loggedIn() )
       {
-        $this->session->set_usermsg(3, 'Please login to view this job posting.');
+        $this->session->set_usermsg(3, 'Please login to view this project posting.');
         redirect('users/login');
         exit;
       }
@@ -101,7 +101,7 @@ class Jobs extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Sorry, you don\'t have permission to access this job posting.');
+      $this->session->set_usermsg(4, 'Sorry, you don\'t have permission to access this project posting.');
       redirect();
     }
   }
@@ -112,7 +112,7 @@ class Jobs extends CI_Controller {
 
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
     {
-      $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
+      $this->session->set_usermsg(9, 'The project posting you are trying to access has been deleted.');
       redirect();
     }
     elseif( $this->auth_user->isAdministrator() or $this->auth_user->owns($this->job) )
@@ -145,7 +145,7 @@ class Jobs extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before viewing it.');
+      $this->session->set_usermsg(4, 'Please log in as this project\'s employer before viewing it.');
       $this->view($id);
     }
   }
@@ -157,7 +157,7 @@ class Jobs extends CI_Controller {
 
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
     {
-      $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
+      $this->session->set_usermsg(9, 'The project posting you are trying to access has been deleted.');
       redirect();
     }
     elseif( $this->auth_user->isAdministrator() or $this->auth_user->owns($this->job) )
@@ -188,7 +188,7 @@ class Jobs extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before viewing it.');
+      $this->session->set_usermsg(4, 'Please log in as this project\'s employer before viewing it.');
       $this->view($id);
     }
   }
@@ -209,7 +209,7 @@ class Jobs extends CI_Controller {
       $this->job->read( $id );
       if( !$this->auth_user->owns($this->job) )
       {
-        $this->session->set_usermsg(4, 'Please log in as this job\'s employer before editing it.');
+        $this->session->set_usermsg(4, 'Please log in as this project\'s employer before editing it.');
         redirect('freelance/jobs/'.$this->job->id, true);
         return;
       }
@@ -327,7 +327,7 @@ class Jobs extends CI_Controller {
     $data['view'] = 'jobs/form';
 
     $data['assets'] = get_assets('freelance/jobs/create');
-    $data['page_title'] ='Post a New Job' ;
+    $data['page_title'] ='Post a New Project' ;
     $data['page_description'] = '';
 
     // If we are on step 1, then put the
@@ -344,7 +344,7 @@ class Jobs extends CI_Controller {
       redirect('freelance/jobs/create/'.$this->job->id.'?step=1', true);
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before editing it.');
+      $this->session->set_usermsg(4, 'Please log in as this project\'s employer before editing it.');
       $this->view($id);
     }
   }
@@ -370,7 +370,7 @@ class Jobs extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before reposting it.');
+      $this->session->set_usermsg(4, 'Please log in as this project\'s employer before reposting it.');
       $this->view($id);
     }
   }
@@ -631,7 +631,7 @@ class Jobs extends CI_Controller {
             $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
           }
 
-          $this->session->set_usermsg(2, 'Congratulations on posting a new job! Your job posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your job has been approved, it will appear on the <a href="'. site_url('browse/OPEN').'" target="_blank">Find Work</a> page. Should your job require any changes before being approved, we will contact you.');
+          $this->session->set_usermsg(2, 'Congratulations on posting a new project! Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href="'. site_url('browse/OPEN').'" target="_blank">Find Work</a> page. Should your project require any changes before being approved, we will contact you.');
 
           $this->session->add_event('Post Project', array('Category' => $this->job->subcategory()->category()->name, 'Subcategory' => $this->job->subcategory()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
         }
@@ -646,7 +646,7 @@ class Jobs extends CI_Controller {
       {
         $payment_confidence = true;
         $this->jobChangeNotification($this->job->id);
-        $this->session->set_usermsg(2, 'Your changes have been applied to the job posting');
+        $this->session->set_usermsg(2, 'Your changes have been applied to the project posting');
       }
 
       // Save the date for the features
@@ -661,9 +661,9 @@ class Jobs extends CI_Controller {
         // If a payment method with a confidence level lower than 1 is used
         // then include that in the email
         if( !$payment_confidence )
-          $data['subject'] = 'URGENT: New Job Posted + Unverified payment method';
+          $data['subject'] = 'URGENT: New Project Posted + Unverified payment method';
         else
-          $data['subject'] = 'New Job Posted';
+          $data['subject'] = 'New Project Posted';
         $data['paymentMethod'] = $this->paymentMethod;
         $data['paymentConfident'] = $payment_confidence;
         $data['view'] = 'emails/admin/new-job-posted';
@@ -674,7 +674,7 @@ class Jobs extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'You must be the owner of this job to edit it');
+      $this->session->set_usermsg(4, 'You must be the owner of this project to edit it');
       redirect( 'home', true);
     }
   }
@@ -692,7 +692,7 @@ class Jobs extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before deleting files.');
+      $this->session->set_usermsg(4, 'Please log in as this project\'s employer before deleting files.');
       $this->view($id);
     }
   }
@@ -707,15 +707,15 @@ class Jobs extends CI_Controller {
       $this->job->save();
 
       if( $this->job->is('pending') )
-        $this->session->set_usermsg(2, 'A moderator will look over your job posting and change the visibility for you shortly. Thank you for your patience.');
+        $this->session->set_usermsg(2, 'A moderator will look over your project posting and change the visibility for you shortly. Thank you for your patience.');
       else
-        $this->session->set_usermsg(2, 'You have successfully changed the visibility of your job posting.');
+        $this->session->set_usermsg(2, 'You have successfully changed the visibility of your project posting.');
 
       redirect('freelance/jobs/'.$this->job->id);
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before changing the visibility.');
+      $this->session->set_usermsg(4, 'Please log in as this project\'s employer before changing the visibility.');
       $this->view($id);
     }
   }
@@ -727,12 +727,12 @@ class Jobs extends CI_Controller {
     if( $this->auth_user->owns($this->job) )
     {
       $this->job->openPosting();
-      $this->session->set_usermsg(2, 'Your have successfully reposted your job.');
+      $this->session->set_usermsg(2, 'Your have successfully reposted your project.');
       redirect();
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before reposting it.');
+      $this->session->set_usermsg(9, 'Please log in as this project\'s employer before reposting it.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -744,12 +744,12 @@ class Jobs extends CI_Controller {
     if( $this->auth_user->owns($this->job) )
     {
       $this->job->closePosting();
-      $this->session->set_usermsg(2, 'Job posting has been closed.');
+      $this->session->set_usermsg(2, 'Project posting has been closed.');
       redirect();
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before reposting it.');
+      $this->session->set_usermsg(9, 'Please log in as this project\'s employer before reposting it.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -763,15 +763,15 @@ class Jobs extends CI_Controller {
       if( $this->job->is('draft') )
       {
         $this->job->delete();
-        $this->session->set_usermsg(2, 'You have successfully deleted your job posting.');
+        $this->session->set_usermsg(2, 'You have successfully deleted your project posting.');
       }
       else
-        $this->session->set_usermsg(9, 'Posted job can not be deleted!');
+        $this->session->set_usermsg(9, 'Posted project can not be deleted!');
       redirect('freelance/jobs/mine/all');
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before deleting it!');
+      $this->session->set_usermsg(9, 'Please log in as this project\'s employer before deleting it!');
       redirect('users/login');  // checked message and aware of problems
     }
   }

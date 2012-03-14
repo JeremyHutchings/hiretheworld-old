@@ -5,7 +5,7 @@
       <div class="notification-message-content">
         <strong>Congratulations!</strong><br />
         <div class="span-17">
-          <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this project. Do you wish to accept the assignment?
+          <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this project. Do you wish to accept this project?
         </div>
         <div class = "append-bottom">
           <a href="<?= site_url('freelance/applications/hireConfirm/'.$job->id) ?>" class="action">Yes</a>
@@ -48,7 +48,7 @@
     </div>
     <span class="<?= $job->getStatusIcon() ?> icon-right status right">
     <? if( $job->is('pending') ): ?>
-      <a href="#" class="pending">Job Posting is <?= $job->status() ?></a>
+      <a href="#" class="pending">Project Posting is <?= $job->status() ?></a>
       <div class = "prepend-small span-6 hidden pending-content"> Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href=<?= site_url('browse/OPEN') ?> target="_blank">Find Work</a> page. Should your project require any changes before being approved, we'll contact you.</div>
     <? else: ?>
       Project Posting is <?= $job->status();?>
@@ -134,7 +134,7 @@
 <? if( $this->auth_user->owns($job) or ($this->auth_user->hasApplied($job) and !isset($this->applying)) ): ?>
   <ul id="tabs" class="buttons dark-grey">
     <li class="first <?= ($page == 'description') ? 'current' : '' ?>">
-      <a href = "<?= site_url('freelance/jobs/'.$job->id) ?>">Project Posting</a>
+      <a href = "<?= site_url('freelance/jobs/'.$job->id) ?>">Project Details</a>
     </li>
     <? if( $this->auth_user->hasApplied($job) ): ?>
       <li class="last <?= ($page == 'application')? 'current' :'' ?>">
@@ -157,9 +157,9 @@
    <?
     $job_approved = !$job->is('pending');
    ?>
-    <a href = "<?= $job_approved ? site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) : '#' ?>" class = "action-tab invite <?= $job_approved ? '':'disabled'?>">Invite Contractors</a>
+    <a href = "<?= $job_approved ? site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) : '#' ?>" class = "action-tab invite <?= $job_approved ? '':'disabled'?>">Invite Freelancers</a>
     <? if( !$job_approved ): ?>
-    <div class = "prepend-small span-6 hidden invite-content">You project posting is currently being reviewed to ensure it meets our quality standards. Once your project is approved you will be able to invite contractors.</div>
+    <div class = "prepend-small span-6 hidden invite-content">You project posting is currently being reviewed to ensure it meets our quality standards. Once your project is approved you will be able to invite freelancers.</div>
     <? endif ?>
   <? endif ?>
 

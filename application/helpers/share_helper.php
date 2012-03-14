@@ -58,10 +58,8 @@ function set_OG_data( $object, &$data )
   }
   elseif( strstr(get_class($object), 'Entry') )
   {
-    $project_type = pre_ci_run_db_routing_helper_url_segment( $object->project()->projectType()->name.' design' );
-    $project_title = pre_ci_run_db_routing_helper_url_segment( $object->project()->name );
-    $designer_name = pre_ci_run_db_routing_helper_url_segment( $object->designer()->user_name );
-    return site_url($project_type.'/contests/'.$project_title.'/'.$designer_name.'/entry/'.$object->id);
+    $data['og_img'] = $object->file()->thumb();
+    $data['og_title'] = $object->designer()->displayName(false).' created this profressional '.$object->project()->projectType()->name.' design in a '.$object->project()->projectType()->name.' design contest. You can hire '.$object->designer()->displayName(false).' and other profressional graphic designers to work on your project at Hiretheworld.com';
   }
   elseif( strstr(get_class($object), 'Project') )
   {

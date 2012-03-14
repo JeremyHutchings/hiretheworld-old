@@ -3,7 +3,7 @@
   <h3>Free for Employers:</h3>
   <div class="free">
   	<p>
-  		You'll never need to pay a <a target="_blank" href="https://hiretheworld.zendesk.com/entries/21087333-what-does-it-cost-to-post-a-project" alt="Fee">fee</a> to post projects or hire contractors.*
+  		You'll never need to pay a <a target="_blank" href="https://hiretheworld.zendesk.com/entries/21087333-what-does-it-cost-to-post-a-project" alt="Fee">fee</a> to post projects or hire freelancers.*
   	</p>
   </div>
   <h3>Payment Security:</h3>

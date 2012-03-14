@@ -1,4 +1,4 @@
-<h3>Files Uploaded by Contractor</h3>
+<h3>Files Uploaded by Designer</h3>
 <hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
