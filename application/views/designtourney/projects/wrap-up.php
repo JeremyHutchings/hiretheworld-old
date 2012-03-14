@@ -105,7 +105,10 @@
                         </div>
                       </form>
                     <? elseif( $this->auth_user->owns($project) ): ?>
-                      <p>Contractor has not uploaded any files yet.<a href="#" id="upload-help" class="zenhelp" title='When the designer uploads your winning design files, they will appear here.'></a></p>
+                      <p>
+                        Designer has not uploaded any files yet.
+                        <?= zenhelp('upload', 'When the designer uploads your winning design files, they will appear here.') ?>
+                      </p>
                     <? elseif( $this->auth_user->owns($projectWinner->entry()) ): ?>
                       <div class="span-11">
                         <form class="upload-form" method="post" action="<?= site_url('designtourney/projects/processUpload') ?>" enctype="multipart/form-data">
@@ -146,7 +149,7 @@
                       <div class="span-22 last">
                         <div class="span-22 last">
                           <div class="span-22 last">
-                            <?= form_label('How would you rate the contractor?') ?>
+                            <?= form_label('How would you rate the designer?') ?>
                           </div>
                           <div class="span-14 prepend-8 last">
                             <? foreach( $provider_ratings as $rating ): ?>
@@ -165,7 +168,7 @@
                         </div>
                         <div class="span-22 prepend-top last">
                           <div class="span-8">
-                            <?= form_label('Do you have any comments on the contractor?') ?>
+                            <?= form_label('Do you have any comments on the designer?') ?>
                           </div>
                           <div class="span-14 last">
                             <?= form_textarea('comments_for_provider','','class="span-9 last"') ?>
@@ -305,7 +308,7 @@
                     <div class="span-18 prepend-top">
                       <? if( $this->auth_user->owns($project)): ?>
                         Did you know that HiretheWorld makes it easy to hire your designers for ongoing work? Our hiring tools, like our escrow system, are 100% free to use.
-                        <a href="#" class="zenhelp" title="No fees for employers, ever. HiretheWorld makes money by charging our community of freelancers a small fee for using our site and having access to our job board. If you'd like to learn more about hiring individual workers, click <a target='_blank' href='<?= site_url('how-it-works/projects-employers') ?>'>here</a>."></a>
+                        <?= zenhelp(false, 'No fees for employers, ever. HiretheWorld makes money by charging our community of freelancers a small fee for using our site and having access to our job board. If you\'d like to learn more about hiring individual workers, click <a target="_blank" href="' . site_url('how-it-works/projects-employers') . '">here</a>.') ?>
                       <? else: ?>
                         Remember, any payment for ongoing or maintenance work should be handled through HiretheWorld. Using our escrow service will help keep you secure and help us find more clients for you. It's also an important part of our <a target='_blank' href='<?= site_url('https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct') ?>' rel='guidelines'>user guidelines</a>.
                       <? endif ?>

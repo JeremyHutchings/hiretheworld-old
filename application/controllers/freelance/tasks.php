@@ -91,7 +91,7 @@ class Tasks extends CI_Controller {
         $this->HTW_User->read($user_id);
 
         // emit email through expiry email view
-        $data['subject'] = 'Some of your jobs are expiring soon!';
+        $data['subject'] = 'Some of your projects are expiring soon!';
         $data['recipients'] = $this->HTW_User->email_address;
         $data['reply-to'] = 'evan@hiretheworld.com';
 
@@ -117,7 +117,7 @@ class Tasks extends CI_Controller {
 
 
         // // emit email through expiry email view
-        // $data['subject'] = 'Some of your jobs have expired!';
+        // $data['subject'] = 'Some of your projects have expired!';
         // $data['recipients'] = $this->HTW_User->email_address;
         // $data['reply-to'] = 'evan@hiretheworld.com';
 
@@ -138,15 +138,15 @@ class Tasks extends CI_Controller {
     sendEmail($data, false);
   }
 
-  
+
   /**
    * Sends an email if there is any activity on the job discussion board
-   * 
+   *
    * Processes all the users that are subscribed to clarification board for a job
    * checks to see if the user wants emails for clarification board activity
    * counts number of comments made on a job from the previous process time of the subscription
    * sneds an email to each user if there is any activity on the board.
-   * 
+   *
    * @param  int $verification
    * @param  int $user_id
    */
@@ -157,7 +157,7 @@ class Tasks extends CI_Controller {
 
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
-       
+
     $subscriptions = Subscription::getPendingSubscriptions(null, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']));
     $processed_subscriptions = 0;
 
@@ -167,7 +167,7 @@ class Tasks extends CI_Controller {
 
       // Check to see whether we need to process the log entries or not ...
       $this->job->read( $this->Subscription->object_key );
-      if( 
+      if(
           ( $this->job->owner_id == $this->Subscription->user_id and $this->notification->userWantsEmail( $this->Subscription->user_id, 32 ) and $this->job->numberOfQuestions() > 1 )
           or
           ( $this->job->owner_id != $this->Subscription->user_id and $this->notification->userWantsEmail( $this->Subscription->user_id, 33 ) )
@@ -182,10 +182,10 @@ class Tasks extends CI_Controller {
           {
             $this->SystemLog->load($logEntry);
             $logdata = json_decode($this->SystemLog->message_text);
-            
+
             if(!array_key_exists($this->Subscription->object_key, $num_messages))
             {
-              $num_messages[$this->Subscription->object_key] = 0;  
+              $num_messages[$this->Subscription->object_key] = 0;
             }
 
             // Only count others replies. Not our own.
@@ -235,18 +235,18 @@ class Tasks extends CI_Controller {
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Job activity Cron Complete';
     sendEmail($data, false);
-    
+
   }
 
   /**
    * Sends an email if there has been a direct reply to a users comment
-   * 
+   *
    * Goes through all users that are subscribed to a comment
    * For each user goes through all the comments they are subscribed to
    * and sends an email if there has been a reply available.
-   * 
+   *
    * checks only comments that have been made after the last process time of subscription
-   * 
+   *
    * @param  int $verification
    * @param  int $user_id
    */
@@ -257,9 +257,9 @@ class Tasks extends CI_Controller {
 
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'comment', 'notification', 'job'));
-       
+
     $subscriptions = Subscription::getPendingSubscriptions(null, 70, SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']));
-    
+
     // Nothing to process
     if( count($subscriptions) <= 0 )
     {
@@ -296,7 +296,7 @@ class Tasks extends CI_Controller {
           {
             $this->SystemLog->load($log);
             $log_data = json_decode($this->SystemLog->message_text);
-            
+
             //set the job id for this thread if not set
             if($job_id == -1)
             {
@@ -340,11 +340,11 @@ class Tasks extends CI_Controller {
 
   /**
    * Sends an email for the very first comment made on a job
-   * 
-   * Checks to see if the user is owner of the job and is 
+   *
+   * Checks to see if the user is owner of the job and is
    * subscribed to the first comment email. When the email is sent
    * user's subscription is deleted.
-   * 
+   *
    * @param  int $verification
    * @param  int $user_id
    */
@@ -355,7 +355,7 @@ class Tasks extends CI_Controller {
 
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification', 'comment'));
-    
+
     $subscriptions = Subscription::getPendingSubscriptions(null, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_first_comment']));
     $processed_subscriptions = 0;
 
@@ -398,7 +398,7 @@ class Tasks extends CI_Controller {
     $data['user']->email_address = 'crons@hiretheworld.com';
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Job activity Cron Complete';
-    sendEmail($data, false); 
+    sendEmail($data, false);
   }
 
   /*

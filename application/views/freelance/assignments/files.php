@@ -23,7 +23,7 @@
           <?= $job->owner()->_html->displayName(false) ?>
         </td>
         <td class="t-date">
-          <?= 'job posting';//date_format(new DateTime($application->date), 'M d, Y, h:ia') ?>
+          <?= 'project posting';//date_format(new DateTime($application->date), 'M d, Y, h:ia') ?>
         </td>
         <td class="t-file">
           <a href="<?= $file->link() ?>" title="Download <?=$file->name ?>" id = "comment-file" class = "<?= $file->iconClass() ?>" target = "_blank"><?= $file->name ?></a>

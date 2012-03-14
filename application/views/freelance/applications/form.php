@@ -18,7 +18,7 @@
 
 <ul id="tabs" class="buttons append-bottom dark-grey light-grey expander">
     <li class="first last" id="brief-button">
-      <a href="#">View Job Posting</a>
+      <a href="#">View Project Details</a>
     </li>
 </ul>
 
@@ -32,7 +32,7 @@
         <hr/>
       <? endif ?>
       <? if( $job->duration() != '' ): ?>
-        <h3>Job Duration</h3>
+        <h3>Project Duration</h3>
         <p><?= $job->duration() ?></p>
         <hr/>
       <? endif ?>
@@ -86,7 +86,7 @@
 
     <? // RIGHT SECTION ?>
     <div class="span-17 last prepend-quarter">
-      <h3>Job Description</h3>
+      <h3>Project Description</h3>
       <p><?= nl2br($job->_html->description) ?></p>
       <h3>Deliverables</h3>
       <p><?= nl2br($job->_html->deliverables) ?></p>
@@ -118,7 +118,7 @@
       </div>
       <div class="span-7 last">
         <div class="dollar-sign">$</div><?= form_input('bid', format_number($initial_bid, 2), 'class="span-3 required currency"') ?><?= !$job->isFixed() ? '<span style="position: relative; top: 5px; left: -7px;"> per '.$increment.'</span>' : '' ?><span style = "color: red;"> *</span>
-        <a href="#" id="bid-help" class="zenhelp" title='Payment for jobs is open to negotiation. Feel free to bid an amount that makes sense for you.'></a>
+        <?= zenhelp('bid', 'Payment for jobs is open to negotiation. Feel free to bid an amount that makes sense for you.') ?>
       </div>
     </div>
 
@@ -147,7 +147,8 @@
         <? endif ?>
         <span class="dollar-sign">$</span>
         <?= form_input('upfront_payment', format_number($upfront_payment, 2), 'class="span-3 currency"') ?><span style = "color: red;"> *</span>
-        <a href="#" id="deposit-help" class="zenhelp" title="Note: The deposit includes the 10% HTW fee. (A $10 deposit will make $9 available to you.)"></a>
+        <?= zenhelp('deposit', 'Note: The deposit includes the 10% HTW fee. (A $10 deposit will make $9 available to you.)') ?>
+
         <span class="span-11 last hint">
           <? if ($job->isFixed()): ?>
             To help protect our community, all applications require a 10% (minimum $10) initial escrow deposit, though we recommend asking for up to 50% in escrow.
@@ -164,7 +165,7 @@
       </div>
       <div class="span-10 last htw-delivery">
         <?= form_dropdown('delivery', $deliveries, $application->terms()->delivery, 'class="span-7 required"') ?><span style = "color: red;"> *</span>
-        <a href="#" id="delivery-help" class="zenhelp" title='Consider the scope of this project as well as your commitments to other projects when selecting your estimated delivery timeline.'></a>
+        <?= zenhelp('delivery', 'Consider the scope of this project as well as your commitments to other projects when selecting your estimated delivery timeline.') ?>
       </div>
     </div>
 
@@ -176,20 +177,21 @@
         <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count" maxlength="1500"') ?>
       </div>
       <span style = "color: red;"> *</span>
-      <a href="#" class="zenhelp" title='Your cover letter is the first thing the employer will see so it’s important to spend some quality time on it. Click <a href="http://hiretheworld.zendesk.com/entries/20693347-the-application">here</a> for additional tips on writing a cover letter.'></a>
+      <?= zenhelp(false, 'Your cover letter is the first thing the employer will see so it’s important to spend some quality time on it. Click <a href="http://hiretheworld.zendesk.com/entries/20693347-the-application">here</a> for additional tips on writing a cover letter.') ?>
       <br />
     </div>
     <div class="span-24 last">
       <div class="span-18 last right">
         Important: <span class="red" >Do not</span> post contact information in your cover letter.
-        <a href="#" class="zenhelp" title="To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target='_blank' href='https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct' rel='guidelines'>guidelines</a>."></a>
+        <?= zenhelp(false, 'To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">guidelines</a>.') ?>
       </div>
     </div>
 
     <div class="span-24 last prepend-top">
       <div class="files prepend-6 span-11 last">
         <?= form_label('Attached File(s):') ?>
-        <a href="#" id="attachment-help" class="zenhelp" title='Be sure to attach any documents, designs, or other files that demonstrate your abilities. Our employers are used to looking at applicant profiles, so there is no need to send a resume.'></a><br/>
+        <?= zenhelp('attachment', 'Be sure to attach any documents, designs, or other files that demonstrate your abilities. Our employers are used to looking at applicant profiles, so there is no need to send a resume.') ?>
+        <br/>
         <div id="files-container">
         <? foreach($application->files() as $file): ?>
           <div class="span-11 last file">
@@ -207,7 +209,7 @@
     <? if( !$this->auth_user->hasCompleted('contact') ): ?>
       <div id="account-info" class="span-24 last prepend-top frame grey align-center">
         <div class="prepend-1 span-18">
-          <h3>We need a little extra information since this is your first job application.</h3>
+          <h3>We need a little extra information since this is your first project application.</h3>
           <? if( !$this->auth_user->loggedIn() ): ?>
             <br/><h3>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></h3>
           <? endif ?>

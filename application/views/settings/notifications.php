@@ -22,11 +22,12 @@
               <?= form_label($value['label'], $key, array('class' => 'disabled-option')) ?>
               <input type="checkbox" value="<?= $key ?>" name="notifications[]" checked="1" class="span-1 disabled" disabled="disabled"/>
               <div class = "span-4 hint">
-              <a href="#" id="notification-help" class="zenhelp" title="<?= 'You will receive an email when: <p><b>' . $value['tip'] . '</b></p>' ?>" ></a></div>
+                <?= zenhelp('notification', 'You will receive an email when: <p><b>' . $value['tip'] . '</b></p>') ?>
+              </div>
             <? else: ?>
               <?= form_label($value['label'], $key) ?>
               <input type="checkbox" value="<?= $key ?>" name="notifications[]" <?= ($this->auth_user->prefers($key)) ? 'checked="1"' : '' ?> class="span-1" />
-              <a href="#" id="notification-help" class="zenhelp" title="<?= 'You will receive an email when: <p><b>' . $value['tip'] . '</b></p>' ?>" ></a>
+              <?= zenhelp('notification', 'You will receive an email when: <p><b>' . $value['tip'] . '</b></p>') ?>
             <? endif ?>
           </div>
         <? endforeach ?>
@@ -81,5 +82,5 @@
     <div class="span-9 prepend-half">&nbsp</div>
     <a class="action" href="#" id = "btn-pref-save">Save Settings</a>
   </div>
-	<?= form_hidden('email_addr', $this->auth_user->email_address) ?>
+  <?= form_hidden('email_addr', $this->auth_user->email_address) ?>
 </form>

@@ -24,7 +24,7 @@
           </div>
           <div class="span-7 last">
             <?= form_input('cardOwner','','class="required"') ?>
-            <a href="#" class="zenhelp" title='Enter the name that appears on your card'></a>
+            <?= zenhelp(false, 'Enter the name that appears on your card') ?>
           </div>
         </div>
         <div class="span-18 last prepend-top">
@@ -34,7 +34,7 @@
           </div>
           <div class="span-7 last">
             <?= form_input('cardNumber','','class="required digits forget"') ?>
-            <a href="#" class="zenhelp" title='Enter the card number without spaces'></a>
+            <?= zenhelp(false, 'Enter the card number without spaces') ?>
           </div>
         </div>
         <div class="span-18 last prepend-top">
@@ -45,7 +45,7 @@
           <div class="span-7 last">
             <?= form_dropdown('expMonth',$months,'','class="required span-4"') ?>
             <?= form_dropdown('expYear',$years,'','class="required span-2"') ?>
-            <a href="#" class="zenhelp" title='Please enter the expiry date as it appears on your card'></a>
+            <?= zenhelp(false, 'Please enter the expiry date as it appears on your card') ?>
           </div>
         </div>
         <div class="span-18 last prepend-top">
@@ -55,7 +55,7 @@
           </div>
           <div class="span-7 last">
             <?= form_input('CVDNumber','','class="required digits forget span-2"') ?>
-            <a href="#" class="zenhelp" title='The CVD/CVV is a 3 digit number that appears on the back of your card'></a>
+            <?= zenhelp(false, 'The CVD/CVV is a 3 digit number that appears on the back of your card') ?>
           </div>
         </div>
         <div class="span-18 last prepend-top">
@@ -74,7 +74,7 @@
           </div>
           <div class="span-7 last">
             <?= form_input('address1','','class="required"') ?>
-            <a href="#" class="zenhelp" title='Please enter the address you used to apply for your card'></a>
+            <?= zenhelp(false, 'Please enter the address you used to apply for your card') ?>
           </div>
         </div>
         <div class="span-18 last prepend-top">
@@ -119,7 +119,7 @@
           </div>
           <div class="span-7 last">
             <?= form_input('phone','','class="required digits"') ?>
-            <a href="#" class="zenhelp" title='Please enter only digits'></a>
+            <?= zenhelp(false, 'Please enter only digits') ?>
           </div>
         </div>
         <? if( !$this->auth_user->securityQuestion()->exists() ): ?>
@@ -129,8 +129,8 @@
             <strong class="red">*</strong>
             </div>
             <div class="span-7 last">
-            <?= form_input('question','','class="required" maxlength=500') ?>
-            <a href="#" class="zenhelp" title="The answer to this question will be used to secure all of your account's payment activities"></a>
+              <?= form_input('question','','class="required" maxlength=500') ?>
+              <?= zenhelp(false, 'The answer to this question will be used to secure all of your account\'s payment activities') ?>
             </div>
           </div>
           <div class="span-18 append-bottom">

@@ -88,7 +88,7 @@ class Tasks extends CI_Controller {
         $this->HTW_User->read($user_id);
 
         // emit email through standard email view
-        $data['subject'] = 'There are some jobs waiting for you!';
+        $data['subject'] = 'There are some projects waiting for you!';
         $data['recipients'] = $this->HTW_User->email_address;
 
         $data['logEntries'] = $logEntries;

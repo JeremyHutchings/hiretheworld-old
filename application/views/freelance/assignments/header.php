@@ -47,7 +47,7 @@
       <a href = "<?= site_url('profile/'.$user->_uri->user_name).'#portfolio' ?>">View Portfolio</a>
         <? if ($application->invited): ?>
           <span class="divider">&nbsp;</span>
-          <span class = "icon-invitation-applied">Invited contractor</span>
+          <span class = "icon-invitation-applied">Invited Freelancer</span>
         <? endif ?>
       <? endif ?>
     </div>
@@ -72,10 +72,10 @@
         <li>
           <? if (isset($ledger->pending_escrow) && ($ledger->pending_escrow->total > 0)): ?>
             Pending Escrow Deposit
-            <a href="#" id="contract-help" class="zenhelp" title="A contract may not end while an escrow deposit is pending."></a>
+            <?= zenhelp('ending', 'A contract may not end while an escrow deposit is pending.') ?>
           <? else: ?>
             <a href="<?= site_url('freelance/assignments/ending/' . $assignment->id) ?>" class="icon-delete">End Contract</a>
-            <a href="#" id="contract-help" class="zenhelp" title="Ending the contract allows you to make a final payment and end the job. You will also be asked to provide feedback on your contractor’s performance."></a>
+            <?= zenhelp('ending', 'Ending the contract allows you to make a final payment and end the project. You will also be asked to provide feedback on your freelancer\'s performance.') ?>
           <? endif ?>
         </li>
       <? endif ?>

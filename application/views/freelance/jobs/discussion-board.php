@@ -3,13 +3,14 @@
     <div class="span-24">
       <div class="span-16">
         <strong class="font-dark board-title">Clarification Board</strong>
-      <? if(!$this->auth_user->owns($job)) : ?>
-        <a href="#" id="filter-help" class="zenhelp" title="<strong>Do:</strong> Ask questions about the details of the job <br /><strong>Don't:</strong> Post bids or Contact Information.<br/>Click <a target='_blank' href='https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines' rel='info'>here</a> for more about the Clarification Board."></a>
-      <? else : ?>
-        <a href="#" id="filter-help" class="zenhelp" title="The Clarification Board is for prospective applicants to ask questions about your job before applying."></a>
-      <? endif ?>
+<<<<<<< HEAD
+        <? if(!$this->auth_user->owns($job)) : ?>
+          <?= zenhelp('filter', '<strong>Do:</strong> Ask questions about the details of the project <br /><strong>Don\'t:</strong> Post bids or Contact Information.<br/>Click <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines" rel="info">here</a> for more about the Clarification Board.') ?>
+        <? else : ?>
+          <?= zenhelp('filter', 'The Clarification Board is for prospective applicants to ask questions about your project before applying.') ?>
+        <? endif ?>
       </div>
-      </div>
+    </div>
   <? if( $this->auth_user->loggedIn() && $job->isVisible($this->auth_user) && $job->is('open') ): ?>
     <div class="span-24">
       <form id="formcomment-form" action="<?= site_url('freelance/comments/add') ?>" method="post">
@@ -20,7 +21,7 @@
         <div id="anonymous-checkbox" class="span-12">
           <?= form_label('Post anonymously?','anonymous') ?>
           <?= form_checkbox('anonymous','yes', FALSE, 'id="anonymous"') ?>
-          <a href="#" id="filter-help" class="zenhelp" title="Ask questions without revealing who you are to the employer. These comments will pass through a moderation process to ensure they follow <a target='_blank' href='https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines' rel='guidelines'>HiretheWorld guidelines</a>."></a>
+          <?= zenhelp('anonymous', 'Ask questions without revealing who you are to the employer. These comments will pass through a moderation process to ensure they follow <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines" rel="guidelines">HiretheWorld guidelines</a>.') ?>
         </div>
       <? endif ?>
       <div id="discussion_rules" class="span-20">

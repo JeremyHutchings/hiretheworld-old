@@ -11,7 +11,7 @@
     </div>
   </div>
   <div class="span-24 small append-bottom">
-    Please note that pitches are confidential between the contractor and yourself and cannot be shared publicly.
+    Please note that pitches are confidential between the freelancer and yourself and cannot be shared publicly.
   </div>
   <div class="span-24">
     <? if ($contest->numberOfPitches() == 0): ?>
