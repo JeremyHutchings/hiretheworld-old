@@ -229,97 +229,68 @@ update skills_and_subcategories set name = 'Web Project Management' where id = @
 -- /////////////////////////////////////////
 
 insert into skills_and_subcategories (name, category_id) values ('Adobe Premiere', @cat_video_and_multimedia);
--- set @abobe_premiere = LAST_INSERT_ID();
+set @abobe_premiere = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Visual Effects (VFX)', @cat_video_and_multimedia);
--- set @vfx = LAST_INSERT_ID();
+set @vfx = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Vegas Pro', @cat_video_and_multimedia);
--- set @vegas_pro = LAST_INSERT_ID();
+set @vegas_pro = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('Stationery Design', @cat_design);
--- set @stationery_design = LAST_INSERT_ID();
+set @stationery_design = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('ZBrush', @cat_design);
--- set @zbrush = LAST_INSERT_ID();
+set @zbrush = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('C#', @cat_software_and_web);
--- set @c_sharp = LAST_INSERT_ID();
+set @c_sharp = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('JSP', @cat_software_and_web);
--- set @jsp = LAST_INSERT_ID();
+set @jsp = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Shopify', @cat_software_and_web);
--- set @shopify = LAST_INSERT_ID();
+set @shopify = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('eCommerce', @cat_software_and_web);
--- set @ecommerce = LAST_INSERT_ID();
+set @ecommerce = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Facebook', @cat_software_and_web);
--- set @facebook = LAST_INSERT_ID();
+set @facebook = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('C Programming', @cat_software_and_web);
--- set @c_programming = LAST_INSERT_ID();
+set @c_programming = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Objective C', @cat_software_and_web);
--- set @objective_c = LAST_INSERT_ID();
+set @objective_c = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('C# Programming', @cat_software_and_web);
--- set @c_sharp = LAST_INSERT_ID();
+set @c_sharp = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('Zen Cart', @cat_software_and_web);
--- set @zen_cart = LAST_INSERT_ID();
+set @zen_cart = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('MODx', @cat_software_and_web);
--- set @modx = LAST_INSERT_ID();
+set @modx = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('DotNetNuke', @cat_software_and_web);
--- set @dot_net_nuke = LAST_INSERT_ID();
+set @dot_net_nuke = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('Infosphere Datastage', @cat_databases);
--- set @infosphere = LAST_INSERT_ID();
+set @infosphere = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Oracle Database', @cat_databases);
--- set @oracle = LAST_INSERT_ID();
+set @oracle = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('PL/SQL', @cat_databases);
--- set @pl_sql = LAST_INSERT_ID();
+set @pl_sql = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('UNIX', @cat_system_admin);
--- set @unix = LAST_INSERT_ID();
+set @unix = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Linux', @cat_system_admin);
--- set @linux = LAST_INSERT_ID();
+set @linux = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Apache', @cat_system_admin);
--- set @apache = LAST_INSERT_ID();
+set @apache = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('IIS', @cat_system_admin);
--- set @iis = LAST_INSERT_ID();
+set @iis = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('Finance', @cat_business);
--- set @finance = LAST_INSERT_ID();
+set @finance = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Business Development', @cat_business);
--- set @bus_development = LAST_INSERT_ID();
+set @bus_development = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('Audio Capture', @cat_video_and_multimedia);
--- set @audio_capture = LAST_INSERT_ID();
+set @audio_capture = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Audio Production & Editing', @cat_video_and_multimedia);
--- set @audio_production_editing = LAST_INSERT_ID();
-
-
-set @abobe_premiere = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Adobe Premiere' AND skills.category_id= @cat_video_and_multimedia);
-set @vfx = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Visual Effects (VFX)' AND skills.category_id= @cat_video_and_multimedia);
-set @vegas_pro = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Vegas Pro' AND skills.category_id= @cat_video_and_multimedia);
-set @stationery_design = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Stationery Design' AND skills.category_id= @cat_design);
-set @zbrush = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='ZBrush' AND skills.category_id= @cat_design);
-set @c_sharp = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='C#' AND skills.category_id= @cat_software_and_web);
-set @jsp = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='JSP' AND skills.category_id= @cat_software_and_web);
-set @shopify = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Shopify' AND skills.category_id= @cat_software_and_web);
-set @ecommerce = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='eCommerce' AND skills.category_id= @cat_software_and_web);
-set @facebook = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Facebook' AND skills.category_id= @cat_software_and_web);
-set @c_programming = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='C Programming' AND skills.category_id= @cat_software_and_web);
-set @objective_c = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Objective C' AND skills.category_id= @cat_software_and_web);
-set @c_sharp = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='C# Programming' AND skills.category_id= @cat_software_and_web);
-set @zen_cart = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Zen Cart' AND skills.category_id= @cat_software_and_web);
-set @modx = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='MODx' AND skills.category_id= @cat_software_and_web);
-set @dot_net_nuke = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='DotNetNuke' AND skills.category_id= @cat_software_and_web);
-set @infosphere = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Infosphere Datastage' AND skills.category_id= @cat_databases);
-set @oracle = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Oracle Database' AND skills.category_id= @cat_databases);
-set @pl_sql = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='PL/SQL' AND skills.category_id= @cat_databases);
-set @unix = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='UNIX' AND skills.category_id=  @cat_system_admin);
-set @linux = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Linux' AND skills.category_id=  @cat_system_admin);
-set @apache = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Apache' AND skills.category_id=  @cat_system_admin);
-set @iis = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='IIS' AND skills.category_id=  @cat_system_admin);
-set @finance = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Finance' AND skills.category_id= @cat_business);
-set @bus_development = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Business Development' AND skills.category_id= @cat_business);
-set @audio_capture = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Audio Capture' AND skills.category_id= @cat_video_and_multimedia);
-set @audio_production_editing = (SELECT skills.id FROM skills_and_subcategories AS skills WHERE skills.name='Audio Production & Editing' AND skills.category_id= @cat_video_and_multimedia);
+set @audio_production_editing = LAST_INSERT_ID();
 
 -- /////////////////////////////////////////
 --
@@ -430,6 +401,8 @@ insert into skills_and_subcategories (name, category_id) values ('Hungarian', @c
 set @lang_hungarian = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Serbian', @cat_writing);
 set @lang_serbian = LAST_INSERT_ID();
+
+
 
 
 -- /////////////////////////////////////////
@@ -1515,7 +1488,7 @@ values
 -- 'Web Designer & Developer'
 (6322, @graphic_design, 2),
 (6322, @web_design, 2),
-(6322, @web_development, 2)
+(6322, @web_development, 2),
 -- '3D Architectural Modeling'
 (6322, @3d_modelling, 4),
 (6322, @3d_animation, 4),
