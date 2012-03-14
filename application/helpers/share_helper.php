@@ -38,32 +38,20 @@ function set_OG_data( $object, &$data )
   $ci = &get_instance();
   if( strstr(get_class($object), 'User') )
   {
+    $skills = $object->getFeaturedSkills();
     $data['og_img'] = $object->avatar();
-    $data['og_title'] = 'Check out '.$object->displayName().' on HiretheWorld.';
-    $data['og_description'] = $object->displayName(false).' is available for hire';
-    if( count( $skills = $object->getFeaturedSkills() ) > 0 )
-    {
-      $data['og_description'] .= ', they are skilled in ';
-      $count = 0;
-      foreach( $skills as $skill )
-      {
-        $count++;
-        if ( $count > 3 )
-          break;
-        $data['og_description'] .= $skill->name.', ';
-      }
-      $data['og_description'] .='and more';
-    }
-    $data['og_title'] .= ' '.$data['og_description'];
+    if( count( $skills ) )
+      $data['og_title'] = 'Hire freelancer '.$object->displayName(false).' to help work on your '.$skills[0]->name.' projects';
+    else
+      $data['og_title'] = 'Hire freelancer '.$object->displayName(false).' to help work on your projects';
+    $data['og_description'] = '1000\'s of online freelancers are ready to work on your project at HiretheWorld';
   }
   elseif( strstr(get_class($object), 'Entry') )
   {
-    $project_type = strtolower($object->project()->projectType()->name);
+    $project_type = $object->project()->projectType()->name;
     $data['og_img'] = $object->file()->thumb();
-    if( $ci->auth_user->owns( $object ) )
-      $data['og_title'] = 'their professional '.$project_type.' design in a '.$project_type.' design contest. You can hire '.$object->designer()->displayName(false).' and other profressional graphic designers to work on your project at Hiretheworld.com';
-    else
-      $data['og_title'] = $object->designer()->displayName(false).'\'s professional '.$project_type.' design in a '.$project_type.' design contest. You can hire '.$object->designer()->displayName(false).' and other profressional graphic designers to work on your project at Hiretheworld.com';
+    $data['og_title'] = $project_type.' design '.' created by professional graphic designer '. $object->designer()->displayName(false);
+    $data['og_description'] = '1000\'s of online freelancers are ready to work on your project at HiretheWorld';
   }
   elseif( strstr(get_class($object), 'Project') )
   {
