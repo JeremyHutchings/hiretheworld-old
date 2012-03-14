@@ -483,7 +483,7 @@ class Assignments extends CI_Controller
       $timeTotals = array();
       $timeTotals[] = strtotime('now');
       $last_message = null;
-      foreach( $messages  as $message)
+      foreach( $messages  as $key => $message)
       {
         // We have to check for isset() because $message could be a systemlog not a workdiary object
         if( isset($message->comment) && $message->comment !== NULL && $message->comment === $last_message 

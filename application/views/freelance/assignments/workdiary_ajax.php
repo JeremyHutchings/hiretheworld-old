@@ -17,7 +17,6 @@
           Start time - <?= date('g:ia', strtotime($updateObject->timestamp)) ?>
         </div>
       <? elseif ( $updateObject->isType('stop') ) : ?>
-
         <div class="update stop">
           <div class="timstamp span-5">
             End time - <?= date('g:ia', strtotime($updateObject->timestamp)) ?>
@@ -25,7 +24,9 @@
           <div class="total">
             <? $hours = (int)($end_time_totals[$end_time_number] / 3600) ?>
             <? $minutes = ((($end_time_totals[$end_time_number] / 3600) - $hours) * 60)?>
-            Total: <?= ($hours == 1) ? $hours . ' hour and ' : (($hours > 1 && $hours < 8765) ? $hours . ' hours and ' : '') ?> <?= ($minutes > 0) ? round($minutes) . ' mins' : '' ?>
+            <? if( $hours < 24 ) : ?>
+              Total: <?= ($hours == 1) ? $hours . ' hour and ' : (($hours > 1 ) ? $hours . ' hours and ' : '') ?> <?= ($minutes > 0) ? round($minutes) . ' mins' : '' ?>
+            <? endif ?>
           </div>
         </div>
         <? $end_time_number++; ?>

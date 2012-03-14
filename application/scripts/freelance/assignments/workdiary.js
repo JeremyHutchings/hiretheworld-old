@@ -365,6 +365,7 @@ $(function()
 
 			update_div.find('.start-time').hide();
 			update_div.find('.update-time').show();
+
 		}
 		else
 		{
@@ -379,6 +380,9 @@ $(function()
 
 		}
 		$(this).parents('.update').siblings('.collapse').fadeToggle('fast');
+
+		// Update the scrollbar
+		update_div.parents('#updates').update();
 	});
 
 	$('.update-screenshot').live('mouseover', function()
