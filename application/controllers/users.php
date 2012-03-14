@@ -2050,6 +2050,8 @@ class Users extends CI_Controller {
     {
       if( $this->paymentMethod->close() )
       {
+        $this->updateVerifiedPaymentBadge();
+
         $this->load->model('notification', 'notification', true);
         $this->notification->paymentMethodRemoved($this->paymentMethod);
         $this->session->set_usermsg(2, 'Your payment method has now been removed.');

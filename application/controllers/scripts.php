@@ -101,6 +101,36 @@ class Scripts extends CI_Controller {
 
   }
 
+  /**
+   * update user badges
+   */
+  function updateUserBadges($pass = null)
+  {
+    if( $pass !== '6810006839' )
+      return;
+
+    ini_set('memory_limit', '256M');
+
+    $this->load->model('htw_user', 'user', true);
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+
+    $users = $this->db->get('users')->result();
+    foreach ($users as $data)
+    {
+      $this->user->load($data);
+
+      if ($this->paymentMethod->readFirstRow(array(
+        'user_id = ' => $this->user->id,
+        'status = ' => PaymentMethod::$_STATUSES['active'])))
+      {
+        $this->user->setBadge('has-paid');
+      }
+
+      $this->user->updateVerifiedPaymentBadge();
+    }
+
+  }
+
   function fixMensHealth($pass)
   {
     if( $pass !== '6810006839' )

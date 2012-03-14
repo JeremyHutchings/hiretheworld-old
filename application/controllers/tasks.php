@@ -733,7 +733,14 @@ class Tasks extends CI_Controller {
 
       // close the profile because we can't use this profile anymore,
       // but don't set the deleted flag because we still want to show it
+      $user_id = $this->paymentMethod->user_id;
       $this->paymentMethod->close();
+
+      $user = $this->load->model_temp('htw_user', true);
+      if ($user->read($user_id))
+      {
+        $user->updateVerifiedPaymentBadge();
+      }
 
       // re-load after close because close modifies the database
       $pk = $this->paymentMethod->getPK();

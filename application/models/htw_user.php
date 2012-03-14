@@ -2895,6 +2895,28 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * update the verified payment badge
+   *
+   * Sets or unsets the verified payment badge according to if the user
+   * has an active default payment method.
+   */
+  function updateVerifiedPaymentBadge()
+  {
+    $ci = &get_instance();
+    $paymentMethod = $ci->load->model_temp('paymentmethod', 'paymentMethod', true);
+
+    if ($paymentMethod->readPrimary($this->id) && ($paymentMethod->status == PaymentMethod::$_STATUSES['active']))
+    {
+      $this->setBadge('verified-payment');
+    }
+    else
+    {
+      $this->unsetBadge('verified-payment');
+    }
+
+  }
+
+  /**
    * returns the number of design contests which a user has won
    *
    * @return integer
