@@ -146,14 +146,14 @@ $(function()
   {
     $('input[name=budget_type_id]').val($(this).val());
 
-    if($(this).val() == '7')
+    if($(this).val() == '7') // ID = 7 means free job
     {
       $('div#payment-methods').hide();
       $('div#total').hide();
       $('div.registration-form .add-credit-card-info').show();
       $('div.different_billing').hide();
     }
-    else
+    else // Paid jobs
     {
       $('div#payment-methods').show();
       $('div#total').show();
@@ -184,7 +184,7 @@ $(function()
 
   $('select[name=job_id]').live('change', function()
   {
-    if($(this).val() == '0')
+    if($(this).val() == '0') // Start a new project option
     {
       $('div#invite-box').slideUp();
       $('div#post-a-job').slideDown();

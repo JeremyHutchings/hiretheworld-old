@@ -18,7 +18,7 @@ function countChars(ev) {
 function fillCountryCode(oSel, input) {
   var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
 
-  if(input == undefined)
+  if(typeof input == 'undefined')
     input = $('input[name="country_code"]');
 
   $.getJSON(url, function(country)

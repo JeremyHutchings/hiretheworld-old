@@ -182,7 +182,8 @@ function setup()
   else if( $('input[name="step"]').val() == 4 ) {
     $('#tab4').closest('li').removeClass('hidden');
 
-    var i, collection = $('input, select, radio', '.payment-details');
+    // Not required any more?
+    /*var i, collection = $('input, select, radio', '.payment-details');
     if( collection.length > 0 ) {
       for( i = 0; i < collection.length; i++ ) {
         if( $(collection[i]).attr('name') != 'address2' && $(collection[i]).attr('name') != 'state') {
@@ -207,7 +208,7 @@ function setup()
         $('#payment_method_id1').attr('checked','checked');
         $('#new-card').hide();
       }
-    }
+    }*/
   }
   else if( $('input[name="step"]').val() == 3 ) {
 

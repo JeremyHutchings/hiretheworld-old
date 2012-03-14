@@ -113,6 +113,7 @@ $(function()
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
     $('select[name="provinceCode"], select[name="paypal-province"]').val( $(this).val() );
   });
+
   $('select[name="countryCode"]').change(function(ev) {
     ev.preventDefault();
     fillCountryCode($('select[name="countryCode"]').val());

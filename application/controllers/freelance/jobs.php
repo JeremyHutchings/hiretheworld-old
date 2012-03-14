@@ -636,7 +636,7 @@ class Jobs extends CI_Controller {
 
         if( $result['status'] == true )
         {
-          $this->job->publish_date = gmdate('Y-m-d H:i:s');
+          $this->job->publish_date = date('Y-m-d H:i:s');
           $moderation = ($this->job->postJob() == job::$_STATUS['pending']);
           $this->job->save();
 
@@ -645,7 +645,7 @@ class Jobs extends CI_Controller {
             $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
           }
 
-          if(!$this->input->is_ajax_request() || !$ajax)
+          if(!$ajax)
           {
             if($moderation)
               $this->session->set_usermsg(2, 'Congratulations on posting a new job! Your job posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your job has been approved, it will appear on the <a href="'. site_url('browse/OPEN').'" target="_blank">Find Work</a> page. Should your job require any changes before being approved, we will contact you.');
@@ -656,7 +656,7 @@ class Jobs extends CI_Controller {
         }
         else
         {
-          if($this->input->is_ajax_request() || $ajax)
+          if($ajax)
           {
             $data['sucess'] = false;
             $data['rejected'] = true;
@@ -704,7 +704,7 @@ class Jobs extends CI_Controller {
       $data['sucess'] = true;
       $data['rejected'] = false;
 
-      if($this->input->is_ajax_request() || $ajax)
+      if($ajax)
       {
         $data['data'] = json_encode($data);
         $this->load->view('ajax-response', $data);
@@ -899,7 +899,7 @@ class Jobs extends CI_Controller {
     }
   }
 
-  public function invite($candidate_id, $job_id, $hireme)
+  public function invite($candidate_id, $job_id, $hireme = false)
   {
     $this->job->read($job_id);
     if( $this->job->is('open') || $hireme )

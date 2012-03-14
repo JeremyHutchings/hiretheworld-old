@@ -136,7 +136,8 @@ class Entries extends CI_Controller {
       if( !processUserInfo() )
       {
         $this->session->set_usermsg(4, 'This user name or email address is already in use!');
-        redirect('freelance/applications/create/'.$this->job->id);
+        redirect('designtourney/entries/add/'.$this->project->id);
+        return;
       }
     }
 

@@ -550,7 +550,6 @@ class HTW_User extends BaseModel
    */
   public function addPaymentMethod($params, $amount = null)
   {
-    error_log("addPaymentMethod");
     $ci = &get_instance();
     $ci->load->library('beanstream');
     $paymentmethod = $ci->load->model_temp('paymentmethod', true, true);
@@ -847,7 +846,7 @@ class HTW_User extends BaseModel
     $phone = $this->input->post('phone');
     $address = $this->input->post('address1');
 
-    if($this->input->post('different_billing') == true)
+    if($this->input->post('different_billing'))
     {
       $this->load->model('country');
 
@@ -856,28 +855,28 @@ class HTW_User extends BaseModel
       $prov = $this->input->post('registration_provinceCode');
       $phone = $this->input->post('registration_number');
 
-      if($fname != false && !empty($fname) && empty($this->first_name))
+      if(!empty($fname) && empty($this->first_name))
       {
         $this->first_name = $fname;
       }
-      if($lname != false && !empty($lname) && empty($this->last_name))
+      if(!empty($lname) && empty($this->last_name))
       {
         $this->last_name = $lname;
       }
-      if($country != false && !empty($country) && !$this->address()->country()->exists())
+      if(!empty($country) && !$this->address()->country()->exists())
       {
         $this->country->readByCode($country);
         $this->address()->country_id = $this->country->id;
       }
-      if($state != false && !empty($state) && empty( $this->address()->state))
+      if(!empty($state) && empty( $this->address()->state))
       {
         $this->address()->state = $state;
       }
-      if($prov != false && !empty($prov) && empty( $this->address()->state))
+      if(!empty($prov) && empty( $this->address()->state))
       {
         $this->address()->state = $prov;
       }
-      if($phone != false && !empty($phone) && empty($this->address()->phone_number))
+      if(!empty($phone) && empty($this->address()->phone_number))
       {
         $this->address()->phone_number = $phone;
       }
@@ -886,39 +885,39 @@ class HTW_User extends BaseModel
     {
       $this->load->model('country');
 
-      if($name != false && !empty($name) && empty($this->first_name) && empty($this->last_name))
+      if(!empty($name) && empty($this->first_name) && empty($this->last_name))
       {
         $name = explode( ' ', $name, 2 );
         $this->first_name = $name[0];
         if( count( $name ) > 1 )
           $this->last_name = $name[1];
       }
-      if($country != false && !empty($country) && !$this->address()->country()->exists())
+      if(!empty($country) && !$this->address()->country()->exists())
       {
         $this->country->readByCode($country);
         $this->address()->country_id = $this->country->id;
       }
-      if($state != false && !empty($state) && empty( $this->address()->state))
+      if(!empty($state) && empty( $this->address()->state))
       {
         $this->address()->state = $state;
       }
-      if($prov != false && !empty($prov) && empty( $this->address()->state))
+      if(!empty($prov) && empty( $this->address()->state))
       {
         $this->address()->state = $prov;
       }
-      if($city != false && !empty($city) && empty( $this->address()->city))
+      if(!empty($city) && empty( $this->address()->city))
       {
         $this->address()->city = $city;
       }
-      if($postal != false && !empty($postal) && empty( $this->address()->zip_code ))
+      if(!empty($postal) && empty( $this->address()->zip_code ))
       {
         $this->address()->zip_code = $postal;
       }
-      if($phone != false && !empty($phone) && empty($this->address()->phone_number))
+      if(!empty($phone) && empty($this->address()->phone_number))
       {
         $this->address()->phone_number = $phone;
       }
-      if($address != false && !empty($address) && empty( $this->address()->street))
+      if(!empty($address) && empty( $this->address()->street))
       {
         if($this->input->post('address2') != false)
           $address .= ' ' . $this->input->post('address2');
