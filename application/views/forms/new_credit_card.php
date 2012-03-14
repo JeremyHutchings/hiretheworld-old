@@ -141,35 +141,35 @@
     <?= form_hidden('phone', '') ?>
   </div>
   <? if( !$this->auth_user->securityQuestion()->exists() ): ?>
-    <div class="span-18 append-bottom">
-      <div class="span-8 align-right header-lg">
-      <?= form_label('Type in a security question', 'question') ?>
-      <strong class="red">*</strong>
+    <div class="span-13 append-bottom">
+      <div class="span-4 left first">
+        <?= form_label('Security Question', 'question') ?>
       </div>
-      <div class="span-7 last">
-      <?= form_input('question',set_value('question'),'class="required" maxlength=500') ?>
-      <a href="#" class="zenhelp" title="The answer to this question will be used to secure all of your account's payment activities"></a>
+      <div class="span-8 left last">
+        <?= form_input('question',set_value('question'),'class="required" maxlength=500') ?>
+      </div>
+      <div class="span-1 last">
+        <a href="#" class="zenhelp" title="The answer to this question will be used to secure all of your account's payment activities"></a>
       </div>
     </div>
-    <div class="span-18 append-bottom">
-      <div class="span-8 align-right header-lg">
-      <?= form_label('Type in your answer', 'answer') ?>
-      <strong class="red">*</strong>
+    <div class="span-12 append-bottom">
+      <div class="span-4 left first">
+        <?= form_label('Answer', 'answer') ?>
       </div>
-      <div class="span-7 last">
-      <?= form_input('answer',set_value('answer'),'class="required" maxlength=500') ?>
+      <div class="span-8 left last">
+        <?= form_input('answer',set_value('answer'),'class="required" maxlength=500') ?>
       </div>
     </div>
   <? endif ?>
-  <div class="span-18 last append-bottom">
-    <div class="span-8 align-right header-lg">
-      &nbsp;
-    </div>
-    <div class="span-10 last">
-      <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
-      <span class="red">*</span>
+  <div class="span-13 append-bottom checkbox">
+    <div class="span-11 left first align-right">
       <?= form_label('I understand my credit card will be charged $10', 'agree') ?>
-      <a href="#" id="contract-help" class="zenhelp" title="For more information about how your account will be charged, click <a href=&quot;http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account&quot; target=&quot;_blank&quot;>here</a>."></a>
+    </div>
+    <div class="span-1 last">
+      <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
+    </div>
+    <div class="span-1 last">
+        <a href="#" id="contract-help" class="zenhelp" title="For more information about how your account will be charged, click <a href=&quot;http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account&quot; target=&quot;_blank&quot;>here</a>."></a>
     </div>
   </div>
   <?= form_hidden('email', $this->auth_user->email_address); ?>

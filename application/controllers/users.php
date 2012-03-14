@@ -1369,7 +1369,7 @@ class Users extends CI_Controller {
     $data['keyword_description'] = remove_symbol($this->user->keyword_description);
     $data['input_keyword'] = get_keywords($this->user->keyword_description);
 
-    $data['categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
+    $data['portfolio_categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
     $data['portfolio'] = $this->portfolio->get(array('user_id' => $this->user->id, 'deleted' => 0), array('ddate' => 'DESC'));
 
 
@@ -1394,6 +1394,9 @@ class Users extends CI_Controller {
         $this->job->clear();
     }
 
+    $this->load->library('recaptcha');
+    $this->lang->load('recaptcha');
+
     $this->load->model_only('ledger');
     $this->load->model_only('contract_terms');
     $this->load->model('skill');
@@ -1409,6 +1412,7 @@ class Users extends CI_Controller {
     $data['workloads'] = array(''=>'Select One') + job:: $_WORK_LOADS;
     $data['skills'] = $this->skill->all();
     $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+    $data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
 
     $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
     $data['years'] = array();
@@ -1433,6 +1437,9 @@ class Users extends CI_Controller {
         $data['pricing_text'] = 'budget?';
         break;
     }
+
+    // If we're on production use the secure connection
+    $data['captcha'] = $this->recaptcha->get_html('en', !empty($this->input->server('HTTPS')));
 
     return $data;
   }
@@ -1896,16 +1903,6 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      if( !$this->auth_user->securityQuestion()->exists() )
-      {
-        $this->load->model('securityquestion');
-        $this->securityquestion->question = $this->input->post('question');
-        $this->securityquestion->answer = md5( strtolower( $this->input->post('answer') ) );
-        $this->securityquestion->user_id = $this->auth_user->id;
-        $this->securityquestion->date = date('Y-m-d H:i:s');
-        $this->securityquestion->save();
-      }
-
       $params = array();
       foreach( $_POST as $key => $value) $params[$key] = $this->input->post($key);
 

@@ -13,7 +13,7 @@ function registerUserAJAX()
     return;
   }
 
-  var registration_url = $('#base_url').val() + 'ajax/autoRegister/';
+  var registration_url = $('#base_url').val() + 'ajax/autoRegisterCaptcha/';
   $('#registration-form').ajaxSubmit(
   {
     url: registration_url,
@@ -29,6 +29,12 @@ function registerUserAJAX()
       else
       {
         $.modal.close();
+        if(data.message)
+        {
+          $.fallr('show', {
+            content: data.message
+          });
+        }
       }
     },
     error: function()

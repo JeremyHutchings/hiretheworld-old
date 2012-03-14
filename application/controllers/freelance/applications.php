@@ -199,12 +199,7 @@ class Applications extends CI_Controller
         $data['view'] = 'applications/form';
         $data['page'] = 'form';
 
-        // If we're on production use the secure connection
-        if( ENVIRONMENT == 'production' )
-          $data['captcha'] = $this->recaptcha->get_html('en', true);
-        else
-          $data['captcha'] = $this->recaptcha->get_html('en', false);
-
+        $data['captcha'] = $this->recaptcha->get_html('en', !empty($this->input->server('HTTPS')));
         $this->load->view('includes/main', $data);
       }
       else

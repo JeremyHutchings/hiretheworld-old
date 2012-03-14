@@ -99,18 +99,35 @@ class Ajax extends CI_Controller {
      $this->load->view('ajax-response', $data);
   }
 
-  public function autoRegister( $source = 'credit-card' )
+  /**
+   *
+   * Creates a new user account based on the form input
+   *
+   * @param captchaBypass Pass 'A Boy Falls From the Sky' to bypass captacha validation
+   *
+   * */
+  public function autoRegisterCaptcha($captchaBypass = false)
   {
     if( !$this->auth_user->loggedIn() )
     {
       $this->load->library('form_validation');
+
+      // Captcha check for logged out users
+      if($captchaBypass != 'A Boy Falls From the Sky')
+      {
+        $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|check_captcha');
+        if( $this->form_validation->run('check_captcha') == false )
+        {
+          $data['message'] = 'reCaptcha entered incorrectly, please try again.';
+        }
+      }
 
       if( $this->input->post('email') )
         $email = $this->input->post('email');
       else
         $email = $this->input->post('email_address');
 
-      if( $this->form_validation->email( $email ) )
+      if( $this->form_validation->email( $email ) && empty($data['message']))
       {
         if( $this->db->where( "email_address = '".$email."'" )->from('users')->get()->num_rows() == 0 )
         {
@@ -123,7 +140,7 @@ class Ajax extends CI_Controller {
         else
           $data['message'] = 'This email address is in use. If you own this address, please <a href="'.site_url('users/login/').'"><strong>log in</strong></a> to continue';
       }
-      else
+      else if (empty($data['message']))
         $data['message'] = 'Invalid email address. Make sure the spelling is correct';
     }
 
@@ -140,6 +157,11 @@ class Ajax extends CI_Controller {
     $data['email'] = $this->auth_user->email_address;
     $data['data'] = json_encode( $data );
     $this->load->view('ajax-response', $data);
+  }
+
+  public function autoRegister()
+  {
+    $this->autoRegisterCaptcha('A Boy Falls From the Sky');
   }
 
   public function paypalForm()

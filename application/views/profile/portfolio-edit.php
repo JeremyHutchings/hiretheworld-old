@@ -24,7 +24,7 @@
         <?= form_label('Category:','category') ?>
       </div>
       <div class="span-11 last">
-        <?= form_dropdown('category',$categories,$portfolio->category,'class="required"') ?>
+        <?= form_dropdown('category',$portfolio_categories,$portfolio->category,'class="required"') ?>
       </div>
     </div>
     <div class="span-14 last append-bottom">
