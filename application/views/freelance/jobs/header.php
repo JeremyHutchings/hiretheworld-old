@@ -6,6 +6,11 @@
         <strong>Congratulations!</strong><br />
         <div class="span-17">
           <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this project. Do you wish to accept this project?
+          <? if (!$job->owner()->getBadge('verified-payment')): ?>
+            <div>
+              Warning: This employer has NOT verified his or her payment method yet.  No funds will be released from this project until the employer's payment method is verified.
+            </div>
+          <? endif ?>
         </div>
         <div class = "append-bottom">
           <a href="<?= site_url('freelance/applications/hireConfirm/'.$job->id) ?>" class="action">Yes</a>
