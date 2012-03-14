@@ -50,7 +50,7 @@ function set_OG_data( $object, &$data )
   {
     $project_type = $object->project()->projectType()->name;
     $data['og_img'] = $object->file()->thumb();
-    $data['og_title'] = $project_type.' design '.' created by professional graphic designer '. $object->designer()->displayName(false);
+    $data['og_title'] = $project_type.' design '.'created by professional graphic designer '. $object->designer()->displayName(false);
     $data['og_description'] = '1000\'s of online freelancers are ready to work on your project at HiretheWorld';
   }
   elseif( strstr(get_class($object), 'Project') )
