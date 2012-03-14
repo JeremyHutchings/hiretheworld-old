@@ -39,7 +39,7 @@ function set_OG_data( $object, &$data )
   if( strstr(get_class($object), 'User') )
   {
     $skills = $object->getFeaturedSkills();
-    $data['og_img'] = $object->avatar();
+    $data['og_img'] = $object->avatar(120);
     if( count( $skills ) )
       $data['og_title'] = 'Hire freelancer '.$object->displayName(false).' to help work on your '.$skills[0]->name.' projects';
     else
@@ -49,7 +49,7 @@ function set_OG_data( $object, &$data )
   elseif( strstr(get_class($object), 'Entry') )
   {
     $project_type = $object->project()->projectType()->name;
-    $data['og_img'] = $object->file()->link();
+    $data['og_img'] = $object->file()->thumb();
     $data['og_title'] = $project_type.' design '.'created by professional graphic designer '. $object->designer()->displayName(false);
     $data['og_description'] = '1000\'s of online freelancers are ready to work on your project at HiretheWorld';
   }
