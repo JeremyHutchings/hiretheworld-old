@@ -43,7 +43,7 @@ fi
 REMOTE_CMD="cd $REMOTE_BASEPATH; $REMOTE_CMD_APP cd mkt; $REMOTE_CMD_MKT cd ..; /usr/bin/php list_app_paths.php > app_paths.php;"
 
 # check for git conflicts before continuing
-GITCONFLICTS=`find -name "*.css" -o -name "*.js" -o -name "*.php" -o -name "*.txt" | xargs egrep "^(<{7}|={7}|>{7})(\s|$)"`
+GITCONFLICTS=`find | egrep -i "(\/crons|\.(css|js|php|pl|py|rb|sh|sql|txt|xml))$" | xargs egrep "^(<{7}|={7}|>{7})(\s|$)"`
 if [ "$GITCONFLICTS" != "" ]; then  
   echo "FOUND GIT CONFLICT MARKERS!" 
   echo "$GITCONFLICTS"
