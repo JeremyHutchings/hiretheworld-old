@@ -177,7 +177,7 @@ class Home extends CI_Controller {
     $data['page_description'] = 'Contact us through our community or our helpdesk';
 
     // If we're on production use the secure connection
-    $data['captcha'] = $this->recaptcha->get_html('en', !empty($this->input->server('HTTPS')));
+    $data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
 
     $this->load->view('includes/main', $data);
   }

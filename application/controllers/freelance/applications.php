@@ -199,7 +199,7 @@ class Applications extends CI_Controller
         $data['view'] = 'applications/form';
         $data['page'] = 'form';
 
-        $data['captcha'] = $this->recaptcha->get_html('en', !empty($this->input->server('HTTPS')));
+        $data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
         $this->load->view('includes/main', $data);
       }
       else

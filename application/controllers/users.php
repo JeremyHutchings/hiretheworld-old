@@ -1439,7 +1439,7 @@ class Users extends CI_Controller {
     }
 
     // If we're on production use the secure connection
-    $data['captcha'] = $this->recaptcha->get_html('en', !empty($this->input->server('HTTPS')));
+    $data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
 
     return $data;
   }
