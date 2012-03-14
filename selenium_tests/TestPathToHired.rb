@@ -563,16 +563,16 @@ class TestPathToHired < Test::Unit::TestCase
       assert_equal 'han_solo1@mailinator.com', $driver[:id => 'email'].attribute('value')
     end
     if( !logged_in )
-      assert_equal 'han_solo1', $driver[:name => 'user_name'].attribute('value')
+      assert_equal 'han_solo1', $driver[:xpath => "//div[contains(@class, 'registration-form')]//input[@name='user_name']"].attribute('value')
     end
     if( !logged_in )
-      assert_equal '1234', $driver[:name => 'password'].attribute('value')
+      assert_equal '1234', $driver[:xpath => "//div[contains(@class, 'registration-form')]//input[@name='password']"].attribute('value')
     end
     if( !logged_in )
       assert_equal '1234', $driver[:name => 'confirm_password'].attribute('value')
     end
-    assert_equal '778', $driver[:name => 'area_code'].attribute('value')
-    assert_equal '1234567', $driver[:name => 'number'].attribute('value')
+    assert_equal '778', $driver[:id => 'area_code'].attribute('value')
+    assert_equal '1234567', $driver[:id => 'number'].attribute('value')
 
     if type == 'paid'
       assert_equal '4030000010001234', $driver[:name => 'cardNumber'].attribute('value')

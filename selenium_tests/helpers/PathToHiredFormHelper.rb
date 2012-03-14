@@ -78,13 +78,12 @@ module PathToHiredFormHelper
       sendKeys $driver[:id => 'email'], 'han_solo1@mailinator.com'
     end
 
-      sendKeys $driver[:xpath => "//div[contains(@class, 'registration-form')]//input[@name='user_name']", 'han_solo1'
-
     if( !logged_in )
+      sendKeys $driver[:xpath => "//div[contains(@class, 'registration-form')]//input[@name='user_name']"], 'han_solo1'
     end
 
     if( !logged_in )
-      sendKeys $driver[:name => 'password'], '1234'
+      sendKeys $driver[:xpath => "//div[contains(@class, 'registration-form')]//input[@name='password']"], '1234'
     end
 
     if( !logged_in )
