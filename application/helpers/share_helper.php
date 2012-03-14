@@ -35,6 +35,7 @@ function share_url( $object )
 */
 function set_OG_data( $object, &$data )
 {
+  $ci = &get_instance();
   if( strstr(get_class($object), 'User') )
   {
     $data['og_img'] = $object->avatar();
@@ -54,12 +55,15 @@ function set_OG_data( $object, &$data )
       $data['og_description'] .='and more';
     }
     $data['og_title'] .= ' '.$data['og_description'];
-    return $data;
   }
   elseif( strstr(get_class($object), 'Entry') )
   {
+    $project_type = strtolower($object->project()->projectType()->name);
     $data['og_img'] = $object->file()->thumb();
-    $data['og_title'] = $object->designer()->displayName(false).' created this profressional '.$object->project()->projectType()->name.' design in a '.$object->project()->projectType()->name.' design contest. You can hire '.$object->designer()->displayName(false).' and other profressional graphic designers to work on your project at Hiretheworld.com';
+    if( $ci->auth_user->owns( $object ) )
+      $data['og_title'] = 'their professional '.$project_type.' design in a '.$project_type.' design contest. You can hire '.$object->designer()->displayName(false).' and other profressional graphic designers to work on your project at Hiretheworld.com';
+    else
+      $data['og_title'] = $object->designer()->displayName(false).'\'s professional '.$project_type.' design in a '.$project_type.' design contest. You can hire '.$object->designer()->displayName(false).' and other profressional graphic designers to work on your project at Hiretheworld.com';
   }
   elseif( strstr(get_class($object), 'Project') )
   {
