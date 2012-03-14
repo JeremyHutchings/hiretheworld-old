@@ -802,7 +802,7 @@ class UserFilter extends BaseModel
 
     // populate the 'all' element
     $data[0] = (object)array(
-      'label' => "All Jobs",
+      'label' => "All Projects",
       'state' => false,
       'subcategories' => array()
     );
@@ -1165,7 +1165,7 @@ class UserFilter extends BaseModel
       case $sites->freelance :
       {
         $data[] = (object)array(
-          'text' => 'Freelance Jobs',
+          'text' => 'Projects',
           'auto' => 'Freelance-Jobs~(FREELANCE)'
         );
 

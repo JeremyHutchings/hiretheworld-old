@@ -99,7 +99,7 @@ class Tasks extends CI_Controller {
         $this->HTW_User->read($user_id);
 
         // emit email through expiry email view
-        $data['subject'] = 'Some of your jobs are expiring soon!';
+        $data['subject'] = 'Some of your projects are expiring soon!';
         $data['recipients'] = $this->HTW_User->email_address;
         $data['reply-to'] = 'evan@hiretheworld.com';
 
@@ -125,7 +125,7 @@ class Tasks extends CI_Controller {
 
 
         // // emit email through expiry email view
-        // $data['subject'] = 'Some of your jobs have expired!';
+        // $data['subject'] = 'Some of your projects have expired!';
         // $data['recipients'] = $this->HTW_User->email_address;
         // $data['reply-to'] = 'evan@hiretheworld.com';
 

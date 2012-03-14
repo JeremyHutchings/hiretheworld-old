@@ -623,13 +623,13 @@ class Job extends BaseProject
     }
    elseif( $this->status == self::$_STATUS['open'] )
     {
-      $diff = diffToString(diff($now, $this->publish_date));
-      return 'Published '.$diff;
-    }
-    elseif( $this->status == self::$_STATUS['closed'] )
-    {
-      $diff = diffToString(diff($now, $this->close_date));
-      return 'Closed '.$diff;
+        $diff = diffToString(diff($now, $this->publish_date));
+        return 'Published '.$diff;
+      }
+      elseif( $this->status == self::$_STATUS['closed'] )
+      {
+        $diff = diffToString(diff($now, $this->close_date));
+        return 'Closed '.$diff;
     }
 
     return 'No activity';

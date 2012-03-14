@@ -37,7 +37,7 @@
         <th class="span-2" rowspan="2">Actions</th>
       </tr>
       <tr>
-        <th>Contractors</th>
+        <th>Freelancers</th>
         <th>Employers</th>
         <th>Created</th>
         <th>Started</th>
