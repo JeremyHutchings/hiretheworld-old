@@ -2813,33 +2813,6 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns object if the user has the HTW approval badge
-   * @return object|null
-   */
-  function htwApproved()
-  {
-    return $this->getBadge(1); // id #1 is the approval badge
-  }
-
-  /**
-   * Returns object if the user has ever had a valid payment method
-   * @return object|null
-   */
-  function hasPaidSuccessfully()
-  {
-    return $this->getBadge(2); // id #2 is the successfully paid badge
-  }
-
-  /**
-   * Returns object if the user currently has a valid payment method
-   * @return object|null
-   */
-  function hasValidPaymentMethod()
-  {
-    return $this->getBadge(3); // id #3 is the valid payment method badge
-  }
-
-  /**
    * Returns the badge object if the user has it. Returns null if user
    * does not have badge.
    *

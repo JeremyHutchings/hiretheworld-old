@@ -11,7 +11,7 @@
   <div class="mdd-message">
     <div class="mdd-message-avatar">
       <img src="<?= $auth_user->avatar(50) ?>" />
-      <? $badge = $auth_user->htwApproved() ?>
+      <? $badge = $auth_user->getBadge('htw-approved') ?>
       <? if ($badge): ?>
         <img src="<?= $badge->small_url(); ?>" class="approval_badge" id="top-list"/>
       <? endif ?>
