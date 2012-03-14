@@ -492,13 +492,27 @@ class Assignments extends CI_Controller
           $index = count($grouped_updates) - 1;
           if( $index >= 0 )
           {
+
             if( !is_array($grouped_updates[$index]) )
             {
-              $temp = $grouped_updates[$index];
-              $grouped_updates[$index] = array();
-              $grouped_updates[$index][] = $temp;
+              // Don't group system updates and delayed updates!!
+              if(
+                  $grouped_updates[$index]->type != workdiary::$_TYPES['start'] 
+                  && $grouped_updates[$index]->type != workdiary::$_TYPES['stop']
+                  && $grouped_updates[$index]->status != workdiary::$_STATUS['delayed']
+                )
+              {
+                $temp = $grouped_updates[$index];
+                $grouped_updates[$index] = array();
+                $grouped_updates[$index][] = $temp;
+              }
             }
-            $grouped_updates[$index][] = $message;
+
+            // Sanity Check
+            if( is_array($grouped_updates[$index]) )
+              $grouped_updates[$index][] = $message;
+            else
+              $grouped_updates[] = $message;
           }
         }
         else
