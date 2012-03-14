@@ -23,6 +23,13 @@ class Badge extends BaseModel
   // Any NON-DB Attribute MUST start with _
   var $_table;
 
+  // pre-defined badges
+  static $_BADGE = array(
+    'htw-approved'      => 1,
+    'has-paid'          => 2,
+    'verified-payment'  => 3,
+  );
+
   function __construct()
   {
     parent::__construct();
@@ -66,23 +73,68 @@ class Badge extends BaseModel
     return site_url('application/images/badges/'.$this->file_name.'-small.png');
   }
 
-  /** sets the badge for a user
-    * @param integer $user_id
-    * @param integer $badge_id
-    */
+  /**
+   * sets the badge for a user
+   *
+   * @param integer
+   * @param integer|string
+   */
   public function setBadge($user_id, $badge_id)
-  { // user_id and badge_id is a unique index in the database, multiple inserts would fail
+  {
+    $badge_id = self::getBadgeId($badge_id);
+    if (empty($badge_id))
+    {
+      return;
+    }
+
+    // user_id and badge_id is a unique index in the database, multiple inserts would fail
     $this->db->insert('users_badges', array('user_id'=>$user_id, 'badge_id'=>$badge_id));
   }
 
   /**
    * unsets a badge for a user
+   *
    * @param integer
-   * @param integer
+   * @param integer|string
    */
   public function unsetBadge($user_id, $badge_id)
   {
+    $badge_id = self::getBadgeId($badge_id);
+    if (empty($badge_id))
+    {
+      return;
+    }
+
     $this->db->delete('users_badges', array('user_id'=>$user_id, 'badge_id'=>$badge_id));
+  }
+
+  /**
+   * get badge id
+   *
+   * Get a badge id if $badge_id is a badge name, or pass through
+   * $badge_id if it is numeric.
+   *
+   * Return false if badge id does not exist
+   *
+   * @param integer|string
+   * @return integer|false
+   */
+  public static function getBadgeId($badge_id)
+  {
+    if (is_numeric($badge_id))
+    {
+      return $badge_id;
+    }
+
+    if (isset(self::$_BADGE[$badge_id]))
+    {
+      return self::$_BADGE[$badge_id];
+    }
+
+    // we could do a database lookup at this stage, but probably not
+    // necessary for now (March 13, 2012)
+
+    return false;
   }
 
   public function validateChild()

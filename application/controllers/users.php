@@ -1989,6 +1989,10 @@ class Users extends CI_Controller {
         $verified = $this->paymentMethod->verifyRatio($amt1, $amt2);
         if ($verified)
         {
+          // if ratio verification completes, add relevant badges
+          $this->auth_user->setBadge('has-paid');
+          $this->auth_user->setBadge('verified-payment');
+
           $this->session->set_usermsg(2, 'This payment method has been verified.');
           $this->history->pop();
         }

@@ -2840,15 +2840,21 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns the badge object if the user has it. Returns null if user does not have badge.
+   * Returns the badge object if the user has it. Returns null if user
+   * does not have badge.
+   *
+   * See Badge::getBadgeId for documentation on the $badge_id parameter.
+   *
    * @param integer $badge_id
    * @return badge object
    */
   function getBadge($badge_id)
   {
+    $this->load->model('badge', 'badge', true);
+    $badge_id = Badge::getBadgeId($badge_id);
+
     if (count( $this->db->select('users_badges.badge_id')->from('users_badges')->where(array('user_id'=>$this->id, 'badge_id'=>$badge_id))->limit(1)->get()->row() ))
     {
-      $this->load->model('badge', 'badge', true);
       $this->badge->read($badge_id);
       return $this->badge;
     }
@@ -2861,8 +2867,10 @@ class HTW_User extends BaseModel
   /**
    * sets a badge
    *
-   * Return false if the badge already exists
+   * Return false if the badge already exists.  See Badge::setBadge for
+   * documentation on the $badge_id parameter.
    *
+   * @param integer|string
    * @return bool
    */
   function setBadge($badge_id)
@@ -2883,8 +2891,10 @@ class HTW_User extends BaseModel
   /**
    * unsets a badge
    *
-   * Return false if the badge doesn't exist
+   * Return false if the badge doesn't exist.  See Badge::unsetBadge for
+   * documentation on the $badge_id parameter.
    *
+   * @param integer|string
    * @return bool
    */
   function unsetBadge($badge_id)
