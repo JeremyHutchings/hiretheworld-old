@@ -28,10 +28,19 @@
     <div class="container">
       <div class="nav">
         <div class="logo span-4">
-          <a href="<?= site_url('') ?>" title="Dashboard" class="dashboard-link"><img itemprop="image" class="logo" src="<?= site_url('application/images/logo-header.png') ?>" alt="Hire the World" /></a>
+          <a href="<?= site_url('') ?>" title="Dashboard" class="dashboard-link">
+            <? if( empty( $og_image ) ): ?>
+            <img itemprop="image" class="logo" src="<?= site_url('application/images/logo-header.png') ?>" alt="Hire the World" />
+            <? else : ?>
+            <img class="logo" src="<?= site_url('application/images/logo-header.png') ?>" alt="Hire the World" />
+          </a>
           <meta itemprop="name" content="HiretheWorld" />
           <meta itemprop="url" content="<?= HTW ?>" />
+          <? if( empty($og_description) ): ?>
           <meta itemprop="description" content="<?= $page_description ?>" />
+          <? else: ?>
+          <meta content="<?= $page_description ?>" />
+          <? endif ?>
         </div>
         <div class="menu dropdown">
           <b>Hire <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
