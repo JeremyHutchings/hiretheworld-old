@@ -49,12 +49,24 @@ class Badge extends BaseModel
   /**
    * returns an individual badge type
    *
-   * @param integer $badge_id
-   * @return badge object
+   * If $badge_id exists, return a badge object with that id, else
+   * return null.
+   *
+   * @param integer|string
+   * @return object|null
    */
-  public function get($badge_id)
+  public static function getBadgeObject($badge_id)
   {
-    return $this->db->get_where($this->_table, array('id' => $badge_id))->row();
+    $badge_id = self::getBadgeId($badge_id);
+    if (empty($badge_id))
+    {
+      return null;
+    }
+
+    $badge = new self();
+    $badge->read($badge_id);
+
+    return ($badge->exists()) ? $badge : null;
   }
 
   /** returns the image's url for the badge
@@ -74,21 +86,48 @@ class Badge extends BaseModel
   }
 
   /**
-   * sets the badge for a user
+   * gets the badge for a user
    *
    * @param integer
    * @param integer|string
+   * @return object|null
    */
-  public function setBadge($user_id, $badge_id)
+  public static function getBadge($user_id, $badge_id)
   {
     $badge_id = self::getBadgeId($badge_id);
     if (empty($badge_id))
     {
-      return;
+      return null;
+    }
+
+    $ci = &get_instance();
+    if (count($ci->db->where(array('user_id' => $user_id, 'badge_id' => $badge_id))->limit(1)->get('users_badges')->result()))
+    {
+      return self::getBadgeObject($badge_id);
+    }
+
+    return null;
+  }
+
+  /**
+   * sets the badge for a user
+   *
+   * @param integer
+   * @param integer|string
+   * @return bool
+   */
+  public static function setBadge($user_id, $badge_id)
+  {
+    $badge_id = self::getBadgeId($badge_id);
+    if (empty($badge_id))
+    {
+      return false;
     }
 
     // user_id and badge_id is a unique index in the database, multiple inserts would fail
-    $this->db->insert('users_badges', array('user_id'=>$user_id, 'badge_id'=>$badge_id));
+    $ci = &get_instance();
+    $ci->db->insert('users_badges', array('user_id' => $user_id, 'badge_id' => $badge_id));
+    return true;
   }
 
   /**
@@ -96,16 +135,19 @@ class Badge extends BaseModel
    *
    * @param integer
    * @param integer|string
+   * @return bool
    */
-  public function unsetBadge($user_id, $badge_id)
+  public static function unsetBadge($user_id, $badge_id)
   {
     $badge_id = self::getBadgeId($badge_id);
     if (empty($badge_id))
     {
-      return;
+      return false;
     }
 
-    $this->db->delete('users_badges', array('user_id'=>$user_id, 'badge_id'=>$badge_id));
+    $ci = &get_instance();
+    $ci->db->delete('users_badges', array('user_id' => $user_id, 'badge_id' => $badge_id));
+    return true;
   }
 
   /**

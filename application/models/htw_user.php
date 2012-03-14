@@ -2850,18 +2850,10 @@ class HTW_User extends BaseModel
    */
   function getBadge($badge_id)
   {
-    $this->load->model('badge', 'badge', true);
-    $badge_id = Badge::getBadgeId($badge_id);
+    $ci = &get_instance();
+    $ci->load->model_only('Badge');
 
-    if (count( $this->db->select('users_badges.badge_id')->from('users_badges')->where(array('user_id'=>$this->id, 'badge_id'=>$badge_id))->limit(1)->get()->row() ))
-    {
-      $this->badge->read($badge_id);
-      return $this->badge;
-    }
-    else
-    {
-      return null;
-    }
+    return Badge::getBadge($this->id, $badge_id);
   }
 
   /**
@@ -2880,12 +2872,7 @@ class HTW_User extends BaseModel
       return false;
     }
 
-    $ci = &get_instance();
-    $badge = $ci->load->model_temp('badge', true);
-
-    $badge->setBadge($this->id, $badge_id);
-
-    return true;
+    return Badge::setBadge($this->id, $badge_id);
   }
 
   /**
@@ -2904,12 +2891,7 @@ class HTW_User extends BaseModel
       return false;
     }
 
-    $ci = &get_instance();
-    $badge = $ci->load->model_temp('badge', true);
-
-    $badge->unsetBadge($this->id, $badge_id);
-
-    return true;
+    return Badge::unsetBadge($this->id, $badge_id);
   }
 
   /**
