@@ -13,7 +13,8 @@
 				scroller_min_height: '30px',
 				scroller_color: '#000',
 				scroller_opacity: 0.4,
-				scroller_border_radius: '5px'
+				scroller_border_radius: '5px',
+				z_index: '19'
 			};
 
 			options = $.extend({} , defaults, options || {} );
@@ -68,7 +69,7 @@
 					borderColor: '#fff',
 					borderStyle: 'solid',
 					borderWidth: '1px',
-					zIndex: 19
+					zIndex: options.z_index
 				});
 
 				me.wrap(scrollWrapper);

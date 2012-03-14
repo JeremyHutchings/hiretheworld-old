@@ -315,7 +315,7 @@ $(function()
 		{
 			$('.update').each(function()
 			{
-				if($(this).find('.update-type').html().trim() != 'Manual')
+				if($(this).find('.update-type').html() != 'Manual')
 				{
 					$(this).hide();
 				}
@@ -329,7 +329,7 @@ $(function()
 		{
 			$('.update').each(function()
 			{
-				if($(this).find('.update-type').html().trim() != 'Auto')
+				if($(this).find('.update-type').html() != 'Auto')
 				{
 					$(this).hide();
 				}

@@ -438,8 +438,6 @@ class Assignments extends CI_Controller
 
       $messages = $this->assignment->getWorkdiary($today_start, $today_end, $page);
 
-      //print_r($this->db->last_query());
-
       // No data for today, let's try and load another day based on the direction we are going
       $forced = $this->input->get('forced');
       if( count($messages) <= 0 && !$forced )
@@ -479,10 +477,12 @@ class Assignments extends CI_Controller
         uasort($messages, array($this, 'sort_updates'));
       }
 
+      // Check if updates belong in the same group
       $grouped_updates = array();
       $timeTotals = array();
       $timeTotals[] = strtotime('now');
       $last_message = null;
+      $last_key = null;
       foreach( $messages  as $key => $message)
       {
         // We have to check for isset() because $message could be a systemlog not a workdiary object
@@ -520,15 +520,24 @@ class Assignments extends CI_Controller
           $grouped_updates[] = $message;
         }
 
+        // Calculate the total time spent for each end time
         if( isset($message->type) && $message->type == workdiary::$_TYPES['stop'] )
         {
           $timeTotals[] = strtotime($message->timestamp);
+          $last_key = count($grouped_updates) - 1;
         }
         else if ( isset($message->type) && $message->type == workdiary::$_TYPES['start'] )
         {
           $last_index = count($timeTotals) - 1;
           $timeTotals[$last_index] = $timeTotals[$last_index] - strtotime($message->timestamp);
+
+          if( $timeTotals[$last_index] < 60000 )
+          {
+           // unset($grouped_updates[count($grouped_updates) - 1]);
+           // unset($grouped_updates[$last_key]);
+          }
         }
+
         $last_message = (isset($message->comment)) ? $message->comment : '';
       }
 
