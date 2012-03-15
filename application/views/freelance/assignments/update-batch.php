@@ -85,7 +85,15 @@
       <div class="update-info">
         <? if( $updateObject->isType('auto') ) : ?>
           <div class="update-interval">
-            <span class="update-total-time"><?= $total_mins / 60000 ?></span><span class="update-single-time hidden"><?=$updateObject->interval / 60000?></span>  mins
+            <? $hours = (int)($total_mins / 3600000) ?>
+            <? $minutes = (($total_mins % 3600000) / 60000)?>
+            <span class="update-total-time">
+              <? if ($hours > 0) : ?>
+                <?= $hours ?> hours and 
+              <? endif ?>
+              <?= $minutes ?> mins
+            </span>
+            <span class="update-single-time hidden"><?=$updateObject->interval / 60000?>  mins</span>
           </div>
         <? endif ?>
         <div class="update-date">

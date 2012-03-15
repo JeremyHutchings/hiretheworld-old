@@ -542,6 +542,9 @@ class Assignments extends CI_Controller
             // Remove the end and start times and re-order the array
             unset($grouped_updates[count($grouped_updates) - 1]);
             unset($grouped_updates[$last_key]);
+            unset($timeTotals[$last_index]);
+
+            $timeTotals = array_values($timeTotals);
             $grouped_updates = array_values($grouped_updates);
 
             // Reset the last message
