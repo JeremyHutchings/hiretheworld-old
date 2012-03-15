@@ -555,7 +555,10 @@ class HTW_User extends BaseModel
 
   /**
    * calls getVerifiedBalance to determine if $amount can be safely
-   * charged to the user
+   * charged to the user.
+   *
+   * If the user has a primary payment method that is not external,
+   * always return true for canVerifyBalance.
    *
    * @param float
    * @param integer
@@ -563,6 +566,19 @@ class HTW_User extends BaseModel
    */
   public function canVerifyBalance($amount, $project_id = null)
   {
+    $paymentMethod = $this->primaryPaymentMethod();
+    if
+    (
+      $paymentMethod->exists() &&
+      (!$paymentMethod->deleted) &&
+      (!$paymentMethod->external) &&
+      $paymentMethod->is('active') &&
+      (!$paymentMethod->isExpired())
+    )
+    {
+      return true;
+    }
+
     return Ledger::le($amount, $this->getVerifiedBalance($project_id));
   }
 
