@@ -1835,8 +1835,12 @@ class Users extends CI_Controller {
       $params = array();
       foreach( $_POST as $key => $value) $params[$key] = $this->input->post($key);
 
+      $this->load->model('contract_terms');
+      $amount = 10;
+      $tax = $amount * $this->contract_terms->feeRate() * ($this->contract_terms->taxRate($this->auth_user));
+      $amount += $tax;
       $this->load->model_only('Ledger');
-      $transaction_ids = Ledger::fundUser(10, $this->auth_user->id, $params, null, 'ratio verification');
+      $transaction_ids = Ledger::fundUser($amount, $this->auth_user->id, $params, null, 'ratio verification');
 
       // if fundUser failed, a payment method may still have been
       // created, but the charges on it would not have been completed
