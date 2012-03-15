@@ -75,79 +75,6 @@ class Tasks extends CI_Controller {
   }
 
   /**
-   * Process subscriptions for job expiry
-   */
-  function processSubscriptions($verification = null, $user_id = null)
-  {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
-    $this->load->helper('email');
-    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog'));
-
-    $number_of_users = 0;
-
-    $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers() : array((int)$user_id);
-    foreach ($user_ids as $user_id)
-    {
-      $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 3, 3011); //This is the object_type and message_type for jobs expiring within 3 days subscriptions
-
-      if (count($logEntries))
-      {
-        // load each user individually
-        $this->HTW_User->read($user_id);
-
-        // emit email through expiry email view
-        $data['subject'] = 'Some of your projects are expiring soon!';
-        $data['recipients'] = $this->HTW_User->email_address;
-        $data['reply-to'] = 'evan@hiretheworld.com';
-
-        $data['pending'] = true;
-
-        $data['logEntries'] = $logEntries;
-        $data['user'] = $this->HTW_User;
-
-        sendMassEmail('emails/batch-expiry', $data);
-        $number_of_users++;
-      }
-
-
-      //After talking to Evan it seems people won't need "has expired" emails, as "will expire" emails are sent immediately. If "will expire" emails stop
-      //always being sent immediately (check getGlobalDeliveryOptions, case 3011 and 3012, in the subscription model) then this block of code may need to be uncommented
-
-      // $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 3, 3012); //This is the object_type and message_type for jobs expired subscriptions
-
-      // if (count($logEntries))
-      // {
-        // // load each user individually
-        // $this->HTW_User->read($user_id);
-
-
-        // // emit email through expiry email view
-        // $data['subject'] = 'Some of your projects have expired!';
-        // $data['recipients'] = $this->HTW_User->email_address;
-        // $data['reply-to'] = 'evan@hiretheworld.com';
-
-        // $data['pending'] = false;
-
-        // $data['logEntries'] = $logEntries;
-        // $data['user'] = $this->HTW_User;
-
-        // sendMassEmail('emails/batch-expiry', $data);
-        // $number_of_users++;
-      // }
-    }
-
-    $data['processed_objects'] = $number_of_users;
-    $data['user']->email_address = 'crons@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Batch Subscriptions Cron Complete';
-    sendEmail($data, false);
-  }
-
-
-  /**
    * Sends an email if there is any activity on the job discussion board
    *
    * Processes all the users that are subscribed to clarification board for a job
@@ -408,37 +335,6 @@ class Tasks extends CI_Controller {
     $data['subject'] = 'Job activity Cron Complete';
     sendEmail($data, false);
   }
-
-  /*
-  * This function closes jobs that have reached their expiry
-  *
-  *
-  */
-  function expireJobs($verification = null)
-  {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-    $this->load->model('job');
-    $conditions['status'] = job::$_STATUS['open'];
-    $conditions['expiry_date <='] = date('Y-m-d H:i:s');
-    $conditions['deleted'] = 0;
-    $jobs = $this->job->get($conditions);
-    $processed_objects = 0;
-    foreach( $jobs as $job )
-    {
-      $this->job->load($job);
-      $this->job->initialize( $this->job->budget_type_id );
-      $this->job->closePosting();
-      $processed_objects++;
-    }
-    $data['processed_objects'] = $processed_objects;
-    $data['user']->email_address = 'crons@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Expire Jobs Cron Complete';
-    sendEmail($data, false);
-  }
-
 
   /**
    * Sends an email if a new employer doesn't post thier first draft within 24 hours

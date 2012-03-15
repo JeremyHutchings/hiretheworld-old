@@ -29,7 +29,7 @@ class Tasks extends CI_Controller {
     {
       $this->project->clear();
       $this->project = $this->project->load($project);
-      if( $this->project->ended() and $this->project->isType('dt_project') )
+      if( $this->project->ended() )
       {
         $this->project->status = project::$_STATUS['Wrap Up'];
         $this->project->save();
@@ -376,6 +376,12 @@ class Tasks extends CI_Controller {
       $this->Subscription->remove($this->Subscription->id);
     }
   }
+
+  /**
+   * Sends an email 24 hours after the first file's been uploaded and the contest holder hasn't confirmed.
+   *
+   * @param  int $verification
+   */
 
   function processUploadReminder($verification = null)
   {
