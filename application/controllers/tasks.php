@@ -297,7 +297,7 @@ class Tasks extends CI_Controller {
     echo 'Finished Generating Jobs XML!'.$newLine;
 
     echo 'Generating Contests XML'.$newLine;
-    $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+    $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND `start_date` IS NOT NULL AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
     $this->db->from('dt_projects');
     $count = $this->db->count_all_results();
 
@@ -315,7 +315,7 @@ class Tasks extends CI_Controller {
       xml_add_attribute($urlset_entry, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
       $entry_count = 0;
 
-      $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+      $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND `start_date` IS NOT NULL AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
       $this->db->limit($perFile, $i*$perFile);
       $result = $this->db->get('dt_projects');
       foreach ($result->result() as $row)
@@ -710,4 +710,39 @@ class Tasks extends CI_Controller {
 
     file_put_contents('./mkt/static/includes/credibility_numbers/entries.txt', number_format($row->total));
   }
+}
+
+
+/**
+ * Uses the Google Adwords Keyword Suggestion API to return lists of SEO Keywords, given some input text
+ * @param  string  $verification   Expects UPC Code of Crystal Light
+ * @param  string  $title          Pagetitle that you're genereating keywords for
+ * @param  array   $other_keywords Any other keywords, that aren't part of the page title
+ * @param  int     $max_keywords   Maximum number of keywords to return
+ * @param  array   $salt_words     Any salt words that you want to add to every keyword before it gets fed to the API
+ * @return array
+ */
+function generateKeywordsForPage($verification = null, $title = null, $other_keywords = null, $max_keywords = 10, $salt_words = null)
+{
+  if( $verification != '6810006839' )
+    return;
+  if ($title == null)
+    return;
+
+
+}
+
+/**
+ * Calls the Google Adwords keywords suggest API with a list of keywords and returns the result
+ * @param  string  $verification Expects the UPC Code of Crystal Light
+ * @param  array   $keywords Keywords to feed to the API
+ * @return array
+ */
+private function fetchKeywordsFromAdwordsAPI($verification = null, $keywords = null)
+{
+  if( $verification != '6810006839' )
+    return;
+  if ($keywords == null)
+    return;
+
 }
