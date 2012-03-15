@@ -236,9 +236,29 @@ $(function()
 	$('.delete-btn').live('click',function(ev)
 	{
 		ev.preventDefault();
+
+		var update = $(this).parents('.update');
+		var updates_div = $(this).parents('#updates');
 		var form = $(this).siblings('.action-form');
-		form.attr('action', base_url + 'freelance/assignments/deleteUpdate/' + assignment_id);
-		form.submit();
+
+		$.ajax(
+		{
+			url: base_url + 'freelance/assignments/deleteUpdate/' + assignment_id + '/true', 
+			data: form.serialize(), 
+			type: 'post',
+			dataType: 'json',
+			success: function(data)
+			{
+				if(data.status == 'success')
+				{
+					update.fadeOut('slow', function()
+					{
+						//update the scrollbar
+						updates_div.update();
+					});
+				}
+			}
+		});
 	});
 
 	$('.edit-btn').live('click',function(ev)

@@ -58,7 +58,7 @@
         <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) ) ) : ?>
           <? if( isset($updateObject->comment) ) : ?>
             <div class="comment-text span-10">
-              <?= $updateObject->comment ?>
+              <?= $updateObject->_html->comment ?>
             </div>
             <? if( $updateObject->is('delayed') && $assignment->provider_id == $this->auth_user->id ) : ?>
               <form id="edit-form" class="hidden" action="<?= site_url('freelance/assignments/editUpdate/' . $assignment->id) ?>" method="post">
