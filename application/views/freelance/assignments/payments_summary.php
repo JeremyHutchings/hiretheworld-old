@@ -112,7 +112,7 @@
   <div class="escrow-amount-container">
     <div class="escrow-amount">
       In Escrow: <?= money($in_escrow) ?>
-      <a href="#" id="contract-help" class="zenhelp" title="To learn more about how to use escrow to stay protected, click <a href=&quot;http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide&quot; target=&quot;_blank&quot;>here</a>."></a>
+      <?= zenhelp('escrow-protected', 'To learn more about how to use escrow to stay protected, click <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">here</a>.') ?>
     </div>
     <? if ($show_escrow_buttons && $this->auth_user->owns($job)): ?>
       <div class="withdraw-escrow-container">

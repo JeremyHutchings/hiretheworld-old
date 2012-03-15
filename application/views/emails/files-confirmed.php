@@ -9,5 +9,5 @@
   Please find a copy of the contract transferring ownership of the logo from <?= $designer->_html->displayName() ?> to yourself attached to this email.
 </p>
 <p>
-  Good luck on your next contest or job!
+  Good luck on your next contest or project!
 </p>

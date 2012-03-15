@@ -53,7 +53,7 @@
               <? if( $application->is(array('hired', 'completed', 'finalized')) ): ?>
                 Hired.
               <? elseif( $application->is('pending') ): ?>
-                 Job Offer Sent.
+                 Project Offer Sent.
               <? elseif( $application->is('applied') ): ?>
                 Applied. <a href = "<?= site_url('freelance/jobs/applicants/'.$job->id).'#'.$job->title.$application->id ?>" >View Application</a>
               <? endif ?>
