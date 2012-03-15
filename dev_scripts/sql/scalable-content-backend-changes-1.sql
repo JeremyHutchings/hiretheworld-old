@@ -240,6 +240,7 @@ update skills_and_subcategories set name = 'Mobile Development' where id = @mobi
 update skills_and_subcategories set name = 'Web Content' where id = @web_content;
 update skills_and_subcategories set name = 'Business Cards' where id = @business_cards;
 update skills_and_subcategories set name = 'Book Cover Design' where id = @book_design;
+update skills_and_subcategories set name = 'Bookkeeping' where id = @bookkeeping;
 update skills_and_subcategories set is_subcategory = 1, fr_ready = 1 where id = @2d_animation;
 
 
@@ -1750,6 +1751,14 @@ values
 (464, @translation),
 (464, @lang_english),
 (464, @lang_japanese)
+;
+
+-- Add English & Spanish skills for Elena
+insert into users_skills
+(user_id, skill_id, `level`, featured)
+values
+(7555, @lang_english, 4, 1),
+(7555, @lang_spanish, 5, 1)
 ;
 
 -- add business cards skill to everyone who entered a business card contest
