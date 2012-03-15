@@ -358,7 +358,6 @@ class File extends BaseModel
       $this->watermark($type, 'thumb');
       $size = 'normal';
     }
-
     if($size == 'normal')
       $bucket = $this->type()->bucket;
     else if($size == 'thumb')
@@ -369,11 +368,29 @@ class File extends BaseModel
     $CI = &get_instance();
     $CI->load->library('s3');
 
-    $image = $this->s3->getObject($this->hashed_name, $bucket);
-    file_put_contents(self::$_UPLOAD_PATH.$this->hashed_name, $image);
+    if( $this->is('confirmed') && $size == 'normal' )
+    {
+      $image = $this->s3->getObject($this->hashed_name, $bucket);
+      $location = self::$_UPLOAD_PATH.$this->hashed_name;
+      file_put_contents($location, $image);
+    }
+    elseif( $size == 'normal' )
+    {
+      $location = self::$_UPLOAD_PATH.$this->hashed_name;
+    }
+
+    elseif( $size == 'thumb' )
+    {
+      $file_info = explode('.', $this->hashed_name);
+      $extension = $file_info[ count( $file_info ) - 1];
+      $file_name = $file_info[0].'_thumb.'.$extension;
+      $image = $this->s3->getObject($this->hashed_name, $bucket);
+      $location = self::$_UPLOAD_PATH.$file_name;
+      file_put_contents($location, $image);
+    }
 
     $config['image_library'] = 'gd2';
-    $config['source_image'] = self::$_UPLOAD_PATH.$this->hashed_name;
+    $config['source_image'] = $location;
     $config['wm_overlay_path'] = './application/files/' . $type . '.png';
     $config['wm_type'] = 'overlay';
     $config['wm_opacity'] = '100';
@@ -384,10 +401,10 @@ class File extends BaseModel
     $CI->image_lib->initialize($config);
     $CI->image_lib->watermark();
 
-    $contents = file_get_contents(self::$_UPLOAD_PATH.$this->hashed_name);
-    $filetype = $this->get_mime_by_info(self::$_UPLOAD_PATH.$this->hashed_name);
-    $CI->s3->putObject($this->hashed_name, $contents, $bucket, 'authenticated-read', $filetype, null, true);
-    unlink(self::$_UPLOAD_PATH.$this->hashed_name);
+    $contents = file_get_contents($location);
+    $filetype = $this->get_mime_by_info($location);
+    if( $CI->s3->putObject($this->hashed_name, $contents, $bucket, 'authenticated-read', $filetype, null, true) )
+      unlink($location);
   }
 
   public function createThumb($size = 190, $watermark_image = null, $thumbBucketName = null)
