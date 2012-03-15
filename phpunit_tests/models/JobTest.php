@@ -221,7 +221,7 @@ class JobTest extends CIUnit_TestCase
 
     $date = date('Y-m-d H:i:s');
     $job->last_change_date = date('Y-m-d H:i:s', strtotime($date. " +2 day"));
-    $job->publish_date = date('Y-m-d H:i:s', strtotime($date. " -5 day"));
+    $job->publish_date = date('Y-m-d H:i:s', strtotime($date. " -3 day"));
     $job->close_date = date('Y-m-d H:i:s', strtotime($date. " -30 minutes"));
 
     // Non-existing job has no activity
@@ -271,7 +271,7 @@ class JobTest extends CIUnit_TestCase
       {
         $job->deleted = $deleted;
         $job->private = $private;
-        $this->assertEquals('Posted 5 days ago', $job->lastActivity());
+        $this->assertEquals('Posted 3 days ago', $job->lastActivity());
       }
     }
 
@@ -282,7 +282,7 @@ class JobTest extends CIUnit_TestCase
       {
         $job->deleted = $deleted;
         $job->private = $private;
-        $this->assertEquals('Published 5 days ago', $job->lastActivity());
+        $this->assertEquals('Published 3 days ago', $job->lastActivity());
       }
     }
   }

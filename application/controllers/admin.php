@@ -1426,6 +1426,7 @@ class Admin extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
     {
       $add = $this->input->post('Yes');
+      $remove = $this->input->post('No');
       $niche = $this->input->post('niches');
       $contestId = $this->input->post('contest-id');
       $jobId = $this->input->post('job-id');
@@ -1436,14 +1437,20 @@ class Admin extends CI_Controller {
       {
         if($add)
         {
-          $this->db->query('INSERT INTO `mkt_metadata_contest`(contest_id) VALUES('.$contestId.')');
+          $this->db->insert('mkt_metadata_contest', array('contest_id' => $contestId));
           if($niche)
-            $this->db->query('INSERT INTO `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_niche_id`, `mkt_metadata_type_id`) VALUES ('.$contestId.','.$niche.', 1)');
+            $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_niche_id' => $niche, 'mkt_metadata_type_id' => 1));
 
+          $this->db->where('id', $contestId)->update('dt_projects', array('mkt_material_checked' => 1));
         }
-        $this->db->query('UPDATE dt_projects SET mkt_material_checked = 1 WHERE dt_projects.id ='.$contestId);
+        else
+        {
+          $this->db->delete('mkt_metadata_contest', array('contest_id' => $contestId));
+          $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId));
+          $this->db->where('id', $contestId)->update('dt_projects', array('mkt_material_checked' => 0));
+        }
 
-        redirect('admin/mkt/contest/'.$pageNum);
+        redirect('admin/mkt/contest/selected/'.$pageNum);
       }
       elseif($jobId)
         {
@@ -1458,7 +1465,7 @@ class Admin extends CI_Controller {
         }
         $this->db->query('UPDATE fr_jobs SET mkt_material_checked = 1 WHERE fr_jobs.id ='.$jobId);
 
-        redirect('admin/mkt/job/'.$pageNum);
+        redirect('admin/mkt/job/selected/'.$pageNum);
       }
       elseif($userId)
       {
@@ -1471,7 +1478,7 @@ class Admin extends CI_Controller {
         }
         $this->db->query('UPDATE users SET mkt_material_checked = 1 WHERE users.id ='.$userId);
 
-        redirect('admin/mkt/users/'.$pageNum);
+        redirect('admin/mkt/users/selected/'.$pageNum);
       }
     }
     else
@@ -2562,7 +2569,7 @@ class Admin extends CI_Controller {
 
           $data['user'] = $this->user;
           $data['assignment'] = $this->assignment;
-          $data['subject'] = 'Assignment Started';
+          $data['subject'] = 'Project Started';
         }
         elseif($id == '17')
         {

@@ -154,7 +154,7 @@
 
     <? else: ?>
       <? if( $user_type == 'client' ): ?>
-        <h4 class="span-10">Run a creative contest and get hundreds of contractors working for you on demand, but only pay for the one finished product you love.</h4>
+        <h4 class="span-10">Run a creative contest and get hundreds of designers working for you on demand, but only pay for the one finished product you love.</h4>
         <div class="span-8">
           <a href="/designtourney/projects/new" class="action medium">Start a Contest</a>
         </div>
@@ -167,7 +167,7 @@
           <img src="<?= site_url('/application/images/activate-contractor-images-2.png') ?>" />
         </div>
         <div class="span-12 prepend-top">
-          <a class="action-tab" href="<?= site_url('/browse/OPEN') ?>" title="Browse Jobs and Contests">Browse Jobs and Contests</a>
+          <a class="action-tab" href="<?= site_url('/browse/OPEN') ?>" title="Browse Projects and Contests">Browse Projects and Contests</a>
         </div>
       <? endif ?>
     <? endif ?>

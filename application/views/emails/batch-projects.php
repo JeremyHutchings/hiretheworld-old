@@ -58,7 +58,7 @@
       // freelance
       if ($proj->obj->isHourly())
       {
-        $proj_type_string = 'Hourly Freelance Job';
+        $proj_type_string = 'Hourly Freelance Project';
         $perHourLabel = ' / hr';
 
         // don't count hourly jobs in prize total
@@ -66,11 +66,11 @@
       }
       elseif ($proj->obj->isFixed())
       {
-        $proj_type_string = 'Fixed Freelance Job';
+        $proj_type_string = 'Fixed Freelance Project';
       }
       elseif( $proj->obj->isPerUnit() )
       {
-        $proj_type_string = 'Per Unit Freelance Job';
+        $proj_type_string = 'Per Unit Freelance Project';
         $perHourLabel = ' / '.(empty($proj->obj->unit_name) ? 'unit' : $proj->obj->unit_name);
 
         // don't count per-unit jobs in prize total
@@ -100,9 +100,9 @@
   } // foreach ($logEntries)
 ?>
 <? if( $prizeTotal >= 200 ): ?>
-  <h3>There's <?= money( round($prizeTotal, -2),true ) ?> of jobs waiting for you!</h3>
+  <h3>There's <?= money( round($prizeTotal, -2),true ) ?> of projects waiting for you!</h3>
 <? else: ?>
-  <h3>There are some jobs waiting for you!</h3>
+  <h3>There are some projects waiting for you!</h3>
 <? endif ?>
 
 <? if( !empty( $user->first_name ) ): ?>

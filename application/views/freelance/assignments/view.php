@@ -14,7 +14,7 @@
       <div class="span-6 last">
         <div class="span-6 last">
           <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">
-            View original job posting and application
+            View original project posting and application
           </a>
         </div>
         <? if (false && isset($account_balance)): // don't show account balance for now ?>

@@ -43,9 +43,9 @@ class Notification extends BaseModel
   /** @var static array Notifications groupings */
   static $_GROUPS = array(
     '1' => 'My Account',
-    '8' => 'New Jobs and Contests',
-    '2' => 'Jobs I have applied to',
-    '3' => 'Jobs I am managing',
+    '8' => 'New Projects and Contests',
+    '2' => 'Projects I have applied to',
+    '3' => 'Projects I am managing',
     '4' => 'Contests I am competing in',
     '5' => 'Contests I am managing',
     '7' => 'Newsletters',
@@ -87,21 +87,21 @@ class Notification extends BaseModel
         'tip'          => 'You send or receive payments, or make changes to my payment & withdrawal methods <br/><em>This option is mandatory.</em>'
       ),
       '3' => array(
-        'label'        => 'Job Offer',
+        'label'        => 'Project Offer',
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
         'email_forced' => true
       ),
       '4' => array(
-        'label'        => 'Job Invitation',
+        'label'        => 'Project Invitation',
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
         'email_forced' => true
       ),
       '5' => array(
-        'label'        => 'Job Description Change',
+        'label'        => 'Project Description Change',
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
@@ -128,21 +128,21 @@ class Notification extends BaseModel
 
       ),
       '8' => array(
-        'label'        => 'Job Started',
+        'label'        => 'Project Started',
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
         'display'      => true,
-        'shareable'    => 'I got hired for a job',
-        'tip'          => 'You have accepted a job offer'
+        'shareable'    => 'I got hired for a project',
+        'tip'          => 'You have accepted a project offer'
       ),
       '9' => array(
-        'label'        => 'Job Ended',
+        'label'        => 'Project Ended',
         'group'        => '2',
         'user'         => 'p',
         'default'      => true,
         'display'      => true,
-        'tip'          => 'The employer has ended the Job you were working on.',
+        'tip'          => 'The employer has ended the project you were working on.',
         'email_forced' => 'true'
 
       ),
@@ -153,15 +153,15 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'email_forced' => true,
-        'tip'          => 'You have new applicants for your job. This will be sent only once a day.<br/><em>This option is mandatory.</em>'
+        'tip'          => 'You have new applicants for your project. This will be sent only once a day.<br/><em>This option is mandatory.</em>'
       ),
       '11' => array(
-        'label'        => 'Job Invitation Accepted',
+        'label'        => 'Project Invitation Accepted',
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
         'display'      => true,
-        'tip'          => 'Your invited contractor has applied to your job'
+        'tip'          => 'Your invited freelancer has applied to your project'
 
       ),
       '12' => array(
@@ -170,20 +170,20 @@ class Notification extends BaseModel
         'user'         => 'c',
         'default'      => true,
         'display'      => true,
-        'tip'          => 'Your contractor has commented on your job'
+        'tip'          => 'Your freelancer has commented on your project'
 
       ),
       '13' => array(
-        'label'        => 'Job Offer Declined',
+        'label'        => 'Project Offer Declined',
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
         'display'      => true,
-        'tip'          => 'One of your invited contractors has declined your job offer'
+        'tip'          => 'One of your invited freelancer has declined your project offer'
 
       ),
       '14' => array(
-        'label'        => 'Job Offer Accepted',
+        'label'        => 'Project Offer Accepted',
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
@@ -283,7 +283,7 @@ class Notification extends BaseModel
     // It's forced so the system will always check for subscription days even if the settings page sets event #26 to false
       '26' => array(
         'email_forced'  => true,
-        'label'         => 'New jobs and contests',
+        'label'         => 'New projects and contests',
       //   'group'         => '8',
       //   'user'          => 'c',
          'default'       => true
@@ -315,7 +315,7 @@ class Notification extends BaseModel
         'default'      => true
     ),
       '32' => array(
-        'label'         => 'New Job Question',
+        'label'         => 'New Project Question',
         'user'          => 'c',
         'group'         => '3',
         'default'       => true,
@@ -324,7 +324,7 @@ class Notification extends BaseModel
         'tip'          => 'A question is posted in the clarification board.'
       ),
       '33' => array(
-        'label'        => 'Job Clarifiction Posted',
+        'label'        => 'Project Clarifiction Posted',
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
@@ -345,14 +345,14 @@ class Notification extends BaseModel
         'default'      => true
       ),
       '36' => array(
-        'label'        => 'Job Started',
+        'label'        => 'Project Started',
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
         'display'      => true,
-        'shareable'    => 'I posted a job',
+        'shareable'    => 'I posted a project',
         'email_forced' => true,
-        'tip'          => 'A contractor accepts your job offer.'
+        'tip'          => 'A freelancer accepts your project offer.'
       ),
       '37' => array(
         'label'        => 'New Entries',
@@ -363,12 +363,12 @@ class Notification extends BaseModel
         'tip'          => 'Receive an email with the number of new entries for your contest'
       ),
       '38' => array(
-        'label'        => 'Job Ended',
+        'label'        => 'Project Ended',
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
         'display'      => true,
-        'tip'          => 'You have ended one of your jobs.'
+        'tip'          => 'You have ended one of your projects.'
       )
 
     );
@@ -1277,7 +1277,7 @@ class Notification extends BaseModel
     $data['sender'] = $job->owner();
     $data['source_id'] = $job->id;
     $data['body'] = 'You have been invited to apply for '.$job->title;
-    $data['subject'] = 'Job Invitation';
+    $data['subject'] = 'Project Invitation';
     $data['msg'] = $application->inviteMsg();
     $data['job']->logClassMessage(Job::$_LOG_TYPES['new_invitee'], json_encode(array('invitee_id' => $data['user']->id)));
     $this->event('20', 'freelance', $data);
@@ -1328,7 +1328,7 @@ class Notification extends BaseModel
     $data['sender'] = $author;
     $data['source_id'] = $comment->id;
     $data['subject'] = 'New Message in "'.$job->title.'"';
-    $data['body'] = $author->displayName().' has commented on the job application for '.$job->title;
+    $data['body'] = $author->displayName().' has commented on the project application for '.$job->title;
 
     if( $author->owns($job) )
     {
@@ -1377,7 +1377,7 @@ class Notification extends BaseModel
     $data['job'] = $application->job();
     $data['sender'] = $author;
     $data['source_id'] = $application->job()->id;
-    $data['body'] = $author->displayName().' has rejected your job offer for '.$application->job()->title;
+    $data['body'] = $author->displayName().' has rejected your project offer for '.$application->job()->title;
     $data['subject'] = 'Offer for "'.$application->job()->title.'" was Declined';
     $application->logClassMessage(Contract::$_LOG_TYPES['job_offer_declined'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('41', 'freelance', $data);
@@ -1389,7 +1389,7 @@ class Notification extends BaseModel
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
-    $data['subject'] = 'Job Started';
+    $data['subject'] = 'Project Started';
     $assignment->logClassMessage(Assignment::$_LOG_TYPES['job_offer_accepted'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
     $this->event('13', 'freelance', $data);
   }
@@ -1399,7 +1399,7 @@ class Notification extends BaseModel
   {
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
-    $data['body'] = 'Job '.$assignment->application()->provider_title.' has started';
+    $data['body'] = 'Project '.$assignment->application()->provider_title.' has started';
     $data['subject'] = 'Contract Started';
     $data['user'] = $assignment->client();
     $this->event('16', 'freelance', $data);
@@ -1552,8 +1552,8 @@ class Notification extends BaseModel
     $data['comment'] = $comment;
     $data['sender'] = $comment->author();
     $num_questions = $job->numberOfQuestions();
-    $data['body'] = $num_questions . ' question(s) for your "' . $job->title . '" Job';
-    $data['subject'] = $num_questions . ' question(s) for your "' . $job->title . '" Job';
+    $data['body'] = $num_questions . ' question(s) for your "' . $job->title . '" Project';
+    $data['subject'] = $num_questions . ' question(s) for your "' . $job->title . '" Project';
     $data['isAnonymous'] = $isAnonymous;
     $data['source_id'] = $job->id;
     $job->logClassMessage(Job::$_LOG_TYPES['job_clarification_activity'], json_encode( array('job_id' => $data['job']->id, 'sender_id' => $comment->author()->id, 'comment_id'=> $comment->id, 'is_anonymous'=> $isAnonymous) ) );
@@ -1573,8 +1573,8 @@ class Notification extends BaseModel
     $data['job'] = $job;
     $data['sender'] = $job->owner();
     $data['source_id'] = $job->id;
-    $data['body'] = 'A new clarification for job '.$job->title.' has been posted';
-    $data['subject'] = 'Job Clarification';
+    $data['body'] = 'A new clarification for project '.$job->title.' has been posted';
+    $data['subject'] = 'Project Clarification';
     //Log is done outside, before the call, to prevent logs per number of candidates
     $this->event('69', 'freelance', $data);
   }
@@ -1588,8 +1588,8 @@ class Notification extends BaseModel
     $data['parent_comment'] = $parent_comment;
     $data['job'] = $job;
     $data['source_id'] = $job->id;
-    $data['body'] =  $comment->author()->_html->user_name . ' has replied to your question on job "' . $job->title . '"';
-    $data['subject'] = $comment->author()->_html->user_name . ' has replied to your question on job "' . $job->title . '"';
+    $data['body'] =  $comment->author()->_html->user_name . ' has replied to your question on project "' . $job->title . '"';
+    $data['subject'] = $comment->author()->_html->user_name . ' has replied to your question on project "' . $job->title . '"';
 
     $comment->logClassMessage(Comment::$_LOG_TYPES['comment_reply'], json_encode( array('job_id'=>$job->id, 'parent_id' => $parent_comment->id, 'comment_id' => $comment->id, 'sender_id'=> $comment->author()->id, 'comment_class' => 'job', 'link'=> site_url('freelance/jobs/view/' . $job->id) )) );
     $this->event('70', 'freelance', $data, true);
@@ -1811,16 +1811,16 @@ class Notification extends BaseModel
   {
     $data['user'] = $user;
     $data['job'] = $job;
-    $data['subject'] = 'Job Posting Deleted';
+    $data['subject'] = 'Project Posting Deleted';
     $job->logClassMessage(Job::$_LOG_TYPES['admin_delete']);
     if( $toOwner )
     {
-      $data['body'] = 'Your job posting '.$job->title.' violated our guidelines and has been closed.';
+      $data['body'] = 'Your project posting '.$job->title.' violated our guidelines and has been closed.';
       $this->event('52', 'hiretheworld', $data);
     }
     else
     {
-      $data['body'] = 'Sorry, a job you applied for: '.$job->title.' has been closed due to violations.';
+      $data['body'] = 'Sorry, a project you applied for: '.$job->title.' has been closed due to violations.';
       $this->event('54', 'hiretheworld', $data);
     }
   }
@@ -1845,8 +1845,8 @@ class Notification extends BaseModel
     $data['comment'] = $comment;
     $data['sender'] = $application->provider();
     $data['source_id'] = $application->id;
-    $data['body'] = $application->provider()->displayName() . '\'s bid for job '.$job->title.' has been changed';
-    $data['subject'] = 'Job Bid Change';
+    $data['body'] = $application->provider()->displayName() . '\'s bid for project '.$job->title.' has been changed';
+    $data['subject'] = 'Project Bid Change';
     $application->logClassMessage(Contract::$_LOG_TYPES['job_bid_changed'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('58', 'freelance', $data);
   }
@@ -1857,7 +1857,7 @@ class Notification extends BaseModel
     $data['job'] = $application->job();
     $data['sender'] = $author;
     $data['source_id'] = $application->job()->id;
-    $data['body'] = $author->displayName() . ' has restored your application for job ' . $application->job->title;
+    $data['body'] = $author->displayName() . ' has restored your application for project ' . $application->job->title;
     $data['subject'] = 'Application Restored';
     $application->logClassMessage(Contract::$_LOG_TYPES['application_restored'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('59', 'freelance', $data);
@@ -1960,7 +1960,7 @@ class Notification extends BaseModel
         if( !$data['user']->owns($data['assignment']->job()) )
           $message = 'I just got hired for "'.$data['assignment']->job()->_html->title.'" @HiretheWorld. Check out my profile: '.$this->bitly->shorten(site_url('profile/'.$data['user']->_html->user_name));
         else
-          $message = 'I just hired a contractor on @HiretheWorld. Take a look at their profile:'.shorten(site_url('profile/'.$data['assignment']->provider()->_html->user_name));
+          $message = 'I just hired a freelancer on @HiretheWorld. Take a look at their profile:'.shorten(site_url('profile/'.$data['assignment']->provider()->_html->user_name));
         break;
       case '17':
         $message = 'I just won a design contest @HiretheWorld. Check out my winning design: '.shorten(site_url('designtourney/project/'.url_title($data['project']->name).'/'.$data['project']->id));
