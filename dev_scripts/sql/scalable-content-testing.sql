@@ -1,6 +1,7 @@
 USE htw_after;
 SET @coreldraw = 161;
 
+SET @adobe_acrobat = 1106;
 SET @adobe_creative_suite = 1192;
 SET @adobe_photoshop = 42;
 SET @adobe_illustrator = 43;
@@ -30,6 +31,9 @@ SET @banner_ad_design = 1283;
 SET @cover_design = 737;
 SET @page_layout = 1290;
 SET @drawing = 196;
+SET @photography = 1231;
+SET @business_cards = 1788;
+SET @book_design = 1988;
 
 SET @ms_office = 1033;
 SET @ms_access = 31;
@@ -76,11 +80,17 @@ SET @ms_sql_server = 1015;
 SET @windows = 355;
 SET @java = 98;
 
+SET @mobile_development = 1035;
+
 SET @game_development = 1896;
 
 SET @accounting = 387;
+SET @accounts_payable = 702;
+SET @accounts_receivable = 1184;
+SET @bookkeeping = 1179;
 SET @quickbooks_quicken = 1172;
 SET @eforms = 1496;
+SET @taxes = 1976;
 
 SET @cust_service = 389;
 SET @data_entry = 64;
@@ -105,6 +115,7 @@ SET @resume_writing = 1061;
 SET @press_release_writing = 1053;
 SET @proofreading = 1431;
 SET @comedy_writing = 1726;
+SET @web_content = 1692;
 
 SET @video_production_editing = 1414;
 SET @video_capture = 1454;
@@ -200,6 +211,3 @@ SET @lang_hebrew = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skill
 SET @lang_bulgarian = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Bulgarian' AND skills.category_id= @cat_writing);
 SET @lang_hungarian = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Hungarian' AND skills.category_id= @cat_writing);
 SET @lang_serbian = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Serbian' AND skills.category_id= @cat_writing);
-
-
-
