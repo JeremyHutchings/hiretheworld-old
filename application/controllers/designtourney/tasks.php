@@ -31,7 +31,7 @@ class Tasks extends CI_Controller {
       $this->project = $this->project->load($project);
       if( $this->project->ended() )
       {
-        $this->project->status = project::$_STATUS['Wrap Up'];
+        $this->project->changeStatus(project::$_STATUS['Wrap Up'] );
         $this->project->save();
         $this->load->model('notification', 'notification', true);
         $this->notification->contestEnded($this->project);
