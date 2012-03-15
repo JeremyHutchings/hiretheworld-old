@@ -489,6 +489,8 @@ class Assignments extends CI_Controller
         if( isset($message->comment) && $message->comment !== NULL && $message->comment === $last_message 
             && (isset($message->status) && $message->status != workdiary::$_STATUS['delayed']) )
         {
+          // @TODO use end($grouped_updates)
+          // instead of generating the index
           $index = count($grouped_updates) - 1;
           if( $index >= 0 )
           {
@@ -520,6 +522,8 @@ class Assignments extends CI_Controller
           $grouped_updates[] = $message;
         }
 
+        $last_message = (isset($message->comment)) ? $message->comment : '';
+
         // Calculate the total time spent for each end time
         if( isset($message->type) && $message->type == workdiary::$_TYPES['stop'] )
         {
@@ -531,14 +535,22 @@ class Assignments extends CI_Controller
           $last_index = count($timeTotals) - 1;
           $timeTotals[$last_index] = $timeTotals[$last_index] - strtotime($message->timestamp);
 
+          // If the total time is less than a minute
+          // don't show them on the timeline.
           if( $timeTotals[$last_index] < 60000 )
           {
-           // unset($grouped_updates[count($grouped_updates) - 1]);
-           // unset($grouped_updates[$last_key]);
+            // Remove the end and start times and re-order the array
+            unset($grouped_updates[count($grouped_updates) - 1]);
+            unset($grouped_updates[$last_key]);
+            unset($timeTotals[$last_index]);
+
+            $timeTotals = array_values($timeTotals);
+            $grouped_updates = array_values($grouped_updates);
+
+            // Reset the last message
+            $last_message = NULL;
           }
         }
-
-        $last_message = (isset($message->comment)) ? $message->comment : '';
       }
 
       $data['work_diary'] = $grouped_updates;
@@ -619,7 +631,7 @@ class Assignments extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
       redirect('users/login');
     }
   }
@@ -646,7 +658,7 @@ class Assignments extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
       redirect('users/login');
     }
   }
@@ -674,7 +686,7 @@ class Assignments extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
       redirect('users/login');
     }
   }
@@ -701,12 +713,12 @@ class Assignments extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
       redirect('users/login');
     }
   }
 
-  public function deleteUpdate($id)
+  public function deleteUpdate($id, $isAjax = false)
   {
     $this->assignment->read($id);
     if( ($this->assignment->provider_id == $this->auth_user->id && $this->auth_user->inContract($id)) or $this->auth_user->isAdministrator() )
@@ -723,13 +735,30 @@ class Assignments extends CI_Controller
       $this->workdiary->read($this->input->post('update_id'));
       $this->workdiary->delete();
 
-      $this->session->set_usermsg(2, 'You have successfully deleted a work update.');
-      redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+
+      if( $isAjax )
+      {
+        $data['data'] = json_encode(array('status' => 'success'));
+        $this->load->view('ajax-response', $data);
+      }
+      else
+      {
+        $this->session->set_usermsg(2, 'You have successfully deleted a work update.');
+        redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+      }
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
-      redirect('users/login');
+      if( $isAjax )
+      {
+        $data['data'] = json_encode(array('status' => 'failed'));
+        $this->load->view('ajax-response', $data);
+      }
+      else
+      {
+        $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
+        redirect('users/login');        
+      }
     }
   }
 
@@ -755,7 +784,7 @@ class Assignments extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
       redirect('users/login');
     }
   }

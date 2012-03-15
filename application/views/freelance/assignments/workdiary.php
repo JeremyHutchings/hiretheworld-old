@@ -25,7 +25,6 @@
           <? if( $total_hours > 0 ) : ?>
             <?= $total_hours ?> hours and 
           <? endif ?>
-          
           <?= round($total_minutes,0)?> mins
         </div>
       </div>
@@ -42,7 +41,7 @@
               <a class="next-day" href="#"><img src="/application/images/arrow-white-right.png" /></a>
             </li>
           </ul>
-          <?= form_input( array('class'=>'action dark-grey date-picker small', 'name'=>'start_date', 'value'=>$start_date) ) ?>
+          <?= form_input( array('class'=>'action dark-grey date-picker small', 'name'=>'start_date', 'value'=>$start_date, 'readonly'=>'readonly' ) ) ?>
           <a class="action small today-btn" href="#">Today</a>
         </div>
         <div id="time-scale">

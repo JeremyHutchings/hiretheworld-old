@@ -18,10 +18,9 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
 
 	//$('#update-loading').show();
 
-	$.get(url+'/' + id + '/' + start_date + '/' + time_scale + '/' + current_page, options, function(data)
+	$.get(url+'/' + id + '/' + start_date + '/' + time_scale + '/' + current_page + '/', options, function(data)
 	{
 		//got a response.
-		loading = false;
 		$('#update-loading').hide();
 
 		if( data['workdiary'] )
@@ -54,11 +53,16 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
 		}
 		$('.date-picker').val(current_date);
 
+		// call the callback
+		// This is used to make sure we update the scrollbar AFTER the new records are appended
 		if( typeof callback == 'function' )
 		{
 			var loaded_data = (data['workdiary'].length > 0);
 			callback.call(undefined, loaded_data);
 		}
+
+		// We are done.
+		loading = false;
 	}, 'json');
 }
 
@@ -134,8 +138,10 @@ $(function()
 		fetchWorkdiary(assignment_id, current_date, current_scale, true, {direction: 'forward'});
 	});
 
-	$('.prev-btn').click(function()
+	$('.prev-btn').click(function(ev)
 	{
+		ev.preventDefault();
+
 		if(current_scale == 'day')
 		{
 			$('.prev-day').click();
@@ -160,8 +166,11 @@ $(function()
 			fetchWorkdiary(assignment_id, current_date, current_scale, true);
 		}
 	});
-	$('.next-btn').click(function()
+
+	$('.next-btn').click(function(ev)
 	{
+		ev.preventDefault();
+
 		if(current_scale == 'day')
 		{
 			$('.next-day').click();
@@ -236,9 +245,29 @@ $(function()
 	$('.delete-btn').live('click',function(ev)
 	{
 		ev.preventDefault();
+
+		var update = $(this).parents('.update');
+		var updates_div = $(this).parents('#updates');
 		var form = $(this).siblings('.action-form');
-		form.attr('action', base_url + 'freelance/assignments/deleteUpdate/' + assignment_id);
-		form.submit();
+
+		$.ajax(
+		{
+			url: base_url + 'freelance/assignments/deleteUpdate/' + assignment_id + '/true', 
+			data: form.serialize(), 
+			type: 'post',
+			dataType: 'json',
+			success: function(data)
+			{
+				if(data.status == 'success')
+				{
+					update.fadeOut('slow', function()
+					{
+						//update the scrollbar
+						updates_div.update();
+					});
+				}
+			}
+		});
 	});
 
 	$('.edit-btn').live('click',function(ev)
@@ -379,10 +408,11 @@ $(function()
 			update_div.find('.update-time').hide();
 
 		}
-		$(this).parents('.update').siblings('.collapse').fadeToggle('fast');
-
-		// Update the scrollbar
-		update_div.parents('#updates').update();
+		$(this).parents('.update').siblings('.collapse').fadeToggle('fast', function()
+		{
+			// Update the scrollbar
+			update_div.parents('#updates').update();
+		});
 	});
 
 	$('.update-screenshot').live('mouseover', function()

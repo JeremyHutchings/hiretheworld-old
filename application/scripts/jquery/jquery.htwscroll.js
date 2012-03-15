@@ -21,16 +21,19 @@
 
 			this.each(function()
 			{
-				var isOverPanel, isOverBar, isDragg, queueHide, barHeight;
-				var wheel_step = 15;
+				var isOverPanel, 
+						isOverBar, 
+						isDragg, 
+						queueHide, 
+						barHeight,
+						wheel_step = 15,
+						me = $(this);
+
 				htw_scroll.delta = 0;
 
-				var scrollWrapper = $('<div></div>');
-				var me = $(this);
 
-
-
-				scrollWrapper.css({
+				var scrollWrapper = $('<div></div>').css(
+				{
 					position: 'relative',
 					overflow: 'hidden',
 					height: options.height,
@@ -38,7 +41,8 @@
 					float: 'left'
 				}).attr('class', 'htwScrollDiv');
 
-				me.css({
+				me.css(
+				{
 					overflow: 'hidden',
 					height: options.height,
 					width: options.width
@@ -55,7 +59,8 @@
 				});
 
 				// The knob
-				var scroller = $('<div></div>').attr({'class': 'htwScrollBar'}).css({
+				var scroller = $('<div></div>').attr({'class': 'htwScrollBar'}).css(
+				{
 					background: options.scroller_color,
 					width: options.scroller_width,
 					position: 'absolute',
@@ -80,9 +85,16 @@
 				{
 					axis: 'y',
 					containment: 'parent',
-					start: function() { isDragg = true; },
-					stop: function() { isDragg = false; hideBar(); },
-					drag: function(e)
+					start: function() 
+					{ 
+						isDragg = true; 
+					},
+					stop: function()
+					{ 
+						isDragg = false; 
+						hideBar(); 
+					},
+					drag: function()
 					{
 						scroll(0, $(this).position().top, false);
 					}
@@ -117,7 +129,9 @@
 					// Make sure wheel is scroller over this panel and there are
 					// things to scroll
 					if( !isOverPanel || me.outerHeight() == me[0].scrollHeight ) 
+					{
 						return;
+					}
 
 					// event that's being sent
 					var ev = ev || window.event;
@@ -194,7 +208,6 @@
 
 				attachWheel();
 
-
 				var showBar = function()
 				{
 					barHeight = Math.max((me.outerHeight() / me[0].scrollHeight) * me.outerHeight(), parseInt(options.scroller_min_height));
@@ -210,16 +223,16 @@
 					scroller.stop(true, true).fadeIn('fast');
 				}
 
-             var hideBar = function()
-             {
-                  queueHide = setTimeout(function()
-                  {
-                      if ( !isOverBar && !isDragg )
-                      {
-                      	scroller.fadeOut('slow');
-                      }
-                  }, 200);
-             }
+				var hideBar = function()
+				{
+				    queueHide = setTimeout(function()
+				    {
+				        if ( !isOverBar && !isDragg )
+				        {
+				        	scroller.fadeOut('slow');
+				        }
+				    }, 200);
+				}
 			});
 
 			return this;
@@ -249,5 +262,5 @@
 	{
 		htwScroll: jQuery.fn.htwScroll
 	});
-
+	
 })(jQuery);

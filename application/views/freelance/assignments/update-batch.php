@@ -58,7 +58,7 @@
         <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) ) ) : ?>
           <? if( isset($updateObject->comment) ) : ?>
             <div class="comment-text span-10">
-              <?= $updateObject->comment ?>
+              <?= $updateObject->_html->comment ?>
             </div>
             <? if( $updateObject->is('delayed') && $assignment->provider_id == $this->auth_user->id ) : ?>
               <form id="edit-form" class="hidden" action="<?= site_url('freelance/assignments/editUpdate/' . $assignment->id) ?>" method="post">
@@ -85,7 +85,15 @@
       <div class="update-info">
         <? if( $updateObject->isType('auto') ) : ?>
           <div class="update-interval">
-            <span class="update-total-time"><?= $total_mins / 60000 ?></span><span class="update-single-time hidden"><?=$updateObject->interval / 60000?></span>  mins
+            <? $hours = (int)($total_mins / 3600000) ?>
+            <? $minutes = (($total_mins % 3600000) / 60000)?>
+            <span class="update-total-time">
+              <? if ($hours > 0) : ?>
+                <?= $hours ?> hours and 
+              <? endif ?>
+              <?= $minutes ?> mins
+            </span>
+            <span class="update-single-time hidden"><?=$updateObject->interval / 60000?>  mins</span>
           </div>
         <? endif ?>
         <div class="update-date">
