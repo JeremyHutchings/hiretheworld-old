@@ -396,7 +396,7 @@ class File extends BaseModel
     $contents = file_get_contents($location);
     $filetype = $this->get_mime_by_info($location);
     if( $CI->s3->putObject($this->hashed_name, $contents, $bucket, 'authenticated-read', $filetype, null, true) )
-    unlink($location);
+      unlink($location);
   }
 
   public function createThumb($size = 190, $watermark_image = null, $thumbBucketName = null)
