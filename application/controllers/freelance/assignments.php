@@ -522,6 +522,8 @@ class Assignments extends CI_Controller
           $grouped_updates[] = $message;
         }
 
+        $last_message = (isset($message->comment)) ? $message->comment : '';
+
         // Calculate the total time spent for each end time
         if( isset($message->type) && $message->type == workdiary::$_TYPES['stop'] )
         {
@@ -533,14 +535,19 @@ class Assignments extends CI_Controller
           $last_index = count($timeTotals) - 1;
           $timeTotals[$last_index] = $timeTotals[$last_index] - strtotime($message->timestamp);
 
+          // If the total time is less than a minute
+          // don't show them on the timeline.
           if( $timeTotals[$last_index] < 60000 )
           {
-           // unset($grouped_updates[count($grouped_updates) - 1]);
-           // unset($grouped_updates[$last_key]);
+            // Remove the end and start times and re-order the array
+            unset($grouped_updates[count($grouped_updates) - 1]);
+            unset($grouped_updates[$last_key]);
+            $grouped_updates = array_values($grouped_updates);
+
+            // Reset the last message
+            $last_message = NULL;
           }
         }
-
-        $last_message = (isset($message->comment)) ? $message->comment : '';
       }
 
       $data['work_diary'] = $grouped_updates;

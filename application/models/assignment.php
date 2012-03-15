@@ -679,7 +679,10 @@ class Assignment extends BaseProject
     {
       $result[$i] = 0;
 
-      // End of this interval is 1 hours later in day view
+      // End of this interval is 
+      //  +1 hours later in day view
+      //  +6 hours in week view
+      //  +12 hours in month view
       $end = strtotime('+' . $increments, $start);
     
       foreach($working_hours as $index=>$working_hour)
