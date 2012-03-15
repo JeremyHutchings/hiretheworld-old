@@ -8,6 +8,7 @@
 /application/config/database.php
 /application/tmp
 /application/logs
+/dev_scripts/sql/done
 /sitemaps/*.gz
 /sitemaps/sitemap.xml
 /phpunit_tests/artefacts/*
