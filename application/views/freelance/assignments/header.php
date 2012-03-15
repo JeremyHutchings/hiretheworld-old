@@ -3,7 +3,11 @@
     <div class="notification-message-content">
       <strong>Your contract is completed!</strong>
       <? if ($final_payment > 0): ?>
-        The final payment of <?= money($final_payment) ?> will be transferred to your account after giving the employer <a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>">feedback</a>.
+        <? if ($assignment->client()->hasVerifiedPaymentMethod()): ?>
+          The final payment of <?= money($final_payment) ?> will be transferred to your account after giving the employer <a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>">feedback</a>.
+        <? else: ?>
+          The final payment for this contract is <?= money($final_payment) ?>, but your employer does NOT have a verified payment method yet.  You will not receive the final payment until the payment method is verified.
+        <? endif ?>
       <? else: ?>
         Please give <a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>">feedback</a> to your employer.
       <? endif ?>
@@ -42,25 +46,24 @@
       <span class="divider">&nbsp;</span>
       <a href="<?= site_url('profile/'.$user->_uri->user_name.'/') ?>">View Profile</a>
 
+      <span class="divider">&nbsp;</span>
       <? if ($this->auth_user->owns($job)): ?>
-        <span class="divider">&nbsp;</span>
         <a href = "<?= site_url('profile/'.$user->_uri->user_name).'#portfolio' ?>">View Portfolio</a>
         <? if ($application->invited): ?>
           <span class="divider">&nbsp;</span>
           <span class = "icon-invitation-applied">Invited Freelancer</span>
         <? endif ?>
-      <? endif ?>
-
-      <span class="divider">&nbsp;</span>
-      <strong>
-      <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
-        <span class="green">Verified payment method</span>
-      <? elseif( $job->owner()->primaryPaymentMethod()->is('inProgress') ): ?>
-        <span class="blue">Payment method verification in progress</span>
       <? else: ?>
-        <span class="red">No payment method</span>
+        <strong>
+        <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
+          <span class="green">Verified payment method</span>
+        <? elseif( $job->owner()->primaryPaymentMethod()->is('inProgress') ): ?>
+          <span class="blue">Payment method verification in progress</span>
+        <? else: ?>
+          <span class="red">No payment method</span>
+        <? endif ?>
+        </strong>
       <? endif ?>
-      </strong>
 
     </div>
   </div>

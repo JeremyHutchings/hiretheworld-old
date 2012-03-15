@@ -359,13 +359,14 @@ class PaymentMethod extends BaseModel
   /**
    * isVerified
    *
-   * Returns 'true' if the payment method is not unverified and not deleted
+   * Returns 'true' if the payment method is active and not deleted or
+   * expired.
    *
    * @return boolean
    */
   public function isVerified()
   {
-    return ( $this->exists() and !$this->deleted and !$this->is('unverified') );
+    return ($this->exists() && (!$this->deleted) && $this->is('active') && (!$this->isExpired()));
   } // isVerified
 
   /**

@@ -513,13 +513,12 @@ class HTW_User extends BaseModel
    */
   public function paypalPaymentMethod()
   {
-
-      $index = '_payPal_paymentMethod_'.$this->id;
-      $CI = &get_instance();
-      $CI->load->model('paymentmethod', $index, true);
-      if ( $this->exists() )
-        $CI->$index->makeExternal( $this->id, 'paypal' );
-      return $CI->$index;
+    $index = '_payPal_paymentMethod_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
+    if ( $this->exists() )
+      $CI->$index->makeExternal( $this->id, 'paypal' );
+    return $CI->$index;
   }
 
   /**
@@ -530,13 +529,12 @@ class HTW_User extends BaseModel
    */
   public function unknownPaymentMethod()
   {
-
-      $index = '_payPal_paymentMethod_'.$this->id;
-      $CI = &get_instance();
-      $CI->load->model('paymentmethod', $index, true);
-      if ( $this->exists() )
-        $CI->$index->makeExternal( $this->id );
-      return $CI->$index;
+    $index = '_payPal_paymentMethod_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
+    if ( $this->exists() )
+      $CI->$index->makeExternal( $this->id );
+    return $CI->$index;
   }
 
   /**

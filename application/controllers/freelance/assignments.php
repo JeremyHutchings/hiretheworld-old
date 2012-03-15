@@ -384,28 +384,38 @@ class Assignments extends CI_Controller
         return;
       }
 
-      // employer is making payment
-      $this->load->model('payment', 'payment', true);
+      if ($this->assignment->client()->hasVerifiedPaymentMethod())
+      {
+        // employer is making payment
+        $this->load->model('payment', 'payment', true);
 
-      $this->payments_data($data, $this->assignment);
+        $this->payments_data($data, $this->assignment);
 
-      $data['assignment'] = $this->assignment;
-      $data['paymentObject'] = $this->payment;
-      $data['job'] = $this->assignment->job();
-      $data['candidate'] = $this->assignment->provider();
-      $data['application'] = $this->assignment->application();
+        $data['assignment'] = $this->assignment;
+        $data['paymentObject'] = $this->payment;
+        $data['job'] = $this->assignment->job();
+        $data['candidate'] = $this->assignment->provider();
+        $data['application'] = $this->assignment->application();
 
-      $data['subtypes'] = prepare_for_dropdown(payment::$_SUBTYPES, 'caption', 'id');
+        $data['subtypes'] = prepare_for_dropdown(payment::$_SUBTYPES, 'caption', 'id');
 
-      $data['assets'] = get_assets('freelance/assignments/payment-form');
-      $data['section'] = 'payments';
-      $data['page'] = 'payment-form';
-      $data['view'] = 'assignments/view';
-      $data['tab_header'] = 'Release Escrow';
-      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
-      $data['page_description'] = '';
+        $data['assets'] = get_assets('freelance/assignments/payment-form');
+        $data['section'] = 'payments';
+        $data['page'] = 'payment-form';
+        $data['view'] = 'assignments/view';
+        $data['tab_header'] = 'Release Escrow';
+        $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+        $data['page_description'] = '';
 
-      $this->load->view('includes/main', $data);
+        $this->load->view('includes/main', $data);
+      }
+      else
+      {
+        $a = '<a href="' . site_url('/financials/payments/') . '">';
+        $this->session->set_usermsg(3, 'Please add and/or verify a '.$a.'payment method</a>.  You may not manage funds without an active primary payment method.');
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+      }
+
     }
     else
     {
@@ -436,23 +446,33 @@ class Assignments extends CI_Controller
         return;
       }
 
-      // employer is funding escrow
-      $this->payments_data($data, $this->assignment);
+      if ($this->assignment->client()->hasVerifiedPaymentMethod())
+      {
+        // employer is funding escrow
+        $this->payments_data($data, $this->assignment);
 
-      $data['assignment'] = $this->assignment;
-      $data['job'] = $this->assignment->job();
-      $data['candidate'] = $this->assignment->provider();
-      $data['application'] = $this->assignment->application();
+        $data['assignment'] = $this->assignment;
+        $data['job'] = $this->assignment->job();
+        $data['candidate'] = $this->assignment->provider();
+        $data['application'] = $this->assignment->application();
 
-      $data['assets'] = get_assets('freelance/assignments/fund-escrow');
-      $data['section'] = 'payments';
-      $data['page'] = 'fund-escrow';
-      $data['view'] = 'assignments/view';
-      $data['tab_header'] = 'Fund Escrow Account';
-      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
-      $data['page_description'] = '';
+        $data['assets'] = get_assets('freelance/assignments/fund-escrow');
+        $data['section'] = 'payments';
+        $data['page'] = 'fund-escrow';
+        $data['view'] = 'assignments/view';
+        $data['tab_header'] = 'Fund Escrow Account';
+        $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+        $data['page_description'] = '';
 
-      $this->load->view('includes/main', $data);
+        $this->load->view('includes/main', $data);
+      }
+      else
+      {
+        $a = '<a href="' . site_url('/financials/payments/') . '">';
+        $this->session->set_usermsg(3, 'Please add and/or verify a '.$a.'payment method</a>.  You may not manage funds without an active primary payment method.');
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+      }
+
     }
     else
     {
@@ -872,8 +892,7 @@ class Assignments extends CI_Controller
         else
         {
           $a = '<a href="' . site_url('/financials/payments/') . '">';
-          $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
-          redirect("freelance/applications/view/$job_id/$provider_id");
+          $this->session->set_usermsg(3, 'Please add and/or verify a '.$a.'payment method</a>.  You may not manage funds without an active primary payment method.');
         }
 
       }
@@ -954,8 +973,7 @@ class Assignments extends CI_Controller
         else
         {
           $a = '<a href="' . site_url('/financials/payments/') . '">';
-          $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
-          redirect("freelance/applications/view/$job_id/$provider_id");
+          $this->session->set_usermsg(3, 'Please add and/or verify a '.$a.'payment method</a>.  You may not manage funds without an active primary payment method.');
         }
 
       }
@@ -1269,8 +1287,7 @@ class Assignments extends CI_Controller
       else
       {
         $a = '<a href="' . site_url('/financials/payments/') . '">';
-        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
-        redirect("freelance/applications/view/$job_id/$provider_id");
+        $this->session->set_usermsg(3, 'Please add and/or verify a '.$a.'payment method</a>.  You may not manage funds without an active primary payment method.');
       }
 
     }
@@ -1340,8 +1357,7 @@ class Assignments extends CI_Controller
       else
       {
         $a = '<a href="' . site_url('/financials/payments/') . '">';
-        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
-        redirect("freelance/applications/view/$job_id/$provider_id");
+        $this->session->set_usermsg(3, 'Please add and/or verify a '.$a.'payment method</a>.  You may not manage funds without an active primary payment method.');
       }
 
     }
@@ -1632,6 +1648,16 @@ class Assignments extends CI_Controller
         {
           // reason was 'completed'
 
+          // employer may not complete a contract without a valid
+          // payment method
+          if (!$this->assignment->client()->hasVerifiedPaymentMethod())
+          {
+            $a = '<a href="' . site_url('/financials/payments/') . '">';
+            $this->session->set_usermsg(3, 'Please add and/or verify a '.$a.'payment method</a>.  You may not complete this contract without an active primary payment method.');
+            redirect('freelance/assignments/payments/' . $this->assignment->id);
+            return;
+          }
+
           $amount_acc = 0;
 
           // complete all proposed transactions
@@ -1796,27 +1822,40 @@ class Assignments extends CI_Controller
       {
         if( !$this->auth_user->rated($this->assignment) )
         {
-          $this->load->model('rating', 'rating', true);
-          $this->load->model('htw_user', 'client', true);
+          // may not leave feedback resulting in funds transfer if
+          // employer does not have a valid payment method
+          $this->payments_data($data, $this->assignment);
+          if (($this->assignment->client()->hasVerifiedPaymentMethod()) || ($data['ledger']->summary->total <= 0))
+          {
+            $this->load->model('rating', 'rating', true);
+            $this->load->model('htw_user', 'client', true);
 
-          $this->client = $this->assignment->client();
+            $this->client = $this->assignment->client();
 
-          $data['assets']     = get_assets('freelance/assignments/feedback');
-          $data['view']       = 'assignments/feedback';
-          $data['page_title'] = 'Give Feedback to '.$this->client->displayName(false);
-          $data['page_description'] = '';
+            $data['assets']     = get_assets('freelance/assignments/feedback');
+            $data['view']       = 'assignments/feedback';
+            $data['page_title'] = 'Give Feedback to '.$this->client->displayName(false);
+            $data['page_description'] = '';
 
-          $data['assignment'] = $this->assignment;
-          $data['client_ratings'] = $this->rating->client();
-          $data['site_ratings'] = $this->rating->site();
+            $data['assignment'] = $this->assignment;
+            $data['client_ratings'] = $this->rating->client();
+            $data['site_ratings'] = $this->rating->site();
 
-          $this->load->view('includes/main', $data);
+            $this->load->view('includes/main', $data);
+          }
+          else
+          {
+            $this->session->set_usermsg(3, 'You may not leave feedback until your employer has a verified payment method.');
+            redirect('freelance/assignments/payments/' . $this->assignment->id);
+          }
+
         }
         else
         {
           $this->session->set_usermsg(4, 'You have already provided your feedback for this project.');
           redirect('freelance/assignments/view/' . $this->assignment->id);
         }
+
       }
       else
       {
@@ -1847,41 +1886,56 @@ class Assignments extends CI_Controller
     {
       if(!$this->auth_user->rated($this->assignment))
       {
-        $this->load->model('rating', 'rating', true);
-
-        $this->rating->rateClient( $this->assignment->id, $this->assignment->job()->owner_id, 3, $this->input->post('client_rating') );
-        $this->assignment->rateSite( $this->input->post('site_rating'), 'provider' );
-        $this->assignment->save();
-
-        if (trim($this->input->post('comments_for_client')))
+        // may not leave feedback resulting in funds transfer if
+        // employer does not have a valid payment method
+        $this->payments_data($data, $this->assignment);
+        if (($this->assignment->client()->hasVerifiedPaymentMethod()) || ($data['ledger']->summary->total <= 0))
         {
-          $this->comment->body = $this->input->post('comments_for_client');
-          $this->comment->date = date('Y-m-d H:i:s');
-          $this->comment->user_id = $this->assignment->provider_id;
-          $this->comment->toClient($this->assignment->id, config_item('sites')->freelance);
+          $this->load->model('rating', 'rating', true);
+
+          $this->rating->rateClient( $this->assignment->id, $this->assignment->job()->owner_id, 3, $this->input->post('client_rating') );
+          $this->assignment->rateSite( $this->input->post('site_rating'), 'provider' );
+          $this->assignment->save();
+
+          if (trim($this->input->post('comments_for_client')))
+          {
+            $this->comment->body = $this->input->post('comments_for_client');
+            $this->comment->date = date('Y-m-d H:i:s');
+            $this->comment->user_id = $this->assignment->provider_id;
+            $this->comment->toClient($this->assignment->id, config_item('sites')->freelance);
+          }
+
+          if (trim($this->input->post('site_comments')))
+          {
+            $this->comment->clear();
+            $this->comment->body = $this->input->post('site_comments');
+            $this->comment->date = date('Y-m-d H:i:s');
+            $this->comment->user_id = $this->assignment->provider_id;
+            $this->comment->toSite($this->assignment->id, config_item('sites')->freelance);
+          }
+
+          $this->assignment->application()->finalize();
+
+          // transfer any remaining funds out of this project
+          $this->operation->releaseFRFinalPayment($this->assignment);
+
+          $this->session->set_usermsg(2, 'Your message has been sent to '.$this->assignment->job()->owner()->displayName().'.');
+        }
+        else
+        {
+          $this->session->set_usermsg(3, 'You may not leave feedback until your employer has a verified payment method.');
+          redirect('freelance/assignments/payments/' . $this->assignment->id);
+          return;
         }
 
-        if (trim($this->input->post('site_comments')))
-        {
-          $this->comment->clear();
-          $this->comment->body = $this->input->post('site_comments');
-          $this->comment->date = date('Y-m-d H:i:s');
-          $this->comment->user_id = $this->assignment->provider_id;
-          $this->comment->toSite($this->assignment->id, config_item('sites')->freelance);
-        }
-
-        $this->assignment->application()->finalize();
-
-        // transfer any remaining funds out of this project
-        $this->operation->releaseFRFinalPayment($this->assignment);
-
-        $this->session->set_usermsg(2, 'Your message has been sent to '.$this->assignment->job()->owner()->displayName().'.');
       }
       else
       {
         $this->session->set_usermsg(4, 'You have already provided your feedback for this project.');
         redirect('freelance/assignments/view/' . $this->assignment->id);
+        return;
       }
+
     }
 
     redirect('home/dashboard');

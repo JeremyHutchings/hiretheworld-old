@@ -656,8 +656,8 @@ class Applications extends CI_Controller
       // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
       // of the job budget on his account
       $this->load->model_only('Ledger');
-      if( $this->auth_user->hasVerifiedPaymentMethod()
-          or Ledger::userBalance($this->auth_user->id) >= round(0.1*$this->application->terms()->bid, 2) )
+      $paymentMethod = $this->auth_user->primaryPaymentMethod();
+      if ($paymentMethod && ($paymentMethod->is('active') || $paymentMethod->is('inProgress')))
       {
         $title = $this->input->post('provider_title');
 
