@@ -384,7 +384,7 @@ class Assignments extends CI_Controller
         return;
       }
 
-      if ($this->assignment->client()->isVerifiedEmployer())
+      if ($this->assignment->client()->canVerifyBalance(0.01, $this->assignment->project_get_project_id()))
       {
         // employer is making payment
         $this->load->model('payment', 'payment', true);
@@ -412,7 +412,7 @@ class Assignments extends CI_Controller
       else
       {
         $a = '<a href="' . site_url('/financials/payments/') . '">';
-        $this->session->set_usermsg(3, 'Please add and/or verify a '.$a.'payment method</a>.  You may not manage funds without an active primary payment method.');
+        $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
         redirect('freelance/assignments/payments/' . $this->assignment->id);
       }
 
@@ -446,7 +446,7 @@ class Assignments extends CI_Controller
         return;
       }
 
-      if ($this->assignment->client()->isVerifiedEmployer())
+      if ($this->assignment->client()->canVerifyBalance(0.01))
       {
         // employer is funding escrow
         $this->payments_data($data, $this->assignment);
@@ -469,7 +469,7 @@ class Assignments extends CI_Controller
       else
       {
         $a = '<a href="' . site_url('/financials/payments/') . '">';
-        $this->session->set_usermsg(3, 'Please add and/or verify a '.$a.'payment method</a>.  You may not manage funds without an active primary payment method.');
+        $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
         redirect('freelance/assignments/payments/' . $this->assignment->id);
       }
 
@@ -846,16 +846,17 @@ class Assignments extends CI_Controller
       {
 /// *************************** ESCROW GOES HERE ***********************
 
-        // Allow the client to pay only if he has a verified payment method or has enough money on his account
-        if ($this->assignment->client()->isVerifiedEmployer())
-        {
-          // get post values
-          $amount = $this->input->post('amount');
-          $note = $this->input->post('note');
-          $note = strip_tags($note);
+        // get post values
+        $amount = $this->input->post('amount');
+        $note = $this->input->post('note');
+        $note = strip_tags($note);
 
-          $this->invoice->clear();
-          $this->invoice->setRawAmount($this->assignment, $amount);
+        $this->invoice->clear();
+        $this->invoice->setRawAmount($this->assignment, $amount);
+
+        // Allow the client to pay only if he has a verified payment method or has enough money on his account
+        if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $this->assignment->project_get_project_id()))
+        {
           $this->invoice->secondary_user_id = $this->assignment->provider_id;
           $this->invoice->action = Invoice::$_ACTION['fr_e_payment'];
           $this->invoice->note = $note;
@@ -892,7 +893,7 @@ class Assignments extends CI_Controller
         else
         {
           $a = '<a href="' . site_url('/financials/payments/') . '">';
-          $this->session->set_usermsg(3, 'Please add and/or verify a '.$a.'payment method</a>.  You may not manage funds without an active primary payment method.');
+          $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
         }
 
       }
@@ -928,16 +929,17 @@ class Assignments extends CI_Controller
       {
 /// *************************** ESCROW GOES HERE ***********************
 
-        // Allow the client to pay only if he has a verified payment method or has enough money on his account
-        if ($this->assignment->client()->isVerifiedEmployer())
-        {
-          // get post values
-          $amount = $this->input->post('amount');
-          $note = $this->input->post('note');
-          $note = strip_tags($note);
+        // get post values
+        $amount = $this->input->post('amount');
+        $note = $this->input->post('note');
+        $note = strip_tags($note);
 
-          $this->invoice->clear();
-          $this->invoice->setRawAmount($this->assignment, $amount);
+        $this->invoice->clear();
+        $this->invoice->setRawAmount($this->assignment, $amount);
+
+        // Allow the client to pay only if he has a verified payment method or has enough money on his account
+        if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total))
+        {
           $this->invoice->action = Invoice::$_ACTION['fr_e_escrow'];
           $this->invoice->note = $note;
           $this->invoice->status = Ledger::$_STATUS['pending'];
@@ -973,7 +975,7 @@ class Assignments extends CI_Controller
         else
         {
           $a = '<a href="' . site_url('/financials/payments/') . '">';
-          $this->session->set_usermsg(3, 'Please add and/or verify a '.$a.'payment method</a>.  You may not manage funds without an active primary payment method.');
+          $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
         }
 
       }
@@ -1231,24 +1233,24 @@ class Assignments extends CI_Controller
     {
 /// *************************** ESCROW GOES HERE ***********************
 
-      // Allow the client to pay only if he has a verified payment method or has enough money on his account
-      if ($this->assignment->client()->isVerifiedEmployer())
+      $transaction_pair = $transaction_pairs[$transaction_id];
+      if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
       {
-        $transaction_pair = $transaction_pairs[$transaction_id];
-        if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
-        {
-          $this->session->set_usermsg(4, 'This transaction has already been handled.');
+        $this->session->set_usermsg(4, 'This transaction has already been handled.');
 
-          redirect('freelance/assignments/payments/' . $this->assignment->id);
-          return;
-        }
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
 
-        // get values
-        $amount = $transaction_pair[0]->debit;
-        $note = $transaction_pair[0]->note;
-        $invoice_id = $transaction_pair[0]->invoice_id;
-        $parent_id = $transaction_pair[0]->parent_id;
+      // get values
+      $amount = $transaction_pair[0]->debit;
+      $note = $transaction_pair[0]->note;
+      $invoice_id = $transaction_pair[0]->invoice_id;
+      $parent_id = $transaction_pair[0]->parent_id;
 
+      // Allow the client to pay only if he has a verified payment method or has enough money on his account
+      if ($this->assignment->client()->canVerifyBalance($amount))
+      {
         if (!$this->invoice->read($transaction_pair[0]->invoice_id))
         {
           $this->invoice->clear();
@@ -1287,7 +1289,7 @@ class Assignments extends CI_Controller
       else
       {
         $a = '<a href="' . site_url('/financials/payments/') . '">';
-        $this->session->set_usermsg(3, 'Please add and/or verify a '.$a.'payment method</a>.  You may not manage funds without an active primary payment method.');
+        $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
       }
 
     }
@@ -1311,24 +1313,24 @@ class Assignments extends CI_Controller
     {
 /// *************************** ESCROW GOES HERE ***********************
 
-      // Allow the client to pay only if he has a verified payment method or has enough money on his account
-      if ($this->assignment->client()->isVerifiedEmployer())
+      $transaction_pair = $transaction_pairs[$transaction_id];
+      if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
       {
-        $transaction_pair = $transaction_pairs[$transaction_id];
-        if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+        $this->session->set_usermsg(4, 'This transaction has already been handled.');
+
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
+
+      if ($this->invoice->read($transaction_pair[0]->invoice_id))
+      {
+        $amount = $transaction_pair[0]->debit;
+        $note = $transaction_pair[0]->note;
+        $parent_id = $transaction_pair[0]->parent_id;
+
+        // Allow the client to pay only if he has a verified payment method or has enough money on his account
+        if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $this->assignment->project_get_project_id()))
         {
-          $this->session->set_usermsg(4, 'This transaction has already been handled.');
-
-          redirect('freelance/assignments/payments/' . $this->assignment->id);
-          return;
-        }
-
-        if ($this->invoice->read($transaction_pair[0]->invoice_id))
-        {
-          $amount = $transaction_pair[0]->debit;
-          $note = $transaction_pair[0]->note;
-          $parent_id = $transaction_pair[0]->parent_id;
-
           $this->operation->handleFRPayment($escrow_ok, $this->assignment, $this->invoice, $note, $parent_id);
           if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
@@ -1352,12 +1354,12 @@ class Assignments extends CI_Controller
           }
 
         }
+        else
+        {
+          $a = '<a href="' . site_url('/financials/payments/') . '">';
+          $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
+        }
 
-      }
-      else
-      {
-        $a = '<a href="' . site_url('/financials/payments/') . '">';
-        $this->session->set_usermsg(3, 'Please add and/or verify a '.$a.'payment method</a>.  You may not manage funds without an active primary payment method.');
       }
 
     }
