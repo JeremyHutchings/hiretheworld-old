@@ -4,7 +4,7 @@ var checkTimeout = 60000;
 var emailValidator;
 
 function checkUserMsgs() {
-  $.getJSON('/users/pollMsgs', function(data) {
+  $.getJSON('/users/pollMsgs/', function(data) {
     if (data.loggedIn !== false) {
       unreadMessages = parseInt(data.newMessages, 10);
       unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;
@@ -413,7 +413,7 @@ $(function() {
   // Anthony, 03/2012
   // The following code used to deal with the topnav 'help search' feature.
   // Since we are not using it any more, the code is commented out.
-  // 
+  //
   // search stuff
   // $('#searchText').val("Search...").css("font-style", "italic");
   // $('#searchText').focus(function(ev) {
