@@ -31,6 +31,7 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
 			}
 			else
 			{
+				// Check for grouping?
 				$('#updates').append(data['workdiary']);
 			}
 		}
