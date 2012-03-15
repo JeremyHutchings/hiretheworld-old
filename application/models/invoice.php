@@ -572,7 +572,7 @@ class Invoice extends BaseModel
     foreach ($data as $row)
     {
       $invoice->load($row);
-      if ($invoice->exists())
+      if ($invoice->exists() && (!$invoice->isAction('flag_fail')))
       {
         $amt_htw += $invoice->amt_htw;
         $amt_freelancer += $invoice->amt_freelancer;
