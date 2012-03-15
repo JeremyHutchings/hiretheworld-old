@@ -170,11 +170,12 @@ set @cat_system_admin = 14;
 -- /////////////////////////////////////////
 
 update categories set name = 'Graphic Design', display_order = 1 where id = @cat_design;
-update categories set name = 'Websites, IT & Software' where id = @cat_software_and_web;
-update categories set name = 'Business, Accounting & Legal' where id = @cat_business;
-update categories set name = 'Writing & Research' where id = @cat_writing;
-update categories set name = 'Office & Admin Support' where id = @cat_office_admin;
-update categories set name = 'Sales & Marketing' where id = @cat_sales_and_marketing;
+update categories set name = 'Websites, IT & Software', display_order = 2 where id = @cat_software_and_web;
+update categories set name = 'Office & Admin Support', display_order = 3 where id = @cat_office_admin;
+update categories set name = 'Business, Accounting & Legal', display_order = 4 where id = @cat_business;
+update categories set name = 'Writing & Research', display_order = 5 where id = @cat_writing;
+update categories set name = 'Sales & Marketing', display_order = 6 where id = @cat_sales_and_marketing;
+update categories set display_order = 7 where id = @cat_video_and_multimedia;
 
 
 -- /////////////////////////////////////////
@@ -239,6 +240,7 @@ update skills_and_subcategories set name = 'Mobile Development' where id = @mobi
 update skills_and_subcategories set name = 'Web Content' where id = @web_content;
 update skills_and_subcategories set name = 'Business Cards' where id = @business_cards;
 update skills_and_subcategories set name = 'Book Cover Design' where id = @book_design;
+update skills_and_subcategories set is_subcategory = 1, fr_ready = 1 where id = @2d_animation;
 
 
 -- /////////////////////////////////////////
@@ -1776,6 +1778,7 @@ select id from skills_and_subcategories where
 not exists (select skill_id from users_skills where skill_id = skills_and_subcategories.id)
 and
 not exists (select skill_id from fr_jobs_skills where skill_id = skills_and_subcategories.id)
+and is_subcategory = 0
 ;
 delete from skills_and_subcategories where id in (select id from orphans);
 
