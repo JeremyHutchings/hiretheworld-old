@@ -12,6 +12,7 @@ class Tasks extends CI_Controller {
     parent::__construct();
     $this->config->setSite('designtourney');
     $this->load->helper('email');
+    ini_set('memory_limit', '256M');
   }
 
   function contestEnded( $verification = null )
