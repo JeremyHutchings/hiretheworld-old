@@ -1,6 +1,8 @@
 *.db
 *.hg
 *.orig
+*.swo
+*.swp
 /.htaccess
 /ant-build/logs
 /ant-build/coverage
