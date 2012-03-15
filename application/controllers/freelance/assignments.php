@@ -384,7 +384,7 @@ class Assignments extends CI_Controller
         return;
       }
 
-      if ($this->assignment->client()->hasVerifiedPaymentMethod())
+      if ($this->assignment->client()->isVerifiedEmployer())
       {
         // employer is making payment
         $this->load->model('payment', 'payment', true);
@@ -446,7 +446,7 @@ class Assignments extends CI_Controller
         return;
       }
 
-      if ($this->assignment->client()->hasVerifiedPaymentMethod())
+      if ($this->assignment->client()->isVerifiedEmployer())
       {
         // employer is funding escrow
         $this->payments_data($data, $this->assignment);
@@ -847,7 +847,7 @@ class Assignments extends CI_Controller
 /// *************************** ESCROW GOES HERE ***********************
 
         // Allow the client to pay only if he has a verified payment method or has enough money on his account
-        if ($this->assignment->client()->hasVerifiedPaymentMethod())
+        if ($this->assignment->client()->isVerifiedEmployer())
         {
           // get post values
           $amount = $this->input->post('amount');
@@ -929,7 +929,7 @@ class Assignments extends CI_Controller
 /// *************************** ESCROW GOES HERE ***********************
 
         // Allow the client to pay only if he has a verified payment method or has enough money on his account
-        if ($this->assignment->client()->hasVerifiedPaymentMethod())
+        if ($this->assignment->client()->isVerifiedEmployer())
         {
           // get post values
           $amount = $this->input->post('amount');
@@ -1232,7 +1232,7 @@ class Assignments extends CI_Controller
 /// *************************** ESCROW GOES HERE ***********************
 
       // Allow the client to pay only if he has a verified payment method or has enough money on his account
-      if ($this->assignment->client()->hasVerifiedPaymentMethod())
+      if ($this->assignment->client()->isVerifiedEmployer())
       {
         $transaction_pair = $transaction_pairs[$transaction_id];
         if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
@@ -1312,7 +1312,7 @@ class Assignments extends CI_Controller
 /// *************************** ESCROW GOES HERE ***********************
 
       // Allow the client to pay only if he has a verified payment method or has enough money on his account
-      if ($this->assignment->client()->hasVerifiedPaymentMethod())
+      if ($this->assignment->client()->isVerifiedEmployer())
       {
         $transaction_pair = $transaction_pairs[$transaction_id];
         if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
@@ -1650,7 +1650,7 @@ class Assignments extends CI_Controller
 
           // employer may not complete a contract without a valid
           // payment method
-          if (!$this->assignment->client()->hasVerifiedPaymentMethod())
+          if (!$this->assignment->client()->isVerifiedEmployer())
           {
             $a = '<a href="' . site_url('/financials/payments/') . '">';
             $this->session->set_usermsg(3, 'Please add and/or verify a '.$a.'payment method</a>.  You may not complete this contract without an active primary payment method.');
@@ -1825,7 +1825,7 @@ class Assignments extends CI_Controller
           // may not leave feedback resulting in funds transfer if
           // employer does not have a valid payment method
           $this->payments_data($data, $this->assignment);
-          if (($this->assignment->client()->hasVerifiedPaymentMethod()) || ($data['ledger']->summary->total <= 0))
+          if (($this->assignment->client()->isVerifiedEmployer()) || ($data['ledger']->summary->total <= 0))
           {
             $this->load->model('rating', 'rating', true);
             $this->load->model('htw_user', 'client', true);
@@ -1889,7 +1889,7 @@ class Assignments extends CI_Controller
         // may not leave feedback resulting in funds transfer if
         // employer does not have a valid payment method
         $this->payments_data($data, $this->assignment);
-        if (($this->assignment->client()->hasVerifiedPaymentMethod()) || ($data['ledger']->summary->total <= 0))
+        if (($this->assignment->client()->isVerifiedEmployer()) || ($data['ledger']->summary->total <= 0))
         {
           $this->load->model('rating', 'rating', true);
 

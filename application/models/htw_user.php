@@ -506,6 +506,16 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * returns true if this user is a verified employer
+   *
+   * @return bool
+   */
+  public function isVerifiedEmployer()
+  {
+    return $this->hasVerifiedPaymentMethod();
+  }
+
+  /**
    * Returns the user's payment method object with type 'paypal'.
    * The payment method's results cannot have 'disabled' status.
    *

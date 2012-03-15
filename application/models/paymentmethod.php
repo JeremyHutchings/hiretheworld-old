@@ -448,7 +448,9 @@ class PaymentMethod extends BaseModel
   /**
    * chargeProfile
    *
-   * Charges the user $amount, and returns 'true' if charging is approved.
+   * Charges the user $amount, and returns 'true' if charging is
+   * approved.  Do NOT try to charge the profile if the payment method
+   * is not 'active'.
    *
    * @param integer $amount
    *
@@ -456,7 +458,7 @@ class PaymentMethod extends BaseModel
    */
   public function chargeProfile($amount)
   {
-    if ($this->isExpired())
+    if ((!$this->is('active')) || $this->isExpired())
     {
       return false;
     }
