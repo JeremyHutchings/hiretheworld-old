@@ -232,6 +232,7 @@ class Assignments extends CI_Controller
     $data['invoices'] = Invoice::projectInvoices($project_id);
     $data['final_invoice'] = Invoice::finalInvoice($project_id);
     $data['final_payment'] = (is_null($data['final_invoice'])) ? 0 : $data['final_invoice']->rawTotal();
+    $data['final_total'] = (is_null($data['final_invoice'])) ? 0 : $data['final_invoice']->amt_total;
   }
 
   public function payments($id)
@@ -1650,12 +1651,37 @@ class Assignments extends CI_Controller
         {
           // reason was 'completed'
 
-          // employer may not complete a contract without a valid
-          // payment method
-          if (!$this->assignment->client()->isVerifiedEmployer())
+          // calculate amounts for transfer verification checks
+          // - these amounts are different from what is displayed
+          //   because we are interested in the actual amount (post-tax)
+          //   that will be paid out of the employer's project account
+          $post_amount = 0;
+          if ($this->input->post('amount') > 0)
+          {
+            $post_amount = $this->input->post('amount');
+            $post_amount = ($post_amount < 0) ? 0 : $post_amount; // clamp to 0
+          }
+          $post_amount = floatval($post_amount);
+
+          $pending = $data['ledger']->pending->raw - $data['ledger']->pending_escrow->raw;
+          $pending = ($pending < 0) ? 0 : $pending; // clamp to 0
+
+          $inescrow = $data['ledger']->summary->raw + $data['ledger']->pending_escrow->raw;
+          $inescrow = ($inescrow < 0) ? 0 : $inescrow; // clamp to 0
+
+          $unapproved = $data['ledger']->payment_escrow_nooverlap->raw;
+          $unapproved = ($unapproved < 0) ? 0 : $unapproved; // clamp to 0
+
+          $subtotal = Ledger::roundExternal($post_amount + $pending + $unapproved + $inescrow);
+          $tax = Ledger::roundExternal($subtotal * $this->assignment->feeRateNow() * $this->assignment->taxRateNow());
+          $total = Ledger::roundExternal($subtotal + $tax);
+
+          // employer may not complete a contract without sufficient
+          // verified funds
+          if (!$this->assignment->client()->canVerifyBalance($total, $this->assignment->project_get_project_id()))
           {
             $a = '<a href="' . site_url('/financials/payments/') . '">';
-            $this->session->set_usermsg(3, 'Please add and/or verify a '.$a.'payment method</a>.  You may not complete this contract without an active primary payment method.');
+            $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
             redirect('freelance/assignments/payments/' . $this->assignment->id);
             return;
           }
@@ -1827,7 +1853,7 @@ class Assignments extends CI_Controller
           // may not leave feedback resulting in funds transfer if
           // employer does not have a valid payment method
           $this->payments_data($data, $this->assignment);
-          if (($this->assignment->client()->isVerifiedEmployer()) || ($data['ledger']->summary->total <= 0))
+          if ($this->assignment->client()->canVerifyBalance($data['ledger']->summary->total, $this->assignment->project_get_project_id()))
           {
             $this->load->model('rating', 'rating', true);
             $this->load->model('htw_user', 'client', true);
@@ -1847,7 +1873,7 @@ class Assignments extends CI_Controller
           }
           else
           {
-            $this->session->set_usermsg(3, 'You may not leave feedback until your employer has a verified payment method.');
+            $this->session->set_usermsg(3, 'You may not leave feedback until your employer has enough verified funds.');
             redirect('freelance/assignments/payments/' . $this->assignment->id);
           }
 
@@ -1891,7 +1917,7 @@ class Assignments extends CI_Controller
         // may not leave feedback resulting in funds transfer if
         // employer does not have a valid payment method
         $this->payments_data($data, $this->assignment);
-        if (($this->assignment->client()->isVerifiedEmployer()) || ($data['ledger']->summary->total <= 0))
+        if ($this->assignment->client()->canVerifyBalance($data['ledger']->summary->total, $this->assignment->project_get_project_id()))
         {
           $this->load->model('rating', 'rating', true);
 
@@ -1925,7 +1951,7 @@ class Assignments extends CI_Controller
         }
         else
         {
-          $this->session->set_usermsg(3, 'You may not leave feedback until your employer has a verified payment method.');
+          $this->session->set_usermsg(3, 'You may not leave feedback until your employer has enough verified funds.');
           redirect('freelance/assignments/payments/' . $this->assignment->id);
           return;
         }

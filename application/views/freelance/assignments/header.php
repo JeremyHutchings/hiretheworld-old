@@ -3,10 +3,10 @@
     <div class="notification-message-content">
       <strong>Your contract is completed!</strong>
       <? if ($final_payment > 0): ?>
-        <? if ($assignment->client()->isVerifiedEmployer()): ?>
+        <? if ($assignment->client()->canVerifyBalance($final_total, $assignment->project_get_project_id())): ?>
           The final payment of <?= money($final_payment) ?> will be transferred to your account after giving the employer <a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>">feedback</a>.
         <? else: ?>
-          The final payment for this contract is <?= money($final_payment) ?>, but your employer does NOT have a verified payment method yet.  You will not receive the final payment until the payment method is verified.
+          The final payment for this contract is <?= money($final_payment) ?>, but your employer does NOT have enough verified funds.  You will NOT receive the final payment until your employer has enough verified funds.
         <? endif ?>
       <? else: ?>
         Please give <a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>">feedback</a> to your employer.

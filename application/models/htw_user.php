@@ -546,8 +546,8 @@ class HTW_User extends BaseModel
     $ci->load->model_only('Ledger');
 
     $balance = 0;
-    $balance += (empty($project_id)) ? 0 : Ledger::balance($this->id, $project_id);
-    $balance += Ledger::balance($this->id, null);
+    $balance += (empty($project_id)) ? 0 : Ledger::userBalance($this->id, $project_id);
+    $balance += Ledger::userBalance($this->id, null);
     $balance -= $this->getTotalUnverified();
 
     return $balance;
