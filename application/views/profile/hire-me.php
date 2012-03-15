@@ -201,6 +201,7 @@
     <? endif ?>
     <input type="hidden" name="budget" value="" class="nosave">
     <input type="hidden" name="private" value="1" class="nosave">
+    <input type="hidden" name="hire_me_user_to_invite" value="<?= $user->user_name ?>" class="nosave">
   </form>
 
   <hr class="dark" />

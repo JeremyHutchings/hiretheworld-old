@@ -65,6 +65,8 @@ class Job extends BaseProject
   var $last_change_date;
   /** @var datetime */
   var $close_date;
+  /** @var integer */
+  var $hire_me_user_to_invite;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */

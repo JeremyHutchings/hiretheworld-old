@@ -229,7 +229,11 @@
             <? else: ?>
             <tr>
             <? endif ?>
-              <? $link = site_url('freelance/jobs/applicants/'.$job->id); ?>
+              <? if($this->job->is('draft') && !empty($this->job->hire_me_user_to_invite)): ?>
+                <? $link = site_url('profile/'.$this->job->hire_me_user_to_invite).'#hire-me'; ?>
+              <? else: ?>
+                <? $link = site_url('freelance/jobs/applicants/'.$job->id); ?>
+              <? endif ?>
               <td>
                 <? $short_name = $job->_html->title ?>
                   <? if (strlen($short_name) > 25): ?>

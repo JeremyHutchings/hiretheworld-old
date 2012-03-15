@@ -1369,7 +1369,7 @@ class Users extends CI_Controller {
     $data['keyword_description'] = remove_symbol($this->user->keyword_description);
     $data['input_keyword'] = get_keywords($this->user->keyword_description);
 
-    $data['portfolio_categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
+    $data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
     $data['portfolio'] = $this->portfolio->get(array('user_id' => $this->user->id, 'deleted' => 0), array('ddate' => 'DESC'));
 
 
@@ -1412,7 +1412,6 @@ class Users extends CI_Controller {
     $data['workloads'] = array(''=>'Select One') + job:: $_WORK_LOADS;
     $data['skills'] = $this->skill->all();
     $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
-    $data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
 
     $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
     $data['years'] = array();
