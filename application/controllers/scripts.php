@@ -91,5 +91,20 @@ class Scripts extends CI_Controller {
     $this->db->where(array('id'=> 1));
     $this->db->update('vt_contests', array('name', '$5000 Man Up <br />Viral Video Contest'));
   }
+
+  function fixAvatars()
+  {
+    $this->load->model('file');
+    $avs = $this->db->where('type', 14)->where('id', 5766)->get('files')->result();
+    $this->load->library('s3');
+    foreach ($avs as $av)
+    {
+      $this->file->clear();
+      $this->file->load( $av );
+      if( !$this->file->createThumb(120, true) )
+        echo 'failed for file id '.$this->file->id.'<br />';
+    }
+
+  }
 }
 

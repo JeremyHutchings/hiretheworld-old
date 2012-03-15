@@ -398,6 +398,7 @@ class File extends BaseModel
       $location = self::$_UPLOAD_PATH.$this->hashed_name;
 
     $thumb = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
+
     // Resizes image to 190px max on height or width while maintaining aspect ratio
     unset($image_config);
     $image_config['image_library'] = 'gd2';
