@@ -489,6 +489,8 @@ class Assignments extends CI_Controller
         if( isset($message->comment) && $message->comment !== NULL && $message->comment === $last_message 
             && (isset($message->status) && $message->status != workdiary::$_STATUS['delayed']) )
         {
+          // @TODO use end($grouped_updates)
+          // instead of generating the index
           $index = count($grouped_updates) - 1;
           if( $index >= 0 )
           {

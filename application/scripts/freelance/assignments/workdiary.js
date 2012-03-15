@@ -379,10 +379,11 @@ $(function()
 			update_div.find('.update-time').hide();
 
 		}
-		$(this).parents('.update').siblings('.collapse').fadeToggle('fast');
-
-		// Update the scrollbar
-		update_div.parents('#updates').update();
+		$(this).parents('.update').siblings('.collapse').fadeToggle('fast', function()
+		{
+			// Update the scrollbar
+			update_div.parents('#updates').update();
+		});
 	});
 
 	$('.update-screenshot').live('mouseover', function()

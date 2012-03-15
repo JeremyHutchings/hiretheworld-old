@@ -80,8 +80,15 @@
 				{
 					axis: 'y',
 					containment: 'parent',
-					start: function() { isDragg = true; },
-					stop: function() { isDragg = false; hideBar(); },
+					start: function() 
+					{ 
+						isDragg = true; 
+					},
+					stop: function()
+					{ 
+						isDragg = false; 
+						hideBar(); 
+					},
 					drag: function(e)
 					{
 						scroll(0, $(this).position().top, false);
