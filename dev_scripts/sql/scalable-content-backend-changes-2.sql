@@ -13,32 +13,29 @@ DROP PROCEDURE IF EXISTS `assign_skills_to_projects` $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `assign_skills_to_projects`()
 BEGIN
 
-    DECLARE v_project_id int(11);
+    DECLARE v_project_id INT(11);
 
     -- Select all jobs that we want to assign skills to
     -- Currently this selects all freelance design projects
     DECLARE cur_project CURSOR FOR
-      select fr_jobs.id as project_id
-      -- , subcategories.name, fr_jobs.title,
-      (select count(*) from fr_jobs_skills where job_id = fr_jobs.id) as skill_count
-      from fr_jobs
-      inner join subcategories on fr_jobs.subcategory_id = subcategories.id
-      inner join categories on subcategories.category_id = categories.id
-      where category_id = 25
-      and fr_jobs.status in (2, 4)
-      and fr_jobs.private = 0
-      and fr_jobs.deleted = 0
-      and fr_jobs.approved = 1
-      and fr_jobs.publish_date is not null
+      SELECT fr_jobs.id AS project_id
+      FROM fr_jobs
+      INNER JOIN subcategories ON fr_jobs.subcategory_id = subcategories.id
+      INNER JOIN categories ON subcategories.category_id = categories.id
+      WHERE category_id = 25
+      AND fr_jobs.status = 2
+      AND fr_jobs.private = 0
+      AND fr_jobs.deleted = 0
+      AND fr_jobs.publish_date IS NOT NULL
       ;
 
-    projects: begin
+    projects: BEGIN
         -- Loop through all the projects, fetch the applicants (or hired people) and get their (featured?) skills.
         -- Assign these skills to the current job.
 
         DECLARE no_more_projects BOOLEAN DEFAULT FALSE;
 
-        DECLARE CONTINUE HANDLER FOR NOT FOUND SET `no_more_projects` = true;
+        DECLARE CONTINUE HANDLER FOR NOT FOUND SET `no_more_projects` = TRUE;
         OPEN cur_project;
         projects_loop: LOOP
             FETCH cur_project
@@ -49,24 +46,17 @@ BEGIN
 
             -- Fetch the applicants (or hired people) and get their (featured?) skills.
             -- Assign these skills to the current job.
-
-            -- update users_skills set featured = 1
-            --   where user_id = v_project_id
-            --   and skill_id in (
-            --     select
-            --     skill_id
-            --     from
-            --     users_skills
-            --     inner join skills on users_skills.skill_id = skills.id
-            --     where user_id = v_project_id
-            --     order by level, experience
-            --     limit 5
-            --   )
-            -- ;
+            
+            INSERT IGNORE INTO fr_jobs_skills (job_id, skill_id)
+	    SELECT DISTINCT v_project_id, users_skills.skill_id FROM users_skills 
+	    JOIN skills_and_subcategories ON users_skills.skill_id = skills_and_subcategories.id AND skills_and_subcategories.category_id = 25
+	    WHERE user_id IN
+	   (SELECT provider_id FROM fr_candidates WHERE job_id = v_project_id);
 
         END LOOP projects_loop;
         CLOSE cur_project;
-    end projects;
+    END projects;
 END$$
-DROP PROCEDURE IF EXISTS `create_featured_skills` $$
+CALL assign_skills_to_projects(); $$
+DROP PROCEDURE IF EXISTS `assign_skills_to_projects` $$
 DELIMITER ;
