@@ -1212,11 +1212,10 @@ class Job extends BaseProject
   public function saveSkills($skills)
   {
     $this->db->delete('fr_jobs_skills', array('job_id'=>$this->id));
-    if( trim($skills) != '' )
+    if( count($skills) > 0 )
     {
       $CI = & get_instance();
       $CI->load->model('skill', 'skill', true);
-      $skills = explode(', ', $skills);
       $addedSkills = array();
 
       foreach( $skills as $skill )

@@ -258,6 +258,12 @@ div .divider {
   height: 80px;
 }
 
+#profile .skills-section .chzn-container
+{
+  float: left;
+  margin-right: 20px;
+}
+
 #profile .highlight.append-bottom{
   margin-bottom: 1.5em;
 }
