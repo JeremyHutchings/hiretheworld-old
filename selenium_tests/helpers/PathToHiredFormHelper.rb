@@ -7,7 +7,7 @@ module PathToHiredFormHelper
     category.find_elements( :tag_name => 'option' ).find do |option|
       option.text == 'Design'
     end.click
-    sleep 1
+    sleep 2
 
     subcategory = $driver[:name => 'subcategory_id']
     # click subcategory
@@ -71,7 +71,7 @@ module PathToHiredFormHelper
   def form_fill_third_page type = 'free', logged_in = false
 
     if type.include? 'different_billing'
-      check $driver[:name => 'different_billing']
+      $driver[:name => 'different_billing'].click
     end
 
     if( !logged_in )
@@ -113,7 +113,6 @@ module PathToHiredFormHelper
       end
 
       sendKeys $driver[:name => 'cardNumber'], '4030000010001234'
-
       sendKeys $driver[:name => 'CVDNumber'], '123'
 
       expMonth = $driver[:name => 'expMonth']
@@ -135,6 +134,9 @@ module PathToHiredFormHelper
       end
 
       sendKeys $driver[:name => 'postalCode'], 'V1V 2V2'
+      sendKeys $driver[:name => 'question'], 'What Question?'
+      sendKeys $driver[:name => 'answer'], '42'
+      $driver[:name => 'agree'].click
 
       countryCode = $driver[:name => 'countryCode']
     end

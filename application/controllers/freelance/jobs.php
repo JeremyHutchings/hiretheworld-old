@@ -335,7 +335,7 @@ class Jobs extends CI_Controller {
     $this->lang->load('recaptcha');
 
     // If we're on production use the secure connection
-    $data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
+    //$data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
 
     // If we are on step 1, then put the
     // google conversion code in
