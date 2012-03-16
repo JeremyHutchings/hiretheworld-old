@@ -682,8 +682,8 @@ function get_assets($path)
       $assets['category'] = 'settings';
       break;
     case 'users/profileEdit':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/autocomplete.css', 'HTW/portal.css', 'HTW/pagination.css', 'users/profile.css', 'users/profile-approval.css'));
-      $assets['scripts'] = array('jquery/jquery.history.js', 'jquery/autocomplete.js', 'HTW/form-helper.js', 'users/profile-edit.js', 'users/profile.js', 'users/activity-list.js', 'jquery/modal.js', 'HTW/zenhelp.js');
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/chosen.css', 'HTW/portal.css', 'HTW/pagination.css', 'users/profile.css', 'users/profile-approval.css'));
+      $assets['scripts'] = array('jquery/jquery.history.js', 'jquery/chosen.jquery.js', 'HTW/form-helper.js', 'users/profile-edit.js', 'users/profile.js', 'users/activity-list.js', 'jquery/modal.js', 'HTW/zenhelp.js');
       $assets['category'] = 'settings';
       break;
 
@@ -774,8 +774,8 @@ function get_assets($path)
 
       /* assets for jobs controller */
     case 'freelance/jobs/create':
-      $assets['style_sheets'] = array('HTW/autocomplete.css', 'HTW/modal.css', 'path-to-x.css', 'HTW/qtip.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css');
-      $assets['scripts'] = array('HTW/ip-auto-fill.js', 'jquery/jquery.ui.datepicker.js', 'jquery/autocomplete.js', 'jquery/modal.js', 'HTW/form-helper.js', 'HTW/zenhelp.js', 'freelance/jobs/create.js', 'HTW/form-helper.js', 'forms/new_credit_card.js', 'forms/registration.js');
+      $assets['style_sheets'] = array('HTW/chosen.css', 'HTW/modal.css', 'path-to-x.css', 'HTW/qtip.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css');
+      $assets['scripts'] = array('HTW/ip-auto-fill.js', 'jquery/jquery.ui.datepicker.js', 'jquery/chosen.jquery.js', 'jquery/modal.js', 'HTW/form-helper.js', 'HTW/zenhelp.js', 'freelance/jobs/create.js', 'HTW/form-helper.js', 'forms/new_credit_card.js', 'forms/registration.js');
       $assets['category'] = 'freelance';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;

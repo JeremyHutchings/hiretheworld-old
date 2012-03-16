@@ -19,7 +19,10 @@ module PathToHiredFormHelper
 
     sendKeys $driver[:id => 'deliverables'], 'ass adipiscing mofo. Nullam sapizzle velizzle, rizzle volutpizzle'
 
-    sendKeys $driver[:id => 'skills'], 'Photoshop, Adobe Illustrator'
+    auto_complete 'skills', 'Photoshop'
+    auto_complete 'skills', 'Adobe Illustrator'
+    auto_complete 'skills', 'ajax'
+	auto_complete 'skills', 'skill that doesnt exist'
 
     job_type = $driver[:id => 'choose_job_type']
     # click job_type
@@ -71,7 +74,7 @@ module PathToHiredFormHelper
   def form_fill_third_page type = 'free', logged_in = false
 
     if type.include? 'different_billing'
-      check $driver[:name => 'different_billing']
+      $driver[:name => 'different_billing'].click
     end
 
     if( !logged_in )
@@ -113,7 +116,6 @@ module PathToHiredFormHelper
       end
 
       sendKeys $driver[:name => 'cardNumber'], '4030000010001234'
-
       sendKeys $driver[:name => 'CVDNumber'], '123'
 
       expMonth = $driver[:name => 'expMonth']
@@ -135,6 +137,9 @@ module PathToHiredFormHelper
       end
 
       sendKeys $driver[:name => 'postalCode'], 'V1V 2V2'
+      sendKeys $driver[:name => 'question'], 'What Question?'
+      sendKeys $driver[:name => 'answer'], '42'
+      $driver[:name => 'agree'].click
 
       countryCode = $driver[:name => 'countryCode']
     end
@@ -196,7 +201,7 @@ module PathToHiredFormHelper
       # click countryCode
       countryCode = $driver[:name => 'countryCode']
       countryCode.find_elements( :tag_name => 'option' ).find do |option|
-        option.text == 'Antartica'
+        option.text == 'Antarctica'
       end.click
 
       #  click province

@@ -37,9 +37,9 @@
     <thead class="header">
       <tr>
         <th class="span-6">Method</th>
-        <th class="span-7">Status</th>
-        <th class="span-5">Last Modified</th>
-        <th class="span-1">&nbsp;</th>
+        <th class="span-5">Status</th>
+        <th class="span-4">Last Modified</th>
+        <th class="span-4">&nbsp;</th>
       </tr>
     </thead>
     <tbody>
@@ -52,11 +52,7 @@
         <? if( $paymentMethod->is('inProgress') ): ?>
           <strong class="blue"><?= $paymentMethod->status() ?></strong>
           <br />
-          <a href="<?= site_url('users/verifyPaymentMethod/' . $paymentMethod->id) ?>" class="verify-complete" title="Complete verification">Complete verification process</a>
-          <br />
           <a href="#" class="verify" title="Why verify">Why must my card be verified?</a>
-          <?= form_hidden('id',$paymentMethod->id) ?>
-          <?= form_hidden('tries',3 - $paymentMethod->tried) ?>
         <? elseif( $paymentMethod->is('active') ): ?>
           <strong><?= $paymentMethod->status() ?></strong>
           <? if( !$paymentMethod->primary ): ?>
@@ -68,7 +64,11 @@
         </td>
         <td><?= format($paymentMethod->date) ?></td>
         <td>
-          <a href="<?= site_url('users/deletePaymentMethod/'.$paymentMethod->id.'/'.$orderNumber) ?>" title="delete" class="delete">delete</a>
+          <? if ($paymentMethod->canDelete()): ?>
+            <a href="<?= site_url('users/deletePaymentMethod/'.$paymentMethod->id.'/'.$orderNumber) ?>" title="delete" class="delete">delete</a>
+          <? else: ?>
+            <a href="<?= site_url('users/verifyPaymentMethod/' . $paymentMethod->id) ?>" class="verify-complete" title="Complete verification">Complete Verification</a>
+          <? endif ?>
         </td>
       </tr>
     <? endforeach ?>

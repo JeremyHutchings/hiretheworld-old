@@ -359,13 +359,14 @@ class PaymentMethod extends BaseModel
   /**
    * isVerified
    *
-   * Returns 'true' if the payment method is not unverified and not deleted
+   * Returns 'true' if the payment method is active and not deleted or
+   * expired.
    *
    * @return boolean
    */
   public function isVerified()
   {
-    return ( $this->exists() and !$this->deleted and !$this->is('unverified') );
+    return ($this->exists() && (!$this->deleted) && $this->is('active') && (!$this->isExpired()));
   } // isVerified
 
   /**
@@ -447,7 +448,9 @@ class PaymentMethod extends BaseModel
   /**
    * chargeProfile
    *
-   * Charges the user $amount, and returns 'true' if charging is approved.
+   * Charges the user $amount, and returns 'true' if charging is
+   * approved.  Do NOT try to charge the profile if the payment method
+   * is not 'active'.
    *
    * @param integer $amount
    *
@@ -455,7 +458,7 @@ class PaymentMethod extends BaseModel
    */
   public function chargeProfile($amount)
   {
-    if ($this->isExpired())
+    if ((!$this->is('active')) || $this->isExpired())
     {
       return false;
     }
@@ -484,6 +487,19 @@ class PaymentMethod extends BaseModel
   {
     return $this->close();
   } // delete
+
+  /**
+   * canDelete
+   *
+   * Can only delete a payment method if ratio_amt_* fields are empty.
+   */
+  public function canDelete()
+  {
+    return (
+      (empty($this->ratio_amt_1) || ($this->ratio_amt_1 == 0)) &&
+      (empty($this->ratio_amt_2) || ($this->ratio_amt_2 == 0))
+    );
+  }
 
   /**
    * add
@@ -683,8 +699,9 @@ class PaymentMethod extends BaseModel
   /**
    * close
    *
-   * Closes the payment method, sets the payment status to disabled, and returns 'true' if successful.
-   * It is ok to re-close a previously closed profile.
+   * Closes the payment method, sets the payment status to disabled, and
+   * returns 'true' if successful.  It is ok to re-close a previously
+   * closed profile.
    *
    * @return boolean
    */
@@ -830,9 +847,23 @@ class PaymentMethod extends BaseModel
 
       Invoice::unfailRatioInvoices($this->id);
 
+      // clear ratio_amt_* fields because we use those to calculate how
+      // much in unverified liabilites we have
+      $this->ratio_amt_1 = 0;
+      $this->ratio_amt_2 = 0;
+
       $this->status = self::$_STATUSES['active'];
       $this->confidence = 1;
       $this->save();
+
+      // if there is no primary payment method, make this the primary
+      // payment method
+      $current_primary = $this->load->model_temp('paymentmethod', true);
+      $current_primary->readPrimary($this->user_id);
+      if ((!$current_primary->exists()) || (!$current_primary->is('active')))
+      {
+        $this->markPrimary();
+      }
 
       return true;
     }
@@ -857,6 +888,37 @@ class PaymentMethod extends BaseModel
       $sq->createDefault( $this->owner() );
     }
     parent::create();
+  }
+
+  /**
+   * get the total liabilities on all payment methods
+   *
+   * Sum up all ratio_amt_1 + ratio_amt_2 fields across all payment
+   * methods belonging to $user_id.  ratio_amt_* fields are cleared
+   * when the payment method is verified.
+   *
+   * @param integer
+   * @return float
+   */
+  public static function getTotalUnverified($user_id)
+  {
+    $self = new self;
+
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
+    $data = $ci->db->where('user_id', $user_id)->get('payment_methods')->result();
+
+    $total = 0;
+    foreach ($data as $row)
+    {
+      $self->load($row);
+
+      $total += (empty($self->ratio_amt_1)) ? 0 : $self->ratio_amt_1;
+      $total += (empty($self->ratio_amt_2)) ? 0 : $self->ratio_amt_2;
+    }
+
+    return Ledger::roundExternal($total);
   }
 
   /**

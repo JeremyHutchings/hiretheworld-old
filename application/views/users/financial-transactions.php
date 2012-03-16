@@ -147,11 +147,11 @@
         </tr>
         <tr>
           <th>Balance</th>
-          <td><?= money($balance) ?></td>
+          <td><?= money($balance + Invoice::totalTempInvoices($this->auth_user->id)->total) ?></td>
         </tr>
         <tr>
           <th>Withdrawable Balance</th>
-          <td><?= money(Ledger::userBalance($this->auth_user->id)) ?></td>
+          <td><?= money($this->auth_user->withdrawable()) ?></td>
         </tr>
       </table>
     </div>

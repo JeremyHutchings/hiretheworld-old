@@ -627,8 +627,12 @@ class TestPathToHired < Test::Unit::TestCase
     assert_true $driver[:id => 'consider-contest'].displayed?
     assert_equal 'Lorizzle ipsum dolizzle shizznit amet', $driver[:id => 'description'].attribute('value')
     assert_equal 'ass adipiscing mofo. Nullam sapizzle velizzle, rizzle volutpizzle', $driver[:id => 'deliverables'].attribute('value')
-    assert_true $driver[:id => 'skills'].attribute('value').include? "Photoshop"
-    assert_true $driver[:id => 'skills'].attribute('value').include? "Adobe Illustrator"
+    
+    assert_true multiselect_selected 'skills', 'Photoshop'
+    assert_true multiselect_selected 'skills', 'Illustrator'
+    assert_true multiselect_selected 'skills', 'skill that doesnt exist'
+    assert_false multiselect_selected 'skills', 'I made this up'
+
     assert_equal '300.00', $driver[:id => 'budget_general'].attribute('value')
     if type.include? 'private'
       assert_equal 'true', $driver[:id => 'private'][:checked]

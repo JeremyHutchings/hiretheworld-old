@@ -521,6 +521,80 @@ class Invoice extends BaseModel
   }
 
   /**
+   * get a list of all temporary invoices
+   *
+   * So far, all the temporary invoices we're interested in have the
+   * user_id in the secondary_user_id field (March 15, 2012).
+   *
+   * @param integer project id
+   * @param bool
+   * @return array
+   */
+  public static function tempInvoices($user_id, $order_by_date = true)
+  {
+    $self = new self;
+    $ci = &get_instance();
+
+    $ci->db->where('secondary_user_id', $user_id);
+
+    $mask = self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_temp'];
+    $ci->db->where("action & $mask =", $mask);
+
+    if ($order_by_date)
+    {
+      $ci->db->order_by('modified DESC, created DESC');
+    }
+
+    return $ci->db->get($self->_table)->result();
+  }
+
+  /**
+   * get the total of all temporary invoices
+   *
+   * Return an array in amountParts format
+   *
+   * @param integer
+   * @return array
+   */
+  public static function totalTempInvoices($user_id)
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+    $invoice = $ci->load->model_temp('Invoice', true);
+
+    $amt_htw = 0;
+    $amt_freelancer = 0;
+    $amt_tax = 0;
+    $amt_total = 0;
+    $amt_raw = 0;
+
+    $data = self::tempInvoices($user_id, false);
+    foreach ($data as $row)
+    {
+      $invoice->load($row);
+      if ($invoice->exists() && (!$invoice->isAction('flag_fail')))
+      {
+        $amt_htw += $invoice->amt_htw;
+        $amt_freelancer += $invoice->amt_freelancer;
+        $amt_tax += $invoice->amt_tax;
+        $amt_total += $invoice->amt_htw + $invoice->amt_tax + $invoice->amt_freelancer;
+        $amt_raw += $invoice->amt_htw + $invoice->amt_freelancer;
+      }
+
+    }
+
+    // build return object
+    return
+      (object)array(
+        'htw' => Ledger::roundExternal($amt_htw),
+        'freelancer' => Ledger::roundExternal($amt_freelancer),
+        'tax' => Ledger::roundExternal($amt_tax),
+        'total' => Ledger::roundExternal($amt_total),
+        'raw' => Ledger::roundExternal($amt_raw),
+      );
+  }
+
+  /**
    * get associated transaction id
    *
    * For proposed transactions, get associated transaction id.  Else

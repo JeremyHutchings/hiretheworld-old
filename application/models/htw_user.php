@@ -506,6 +506,86 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * returns true if this user is a verified employer
+   *
+   * @return bool
+   */
+  public function isVerifiedEmployer()
+  {
+    return $this->hasVerifiedPaymentMethod();
+  }
+
+  /**
+   * returns the total unverified charges across all payment methods
+   * belonging to $user_id
+   *
+   * @param integer
+   * @return float
+   */
+  public function getTotalUnverified()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('PaymentMethod');
+
+    return PaymentMethod::getTotalUnverified($this->id);
+  }
+
+  /**
+   * gets the total amount that can be charged to a project
+   *
+   * The total amount that can be charged to a project is the total
+   * amount in the project account + the user's default amount - the
+   * total unverified amounts on all payment methods.
+   *
+   * @param integer
+   * @return float
+   */
+  public function getVerifiedBalance($project_id = null)
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
+    $balance = 0;
+    $balance += (empty($project_id)) ? 0 : Ledger::userBalance($this->id, $project_id);
+    $balance += Ledger::userBalance($this->id, null);
+    $balance -= $this->getTotalUnverified();
+
+    return $balance;
+  }
+
+  /**
+   * calls getVerifiedBalance to determine if $amount can be safely
+   * charged to the user.
+   *
+   * If the user has a primary payment method that is not external,
+   * always return true for canVerifyBalance.
+   *
+   * @param float
+   * @param integer
+   * @return bool
+   */
+  public function canVerifyBalance($amount, $project_id = null)
+  {
+    $paymentMethod = $this->primaryPaymentMethod();
+    if
+    (
+      $paymentMethod->exists() &&
+      (!$paymentMethod->deleted) &&
+      (!$paymentMethod->external) &&
+      $paymentMethod->is('active') &&
+      (!$paymentMethod->isExpired())
+    )
+    {
+      return true;
+    }
+
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
+    return Ledger::le($amount, $this->getVerifiedBalance($project_id));
+  }
+
+  /**
    * Returns the user's payment method object with type 'paypal'.
    * The payment method's results cannot have 'disabled' status.
    *
@@ -513,13 +593,12 @@ class HTW_User extends BaseModel
    */
   public function paypalPaymentMethod()
   {
-
-      $index = '_payPal_paymentMethod_'.$this->id;
-      $CI = &get_instance();
-      $CI->load->model('paymentmethod', $index, true);
-      if ( $this->exists() )
-        $CI->$index->makeExternal( $this->id, 'paypal' );
-      return $CI->$index;
+    $index = '_payPal_paymentMethod_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
+    if ( $this->exists() )
+      $CI->$index->makeExternal( $this->id, 'paypal' );
+    return $CI->$index;
   }
 
   /**
@@ -530,13 +609,12 @@ class HTW_User extends BaseModel
    */
   public function unknownPaymentMethod()
   {
-
-      $index = '_payPal_paymentMethod_'.$this->id;
-      $CI = &get_instance();
-      $CI->load->model('paymentmethod', $index, true);
-      if ( $this->exists() )
-        $CI->$index->makeExternal( $this->id );
-      return $CI->$index;
+    $index = '_payPal_paymentMethod_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
+    if ( $this->exists() )
+      $CI->$index->makeExternal( $this->id );
+    return $CI->$index;
   }
 
   /**
@@ -1171,6 +1249,11 @@ class HTW_User extends BaseModel
    */
   public function withdrawable()
   {
+    // users may only withdraw verified amounts
+    $balance = $this->getVerifiedBalance();
+    return ($balance < 0) ? 0 : $balance;
+    // because we return here, the CODE BELOW IS NOT USED
+
       $end_date = date('Y-m-d H:i:s');
 
       //Get user balance where project_id is NULL (default account)

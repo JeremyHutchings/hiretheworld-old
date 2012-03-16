@@ -85,7 +85,15 @@
           <?= form_label('Skills Required:', 'skills') ?>
           <?= zenhelp('skills', 'Describe the skills you are looking for in a successful applicant. Separate them with a comma “,” to ensure they display properly.') ?>
           <div>E.g. Programming, Photoshop, HTML</div>
-          <?= form_input('skills', commaDelimit($job->skills(), 'name'), 'class="description_field" id="skills"') ?>
+          <? $job_skills = extract_subelements_from_array($job->skills(), 'name') ?>
+          <?= form_hidden('job_skills', json_encode($job_skills)) ?>
+          <? $skills = extract_subelements_from_array($skills, 'name') ?>
+          <? $skills = array_unique(array_merge($skills, $job_skills)) ?>
+          <select id="skills" class="skills-dropdown" multiple="multiple" name="skills[]" data-placeholder="Choose Skills">
+            <? foreach($skills as $skill) : ?>
+              <option value="<?= $skill ?>" <?= ( in_array($skill, $job_skills) ) ? 'selected' : '' ?> ><?= $skill ?></option>
+            <? endforeach ?>
+          </select>
         </div>
 
         <div class="files span-13 append-10 last prepend-top append-bottom">

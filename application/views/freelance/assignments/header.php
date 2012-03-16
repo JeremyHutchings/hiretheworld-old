@@ -3,7 +3,11 @@
     <div class="notification-message-content">
       <strong>Your contract is completed!</strong>
       <? if ($final_payment > 0): ?>
-        The final payment of <?= money($final_payment) ?> will be transferred to your account after giving the employer <a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>">feedback</a>.
+        <? if ($assignment->client()->canVerifyBalance($final_total, $assignment->project_get_project_id())): ?>
+          The final payment of <?= money($final_payment) ?> will be transferred to your account after giving the employer <a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>">feedback</a>.
+        <? else: ?>
+          The final payment for this contract is <?= money($final_payment) ?>, but your employer does NOT have enough verified funds.  You will NOT receive the final payment until your employer has enough verified funds.
+        <? endif ?>
       <? else: ?>
         Please give <a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>">feedback</a> to your employer.
       <? endif ?>
@@ -43,13 +47,14 @@
       <a href="<?= site_url('profile/'.$user->_uri->user_name.'/') ?>">View Profile</a>
 
       <? if ($this->auth_user->owns($job)): ?>
-      <span class="divider">&nbsp;</span>
-      <a href = "<?= site_url('profile/'.$user->_uri->user_name).'#portfolio' ?>">View Portfolio</a>
+        <span class="divider">&nbsp;</span>
+        <a href = "<?= site_url('profile/'.$user->_uri->user_name).'#portfolio' ?>">View Portfolio</a>
         <? if ($application->invited): ?>
           <span class="divider">&nbsp;</span>
           <span class = "icon-invitation-applied">Invited Freelancer</span>
         <? endif ?>
       <? endif ?>
+
     </div>
   </div>
 
