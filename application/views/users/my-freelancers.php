@@ -8,9 +8,25 @@
 
   <div id="page-content" class="span-18 last">
     <? // PAGE HEADER ?>
-    <h3 id="page-header">My Freelancers</h3><br/>
+    <div class ="span-18">
+    <ul id="tabs" class="buttons dark-grey">
+        <li class="first current">
+          <a href="<?= site_url('users/myFreelancers') ?>" title="My Freelancers">
+            My Freelancers
+          </a>
+        </li>
+        <li class="last">
+          <a href="#" title="Archive">
+            Archive
+          </a>
+        </li>
+     </ul>
+   </div>
+   <div class ="span-18">
+    <br/>
     <?= form_label('Sort By:','filter') ?>
     <?= form_dropdown('filter', $filter, $currentFilter, 'id = "filter"')?>
+  </div>
     <div id="my-freelancers">
       <div class="pagination right append-top prepend-bottom">
         <?= $this->pagination->create_links(); ?>
