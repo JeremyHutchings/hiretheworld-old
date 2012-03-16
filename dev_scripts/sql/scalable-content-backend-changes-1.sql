@@ -111,7 +111,7 @@ set @game_development = 1896;
 set @accounting = 387;
 set @accounts_payable = 702;
 set @accounts_receivable = 1184;
-set @bookkeeping = 1179;
+set @bookkeeping = 1931;
 set @quickbooks_quicken = 1172;
 set @eforms = 1496;
 set @taxes = 1976;
@@ -1056,6 +1056,8 @@ delete from fr_jobs_skills where skill_id in                                    
 -- Financial Planning
 -- Financial Writing
 -- Financial Reporting
+-- Bookkeeping
+-- Book Keeping
 insert ignore into users_skills (user_id, skill_id, level)
 select user_id, @accounting, level from users_skills where skill_id in (1337, 1168, 1424, 2202, 1148, 1846, 1847, 1968)
 union
@@ -1063,7 +1065,7 @@ select user_id, @accounts_payable, level from users_skills where skill_id in (14
 union
 select user_id, @accounts_receivable, level from users_skills where skill_id in (1317)
 union
-select user_id, @bookkeeping, level from users_skills where skill_id in (1174, 1337, 1168)
+select user_id, @bookkeeping, level from users_skills where skill_id in (1174, 1337, 1168, 1179, 1176)
 union
 select user_id, @finance, level from users_skills where skill_id in (1168, 1177, 1183, 1316, 1459, 1970, 2244, 1971)
 union
@@ -1076,15 +1078,15 @@ select job_id, @accounts_payable from fr_jobs_skills where skill_id in (1424, 13
 union
 select job_id, @accounts_receivable from fr_jobs_skills where skill_id in (1317)
 union
-select job_id, @bookkeeping from fr_jobs_skills where skill_id in (1174, 1337, 1168)
+select job_id, @bookkeeping from fr_jobs_skills where skill_id in (1174, 1337, 1168, 1179, 1176)
 union
 select job_id, @finance from fr_jobs_skills where skill_id in (1168, 1177, 1183, 1316, 1459, 1970, 2244, 1971)
 union
 select job_id, @taxes from fr_jobs_skills where skill_id in (2202, 1189)
 ;
-delete from users_skills where skill_id in       (1174, 1337, 1168, 1424, 2202, 1148, 1846, 1847, 1968, 1189, 1177, 1183, 1316, 1459, 1970, 2244, 1971, 1317);
-delete from fr_jobs_skills where skill_id in     (1174, 1337, 1168, 1424, 2202, 1148, 1846, 1847, 1968, 1189, 1177, 1183, 1316, 1459, 1970, 2244, 1971, 1317);
-delete from skills_and_subcategories where id in (1174, 1337, 1168, 1424, 2202, 1148, 1846, 1847, 1968, 1189, 1177, 1183, 1316, 1459, 1970, 2244, 1971, 1317);
+delete from users_skills where skill_id in       (1174, 1337, 1168, 1424, 2202, 1148, 1846, 1847, 1968, 1189, 1177, 1183, 1316, 1459, 1970, 2244, 1971, 1317, 1179, 1176);
+delete from fr_jobs_skills where skill_id in     (1174, 1337, 1168, 1424, 2202, 1148, 1846, 1847, 1968, 1189, 1177, 1183, 1316, 1459, 1970, 2244, 1971, 1317, 1179, 1176);
+delete from skills_and_subcategories where id in (1174, 1337, 1168, 1424, 2202, 1148, 1846, 1847, 1968, 1189, 1177, 1183, 1316, 1459, 1970, 2244, 1971, 1317, 1179, 1176);
 
 
 -- /////////////////////////////////////////
