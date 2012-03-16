@@ -59,6 +59,8 @@ class SystemProject extends BaseModel
   var $project_entries;
   /** @var integer */
   var $project_fr_workload;
+  /** @var integer */
+  var $project_has_unverified_funds;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -676,7 +678,7 @@ class SystemProject extends BaseModel
 
   /**
    * Returns payment confidence based on transaction ids and project
-   * 
+   *
    * @param  integer $project_id
    * @param  integer $project_type
    * @param  array[integer] $transaction_ids
