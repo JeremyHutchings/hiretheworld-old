@@ -19,7 +19,10 @@ module PathToHiredFormHelper
 
     sendKeys $driver[:id => 'deliverables'], 'ass adipiscing mofo. Nullam sapizzle velizzle, rizzle volutpizzle'
 
-    sendKeys $driver[:id => 'skills'], 'Photoshop, Adobe Illustrator'
+    auto_complete 'skills', 'Photoshop'
+    auto_complete 'skills', 'Adobe Illustrator'
+    auto_complete 'skills', 'ajax'
+	auto_complete 'skills', 'skill that doesnt exist'
 
     job_type = $driver[:id => 'choose_job_type']
     # click job_type
