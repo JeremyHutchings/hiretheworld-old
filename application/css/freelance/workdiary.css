@@ -330,7 +330,6 @@
 	text-align: left;
 }
 
-
 #work-diary .update.edit
 {
 	border: 2px solid #0978be;
@@ -339,6 +338,20 @@
 #work-diary .update.edit textarea
 {
 	height: 40px;
+}
+#work-diary .update.edit span
+{
+	float: left;
+}
+#work-diary .update.edit .value-slider
+{
+	width: 150px;
+	float: left;
+	margin-right: 20px;
+}
+#work-diary .update.edit .percent-complete-value
+{
+	margin-right: 20px;
 }
 #work-diary .update .edit-submit
 {

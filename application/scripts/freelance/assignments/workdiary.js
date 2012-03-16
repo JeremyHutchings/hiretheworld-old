@@ -34,6 +34,8 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
 				// Check for grouping?
 				$('#updates').append(data['workdiary']);
 			}
+
+			addSliders();
 		}
 		else
 		{
@@ -54,6 +56,10 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
 		}
 		$('.date-picker').val(current_date);
 
+//http://localhost/freelance/assignments/workdiary_ajax/108/March%2016,2012/day/1/
+		var loc = current_date + '/' + current_scale + '/' + current_page + '/';
+		window.history.replaceState({state: 'date'}, null, loc);
+
 		// call the callback
 		// This is used to make sure we update the scrollbar AFTER the new records are appended
 		if( typeof callback == 'function' )
@@ -65,6 +71,53 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
 		// We are done.
 		loading = false;
 	}, 'json');
+}
+
+
+function addSliders()
+{
+	/*
+  $('.percent-complete').each(function()
+  {
+  	$(this).data('updateUi', function()
+  	{
+	    var ui = { value : $('#percent-complete').slider('value') };
+	    $('input[name="end_date"]').val(ui.value);
+
+	    maxlbl = '';
+	    if (ui.value <= 1)
+	    {
+	      maxlbl = '< 1 Day Left';
+	    }
+	    else if (ui.value < 30)
+	    {
+	      maxlbl = '< ' + ui.value + ' Days' // days left;
+	    }
+	    else
+	    {
+	      maxlbl = 'all future dates';
+	    }
+
+	    $('#end-date-values').html(maxlbl);
+	  });
+  });
+	*/
+  $('.percent-complete').each(function()
+  {
+  	$(this).slider(
+  	{
+	    range: 'min',
+	    value: $(this).attr('value'),
+	    min: 0,
+	    max: 100, // 31 for ui leeway
+	    slide: function(event, ui)
+	    {
+	      var value = ui.value;
+	      $(this).siblings('.percent-complete-value').html(value + '%');
+	    }
+	  });
+  });
+
 }
 
 function getNextMonth(date)
@@ -446,4 +499,5 @@ $(function()
 			});
 		}
 	});
+
 });

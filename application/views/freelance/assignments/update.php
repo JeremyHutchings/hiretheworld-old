@@ -16,7 +16,7 @@
   <div class="lock">
     <? if( $updateObject->is('locked') ) : ?>
       <img src="/application/images/icon/profile-icons-grey-lock.png" />
-    <? elseif( $updateObject->is('delayed') && !$this->auth_user->owns($assignment) ) : ?>
+    <? elseif( !$this->auth_user->owns($assignment) ) : ?>
       <form action="<?= site_url('freelance/assignments/workdiary/' . $assignment->id) ?>" class="action-form" method="post">
         <?= form_hidden('update_id', $updateObject->id) ?>
       </form>
@@ -41,10 +41,15 @@
         <div class="comment-text span-10">
           <?= $updateObject->_html->comment ?>
         </div>
-        <? if( $updateObject->is('delayed') && $assignment->provider_id == $this->auth_user->id ) : ?>
+        <? if( !$updateObject->is('locked') && $assignment->provider_id == $this->auth_user->id ) : ?>
           <form id="edit-form" class="hidden" action="<?= site_url('freelance/assignments/editUpdate/' . $assignment->id) ?>" method="post">
             <textarea id="edit-comment" name="comment"><?= $updateObject->comment ?></textarea>
             <?= form_hidden('update_id', $updateObject->id) ?>
+            <span>Percent Completed: </span>
+            <div class="percent-complete value-slider" maxval="100" value="<?= ($updateObject->percent_complete) ? $updateObject->percent_complete : 0 ?>"></div>
+            <span class="percent-complete-value"><?= ($updateObject->percent_complete) ? $updateObject->percent_complete : 0 ?>%</span>
+            <?= form_hidden('percent_complete', $updateObject->percent_complete) ?>
+
             <input type="submit" class="action small" value="Submit" />
           </form>
         <? endif ?>
