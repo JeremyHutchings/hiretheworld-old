@@ -2200,6 +2200,7 @@ class Users extends CI_Controller {
       $freelancersPerPage = 10;
 
       $data['users'] = $this->auth_user->myFreelancers($filter, $freelancersPerPage, ($page-1)*$freelancersPerPage);
+      $data['usersCount'] = $this->auth_user->countMyFreelancers();
 
       $this->load->library('pagination');
       $config['per_page'] = 1;

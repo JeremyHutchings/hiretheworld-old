@@ -12,12 +12,12 @@
     <ul id="tabs" class="buttons dark-grey">
         <li class="first current">
           <a href="<?= site_url('users/myFreelancers') ?>" title="My Freelancers">
-            My Freelancers
+            My Freelancers (<?=$usersCount ?>)
           </a>
         </li>
         <li class="last">
-          <a href="#" title="Archive">
-            Archive
+          <a href="#" title="Deleted">
+            Deleted (0)
           </a>
         </li>
      </ul>
