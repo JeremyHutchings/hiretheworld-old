@@ -645,19 +645,35 @@ class Applications extends CI_Controller
   public function hireSubmit()
   {
     $job_id = $this->input->post('job_id');
-    $this->job->read($job_id);
-    $this->application->read($this->input->post('application_id'));
+    $application_id = $this->input->post('application_id');
+    if ((!$this->job->read($job_id)) || (!$this->application->read($application_id)))
+    {
+      // invalid job or application
+      $this->session->set_usermsg(4, 'This job does not exist.');
+      redirect();
+      return;
+    }
+
     if($this->input->post('contract_terms_id') != $this->application->terms_id)
     {
       $this->session->set_usermsg(9, 'The freelancer has changed the terms of their application. Please review the new terms before hiring them.');
     }
     else if( $this->auth_user->owns($this->job) )
     {
-      // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
-      // of the job budget on his account
       $this->load->model_only('Ledger');
+
+      // Allow the client to hire freelancers if he has a enough
+      // verified funds for the initial escrow deposit OR has a payment
+      // method at lesat in progress.
+      $upfrontPayment = floatval($this->application->terms()->upfront_payment);
+      $upfrontPayment += $upfrontPayment * $this->application->terms()->feeRate() * $this->application->terms()->taxRate();
       $paymentMethod = $this->auth_user->primaryPaymentMethod();
-      if ($paymentMethod && ($paymentMethod->is('active') || $paymentMethod->is('inProgress')))
+
+      if
+      (
+        $this->auth_user->canVerifyBalance($upfrontPayment) ||
+        ($paymentMethod && ($paymentMethod->is('active') || $paymentMethod->is('inProgress')))
+      )
       {
         $title = $this->input->post('provider_title');
 
@@ -674,9 +690,8 @@ class Applications extends CI_Controller
       }
       else
       {
-        $a = '<a href="' . site_url('/financials/payments/'). '">';
-        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
-        redirect('freelance/jobs/applicants/'.$job_id);
+        $a = '<a href="' . site_url('/financials/payments/') . '">';
+        $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
       }
 
     }
