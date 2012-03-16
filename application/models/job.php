@@ -1143,10 +1143,14 @@ class Job extends BaseProject
     $expiry_log = $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
     $this->save();
 
+    $this->load->model(array('Subscription', 'SystemLog'));
     //Set this expiry date changed message as the successor to any other expiry related messages
     $this->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['expiry_date_changed']);
     $this->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['pending_expiry_message']);
     $this->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['job_has_expired']);
+
+    $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_has_expired']), $this->id);
+    $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['pending_expiry_message']), $this->id);
   }
 
   /**
