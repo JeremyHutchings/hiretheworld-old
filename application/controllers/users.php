@@ -2054,7 +2054,7 @@ class Users extends CI_Controller {
     {
       if( $this->paymentMethod->close() )
       {
-        $this->updateVerifiedPaymentBadge();
+        $this->auth_user->updateVerifiedPaymentBadge();
 
         $this->load->model('notification', 'notification', true);
         $this->notification->paymentMethodRemoved($this->paymentMethod);
