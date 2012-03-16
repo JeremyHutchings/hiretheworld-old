@@ -1181,6 +1181,10 @@ class HTW_User extends BaseModel
    */
   public function withdrawable()
   {
+    // users may only withdraw verified amounts
+    return $this->getVerifiedBalance();
+    // because we return here, the CODE BELOW IS NOT USED
+
       $end_date = date('Y-m-d H:i:s');
 
       //Get user balance where project_id is NULL (default account)
