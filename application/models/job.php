@@ -1498,7 +1498,8 @@ class Job extends BaseProject
     {
       if( is_null($item) )
       {
-        $job_tax = ( $this->adminFee() + $this->adjustment() ) * $this->taxRate( $state );
+        $this->load->model('contract_terms');
+        $job_tax = ( $this->adminFee() + $this->adjustment() + $this->deposit() * $this->contract_terms->feeRate()) * $this->taxRate( $state );
         $feature_tax = $this->featuresFee() * $this->taxRate( $state );
       }
     }
@@ -1517,6 +1518,19 @@ class Job extends BaseProject
       $date = date('Y-m-d H:i:s');
 
     return parent::taxRate( $date, $state );
+  }
+
+  /**
+   * Returns the amount of the deposit
+   */
+  public function deposit()
+  {
+    if(count( $this->auth_user->paymentMethods('active') ) > 0 || count( $this->auth_user->paymentMethods('inProgress') ) > 0)
+      return 0;
+
+    $this->load->model('budget_types', 'budgetType', true);
+    $this->budgetType->read( $this->job->budget_type_id );
+    return $this->budgetType->deposit;
   }
 
   /**
