@@ -1,14 +1,14 @@
 <div id="contract-terms" class="span-18 prepend-1 append-bottom">
   <? if( $this->assignment->isEnded() ): ?>
     <span class="header-lg span-11 append-bottom">
-      <?= $reasons[$this->assignment->reason_id] ?>
+      <?= $this->assignment->reason()->name ?>
     </span>
   <? endif ?>
 
   <span class="span-17 last header-lg">
     Contract between
     <a href="<?= site_url('profile/'.$assignment->client()->_uri->user_name.'/') ?>"><?= $assignment->client()->_html->displayName(false) ?></a> (employer) and
-    <a href="<?= site_url('profile/'.$assignment->provider()->_uri->user_name.'/') ?>"><?= $assignment->provider()->_html->displayName(false) ?></a> (contractor)
+    <a href="<?= site_url('profile/'.$assignment->provider()->_uri->user_name.'/') ?>"><?= $assignment->provider()->_html->displayName(false) ?></a> (freelancer)
   </span>
 
   <div class="span-17 prepend-top">
@@ -91,7 +91,7 @@
   <? endif ?>
 
   <? if (($assignment->client()->rated($assignment) and $assignment->provider()->rated($assignment)) or $this->auth_user->owns($assignment)): ?>
-    <div class="header-xlg span-11">Feedback for Contractor</div>
+    <div class="header-xlg span-11">Feedback for Freelancer</div>
     <hr />
     <div class="span-7 last append-bottom">
       <div class="header-lg">Ratings:</div>

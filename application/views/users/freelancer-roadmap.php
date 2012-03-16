@@ -5,18 +5,18 @@
       <hr class="space" />
       <div class="text-padding">
         <h4 class="prepend-top">
-          You don't have any 
+          You don't have any
           <? if( $filter_tab == 'hired' ): ?>
-          active jobs.
+          active projects.
           <? elseif( $filter_tab == 'open' ): ?>
-          job applications.
+          project applications.
           <? else: ?>
           contests entries.
           <? endif ?>
           <br/>The best way to get started is to use the "Find Work" button below. Happy Hunting!
         </h4>
       </div>
-      <a class="action large" href="<?= site_url('browse') ?>" title="Browse Jobs and Contests">Find Work</a>
+      <a class="action large" href="<?= site_url('browse') ?>" title="Browse Projects and Contests">Find Work</a>
       <hr class="space" />
     </div>
   </div>

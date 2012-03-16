@@ -10,10 +10,10 @@
     </div>
   </div>
   <div class="span-9 frame grey align-center last">
-    <h2 class="center"><em>Hire a Contractor</em></h2>
+    <h2 class="center"><em>Hire a Freelancer</em></h2>
     <img src="/mkt/images/contests-vs-freelance/freelancer-example-small.jpg" />
     <div class="text-padding">
-      <h3 class="prepend-top">A <em>specialized</em> <br/> contractor to complete any task that can be done online.</h3>
+      <h3 class="prepend-top">A <em>specialized</em> <br/> freelancer to complete any task that can be done online.</h3>
     </div>
   </div>
 </div>
@@ -23,7 +23,7 @@
     <a class="action align-right medium center" href="<?= site_url('/designtourney/projects/new/') ?>">Start a Contest Today</a>
   </div>
   <div class="span-9 prepend-left align-center last">
-    <a class="action align-right medium center" href="<?= site_url('/freelance/jobs/create') ?>">Post a Job for Free</a>
+    <a class="action-right medium center" href="<?= site_url('/freelance/jobs/create') ?>">Start a Project for Free</a>
   </div>
 </div>
 
@@ -58,13 +58,13 @@
       </div>
     </div>
   <div class="span-9 align-center prepend-left last">
-     <h3 class="space-image">Why would I Hire a Contractor?</h3>
+     <h3 class="space-image">Why would I Hire a Freelancer?</h3>
       <div class="span-9 prepend-top last">
         <div class="span-2 spacing-image last">
           <img src="/mkt/images/contests-vs-freelance/icons-precise.png" alt="" />
         </div>
         <div class="span-7 spacing last">
-          <strong>Precise Results -</strong> If you know exactly what you want, watch as your job description is completed to the letter
+          <strong>Precise Results -</strong> If you know exactly what you want, projects allow you to get measurable results
         </div>
       </div>
 
@@ -73,7 +73,7 @@
           <img src="/mkt/images/contests-vs-freelance/icons-affordability.png" alt="" />
         </div>
         <div class="span-7 spacing last">
-          <strong>Affordability -</strong> A competitive bidding system guarantees you receive the global market rate for your job
+          <strong>Affordability -</strong> A competitive bidding system guarantees you receive the global market rate for your project
         </div>
       </div>
 
@@ -82,7 +82,7 @@
           <img src="/mkt/images/contests-vs-freelance/icons-versatility.png" alt="" />
         </div>
         <div class="span-7 spacing last">
-          <strong>Versatility -</strong> Gain access to specialized talent from any industry, perfect for iterative jobs whose scope will evolve over time
+          <strong>Versatility -</strong> Gain access to specialized talent from any industry, perfect for iterative projects whose scope will evolve over time
         </div>
       </div>
   </div>

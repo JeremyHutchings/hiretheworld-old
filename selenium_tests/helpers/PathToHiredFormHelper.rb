@@ -7,6 +7,7 @@ module PathToHiredFormHelper
     category.find_elements( :tag_name => 'option' ).find do |option|
       option.text == 'Design'
     end.click
+    sleep 1
 
     subcategory = $driver[:name => 'subcategory_id']
     # click subcategory
@@ -18,7 +19,10 @@ module PathToHiredFormHelper
 
     sendKeys $driver[:id => 'deliverables'], 'ass adipiscing mofo. Nullam sapizzle velizzle, rizzle volutpizzle'
 
-    sendKeys $driver[:id => 'skills'], 'Photoshop, Adobe Illustrator'
+    auto_complete 'skills', 'Photoshop'
+    auto_complete 'skills', 'Adobe Illustrator'
+    auto_complete 'skills', 'ajax'
+	auto_complete 'skills', 'skill that doesnt exist'
 
     job_type = $driver[:id => 'choose_job_type']
     # click job_type
@@ -87,35 +91,37 @@ module PathToHiredFormHelper
     end
 
     countryCode = $driver[:name => 'countryCode']
-
-      if type.include? 'Canada'
-       # click countryCode
-        countryCode.find_elements( :tag_name => 'option' ).find do |option|
-          option.text == 'Canada'
-        end.click
-        province = $driver[:name => 'provinceCode']
-      #  click province
-        province.find_elements( :tag_name => 'option').find do |option|
-          option.text == 'British Columbia'
-        end.click
-      elsif type.include? 'US'
-       # click countryCode
-        countryCode.find_elements( :tag_name => 'option' ).find do |option|
-          option.text == 'United States'
-        end.click
-        province = $driver[:name => 'provinceCode']
-      #  click province
-        province.find_elements( :tag_name => 'option').find do |option|
-          option.text == 'California'
-        end.click
-      else
-      #  click countryCode
-        countryCode.find_elements( :tag_name => 'option' ).find do |option|
-          option.text == 'Bermuda'
-        end.click
-        sendKeys $driver[:name => 'state'], 'Bermudian State'
+      if !type.include? 'autofill'
+        if type.include? 'Canada'
+         # click countryCode
+          countryCode.find_elements( :tag_name => 'option' ).find do |option|
+            option.text == 'Canada'
+          end.click
+          province = $driver[:name => 'provinceCode']
+        #  click province
+          province.find_elements( :tag_name => 'option').find do |option|
+            option.text == 'British Columbia'
+          end.click
+        elsif type.include? 'US'
+         # click countryCode
+          countryCode.find_elements( :tag_name => 'option' ).find do |option|
+            option.text == 'United States'
+          end.click
+          province = $driver[:name => 'provinceCode']
+        #  click province
+          province.find_elements( :tag_name => 'option').find do |option|
+            option.text == 'California'
+          end.click
+        else
+        #  click countryCode
+          countryCode.find_elements( :tag_name => 'option' ).find do |option|
+            option.text == 'Bermuda'
+          end.click
+          $driver[:name => 'state'].clear
+          sendKeys $driver[:name => 'state'], 'Bermudian State'
+        end
       end
-
+      
     sendKeys $driver[:id => 'area_code'], '778'
     sendKeys $driver[:id => 'number'], '1234567'
 
@@ -137,8 +143,10 @@ module PathToHiredFormHelper
       end.click
 
       sendKeys $driver[:id => 'address1'], '123 Fake St.'
-
-      sendKeys $driver[:id => 'city'], 'Vancouver'
+      if !type.include? 'autofill'
+        $driver[:id => 'city'].clear
+        sendKeys $driver[:id => 'city'], 'Vancouver'
+      end
 
       sendKeys $driver[:id => 'postalCode'], 'V1V 2V2'
     end

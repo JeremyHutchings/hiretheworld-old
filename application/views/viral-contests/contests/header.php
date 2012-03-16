@@ -1,6 +1,9 @@
 <div id="contest-header" class="container">
   <div id="page-title" class="container span-16">
     <h1 itemprop="name" class="span-16"><?= $contest->name ?></h1>
+    <? //------- MENS HEALTH SPECIFIC -------?>
+      <div class="small append-bottom">Enter today to access the $400 early bird prize</div>
+    <? //-------------- END -----------------?>
     <div class="header-info span-16">
       <div class="span-16">
         Held by:
@@ -42,7 +45,7 @@
       Share this contest for your chance to
     </span>
     <div class="giant bold">
-      win $500!
+      win $100!
     </div>
     <div class="tiny bold">
       <a href="<?= site_url('viral-contests/contests/brief/1/#sharing-ranking', true) ?>">view details here</a>
@@ -98,7 +101,9 @@
           <tr class="contest-progress">
             <? $width = $contest->contestProgress()->days/$contest->contestLength() > 1 ? 1 : $contest->contestProgress()->days/$contest->contestLength() ?>
             <td class="progress-bar" style="width: <?= $width*949 ?>px"></td>
-            <? foreach($contest->earlyPrizes() as $prize):?>
+
+            <? //--- DISABLED FOR MENSHEALTH ------------?> 
+            <?/* foreach($contest->earlyPrizes() as $prize):?>
               <td class="prize" style="margin-left: <?= $prize->days/$contest->contestLength()*947 ?>px;">
                 <div class="prize-desription">
                   Early Entry Prize<br/>
@@ -106,7 +111,9 @@
                   <?= $prize->award_date; ?><br/>
                 </div>
               </td>
-            <? endforeach; ?>
+            <? endforeach; */?>
+            <? //-------------- END -----------------?>
+            
           </tr>
           <tr class="start-dates">
             <? foreach ( vt_contest::$_PERIODS as $period ): ?>
@@ -130,6 +137,8 @@
         <div class="prepend-half append-bottom">
           <?= nl2br($contest->description) ?>
         </div>
+		<? //--- DISABLED FOR MENSHEALTH ------------?> 
+        <? /*
         <div class="span-4 prepend-half">Prizes:
           <div class="giant">
             <?= money($contest->prizeAmount(), true) ?>
@@ -146,6 +155,8 @@
             <?= $contest->timeLeft()->hours ?> hours
           </div>
         </div>
+        */ ?>
+		<? //-------------- END -----------------?>
       </div>
       <div class="span-6 last align-right">
         <? if ( $this->auth_user->owns( $contest ) ): ?>
@@ -167,6 +178,8 @@
             </div>
           <? endif ?>
         <? else: ?>
+		  <? //--- DISABLED FOR MENSHEALTH ------------?> 
+          <? /*
           <? if ( $this->auth_user->hasJoined( $contest ) ): ?>
             <? if ( $contest->allowEntries() ): ?>
               <a href="<?= site_url('viral-contests/contests/upload-entry/'.$contest->id) ?>" class="action upload-entry"><span class="upload align-left">upload<br/>video</span></a>
@@ -181,6 +194,8 @@
               &nbsp;
             <? endif ?>
           <? endif ?>
+          */ ?>
+		  <? //-------------- END -----------------?>
         <? endif ?>
       </div>
     </div>

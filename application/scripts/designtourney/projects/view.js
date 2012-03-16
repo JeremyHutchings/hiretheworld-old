@@ -89,7 +89,6 @@ $(function()
     window.location.href=base_url+$('#uri').val()+'/'+$('#show').val()+'/';
   });
 
-  $('a.help').tooltip().dynamic();
   $('a#vote, a.help, a.close').click(function(ev) {
        ev.preventDefault();
   });

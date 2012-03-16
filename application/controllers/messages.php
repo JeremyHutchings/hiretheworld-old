@@ -132,7 +132,7 @@ class Messages extends CI_Controller {
 
         if( $this->input->post('interview') or $this->input->post('invite') )
         {
-          $this->message->body .= '<br /><a href="'.site_url('freelance/jobs/view/'.$this->input->post('job_id')).'">View job posting here</a>';
+          $this->message->body .= '<br /><a href="'.site_url('freelance/jobs/view/'.$this->input->post('job_id')).'">View project posting here</a>';
         }
 
         if(! isset($this->message->thread_id) )
@@ -237,9 +237,7 @@ class Messages extends CI_Controller {
     $data['page_title'] ='Messages &raquo; '.$this->message->subject;
     $data['page_description'] = '';
     $data['sidebar'] = '';
-    $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-    $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-    $data['new_project'] = $this->auth_user->new_projects;
+
     $this->load->view('includes/main', $data);
   }
 }

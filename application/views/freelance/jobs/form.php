@@ -14,7 +14,7 @@
         <? if( $job->published() ): ?>
           <h1>Edit Project Posting</h1>
         <? else: ?>
-          <h1>Post a Project</h1>
+          <h1>Start a Project</h1>
         <? endif ?>
       </div>
       <? $this->load->view('includes/contact-us'); ?>
@@ -50,7 +50,6 @@
       <? endif ?>
     </div>
 
-    <?= form_hidden('all_skills',json_encode($skills) ) ?>
     <form id="job-form" action="<?= site_url('freelance/jobs/save') ?>" method="post" enctype="multipart/form-data">
       <? if( $step == 1 ): ?>
         <? $this->load->view('freelance/jobs/job-description'); ?>

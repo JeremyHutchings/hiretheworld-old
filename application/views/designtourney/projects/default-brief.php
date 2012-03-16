@@ -22,10 +22,10 @@
     <a href="#" class="action align-right current dark-grey">Show Brief</a>
   </div> -->
   <div id="button-controls">
-  <? if( $this->project->published() ): ?>
+  <? if( $this->project->published() && !$project->refunded ): ?>
     <? // CONTEST OWNER ?>
     <? if( $this->auth_user->owns($project) ): ?>
-      <? if( $project->ended()): ?>
+      <? if( $project->ended() ): ?>
         <? if( $this->project->winnersSelected() ): ?>
           <div id="wrap-button" class="span-6">
             <a class="action <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>

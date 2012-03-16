@@ -7,7 +7,7 @@ class Tasks extends CI_Controller {
     $this->load->library('email');
 
     // bump memory limit for the entire controller
-    ini_set('memory_limit', '128M');
+    ini_set('memory_limit', '256');
   }
 
   function sendEmails( $verification = null )
@@ -81,14 +81,15 @@ class Tasks extends CI_Controller {
     $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers() : array((int)$user_id);
     foreach ($user_ids as $user_id)
     {
+      if(empty($user_id))
+        continue;
       $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 100, 50004); //This is the object_type and message_type for new jobs/contests subscriptions
       if( count($logEntries) )
       {
         // load each user individually
         $this->HTW_User->read($user_id);
-
         // emit email through standard email view
-        $data['subject'] = 'There are some jobs waiting for you!';
+        $data['subject'] = 'There are some projects waiting for you!';
         $data['recipients'] = $this->HTW_User->email_address;
 
         $data['logEntries'] = $logEntries;
@@ -297,7 +298,7 @@ class Tasks extends CI_Controller {
     echo 'Finished Generating Jobs XML!'.$newLine;
 
     echo 'Generating Contests XML'.$newLine;
-    $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+    $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
     $this->db->from('dt_projects');
     $count = $this->db->count_all_results();
 
@@ -315,7 +316,7 @@ class Tasks extends CI_Controller {
       xml_add_attribute($urlset_entry, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
       $entry_count = 0;
 
-      $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+      $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
       $this->db->limit($perFile, $i*$perFile);
       $result = $this->db->get('dt_projects');
       foreach ($result->result() as $row)
@@ -374,6 +375,7 @@ class Tasks extends CI_Controller {
         xml_add_child($url, 'changefreq', $changefreq);
         xml_add_child($url, 'priority', $priority);
 
+        echo 'Generating sitemap for Contest Entries'.$newLine;
         $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
         $this->db->from('dt_entries');
         $this->db->join('users', 'dt_entries.designer_id = users.id');

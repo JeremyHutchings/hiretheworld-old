@@ -41,8 +41,8 @@ class Candidate extends BaseModel
     'invited'        => 5,  // A contractor was invited by the job owner, but did not reply yet
     'applied'        => 6,  // An application was submitted or an invitation was accepted by the contractor
     'interviewing'   => 7,  // An interview process has started.
-    'pending'        => 8,  // A job offer was made by the employer (usually after a successful interview)
-    'hired'          => 9,  // A job offer was accepted
+    'pending'        => 8,  // Job offer is made by the employer (usually after a successful interview)
+    'hired'          => 9,  // Job offer is accepted
 
     /* Following are technical statuses. They are not directly related to the application workflow
        and only indicate the status of the related assignment. We keep this information in the application
@@ -787,7 +787,7 @@ class Candidate extends BaseModel
     }
     if( !$this->_ov->is_natural_no_zero( $this->job_id) )
     {
-      $this->session->set_validationmsg('Job ID is required');
+      $this->session->set_validationmsg('Project ID is required');
       $valid = false;
     }
     if( !$this->_ov->is_natural_no_zero( $this->provider_id) )
@@ -823,7 +823,7 @@ class Candidate extends BaseModel
     }
     if( !$this->_ov->max_length( $this->provider_title, 100 ) )
     {
-      $this->session->set_validationmsg('Contractor title cannot exceed max length of 100');
+      $this->session->set_validationmsg('freelancer title cannot exceed max length of 100');
       $valid = false;
     }
     return $valid;
