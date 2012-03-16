@@ -198,7 +198,7 @@ module PathToHiredFormHelper
       # click countryCode
       countryCode = $driver[:name => 'countryCode']
       countryCode.find_elements( :tag_name => 'option' ).find do |option|
-        option.text == 'Antartica'
+        option.text == 'Antarctica'
       end.click
 
       #  click province
