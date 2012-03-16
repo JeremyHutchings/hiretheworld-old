@@ -1,7 +1,7 @@
 <?php
 /**
- * Tasks 
- * 
+ * Tasks
+ *
  * @uses CI_Controller
  * @package Viral-Contests
  */
@@ -9,10 +9,11 @@ class Tasks extends CI_Controller {
 
   function __construct()
   {
-    parent::__construct();  
+    parent::__construct();
     $this->config->setSite('viral_contests');
     $this->load->model('htw_user', 'user', true);
     $this->load->helper('email');
+    ini_set('memory_limit', '256M');
   }
 
   function youtubeStats( $verification = null )
@@ -42,10 +43,10 @@ class Tasks extends CI_Controller {
 
       $query_array['user_starttime'] = number_format( $start_date * 1000, 0, '', '');
       $query_array['user_endtime'] = number_format( $end_date * 1000, 0, '', '');
-      
+
       $url_query = implode_query_array($query_array);
       $url = $url['scheme'].'://'.$url['host'].$url['path'].'?'.$url_query;
-      
+
       $file = './application/tmp/insight.zip';
       $file_contents = file_get_contents($url);
       file_put_contents($file, $file_contents);
@@ -56,19 +57,19 @@ class Tasks extends CI_Controller {
         while( $zip_entry = zip_read($zip_handler) )
         {
           $file_name = zip_entry_name($zip_entry);
-          
+
           $file_size = zip_entry_filesize($zip_entry);
           zip_entry_open($zip_handler, $zip_entry );
           $data = $this->csv->parse_text( zip_entry_read($zip_entry, $file_size) );
 
           if( strpos($file_name, '_views_1'))
-            $this->entry->saveViews( $data ); 
+            $this->entry->saveViews( $data );
           elseif( strpos($file_name, '_referrers_1') )
-            $this->entry->saveReferrers( $data ); 
+            $this->entry->saveReferrers( $data );
           elseif( strpos($file_name, '_locations_1') )
-            $this->entry->saveViewTypes( $data ); 
+            $this->entry->saveViewTypes( $data );
           elseif( strpos($file_name, '_demographics_1') )
-            $this->entry->saveDemographics( $data, date('Y-m-d', $start_date) ); 
+            $this->entry->saveDemographics( $data, date('Y-m-d', $start_date) );
         }
       }
       $processed_objects++;
@@ -80,17 +81,17 @@ class Tasks extends CI_Controller {
       $url_array['user_endtime'] = $url_array['endtime'];
     $url_query = '';
     */
- 
+
     $data['processed_objects'] = $processed_objects;
     $this->user->clear();
-    $this->user->email_address = 'arash@hiretheworld.com';
+    $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Youtube Stats Cron Complete';
-    sendEmail($data, false);  
- 
+    sendEmail($data, false);
+
   }
-  
+
   function weeklyBonus( $verification = null )
   {
     // UPC code of crystal light.
@@ -144,7 +145,7 @@ class Tasks extends CI_Controller {
             $viewPoints = $this->entry->points('view', $start_date, $end_date);
             $socialPoints = $this->entry->points('social', $start_date, $end_date);
             $feedbackPoints = $this->entry->points('feedback', $start_date, $end_date);
-            
+
             echo 'View Pts: '.$viewPoints.'<br>';
             echo 'Social Pts: '.$socialPoints.'<br>';
             echo 'Feedback Pts: '.$feedbackPoints.'<br><br>';
@@ -158,7 +159,7 @@ class Tasks extends CI_Controller {
             {
               $most_views[] = $this->entry->id;
             }
-            
+
             if ( $this->most_social->points('social', $start_date, $end_date) < $socialPoints )
             {
               $most_socials = array( $this->entry->id );
@@ -179,7 +180,7 @@ class Tasks extends CI_Controller {
               $most_feedbacks[] = $this->entry->id;
             }
           }
-          
+
           foreach( $most_views as $most_view_id )
           {
             $this->most_view->read( $most_view_id );
@@ -190,7 +191,7 @@ class Tasks extends CI_Controller {
             $this->notification->weeklyViewBonus($this->most_view, $bonus, $this->most_view->points('view', $start_date, $end_date));
             echo '<br>'.$this->most_view->title.' gets '.$bonus.' in bonus view pts.<br><br>';
           }
-          
+
           foreach( $most_socials as $most_social_id )
           {
             $this->most_social->read( $most_social_id );
@@ -201,7 +202,7 @@ class Tasks extends CI_Controller {
             $this->notification->weeklySocialBonus($this->most_view, $bonus, $this->most_social->points('social', $start_date, $end_date));
             echo '<br>'.$this->most_social->title.' gets '.$bonus.' in bonus social pts.<br><br>';
           }
-          
+
           foreach( $most_feedbacks as $most_feedback_id )
           {
             $this->most_feedback->read( $most_feedback_id );
@@ -220,7 +221,7 @@ class Tasks extends CI_Controller {
       $processed_objects++;
     }
     $data['processed_objects'] = $processed_objects;
-    $this->user->email_address = 'arash@hiretheworld.com';
+    $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Weekly Bonus Cron Complete';
@@ -263,7 +264,7 @@ class Tasks extends CI_Controller {
       $processed_objects++;
     }
     $data['processed_objects'] = $processed_objects;
-    $this->user->email_address = 'arash@hiretheworld.com';
+    $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Social Stats Cron Complete';
@@ -297,7 +298,7 @@ class Tasks extends CI_Controller {
       $processed_objects++;
     }
     $data['processed_objects'] = $processed_objects;
-    $this->user->email_address = 'arash@hiretheworld.com';
+    $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Feedback Stats Cron Complete';
@@ -309,13 +310,13 @@ class Tasks extends CI_Controller {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
-      
+
     echo '<pre>';
     $this->load->model('vt_contest', 'contest', true);
     $this->load->model('vt_entry', 'entry', true);
     $this->load->model('vt_user', 'vt_user', true);
     $date = date('Y-m-d', strtotime('Yesterday Midnight'));
-    
+
     $entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
     $ranks = array();
     $processed_objects = 0;
@@ -373,13 +374,13 @@ class Tasks extends CI_Controller {
     print_r($points);
     $data['processed_objects'] = $processed_objects;
     $this->user->clear();
-    $this->user->email_address = 'arash@hiretheworld.com';
+    $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Daily Ranks Cron Complete';
     sendEmail($data, false);
   }
-  
+
   function directorsPackage( $verification = null )
   {
     // UPC code of crystal light.
@@ -388,7 +389,7 @@ class Tasks extends CI_Controller {
     $this->load->model('vt_contest', 'contest', true);
     $paid_contests = $this->contest->get ( array('status'=>$this->contest->statusId('paid') ) );
     $processed_objects = 0;
-     
+
     foreach ( $paid_contests as $contest )
     {
       $this->contest->read( $contest->id );
@@ -400,29 +401,29 @@ class Tasks extends CI_Controller {
       //make our folder
       if ( !file_exists('./application/tmp/vcdp-'.$this->contest->id) )
         mkdir('./application/tmp/vcdp-'.$this->contest->id);
-      
-      //get our files 
+
+      //get our files
       $files = $this->file->htw_files( $this->contest->contest_type );
-      $bucket = $this->file->type('static')->bucket;      
+      $bucket = $this->file->type('static')->bucket;
       foreach( $files as $file )
       {
         $file_content = $this->s3->getObject( $file['name'], $bucket);
         file_put_contents('./application/tmp/vcdp-'.$this->contest->id.'/'.$file['name'], $file_content);
-      }     
-      
+      }
+
       //get their files
       $bucket = $this->file->type('vcbf')->bucket;
       $files = $this->contest->files();
-      foreach( $files as $file ) 
-      { 
+      foreach( $files as $file )
+      {
         $file_content = $this->s3->getObject( $file->hashed_name, $bucket);
         file_put_contents('./application/tmp/vcdp-'.$this->contest->id.'/'.$file->name, $file_content);
       }
-      
+
       //add files to zip
       $this->zip->read_dir('./application/tmp/vcdp-'.$this->contest->id.'/', false);
       $this->zip->archive('./application/tmp/vcdp-'.$this->contest->id.'.zip');
-      
+
       if ( $this->s3->putObject( 'vcdp-'.$this->contest->id.'.zip', file_get_contents('./application/tmp/vcdp-'.$this->contest->id.'.zip'), $bucket, 'authenticated-read', get_mime_by_info('./application/tmp/vcdp-'.$this->contest->id.'.zip') ) )
       {
         unlink('./application/tmp/vcdp-'.$this->contest->id.'.zip');
@@ -469,7 +470,7 @@ class Tasks extends CI_Controller {
       {
         $this->entry->status = $this->entry->statusId('failed');
         $this->entry->reason = $videoState->reason_explanation;
-        $this->entry->save(); 
+        $this->entry->save();
         $this->notification->entryFailed( $this->entry );
       }
       $processed_objects++;
@@ -480,6 +481,6 @@ class Tasks extends CI_Controller {
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Process Video Cron Complete';
-    sendEmail($data, false); 
+    sendEmail($data, false);
   }
 }

@@ -7,7 +7,7 @@ class Tasks extends CI_Controller {
     $this->load->library('email');
 
     // bump memory limit for the entire controller
-    ini_set('memory_limit', '128M');
+    ini_set('memory_limit', '256');
   }
 
   function sendEmails( $verification = null )
@@ -298,7 +298,7 @@ class Tasks extends CI_Controller {
     echo 'Finished Generating Jobs XML!'.$newLine;
 
     echo 'Generating Contests XML'.$newLine;
-    $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+    $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
     $this->db->from('dt_projects');
     $count = $this->db->count_all_results();
 
@@ -316,7 +316,7 @@ class Tasks extends CI_Controller {
       xml_add_attribute($urlset_entry, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
       $entry_count = 0;
 
-      $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+      $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
       $this->db->limit($perFile, $i*$perFile);
       $result = $this->db->get('dt_projects');
       foreach ($result->result() as $row)
