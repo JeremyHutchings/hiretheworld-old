@@ -373,11 +373,8 @@ class File extends BaseModel
 
     elseif( $size == 'thumb' )
     {
-      $file_info = explode('.', $this->hashed_name);
-      $extension = $file_info[ count( $file_info ) - 1];
-      $file_name = $file_info[0].'_thumb.'.$extension;
       $image = $this->s3->getObject($this->hashed_name, $bucket);
-      $location = self::$_UPLOAD_PATH.$file_name;
+      $location = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
       file_put_contents($location, $image);
     }
 
