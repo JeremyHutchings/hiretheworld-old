@@ -856,6 +856,15 @@ class PaymentMethod extends BaseModel
       $this->confidence = 1;
       $this->save();
 
+      // if there is no primary payment method, make this the primary
+      // payment method
+      $current_primary = $this->load->model_temp('paymentmethod', true);
+      $current_primary->readPrimary($this->user_id);
+      if ((!$current_primary->exists()) || (!$current_primary->is('active')))
+      {
+        $this->markPrimary();
+      }
+
       return true;
     }
 
