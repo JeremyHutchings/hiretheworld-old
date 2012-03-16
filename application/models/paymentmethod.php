@@ -495,7 +495,10 @@ class PaymentMethod extends BaseModel
    */
   public function canDelete()
   {
-    return (empty($this->ratio_amt_1) && empty($this->ratio_amt_2));
+    return (
+      (empty($this->ratio_amt_1) || ($this->ratio_amt_1 == 0)) &&
+      (empty($this->ratio_amt_2) || ($this->ratio_amt_2 == 0))
+    );
   }
 
   /**
