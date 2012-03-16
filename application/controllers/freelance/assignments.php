@@ -533,7 +533,7 @@ class Assignments extends CI_Controller
         else if ( isset($message->type) && $message->type == workdiary::$_TYPES['start'] )
         {
           $last_index = count($timeTotals) - 1;
-          if( $last_index > 1 )
+          if( $last_index > 0 )
           {
             $timeTotals[$last_index] = $timeTotals[$last_index] - strtotime($message->timestamp);
 
