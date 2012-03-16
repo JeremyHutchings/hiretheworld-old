@@ -197,7 +197,7 @@ class Job extends BaseProject
       }
     }
 
-    // Dates and Search 
+    // Dates and Search
     if ( isset($conditions['date_from']) )
     {
       $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($conditions['date_from']));
@@ -1139,15 +1139,14 @@ class Job extends BaseProject
     $this->status = self::$_STATUS['open'];
     $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
     $this->publish_date = date( 'Y-m-d H:i:s' );
+    $this->close_date = '(null)';
     $expiry_log = $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
     $this->save();
 
     //Set this expiry date changed message as the successor to any other expiry related messages
-    $ci = &get_instance();
-    $ci->load->model('SystemLog', 'log');
-    $ci->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['expiry_date_changed']);
-    $ci->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['pending_expiry_message']);
-    $ci->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['job_has_expired']);
+    $this->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['expiry_date_changed']);
+    $this->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['pending_expiry_message']);
+    $this->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['job_has_expired']);
   }
 
   /**
@@ -1710,10 +1709,5 @@ class Job extends BaseProject
       $valid = false;
     }
     return $valid;
-  }
-
-  //Checks if this job is expired
-  public function checkExpired(){
-    return $this->db->query('SELECT COUNT(*) AS expired FROM fr_jobs WHERE id = '.$this->id.' AND expiry_date < NOW()')->row()->expired;
   }
 }

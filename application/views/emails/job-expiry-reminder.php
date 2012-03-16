@@ -7,9 +7,6 @@ This a reminder that your job posting: <?= $job->title ?> <?= (isset($expired) ?
 Are you still waiting for that special applicant? If so, click <a href="<?= site_url('freelance/jobs/repost/'.$job->id) ?>">here</a> to renew your job to keep it visible for another <?=Job::$_EXPIRY_PERIOD ?> days.
 </p>
 <p>
-If you are no longer looking for somebody for this job, you can close this posting by clicking <a href="<?= site_url('freelance/jobs/close/'.$job->id) ?>">here</a>.
-</p>
-<p>
 Thanks!<br/>
 HTW Staff
 </p>

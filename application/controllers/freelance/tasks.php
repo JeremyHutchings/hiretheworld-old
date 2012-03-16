@@ -53,15 +53,16 @@ class Tasks extends CI_Controller {
     $this->load->model_only('systemlog');
 
     $jobs = $this->job->hasExpired();
-
     foreach($jobs as $job)
     {
+      $this->job->clear();
       $this->job->load($job);
-      $job_class = get_class($this->job);
 
+      $job_class = get_class($this->job);
+      $this->job->initialize( $this->job->budget_type_id );
 	  //send weekly email if users job is expired
       $this->load->model('Subscription','Subscription', true);
-      $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_has_expired']), $this->job->id, 1, true, Subscription::generateTrigger(7));
+      $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_has_expired']), $this->job->id, 1, true, Subscription::generateTrigger(2));
 
       $messageType = SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['job_has_expired']);
       $expired_log = SystemLog::log(1, 0, $job_class, $this->job->id, $messageType);
@@ -69,8 +70,7 @@ class Tasks extends CI_Controller {
       //Set all related "pending expiry" messages with this "has expired" message as their successor
       SystemLog::setSuccessor($expired_log->id, $job_class, $this->job->id, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
 
-      $this->job->status = 2;
-      $this->job->save();
+      $this->job->closePosting();
     }
   }
 
@@ -561,7 +561,7 @@ class Tasks extends CI_Controller {
       $this->Subscription->load($subscription);
 
       $this->job->read($this->Subscription->object_key);
-      if($this->job->checkExpired())
+      if($this->job->status != Job::$_STATUS['open'])
       {
         if($this->notification->userWantsEmail($this->Subscription->user_id, 40 ))
         {
@@ -578,14 +578,8 @@ class Tasks extends CI_Controller {
 
           sendMassEmail('emails/job-expiry-reminder', $data);
         }
-        $this->Subscription->setProcessed(true);
-        $this->Subscription->trigger_time = Subscription::generateTrigger(7);
-        $this->Subscription->save();
       }
-      else
-      {
-        $this->Subscription->remove($this->Subscription->id);
-      }
+      $this->Subscription->remove($this->Subscription->id);
     }
   }
 
