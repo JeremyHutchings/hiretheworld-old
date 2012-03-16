@@ -26,6 +26,10 @@ class WorkDiary extends BaseModel
   public $deleted;
   /** @var datetime */
   public $timestamp;
+  /** @var datetime */
+  public $start_timestamp;
+  /** @var datetime */
+  public $end_timestamp;
   /** @var interval */
   public $interval;
 

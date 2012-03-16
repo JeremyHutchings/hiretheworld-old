@@ -533,22 +533,25 @@ class Assignments extends CI_Controller
         else if ( isset($message->type) && $message->type == workdiary::$_TYPES['start'] )
         {
           $last_index = count($timeTotals) - 1;
-          $timeTotals[$last_index] = $timeTotals[$last_index] - strtotime($message->timestamp);
-
-          // If the total time is less than a minute
-          // don't show them on the timeline.
-          if( $timeTotals[$last_index] < 60000 )
+          if( $last_index > 0 )
           {
-            // Remove the end and start times and re-order the array
-            unset($grouped_updates[count($grouped_updates) - 1]);
-            unset($grouped_updates[$last_key]);
-            unset($timeTotals[$last_index]);
+            $timeTotals[$last_index] = $timeTotals[$last_index] - strtotime($message->timestamp);
 
-            $timeTotals = array_values($timeTotals);
-            $grouped_updates = array_values($grouped_updates);
+            // If the total time is less than a minute
+            // don't show them on the timeline.
+            if( $timeTotals[$last_index] < 60000 )
+            {
+              // Remove the end and start times and re-order the array
+              unset($grouped_updates[count($grouped_updates) - 1]);
+              unset($grouped_updates[$last_key]);
+              unset($timeTotals[$last_index]);
 
-            // Reset the last message
-            $last_message = NULL;
+              $timeTotals = array_values($timeTotals);
+              $grouped_updates = array_values($grouped_updates);
+
+              // Reset the last message
+              $last_message = NULL;
+            }
           }
         }
       }
