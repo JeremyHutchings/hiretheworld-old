@@ -682,7 +682,7 @@ Copyright (c) 2011 by Harvest
           this.form_field_jq.append(new_option_html);
           this.form_field_jq.trigger("liszt:updated");
 
-          this.form_field_jq.find('.new-option').html('').attr('value','').hide();
+          this.form_field_jq.find('.new-option').html('').hide();
         }
         
 
@@ -851,7 +851,7 @@ Copyright (c) 2011 by Harvest
     };
 
     Chosen.prototype.no_results_clear = function() {
-      this.search_results.find('.new-option').html('').attr('value', '').hide();
+      this.search_results.find('.new-option').html('').hide();
       return this.search_results.find(".no-results").remove();
     };
 
@@ -909,7 +909,7 @@ Copyright (c) 2011 by Harvest
           this.backstroke_length = this.search_field.val().length;
           break;
         case 9:
-          if (this.results_showing && !this.is_multiple) this.result_select(evt);
+          if (this.results_showing) this.result_select(evt);
           this.mouse_on_container = false;
           break;
         case 13:
