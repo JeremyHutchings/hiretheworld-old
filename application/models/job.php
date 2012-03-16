@@ -1151,6 +1151,38 @@ class Job extends BaseProject
 
     $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_has_expired']), $this->id);
     $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['pending_expiry_message']), $this->id);
+
+    // Add the owner to clarification board activity
+    $this->Subscription->add($this->owner_id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id, 1);
+
+    // Re-add first_reply
+    $this->load->model('comment');
+    $comments = $this->comments();
+    
+    $added_users = array();
+    $added_users[] = $this->owner_id;
+
+    // if there are no comments just add the owner to first_comment
+    if( count($comments) <= 0 )
+    {
+      $this->Subscription->add($this->owner_id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_first_comment']), $this->id, 1);
+    }
+    else
+    {
+      foreach($comments as $comment)
+      {
+        
+        // Add the user to clarification board and subscribe them to their own comments
+        $this->comment->load($comment);
+        if( !in_array($this->comment->user_id, $added_users) )
+        {
+          $this->Subscription->add($this->comment->user_id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id, 1);
+          $added_users[] = $this->comment->user_id;
+        }
+
+        $this->Subscription->add($this->comment->user_id, 'Comment', SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']), $this->comment->id, 1, true);
+      }
+    }
   }
 
   /**
@@ -1169,6 +1201,16 @@ class Job extends BaseProject
     $this->load->model(array('Subscription', 'SystemLog'));
     $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id);
     $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_first_comment']), $this->id);
+
+    $this->load->model('comment');
+    $comments = $this->comments();
+
+    // Remove comment subscriptions for this job
+    foreach($comments as $comment)
+    {
+      $this->comment->load($comment);
+      $this->Subscription->removeAll('Comment', SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']), $this->comment->id);
+    }
 
     return $this->save();
   }
