@@ -579,6 +579,9 @@ class HTW_User extends BaseModel
       return true;
     }
 
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
     return Ledger::le($amount, $this->getVerifiedBalance($project_id));
   }
 
@@ -1182,7 +1185,8 @@ class HTW_User extends BaseModel
   public function withdrawable()
   {
     // users may only withdraw verified amounts
-    return $this->getVerifiedBalance();
+    $balance = $this->getVerifiedBalance();
+    return ($balance < 0) ? 0 : $balance;
     // because we return here, the CODE BELOW IS NOT USED
 
       $end_date = date('Y-m-d H:i:s');

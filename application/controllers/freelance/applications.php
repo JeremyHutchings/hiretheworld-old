@@ -669,11 +669,7 @@ class Applications extends CI_Controller
       $upfrontPayment += $upfrontPayment * $this->application->terms()->feeRate() * $this->application->terms()->taxRate();
       $paymentMethod = $this->auth_user->primaryPaymentMethod();
 
-      if
-      (
-        $this->auth_user->canVerifyBalance($upfrontPayment) ||
-        ($paymentMethod && ($paymentMethod->is('active') || $paymentMethod->is('inProgress')))
-      )
+      if (Ledger::ge(Ledger::userBalance($this->job->owner_id), $upfrontPayment))
       {
         $title = $this->input->post('provider_title');
 

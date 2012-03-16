@@ -151,7 +151,7 @@
         </tr>
         <tr>
           <th>Withdrawable Balance</th>
-          <td><?= money($this->auth_user->getVerifiedBalance()) ?></td>
+          <td><?= money($this->auth_user->withdrawable()) ?></td>
         </tr>
       </table>
     </div>
