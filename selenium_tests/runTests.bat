@@ -1,4 +1,4 @@
-SET RUNDB='db'
+SET RUNDB=db
 
 set argC=0
 for %%x in (%*) do Set /A argC+=1
@@ -7,7 +7,7 @@ IF %argC%==0 GOTO :NOTEST
 
 IF %argC% geq 2 SET RUNDB=%2;
 
-if %RUNDB% == 'db' (
+if %RUNDB% == db (
   echo DROPPING HTW_TEST DATABASE
   echo drop database IF EXISTS htw_test | mysql -uroot
   echo CREATING HTW_TEST FROM HTW
