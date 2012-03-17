@@ -27,7 +27,7 @@
       <?= form_label('My account address is different from my billing address:', 'different_billing') ?>
     </div>
     <div class="span-1 last">
-      <?= form_checkbox( array('name'=>'different_billing', 'value' => 'true') ) ?>
+      <?= form_checkbox( array('name'=>'different_billing', 'value' => 'true', 'id' => 'different_billing') ) ?>
     </div>
   </div>
 
