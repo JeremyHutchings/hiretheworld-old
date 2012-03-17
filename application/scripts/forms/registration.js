@@ -91,6 +91,7 @@ $(function()
     $('div.registration-form .different_billing').show();
   }
 
+  $('div.registration-form').parents('form').validate(registrationValidator);
 
   setRequired();
 
