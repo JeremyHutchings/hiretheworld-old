@@ -43,7 +43,13 @@
     <div class="span-3 last align-right"><?= dateShort($user->registration_date) ?></div>
     <hr>
     <div class="span-3 last">Last Worked</div>
-    <div class="span-3 last align-right"><?= dateShort($user->last_active) ?></div>
+    <div class="span-3 last align-right">
+      <? if(strtotime($user->last_active) > 0) :?>
+        <?= dateShort($user->last_active) ?>
+      <? else : ?>
+        -
+      <? endif ?>
+    </div>
     <hr>
     <div class="span-3 last">Active Projects</div>
     <div class="span-3 last align-right"><?= $fr_user->numberOfAssignments('in-progress') + $fr_user->numberOfContracts('in-progress') ?></div>
