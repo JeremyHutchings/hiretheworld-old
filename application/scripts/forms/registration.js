@@ -150,7 +150,7 @@ $(function()
   // Building the phone number from the
   // country code, area code and number
   $('input[name="registration_country_code"]').change();
-  $('input[name="registration_country_code"], input[name="registration_area_code"], input[name="registration_phone_number"]').change(function(ev) {
+  $('input[name="registration_country_code"], input[name="registration_area_code"], input[name="registration_number"]').change(function(ev) {
     var number = $('input[name="registration_country_code"]').val() + '-' + $('input[name="registration_area_code"]').val() + '-' + $('input[name="registration_number"]').val();
     $('input[name="registration_phone"]').val( number );
   });
