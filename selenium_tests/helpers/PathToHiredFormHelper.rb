@@ -74,7 +74,8 @@ module PathToHiredFormHelper
   def form_fill_third_page type = 'free', logged_in = false
 
     if type.include? 'different_billing'
-      $driver[:name => 'different_billing'].click
+      $driver.mouse.move_to $driver[:id => "different_billing"]
+      click $driver[:id => "different_billing"]
     end
 
     if( !logged_in )
@@ -105,8 +106,6 @@ module PathToHiredFormHelper
     if type.include? 'paid'
       if type.include? 'different_billing'
         sendKeys $driver[:name => 'cardOwner'], 'Not Name'
-        sendKeys $driver[:name => 'registration_area_code'], '778'
-        sendKeys $driver[:name => 'registration_number'], '1234567'
         sendKeys $driver[:name => 'area_code'], '604'
         sendKeys $driver[:name => 'number'], '7654321'
       else
