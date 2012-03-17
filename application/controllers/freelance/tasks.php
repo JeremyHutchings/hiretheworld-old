@@ -26,7 +26,7 @@ class Tasks extends CI_Controller {
     $this->load->model_only('systemlog');
 
     $jobs = $this->job->soonExpiring();
-
+    $processed_jobs = 0;
     foreach($jobs as $job)
     {
       $this->job->load($job);
@@ -38,7 +38,9 @@ class Tasks extends CI_Controller {
 
       $messageType = SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']);
       SystemLog::log(1, 0, $job_class, $this->job->id, $messageType);
+      $processed_jobs++;
     }
+    sendCronEmail('processUpcomingJobExpiry', $processed_jobs);
   }
 
   /**
@@ -53,6 +55,7 @@ class Tasks extends CI_Controller {
     $this->load->model_only('systemlog');
 
     $jobs = $this->job->hasExpired();
+    $processed_jobs = 0;
     foreach($jobs as $job)
     {
       $this->job->clear();
@@ -71,7 +74,9 @@ class Tasks extends CI_Controller {
       SystemLog::setSuccessor($expired_log->id, $job_class, $this->job->id, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
 
       $this->job->closePosting();
+      $processed_jobs++;
     }
+    sendCronEmail('processJobsExpired', $processed_jobs);
   }
 
   /**
@@ -164,13 +169,7 @@ class Tasks extends CI_Controller {
       $this->Subscription->setProcessed(true);
       $processed_subscriptions++;
     }
-
-    $data['processed_objects'] = $processed_subscriptions;
-    $data['user']->email_address = 'crons@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Job activity Cron Complete';
-    sendEmail($data, false);
-
+    sendCronEmail('processJobActivity', $processed_subscriptions);
   }
 
   /**
@@ -266,11 +265,7 @@ class Tasks extends CI_Controller {
       $processed_subscriptions++;
     }
 
-    $data['processed_objects'] = $processed_subscriptions;
-    $data['user']->email_address = 'crons@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Job activity Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail('processDirectReply', $processed_subscriptions);
   }
 
   /**
@@ -329,11 +324,7 @@ class Tasks extends CI_Controller {
       $processed_subscriptions++;
     }
 
-    $data['processed_objects'] = $processed_subscriptions;
-    $data['user']->email_address = 'crons@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Job activity Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail('processFirstComment', $processed_subscriptions);
   }
 
   /**
@@ -350,6 +341,7 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['first_draft_job']));
+    $processed_subscriptions=0;
 
     foreach($subscriptions as $subscription)
     {
@@ -374,9 +366,10 @@ class Tasks extends CI_Controller {
 
         sendMassEmail('emails/job-draft-saved', $data);
       }
-
+      $processed_subscriptions++;
       $this->Subscription->remove($this->Subscription->id);
     }
+    sendCronEmail('processDraftJobs', $processed_subscriptions);
   }
 
   /**
@@ -393,6 +386,7 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'candidate', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 30, SystemLog::getMessageOffset('Candidate', Candidate::$_LOG_TYPES['first_application']));
+    $processed_subscriptions=0;
 
     foreach($subscriptions as $subscription)
     {
@@ -420,7 +414,9 @@ class Tasks extends CI_Controller {
         sendMassEmail('emails/how-to-get-hired', $data);
       }
       $this->Subscription->remove($this->Subscription->id);
+      $processed_subscriptions++;
     }
+    sendCronEmail('processFirstApplication', $processed_subscriptions);
   }
 
   /**
@@ -496,7 +492,9 @@ class Tasks extends CI_Controller {
         }
         $this->Subscription->remove($this->Subscription->id);
       }
+      $processed_subscriptions++;
     }
+    sendCronEmail('processApplicationReminder', $processed_subscriptions);
   }
 
   /**
@@ -513,6 +511,7 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['pending_expiry_message']));
+    $processed_subscriptions=0;
 
     foreach($subscriptions as $subscription)
     {
@@ -537,7 +536,9 @@ class Tasks extends CI_Controller {
         }
         $this->Subscription->remove($this->Subscription->id);
       }
+      $processed_subscriptions++;
     }
+    sendCronEmail('processExpiryReminder', $processed_subscriptions);
   }
 
   /**
@@ -580,7 +581,9 @@ class Tasks extends CI_Controller {
         }
       }
       $this->Subscription->remove($this->Subscription->id);
+      $processed_subscriptions++;
     }
+    sendCronEmail('processExpiredReminder', $processed_subscriptions);
   }
 
 }

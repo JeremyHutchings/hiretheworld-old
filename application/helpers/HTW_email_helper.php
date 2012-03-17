@@ -111,4 +111,13 @@
 
     $ci->db->insert_batch('email_queue', $emails);
   }
+
+  function sendCronEmail($subject = '', $processed_subscriptions = 1)
+  {
+    $data['processed_objects'] = $processed_subscriptions;
+    $data['user']->email_address = 'crons@hiretheworld.com';
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = $subject.' Cron Completed';
+    sendEmail($data, false);
+  }
 ?>

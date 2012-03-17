@@ -38,13 +38,7 @@ class Tasks extends CI_Controller {
         $processed_objects++;
       }
     }
-    $data['processed_objects'] = $processed_objects;
-    $this->user->clear();
-    $this->user->email_address = 'crons@hiretheworld.com';
-    $data['user'] = $this->user;
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Contest Ended Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail('contestEnded', $processed_objects);
   }
 
   function projectsStartedLastDay($verification = null)
@@ -83,13 +77,7 @@ class Tasks extends CI_Controller {
         }
       }
     }
-    $data['processed_objects'] = $processed_objects;
-    $this->user->clear();
-    $this->user->email_address = 'crons@hiretheworld.com';
-    $data['user'] = $this->user;
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'New Projects Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail('projectsStartedLastDay', $processed_objects);
   }
 
   /**
@@ -135,13 +123,7 @@ class Tasks extends CI_Controller {
       }
       $this->project->save();
     }
-    $data['processed_objects'] = $processed_objects;
-    $this->user->clear();
-    $this->user->email_address = 'crons@hiretheworld.com';
-    $data['user'] = $this->user;
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Project Completion Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail('processComplete', $processed_objects);
   }
 
   /**
@@ -188,11 +170,7 @@ class Tasks extends CI_Controller {
       }
     }
 
-    $data['processed_objects'] = $number_of_users;
-    $data['user']->email_address = 'crons@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Batch Subscriptions Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail('processSubscriptions', $number_of_users);
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -215,6 +193,7 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['new_entries']));
+    $processed_subscriptions = 0;
 
     foreach( $subscriptions as $subscription )
     {
@@ -238,7 +217,9 @@ class Tasks extends CI_Controller {
         sendMassEmail('emails/batch-new-entries', $data);
       }
       $this->Subscription->setProcessed(true);
+      $processed_subscriptions++;
     }
+    sendCronEmail('processNewEntries', $processed_subscriptions);
   }
 
   /**
@@ -255,6 +236,7 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_entry']));
+    $processed_subscriptions = 0;
     foreach($subscriptions as $subscription)
     {
       $this->Subscription->load($subscription);
@@ -277,7 +259,9 @@ class Tasks extends CI_Controller {
         $this->Subscription->remove($this->Subscription->id);
       }
       $this->Subscription->setProcessed(true);
+      $processed_subscriptions++;
     }
+    sendCronEmail('processFirstEntry', $processed_subscriptions);
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -300,6 +284,7 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['feedback_reminder']));
+    $processed_subscriptions = 0;
 
     foreach($subscriptions as $subscription)
     {
@@ -330,7 +315,9 @@ class Tasks extends CI_Controller {
         }
       }
       $this->Subscription->remove($this->Subscription->id);
+      $processed_subscriptions++;
     }
+    sendCronEmail('processFirstEntry', $processed_subscriptions);
   }
 
   /**
@@ -347,7 +334,7 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']));
-
+    $processed_subscriptions = 0;
     foreach($subscriptions as $subscription)
     {
       $this->Subscription->load($subscription);
@@ -374,7 +361,9 @@ class Tasks extends CI_Controller {
         sendMassEmail('emails/contest-near-complete', $data);
       }
       $this->Subscription->remove($this->Subscription->id);
+      $processed_subscriptions++;
     }
+    sendCronEmail('processExtensionReminder', $processed_subscriptions);
   }
 
   /**
@@ -392,6 +381,7 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['files_uploaded']));
+    $processed_subscriptions = 0;
 
     foreach($subscriptions as $subscription)
     {
@@ -444,7 +434,9 @@ class Tasks extends CI_Controller {
       {
         $this->Subscription->remove($this->Subscription->id);
       }
+      $processed_subscriptions++;
     }
+    sendCronEmail('processUploadReminder', $processed_subscriptions);
   }
 
 }

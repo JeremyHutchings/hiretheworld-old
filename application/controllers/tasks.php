@@ -101,11 +101,7 @@ class Tasks extends CI_Controller {
 
     }
 
-    $data['processed_objects'] = $number_of_users;
-    $data['user']->email_address = 'crons@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Batch Subscriptions Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail('processSubscriptions', $number_of_users);
   }
 
   /**
@@ -726,7 +722,7 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'fr_user', 'Subscription', 'SystemLog', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 10, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']));
-
+    $numProcessed = 0;
     foreach($subscriptions as $subscription)
     {
       $this->Subscription->load($subscription);
@@ -749,8 +745,9 @@ class Tasks extends CI_Controller {
 
         sendMassEmail('emails/welcome', $data);
       }
-
+      $numProcessed++;
       $this->Subscription->remove($this->Subscription->id);
     }
+    sendCronEmail('ProcessUserWelcome', $numProcessed);
   }
 }
