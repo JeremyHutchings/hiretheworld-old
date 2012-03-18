@@ -285,3 +285,7 @@ img.sub-icon
   margin-right: 5px;
   vertical-align:middle;
 }
+
+#browse #search_projects {
+  margin-top:-2px;
+}

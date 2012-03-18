@@ -587,5 +587,12 @@ $(function(){
     });
   });
 
+  // On Enter, search Projects
+  $('#search_projects').live('keypress', function(ev) {
+    if( ev.keyCode == 13 ) {
+      window.location.href = $('#base_url').val() + 'browse/search-projects/'+$(this).val();
+    }
+  });
+
   does_save_form_show();
 });
