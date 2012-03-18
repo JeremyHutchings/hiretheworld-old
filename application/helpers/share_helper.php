@@ -55,9 +55,52 @@ function set_OG_data( $object, &$data )
   }
   elseif( strstr(get_class($object), 'Project') )
   {
-    $project_type = pre_ci_run_db_routing_helper_url_segment( $object->projectType()->name.' design'  );
-    $project_title = pre_ci_run_db_routing_helper_url_segment( $object->name );
-    return site_url($project_type.'/contests/'.$project_title.'/'.$object->id);
+    $project_type = $object->projectType()->name;
+    if( !$object->winnersSelected() )
+    {
+      if( $object->numberOfEntries(null, array('dt_entries.deleted' => 0)) > 0 )
+      {
+        if( $object->numberOfEntries('rated') > 0 )
+        {
+          $data['og_img'] = $object->highestRatedEntry()->file()->thumb();
+        }
+        else
+        {
+          $num = 0;
+          $entry = $this->load->model_temp('entry');
+          foreach( $object->entries(null, 1, array('deleted'=>0, 'withdrawn'=>0)) as $entry_row )
+          {
+            $entry->load( $entry_row );
+            $data['og_img'][] = $entry->file()->thumb();
+            $num++;
+            if( $num > 3 )
+              break;
+          }
+        }
+      }
+      else
+        $data['og_img'] = site_url('/application/images/og_logo.png');
+      $data['og_title'] = $project_type.' design contest being held by '.$object->owner()->displayName(false);
+      $data['og_description'] = $object->owner()->displayName(false).'\'s '.$project_type.' design contest is accepting entries for their '.money($object->combinedPrizeAmounts, true).' prize';
+
+    }
+    else
+    {
+      $winner = $ci->load->model_temp('projectwinner');
+      $winner->load( $object->winners(1) );
+      $data['og_img'] = $winner->entry()->file()->thumb();
+    }
+    if( !$object->ended() )
+    {
+      $data['og_title'] = $project_type.' design contest being held by '.$object->owner()->displayName(false);
+      $data['og_description'] = $object->owner()->displayName(false).'\'s '.$project_type.' design contest is accepting entries for their '.money($object->combinedPrizeAmounts, true).' prize';
+    }
+    else
+    {
+      $data['og_title'] = 'Great '.$project_type.' design contest held by '.$object->owner()->displayName(false);
+      $data['og_description'] = $object->owner()->displayName(false).'\'s '.$project_type.' contest cost '.money($object->combinedPrizeAmounts(), true).' and received '.$object->numberOfEntries(null, array('dt_entries.deleted' => 0)).' entries from designers from all over the world!';
+    }
+
   }
   elseif( strstr(get_class($object), 'Job') )
   {

@@ -2667,6 +2667,18 @@ class Project extends BaseProject
     }
   }
 
+  /**
+  * Returns the highest rated entry from this project
+  */
+  public function highestRatedEntry()
+  {
+    $ci = & get_instance();
+    $entry = $ci->load->model_temp('entry', true);
+    $row = $this->db->from('dt_entries')->where('project_id', $this->id)->where('deleted', 0)->where('withdrawn', 0)->order_by('rating', 'desc')->limit(1)->get('dt_entries')->row();
+    $entry->load( $row );
+    return $entry;
+  }
+
   public function validateChild()
   {
     $valid = true;

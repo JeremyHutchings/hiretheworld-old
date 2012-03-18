@@ -24,9 +24,12 @@
     <meta name="copyright" content="&copy; HiretheWorld 2009 - 2011" />
 
     <meta http-equiv="imagetoolbar" content="no" />
-
-    <? if( !empty( $og_img ) ): ?>
+    <? if( !empty( $og_img ) and !is_array($og_img) ): ?>
     <meta property="og:image" content="<?= $og_img ?>" />
+    <? elseif( !empty( $og_img) and is_array($og_img) ): ?>
+    <? foreach( $og_img as $img ): ?>
+    <meta property="og:image" content="<?= $img ?>" />
+    <? endforeach ?>
     <? endif ?>
     <meta property="og:title" content="<?= !empty($og_title)? $og_title : $page_title ?>" />
     <meta property="og:type" content="website" />
