@@ -80,9 +80,6 @@ function set_OG_data( $object, &$data )
       }
       else
         $data['og_img'] = site_url('/application/images/og_logo.png');
-      $data['og_title'] = $project_type.' design contest being held by '.$object->owner()->displayName(false);
-      $data['og_description'] = $object->owner()->displayName(false).'\'s '.$project_type.' design contest is accepting entries for their '.money($object->combinedPrizeAmounts, true).' prize';
-
     }
     else
     {
@@ -93,7 +90,7 @@ function set_OG_data( $object, &$data )
     if( !$object->ended() )
     {
       $data['og_title'] = $project_type.' design contest being held by '.$object->owner()->displayName(false);
-      $data['og_description'] = $object->owner()->displayName(false).'\'s '.$project_type.' design contest is accepting entries for their '.money($object->combinedPrizeAmounts, true).' prize';
+      $data['og_description'] = $object->owner()->displayName(false).'\'s '.$project_type.' design contest is accepting entries for their '.money($object->combinedPrizeAmounts(), true).' prize';
     }
     else
     {
