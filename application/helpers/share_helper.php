@@ -101,9 +101,28 @@ function set_OG_data( $object, &$data )
   }
   elseif( strstr(get_class($object), 'Job') )
   {
-    $project_type = pre_ci_run_db_routing_helper_url_segment( $object->subcategory()->category()->name );
-    $project_title = pre_ci_run_db_routing_helper_url_segment( $object->title );
-    return site_url($project_type.'/projects/'.$project_title.'/view/'.$object->id);
+    $project_type = $object->subcategory()->name;
+    $data['og_img'] = site_url('/application/images/og_logo.png');
+    if( $object->is('open') )
+    {
+      $data['og_title'] = 'Project '.$object->title.' is being done on HiretheWorld.com';
+      if( $object->isFixed() )
+        $data['og_description'] = 'This '.$project_type.' project is live and accpeting applicants for a fixed budget of '.money($object->budget);
+      elseif( $object->isHourly() )
+        $data['og_description'] = 'This '.$project_type.' project is live and accpeting applicants for an hourly budget of '.money($object->budget).' per hour';
+      else
+        $data['og_description'] = 'This '.$project_type.' project is live and accpeting applicants for a budget of '.money($object->budget).' per '. $job->unit_name;
+    }
+    else
+    {
+      $data['og_title'] = 'Project '.$object->title.' was done on HiretheWorld.com';
+      if( $object->isFixed() )
+        $data['og_description'] = 'This '.$project_type.' project was completed for a fixed budget of '.money($object->budget);
+      elseif( $object->isHourly() )
+        $data['og_description'] = 'This '.$project_type.' project was completed for an hourly budget of '.money($object->budget).' per hour';
+      else
+        $data['og_description'] = 'This '.$project_type.' project was completed for a budget of '.money($object->budget).' per '. $job->unit_name;
+    }
   }
 }
 

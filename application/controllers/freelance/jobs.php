@@ -96,6 +96,7 @@ class Jobs extends CI_Controller {
       $data['page'] = 'description';
       $data['page_title'] = $this->job->title;
       $data['page_description'] = '';
+      set_OG_data($this->job, $data);
 
       $this->load->view('includes/main', $data);
     }
