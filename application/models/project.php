@@ -2674,7 +2674,7 @@ class Project extends BaseProject
   {
     $ci = & get_instance();
     $entry = $ci->load->model_temp('entry', true);
-    $row = $this->db->from('dt_entries')->where('project_id', $this->id)->where('deleted', 0)->where('withdrawn', 0)->order_by('rating', 'desc')->limit(1)->get('dt_entries')->row();
+    $row = $this->db->where('project_id', $this->id)->where('deleted', 0)->where('withdrawn', 0)->order_by('rating', 'desc')->limit(1)->get('dt_entries')->row();
     $entry->load( $row );
     return $entry;
   }
