@@ -35,7 +35,11 @@
             <img class="logo" src="<?= site_url('application/images/logo-header.png') ?>" alt="Hire the World" />
           <? endif ?>
           </a>
+          <? if( empty($og_title) ) : ?>
           <meta itemprop="name" content="HiretheWorld" />
+          <? else : ?>
+          <meta itemprop="name" content="<?= $og_title ?>" />
+          <? endif ?>
           <meta itemprop="url" content="<?= HTW ?>" />
           <? if( empty($og_description) ): ?>
           <meta itemprop="description" content="<?= $page_description ?>" />
