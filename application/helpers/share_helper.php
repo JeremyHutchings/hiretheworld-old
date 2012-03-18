@@ -67,7 +67,7 @@ function set_OG_data( $object, &$data )
         else
         {
           $num = 0;
-          $entry = $this->load->model_temp('entry');
+          $entry = $ci->load->model_temp('entry');
           foreach( $object->entries(null, 1, array('deleted'=>0, 'withdrawn'=>0)) as $entry_row )
           {
             $entry->load( $entry_row );
