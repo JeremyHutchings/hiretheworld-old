@@ -3672,18 +3672,23 @@ class HTW_User extends BaseModel
     // Try first name if there is no last name
     if( $this->first_name ) $baseUsername[] = substr( $this->first_name, 0, 20 );
     // Use a word 'user' otherwise
-    $baseUsername[] = 'htw-user';
+    if(count( $baseUsername ) == 0)
+      $baseUsername[] = 'htw-user';
 
     // Add a number to the user name. Keep trying different numbers until the name becomes unique
-    $i = 1;
-    for( $i = 0 ; $i < count( $baseUsername ); $i++ )
+    $x = 0;
+    while(true)
     {
-      $username = $baseUsername[$i];
-      $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
-      $username = array_slice($username, 0, 2);
-      $username = implode('-', $username);
-      if( !$this->checkUsernameExists($username) )
-        return strtolower( $username );
+      for( $i = 0 ; $i < count( $baseUsername ); $i++ )
+      {
+        $username = $baseUsername[$i].($x == 0 ? '' : $x);
+        $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
+        $username = array_slice($username, 0, 2);
+        $username = implode('-', $username);
+        if( !$this->checkUsernameExists($username) )
+          return strtolower( $username );
+      }
+      $x++;
     }
   }
 

@@ -67,11 +67,10 @@ $(function()
   setRequired();
 
   // Event handler for getting province / state details
-  $('select[name="countryCode"], select[name="paypal-country"]').live('change', function(ev) {
-    $('select[name="countryCode"], select[name="paypal-country"]').val( $(this).val() );
-
+  $('select[name="countryCode"]').live('change', function(ev) {
     var i, url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
     $('#province_input_div').html('');
+    $('#paypal_province_input_div').html('');
 
     $.getJSON(url,function(data) {
       var options = '<option value="">Select One ...</option>';
@@ -86,12 +85,16 @@ $(function()
         var label = '<label for="provinceCode">State / Province</label>';
         var select = $('<select name="provinceCode" class="required cc-info account-info"></select>');
 
-        select.append(options).autoFill( { type: 'province' } );
+        select.append(options).autoFill( { type: 'province', callChange : true } );
         $('#province_input_div').append(label);
         $('#province_input_div').find('label').append('<span style="color: red;"> *</span>');
         $('#province_input_div').append(select);
-        $('select[name="provinceCode"]').autoFill( { type : 'province' } );
 
+        select = $('<select name="paypal-province" class="required cc-info account-info"></select>');
+        select.append(options);
+        $('#paypal_province_input_div').append('<div class="span-4 left first">'+label+'</div>');
+        $('#paypal_province_input_div').find('label').append('<span style="color: red;"> *</span>');
+        $('#paypal_province_input_div').append(select);
       }
       else
       {
@@ -105,9 +108,19 @@ $(function()
         $('#province_input_div').append(input);
         $('#province_input_div').append(provinceCode);
         $('input[name="state"]').autoFill( { type : 'province' } );
+
+        label = '<div class="span-4 left first"><label for="state">State / Province</label></div>';
+        input = '<div class="span-8 left last"><input type="text" name="state" class="account-info" /></div>';
+        $('#paypal_province_input_div').append(label);
+        $('#paypal_province_input_div').append(input);
       }
       $('#province_input_div').show();
+      $('#paypal_province_input_div').show();
     });
+  });
+
+  $('select[name="countryCode"], select[name="paypal-country"]').live('change', function(ev) {
+    $('select[name="countryCode"], select[name="paypal-country"]').val( $(this).val() );
   });
 
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {

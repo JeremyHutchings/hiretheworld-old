@@ -487,8 +487,6 @@ $(function()
           new_element = $(collection[i]).clone(true, true);
           registration_form.append(new_element);
         }
-        // Make sure the phone number for passing to payment is all digits only
-        $('input[name="phone"]', payment_form).val( $('input[name="phone"]', payment_form ).val().replace('-','') );
         $('select[name="countryCode"]', payment_form).val ( $('select[name="countryCode"]', 'div.payment-details').val() );
         $('select[name="provinceCode"]', payment_form).val ( $('select[name="provinceCode"]', 'div.payment-details').val() );
         $('select[name="expMonth"]', payment_form).val ( $('select[name="expMonth"]', 'div.payment-details').val() );
@@ -628,11 +626,12 @@ $(function()
     }
   });
 
+  // Event handler for getting province / state details
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     saveBrief( "$.modal.close();" );
-    $('select[name="provinceCode"], select[name="paypal-province"]').val( $(this).val() );
   });
+
   $('#pay-with-paypal').live('click',function(ev)
   {
     $('#cc-section').hide().find('input, select').qtip('destroy');

@@ -9,7 +9,21 @@
     $has = 'has="'.$project->projectType()->name.' Design"';
   else
     $has = '';
+
+  $country = set_value('countryCode', $this->auth_user->address()->country()->code);
+  $province = set_value('state');
+  if(empty($province))
+    $province = set_value('provinceCode', $this->auth_user->address()->state);
+
+  if(!empty($country))
+    $provinces = $this->province->getByCountryCode($country);
+  else
+    $provinces = array();
+
+  if(!empty($provinces))
+    $provinces = prepare_for_dropdown($provinces, 'name', 'code');
 ?>
+
 <div id="start-contest">
   <?= form_hidden('project_id',$project->id) ?>
   <div class="span-24 box">
@@ -97,10 +111,24 @@
 
           <div id="paypal-section" class="hide span-23">
             <div class="span-12 append-bottom">
-              <?= form_label('Country','paypal-country') ?>
-              <?= form_dropdown_with_separator('paypal-country',$countries,$this->auth_user->address()->country()->code, 'class="nosave needed"') ?>
+              <div class="span-4 left first">
+                <?= form_label('Country', 'paypal-country') ?>
+              </div>
+              <div class="span-8 left last">
+                <?= form_dropdown( 'paypal-country', $countries, $country, 'class="nosave needed required"') ?>
+              </div>
             </div>
-            <div class="span-12 append-bottom province">
+            <div id="paypal_province_input_div" class="<?= empty($country) ? 'hidden' : '' ?> province span-12 append-bottom">
+              <div class="span-4 left first">
+                <?= form_label('State / Province','paypal-province') ?>
+              </div>
+              <div class="span-8 left last">
+                <? if(count($provinces) > 0): ?>
+                  <?= form_dropdown( 'paypal-province', $provinces, $province, 'class="required needed nosave account-info"') ?>
+                <? else: ?>
+                  <?= form_input( array('name'=>'state', 'value' => set_value('state'), 'class'=>'account-info') ) ?>
+                <? endif ?>
+              </div>
             </div>
           </div>
         </div>
