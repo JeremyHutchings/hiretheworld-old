@@ -244,6 +244,20 @@ class contract_terms extends BaseModel
   }
 
   /**
+   * returns the total upfront payment amount, including tax
+   *
+   * $date is a string, and $user is the owner user object.
+   *
+   * @param string
+   * @param object
+   * @return float
+   */
+  public function upfrontPaymentTotal($date = null, $user = null)
+  {
+    return $this->upfront_payment * (1 + ($this->feeRate($date) * $this->taxRate($user)));
+  }
+
+  /**
    * returns the HTW fee amount for these contract terms
    *
    * @return {float}
