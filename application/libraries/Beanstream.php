@@ -38,6 +38,14 @@ class Beanstream
     $this->CI = &get_instance();
   }
 
+  /**
+   * fix data that exists in the object
+   */
+  function fixData()
+  {
+    // phone numbers can't contain dashes
+    $this->phone = preg_replace('/-/', '', $this->phone);
+  }
 
   function chargeProfile()
   {
@@ -319,6 +327,8 @@ class Beanstream
           $this->$field = $value;
       }
     }
+
+    $this->fixData();
   }
 
   public function clear()
