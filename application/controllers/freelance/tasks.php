@@ -11,8 +11,9 @@ class Tasks extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('freelance');
-    $this->load->helper( array('email') );
-  }
+		$this->load->helper( array('email') );
+    ini_set('memory_limit', '256M');
+	}
 
   /**
    * Run through all jobs and put log entries in for all jobs that will expire within the next 3 days

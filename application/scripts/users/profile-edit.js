@@ -25,7 +25,7 @@ function updateSection(section, name, id) {
 
     addAutoResize();
     $('input.dateISO').datepicker({dateFormat: 'yy-mm-dd'});
-    addAutocomplete(section.find('input[name="skill"]'), 0, false);
+    section.find('#skill').chosen({add_new_options: true});
 
     if( $('input[name="present"]').is(':checked') )
       $('select[name="end_month"],select[name="end_year"]').parent().hide();
