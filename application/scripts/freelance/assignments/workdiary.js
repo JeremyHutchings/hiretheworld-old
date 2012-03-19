@@ -56,10 +56,6 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
 		}
 		$('.date-picker').val(current_date);
 
-//http://localhost/freelance/assignments/workdiary_ajax/108/March%2016,2012/day/1/
-		var loc = current_date + '/' + current_scale + '/' + current_page + '/';
-		window.history.replaceState({state: 'date'}, null, loc);
-
 		// call the callback
 		// This is used to make sure we update the scrollbar AFTER the new records are appended
 		if( typeof callback == 'function' )
@@ -114,6 +110,7 @@ function addSliders()
 	    {
 	      var value = ui.value;
 	      $(this).siblings('.percent-complete-value').html(value + '%');
+	      $(this).siblings('input[name="percent_complete"]').val(value);
 	    }
 	  });
   });
@@ -330,6 +327,7 @@ $(function()
 		var update = $(this).parent().parent();
 		var edit_form = $(this).parent().parent().find('#edit-form');
 		var comment_text = $(this).parent().parent().find('.comment-text');
+		var percent_complete = $(this).parent().parent().find('.update-percent-complete');
 
 		if( !update.hasClass('edit') )
 		{
@@ -337,6 +335,7 @@ $(function()
 
 			update.addClass('edit');
 			comment_text.hide();
+			percent_complete.hide();
 			edit_form.show();
 		}
 		else
@@ -345,6 +344,7 @@ $(function()
 
 			update.removeClass('edit');
 			comment_text.show();
+			percent_complete.show();
 			edit_form.hide();
 		}
 	});

@@ -289,8 +289,7 @@ class WorkDiary extends BaseModel
    */
   public function delete()
   {
-    // Can only delete delayed records
-    if( $this->exists() && $this->is('delayed') )
+    if( $this->exists() )
     {
       $this->deleted = 1;
       $this->save();

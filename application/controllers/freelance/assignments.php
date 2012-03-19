@@ -682,6 +682,8 @@ class Assignments extends CI_Controller
       $this->load->model('workdiary');
       $this->workdiary->read($this->input->post('update_id'));
       $this->workdiary->comment = $this->input->post('comment');
+      $this->workdiary->percent_complete = $this->input->post('percent_complete');
+      
       $this->workdiary->save();
 
       $this->session->set_usermsg(2, 'You have successfully editted your work update.');

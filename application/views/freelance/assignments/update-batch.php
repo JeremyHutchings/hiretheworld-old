@@ -31,7 +31,7 @@
       <div class="lock">
         <? if( $updateObject->is('locked') ) : ?>
           <img src="/application/images/icon/profile-icons-grey-lock.png" />
-        <? elseif( $updateObject->is('delayed') && !$this->auth_user->owns($assignment) ) : ?>
+        <? elseif( !$this->auth_user->owns($assignment) ) : ?>
           <form action="<?= site_url('freelance/assignments/workdiary/' . $assignment->id) ?>" class="action-form" method="post">
             <?= form_hidden('update_id', $updateObject->id) ?>
           </form>
@@ -69,7 +69,7 @@
             <? endif ?>
           <? endif ?>
           <? if( isset($updateObject->percent_complete) ) : ?>
-            <div class="span-9">
+            <div class="span-9 update-percent-complete">
                 <span class="bold left">Percentage Complete Updated:</span><span class="left">&nbsp;<?= $updateObject->percent_complete ?>%</span>
               <div class="progress-bar span-3 last">
                 <div class="progress" style="width: <?= $updateObject->percent_complete ?>%"></div>

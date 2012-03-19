@@ -55,7 +55,7 @@
         <? endif ?>
       <? endif ?>
       <? if( isset($updateObject->percent_complete) ) : ?>
-        <div class="span-9">
+        <div class="span-9 update-percent-complete">
             <span class="bold left">Percentage Complete Updated:</span><span class="left">&nbsp;<?= $updateObject->percent_complete ?>%</span>
           <div class="progress-bar span-3 last">
             <div class="progress" style="width: <?= $updateObject->percent_complete ?>%"></div>

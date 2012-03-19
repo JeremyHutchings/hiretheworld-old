@@ -50,6 +50,12 @@
 	border-radius: 2px;
 	margin: 10px 15px;
 }
+
+#work-diary .update-percent-complete .progress-bar
+{
+	margin-top: 5px;
+}
+
 #work-diary .delivery-date,
 #work-diary .progress-title,
 #work-diary .time-logged
