@@ -677,8 +677,8 @@ function get_assets($path)
       $assets['category'] = 'browse';
       break;
     case 'users/profile':
-      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/autocomplete.css', 'HTW/qtip.css', 'HTW/icons.css', 'HTW/headers.css', 'HTW/button-tabs.css','HTW/modal.css', 'HTW/portal.css', 'HTW/tooltip.css', 'users/profile.css', 'users/relationship.css', 'users/profile-approval.css', 'HTW/pagination.css', 'path-to-x.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'forms/login.css');
-      $assets['scripts'] = array('jquery/jquery.ui.datepicker.js', 'jquery/autocomplete.js',  'jquery/modal.js', 'HTW/ip-auto-fill.js', 'HTW/form-helper.js', 'users/profile.js', 'users/activity-list.js', 'HTW/zenhelp.js', 'forms/new_credit_card.js', 'forms/registration.js', 'forms/login.js', 'freelance/jobs/create.js', 'users/hire-me.js', 'jquery/jquery.history.js');
+      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/chosen.css', 'HTW/qtip.css', 'HTW/icons.css', 'HTW/headers.css', 'HTW/button-tabs.css','HTW/modal.css', 'HTW/portal.css', 'HTW/tooltip.css', 'users/profile.css', 'users/relationship.css', 'users/profile-approval.css', 'HTW/pagination.css', 'path-to-x.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'forms/login.css');
+      $assets['scripts'] = array('jquery/jquery.ui.datepicker.js', 'jquery/chosen.jquery.js',  'jquery/modal.js', 'HTW/ip-auto-fill.js', 'HTW/form-helper.js', 'users/profile.js', 'users/activity-list.js', 'HTW/zenhelp.js', 'forms/new_credit_card.js', 'forms/registration.js', 'forms/login.js', 'freelance/jobs/create.js', 'users/hire-me.js', 'jquery/jquery.history.js');
       $assets['category'] = 'settings';
       break;
     case 'users/profileEdit':

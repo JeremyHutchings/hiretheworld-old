@@ -1397,6 +1397,8 @@ class Users extends CI_Controller {
     $this->load->library('recaptcha');
     $this->lang->load('recaptcha');
 
+    $this->load->helper('array_helper');
+
     $this->load->model_only('ledger');
     $this->load->model_only('contract_terms');
     $this->load->model('skill');
