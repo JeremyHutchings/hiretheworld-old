@@ -195,7 +195,7 @@ class Job extends BaseProject
       }
     }
 
-    // Dates and Search 
+    // Dates and Search
     if ( isset($conditions['date_from']) )
     {
       $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($conditions['date_from']));
@@ -771,7 +771,7 @@ class Job extends BaseProject
     {
       $this->_custom_vars['_candidate'] = true;
       if( $this->exists() )
-        $this->_skills = $this->db->from('skills')->join('fr_jobs_skills', 'fr_jobs_skills.skill_id = skills.id')->where('fr_jobs_skills.job_id = '.$this->id)->get()->result();
+        $this->_skills = $this->db->from('skills_and_subcategories AS skills')->join('fr_jobs_skills', 'fr_jobs_skills.skill_id = skills.id')->where('fr_jobs_skills.job_id = '.$this->id)->get()->result();
       else
         $this->_skills = array();
     }

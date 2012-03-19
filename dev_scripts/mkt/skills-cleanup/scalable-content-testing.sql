@@ -1,126 +1,126 @@
-USE htw_after;
-SET @coreldraw = 161;
+set @coreldraw = 161;
 
-SET @adobe_acrobat = 1106;
-SET @adobe_creative_suite = 1192;
-SET @adobe_photoshop = 42;
-SET @adobe_illustrator = 43;
-SET @adobe_flash = 27;
-SET @adobe_in_design = 131;
-SET @adobe_pagemaker = 1293;
-SET @adobe_fireworks = 349;
-SET @adobe_dreamweaver = 993;
-SET @adobe_after_effects = 1083;
-SET @adobe_soundbooth = 1851;
+set @adobe_acrobat = 1106;
+set @adobe_creative_suite = 1192;
+set @adobe_photoshop = 42;
+set @adobe_illustrator = 43;
+set @adobe_flash = 27;
+set @adobe_in_design = 131;
+set @adobe_pagemaker = 1293;
+set @adobe_fireworks = 349;
+set @adobe_dreamweaver = 993;
+set @adobe_after_effects = 1083;
+set @adobe_soundbooth = 1851;
 
-SET @quarkxpress = 992;
-SET @autocad = 995;
+set @quarkxpress = 992;
+set @autocad = 995;
 
-SET @logo_design = 1049;
-SET @branding = 1062;
-SET @illustration = 274;
-SET @infographics = 1196;
-SET @advertising = 1002;
+set @logo_design = 1986;
+set @branding = 1062;
+set @illustration = 1984;
+set @infographics = 1196;
+set @advertising = 1002;
 
-SET @brochure_design = 1207;
-SET @graphic_design = 82;
-SET @web_design = 147;
-SET @print_design = 1097;
-SET @packaging_design = 332;
-SET @banner_ad_design = 1283;
-SET @cover_design = 737;
-SET @page_layout = 1290;
-SET @drawing = 196;
-SET @photography = 1231;
-SET @business_cards = 1788;
-SET @book_design = 1988;
+set @brochure_design = 1978;
+set @graphic_design = 1983;
+set @web_design = 1993;
+set @print_design = 1990;
+set @packaging_design = 1985;
+set @banner_ad_design = 1977;
+set @cover_design = 737;
+set @page_layout = 1290;
+set @drawing = 196;
+set @photography = 1231;
+set @business_cards = 1788;
+set @book_design = 1988;
+set @stationery_design = 1991;
 
-SET @ms_office = 1033;
-SET @ms_access = 31;
-SET @ms_excel = 388;
-SET @ms_word = 1423;
-SET @ms_powerpoint = 1339;
+set @ms_office = 1033;
+set @ms_access = 31;
+set @ms_excel = 388;
+set @ms_word = 1423;
+set @ms_powerpoint = 1339;
 
-SET @2d_animation = 216;
-SET @3d_animation = 1338;
-SET @3d_modelling = 1305;
-SET @3ds_max = 1292;
-SET @maya = 1132;
-SET @google_sketchup = 1280;
-SET @cinema_4d = 1320;
+set @2d_animation = 216;
+set @3d_animation = 1338;
+set @3d_modelling = 1305;
+set @3ds_max = 1292;
+set @maya = 1132;
+set @google_sketchup = 1280;
+set @cinema_4d = 1320;
 
-SET @cms = 1152;
-SET @joomla = 1058;
-SET @wordpress = 23;
-SET @social_media = 592;
-SET @django = 1155;
-SET @magento = 1221;
-SET @drupal = 1784;
+set @cms = 1152;
+set @joomla = 1058;
+set @wordpress = 23;
+set @social_media = 592;
+set @django = 1155;
+set @magento = 1221;
+set @drupal = 1784;
 
-SET @cakephp = 1474;
+set @cakephp = 1474;
 
-SET @web_development = 990;
-SET @html = 292;
-SET @html5 = 232;
-SET @ajax = 2;
-SET @javascript = 994;
-SET @jquery = 1511;
-SET @css = 6;
+set @web_development = 990;
+set @html = 292;
+set @html5 = 232;
+set @ajax = 2;
+set @javascript = 994;
+set @jquery = 1511;
+set @css = 6;
 
-SET @seo = 69;
+set @seo = 69;
 
-SET @php = 13;
-SET @asp_net = 1020;
+set @php = 13;
+set @asp_net = 1020;
 
-SET @c_plus_plus = 1005;
+set @c_plus_plus = 1005;
 
-SET @mysql = 33;
-SET @ms_sql_server = 1015;
+set @mysql = 33;
+set @ms_sql_server = 1015;
 
-SET @windows = 355;
-SET @java = 98;
+set @windows = 355;
+set @java = 98;
 
-SET @mobile_development = 1035;
+set @mobile_development = 1035;
 
-SET @game_development = 1896;
+set @game_development = 1896;
 
-SET @accounting = 387;
-SET @accounts_payable = 702;
-SET @accounts_receivable = 1184;
-SET @bookkeeping = 1179;
-SET @quickbooks_quicken = 1172;
-SET @eforms = 1496;
-SET @taxes = 1976;
+set @accounting = 387;
+set @accounts_payable = 702;
+set @accounts_receivable = 1184;
+set @bookkeeping = 1931;
+set @quickbooks_quicken = 1172;
+set @eforms = 1496;
+set @taxes = 1976;
 
-SET @cust_service = 389;
-SET @data_entry = 64;
-SET @transcription = 1112;
+set @cust_service = 389;
+set @data_entry = 64;
+set @transcription = 1112;
 
-SET @database_dev = 446;
+set @database_dev = 446;
 
-SET @bus_plans = 1173;
-SET @bus_writing = 1145;
-SET @web_management = 1757;
+set @bus_plans = 1173;
+set @bus_writing = 1145;
+set @web_management = 1757;
 
-SET @article_writing = 644;
-SET @academic_writing = 642;
-SET @copywriting = 1063;
-SET @technical_writing = 1239;
-SET @creative_writing = 1056;
-SET @blog_writing = 1071;
-SET @translation = 1461;
-SET @editing = 1469;
-SET @scriptwriting = 1003;
-SET @resume_writing = 1061;
-SET @press_release_writing = 1053;
-SET @proofreading = 1431;
-SET @comedy_writing = 1726;
-SET @web_content = 1692;
+set @article_writing = 644;
+set @academic_writing = 642;
+set @copywriting = 1063;
+set @technical_writing = 1239;
+set @creative_writing = 1056;
+set @blog_writing = 1071;
+set @translation = 1461;
+set @editing = 1469;
+set @scriptwriting = 1003;
+set @resume_writing = 1061;
+set @press_release_writing = 1053;
+set @proofreading = 1431;
+set @comedy_writing = 1726;
+set @web_content = 1692;
 
-SET @video_production_editing = 1414;
-SET @video_capture = 1454;
+set @video_production_editing = 1414;
+set @video_capture = 1454;
 
-SET @final_cut_pro = 1000;
+set @final_cut_pro = 1000;
 
 
 SET @cat_software_and_web = 1;
@@ -136,7 +136,6 @@ SET @cat_system_admin = 14;
 SET @abobe_premiere = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Adobe Premiere' AND skills.category_id= @cat_video_and_multimedia);
 SET @vfx = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Visual Effects (VFX)' AND skills.category_id= @cat_video_and_multimedia);
 SET @vegas_pro = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Vegas Pro' AND skills.category_id= @cat_video_and_multimedia);
-SET @stationery_design = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Stationery Design' AND skills.category_id= @cat_design);
 SET @zbrush = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='ZBrush' AND skills.category_id= @cat_design);
 SET @c_sharp = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='C#' AND skills.category_id= @cat_software_and_web);
 SET @jsp = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='JSP' AND skills.category_id= @cat_software_and_web);

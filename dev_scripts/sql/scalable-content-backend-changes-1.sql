@@ -40,24 +40,25 @@ set @adobe_soundbooth = 1851;
 set @quarkxpress = 992;
 set @autocad = 995;
 
-set @logo_design = 1049;
+set @logo_design = 1986;
 set @branding = 1062;
-set @illustration = 274;
+set @illustration = 1984;
 set @infographics = 1196;
 set @advertising = 1002;
 
-set @brochure_design = 1207;
-set @graphic_design = 82;
-set @web_design = 147;
-set @print_design = 1097;
-set @packaging_design = 332;
-set @banner_ad_design = 1283;
+set @brochure_design = 1978;
+set @graphic_design = 1983;
+set @web_design = 1993;
+set @print_design = 1990;
+set @packaging_design = 1985;
+set @banner_ad_design = 1977;
 set @cover_design = 737;
 set @page_layout = 1290;
 set @drawing = 196;
 set @photography = 1231;
 set @business_cards = 1788;
 set @book_design = 1988;
+set @stationery_design = 1991;
 
 set @ms_office = 1033;
 set @ms_access = 31;
@@ -242,6 +243,7 @@ update skills_and_subcategories set name = 'Business Cards' where id = @business
 update skills_and_subcategories set name = 'Book Cover Design' where id = @book_design;
 update skills_and_subcategories set name = 'Bookkeeping' where id = @bookkeeping;
 update skills_and_subcategories set is_subcategory = 1, fr_ready = 1 where id = @2d_animation;
+update skills_and_subcategories set name = 'Stationery Design' where id = @stationery_design;
 
 
 -- /////////////////////////////////////////
@@ -256,9 +258,6 @@ insert into skills_and_subcategories (name, category_id) values ('Visual Effects
 set @vfx = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Vegas Pro', @cat_video_and_multimedia);
 set @vegas_pro = LAST_INSERT_ID();
-
-insert into skills_and_subcategories (name, category_id) values ('Stationery Design', @cat_design);
-set @stationery_design = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('ZBrush', @cat_design);
 set @zbrush = LAST_INSERT_ID();
@@ -749,11 +748,11 @@ delete from users_skills where   skill_id in                                (591
 delete from fr_jobs_skills where skill_id in                                (591, 323, 999, 903, 1399);
 
 -- Consolidate Web Design
-update ignore users_skills   set skill_id = @web_design where skill_id in (1149, 1227, 1420);
-update ignore fr_jobs_skills set skill_id = @web_design where skill_id in (1149, 1227, 1420);
-delete from skills_and_subcategories where id in                          (1149, 1227, 1420);
-delete from users_skills where   skill_id in                              (1149, 1227, 1420);
-delete from fr_jobs_skills where skill_id in                              (1149, 1227, 1420);
+update ignore users_skills   set skill_id = @web_design where skill_id in (147, 1149, 1227, 1420);
+update ignore fr_jobs_skills set skill_id = @web_design where skill_id in (147, 1149, 1227, 1420);
+delete from skills_and_subcategories where id in                          (147, 1149, 1227, 1420);
+delete from users_skills where   skill_id in                              (147, 1149, 1227, 1420);
+delete from fr_jobs_skills where skill_id in                              (147, 1149, 1227, 1420);
 
 
 -- /////////////////////////////////////////
@@ -763,41 +762,47 @@ delete from fr_jobs_skills where skill_id in                              (1149,
 -- /////////////////////////////////////////
 
 -- Consolidate Graphic Design
-update ignore users_skills   set skill_id = @graphic_design where skill_id in (1161, 1076, 1334, 1203, 1277, 1304, 1150, 284, 44, 1166, 99, 1119, 1705);
-update ignore fr_jobs_skills set skill_id = @graphic_design where skill_id in (1161, 1076, 1334, 1203, 1277, 1304, 1150, 284, 44, 1166, 99, 1119, 1705);
-delete from skills_and_subcategories where id in                              (1161, 1076, 1334, 1203, 1277, 1304, 1150, 284, 44, 1166, 99, 1119, 1705);
-delete from users_skills where   skill_id in                                  (1161, 1076, 1334, 1203, 1277, 1304, 1150, 284, 44, 1166, 99, 1119, 1705);
-delete from fr_jobs_skills where skill_id in                                  (1161, 1076, 1334, 1203, 1277, 1304, 1150, 284, 44, 1166, 99, 1119, 1705);
+update ignore users_skills   set skill_id = @graphic_design where skill_id in (82, 1161, 1076, 1334, 1203, 1277, 1304, 1150, 284, 44, 1166, 99, 1119, 1705);
+update ignore fr_jobs_skills set skill_id = @graphic_design where skill_id in (82, 1161, 1076, 1334, 1203, 1277, 1304, 1150, 284, 44, 1166, 99, 1119, 1705);
+delete from skills_and_subcategories where id in                              (82, 1161, 1076, 1334, 1203, 1277, 1304, 1150, 284, 44, 1166, 99, 1119, 1705);
+delete from users_skills where   skill_id in                                  (82, 1161, 1076, 1334, 1203, 1277, 1304, 1150, 284, 44, 1166, 99, 1119, 1705);
+delete from fr_jobs_skills where skill_id in                                  (82, 1161, 1076, 1334, 1203, 1277, 1304, 1150, 284, 44, 1166, 99, 1119, 1705);
 -- Consolidate Logo Design
-update ignore users_skills   set skill_id = @logo_design where skill_id in (1160, 1075, 1335, 1261, 1340, 1327, 1463,1682);
-update ignore fr_jobs_skills set skill_id = @logo_design where skill_id in (1160, 1075, 1335, 1261, 1340, 1327, 1463,1682);
-delete from skills_and_subcategories where id in                           (1160, 1075, 1335, 1261, 1340, 1327, 1463,1682);
-delete from users_skills where   skill_id in                               (1160, 1075, 1335, 1261, 1340, 1327, 1463,1682);
-delete from fr_jobs_skills where skill_id in                               (1160, 1075, 1335, 1261, 1340, 1327, 1463,1682);
+update ignore users_skills   set skill_id = @logo_design where skill_id in (1049, 1160, 1075, 1335, 1261, 1340, 1327, 1463,1682);
+update ignore fr_jobs_skills set skill_id = @logo_design where skill_id in (1049, 1160, 1075, 1335, 1261, 1340, 1327, 1463,1682);
+delete from skills_and_subcategories where id in                           (1049, 1160, 1075, 1335, 1261, 1340, 1327, 1463,1682);
+delete from users_skills where   skill_id in                               (1049, 1160, 1075, 1335, 1261, 1340, 1327, 1463,1682);
+delete from fr_jobs_skills where skill_id in                               (1049, 1160, 1075, 1335, 1261, 1340, 1327, 1463,1682);
 -- Consolidate Branding
 update ignore users_skills   set skill_id = @branding where skill_id in (1303);
 update ignore fr_jobs_skills set skill_id = @branding where skill_id in (1303);
 delete from skills_and_subcategories where id in                        (1303);
 delete from users_skills   where skill_id in                            (1303);
 delete from fr_jobs_skills where skill_id in                            (1303);
+-- Consolidate Brochure Design
+update ignore users_skills   set skill_id = @brochure_design where skill_id in (1207);
+update ignore fr_jobs_skills set skill_id = @brochure_design where skill_id in (1207);
+delete from skills_and_subcategories where id in                               (1207);
+delete from users_skills   where skill_id in                                   (1207);
+delete from fr_jobs_skills where skill_id in                                   (1207);
 -- Consolidate Illustration
-update ignore users_skills   set skill_id = @illustration where skill_id in (1226);
-update ignore fr_jobs_skills set skill_id = @illustration where skill_id in (1226);
-delete from skills_and_subcategories where id in                            (1226);
-delete from users_skills where   skill_id in                                (1226);
-delete from fr_jobs_skills where skill_id in                                (1226);
+update ignore users_skills   set skill_id = @illustration where skill_id in (274, 1226);
+update ignore fr_jobs_skills set skill_id = @illustration where skill_id in (274, 1226);
+delete from skills_and_subcategories where id in                            (274, 1226);
+delete from users_skills where   skill_id in                                (274, 1226);
+delete from fr_jobs_skills where skill_id in                                (274, 1226);
 -- Consolidate Print Design
-update ignore users_skills   set skill_id = @print_design where skill_id in (1249, 1285, 1162, 1207);
-update ignore fr_jobs_skills set skill_id = @print_design where skill_id in (1249, 1285, 1162, 1207);
-delete from skills_and_subcategories where id in                            (1249, 1285, 1162, 1207);
-delete from users_skills where   skill_id in                                (1249, 1285, 1162, 1207);
-delete from fr_jobs_skills where skill_id in                                (1249, 1285, 1162, 1207);
+update ignore users_skills   set skill_id = @print_design where skill_id in (1097, 1249, 1285, 1162);
+update ignore fr_jobs_skills set skill_id = @print_design where skill_id in (1097, 1249, 1285, 1162);
+delete from skills_and_subcategories where id in                            (1097, 1249, 1285, 1162);
+delete from users_skills where   skill_id in                                (1097, 1249, 1285, 1162);
+delete from fr_jobs_skills where skill_id in                                (1097, 1249, 1285, 1162);
 -- Consolidate Banner Ad Design
-update ignore users_skills   set skill_id = @banner_ad_design where skill_id in (1037, 1714, 1037, 1732);
-update ignore fr_jobs_skills set skill_id = @banner_ad_design where skill_id in (1037, 1714, 1037, 1732);
-delete from skills_and_subcategories where id in                                (1037, 1714, 1037, 1732);
-delete from users_skills where   skill_id in                                    (1037, 1714, 1037, 1732);
-delete from fr_jobs_skills where skill_id in                                    (1037, 1714, 1037, 1732);
+update ignore users_skills   set skill_id = @banner_ad_design where skill_id in (1283, 1037, 1714, 1037, 1732);
+update ignore fr_jobs_skills set skill_id = @banner_ad_design where skill_id in (1283, 1037, 1714, 1037, 1732);
+delete from skills_and_subcategories where id in                                (1283, 1037, 1714, 1037, 1732);
+delete from users_skills where   skill_id in                                    (1283, 1037, 1714, 1037, 1732);
+delete from fr_jobs_skills where skill_id in                                    (1283, 1037, 1714, 1037, 1732);
 -- Consolidate Cover Design
 update ignore users_skills   set skill_id = @cover_design where skill_id in (1191, 1286, 1330);
 update ignore fr_jobs_skills set skill_id = @cover_design where skill_id in (1191, 1286, 1330);
@@ -805,11 +810,11 @@ delete from skills_and_subcategories where id in                            (119
 delete from users_skills where   skill_id in                                (1191, 1286, 1330);
 delete from fr_jobs_skills where skill_id in                                (1191, 1286, 1330);
 -- Consolidate 'Packaging Design'
-update ignore users_skills   set skill_id = @packaging_design where skill_id in (1284);
-update ignore fr_jobs_skills set skill_id = @packaging_design where skill_id in (1284);
-delete from skills_and_subcategories where id in                                (1284);
-delete from users_skills where   skill_id in                                    (1284);
-delete from fr_jobs_skills where skill_id in                                    (1284);
+update ignore users_skills   set skill_id = @packaging_design where skill_id in (332, 1284);
+update ignore fr_jobs_skills set skill_id = @packaging_design where skill_id in (332, 1284);
+delete from skills_and_subcategories where id in                                (332, 1284);
+delete from users_skills where   skill_id in                                    (332, 1284);
+delete from fr_jobs_skills where skill_id in                                    (332, 1284);
 -- Consolidate 'Layout'
 update ignore users_skills   set skill_id = @page_layout where skill_id in (1216);
 update ignore fr_jobs_skills set skill_id = @page_layout where skill_id in (1216);
@@ -951,11 +956,11 @@ delete from skills_and_subcategories where id in                         (1128, 
 delete from users_skills where   skill_id in                             (1128, 1129, 1193, 1163, 1031, 1029);
 delete from fr_jobs_skills where skill_id in                             (1128, 1129, 1193, 1163, 1031, 1029);
 -- Consolidate Excel
-update ignore users_skills   set skill_id = @ms_excel where skill_id in (1344, 1175);
-update ignore fr_jobs_skills set skill_id = @ms_excel where skill_id in (1344, 1175);
-delete from skills_and_subcategories where id in                        (1344, 1175);
-delete from users_skills where   skill_id in                            (1344, 1175);
-delete from fr_jobs_skills where skill_id in                            (1344, 1175);
+update ignore users_skills   set skill_id = @ms_excel where skill_id in (1344, 1175, 1710, 2148, 84, 222);
+update ignore fr_jobs_skills set skill_id = @ms_excel where skill_id in (1344, 1175, 1710, 2148, 84, 222);
+delete from skills_and_subcategories where id in                        (1344, 1175, 1710, 2148, 84, 222);
+delete from users_skills where   skill_id in                            (1344, 1175, 1710, 2148, 84, 222);
+delete from fr_jobs_skills where skill_id in                            (1344, 1175, 1710, 2148, 84, 222);
 -- Consolidate Word
 update ignore users_skills   set skill_id = @ms_word where skill_id in (1345);
 update ignore fr_jobs_skills set skill_id = @ms_word where skill_id in (1345);
