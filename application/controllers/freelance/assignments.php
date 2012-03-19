@@ -598,7 +598,7 @@ class Assignments extends CI_Controller
 
   }
 
-  public function workdiary($id, $scale = 'day')
+  public function workdiary($id, $date = null, $scale = 'day')
   {
 
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
@@ -621,7 +621,7 @@ class Assignments extends CI_Controller
       $data['total_time_logged'] = $this->assignment->totalLoggedHours();
 
       $data['scale'] = $scale;
-      $data['start_date'] = date('F d,Y');
+      $data['start_date'] = ($date == null) ? date('F d,Y') : $date;
 
       $data['assets'] = get_assets('freelance/assignments/workdiary');
       $data['section'] = 'workdiary';
@@ -767,7 +767,7 @@ class Assignments extends CI_Controller
     }
   }
 
-  public function sendUpdate($id)
+  public function sendUpdate($id, $isAjax = false)
   {
     $this->assignment->read($id);
     if( ($this->assignment->provider_id == $this->auth_user->id && $this->auth_user->inContract($id)) or $this->auth_user->isAdministrator() )
@@ -784,13 +784,29 @@ class Assignments extends CI_Controller
       $this->workdiary->read($this->input->post('update_id'));
       $this->workdiary->sendToEmployer();
 
-      $this->session->set_usermsg(2, 'You have successfully sent a work update to the employer.');
-      redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+      if( $isAjax )
+      {
+        $data['data'] = json_encode(array('status' => 'success'));
+        $this->load->view('ajax-response', $data);
+      }
+      else
+      {
+        $this->session->set_usermsg(2, 'You have successfully sent a work update to the employer.');
+        redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+      }
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
-      redirect('users/login');
+      if( $isAjax )
+      {
+        $data['data'] = json_encode(array('status' => 'failed'));
+        $this->load->view('ajax-response', $data);
+      }
+      else
+      {
+        $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
+        redirect('users/login');        
+      }
     }
   }
 

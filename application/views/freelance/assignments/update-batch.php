@@ -93,7 +93,13 @@
               <? endif ?>
               <?= $minutes ?> mins
             </span>
-            <span class="update-single-time hidden"><?=$updateObject->interval / 60000?>  mins</span>
+            <span class="update-single-time hidden">
+              <? $time =  $updateObject->getTimeLogged() ?> 
+              <? if( $time['hours'] > 0 ) : ?>
+                <?= $time['hours'] ?> hours and 
+              <? endif ?>
+              <?= $time['mins'] ?> mins
+            </span>
           </div>
         <? endif ?>
         <div class="update-date">

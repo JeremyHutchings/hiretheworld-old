@@ -56,6 +56,7 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
 		}
 		$('.date-picker').val(current_date);
 
+		window.history.replaceState({state: 'new_date'}, null, '/freelance/assignments/workdiary/' + id + '/' + current_date + '/' + current_scale);
 		// call the callback
 		// This is used to make sure we update the scrollbar AFTER the new records are appended
 		if( typeof callback == 'function' )
@@ -72,32 +73,6 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
 
 function addSliders()
 {
-	/*
-  $('.percent-complete').each(function()
-  {
-  	$(this).data('updateUi', function()
-  	{
-	    var ui = { value : $('#percent-complete').slider('value') };
-	    $('input[name="end_date"]').val(ui.value);
-
-	    maxlbl = '';
-	    if (ui.value <= 1)
-	    {
-	      maxlbl = '< 1 Day Left';
-	    }
-	    else if (ui.value < 30)
-	    {
-	      maxlbl = '< ' + ui.value + ' Days' // days left;
-	    }
-	    else
-	    {
-	      maxlbl = 'all future dates';
-	    }
-
-	    $('#end-date-values').html(maxlbl);
-	  });
-  });
-	*/
   $('.percent-complete').each(function()
   {
   	$(this).slider(
@@ -114,7 +89,6 @@ function addSliders()
 	    }
 	  });
   });
-
 }
 
 function getNextMonth(date)
@@ -368,9 +342,28 @@ $(function()
 	$('.send-btn').live('click',function(ev)
 	{
 		ev.preventDefault();
+		
+		var update = $(this).parents('.update');
+		var updates_div = $(this).parents('#updates');
 		var form = $(this).siblings('.action-form');
-		form.attr('action', base_url + 'freelance/assignments/sendUpdate/' + assignment_id);
-		form.submit();
+
+		$.ajax(
+		{
+			url: base_url + 'freelance/assignments/sendUpdate/' + assignment_id + '/true', 
+			data: form.serialize(), 
+			type: 'post',
+			dataType: 'json',
+			success: function(data)
+			{
+				if(data.status == 'success')
+				{
+					// it becomes a normal entry
+					update.removeClass('back-grey');
+					update.find('.delayed-text').hide();
+				}
+			}
+		});
+
 	});
 
 	// Get current updates

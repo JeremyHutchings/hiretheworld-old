@@ -71,20 +71,26 @@
   <div class="update-info">
     <? if( $updateObject->isType('auto') ) : ?>
       <div class="update-interval">
-        <?= $updateObject->interval / 60000?> mins
+        <? $time =  $updateObject->getTimeLogged() ?> 
+        <? if( $time['hours'] > 0 ) : ?>
+          <?= $time['hours'] ?> hours and 
+        <? endif ?>
+        <?= $time['mins'] ?> mins
       </div>
     <? endif ?>
     <div class="update-date">
         <?= date('g:ia', strtotime($updateObject->timestamp)) ?>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span>
         <? if( $updateObject->is('delayed') ) : ?>
-          <br />
-          <em>Delayed</em>
-          <? if( !$this->auth_user->owns($assignment) ) : ?>
-            - <a class="send-btn" href="#">Send now</a>
-            <form action="<?= site_url('freelance/assignments/sendUpdate/' . $assignment->id) ?>" class="action-form" method="post">
-              <input type="hidden" name="update_id" value="<?= $updateObject->id ?>" />
-            </form>
-          <? endif  ?>
+          <span class="delayed-text">
+            <br />
+            <em>Delayed</em>
+            <? if( !$this->auth_user->owns($assignment) ) : ?>
+              - <a class="send-btn" href="#">Send now</a>
+              <form action="<?= site_url('freelance/assignments/sendUpdate/' . $assignment->id) ?>" class="action-form" method="post">
+                <input type="hidden" name="update_id" value="<?= $updateObject->id ?>" />
+              </form>
+            <? endif  ?>
+          </span>
         <? endif ?>
     </div>
   </div>

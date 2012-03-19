@@ -293,6 +293,9 @@ class WorkDiary extends BaseModel
     {
       $this->deleted = 1;
       $this->save();
+
+      // @TODO Create new start/end updates
+      
     }
   }
 
@@ -358,6 +361,32 @@ class WorkDiary extends BaseModel
     }
   }
 
+
+  /**
+   * Returns an array with hours and minutes logged for this update
+   * @return array ["hours" , "mins"]
+   */
+  public function getTimeLogged()
+  {
+    // look at timestamps if they are available
+    if( $this->start_timestamp != null && $this->end_timestamp != null)
+    {
+      $interval = (strtotime($this->end_time) - strtotime($this->start_timestamp));
+
+      // interval is seconds
+      $hours = (int)($interval / 3600);
+      $mins = ((($interval / 3600) - $total_hours) * 60);
+    }
+    else
+    {
+
+      //interval is miliseconds
+      $hours = (int)($this->interval / 3600000);
+      $mins = (($this->interval % 3600000) / 60000);
+    }
+
+    return array('hours' => $hours, 'mins'=> $mins);
+  }
 
   public function validateChild()
   {
