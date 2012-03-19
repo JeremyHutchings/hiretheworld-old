@@ -386,14 +386,14 @@ class WorkDiary extends BaseModel
 
       // interval is seconds
       $hours = (int)($interval / 3600);
-      $mins = ((($interval / 3600) - $hours) * 60);
+      $mins = (int)((($interval / 3600) - $hours) * 60);
     }
     else
     {
 
       //interval is miliseconds
       $hours = (int)($this->interval / 3600000);
-      $mins = (($this->interval % 3600000) / 60000);
+      $mins = (int)(($this->interval % 3600000) / 60000);
     }
 
     return array('hours' => $hours, 'mins'=> $mins);
