@@ -182,20 +182,10 @@ function setup()
   else if( $('input[name="step"]').val() == 4 ) {
     $('#tab4').closest('li').removeClass('hidden');
 
-    // Not required any more?
-    /*var i, collection = $('input, select, radio', '.payment-details');
-    if( collection.length > 0 ) {
-      for( i = 0; i < collection.length; i++ ) {
-        if( $(collection[i]).attr('name') != 'address2' && $(collection[i]).attr('name') != 'state') {
-          $(collection[i]).rules('add', {
-            required : function(element) {
-              return $(element).is(':visible');
-            }
-          });
-        }
-      }
-      if( $('input[type="text"][name="email_address"]').length > 0) {
-        $('input[type="text"][name="email_address"]').rules('add', {
+    if( $('input[type="text"][name="email_address"]').length > 0)
+    {
+        $('input[type="text"][name="email_address"]').rules('add',
+        {
           required : true,
           email: true,
           remote: $('#base_url').val()+'validate/unique/email_address',
@@ -207,6 +197,19 @@ function setup()
       if( $('#payment_method_id1').length > 0 ) {
         $('#payment_method_id1').attr('checked','checked');
         $('#new-card').hide();
+      }
+
+    // Not required any more?
+    /*var i, collection = $('input, select, radio', '.payment-details');
+    if( collection.length > 0 ) {
+      for( i = 0; i < collection.length; i++ ) {
+        if( $(collection[i]).attr('name') != 'address2' && $(collection[i]).attr('name') != 'state') {
+          $(collection[i]).rules('add', {
+            required : function(element) {
+              return $(element).is(':visible');
+            }
+          });
+        }
       }
     }*/
   }
