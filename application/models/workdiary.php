@@ -382,7 +382,7 @@ class WorkDiary extends BaseModel
     // look at timestamps if they are available
     if( $this->start_timestamp != null && $this->end_timestamp != null)
     {
-      $interval = (strtotime($this->end_time) - strtotime($this->start_timestamp));
+      $interval = (strtotime($this->end_timestamp) - strtotime($this->start_timestamp));
 
       // interval is seconds
       $hours = (int)($interval / 3600);
