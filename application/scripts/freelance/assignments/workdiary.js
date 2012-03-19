@@ -1,7 +1,7 @@
 var base_url = $('#base_url').val();
 var monthNames = [ "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" ];
 var current_page = 0;
-var original_header_offset = $('.fixed').offset().top;	
+var div_scrollTop = 0;
 var current_date;
 var current_scale;
 var loading = false;
@@ -16,7 +16,7 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
 	var url = base_url + 'freelance/assignments/workdiary_ajax';
 	loading = true;
 
-	//$('#update-loading').show();
+	$('#update-loading').show();
 
 	$.get(url+'/' + id + '/' + start_date + '/' + time_scale + '/' + current_page + '/', options, function(data)
 	{
@@ -285,7 +285,7 @@ $(function()
 			{
 				if(data.status == 'success')
 				{
-					update.fadeOut('slow', function()
+					update.fadeOut('fast', function()
 					{
 						//update the scrollbar
 						updates_div.update();
@@ -473,12 +473,13 @@ $(function()
 		$(this).find('.update-number').stop(true, true).fadeOut('fast');
 	});
 
+
 	$('.HTW-scroll').htwScroll().change(function(ev, y)
 	{
 		var scroller = $(this).siblings('.htwScrollBar');
 		var updates_div = $(this);
 
-		if( $(this).scrollTop() >= $(this).getHeight() - 100 )
+		if( $(this).scrollTop() >= $(this).getHeight() - 100  && $(this).scrollTop() > div_scrollTop )
 		{
 			// Load new updates, and update the scroller when done
 			fetchWorkdiary(assignment_id, current_date, current_scale, false, null, function(new_data)
@@ -490,6 +491,8 @@ $(function()
 					updates_div.update();
 				}
 			});
+			
+			div_scrollTop = $(this).scrollTop();
 		}
 	});
 

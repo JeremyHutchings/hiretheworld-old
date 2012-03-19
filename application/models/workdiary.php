@@ -168,7 +168,7 @@ class WorkDiary extends BaseModel
       $conditions['timestamp <='] = $end_time;
     }
 
-    return $this->get($conditions, array('timestamp'=>'asc'));
+    return $this->get($conditions, array('timestamp'=>'asc', 'status'=> 'asc'));
   }
 
   /**
@@ -294,8 +294,19 @@ class WorkDiary extends BaseModel
       $this->deleted = 1;
       $this->save();
 
-      // @TODO Create new start/end updates
+      // Create new start/end updates
+      $workdiary_model = $this->load->model_temp('workdiary', true);
       
+      //Start
+      $workdiary_model->status = self::$_STATUS['start'];
+      $workdiary_model->timestamp = $this->start_timestamp;
+      $workdiary_model->save();
+
+      //End
+      $workdiary_model->clear();
+      $workdiary_model->status = self::$_STATUS['stop'];
+      $workdiary_model->timestamp = $this->end_timestamp;
+      $workdiary_model->save();
     }
   }
 
