@@ -257,11 +257,11 @@
     <div class="pagination right"><?= $links ?></div>
   </div>
 </div>
+<div class="span-4 last">
+  <?= form_input( array('name'=>'search_projects', 'id'=>'search_projects', 'placeholder'=>'Search Projects', 'class'=>'span-4') ) ?>
+</div>
 <? if ($this->auth_user->exists()): ?>
   <div id="filters-sidebar" class="span-4 last">
-    <div class="span-4">
-      <?= form_input( array('name'=>'search_projects', 'id'=>'search_projects', 'placeholder'=>'Search Projects', 'class'=>'span-4') ) ?>
-    </div>
     <?= form_open('edit-filter-form') ?>
       <div class="span-4 last prepend-top" id="default-filters">
         <h4 class="span-4 last"><b>Default Filters</b></h4>
