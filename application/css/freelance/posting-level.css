@@ -86,3 +86,18 @@ div.features ul li {
 div.span-12 {
   width:550px;
 }
+
+#post-a-job .skills-dropdown
+{
+  width: 420px;
+
+}
+
+#skills_chzn .chzn-choices
+{
+  background: #fff;
+  border: 2px solid #8a8a8a;
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
+}
