@@ -663,6 +663,8 @@ class Assignment extends BaseProject
     $now->populate(array('type' => WorkDiary::$_TYPES['stop'], 'timestamp' => $date_now));
     $working_hours[] = $now;
 
+    //print_r($working_hours);
+
     $start = strtotime($start_time);
     $last_start = $start;
 
@@ -737,11 +739,21 @@ class Assignment extends BaseProject
     }
   }
 
-  public function calculateWorkingPercents($start_time, $end_time, $time_scale)
+  //public function calculateWorkingPercents($start_time, $end_time, $time_scale)
+  public function calculateWorkingPercents($start_time, $end_time, $working_hours, $time_scale)
   {
     // Get all the logs of start/stop in this time period
     $this->load->model('workdiary');
-    $working_hours = $this->workdiary->getWorkingTimes($this->id, $start_time, $end_time);
+    //$working_hours = $this->workdiary->getWorkingTimes($this->id, $start_time, $end_time);
+
+    //$conditions = array(
+    // 'assignment_id' => $this->id , 
+    //  'timestamp >='  => $start_date, 
+    //  'timestamp <='  => $end_date,
+    //  'deleted  != '  => 1
+    //);
+
+    //$working_hours = $this->workdiary->get($conditions, array('timestamp' => 'desc', 'type'=> 'asc'));
 
     $intervals = self::$_TIME_SCALE_DIVISIONS[$time_scale];
     $result = array();

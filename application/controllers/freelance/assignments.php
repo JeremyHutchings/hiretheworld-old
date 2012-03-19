@@ -491,8 +491,62 @@ class Assignments extends CI_Controller
       $timeTotals[] = strtotime('now');
       $last_message = null;
       $last_key = null;
+      $last_start_timestamp = null;
+      $working_hours = array();
+      $end_record;
       foreach( $messages  as $key => $message)
       {
+        // if this is the first record add the end time
+        if(count($grouped_updates) == 0)
+        {
+          //create stop/start records
+          $stop = (object)array(
+              'interval' => 0,
+              'status'=> 3, 
+              'comment'=> null,
+              'type'=> workdiary::$_TYPES['stop'],
+              'timestamp'=> $message->end_timestamp);
+          $grouped_updates[] = $stop;
+          $end_record = $stop;
+        }
+
+
+        if( $message->end_timestamp != $last_start_timestamp  && $last_start_timestamp != null)
+        {
+          //create stop/start records
+          $start = (object)array(
+              'interval' => 0,
+              'status'=> 3, 
+              'comment'=> null,
+              'type'=> workdiary::$_TYPES['start'],
+              'timestamp'=> $last_start_timestamp);
+          $stop = (object)array(
+              'interval' => 0,
+              'status'=> 3, 
+              'comment'=> null,
+              'type'=> workdiary::$_TYPES['stop'],
+              'timestamp'=> $message->end_timestamp);
+
+          $working_hours[] = $stop;
+          $working_hours[] = $start;
+
+          $grouped_updates[] = $start;
+          $grouped_updates[] = $stop;
+        }
+
+        if( $message == end($messages) )
+        {
+          $start = (object)array(
+              'interval' => 0,
+              'status'=> 3, 
+              'comment'=> null,
+              'type'=> workdiary::$_TYPES['start'],
+              'timestamp'=> $message->start_timestamp);
+
+          //Push the start time to the beginning of the working hours array
+          array_unshift($working_hours, $start);
+        }
+
         // We have to check for isset() because $message could be a systemlog not a workdiary object
         if( isset($message->comment) && $message->comment !== NULL && $message->comment === $last_message 
             && (isset($message->status) && $message->status != workdiary::$_STATUS['delayed']) )
@@ -507,9 +561,9 @@ class Assignments extends CI_Controller
             {
               // Don't group system updates and delayed updates!!
               if(
-                  $grouped_updates[$index]->type != workdiary::$_TYPES['start'] 
-                  && $grouped_updates[$index]->type != workdiary::$_TYPES['stop']
-                  && $grouped_updates[$index]->status != workdiary::$_STATUS['delayed']
+                  //$grouped_updates[$index]->type != workdiary::$_TYPES['start'] 
+                  //&& $grouped_updates[$index]->type != workdiary::$_TYPES['stop'] &&
+                  $grouped_updates[$index]->status != workdiary::$_STATUS['delayed']
                 )
               {
                 $temp = $grouped_updates[$index];
@@ -531,7 +585,12 @@ class Assignments extends CI_Controller
         }
 
         $last_message = (isset($message->comment)) ? $message->comment : '';
+        $last_start_timestamp = $message->start_timestamp;
 
+        /***************************************
+          WE ARE NOT USING START/STOP RECORDS
+          ANYMORE, KEEPING THIS IN CASE.
+         ***************************************
         // Calculate the total time spent for each end time
         if( isset($message->type) && $message->type == workdiary::$_TYPES['stop'] )
         {
@@ -562,14 +621,20 @@ class Assignments extends CI_Controller
             }
           }
         }
+        */
+       if(isset($start))
+        $grouped_updates[] = $start;
       }
+
+      $working_hours[] = $end_record;
+      //print_r($start_stop);
 
       $data['work_diary'] = $grouped_updates;
       $data['end_time_totals'] = $timeTotals;
       $data['selected_date'] = ( isset($output['new_date']) ) ? $output['new_date'] : $start_date;
       $data['start_date'] = $start_time;
       $data['end_date'] = $end_time;
-      $data['working_times'] = $this->assignment->calculateWorkingPercents($start_time, $end_time, $time_scale);
+      $data['working_times'] = $this->assignment->calculateWorkingPercents($start_time, $end_time, $working_hours, $time_scale);
       $data['assignment'] = $this->assignment;
       $data['job'] = $application->job();
       $data['scale'] = $time_scale;
