@@ -199,7 +199,17 @@ update dt_project_types set category_id = @cat_software_and_web where category_i
 update video_specs      set category_id = @cat_software_and_web where category_id in (11, 3);
 delete from categories                                          where id          in (11, 3);
 
+-- /////////////////////////////////////////
+--
+--  Add Other category and subcategory
+--
+-- /////////////////////////////////////////
 
+INSERT INTO categories (NAME, TYPE, fr_ready, display_order)
+VALUES ('Other Custom Project', 1, 1, 8);
+SET @other = LAST_INSERT_ID();
+INSERT INTO skills_and_subcategories (NAME, category_id, is_subcategory, fr_ready)
+VALUES ('Other', @other, 1, 1);
 
 
 -- /////////////////////////////////////////
