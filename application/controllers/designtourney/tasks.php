@@ -39,46 +39,7 @@ class Tasks extends CI_Controller {
         $processed_objects++;
       }
     }
-    sendCronEmail('contestEnded', $processed_objects);
-  }
-
-  function projectsStartedLastDay($verification = null)
-  {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-    $day = date('N');
-    $this->load->model('project', 'project', true);
-    $this->load->model('dt_user', 'user', true);
-    if( is_numeric($count) )
-      $this->user->db->limit($count, $start);
-    $users = $this->user->db
-      ->select('users.*')
-      ->where( array('users_types.type'=>htw_user::$_USER_TYPES['Provider']) )
-      ->where('users.notifications LIKE \'%37_'.$day.'%\'')
-      ->order_by('users.id', 'asc')
-      ->get('users')
-      ->result();
-    $processed_objects = 0;
-    foreach($users as $user)
-    {
-      $this->user->clear();
-      $this->user->load($user);
-      if( $this->user->isProvider() )
-      {
-        $data['user'] = $this->user;
-        $data['projects'] = $this->user->newProjects();
-        $data['projectObject'] = $this->project;
-        $data['view'] = 'emails/new-projects';
-        $data['subject'] = 'HiretheWorld Has New Design Contests';
-        if( count($data['projects']) > 0 )
-        {
-          sendEmail($data, false);
-          $processed_objects++;
-        }
-      }
-    }
-    sendCronEmail('projectsStartedLastDay', $processed_objects);
+    sendCronEmail(__FUNCTION__, $processed_objects);
   }
 
   /**
@@ -124,7 +85,7 @@ class Tasks extends CI_Controller {
       }
       $this->project->save();
     }
-    sendCronEmail('processComplete', $processed_objects);
+    sendCronEmail(__FUNCTION__, $processed_objects);
   }
 
   /**
@@ -171,7 +132,7 @@ class Tasks extends CI_Controller {
       }
     }
 
-    sendCronEmail('processSubscriptions', $number_of_users);
+    sendCronEmail(__FUNCTION__, $number_of_users);
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -220,7 +181,7 @@ class Tasks extends CI_Controller {
       $this->Subscription->setProcessed(true);
       $processed_subscriptions++;
     }
-    sendCronEmail('processNewEntries', $processed_subscriptions);
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
   /**
@@ -262,7 +223,7 @@ class Tasks extends CI_Controller {
       $this->Subscription->setProcessed(true);
       $processed_subscriptions++;
     }
-    sendCronEmail('processFirstEntry', $processed_subscriptions);
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -318,7 +279,7 @@ class Tasks extends CI_Controller {
       $this->Subscription->remove($this->Subscription->id);
       $processed_subscriptions++;
     }
-    sendCronEmail('processFirstEntry', $processed_subscriptions);
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
   /**
@@ -364,7 +325,7 @@ class Tasks extends CI_Controller {
       $this->Subscription->remove($this->Subscription->id);
       $processed_subscriptions++;
     }
-    sendCronEmail('processExtensionReminder', $processed_subscriptions);
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
   /**
@@ -437,7 +398,7 @@ class Tasks extends CI_Controller {
       }
       $processed_subscriptions++;
     }
-    sendCronEmail('processUploadReminder', $processed_subscriptions);
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
 }

@@ -101,7 +101,7 @@ class Tasks extends CI_Controller {
 
     }
 
-    sendCronEmail('processSubscriptions', $number_of_users);
+    sendCronEmail(__FUNCTION__, $number_of_users);
   }
 
   /**
@@ -748,6 +748,6 @@ class Tasks extends CI_Controller {
       $numProcessed++;
       $this->Subscription->remove($this->Subscription->id);
     }
-    sendCronEmail('ProcessUserWelcome', $numProcessed);
+    sendCronEmail(__FUNCTION__, $numProcessed);
   }
 }

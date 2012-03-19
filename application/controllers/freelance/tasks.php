@@ -41,7 +41,7 @@ class Tasks extends CI_Controller {
       SystemLog::log(1, 0, $job_class, $this->job->id, $messageType);
       $processed_jobs++;
     }
-    sendCronEmail('processUpcomingJobExpiry', $processed_jobs);
+    sendCronEmail(__FUNCTION__, $processed_jobs);
   }
 
   /**
@@ -77,7 +77,7 @@ class Tasks extends CI_Controller {
       $this->job->closePosting();
       $processed_jobs++;
     }
-    sendCronEmail('processJobsExpired', $processed_jobs);
+    sendCronEmail(__FUNCTION__, $processed_jobs);
   }
 
   /**
@@ -170,7 +170,7 @@ class Tasks extends CI_Controller {
       $this->Subscription->setProcessed(true);
       $processed_subscriptions++;
     }
-    sendCronEmail('processJobActivity', $processed_subscriptions);
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
   /**
@@ -266,7 +266,7 @@ class Tasks extends CI_Controller {
       $processed_subscriptions++;
     }
 
-    sendCronEmail('processDirectReply', $processed_subscriptions);
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
   /**
@@ -325,7 +325,7 @@ class Tasks extends CI_Controller {
       $processed_subscriptions++;
     }
 
-    sendCronEmail('processFirstComment', $processed_subscriptions);
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
   /**
@@ -370,7 +370,7 @@ class Tasks extends CI_Controller {
       $processed_subscriptions++;
       $this->Subscription->remove($this->Subscription->id);
     }
-    sendCronEmail('processDraftJobs', $processed_subscriptions);
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
   /**
@@ -417,7 +417,7 @@ class Tasks extends CI_Controller {
       $this->Subscription->remove($this->Subscription->id);
       $processed_subscriptions++;
     }
-    sendCronEmail('processFirstApplication', $processed_subscriptions);
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
   /**
@@ -495,7 +495,7 @@ class Tasks extends CI_Controller {
       }
       $processed_subscriptions++;
     }
-    sendCronEmail('processApplicationReminder', $processed_subscriptions);
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
   /**
@@ -539,7 +539,7 @@ class Tasks extends CI_Controller {
       }
       $processed_subscriptions++;
     }
-    sendCronEmail('processExpiryReminder', $processed_subscriptions);
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
   /**
@@ -584,7 +584,7 @@ class Tasks extends CI_Controller {
       $this->Subscription->remove($this->Subscription->id);
       $processed_subscriptions++;
     }
-    sendCronEmail('processExpiredReminder', $processed_subscriptions);
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
 }
