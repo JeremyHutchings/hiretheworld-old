@@ -132,4 +132,8 @@ $(function()
     var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
     $('input[name="phone"]').val( number );
   });
+
+  $('input[name="email_address"]').change(function(ev) {
+    $('input[name="email"]').val( $(this).val() );
+  });
 });
