@@ -80,7 +80,7 @@
     <div class="append-bottom span-13 append-10">
       <?= form_label('Project Category:', 'category_id') ?>
       <a href="#" id="category-help" class="zenhelp" title="Choosing the proper category allows contractors to find your project more easily."></a>
-      <?= form_dropdown('category_id', $categories, '', 'id="category_id" class="required description_field"') ?>
+      <?= form_dropdown('category_id', $categories, $category_id, 'id="category_id" class="required description_field"') ?>
     </div>
     <div class="append-bottom span-13 append-10">
       <?= form_hidden('selected_subcategory_id', $job->subcategory_id) ?>

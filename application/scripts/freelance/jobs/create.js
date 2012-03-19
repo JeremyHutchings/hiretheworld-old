@@ -470,8 +470,7 @@ $(function() {
     ev.preventDefault();
     saveJob({
       onSuccess: function(){
-        var content = $('#save-content').html();
-        $.fallr('show', { content: content } );
+        $.fallr('show', { content: "Your project posting has been saved. You can continue editing it, at any time, by accessing your HiretheWorld account." } );
       },
       showLoader: true,
       forced: true

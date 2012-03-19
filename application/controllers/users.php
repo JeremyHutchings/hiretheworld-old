@@ -1406,6 +1406,11 @@ class Users extends CI_Controller {
     $this->load->model('province');
     $this->load->model('paymentMethod');
 
+    $category_id = null;
+    if ( is_numeric($this->job->subcategory()->category_id) )
+      $category_id = $this->job->subcategory()->category_id;
+
+    $data['category_id'] = $category_id;
     $data['cookie_name'] = $cookie_name;
     $data['displayName'] = $user->displayName();
     $data['job'] = $this->job;
