@@ -391,6 +391,20 @@ class Assignments extends CI_Controller
     return array('start'=> $start_time, 'end'=> $end_time);
   }
 
+  private function getMonth($date)
+  {
+    $date = strtotime($date);
+
+    $day = date('d', $date);
+    $month = date('m', $date);
+    $year = date('Y', $date);
+    $days_in_month = cal_days_in_month(1, $month, $year);
+    $start_time = date('Y-m-d 00:00:00', strtotime('-' . $day+1 . 'days', $date));
+    $end_time = date('Y-m-d 23:59:59', strtotime('+' . $days_in_month-$day . 'days', $date));
+
+    return array('start' => $start_time, 'end' => $end_time);
+  }
+
   public function workdiary_ajax($id, $start_date, $time_scale, $page)
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
@@ -419,15 +433,9 @@ class Assignments extends CI_Controller
           $end_time = $date['end'];
         break;
         case 'month':
-          $date = strtotime($start_date);
-
-          $day = date('d', $date);
-          $month = date('m', $date);
-          $year = date('Y', $date);
-          $days_in_month = cal_days_in_month(1, $month, $year);
-
-          $start_time = date('Y-m-d 00:00:00', strtotime('-' . $day+1 . 'days', $date));
-          $end_time = date('Y-m-d 23:59:59', strtotime('+' . $days_in_month-$day . 'days', $date));
+          $date = $this->getWeek($start_date);
+          $start_time = $date['start'];
+          $end_time = $date['end'];
         break;
       }
 
@@ -539,7 +547,7 @@ class Assignments extends CI_Controller
 
             // If the total time is less than a minute
             // don't show them on the timeline.
-            if( $timeTotals[$last_index] < 60000 )
+            if( $timeTotals[$last_index] < 60 )
             {
               // Remove the end and start times and re-order the array
               unset($grouped_updates[count($grouped_updates) - 1]);

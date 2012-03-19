@@ -168,7 +168,7 @@ class WorkDiary extends BaseModel
       $conditions['timestamp <='] = $end_time;
     }
 
-    return $this->get($conditions, array('timestamp'=>'asc', 'status'=> 'asc'));
+    return $this->get($conditions, array('timestamp'=>'asc'));
   }
 
   /**
@@ -384,16 +384,17 @@ class WorkDiary extends BaseModel
     {
       $interval = (strtotime($this->end_timestamp) - strtotime($this->start_timestamp));
 
+      
       // interval is seconds
       $hours = (int)($interval / 3600);
-      $mins = (int)((($interval / 3600) - $hours) * 60);
+      $mins = round(((($interval / 3600) - $hours) * 60), 1);
     }
     else
     {
 
       //interval is miliseconds
       $hours = (int)($this->interval / 3600000);
-      $mins = (int)(($this->interval % 3600000) / 60000);
+      $mins = round((($this->interval % 3600000) / 60000), 1);
     }
 
     return array('hours' => $hours, 'mins'=> $mins);

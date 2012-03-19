@@ -9,7 +9,7 @@
     $background = '';
 ?>
 <? $collapsed_class = (isset($collapsed) && $collapsed === true) ? 'no-border' : '';
-   $narrow_class = (!$updateObject->file()->exists()) ? 'narrow' : ''; 
+   $narrow_class = (!$updateObject->file()->exists() && !$updateObject->is('delayed')) ? 'narrow' : ''; 
 ?>
 <? $red_text = ( $updateObject->is('overtime') || $updateObject->is('pending') || $updateObject->is('delayed') ) ? 'urgent' : '' ?>
 <div class="update <?= $background ?> <?=$collapsed_class?> <?=$narrow_class?> ">
@@ -71,6 +71,7 @@
   <div class="update-info">
     <? if( $updateObject->isType('auto') ) : ?>
       <div class="update-interval">
+        <img src="/application/images/icon/timeline-clock-segments.png" />
         <? $time =  $updateObject->getTimeLogged() ?> 
         <? if( $time['hours'] > 0 ) : ?>
           <?= $time['hours'] ?> hours and 

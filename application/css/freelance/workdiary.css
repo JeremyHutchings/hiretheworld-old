@@ -592,6 +592,11 @@
 	text-align: center;
 	top: 10px;
 }
+
+#work-diary .endtime-clock-icon
+{
+	margin: 5px 10px 0 0;
+}
 /*********************************************************
  * GRAPH BUTTONS. TAKEN FROM THE BUTTONS-TAB STYLE FILE  *
  *********************************************************/
