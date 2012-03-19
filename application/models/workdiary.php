@@ -168,7 +168,7 @@ class WorkDiary extends BaseModel
       $conditions['timestamp <='] = $end_time;
     }
 
-    return $this->get($conditions, array('timestamp'=>'asc', 'status'=> 'asc'));
+    return $this->get($conditions, array('timestamp'=>'asc'));
   }
 
   /**

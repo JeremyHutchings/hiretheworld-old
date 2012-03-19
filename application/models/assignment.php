@@ -780,7 +780,7 @@ class Assignment extends BaseProject
       'deleted  != '  => 1
     );
 
-    $ret = $this->workdiary->get($conditions, array('timestamp' => 'desc'), 20, ($page - 1) * 20);
+    $ret = $this->workdiary->get($conditions, array('timestamp' => 'desc', 'type'=> 'asc'), 20, ($page - 1) * 20);
 
     return $ret;
   }
@@ -802,7 +802,7 @@ class Assignment extends BaseProject
       $new_date = $this->workdiary->findNextUpdate($this->id, null, $date);
     }
 
-    // Nothing to show,
+    // Nothing to show
     if($new_date == null)
     {
       return array('result' => array(), 'new_date' => $date);
@@ -817,7 +817,7 @@ class Assignment extends BaseProject
       );
 
     return array(
-      'result' => $this->workdiary->get($conditions, array('timestamp' => 'desc'), 20, 0),
+      'result' => $this->workdiary->get($conditions, array('timestamp' => 'desc', 'type'=> 'asc'), 20, 0),
       'new_date' => $new_date
     );
   }
