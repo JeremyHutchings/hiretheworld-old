@@ -57,7 +57,7 @@
           <?= zenhelp('description', 'What does the task involve? Describe:
             <ul><li>Detailed project responsibilities and requirements</li>
                 <li>Your expected timeline </li>
-                <li>What portfolio items or work samples you\'re looking for</li></ul>
+                <li>What portfolio items or work samples you're looking for</li></ul>
             <p>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information</p>
             <p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?>
           <?= form_textarea( array(
