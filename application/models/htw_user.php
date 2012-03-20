@@ -3390,22 +3390,35 @@ class HTW_User extends BaseModel
   */
   public function myFreelancers($filter = 'name', $limit = 10, $offset=0)
   {
+    $this->db->order_by('active_projects', 'desc');
     switch ($filter) {
       case 'earned':
-        $this->db->order_by('total_earned DESC');
+        $this->db->where('users_my_freelancers.deleted', 0)->order_by('total_earned DESC');
         break;
       case 'projects':
-        $this->db->order_by('projects_completed DESC');
+        $this->db->where('users_my_freelancers.deleted', 0)->order_by('projects_completed DESC');
         break;
       case 'contests':
-        $this->db->order_by('contests_won DESC');
+        $this->db->where('users_my_freelancers.deleted', 0)->order_by('contests_won DESC');
+        break;
+      case 'deleted-earned':
+        $this->db->where('users_my_freelancers.deleted', 1)->order_by('total_earned DESC');
+        break;
+      case 'deleted-projects':
+        $this->db->where('users_my_freelancers.deleted', 1)->order_by('projects_completed DESC');
+        break;
+      case 'deleted-contests':
+        $this->db->where('users_my_freelancers.deleted', 1)->order_by('contests_won DESC');
+        break;
+      case 'deleted-name':
+        $this->db->where('users_my_freelancers.deleted', 1)->order_by('users.user_name');
         break;
       default:
-        $this->db->order_by('users.user_name');
+        $this->db->where('users_my_freelancers.deleted', 0)->order_by('users.user_name');
         break;
     }
 
-    return $this->db->select('users.user_name, users_my_freelancers.freelancer_id, SUM(i.summ) AS total_earned, SUM(IF(a.end_date IS NULL, 0, 1)) AS projects_completed, COUNT(dt_entries.id) AS contests_won', false)
+    return $this->db->select('users.user_name, users_my_freelancers.freelancer_id, SUM(i.summ) AS total_earned, SUM(IF(a.end_date IS NULL, 0, 1)) AS projects_completed, COUNT(dt_entries.id) AS contests_won, (SELECT COUNT(*) FROM fr_assignments JOIN fr_jobs ON fr_assignments.job_id = fr_jobs.id WHERE fr_assignments.provider_id = users_my_freelancers.freelancer_id AND fr_jobs.owner_id = users_my_freelancers.employer_id and fr_assignments.end_date IS NULL) AS active_projects', false)
                     ->join('users', 'users.id = users_my_freelancers.freelancer_id')
                     ->join('(SELECT secondary_user_id, project_id, SUM(invoices.amt_freelancer) summ FROM invoices WHERE origin_user_id = '.$this->id.'  GROUP BY secondary_user_id, project_id) i', 'users_my_freelancers.freelancer_id = i.secondary_user_id', 'left')
                     ->join('projects','i.project_id = projects.project_id', 'left')
@@ -3413,7 +3426,6 @@ class HTW_User extends BaseModel
                     ->join('dt_projects_winners','projects.project_job_id = dt_projects_winners.project_id', 'left')
                     ->join('dt_entries','dt_projects_winners.entry_id = dt_entries.id AND dt_entries.designer_id = users_my_freelancers.freelancer_id', 'left')
                     ->where('users_my_freelancers.employer_id', $this->id)
-                    ->where('users_my_freelancers.deleted', 0)
                     ->group_by('users_my_freelancers.freelancer_id')
                     ->limit($limit, $offset)
                     ->get('users_my_freelancers')->result();
@@ -3424,14 +3436,14 @@ class HTW_User extends BaseModel
   * countMyFreelancers
   * Returns the number of users for the myFreelancers tab, filtered by the specified filter
   */
-  public function countMyFreelancers()
+  public function countMyFreelancers($deleted = 0)
   {
-    $index = '_count_my_freelancers_'.$this->id;
+    $index = '_count_my_freelancers_'.($deleted ? 'deleted' : '').$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $this->_custom_vars[$index] = $this->db
         ->select('count(*) as count')
-        ->where(array('employer_id' => $this->id, 'users_my_freelancers.deleted' => 0))
+        ->where(array('employer_id' => $this->id, 'users_my_freelancers.deleted' => $deleted))
         ->get('users_my_freelancers')->row()->count;
     }
     return $this->_custom_vars[$index];

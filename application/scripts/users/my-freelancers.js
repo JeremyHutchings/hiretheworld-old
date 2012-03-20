@@ -4,12 +4,12 @@ $(function()
         mouseenter:
            function()
            {
-             $(this).children('.remove-button').show();
+             $(this).children('.add-remove-button').show();
            },
         mouseleave:
            function()
            {
-            $(this).children('.remove-button').hide();
+            $(this).children('.add-remove-button').hide();
            }
        }
     );
@@ -22,7 +22,12 @@ $(function()
     });
 
     $('select[name=filter]').change(function() {
-      var url = $('#base_url').val()+'users/myFreelancers/'+$(this).val()+'/'+$('#page_num').val()+' #my-freelancers';
+      var deleted = '';
+      if($('#deleted').val())
+      {
+        deleted = 'deleted-';
+      }
+      var url = $('#base_url').val()+'users/myFreelancers/'+deleted+$(this).val()+'/'+$('#page_num').val()+' #my-freelancers';
 
       $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
       $('#my-freelancers').load(url, function(){

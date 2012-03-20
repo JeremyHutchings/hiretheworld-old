@@ -1,6 +1,7 @@
 <div id="content" class="container prepend-top">
   <input type="hidden" id="base_url" value="<?= base_url() ?>" />
   <input type="hidden" id="page_num" value="<?= $page_num ?>"/>
+  <input type="hidden" id="deleted" value="<?= $deleted ?>"/>
   <? // SIDEBAR ?>
   <div class="span-5">
     <? $this->load->view('includes/sidebar', $sidebar); ?>
@@ -10,14 +11,14 @@
     <? // PAGE HEADER ?>
     <div class ="span-18">
     <ul id="tabs" class="buttons dark-grey">
-        <li class="first current">
+        <li class="first<?=($deleted ? '' : ' current') ?>">
           <a href="<?= site_url('users/myFreelancers') ?>" title="My Freelancers">
             My Freelancers (<?=$usersCount ?>)
           </a>
         </li>
-        <li class="last">
-          <a href="#" title="Deleted">
-            Deleted (0)
+        <li class="last<?=($deleted ? ' current' : '') ?>">
+          <a href="<?= site_url('users/myFreelancers/deleted-name') ?>" title="Deleted">
+            Deleted (<?=$deletedUsersCount ?>)
           </a>
         </li>
      </ul>
@@ -62,8 +63,23 @@
               <br/><b>Work Completed:</b><br/>
               <b>&nbsp;For You: </b> Total Earned: <div class="money-display"><?= money((isset($user->total_earned) ? $user->total_earned : 0))  ?></div> | Projects Completed: <div class="number-display"><?= $user->projects_completed ?></div> | Contests Won: <div class="number-display"><?= $user->contests_won ?></div>
             </div>
-            <a href="<?= site_url('profile/'.$frUserObject->user_name).'#hire-me' ?>" class="action align-right hire-button">Hire</a>
-            <span class="remove-button hidden"><a href="<?= site_url('users/updateMyFreelancers/remove/'.$frUserObject->id) ?>" class="icon-delete-small icon-right">Remove</a></span>
+            <div class="hire-button">
+            <? if($user->active_projects): ?>
+            <div class="working">
+              Currently Working
+            </div>
+            <a href="<?= site_url('profile/'.$frUserObject->user_name).'#hire-me' ?>" class="hire-another">Hire for another project?</a>
+            <? else: ?>
+              <a href="<?= site_url('profile/'.$frUserObject->user_name).'#hire-me' ?>" class="action align-right">Hire</a>
+            <? endif ?>
+            </div>
+            <span class="add-remove-button hidden">
+            <? if($deleted): ?>
+              <a href="<?= site_url('users/updateMyFreelancers/add/'.$frUserObject->id.'/'.$currentFilter) ?>" class="icon-attachment icon-right">Add</a>
+            <? else: ?>
+              <a href="<?= site_url('users/updateMyFreelancers/remove/'.$frUserObject->id.'/'.$currentFilter) ?>" class="icon-delete-small icon-right">Remove</a>
+            <? endif ?>
+            </span>
           </div>
           <div class ="global-info span-18 last">
             <b>&nbsp;All HiretheWorld: </b>Total Earned: <div class="money-display"><?=money($frUserObject->totalEarned()) ?></div> | Projects Completed: <div class="number-display"><?=$hiredJobs ?></div> | Contests Won: <div class="number-display"><?=$contestsWon ?></div>

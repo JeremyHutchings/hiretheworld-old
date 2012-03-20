@@ -44,17 +44,17 @@ a.freelancer-avatar {
 
 .hire-button {
   position: absolute;
-  right: 0;
+  right: 10px;
   top: 10px;
 }
 
-.remove-button {
+.add-remove-button {
   position: absolute;
   right: 10px;
   bottom: 5px;
 }
 
-.remove-button a {
+.add-remove-button a {
   text-decoration: none;
 }
 
@@ -74,4 +74,14 @@ a.freelancer-avatar {
   display: inline-block;
   width: 24px;
   text-align: right;
+}
+
+.working {
+  font-weight:bold;
+  font-size: 160%;
+}
+
+.hire-another {
+  float:right;
+  text-decoration: none;
 }

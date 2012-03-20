@@ -2201,11 +2201,17 @@ class Users extends CI_Controller {
 
       $data['users'] = $this->auth_user->myFreelancers($filter, $freelancersPerPage, ($page-1)*$freelancersPerPage);
       $data['usersCount'] = $this->auth_user->countMyFreelancers();
+      $data['deletedUsersCount'] = $this->auth_user->countMyFreelancers(1);
+
+      $data['deleted'] = false;
+      $filterList = explode('-',$filter);
+      if($filterList[0]=='deleted')
+        $data['deleted'] = true;
 
       $this->load->library('pagination');
       $config['per_page'] = 1;
       $config['uri_segment'] = 4;
-      $config['total_rows'] = ceil($this->auth_user->countMyFreelancers()/$freelancersPerPage);
+      $config['total_rows'] = ceil($this->auth_user->countMyFreelancers(($data['deleted'] ? 1 : 0))/$freelancersPerPage);
       $config['base_url'] = site_url('users/myFreelancers/'.$filter);
       $this->pagination->initialize($config);
 
@@ -2229,7 +2235,7 @@ class Users extends CI_Controller {
     }
   }
 
-  public function updateMyFreelancers($action = '', $id = null)
+  public function updateMyFreelancers($action = '', $id = null, $filter = 'name')
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -2243,7 +2249,7 @@ class Users extends CI_Controller {
         {
           $this->auth_user->removeMyFreelancer($id);
         }
-        redirect('users/myFreelancers');
+        redirect('users/myFreelancers/'.$filter);
       }
     }
     else
