@@ -111,7 +111,7 @@ function set_OG_data( $object, &$data )
       elseif( $object->isHourly() )
         $data['og_description'] = 'This '.$project_type.' project is live and accpeting applicants for an hourly budget of '.money($object->budget).' per hour';
       else
-        $data['og_description'] = 'This '.$project_type.' project is live and accpeting applicants for a budget of '.money($object->budget).' per '. $job->unit_name;
+        $data['og_description'] = 'This '.$project_type.' project is live and accpeting applicants for a budget of '.money($object->budget).' per '. $object->unit_name;
     }
     else
     {
@@ -121,7 +121,7 @@ function set_OG_data( $object, &$data )
       elseif( $object->isHourly() )
         $data['og_description'] = 'This '.$project_type.' project was completed for an hourly budget of '.money($object->budget).' per hour';
       else
-        $data['og_description'] = 'This '.$project_type.' project was completed for a budget of '.money($object->budget).' per '. $job->unit_name;
+        $data['og_description'] = 'This '.$project_type.' project was completed for a budget of '.money($object->budget).' per '. $object->unit_name;
     }
   }
 }
