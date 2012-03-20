@@ -185,7 +185,7 @@ class Settings extends CI_Controller {
         $this->load->library('MCAPI');
         $listID = htw_user::$_MAILING_LIST_ID['htw'];
         $emailAddr = $this->input->post('email_addr');
-        $this->mcapi->listSubscribe( $listID, $emailAddr, $mergevars, 'html', false );
+        $this->mcapi->listSubscribe( $listID, $emailAddr, null, 'html', false );
       }
     }
     else
