@@ -177,7 +177,7 @@
         <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count" maxlength="1500"') ?>
       </div>
       <span style = "color: red;"> *</span>
-      <?= zenhelp(false, 'Your cover letter is the first thing the employer will see so it’s important to spend some quality time on it. Click <a href="http://hiretheworld.zendesk.com/entries/20693347-the-application">here</a> for additional tips on writing a cover letter.') ?>
+      <?= zenhelp(false, 'Your cover letter is the first thing the employer will see so it\'s important to spend some quality time on it. Click <a href="http://hiretheworld.zendesk.com/entries/20693347-the-application">here</a> for additional tips on writing a cover letter.') ?>
       <br />
     </div>
     <div class="span-24 last">

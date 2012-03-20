@@ -8,14 +8,13 @@
 <div id="files" class="span-17 prepend-1 append-1">
   <? $files = $this->comment->application( $application ) ?>
   <table>
-    <? $header = '
+    <thead>
       <tr>
         <th class="t-user">Uploaded by</th>
         <th class="t-date">When</th>
         <th class="t-file">File</th>
-      </tr>';
-    ?>
-    <thead><?= $header ?></thead>
+      </tr>
+    </thead>
     <tbody>
     <? foreach( $job->files() as $file ): $file = $fileObj->load( $file ) ?>
       <tr>
