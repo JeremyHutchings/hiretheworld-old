@@ -125,7 +125,7 @@ class Scripts extends CI_Controller {
         $this->image_lib->convert();
         $content = file_get_contents($location);
         $mime = get_mime_by_info($location);
-        $this->s3->putObject($this->file->hashed_name, $content, $this->file->type()->bucket, 'authenticated-read', $mime, null, true);
+        $this->s3->putObject($this->file->hashed_name, $content, $this->file->type()->bucket, 'public-read', $mime, null, true);
       }
       if( !$this->file->createThumb(120, './application/files/avatar.png') )
         echo 'failed for file id '.$this->file->id.'<br />';
