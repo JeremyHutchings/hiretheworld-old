@@ -1835,9 +1835,18 @@ class Users extends CI_Controller {
       $params = array();
       foreach( $_POST as $key => $value) $params[$key] = $this->input->post($key);
 
+      // update user profile if there is no address
+      if ((!$this->auth_user->address()->exists()) && (!$this->auth_user->saveAddressFromPayment()))
+      {
+        $this->session->set_usermsg(9, 'No address is available.');
+        redirect('financials/payments');
+        return;
+      }
+
       $this->load->model('contract_terms');
       $amount = 10;
       $tax = $amount * $this->contract_terms->feeRate() * ($this->contract_terms->taxRate($this->auth_user));
+
       $amount += $tax;
       $this->load->model_only('Ledger');
       $transaction_ids = Ledger::fundUser($amount, $this->auth_user->id, $params, null, 'ratio verification');
