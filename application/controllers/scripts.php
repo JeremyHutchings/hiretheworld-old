@@ -91,5 +91,50 @@ class Scripts extends CI_Controller {
     $this->db->where(array('id'=> 1));
     $this->db->update('vt_contests', array('name', '$5000 Man Up <br />Viral Video Contest'));
   }
+
+
+  // Run once to update date columns which have not been set on older items
+  // Need for lastmod date for sitemap
+  function updateDatabaseDates()
+  {
+    $this->db->query('UPDATE `fr_jobs` SET `last_change_date` = `close_date` WHERE `last_change_date` IS NULL AND `close_date` IS NOT NULL');
+    $this->db->query('UPDATE `fr_jobs` SET `last_change_date` = `estimated_end_date` WHERE `last_change_date` IS NULL AND `estimated_end_date` IS NOT NULL');
+    $this->db->query('UPDATE `fr_jobs` SET `last_change_date` = `estimated_start_date` WHERE `last_change_date` IS NULL AND `estimated_start_date` IS NOT NULL');
+
+    $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+    $result = $this->db->get('dt_projects');
+    foreach ($result->result() as $row)
+    {
+      $change_date = $row->start_date;
+      $rated_date = $row->last_rated;
+      $extend_date = $row->extended;
+
+      $this->db->where(array('project_id' => $row->id));
+      $this->db->order_by('date', 'desc');
+      $result2 = $this->db->get('dt_entries');
+      foreach ($result2->result() as $row2)
+      {
+        $entry_date = $row2->date;
+      }
+
+      if($rated_date > $change_date)
+        $change_date = $rated_date;
+
+      if($extend_date > $change_date)
+        $change_date = $extend_date;
+
+      if($entry_date > $change_date)
+        $change_date = $entry_date;
+
+      $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
+      $this->db->query('UPDATE `dt_entries` SET `date` = "'.$change_date.'" WHERE `date` IS NULL AND `project_id`='.$row->id);
+    }
+
+    $this->db->query('UPDATE `users` SET `last_active` = `registration_date` WHERE registration_date IS NOT NULL AND `last_active` IS NULL ;');
+
+    $this->db->query('UPDATE fr_jobs SET subcategory_id = NULL WHERE subcategory_id NOT IN (SELECT id FROM skills_and_subcategories)');
+    echo "done";
+    exit();
+  }
 }
 

@@ -36,16 +36,22 @@
     <div class="span-3 last bold">Contests Won</div>
     <div class="span-3 last align-right bold"><?= $dt_user->numberOfTourneysWon() ?></div>
     <hr>
-    <div class="span-3 last bold">Jobs Completed</div>
+    <div class="span-3 last bold">Projects Completed</div>
     <div class="span-3 last align-right bold"><?= $fr_user->numberOfAssignments('completed') ?></div>
     <hr>
     <div class="span-3 last">Member Since</div>
     <div class="span-3 last align-right"><?= dateShort($user->registration_date) ?></div>
     <hr>
     <div class="span-3 last">Last Worked</div>
-    <div class="span-3 last align-right"><?= dateShort($user->last_active) ?></div>
+    <div class="span-3 last align-right">
+      <? if(strtotime($user->last_active) > 0) :?>
+        <?= dateShort($user->last_active) ?>
+      <? else : ?>
+        -
+      <? endif ?>
+    </div>
     <hr>
-    <div class="span-3 last">Active Assignments</div>
+    <div class="span-3 last">Active Projects</div>
     <div class="span-3 last align-right"><?= $fr_user->numberOfAssignments('in-progress') + $fr_user->numberOfContracts('in-progress') ?></div>
     <hr>
     <div class="span-3 last">Total Earned</div>

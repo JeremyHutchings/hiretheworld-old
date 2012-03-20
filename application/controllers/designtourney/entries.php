@@ -459,7 +459,7 @@ class Entries extends CI_Controller {
         $this->entry->withdrawn = 1;
         $action = 'withdrawn';
 
-        $this->entry->file()->watermark('withdrawn');
+        $this->entry->file()->watermark('withdrawn', 'thumb');
       }
       else
       {

@@ -12,7 +12,7 @@
   <? $comment = $job_commentObject->load($commentArray) ?>
   <?
     // Don't show the comment if it is in moderation and we dont own it
-    // But show if we are an admin 
+    // But show if we are an admin
     if ($anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation'] && !$this->auth_user->owns($comment) && !$this->auth_user->isModerator())
     {
       return;
@@ -83,7 +83,7 @@
           <? $highlight = 'in-moderation-highlight' ?>
           <? $label_text = 'THIS COMMENT IS BEING REVIEWED. IT WILL BE POSTED SHORTLY IF IT MEETS OUR QUALITY STANDARDS.' ?>
         <? endif ?>
-        
+
         <? if($anonymous != Comment::$_ANONYMOUS_COMMENT_STATUS['approved'] || $this->auth_user->isModerator()) : ?>
           <a  rel="author" href="<?= site_url('profile/' . $comment->author()->_uri->user_name . '/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
         <? else : ?>
@@ -109,11 +109,11 @@
         <div class="span-2 last">
           <a href="#" class="icon-reply" title="reply">Reply</a>
         </div>
-      <? elseif ($anonymous != Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'] 
-                  && $anonymous != Comment::$_ANONYMOUS_COMMENT_STATUS['approved'] 
+      <? elseif ($anonymous != Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous']
+                  && $anonymous != Comment::$_ANONYMOUS_COMMENT_STATUS['approved']
                   && $this->auth_user->isModerator() && $deleted == '') : ?>
         <div class="span-2 last">
-          <a href="<?= site_url('freelance/comments/reject/' . $comment->id . '/' . $job->id) ?>" class="icon-reject" title="reject">Reject</a> / 
+          <a href="<?= site_url('freelance/comments/reject/' . $comment->id . '/' . $job->id) ?>" class="icon-reject" title="reject">Reject</a> /
           <a href="<?= site_url('freelance/comments/approve/' . $comment->id . '/' . $job->id) ?>" class="icon-reject" title="Approve">Approve</a>
         </div>
       <? endif ?>
@@ -121,7 +121,7 @@
       <div class="span-21">
         <?= nl2br(auto_link($comment->_html->body,'url',true)) ?>
       </div>
-      <? if (($anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'] || $anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['approved']) 
+      <? if (($anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'] || $anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['approved'])
               && $this->auth_user->loggedIn()) : ?>
         <div class="<?= $box_span ?>">
           <form class="reply-form" action="<?= site_url('freelance/comments/add/') ?>" method="post">
@@ -135,7 +135,7 @@
             <div id="anonymous-checkbox" class="span-12">
               <?= form_label('Post anonymously?', $comment->id . '_anonymous') ?>
               <?= form_checkbox('anonymous','yes', FALSE, 'id="' . $comment->id . '_anonymous"') ?>
-              <a href="#" id="filter-help" class="zenhelp" title="Ask questions without revealing who you are to the employer. These comments will pass through a moderation process to ensure they follow HiretheWorld guidelines."></a>
+              <?= zenhelp('filter', 'Ask questions without revealing who you are to the employer. These comments will pass through a moderation process to ensure they follow HiretheWorld guidelines.') ?>
             </div>
           <? endif ?>
             <div class="post-reply-btn prepend-small span-3 align-right prepend-top append-bottom">

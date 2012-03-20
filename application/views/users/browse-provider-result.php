@@ -26,7 +26,7 @@
         <div class="span-3 last align-right">
           <a href="#" class="help"><?= starRating(round($contractor->feedbackScore('provider'),0)) ?></a>
           <div class="tooltip">
-            Contractor has scored <?= format_number($contractor->feedbackScore('provider'),2) ?> / 5 over <br/><?= $contractor->numberOfAssignments('completed') ?> assignments
+            Freelancer has scored <?= format_number($contractor->feedbackScore('provider'),2) ?> / 5 over <br/><?= $contractor->numberOfAssignments('completed') ?> projects
             and <?= $contractor->numberOfTourneysWon(); ?> contests
           </div>
         </div>
@@ -81,13 +81,13 @@
         <div class="span-17 last invitation-details hide prepend-top">
           <div class="span-17 last invite-header">
             <div class="span-8 prepend-3 last">
-              Invite contractor to work
+              Invite freelancer to work
             </div>
           </div>
           <div class="span-17 last invite-box">
             <div class="span-17 last prepend-top">
               <div class="prepend-3 span-4 prepend-top header-sm">
-                <?= form_label('Job Opening') ?>
+                <?= form_label('Project Opening') ?>
               </div>
               <div class="span-10 prepend-top last">
                 <form>
@@ -110,10 +110,10 @@
               </div>
             </div>
             <div class="prepend-3 span-10 prepend-top append-bottom">
-              <a href="#" class="action send-invitation">Invite Contractor</a>
+              <a href="#" class="action send-invitation">Invite Freelancer</a>
               <a href="#" class="action cancel-invitation">Cancel Invitation</a>
             </div>
-            <div class = "prepend-3 span-10 hidden red" id = "disabled-tooltip">You can only invite contractors once the job is approved.</div>
+            <div class = "prepend-3 span-10 hidden red" id = "disabled-tooltip">You can only invite freelancers once the project is approved.</div>
           </div>
         </div>
       <? endif ?>
