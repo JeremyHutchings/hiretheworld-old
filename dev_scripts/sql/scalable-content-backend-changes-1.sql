@@ -7,15 +7,27 @@
 -- Add some extra info to skills_and_subcategories & categories
 ALTER TABLE `skills_and_subcategories`
 ADD COLUMN `long_name` TEXT NULL  AFTER `name`,
-ADD COLUMN `description` TEXT NULL  AFTER `long_name`
+ADD COLUMN `description` TEXT NULL  AFTER `long_name`,
+ADD COLUMN `display_order` INT NULL  DEFAULT 0 AFTER `fr_ready`
 ;
 
 
 ALTER TABLE `categories`
 ADD COLUMN `long_name` TEXT NULL  AFTER `name`,
 ADD COLUMN `description` TEXT NULL  AFTER `long_name`,
-ADD COLUMN `display_order` INT NULL  AFTER `fr_ready`
+ADD COLUMN `display_order` INT NULL  DEFAULT 0 AFTER `fr_ready`
 ;
+
+CREATE OR REPLACE VIEW `subcategories` AS (
+  select
+  `skills_and_subcategories`.`id` AS `id`,
+  `skills_and_subcategories`.`name` AS `name`,
+  `skills_and_subcategories`.`category_id` AS `category_id`,
+  `skills_and_subcategories`.`fr_ready` AS `fr_ready`,
+  `skills_and_subcategories`.`display_order` AS `display_order`
+  from `skills_and_subcategories`
+  where (`skills_and_subcategories`.`is_subcategory` = 1)
+)
 
 -- Add a default for users_skills.featured
 ALTER TABLE `htw`.`users_skills` CHANGE COLUMN `featured` `featured` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Is this a featured skill for this user?';
@@ -172,11 +184,11 @@ set @cat_system_admin = 14;
 
 update categories set name = 'Graphic Design', display_order = 1 where id = @cat_design;
 update categories set name = 'Websites, IT & Software', display_order = 2 where id = @cat_software_and_web;
-update categories set name = 'Office & Admin Support', display_order = 3 where id = @cat_office_admin;
-update categories set name = 'Business, Accounting & Legal', display_order = 4 where id = @cat_business;
-update categories set name = 'Writing & Research', display_order = 5 where id = @cat_writing;
+update categories set name = 'Writing & Research', display_order = 3 where id = @cat_writing;
+update categories set name = 'Office & Admin Support', display_order = 4 where id = @cat_office_admin;
+update categories set name = 'Video & Multimedia', display_order = 5 where id = @cat_video_and_multimedia;
 update categories set name = 'Sales & Marketing', display_order = 6 where id = @cat_sales_and_marketing;
-update categories set display_order = 7 where id = @cat_video_and_multimedia;
+update categories set name = 'Business, Accounting & Legal', display_order = 7, fr_ready = 1 where id = @cat_business;
 
 
 -- /////////////////////////////////////////
@@ -207,9 +219,9 @@ delete from categories                                          where id        
 
 INSERT INTO categories (NAME, TYPE, fr_ready, display_order)
 VALUES ('Other Custom Project', 1, 1, 8);
-SET @other = LAST_INSERT_ID();
+SET @cat_other = LAST_INSERT_ID();
 INSERT INTO skills_and_subcategories (NAME, category_id, is_subcategory, fr_ready)
-VALUES ('Other', @other, 1, 1);
+VALUES ('Other', @cat_other, 1, 1);
 
 
 -- /////////////////////////////////////////
