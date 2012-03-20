@@ -9,6 +9,10 @@
 
   <div id="page-content" class="span-18 last">
     <? // PAGE HEADER ?>
+    <? if(!$deleted && $usersCount != 0): ?>
+      <? $myFreelancers = true ?>
+      <? $this->load->view('users/employer-roadmap') ?>
+    <? else: ?>
     <div class ="span-18">
     <ul id="tabs" class="buttons dark-grey">
         <li class="first<?=($deleted ? '' : ' current') ?>">
@@ -25,10 +29,17 @@
    </div>
    <div class ="span-18">
     <br/>
-    <?= form_label('Sort By:','filter') ?>
-    <?= form_dropdown('filter', $filter, $currentFilter, 'id = "filter"')?>
+    <? if($deletedUsersCount > 0): ?>
+      <?= form_label('Sort By:','filter') ?>
+      <?= form_dropdown('filter', $filter, $currentFilter, 'id = "filter"')?>
+    <? endif ?>
   </div>
     <div id="my-freelancers">
+      <? if($deleted && $deletedUsersCount == 0): ?>
+        <hr class="space"/>
+        <h2>You have no deleted freelancers</h2><br/>
+            When you delete a freelancer from your My Freelancers list they will be kept here so you can always re-add them or keep track of who you worked with.
+      <? else: ?>
       <div class="pagination right append-top prepend-bottom">
         <?= $this->pagination->create_links(); ?>
       </div>
@@ -87,6 +98,8 @@
         </div>
       <? endforeach ?>
       <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
+    <? endif ?>
     </div>
+  <? endif ?>
   </div>
 </div>

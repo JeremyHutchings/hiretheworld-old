@@ -2201,7 +2201,7 @@ class Users extends CI_Controller {
 
       $data['users'] = $this->auth_user->myFreelancers($filter, $freelancersPerPage, ($page-1)*$freelancersPerPage);
       $data['usersCount'] = $this->auth_user->countMyFreelancers();
-      $data['deletedUsersCount'] = $this->auth_user->countMyFreelancers(1);
+      $data['deletedUsersCount'] = $this->auth_user->countMyFreelancers(true);
 
       $data['deleted'] = false;
       $filterList = explode('-',$filter);

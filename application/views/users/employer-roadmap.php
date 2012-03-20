@@ -1,22 +1,27 @@
-<h2 class="center last">Two Innovative Ways to Get Your Work Done Online:</h3>
-<hr class="space">
+<? if($page_title = 'My Freelancers'): ?>
+  <h2 class="center last">You currently have no freelancers in your online team.  Freelancers will be added to this page as they win your contests or you hire them for a project.</h3>
+  <hr class="space">
+<? else: ?>
+  <h2 class="center last">Two Innovative Ways to Get Your Work Done Online:</h3>
+  <hr class="space">
 
-<div class="span-19 contests last">
-  <div class="span-9 frame grey align-center">
-    <h2 class="center"><em>Creative Contests</em></h2>
-    <img src="/mkt/images/contests-vs-freelance/contestants-example-small.jpg" />
-    <div class="text-padding">
-      <h3 class="prepend-top"><em>Hundreds</em> of <em>talented professionals</em> <br/> each striving to submit work that best meets your needs.</h3>
+  <div class="span-19 contests last">
+    <div class="span-9 frame grey align-center">
+      <h2 class="center"><em>Creative Contests</em></h2>
+      <img src="/mkt/images/contests-vs-freelance/contestants-example-small.jpg" />
+      <div class="text-padding">
+        <h3 class="prepend-top"><em>Hundreds</em> of <em>talented professionals</em> <br/> each striving to submit work that best meets your needs.</h3>
+      </div>
+    </div>
+    <div class="span-9 frame grey align-center last">
+      <h2 class="center"><em>Hire a Contractor</em></h2>
+      <img src="/mkt/images/contests-vs-freelance/freelancer-example-small.jpg" />
+      <div class="text-padding">
+        <h3 class="prepend-top">A <em>specialized</em> <br/> contractor to complete any task that can be done online.</h3>
+      </div>
     </div>
   </div>
-  <div class="span-9 frame grey align-center last">
-    <h2 class="center"><em>Hire a Contractor</em></h2>
-    <img src="/mkt/images/contests-vs-freelance/freelancer-example-small.jpg" />
-    <div class="text-padding">
-      <h3 class="prepend-top">A <em>specialized</em> <br/> contractor to complete any task that can be done online.</h3>
-    </div>
-  </div>
-</div>
+<? endif ?>
 
 <div class="span-19 contests align-center prepend-top append-bottom last">
   <div class="span-9 align-center">
