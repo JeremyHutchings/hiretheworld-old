@@ -161,6 +161,17 @@
 	bottom: 0;
 }
 
+#work-diary #graph .work.today
+{
+	background-color: #fee232;
+	background-image: linear-gradient(top, #fee232 0%, #fdbc04 100%);
+	background-image: -moz-linear-gradient(top, #fee232 0%, #fdbc04 100%);
+	background-image: -webkit-linear-gradient(top, #fee232 0%, #fdbc04 100%);
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#b0acac), color-stop(100%,#fdbc04)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #fee232 0%,#fdbc04 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #fee232 0%,#fdbc04 100%); /* IE10+ */
+}
+
 #work-diary #graph .day-scale {width: 27px;}
 #work-diary #graph .week-scale {width: 23px;}
 #work-diary #graph .month-28-scale {width: 12px;}

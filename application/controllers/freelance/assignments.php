@@ -552,23 +552,6 @@ class Assignments extends CI_Controller
           $timeTotals[] = strtotime($stop->timestamp);
         }
 
-        // this is the last message assume that the start time is now
-        if( $message == end($messages) )
-        {
-          $start = (object)array(
-              'interval'  => 0,
-              'status'    => 3, 
-              'comment'   => null,
-              'type'      => workdiary::$_TYPES['start'],
-              'timestamp' => $message->start_timestamp);
-
-          $last_end = end($timeTotals);
-          $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
-
-          //Push the start time to the beginning of the working hours array
-          array_unshift($working_hours, $start);
-        }
-
         // We have to check for isset() because $message could be a systemlog not a workdiary object
         if( isset($message->comment) && $message->comment !== NULL && $message->comment === $last_message 
             && (isset($message->status) && $message->status != workdiary::$_STATUS['delayed']) )
@@ -602,9 +585,23 @@ class Assignments extends CI_Controller
         $last_message = (isset($message->comment)) ? $message->comment : '';
         $last_start_timestamp = $message->start_timestamp;
 
-        if(isset($start))
+        // this is the last message assume that the start time is now
+        if( $message == end($messages) )
         {
+          $start = (object)array(
+              'interval'  => 0,
+              'status'    => 3, 
+              'comment'   => null,
+              'type'      => workdiary::$_TYPES['start'],
+              'timestamp' => $message->start_timestamp);
+
           $grouped_updates[] = $start;
+
+          $last_end = end($timeTotals);
+          $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+
+          //Push the start time to the beginning of the working hours array
+          array_unshift($working_hours, $start);
         }
       }
 

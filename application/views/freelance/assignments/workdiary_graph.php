@@ -20,23 +20,25 @@
   <? endfor ?>
 <? elseif ( $scale == 'week' ) : ?>
   <? $date = strtotime($start_date); 
-     $day_count = 0;
+     $day_count = -1;
   ?>
   <? for($i=0;$i<28;$i++) : ?>
     <? $indicator_class = ($i%2==0) ? (($i%4==0) ? 'major' :'significant') : 'minor' ; ?>
     <? $filled_class = (isset($working_times[$i]) and $working_times[$i] > 0) ? 'filled' : ''; ?>
+    <? if( $indicator_class == 'major'  && $i != 28 ) : ?>
+      <? $day_count++; ?>
+    <? endif ?>
+    <? $isToday = (date('M d', strtotime($selected_date)) == date('M d',strtotime('+'.$day_count.' days', $date))) ?>
       <div class="week-scale">
         <? if ( isset($working_times[$i]) ) : ?>
-          <div class="work" style="height: <?= $working_times[$i] * 100 ?>%;"></div>
+          <div class="work <?= $isToday ? 'today' : '' ?>" style="height: <?= $working_times[$i] * 100 ?>%;"></div>
         <? endif ?>
         <div class="indicator <?= $indicator_class ?> <?= $filled_class ?>">
         </div>
       <? if( $indicator_class == 'major'  && $i != 28 ) : ?>
-        <? $isToday = (date('M d', strtotime($selected_date)) == date('M d',strtotime('+'.$day_count.' days', $date))) ?>
-        <div class="time-stamp <?= $isToday ? 'today' : '' ?>">
+        <div class="time-stamp">
           <?= date('M d',strtotime('+'.$day_count.' days', $date)) ?>
-        </div>
-        <? $day_count++; ?>
+        </div>      
       <? endif ?>
       </div>
   <? endfor ?>
