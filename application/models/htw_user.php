@@ -902,10 +902,10 @@ class HTW_User extends BaseModel
    */
   function saveAddressFromPayment()
   {
-  if(!$this->exists())
-  {
-    return false;
-  }
+    if(!$this->exists())
+    {
+      return false;
+    }
 
     $name = explode( ' ', $this->input->post('cardOwner'), 2 );
     if( empty( $this->first_name ) )
