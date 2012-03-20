@@ -486,26 +486,36 @@ class Assignments extends CI_Controller
       }
 
       // Check if updates belong in the same group
-      $grouped_updates = array();
+      // timetotals contains total time for each working period
       $timeTotals = array();
-      $timeTotals[] = strtotime('now');
       $last_message = null;
       $last_start_timestamp = null;
+
+      //grouped_updates is in descending order and contains all the records
+      //working_hours is in ascending order and contains only the generated start/stop records
+      $grouped_updates = array();
       $working_hours = array();
+
+      // We will add the last end record to working_hours at the end of this for each
       $end_record;
+
       foreach( $messages  as $key => $message)
       {
         // if this is the first record add the end time
         if(count($grouped_updates) == 0)
         {
-          //create stop/start records
+          //create stop record
           $stop = (object)array(
-              'interval' => 0,
-              'status'=> 3, 
-              'comment'=> null,
-              'type'=> workdiary::$_TYPES['stop'],
-              'timestamp'=> $message->end_timestamp);
+              'interval'  => 0,
+              'status'    => 3, 
+              'comment'   => null,
+              'type'      => workdiary::$_TYPES['stop'],
+              'timestamp' => $message->end_timestamp);
+
           $grouped_updates[] = $stop;
+          $timeTotals[] = strtotime($stop->timestamp);
+
+          // remember the end time to be added to the working_hours array
           $end_record = $stop;
         }
 
@@ -513,34 +523,47 @@ class Assignments extends CI_Controller
         {
           //create stop/start records
           $start = (object)array(
-              'interval' => 0,
-              'status'=> 3, 
-              'comment'=> null,
-              'type'=> workdiary::$_TYPES['start'],
-              'timestamp'=> $last_start_timestamp);
+              'interval'  => 0,
+              'status'    => 3, 
+              'comment'   => null,
+              'type'      => workdiary::$_TYPES['start'],
+              'timestamp' => $last_start_timestamp);
           $stop = (object)array(
-              'interval' => 0,
-              'status'=> 3, 
-              'comment'=> null,
-              'type'=> workdiary::$_TYPES['stop'],
-              'timestamp'=> $message->end_timestamp);
+              'interval'  => 0,
+              'status'    => 3, 
+              'comment'   => null,
+              'type'      => workdiary::$_TYPES['stop'],
+              'timestamp' => $message->end_timestamp);
 
+          // add the records to both working_hours and grouped_updates
+          // working_hours : ascending
+          // grouped_updates : descending
           $working_hours[] = $stop;
           $working_hours[] = $start;
 
           $grouped_updates[] = $start;
           $grouped_updates[] = $stop;
+
+          // calculate the total time now that we have a start record
+          $last_end = end($timeTotals);
+          $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+
+          // add the new end time to our timeTotal list
+          $timeTotals[] = strtotime($stop->timestamp);
         }
 
-        // this is the last message
+        // this is the last message assume that the start time is now
         if( $message == end($messages) )
         {
           $start = (object)array(
-              'interval' => 0,
-              'status'=> 3, 
-              'comment'=> null,
-              'type'=> workdiary::$_TYPES['start'],
-              'timestamp'=> $message->start_timestamp);
+              'interval'  => 0,
+              'status'    => 3, 
+              'comment'   => null,
+              'type'      => workdiary::$_TYPES['start'],
+              'timestamp' => $message->start_timestamp);
+
+          $last_end = end($timeTotals);
+          $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
 
           //Push the start time to the beginning of the working hours array
           array_unshift($working_hours, $start);
@@ -587,14 +610,13 @@ class Assignments extends CI_Controller
 
       if( isset($end_record) )
         $working_hours[] = $end_record;
-      //print_r($start_stop);
 
       $data['work_diary'] = $grouped_updates;
       $data['end_time_totals'] = $timeTotals;
       $data['selected_date'] = ( isset($output['new_date']) ) ? $output['new_date'] : $start_date;
       $data['start_date'] = $start_time;
       $data['end_date'] = $end_time;
-      $data['working_times'] = $this->assignment->calculateWorkingPercents($start_time, $end_time, $working_hours, $time_scale);
+      $data['working_times'] = $this->assignment->calculateWorkingPercents($start_time, $end_time, $time_scale);
       $data['assignment'] = $this->assignment;
       $data['job'] = $application->job();
       $data['scale'] = $time_scale;

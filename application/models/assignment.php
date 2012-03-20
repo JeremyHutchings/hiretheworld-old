@@ -663,8 +663,6 @@ class Assignment extends BaseProject
     $now->populate(array('type' => WorkDiary::$_TYPES['stop'], 'timestamp' => $date_now));
     $working_hours[] = $now;
 
-    //print_r($working_hours);
-
     $start = strtotime($start_time);
     $last_start = $start;
 
@@ -739,10 +737,82 @@ class Assignment extends BaseProject
     }
   }
 
-  public function calculateWorkingPercents($start_time, $end_time, $working_hours, $time_scale)
+  public function calculateWorkingPercents($start_time, $end_time, $time_scale)
   {
     $intervals = self::$_TIME_SCALE_DIVISIONS[$time_scale];
     $result = array();
+
+   
+
+    $this->load->model('workdiary');
+    $conditions = array(
+      'assignment_id' => $this->id , 
+      'timestamp >='  => $start_time, 
+      'timestamp <='  => $end_time,
+      'deleted !='    => 1
+    );
+
+    $messages = $this->workdiary->get($conditions, array('timestamp' => 'desc', 'type'=> 'asc'));
+
+    // We will add the last end record to working_hours at the end of this for each
+    $working_hours = array();
+    $end_record;
+    $last_start_timestamp = null;
+    $count = 0;
+    foreach( $messages as $message )
+    {
+      // if this is the first record add the end time
+      if($count == 0)
+      {
+        //create stop record
+        $stop = (object)array(
+            'interval'  => 0,
+            'status'    => 3, 
+            'comment'   => null,
+            'type'      => workdiary::$_TYPES['stop'],
+            'timestamp' => $message->end_timestamp);
+        $end_record = $stop;
+      }
+
+      if( $message->end_timestamp != $last_start_timestamp  && $last_start_timestamp != null)
+      {
+        //create stop/start records
+        $start = (object)array(
+            'interval'  => 0,
+            'status'    => 3, 
+            'comment'   => null,
+            'type'      => workdiary::$_TYPES['start'],
+            'timestamp' => $last_start_timestamp);
+        $stop = (object)array(
+            'interval'  => 0,
+            'status'    => 3, 
+            'comment'   => null,
+            'type'      => workdiary::$_TYPES['stop'],
+            'timestamp' => $message->end_timestamp);
+        $working_hours[] = $stop;
+        $working_hours[] = $start;
+      }
+
+      // this is the last message assume that the start time is now
+      if( $message == end($messages) )
+      {
+        $start = (object)array(
+            'interval'  => 0,
+            'status'    => 3, 
+            'comment'   => null,
+            'type'      => workdiary::$_TYPES['start'],
+            'timestamp' => $message->start_timestamp);
+
+        //Push the start time to the beginning of the working hours array
+        array_unshift($working_hours, $start);
+      }
+
+      $last_start_timestamp = $message->start_timestamp;
+      $count++;
+    }
+
+    if( isset($end_record) )
+      $working_hours[] = $end_record;
 
     // Working_hours is changed inside the function
     // result array is set inside the function
@@ -775,11 +845,10 @@ class Assignment extends BaseProject
       'assignment_id' => $this->id , 
       'timestamp >='  => $start_date, 
       'timestamp <='  => $end_date,
-      'deleted  != '  => 1
+      'deleted'       => 0
     );
 
     $ret = $this->workdiary->get($conditions, array('timestamp' => 'desc', 'type'=> 'asc'), 20, ($page - 1) * 20);
-
     return $ret;
   }
 
@@ -811,7 +880,7 @@ class Assignment extends BaseProject
       'assignment_id' =>  $this->id, 
       'timestamp >='  =>  $new_date . ' 00:00:00',
       'timestamp <='  =>  $new_date . ' 23:59:59',
-      'deleted  != '  => 1
+      'deleted'       => 0
       );
 
     return array(

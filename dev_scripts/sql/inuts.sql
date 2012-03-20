@@ -30,3 +30,5 @@ create table work_diary(
 	end_timestamp datetime,
 	`interval` integer(11) default 0
 );
+
+create index work_diary_idx1 on work_diary(assignment_id, deleted);
