@@ -53,11 +53,11 @@
         </div>
 
         <div class="prepend-top append-bottom span-17 append-6">
-          <?= form_label('Specify the detailed project requirements. Be clear and concise about what kind of help you’re looking for:','description') ?>
+          <?= form_label('Specify the detailed project requirements. Be clear and concise about what kind of help you\'re looking for:','description') ?>
           <?= zenhelp('description', 'What does the task involve? Describe:
             <ul><li>Detailed project responsibilities and requirements</li>
                 <li>Your expected timeline </li>
-                <li>What portfolio items or work samples you’re looking for</li></ul>
+                <li>What portfolio items or work samples you\'re looking for</li></ul>
             <p>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information</p>
             <p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?>
           <?= form_textarea( array(
@@ -217,10 +217,10 @@
             <div class="span-12 append-bottom">
               <?= form_radio( array('id' => 'public', 'name'=>'private', 'value'=>0, 'checked'=> !$job->private) ); ?>
               <?= form_label('Public', 'public') ?>
-              <?= zenhelp(false, 'Public projects are visible to applicants and search engines. You can hide your project from search engines if you’d like to minimize your exposure.') ?>
+              <?= zenhelp(false, 'Public projects are visible to applicants and search engines. You can hide your project from search engines if you\'d like to minimize your exposure.') ?>
               <br/>
               <? $sej = $job->feature('sej', true); ?>
-              <?= form_label('Don’t allow search engines to view?', 'feature['.$sej->code.']', array('id' => "no_search")) ?>
+              <?= form_label('Don\'t allow search engines to view?', 'feature['.$sej->code.']', array('id' => "no_search")) ?>
               <?= form_checkbox(array(
                 'name'=>'feature['.$sej->code.']',
                 'id'=>'feature['.$sej->code.']',
