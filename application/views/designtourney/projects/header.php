@@ -2,13 +2,13 @@
 <div id="message-box" class="hidden">
   <form id="message-form" method="post" action="<?= site_url('messages/send') ?>" enctype="multipart/form-data">
     <div class="span-3">
-      <?= form_label('Subject','subject') ?>
+      <?= form_label('Subject', 'subject') ?>
     </div>
     <div class="span-6 last">
-      <?= form_input('subject','','class="span-6 last required"') ?>
+      <?= form_input('subject', '', 'class="span-6 last required"') ?>
     </div>
     <div class="span-9 last">
-      <?= form_textarea('body','','class="span-9 last required"') ?>
+      <?= form_textarea('body', '', 'class="span-9 last required"') ?>
     </div>
     <div class="span-3">
       <?= form_label('Attachment') ?>
@@ -17,9 +17,9 @@
       <?= form_upload('attachment') ?><br />
       <span class="hint">File size should be less than 50 MB.</span>
     </div>
-    <?= form_hidden('receiver_name',$project->owner()->displayName()) ?>
-    <?= form_hidden('receiver_id',$project->owner()->id) ?>
-    <?= form_hidden('ajax','1') ?>
+    <?= form_hidden('receiver_name', $project->owner()->displayName()) ?>
+    <?= form_hidden('receiver_id', $project->owner()->id) ?>
+    <?= form_hidden('ajax', '1') ?>
   </form>
 </div>
 
@@ -33,7 +33,7 @@
     <input type="hidden" id="uri" value="project/<?= url_title($project->name) .'/'. $project->id ?>" />
   <? elseif( $page == 'rating' ): ?>
     <input type="hidden" id="uri" value="entries/rate/<?= $project->id ?>" />
-    <?= form_hidden('rating','1') ?>
+    <?= form_hidden('rating', '1') ?>
   <? endif ?>
 
   <? // PROJECT MICRODATA  ?>
@@ -114,7 +114,7 @@
       <tbody>
         <tr>
           <td>
-            <?= money( $project->combinedPrizeAmounts(),true) ?>
+            <?= money( $project->combinedPrizeAmounts(), true) ?>
           </td>
           <td><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></td>
           <? if( $project->ended() ): ?>
