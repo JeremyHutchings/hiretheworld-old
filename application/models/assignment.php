@@ -739,22 +739,8 @@ class Assignment extends BaseProject
     }
   }
 
-  //public function calculateWorkingPercents($start_time, $end_time, $time_scale)
   public function calculateWorkingPercents($start_time, $end_time, $working_hours, $time_scale)
   {
-    // Get all the logs of start/stop in this time period
-    $this->load->model('workdiary');
-    //$working_hours = $this->workdiary->getWorkingTimes($this->id, $start_time, $end_time);
-
-    //$conditions = array(
-    // 'assignment_id' => $this->id , 
-    //  'timestamp >='  => $start_date, 
-    //  'timestamp <='  => $end_date,
-    //  'deleted  != '  => 1
-    //);
-
-    //$working_hours = $this->workdiary->get($conditions, array('timestamp' => 'desc', 'type'=> 'asc'));
-
     $intervals = self::$_TIME_SCALE_DIVISIONS[$time_scale];
     $result = array();
 
@@ -856,27 +842,20 @@ class Assignment extends BaseProject
   public function totalLoggedHours()
   {
     $this->load->model('workdiary');
-    $times = $this->workdiary->getWorkingTimes($this->id, null, null);
-    $total = 0;
+    $conditions = array(
+      'assignment_id' => $this->id , 
+      'deleted  != '  => 1
+    );
 
+    $times = $this->workdiary->get($conditions, array('timestamp' => 'desc'));
+
+    $total = 0;
     foreach( $times as $time )
     {
-      if( $time->type == WorkDiary::$_TYPES['start'] )
-      {
-        $total -= strtotime($time->timestamp);
-      }
-      else
-      {
-        $total += strtotime($time->timestamp); 
-      }
+      $total += strtotime($time->end_timestamp) - strtotime($time->start_timestamp);
     }
 
-    if( $total < 0 )
-    {
-      $total += strtotime('now');
-    }
-
-    $total = ( $total < 0) ? 0 : $total;
+    $total = ( $total < 0 ) ? 0 : $total;
     return $total;
   }
 

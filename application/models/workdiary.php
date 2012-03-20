@@ -146,32 +146,6 @@ class WorkDiary extends BaseModel
   }
 
   /**
-   * Gets all the start/stop records for this assignment
-   * between start_time and end_time
-   * @param  {integer} $assignment_id
-   * @param  {timestamp} $start_time : Y-m-d H:i:s
-   * @param  {timestamp} $end_time : Y-m-d H:i:s
-   */
-  public function getWorkingTimes($assignment_id, $start_time, $end_time)
-  {
-    $conditions = array();
-    $conditions['assignment_id'] = $assignment_id;
-    $conditions['type'] = array(self::$_TYPES['start'], self::$_TYPES['stop']);
-
-    if( $start_time != null )
-    {
-      $conditions['timestamp >='] = $start_time;
-    }
-
-    if( $end_time != null )
-    {
-      $conditions['timestamp <='] = $end_time;
-    }
-
-    return $this->get($conditions, array('timestamp'=>'asc'));
-  }
-
-  /**
    * returns an instance of the fr_assignments model object for this work diary update
    *
    * @return object

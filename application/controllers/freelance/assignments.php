@@ -490,7 +490,6 @@ class Assignments extends CI_Controller
       $timeTotals = array();
       $timeTotals[] = strtotime('now');
       $last_message = null;
-      $last_key = null;
       $last_start_timestamp = null;
       $working_hours = array();
       $end_record;
@@ -509,7 +508,6 @@ class Assignments extends CI_Controller
           $grouped_updates[] = $stop;
           $end_record = $stop;
         }
-
 
         if( $message->end_timestamp != $last_start_timestamp  && $last_start_timestamp != null)
         {
@@ -534,6 +532,7 @@ class Assignments extends CI_Controller
           $grouped_updates[] = $stop;
         }
 
+        // this is the last message
         if( $message == end($messages) )
         {
           $start = (object)array(
@@ -551,20 +550,13 @@ class Assignments extends CI_Controller
         if( isset($message->comment) && $message->comment !== NULL && $message->comment === $last_message 
             && (isset($message->status) && $message->status != workdiary::$_STATUS['delayed']) )
         {
-          // @TODO use end($grouped_updates)
-          // instead of generating the index
           $index = count($grouped_updates) - 1;
           if( $index >= 0 )
           {
-
             if( !is_array($grouped_updates[$index]) )
             {
               // Don't group system updates and delayed updates!!
-              if(
-                  //$grouped_updates[$index]->type != workdiary::$_TYPES['start'] 
-                  //&& $grouped_updates[$index]->type != workdiary::$_TYPES['stop'] &&
-                  $grouped_updates[$index]->status != workdiary::$_STATUS['delayed']
-                )
+              if( $grouped_updates[$index]->type != workdiary::$_TYPES['system'] && $grouped_updates[$index]->status != workdiary::$_STATUS['delayed'] )
               {
                 $temp = $grouped_updates[$index];
                 $grouped_updates[$index] = array();
@@ -587,43 +579,10 @@ class Assignments extends CI_Controller
         $last_message = (isset($message->comment)) ? $message->comment : '';
         $last_start_timestamp = $message->start_timestamp;
 
-        /***************************************
-          WE ARE NOT USING START/STOP RECORDS
-          ANYMORE, KEEPING THIS IN CASE.
-         ***************************************
-        // Calculate the total time spent for each end time
-        if( isset($message->type) && $message->type == workdiary::$_TYPES['stop'] )
+        if(isset($start))
         {
-          $timeTotals[] = strtotime($message->timestamp);
-          $last_key = count($grouped_updates) - 1;
+          $grouped_updates[] = $start;
         }
-        else if ( isset($message->type) && $message->type == workdiary::$_TYPES['start'] )
-        {
-          $last_index = count($timeTotals) - 1;
-          if( $last_index > 0 )
-          {
-            $timeTotals[$last_index] = $timeTotals[$last_index] - strtotime($message->timestamp);
-
-            // If the total time is less than a minute
-            // don't show them on the timeline.
-            if( $timeTotals[$last_index] < 60 )
-            {
-              // Remove the end and start times and re-order the array
-              unset($grouped_updates[count($grouped_updates) - 1]);
-              unset($grouped_updates[$last_key]);
-              unset($timeTotals[$last_index]);
-
-              $timeTotals = array_values($timeTotals);
-              $grouped_updates = array_values($grouped_updates);
-
-              // Reset the last message
-              $last_message = NULL;
-            }
-          }
-        }
-        */
-       if(isset($start))
-        $grouped_updates[] = $start;
       }
 
       $working_hours[] = $end_record;
