@@ -323,6 +323,46 @@ $(function()
 		}
 	});
 
+	$('.edit-submit-btn').live('click', function(ev)
+	{
+		ev.preventDefault();
+		var form = $(this).parent();
+		var update = $(this).parents('.update');
+
+		$.ajax(
+		{
+			url: base_url + 'freelance/assignments/editUpdate/' + assignment_id + '/true', 
+			data: form.serialize(), 
+			type: 'post',
+			dataType: 'json',
+			context: update,
+			success: function(data)
+			{
+				if(data.status == 'success')
+				{
+					if(data.new_percent)
+					{
+						$('#tab-header').find('.progress').animate({width: data.new_percent + '%'});
+						$('#tab-header').find('.percent-number').html(data.new_percent + '%');
+					}
+
+					if(data.update_percent)
+					{
+						$(this).find('.progress').css({width: data.update_percent + '%'});
+						$(this).find('.percent-number').html(' ' + data.update_percent + '%');
+					}
+
+					if(data.new_comment)
+					{
+						$(this).find('.comment-text').html(data.new_comment);
+					}
+
+					$(this).find('.edit-btn').trigger('click');
+				}
+			}
+		});
+	});
+
 	$('.reject-btn').live('click',function(ev)
 	{
 		ev.preventDefault();
@@ -479,7 +519,7 @@ $(function()
 		var scroller = $(this).siblings('.htwScrollBar');
 		var updates_div = $(this);
 
-		if( $(this).scrollTop() >= $(this).getHeight() - 100  && $(this).scrollTop() > div_scrollTop )
+		if( $(this).scrollTop() >= $(this).getHeight() - 50  && $(this).scrollTop() > div_scrollTop )
 		{
 			// Load new updates, and update the scroller when done
 			fetchWorkdiary(assignment_id, current_date, current_scale, false, null, function(new_data)
@@ -495,5 +535,4 @@ $(function()
 			div_scrollTop = $(this).scrollTop();
 		}
 	});
-
 });

@@ -50,13 +50,13 @@
             <span class="percent-complete-value"><?= ($updateObject->percent_complete) ? $updateObject->percent_complete : 0 ?>%</span>
             <?= form_hidden('percent_complete', $updateObject->percent_complete) ?>
 
-            <input type="submit" class="action small" value="Submit" />
+            <input type="submit" class="action small edit-submit-btn" value="Submit" />
           </form>
         <? endif ?>
       <? endif ?>
       <? if( isset($updateObject->percent_complete) ) : ?>
         <div class="span-9 update-percent-complete">
-            <span class="bold left">Percentage Complete Updated:</span><span class="left">&nbsp;<?= $updateObject->percent_complete ?>%</span>
+            <span class="bold left">Percentage Complete Updated:</span><span class="percent-number left">&nbsp;<?= $updateObject->percent_complete ?>%</span>
           <div class="progress-bar span-3 last">
             <div class="progress" style="width: <?= $updateObject->percent_complete ?>%"></div>
           </div>

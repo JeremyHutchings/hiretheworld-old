@@ -585,7 +585,8 @@ class Assignments extends CI_Controller
         }
       }
 
-      $working_hours[] = $end_record;
+      if( isset($end_record) )
+        $working_hours[] = $end_record;
       //print_r($start_stop);
 
       $data['work_diary'] = $grouped_updates;
@@ -698,7 +699,7 @@ class Assignments extends CI_Controller
     }
   }
 
-  public function editUpdate($id)
+  public function editUpdate($id, $isAjax = false)
   {
     $this->assignment->read($id);
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
@@ -716,15 +717,45 @@ class Assignments extends CI_Controller
       $this->workdiary->comment = $this->input->post('comment');
       $this->workdiary->percent_complete = $this->input->post('percent_complete');
       
+      $next_update = $this->workdiary->findNextUpdate($id, $this->workdiary->end_timestamp);
+
+      // This must be latest update
+      if( $next_update == null )
+      {
+        $this->assignment->percent_complete = $this->workdiary->percent_complete;
+        $this->assignment->save();
+      }
+
       $this->workdiary->save();
 
-      $this->session->set_usermsg(2, 'You have successfully editted your work update.');
-      redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+      if( $isAjax )
+      {
+        $data['data'] = json_encode(array(
+          'status'          => 'success', 
+          'update_percent'  => $this->input->post('percent_complete'), 
+          'new_percent'     => $this->assignment->percent_complete,
+          'new_comment'     => $this->workdiary->_html->comment
+          ));
+        $this->load->view('ajax-response', $data);
+      }
+      else
+      {
+        $this->session->set_usermsg(2, 'You have successfully editted your work update.');
+        redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+      }
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
-      redirect('users/login');
+      if( $isAjax )
+      {
+        $data['data'] = json_encode(array('status' => 'failed'));
+        $this->load->view('ajax-response', $data);
+      }
+      else
+      {
+        $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
+        redirect('users/login');
+      }
     }
   }
 

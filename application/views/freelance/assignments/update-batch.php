@@ -60,17 +60,22 @@
             <div class="comment-text span-10">
               <?= $updateObject->_html->comment ?>
             </div>
-            <? if( $updateObject->is('delayed') && $assignment->provider_id == $this->auth_user->id ) : ?>
+            <? if( !$updateObject->is('locked') && $assignment->provider_id == $this->auth_user->id ) : ?>
               <form id="edit-form" class="hidden" action="<?= site_url('freelance/assignments/editUpdate/' . $assignment->id) ?>" method="post">
                 <textarea id="edit-comment" name="comment"><?= $updateObject->comment ?></textarea>
                 <?= form_hidden('update_id', $updateObject->id) ?>
-                <input type="submit" class="action small" value="Submit" />
+                <span>Percent Completed: </span>
+                <div class="percent-complete value-slider" maxval="100" value="<?= ($updateObject->percent_complete) ? $updateObject->percent_complete : 0 ?>"></div>
+                <span class="percent-complete-value"><?= ($updateObject->percent_complete) ? $updateObject->percent_complete : 0 ?>%</span>
+                <?= form_hidden('percent_complete', $updateObject->percent_complete) ?>
+
+                <input type="submit" class="action small edit-submit-btn" value="Submit" />
               </form>
             <? endif ?>
           <? endif ?>
           <? if( isset($updateObject->percent_complete) ) : ?>
             <div class="span-9 update-percent-complete">
-                <span class="bold left">Percentage Complete Updated:</span><span class="left">&nbsp;<?= $updateObject->percent_complete ?>%</span>
+                <span class="bold left">Percentage Complete Updated:</span><span class="percent-number left">&nbsp;<?= $updateObject->percent_complete ?>%</span>
               <div class="progress-bar span-3 last">
                 <div class="progress" style="width: <?= $updateObject->percent_complete ?>%"></div>
               </div>

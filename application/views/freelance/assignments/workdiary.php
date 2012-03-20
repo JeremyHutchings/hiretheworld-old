@@ -12,9 +12,9 @@
         <div class="span-9">
           <span class="progress-title">
             <? $percent = ( $assignment->percent_complete > 0 ) ? $assignment->percent_complete : 0 ?>
-            <strong>Percentage Complete:</strong> <?= $percent ?>%
+            <strong>Percentage Complete:</strong> <span class="percent-number"><?= $percent ?>%</span>
           </span>
-          <div class="progress-bar span-4 last">
+          <div class="progress-bar span-3 last">
             <div class="progress" style="width: <?= $percent ?>%"></div>
           </div>
         </div>
