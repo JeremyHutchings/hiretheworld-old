@@ -1483,7 +1483,7 @@ class Job extends BaseProject
    * Returns the total tax for this job.
    *
    */
-  public function tax($item=null, $state = null)
+  public function tax($item = null, $state = null)
   {
     $feature_tax = 0;
     $job_tax = 0;
@@ -1499,10 +1499,12 @@ class Job extends BaseProject
       if( is_null($item) )
       {
         $this->load->model('contract_terms');
-        $job_tax = ( $this->adminFee() + $this->adjustment() + $this->deposit() * $this->contract_terms->feeRate()) * $this->taxRate( $state );
-        $feature_tax = $this->featuresFee() * $this->taxRate( $state );
+        $job_tax = ($this->adminFee() + $this->adjustment() + ($this->deposit() * $this->contract_terms->feeRate())) * $this->taxRate($state);
+        $feature_tax = $this->featuresFee() * $this->taxRate($state);
       }
+
     }
+
     return $job_tax + $feature_tax;
   }
 

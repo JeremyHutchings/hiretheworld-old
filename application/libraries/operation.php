@@ -650,19 +650,30 @@ class Operation
     // Record things in ledger, if this isnt a free posting
     if( $budgetType->amount( $job->owner() ) > 0 )
     {
+      // update user profile if there is no address
+      if ((!$job->owner()->address()->exists()) && (!$job->owner()->saveAddressFromPayment()))
+      {
+        return array('status' => false,'confidence' => false);
+      }
+
       $tax = $job->tax();
 
       // if there is going to be an invoice for this operation
       if( $budgetType->fee > 0 )
       {
+        // calculate the the tax portion of the deposit
+        // - the tax portion undoes what $job->tax does
+        $deposit = $job->deposit();
+        $deposit_tax = $deposit * $job->contract_terms->feeRate() * $job->taxRate();
+
         $invoice->setModified();
         $invoice->user_id = $job->owner_id;
         $invoice->project_id = $global_project_id;
         $invoice->note = 'Fee for posting Freelance Job "'.$job->title.'"';
         $invoice->action = Invoice::$_ACTION['fr_posting_payment'];
-        $invoice->amt_total = $job->adminFee() + $tax;
-        $invoice->amt_tax = $tax;
         $invoice->amt_htw = $job->adminFee();
+        $invoice->amt_tax = $tax - $deposit_tax;
+        $invoice->amt_total = $invoice->amt_htw + $invoice->amt_tax;
         if( !empty( $job->publish_date ) )
           $invoice->created = $job->publish_date;
         $invoice->setCreated();
@@ -677,13 +688,14 @@ class Operation
         }
 
         // Transfer the tax from the project account to HTW
-        if( $tax > 0 )
+        if ($invoice->amt_tax > 0)
         {
-          if( ledger::pushTransactions( $transaction_ids, self::transferToHTW( $tax, $job->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$job->title, $invoice->id ) ) === false )
+          if (ledger::pushTransactions($transaction_ids, self::transferToHTW($invoice->amt_tax, $job->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$job->title, $invoice->id)) === false)
           {
             $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
             return array('status' => false,'confidence' => false);
           }
+
         }
 
         // Transfer each paid feature from the project account to HTW
@@ -708,22 +720,23 @@ class Operation
           return array('status' => false,'confidence' => false);
         }
 
-        if( ($amount - $budgetType->fee) == $budgetType->deposit )
+        if ($deposit > 0)
         {
-          if( ledger::pushTransactions( $transaction_ids, ledger::withdrawProject($budgetType->deposit, $job->owner_id, $global_project_id, null, 'Deposit for payment method verification', $invoice->id) ) === false )
+          if (ledger::pushTransactions($transaction_ids, ledger::withdrawProject($deposit + $deposit_tax, $job->owner_id, $global_project_id, null, 'Deposit for payment method verification', $invoice->id)) === false)
           {
-            self::externalToDefault( $job->owner_id, $global_project_id );
+            self::externalToDefault($job->owner_id, $global_project_id);
             $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
             return array('status' => false,'confidence' => false);
           }
+
         }
 
         $invoice->status = Ledger::$_STATUS['completed'];
         $invoice->save();
       }
-      else
+      elseif ($budgetType->deposit > 0)
       {
-        if( Ledger::pushTransactions($transaction_ids, Ledger::fundUser($budgetType->deposit, $job->owner_id, $payment_info, null, 'Deposit for payment method verification')) === false )
+        if( Ledger::pushTransactions($transaction_ids, Ledger::fundUser($budgetType->deposit + $tax, $job->owner_id, $payment_info, null, 'Deposit for payment method verification')) === false )
           return array('status' => false,'confidence' => false);
       }
 
@@ -1604,7 +1617,9 @@ class Operation
 
     if( $xdebit_balance > 0 )
     {
-      $invoice = $this->ci->load->model_temp('invoice', true);
+      $ci = &get_instance();
+
+      $invoice = $ci->load->model_temp('invoice', true);
       $invoice->setModified();
       $invoice->secondary_user_id = $user_id;
       $invoice->amt_total = $xdebit_balance;
