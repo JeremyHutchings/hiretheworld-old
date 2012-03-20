@@ -285,7 +285,7 @@ class FR_User extends HTW_User
 
   /**
    * checks if this user is invited to apply for a job
-   * 
+   *
    * @param {mixed} $job
    *
    * @return {boolean}
@@ -457,11 +457,11 @@ class FR_User extends HTW_User
       {
         case 'categories':
           $ci->load->model('category');
-          return $ci->db->order_by('name', 'asc')->where( array('type'=>category::$_TYPES['category'], 'fr_ready'=>1) )->get('categories')->result_array();
+          return $ci->db->order_by('display_order','ASC')->where( array('type'=>category::$_TYPES['category'], 'fr_ready'=>1) )->get('categories')->result_array();
         break;
         case 'subcategories':
           if( isset($params) )
-            return $ci->db->where_in('category_id', $params)->where( array('fr_ready'=>1) )->get('subcategories')->result_array();
+            return $ci->db->order_by('display_order','ASC')->where_in('category_id', $params)->where( array('fr_ready'=>1) )->get('subcategories')->result_array();
           else
             return array();
         break;

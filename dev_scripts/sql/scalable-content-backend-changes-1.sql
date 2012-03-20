@@ -80,7 +80,7 @@ set @ms_powerpoint = 1339;
 
 set @2d_animation = 216;
 set @3d_animation = 1338;
-set @3d_modelling = 1305;
+set @3d_modelling = 1938;
 set @3ds_max = 1292;
 set @maya = 1132;
 set @google_sketchup = 1280;
@@ -237,7 +237,6 @@ update skills_and_subcategories set name = 'MySQL' where id = @mysql;
 update skills_and_subcategories set name = 'Javascript' where id = @javascript;
 update skills_and_subcategories set name = '2D Animation' where id = @2d_animation;
 update skills_and_subcategories set name = '3D Animation' where id = @3d_animation;
-update skills_and_subcategories set name = '3D Modelling' where id = @3d_modelling;
 update skills_and_subcategories set name = '3Ds Max' where id = @3ds_max;
 update skills_and_subcategories set name = 'Infographics' where id = @infographics;
 update skills_and_subcategories set name = 'QuickBooks & Quicken' where id = @quickbooks_quicken;
@@ -460,8 +459,6 @@ set @lang_serbian = LAST_INSERT_ID();
 -- Into Design
 update skills_and_subcategories set category_id = @cat_design where id in (@adobe_acrobat, @coreldraw, @adobe_in_design, @adobe_creative_suite, @adobe_photoshop, @adobe_dreamweaver, @adobe_illustrator, @adobe_pagemaker, @adobe_flash, @adobe_fireworks, @logo_design, @illustration, @infographics, @graphic_design, @web_design, @packaging_design, @print_design, @cover_design, @page_layout, @drawing, @quarkxpress, @autocad, @django);
 
-update skills_and_subcategories set category_id = @cat_design where id in (@2d_animation, @3d_animation, @3d_modelling, @3ds_max, @maya, @google_sketchup, @cinema_4d);
-
 -- Into Websites, IT & Software
 update skills_and_subcategories set category_id = @cat_software_and_web where id in (@mobile_development, @web_development, @html, @html5, @jquery, @ajax, @javascript, @jquery, @css, @eforms, @seo, @cms, @joomla, @wordpress, @social_media, @php, @asp_net, @mysql, @ms_sql_server, @java, @windows, @magento, @drupal, @cakephp, @c_plus_plus, @database_dev);
 
@@ -476,6 +473,8 @@ update skills_and_subcategories set category_id = @cat_office_admin where id in 
 
 -- Into Video & Multimedia
 update skills_and_subcategories set category_id = @cat_video_and_multimedia where id in (@photography, @video_production_editing, @video_capture, @adobe_after_effects, @final_cut_pro, @adobe_soundbooth);
+
+update skills_and_subcategories set category_id = @cat_video_and_multimedia where id in (@2d_animation, @3d_animation, @3ds_max, @maya, @google_sketchup, @cinema_4d);
 
 -- Into Sales & Marketing
 update skills_and_subcategories set category_id = @cat_sales_and_marketing where id in (@social_media, @advertising, @branding);
@@ -1122,11 +1121,11 @@ delete from skills_and_subcategories where id in (1174, 1337, 1168, 1424, 2202, 
 --
 -- /////////////////////////////////////////
 -- Consolidate '3D Modelling'
-update ignore users_skills   set skill_id = @3d_modelling where skill_id in (1281, 1090, 1126);
-update ignore fr_jobs_skills set skill_id = @3d_modelling where skill_id in (1281, 1090, 1126);
-delete from skills_and_subcategories where id in                            (1281, 1090, 1126);
-delete from users_skills where   skill_id in                                (1281, 1090, 1126);
-delete from fr_jobs_skills where skill_id in                                (1281, 1090, 1126);
+update ignore users_skills   set skill_id = @3d_modelling where skill_id in (1305, 1281, 1090, 1126);
+update ignore fr_jobs_skills set skill_id = @3d_modelling where skill_id in (1305, 1281, 1090, 1126);
+delete from skills_and_subcategories where id in                            (1305, 1281, 1090, 1126);
+delete from users_skills where   skill_id in                                (1305, 1281, 1090, 1126);
+delete from fr_jobs_skills where skill_id in                                (1305, 1281, 1090, 1126);
 -- Consolidate '3D Animation'
 update ignore users_skills   set skill_id = @3d_animation where skill_id in (1126, 1187);
 update ignore fr_jobs_skills set skill_id = @3d_animation where skill_id in (1126, 1187);
