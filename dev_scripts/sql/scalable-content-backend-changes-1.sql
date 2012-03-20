@@ -27,7 +27,7 @@ CREATE OR REPLACE VIEW `subcategories` AS (
   `skills_and_subcategories`.`display_order` AS `display_order`
   from `skills_and_subcategories`
   where (`skills_and_subcategories`.`is_subcategory` = 1)
-)
+);
 
 -- Add a default for users_skills.featured
 ALTER TABLE `users_skills` CHANGE COLUMN `featured` `featured` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Is this a featured skill for this user?';
