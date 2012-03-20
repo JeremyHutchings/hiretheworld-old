@@ -789,6 +789,19 @@ class Applications extends CI_Controller
             $this->invoice->setStatus($status);
             $this->invoice->save();
 
+            // Check to see if there are enough available funds in the
+            // contract.  Flag the contract if there are not enough
+            // funds.
+            $systemProject = $this->application->assignment()->systemProject();
+            if (!$this->application->assignment()->client()->canVerifyBalance($amounts->total, $systemProject->project_id))
+            {
+              $systemProject->project_has_unverified_funds = 1;
+
+              // calling save_project directly to manually set the
+              // project_has_unverified_funds flag
+              $systemProject->save_project();
+            }
+
             $this->session->set_usermsg(2, 'Escrow has been successfully funded with ' . money($amounts->raw));
 
             $this->load->model('notification', 'notification', true);
