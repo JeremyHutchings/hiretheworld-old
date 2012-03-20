@@ -43,7 +43,7 @@ set @ms_powerpoint = 1339;
 
 set @2d_animation = 216;
 set @3d_animation = 1338;
-set @3d_modelling = 1305;
+set @3d_modelling = 1938;
 set @3ds_max = 1292;
 set @maya = 1132;
 set @google_sketchup = 1280;
@@ -122,7 +122,6 @@ set @video_capture = 1454;
 
 set @final_cut_pro = 1000;
 
-
 SET @cat_software_and_web = 1;
 SET @cat_writing = 4;
 SET @cat_office_admin = 5;
@@ -136,7 +135,8 @@ SET @cat_system_admin = 14;
 SET @abobe_premiere = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Adobe Premiere' AND skills.category_id= @cat_video_and_multimedia);
 SET @vfx = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Visual Effects (VFX)' AND skills.category_id= @cat_video_and_multimedia);
 SET @vegas_pro = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Vegas Pro' AND skills.category_id= @cat_video_and_multimedia);
-SET @zbrush = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='ZBrush' AND skills.category_id= @cat_design);
+SET @zbrush = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='ZBrush' AND skills.category_id= @cat_video_and_multimedia);
+SET @other_design = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Other - Graphic Design' AND skills.category_id= @cat_design);
 SET @c_sharp = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='C#' AND skills.category_id= @cat_software_and_web);
 SET @jsp = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='JSP' AND skills.category_id= @cat_software_and_web);
 SET @shopify = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Shopify' AND skills.category_id= @cat_software_and_web);
@@ -158,6 +158,7 @@ SET @apache = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHE
 SET @iis = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='IIS' AND skills.category_id=  @cat_system_admin);
 SET @finance = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Finance' AND skills.category_id= @cat_business);
 SET @bus_development = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Business Development' AND skills.category_id= @cat_business);
+SET @other_business= (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Other - Business, Accounting & Legal' AND skills.category_id= @cat_business);
 SET @audio_capture = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Audio Capture' AND skills.category_id= @cat_video_and_multimedia);
 SET @audio_production_editing = (SELECT MAX(skills.id) FROM skills_and_subcategories AS skills WHERE BINARY skills.name='Audio Production & Editing' AND skills.category_id= @cat_video_and_multimedia);
 

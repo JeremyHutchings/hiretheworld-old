@@ -280,8 +280,10 @@ set @vfx = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Vegas Pro', @cat_video_and_multimedia);
 set @vegas_pro = LAST_INSERT_ID();
 
-insert into skills_and_subcategories (name, category_id) values ('ZBrush', @cat_design);
+insert into skills_and_subcategories (name, category_id) values ('ZBrush', @cat_video_and_multimedia);
 set @zbrush = LAST_INSERT_ID();
+insert into skills_and_subcategories (name, category_id, is_subcategory, fr_ready, display_order) values ('Other Graphic Design Project', @cat_design, 1, 1, 99);
+set @other_design = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('C#', @cat_software_and_web);
 set @c_sharp = LAST_INSERT_ID();
@@ -331,6 +333,8 @@ insert into skills_and_subcategories (name, category_id) values ('Finance', @cat
 set @finance = LAST_INSERT_ID();
 insert into skills_and_subcategories (name, category_id) values ('Business Development', @cat_business);
 set @bus_development = LAST_INSERT_ID();
+insert into skills_and_subcategories (name, category_id, is_subcategory, fr_ready, display_order) values ('Other Business, Accounting & Legal Project', @cat_business, 1, 1, 99);
+set @other_business = LAST_INSERT_ID();
 
 insert into skills_and_subcategories (name, category_id) values ('Audio Capture', @cat_video_and_multimedia);
 set @audio_capture = LAST_INSERT_ID();
