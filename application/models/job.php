@@ -1111,6 +1111,20 @@ class Job extends BaseProject
       {
         $ci = & get_instance();
 
+        $ci->load->model('candidate');
+        $ci->load->model('job');
+        $ci->load->model('notification');
+
+        $invites = $ci->db->select('job_id, id')->from('fr_candidates')->where('invited', '1')->where('job_id', $this->id)->get()->result_array();
+        foreach ($invites as $invite)
+        {
+          $ci->job->read($invite['job_id']);
+          $ci->candidate->read($invite['id']);
+          $ci->candidate->status = Candidate::$_STATUS['invited'];
+          $ci->candidate->save();
+          $ci->notification->jobInvitation($ci->job, $ci->candidate);
+        }
+
         // Set owner subscription for job activity
         $ci->load->model(array('Subscription', 'SystemLog'));
 

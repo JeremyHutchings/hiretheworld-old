@@ -64,11 +64,11 @@ $(function(){
 
   $('a.send-invitation').live('click', function(ev){
     ev.preventDefault();
-    if($(this).hasClass('disabled'))
+    var job_id = $('select[name="job_id"]').val();
+    if($(this).hasClass('disabled') || job_id < 1)
       return;
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     var candidate_id = $('input[name="candidate_id"]').val();
-    var job_id = $('select[name="job_id"]').val();
     var invMsg = $('textarea[name="invite_msg"]').val();
     var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + job_id;
     var job_name = $('select[name="job_id"] option:selected').text();
@@ -77,7 +77,9 @@ $(function(){
         if( data === true )
         {
           invite_msg = 'Invited to \"<a href="'+$('#base_url').val()+'freelance/jobs/view/'+job_id+'/invited/#applicants">'+job_name+'</a>\"<br />';
-          $('div.invited-message-box').append(invite_msg).show();
+          $.fallr('show', {
+            content: invite_msg
+          });
           // remove option from dropdown menu to prevent employer from re-inviting freelancer without refreshing
           $('select[name="job_id"] option:selected').remove();
           // clear message text
@@ -91,26 +93,6 @@ $(function(){
         $.modal.close();
       }
     );
-  });
-
-  $('select[name="job_id"]').change(function(ev)
-  {
-    var job_id = $(this).val();
-    if (job_id){
-      var url = $('#base_url').val()+'users/inviteContractor/' + job_id;
-      $.get(url, function(data)
-      {
-        if(data == 3){
-          $('a.send-invitation').addClass('disabled');
-          $('a.send-invitation').parent().removeClass('append-bottom');
-          $('div#disabled-tooltip').show();
-        }else {
-          $('a.send-invitation').removeClass('disabled');
-          $('a.send-invitation').parent().addClass('append-bottom');
-          $('div#disabled-tooltip').hide();
-        }
-      });
-    }
   });
 
   $("img.approval_badge").each(function(){

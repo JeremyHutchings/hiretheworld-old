@@ -36,6 +36,7 @@ class Candidate extends BaseModel
   static $_STATUS = array(
     'draft'          => 1,  // A draft application visible only for the contractor
                             // (i.e. the user doesn't confirm his email address)
+    'queued'         => 2,  // The user has been invited to a job in moderation
     'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
     'rejected'       => 4,  // Declined by the employer
     'invited'        => 5,  // A contractor was invited by the job owner, but did not reply yet
@@ -615,6 +616,7 @@ class Candidate extends BaseModel
    */
   public function invite($jobId, $user, $msg = '')
   {
+    if(!$msg) $msg = '';
     if( is_object($user) ) $userId = $user->getPK();
     else $userId = $user;
 
@@ -631,7 +633,13 @@ class Candidate extends BaseModel
     $this->invite_msg = $msg;
     $this->invited = 1;
 
-    $this->status = self::$_STATUS['invited'];
+    $this->load->model('job');
+    $this->job->read($jobId);
+
+    if($this->job->is('open'))
+      $this->status = self::$_STATUS['invited'];
+    else
+      $this->status = self::$_STATUS['queued'];
 
     // Save the record here to get an id if it is new
     $this->save();

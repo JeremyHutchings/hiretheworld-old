@@ -112,7 +112,7 @@ function payForProjectAJAX(id)
 function inviteContractorAJAX(id)
 {
   var candidate_id = $('input[name="user_id"]').val();
-  var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + id + '/true';
+  var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + id;
   $.getJSON(url, function(data)
   {
       if( data === true )
