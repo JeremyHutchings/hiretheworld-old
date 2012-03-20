@@ -18,20 +18,22 @@
 
   z-index: 1;
 }
+
 .expander:after {
   content: " ";
   position: absolute;
   top: 32px;
-  left: 122px;
+  left: 136px;
   width: 11px;
   height: 6px;
   background: transparent url('/application/images/nav-arrow-up-white.png') no-repeat 100%;
 }
+
 .expander.closed:after {
   content: " ";
   position: absolute;
   top: 32px;
-  left: 122px;
+  left: 136px;
   width: 11px;
   height: 6px;
   background: transparent url('/application/images/nav-arrow-down-white.png') no-repeat 100%;
@@ -51,8 +53,6 @@
   padding: 0.3em 3em 0.3em 1.7em;
 }
 
-
-
 .expander-content hr {
   background-color: #d7d7d7;
 }
@@ -71,8 +71,9 @@
  ----------------------------------------*/
 
 /* Should be fixed width, to avoid it resizing when it expands/collapses */
-#brief-button a {
-  width: 100px;
+#tabs.buttons li#brief-button a {
+  width: 120px;
+  padding-right: 30px;
 }
 
 #contest-button, #entry-button, #rate-button, #upgrade-button, #wrap-button {
