@@ -51,7 +51,7 @@
             <div class="span-4 last">
               <a class="invitation action span-2 right" href="#">Invite</a>
             </div>
-          <? else: ?>
+          <? elseif( count($openJobs) > 0 and ($this->auth_user->id != $contractor->id) ): ?>
             <div class="span-4 last">
               <span class="already-invited">Invited to your projects</span>
             </div>
