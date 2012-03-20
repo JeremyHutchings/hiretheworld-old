@@ -1,5 +1,5 @@
-<? if($page_title = 'My Freelancers'): ?>
-  <h2 class="center last">You currently have no freelancers in your online team.  Freelancers will be added to this page as they win your contests or you hire them for a project.</h3>
+<? if($page_title == 'My Freelancers'): ?>
+  <h2 class="center last">Build your online team now by starting a project or a <br/>design contest!</h3>
   <hr class="space">
 <? else: ?>
   <h2 class="center last">Two Innovative Ways to Get Your Work Done Online:</h3>

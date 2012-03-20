@@ -9,7 +9,7 @@
 
   <div id="page-content" class="span-18 last">
     <? // PAGE HEADER ?>
-    <? if(!$deleted && $usersCount != 0): ?>
+    <? if(!$deleted && $usersCount == 0): ?>
       <? $myFreelancers = true ?>
       <? $this->load->view('users/employer-roadmap') ?>
     <? else: ?>
@@ -29,7 +29,7 @@
    </div>
    <div class ="span-18">
     <br/>
-    <? if($deletedUsersCount > 0): ?>
+    <? if($deletedUsersCount > 0 || !$deleted): ?>
       <?= form_label('Sort By:','filter') ?>
       <?= form_dropdown('filter', $filter, $currentFilter, 'id = "filter"')?>
     <? endif ?>
