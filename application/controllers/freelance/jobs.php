@@ -608,7 +608,9 @@ class Jobs extends CI_Controller {
         $payment_info = $this->paymentMethod->id;
       }
       else
+      {
         $payment_info = false;
+      }
 
       $payment_confidence = false;
 
