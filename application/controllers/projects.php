@@ -313,7 +313,7 @@ class Projects extends CI_Controller
     // Set feed url here so it is the same as the url visited so the validator doesn't throw an error
     $data['feed_url'] = current_url();
     $data['site_url'] = site_url("projects/browse/$username/$filter");
-    $data['page_description'] = 'Active contests and freelance jobs on HiretheWorld.com';
+    $data['page_description'] = 'Active contests and freelance projects on HiretheWorld.com';
     $data['page_language'] = 'en-ca';
     $data['copyright'] = 'Copyright ' . gmdate("Y", time()) . ' HiretheWorld.com';
     $data['creator_email'] = 'support@hiretheworld.com';

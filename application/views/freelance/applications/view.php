@@ -75,7 +75,7 @@
             if ($this->auth_user->id == $application->provider_id)
               echo '<b>If the Employer decides to initiate contact, their message will show here.</b>';
             elseif ($this->auth_user->isAdministrator())
-              echo '<b>The contractor\'s application status has been changed, and they cannot currently send messages</b>';
+              echo '<b>The freelancer\'s application status has been changed, and they cannot currently send messages</b>';
 
           elseif (!$application->is(array('hired', 'completed', 'finalized')))
             if ($this->auth_user->id == $application->provider_id)
@@ -114,7 +114,7 @@
 
           <? if ($bidChange): ?>
             <div class = "span-12 last">
-              <?= form_label('Change your bid? (optional)<a href="#" id="bid-help" class="zenhelp" title="Enter a new bid and press the “Send” button to change your bid for this job."></a>', 'bid', array('class' => 'span-6 last prepend-small')) ?>
+              <?= form_label('Change your bid? (optional)' . zenhelp('bid', 'Enter a new bid and press the “Send” button to change your bid for this project.'), 'bid', array('class' => 'span-6 last prepend-small')) ?>
               <?= form_input('bid', $application->bid(), 'class="number span-4"') ?>
             </div>
 
@@ -130,7 +130,7 @@
             </div>
 
             <div class = "span-12 last">
-              <?= form_label('Change delivery date? (optional)<a href="#" id="bid-help" class="zenhelp" title="Enter a new delivery date and press the “Send” button to change your delivery date for this job."></a>', 'delivery', array('class' => 'span-6 last prepend-small')) ?>
+              <?= form_label('Change delivery date? (optional)' . zenhelp('delivery', 'Enter a new delivery date and press the “Send” button to change your delivery date for this project.'), 'delivery', array('class' => 'span-6 last prepend-small')) ?>
               <?= form_dropdown('delivery', $deliveries, $application->terms()->delivery, 'class="span-4"') ?>
             </div>
           <? endif ?>

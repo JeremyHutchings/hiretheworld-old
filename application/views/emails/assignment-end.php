@@ -1,15 +1,15 @@
-<h3>Job Ended</h3>
+<h3>Project Ended</h3>
 <hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
 <? if ($user->owns($assignment->job())): ?>
-  You have ended the job "<?= $assignment->application()->provider_title ?>" for the following reason: <?= $reason->_html->name ?>.
+  You have ended the project "<?= $assignment->application()->provider_title ?>" for the following reason: <?= $reason->_html->name ?>.
 <? else: ?>
-  <?= $assignment->client()->_html->displayName() ?> has ended the job "<?= $assignment->application()->_html->provider_title ?>" for the following reason: <?= $reason->_html->name ?>
+  <?= $assignment->client()->_html->displayName() ?> has ended the project "<?= $assignment->application()->_html->provider_title ?>" for the following reason: <?= $reason->_html->name ?>
 <? endif ?>
 </p>
 <? if (!$user->owns($assignment->job())): ?>
 <p>
-  Please take the time to provide feedback for your <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">contrator</a> as this will help employers decide which contractors to work with.
+  Please take the time to provide feedback for your <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">contrator</a> as this will help employers decide which freelancers to work with.
 </p>
 <? endif ?>

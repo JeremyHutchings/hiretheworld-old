@@ -35,9 +35,9 @@
         <span>I am managing:</span>
       </div>
       <div class="list">
-        <h5 <?= ($view == 'jobs/list')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/jobs/mine/active') ?>">Jobs<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
+        <h5 <?= ($view == 'jobs/list')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/jobs/mine/active') ?>">Projects<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
         <h5 <?= ($view == 'projects/mine' && $user_type == 'client')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/client/all') ?>">Contests<?= ( $myContests > 0 ) ? ' ('.$myContests.')' : '' ?></a></h5>
-        <h5><a href="<?= site_url('contractors/browse-by-category/search/') ?>">Contractors</a></h5>
+        <h5><a href="<?= site_url('contractors/browse-by-category/search/') ?>">Freelancers</a></h5>
       </div>
     </div>
   <? endif ?>
@@ -49,11 +49,11 @@
     <? $myJobs = $auth_fr_user->numberOfAssignments('in-progress'); ?>
     <div class="section">
       <div class="header">
-        <h4>Contractor Account</h4>
+        <h4>Freelancer Account</h4>
         <span>I am working on:</span>
       </div>
       <div class="list">
-        <h5 <?= ($view == 'applications/list' && $filter_tab == 'open')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/') ?>">Job Applications<?= ( $myApplications > 0 ) ? ' ('.$myApplications.')' : '' ?></a></h5>
+        <h5 <?= ($view == 'applications/list' && $filter_tab == 'open')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/') ?>">Project Applications<?= ( $myApplications > 0 ) ? ' ('.$myApplications.')' : '' ?></a></h5>
         <h5 <?= ($view == 'projects/mine' && $user_type == 'provider')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/provider') ?>">Contest Entries<? $myContests = $auth_dt_user->numberOfContests('provider', 'active'); ?><?=($myContests > 0)? ' ('.$myContests.')':'' ?></a></h5>
         <h5 <?= ($view == 'applications/list' && $filter_tab == 'hired')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/assignments/mine/') ?>">My Work<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
       </div>
@@ -64,7 +64,7 @@
   <? if( !$this->auth_user->hasRole('provider') ): ?>
     <div class="section">
       <div class="header">
-        <h4>Contractor Account</h4>
+        <h4>Freelancer Account</h4>
         <a class="white" href="<?= site_url('home/freelance') ?>">Want to start working?</a>
       </div>
     </div>

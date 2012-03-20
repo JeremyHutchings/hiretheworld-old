@@ -9,7 +9,7 @@
         <div class="span-16 pad-projectDiscussion-title">
           <strong class="font-dark">Project Discussion</strong>
           <strong class="prepend-small hint"> Use # to tag an entry (eg. #112), or @ to tag a user (eg. @username)</strong>
-          <a href="#" id="filter-help" class="zenhelp" title='Feel free to clarify any information from the contest brief and ask questions that might help you meet the contest holder’s expectations.'></a>
+          <?= zenhelp('filter', 'Feel free to clarify any information from the contest brief and ask questions that might help you meet the contest holder\'s expectations.') ?>
         </div>
         <div class="span-7 prepend-small align-right last font-dark padding-dropDown">
           Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only contest holder")) ?>
