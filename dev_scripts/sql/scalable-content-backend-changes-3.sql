@@ -1,7 +1,7 @@
 -- Give some subcategories display orders, to tidy up the P2H drop-downs
 
 -- Office & Admin Support
--- Data Enrty
+-- Data Entry
 update skills_and_subcategories set display_order = 1 where id = 1932;
 -- Personal Assistant
 update skills_and_subcategories set display_order = 2 where id = 1935;

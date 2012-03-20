@@ -8,14 +8,14 @@
 ALTER TABLE `skills_and_subcategories`
 ADD COLUMN `long_name` TEXT NULL  AFTER `name`,
 ADD COLUMN `description` TEXT NULL  AFTER `long_name`,
-ADD COLUMN `display_order` INT NULL  DEFAULT 0 AFTER `fr_ready`
+ADD COLUMN `display_order` INT NOT NULL  DEFAULT 0 AFTER `fr_ready`
 ;
 
 
 ALTER TABLE `categories`
 ADD COLUMN `long_name` TEXT NULL  AFTER `name`,
 ADD COLUMN `description` TEXT NULL  AFTER `long_name`,
-ADD COLUMN `display_order` INT NULL  DEFAULT 0 AFTER `fr_ready`
+ADD COLUMN `display_order` INT NOT NULL  DEFAULT 0 AFTER `fr_ready`
 ;
 
 CREATE OR REPLACE VIEW `subcategories` AS (
