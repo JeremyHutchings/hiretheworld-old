@@ -795,7 +795,7 @@ class Applications extends CI_Controller
             $systemProject = $this->application->assignment()->systemProject();
             if (!$this->application->assignment()->client()->canVerifyBalance($amounts->total, $systemProject->project_id))
             {
-              $systemProject->project_has_unverified_funds = 1;
+              $systemProject->project_has_unverified_funds = $this->application->assignment()->client()->id;
 
               // calling save_project directly to manually set the
               // project_has_unverified_funds flag
