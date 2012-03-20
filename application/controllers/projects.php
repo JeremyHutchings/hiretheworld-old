@@ -98,7 +98,7 @@ class Projects extends CI_Controller
   public function browse($username = null, $filter = null)
   {
     // If we are searching, then return search results
-    if( $username == 'search-projects' )
+    if( $username === 'search-projects' )
     {
       // Create an All Filter
       $this->UserFilter->readUserFilter(null, null);
@@ -148,7 +148,7 @@ class Projects extends CI_Controller
     elseif ($this->UserFilter->name == "FREELANCE")
       $data['header_title'] = 'Browse Projects';
     elseif( $username == 'search-projects')
-      $data['header_title'] = 'Searching : '.$filter;
+      $data['header_title'] = 'Searching : '.$search_term;
     else
       $data['header_title'] = 'Custom Filter: '.$this->UserFilter->name;
 
@@ -162,6 +162,9 @@ class Projects extends CI_Controller
     $data['update_data'] = $this->getUpdateData($lastpage, $search_term);
     $data['update_view'] = 'projects/update';
     $data['postdata'] = $postdata;
+
+    // Are we searching?
+    $data['search_term'] = $search_term;
 
     $this->load->view('includes/main', $data);
   }
@@ -198,8 +201,12 @@ class Projects extends CI_Controller
     $this->UserFilter->readUserFilter($username, $filter);
     $this->UserFilter->populateFromJSON($postdata);
 
-    $data = $this->getUpdateData();
+	// If there are no search terms, then set it to null
+    if( !$search_term = $this->input->get('search_term') )
+      $search_term = null;
+    $data = $this->getUpdateData(null, $search_term);
     $data['postdata'] = $postdata;
+    $data['search_term'] = $search_term;
 
     $this->load->view('projects/update', $data);
   }
