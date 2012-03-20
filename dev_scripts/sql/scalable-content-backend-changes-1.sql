@@ -30,7 +30,7 @@ CREATE OR REPLACE VIEW `subcategories` AS (
 )
 
 -- Add a default for users_skills.featured
-ALTER TABLE `htw`.`users_skills` CHANGE COLUMN `featured` `featured` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Is this a featured skill for this user?';
+ALTER TABLE `users_skills` CHANGE COLUMN `featured` `featured` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Is this a featured skill for this user?';
 
 
 -- Assign named variables to some skills_and_subcategories we'll be using a lot.
