@@ -664,12 +664,12 @@ class Applications extends CI_Controller
 
       // Allow the client to hire freelancers if he has a enough
       // verified funds for the initial escrow deposit OR has a payment
-      // method at lesat in progress.
+      // method at least in progress.
       $upfrontPayment = floatval($this->application->terms()->upfront_payment);
       $upfrontPayment += $upfrontPayment * $this->application->terms()->feeRate() * $this->application->terms()->taxRate();
       $paymentMethod = $this->auth_user->primaryPaymentMethod();
 
-      if (Ledger::ge(Ledger::userBalance($this->job->owner_id), $upfrontPayment))
+      if ((Ledger::ge(Ledger::userBalance($this->job->owner_id), $upfrontPayment)) || ($this->job->owner()->canVerifyBalance($upfrontPayment)))
       {
         $title = $this->input->post('provider_title');
 
@@ -793,7 +793,7 @@ class Applications extends CI_Controller
             // contract.  Flag the contract if there are not enough
             // funds.
             $systemProject = $this->application->assignment()->systemProject();
-            if (!$this->application->assignment()->client()->canVerifyBalance($amounts->total, $systemProject->project_id))
+            if ($this->application->assignment()->client()->hasUnverifiedPaymentMethods() || (!$this->application->assignment()->client()->canVerifyBalance($amounts->total, $systemProject->project_id)))
             {
               $systemProject->project_has_unverified_funds = $this->application->assignment()->client()->id;
 
