@@ -652,7 +652,7 @@ class Operation
     {
       $tax = $job->tax();
 
-      // iF there is going to be an invoice for this operation
+      // if there is going to be an invoice for this operation
       if( $budgetType->fee > 0 )
       {
         $invoice->setModified();
@@ -688,11 +688,14 @@ class Operation
 
         // Transfer each paid feature from the project account to HTW
         foreach( $job->features('paid') as $feature )
+        {
           if( ledger::pushTransactions( $transaction_ids, self::transferToHTW( $feature['price'], $job->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, $feature['name'].' for '.$job->title, $invoice->id ) ) === false )
           {
             $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
             return array('status' => false,'confidence' => false);
           }
+
+        }
 
         // Now fund the project account with the total amount payable
         // If the job's budget type requires a deposit,
