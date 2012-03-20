@@ -24,6 +24,8 @@ class SocialClick extends BaseModel
   var $ref;
   /** @var string */
   var $link;
+  /** @var integer */
+  var $deleted;
 
 
   static $_TYPES = array(
@@ -113,6 +115,7 @@ class SocialClick extends BaseModel
         return $project->owner();
       break;
     }
+    return false;
   }
 
   /**
@@ -137,6 +140,7 @@ class SocialClick extends BaseModel
     {
       return self::getPage('fp');
     }
+    return false;
 
   }
 
@@ -162,5 +166,15 @@ class SocialClick extends BaseModel
           return (object) $page;
       }
     }
+  }
+
+  /**
+  * Overwrite the basemodel delete
+  * to perform a soft delete
+  */
+  public function delete()
+  {
+    $this->deleted = 1;
+    $this->save();
   }
 }

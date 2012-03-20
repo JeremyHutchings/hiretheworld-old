@@ -876,7 +876,7 @@ class Project extends BaseProject
    * @access public
    * @return array
    */
-  public function entries($filter=null, $page=1, $condition=null, $or_condition=null, $user = null, $order = 'rating')
+  public function entries($filter=null, $page=1, $condition=null, $or_condition=null, $user = null, $order = 'rating', $limit = null)
   {
     $winners_selected = $this->winnersSelected();
     $sort_sql =
@@ -938,6 +938,8 @@ class Project extends BaseProject
       }
       $this->db->limit($offset, $start);
     }
+    elseif( !empty( $limit ) )
+      $this->db->limit($limit);
     $this->db->select('dt_entries.*, users.user_name as designer');
     $this->db->where('dt_entries.project_id = '.$this->id);
     return $this->db->join('dt_entries_votes', 'dt_entries_votes.entry_id=dt_entries.id', 'left')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->group_by('dt_entries.id')->get('dt_entries')->result();

@@ -297,8 +297,14 @@ class Ajax extends CI_Controller {
     $this->load->model('socialclick', 'sc');
     $this->sc->type = socialclick::getType($type)->id;
     $this->sc->clicker_id = $this->auth_user->id;
-    $this->sc->page = socialclick::getPageByUrl( $url )->id;
-    $this->sc->receiver_id = socialclick::getReceiver( $url, $this->sc->page )->id;
+    if( $page = socialclick::getPageByUrl( $url ) !== false )
+      $this->sc->page = $page->id;
+    else
+      return;
+    if( $receiver = socialclick::getReceiver( $url, $this->sc->page ) !== false )
+      $this->sc->receiver_id = $receiver->id;
+    else
+      return;
     $this->sc->ref = $this->session->userdata('social_ref');
     $this->sc->link = $url;
     $this->sc->save();

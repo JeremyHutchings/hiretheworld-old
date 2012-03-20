@@ -56,6 +56,8 @@ function set_OG_data( $object, &$data )
   elseif( strstr(get_class($object), 'Project') )
   {
     $project_type = $object->projectType()->name;
+
+    // If we have not selected all the winners for a project
     if( !$object->winnersSelected() )
     {
       if( $object->numberOfEntries(null, array('dt_entries.deleted' => 0)) > 0 )
@@ -66,15 +68,11 @@ function set_OG_data( $object, &$data )
         }
         else
         {
-          $num = 0;
           $entry = $ci->load->model_temp('entry');
-          foreach( $object->entries(null, 1, array('deleted'=>0, 'withdrawn'=>0)) as $entry_row )
+          foreach( $object->entries(null, 1, array('deleted'=>0, 'withdrawn'=>0), null, null, 'rating', 3) as $entry_row )
           {
             $entry->load( $entry_row );
             $data['og_img'][] = $entry->file()->thumb();
-            $num++;
-            if( $num > 3 )
-              break;
           }
         }
       }
@@ -111,7 +109,7 @@ function set_OG_data( $object, &$data )
       elseif( $object->isHourly() )
         $data['og_description'] = 'This '.$project_type.' project is live and accpeting applicants for an hourly budget of '.money($object->budget).' per hour';
       else
-        $data['og_description'] = 'This '.$project_type.' project is live and accpeting applicants for a budget of '.money($object->budget).' per '. $object->unit_name;
+        $data['og_description'] = 'This '.$project_type.' project is live and accpeting applicants for a budget of '.money($object->budget).' per '. ( empty( $object->unit_name ) ) ? 'unit' : $object->unit_name;
     }
     else
     {
@@ -121,7 +119,7 @@ function set_OG_data( $object, &$data )
       elseif( $object->isHourly() )
         $data['og_description'] = 'This '.$project_type.' project was completed for an hourly budget of '.money($object->budget).' per hour';
       else
-        $data['og_description'] = 'This '.$project_type.' project was completed for a budget of '.money($object->budget).' per '. $object->unit_name;
+        $data['og_description'] = 'This '.$project_type.' project was completed for a budget of '.money($object->budget).' per '. ( empty( $object->unit_name ) ) ? 'unit' : $object->unit_name;
     }
   }
 }

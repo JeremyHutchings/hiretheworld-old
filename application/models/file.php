@@ -987,7 +987,7 @@ class File extends BaseModel
    * @param $target
    * @return string|false
    */
-  protected function putObjCopy($key, $source, )
+  protected function putObjCopy($key, $source)
   {
     $key = trim($key);
     $source = trim($source);
