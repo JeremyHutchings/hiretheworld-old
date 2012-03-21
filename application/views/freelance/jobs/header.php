@@ -152,13 +152,7 @@
   </ul>
 
   <? if( $this->auth_user->owns($job) ): ?>
-   <?
-    $job_approved = !$job->is('pending');
-   ?>
-    <a href = "<?= $job_approved ? site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) : '#' ?>" class = "action-tab invite <?= $job_approved ? '':'disabled'?>">Invite Freelancers</a>
-    <? if( !$job_approved ): ?>
-    <div class = "prepend-small span-6 hidden invite-content">You project posting is currently being reviewed to ensure it meets our quality standards. Once your project is approved you will be able to invite freelancers.</div>
-    <? endif ?>
+    <a href = "<?= site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) ?>" class = "action-tab invite'?>">Invite Freelancers</a>
   <? endif ?>
 
 <? elseif( !isset($this->applying) and $this->job->allowApplication($this->auth_user) ): ?>

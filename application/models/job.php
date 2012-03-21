@@ -1650,7 +1650,7 @@ class Job extends BaseProject
   public function postJob()
   {
     $conditions['status'] = Job::$_STATUS['open'];
-    $count = $this->auth_user->numberOfJobs($conditions);
+    $count = $this->auth_user->numberOfJobsStarted($conditions);
 
     if($this->budget_type_id == 7) // Free job
       $this->status = Job::$_STATUS['pending'];
