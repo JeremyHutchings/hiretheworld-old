@@ -28,6 +28,31 @@ class Operation
   }
 
   /**
+   * handle the project_has_unverified_funds field for contests
+   *
+   * $contest is a fully populated and existing project.  $amount should
+   * be an invoice amt_total.
+   *
+   * @param object
+   * @param float
+   */
+  protected function flagDCUnverifiedFunds($contest, $amount)
+  {
+    // Check to see if there are enough available funds to start the
+    // contest.  Flag the contest if there are not enough funds.
+    if ($contest->owner()->hasUnverifiedPaymentMethods() || (!$contest->owner()->canVerifyBalance($amount)))
+    {
+      $systemProject = $contest->systemProject();
+
+      $systemProject->project_has_unverified_funds = $contest->owner()->id;
+
+      // calling save_project directly to manually set the
+      // project_has_unverified_funds flag
+      $systemProject->save_project();
+    }
+  }
+
+  /**
    * startNewDC
    *
    * This function takes in a project object and start
@@ -67,6 +92,8 @@ class Operation
     $invoice->setCreated();
     $invoice->status = Ledger::$_STATUS['pending'];
     $invoice->save();
+
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
 
     // Transfer the admin fee from the project account to HTW
     if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $contest->adminFee(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['fees'], null, 'Listing fee for '.$contest->name, $invoice->id ) ) === false )
@@ -189,7 +216,6 @@ class Operation
 
     $global_project_id = $contest->project_get_project_id();
 
-
     // There is going to be an invoice for this operation, so lets
     // create that invoice
     $invoice->setModified();
@@ -203,6 +229,8 @@ class Operation
     $invoice->setCreated();
     $invoice->status = Ledger::$_STATUS['pending'];
     $invoice->save();
+
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
 
     // Transfer the extension fee from the project account to HTW
     if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $contest->extensionFee(true), $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, 'Extension fee for '.$contest->name, $invoice->id ) ) === false )
@@ -261,7 +289,6 @@ class Operation
 
     $global_project_id = $contest->project_get_project_id();
 
-
     // There is going to be an invoice for this operation, so lets
     // create that invoice
     $invoice->setModified();
@@ -291,6 +318,8 @@ class Operation
     $invoice->amt_total = $amount + $tax;
     $invoice->amt_tax = $tax;
     $invoice->amt_htw = $amount;
+
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
 
     // Transfer the features tax from the project account to HTW
     if( $tax > 0 )
@@ -375,7 +404,9 @@ class Operation
     $invoice->amt_htw = $com;
     $invoice->amt_freelancer = $invoice->amt_total - $invoice->amt_tax - $invoice->amt_htw;
 
-  // Transfer the commision from the project to HTW
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
+
+    // Transfer the commision from the project to HTW
     if( $com > 0 )
     {
       if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $com, $contest->owner_id, $global_project_id, Ledger::$_TYPE['commission'], null, 'Commission for '.$contest->name, $invoice->id ) ) === false )

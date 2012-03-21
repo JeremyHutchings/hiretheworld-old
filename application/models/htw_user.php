@@ -762,6 +762,42 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Return true if the user has unverified payment methods
+   */
+  public function hasUnverifiedPaymentMethods()
+  {
+    $ci = &get_instance();
+    $payment_method = $ci->load->model_temp('paymentmethod', true);
+
+    $results = $ci->db->where('user_id', $this->id)->get('payment_methods')->result();
+    foreach ($results as $row)
+    {
+      $payment_method->load($row);
+      if
+      (
+        ((!empty($payment_method->ratio_amt_1)) && ($payment_method->ratio_amt_1 > 0)) ||
+        ((!empty($payment_method->ratio_amt_2)) && ($payment_method->ratio_amt_2 > 0))
+      )
+      {
+        return true;
+      }
+
+    }
+
+    return false;
+  }
+
+  /**
+   * clear project_has_unverified_funds
+   */
+  public function clear_project_has_unverified_funds()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+    SystemProject::clear_project_has_unverified_funds($this->id);
+  }
+
+  /**
    * Return the undeleted withdrawal methods of this user.
    *
    * @param $type : Can be used to specify the type of withdrawal method. Default null.
@@ -832,20 +868,6 @@ class HTW_User extends BaseModel
         $this->_custom_vars[$index] = true;
       }
       return $this->$index;
-  }
-
-  /**
-   * hasEnoughMoney
-   *
-   * checks if the user has enough money on his HTW account to finance a given payment
-   *
-   * @param {float} $payment : a money amount this user should be able to pay
-   *
-   * @return {boolean}
-   */
-  public function hasEnoughMoney($payment)
-  {
-    return ($this->balance(null, 1, true) >= $payment);
   }
 
   /**

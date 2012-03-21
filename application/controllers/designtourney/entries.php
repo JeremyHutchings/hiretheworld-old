@@ -350,6 +350,13 @@ class Entries extends CI_Controller {
       redirect('users/login');
       exit;
     }
+    elseif ($this->entry->project()->systemProject()->project_has_unverified_funds)
+    {
+      $a = '<a href="' . site_url('/financials/payments/') . '">';
+      $this->session->set_usermsg(3, 'This contest was funded with unverified funds.  Please verify your '.$a.'payment methods</a> before selecting a winner.');
+      redirect('designtourney/projects/wrap-up/'.$this->entry->project()->id);
+      exit;
+    }
     else
     {
       $this->project->read( $this->entry->project_id );

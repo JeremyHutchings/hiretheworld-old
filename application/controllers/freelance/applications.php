@@ -659,12 +659,12 @@ class Applications extends CI_Controller
 
       // Allow the client to hire freelancers if he has a enough
       // verified funds for the initial escrow deposit OR has a payment
-      // method at lesat in progress.
+      // method at least in progress.
       $upfrontPayment = floatval($this->application->terms()->upfront_payment);
       $upfrontPayment += $upfrontPayment * $this->application->terms()->feeRate() * $this->application->terms()->taxRate();
       $paymentMethod = $this->auth_user->primaryPaymentMethod();
 
-      if (Ledger::ge(Ledger::userBalance($this->job->owner_id), $upfrontPayment))
+      if ((Ledger::ge(Ledger::userBalance($this->job->owner_id), $upfrontPayment)) || ($this->job->owner()->canVerifyBalance($upfrontPayment)))
       {
         $title = $this->input->post('provider_title');
 
@@ -783,6 +783,19 @@ class Applications extends CI_Controller
             $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
             $this->invoice->setStatus($status);
             $this->invoice->save();
+
+            // Check to see if there are enough available funds in the
+            // contract.  Flag the contract if there are not enough
+            // funds.
+            $systemProject = $this->application->assignment()->systemProject();
+            if ($this->application->assignment()->client()->hasUnverifiedPaymentMethods() || (!$this->application->assignment()->client()->canVerifyBalance($amounts->total, $systemProject->project_id)))
+            {
+              $systemProject->project_has_unverified_funds = $this->application->assignment()->client()->id;
+
+              // calling save_project directly to manually set the
+              // project_has_unverified_funds flag
+              $systemProject->save_project();
+            }
 
             $this->session->set_usermsg(2, 'Escrow has been successfully funded with ' . money($amounts->raw));
 

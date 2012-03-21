@@ -2077,6 +2077,12 @@ class Users extends CI_Controller {
         $verified = $this->paymentMethod->verifyRatio($amt1, $amt2);
         if ($verified)
         {
+          // clear project_has_unverified_funds flag
+          if (!$this->auth_user->hasUnverifiedPaymentMethods())
+          {
+            $this->auth_user->clear_project_has_unverified_funds();
+          }
+
           // if ratio verification completes, add relevant badges
           $this->auth_user->setBadge('has-paid');
           $this->auth_user->setBadge('verified-payment');

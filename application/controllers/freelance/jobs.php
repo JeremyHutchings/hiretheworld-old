@@ -545,7 +545,7 @@ class Jobs extends CI_Controller {
       $total = $this->job->adminFee() + $tax - $balance_credit;
       if( $total < 0 )
         $total = 0;
-      // Add teh deposit to the total, if we need to
+      // Add the deposit to the total, if we need to
       $this->load->model('budget_types', 'budgetType', true);
       $this->budgetType->read( $this->job->budget_type_id );
       if( $this->budgetType->amount() > $this->job->adminFee() )
