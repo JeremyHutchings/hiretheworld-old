@@ -196,3 +196,6 @@
   background-color: #E7EAFA;
 }
 
+#content .fb_edge_comment_widget {
+  display: none !important;
+}
