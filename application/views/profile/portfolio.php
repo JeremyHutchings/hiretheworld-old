@@ -1,7 +1,7 @@
 <div class = "span-16 last portfolio" id = "section-container">
   <? if($edit): ?>
     <div class="align-right span-16">
-      <a href ="#" class="portfolio-upload action small last append-bottom hidden" id = "add-info">Upload Items</a>
+      <a href ="#" class="portfolio-upload action multi-click small last append-bottom hidden" id = "add-info">Upload Items</a>
     </div>
   <? endif ?>
   <div class = "span-16 last" id="sub-section">

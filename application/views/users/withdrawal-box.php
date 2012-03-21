@@ -11,7 +11,7 @@
     <div class="span-12 prepend-half last">Withdraw Money</div>
     <div class="portalButtons">
       <a href="#" class="action confirm-withdrawal">Withdraw Money</a>
-      <a href="#" class="action cancel-withdrawal">Cancel</a>
+      <a href="#" class="action multi-click cancel-withdrawal">Cancel</a>
     </div>
   </div>
   <div class="span-18 prepend-top append-bottom">
