@@ -9,7 +9,7 @@ module SetupTeardownHelper
     db_password = db['local_test']['password']
     db_database = db['local_test']['database']
     $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database)
-    directorylist = %x[echo SET FOREIGN_KEY_CHECKS=0; call selenium_truncate; SET FOREIGN_KEY_CHECKS=1; | mysql -uroot htw_test]
+    directorylist = %x[echo 'SET FOREIGN_KEY_CHECKS=0; call selenium_truncate; SET FOREIGN_KEY_CHECKS=1;' | mysql -uroot htw_test]
   end
 
   def make_browser

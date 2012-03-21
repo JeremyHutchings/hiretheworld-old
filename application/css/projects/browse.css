@@ -145,11 +145,6 @@
 div#filters-sidebar {
   float: right;
 }
-
-div#filters-sidebar.save-open {
-  position: relative;
-  top: -146px;
-}
 #default-filters h4,
 #user-filters h4 {
   margin-bottom: 8px;
@@ -284,4 +279,8 @@ img.sub-icon
 {
   margin-right: 5px;
   vertical-align:middle;
+}
+
+#browse #search_projects {
+  margin-top:-2px;
 }
