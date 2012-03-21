@@ -655,13 +655,11 @@ class Jobs extends CI_Controller {
             $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please visit your <a href="'.site_url('financials/payments').'">financials</a> page and verifiy your payment method.');
           }
 
-          if(!$ajax)
-          {
-            if($moderation)
-              $this->session->set_usermsg(2, 'Congratulations on posting a new project! Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href="'. site_url('browse/OPEN').'" target="_blank">Find Work</a> page. Should your project require any changes before being approved, we will contact you.');
-            else
-              $this->session->set_usermsg(2, 'Congratulations on posting a new project!');
-          }
+          if($moderation)
+            $this->session->set_usermsg(2, 'Congratulations on posting a new project! Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href="'. site_url('browse/OPEN').'" target="_blank">Find Work</a> page. Should your project require any changes before being approved, we will contact you.');
+          else
+            $this->session->set_usermsg(2, 'Congratulations on posting a new project!');
+
           $this->session->add_event('Post Project', array('Category' => $this->job->subcategory()->category()->name, 'Subcategory' => $this->job->subcategory()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
         }
         else

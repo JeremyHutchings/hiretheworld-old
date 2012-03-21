@@ -3201,8 +3201,7 @@ class HTW_User extends BaseModel
     return $this->_custom_vars[$index];
   }
 
-
-  public function numberOfJobs($conditions)
+  public function numberOfJobsStarted($conditions)
   {
     if( !$this->exists() ) return 0;
 
@@ -3214,6 +3213,11 @@ class HTW_User extends BaseModel
 
     $this->db->where('owner_id = '.$this->id);
     return $this->db->select('COUNT(*) cnt')->get('fr_jobs')->row()->cnt;
+  }
+
+  public function numberOfJobs($conditions)
+  {
+    numberOfJobsStarted($conditions);
   }
 
   /**
