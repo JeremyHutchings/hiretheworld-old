@@ -470,7 +470,7 @@ class SystemProject extends BaseModel
    * @param object filter object
    * @return void
    */
-  public function createJobFilterQuery($filter)
+  public function createJobFilterQuery($filter, $search_term = null)
   {
     // Need to load subcategory lists first because they interfere with
     // $this->db.
@@ -568,6 +568,10 @@ class SystemProject extends BaseModel
     {
       $this->db->where('project_entries <=', $filter->entries_high);
     }
+    if( !empty( $search_term ) )
+    {
+      $this->db->like('project_name', $search_term);
+    }
 
     return $this->db;
   }
@@ -578,9 +582,9 @@ class SystemProject extends BaseModel
    * @param object filter object
    * @return array - code igniter db result array
    */
-  public function loadJobsByFilter($filter, $limit_count = null, $limit_offset = null)
+  public function loadJobsByFilter($filter, $limit_count = null, $limit_offset = null, $search_term = null)
   {
-    $this->createJobFilterQuery($filter);
+    $this->createJobFilterQuery($filter, $search_term);
 
     // process order
     $sort_order = $filter->getSQLOrder();
@@ -615,9 +619,9 @@ class SystemProject extends BaseModel
    * @param object filter object
    * @return int
    */
-  public function countJobsByFilter($filter)
+  public function countJobsByFilter($filter, $search_term = null)
   {
-    $this->createJobFilterQuery($filter);
+    $this->createJobFilterQuery($filter, $search_term);
 
     $this->db->select('COUNT(*) AS num_rows, ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) AS project_tsdiff');
 
