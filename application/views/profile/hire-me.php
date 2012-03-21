@@ -25,16 +25,17 @@
 <div class="span-23 box container" id="invite-box">
   <div class = "span-23 header-xlg ">Invite contractor to work</div>
   <div class="span-14">
-    <?= form_label('Job Opening', 'job_id', array('class'=>'span-4')) ?>
-    <?= form_dropdown('job_id', $filteredJobs, '', 'class="span-8 append-bottom required"') ?>
+    <div>
+      <?= form_label('Job Opening', 'job_id', array('class'=>'span-4')) ?>
+      <?= form_dropdown('job_id', $filteredJobs, '', 'class="span-8 append-bottom required"') ?>
+    </div>
     <?= form_hidden('candidate_id',$user->id) ?>
-    <?= form_label('Message (Optional)', 'invite_msg', array('class'=>'span-4')) ?>
-    <?= form_textarea('invite_msg','','class = "span-8 append" maxlength = "500"') ?>
+    <div>
+      <?= form_label('Message (Optional)', 'invite_msg', array('class'=>'span-4')) ?>
+      <?= form_textarea('invite_msg','','class = "span-8 append"') ?>
+    </div>
 
-    <div class = "span-7 prepend-top align-center right">
-      <div class = "span-3">
-        <a href = "#" class = "action cancel-invitation">Cancel</a>
-      </div>
+    <div class = "span-4 prepend-top align-center right">
       <div class = "span-3">
         <a href = "#" class = "action send-invitation">Invite</a>
       </div>

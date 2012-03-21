@@ -3320,6 +3320,9 @@ class HTW_User extends BaseModel
           $this->first_name = $name[0];
           if( count( $name ) > 1 )
             $this->last_name = $name[1];
+
+            print_r($name);
+            exit();
         }
 
         $this->user_name = $this->generateUsername();
