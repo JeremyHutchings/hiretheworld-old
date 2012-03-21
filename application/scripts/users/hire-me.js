@@ -179,7 +179,23 @@ $(function()
   {
     ev.preventDefault();
 
-    if( $('#job-form').valid() && $('form#payment-form').valid() && ($('div.login-form form').valid() && $('form#registration-form').valid()))
+    var valid = true;
+    if($('form#payment-form').length > 0)
+    {
+      valid = valid && $('form#payment-form').valid()
+    }
+
+    if($('div.login-form form').length > 0)
+    {
+      valid = valid && $('div.login-form form').valid()
+    }
+
+    if($('form#registration-form').length > 0)
+    {
+      valid = valid && $('form#registration-form').valid()
+    }
+
+    if( $('#job-form').valid() && valid)
     {
       if($('.user-form').length > 0)
       {
