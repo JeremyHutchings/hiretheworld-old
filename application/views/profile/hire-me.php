@@ -248,7 +248,7 @@
   </form>
   <div class="span-24 align-left prepend-top append-bottom">
     <a href="#" class="action multi-click save silver" id="save-for-later">Save for later</a>
-    <a href="#" id="hire-me-submit" class="action">Continue</a>
+    <a href="#" id="hire-me-submit" class="action multi-click">Continue</a>
     <span>Don't worry: You can always edit this stuff later.</span>
   </div>
 </div>
