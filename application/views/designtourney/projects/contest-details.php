@@ -218,7 +218,7 @@
         <div class="span-22 append-bottom last">
           <? $ps = $project->feature('ps', true) ?>
           <?= form_label('Blind Contest ('.( $project->inBudgetType('ps')? 'Included' : money($ps->price, true) ).')', $ps->code); ?>
-          <?= zenhelp('blind', 'A blind contest prevents contestants from viewing each others’ entries. This ensures that each of your designs are completely unique, but requires you to provide regular feedback so that designers will understand when they’re on the right track. All entries will be made public at the end of the contest.') ?>
+          <?= zenhelp('blind', 'A blind contest prevents contestants from viewing each others\' entries. This ensures that each of your designs are completely unique, but requires you to provide regular feedback so that designers will understand when they\'re on the right track. All entries will be made public at the end of the contest.') ?>
         </div>
 
         <h3>Promotion Options</h3>
