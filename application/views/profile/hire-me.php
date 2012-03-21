@@ -37,7 +37,7 @@
 
     <div class = "span-4 prepend-top align-center right">
       <div class = "span-3">
-        <a href = "#" class = "action send-invitation">Invite</a>
+        <a href = "#" class = "action multi-click send-invitation">Invite</a>
       </div>
     </div>
   </div>

@@ -72,7 +72,7 @@ $(function()
 
   // Get the estimated charge with tax
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
-    if(!getTotalCreditCardCharge)
+    if(typeof getTotalCreditCardCharge == 'undefined' || !getTotalCreditCardCharge)
     {
       var url = $('#base_url').val() + 'ajax/estimateTax/';
       $('div.add-credit-card-form').parents('form').ajaxSubmit(
