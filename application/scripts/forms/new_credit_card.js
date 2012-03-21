@@ -46,6 +46,10 @@ function validateNewCreditCardForm(f)
         case 'number' :
           feedbackPlacement(error, $('input[name=number]'));
         break;
+        case 'expMonth' :
+        case 'expYear' :
+          feedbackPlacement(error, $('select[name=expYear]'));
+          break;
         default :
           feedbackPlacement(error, element);
       }
@@ -66,12 +70,34 @@ $(function()
 {
   setRequired();
 
+  // Get the estimated charge with tax
+  $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
+    if(!getTotalCreditCardCharge)
+    {
+      var url = $('#base_url').val() + 'ajax/estimateTax/';
+      $('div.add-credit-card-form').parents('form').ajaxSubmit(
+      {
+        url: url,
+        dataType: 'json',
+        success: function(data)
+        {
+          if( data.success === true && data.total)
+          {
+            $('label[for="agree"] span.total').html(data.total);
+            $('div#total span.total').html(data.total);
+          }
+        }
+      });
+    }
+  });
+
   // Event handler for getting province / state details
   $('select[name="countryCode"]').live('change', function(ev) {
     var i, url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
     $('#province_input_div').html('');
     $('#paypal_province_input_div').html('');
 
+    // Get Province List
     $.getJSON(url,function(data) {
       var options = '<option value="">Select One ...</option>';
 
@@ -89,6 +115,7 @@ $(function()
         $('#province_input_div').append(label);
         $('#province_input_div').find('label').append('<span style="color: red;"> *</span>');
         $('#province_input_div').append(select);
+        select.change();
 
         select = $('<select name="paypal-province" class="required cc-info account-info"></select>');
         select.append(options);
@@ -108,6 +135,7 @@ $(function()
         $('#province_input_div').append(input);
         $('#province_input_div').append(provinceCode);
         $('input[name="state"]').autoFill( { type : 'province' } );
+        input.change();
 
         label = '<div class="span-4 left first"><label for="state">State / Province</label></div>';
         input = '<div class="span-8 left last"><input type="text" name="state" class="account-info" /></div>';
@@ -135,6 +163,10 @@ $(function()
   if( $('select[name="countryCode"]').length && $('select[name="countryCode"]').val() == '' ) {
     $('select[name="countryCode"]').autoFill( {callChange: true} );
     $('input[name="city"]').autoFill( {type : 'city'} );
+  }
+  else
+  {
+    $('select[name="countryCode"]').change();
   }
 
   // Building the phone number from the

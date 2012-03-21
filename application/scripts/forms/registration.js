@@ -63,11 +63,11 @@ var registrationValidator = {
     // custom error placement only for phone number fields
     switch (element.attr('name'))
     {
-      case 'country_code' :
-      case 'area_code' :
-      case 'phone_number' :
+      case 'registration_country_code' :
+      case 'registration_area_code' :
+      case 'registration_number' :
       {
-        feedbackPlacement(error, $('input[name=phone_number]'));
+        feedbackPlacement(error, $('input[name=registration_number]'));
       }
       break;
       default :
@@ -75,6 +75,15 @@ var registrationValidator = {
         feedbackPlacement(error, element);
       }
     }
+  },
+  invalidHandler: function(form)
+  {
+    // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
+    setTimeout(function()
+    {
+      var top = $(':input.notok:first').offset().top;
+      $('html,body').animate({scrollTop:top-20}, 'fast');
+    }, 0);
   }
 };
 

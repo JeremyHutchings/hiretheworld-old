@@ -1,4 +1,4 @@
-<div class="login-form">
+<div class="login-form container">
   <div class="login-error append-bottom span-14 center hidden"></div>
   <form action="<?= site_url('users/processLogin/true/true') ?>" method="post">
     <div class="append-bottom span-10">
@@ -6,13 +6,13 @@
         <div class="span-3 align-right">
           <?= form_label("Username:", 'user_name') ?>
         </div>
-        <?= form_input(array('name' => 'user_name')) ?>
+        <?= form_input(array('name' => 'user_name', 'class' => 'required')) ?>
       </div>
       <div class="append-bottom">
         <div class="span-3 align-right">
           <?= form_label("Password:", 'password') ?>
         </div>
-        <?= form_password(array('name' => 'password')) ?>
+        <?= form_password(array('name' => 'password', 'class' => 'required')) ?>
       </div>
       <div class="span-8 align-right">
         <?= form_submit('login', 'Login', 'class="action small"') ?>

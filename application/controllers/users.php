@@ -1857,7 +1857,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function paymentMethods()
+  function paymentMethods($action = null)
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -1874,7 +1874,7 @@ class Users extends CI_Controller {
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['years'] = array();
 
-      if($this->session->userdata('payment_method_add_failed'))
+      if($this->session->userdata('payment_method_add_failed') || $action == 'add')
       {
         $data['showForm'] = true;
         $this->session->unset_userdata('payment_method_add_failed');

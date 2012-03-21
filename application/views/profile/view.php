@@ -6,31 +6,33 @@
       <? $this->load->view('profile/tabBar') ?>
       <? if(!$edit): ?>
         <? if(!$user->overviewEmpty()): ?>
-          <div class = "span-17 page-container <?= $user->overviewEmpty() ? 'hidden' :''  ?>" id = "overview">
+          <div class = "span-17 page-container container <?= $user->overviewEmpty() ? 'hidden' :''  ?>" id = "overview">
             <? $this->load->view('profile/overview') ?>
           </div>
         <? endif ?>
         <? if($numberOfActivities > 0): ?>
-          <div class = "span-17 page-container <?= !$user->overviewEmpty() || $numberOfActivities == 0 ? 'hidden' :''  ?>" id = "feedback">
+          <div class = "span-17 page-container container <?= !$user->overviewEmpty() || $numberOfActivities == 0 ? 'hidden' :''  ?>" id = "feedback">
             <? $this->load->view('profile/feedback') ?>
           </div>
         <? endif ?>
         <? if(!empty($portfolio)): ?>
-          <div class = "span-17 page-container <?= !$user->overviewEmpty() || $numberOfActivities != 0 || empty($portfolio) ? 'hidden' :''  ?>" id = "portfolio">
+          <div class = "span-17 page-container container <?= !$user->overviewEmpty() || $numberOfActivities != 0 || empty($portfolio) ? 'hidden' :''  ?>" id = "portfolio">
             <? $this->load->view('profile/portfolio') ?>
           </div>
         <? endif ?>
-        <div class = "span-17 page-container <?= !$user->overviewEmpty() && $numberOfActivities != 0 && empty($portfolio) ? '' : 'hidden' ?>" id = "hire-me">
-          <? $this->load->view('profile/hire-me') ?>
-        </div>
+        <? if(!$owns): ?>
+          <div class = "span-17 page-container container <?= !$user->overviewEmpty() && $numberOfActivities != 0 && empty($portfolio) ? '' : 'hidden' ?>" id = "hire-me">
+            <? $this->load->view('profile/hire-me') ?>
+          </div>
+        <? endif ?>
       <? else: ?>
-        <div class = "span-17 page-container" id = "overview">
+        <div class = "span-17 page-container container" id = "overview">
           <? $this->load->view('profile/overview') ?>
         </div>
-        <div class = "span-17 page-container hidden" id = "feedback">
+        <div class = "span-17 page-container container hidden" id = "feedback">
           <? $this->load->view('profile/feedback') ?>
         </div>
-        <div class = "span-17 page-container hidden" id = "portfolio">
+        <div class = "span-17 page-container container hidden" id = "portfolio">
           <? $this->load->view('profile/portfolio') ?>
         </div>
       <? endif ?>

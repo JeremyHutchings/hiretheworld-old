@@ -5,13 +5,21 @@ function updateView( data ) {
     fileAdder(data);
   }
   if( data.job ) {
-    $('.total').html('Total: ' + data.job.total);
+    $('h2.total').html('Total: ' + data.job.total);
     $('.tax').html('Tax: ' + data.job.tax + '<br />');
+
+    if(getTotalCreditCardCharge)
+    {
+      $('label[for="agree"] span.total').html(data.job.total);
+    }
   }
   if( data.user ) {
     $('.existing-credits').html('Existing Credits: ' + data.user.existing_credits );
   }
 }
+
+// Set getTotalCreditCardCharge to true since we handle the update in updateView
+getTotalCreditCardCharge = true;
 
 // This function saves the job posting
 // if we are past the first step or
@@ -329,7 +337,7 @@ $(function() {
 
   // Every time something inside the job form changes, save the changes
   // unless there is a nosave class on the field
-  $('input:not(.nosave), textarea:not(.nosave), select:not(.nosave)', '#job-form').change(function(ev) {
+  $('input:not(.nosave, :hidden), textarea:not(.nosave, :hidden), select:not(.nosave, :hidden)', '#job-form').live('change', function(ev) {
     saveJob();
   });
 

@@ -217,18 +217,18 @@
   <form id="payment-form" action="<?= site_url('freelance/jobs/save') ?>" method="post" enctype="multipart/form-data">
     <? if(count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0): ?>
       <div id="payment prepend-top append-bottom">
-        <h3> Not sure about the copy here...</h3>
+        <h3>How Shall We Post Your Project?</h3>
 
         <div class="prepend-1 prepend-top append-bottom" >
           <div class="span-10 append-bottom">
             <?= form_radio(array('name' => 'budget_type', 'value' => '7', 'checked' => TRUE)) ?>
             <?= form_label('Basic (Free)', 'price') ?>
-            <div class="prepend-25px hint">A free posting allows you to post your project, but you'll still need to verify your payment method before hiring a contractor</div>
+            <div class="prepend-25px hint">A basic posting will pass through a moderation process to ensure it meets our quality standards. You'll need to add a verified payment method before hiring a contractor.</div>
           </div>
           <div class="span-10 append-bottom">
             <?= form_radio(array('name' => 'budget_type', 'value' => '8')) ?>
-            <?= form_label('Verified ($10 deposit towards your project)', 'price') ?>
-            <div class="prepend-25px hint">A verified posting uses the $10 deposit towards your project to verify your payment method immediately. This allows you to hire faster and shows applicants you are committed to this project</div>
+            <?= form_label('Verified ($10 Deposit towards your project)', 'price') ?>
+            <div class="prepend-25px hint">A verified posting uses the $10 deposit to verify your payment method immediately. It also means your project will skip the moderation process, allowing you get your project started sooner.</div>
           </div>
         </div>
       </div>
@@ -238,7 +238,7 @@
       </div>
 
       <div id="total" class="span-12 append-bottom hidden">
-        <h2 class="span-5 last total">Total: <?= money( 10 ) ?></h2>
+        <h2 class="span-5 last">Total: <span class="total"><?= money( 10 ) ?></span></h2>
       </div>
     <? endif ?>
     <div class="span-16">

@@ -30,7 +30,7 @@
                     <? endif ?>
                   </strong>
                 <? endif ?>
-                <? if( count( $this->auth_user->paymentMethods('active') ) == 0 and $budgetType->deposit > 0 ): ?>
+                <? if( count( $this->auth_user->paymentMethods('active') ) == 0 && count( $this->auth_user->paymentMethods('inprogress')) == 0 and $budgetType->deposit > 0 ): ?>
                   <strong>Verification Deposit: <?= money( $budgetType->deposit ) ?></strong>
                   <br />
                 <? endif ?>

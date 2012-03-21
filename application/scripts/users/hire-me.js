@@ -126,10 +126,14 @@ function inviteContractorAJAX(id)
 
 $(function()
 {
+  // Override new credit card getTotalCreditCardCharge function to prevent us from using the one in freelance/create.js
+  getTotalCreditCardCharge = null;
+
   $('div.registration-form .different_billing').hide();
 
   $('form#registration-form').validate(registrationValidator);
   hideDifferentBilling = true;
+  validateNewCreditCardForm($('form#payment-form'));
 
   $('div.login-form').bind('login-success', function() {
     $('div.user-form').parent().delay(800).slideUp().remove();
@@ -175,7 +179,7 @@ $(function()
   {
     ev.preventDefault();
 
-    if( $('#job-form').valid() )
+    if( $('#job-form').valid() && $('form#payment-form').valid() && ($('div.login-form form').valid() && $('form#registration-form').valid()))
     {
       if($('.user-form').length > 0)
       {

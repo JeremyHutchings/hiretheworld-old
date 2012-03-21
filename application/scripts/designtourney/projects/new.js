@@ -90,6 +90,7 @@ function updateViews( data ) {
     $('.subtotal-amount').text( data.project.subtotal );
     $('#paypal-form input[name="amount"]').val( data.project.total );
     $('.total-amount').text( data.project.total );
+    $('label[for="agree"] span.total').text(data.project.total);
     $('.tax-amount').text( data.project.tax );
     $('.promo-amount').text( data.project.adjustment );
     $('.contest-name').html( data.project.name );
@@ -110,6 +111,9 @@ function updateViews( data ) {
   }
 
 }
+
+// Set getTotalCreditCardCharge to true since we handle the update in updateViews
+getTotalCreditCardCharge = true;
 
 function setup()
 {

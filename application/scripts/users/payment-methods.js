@@ -10,48 +10,7 @@ $(function(){
     $('#viewHeader').addClass('hide');
     $('#addNewDiv').removeClass('hide');
   });
-  $('form#payment-form').validate({
-    rules:
-    {
-      cardOwner:
-      {
-        required: function(element)
-        {
-          return $(element).is(':visible');
-        }
-      },
-      cardNumber:
-      {
-        required: function(element)
-        {
-          return $(element).is(':visible');
-        },
-        creditcard: true
-      },
-      CVDNumber:
-      {
-        maxlength: 4
-      }
-    }
-  });
-
-  $('select[name="countryCode"]').change(function(ev){
-    var url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
-    $('#province').hide();
-    $('select[name="provinceCode"]').html('<option value="">Select One ...');
-    $.getJSON(url,function(data)
-    {
-      if( data.length > 0 )
-      {
-        for( var i = 0; i < data.length; i++ )
-          $('select[name="provinceCode"]').append('<option value="'+data[i].code+'">'+data[i].name+'</option>');
-        $('select[name="provinceCode"]').autoFill( { type : 'province' } );
-        $('#province').show();
-      }
-      else
-        $('select[name="provinceCode"]').html('<option value="--">Select One ...');
-    });
-  })
+  validateNewCreditCardForm($('form#payment-form'));
 
   $('a.verify').click(function(ev)
   {
@@ -65,6 +24,4 @@ $(function(){
     if( !confirmDelete() )
        ev.preventDefault();
   });
-  $('select[name="countryCode"]').autoFill({ callChange: true });
-  $('input[name="city"]').autoFill({ type : 'city' });
 });

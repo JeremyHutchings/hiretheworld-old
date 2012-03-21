@@ -1,5 +1,18 @@
 $(function()
 {
+  $('div.login-form form').validate(
+  {
+    invalidHandler: function(form)
+    {
+      // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
+      setTimeout(function()
+      {
+        var top = $(':input.notok:first').offset().top;
+        $('html,body').animate({scrollTop:top-20}, 'fast');
+      }, 0);
+    }
+  });
+
   $('div.login-form form').submit(function(ev) {
     ev.preventDefault();
 
@@ -16,7 +29,7 @@ $(function()
         error: function(data)
         {
           $('div.login-form div.login-error').addClass('error').html("Invalid Username or Password").slideDown(100);
-        }
+        },
       });
     }
 

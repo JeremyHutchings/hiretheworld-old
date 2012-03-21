@@ -79,7 +79,7 @@ class contract_terms extends BaseModel
    *
    * @return {float}
    */
-  public function taxRate($user = null)
+  public function taxRate($user = null, $state = null)
   {
     if(is_null($user))
       $user = $this->client();
@@ -88,11 +88,14 @@ class contract_terms extends BaseModel
     if(isset($this->date))
       $date = $this->date;
 
-    if( strtoupper($user->address()->country()->code) == 'CA' )
+    if( empty($state) and $user->address($date)->country()->code == 'CA' )
+      $state = $user->address($date)->state;
+
+    if( !empty( $state ) && $state != '--' )
     {
       foreach( self::$_TAXES as $tax )
       {
-        if( strtotime($tax['start_date']) < strtotime($date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($date) ) and $tax['state'] == $user->address($date)->state )
+        if( strtotime($tax['start_date']) < strtotime($date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($date) ) and $tax['state'] == $state )
         {
           return $tax['rate'];
         }

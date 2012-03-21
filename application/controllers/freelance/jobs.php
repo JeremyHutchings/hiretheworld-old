@@ -543,6 +543,8 @@ class Jobs extends CI_Controller {
         $balance_credit = 0;
 
       $total = $this->job->adminFee() + $tax - $balance_credit;
+      if( $total < 0 )
+        $total = 0;
       // Add teh deposit to the total, if we need to
       $this->load->model('budget_types', 'budgetType', true);
       $this->budgetType->read( $this->job->budget_type_id );
@@ -650,7 +652,7 @@ class Jobs extends CI_Controller {
 
           if( $payment_confidence == false )
           {
-            $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
+            $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please visit your <a href="'.site_url('financials/payments').'">financials</a> page and verifiy your payment method.');
           }
 
           if(!$ajax)

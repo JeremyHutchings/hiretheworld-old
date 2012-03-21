@@ -1,6 +1,6 @@
 <? if( $owns and $edit ): ?>
   <a href="#" class="hidden action-tab span-7 append-bottom portfolio-upload last">Upload Items</a>
-<? else: ?>
+<? elseif(!$owns): ?>
   <a href="#" id="hire-me" class="action-tab span-7 append-bottom last">Hire Me</a>
 <? endif ?>
 

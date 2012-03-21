@@ -875,3 +875,8 @@ a.button.yellow
 {
   padding-right: 20px;
 }
+
+#profile h2
+{
+  margin-top: 0;
+}

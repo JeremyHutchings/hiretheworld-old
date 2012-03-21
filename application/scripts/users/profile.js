@@ -82,12 +82,14 @@ $(function(){
           });
           // remove option from dropdown menu to prevent employer from re-inviting freelancer without refreshing
           $('select[name="job_id"] option:selected').remove();
+          $('select[name="job_id"]').val("");
           // clear message text
           $('textarea[name="invite_msg"]').val("");
           // hides invite buttons (except for invited message) if no more jobs ("Select One ..." option always there)
-          if( $('select[name="job_id"] option').size() == 1 )
+          if( $('select[name="job_id"] option').size() == 2 )
           {
             $('div#invite-box').slideUp();
+            $('div#post-a-job').slideDown();
           }
         }
         $.modal.close();
@@ -139,5 +141,7 @@ $(function(){
   if(re.test(window.location.search))
     window.History.Adapter.trigger(window, 'statechange');
   else if(hash)
-    window.History.pushState({state:hash.substring(1)}, null, '?'+hash.substring(1));
+    window.History.replaceState({state:hash.substring(1)}, null, '?'+hash.substring(1));
+  else
+    window.History.replaceState({state:'overview'}, null, '?overview');
 })
