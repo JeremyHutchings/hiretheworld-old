@@ -454,10 +454,6 @@ $(function() {
     }
   });
 
-  $('select[name="provinceCode"]').live('change', function(ev) {
-    saveJob({showLoader: true});
-  });
-
   // event handler for displaying the new cc info
   $('.pmi input[type="radio"]').click(function(ev) {
     unsetRequired();
