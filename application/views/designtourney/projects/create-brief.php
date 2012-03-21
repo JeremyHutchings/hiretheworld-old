@@ -39,7 +39,7 @@
       <div class="logo-style span-24 append-bottom">
         <span class="span-24 append-bottom">
           <h3>What style of logo would you like?</h3>
-          <?= zenhelp('style', 'Show your designers what design styles you’re looking for.') ?>
+          <?= zenhelp('style', 'Show your designers what design styles you\'re looking for.') ?>
         </span>
         <div class="span-11">
           <?= form_radio( array('id'=>'no-pref','name'=>'pref'), '0', !$project->hasStylePrefs() ); ?>
@@ -63,7 +63,7 @@
               <?= $style->description ?>
             </div>
             <div class="span-10 center last">
-              <label for="style_id_<?=$style->id?>"><img src="<?= HTW .'application/images/projects/'. $style->image_name ?>"/></label>
+              <label for="style_id_<?=$style->id?>"><img src="<?= site_url('application/images/projects/'. $style->image_name) ?>"/></label>
             </div>
           </div>
           <? endforeach ?>
@@ -73,7 +73,7 @@
       <? endif ?>
       <div class="span-18 append-13 values append-bottom">
         <h3> What values should your <?= strtolower( $project_type->name ) ?> communicate </h3>
-        <?= zenhelp('values', 'Click and drag the sliders to indicate what values you’d like in your design.') ?>
+        <?= zenhelp('values', 'Click and drag the sliders to indicate what values you\'d like in your design.') ?>
         <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>
           <?
             $slider_val = $project->getAnswer($slider->id);

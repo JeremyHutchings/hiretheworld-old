@@ -1086,7 +1086,7 @@ class Notification extends BaseModel
         return site_url('freelance/applications/view/'.$this->source_id);
       break;
       case '19': // Comments on Contract
-        return site_url('freelance/assignments/view/'.$this->source_id.'/#interview-thread', true);
+        return site_url('freelance/assignments/discussion/'.$this->source_id, true);
       break;
       //source id here is a project id
       case '15':

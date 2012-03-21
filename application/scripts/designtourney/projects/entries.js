@@ -72,6 +72,13 @@ $(document).ready(function() {
           + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'designtourney/projects/new/">Click here</a> to get started. <br />'
           + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry. <br /></p>');
     }
+    // Is this a blind contest and I see no images?
+    else if( $('li.entries-block', 'ul.entry').length <= 0 && is_rating == 'no' ) {
+      $('div#entries').append(
+          '<h2>This is a blind contest, meaning only the contest holder is able to view the entries while the contest is running. The entries will be publicly visible once a winner has been selected.</h2><br />'
+          + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'designtourney/projects/new/">Click here</a> to get started. <br />'
+          + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry. <br /></p>');
+    }
     $('a[href="#"]','div.bd').css('cursor','default');
     $('input.star').rating(
     {
