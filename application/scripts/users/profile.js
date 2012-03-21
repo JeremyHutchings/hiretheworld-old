@@ -76,7 +76,7 @@ $(function(){
     $.getJSON(url, {msg: invMsg}, function(data){
         if( data === true )
         {
-          invite_msg = 'Invited to \"<a href="'+$('#base_url').val()+'freelance/jobs/view/'+job_id+'/invited/#applicants">'+job_name+'</a>\"<br />';
+          var invite_msg = 'Invited to \"<a href="'+$('#base_url').val()+'freelance/jobs/view/'+job_id+'/invited/#applicants">'+job_name+'</a>\"<br />';
           $.fallr('show', {
             content: invite_msg
           });
