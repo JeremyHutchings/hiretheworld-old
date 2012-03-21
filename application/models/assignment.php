@@ -742,8 +742,6 @@ class Assignment extends BaseProject
     $intervals = self::$_TIME_SCALE_DIVISIONS[$time_scale];
     $result = array();
 
-   
-
     $this->load->model('workdiary');
     $conditions = array(
       'assignment_id' => $this->id , 
