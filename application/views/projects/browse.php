@@ -187,7 +187,7 @@
       </div>
     </div>
     <h1 id="header_title"><?= $header_title ?></h1>
-    <? if ($this->auth_user->exists()): ?>
+    <? if ($this->auth_user->exists() ) : ?>
       <div class="span-14 filter-form">
         <h4>Save this Custom Filter:</h4>
         <?= form_label('Filter Name:', 'filter_name') ?>
