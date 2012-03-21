@@ -421,7 +421,8 @@ class Projects extends CI_Controller {
       $this->project->refund();
       $this->load->library('operation');
       $this->load->model('invoice');
- 	  $ret = $this->operation->refundDC( $this->project );
+
+      $ret = $this->operation->refundDC( $this->project );
       if( $ret['status'] == true )
         $this->session->set_usermsg(2, 'This contest has been refunded. <strong>MAKE SURE YOU SELECT THE WINNERS FOR THIS CONTEST</strong>.');
       else
@@ -1070,7 +1071,7 @@ class Projects extends CI_Controller {
           {
             // Try to pay for a new contest to be published
             $result = $this->operation->startNewDC($this->project, $payment_info);
-            if( $result['status'] == true)
+            if ($result['status'] == true)
             {
               // We have payment
               // Publish the contest
@@ -1163,7 +1164,8 @@ class Projects extends CI_Controller {
               }
 
               // Pay for the features
-              if( $this->operation->addDCFeatures($this->project, $paying_features, $payment_info) )
+              $result = $this->operation->addDCFeatures($this->project, $paying_features, $payment_info);
+              if ($result['status'] == true)
               {
                 // We have payment
                 $paymentReceived = true;
@@ -1199,7 +1201,8 @@ class Projects extends CI_Controller {
 
               if( count($prizes) > 0 )
               {
-                if( $this->operation->addDCPrizes($this->project, $prizes, $payment_info) )
+                $result = $this->operation->addDCPrizes($this->project, $prizes, $payment_info);
+                if ($result['status'] == true)
                 {
                   $paymentReceived = true;
 
@@ -1213,7 +1216,8 @@ class Projects extends CI_Controller {
             elseif( $key == 'extend' )
             {
               // Pay for the extension
-              if( $this->operation->extendDC($this->project, $payment_info) )
+              $result = $this->operation->extendDC($this->project, $payment_info);
+              if ($result['status'] == true)
               {
                 // We have payment
                 $paymentReceived = true;
@@ -1792,7 +1796,7 @@ class Projects extends CI_Controller {
         if( !$this->project->refunded )
         {
           // This winner has provided feedback
-          // realease the funds
+          // release the funds
           $this->load->library('operation');
           $this->operation->payDCWinner($this->projectWinner, false);
 
