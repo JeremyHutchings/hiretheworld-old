@@ -113,15 +113,18 @@ class Project extends BaseProject
   /** @var static array **/
   static $_LOG_TYPES = array(
     'new_project'                 => 10,    //New Contest has been made
+    'first_project'               => 15,    //This is the users first project
     'feature_upgrade'             => 100,   //Contest owner has bought some feature upgrades. Fallback message type for feature upgrades
     'paid_extension'              => 101,   //Contest owner has bought an extension (succeeds feature_upgrade)
     'higher_total_prizes'         => 102,   //Contest owner has bought a prize increase (succeed feature_upgrade)
     'new_entries'                 => 110,   //Contest has received new entries
     'first_entry'                 => 111,   //Contest has received its first entry
+    'feedback_reminder'           => 115,   //Contest has more than 15 entries after 48 hours and no feedback is given
     'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
     'contest_closed'              => 200,   //Contest has closed naturally
     'contest_closed_early'        => 201,   //Contest owner has closed contest early
     'all_winners_selected'        => 211,   //All winning entries have been selected (not used yet)
+    'files_uploaded'              => 220,   //The first files have been uploaded
     'contest_complete'            => 240    //Contest Complete.
   );
 
@@ -1060,6 +1063,21 @@ class Project extends BaseProject
     return count($this->comments());
   }
 
+  /*
+  * countUserComments
+  * returns the number of comments for the specified user
+  *
+  * @param int $user_id
+  * @return int
+  */
+  public function countUserComments($user_id)
+  {
+    return $this->db->select('COUNT(*) AS cnt')
+                    ->join('comments', 'dt_projects_comments.comment_id = comments.id')
+                    ->where(array('comments.user_id' => $user_id, 'dt_projects_comments.project_id' => $this->id, 'comments.deleted' => 0))
+                    ->get('dt_projects_comments')->row()->cnt;
+  }
+
   /**
    * Returns the total number of designers for this project.
    *
@@ -1510,25 +1528,17 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns 'true' if there are any files uploaded by any of the contest winners of this project.
-   *
-   * @return boolean
+   * Returns the number of files uploaded by a specified winner or by all winners if user id is null
+   * @return int
    */
   public function fileUploaded($user_id = null)
   {
-    $index = '_fileUploaded'.$user_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->db->select('COUNT(*) cnt')->from('files')->join('dt_projects_winners', 'files.source_id = dt_projects_winners.id')->where('files.type = 6 AND dt_projects_winners.project_id = '.$this->id);
+    $this->db->select('COUNT(*) cnt')->from('files')->join('dt_projects_winners', 'files.source_id = dt_projects_winners.id')->where('files.type = 6 AND dt_projects_winners.project_id = '.$this->id);
 
-      if( !is_null($user_id) )
-        $this->db->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_entries.designer_id' => $user_id) );
+    if( !is_null($user_id) )
+      $this->db->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_entries.designer_id' => $user_id) );
 
-      $result = $this->db->get()->row()->cnt;
-      $this->_custom_vars['_fileUploaded'] = true;
-      $this->_fileUploaded = $result > 0;
-    }
-    return $this->_fileUploaded;
+    return $this->db->get()->row()->cnt;
   }
 
   /**
