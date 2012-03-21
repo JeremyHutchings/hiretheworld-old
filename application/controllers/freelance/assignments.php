@@ -494,7 +494,6 @@ class Assignments extends CI_Controller
       //grouped_updates is in descending order and contains all the records
       //working_hours is in ascending order and contains only the generated start/stop records
       $grouped_updates = array();
-      $working_hours = array();
 
       // We will add the last end record to working_hours at the end of this for each
       $end_record;
@@ -514,12 +513,9 @@ class Assignments extends CI_Controller
 
           $grouped_updates[] = $stop;
           $timeTotals[] = strtotime($stop->timestamp);
-
-          // remember the end time to be added to the working_hours array
-          $end_record = $stop;
         }
 
-        if( $message->end_timestamp != $last_start_timestamp  && $last_start_timestamp != null)
+        if( $message->end_timestamp != $last_start_timestamp  && $last_start_timestamp != null && $message->end_timestamp != null)
         {
           //create stop/start records
           $start = (object)array(
@@ -536,11 +532,7 @@ class Assignments extends CI_Controller
               'timestamp' => $message->end_timestamp);
 
           // add the records to both working_hours and grouped_updates
-          // working_hours : ascending
           // grouped_updates : descending
-          $working_hours[] = $stop;
-          $working_hours[] = $start;
-
           $grouped_updates[] = $start;
           $grouped_updates[] = $stop;
 
@@ -562,7 +554,9 @@ class Assignments extends CI_Controller
             if( !is_array($grouped_updates[$index]) )
             {
               // Don't group system updates and delayed updates!!
-              if( $grouped_updates[$index]->type != workdiary::$_TYPES['system'] && $grouped_updates[$index]->status != workdiary::$_STATUS['delayed'] )
+              if( $grouped_updates[$index]->type != workdiary::$_TYPES['start'] 
+                  && $grouped_updates[$index]->type != workdiary::$_TYPES['stop'] 
+                  && $grouped_updates[$index]->status != workdiary::$_STATUS['delayed'] )
               {
                 $temp = $grouped_updates[$index];
                 $grouped_updates[$index] = array();
@@ -599,14 +593,8 @@ class Assignments extends CI_Controller
 
           $last_end = end($timeTotals);
           $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
-
-          //Push the start time to the beginning of the working hours array
-          array_unshift($working_hours, $start);
         }
       }
-
-      if( isset($end_record) )
-        $working_hours[] = $end_record;
 
       $data['work_diary'] = $grouped_updates;
       $data['end_time_totals'] = $timeTotals;
