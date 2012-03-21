@@ -1282,7 +1282,15 @@ class Projects extends CI_Controller {
       }
       else
       {
-        $this->session->set_usermsg(4, 'Sorry, there was a problem with the transaction. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        if ($this->paymentMethod->exists() && ($this->paymentMethod->status != PaymentMethod::$_STATUSES['active']))
+        {
+          $a = '<a href="' . site_url('/financials/payments/') . '">';
+          $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please verify your '.$a.'payment method</a>.');
+        }
+        else
+        {
+          $this->session->set_usermsg(4, 'Sorry, there was a problem with the transaction. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        }
 
         //Setting failure redirect destinations
         switch ($purpose)
