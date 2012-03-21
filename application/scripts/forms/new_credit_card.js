@@ -111,10 +111,11 @@ $(function()
         var label = '<label for="provinceCode">State / Province</label>';
         var select = $('<select name="provinceCode" class="required cc-info account-info"></select>');
 
-        select.append(options).autoFill( { type: 'province', callChange : true } );
+        select.append(options);
         $('#province_input_div').append(label);
         $('#province_input_div').find('label').append('<span style="color: red;"> *</span>');
         $('#province_input_div').append(select);
+        select.autoFill( { type: 'province', callChange : true } );
         select.change();
 
         select = $('<select name="paypal-province" class="required cc-info account-info"></select>');
@@ -142,8 +143,16 @@ $(function()
         $('#paypal_province_input_div').append(label);
         $('#paypal_province_input_div').append(input);
       }
-      $('#province_input_div').show();
-      $('#paypal_province_input_div').show();
+
+      if($('#province_input_div').length > 0)
+      {
+        $('#province_input_div').show();
+      }
+
+      if($('#paypal_province_input_div').length > 0)
+      {
+        $('#paypal_province_input_div').show();
+      }
     });
   });
 
