@@ -30,7 +30,9 @@
     <div class="important prepend-top append-bottom span-24">
       <h1>Pick a Winner</h1>
       <p>Select your winning entries and award the appropriate prize(s). A notification will then be sent to the winning designer(s) asking them to upload the files you requested in your brief.</p>
-      <? if ($project->fileUploaded()): ?>
+      <? if ($project->systemProject()->project_has_unverified_funds): ?>
+        <p>This contest has been funded with unverified funds.  You may not select a winner or access the winning files until you complete verification on your payment methods.  Please <a href="<?= site_url('/financials/payments/') ?>">complete verification on your payment methods</a> to proceed.</p>
+      <? elseif ($project->fileUploaded()): ?>
         <p>A winner has uploaded files. You can check them out on the <a href= <?= site_url('designtourney/projects/wrapup/'.$this->project->id) ?>>wrap-up</a> page</p>
       <? endif ?>
       <? if ( $date ): ?>

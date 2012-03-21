@@ -759,7 +759,11 @@ class HTW_User extends BaseModel
     foreach ($results as $row)
     {
       $payment_method->load($row);
-      if ((!empty($payment_method->ratio_amt_1)) || (!empty($payment_method->ratio_amt_2)))
+      if
+      (
+        ((!empty($payment_method->ratio_amt_1)) && ($payment_method->ratio_amt_1 > 0)) ||
+        ((!empty($payment_method->ratio_amt_2)) && ($payment_method->ratio_amt_2 > 0))
+      )
       {
         return true;
       }

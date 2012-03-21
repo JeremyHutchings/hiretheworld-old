@@ -243,7 +243,7 @@ class Entries extends CI_Controller {
       }
       else
       {
-		$this->entry->delete();
+    $this->entry->delete();
         $this->session->set_usermsg(4, 'The file you attempted to upload is not an image. Please upload an image file.');
         $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
     }
@@ -371,6 +371,13 @@ class Entries extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before picking a contest winner.');
       redirect('users/login');
+      exit;
+    }
+    elseif ($this->entry->project()->systemProject()->project_has_unverified_funds)
+    {
+      $a = '<a href="' . site_url('/financials/payments/') . '">';
+      $this->session->set_usermsg(3, 'This contest was funded with unverified funds.  Please verify your '.$a.'payment methods</a> before selecting a winner.');
+      redirect('designtourney/projects/wrap-up/'.$this->entry->project()->id);
       exit;
     }
     else
