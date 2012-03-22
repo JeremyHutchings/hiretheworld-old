@@ -94,11 +94,12 @@ $(function()
   // Event handler for getting province / state details
   $('select[name="countryCode"]').live('change', function(ev) {
     var i, url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
-    $('#province_input_div').html('');
-    $('#paypal_province_input_div').html('');
 
     // Get Province List
     $.getJSON(url,function(data) {
+      $('#province_input_div').html('');
+      $('#paypal_province_input_div').html('');
+
       var options = '<option value="">Select One ...</option>';
 
       if ( data.length > 0 )
