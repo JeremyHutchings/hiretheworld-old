@@ -90,6 +90,7 @@ function saveJob( params ) {
       success: function( data ){
         if( data.success === true ) {
           updateView( data );
+          $('input[name="attachment"]').replaceWith($('input[name="attachment"]').clone());
           if( onSuccess ) onSuccess();
         }
         else {

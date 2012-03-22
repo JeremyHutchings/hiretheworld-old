@@ -467,9 +467,13 @@ class HTW_User extends BaseModel
   {
     if( !$this->exists() )
       return array();
-    $CI = &get_instance();
-    $CI->load->model('paymentmethod', 'paymentMethod', true);
-    return $CI->paymentMethod->get( array('user_id' => $this->id, 'status' => $status, 'external' => 0, 'deleted'=>0) );
+    $ci = &get_instance();
+    $pm = $ci->load->model_temp('paymentmethod', true);
+    if( !is_numeric( $status ) and !empty($status) )
+    {
+      $status = paymentMethod::$_STATUSES[$status];
+    }
+    return $pm->get( array('user_id' => $this->id, 'status' => $status, 'external' => 0, 'deleted'=>0) );
   }
 
   /**
