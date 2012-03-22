@@ -3314,15 +3314,12 @@ class HTW_User extends BaseModel
       if( !isset($this->user_name) )
       {
         $name = $this->input->post('cardOwner');
-        if(empty($this->first_name) && empty($this->last_name) && !empty($name))
+        if(empty($this->first_name) && empty($this->last_name) && $name && strlen($name) > 1)
         {
           $name = explode( ' ', $name, 2 );
           $this->first_name = $name[0];
           if( count( $name ) > 1 )
             $this->last_name = $name[1];
-
-            print_r($name);
-            exit();
         }
 
         $this->user_name = $this->generateUsername();
@@ -3342,6 +3339,7 @@ class HTW_User extends BaseModel
 
       if( !empty($this->fb_id) and is_numeric($this->fb_id) )
         $this->confirmed = 1;
+
 
       // Save the user
       if( $this->save() )
@@ -3384,7 +3382,6 @@ class HTW_User extends BaseModel
 
         $ci->load->helper('user_helper');
         register_user_to_campaign($this);
-
         $this->updateProfileCompleteness();
 
         // If there is a job or a contest floating in the session, assign it to the new user

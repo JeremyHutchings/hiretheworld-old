@@ -24,7 +24,6 @@
       <div class="span-18 last prepend-top">
         <div class="span-8 align-right header-lg">
           <?= form_label('Amount 1','amt1') ?>
-          <strong class="red">*</strong>
         </div>
         <div class="span-7 last">
           <?= form_input('amt1','','class="currency required"') ?>
@@ -34,7 +33,6 @@
       <div class="span-18 last prepend-top">
         <div class="span-8 align-right header-lg">
           <?= form_label('Amount 2','amt2') ?>
-          <strong class="red">*</strong>
         </div>
         <div class="span-7 last">
           <?= form_input('amt2','','class="currency required"') ?>

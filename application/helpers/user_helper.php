@@ -43,9 +43,14 @@
       if( $user->createNew($input->post('email'), $input) === false ) return false;
 
     // Saving user's contact information
-    $user->first_name = $input->post('first_name');
-    $user->last_name = $input->post('last_name');
-    $user->save();
+    if($input->post('first_name'))
+      $user->first_name = $input->post('first_name');
+
+    if($input->post('last_name'))
+      $user->last_name = $input->post('last_name');
+
+    if($input->post('first_name') || $input->post('last_name'))
+      $user->save();
 
     if($input->post('registration_countryCode') && ($input->post('registration_state') || $input->post('registration_provinceCode')) && $input->post('registration_phone') && (!$input->post('countryCode') || $input->post('different_billing')))
     {
