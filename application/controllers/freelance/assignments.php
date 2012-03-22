@@ -829,6 +829,8 @@ class Assignments extends CI_Controller
         // Allow the client to pay only if he has a verified payment method or has enough money on his account
         if ($this->assignment->client()->hasVerifiedPaymentMethod())
         {
+
+          $first = (!$this->assignment->provider()->totalEarnedFreelance());
           // get post values
           $amount = $this->input->post('amount');
           $note = $this->input->post('note');
@@ -860,6 +862,20 @@ class Assignments extends CI_Controller
               // payment completed
               $this->invoice->setStatus(Ledger::$_STATUS['completed']);
               $this->invoice->save();
+            }
+
+			//send email if this is the contractors first payment ever
+            if($first)
+            {
+              //send email if this is the freelancers first payment ever
+              $this->load->helper('email');
+              $data['user'] = $this->assignment->provider();
+              $data['view'] = 'emails/first-time-paid';
+              $data['subject'] = 'You got Paid!';
+              $data['from'] = 'support@hiretheworld.com';
+              $data['from_label'] = 'HiretheWorld Team';
+              $data['reply_to'] = $data['from'];
+              sendEmail($data, false);
             }
 
             $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($this->invoice->rawTotal()));
@@ -1321,6 +1337,7 @@ class Assignments extends CI_Controller
           else
           {
             // payment completed
+
             $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
             $this->invoice->setStatus($status);
             $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
