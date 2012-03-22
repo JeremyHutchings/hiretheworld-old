@@ -2008,6 +2008,16 @@ class Users extends CI_Controller {
             $this->auth_user->clear_project_has_unverified_funds();
           }
 
+          // move contests in moderation to active
+          $this->load->model('project', 'project', true);
+          $this->project->setOwner($this->id);
+          foreach ($this->project->moderation() as $data)
+          {
+            $project = $this->load->model_temp('project', true);
+            $project->load($data);
+            $project->approve();
+          }
+
           // if ratio verification completes, add relevant badges
           $this->auth_user->setBadge('has-paid');
           $this->auth_user->setBadge('verified-payment');

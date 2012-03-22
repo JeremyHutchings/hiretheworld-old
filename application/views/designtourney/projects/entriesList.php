@@ -44,7 +44,7 @@
       <div id="notification-messages" class="span-24">
         <div class="notification-message-container notification-class-warn">
           <div class="notification-message-content">
-            This contest has been funded with unverified funds.  You may not select a winner or access the winning files until you complete verification on your payment methods.  Please <a href="<?= site_url('/financials/payments/') ?>">complete verification on your payment methods</a> to proceed.
+            This contest has been funded with unverified funds.  You may not select a winner or access the winning files until you complete verification on your payment methods.  Please <a href="<?= site_url('/financials/payments/') ?>">complete verification for your payment methods</a> to proceed.
           </div>
         </div>
       </div>

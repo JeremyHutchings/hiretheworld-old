@@ -1,7 +1,7 @@
 <? if( $this->auth_user->owns($project) ) : ?>
   <div id="payment-box" class="hidden">
     <form id="payment-form" method="post" action="#">
-      <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObject->load( $paymentMethod ) ?>
+      <? foreach( $this->auth_user->paymentMethods(PaymentMethod::$_STATUSES['active']) as $paymentMethod ): $paymentMethod = $paymentMethodObject->load( $paymentMethod ) ?>
         <div class="span-12 last">
           <div class="span-2">
             <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id','value'=>$paymentMethod->id,'checked'=>$paymentMethod->is( paymentMethod:: $_STATUSES['active']),'class'=>'required')) ?>
