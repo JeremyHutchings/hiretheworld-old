@@ -1,14 +1,14 @@
-module JobFormHelper 
+module JobFormHelper
   def form_fill_job
     sendKeys $driver[:name => 'title'], 'This is the best job EVAAA'
     category = $driver[:name => 'category_id']
-    click category 
+    click category
     category.find_elements( :tag_name => 'option' ).find do |option|
-      option.text == 'Design'
+      option.text == 'Graphic Design'
     end.click
     sleep 1
     subcategory = $driver[:name => 'subcategory_id']
-    click subcategory 
+    click subcategory
     subcategory.find_elements( :tag_name => 'option' ).find do |option|
       option.text == 'Print'
     end.click
