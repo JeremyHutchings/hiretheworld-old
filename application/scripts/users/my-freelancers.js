@@ -22,12 +22,7 @@ $(function()
     });
 
     $('select[name=filter]').change(function() {
-      var deleted = '';
-      if($('#deleted').val())
-      {
-        deleted = 'deleted-';
-      }
-      var url = $('#base_url').val()+'users/myFreelancers/'+deleted+$(this).val()+'/'+$('#page_num').val()+' #my-freelancers';
+      var url = $('#base_url').val()+'users/myFreelancers/'+$('#tab').val()+'/'+$(this).val()+'/'+$('#page_num').val()+' #my-freelancers';
 
       $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
       $('#my-freelancers').load(url, function(){

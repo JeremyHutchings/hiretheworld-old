@@ -3388,33 +3388,27 @@ class HTW_User extends BaseModel
   * myFreelancers
   * Returns a list of users for the myFreelancers tab, filtered by the specified filter
   */
-  public function myFreelancers($filter = 'name', $limit = 10, $offset=0)
+  public function myFreelancers($filter = 'name', $deleted = false, $limit = 10, $offset=0)
   {
     $this->db->order_by('active_projects', 'desc');
+
+    if($deleted)
+      $this->db->where('users_my_freelancers.deleted', 1);
+    else
+      $this->db->where('users_my_freelancers.deleted', 0);
+
     switch ($filter) {
       case 'earned':
-        $this->db->where('users_my_freelancers.deleted', 0)->order_by('total_earned DESC');
+        $this->db->order_by('total_earned','desc');
         break;
       case 'projects':
-        $this->db->where('users_my_freelancers.deleted', 0)->order_by('projects_completed DESC');
+        $this->db->order_by('projects_completed','desc');
         break;
       case 'contests':
-        $this->db->where('users_my_freelancers.deleted', 0)->order_by('contests_won DESC');
-        break;
-      case 'deleted-earned':
-        $this->db->where('users_my_freelancers.deleted', 1)->order_by('total_earned DESC');
-        break;
-      case 'deleted-projects':
-        $this->db->where('users_my_freelancers.deleted', 1)->order_by('projects_completed DESC');
-        break;
-      case 'deleted-contests':
-        $this->db->where('users_my_freelancers.deleted', 1)->order_by('contests_won DESC');
-        break;
-      case 'deleted-name':
-        $this->db->where('users_my_freelancers.deleted', 1)->order_by('users.user_name');
+        $this->db->order_by('contests_won','desc');
         break;
       default:
-        $this->db->where('users_my_freelancers.deleted', 0)->order_by('users.user_name');
+        $this->db->order_by('users.user_name');
         break;
     }
 

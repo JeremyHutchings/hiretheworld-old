@@ -1,7 +1,7 @@
 <div id="content" class="container prepend-top">
   <input type="hidden" id="base_url" value="<?= base_url() ?>" />
   <input type="hidden" id="page_num" value="<?= $page_num ?>"/>
-  <input type="hidden" id="deleted" value="<?= $deleted ?>"/>
+  <input type="hidden" id="tab" value="<?= $tab ?>"/>
   <? // SIDEBAR ?>
   <div class="span-5">
     <? $this->load->view('includes/sidebar', $sidebar); ?>
@@ -14,14 +14,14 @@
       <? $this->load->view('users/employer-roadmap') ?>
     <? else: ?>
     <div class ="span-18">
-    <ul id="tabs" class="buttons dark-grey">
+      <ul id="tabs" class="buttons dark-grey">
         <li class="first<?=($deleted ? '' : ' current') ?>">
-          <a href="<?= site_url('users/myFreelancers') ?>" title="My Freelancers">
+          <a href="<?= site_url('users/myFreelancers/all/name') ?>" title="My Freelancers">
             My Freelancers (<?=$usersCount ?>)
           </a>
         </li>
         <li class="last<?=($deleted ? ' current' : '') ?>">
-          <a href="<?= site_url('users/myFreelancers/deleted-name') ?>" title="Deleted">
+          <a href="<?= site_url('users/myFreelancers/deleted/name') ?>" title="Deleted">
             Deleted (<?=$deletedUsersCount ?>)
           </a>
         </li>
@@ -76,19 +76,19 @@
             </div>
             <div class="hire-button">
             <? if($user->active_projects): ?>
-            <div class="working">
-              Currently Working
-            </div>
-            <a href="<?= site_url('profile/'.$frUserObject->user_name).'#hire-me' ?>" class="hire-another">Hire for another project?</a>
+              <div class="working">
+                Currently Working
+              </div>
+              <a href="<?= site_url('profile/'.$frUserObject->user_name).'#hire-me' ?>" class="hire-another">Hire for another project?</a>
             <? else: ?>
-              <a href="<?= site_url('profile/'.$frUserObject->user_name).'#hire-me' ?>" class="action align-right">Hire</a>
+                <a href="<?= site_url('profile/'.$frUserObject->user_name).'#hire-me' ?>" class="action align-right">Hire</a>
             <? endif ?>
             </div>
             <span class="add-remove-button hidden">
             <? if($deleted): ?>
-              <a href="<?= site_url('users/updateMyFreelancers/add/'.$frUserObject->id.'/'.$currentFilter) ?>" class="icon-attachment icon-right">Add</a>
+              <a href="<?= site_url('users/updateMyFreelancers/add/'.$frUserObject->id.'/'.$tab.'/'.$currentFilter) ?>" class="icon-attachment icon-right">Add</a>
             <? else: ?>
-              <a href="<?= site_url('users/updateMyFreelancers/remove/'.$frUserObject->id.'/'.$currentFilter) ?>" class="icon-delete-small icon-right">Remove</a>
+              <a href="<?= site_url('users/updateMyFreelancers/remove/'.$frUserObject->id.'/'.$tab.'/'.$currentFilter) ?>" class="icon-delete-small icon-right">Remove</a>
             <? endif ?>
             </span>
           </div>

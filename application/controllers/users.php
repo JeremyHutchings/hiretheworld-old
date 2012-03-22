@@ -2191,7 +2191,7 @@ class Users extends CI_Controller {
       $this->input->set_cookie('no_standards', 'true', '40000000');
   }
 
-  public function myFreelancers($filter = 'name', $page = 1)
+  public function myFreelancers($tab = 'all', $filter = 'name', $page = 1)
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -2199,20 +2199,18 @@ class Users extends CI_Controller {
 
       $freelancersPerPage = 10;
 
-      $data['users'] = $this->auth_user->myFreelancers($filter, $freelancersPerPage, ($page-1)*$freelancersPerPage);
+      $data['deleted'] = ($tab=='deleted');
+      $data['tab'] = $tab;
+
+      $data['users'] = $this->auth_user->myFreelancers($filter, $data['deleted'], $freelancersPerPage, ($page-1)*$freelancersPerPage);
       $data['usersCount'] = $this->auth_user->countMyFreelancers();
       $data['deletedUsersCount'] = $this->auth_user->countMyFreelancers(true);
-
-      $data['deleted'] = false;
-      $filterList = explode('-',$filter);
-      if($filterList[0]=='deleted')
-        $data['deleted'] = true;
 
       $this->load->library('pagination');
       $config['per_page'] = 1;
       $config['uri_segment'] = 4;
       $config['total_rows'] = ceil($this->auth_user->countMyFreelancers(($data['deleted'] ? 1 : 0))/$freelancersPerPage);
-      $config['base_url'] = site_url('users/myFreelancers/'.$filter);
+      $config['base_url'] = site_url('users/myFreelancers/'.$tab.'/'.$filter);
       $this->pagination->initialize($config);
 
       $data['filter'] = array('name' => 'Name', 'earned' => 'Money Earned', 'projects' => 'Projects Completed', 'contests' => 'Contests Won');
@@ -2235,7 +2233,7 @@ class Users extends CI_Controller {
     }
   }
 
-  public function updateMyFreelancers($action = '', $id = null, $filter = 'name')
+  public function updateMyFreelancers($action = '', $id = null, $tab='all', $filter = 'name')
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -2249,7 +2247,7 @@ class Users extends CI_Controller {
         {
           $this->auth_user->removeMyFreelancer($id);
         }
-        redirect('users/myFreelancers/'.$filter);
+        redirect('users/myFreelancers/'.$tab.'/'.$filter);
       }
     }
     else
