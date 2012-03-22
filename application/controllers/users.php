@@ -1351,7 +1351,7 @@ class Users extends CI_Controller {
     $data['skills'] = $this->skill->all();
     $data['entryObj'] = $this->entry;
 
-    $data = $this->hireMeData($data, $this->user);
+    $data = $this->hireMeData($data, $this->user, $viewPublic);
 
     if(!$data['owns'])
     {
@@ -1383,7 +1383,7 @@ class Users extends CI_Controller {
   }
 
   // Generate data to pass to the hire-me view
-  private function hireMeData($data, $user)
+  private function hireMeData($data, $user, $job_draft)
   {
     // Retrieve cookie information, if you can find it
     $cookie_name = 'htw_freelance_job_for_user_'.$user->user_name;
@@ -1392,9 +1392,23 @@ class Users extends CI_Controller {
     {
       $this->job->read( $cookie_job->id );
 
-      if( $this->job->deleted )
+      if( $this->job->deleted)
         $this->job->clear();
     }
+
+    if(is_numeric($job_draft))
+    {
+      $this->job->read( $job_draft );
+      $data['loadJob'] = ($this->job->exists() && $this->auth_user->owns($this->job));
+      if(!$this->auth_user->owns($this->job))
+        $this->job->clear();
+    }
+    else
+    {
+      $data['loadJob'] = false;
+    }
+
+    $data['hasDraft'] = $this->job->exists();
 
     $this->load->library('recaptcha');
     $this->lang->load('recaptcha');
@@ -2083,6 +2097,16 @@ class Users extends CI_Controller {
           if (!$this->auth_user->hasUnverifiedPaymentMethods())
           {
             $this->auth_user->clear_project_has_unverified_funds();
+          }
+
+          // move contests in moderation to active
+          $this->load->model('project', 'project', true);
+          $this->project->setOwner($this->id);
+          foreach ($this->project->moderation() as $data)
+          {
+            $project = $this->load->model_temp('project', true);
+            $project->load($data);
+            $project->approve();
           }
 
           // if ratio verification completes, add relevant badges

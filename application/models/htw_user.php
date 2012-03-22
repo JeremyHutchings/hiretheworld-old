@@ -467,9 +467,13 @@ class HTW_User extends BaseModel
   {
     if( !$this->exists() )
       return array();
-    $CI = &get_instance();
-    $CI->load->model('paymentmethod', 'paymentMethod', true);
-    return $CI->paymentMethod->get( array('user_id' => $this->id, 'status' => $status, 'external' => 0, 'deleted'=>0) );
+    $ci = &get_instance();
+    $pm = $ci->load->model_temp('paymentmethod', true);
+    if( !is_numeric( $status ) and !empty($status) )
+    {
+      $status = paymentMethod::$_STATUSES[$status];
+    }
+    return $pm->get( array('user_id' => $this->id, 'status' => $status, 'external' => 0, 'deleted'=>0) );
   }
 
   /**
@@ -1876,7 +1880,7 @@ class HTW_User extends BaseModel
     $index = '_get_featured_skills_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
+      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->order_by('level desc, skills_and_subcategories.name')->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
     }
     return $this->_custom_vars[$index];
   }
@@ -3354,9 +3358,6 @@ class HTW_User extends BaseModel
           $this->first_name = $name[0];
           if( count( $name ) > 1 )
             $this->last_name = $name[1];
-
-            print_r($name);
-            exit();
         }
 
         $this->user_name = $this->generateUsername();
@@ -3376,6 +3377,7 @@ class HTW_User extends BaseModel
 
       if( !empty($this->fb_id) and is_numeric($this->fb_id) )
         $this->confirmed = 1;
+
 
       // Save the user
       if( $this->save() )
@@ -3418,7 +3420,6 @@ class HTW_User extends BaseModel
 
         $ci->load->helper('user_helper');
         register_user_to_campaign($this);
-
         $this->updateProfileCompleteness();
 
         // If there is a job or a contest floating in the session, assign it to the new user

@@ -775,7 +775,7 @@ class Job extends BaseProject
     {
       $this->_custom_vars['_candidate'] = true;
       if( $this->exists() )
-        $this->_skills = $this->db->from('skills')->join('fr_jobs_skills', 'fr_jobs_skills.skill_id = skills.id')->where('fr_jobs_skills.job_id = '.$this->id)->get()->result();
+        $this->_skills = $this->db->from('skills_and_subcategories AS skills')->join('fr_jobs_skills', 'fr_jobs_skills.skill_id = skills.id')->where('fr_jobs_skills.job_id = '.$this->id)->get()->result();
       else
         $this->_skills = array();
     }
@@ -1697,14 +1697,15 @@ class Job extends BaseProject
 
   public function postJob()
   {
+    $ci = & get_instance();
     $conditions['status'] = Job::$_STATUS['open'];
-    $count = $this->auth_user->numberOfJobsStarted($conditions);
+    $count = $ci->auth_user->numberOfJobsStarted($conditions);
 
     if($this->budget_type_id == 7) // Free job
       $this->status = Job::$_STATUS['pending'];
-    else if(count($this->auth_user->paymentMethods('active')) > 0)
+    else if(count($ci->auth_user->paymentMethods('active')) > 0)
       $this->status = Job::$_STATUS['open'];
-    else if(count($this->auth_user->paymentMethods('inProgress')) > 0 && $count == 0)
+    else if(count($ci->auth_user->paymentMethods('inProgress')) > 0 && $count == 0)
       $this->status = Job::$_STATUS['open'];
     else
       $this->status = Job::$_STATUS['pending'];

@@ -1,8 +1,8 @@
 <? foreach (fr_user::$_FILTERS as $filter): $type = $filter['type']  ?>
   <? if ($filter['name'] != 'rate'): ?>
-  <div class="portalContent span-6 append-bottom">
-    <div class="span-6 last header-lg"><strong><?= $filter['label'] ?></strong></div>
-    <div class="span-6 last header-sm">
+  <div class="portalContent span-5 append-bottom">
+    <div class="span-5 last header-lg"><strong><?= $filter['label'] ?></strong></div>
+    <div class="span-5 last header-sm">
       <?
         if( isset($filter_parameters[$filter['name']]) )
           $checked = '';
@@ -31,7 +31,7 @@
         else
           $checked = '';
       ?>
-    <div class="span-6 last header-sm">
+    <div class="span-5 last header-sm">
       <input type="<?= $type ?>" name="<?= $filter['name'] ?>[<?= $option['id'] ?>]" id="<?= $filter['name'] ?>[<?= $option['id'] ?>]"  allow_multiple="<?= $filter['multiple'] ?>" value="<?= $option['id'] ?>" <?= $checked ?> /><label for="<?= $filter['name'] ?>[<?= $option['id'] ?>]" style="font-weight:normal"><?= $option['name'] ?></label>
     </div>
     <? endforeach ?>

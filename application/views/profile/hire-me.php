@@ -21,7 +21,8 @@
     }
   }
 ?>
-<? if(count($filteredJobs) > 2): ?>
+<?= (!$loadJob && $hasDraft) ? form_hidden('showFallr', 'true') : form_hidden('showFallr', 'false') ?>
+<? if(count($filteredJobs) > 2 && !$loadJob): ?>
 <div class="span-23 box container" id="invite-box">
   <div class = "span-23 header-xlg ">Invite contractor to work</div>
   <div class="span-14">
@@ -45,7 +46,7 @@
 </div>
 <? endif ?>
 
-<div class="span-23 box container <?= count($filteredJobs) > 2 ? 'hidden' : '' ?>" id="post-a-job">
+<div class="span-23 box container <?= (count($filteredJobs) > 2 && !$loadJob) ? 'hidden' : '' ?>" id="post-a-job">
   <h3> Offer a Project to <?= $displayName ?>:</h3>
 
   <? if( !$this->auth_user->loggedIn()): ?>

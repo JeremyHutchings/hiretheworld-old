@@ -30,8 +30,25 @@ function saveJob( params ) {
   var save = false;
 
   if( $('input[name="step"]').val() > 1 )
+  {
     save = true;
-  else {
+  }
+  else if( ($('input[name="step"]').val() == 1 || $('input[name="step"]').length == 0) && $.trim( $('input[name="title"]').val() ) == '')
+  {
+    if(typeof params != 'undefined' && typeof params.showLoader != 'undefined' && params.showLoader)
+    {
+      $('input[name="title"]').valid();
+      // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
+      setTimeout(function()
+      {
+        var top = $(':input.notok:first').offset().top;
+        $('html,body').animate({scrollTop:top-20}, 'fast');
+      }, 0);
+    }
+    save = false
+  }
+  else
+  {
     $('input.required, textarea.required').each( function() {
       if( $.trim( $(this).val() ) !== '' ) {
         save = true;
@@ -79,11 +96,16 @@ function saveJob( params ) {
       success: function( data ){
         if( data.success === true ) {
           updateView( data );
+          $('input[type="file"]').each( function()
+          {
+            $(this).wrap('<div id="file_input_container"></div>');
+            $('#file_input_container').html( $('#file_input_container').html());
+          });
           if( onSuccess ) onSuccess();
         }
         else {
           $.fallr('show', {
-            content: '<p>Uh uh. Something went wrong. If you refresh this page, things may start working again. Sorry !'
+            content: 'Uh uh. Something went wrong. If you refresh this page, things may start working again. Sorry !'
           });
         }
 

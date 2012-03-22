@@ -886,7 +886,7 @@ class Assignments extends CI_Controller
               $this->invoice->save();
             }
 
-			//send email if this is the contractors first payment ever
+      			//send email if this is the contractors first payment ever
             if($first)
             {
               //send email if this is the freelancers first payment ever
