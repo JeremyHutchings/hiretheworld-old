@@ -49,7 +49,7 @@
           <?= form_dropdown('candidates',$candidates) ?>
         </td>
         <td>
-            <?= form_dropdown('niches',$niches) ?>
+            <?= form_multiselect('niches[]',$niches) ?>
           </td>
           <td>
             <?= form_hidden('job-id', $job->id) ?>

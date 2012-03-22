@@ -34,7 +34,7 @@
         </td>
         <td>
             <?= form_open('admin/updateMktMaterial') ?>
-            <?= form_dropdown('niches',$niches) ?>
+            <?= form_multiselect('niches[]',$niches) ?>
           </td>
           <td>
             <?= form_hidden('user-id', $user->id) ?>

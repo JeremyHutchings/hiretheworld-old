@@ -45,6 +45,7 @@ class Admin extends CI_Controller {
    */
   function users($start_date = null, $end_date = null)
   {
+    $this->output->enable_profiler(TRUE);
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->helper('form');
@@ -1416,6 +1417,31 @@ class Admin extends CI_Controller {
   }
 
   /**
+  * addNiche
+  *
+  * Adds a niche to the niche list.
+  */
+  function addNiche()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $name = $this->input->post('name');
+      $url = $this->input->post('url');
+
+      if(strlen(trim($name))>0)
+      {
+        $this->db->insert('mkt_metadata_niches', array('niche_name' => $name));
+      }
+      redirect($url);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+
+  /**
    * updateMktMaterial
    *
    * Saves the individual item when you click yes/no in the mkt material tab
@@ -1552,15 +1578,18 @@ class Admin extends CI_Controller {
 
         $data['jobs'] = $this->db->query(
           'SELECT users.user_name,
-            (SELECT ((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type IN (1,7)) -
-            IFNULL((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type = 2 ), 0))) as total_paid,
+            (SELECT SUM(amt_total) FROM invoices
+            JOIN projects ON invoices.project_id= projects.project_id
+            JOIN fr_assignments ON projects.project_job_id = fr_assignments.id
+            WHERE fr_assignments.job_id = fr_jobs.id AND (invoices.action & 0xFF000000) = 0x02000000 AND secondary_user_id IS NOT NULL) AS total_paid,
             fr_jobs.* FROM fr_jobs
             JOIN fr_candidates ON fr_candidates.job_id = fr_jobs.id
             JOIN users ON fr_candidates.provider_id = users.id
-            JOIN fr_assignments ON fr_assignments.application_id = fr_candidates.id
             WHERE fr_jobs.mkt_material_checked = 0 AND fr_jobs.status =2 AND fr_jobs.deleted = 0 AND fr_jobs.private = 0 AND fr_candidates.status >=9
-            AND IFNULL(fr_candidates.bid, 0) <= (SELECT ((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type IN (1,7)) -
-            IFNULL((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type = 2 ), 0)))
+            AND IFNULL(fr_candidates.bid, 0) <= (SELECT SUM(amt_total) FROM invoices
+            JOIN projects ON invoices.project_id= projects.project_id
+            JOIN fr_assignments ON projects.project_job_id = fr_assignments.id
+            WHERE fr_assignments.job_id = fr_jobs.id AND (invoices.action & 0xFF000000) = 0x02000000 AND secondary_user_id IS NOT NULL)
             ORDER BY fr_jobs.publish_date DESC'
           )->result();
 
@@ -1571,28 +1600,10 @@ class Admin extends CI_Controller {
         $this->load->model('htw_user', 'user', true);
 
         $data['users'] = $this->db->query(
-          'SELECT SUM(total_paid) AS total, paid_users.id, paid_users.first_name, paid_users.last_name, paid_users.user_name, paid_users.email_address, paid_users.profile_completeness, paid_users.last_active FROM
-            (SELECT
-            SUM(((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type IN (1,7)) -
-            IFNULL((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type = 2 ),0))) AS total_paid,
-            users.*
-            FROM users
-            JOIN fr_assignments ON fr_assignments.provider_id = users.id
-            GROUP BY user_name
-
-            UNION
-
-            SELECT
-            SUM((SELECT SUM(amount) FROM payments WHERE source_id = dt_projects_winners.id AND site = 2 AND funded = 1 AND payments.type = 5)) AS total_paid,
-            users.* FROM users
-            JOIN dt_entries ON dt_entries.designer_id=users.id
-            JOIN dt_projects_winners ON dt_projects_winners.entry_id=dt_entries.id
-            GROUP BY user_name
-            )
-
-            AS paid_users
-            WHERE mkt_material_checked = 0 AND total_paid >0
-            GROUP BY user_name
+            'SELECT SUM(amt_freelancer) as total, users.* FROM invoices
+            JOIN users ON invoices.secondary_user_id = users.id
+            WHERE secondary_user_id IS NOT NULL
+            GROUP BY secondary_user_id
             ORDER BY total DESC')->result();
 
             $data['userObject'] = $this->user;
@@ -1611,6 +1622,7 @@ class Admin extends CI_Controller {
         $data['pageNum'] = $page;
         $data['page_description'] = 'Marketing Material Review';
         $data['page_title'] = 'Marketing Stuff';
+        $data['url'] = site_url('admin/mkt/'.$type.'/'.$selected.'/'.$page);
 
         $data['selected'] = $selected;
 

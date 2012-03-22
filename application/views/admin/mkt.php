@@ -1,12 +1,23 @@
 <br />
-<ul id='tabs' class="buttons dark-grey">
-  <li class="first <?= isset($projects) ? ' current' : '' ?>"><a href="<?= site_url('admin/mkt/contest/'.$selected.'/1') ?>">Contests</a></li>
-  <li class="<?= isset($jobs) ? ' current' : '' ?>"><a href="<?= site_url('admin/mkt/job/'.$selected.'/1') ?>">Jobs</a></li>
-  <li class="last <?= isset($users) ? 'current' : '' ?>"><a href="<?= site_url('admin/mkt/users/'.$selected.'/1') ?>">Users</a></li>
-</ul>
+<div id="tabbar" class="span-18">
+  <ul id='tabs' class="buttons dark-grey">
+    <li class="first <?= isset($projects) ? ' current' : '' ?>"><a href="<?= site_url('admin/mkt/contest/'.$selected.'/1') ?>">Contests</a></li>
+    <li class="<?= isset($jobs) ? ' current' : '' ?>"><a href="<?= site_url('admin/mkt/job/'.$selected.'/1') ?>">Jobs</a></li>
+    <li class="last <?= isset($users) ? 'current' : '' ?>"><a href="<?= site_url('admin/mkt/users/'.$selected.'/1') ?>">Users</a></li>
+  </ul>
+</div>
 
-<br class="clear" />
-<br />
+<div class="niche-box">
+  <a href="#" id="niche-button" class="action small">Add Niche</a>
+  <div class="niche-input hidden">
+    <?= form_open('admin/addNiche') ?>
+    <?= form_label('Niche Name:', 'name') ?><br/>
+    <?= form_input(array('name' => 'name', 'id' => 'name')) ?>
+    <?= form_hidden('url', $url) ?>
+    <?= form_submit('Add', 'Add') ?>
+    <?= form_close() ?>
+  </div>
+</div>
 <?
   $section = 'contest';
   if(isset($jobs))
@@ -15,19 +26,23 @@
     $section = 'users';
 ?>
 
-<?= form_open('') ?>
-<?= form_label('Show Items Selected For Marketing', 'selected') ?>
-<?= form_radio(array('name' => 'selected', 'id' => 'selected', 'checked' => ($selected == 'selected'))); ?>
-<?= form_hidden('url_selected', site_url('admin/mkt/'.$section.'/selected/1')); ?>
-<br />
-<?= form_label('Show Items Rejected For Marketing', 'rejected') ?>
-<?= form_radio(array('name' => 'rejected', 'id' => 'selected', 'checked' => ($selected == 'rejected'))); ?>
-<?= form_hidden('url_rejected', site_url('admin/mkt/'.$section.'/rejected/1')); ?>
-<br />
-<?= form_label('Show Items Waiting For Selection For Marketing', 'not_selected') ?>
-<?= form_radio(array('name' => 'not_selected', 'id' => 'selected', 'checked' => ($selected == 'waiting'))); ?>
-<?= form_hidden('url_not_selected', site_url('admin/mkt/'.$section.'/waiting/1')); ?>
-<?= form_close() ?>
+<div class="span-18">
+  <br />
+  <?= form_open('') ?>
+  <?= form_label('Show Items Selected For Marketing', 'selected') ?>
+  <?= form_radio(array('name' => 'selected', 'id' => 'selected', 'checked' => ($selected == 'selected'))); ?>
+  <?= form_hidden('url_selected', site_url('admin/mkt/'.$section.'/selected/1')); ?>
+  <br />
+  <?= form_label('Show Items Rejected For Marketing', 'rejected') ?>
+  <?= form_radio(array('name' => 'rejected', 'id' => 'selected', 'checked' => ($selected == 'rejected'))); ?>
+  <?= form_hidden('url_rejected', site_url('admin/mkt/'.$section.'/rejected/1')); ?>
+  <br />
+  <?= form_label('Show Items Waiting For Selection For Marketing', 'not_selected') ?>
+  <?= form_radio(array('name' => 'not_selected', 'id' => 'selected', 'checked' => ($selected == 'waiting'))); ?>
+  <?= form_hidden('url_not_selected', site_url('admin/mkt/'.$section.'/waiting/1')); ?>
+  <?= form_close() ?>
+</div>
+
 
 <?
   if(isset($projects))
