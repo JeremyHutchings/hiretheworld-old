@@ -111,7 +111,9 @@ class Users extends CI_Controller {
 
     if( $this->user->createNew($this->input->post('email_address'), $this->input, $this->input->post('newsletter'))->exists() )
     {
-     // Log that the user is created
+     // Log that the user is created and send email if no action after 24 hours
+      $this->load->model(array('Subscription','SystemLog'));
+      $this->Subscription->add($this->user->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']), $this->user->id, 1, true, Subscription::generateTrigger(1));
       $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user']);
 
       if( $this->tweet->logged_in() )
@@ -2091,6 +2093,22 @@ class Users extends CI_Controller {
         $verified = $this->paymentMethod->verifyRatio($amt1, $amt2);
         if ($verified)
         {
+          // clear project_has_unverified_funds flag
+          if (!$this->auth_user->hasUnverifiedPaymentMethods())
+          {
+            $this->auth_user->clear_project_has_unverified_funds();
+          }
+
+          // move contests in moderation to active
+          $this->load->model('project', 'project', true);
+          $this->project->setOwner($this->id);
+          foreach ($this->project->moderation() as $data)
+          {
+            $project = $this->load->model_temp('project', true);
+            $project->load($data);
+            $project->approve();
+          }
+
           // if ratio verification completes, add relevant badges
           $this->auth_user->setBadge('has-paid');
           $this->auth_user->setBadge('verified-payment');

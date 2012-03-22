@@ -384,6 +384,7 @@ class Jobs extends CI_Controller {
 
   public function save()
   {
+
     // Running validation in order to strip ,'s and $'s from budget input
     $this->form_validation->set_rules('budget', 'Fixed Budget', 'parseMoney|clamp_range[5, 50000]|abs');
     $this->form_validation->run();
@@ -440,6 +441,15 @@ class Jobs extends CI_Controller {
     // If we successfully save, then set the cookie
     if( $this->job->save() )
     {
+
+	  //sends email if the user doesn't do anything with their first draft
+      if($this->job->status == Job::$_STATUS['draft'])
+      {
+        $this->load->model('notification');
+        if($this->auth_user->numberOfJobs()==1)
+          $this->notification->savedJobDraft($this->job);
+      }
+
 
       // If there are any skills in the post
       // then save them
@@ -545,7 +555,7 @@ class Jobs extends CI_Controller {
       $total = $this->job->adminFee() + $tax - $balance_credit;
       if( $total < 0 )
         $total = 0;
-      // Add teh deposit to the total, if we need to
+      // Add the deposit to the total, if we need to
       $this->load->model('budget_types', 'budgetType', true);
       $this->budgetType->read( $this->job->budget_type_id );
       if( $this->budgetType->amount() > $this->job->adminFee() )
@@ -649,6 +659,12 @@ class Jobs extends CI_Controller {
           $this->job->publish_date = date('Y-m-d H:i:s');
           $moderation = ($this->job->postJob() == job::$_STATUS['pending']);
           $this->job->save();
+
+		  //send email if the users job has applicants and they have not communicated or hired anyone
+          $this->load->model(array('Subscription','SystemLog'));
+          $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['new_job']), $this->job->id, 1, true, Subscription::generateTrigger(2));
+          $this->job->logClassMessage(Job::$_LOG_TYPES['new_job']);
+
 
           if( $payment_confidence == false )
           {

@@ -766,6 +766,42 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Return true if the user has unverified payment methods
+   */
+  public function hasUnverifiedPaymentMethods()
+  {
+    $ci = &get_instance();
+    $payment_method = $ci->load->model_temp('paymentmethod', true);
+
+    $results = $ci->db->where('user_id', $this->id)->get('payment_methods')->result();
+    foreach ($results as $row)
+    {
+      $payment_method->load($row);
+      if
+      (
+        ((!empty($payment_method->ratio_amt_1)) && ($payment_method->ratio_amt_1 > 0)) ||
+        ((!empty($payment_method->ratio_amt_2)) && ($payment_method->ratio_amt_2 > 0))
+      )
+      {
+        return true;
+      }
+
+    }
+
+    return false;
+  }
+
+  /**
+   * clear project_has_unverified_funds
+   */
+  public function clear_project_has_unverified_funds()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+    SystemProject::clear_project_has_unverified_funds($this->id);
+  }
+
+  /**
    * Return the undeleted withdrawal methods of this user.
    *
    * @param $type : Can be used to specify the type of withdrawal method. Default null.
@@ -836,20 +872,6 @@ class HTW_User extends BaseModel
         $this->_custom_vars[$index] = true;
       }
       return $this->$index;
-  }
-
-  /**
-   * hasEnoughMoney
-   *
-   * checks if the user has enough money on his HTW account to finance a given payment
-   *
-   * @param {float} $payment : a money amount this user should be able to pay
-   *
-   * @return {boolean}
-   */
-  public function hasEnoughMoney($payment)
-  {
-    return ($this->balance(null, 1, true) >= $payment);
   }
 
   /**
@@ -1450,6 +1472,18 @@ class HTW_User extends BaseModel
     return $this->$index;
   }
 
+  /*
+  * Returns the total money earned from freelance jobs
+  *
+  * @return float
+  */
+  public function totalEarnedFreelance()
+  {
+    return (float)$this->db->query('SELECT IFNULL(SUM(amt_freelancer), 0) AS total_paid FROM invoices
+            WHERE secondary_user_id = '.$this->id.' AND
+            (invoices.action & 0xFF000000) = 0x02000000')->row()->total_paid;
+  }
+
   /**
    * Returns the debits the user has over a period of time.
    *
@@ -1846,7 +1880,7 @@ class HTW_User extends BaseModel
     $index = '_get_featured_skills_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
+      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->order_by('level desc, skills_and_subcategories.name')->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
     }
     return $this->_custom_vars[$index];
   }
@@ -3392,19 +3426,6 @@ class HTW_User extends BaseModel
         $this->load->helper('session');
         assignFloatingProjects();
 
-        //When the user is registered, add a subscription for "job will expire" emails
-        $ci->load->model('subscription', 'subscription', true);
-        $ci->load->model_only('systemlog');
-        $ci->load->model('job', 'job', true);
-        $ci->load->model_only('project');
-        $job_class = get_class($ci->job);
-        $this->subscription->add($this->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
-
-        //When the user is registered, add a subscription for "Contest extended" emails
-        $ci->load->model('project', 'project', true);
-        $project_class = get_class($ci->project);
-        $this->subscription->add($this->id, $project_class, SystemLog::getMessageOffset($project_class, project::$_LOG_TYPES['paid_extension']));
-
         return $this;
       }
     }
@@ -3460,7 +3481,7 @@ class HTW_User extends BaseModel
     // Make sure we have max one row per user
     if ( $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows == 0 )
       $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$source_id, 'description'=>$description ) );
-  }
+      }
 
   /**
    * gets all the user filters for the currently logged in user
@@ -3951,4 +3972,5 @@ class HTW_User extends BaseModel
     }
     return $valid;
   }
+
 }

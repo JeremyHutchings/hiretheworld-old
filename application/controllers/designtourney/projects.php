@@ -312,9 +312,17 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(2, 'This contest brief has been successfully approved.');
 
       // succeed the 'moderation' message on approve
-      $this->load->model('SystemLog', 'systemlog', true);
+      $this->load->model(array('Subscription','SystemLog'));
       $logId = SystemLog::getLastMessage('SystemProject', $this->project->project_get_project_id(), 4, true)->id;
       $this->project->logSetClassSuccessor($logId, Project::$_STATUS['Moderation']);
+
+	  //send email when users first contest is about to expire
+      if($this->auth_user->numberOfActivities(array('type' => 2))==0)
+        {
+          $this->load->model(array('Subscription','SystemLog'));
+          $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']), $this->project->id, 1, true, Subscription::generateTrigger($this->project->length-1));
+          $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
+        }
 
       // send approved email to contest owner
       if (ENVIRONMENT == 'production')
@@ -421,7 +429,7 @@ class Projects extends CI_Controller {
       $this->project->refund();
       $this->load->library('operation');
       $this->load->model('invoice');
-    $ret = $this->operation->refundDC( $this->project );
+      $ret = $this->operation->refundDC( $this->project );
       if( $ret['status'] == true )
         $this->session->set_usermsg(2, 'This contest has been refunded. <strong>MAKE SURE YOU SELECT THE WINNERS FOR THIS CONTEST</strong>.');
       else
@@ -1071,7 +1079,7 @@ class Projects extends CI_Controller {
           {
             // Try to pay for a new contest to be published
             $result = $this->operation->startNewDC($this->project, $payment_info);
-            if( $result['status'] == true)
+            if ($result['status'] == true)
             {
               // We have payment
               // Publish the contest
@@ -1093,17 +1101,13 @@ class Projects extends CI_Controller {
                 $this->project->start_date = null;
                 $this->project->changeStatus(project::$_STATUS['Moderation']);
 
-                $contactUrl = site_url('users/settings');
-                $this->session->set_usermsg(3, "Thanks for hosting your contest with us at HiretheWorld! Your contest, \"{$this->project->_html->name}\", is currently being held for payment verification. We may contact you at the <a href=\"$contactUrl\">phone number you supplied with your contact information</a> to confirm your payment.  Please make sure that the phone number is correct.");
-
                 // succeed the 'open' message on moderation
                 $logId = $this->project->logClassMessage(Project::$_STATUS['Moderation'])->id;
                 SystemLog::setSuccessor($logId, 'SystemProject', $this->project->project_get_project_id(), 4, false, true);
 
-
-          //More specific contest start message. Not meaningful yet, but if we want
-          //A designtourney specific creation message, the type is here already.
-          //$this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
+                //More specific contest start message. Not meaningful yet, but if we want
+                //A designtourney specific creation message, the type is here already.
+                //$this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
 
                 // also send an email to the user and to admin about the
                 // contest being in moderation
@@ -1164,7 +1168,8 @@ class Projects extends CI_Controller {
               }
 
               // Pay for the features
-              if( $this->operation->addDCFeatures($this->project, $paying_features, $payment_info) )
+              $result = $this->operation->addDCFeatures($this->project, $paying_features, $payment_info);
+              if ($result['status'] == true)
               {
                 // We have payment
                 $paymentReceived = true;
@@ -1200,7 +1205,8 @@ class Projects extends CI_Controller {
 
               if( count($prizes) > 0 )
               {
-                if( $this->operation->addDCPrizes($this->project, $prizes, $payment_info) )
+                $result = $this->operation->addDCPrizes($this->project, $prizes, $payment_info);
+                if ($result['status'] == true)
                 {
                   $paymentReceived = true;
 
@@ -1214,7 +1220,8 @@ class Projects extends CI_Controller {
             elseif( $key == 'extend' )
             {
               // Pay for the extension
-              if( $this->operation->extendDC($this->project, $payment_info) )
+              $result = $this->operation->extendDC($this->project, $payment_info);
+              if ($result['status'] == true)
               {
                 // We have payment
                 $paymentReceived = true;
@@ -1274,12 +1281,28 @@ class Projects extends CI_Controller {
           }
         }
 
+		//send email if users first contest is about to expire
+        if($this->auth_user->numberOfActivities(array('type' => 2))==0)
+        {
+          $this->load->model(array('Subscription','SystemLog'));
+          $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']), $this->project->id, 1, true, Subscription::generateTrigger($this->project->length-1));
+          $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
+        }
+
         redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
         exit;
       }
       else
       {
-        $this->session->set_usermsg(4, 'Sorry, there was a problem with the transaction. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        if ($this->paymentMethod->exists() && ($this->paymentMethod->status != PaymentMethod::$_STATUSES['active']))
+        {
+          $a = '<a href="' . site_url('/financials/payments/') . '">';
+          $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please verify your '.$a.'payment method</a>.');
+        }
+        else
+        {
+          $this->session->set_usermsg(4, 'Sorry, there was a problem with the transaction. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        }
 
         //Setting failure redirect destinations
         switch ($purpose)
@@ -1600,6 +1623,14 @@ class Projects extends CI_Controller {
       $this->load->model('notification', 'notification', true);
       $this->notification->filesUploaded($this->file);
 
+	  //send email if the user hasnt confirmed files
+      if($this->entry->project()->fileUploaded()==1)
+      {
+        $this->load->model(array('Subscription','SystemLog'));
+        $this->Subscription->add($this->entry->project()->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['files_uploaded']), $this->entry->project()->id, 1, true, Subscription::generateTrigger(2));
+        $this->entry->project()->logClassMessage(Project::$_LOG_TYPES['files_uploaded']);
+      }
+
       $this->session->set_usermsg(2, 'Great! Your file has been uploaded, and the employer has been notified.');
       redirect('designtourney/projects/wrap-up/'.$this->entry->project()->id);
     }
@@ -1793,7 +1824,7 @@ class Projects extends CI_Controller {
         if( !$this->project->refunded )
         {
           // This winner has provided feedback
-          // realease the funds
+          // release the funds
           $this->load->library('operation');
           $this->operation->payDCWinner($this->projectWinner, false);
 
