@@ -1,5 +1,3 @@
-<h3>Hello and thanks for visiting HiretheWorld!</h3>
-<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <? if( isset($user->first_name) ): ?>
   <p>Hello <?= $user->_html->first_name ?>,</p>
 <? else: ?>
