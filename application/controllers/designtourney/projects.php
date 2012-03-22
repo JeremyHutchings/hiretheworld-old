@@ -1093,17 +1093,13 @@ class Projects extends CI_Controller {
                 $this->project->start_date = null;
                 $this->project->changeStatus(project::$_STATUS['Moderation']);
 
-                $contactUrl = site_url('users/settings');
-                $this->session->set_usermsg(3, "Thanks for hosting your contest with us at HiretheWorld! Your contest, \"{$this->project->_html->name}\", is currently being held for payment verification.  We may contact you at the <a href=\"$contactUrl\">phone number you supplied with your contact information</a> to confirm your payment.  Please make sure that the phone number is correct.");
-
                 // succeed the 'open' message on moderation
                 $logId = $this->project->logClassMessage(Project::$_STATUS['Moderation'])->id;
                 SystemLog::setSuccessor($logId, 'SystemProject', $this->project->project_get_project_id(), 4, false, true);
 
-
-          //More specific contest start message. Not meaningful yet, but if we want
-          //A designtourney specific creation message, the type is here already.
-          //$this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
+                //More specific contest start message. Not meaningful yet, but if we want
+                //A designtourney specific creation message, the type is here already.
+                //$this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
 
                 // also send an email to the user and to admin about the
                 // contest being in moderation

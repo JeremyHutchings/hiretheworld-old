@@ -41,11 +41,13 @@
   <meta itemprop="endDate"   content="<?= date_format(date_add(date_create($project->start_date), date_interval_create_from_date_string($project->length.' days')), 'Y-m-d H:i:s') ?>"/>
   <meta itemprop="duration"  content="<?= $project->length?>"/>
 
-  <? if (($project->status == Project::$_STATUS['Moderation']) && $project->systemProject()->project_has_unverified_funds): ?>
+  <? if (($project->status('Moderation')) && $project->systemProject()->project_has_unverified_funds): ?>
     <div id="notification-messages" class="span-24">
       <div class="notification-message-container notification-class-warn">
         <div class="notification-message-content">
-          This contest is not available to our designers yet because your payment method has not been verified.  Please <a href="<?= site_url('/financials/payments/') ?>">complete verification for your payment methods</a> to proceed.
+          Your contest is currently being held for payment verification. We may contact you at the <a href="<?= site_url('users/settings') ?> ">phone number you supplied with your contact information</a> to confirm your payment.  Please make sure that the phone number is correct.
+          <br /><br />
+          Or, you may <a href="<?= site_url('/financials/payments/') ?>">complete verification for your payment methods</a> to immediately activate your contest.
         </div>
       </div>
     </div>
