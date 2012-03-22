@@ -7,9 +7,9 @@
  */
 class Tasks extends CI_Controller {
 
-	function __construct()
-	{
-		parent::__construct();
+  function __construct()
+  {
+    parent::__construct();
     $this->config->setSite('freelance');
 		$this->load->helper( array('email') );
     ini_set('memory_limit', '256M');
@@ -27,15 +27,21 @@ class Tasks extends CI_Controller {
     $this->load->model_only('systemlog');
 
     $jobs = $this->job->soonExpiring();
-
+    $processed_jobs = 0;
     foreach($jobs as $job)
     {
       $this->job->load($job);
       $job_class = get_class($this->job);
 
+	  //send email when users job is about to expire
+      $this->load->model('Subscription','Subscription', true);
+      $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['pending_expiry_message']), $this->job->id, 1, true, Subscription::generateTrigger(2));
+
       $messageType = SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']);
       SystemLog::log(1, 0, $job_class, $this->job->id, $messageType);
+      $processed_jobs++;
     }
+    sendCronEmail(__FUNCTION__, $processed_jobs);
   }
 
   /**
@@ -50,11 +56,17 @@ class Tasks extends CI_Controller {
     $this->load->model_only('systemlog');
 
     $jobs = $this->job->hasExpired();
-
+    $processed_jobs = 0;
     foreach($jobs as $job)
     {
+      $this->job->clear();
       $this->job->load($job);
+
       $job_class = get_class($this->job);
+      $this->job->initialize( $this->job->budget_type_id );
+	  //send weekly email if users job is expired
+      $this->load->model('Subscription','Subscription', true);
+      $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_has_expired']), $this->job->id, 1, true, Subscription::generateTrigger(2));
 
       $messageType = SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['job_has_expired']);
       $expired_log = SystemLog::log(1, 0, $job_class, $this->job->id, $messageType);
@@ -62,83 +74,11 @@ class Tasks extends CI_Controller {
       //Set all related "pending expiry" messages with this "has expired" message as their successor
       SystemLog::setSuccessor($expired_log->id, $job_class, $this->job->id, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
 
-      $this->job->status = 2;
-      $this->job->save();
+      $this->job->closePosting();
+      $processed_jobs++;
     }
+    sendCronEmail(__FUNCTION__, $processed_jobs);
   }
-
-  /**
-   * Process subscriptions for job expiry
-   */
-  function processSubscriptions($verification = null, $user_id = null)
-  {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
-    $this->load->helper('email');
-    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog'));
-
-    $number_of_users = 0;
-
-    $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers() : array((int)$user_id);
-    foreach ($user_ids as $user_id)
-    {
-      $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 3, 3011); //This is the object_type and message_type for jobs expiring within 3 days subscriptions
-
-      if (count($logEntries))
-      {
-        // load each user individually
-        $this->HTW_User->read($user_id);
-
-        // emit email through expiry email view
-        $data['subject'] = 'Some of your projects are expiring soon!';
-        $data['recipients'] = $this->HTW_User->email_address;
-        $data['reply-to'] = 'evan@hiretheworld.com';
-
-        $data['pending'] = true;
-
-        $data['logEntries'] = $logEntries;
-        $data['user'] = $this->HTW_User;
-
-        sendMassEmail('emails/batch-expiry', $data);
-        $number_of_users++;
-      }
-
-
-      //After talking to Evan it seems people won't need "has expired" emails, as "will expire" emails are sent immediately. If "will expire" emails stop
-      //always being sent immediately (check getGlobalDeliveryOptions, case 3011 and 3012, in the subscription model) then this block of code may need to be uncommented
-
-      // $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 3, 3012); //This is the object_type and message_type for jobs expired subscriptions
-
-      // if (count($logEntries))
-      // {
-        // // load each user individually
-        // $this->HTW_User->read($user_id);
-
-
-        // // emit email through expiry email view
-        // $data['subject'] = 'Some of your projects have expired!';
-        // $data['recipients'] = $this->HTW_User->email_address;
-        // $data['reply-to'] = 'evan@hiretheworld.com';
-
-        // $data['pending'] = false;
-
-        // $data['logEntries'] = $logEntries;
-        // $data['user'] = $this->HTW_User;
-
-        // sendMassEmail('emails/batch-expiry', $data);
-        // $number_of_users++;
-      // }
-    }
-
-    $data['processed_objects'] = $number_of_users;
-    $data['user']->email_address = 'crons@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Batch Subscriptions Cron Complete';
-    sendEmail($data, false);
-  }
-
 
   /**
    * Sends an email if there is any activity on the job discussion board
@@ -230,13 +170,7 @@ class Tasks extends CI_Controller {
       $this->Subscription->setProcessed(true);
       $processed_subscriptions++;
     }
-
-    $data['processed_objects'] = $processed_subscriptions;
-    $data['user']->email_address = 'crons@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Job activity Cron Complete';
-    sendEmail($data, false);
-
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
   /**
@@ -332,11 +266,7 @@ class Tasks extends CI_Controller {
       $processed_subscriptions++;
     }
 
-    $data['processed_objects'] = $processed_subscriptions;
-    $data['user']->email_address = 'crons@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Job activity Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
   /**
@@ -395,41 +325,267 @@ class Tasks extends CI_Controller {
       $processed_subscriptions++;
     }
 
-    $data['processed_objects'] = $processed_subscriptions;
-    $data['user']->email_address = 'crons@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Job activity Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
-  /*
-  * This function closes jobs that have reached their expiry
-  *
-  *
-  */
-  function expireJobs($verification = null)
+  /**
+   * Sends an email if a new employer doesn't post thier first draft within 24 hours
+   *
+   * @param  int $verification
+   */
+  function processDraftJobs($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
+    if($verification != '6810006839')
       return;
-    $this->load->model('job');
-    $conditions['status'] = job::$_STATUS['open'];
-    $conditions['expiry_date <='] = date('Y-m-d H:i:s');
-    $conditions['deleted'] = 0;
-    $jobs = $this->job->get($conditions);
-    $processed_objects = 0;
-    foreach( $jobs as $job )
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['first_draft_job']));
+    $processed_subscriptions=0;
+
+    foreach($subscriptions as $subscription)
     {
-      $this->job->load($job);
-      $this->job->initialize( $this->job->budget_type_id );
-      $this->job->closePosting();
-      $processed_objects++;
+      $this->Subscription->load($subscription);
+      $this->job->read($this->Subscription->object_key);
+
+      if($this->job->status == Job::$_STATUS['draft'])
+      {
+        $this->HTW_User->read($this->Subscription->user_id);
+
+        $data['recipients'] = $this->HTW_User->email_address;
+        $data['pending'] = true;
+
+        $data['subject'] = 'Reminder: Your Draft Project at HiretheWorld';
+        $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+        $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+        $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+        $data['reply_to']['name'] = 'HiretheWorld Team';
+        $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+        $data['exclude_footer'] = true;
+        $data['exclude_header'] = true;
+
+        sendMassEmail('emails/job-draft-saved', $data);
+      }
+      $processed_subscriptions++;
+      $this->Subscription->remove($this->Subscription->id);
     }
-    $data['processed_objects'] = $processed_objects;
-    $data['user']->email_address = 'crons@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Expire Jobs Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
+
+  /**
+   * Sends an email if a new contractor submits their first application and doesnt get hired in 48 hours
+   *
+   * @param  int $verification
+   */
+  function processFirstApplication($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'candidate', 'notification'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 30, SystemLog::getMessageOffset('Candidate', Candidate::$_LOG_TYPES['first_application']));
+    $processed_subscriptions=0;
+
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->candidate->read($this->Subscription->object_key);
+
+      if($this->candidate->status < Candidate::$_STATUS['hired'])
+      {
+        $this->HTW_User->read($this->Subscription->user_id);
+
+        $data['recipients'] = $this->HTW_User->email_address;
+        $data['pending'] = true;
+
+        $data['subject'] = 'How to get Hired';
+        $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+        $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+        $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+        $data['reply_to']['name'] = 'HiretheWorld Team';
+        $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+        $data['exclude_footer'] = true;
+        $data['exclude_header'] = true;
+        $data['job'] = $this->candidate->job();
+        $data['user'] = $this->HTW_User;
+
+        sendMassEmail('emails/how-to-get-hired', $data);
+      }
+      $this->Subscription->remove($this->Subscription->id);
+      $processed_subscriptions++;
+    }
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
+  }
+
+  /**
+   * Sends an email if 2 days after posting, if no messages, assuming they have >=2 applicants
+   *
+   * @param  int $verification
+   */
+  function processApplicationReminder($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['new_job']));
+    $processed_subscriptions = 0;
+
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+
+      $this->job->read($this->Subscription->object_key);
+
+      //if no messages and at least 2 applicants
+      if(!$this->Subscription->processed())
+      {
+        if($this->job->numberOfCandidates('applied')==$this->job->numberOfCandidates() && $this->job->numberOfCandidates('applied') >= 2)
+        {
+          if($this->notification->userWantsEmail($this->Subscription->user_id, 40 ))
+          {
+            $this->HTW_User->read($this->Subscription->user_id);
+
+            $data['recipients'] = $this->HTW_User->email_address;
+            $data['pending'] = true;
+
+            $data['subject'] = 'Reminder: '.$this->job->numberOfCandidates('applied').' Applicants for '.$this->job->title;
+            $data['numberOfApplicants'] = $this->job->numberOfCandidates('applied');
+            $data['job'] = $this->job;
+            $data['user'] = $this->HTW_User;
+
+            sendMassEmail('emails/job-applicant-reminder', $data);
+          }
+          $this->Subscription->setProcessed(true);
+        }
+        $this->Subscription->trigger_time = Subscription::generateTrigger(3);
+        $this->Subscription->save();
+      }
+      else
+      {
+        if($this->job->numberOfCandidates('application')==$this->job->numberOfCandidates() && $this->job->numberOfCandidates('application') >= 2)
+        {
+          if($this->notification->userWantsEmail($this->Subscription->user_id, 40 ))
+          {
+            $this->HTW_User->read($this->Subscription->user_id);
+
+            $data['recipients'] = $this->HTW_User->email_address;
+            $data['pending'] = true;
+
+            $data['subject'] = 'Tips for Finding the Right Candidate';
+            $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+            $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+            $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+            $data['reply_to']['name'] = 'HiretheWorld Team';
+            $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+            $data['exclude_footer'] = true;
+            $data['exclude_header'] = true;
+            $data['job'] = $this->job;
+            $data['user'] = $this->HTW_User;
+
+            sendMassEmail('emails/candidate-tips', $data);
+          }
+        }
+        $this->Subscription->remove($this->Subscription->id);
+      }
+      $processed_subscriptions++;
+    }
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
+  }
+
+  /**
+   * Sends an email after a job has been open for 12 days.
+   *
+   * @param  int $verification
+   */
+  function processExpiryReminder($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['pending_expiry_message']));
+    $processed_subscriptions=0;
+
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->job->read($this->Subscription->object_key);
+
+      if($this->job->status == Job::$_STATUS['open'])
+      {
+        if($this->notification->userWantsEmail($this->Subscription->user_id, 40 ))
+        {
+          $this->HTW_User->read($this->Subscription->user_id);
+
+          $data['recipients'] = $this->HTW_User->email_address;
+          $data['pending'] = true;
+
+          $data['subject'] = 'Reminder: '.$this->job->title.' is about to expire';
+          $data['numberOfApplicants'] = $this->job->numberOfCandidates('applied');
+          $data['job'] = $this->job;
+          $data['user'] = $this->HTW_User;
+
+          sendMassEmail('emails/job-expiry-reminder', $data);
+        }
+        $this->Subscription->remove($this->Subscription->id);
+      }
+      $processed_subscriptions++;
+    }
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
+  }
+
+  /**
+   * Sends an email After a job has been expired for 7 days and every 7 after that if no action is taken (hasn’t been closed, reposted, or hired)
+   *
+   * @param  int $verification
+   */
+  function processExpiredReminder($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_has_expired']));
+    $processed_subscriptions = 0;
+
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+
+      $this->job->read($this->Subscription->object_key);
+      if(!$this->job->is('open'))
+      {
+        if($this->notification->userWantsEmail($this->Subscription->user_id, 40 ))
+        {
+          $this->HTW_User->read($this->Subscription->user_id);
+
+          $data['recipients'] = $this->HTW_User->email_address;
+          $data['pending'] = true;
+
+          $data['subject'] = 'Reminder: Your Job Posting has expired';
+          $data['numberOfApplicants'] = $this->job->numberOfCandidates('applied');
+          $data['job'] = $this->job;
+          $data['user'] = $this->HTW_User;
+          $data['expired'] = true;
+
+          sendMassEmail('emails/job-expiry-reminder', $data);
+        }
+      }
+      $this->Subscription->remove($this->Subscription->id);
+      $processed_subscriptions++;
+    }
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
+  }
+
 }
 ?>

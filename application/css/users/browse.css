@@ -153,3 +153,9 @@
   left: 65px;
   top: -25px;
 }
+
+#browse-contractor-header input[type="checkbox"] + label, input[type="radio"] + label
+{
+  display:inline;
+  word-wrap: break-word;
+}
