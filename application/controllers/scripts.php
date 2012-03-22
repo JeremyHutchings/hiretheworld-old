@@ -45,6 +45,9 @@ class Scripts extends CI_Controller {
     $this->load->model('project');
     $this->project->read($contestId);
     $this->project->save();
+    if( $this->project->status == project::$_STATUS['Complete'] 
+     or $this->project->status == project::$_STATUS['Wrap Up'] ) 
+      $this->project->updateEntriesRanks();
   }
 
   function generateWorkDiary($assignment_id, $entries, $pass=null)

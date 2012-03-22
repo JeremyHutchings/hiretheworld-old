@@ -1581,17 +1581,17 @@ class Project extends BaseProject
     $query = '
       select u.entry_id, u.is_winner, @num := @num+1 rownum from (
       select e1.designer_id, max(e1.id) entry_id,
-             e1.rating+if(w1.id is null, 0, 5/w1.prize_rank) rank,
-             if(w1.id is null, 0, 1) is_winner
+             e1.rating + if(w1.id is null, 0, 1 + 5/w1.prize_rank) rank,
+             max(if(w1.id is null, 0, 1)) is_winner
         from dt_entries e1
         left join dt_projects_winners w1 on w1.entry_id = e1.id and w1.project_id = e1.project_id
-       where e1.deleted=0 and e1.withdrawn=0 and e1.project_id = ?
-         and e1.rating+if(w1.id is null, 0, 5/w1.prize_rank) in
-            (select max(e2.rating+if(w2.id is null, 0, 5/w2.prize_rank))
+       where e1.deleted = 0 and e1.withdrawn = 0 and e1.project_id = ?
+         and e1.rating + if(w1.id is null, 0, 1 + 5/w1.prize_rank) =
+            (select max(e2.rating + if(w2.id is null, 0, 1 + 5/w2.prize_rank))
                from dt_entries e2
                left join dt_projects_winners w2 on w2.entry_id = e2.id and w2.project_id = e2.project_id
               where e1.project_id = e2.project_id and e1.designer_id = e2.designer_id
-                and ifnull(w1.id,0)=ifnull(w2.id, 0) and e2.deleted=0 and e2.withdrawn=0)
+                and ifnull(w1.id,0) = ifnull(w2.id, 0) and e2.deleted = 0 and e2.withdrawn = 0)
             group by e1.designer_id, e1.rating+if(w1.id is null, 0, 5/w1.prize_rank)
        order by 3 desc) u';
 
