@@ -5,7 +5,7 @@ module PathToHiredFormHelper
     category = $driver[:name => 'category_id']
     # click category
     category.find_elements( :tag_name => 'option' ).find do |option|
-      option.text == 'Design'
+      option.text == 'Graphic Design'
     end.click
     sleep 1
 
@@ -22,7 +22,7 @@ module PathToHiredFormHelper
     auto_complete 'skills', 'Photoshop'
     auto_complete 'skills', 'Adobe Illustrator'
     auto_complete 'skills', 'ajax'
-	auto_complete 'skills', 'skill that doesnt exist'
+    auto_complete 'skills', 'skill that doesnt exist'
 
     job_type = $driver[:id => 'choose_job_type']
     # click job_type
@@ -121,7 +121,7 @@ module PathToHiredFormHelper
           sendKeys $driver[:name => 'state'], 'Bermudian State'
         end
       end
-      
+
     sendKeys $driver[:id => 'area_code'], '778'
     sendKeys $driver[:id => 'number'], '1234567'
 
