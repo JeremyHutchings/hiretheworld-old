@@ -762,6 +762,7 @@ class Contract extends BaseModel
    */
   public function reject()
   {
+    $ci = &get_instance();
     $this->status = self::$_STATUS['rejected'];
     $this->save();
 
