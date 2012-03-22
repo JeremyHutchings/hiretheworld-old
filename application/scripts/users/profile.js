@@ -142,6 +142,8 @@ $(function(){
     window.History.Adapter.trigger(window, 'statechange');
   else if(hash)
     window.History.replaceState({state:hash.substring(1)}, null, '?'+hash.substring(1));
+  else if(window.History.getState().data.state)
+    window.History.replaceState({state:window.History.getState().data.state}, null, '?'+window.History.getState().data.state);
   else
     window.History.replaceState({state:'overview'}, null, '?overview');
 })
