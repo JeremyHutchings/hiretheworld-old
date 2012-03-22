@@ -52,24 +52,24 @@
     if($input->post('first_name') || $input->post('last_name'))
       $user->save();
 
-    if($input->post('registration_countryCode') && ($input->post('registration_state') || $input->post('registration_provinceCode')) && $input->post('registration_phone') && (!$input->post('countryCode') || $input->post('different_billing')))
+    if($input->post('registration_countryCode'))
     {
       $ci->load->model('country');
-      if( $input->post('registration_countryCode') )
-      {
-        $ci->country->readByCode( $input->post('registration_countryCode') );
-        $state = $input->post('registration_state');
-        if(!$state)
-          $state = $input->post('registration_provinceCode');
+      $ci->country->readByCode( $input->post('registration_countryCode') );
 
+      if( ($state = $input->post('registration_state')) !== false )
         $user->address()->state = $state;
-      }
+      else if( ($state = $input->post('registration_provinceCode')) !== false )
+        $user->address()->state = $state;
+
+      if( ($phone_number = $input->post('registration_phone')) !== false )
+        $user->address()->phone_number = $phone_number;
 
       $user->address()->user_id = $user->id;
-      $user->address()->phone_number = $input->post('registration_phone');
       $user->address()->country_id = $ci->country->id;
       $user->address()->date = date('Y-m-d H:i:s');
-      $user->address()->save();
+      if( $ci->country->exists() )
+        $user->address()->save();
     }
 
     return true;
