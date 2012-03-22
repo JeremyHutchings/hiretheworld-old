@@ -511,13 +511,15 @@ $(function()
           new_element = $(collection[i]).clone(true, true);
           registration_form.append(new_element);
         }
+        registration_form.append($('<input name="registration_countryCode" />'));
+        registration_form.append($('<input name="registration_provinceCode" />'));
         $('select[name="countryCode"]', payment_form).val ( $('select[name="countryCode"]', 'div.payment-details').val() );
         $('select[name="provinceCode"]', payment_form).val ( $('select[name="provinceCode"]', 'div.payment-details').val() );
         $('select[name="expMonth"]', payment_form).val ( $('select[name="expMonth"]', 'div.payment-details').val() );
         $('select[name="expYear"]', payment_form).val ( $('select[name="expYear"]', 'div.payment-details').val() );
 
-        $('select[name="countryCode"]', registration_form ).val ( $('select[name="countryCode"]', 'div.payment-details').val() );
-        $('select[name="provinceCode"]', registration_form ).val ( $('select[name="provinceCode"]', 'div.payment-details').val() );
+        $('input[name="registration_countryCode"]', registration_form ).val ( $('select[name="countryCode"]', 'div.payment-details').val() );
+        $('input[name="registration_provinceCode"]', registration_form ).val ( $('select[name="provinceCode"]', 'div.payment-details').val() );
 
         email_address = $('input[name="email_address"]').clone(true);
         email_address.attr('name', 'email');
