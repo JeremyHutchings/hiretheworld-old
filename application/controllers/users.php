@@ -1406,6 +1406,8 @@ class Users extends CI_Controller {
       $data['loadJob'] = false;
     }
 
+    $data['hasDraft'] = $this->job->exists();
+
     $this->load->library('recaptcha');
     $this->lang->load('recaptcha');
 

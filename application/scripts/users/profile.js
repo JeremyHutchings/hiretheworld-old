@@ -5,6 +5,39 @@ if(window.location.hash == '#overview' || window.location.hash == '#feedback' ||
   window.location.hash = '';
 }
 
+function showHireMe()
+{
+  if($('input[name="showFallr"]').val() == 'true')
+  {
+    $.fallr('show', {
+      content: "We've saved the last project description you were working on. Would you like to continue editing it?",
+      buttons : {
+        'edit-draft' : { text : 'No thanks!', onclick : clearDraft },
+        'clear-draft' : { text : "YES, that's awesome!", onclick : editDraft }
+      }
+    });
+  }
+}
+
+function editDraft()
+{
+  $('div#invite-box').hide();
+  $('div#post-a-job').show();
+  $.fallr('hide');
+}
+
+function clearDraft()
+{
+  $('div#post-a-job').find('input:not([type="hidden"]), textarea, select').val('');
+  $('div#post-a-job input[name="job_skills"]').val('[]');
+  $('div#post-a-job').find('input[name="amount"], input[name="esitmated_start_date"], input[name="budget_type_id"], input[name="budget"]').val('');
+  $('div#post-a-job ').val('0');
+  $('div#post-a-job input[name="now_or_later"]#immediate').attr('checked', true);
+  $('div#post-a-job .hidden').hide();
+  $('div#post-a-job #skills').val('').trigger("liszt:updated");
+  $.fallr('hide');
+}
+
 $(function(){
 
   $('ul#tabs li#overview').addClass('current');
@@ -126,6 +159,7 @@ $(function(){
       {
         $('#hire-me.action-tab').addClass('current');
         $('#portfolio-sidebar-container').hide();
+        showHireMe();
       }
       else
       {

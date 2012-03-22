@@ -21,6 +21,7 @@
     }
   }
 ?>
+<?= (!$loadJob && $hasDraft) ? form_hidden('showFallr', 'true') : form_hidden('showFallr', 'false') ?>
 <? if(count($filteredJobs) > 2 && !$loadJob): ?>
 <div class="span-23 box container" id="invite-box">
   <div class = "span-23 header-xlg ">Invite contractor to work</div>
