@@ -333,5 +333,12 @@ class Ajax extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  // Deletes the specified cookie
+  public function deleteCookie($name)
+  {
+    $this->load->helper('cookie');
+    delete_cookie($name);
+  }
+
 }
 ?>

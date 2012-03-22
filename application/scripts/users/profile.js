@@ -36,6 +36,7 @@ function clearDraft()
   $('div#post-a-job .hidden').hide();
   $('div#post-a-job #skills').val('').trigger("liszt:updated");
   $.fallr('hide');
+  $.get($('#base_url').val() + 'ajax/deleteCookie/' + $('input[name="cookie_name"]').val()) + '/';
 }
 
 $(function(){
