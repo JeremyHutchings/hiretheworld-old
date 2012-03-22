@@ -35,13 +35,13 @@ class SubCategory extends BaseModel
 	 * @param {mixed} $category : parent category object or ID
 	 * @param {mixed} $freelanceReadyOnly : a freelance readiness flag
 	 *
-	 * @return {array} : a list of subcategories satisfying giving filters
+	 * @return {array} : a list of subcategories satisfying given filters
 	 */
 	public function get($category = null, $freelanceReadyOnly = false)
 	{
 		$conditions = array('category_id' => $category);
 		if ( $freelanceReadyOnly ) $conditions['fr_ready'] = 1;
-    return parent::get($conditions, array('name' => 'asc'));
+    return parent::get($conditions, array('display_order' => 'asc', 'name' => 'asc'));
 	}
 
   /**
