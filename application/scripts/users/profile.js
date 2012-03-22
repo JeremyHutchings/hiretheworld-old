@@ -28,7 +28,7 @@ function editDraft()
 
 function clearDraft()
 {
-  $('div#post-a-job').find('input:not([type="hidden"]), textarea, select').val('');
+  $('div#post-a-job').find('input:not([type="hidden"],[type="submit"]), textarea, select').val('');
   $('div#post-a-job input[name="job_skills"]').val('[]');
   $('div#post-a-job').find('input[name="amount"], input[name="esitmated_start_date"], input[name="budget_type_id"], input[name="budget"]').val('');
   $('div#post-a-job ').val('0');
@@ -36,6 +36,8 @@ function clearDraft()
   $('div#post-a-job .hidden').hide();
   $('div#post-a-job #skills').val('').trigger("liszt:updated");
   $.fallr('hide');
+  $.get($('#base_url').val() + 'ajax/deleteCookie/' + $('input[name="cookie_name"]').val()) + '/';
+  $('div#files-container div.file a.file-remover').click();
 }
 
 $(function(){

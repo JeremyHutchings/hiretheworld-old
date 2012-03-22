@@ -109,9 +109,9 @@ $(function()
     $('select[name="registration_countryCode"]').val( $(this).val() );
 
     var i, url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
-    $('#registration_province_input_div').html('');
 
     $.getJSON(url,function(data) {
+      $('#registration_province_input_div').html('');
       var options = '<option value="">Select One ...</option>';
 
       if ( data.length > 0 )
