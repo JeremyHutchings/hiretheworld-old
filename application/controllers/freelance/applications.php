@@ -410,7 +410,7 @@ class Applications extends CI_Controller
       $this->notification->ApplicationRestore($this->application, $this->auth_user);
 
       $this->session->set_usermsg(2, 'You have successfully restored the freelancer\'s application.');
-      redirect('freelance/jobs/lists/'.$this->job->id.'/archive');
+      redirect('freelance/jobs/applicants/' . $this->job->id);
     }
     else
     {
