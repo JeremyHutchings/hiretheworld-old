@@ -1,5 +1,3 @@
-<h3>Final Files Confirmed - Final Contract Attached</h3>
-<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   Congratulations again on running such a great contest. You've got the design files and the winner has been paid. Attached is a copy of the final contract documenting the transfer of ownership from the designer.

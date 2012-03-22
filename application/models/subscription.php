@@ -30,10 +30,12 @@ class Subscription extends BaseModel
   // db attributes;
   /** @var integer */
   public $id;
-  /** @var date */
+  /** @var datetime */
   public $modified;
-  /** @var date */
+  /** @var datetime */
   public $processed;
+  /** @var datetime */
+  public $trigger_time;
   /** @var integer */
   public $user_id;
   /** @var integer */
@@ -161,6 +163,11 @@ class Subscription extends BaseModel
    */
   public function shouldRun()
   {
+    if(isset($this->trigger_time) && date('Y-m-d H:i:s')<$this->trigger_time)
+    {
+      return false;
+    }
+
     $options = $this->getDeliveryOptions();
 
     if ($options & 1)
@@ -590,7 +597,7 @@ class Subscription extends BaseModel
    * @param  bool
    * @return bool (true if record created or modified)
    */
-  public function add($user_id, $objectClass, $messageType = 0, $objectKey = null, $delivery_options = 0, $set_processed_to_now = false)
+  public function add($user_id, $objectClass, $messageType = 0, $objectKey = null, $delivery_options = 0, $set_processed_to_now = false, $trigger_time = null)
   {
     $ci = & get_instance();
     $ci->load->model_only('SystemLog');
@@ -619,19 +626,21 @@ class Subscription extends BaseModel
         $this->user_id = $user_id;
         $this->message_type = $messageType;
         $this->delivery_options = $delivery_options;
+        $this->trigger_time = $trigger_time;
       }
 
     }
 
+    $this->setModified();
+
     if($set_processed_to_now)
     {
-      $this->processed = date('Y-m-d H:i:s');
+      $this->processed = $this->modified;
     }
     else
     {
       $this->processed = date('Y-m-d H:i:s', strtotime('-14 day'));
     }
-    $this->setModified();
     return $this->save();
   }
 
@@ -662,6 +671,15 @@ class Subscription extends BaseModel
 
     $this->read($conditions);
     return $this->delete();
+  }
+
+  /*
+   *returns true if this is the first time this subscription is processed, ie. the modified time is >= the processed time
+   * @return bool
+   */
+  public function processed()
+  {
+    return $this->modified < $this->processed;
   }
 
   /**
@@ -735,6 +753,17 @@ class Subscription extends BaseModel
 
     $ci->db->where($conditions);
     return $ci->db->delete($table);
+  }
+
+  /*
+  * Generates a date for use with the trigger_time field, add parameters to this method if we need more accurate triggers
+  *
+  * @param int
+  * @return date
+  */
+  public static function generateTrigger($days)
+  {
+    return date('Y-m-d H:i:s', strtotime("+$days day"));
   }
 
 }

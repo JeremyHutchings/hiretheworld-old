@@ -6,7 +6,7 @@
         <strong>Congratulations!</strong><br />
         <div class="span-17">
           <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this project. Do you wish to accept this project?
-          <? if (!$job->owner()->canVerifyBalance($job->candidate($this->auth_user)->terms()->upfrontPaymentTotal())): ?>
+          <? if ($job->owner()->hasUnverifiedPaymentMethods() || (!$job->owner()->canVerifyBalance($job->candidate($this->auth_user)->terms()->upfrontPaymentTotal()))): ?>
             <div>
               Warning: This employer does not have enough funds to cover the initial escrow deposit.  No funds will be released from this project until they are verified.
             </div>

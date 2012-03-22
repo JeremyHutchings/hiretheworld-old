@@ -113,15 +113,18 @@ class Project extends BaseProject
   /** @var static array **/
   static $_LOG_TYPES = array(
     'new_project'                 => 10,    //New Contest has been made
+    'first_project'               => 15,    //This is the users first project
     'feature_upgrade'             => 100,   //Contest owner has bought some feature upgrades. Fallback message type for feature upgrades
     'paid_extension'              => 101,   //Contest owner has bought an extension (succeeds feature_upgrade)
     'higher_total_prizes'         => 102,   //Contest owner has bought a prize increase (succeed feature_upgrade)
     'new_entries'                 => 110,   //Contest has received new entries
     'first_entry'                 => 111,   //Contest has received its first entry
+    'feedback_reminder'           => 115,   //Contest has more than 15 entries after 48 hours and no feedback is given
     'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
     'contest_closed'              => 200,   //Contest has closed naturally
     'contest_closed_early'        => 201,   //Contest owner has closed contest early
     'all_winners_selected'        => 211,   //All winning entries have been selected (not used yet)
+    'files_uploaded'              => 220,   //The first files have been uploaded
     'contest_complete'            => 240    //Contest Complete.
   );
 
@@ -832,6 +835,20 @@ class Project extends BaseProject
   }
 
   /**
+   * Retrieves contests in moderation, ordered by $order_by
+   *
+   * $order_by is a string array.  Return an array of dt_project
+   * objects.
+   *
+   * @param array
+   * @return array
+   */
+  public function moderation($order_by = array('dt_projects.id'=>'asc'))
+  {
+    return $this->get(array('status' => self::$_STATUS['Moderation']), $order_by);
+  }
+
+  /**
    * Retrieves archived (ended contests with a winner selected) projects, ordered by $order_by.
    *
    * @param array $order_by : String array. Default value is array('dt_projects.id'=>'asc')
@@ -1058,6 +1075,21 @@ class Project extends BaseProject
   public function commentsCount()
   {
     return count($this->comments());
+  }
+
+  /*
+  * countUserComments
+  * returns the number of comments for the specified user
+  *
+  * @param int $user_id
+  * @return int
+  */
+  public function countUserComments($user_id)
+  {
+    return $this->db->select('COUNT(*) AS cnt')
+                    ->join('comments', 'dt_projects_comments.comment_id = comments.id')
+                    ->where(array('comments.user_id' => $user_id, 'dt_projects_comments.project_id' => $this->id, 'comments.deleted' => 0))
+                    ->get('dt_projects_comments')->row()->cnt;
   }
 
   /**
@@ -1510,25 +1542,17 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns 'true' if there are any files uploaded by any of the contest winners of this project.
-   *
-   * @return boolean
+   * Returns the number of files uploaded by a specified winner or by all winners if user id is null
+   * @return int
    */
   public function fileUploaded($user_id = null)
   {
-    $index = '_fileUploaded'.$user_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->db->select('COUNT(*) cnt')->from('files')->join('dt_projects_winners', 'files.source_id = dt_projects_winners.id')->where('files.type = 6 AND dt_projects_winners.project_id = '.$this->id);
+    $this->db->select('COUNT(*) cnt')->from('files')->join('dt_projects_winners', 'files.source_id = dt_projects_winners.id')->where('files.type = 6 AND dt_projects_winners.project_id = '.$this->id);
 
-      if( !is_null($user_id) )
-        $this->db->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_entries.designer_id' => $user_id) );
+    if( !is_null($user_id) )
+      $this->db->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_entries.designer_id' => $user_id) );
 
-      $result = $this->db->get()->row()->cnt;
-      $this->_custom_vars['_fileUploaded'] = true;
-      $this->_fileUploaded = $result > 0;
-    }
-    return $this->_fileUploaded;
+    return $this->db->get()->row()->cnt;
   }
 
   /**
@@ -1580,17 +1604,17 @@ class Project extends BaseProject
     $query = '
       select u.entry_id, u.is_winner, @num := @num+1 rownum from (
       select e1.designer_id, max(e1.id) entry_id,
-             e1.rating+if(w1.id is null, 0, 5/w1.prize_rank) rank,
-             if(w1.id is null, 0, 1) is_winner
+             e1.rating + if(w1.id is null, 0, 1 + 5/w1.prize_rank) rank,
+             max(if(w1.id is null, 0, 1)) is_winner
         from dt_entries e1
         left join dt_projects_winners w1 on w1.entry_id = e1.id and w1.project_id = e1.project_id
-       where e1.deleted=0 and e1.withdrawn=0 and e1.project_id = ?
-         and e1.rating+if(w1.id is null, 0, 5/w1.prize_rank) in
-            (select max(e2.rating+if(w2.id is null, 0, 5/w2.prize_rank))
+       where e1.deleted = 0 and e1.withdrawn = 0 and e1.project_id = ?
+         and e1.rating + if(w1.id is null, 0, 1 + 5/w1.prize_rank) =
+            (select max(e2.rating + if(w2.id is null, 0, 1 + 5/w2.prize_rank))
                from dt_entries e2
                left join dt_projects_winners w2 on w2.entry_id = e2.id and w2.project_id = e2.project_id
               where e1.project_id = e2.project_id and e1.designer_id = e2.designer_id
-                and ifnull(w1.id,0)=ifnull(w2.id, 0) and e2.deleted=0 and e2.withdrawn=0)
+                and ifnull(w1.id,0) = ifnull(w2.id, 0) and e2.deleted = 0 and e2.withdrawn = 0)
             group by e1.designer_id, e1.rating+if(w1.id is null, 0, 5/w1.prize_rank)
        order by 3 desc) u';
 
