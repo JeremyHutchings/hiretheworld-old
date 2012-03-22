@@ -28,7 +28,7 @@ function editDraft()
 
 function clearDraft()
 {
-  $('div#post-a-job').find('input:not([type="hidden"]), textarea, select').val('');
+  $('div#post-a-job').find('input:not([type="hidden"],[type="submit"]), textarea, select').val('');
   $('div#post-a-job input[name="job_skills"]').val('[]');
   $('div#post-a-job').find('input[name="amount"], input[name="esitmated_start_date"], input[name="budget_type_id"], input[name="budget"]').val('');
   $('div#post-a-job ').val('0');

@@ -190,4 +190,58 @@ $(function()
   $('input[name="email_address"]').change(function(ev) {
     $('input[name="email"]').val( $(this).val() );
   });
+
+  // Autofill from registration form
+  $('div.registration-form').find('input[name="first_name"], input[name="last_name"]').live('change', function() {
+    var name = $('div.registration-form input[name="first_name"]').val() + ' ' + $('div.registration-form input[name="last_name"]').val();
+
+    if($.trim(name) !== '' && !$('input[name=different_billing]').attr('checked'))
+    {
+      $('div.add-credit-card-form input[name="cardOwner"]').val(name);
+    }
+  });
+
+  $('div.registration-form select[name="registration_countryCode"]').live('change', function() {
+    if(!$('input[name=different_billing]').attr('checked'))
+    {
+      $('div.add-credit-card-form select[name="countryCode"]').val($('div.registration-form select[name="registration_countryCode"]').val());
+      $('div.add-credit-card-form select[name="countryCode"]').change();
+    }
+  });
+
+  $('div.registration-form select[name="registration_provinceCode"]').live('change', function() {
+    if(!$('input[name=different_billing]').attr('checked'))
+    {
+      $('div.add-credit-card-form select[name="provinceCode"]').val($('div.registration-form select[name="registration_provinceCode"]').val());
+    }
+  });
+
+  $('div.registration-form input[name="registration_state"]').live('change', function() {
+    if(!$('input[name=different_billing]').attr('checked'))
+    {
+      $('div.add-credit-card-form input[name="state"]').val($('div.registration-form input[name="registration_state"]').val());
+    }
+  });
+
+  $('div.registration-form input[name="registration_country_code"]').live('change', function() {
+    if(!$('input[name=different_billing]').attr('checked'))
+    {
+      $('div.add-credit-card-form input[name="country_code"]').val($('div.registration-form input[name="registration_country_code"]').val());
+    }
+  });
+
+  $('div.registration-form input[name="registration_area_code"]').live('change', function() {
+    if(!$('input[name=different_billing]').attr('checked'))
+    {
+      $('div.add-credit-card-form input[name="area_code"]').val($('div.registration-form input[name="registration_area_code"]').val());
+    }
+  });
+
+  $('div.registration-form input[name="registration_number"]').live('change', function() {
+    if(!$('input[name=different_billing]').attr('checked'))
+    {
+      $('div.add-credit-card-form input[name="number"]').val($('div.registration-form input[name="registration_number"]').val());
+    }
+  });
+
 });
