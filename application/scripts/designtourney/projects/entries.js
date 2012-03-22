@@ -152,7 +152,7 @@ $(document).ready(function() {
       else if ($(this).hasClass('unverified'))
       {
         $.fallr('show', {
-          content: 'You must complete verification on your payment methods before you can select winners',
+          content: 'You must complete verification on your payment methods before you can select winners. Please <a href="' + $('#base_url').val() + 'financials/payments/">complete verification on your payment methods</a> to proceed.',
           position: 'center',
           icon: 'error'
         });
