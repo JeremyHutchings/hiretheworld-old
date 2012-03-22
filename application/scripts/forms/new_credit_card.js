@@ -116,14 +116,15 @@ $(function()
         $('#province_input_div').append(label);
         $('#province_input_div').find('label').append('<span style="color: red;"> *</span>');
         $('#province_input_div').append(select);
-        select.autoFill( { type: 'province', callChange : true } );
-        select.change();
 
         select = $('<select name="paypal-province" class="required cc-info account-info"></select>');
         select.append(options);
         $('#paypal_province_input_div').append('<div class="span-4 left first">'+label+'</div>');
         $('#paypal_province_input_div').find('label').append('<span style="color: red;"> *</span>');
         $('#paypal_province_input_div').append(select);
+
+        select.autoFill( { type: 'province', callChange : true } );
+        select.change();
       }
       else
       {
@@ -136,13 +137,14 @@ $(function()
         $('#province_input_div').append(label);
         $('#province_input_div').append(input);
         $('#province_input_div').append(provinceCode);
-        $('input[name="state"]').autoFill( { type : 'province' } );
-        input.change();
 
         label = '<div class="span-4 left first"><label for="state">State / Province</label></div>';
         input = '<div class="span-8 left last"><input type="text" name="state" class="account-info" /></div>';
         $('#paypal_province_input_div').append(label);
         $('#paypal_province_input_div').append(input);
+
+        $('input[name="state"]').autoFill( { type: 'province', callChange : true } );
+        input.change();
       }
 
       if($('#province_input_div').length > 0)
