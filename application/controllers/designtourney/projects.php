@@ -2065,7 +2065,7 @@ class Projects extends CI_Controller {
 
   }
 
-  public function sendNewsletter($target='freelancer', $emailName = '', $campaignCode = '')
+  public function sendNewsletter($target='freelancer', $blog = false, $emailName = '', $campaignCode = '')
   {
     if( ENVIRONMENT == 'production' )
     {
@@ -2094,6 +2094,7 @@ class Projects extends CI_Controller {
       $data['jobObject'] = $this->job;
       $data['newsletter'] = true;
       $data['target'] = $target;
+      $data['blog'] = $blog;
 
 
       if ($campaignCode == '') {

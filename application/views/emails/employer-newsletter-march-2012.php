@@ -1,25 +1,25 @@
 <table bgcolor="#dfdfdf" border="0" cellspacing="0" cellpadding="22" style="padding-right:10px; padding-left:10px">
   <tr>
     <td align="center">
-      <a href="http://www.hiretheworld.com/designtourney/projects/sendNewsletter/employer" style="font-family: Arial, sans-serif; font-size:11px; text-decoration:none; color:#686868">Having trouble viewing this email? <b>View it in your web-browser</b></a>
+      <a href="http://www.hiretheworld.com/designtourney/projects/sendNewsletter/employer?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; font-size:11px; text-decoration:none; color:#686868">Having trouble viewing this email? <b>View it in your web-browser</b></a>
       <br/>&nbsp;
       <table border="0" cellspacing="0" cellpadding="0">
         <tr>
           <td bgcolor="#000001" style="color:white; font-family: Arial, sans-serif; font-size:34px" height="60">
             <table border="0" cellspacing="0">
               <tr>
+                <td>
+                  &nbsp;<img src="https://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/logo-box-newsletter.png" alt="" style="width:60px; height:60px"/>
+                </td>
                 <td style="color:white; font-family: Arial, sans-serif; font-size:34px">
-                  &nbsp;<b>Hire</b>the<b>World</b>
+                  <b>Hire</b>the<b>World</b>
                 </td>
                 <td style="color:#ffc300; font-family: Arial, sans-serif; font-size:34px">
                    &nbsp;news
                 </td>
-                <td width = "120"></td>
-                <td style="color:#393939; font-family:Times New Roman,Georgia,Serif; font-size:34px">
-                  <b><em><?=date('M j, Y') ?></em></b>
-                </td>
+                <td width = "100"></td>
                 <td>
-                  <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/logo-box-newsletter.png" alt="" style="width:60px; height:60px; margin-top:10px"/>
+                  <a href="http://www.hiretheworld.com/freelance/jobs/create?c=<?=$campaignCode?>"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/start-project-big.png"style="border:none; margin-top:10px" alt="Post a Project" /></a>
                 </td>
               </tr>
             </table>
@@ -37,12 +37,12 @@
                   <table bgcolor="#ffc300">
                     <tr>
                       <td style="font-family: Arial, sans-serif; font-size:26px; padding-right:10px; padding-left:10px">
-                        <b>Hi *|MMERGE4|*!</b>
+                        <b><?= (isset($blog) && $blog ? 'Welcome' : 'Hi *|MMERGE4|*') ?>!</b>
                       </td>
                     </tr>
                   </table>
-                  <p>February was a record month for us as we saw our 43,001st design and a $15,000 programming project get underway, and it's all thanks to you and your support!</p>
-                  <p>In this newsletter, we're going to keep you updated on the ways employers are getting work done online, the progress we're making and how our site can help you get more out of your business. </p>
+                  <p>February was a record month and we want to thank you for your support!</p>
+                  <p>In this newsletter, we will update you on HiretheWorld's new escrow feature and give you an inside look how other businesses are using HiretheWorld to get work done online.</p>
                   <p>Thanks, and enjoy!</p>
                 </td>
               </tr>
@@ -106,7 +106,7 @@
                   <p>Now you can work online in comfort knowing your money is protected if your worker doesn't live up to his/her end of the deal.</p>
                 </td>
                 <td align="center" style="font-family: Arial, sans-serif">
-                  <a href="http://www.hiretheworld.com/blog/company/announcements/lets-go-with-escrow" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/escrow.png" alt="Escrow keeps your money safe!" style="width:200px; height:150px"/>
+                  <a href="http://www.hiretheworld.com/blog/company/announcements/lets-go-with-escrow?c=<?=$campaignCode?>" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/escrow.png" alt="Escrow keeps your money safe!" style="width:200px; height:150px"/>
                   <br/>More about escrow</a>
                 </td>
               </tr>
@@ -140,7 +140,7 @@
                         <table height="40">
                           <tr>
                             <td bgcolor="#ffc300" style="font-size:24px">
-                              <p style="font-family: Arial, sans-serif; padding-right:10px; padding-left:10px; margin:0">Competitor Analysis</p>
+                              <p style="font-family: Arial, sans-serif; padding-right:10px; padding-left:10px; margin:0">Online Work</p>
                             </td>
                           </tr>
                         </table>
@@ -167,19 +167,19 @@
                       <td style="font-family: Arial, sans-serif">
                           Web Design &amp; Development<br/>
                           $5,000<br/>
-                          By <a href="https://www.hiretheworld.com/profile/eric.white/" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Eric White &amp; Associates</a>
+                          By <a href="https://www.hiretheworld.com/profile/eric.white?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Eric White &amp; Associates</a>
                         </a>
                       </td>
                       <td style="font-family: Arial, sans-serif">
                           CS4, CS5 Editing<br/>
                           $50<br/>
-                          By <a href="https://www.hiretheworld.com/profile/Jrdmedia/" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">JRDMedia</a>
+                          By <a href="https://www.hiretheworld.com/profile/Jrdmedia?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">JRDMedia</a>
                         </a>
                       </td>
                       <td style="font-family: Arial, sans-serif">
                           Logo Design<br/>
                           $75<br/>
-                          By <a href="https://www.hiretheworld.com/profile/Les-Graphistes/" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Les Graphistes</a>
+                          By <a href="https://www.hiretheworld.com/profile/Les-Graphistes?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Les Graphistes</a>
                       </a>
                       </td>
                     </tr>
@@ -192,27 +192,27 @@
                   <table border="0" cellspacing="0" cellpadding="10">
                     <tr>
                       <td>
-                        <a href="https://www.hiretheworld.com/freelance/jobs/701/" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Web Design</a><br/>
-                        <a href="https://www.hiretheworld.com/freelance/jobs/701/" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Fasion Blogger</a><br/>
-                        <a href="https://www.hiretheworld.com/freelance/jobs/712/" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Customer Service Calls</a><br/>
-                        <a href="https://www.hiretheworld.com/freelance/jobs/613/" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">E-Book Writers</a><br/>
+                        <a href="https://www.hiretheworld.com/freelance/jobs/701?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Web Design</a><br/>
+                        <a href="https://www.hiretheworld.com/freelance/jobs/701?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Fasion Blogger</a><br/>
+                        <a href="https://www.hiretheworld.com/freelance/jobs/712?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Customer Service Calls</a><br/>
+                        <a href="https://www.hiretheworld.com/freelance/jobs/613?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">E-Book Writers</a><br/>
                       </td>
                       <td>
-                        <a href="https://www.hiretheworld.com/freelance/jobs/707/" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Re-Write my Resume</a><br/>
-                        <a href="https://www.hiretheworld.com/freelance/jobs/704/" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Logo Design</a><br/>
-                        <a href="https://www.hiretheworld.com/freelance/jobs/682/" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Wordpress Website</a><br/>
-                        <a href="https://www.hiretheworld.com/freelance/jobs/660/" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Motion Graphics</a><br/>
+                        <a href="https://www.hiretheworld.com/freelance/jobs/707?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Re-Write my Resume</a><br/>
+                        <a href="https://www.hiretheworld.com/freelance/jobs/704?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Logo Design</a><br/>
+                        <a href="https://www.hiretheworld.com/freelance/jobs/682?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Wordpress Website</a><br/>
+                        <a href="https://www.hiretheworld.com/freelance/jobs/660?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Motion Graphics</a><br/>
                       </td>
                       <td>
-                        <a href="https://www.hiretheworld.com/freelance/jobs/633/" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">SEO Professional</a><br/>
-                        <a href="https://www.hiretheworld.com/freelance/jobs/484/" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Magento Programmer</a><br/>
-                        <a href="https://www.hiretheworld.com/freelance/jobs/622/" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">User Interface Mockup</a><br/>
-                        <a href="https://www.hiretheworld.com/freelance/jobs/581/" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Landing Pages</a><br/>
+                        <a href="https://www.hiretheworld.com/freelance/jobs/633?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">SEO Professional</a><br/>
+                        <a href="https://www.hiretheworld.com/freelance/jobs/484?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Magento Programmer</a><br/>
+                        <a href="https://www.hiretheworld.com/freelance/jobs/622?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">User Interface Mockup</a><br/>
+                        <a href="https://www.hiretheworld.com/freelance/jobs/581?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Landing Pages</a><br/>
                       </td>
                     </tr>
                   </table>
                   <br/>
-                  Click <a href="https://www.hiretheworld.com/how-it-works/projects-employers/" style="font-family: Arial, sans-serif; color:#0978be">here</a> to learn more about projects.
+                  Click <a href="https://www.hiretheworld.com/how-it-works/projects-employers?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be">here</a> to learn more about projects.
                 </td>
               </tr>
             </table>
@@ -250,30 +250,30 @@
                         <table>
                           <tr>
                             <td colspan="2" align="center" height="42">
-                              <a href="https://www.hiretheworld.com/web-page-design/contests/web-page-design-needed-for-company-oceans-edge-inc/1322/" style="font-family: Arial, sans-serif;  color:#000001; text-decoration:none">
+                              <a href="https://www.hiretheworld.com/web-page-design/contests/web-page-design-needed-for-company-oceans-edge-inc/1322?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif;  color:#000001; text-decoration:none">
                                 <b>Ocean's Edge Web Design Contest</b>
                               </a>
                             </td>
                           </tr>
                           <tr>
                             <td>
-                              <a href="https://www.hiretheworld.com/web-page-design/contests/web-page-design-needed-for-company-oceans-edge-inc/1322/">
-                                <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/oceansedge.png" alt="Winner!" style="width:200px; height:150px"/>
+                              <a href="https://www.hiretheworld.com/web-page-design/contests/web-page-design-needed-for-company-oceans-edge-inc/1322?c=<?=$campaignCode?>">
+                                <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/oceansedge.png" alt="Winner!" style="border: 1px solid #ccc; width:200px; height:150px"/>
                               </a>
                             </td>
                             <td>
-                              <table>
+                              <table border="0" cellspacing="0" cellpadding="0">
                                 <tr>
                                   <td>
-                                    <a href="https://www.hiretheworld.com/web-page-design/contests/web-page-design-needed-for-company-oceans-edge-inc/1322/">
-                                      <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/oceansedge2.png" alt="Runner-up" style="width:75px; height:75px"/>
+                                    <a href="https://www.hiretheworld.com/web-page-design/contests/web-page-design-needed-for-company-oceans-edge-inc/1322?c=<?=$campaignCode?>">
+                                      <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/oceansedge2.png" alt="Runner-up" style="border: 1px solid #ccc; width:75px; height:75px"/>
                                     </a>
                                   </td>
                                 </tr>
                                 <tr>
                                   <td>
-                                    <a href="https://www.hiretheworld.com/web-page-design/contests/web-page-design-needed-for-company-oceans-edge-inc/1322/">
-                                      <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/oceansedge3.png" alt="Runner-up" style="width:75px; height:75px"/>
+                                    <a href="https://www.hiretheworld.com/web-page-design/contests/web-page-design-needed-for-company-oceans-edge-inc/1322?c=<?=$campaignCode?>">
+                                      <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/oceansedge3.png" alt="Runner-up" style="border: 1px solid #ccc; width:75px; height:75px"/>
                                     </a>
                                   </td>
                                 </tr>
@@ -285,11 +285,11 @@
                                 $2500 Prize<br/>
                                 74 Entries<br/>
                                 16 Designers<br/>
-                                Winner: <a href="https://www.hiretheworld.com/profile/emadz" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Emadz</a>
+                                Winner: <a href="https://www.hiretheworld.com/profile/emadz?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Emadz</a>
                             </td>
                             <td>
-                              <a href="https://www.hiretheworld.com/web-page-design/contests/web-page-design-needed-for-company-oceans-edge-inc/1322/">
-                                <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/oceansedge4.png" alt="Runner-up" style="width:75px; height:75px"/>
+                              <a href="https://www.hiretheworld.com/web-page-design/contests/web-page-design-needed-for-company-oceans-edge-inc/1322?c=<?=$campaignCode?>">
+                                <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/oceansedge4.png" alt="Runner-up" style="border: 1px solid #ccc; width:75px; height:75px"/>
                               </a>
                             </td>
                           </tr>
@@ -307,30 +307,30 @@
                         <table>
                             <tr>
                               <td colspan="2" align="center" height="42">
-                                <a href="https://www.hiretheworld.com/logo-design/contests/fun-logo-design-for-be-loved-aromatherapy/1312/" style="font-family: Arial, sans-serif; color:#000001; text-decoration:none">
+                                <a href="https://www.hiretheworld.com/logo-design/contests/fun-logo-design-for-be-loved-aromatherapy/1312?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#000001; text-decoration:none">
                                   <b>Be Loved Logo Design Contest</b>
                                 </a>
                               </td>
                             </tr>
                             <tr>
                               <td>
-                                <a href="https://www.hiretheworld.com/logo-design/contests/fun-logo-design-for-be-loved-aromatherapy/1312/">
-                                  <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/beloved.png" alt="Winner!" style="width:200px; height:150px"/>
+                                <a href="https://www.hiretheworld.com/logo-design/contests/fun-logo-design-for-be-loved-aromatherapy/1312?c=<?=$campaignCode?>">
+                                  <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/beloved.png" alt="Winner!" style="border: 1px solid #ccc; width:200px; height:150px"/>
                                 </a>
                               </td>
                               <td>
-                                <table>
+                                <table border="0" cellspacing="0" cellpadding="0">
                                   <tr>
                                     <td>
-                                      <a href="https://www.hiretheworld.com/logo-design/contests/fun-logo-design-for-be-loved-aromatherapy/1312/">
-                                        <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/beloved2.png" alt="Runner-up" style="width:75px; height:75px"/>
+                                      <a href="https://www.hiretheworld.com/logo-design/contests/fun-logo-design-for-be-loved-aromatherapy/1312?c=<?=$campaignCode?>">
+                                        <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/beloved2.png" alt="Runner-up" style="border: 1px solid #ccc; width:75px; height:75px"/>
                                       </a>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td>
-                                      <a href="https://www.hiretheworld.com/logo-design/contests/fun-logo-design-for-be-loved-aromatherapy/1312/">
-                                        <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/beloved3.png" alt="Runner-up" style="width:75px; height:75px"/>
+                                      <a href="https://www.hiretheworld.com/logo-design/contests/fun-logo-design-for-be-loved-aromatherapy/1312?c=<?=$campaignCode?>">
+                                        <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/beloved3.png" alt="Runner-up" style="border: 1px solid #ccc; width:75px; height:75px"/>
                                       </a>
                                     </td>
                                   </tr>
@@ -342,11 +342,11 @@
                                 $200 Prize<br/>
                                 108 Entries<br/>
                                 26 Designers<br/>
-                                Winner: <a href="https://www.hiretheworld.com/profile/yoshka" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Yoshka</a>
+                                Winner: <a href="https://www.hiretheworld.com/profile/yoshka?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">Yoshka</a>
                             </td>
                             <td>
-                              <a href="https://www.hiretheworld.com/logo-design/contests/fun-logo-design-for-be-loved-aromatherapy/1312/" style="color:#0978be; text-decoration:none">
-                                <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/beloved4.png" alt="Runner-up" style="width:75px; height:75px"/>
+                              <a href="https://www.hiretheworld.com/logo-design/contests/fun-logo-design-for-be-loved-aromatherapy/1312?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
+                                <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/beloved4.png" alt="Runner-up" style="border: 1px solid #ccc; width:75px; height:75px"/>
                               </a>
                             </td>
                           </tr>
@@ -354,7 +354,7 @@
                       </td>
                     </tr>
                   </table>
-                  <p>Click <a href="https://www.hiretheworld.com/graphic-design/examples/all/" style="font-family: Arial, sans-serif; color:#0978be">here</a> to see more design contest examples.</p>
+                  <p>Click <a href="https://www.hiretheworld.com/graphic-design/examples/all?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be">here</a> to see more design contest examples.</p>
                 </td>
               </tr>
             </table>
@@ -364,11 +364,11 @@
           <td bgcolor="#f7f7f7" align="center">
             <table cellspacing="10">
               <tr>
-                <td style="font-family: Arial, sans-serif">
-                  <p>The best parts of this newsletter were designed by <a href="http://www.hiretheworld.com/blog/entrepreneurship/community-spotlight-john-bermudez-colombian-web-designer" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">John Bermudez</a></p>
+                <td align="center" style="font-family: Arial, sans-serif">
+                  <p>The best parts of this newsletter were designed by <a href="http://www.hiretheworld.com/blog/entrepreneurship/community-spotlight-john-bermudez-colombian-web-designer?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">John Berm&uacute;dez</a>, one of the many talented members of the HiretheWorld community.</p>
                 </td>
                 <td>
-                  <a href="https://www.hiretheworld.com/profile/John/#hire-me"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/hire-button-small.png"/></a>
+                  <a href="https://www.hiretheworld.com/profile/John/#hire-me?c=<?=$campaignCode?>"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/hire-button-small.png"/></a>
                 </td>
               </tr>
             </table>
