@@ -3205,14 +3205,6 @@ class HTW_User extends BaseModel
     return $this->db->select('COUNT(*) cnt')->get('user_activity')->row()->cnt;
   }
 
-  public function numberOfJobs()
-  {
-    if( !$this->exists() ) return 0;
-
-    $this->db->where('owner_id = '.$this->id);
-    return $this->db->select('COUNT(*) cnt')->get('fr_jobs')->row()->cnt;
-  }
-
   /**
    * returns a prmo code object. if the user qualifies for a promocode object,
    * then it reads the promocode and returns it. Otherwise, it returns an empty promo code.
