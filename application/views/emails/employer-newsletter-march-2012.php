@@ -1,7 +1,7 @@
 <table bgcolor="#dfdfdf" border="0" cellspacing="0" cellpadding="22" style="padding-right:10px; padding-left:10px">
   <tr>
     <td align="center">
-      <a href="http://www.hiretheworld.com/designtourney/projects/sendNewsletter/employer?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; font-size:11px; text-decoration:none; color:#686868">Having trouble viewing this email? <b>View it in your web-browser</b></a>
+      <?= (isset($type) && $type=='blog' ? '' : '<a href="http://www.hiretheworld.com/designtourney/projects/sendNewsletter/employer?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; font-size:11px; text-decoration:none; color:#686868">Having trouble viewing this email? <b>View it in your web-browser</b></a>' ) ?>
       <br/>&nbsp;
       <table border="0" cellspacing="0" cellpadding="0">
         <tr>
@@ -37,12 +37,12 @@
                   <table bgcolor="#ffc300">
                     <tr>
                       <td style="font-family: Arial, sans-serif; font-size:26px; padding-right:10px; padding-left:10px">
-                        <b><?= (isset($blog) && $blog ? 'Welcome' : 'Hi *|MMERGE4|*') ?>!</b>
+                        <b><?= (isset($type) && $type=='blog' ? 'Welcome' : 'Hi *|MMERGE4|*') ?>!</b>
                       </td>
                     </tr>
                   </table>
-                  <p>February was a record month and we want to thank you for your support!</p>
-                  <p>In this newsletter, we will update you on HiretheWorld's new escrow feature and give you an inside look how other businesses are using HiretheWorld to get work done online.</p>
+                  <p>February was a record month for us and it's all thanks to you and your support! To show our appreciation, we're giving away 5 contests with no fees (more details below).</p>
+                  <p>In this edition, we also have an update for you on our new escrow feature, and we've given you an inside look how other businesses are using HiretheWorld to get work done online.</p>
                   <p>Thanks, and enjoy!</p>
                 </td>
               </tr>
@@ -81,7 +81,7 @@
                     <img src="http://www.hiretheworld.com/mkt/images/linkedin-icon.png" style="border: none; margin-right: 2px;" width="16px" height="16px" alt="ln" />
                   </a>
                   <br/>
-                  <a href="https://www.hiretheworld.com" style="font-family: Arial, sans-serif; padding:2px; color:#000001; text-decoration:none">www.hiretheworld.com</a><br/>
+                  <a href="https://www.hiretheworld.com?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; padding:2px; color:#000001; text-decoration:none">www.hiretheworld.com</a><br/>
                   <a href="mailto:support@hiretheworld.com" style="font-family: Arial, sans-serif; padding:2px; color:#000001; text-decoration:none">support@hiretheworld.com</a><br/>
                   <a href="tel:18887719675" style="font-family: Arial, sans-serif; padding:2px; color:#000001; text-decoration:none">1-888-771-9675</a>
                 </td>
@@ -96,8 +96,8 @@
                 <td style="font-family: Arial, sans-serif">
                   <table height="40">
                     <tr>
-                      <td bgcolor="#ffc300" style="font-size:24px">
-                        <p style="font-family: Arial, sans-serif; padding-right:10px; padding-left:10px; margin:0">Latest News</p>
+                      <td bgcolor="#ffc300" style="font-size:24px; font-family: Arial, sans-serif; padding-right:10px; padding-left:10px; margin:0">
+                        Latest News
                       </td>
                     </tr>
                   </table>
@@ -126,6 +126,27 @@
                   <br/>Listen to Terry's talk</a>
                 </td>
               </tr>
+              <tr>
+                <td colspan="2">
+                  <hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:1px; margin-top:0" />
+                </td>
+              </tr>
+              <tr>
+                <td style="font-family: Arial, sans-serif">
+                  <p style="font-size:24px; margin-top:10px"><b>Contest Give-Away!</b></p>
+                  <p>As mentioned in the intro, to thank you for your support, we're going to pay the fees on the next 5 design contests posted:</p>
+                  <ol>
+                    <li>Fill out your Contest Information</li>
+                    <li>Enter "<b>Create</b>" as your promo code when paying</li>
+                    <li>First 5 contests get 100% off their fees. Everybody else gets $20 off.</li>
+                  </ol>
+                  <p>This offer is on for the next 7 days, so tell your friends (but be sure to get your fee-free contest first)</p>
+                </td>
+                <td align="center" style="font-family: Arial, sans-serif">
+                  <a href="http://www.hiretheworld.com/designtourney/projects/new?c=<?=$campaignCode?>" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/escrow.png" alt="Escrow keeps your money safe!" style="width:200px; height:150px"/>
+                  <br/>Start your contest now!</a>
+                </td>
+              </tr>
             </table>
           </td>
         </tr>
@@ -139,13 +160,13 @@
                       <td>
                         <table height="40">
                           <tr>
-                            <td bgcolor="#ffc300" style="font-size:24px">
-                              <p style="font-family: Arial, sans-serif; padding-right:10px; padding-left:10px; margin:0">Online Work</p>
+                            <td bgcolor="#ffc300" style="font-size:24px; font-family: Arial, sans-serif; padding-right:10px; padding-left:10px; margin:0">
+                              Online Work
                             </td>
                           </tr>
                         </table>
                       </td>
-                      <td width="410" align="right">
+                      <td width="490" align="right">
                         <a href="http://www.hiretheworld.com/freelance/jobs/create?c=<?=$campaignCode?>"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/start-project-small.png"style="border:none" alt="Post a Project" /></a>
                       </td>
                     </tr>
@@ -228,8 +249,8 @@
                       <td>
                         <table height="40">
                           <tr>
-                            <td bgcolor="#ffc300" style="font-size:24px">
-                              <p style="font-family: Arial, sans-serif; padding-right:10px; padding-left:10px; margin:0">Design Contests</p>
+                            <td bgcolor="#ffc300" style="font-size:24px; font-family: Arial, sans-serif; padding-right:10px; padding-left:10px; margin:0">
+                              Design Contests
                             </td>
                           </tr>
                         </table>

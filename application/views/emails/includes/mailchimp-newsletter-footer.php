@@ -31,7 +31,7 @@
               </tbody>
             </table>
           </div>
-          <? if(!(isset($blog) && $blog)): ?>
+          <? if(!(isset($type) && $type == 'blog')): ?>
             <table>
               <tr><td width="750" align="center">
               <a href="*|LIST:SUBSCRIBE|*" style="color:#000001; font-size:80%; font-family: Arial, sans-serif">Subscribe</a> | <a href="*|UNSUB|*" style="color:#000001; font-size:80%; font-family: Arial, sans-serif">Unsubscribe</a> | <a href="*|FORWARD|*" style="color:#000001; font-size:80%; font-family: Arial, sans-serif">Forward to a Friend</a> | <a href="http://www.hiretheworld.com?c=<?=$campaignCode?>" style="color:#000001; font-size:80%; font-family: Arial, sans-serif">HiretheWorld.com</a>
