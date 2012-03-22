@@ -524,20 +524,17 @@ $(function() {
   });
 
   //disable clicking buttons multiple times.
-  // $('a.action').click(function(ev){
-  //   if(!$(this).hasClass('multi-click'))
-  //   {
-  //     var dummyButton = $('<a href="#" class="'+$(this).attr('class')+' current dummy-button"></a>');
-  //     dummyButton.html($(this).html());
-  //     $(this).before(dummyButton);
-  //     $(this).hide();
-  //     $(this).addClass('replaced-by-dummy');
-  //   }
-  // });
+  $('a.action:not(.multi-click, .disabled)').click(function(ev){
+    var dummyButton = $('<a href="#" class="'+$(this).attr('class')+' current dummy-button"></a>');
+    dummyButton.html($(this).html());
+    $(this).before(dummyButton);
+    $(this).hide();
+    $(this).addClass('replaced-by-dummy');
+  });
 
-  // $('.dummy-button').live("click", function(ev){
-  //     ev.preventDefault();
-  // });
+  $('.dummy-button').live("click", function(ev){
+      ev.preventDefault();
+  });
 
 });
 
