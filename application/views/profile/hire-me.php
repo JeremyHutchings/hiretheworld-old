@@ -45,7 +45,7 @@
 </div>
 <? endif ?>
 
-<div class="span-23 box container <?= count($filteredJobs) > 2 && !$loadJob ? 'hidden' : '' ?>" id="post-a-job">
+<div class="span-23 box container <?= (count($filteredJobs) > 2 && !$loadJob) ? 'hidden' : '' ?>" id="post-a-job">
   <h3> Offer a Project to <?= $displayName ?>:</h3>
 
   <? if( !$this->auth_user->loggedIn()): ?>

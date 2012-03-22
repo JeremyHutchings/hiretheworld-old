@@ -3318,7 +3318,7 @@ class HTW_User extends BaseModel
       if( !isset($this->user_name) )
       {
         $name = $this->input->post('cardOwner');
-        if(empty($this->first_name) && empty($this->last_name) && $name && strlen($name) > 1)
+        if(empty($this->first_name) && empty($this->last_name) && !empty($name))
         {
           $name = explode( ' ', $name, 2 );
           $this->first_name = $name[0];

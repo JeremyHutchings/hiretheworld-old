@@ -37,7 +37,13 @@ function saveJob( params ) {
   {
     if(typeof params != 'undefined' && typeof params.showLoader != 'undefined' && params.showLoader)
     {
-      $.fallr('show', { content: 'Please enter a title before saving' });
+      $('input[name="title"]').valid();
+      // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
+      setTimeout(function()
+      {
+        var top = $(':input.notok:first').offset().top;
+        $('html,body').animate({scrollTop:top-20}, 'fast');
+      }, 0);
     }
     save = false
   }
@@ -90,7 +96,11 @@ function saveJob( params ) {
       success: function( data ){
         if( data.success === true ) {
           updateView( data );
-          $('input[name="attachment"]').replaceWith($('input[name="attachment"]').clone());
+          $('input[type="file"]').each( function()
+          {
+            $(this).wrap('<div id="file_input_container"></div>');
+            $('#file_input_container').html( $('#file_input_container').html());
+          });
           if( onSuccess ) onSuccess();
         }
         else {

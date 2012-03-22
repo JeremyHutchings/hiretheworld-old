@@ -1390,7 +1390,7 @@ class Users extends CI_Controller {
     {
       $this->job->read( $cookie_job->id );
 
-      if( $this->job->deleted || (!empty($this->job->owner_id) && !$this->auth_user->owns($this->job)))
+      if( $this->job->deleted)
         $this->job->clear();
     }
 
