@@ -557,7 +557,7 @@ class Job extends BaseProject
     {
       $ci = &get_instance();
       $ci->load->model('contract', 'application', true);
-      $this->_custom_vars[$index] = $ci->application->get( array('job_id' => $this->id, 'invited' => true), array( 'status' => 'DESC', 'activity_date' => 'DESC' ) );
+      $this->_custom_vars[$index] = $ci->application->get( array('job_id' => $this->id, 'invited' => true, 'status' => array(contract::$_STATUS['invited'], contract::$_STATUS['withdrawn'])), array( 'status' => 'DESC', 'activity_date' => 'DESC' ) );
     }
     return $this->_custom_vars[$index];
   }

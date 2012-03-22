@@ -97,7 +97,13 @@
       <tbody>
         <tr>
           <td><?= $job->terms() ?></td>
-          <td><?= $job->numberOfCandidates() ?></td>
+          <td>
+            <? if( $this->auth_user->owns($job) ) : ?>
+              <?= $job->numberOfCandidates('all') ?>
+            <? else : ?>
+              <?= $job->numberOfCandidates() ?>
+            <? endif ?>
+          </td>
           <td class = "last-child">
           <?= date('M d, Y', strtotime($job->publish_date)) ?>
           </td>
@@ -132,7 +138,7 @@
         <a href = "<?= site_url('freelance/applications/view/'.$job->id) ?>">My Application</a>
       </li>
     <? else:?>
-      <? $cnt = ($job->numberOfCandidates() + $job->numberOfCandidates('rejected') + $job->numberOfInvitations()); ?>
+      <? $cnt = ($job->numberOfCandidates('all')); ?>
       <li class="first <?= ($page == 'applicants')? 'current' :'' ?>">
         <a href = "<?= site_url('freelance/jobs/applicants/'.$job->id) ?>">Applicants<? if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>
