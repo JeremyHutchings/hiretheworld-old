@@ -164,8 +164,8 @@
 <? endif ?>
 
 <? if( !isset($this->applying) and $job->candidate($this->auth_user)->allowWithdraw() ): ?>
-  <? if( $this->auth_user->childModel('fr_user')->isInvitedTo($job) ): ?>
-    <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-5">Decline Invitation</a>
+  <? if(  $job->candidate($this->auth_user)->is('invited') ): ?>
+    <a href="<?= site_url('freelance/applications/declineInvitation/'.$job->id) ?>" class="action link withdraw small span-5">Decline Invitation</a>
   <? else: ?>
     <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-5">Withdraw Application</a>
   <? endif ?>

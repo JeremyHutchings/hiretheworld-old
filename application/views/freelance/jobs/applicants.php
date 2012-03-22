@@ -1,4 +1,4 @@
-<div id="applicants" class="container">
+<div id="content" class="container applicants">
   <? $this->load->view('jobs/header') ?>
 
   <? if ( empty($candidates) && empty($invited_candidates) && empty($rejected_candidates) ): ?>
@@ -23,7 +23,7 @@
         <? // HEADER > AVATAR ?>
         <div class="span-2 align-center" id = "avatar-container">
           <a href="<?= site_url('profile/').$candidate->_uri->user_name ?>" class="font-blue">
-            <img src="<?= $candidate->avatar(60) ?>" width = '60px' id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
+            <img src="<?= $candidate->avatar(60) ?>" width ="60" id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
           </a>
           <? $badge = $candidate->htwApproved(); ?>
           <? if( $badge ): ?>
@@ -96,7 +96,7 @@
           <?= ($candidate->feedbackScore('pr')==0)?'None Provided':starRating($candidate->feedbackScore('pr'))?>
         </div>
         <div id = "divider"></div>
-        <div class = "left">Total Earned: <?= money($candidate->totalEarned(), true) ?></div>
+        <div class = "left">Earned: <?= money($candidate->totalEarned(), true) ?></div>
         <div id = "divider"></div>
         <div class = "left">Projects Completed: <?= $candidate->numberOfAssignments('completed') ?></div>
       </div>
@@ -314,7 +314,7 @@
             <img src="<?= site_url('application/images/flags/'.$country->_uri->flag()) ?>" alt="flag of <?= $country->_html->name ?>" title="<?= $country->_html->name ?>" />
           </div>
           <div class="span-3 header-sm"><?= $country->_html->name ?></div>
-          <? if( $application->is('withdrawn') ): ?>
+          <? if( $application->is('invitation_declined') ): ?>
             <span class="icon-invitation-declined">Invitation has been declined.</span>
           <? else : ?>
             <span class = "icon-invitation">Your Invitation Has Been Sent</span>
@@ -346,8 +346,12 @@
 
           <div class = "span-22 header-lg last">
             <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>
-            <h2 class="span-5 right last">Not Interested</h2>
-            <a href="<?= site_url('freelance/applications/restore/'.$application->id) ?>" class="restore-btn right">Restore applicant?</a>
+              <? if( $application->is('rejected') ): ?>
+                <h2 class="span-5 right last">Not Interested</h2>
+                <a href="<?= site_url('freelance/applications/restore/'.$application->id) ?>" class="restore-btn right">Restore applicant?</a>
+              <? else : ?>
+                <h2 class="span-5 right last">Withdrawn</h2>
+              <? endif ?>
           </div>
 
           <div class = "span-10">
@@ -373,11 +377,11 @@
           <div class="left"><?= $country->_html->name ?></div>
           <div id = "divider"></div>
           <div class = "feedback-inline left">
-            Rating:
+            Feedback:
             <?= ($candidate->feedbackScore('pr')==0)?'None Provided':starRating($candidate->feedbackScore('pr'))?>
           </div>
           <div id = "divider"></div>
-          <div class = "left">Total Earned: <?= money($candidate->totalEarned(), true) ?></div>
+          <div class = "left">Earned: <?= money($candidate->totalEarned(), true) ?></div>
           <div id = "divider"></div>
           <div class = "left">Projects Completed: <?= $candidate->numberOfAssignments('completed') ?></div>
         </div>

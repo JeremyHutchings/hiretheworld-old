@@ -90,7 +90,8 @@ class Contract extends BaseModel
     'pending'        => 8,  // Job offer was made by the employer (usually after a successful interview)
     'hired'          => 9,  // Job offer was accepted, contract started
     'completed'      => 10, // The contract is completed. A contractor needs to provide feedback
-    'finalized'      => 11  // Feedback is provided by both sides
+    'finalized'      => 11,  // Feedback is provided by both sides
+    'invitation_declined' => 12 // Freelancer declined the invitation
   );
 
   static $_LOG_TYPES = array(
@@ -262,7 +263,7 @@ class Contract extends BaseModel
     $xlist = $this->db
       ->select('fr_candidates.job_id')
       ->from('fr_candidates')->join('fr_jobs', 'fr_candidates.job_id = fr_jobs.id')
-      ->where('fr_jobs.deleted = 0 AND fr_jobs.status = 1 AND fr_candidates.status = 3 AND fr_candidates.provider_id = ' . $provider_id)
+      ->where('fr_jobs.deleted = 0 AND fr_jobs.status = 1 AND fr_candidates.status IN (3,12) AND fr_candidates.provider_id = ' . $provider_id)
       ->get()->result();
 
     $arr = array();
@@ -785,6 +786,15 @@ class Contract extends BaseModel
     $ci->load->model(array('Subscription','SystemLog'));
 
     $ci->Subscription->removeSubscription($this->provider_id, 'Job',  SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']), $this->job_id);
+  }
+
+  /**
+   * updates the status of this aplication to "invitation_declined"
+   */
+  public function declineInvitation()
+  {
+    $this->status = self::$_STATUS['invitation_declined'];
+    $this->save();
   }
 
   /**

@@ -370,6 +370,29 @@ class Applications extends CI_Controller
     }
   }
 
+  public function declineInvitation($job_id)
+  {
+    $this->job->read($job_id);
+    $application = $this->job->candidate( $this->auth_user->id );
+    if( $this->auth_user->owns($application) )
+    {
+      if( $application->allowWithdraw() )
+      {
+        $application->declineInvitation();
+        $this->session->set_usermsg(2, 'You have declined the invitation.');
+      }
+      else
+        $this->session->set_usermsg(9, 'You can\'t decline this invitation.');
+
+      redirect();
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as a freelancer before declining an invitation for this project.');
+      redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
   public function reject($id)
   {
     $this->application->read($id);

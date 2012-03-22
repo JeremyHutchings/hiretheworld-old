@@ -1558,7 +1558,7 @@ class Admin extends CI_Controller {
             JOIN fr_candidates ON fr_candidates.job_id = fr_jobs.id
             JOIN users ON fr_candidates.provider_id = users.id
             JOIN fr_assignments ON fr_assignments.application_id = fr_candidates.id
-            WHERE fr_jobs.mkt_material_checked = 0 AND fr_jobs.status =2 AND fr_jobs.deleted = 0 AND fr_jobs.private = 0 AND fr_candidates.status >=9
+            WHERE fr_jobs.mkt_material_checked = 0 AND fr_jobs.status =2 AND fr_jobs.deleted = 0 AND fr_jobs.private = 0 AND fr_candidates.status IN (9,10,11)
             AND IFNULL(fr_candidates.bid, 0) <= (SELECT ((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type IN (1,7)) -
             IFNULL((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type = 2 ), 0)))
             ORDER BY fr_jobs.publish_date DESC'
