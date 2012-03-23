@@ -150,6 +150,8 @@ module PathToHiredFormHelper
           option.text == 'Canada'
         end.click
 
+        sleep 1;
+
         if type.include? 'free' or type.include? 'different_billing'
           province = $driver[:name => 'registration_provinceCode']
         end
@@ -167,7 +169,7 @@ module PathToHiredFormHelper
         countryCode.find_elements( :tag_name => 'option' ).find do |option|
           option.text == 'United States'
         end.click
-
+        sleep 1;
         if type.include? 'free' or type.include? 'different_billing'
           province = $driver[:name => 'registration_provinceCode']
         end
@@ -185,6 +187,7 @@ module PathToHiredFormHelper
         countryCode.find_elements( :tag_name => 'option' ).find do |option|
           option.text == 'Bermuda'
         end.click
+        sleep 1;
         if type.include? 'free' or type.include? 'different_billing'
           $driver[:name => 'registration_state'].clear
           sendKeys $driver[:name => 'registration_state'], 'Bermudian State'
@@ -202,7 +205,7 @@ module PathToHiredFormHelper
       countryCode.find_elements( :tag_name => 'option' ).find do |option|
         option.text == 'Antarctica'
       end.click
-
+      sleep 1;
       #  click province
       $driver[:name => 'state'].clear
       sendKeys $driver[:name => 'state'], 'Zooropa'
