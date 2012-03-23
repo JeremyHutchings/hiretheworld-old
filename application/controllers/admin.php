@@ -45,7 +45,6 @@ class Admin extends CI_Controller {
    */
   function users($start_date = null, $end_date = null)
   {
-    $this->output->enable_profiler(TRUE);
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->helper('form');
