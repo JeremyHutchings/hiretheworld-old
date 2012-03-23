@@ -1457,8 +1457,7 @@ class Admin extends CI_Controller {
       $contestId = $this->input->post('contest-id');
       $jobId = $this->input->post('job-id');
       $userId = $this->input->post('user-id');
-      $pageNum = $this->input->post('pageNum');
-      $selected = $this->input->post('selected');
+      $url = $this->input->post('url');
 
       if($contestId)
       {
@@ -1490,7 +1489,7 @@ class Admin extends CI_Controller {
           $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_type_id' => 1));
         }
         $this->db->where('id', $contestId)->update('dt_projects', array('mkt_material_checked' => 1));
-        redirect('admin/mkt/contest/'.$selected.'/'.$pageNum);
+        redirect($url);
       }
       elseif($jobId)
         {
@@ -1520,12 +1519,12 @@ class Admin extends CI_Controller {
         }
         elseif($remove)
         {
-          $this->db->delete('mkt_metadata_jobs', array('job_id' => $jobId));
+          $this->db->delete('mkt_metadata_job', array('job_id' => $jobId));
           $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $jobId, 'mkt_metadata_type_id' => 2));
         }
         $this->db->where('id', $jobId)->update('fr_jobs', array('mkt_material_checked' => 1));
 
-        redirect('admin/mkt/job/'.$selected.'/'.$pageNum);
+        redirect($url);
       }
       elseif($userId)
       {
@@ -1558,7 +1557,7 @@ class Admin extends CI_Controller {
         }
         $this->db->where('id', $userId)->update('users', array('mkt_material_checked' => 1));
 
-        redirect('admin/mkt/users/'.$selected.'/'.$pageNum);
+        redirect($url);
       }
     }
     else
@@ -1579,7 +1578,9 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
-      $niche = $this->input->post('nicheFilter');
+      $nichePost = $this->input->post('nicheFilter');
+      if($nichePost && $nichePost != 0)
+        $niche = $nichePost;
       $data['nicheFilter'] = $niche;
       if($type == 'contest')
       {
@@ -1601,7 +1602,6 @@ class Admin extends CI_Controller {
               $query = $this->db->query('SELECT `mkt_metadata_source_id` AS id FROM `mkt_metadata_all_niches` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 1');
             else
               $query = $this->db->query('SELECT `id` FROM `dt_projects` WHERE `id` IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
-
           }
           else if($selected == 'rejected')
             $query = $this->db->query('SELECT `id` FROM `dt_projects` WHERE `id` NOT IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
@@ -1614,6 +1614,10 @@ class Admin extends CI_Controller {
                 $ids[] = $row->id;
              }
           }
+          else
+          {
+            $noResults = true;
+          }
 
           $filter['`dt_projects`.`id`'] = $ids;
         }
@@ -1622,11 +1626,11 @@ class Admin extends CI_Controller {
 
         $filter['status'] = 4;
         $filter['deleted'] = 0;
-        $projects = $this->project->get($filter, null, $projPerPage, ($page-1)*$projPerPage);
+        $projects = (isset($noResults) ? array() : $this->project->get($filter, null, $projPerPage, ($page-1)*$projPerPage));
 
         $config['per_page'] = 1;
         $config['uri_segment'] = 5;
-        $config['total_rows'] = ceil($this->project->count($filter)/$projPerPage);
+        $config['total_rows'] = (isset($noResults) ? 0 : ceil($this->project->count($filter)/$projPerPage));
         $config['base_url'] = site_url('admin/mkt/'.$type.'/'.$selected);
         $this->pagination->initialize($config);
 

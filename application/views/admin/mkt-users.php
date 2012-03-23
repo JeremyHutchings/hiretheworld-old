@@ -48,8 +48,7 @@
           </td>
           <td>
             <?= form_hidden('user-id', $user->id) ?>
-            <?= form_hidden('pageNum', $pageNum) ?>
-            <?= form_hidden('selected', $selected) ?>
+            <?= form_hidden('url', $url.'/'.$nicheFilter) ?>
             <? if($selected == 'waiting'): ?>
               <?= form_submit('Yes', 'Yes') ?>
               <?= form_submit('No', 'No') ?>

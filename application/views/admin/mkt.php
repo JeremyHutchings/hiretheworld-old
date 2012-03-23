@@ -8,7 +8,7 @@
 </div>
 
 <div class="niche-box">
-  <a href="#" id="niche-button" class="action small">Add Niche</a>
+  <a href="#" id="niche-button" class="action small multi-click">Add Niche</a>
   <div class="niche-input hidden">
     <?= form_open('admin/addNiche') ?>
     <?= form_label('Niche Name:', 'name') ?><br/>
