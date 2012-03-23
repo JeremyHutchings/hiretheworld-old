@@ -965,7 +965,7 @@ class HTW_User extends BaseModel
       $country = $this->input->post('registration_countryCode');
       $state = $this->input->post('registration_provinceCode');
       $prov = $this->input->post('registration_provinceCode');
-      $phone = $this->input->post('registration_number');
+      $phone = $this->input->post('registration_phone');
 
       if(!empty($fname) && empty($this->first_name))
       {

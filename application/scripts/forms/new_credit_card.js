@@ -89,6 +89,10 @@ $(function()
         }
       });
     }
+    else if(typeof getTotalCreditCardCharge == 'function')
+    {
+      getTotalCreditCardCharge();
+    }
   });
 
   // Event handler for getting province / state details

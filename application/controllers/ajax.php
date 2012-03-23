@@ -274,7 +274,7 @@ class Ajax extends CI_Controller {
   }
 
   // Estimate the tax that will be charged based on the entered address
-  public function estimateTax($fee = true, $amount = 10, $state = null)
+  public function estimateTax($fee = 10, $prize = 0, $state = null)
   {
     if($this->input->post('different_billing') && $this->input->post('registration_countryCode') && $this->input->post('registration_countryCode') != 'CA')
     {
@@ -318,14 +318,11 @@ class Ajax extends CI_Controller {
       else
       {
         $this->load->model('contract_terms');
-        if($fee)
-          $tax = $amount * $this->contract_terms->feeRate() * $this->contract_terms->taxRate(null, $state);
-        else
-          $tax = $amount * $this->contract_terms->taxRate(null, $state);
+        $tax = $prize * $this->contract_terms->feeRate() * $this->contract_terms->taxRate(null, $state) + $fee * $this->contract_terms->taxRate(null, $state);
       }
 
-      $data['tax'] = $tax;
-      $data['total'] = money($amount + $tax);
+      $data['tax'] = money($tax);
+      $data['total'] = money($fee + $prize + $tax);
       $data['success'] = true;
     }
 
