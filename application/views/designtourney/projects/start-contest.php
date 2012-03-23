@@ -62,7 +62,7 @@
             <div class="span-4">
               <?= form_label('<img src="/application/images/amex.png" alt="American Express"/><img src="/application/images/paypal.png" alt="Paypal"/>', 'paypal')  ?>
             </div>
-            <a href="#" id="payment-help" class="zenhelp" title='We accept Visa, MasterCard and Paypal. We can accept American Express indirectly if you use your card to fund your Paypal account and use your Paypal account to pay us.'></a>
+            <?= zenhelp('payment', 'We accept Visa, MasterCard and Paypal. We can accept American Express indirectly if you use your card to fund your Paypal account and use your Paypal account to pay us.') ?>
           </div>
 
           <div id="cc-section" class="span-23 append-bottom">
@@ -119,7 +119,7 @@
               </div>
               <div class="span-12 append-bottom">
                 <?= form_label('Country', 'countryCode') ?>
-                <?= form_dropdown( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info" id="countryCode"') ?>
+                <?= form_dropdown_with_separator( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info" id="countryCode"') ?>
               </div>
               <div class="span-12 append-bottom hidden province">
               </div>
@@ -143,7 +143,7 @@
           <div id="paypal-section" class="hide span-23">
             <div class="span-12 append-bottom">
               <?= form_label('Country','paypal-country') ?>
-              <?= form_dropdown('paypal-country',$countries,$this->auth_user->address()->country()->code, 'class="nosave needed"') ?>
+              <?= form_dropdown_with_separator('paypal-country',$countries,$this->auth_user->address()->country()->code, 'class="nosave needed"') ?>
             </div>
             <div class="span-12 append-bottom province">
             </div>
@@ -187,7 +187,7 @@
         <div class="text-right span-8">
           <div class="span-3">- promo discount</div>
           <div class="span-4 promo-amount"><?= money( $project->adjustment() ) ?></div>
-          <a href="#" id="promo-help" class="zenhelp" title='Enter your promotional code to get a percentage discount off your contest fees.'></a>
+          <?= zenhelp('promo', 'Enter your promotional code to get a percentage discount off your contest fees.') ?>
         </div>
         <div class="span-5 append-9 last">
           <a href="#" id="add-promo-code">Insert a promo code</a>
@@ -222,7 +222,7 @@
       <? endif ?>
 
       <div class="span-24 align-left append-bottom">
-        <a href="#" class="action save silver cancel">Save for Later</a>
+        <a href="#" class="action multi-click save silver cancel">Save for Later</a>
         <? if( $balance_credit < $project->amount() ): ?>
           <a href="#" id="from-start-contest" class="action confirm last">Pay and Start Your Contest!</a>
         <? else: ?>

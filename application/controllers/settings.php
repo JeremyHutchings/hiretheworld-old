@@ -79,7 +79,7 @@ class Settings extends CI_Controller {
     $data['view'] = 'settings/view';
     $data['page_title'] = 'Settings';
     $data['page_description'] = '';
-    $data['countries'] = $this->getCountries();
+    $data['countries'] = $this->country->countryDropDownList();
     if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
       {
       $this->load->model('province', 'province', true);
@@ -185,6 +185,7 @@ class Settings extends CI_Controller {
         $this->load->library('MCAPI');
         $listID = htw_user::$_MAILING_LIST_ID['htw'];
         $emailAddr = $this->input->post('email_addr');
+        $mergevars = array( 'FNAME'=> $this->auth_user->first_name, 'LNAME'=> $this->auth_user->last_name );
         $this->mcapi->listSubscribe( $listID, $emailAddr, $mergevars, 'html', false );
       }
     }
@@ -414,18 +415,6 @@ class Settings extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in before changing your password.');
       redirect('users/login');
     }
-  }
-
-  private function getCountries()
-  {
-    $this->load->model('country', 'country', 'true');
-    $countries = $this->country->all('object', array('name'=>'ASC'));
-    $temp[''] = 'Select One';
-
-    foreach($countries as $country)
-      $temp[$country->id] = $country->name;
-
-    return $temp;
   }
 }
 ?>

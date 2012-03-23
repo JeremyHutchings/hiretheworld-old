@@ -34,7 +34,7 @@
       }
     ?>
     <div id="no-results">
-      <span>Sorry - we currently don't have any jobs or contests that match this filter.</span>
+      <span>Sorry - we currently don't have any projects or contests that match this filter.</span>
       <div id="sub-link">
         <?= form_open('sub-push-form') ?>
           <?= $subscribe_link ?>
@@ -90,17 +90,17 @@
         if ($proj->obj->isHourly())
         {
           $icon_src = site_url('application/images/icon-jobs-hourly.png');
-          $icon_alt = 'Hourly Freelance Job';
+          $icon_alt = 'Hourly Freelance Project';
         }
         elseif ($proj->obj->isFixed())
         {
           $icon_src = site_url('application/images/icon-jobs-fixed.png');
-          $icon_alt = 'Fixed Freelance Job';
+          $icon_alt = 'Fixed Freelance Project';
         }
         elseif ($proj->obj->isPerUnit())
         {
           $icon_src = site_url('application/images/icon-jobs-perunit.png');
-          $icon_alt = 'Per Unit Freelance Job';
+          $icon_alt = 'Per Unit Freelance Project';
         }
 
       }
@@ -241,7 +241,7 @@
                 <a href="<?= site_url('freelance/applications/create') . '/'.$proj->obj->id ?>" class="small action-right span-2">Apply</a>
               <? endif ?>
             <? else: ?>
-              <a href="<?= site_url('freelance/jobs/view') . '/'.$proj->obj->id ?>" class="small action-right span-2">View Job</a>
+              <a href="<?= site_url('freelance/jobs/view') . '/'.$proj->obj->id ?>" class="small action-right span-2">View Project</a>
             <? endif ?>
           <? endif ?>
           </div>
@@ -257,10 +257,14 @@
     <div class="pagination right"><?= $links ?></div>
   </div>
 </div>
-<? if ($this->auth_user->exists()): ?>
-  <div id="filters-sidebar" class="span-4 last">
+<div id="filters-sidebar" class="span-4 last">
+  <input id="search_term" value="<?= $search_term ?>" class="hidden" />
+  <div class="span-4 last">
+    <?= form_input( array('name'=>'search_projects', 'id'=>'search_projects', 'placeholder'=>'Search Projects', 'class'=>'span-4') ) ?>
+  </div>
+  <? if ($this->auth_user->exists()): ?>
     <?= form_open('edit-filter-form') ?>
-      <div class="span-4 last" id="default-filters">
+      <div class="span-4 last prepend-top" id="default-filters">
         <h4 class="span-4 last"><b>Default Filters</b></h4>
             <?
         // <div class="hidden qtip-content-ALL">
@@ -353,7 +357,9 @@
         ?>
       </div>
       <div class="span-4 prepend-top">
-        <? $this->load->view('announcements/menshealth'); ?>
+        <? $this->load->view('announcements/escrow'); ?>
+        <br />
+		    <? $this->load->view('announcements/menshealth'); ?>
       </div>
       <div id="user-filters-rename" class="span-4 last hidden">
         <?= form_input('filter_name', '', 'class="span-4" maxlength="60"') ?>
@@ -363,22 +369,23 @@
         </div>
       </div>
     <?= form_close() ?>
-  </div>
-<? else: ?>
-  <div class="logged-out-spacer"></div>
-  <div class="span-4 append-bottom last" id="default-filters">
-    <h4 class="span-4 last"><b>Default Filters</b></h4>
-    <span class="span-4 last"><a href="<?= site_url('browse/OPEN') ?>" id="OPEN">All</a></span>
-    <span class="span-4 last"><a href="<?= site_url('browse/DESIGN') ?>" id="DESIGN">Design Contests</a></span>
-    <span class="span-4 last"><a href="<?= site_url('browse/FREELANCE') ?>" id="FREELANCE">Projects</a></span>
-  </div>
-  <div class="span-4 prepend-top last" id="user-filters">
-    <a class="action wrap span-3" href="<?= site_url("freelance/jobs/create") ?>">Post Your<br>Job Now</a>
-    <div class="span-4 prepend-top">
-      <? $this->load->view('announcements/menshealth'); ?>
+  <? else: ?>
+    <div class="logged-out-spacer"></div>
+    <div class="span-4 append-bottom last" id="default-filters">
+      <h4 class="span-4 last"><b>Default Filters</b></h4>
+      <span class="span-4 last"><a href="<?= site_url('browse/OPEN') ?>" id="OPEN">All</a></span>
+      <span class="span-4 last"><a href="<?= site_url('browse/DESIGN') ?>" id="DESIGN">Design Contests</a></span>
+      <span class="span-4 last"><a href="<?= site_url('browse/FREELANCE') ?>" id="FREELANCE">Projects</a></span>
     </div>
-  </div>
-<? endif ?>
+    <div class="span-4 prepend-top last" id="user-filters">
+      <a class="action wrap span-3" href="<?= site_url("freelance/jobs/create") ?>">Post Your<br>Project Now</a>
+      <div class="span-4 prepend-top">
+        <? $this->load->view('announcements/escrow'); ?>
+  	  <? $this->load->view('announcements/menshealth'); ?>
+      </div>
+    </div>
+  <? endif ?>
+</div>
 <!-- END CONTENT -->
 <? if (!isset($embedded)): ?>
 </body>

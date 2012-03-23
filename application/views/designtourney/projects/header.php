@@ -2,13 +2,13 @@
 <div id="message-box" class="hidden">
   <form id="message-form" method="post" action="<?= site_url('messages/send') ?>" enctype="multipart/form-data">
     <div class="span-3">
-      <?= form_label('Subject','subject') ?>
+      <?= form_label('Subject', 'subject') ?>
     </div>
     <div class="span-6 last">
-      <?= form_input('subject','','class="span-6 last required"') ?>
+      <?= form_input('subject', '', 'class="span-6 last required"') ?>
     </div>
     <div class="span-9 last">
-      <?= form_textarea('body','','class="span-9 last required"') ?>
+      <?= form_textarea('body', '', 'class="span-9 last required"') ?>
     </div>
     <div class="span-3">
       <?= form_label('Attachment') ?>
@@ -17,9 +17,9 @@
       <?= form_upload('attachment') ?><br />
       <span class="hint">File size should be less than 50 MB.</span>
     </div>
-    <?= form_hidden('receiver_name',$project->owner()->displayName()) ?>
-    <?= form_hidden('receiver_id',$project->owner()->id) ?>
-    <?= form_hidden('ajax','1') ?>
+    <?= form_hidden('receiver_name', $project->owner()->displayName()) ?>
+    <?= form_hidden('receiver_id', $project->owner()->id) ?>
+    <?= form_hidden('ajax', '1') ?>
   </form>
 </div>
 
@@ -33,7 +33,7 @@
     <input type="hidden" id="uri" value="project/<?= url_title($project->name) .'/'. $project->id ?>" />
   <? elseif( $page == 'rating' ): ?>
     <input type="hidden" id="uri" value="entries/rate/<?= $project->id ?>" />
-    <?= form_hidden('rating','1') ?>
+    <?= form_hidden('rating', '1') ?>
   <? endif ?>
 
   <? // PROJECT MICRODATA  ?>
@@ -71,24 +71,26 @@
     <? endif ?>
     <? if( $this->auth_user->owns($project) ): ?>
       <? if( $project->published() ): ?> <!--  and $project->has('gt') -->
-        <li><a href="#" id="vote" class="mail icon-colleagues" rel="#ask_div">Ask Your Colleagues</a></li>
-        <div id="ask_div" class="tooltip">
-        <h5> Ask Your Friends </h5>
-          Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
-          <br /><br />
-          <form action = ''>
-          <input type = 'text' readonly = 'true' id = 'page_link' value = '<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>'>
-          </form>
-          <a href="<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>">
+        <? if( !$project->refunded ): ?>
+          <li><a href="#" id="vote" class="mail icon-colleagues" rel="#ask_div">Ask Your Colleagues</a></li>
+          <div id="ask_div" class="hidden">
+          <h5> Ask Your Friends </h5>
+            Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
+            <br /><br />
+            <form action = ''>
+            <input type = 'text' readonly = 'true' id = 'page_link' value = '<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>'>
+            </form>
+            <a href="<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>">
 
-          </a>
-        </div>
-        <? if( !$project->ended() ): ?>
-        <li><a href="#" class="close icon-delete">Close Contest Early</a></li>
-        <div id="close_div" class="tooltip">
-        <h5>End Contest</h5>
-          Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
-        </div>
+            </a>
+          </div>
+          <? if( !$project->ended() ): ?>
+          <li><a href="#" class="close icon-delete">Close Contest Early</a></li>
+          <div id="close_div" class="hidden">
+          <h5>End Contest</h5>
+            Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
+          </div>
+          <? endif ?>
         <? endif ?>
       <? else: ?>
         <li><a href="<?= site_url('designtourney/projects/new/'.$this->project->id) ?>" class="update icon-EDIT">Update brief</a></li>
@@ -113,7 +115,7 @@
       <tbody>
         <tr>
           <td>
-            <?= money( $project->combinedPrizeAmounts(),true) ?>
+            <?= money( $project->combinedPrizeAmounts(), true) ?>
           </td>
           <td><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></td>
           <? if( $project->ended() ): ?>
@@ -140,7 +142,7 @@
                 <? $num++; ?>
                 <? endforeach ?>
               </div>
-            <? elseif ($this->auth_user->owns($project)): ?>
+            <? elseif ($this->auth_user->owns($project) && !$project->refunded): ?>
               <a href="#" id="add-prize">no secondary prize</a>
               <div class="hidden" id="add-prize-content">
                 <p><a href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrade your contest</a> and add more prizes to receive more and higher quality entries</a></p>

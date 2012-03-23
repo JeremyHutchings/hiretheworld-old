@@ -22,7 +22,7 @@
     <div class="span-15 last fee-detail">
       <span class="span-4 last align-right">- 10% Success Fee:</span>
       <span class="span-2-5 align-right bold" id="fee-amount"><?= money(0) ?></span>
-      <a href="#" id="fee-help" class="zenhelp" title="This fee allows us to maintain the site and to bring in more work and more clients for you and your business."></a>
+      <?= zenhelp('fee', 'This fee allows us to maintain the site and to bring in more work and more clients for you and your business.') ?>
     </div>
 
     <hr class="span-7 prepend-1" />

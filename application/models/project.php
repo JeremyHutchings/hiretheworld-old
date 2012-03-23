@@ -113,17 +113,24 @@ class Project extends BaseProject
   /** @var static array **/
   static $_LOG_TYPES = array(
     'new_project'                 => 10,    //New Contest has been made
+    'first_project'               => 15,    //This is the users first project
     'feature_upgrade'             => 100,   //Contest owner has bought some feature upgrades. Fallback message type for feature upgrades
     'paid_extension'              => 101,   //Contest owner has bought an extension (succeeds feature_upgrade)
     'higher_total_prizes'         => 102,   //Contest owner has bought a prize increase (succeed feature_upgrade)
     'new_entries'                 => 110,   //Contest has received new entries
     'first_entry'                 => 111,   //Contest has received its first entry
+    'feedback_reminder'           => 115,   //Contest has more than 15 entries after 48 hours and no feedback is given
     'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
     'contest_closed'              => 200,   //Contest has closed naturally
     'contest_closed_early'        => 201,   //Contest owner has closed contest early
     'all_winners_selected'        => 211,   //All winning entries have been selected (not used yet)
+    'files_uploaded'              => 220,   //The first files have been uploaded
     'contest_complete'            => 240    //Contest Complete.
   );
+
+  static $_REFUND_PRIZE_PCT = 0.05;
+  static $_REFUND_PCT_EMP = 0.85;
+  static $_MIN_REFUND_AMT = 20;
 
   /** dt_projects constructor */
   function __construct()
@@ -668,7 +675,7 @@ class Project extends BaseProject
    * @param array $typeIDs contest type ids
    * @param int $limit the number of contest objects in the array
    * @param int $offset for pagination
-   * @param int $exclude - list of contest id's to exclude from the results
+   * @param int $exclude list of contest id's to exclude from the results
    * @return array :stdClass
    */
   public function exampleProjects( $typeIds = null, $limit = null, $offset = 0, $exclude = -1 )
@@ -704,10 +711,12 @@ class Project extends BaseProject
 
   }
 
-  public function newsletterJobs( $limit=4 )
+  public function newsletterJobs( $limit=3 )
   {
-    return $this->db->select('mkt_metadata_job.user_name, mkt_metadata_job.total_earned, fr_jobs.*')
+    return $this->db->select('mkt_metadata_job.user_name, mkt_metadata_job.total_earned, categories.name as category_name, fr_jobs.*')
       ->join('mkt_metadata_job', 'fr_jobs.id=mkt_metadata_job.job_id')
+      ->join('skills_and_subcategories', 'fr_jobs.subcategory_id=skills_and_subcategories.id')
+      ->join('categories', 'skills_and_subcategories.category_id=categories.id')
       ->order_by('fr_jobs.publish_date')
       ->limit($limit)
       ->get('fr_jobs')
@@ -857,7 +866,7 @@ class Project extends BaseProject
   /**
    * returns entries for a project. Maybe be filtered by 'rated' or 'unrated',
    * userid, and any custom conditions. results  by prize_rank, rating,
-
+   *
    * @param mixed $filter specify rated or unrated entries only
    * @param int $page specify offset from page 1 (1 page = 40 entries (12 entries for closed contests));
    *    defaults to 1
@@ -1052,6 +1061,21 @@ class Project extends BaseProject
   public function commentsCount()
   {
     return count($this->comments());
+  }
+
+  /*
+  * countUserComments
+  * returns the number of comments for the specified user
+  *
+  * @param int $user_id
+  * @return int
+  */
+  public function countUserComments($user_id)
+  {
+    return $this->db->select('COUNT(*) AS cnt')
+                    ->join('comments', 'dt_projects_comments.comment_id = comments.id')
+                    ->where(array('comments.user_id' => $user_id, 'dt_projects_comments.project_id' => $this->id, 'comments.deleted' => 0))
+                    ->get('dt_projects_comments')->row()->cnt;
   }
 
   /**
@@ -1389,7 +1413,7 @@ class Project extends BaseProject
    */
   public function fees()
   {
-    return $this->adminFee() + $this->featuresFee();
+    return $this->adminFee() + $this->featuresFee() + $this->extensionFee();
   }
 
   /**
@@ -1504,25 +1528,17 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns 'true' if there are any files uploaded by any of the contest winners of this project.
-   *
-   * @return boolean
+   * Returns the number of files uploaded by a specified winner or by all winners if user id is null
+   * @return int
    */
   public function fileUploaded($user_id = null)
   {
-    $index = '_fileUploaded'.$user_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->db->select('COUNT(*) cnt')->from('files')->join('dt_projects_winners', 'files.source_id = dt_projects_winners.id')->where('files.type = 6 AND dt_projects_winners.project_id = '.$this->id);
+    $this->db->select('COUNT(*) cnt')->from('files')->join('dt_projects_winners', 'files.source_id = dt_projects_winners.id')->where('files.type = 6 AND dt_projects_winners.project_id = '.$this->id);
 
-      if( !is_null($user_id) )
-        $this->db->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_entries.designer_id' => $user_id) );
+    if( !is_null($user_id) )
+      $this->db->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_entries.designer_id' => $user_id) );
 
-      $result = $this->db->get()->row()->cnt;
-      $this->_custom_vars['_fileUploaded'] = true;
-      $this->_fileUploaded = $result > 0;
-    }
-    return $this->_fileUploaded;
+    return $this->db->get()->row()->cnt;
   }
 
   /**
@@ -1574,17 +1590,17 @@ class Project extends BaseProject
     $query = '
       select u.entry_id, u.is_winner, @num := @num+1 rownum from (
       select e1.designer_id, max(e1.id) entry_id,
-             e1.rating+if(w1.id is null, 0, 5/w1.prize_rank) rank,
-             if(w1.id is null, 0, 1) is_winner
+             e1.rating + if(w1.id is null, 0, 1 + 5/w1.prize_rank) rank,
+             max(if(w1.id is null, 0, 1)) is_winner
         from dt_entries e1
         left join dt_projects_winners w1 on w1.entry_id = e1.id and w1.project_id = e1.project_id
-       where e1.deleted=0 and e1.withdrawn=0 and e1.project_id = ?
-         and e1.rating+if(w1.id is null, 0, 5/w1.prize_rank) in
-            (select max(e2.rating+if(w2.id is null, 0, 5/w2.prize_rank))
+       where e1.deleted = 0 and e1.withdrawn = 0 and e1.project_id = ?
+         and e1.rating + if(w1.id is null, 0, 1 + 5/w1.prize_rank) =
+            (select max(e2.rating + if(w2.id is null, 0, 1 + 5/w2.prize_rank))
                from dt_entries e2
                left join dt_projects_winners w2 on w2.entry_id = e2.id and w2.project_id = e2.project_id
               where e1.project_id = e2.project_id and e1.designer_id = e2.designer_id
-                and ifnull(w1.id,0)=ifnull(w2.id, 0) and e2.deleted=0 and e2.withdrawn=0)
+                and ifnull(w1.id,0) = ifnull(w2.id, 0) and e2.deleted = 0 and e2.withdrawn = 0)
             group by e1.designer_id, e1.rating+if(w1.id is null, 0, 5/w1.prize_rank)
        order by 3 desc) u';
 
@@ -1867,37 +1883,6 @@ class Project extends BaseProject
     return $this->paymentMethod->load($contestPaymentMethod);
   }
 
-  /**
-   * The project pays the winners their prize money and saves the database.
-   *
-   * @param integer $prize_rank
-   */
-  public function payWinner( $prize_rank, $site = null, $type = null )
-  {
-    if (!isset($site))
-    {
-      $site = 'designtourney';
-    }
-
-    if (!isset($type))
-    {
-      $type = 'design contest';
-    }
-
-    $index = '_payment_'.$this->id.'_'.$prize_rank;
-    $name = $index.'_model';
-    $winner = $this->winners($prize_rank);
-    $prize = $this->prize($winner->entry()->rank())->amount - $this->tourneyCharge($winner->entry()->rank());
-    $CI = &get_instance();
-    $CI->load->model('payment', $name, true);
-    $CI->$name->amount = $prize;
-    $CI->$name->source_id = $winner->id;
-    $CI->$name->site = payment::$_SITES[$site];
-    $CI->$name->date = date('Y-m-d H:i:s');
-    $CI->$name->type = payment::$_TYPES[$type];
-    $CI->$name->funded = 1;
-    $CI->$name->save();
-  }
 
   /**
    * It inserts a record in the database, for the designer to sign the NDA on this project.
@@ -2289,16 +2274,12 @@ class Project extends BaseProject
   }
 
   /*
-   * Changes the projects status to 'Refund'
-   * @todo: Perform the refund transfers - 85% back to client, 10% to HTW
-   *
-   * @access public
-   * @return void
+   * Changes the projects status to 'Completed' and sets the refunded flag
    */
   public function refund()
   {
-    $this->status = self::$_STATUS['Refund'];
-    $this->save();
+    $this->refunded = 1;
+    $this->complete();
   }
 
   /**
@@ -2679,6 +2660,7 @@ class Project extends BaseProject
   {
     $this->status = $status;
     $this->save();
+    $this->load->model_only('systemlog');
     if($status == project::$_STATUS['Open'])
     {
       $this->load->model('Subscription');

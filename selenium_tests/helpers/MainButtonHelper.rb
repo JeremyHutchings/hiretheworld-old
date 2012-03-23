@@ -50,6 +50,19 @@ module MainButtonHelper
     sleep 0.2
   end
 
+  def auto_complete element, value
+    driver = $driver[:xpath => "//div[@id='" + element + "_chzn']/ul/li/input"]
+    sendKeys driver, value
+    sleep 0.5
+    driver_hightlighted = $driver[:xpath => "//div[@id='" + element + "_chzn']/div/ul/li[contains(@class,'highlighted')]"]
+    click driver_hightlighted
+  end
+
+  def multiselect_selected element, value
+    driver = $driver[:xpath => "//div[@id='" + element + "_chzn']/ul"]
+    return driver.find_elements(:class => 'search-choice').find { |option| option.text.downcase.include? value.downcase } != nil
+  end
+
   def click element
     # make sure we scroll to the element
     # if error "cannot get to element" shows up change 5 to a higher number

@@ -42,7 +42,7 @@
 
           <? // Current application status ?>
           <? if( $acceptable and !$pending and !$hired ) : ?>
-            <a href="#" title="Offer Contract" class="action medium narrow" id = "hire-button">Hire</a>
+            <a href="#" title="Offer Contract" class="action multi-click medium narrow" id = "hire-button">Hire</a>
            <div class = "span-8 last right">
             <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link">Decline Application</a>
           </div>
@@ -98,7 +98,7 @@
         <div id = "divider"></div>
         <div class = "left">Total Earned: <?= money($candidate->totalEarned(), true) ?></div>
         <div id = "divider"></div>
-        <div class = "left">Jobs Completed: <?= $candidate->numberOfAssignments('completed') ?></div>
+        <div class = "left">Projects Completed: <?= $candidate->numberOfAssignments('completed') ?></div>
       </div>
 <!--        <div class = "span-<?= ( $application->is('completed') or $application->is('finalized') ) ? '5' : '8' ?> last align-right" id = "rating-container">
           &nbsp;
@@ -148,7 +148,8 @@
           <h3>Hire <?= $candidate->_html->displayName(true) ?></h3>
         </div>
         <div class = "span-11 last bold">
-          What is the Position Title you would like to give this applicant?<a href="#" class="zenhelp" title="A descriptive position title will help you keep track of multiple workers."></a>
+          What is the Position Title you would like to give this applicant?
+          <?= zenhelp(false, 'A descriptive position title will help you keep track of multiple workers.') ?>
         </div>
         <div class = "span-11 last">
           <?= form_input('provider_title',$job->title,'class = "span-7" maxlength = "100"') ?>
@@ -187,7 +188,7 @@
               <span class = "span-3 align-right last">Escrow Deposit:</span>
               <span class = "span-2 align-right money"><?= money($up_amount) ?></span>
             </div>
-            <?= zenhelp('escrow', 'Escrow allows you to deposit funds towards a project without releasing them to the contractor until after you receive quality work. The initial escrow deposit will be funded immediately upon hiring this candidate. <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">More about escrow</a>.') ?>
+            <?= zenhelp('escrow', 'Escrow allows you to deposit funds towards a project without releasing them to the freelancer until after you receive quality work. The initial escrow deposit will be funded immediately upon hiring this candidate. <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">More about escrow</a>.') ?>
             <div class = "span-5 last">
               <span class = "span-3 align-right last">+ Tax:</span>
               <span class = "span-2 align-right money"><?= money($up_tax)?></span>
@@ -207,7 +208,8 @@
           </div>
         </div>
         <div class = "span-11 prepend-top last">
-          Would you like to keep this project open to accept more applicants or close the posting? (You can always repost it later)<a href="#" class="zenhelp" title="If you select “I want more applicants” your project posting will remain public."></a>
+          Would you like to keep this project open to accept more applicants or close the posting? (You can always repost it later)
+          <?= zenhelp(false, 'If you select “I want more applicants” your project posting will remain public.') ?>
         </div>
         <div class = "span-11 last">
           <div class = "span-5 last">
@@ -217,7 +219,7 @@
             <?= form_label('I have enough applicants', 'job-close'.$candidate->id) ?>
           </div>
           <div class = "span-6 prepend-top align-right" id = "hire-action">
-            <a class = "cancel-hire-button action silver small" href = "#">Cancel</a>
+            <a class = "cancel-hire-button action multi-click silver small" href = "#">Cancel</a>
             <a class = "offer-contract-button action small" href = "#">Offer Contract</a>
           </div>
         </div>
@@ -272,7 +274,7 @@
                     <span class = "span-5 last" id = "upload-file-name"></span>
                 </div>
               </div>
-              <div class = "span-2 last float-right"><a class="btn-submit action small" href="#" >Send</a></div>
+              <div class = "span-2 last float-right"><a class="btn-submit multi-click action small" href="#" >Send</a></div>
             </div>
           </form>
         <? endif ?>

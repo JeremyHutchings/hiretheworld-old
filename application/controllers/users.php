@@ -71,7 +71,7 @@ class Users extends CI_Controller {
     $data['view'] = 'users/signup';
     $data['assets'] = get_assets('users/register');
     $data['page_title'] = 'Sign Up &raquo; Users';
-    $data['page_description'] = 'Sign up to access the World\'s best professional designers, writers, programmers for all of your creative needs! Sign up to access the World\'s best selection of freelance jobs!';
+    $data['page_description'] = 'Sign up to access the World\'s best professional designers, writers, programmers for all of your creative needs! Sign up to access the World\'s best selection of freelance projects!';
     $data['page'] = 'register';
     $this->load->view('includes/main', $data);
   }
@@ -111,7 +111,9 @@ class Users extends CI_Controller {
 
     if( $this->user->createNew($this->input->post('email_address'), $this->input, $this->input->post('newsletter'))->exists() )
     {
-     // Log that the user is created
+     // Log that the user is created and send email if no action after 24 hours
+      $this->load->model(array('Subscription','SystemLog'));
+      $this->Subscription->add($this->user->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']), $this->user->id, 1, true, Subscription::generateTrigger(1));
       $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user']);
 
       if( $this->tweet->logged_in() )
@@ -538,7 +540,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before selecting your job categories.');
+      $this->session->set_usermsg(4, 'Please log in as a freelancer before selecting your project categories.');
       redirect('users/login');
     }
   }
@@ -701,7 +703,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your skills.');
+      $this->session->set_usermsg(4, 'Please log in as a freelancer before editing your skills.');
       redirect('users/login');
     }
   }
@@ -1101,7 +1103,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your portfolio.');
+      $this->session->set_usermsg(4, 'Please log in as a freelancer before editing your portfolio.');
       redirect('users/login');
     }
   }
@@ -1340,7 +1342,6 @@ class Users extends CI_Controller {
     $data['fr_user'] = $this->fr_user;
     $data['dt_user'] = $this->dt_user;
     $data['roles'] = $this->getRoles();
-    $data['countries'] = $this->getCountries();
     $data['skills'] = $this->skill->all();
     $data['entryObj'] = $this->entry;
 
@@ -1464,7 +1465,7 @@ class Users extends CI_Controller {
     $data['page'] = 'provider-category';
     $data['page_title'] = 'Browse People';
     $data['page_subtitle'] = ' ';
-    $data['page_description'] = 'World&#8217;s best contractors for your creative needs! Post a job for free and hire professionals from all over the globe.';
+    $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';
 
     $this->load->view('includes/main', $data);
   }
@@ -1626,7 +1627,7 @@ class Users extends CI_Controller {
     $data['pagination'] = $this->pagination;
 
     if( count($data['contractors']) == 0 )
-      $data['error'] = 'No contractors matched your search criteria.';
+      $data['error'] = 'No freelancers matched your search criteria.';
 
     $data['openJobs'] = array();
     if( $this->auth_user->childModel('fr_user')->numberOfJobs('open', true) > 0 )
@@ -1644,7 +1645,7 @@ class Users extends CI_Controller {
     $data['assets'] = get_assets('users/browse');
     $data['page_title'] = 'Browse People';
     $data['page_subtitle'] = ' ';
-    $data['page_description'] = 'World&#8217;s best contractors for your creative needs! Post a job for free and hire professionals from all over the globe.';
+    $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';
     $data['view'] = 'users/browse-view';
     $data['view_tab'] = 'users/browse-provider-list';
     $data['page'] = 'provider-category';
@@ -1657,14 +1658,20 @@ class Users extends CI_Controller {
   }
 
 
-public function invoice($id)
+  public function invoice($id)
   {
+    // allow extra memory just for invoices
+    ini_set('memory_limit', '64M');
+
     $this->load->model('invoice', 'invoice', true);
     $this->load->model('ledger', 'ledger', true);
 
     $this->invoice->read($id);
     if( $this->auth_user->owns($this->invoice) )
     {
+      $data['auth_user'] = $this->auth_user;
+      $data['auth_user_owns_invoice'] = $this->auth_user->owns($this->invoice);
+
       $this->load->helper('pdf');
       $this->load->model('SystemProject','systemproject', true);
 
@@ -1764,9 +1771,7 @@ public function invoice($id)
       $data['assets'] = get_assets('users/financials');
       $data['view'] = 'users/financials';
       $data['view_tab'] = 'users/financial-transactions';
-      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-      $data['new_project'] = $this->auth_user->new_projects;
+
       $this->load->view('includes/main', $data);
     }
     else
@@ -1787,6 +1792,8 @@ public function invoice($id)
       $data['methods'] = $this->auth_user->paymentMethods();
 
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
+
+      // #3333 reverted
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['years'] = array();
 
@@ -1803,9 +1810,6 @@ public function invoice($id)
       $data['sidebar']    = '';
       $data['view'] = 'users/financials';
       $data['view_tab'] = 'users/payment-methods';
-      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-      $data['new_project'] = $this->auth_user->new_projects;
 
       $this->load->view('includes/main', $data);
     }
@@ -1963,9 +1967,6 @@ public function invoice($id)
       $data['sidebar']    = '';
       $data['view'] = 'users/financials';
       $data['view_tab'] = 'users/withdrawal-methods';
-      $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-      $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-      $data['new_project'] = $this->auth_user->new_projects;
 
       $this->load->view('includes/main', $data);
     }
@@ -1985,7 +1986,7 @@ public function invoice($id)
       if( $typeId == 3 )
       {
         $this->load->model('country');
-        $data['countries'] = $this->getCountries();
+        $data['countries'] = $this->country->countryDropDownList();
       }
       $this->load->view('users/withdrawal-method-form', $data);
     }
@@ -2095,7 +2096,7 @@ public function invoice($id)
           $this->withdrawal->save();
           $this->session->set_usermsg(4, 'Sorry, your withdrawal request was not successful. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
         }
-		    redirect('financials');
+        redirect('financials');
       }
       else
       {
@@ -2153,7 +2154,7 @@ public function invoice($id)
       if( $this->user->securityquestion()->system_generated )
       {
         $this->user->securityquestion()->answer = $this->user->password;
-       	$this->user->securityquestion()->save();
+        $this->user->securityquestion()->save();
       }
       $this->user->confirmed = 1;
       $this->user->save();
@@ -2190,44 +2191,6 @@ public function invoice($id)
   {
     if(!$this->input->cookie('no_standards'))
       $this->input->set_cookie('no_standards', 'true', '40000000');
-  }
-
-  public function myContests($user_type = 'client', $tab = 'all')
-  {
-    if( !$this->auth_user->loggedIn() )
-    {
-      $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
-      redirect('users/login');
-    }
-
-    $this->load->model('project', 'project', true);
-    $this->load->model('vt_contest', 'contest', true);
-
-    if( $user_type == 'client' )
-    {
-      $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
-      $data['vt_contests'] = $this->contest->get( array(), array('end_date'=>'desc') );
-    }
-    else
-    {
-      $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
-      $data['vt_contests'] = $this->contest->get( array(), array('end_date'=>'desc') );
-    }
-
-    $data['projectObject'] = $this->project;
-    $data['vt_contestObject'] = $this->contest;
-    $data['view'] = 'users/mine';
-    $data['page'] = 'mine';
-    $data['filter_tab'] = $tab;
-    $data['user_type'] = $user_type;
-    $data['page_title'] = 'My Contests';
-    $data['page_description'] = '';
-    $data['sidebar'] = '';
-    $data['forum_count'] = $this->db->query('SELECT CountUnreadDiscussions FROM GDN_User WHERE GDN_User.Name ="'. $this->auth_user->user_name.'"')->row();
-    $data['unread_blog'] = $this->auth_user->unread_blog_posts;
-    $data['new_project'] = $this->auth_user->new_projects;
-    $data['assets'] = get_assets('users/mine');
-    $this->load->view('includes/main', $data);
   }
 
   /**********************************************************
@@ -2291,24 +2254,6 @@ public function invoice($id)
     $temp = array(''=>'Select One');
     foreach( $this->role->all() as $role)
       $temp[$role->id] = $role->name;
-    return $temp;
-  }
-
-  /**
-   * getCountries:
-   *    performs a query of the db to get all countries, then puts
-   *    them in a value=>label format for the dropdown function
-   *    in the view page.
-   */
-  private function getCountries()
-  {
-    $this->load->model('country', 'country', 'true');
-    $countries = $this->country->all('object', array('name'=>'ASC'));
-    $temp[''] = 'Select One';
-
-    foreach($countries as $country)
-      $temp[$country->id] = $country->name;
-
     return $temp;
   }
 

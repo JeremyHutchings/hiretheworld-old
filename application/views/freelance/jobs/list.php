@@ -13,17 +13,17 @@
       <? // SUBNAVIGATION ?>
       <ul id="tabs" class="buttons dark-grey">
         <li class="first <?= ($filter_tab == 'all') ? 'current' : '' ?>">
-          <a href="<?= site_url('freelance/jobs/mine/all') ?>" title="All Jobs">
-            All Jobs<? if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          <a href="<?= site_url('freelance/jobs/mine/all') ?>" title="All Projects">
+            All Projects<? if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
         <li class="<?= ($filter_tab == 'active') ? 'current' : '' ?>">
-          <a href="<?= site_url('freelance/jobs/mine/active') ?>" title="Jobs In Progress">
-            Active Jobs<? $cnt = $this->auth_user->numberOfJobs('active', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          <a href="<?= site_url('freelance/jobs/mine/active') ?>" title="Projects In Progress">
+            Active Projects<? $cnt = $this->auth_user->numberOfJobs('active', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
         <li class="<?= ($filter_tab == 'draft') ? 'current' : '' ?>">
-          <a href="<?= site_url('freelance/jobs/mine/draft') ?>" title="Draft Job Postings">
+          <a href="<?= site_url('freelance/jobs/mine/draft') ?>" title="Draft Project Postings">
             Drafts<? $cnt = $this->auth_user->numberOfJobs('draft', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
@@ -34,7 +34,7 @@
         </li>
      </ul>
 
-      <a class="action-tab right" href="<?= site_url('freelance/jobs/create/') ?>" title="Post a Job">Post a Job</a>
+      <a class="action-tab right" href="<?= site_url('freelance/jobs/create/') ?>" title="Start a Project">Start a Project</a>
     </div>
 
     <? // LIST CONTENT ?>
@@ -54,7 +54,7 @@
             </div>
             <div class="span-10 last">
               <? // CURRENT JOB STATUS BAR ?>
-              <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status() ?>
+              <span class="<?= $job->getStatusIcon() ?> icon-right status">Project is <?= $job->status() ?>
               <? if( $job->is('draft') ):  ?>
               <a href = "<?= site_url('freelance/jobs/delete/'.$job->id) ?>">[delete]</a>
               <? endif ?>

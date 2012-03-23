@@ -112,7 +112,7 @@ table.invoice-list td.c5
   </tr>
   <tr>
     <td class="content">1</td>
-    <td class="content" colspan="3">Payment for Freelance Assignment "<?= $source->application()->_html->provider_title ?>"</td>
+    <td class="content" colspan="3">Payment for Freelance Project "<?= $source->application()->_html->provider_title ?>"</td>
     <td class="content"><?= money( abs( $financial->amt_total - $financial->amt_tax ) ) ?></td>
   </tr>
   <tr><td class="vspacer" colspan="5">&nbsp;</td></tr>
@@ -124,18 +124,22 @@ table.invoice-list td.c5
   <tr>
     <td class="" colspan="2">&nbsp;</td>
     <td class="content" colspan="2">Payment to <?=$source->provider()->_html->displayLegalName() ?></td>
-    <td class="content"><?= money( $financial->amt_freelancer ) ?></td>
+    <td class="content"><?= money($auth_user_owns_invoice ? $financial->rawTotal() : $financial->amt_freelancer) ?></td>
   </tr>
-  <tr>
-    <td class="" colspan="2">&nbsp;</td>
-    <td class="content" colspan="2">HTW Commission</td>
-    <td class="content"><?= money( $financial->amt_htw ) ?></td>
-  </tr>
-  <tr>
-    <td class="" colspan="2">&nbsp;</td>
-    <td class="content" colspan="2">Commission Tax (<?= number_format( $source->taxRate() * 100, 2 ) ?>%)</td>
-    <td class="content"><?= money( $financial->amt_tax ) ?></td>
-  </tr>
+  <? if (!$auth_user_owns_invoice): ?>
+    <tr>
+      <td class="" colspan="2">&nbsp;</td>
+      <td class="content" colspan="2">HTW Commission</td>
+      <td class="content"><?= money( $financial->amt_htw ) ?></td>
+    </tr>
+  <? endif ?>
+  <? if ($financial->amt_tax > 0): ?>
+    <tr>
+      <td class="" colspan="2">&nbsp;</td>
+      <td class="content" colspan="2">Commission Tax (<?= number_format($source->taxRate() * 100, 2) ?>%)</td>
+      <td class="content"><?= money($financial->amt_tax) ?></td>
+    </tr>
+  <? endif ?>
   <tr>
     <td class="" colspan="2">&nbsp;</td>
     <td class="content" colspan="2"><strong>Total (USD)</strong></td>

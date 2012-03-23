@@ -1,7 +1,7 @@
 <?php
 /**
- * Contests 
- * 
+ * Contests
+ *
  * @uses CI_Controller
  * @package Viral-Contests
  */
@@ -17,7 +17,7 @@ class Contests extends CI_Controller
     $this->load->helper(array('form'));
     $this->_fb_img = 'https://s3.amazonaws.com/htw/static/mens-health.jpg';
   }
-  
+
   public function index()
   {
     $data['view'] = 'contests/list';
@@ -40,7 +40,7 @@ class Contests extends CI_Controller
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
   }
-  
+
   public function newContest()
   {
     if ( $this->auth_user->loggedIn() )
@@ -106,6 +106,7 @@ class Contests extends CI_Controller
       $this->load->model('file');
       $data['contestObj'] = $this->contest;
       $data['fileObj'] = $this->file;
+      // #3333 reverted
       $data['countries'] = prepare_for_dropdown($this->country->all(), 'name', 'id');
       $data['fb_img'] = $this->_fb_img;
       $this->load->view('includes/main', $data);
@@ -243,7 +244,7 @@ class Contests extends CI_Controller
       $data['paymentMethodObject'] = $this->paymentMethod;
       $data['paymentObject'] = $this->payment;
 
-      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+      $data['countries'] = $this->country->countryDropDownList();
       $data['contest'] = $this->contest;
       $data['view'] = 'contests/payment';
       $data['page_title'] = 'Contest Payment';
@@ -418,7 +419,9 @@ class Contests extends CI_Controller
           $data['fileObj'] = $this->file;
           $data['page'] = 'brief';
           $data['assets'] = get_assets('contests/brief');
-          $data['page_title'] = 'Brief for '.$this->contest->name;
+          
+          // strip_tags because menshealth has a <br /> in its title
+          $data['page_title'] = 'Brief for ' . strip_tags($this->contest->name);
           $data['page_description'] = '';
           $data['view'] = 'contests/brief';
           $data['fb_img'] = $this->_fb_img;
@@ -467,10 +470,10 @@ class Contests extends CI_Controller
 
   /**
    * Gives the share statistics for the logged in user
-   * @return ajax 
+   * @return ajax
    */
   public function shareAnalytics()
-  {  
+  {
     $this->contest->read( $this->input->get('id') );
 
     // if not logged in just send an empty array
@@ -495,7 +498,7 @@ class Contests extends CI_Controller
           $values['lin'] = $this->contest->shares( $this->auth_user->id, $time, 'linkedin.com' );
           $values['rank'] = $this->auth_user->getSharingRank($this->contest, $time);
           $values['max_rank'] = count($this->contest->sharesByDate($time, true));
-          
+
           $stats[$formatted_date] = $values;
           $time = date("Y-m-d", strtotime($time.'+1 day'));
           $prev_total = $values['total'];
@@ -523,7 +526,7 @@ class Contests extends CI_Controller
           $time = date("Y-m-d", strtotime($this->input->get('start')));
           $start_date = $this->entry->date;
           $stats = array();
-          
+
           while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
           {
             $formatted_date = date('M j, Y', strtotime($time));
@@ -752,7 +755,7 @@ class Contests extends CI_Controller
         redirect('home');
       }
       else
-      { 
+      {
         $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
         redirect('viral-contests/contests/brief/'.$id.'/');
       }
@@ -817,7 +820,7 @@ class Contests extends CI_Controller
         redirect('home');
       }
       else
-      { 
+      {
         $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
         redirect('viral-contests/contests/brief/'.$id);
       }
@@ -838,7 +841,7 @@ class Contests extends CI_Controller
 			$this->upload->initialize($config) ;
 			$upload_errors = false;
 			$file_data = array();
-      
+
 			$this->load->model('pitch', 'pitch', true);
       $this->load->model('file');
 			$this->pitch->populate($this->input);
@@ -857,7 +860,7 @@ class Contests extends CI_Controller
       }
       $ret = $this->file->upload('file', $this->pitch, 'vcpf');
       $this->pitch->saveSpecs($video_specs);
-      
+
       $this->session->set_usermsg(2, 'Your pitch was successfully submitted!');
 			redirect('viral-contests/contests/entries/'.$this->contest->id);
 		}
@@ -896,7 +899,7 @@ class Contests extends CI_Controller
 			redirect('settings');
 		}
 	}
-	
+
 	public function processReply()
 	{
 		$this->load->model('pitch', 'pitch', true);

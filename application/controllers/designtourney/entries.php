@@ -77,6 +77,7 @@ class Entries extends CI_Controller {
     $this->comment->project_id = $this->project->id;
 
     $this->load->model('country', 'country', true);
+    // #3333 reverted
     $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
 
     if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
@@ -198,25 +199,25 @@ class Entries extends CI_Controller {
     $this->auth_user->addType('Provider');
 
     // Save entry
-    $this->entry->populate( $this->input );
-    $this->entry->designer_id = $this->auth_user->id;
+      $this->entry->populate( $this->input );
+      $this->entry->designer_id = $this->auth_user->id;
 
-    $this->entry->extension = '.png';
-    $this->entry->number = $this->entry->number();
-    $this->entry->position = $this->project->numberOfEntries('unrated');
-    $this->entry->description = quotes_to_entities(strip_tags(trim($this->entry->description)));
-    $this->entry->date = date('Y-m-d H:i:s');
-    $this->entry->rating = 0;
-    $this->entry->disclaimer = $disclaimer;
-    $this->entry->save();
+      $this->entry->extension = '.png';
+      $this->entry->number = $this->entry->number();
+      $this->entry->position = $this->project->numberOfEntries('unrated');
+      $this->entry->description = quotes_to_entities(strip_tags(trim($this->entry->description)));
+      $this->entry->date = date('Y-m-d H:i:s');
+      $this->entry->rating = 0;
+      $this->entry->disclaimer = $disclaimer;
+      $this->entry->save();
 
     // Upload file
     $this->load->model('file', 'file', true);
 
     if( !empty( $_FILES ) and !empty($_FILES['upload']['name']) )
-    {
+      {
       $ret = $this->file->upload('upload', $this->entry, 'dce', 'jpg|jpeg|png|gif', false);
-    }
+      }
     else
     {
       $this->session->set_usermsg(4, 'No file selected to upload.');
@@ -239,13 +240,21 @@ class Entries extends CI_Controller {
 
         $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
         $this->history->push('designtourney/project/'.url_title($this->project->name).'/'.$this->entry->project_id);
+
+		//send email if the after 15 entries the contest owner has given no feedback
+        if($this->project->numberOfEntries()==15)
+        {
+          $this->load->model(array('Subscription','SystemLog'));
+          $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['feedback_reminder']), $this->project->id, 1, true, Subscription::generateTrigger(1));
+          $this->project->logClassMessage(Project::$_LOG_TYPES['feedback_reminder']);
+        }
       }
       else
       {
 		$this->entry->delete();
         $this->session->set_usermsg(4, 'The file you attempted to upload is not an image. Please upload an image file.');
         $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
-      }
+    }
       $this->file->release();
     }
     else
@@ -293,6 +302,7 @@ class Entries extends CI_Controller {
         $data['years'][$year] = date('Y') + $i;
       }
       $this->load->model('country', 'country', true);
+      // #3333 reverted
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['comments'] = $this->comment->designs( $this->entry->designer(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator() );
       $data['author'] = $this->author;
@@ -352,7 +362,7 @@ class Entries extends CI_Controller {
     $this->entry->save();
     $this->entry->reposition();
 
-    $data['data'] = true;
+      $data['data'] = true;
     $this->project->last_rated = date('Y-m-j H:i:s');
     $this->project->save();
     $this->load->view('ajax-response', $data);
@@ -374,7 +384,7 @@ class Entries extends CI_Controller {
     else
     {
       $this->project->read( $this->entry->project_id );
-      if( !$this->project->status('Wrap Up') )
+      if( !$this->project->status('Wrap Up') && !$this->project->refunded )
       {
         $this->project->changeStatus(project::$_STATUS['Wrap Up']);
       }
@@ -388,10 +398,23 @@ class Entries extends CI_Controller {
         redirect('designtourney/projects/wrap-up/'.$this->project->id);
         exit;
       }
-
+      // If the prize is less than the required amount, or the contest is refunded
+      // just release the prize to the freelancer
       $budgetType = $this->project->budgetType();
+      $min_prize = $budgetType['prize_multiplier'] * $this->project->minimumPrize();
+      if( $this->project->prize($this->input->post('prize_rank'))->amount < $min_prize || $this->project->refunded )
+      {
+        $ret = $this->operation->payDCWinner($this->entry->winner(), false);
+        if( $ret['status'] == false )
+        {
+          $this->session->set_usermsg(4, 'Unable to select this entry as the winner');
+          redirect('designtourney/projects/wrap-up/'.$this->project->id);
+          exit;
+        }
+      }
+
       $data['project'] = $this->project;
-      $data['minimum_prize'] = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
+      $data['minimum_prize'] = $min_prize;
       $data['prize_rank'] = $this->input->post('prize_rank');
       $data['file'] = $this->entry->file()->thumb();
 
@@ -443,7 +466,7 @@ class Entries extends CI_Controller {
         $this->entry->withdrawn = 1;
         $action = 'withdrawn';
 
-        $this->entry->file()->watermark('withdrawn');
+        $this->entry->file()->watermark('withdrawn', 'thumb');
       }
       else
       {

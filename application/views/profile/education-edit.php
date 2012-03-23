@@ -31,17 +31,17 @@
         <?= form_label('Present','present_education_'.$education->id, array('class = "prepend-top1"')) ?>
       </div>
     </div>
-    <? $tooltip = '<a href="#" class="zenhelp" title="Talk about any accomplishments or awards you received during this time." ></a>' ?>
+    <? $tooltip = zenhelp(false, 'Talk about any accomplishments or awards you received during this time.') ?>
     <?= form_label('Description '.$tooltip,'description', array('class'=>'span-6 prepend-top')) ?>
     <div class="span-16 append-bottom last">
       <?= form_textarea('description',$education->description,'class="span-16" maxlength=500 id="description"') ?>
     </div>
   </div>
   <div class="span-16 align-right">
-    <a href="#" class="action cancel cancel-education small">Cancel</a>
+    <a href="#" class="action multi-click cancel cancel-education small">Cancel</a>
     <? if(!empty($education->id)): ?>
-      <a href="#" class="action delete-education small">Delete</a>
+      <a href="#" class="action multi-click delete-education small">Delete</a>
     <? endif ?>
-    <a class="btn-submit-education action small" href="#">Save</a>
+    <a class="btn-submit-education multi-click action small" href="#">Save</a>
   </div>
 </form>

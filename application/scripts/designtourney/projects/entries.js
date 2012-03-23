@@ -72,6 +72,13 @@ $(document).ready(function() {
           + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'designtourney/projects/new/">Click here</a> to get started. <br />'
           + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry. <br /></p>');
     }
+    // Is this a blind contest and I see no images?
+    else if( $('li.entries-block', 'ul.entry').length <= 0 && is_rating == 'no' ) {
+      $('div#entries').append(
+          '<h2>This is a blind contest, meaning only the contest holder is able to view the entries while the contest is running. The entries will be publicly visible once a winner has been selected.</h2><br />'
+          + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'designtourney/projects/new/">Click here</a> to get started. <br />'
+          + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry. <br /></p>');
+    }
     $('a[href="#"]','div.bd').css('cursor','default');
     $('input.star').rating(
     {
@@ -192,12 +199,6 @@ $(document).ready(function() {
     url = $('#base_url').val()+'/application/scripts/designtourney/entries/rate.js';
     $.getScript(url+='?'+token);
   });
-  if( $('.tooltip-left').length >= 1 ) {
-    $('.tooltip-left').tooltip({
-      position: 'center left',
-      offset: [-25,-20]
-    }).dynamic();
-  }
 
   $('.design-contests .desc').hide();
   $('.design-contests table tr').hover(function() {
@@ -206,18 +207,22 @@ $(document).ready(function() {
     $('.design-contests .desc').hide();
   })
 
-  $('.design-contests table tr').find('.thumb').qtip({
-    content: {
-      /*In implementation, the img src would contain php so its dynamically generated */
-      text: '<img src="elements/example-contests/img/winnipeg_jets.png" width="300px" height="300px"/>'
-    },
-    position: {
-      my: 'left bottom',
-      at: 'right top'
-    },
-    style: {
-      classes: 'ui-tooltip-blue ui-tooltip-rounded'
-    }
+  $('.design-contests table tr').find('.thumb').each(function()
+  {
+    $(this).qtip({
+      content: $(this).children('.tooltip').html(),
+      position: {
+        my: 'left bottom',
+        at: 'right top',
+        adjust: {
+          method: "flip flip"
+        },
+        viewport: $(window)
+      },
+      style: {
+        classes: 'ui-tooltip-light ui-tooltip-rounded entry-thumb',
+      }
+    });
   });
 
 });

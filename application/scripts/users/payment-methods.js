@@ -1,6 +1,5 @@
 $(function(){
   var tries_input;
-  $('input.help').tooltip({position:"center right", offset: [0,10]});
   $('a#saveButton').click(function(ev){
     ev.preventDefault();
     $('form#payment-form').validate();
@@ -30,6 +29,7 @@ $(function(){
       }
     }
   });
+
   $('select[name="countryCode"]').change(function(ev){
     var url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
     $('#province').hide();
@@ -40,12 +40,14 @@ $(function(){
       {
         for( var i = 0; i < data.length; i++ )
           $('select[name="provinceCode"]').append('<option value="'+data[i].code+'">'+data[i].name+'</option>');
+        $('select[name="provinceCode"]').autoFill( { type : 'province' } );
         $('#province').show();
       }
       else
         $('select[name="provinceCode"]').html('<option value="--">Select One ...');
     });
-  });
+  })
+
   $('a.verify').click(function(ev)
   {
     $.fallr('show', {
@@ -58,5 +60,6 @@ $(function(){
     if( !confirmDelete() )
        ev.preventDefault();
   });
-  $('select[name="countryCode"]').change();
+  $('select[name="countryCode"]').autoFill({ callChange: true });
+  $('input[name="city"]').autoFill({ type : 'city' });
 });

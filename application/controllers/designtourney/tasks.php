@@ -12,6 +12,7 @@ class Tasks extends CI_Controller {
     parent::__construct();
     $this->config->setSite('designtourney');
     $this->load->helper('email');
+    ini_set('memory_limit', '256M');
   }
 
   function contestEnded( $verification = null )
@@ -29,67 +30,16 @@ class Tasks extends CI_Controller {
     {
       $this->project->clear();
       $this->project = $this->project->load($project);
-      if( $this->project->ended() and $this->project->isType('dt_project') )
+      if( $this->project->ended() )
       {
-        $this->project->status = project::$_STATUS['Wrap Up'];
+        $this->project->changeStatus(project::$_STATUS['Wrap Up'] );
         $this->project->save();
         $this->load->model('notification', 'notification', true);
         $this->notification->contestEnded($this->project);
         $processed_objects++;
       }
     }
-    $data['processed_objects'] = $processed_objects;
-    $this->user->clear();
-    $this->user->email_address = 'crons@hiretheworld.com';
-    $data['user'] = $this->user;
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Contest Ended Cron Complete';
-    sendEmail($data, false);
-  }
-
-  function projectsStartedLastDay($verification = null)
-  {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-    $day = date('N');
-    $this->load->model('project', 'project', true);
-    $this->load->model('dt_user', 'user', true);
-    if( is_numeric($count) )
-      $this->user->db->limit($count, $start);
-    $users = $this->user->db
-      ->select('users.*')
-      ->where( array('users_types.type'=>htw_user::$_USER_TYPES['Provider']) )
-      ->where('users.notifications LIKE \'%37_'.$day.'%\'')
-      ->order_by('users.id', 'asc')
-      ->get('users')
-      ->result();
-    $processed_objects = 0;
-    foreach($users as $user)
-    {
-      $this->user->clear();
-      $this->user->load($user);
-      if( $this->user->isProvider() )
-      {
-        $data['user'] = $this->user;
-        $data['projects'] = $this->user->newProjects();
-        $data['projectObject'] = $this->project;
-        $data['view'] = 'emails/new-projects';
-        $data['subject'] = 'HiretheWorld Has New Design Contests';
-        if( count($data['projects']) > 0 )
-        {
-          sendEmail($data, false);
-          $processed_objects++;
-        }
-      }
-    }
-    $data['processed_objects'] = $processed_objects;
-    $this->user->clear();
-    $this->user->email_address = 'crons@hiretheworld.com';
-    $data['user'] = $this->user;
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'New Projects Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail(__FUNCTION__, $processed_objects);
   }
 
   /**
@@ -135,13 +85,7 @@ class Tasks extends CI_Controller {
       }
       $this->project->save();
     }
-    $data['processed_objects'] = $processed_objects;
-    $this->user->clear();
-    $this->user->email_address = 'crons@hiretheworld.com';
-    $data['user'] = $this->user;
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Project Completion Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail(__FUNCTION__, $processed_objects);
   }
 
   /**
@@ -188,11 +132,7 @@ class Tasks extends CI_Controller {
       }
     }
 
-    $data['processed_objects'] = $number_of_users;
-    $data['user']->email_address = 'crons@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Batch Subscriptions Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail(__FUNCTION__, $number_of_users);
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -215,6 +155,7 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['new_entries']));
+    $processed_subscriptions = 0;
 
     foreach( $subscriptions as $subscription )
     {
@@ -238,7 +179,9 @@ class Tasks extends CI_Controller {
         sendMassEmail('emails/batch-new-entries', $data);
       }
       $this->Subscription->setProcessed(true);
+      $processed_subscriptions++;
     }
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
   /**
@@ -255,6 +198,7 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_entry']));
+    $processed_subscriptions = 0;
     foreach($subscriptions as $subscription)
     {
       $this->Subscription->load($subscription);
@@ -277,7 +221,9 @@ class Tasks extends CI_Controller {
         $this->Subscription->remove($this->Subscription->id);
       }
       $this->Subscription->setProcessed(true);
+      $processed_subscriptions++;
     }
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -285,6 +231,175 @@ class Tasks extends CI_Controller {
   //  End Entries Functions
   //
   //////////////////////////////////////////////////////////////////////
+
+   /**
+   * Sends an email if 24 hours have passed since the contest has received it’s 15th entry and  the holder has not rated or given feedback
+   *
+   * @param  int $verification
+   */
+  function processFeedbackReminder($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['feedback_reminder']));
+    $processed_subscriptions = 0;
+
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->project->read($this->Subscription->object_key);
+
+      if(!$this->project->countUserComments($this->project->owner_id) and !isset($this->project->last_rated))
+      {
+        if($this->notification->userWantsEmail($this->Subscription->user_id, 20 ))
+        {
+          $this->HTW_User->read($this->Subscription->user_id);
+
+          $data['recipients'] = $this->HTW_User->email_address;
+          $data['pending'] = true;
+
+          $data['subject'] = 'Your Contest Needs Your Feedback!';
+          $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+          $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+          $data['reply_to']['name'] = 'HiretheWorld Team';
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
+          $data['user']= $this->HTW_User;
+          $data['project']=$this->project;
+
+          sendMassEmail('emails/contest-needs-feedback', $data);
+        }
+      }
+      $this->Subscription->remove($this->Subscription->id);
+      $processed_subscriptions++;
+    }
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
+  }
+
+  /**
+   * Sends an email 24 hours before the end of the users first contest
+   *
+   * @param  int $verification
+   */
+  function processExtensionReminder($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']));
+    $processed_subscriptions = 0;
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->project->read($this->Subscription->object_key);
+
+      if(!isset($this->project->extended))
+      {
+        $this->HTW_User->read($this->Subscription->user_id);
+
+        $data['recipients'] = $this->HTW_User->email_address;
+        $data['pending'] = true;
+
+        $data['subject'] = 'Your Contest is Nearing Completion';
+        $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+        $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+        $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+        $data['reply_to']['name'] = 'HiretheWorld Team';
+        $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+        $data['exclude_footer'] = true;
+        $data['exclude_header'] = true;
+        $data['user']= $this->HTW_User;
+        $data['project']=$this->project;
+
+        sendMassEmail('emails/contest-near-complete', $data);
+      }
+      $this->Subscription->remove($this->Subscription->id);
+      $processed_subscriptions++;
+    }
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
+  }
+
+  /**
+   * Sends an email 24 hours after the first file's been uploaded and the contest holder hasn't confirmed.
+   *
+   * @param  int $verification
+   */
+
+  function processUploadReminder($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['files_uploaded']));
+    $processed_subscriptions = 0;
+
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->project->read($this->Subscription->object_key);
+
+      $confirmed = false;
+
+      for($i = 1; $i<=$this->project->numberOfPrizes(); $i++)
+      {
+        if($this->project->isConfirmed($i))
+          $confirmed = true;
+      }
+
+      if(!$confirmed)
+      {
+        if($this->notification->userWantsEmail($this->Subscription->user_id, 20 ))
+        {
+          $this->HTW_User->read($this->Subscription->user_id);
+          $data['recipients'] = $this->HTW_User->email_address;
+          $data['pending'] = true;
+
+          $data['subject'] = 'Reminder: Winning Files are Waiting for you!';
+          $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+          $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+          $data['reply_to']['name'] = 'HiretheWorld Team';
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
+          $data['user']= $this->HTW_User;
+          $data['project']=$this->project;
+
+          sendMassEmail('emails/contest-upload-reminder', $data);
+        }
+
+        if(!$this->Subscription->processed())
+        {
+          $this->Subscription->setProcessed(true);
+          $this->Subscription->trigger_time = Subscription::generateTrigger(2);
+          $this->Subscription->save();
+        }
+        else
+        {
+          $this->Subscription->remove($this->Subscription->id);
+        }
+
+      }
+      else
+      {
+        $this->Subscription->remove($this->Subscription->id);
+      }
+      $processed_subscriptions++;
+    }
+    sendCronEmail(__FUNCTION__, $processed_subscriptions);
+  }
 
 }
 ?>

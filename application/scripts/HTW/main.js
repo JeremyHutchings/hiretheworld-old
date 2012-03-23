@@ -4,7 +4,7 @@ var checkTimeout = 60000;
 var emailValidator;
 
 function checkUserMsgs() {
-  $.getJSON('/users/pollMsgs', function(data) {
+  $.getJSON('/users/pollMsgs/', function(data) {
     if (data.loggedIn !== false) {
       unreadMessages = parseInt(data.newMessages, 10);
       unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;
@@ -44,7 +44,7 @@ function getParameterByName(name) {
 function checkLoginStatus( popup, p_window ) {
   if( popup.closed ) {
     p_window.location.reload();
-  } 
+  }
   else
     setTimeout(function(){ checkLoginStatus(popup, p_window); }, 500);
 }
@@ -310,6 +310,16 @@ function moneyFormat(amount, currency)
   return money;
 }
 
+//restore disabled buttons
+function replaceDummyButtons()
+{
+  if ($('.dummy-button').length) {
+    $('.dummy-button').remove();
+    $('.replaced-by-dummy').show();
+    $('.replaced-by-dummy').removeClass('replaced-by-dummy');
+  }
+}
+
 /*
  * Here lies the on-document-ready function.  Abandon hope all ye who enter here
  */
@@ -400,29 +410,33 @@ $(function() {
     $('#countUnreadNotifications').show();
   }
 
+  // Anthony, 03/2012
+  // The following code used to deal with the topnav 'help search' feature.
+  // Since we are not using it any more, the code is commented out.
+  //
   // search stuff
-  $('#searchText').val("Search...").css("font-style", "italic");
-  $('#searchText').focus(function(ev) {
-    $(this).val("").css("font-style", "");
-  });
-  $('#searchText').click(function(ev) {
-    ev.stopPropagation();
-  });
-  $('#searchText').keypress(function(ev) {
-    if (ev.which === 13) {
-      $('#searchBtn').click();
-      ev.preventDefault();
-    }
-  });
-  $('#searchBtn').click(function(ev) {
-    ev.preventDefault();
+  // $('#searchText').val("Search...").css("font-style", "italic");
+  // $('#searchText').focus(function(ev) {
+  //   $(this).val("").css("font-style", "");
+  // });
+  // $('#searchText').click(function(ev) {
+  //   ev.stopPropagation();
+  // });
+  // $('#searchText').keypress(function(ev) {
+  //   if (ev.which === 13) {
+  //     $('#searchBtn').click();
+  //     ev.preventDefault();
+  //   }
+  // });
+  // $('#searchBtn').click(function(ev) {
+  //   ev.preventDefault();
 
-    var searchTxtCtrl = $('#searchText');
-    var searchTxt = searchTxtCtrl.val();
-    searchTxtCtrl.val("Search...").css("font-style", "italic");
+  //   var searchTxtCtrl = $('#searchText');
+  //   var searchTxt = searchTxtCtrl.val();
+  //   searchTxtCtrl.val("Search...").css("font-style", "italic");
 
-    window.open("http://hiretheworld.zendesk.com/search?query=" + encodeURIComponent(searchTxt));
-  });
+  //   window.open("http://hiretheworld.zendesk.com/search?query=" + encodeURIComponent(searchTxt));
+  // });
 
   // toggle image in profile
   $("div.toggleBtn").hover(function() {
@@ -458,8 +472,8 @@ $(function() {
   $('.fb-login').click(function(ev) {
     ev.preventDefault();
     var url = $(this).attr('href');
-    var size = "width=200,heigh=300,scrollbars=yes";
-    
+    var size = "width=800, height=600, scrollbars=yes";
+
     var popup = window.open(url, 'Facebook Login', size);
     setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
   });
@@ -470,40 +484,52 @@ $(function() {
     var target = $(this).attr('target');
     var baseURL = $('#base_url').val();
 
+    if ((typeof(link) === 'undefined') || (typeof(baseURL) === 'undefined'))
+    {
+      // ignore if no link or base url defined
+      return;
+    }
+
     var web_link = false;
 
-    if(link.indexOf('http://') === 0)
+    if (link.search(/^https?:\/\//) != -1)
     {
-      link = link.substr(7);
-      web_link = true;
-    }
-    else if(link.indexOf('https://') === 0)
-    {
-      link = link.substr(8);
+      link = link.replace(/https?:\/\//, '');
       web_link = true;
     }
 
-    if(baseURL.indexOf('http://') === 0)
-    {
-      baseURL = baseURL.substr(7);
-    }
-    else if(baseURL.indexOf('https://') === 0)
-    {
-      baseURL = baseURL.substr(8);
-    }
+    baseURL = baseURL.replace(/https?:\/\//, '');
 
-    if(web_link && link.indexOf(baseURL) != 0 && target != '_blank')
+    if (web_link && (link.indexOf(baseURL) != 0) && (target != '_blank'))
     {
       $(this).attr('target', '_blank');
     }
 
-    if($(this).parents('div.ui-tooltip').length > 0)
+    if ($(this).parents('div.ui-tooltip').length > 0)
     {
       $(this).parents('div.ui-tooltip').hide();
     }
 
   });
+
+  //disable clicking buttons multiple times.
+  // $('a.action').click(function(ev){
+  //   if(!$(this).hasClass('multi-click'))
+  //   {
+  //     var dummyButton = $('<a href="#" class="'+$(this).attr('class')+' current dummy-button"></a>');
+  //     dummyButton.html($(this).html());
+  //     $(this).before(dummyButton);
+  //     $(this).hide();
+  //     $(this).addClass('replaced-by-dummy');
+  //   }
+  // });
+
+  // $('.dummy-button').live("click", function(ev){
+  //     ev.preventDefault();
+  // });
+
 });
+
 
 $(window).load(function() {
   // this adds an ID to the "Copyright" spiel at the bottom of the page to
