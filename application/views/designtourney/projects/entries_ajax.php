@@ -273,9 +273,12 @@
                 </ul>
               </div>
             <?
-              $data['assets']['share_ref'] = 'contest-gallery';
-              $data['assets']['share_link'] = share_url( $entry );
-              $this->load->view('includes/social-widgets/social-widget-gallery', $data)
+              if( !$project->has('see') and !$project->has('nda') )
+              {
+                $data['assets']['share_ref'] = 'contest-gallery';
+                $data['assets']['share_link'] = share_url( $entry );
+                $this->load->view('includes/social-widgets/social-widget-gallery', $data);
+              }
             ?>
             </li>
           <? endif ?>

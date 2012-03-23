@@ -84,9 +84,12 @@
       </div>
     <? endif ?>
     <?
-      $data['assets']['share_link'] = share_url( $contractor );
-      $data['assets']['share_ref'] = 'contractor-browse';
-      $this->load->view('includes/social-widgets/social-widget-hor', $data);
+      if( !$contractor->private )
+      {
+        $data['assets']['share_link'] = share_url( $contractor );
+        $data['assets']['share_ref'] = 'contractor-browse';
+        $this->load->view('includes/social-widgets/social-widget-hor', $data);
+      }
     ?>
 
   <? if ($this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0 &&  (count($filteredJobs) > 1) && ($this->auth_user->id != $contractor->id)): ?>
