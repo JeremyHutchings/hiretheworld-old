@@ -24,6 +24,7 @@ function editDraft()
   $('div#invite-box').hide();
   $('div#post-a-job').show();
   $.fallr('hide');
+  $('select[name="job_id"]').val('0');
 }
 
 function clearDraft()
@@ -37,7 +38,7 @@ function clearDraft()
   $('div#post-a-job #skills').val('').trigger("liszt:updated");
   $.fallr('hide');
   $.get($('#base_url').val() + 'ajax/deleteCookie/' + $('input[name="cookie_name"]').val()) + '/';
-  $('div#files-container div.file a.file-remover').click();
+  $('#files-container .file .file-remover').click();
 }
 
 $(function(){
@@ -84,17 +85,6 @@ $(function(){
     ev.preventDefault();
     $(this).hide();
     $('div#invite-box').show();
-  });
-
-  $('a.cancel-invitation').live('click', function(ev){
-    ev.preventDefault();
-    $('a.invite-button').show();
-    $('div#invite-box').hide();
-  });
-
-  $('a.invited-x').live('click', function(ev){
-    ev.preventDefault();
-    $(this).parent().hide();
   });
 
   $('a.send-invitation').live('click', function(ev){
