@@ -14,7 +14,7 @@
 ?>
 
 <div class="registration-form span-12 container">
-  <? if( !$this->auth_user->loggedIn() || !$this->auth_user->address()->country()->exists() || empty($this->auth_user->address()->phone_number) || empty($this->first_name) || empty($this->last_name)): ?>
+  <? if( !$this->auth_user->loggedIn() || !$this->auth_user->address()->country()->exists() || empty($this->auth_user->address()->phone_number) || empty($this->auth_user->first_name) || empty($this->auth_user->last_name)): ?>
     <? if(!isset($captcha)): ?>
       <div class="append-bottom">
         <h2> Account Information:</h2>
