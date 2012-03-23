@@ -5,13 +5,21 @@ function updateView( data ) {
     fileAdder(data);
   }
   if( data.job ) {
-    $('.total').html('Total: ' + data.job.total);
+    $('h2.total').html('Total: ' + data.job.total);
     $('.tax').html('Tax: ' + data.job.tax + '<br />');
+
+    if(getTotalCreditCardCharge)
+    {
+      $('label[for="agree"] span.total').html(data.job.total);
+    }
   }
   if( data.user ) {
     $('.existing-credits').html('Existing Credits: ' + data.user.existing_credits );
   }
 }
+
+// Set getTotalCreditCardCharge to true since we handle the update in updateView
+getTotalCreditCardCharge = true;
 
 // This function saves the job posting
 // if we are past the first step or
@@ -22,8 +30,25 @@ function saveJob( params ) {
   var save = false;
 
   if( $('input[name="step"]').val() > 1 )
+  {
     save = true;
-  else {
+  }
+  else if( ($('input[name="step"]').val() == 1 || $('input[name="step"]').length == 0) && $.trim( $('input[name="title"]').val() ) == '')
+  {
+    if(typeof params != 'undefined' && typeof params.showLoader != 'undefined' && params.showLoader)
+    {
+      $('input[name="title"]').valid();
+      // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
+      setTimeout(function()
+      {
+        var top = $(':input.notok:first').offset().top;
+        $('html,body').animate({scrollTop:top-20}, 'fast');
+      }, 0);
+    }
+    save = false
+  }
+  else
+  {
     $('input.required, textarea.required').each( function() {
       if( $.trim( $(this).val() ) !== '' ) {
         save = true;
@@ -65,17 +90,40 @@ function saveJob( params ) {
       unitnameField.val(unitnameGeneralField.val());
     }
 
+    // save disabled attribute
+    ($(':input[disabled]')).each(function() {
+      $(this).data('old-disabled', $(this).attr('disabled'));
+    });
+
     $('#job-form').ajaxSubmit({
       url : url,
       dataType: 'json',
       success: function( data ){
         if( data.success === true ) {
           updateView( data );
-          if( onSuccess ) onSuccess();
+          $('input[type="file"]').each( function() {
+            $(this).wrap('<div id="file_input_container"></div>');
+            $('#file_input_container').html( $('#file_input_container').html());
+          });
+
+          if (onSuccess) {
+            onSuccess();
+          }
+
+          // restore disabled
+          ($(':input')).each(function() {
+            var old_disabled = $(this).data('old-disabled');
+            if (old_disabled)
+            {
+              $(this).attr('disabled', old_disabled);
+            }
+
+          });
+
         }
         else {
           $.fallr('show', {
-            content: '<p>Uh uh. Something went wrong. If you refresh this page, things may start working again. Sorry !'
+            content: 'Uh uh. Something went wrong. If you refresh this page, things may start working again. Sorry !'
           });
         }
 
@@ -89,31 +137,6 @@ function saveJob( params ) {
     });
   }
 }
-
-function setRequired() {
-  $('input.required, select.required, textarea.required').each(function() {
-    if (!/\*/i.test($(this).siblings('label').children('span').text())) {
-      $(this).siblings('label').append('<span style="color: red;"> *</span>');
-    }
-    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
-  });
-}
-
-function unsetRequired() {
-  $('input.required, select.required, textarea.required').each(function() {
-    $('span', $(this).siblings('label')).remove();
-    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
-  });
-}
-
-function fillCountryCode(oSel)
-{
-  var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
-  $.getJSON(url, function(country){
-  $('#country_code').val(country.country_code);
-  });
-}
-
 $(function() {
   $('form#job-form').validate({
     rules: {
@@ -275,25 +298,9 @@ $(function() {
     // TODO add triangle, animate
   });
 
-  // set the publish_date when the submit button is clicked
+  // submit button is clicked
   $('a.btn-submit').click(function(ev) {
-    // @todo why don't do this on the back-end?
     ev.preventDefault();
-    var now = new Date();
-    var year = now.getFullYear();
-    var month = now.getMonth() + 1;
-    if( month < 10 ) month ='0'+month;
-    var day = now.getDate();
-    if( day < 10 ) day ='0'+day;
-    var hour = now.getHours();
-    if(hour < 10 ) hour ='0'+hour;
-    var minute = now.getMinutes();
-    if( minute < 10 ) minute ='0'+minute;
-    var second = now.getSeconds();
-    if( second < 10 ) second ='0'+second;
-    var full_date = year+'-'+month+'-'+day+' '+hour+':'+minute+':'+second;
-    $('input[name="publish_date"]').val(full_date);
-    $('input[name="draft"]').val('0');
     $('form#job').submit();
   });
 
@@ -370,7 +377,7 @@ $(function() {
 
   // Every time something inside the job form changes, save the changes
   // unless there is a nosave class on the field
-  $('input:not(.nosave), textarea:not(.nosave), select:not(.nosave)', '#job-form').change(function(ev) {
+  $('input:not(.nosave, :hidden), textarea:not(.nosave, :hidden), select:not(.nosave, :hidden)', '#job-form').live('change', function(ev) {
     saveJob();
   });
 
@@ -456,91 +463,35 @@ $(function() {
     ev.preventDefault();
     var registration_url = $('#base_url').val() + 'ajax/autoRegister/';
     var payment_url = $('#base_url').val() + 'freelance/jobs/pay/' + $('input[name="id"]').val();
-    var registration_form = $('<form id="registration-form" method="post" action="' + registration_url + '" />');
-    var payment_form = $('<form id="payment-form" method="post" action="' + payment_url + '" />');
-    var reg_collection = $('input.account-info, select.account-info, input[name="phone"]');
-    var payment_collection = $('input.cc-info, select.cc-info, input[name="phone"], input[name="email"]');
-    var i;
-    var new_element;
 
     $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
-    if( $('#job-form').valid() ) {
-      for( i = 0; i < reg_collection.length; i++ ) {
-        new_element = $( reg_collection[i] ).clone(true);
-        registration_form.append( new_element );
-      }
-      // Add the selected values to the country and province for the registration
-      $('select[name="countryCode"]', registration_form ).val ( $('select[name="countryCode"]', '#account-info').val() );
-      $('select[name="provinceCode"]', registration_form ).val ( $('select[name="provinceCode"]', '#account-info').val() );
-
-      $('body').append( registration_form.hide() );
-      registration_form.ajaxSubmit({
+    if( $('#job-form').valid() )
+    {
+      $('#job-form').ajaxSubmit(
+      {
+        url: registration_url,
         dataType: 'json',
-        success: function(data) {
-          if( data.response === true ) {
-            // Create the payment form and submit it
-            for( i = 0; i < payment_collection.length; i++ ) {
-              new_element = $( payment_collection[i] ).clone( true );
-              payment_form.append( new_element );
-            }
-            // Add the selected values to the country and province for the payment
-            $('select[name="countryCode"]', payment_form).val ( $('select[name="countryCode"]', '#account-info').val() );
-            $('select[name="provinceCode"]', payment_form).val ( $('select[name="provinceCode"]', '#account-info').val() );
-            $('select[name="expMonth"]', payment_form).val ( $('select[name="expMonth"]', '#account-info').val() );
-            $('select[name="expYear"]', payment_form).val ( $('select[name="expYear"]', '#account-info').val() );
-            $('body').append( payment_form.hide() );
-            payment_form.submit();
+        success: function(data)
+        {
+          if( data.response === true )
+          {
+            $('#job-form').get(0).setAttribute('action', payment_url);
+            $('#job-form').submit();
           }
+          else
+          {
+            $.modal.close();
+          }
+        },
+        error: function()
+        {
+          $.modal.close();
         }
       });
     }
     else {
       $.modal.close();
     }
-  });
-
-  // Event handler for getting province / state details
-  // if the country is canada or US
-  $('select[name="countryCode"]').change(function(ev) {
-    var i, url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
-    $('#province').html('');
-    $.getJSON(url,function(data) {
-      var options = '<option value="">Select One ...</option>';
-      if ( data.length > 0 ) {
-        for ( i = 0; i < data.length; i++ ) {
-          options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
-        }
-        var label = '<label for="provinceCode">State / Province</label>';
-        var select = $('<select name="provinceCode" class="required cc-info account-info"></select>');
-        select.append(options);
-        $('#province').append(label);
-        $('#province').find('label').append('<span style="color: red;"> *</span>');
-        $('#province').append(select);
-        $('select[name="provinceCode"]').autoFill( { type : 'province' } );
-      } else {
-        var label = '<label for="state">State / Province</label>';
-        var input = $('<input type="text" name="state" class="account-info" />');
-        // If the country is not CA or US, then we need to add a provinceCode
-        // With the value of -- for beanstream
-        var provinceCode = $('<input type="hidden" name="provinceCode" value="--" class="cc-info" />');
-        $('#province').append(label);
-        $('#province').append(input);
-        $('#province').append(provinceCode);
-        $('input[name="state"]').autoFill( { type : 'province' } );
-      }
-      $('#province').show();
-    });
-  });
-
-  // Building the phone number from the
-  // country code, area code and number
-  $('input[name="country_code"], input[name="area_code"], input[name="number"]').change(function(ev) {
-    var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
-    $('input[name="phone"]').val( number );
-  });
-
-  $('select[name="provinceCode"]').live('change', function(ev) {
-    saveJob({showLoader: true});
   });
 
   // event handler for displaying the new cc info
@@ -558,13 +509,29 @@ $(function() {
     }
   });
 
+  // show new card info if there are no existing payment methods
+  var existing_pm = 0;
+  $(':radio[id^=payment_method_id]').each(function() {
+    var element = $(this);
+    if (element.attr('id').match(/^payment_method_id\d+/) && element.attr('checked'))
+    {
+      existing_pm++;
+      $('#new-card').hide();
+    }
+
+  });
+
+  if (existing_pm == 0)
+  {
+    $('#payment_method_id_new').click();
+  }
+
   // Event handler for clicking on the save function
   $('a.save').click(function(ev){
     ev.preventDefault();
     saveJob({
       onSuccess: function(){
-        var content = $('#save-content').html();
-        $.fallr('show', { content: content } );
+        $.fallr('show', { content: "Your project posting has been saved. You can continue editing it, at any time, by accessing your HiretheWorld account." } );
       },
       showLoader: true,
       forced: true
@@ -595,21 +562,11 @@ $(function() {
   // get the class required, if they are visible
   $('.needed:visible').addClass('required');
 
-  $('#countryCode').change(function(ev) {
-    ev.preventDefault();
-    fillCountryCode($('#countryCode').val());
-  });
-
   // Click handler for closing the consider design contest box
   $('#consider-contest #close').click(function(ev) {
     ev.preventDefault();
     $('#consider-contest').hide('fast');
   });
 
-  setRequired();
-
   $('textarea').autoResize();
-
-  $('#countryCode').autoFill( {callChange: true} );
-  $('#city').autoFill( {type : 'city'} );
 });

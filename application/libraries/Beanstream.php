@@ -7,7 +7,7 @@ class Beanstream
   var $_production_merchantId = '117493279';
   var $_development_merchantId = '117493342';
   var $_serviceVersion = '1.1';
-  var $_operationTypes = array('new profile'=>'N','modify profile'=>'M','payment'=>'BACKEND');
+  var $_operationTypes = array('new profile'=>'N','modify profile'=>'M','payment'=>'BACKEND','query'=>'Q');
   var $_passCode = 'F2Bd8215CFA94d4AaAcB5C3EaFe974f1';
   var $_hashCode = '447652a7c2b0482519dfbabc4a65db3e';
   var $_responseFormats = array('query string'=>'QS','XML'=>'XML');
@@ -134,12 +134,13 @@ class Beanstream
 
   }
 
-  function createProfile()
+  function createProfile($card_validation = false)
   {
     if( ENVIRONMENT == 'production' )
       $this->_merchantId = $this->_production_merchantId;
     else
       $this->_merchantId = $this->_development_merchantId;
+
     $pf = array(
       'serviceVersion='. urlencode($this->_serviceVersion),
       'merchantId='. urlencode($this->_merchantId),
@@ -162,7 +163,7 @@ class Beanstream
       'ordEmailAddress='. urlencode($this->email),
       'ordPhoneNumber='. urlencode($this->phone),
       'ordName='. urlencode($this->cardOwner),
-      'cardValidation='.urlencode(1)
+      'cardValidation='.urlencode(($card_validation) ? 1 : 0)
     );
 
     $post_str = implode('&', $pf);
@@ -245,6 +246,42 @@ class Beanstream
       'ordPostalCode='. urlencode($this->postalCode),
       'ordEmailAddress='. urlencode($this->email),
       'ordPhoneNumber='. urlencode($this->phone),
+    );
+
+    $post_str = implode('&', $pf);
+
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_POST, 1);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST,0);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+    curl_setopt($ch, CURLOPT_URL, "https://www.beanstream.com/scripts/payment_profile.asp");
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $post_str);
+    $txResult = curl_exec($ch);
+    curl_close($ch);
+
+    $response = array();
+    parse_str($txResult, $response);
+
+    return $response;
+  }
+
+  /**
+   * retrieve a profile from beanstream
+   */
+  function queryProfile($code)
+  {
+    if( ENVIRONMENT == 'production' )
+      $this->_merchantId = $this->_production_merchantId;
+    else
+      $this->_merchantId = $this->_development_merchantId;
+    $pf = array(
+      'serviceVersion='. urlencode($this->_serviceVersion),
+      'merchantId='. urlencode($this->_merchantId),
+      'operationType='. urlencode($this->_operationTypes['query']),
+      'passCode='. urlencode($this->_passCode),
+      'responseFormat='. urlencode($this->_responseFormats['query string']),
+      'customerCode=' .urlencode($code),
     );
 
     $post_str = implode('&', $pf);

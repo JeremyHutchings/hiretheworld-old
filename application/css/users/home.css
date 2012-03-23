@@ -72,9 +72,13 @@
   float: left;
 }
 
+#dashboard .contract div.hidden {
+  display: none;
+}
+
 #dashboard .contract .badge {
   position: absolute;
-  left: 27px;
+  left: 45px;
   top: 23px;
   z-index: 998;
 }

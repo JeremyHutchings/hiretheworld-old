@@ -18,6 +18,8 @@ if [ $RUNDB == "db" ]; then
 
 fi
 
+../dev_scripts/update_config_version.pl
+
 if [ $# -eq 3 ]; then
   ruby $1 --name $3
 else
