@@ -110,11 +110,11 @@ $(function(){
           $('select[name="job_id"]').val("");
           // clear message text
           $('textarea[name="invite_msg"]').val("");
+          $('#invite-box').slideUp();
           // hides invite buttons (except for invited message) if no more jobs ("Select One ..." option always there)
           if( $('select[name="job_id"] option').size() == 2 )
           {
             $('#jobSelector').slideUp();
-            $('#invite-box').slideUp();
             $('#post-a-job').slideDown();
           }
         }
