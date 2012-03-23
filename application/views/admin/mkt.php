@@ -29,6 +29,10 @@
 <div class="span-18">
   <br />
   <?= form_open('') ?>
+  <?= form_label('Show Items Waiting For Selection For Marketing', 'not_selected') ?>
+  <?= form_radio(array('name' => 'not_selected', 'id' => 'selected', 'checked' => ($selected == 'waiting'))); ?>
+  <?= form_hidden('url_not_selected', site_url('admin/mkt/'.$section.'/waiting/1')); ?>
+  <br />
   <?= form_label('Show Items Selected For Marketing', 'selected') ?>
   <?= form_radio(array('name' => 'selected', 'id' => 'selected', 'checked' => ($selected == 'selected'))); ?>
   <?= form_hidden('url_selected', site_url('admin/mkt/'.$section.'/selected/1')); ?>
@@ -36,13 +40,18 @@
   <?= form_label('Show Items Rejected For Marketing', 'rejected') ?>
   <?= form_radio(array('name' => 'rejected', 'id' => 'selected', 'checked' => ($selected == 'rejected'))); ?>
   <?= form_hidden('url_rejected', site_url('admin/mkt/'.$section.'/rejected/1')); ?>
-  <br />
-  <?= form_label('Show Items Waiting For Selection For Marketing', 'not_selected') ?>
-  <?= form_radio(array('name' => 'not_selected', 'id' => 'selected', 'checked' => ($selected == 'waiting'))); ?>
-  <?= form_hidden('url_not_selected', site_url('admin/mkt/'.$section.'/waiting/1')); ?>
   <?= form_close() ?>
 </div>
-
+<? if($selected=='selected'): ?>
+  <br/>
+  <div class="span-18">
+    <?= form_open($url) ?>
+    <?= form_label('Filter by niche:', 'nicheFilter') ?>
+    <?= form_dropdown('nicheFilter',$niches, (isset($nicheFilter) ? $nicheFilter : array('0'))) ?>
+    <?= form_submit('nicheFilterSubmit', 'Filter') ?>
+    <?= form_close() ?>
+  </div>
+<? endif ?>
 
 <?
   if(isset($projects))
