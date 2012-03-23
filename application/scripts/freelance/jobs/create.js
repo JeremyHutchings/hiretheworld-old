@@ -196,6 +196,12 @@ $(function() {
           feedbackPlacement(error, $('input[name=number]'));
         }
         break;
+        case 'expMonth' :
+        case 'expYear' :
+        {
+          feedbackPlacement(error, $('select[name=expYear]'));
+        }
+        break;
         default :
         {
           feedbackPlacement(error, element);

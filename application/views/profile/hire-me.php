@@ -238,7 +238,7 @@
         </div>
       </div>
 
-      <div id="payment-methods" class="hidden">
+      <div id="payment-methods" class="hidden container">
         <?= $this->load->view('forms/payment_methods') ?>
       </div>
 
