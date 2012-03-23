@@ -201,7 +201,7 @@ class Projects extends CI_Controller
     $this->UserFilter->readUserFilter($username, $filter);
     $this->UserFilter->populateFromJSON($postdata);
 
-	// If there are no search terms, then set it to null
+  // If there are no search terms, then set it to null
     if( !$search_term = $this->input->get('search_term') )
       $search_term = null;
     $data = $this->getUpdateData(null, $search_term);

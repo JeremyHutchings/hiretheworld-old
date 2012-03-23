@@ -34,7 +34,10 @@
       }
     ?>
     <div id="no-results">
-      <span>Sorry - we currently don't have any projects or contests that match this filter.</span>
+      <span>Sorry, we currently don't have any projects or contests that match this filter.</span>
+      <? if ($this->auth_user->exists()): ?>
+        <span>If you give it a name and save it for later, we can email you when something shows up.</span>
+      <? endif ?>
       <div id="sub-link">
         <?= form_open('sub-push-form') ?>
           <?= $subscribe_link ?>
@@ -359,7 +362,7 @@
       <div class="span-4 prepend-top">
         <? $this->load->view('announcements/escrow'); ?>
         <br />
-		    <? $this->load->view('announcements/menshealth'); ?>
+        <? $this->load->view('announcements/menshealth'); ?>
       </div>
       <div id="user-filters-rename" class="span-4 last hidden">
         <?= form_input('filter_name', '', 'class="span-4" maxlength="60"') ?>
@@ -381,7 +384,7 @@
       <a class="action wrap span-3" href="<?= site_url("freelance/jobs/create") ?>">Post Your<br>Project Now</a>
       <div class="span-4 prepend-top">
         <? $this->load->view('announcements/escrow'); ?>
-  	  <? $this->load->view('announcements/menshealth'); ?>
+      <? $this->load->view('announcements/menshealth'); ?>
       </div>
     </div>
   <? endif ?>
