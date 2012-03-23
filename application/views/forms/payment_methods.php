@@ -1,16 +1,44 @@
 <? $ci = &get_instance(); $ci->load->model('paymentMethod'); ?>
 <div class="payment-methods" />
   <? if( $this->auth_user->loggedIn() and count( $this->auth_user->paymentMethods() ) > 0 ): ?>
-    <? $count = 1; $hidden = 'hidden'; ?>
+    <?
+      $count = 1;
+      $count_verified = 0;
+      $hidden = 'hidden';
+    ?>
     <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $ci->paymentMethod->load( $paymentMethod ) ?>
       <div class="span-15 append-bottom pmi">
-        <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is(paymentMethod::$_STATUSES['active']),'class'=>'required cc-info')) ?>
-        <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
+        <?
+          $radio_properties = array(
+            'name' => 'payment_method_id',
+            'id' => 'payment_method_id'.$count,
+            'value' => $paymentMethod->id,
+          );
+
+          if ($paymentMethod->is('active'))
+          {
+            $count_verified++;
+            $radio_properties['class'] = 'required';
+          }
+          else
+          {
+            $radio_properties['disabled'] = 'disabled';
+          }
+
+          $radio_properties['checked'] = $paymentMethod->isVerified() && $paymentMethod->isPrimary();
+          echo form_radio($radio_properties);
+        ?>
+        <? if (isset($radio_properties['disabled'])): ?>
+          <?= form_label('Unverified '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
+          <?= zenhelp(false, 'This payment method is unverified.  You need to <a href="' . site_url('financials/payments') . '">complete verification</a> in order to continue using this payment method') ?>
+        <? else: ?>
+          <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
+        <? endif ?>
       </div>
       <? $count++ ?>
     <? endforeach ?>
     <div class="span-15 append-bottom pmi">
-      <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id_new','value'=>'','checked'=>count( $this->auth_user->paymentMethods() ) == 0,'class'=>'required')) ?>
+      <?= form_radio(array('name' => 'payment_method_id', 'id' => 'payment_method_id_new', 'value' => '', 'checked' => ($count_verified == 0), 'class' => 'required')) ?>
       <?= form_label('Add a new Visa or Master Card', 'payment_method_id_new') ?>
     </div>
   <? else: $hidden = '' ?>

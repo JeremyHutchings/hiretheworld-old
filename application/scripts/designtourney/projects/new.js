@@ -76,18 +76,18 @@ function saveBrief( onsuccess ) {
       updateViews( data );
       if( onsuccess != null ) {
         eval( onsuccess );
-
-        // restore disabled
-        ($(':input')).each(function() {
-          var old_disabled = $(this).data('old-disabled');
-          if (old_disabled)
-          {
-            $(this).attr('disabled', old_disabled);
-          }
-
-        });
-
       }
+
+      // restore disabled
+      ($(':input')).each(function() {
+        var old_disabled = $(this).data('old-disabled');
+        if (old_disabled)
+        {
+          $(this).attr('disabled', old_disabled);
+        }
+
+      });
+
     }
   });
 }
@@ -214,6 +214,7 @@ function setup()
       });
     }
 
+    // show new card info if there are no existing payment methods
     $(':radio[id^=payment_method_id]').each(function() {
       var element = $(this);
       if (element.attr('id').match(/^payment_method_id\d+/) && element.attr('checked'))
