@@ -670,6 +670,7 @@ class Operation
     $invoice = $this->ci->load->model_temp('invoice');
     $budgetType = $this->ci->load->model_temp('budget_types');
     $systemproject = $this->ci->load->model_temp('systemproject');
+    $contract_terms = $this->ci->load->model_temp('contract_terms');
 
     $paymentMethod->clear();
     $systemproject->clear();
@@ -695,7 +696,8 @@ class Operation
         // calculate the the tax portion of the deposit
         // - the tax portion undoes what $job->tax does
         $deposit = $job->deposit();
-        $deposit_tax = $deposit * $job->contract_terms->feeRate() * $job->taxRate();
+
+        $deposit_tax = $deposit * $contract_terms->feeRate() * $job->taxRate();
 
         $invoice->setModified();
         $invoice->user_id = $job->owner_id;
