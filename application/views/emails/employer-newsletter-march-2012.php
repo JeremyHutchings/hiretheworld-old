@@ -138,9 +138,9 @@
                   <ol>
                     <li>Fill out your Contest Information</li>
                     <li>Enter "<b>Create</b>" as your promo code when paying</li>
-                    <li>First 5 contests get 100% off their fees. Everybody else gets $20 off.</li>
+                    <li>First 5 standard contests($95 value) get 100% off their fees. Everybody else gets $20 off.</li>
                   </ol>
-                  <p>This offer is on for the next 7 days, so tell your friends (but be sure to get your fee-free contest first)</p>
+                  <p>This offer is on for the next 10 days, so tell your friends (but be sure to get your fee-free contest first)</p>
                 </td>
                 <td align="center" style="font-family: Arial, sans-serif">
                   <a href="http://www.hiretheworld.com/designtourney/projects/new?c=<?=$campaignCode?>" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/escrow.png" alt="Escrow keeps your money safe!" style="width:200px; height:150px"/>
