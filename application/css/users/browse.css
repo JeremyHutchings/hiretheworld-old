@@ -199,3 +199,8 @@
 #content .fb_edge_comment_widget {
   display: none !important;
 }
+#browse-contractor-header input[type="checkbox"] + label, input[type="radio"] + label
+{
+  display:inline;
+  word-wrap: break-word;
+}
