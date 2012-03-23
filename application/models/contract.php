@@ -95,6 +95,7 @@ class Contract extends BaseModel
 
   static $_LOG_TYPES = array(
     'invitation_accepted'     => 120,   //An invitation has been accepted. Check message text for job id
+    'first_application'       => 125,   //This is the contractor's first applicaton
     'new_candidate'           => 130,   //A new candidate has arrived. Check message text for job id.
     'chat_message'            => 140,   //A chat message has been sent. Check message text for job id and sender user name.
     'job_bid_changed'         => 141,   //A candidate has changed their bid. Check message text for job id.

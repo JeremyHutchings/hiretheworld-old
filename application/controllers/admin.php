@@ -2555,6 +2555,7 @@ class Admin extends CI_Controller {
           $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
           $data['signature'] = notification::$_CUSTOM_SIGNATURE;
           $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
         }
         elseif($id == '16')
         {
@@ -2702,6 +2703,7 @@ class Admin extends CI_Controller {
           $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
           $data['signature'] = notification::$_CUSTOM_SIGNATURE;
           $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
         }
         elseif($id == '25')
         {
@@ -2782,6 +2784,7 @@ class Admin extends CI_Controller {
           $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
           $data['signature'] = notification::$_CUSTOM_SIGNATURE;
           $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
           $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
         }
         elseif($id == '29')
@@ -2960,6 +2963,7 @@ class Admin extends CI_Controller {
           $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
           $data['signature'] = notification::$_CUSTOM_SIGNATURE;
           $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
           $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
         }
         elseif($id == '52')
@@ -3117,6 +3121,186 @@ class Admin extends CI_Controller {
           $data['assignment'] = $this->assignment;
           $data['amount'] = $this->input->post('amount');
           $data['subject'] = 'Funds released for '.$this->assignment->provider_title;
+        }
+        elseif($id == '71')
+        {
+          $data['subject'] = 'Welcome to HiretheWorld!';
+          $data['from'] = notification::$_CUSTOM_EMAIL;
+          $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
+        }
+        elseif($id == '72')
+        {
+          $this->load->model('category','category',true);
+
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->user_name = $this->input->post('uname');
+
+          $this->load->model('simulationfunctions', 'project');
+          $this->project->name = $this->input->post('pname');
+          $this->project->id = $this->input->post('pid');
+          $this->project->contest_type = category::$_TYPES['dt_project'];
+
+          $data['subject'] = 'Your Contest Needs Your Feedback!';
+          $data['from'] = notification::$_CUSTOM_EMAIL;
+          $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
+          $data['user']= $this->user;
+          $data['project']=$this->project;
+        }
+        elseif($id == '73')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->user_name = $this->input->post('uname');
+
+          $this->load->model('simulationfunctions', 'project');
+          $this->project->name = $this->input->post('pname');
+          $this->project->id = $this->input->post('pid');
+
+          $data['subject'] = 'Your Contest is Nearing Completion';
+          $data['from'] = notification::$_CUSTOM_EMAIL;
+          $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
+          $data['user']= $this->user;
+          $data['project']=$this->project;
+        }
+        elseif($id == '74')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->user_name = $this->input->post('uname');
+
+          $this->load->model('simulationfunctions', 'project');
+          $this->project->name = $this->input->post('pname');
+          $this->project->id = $this->input->post('pid');
+
+          $data['subject'] = 'Reminder: Winning Files are Waiting for you!';
+          $data['from'] = notification::$_CUSTOM_EMAIL;
+          $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
+          $data['user']= $this->user;
+          $data['project']=$this->project;
+        }
+        elseif($id == '75')
+        {
+          $data['subject'] = 'Reminder: Your Draft Project at HiretheWorld';
+          $data['from'] = notification::$_CUSTOM_EMAIL;
+          $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
+        }
+        elseif($id == '76')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->user_name = $this->input->post('uname');
+
+          $this->load->model('simulationfunctions', 'job');
+          $this->job->title = $this->input->post('title');
+          $this->job->id = $this->input->post('jid');
+
+          $data['user'] = $this->user;
+          $data['subject'] = 'You’ve Received Your First Applicant!';
+          $data['from'] = notification::$_CUSTOM_EMAIL;
+          $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
+          $data['job'] = $this->job;
+        }
+        elseif($id == '77')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->user_name = $this->input->post('uname');
+
+          $this->load->model('simulationfunctions', 'job');
+          $this->job->title = $this->input->post('title');
+          $this->job->id = $this->input->post('jid');
+          $this->job->number_of_candidates = $this->input->post('number_of_candidates');
+
+          $data['subject'] = 'Reminder: '.$this->job->number_of_candidates.' Applicants for '.$this->job->title;
+          $data['numberOfApplicants'] = $this->job->number_of_candidates;
+          $data['job'] = $this->job;
+          $data['user'] = $this->user;
+        }
+        elseif($id == '78')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->user_name = $this->input->post('uname');
+
+          $data['subject'] = 'Tips for Finding the Right Candidate';
+          $data['from'] = notification::$_CUSTOM_EMAIL;
+          $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
+          $data['user'] = $this->user;
+        }
+        elseif($id == '79')
+        {
+          $this->load->model('job', 'job', true);
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->user_name = $this->input->post('uname');
+
+          $this->load->model('simulationfunctions', 'job');
+          $this->job->title = $this->input->post('title');
+          $this->job->id = $this->input->post('jid');
+          $this->job->number_of_candidates = $this->input->post('number_of_candidates');
+
+          $data['subject'] = 'Reminder: '.$this->job->title.' is about to expire';
+          $data['numberOfApplicants'] = $this->job->number_of_candidates;
+          $data['job'] = $this->job;
+          $data['user'] = $this->user;
+        }
+        elseif($id == '80')
+        {
+          $this->load->model('job', 'job', true);
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->user_name = $this->input->post('uname');
+
+          $this->load->model('simulationfunctions', 'job');
+          $this->job->title = $this->input->post('title');
+          $this->job->id = $this->input->post('jid');
+          $this->job->number_of_candidates = $this->input->post('number_of_candidates');
+
+          $data['subject'] = 'Reminder: Your Job Posting has expired';
+          $data['numberOfApplicants'] = $this->job->number_of_candidates;
+          $data['job'] = $this->job;
+          $data['user'] = $this->user;
+          $data['expired'] = true;
+        }
+        elseif($id == '81')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->user_name = $this->input->post('uname');
+
+          $this->load->model('simulationfunctions', 'job');
+          $this->job->title = $this->input->post('title');
+          $this->job->id = $this->input->post('jid');
+
+          $data['subject'] = 'How to get Hired';
+          $data['from'] = notification::$_CUSTOM_EMAIL;
+          $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+          $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+          $data['exclude_footer'] = true;
+          $data['exclude_header'] = true;
+          $data['job'] = $this->job;
+          $data['user'] = $this->user;
+        }
+        elseif($id == '82')
+        {
+          $this->load->model('simulationfunctions', 'user');
+          $this->user->user_name = $this->input->post('uname');
+
+          $data['user'] = $this->user;
+          $data['subject'] = 'You got Paid!';
         }
         else
         {

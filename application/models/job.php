@@ -104,10 +104,12 @@ class Job extends BaseProject
   // All log types for this model
   /** @var static array **/
   static $_LOG_TYPES = array(
+    'new_job'                     => 1,     //A new job is created
     'expiry_date_changed'         => 10,    //Type for when the expiry date has changed
     'pending_expiry_message'      => 11,    //Type for when the expiry date message is needing to be sent out
     'job_has_expired'             => 12,    //Type for when job has expired
     'admin_delete'                => 25,    //Admin deleted this job
+    'first_draft_job'             => 50,    //User creates their first draft job
     'job_criteria_changed'        => 101,   //The job has been edited
     'job_clarification_activity'  => 103,   //Type for when there has been an activity on the job clarification board
     'job_first_comment'           => 104,
@@ -207,7 +209,7 @@ class Job extends BaseProject
       }
     }
 
-    // Dates and Search 
+    // Dates and Search
     if ( isset($conditions['date_from']) )
     {
       $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($conditions['date_from']));
@@ -1288,15 +1290,50 @@ class Job extends BaseProject
     $this->status = self::$_STATUS['open'];
     $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
     $this->publish_date = date( 'Y-m-d H:i:s' );
+    $this->close_date = '(null)';
     $expiry_log = $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
     $this->save();
 
+    $this->load->model(array('Subscription', 'SystemLog'));
     //Set this expiry date changed message as the successor to any other expiry related messages
-    $ci = &get_instance();
-    $ci->load->model('SystemLog', 'log');
-    $ci->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['expiry_date_changed']);
-    $ci->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['pending_expiry_message']);
-    $ci->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['job_has_expired']);
+    $this->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['expiry_date_changed']);
+    $this->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['pending_expiry_message']);
+    $this->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['job_has_expired']);
+
+    $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_has_expired']), $this->id);
+    $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['pending_expiry_message']), $this->id);
+
+    // Add the owner to clarification board activity
+    $this->Subscription->add($this->owner_id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id, 1);
+
+    // Re-add first_reply
+    $this->load->model('comment');
+    $comments = $this->comments();
+    
+    $added_users = array();
+    $added_users[] = $this->owner_id;
+
+    // if there are no comments just add the owner to first_comment
+    if( count($comments) <= 0 )
+    {
+      $this->Subscription->add($this->owner_id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_first_comment']), $this->id, 1);
+    }
+    else
+    {
+      foreach($comments as $comment)
+      {
+        
+        // Add the user to clarification board and subscribe them to their own comments
+        $this->comment->load($comment);
+        if( !in_array($this->comment->user_id, $added_users) )
+        {
+          $this->Subscription->add($this->comment->user_id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id, 1);
+          $added_users[] = $this->comment->user_id;
+        }
+
+        $this->Subscription->add($this->comment->user_id, 'Comment', SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']), $this->comment->id, 1, true);
+      }
+    }
   }
 
   /**
@@ -1315,6 +1352,16 @@ class Job extends BaseProject
     $this->load->model(array('Subscription', 'SystemLog'));
     $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id);
     $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_first_comment']), $this->id);
+
+    $this->load->model('comment');
+    $comments = $this->comments();
+
+    // Remove comment subscriptions for this job
+    foreach($comments as $comment)
+    {
+      $this->comment->load($comment);
+      $this->Subscription->removeAll('Comment', SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']), $this->comment->id);
+    }
 
     return $this->save();
   }
