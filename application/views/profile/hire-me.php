@@ -22,14 +22,17 @@
   }
 ?>
 <?= (!$loadJob && $hasDraft) ? form_hidden('showFallr', 'true') : form_hidden('showFallr', 'false') ?>
-<? if(count($filteredJobs) > 2 && !$loadJob): ?>
-<div class="span-23 box container" id="invite-box">
-  <div class = "span-23 header-xlg ">Invite contractor to work</div>
-  <div class="span-14">
-    <div>
-      <?= form_label('Job Opening', 'job_id', array('class'=>'span-4')) ?>
-      <?= form_dropdown('job_id', $filteredJobs, '', 'class="span-8 append-bottom required"') ?>
-    </div>
+<? if(!$loadJob): ?>
+<div class="span-23 box container">
+  <h3 class="span-23">Invite or Start New Project</h3>
+  <hr class="dark" />
+  <?= form_label('Job Opening', 'job_id', array('class'=>'prepend-top span-4')) ?>
+  <?= form_dropdown('job_id', $filteredJobs, '', 'class="prepend-top span-8"') ?>
+</div>
+<div class="span-23 box hidden container" id="invite-box">
+  <h3 class="span-23">Invite <?= $displayName ?> to work</h3>
+  <hr class="dark" />
+  <div class="span-14 prepend-top">
     <?= form_hidden('candidate_id',$user->id) ?>
     <div>
       <?= form_label('Message (Optional)', 'invite_msg', array('class'=>'span-4')) ?>
@@ -46,7 +49,7 @@
 </div>
 <? endif ?>
 
-<div class="span-23 box container <?= (count($filteredJobs) > 2 && !$loadJob) ? 'hidden' : '' ?>" id="post-a-job">
+<div class="span-23 box container <?= (!$loadJob) ? 'hidden' : '' ?>" id="post-a-job">
   <h3> Offer a Project to <?= $displayName ?>:</h3>
 
   <? if( !$this->auth_user->loggedIn()): ?>

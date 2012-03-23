@@ -212,8 +212,18 @@ $(function()
   {
     if($(this).val() == '0') // Start a new project option
     {
-      $('div#invite-box').slideUp();
-      $('div#post-a-job').slideDown();
+      $('#invite-box').slideUp();
+      $('#post-a-job').slideDown();
+    }
+    else if($(this).val() == '') // Select One
+    {
+      $('#invite-box').slideUp();
+      $('#post-a-job').slideUp();
+    }
+    else
+    {
+      $('#invite-box').slideDown();
+      $('#post-a-job').slideUp();
     }
   });
 
