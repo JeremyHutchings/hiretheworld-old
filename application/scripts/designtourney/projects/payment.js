@@ -1,3 +1,26 @@
+
+// Use getTotalCreditCardCharge to determine the amount of tax and return the total the credit card will be charged
+function getTotalCreditCardCharge()
+{
+    var fee = parseFloat($('#subtotalFee').html());
+    var prize = parseFloat($('#prizeAmount').html());
+    var url = $('#base_url').val() + 'ajax/estimateTax/'+fee+'/'+prize;
+
+    $('.add-credit-card-form').parents('form').ajaxSubmit(
+    {
+      url: url,
+      dataType: 'json',
+      success: function(data)
+      {
+        if( data.success === true && data.total)
+        {
+          $('span.tax').html(data.tax);
+          $('span.total').html(data.total);
+        }
+      }
+    });
+}
+
 $(function()
 {
   $('form#promo-form').validate(

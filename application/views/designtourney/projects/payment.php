@@ -18,6 +18,10 @@
 
         <div class="span-24">
           <table class="plain summary">
+          <div id="subtotalFee" class="hidden"><?= $subtotalFee ?></div>
+          <div id="prizeAmount" class="hidden"><?= $project->combinedPrizeAmounts() ?></div>
+          <div id="prizeFee" class="hidden"><?= $prizeFee ?></div>
+          <div id="existingCredit" class="hidden"><?= $balance_credit ?></div>
             <tbody>
               <tr>
                 <th class="span-7">Prize</th>
@@ -61,7 +65,7 @@
               <? if (round($project->tax(),2) > 0): ?>
               <tr>
                 <th>Tax</th>
-                <td><?= money($project->tax()) ?></td>
+                <td><span class="tax"><?= money($project->tax()) ?></span></td>
               </tr>
               <? endif ?>
               <? if (round($balance_credit,2) > 0): ?>
@@ -72,8 +76,7 @@
               <? endif ?>
               <tr>
                 <th>Total</th>
-                <td><?= ( $project->amount() - $balance_credit ) > 0 ? money( $project->amount() - $balance_credit ) : money(0) ?>
-                </td>
+                <td><span class="total"><?= ( $project->amount() - $balance_credit ) > 0 ? money( $project->amount() - $balance_credit ) : money(0)  ?></span></td>
               </tr>
               <tr>
                 <td>
@@ -125,6 +128,10 @@
               </a>
             </div>
           </div>
+          <div id="subtotalFee" class="hidden"><?= $subtotalFee ?></div>
+          <div id="prizeAmount" class="hidden"><?= $newPrize ?></div>
+          <div id="prizeFee" class="hidden"><?= $prizeFee ?></div>
+          <div id="existingCredit" class="hidden"><?= $balance_credit ?></div>
           <? if( $newPrize > 0 ): ?>
             <div class="span-24">
               <div class="span-7">
@@ -173,7 +180,7 @@
               <?= form_label('Tax') ?>
             </div>
             <div class="span-17 last">
-              <?= money($tax) ?>
+              <span class="tax"><?= money($tax) ?></span>
             </div>
           </div>
           <? endif ?>
@@ -192,7 +199,7 @@
               <?= form_label('Total') ?>
             </div>
             <div class="span-17 last">
-              <?=  ( ($amount + $tax - $balance_credit) > 0 ) ? money($amount + $tax - $balance_credit) : money( 0 ) ?>
+              <span class="total"><?=  ( ($amount + $tax - $balance_credit) > 0 ) ? money($amount + $tax - $balance_credit) : money( 0 ) ?></span>
             </div>
           </div>
         </div>
