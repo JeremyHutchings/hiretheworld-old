@@ -312,9 +312,17 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(2, 'This contest brief has been successfully approved.');
 
       // succeed the 'moderation' message on approve
-      $this->load->model('SystemLog', 'systemlog', true);
+      $this->load->model(array('Subscription','SystemLog'));
       $logId = SystemLog::getLastMessage('SystemProject', $this->project->project_get_project_id(), 4, true)->id;
       $this->project->logSetClassSuccessor($logId, Project::$_STATUS['Moderation']);
+
+	  //send email when users first contest is about to expire
+      if($this->auth_user->numberOfActivities(array('type' => 2))==0)
+        {
+          $this->load->model(array('Subscription','SystemLog'));
+          $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']), $this->project->id, 1, true, Subscription::generateTrigger($this->project->length-1));
+          $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
+        }
 
       // send approved email to contest owner
       if (ENVIRONMENT == 'production')
@@ -1273,6 +1281,14 @@ class Projects extends CI_Controller {
           }
         }
 
+		//send email if users first contest is about to expire
+        if($this->auth_user->numberOfActivities(array('type' => 2))==0)
+        {
+          $this->load->model(array('Subscription','SystemLog'));
+          $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']), $this->project->id, 1, true, Subscription::generateTrigger($this->project->length-1));
+          $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
+        }
+
         redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
         exit;
       }
@@ -1598,6 +1614,14 @@ class Projects extends CI_Controller {
     {
       $this->load->model('notification', 'notification', true);
       $this->notification->filesUploaded($this->file);
+
+	  //send email if the user hasnt confirmed files
+      if($this->entry->project()->fileUploaded()==1)
+      {
+        $this->load->model(array('Subscription','SystemLog'));
+        $this->Subscription->add($this->entry->project()->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['files_uploaded']), $this->entry->project()->id, 1, true, Subscription::generateTrigger(2));
+        $this->entry->project()->logClassMessage(Project::$_LOG_TYPES['files_uploaded']);
+      }
 
       $this->session->set_usermsg(2, 'Great! Your file has been uploaded, and the employer has been notified.');
       redirect('designtourney/projects/wrap-up/'.$this->entry->project()->id);
