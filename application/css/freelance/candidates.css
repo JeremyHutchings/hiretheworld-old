@@ -110,13 +110,13 @@
   text-align: center;
 }
 
-#content.applicants .candidate .left-col {
+#content.applicants .candidate .right-col {
   height: 365px;
-  float: left;
   display: block;
+  float: right;
   overflow-x: hidden;
-  border-right: 1px solid #E6E6E6;;
-  background-color: #FAFAFA;
+  border-left: 1px solid #E5E6E6;
+  background-color: #fcfcfc;
   overflow-y: auto;
 }
 

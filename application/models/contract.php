@@ -79,6 +79,12 @@ class Contract extends BaseModel
    */
   public $status;
 
+  /**
+   * @var {datetime} contract expiry date
+   * @access  public
+   */
+  public $expiry_date;
+
   /** @var {array} all the possible application statuses */
   static $_STATUS = array(
     'draft'          => 1,  // A draft application visible only for the contractor
@@ -295,13 +301,23 @@ class Contract extends BaseModel
   }
 
   /**
-   * returns the latest version of the contract_terms model for this application
+   * returns the latest version of both sides of the the contract_terms model for this application
    *
    * @return object
    */
   public function terms()
   {
-    return $this->getRelatedModel('contract_terms', 'terms_id');
+    $conditions = array('user_id'=>array($this->employer_id, $this->provider_id), 'application_id'=>$this->id);
+    $order_by = array('date'=>'DESC');
+
+    $index = $this->createIndex($conditions, $order_by);
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->load->model('contract_terms');
+      $this->db->group_by('user_id');
+      $this->_custom_vars[$index] = $this->contract_terms->get($conditions, $order_by, 2);
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -354,6 +370,7 @@ class Contract extends BaseModel
     return $this->invite_msg;
   }
 
+
   /**
    * returns the delivery time if the key exists, otherwise an empty string
    *
@@ -361,7 +378,8 @@ class Contract extends BaseModel
    */
   public function delivery()
   {
-    return $this->terms()->delivery();
+    return 0;
+    //return $this->terms()->delivery();
   }
 
   /**
@@ -373,7 +391,8 @@ class Contract extends BaseModel
    */
   public function bid($type='number')
   {
-    return $this->terms()->bid($type);
+    return 0;
+    //return $this->terms()->bid($type);
   }
 
   /**
@@ -383,7 +402,8 @@ class Contract extends BaseModel
    */
   public function upfrontPaymentPercent()
   {
-    return $this->terms()->upfrontPaymentPercent();
+    return 0;
+    //return $this->terms()->upfrontPaymentPercent();
   }
 
   /**
@@ -394,7 +414,8 @@ class Contract extends BaseModel
   public function upfrontPayment()
   {
     $type = $this->job()->type;
-    return $this->terms()->upfrontPayment($type);
+    return 0;
+    //return $this->terms()->upfrontPayment($type);
   }
 
   /**

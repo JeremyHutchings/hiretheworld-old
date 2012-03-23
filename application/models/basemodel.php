@@ -338,6 +338,37 @@ class BaseModel extends CI_Model
   }
 
   /**
+   * Creates an index based on
+   *   table name
+   *   primary key value
+   *   and provided arguments
+   *   
+   * @return {string] unique index
+   */
+  public function createIndex()
+  {
+    $args = func_get_args();
+    $index = '_' . $this->_table . '_' . $this->{$this->_pk};
+    foreach($args as $arg)
+    {
+      
+      if( is_array($arg) )
+      {
+        foreach($arg as $key => $val)
+        {
+          $index .= '_' . implode('_', (array)$val);
+        }
+      }
+      else
+      {
+        $index .= '_' . $arg;
+      }
+    }
+
+    return $index;
+  }
+
+  /**
    * returns all records in table matching specified conditions as a query
    * result object (or the query result as an array) in an optionally
    * specified order

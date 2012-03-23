@@ -797,7 +797,7 @@ function get_assets($path)
       break;
     case 'freelance/jobs/applicants':
       $assets['style_sheets'] = array_merge($viewCSS, array('freelance/candidates.css', 'freelance/interview.css', 'freelance/message-box.css', 'freelance/discussion-board.css' ));
-      $assets['scripts'] = array('freelance/jobs/view.js', 'HTW/zenhelp.js');
+      $assets['scripts'] = array('freelance/jobs/view.js', 'HTW/zenhelp.js', 'freelance/jobs/applicants.js');
       break;
 
       /* assets for assignments controller */

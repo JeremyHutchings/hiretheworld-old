@@ -104,6 +104,17 @@ class contract_terms extends BaseModel
     $this->_table = 'fr_contract_terms';
   }
 
+
+  public function get( $conditions = null, $order_by = null, $limit = null )
+  {
+    if( !is_null($limit) )
+    {
+      $this->db->limit( $limit );
+    }
+
+    return parent::get( $conditions, $order_by );
+  }
+
   /**
    * returns the tax rate for the given user and date
    *

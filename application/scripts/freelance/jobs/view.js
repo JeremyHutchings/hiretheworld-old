@@ -138,14 +138,14 @@ $(function(){
     ev.preventDefault();
     var leftCol = $(this).parents('div.candidate').find('div.left-col');
     var rightCol = $(this).parents('div.candidate').find('div.right-col');
-    var coverletter = $(this).parents('div.candidate').find('div.left-col').find('div.coverletter');
-    var hire = $(this).parents('div.candidate').find('div.left-col').find('form#hire-page');
+    var coverletter = $(this).parents('div.candidate').find('div.right-col').find('div.coverletter');
+    var hire = $(this).parents('div.candidate').find('div.right-col').find('form#hire-page');
 
     $(this).hide();
     coverletter.hide();
     hire.show();
-    leftCol.find('div#hire-action').show();
-    rightCol.find('a.btn-submit').hide();
+    rightCol.find('div#hire-action').show();
+    leftCol.find('a.btn-submit').hide();
   });
 
   $('a.cancel-hire-button').click(function(ev)
@@ -153,8 +153,8 @@ $(function(){
     ev.preventDefault();
     var leftCol = $(this).parents('div.candidate').find('div.left-col');
     var rightCol = $(this).parents('div.candidate').find('div.right-col');
-    var coverletter = $(this).parents('div.candidate').find('div.left-col').find('div.coverletter');
-    var hire = $(this).parents('div.candidate').find('div.left-col').find('form#hire-page');
+    var coverletter = $(this).parents('div.candidate').find('div.right-col').find('div.coverletter');
+    var hire = $(this).parents('div.candidate').find('div.right-col').find('form#hire-page');
 
     $(this).parent().hide();
     coverletter.show();
@@ -162,8 +162,8 @@ $(function(){
     // change the left column height, show hire action button
     // change interview    
     
-    rightCol.parents('div.candidate').find('a#hire-button').show();
-    rightCol.find('a.btn-submit').show();
+    leftCol.parents('div.candidate').find('a#hire-button').show();
+    leftCol.find('a.btn-submit').show();
   });
 
   $('div.interview').change(function(ev){
