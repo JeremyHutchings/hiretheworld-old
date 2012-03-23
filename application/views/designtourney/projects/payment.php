@@ -233,24 +233,51 @@
       <? endif ?>
       <div id="payment-box" class="span-24 hidden">
         <form id="payment-form" method="post" action="#">
-          <? $count = 1 ?>
+          <?
+            $count = 1;
+            $count_verified = 0;
+          ?>
           <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObject->load( $paymentMethod ) ?>
             <div class="span-24 last">
               <div class="span-2">
-                <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is(paymentMethod::$_STATUSES['active']),'class'=>'required')) ?>
+                <?
+                  $radio_properties = array(
+                    'name' => 'payment_method_id',
+                    'id' => 'payment_method_id'.$count,
+                    'value' => $paymentMethod->id,
+                  );
+
+                  if ($paymentMethod->is('active'))
+                  {
+                    $count_verified++;
+                    $radio_properties['class'] = 'required';
+                  }
+                  else
+                  {
+                    $radio_properties['disabled'] = 'disabled';
+                  }
+
+                  $radio_properties['checked'] = $paymentMethod->isVerified() && $paymentMethod->isPrimary();
+                  echo form_radio($radio_properties);
+                ?>
               </div>
               <div class="span-22 last">
-                <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
+                <? if (isset($radio_properties['disabled'])): ?>
+                  <?= form_label('Unverified '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
+                  <?= zenhelp(false, 'This payment method is unverified.  You need to <a href="' . site_url('financials/payments') . '">complete verification</a> in order to continue using this payment method') ?>
+                <? else: ?>
+                  <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
+                <? endif ?>
               </div>
             </div>
           <? $count++ ?>
           <? endforeach ?>
           <div class="span-24 last">
             <div class="span-2">
-              <?= form_radio(array('name'=>'payment_method_id','id'=>'add','value'=>'','checked'=>count( $this->auth_user->paymentMethods() ) == 0)) ?>
+              <?= form_radio(array('name' => 'payment_method_id', 'id' => 'payment_method_id_new', 'value' => '', 'checked' => ($count_verified == 0), 'class' => 'required')) ?>
             </div>
             <div class="span-22 last">
-              <?= form_label('Add a new Card', 'add')  ?>
+              <?= form_label('Add a new Visa or Master Card', 'payment_method_id_new') ?>
             </div>
           </div>
           <div id="new-card" class="hidden prepend-top">

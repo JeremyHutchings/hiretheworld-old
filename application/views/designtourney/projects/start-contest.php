@@ -80,12 +80,10 @@
           </div>
 
           <div id="cc-section" class="span-23 append-bottom">
-
             <?
               $count = 1;
               $count_verified = 0;
             ?>
-
             <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObject->load( $paymentMethod ) ?>
               <div class="span-23 last">
                 <div class="prepend-4 span-1">
