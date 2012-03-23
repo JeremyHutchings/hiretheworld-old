@@ -1,9 +1,9 @@
 <br />
 <div id="tabbar" class="span-18">
   <ul id='tabs' class="buttons dark-grey">
-    <li class="first <?= isset($projects) ? ' current' : '' ?>"><a href="<?= site_url('admin/mkt/contest/'.$selected.'/1') ?>">Contests</a></li>
-    <li class="<?= isset($jobs) ? ' current' : '' ?>"><a href="<?= site_url('admin/mkt/job/'.$selected.'/1') ?>">Jobs</a></li>
-    <li class="last <?= isset($users) ? 'current' : '' ?>"><a href="<?= site_url('admin/mkt/users/'.$selected.'/1') ?>">Users</a></li>
+    <li class="first <?= isset($projects) ? ' current' : '' ?>"><a href="<?= site_url('admin/mkt/contest/'.$selected.'/1/'.$nicheFilter) ?>">Contests</a></li>
+    <li class="<?= isset($jobs) ? ' current' : '' ?>"><a href="<?= site_url('admin/mkt/job/'.$selected.'/1/'.$nicheFilter) ?>">Jobs</a></li>
+    <li class="last <?= isset($users) ? 'current' : '' ?>"><a href="<?= site_url('admin/mkt/users/'.$selected.'/1/'.$nicheFilter) ?>">Users</a></li>
   </ul>
 </div>
 

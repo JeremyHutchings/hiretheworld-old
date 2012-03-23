@@ -1758,7 +1758,7 @@ class Job extends BaseProject
 
   /*
   * getNiches
-  * returns an array of all the niches for a job
+  * returns an array of all the niches for a job. Returns 0 if no niches are found to select the 'none' item in the admin mkt panel select box.
   *
   * @return array of niche ids
   */
