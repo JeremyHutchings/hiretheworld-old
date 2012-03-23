@@ -65,12 +65,28 @@ function saveBrief( onsuccess ) {
   if( save_brief === false && $('input[name="save-brief"]').length > 1 )
     $('input[name="save-brief"]').remove();
 
+  // save disabled attribute
+  ($(':input[disabled]')).each(function() {
+    $(this).data('old-disabled', $(this).attr('disabled'));
+  });
+
   $('#brief-form').ajaxSubmit({
     dataType: 'json',
     success: function(data) {
       updateViews( data );
       if( onsuccess != null ) {
         eval( onsuccess );
+
+        // restore disabled
+        ($(':input')).each(function() {
+          var old_disabled = $(this).data('old-disabled');
+          if (old_disabled)
+          {
+            $(this).attr('disabled', old_disabled);
+          }
+
+        });
+
       }
     }
   });
@@ -182,26 +198,30 @@ function setup()
       });
     }
   }
-
-  else if( $('input[name="step"]').val() == 4 ) {
+  else if ($('input[name="step"]').val() == 4)
+  {
     $('#tab4').closest('li').removeClass('hidden');
 
     if( $('input[type="text"][name="email_address"]').length > 0)
     {
-        $('input[type="text"][name="email_address"]').rules('add',
-        {
-          required : true,
-          email: true,
-          remote: $('#base_url').val()+'validate/unique/email_address',
-          messages : {
-            remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue'
-          }
-        });
-      }
-      if( $('#payment_method_id1').length > 0 ) {
-        $('#payment_method_id1').attr('checked','checked');
+      $('input[type="text"][name="email_address"]').rules('add', {
+        required : true,
+        email: true,
+        remote: $('#base_url').val()+'validate/unique/email_address',
+        messages : {
+          remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue'
+        }
+      });
+    }
+
+    $(':radio[id^=payment_method_id]').each(function() {
+      var element = $(this);
+      if (element.attr('id').match(/^payment_method_id\d+/) && element.attr('checked'))
+      {
         $('#new-card').hide();
       }
+
+    });
 
     // Not required any more?
     /*var i, collection = $('input, select, radio', '.payment-details');
@@ -217,8 +237,8 @@ function setup()
       }
     }*/
   }
-  else if( $('input[name="step"]').val() == 3 ) {
-
+  else if( $('input[name="step"]').val() == 3 )
+  {
     setTimeout( function() {
       $('#length').slider({
         min: 3,
