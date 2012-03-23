@@ -477,7 +477,7 @@ $(function() {
   $('.fb-login').click(function(ev) {
     ev.preventDefault();
     var url = $(this).attr('href');
-    var size = "width=200, height=300, scrollbars=yes";
+    var size = "width=800, height=600, scrollbars=yes";
 
     var popup = window.open(url, 'Facebook Login', size);
     setTimeout(function(){ checkLoginStatus(popup, window); }, 500);

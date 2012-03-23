@@ -57,7 +57,7 @@
       </form>
     </div>
     <div class="span-6 last" id="social-login">
-      <? if( !$this->facebook->logged_in() ): ?>
+      <? if( !$this->auth_user->loggedIn() ): ?>
         <h3>Already on Facebook?</h3><br />
         <div class="span-5">
           Save time and sign in with Facebook!<br />
