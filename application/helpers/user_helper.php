@@ -52,7 +52,7 @@
     if($input->post('first_name') || $input->post('last_name'))
       $user->save();
 
-    if($input->post('registration_countryCode'))
+    if($input->post('registration_countryCode') && (!$input->post('countryCode') || $this->input->post('different_billing')))
     {
       $ci->load->model('country');
       $ci->country->readByCode( $input->post('registration_countryCode') );
