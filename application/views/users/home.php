@@ -274,13 +274,15 @@
               <tr class="contract">
                 <td colspan="2">
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Workroom">
-                    <img src="<?= $person->avatar(40) ?>" class="contract avatar" alt="" />
+                    <div style="position:relative;">
+                      <img src="<?= $person->avatar(40) ?>" class="contract avatar" alt="" />
 
-                    <? $badge = $person->getBadge('htw-approved'); ?>
-                    <? if( $badge ): ?>
-                      <img src="<?= $badge->small_url(); ?>" class="badge">
-                      <div class="help-content hidden"><?= $badge->_html->description ?></div>
-                    <? endif ?>
+                      <? $badge = $person->getBadge('htw-approved'); ?>
+                      <? if( $badge ): ?>
+                        <img src="<?= $badge->small_url(); ?>" class="badge">
+                        <div class="help-content hidden"><?= $badge->_html->description ?></div>
+                      <? endif ?>
+                    </div>
                   </a>
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Workroom" class="username">
                     <?= $person->_html->displayName(false) ?>
