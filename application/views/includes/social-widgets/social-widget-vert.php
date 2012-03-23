@@ -7,7 +7,8 @@
   if( empty( $share_link ) )
     $share_link = current_url();
 ?>
-<div class="social-sharing-widget-vert span-24 append-bottom">
+<div class="social-widget pending social-sharing-widget-vert span-24 append-bottom">
+  <span class="data-holder hidden" data-url="<?= $share_link ?>" data-count-tw="vertical" data-counter-li="top" data-onsuccess-li="linkedInClicks"></span>
   <div class="fb-like-box" style="margin-right: 5px; float:left">
     <div class="fb-like" data-send="false" data-layout="box_count" data-show-face="false" data-href="<?= $share_link ?>" data-ref="<?= $share_ref ?>"></div>
   </div>
@@ -15,9 +16,7 @@
     <g:plusone size="tall" href="<?= $share_link ?>" callback="captureClicks"></g:plusone>
   </div>
   <div class="linkedin-share-box" style="margin-right: 10px; float:left">
-    <script type="IN/Share" data-counter="top" data-url="<?= $share_link ?>" data-onsuccess="linkedInClicks"></script>
   </div>
   <div class="tweet-box" style="margin-right: 10px; float:left">
-    <a href="https://twitter.com/share" class="twitter-share-button" data-count="vertical">Tweet</a>
   </div>
 </div>

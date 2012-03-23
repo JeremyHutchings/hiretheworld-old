@@ -7,7 +7,7 @@
       appId      : '<?= $fb_config['appId'] ?>', // App ID
       status     : true, // check login status
       cookie     : true, // enable cookies to allow the server to access the session
-      xfbml      : true  // parse XFBML
+      xfbml      : false  // parse XFBML
     });
 
     <?
@@ -47,6 +47,9 @@
     po.src = 'https://apis.google.com/js/plusone.js';
     var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(po, s);
   })();
+  window.___gcfg = {
+    parsetags: 'explicit'
+  };
 </script>
 
 <? // LINKEDIN ?>
@@ -83,6 +86,7 @@
 
 <? // Capturing Clicks ?>
 <script>
+  var scroll_timer;
   function captureClicks(param, type) {
     if( param.state === 'on' )
       var url = $('#base_url').val()+'ajax/saveClicks';
@@ -95,4 +99,39 @@
     var param = { 'href' : href, 'state' : 'on' };
     captureClicks(param, 'li');
   }
+
+  // Load Social buttons
+  function loadSocialWidgets() {
+    $('.social-widget:in-viewport').each(function(ind, ele) {
+      if( $(ele).hasClass('pending') )
+      {
+        var container = $(ele);
+        var data_holder = $('.data-holder', container);
+        // Load FB likes
+        FB.XFBML.parse( ele );
+        // Load GPlus
+        gapi.plusone.go( ele );
+        // Load Tweet buttons
+        $('.tweet-box', container).append('<a href="https://twitter.com/share" class="twitter-share-button" data-count="'+data_holder.attr('data-count-tw')+'">Tweet</a>');
+        twttr.widgets.load();
+        // Load linkedin shares
+        $('.linkedin-share-box', container).append('<script type="IN/Share" data-counter="'+data_holder.attr('data-counter-li')+'" data-url="'+data_holder.attr('data-url')+'" data-onsuccess="'+data_holder.attr('data-onsuccess-li')+'" />');
+        IN.parse();
+        container.removeClass('pending');
+      }
+    });
+
+    // If there are no more buttons to load,
+    // then unbind the scroll event
+    if( $('.social-widget.pending').length == 0 ) {
+      $(window).unbind('scroll');
+    }
+  }
+
+  $(window).scroll(function(ev){
+    clearTimeout(scroll_timer);
+    scroll_timer = setTimeout(loadSocialWidgets, 700);
+  });
+
+  $(window).scroll();
 </script>

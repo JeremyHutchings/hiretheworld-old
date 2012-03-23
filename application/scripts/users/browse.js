@@ -17,10 +17,7 @@ $(function(){
         $('a.help').hover(function() { $(this).css('cursor','default'); });
         $('a.help').click(function(ev){ev.preventDefault();});
         createExcerpts();
-        FB.XFBML.parse();
-        twttr.widgets.load();
-        IN.parse();
-        gapi.plusone.go();
+        loadSocialWidgets();
       }
     });
   };
