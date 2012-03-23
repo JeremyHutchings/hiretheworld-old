@@ -62,7 +62,7 @@
       else if( ($state = $input->post('registration_provinceCode')) !== false )
         $user->address()->state = $state;
 
-      if( ($phone_number = $input->post('registration_phone')) !== false )
+      if( ($phone_number = $input->post('registration_phone')) !== false && preg_match ( '/\d+-\d+-\d+/' , $phone_number ))
         $user->address()->phone_number = $phone_number;
 
       $user->address()->user_id = $user->id;
