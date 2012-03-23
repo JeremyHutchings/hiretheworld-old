@@ -369,6 +369,19 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'tip'          => 'You have ended one of your projects.'
+      ),
+      '39' => array(
+        'label'        => 'Forced Subscriptions',
+        'default'      => true,
+        'email_forces' => true
+      ),
+      '40' => array(
+        'label'        => 'Project Reminders',
+        'group'         => '3',
+        'user'         => 'c',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'Your project requires your attention after a period of inactivity'
       )
 
     );
@@ -713,6 +726,66 @@ class Notification extends BaseModel
     '70' => array(
       'parent' => '34',
       //'email' => 'emails/answered-question'
+    ),
+    '71' => array(
+      'label' => 'Welcome',
+      'parent'  => '',
+      'email'  => 'emails/welcome'
+    ),
+    '72' => array(
+      'label' => 'Contest Feedback Reminder',
+      'parent'  => '20',
+      'email'  => 'emails/contest-needs-feedback'
+    ),
+    '73' => array(
+      'label' => 'Extension Reminder',
+      'parent'  => '',
+      'email'  => 'emails/contest-near-complete'
+    ),
+    '74' => array(
+      'label' => 'Reminder to confirm Files',
+      'parent'  => '',
+      'email'  => 'emails/contest-upload-reminder'
+    ),
+    '75' => array(
+      'label' => 'Draft Job Reminder',
+      'parent'  => '',
+      'email'  => 'emails/job-draft-saved'
+    ),
+    '76' => array(
+      'label' => 'First Applicant',
+      'parent'  => '',
+      'email'  => 'emails/job-first-applicant'
+    ),
+    '77' => array(
+      'label' => 'Reminder you have X applicants',
+      'parent'  => '40',
+      'email'  => 'emails/job-applicant-reminder'
+    ),
+    '78' => array(
+      'label' => 'Tips for finding the right candidate',
+      'parent'  => '',
+      'email'  => 'emails/candidate-tips'
+    ),
+    '79' => array(
+      'label' => 'Expiry Reminder',
+      'parent'  => '40',
+      'email'  => 'emails/job-expiry-reminder'
+    ),
+    '80' => array(
+      'label' => 'Your job as expired',
+      'parent'  => '40',
+      'email'  => 'emails/job-expiry-reminder'
+    ),
+    '81' => array(
+      'label' => 'How to get Hired',
+      'parent'  => '',
+      'email'  => 'emails/how-to-get-hired'
+    ),
+    '82' => array(
+      'label' => 'You got paid',
+      'parent'  => '',
+      'email'  => 'emails/first-time-paid'
     )
   );
 
@@ -1013,7 +1086,7 @@ class Notification extends BaseModel
         return site_url('freelance/applications/view/'.$this->source_id);
       break;
       case '19': // Comments on Contract
-        return site_url('freelance/assignments/view/'.$this->source_id.'/#interview-thread', true);
+        return site_url('freelance/assignments/discussion/'.$this->source_id, true);
       break;
       //source id here is a project id
       case '15':
@@ -1453,6 +1526,7 @@ class Notification extends BaseModel
     $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
     $data['signature'] = notification::$_CUSTOM_SIGNATURE;
     $data['exclude_footer'] = true;
+    $data['exclude_header'] = true;
     $project->logClassMessage(Project::$_LOG_TYPES['contest_closed']);
     $this->event('15', $project->site(), $data);
   }
@@ -1484,6 +1558,7 @@ class Notification extends BaseModel
     $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
     $data['signature'] = notification::$_CUSTOM_SIGNATURE;
     $data['exclude_footer'] = true;
+    $data['exclude_header'] = true;
     if($attach)
       $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     //Pre-event log already handled as 50004
@@ -1643,6 +1718,7 @@ class Notification extends BaseModel
     $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
     $data['signature'] = notification::$_CUSTOM_SIGNATURE;
     $data['exclude_footer'] = true;
+    $data['exclude_header'] = true;
     $ci->load->library('s3');
     $contract = $ci->s3->getObject($projectWinner->entry()->contract()->hashed_name, $projectWinner->entry()->contract()->type()->bucket);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
@@ -1802,9 +1878,20 @@ class Notification extends BaseModel
     $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
     $data['signature'] = notification::$_CUSTOM_SIGNATURE;
     $data['exclude_footer'] = true;
+    $data['exclude_header'] = true;
     $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     $project->logClassMessage(Project::$_STATUS['Draft']);
     $this->event('51', $project->site(), $data );
+  }
+
+  public function savedJobDraft($job)
+  {
+    if(!empty($job->owner_id) && $this->auth_user->exists())
+    {
+      $this->load->model(array('Subscription', 'SystemLog'));
+      $this->Subscription->add($job->owner_id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['first_draft_job']), $job->id, 1, true, Subscription::generateTrigger(1));
+      $job->logClassMessage(Job::$_LOG_TYPES['first_draft_job']);
+    }
   }
 
   public function adminDelete($job, $user, $toOwner = true)

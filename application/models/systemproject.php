@@ -468,7 +468,7 @@ class SystemProject extends BaseModel
    * @param object filter object
    * @return void
    */
-  public function createJobFilterQuery($filter)
+  public function createJobFilterQuery($filter, $search_term = null)
   {
     // Need to load subcategory lists first because they interfere with
     // $this->db.
@@ -566,6 +566,10 @@ class SystemProject extends BaseModel
     {
       $this->db->where('project_entries <=', $filter->entries_high);
     }
+    if( !empty( $search_term ) )
+    {
+      $this->db->like('project_name', $search_term);
+    }
 
     return $this->db;
   }
@@ -576,9 +580,9 @@ class SystemProject extends BaseModel
    * @param object filter object
    * @return array - code igniter db result array
    */
-  public function loadJobsByFilter($filter, $limit_count = null, $limit_offset = null)
+  public function loadJobsByFilter($filter, $limit_count = null, $limit_offset = null, $search_term = null)
   {
-    $this->createJobFilterQuery($filter);
+    $this->createJobFilterQuery($filter, $search_term);
 
     // process order
     $sort_order = $filter->getSQLOrder();
@@ -613,9 +617,9 @@ class SystemProject extends BaseModel
    * @param object filter object
    * @return int
    */
-  public function countJobsByFilter($filter)
+  public function countJobsByFilter($filter, $search_term = null)
   {
-    $this->createJobFilterQuery($filter);
+    $this->createJobFilterQuery($filter, $search_term);
 
     $this->db->select('COUNT(*) AS num_rows, ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) AS project_tsdiff');
 
@@ -676,7 +680,7 @@ class SystemProject extends BaseModel
 
   /**
    * Returns payment confidence based on transaction ids and project
-   * 
+   *
    * @param  integer $project_id
    * @param  integer $project_type
    * @param  array[integer] $transaction_ids
@@ -750,6 +754,12 @@ class SystemProject extends BaseModel
     }
 
     return $temp_paymentmethod;
+  }
+
+  public function getContestTotals()
+  {
+    return $this->db->query('SELECT SUM(project_total) AS prize_total, COUNT(*) AS project_count FROM projects
+WHERE project_type = 2 AND project_global_status = 4 AND project_visible = 1 AND project_deleted = 0 AND project_date IS NOT NULL')->row();
   }
 
 }
