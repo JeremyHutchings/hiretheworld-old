@@ -1,3 +1,26 @@
+
+// Use getTotalCreditCardCharge to determine the amount of tax and return the total the credit card will be charged
+function getTotalCreditCardCharge()
+{
+    var fee = parseFloat($('#subtotalFee').html());
+    var prize = parseFloat($('#prizeAmount').html());
+    var url = $('#base_url').val() + 'ajax/estimateTax/'+fee+'/'+prize;
+
+    $('.add-credit-card-form').parents('form').ajaxSubmit(
+    {
+      url: url,
+      dataType: 'json',
+      success: function(data)
+      {
+        if( data.success === true && data.total)
+        {
+          $('span.tax').html(data.tax);
+          $('span.total').html(data.total);
+        }
+      }
+    });
+}
+
 $(function()
 {
   $('form#promo-form').validate(
@@ -161,7 +184,6 @@ $(function()
   $('select[name="countryCode"]').change();
   $('a#pay-with-cc').show();
   $('a#pay-with-paypal').show();
-  $('input[type="radio"][name="payment_method_id"]:first').change();
 
   $('a#add-promo-code').click(function(ev)
   {
@@ -184,4 +206,23 @@ $(function()
     ev.preventDefault();
     $(this).closest('form').submit();
   });
+
+  // show new card info if there are no existing payment methods
+  var existing_pm = 0;
+  $(':radio[id^=payment_method_id]').each(function() {
+    var element = $(this);
+    if (element.attr('id').match(/^payment_method_id\d+/) && element.attr('checked'))
+    {
+      existing_pm++;
+      $('#new-card').hide();
+    }
+
+  });
+
+  if (existing_pm == 0)
+  {
+    $('#new-card').show();
+    $('#payment_method_id_new').click();
+  }
+
 });

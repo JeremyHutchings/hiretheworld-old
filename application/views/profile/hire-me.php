@@ -22,8 +22,8 @@
   }
 ?>
 <?= (!$loadJob && $hasDraft) ? form_hidden('showFallr', 'true') : form_hidden('showFallr', 'false') ?>
-<? if(!$loadJob): ?>
-<div class="span-23 box container">
+<? if(!$loadJob && count($filteredJobs) > 2): ?>
+<div class="span-23 box container" id="jobSelector">
   <h3 class="span-23">Invite or Start New Project</h3>
   <hr class="dark" />
   <?= form_label('Job Opening', 'job_id', array('class'=>'prepend-top span-4')) ?>
@@ -49,7 +49,7 @@
 </div>
 <? endif ?>
 
-<div class="span-23 box container <?= (!$loadJob) ? 'hidden' : '' ?>" id="post-a-job">
+<div class="span-23 box container <?= (!$loadJob && count($filteredJobs) > 2) ? 'hidden' : '' ?>" id="post-a-job">
   <h3> Offer a Project to <?= $displayName ?>:</h3>
 
   <? if( !$this->auth_user->loggedIn()): ?>
@@ -238,7 +238,7 @@
         </div>
       </div>
 
-      <div id="payment-methods" class="hidden">
+      <div id="payment-methods" class="hidden container">
         <?= $this->load->view('forms/payment_methods') ?>
       </div>
 

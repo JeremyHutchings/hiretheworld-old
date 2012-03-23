@@ -122,6 +122,8 @@ module PathToPaymentFormHelper
 
       countryCode = $driver[:name => 'countryCode']
 
+	sleep 2
+
       if !type.include? 'autofill'
         if type.include? 'Canada'
           #click countryCode

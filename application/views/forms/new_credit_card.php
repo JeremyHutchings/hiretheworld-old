@@ -172,5 +172,7 @@
         <a href="#" id="contract-help" class="zenhelp" title='For more information about how your account will be charged, click <a href="https://hiretheworld.zendesk.com/entries/21134383-payment-method-verification" target="_blank">here</a>.'></a>
     </div>
   </div>
-  <?= form_hidden('email', $this->auth_user->email_address); ?>
+  <? if ($this->auth_user->exists()): ?>
+    <?= form_hidden('email', $this->auth_user->email_address); ?>
+  <? endif ?>
 </div>

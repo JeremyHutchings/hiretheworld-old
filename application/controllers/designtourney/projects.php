@@ -316,7 +316,7 @@ class Projects extends CI_Controller {
       $logId = SystemLog::getLastMessage('SystemProject', $this->project->project_get_project_id(), 4, true)->id;
       $this->project->logSetClassSuccessor($logId, Project::$_STATUS['Moderation']);
 
-	  //send email when users first contest is about to expire
+    //send email when users first contest is about to expire
       if($this->auth_user->numberOfActivities(array('type' => 2))==0)
         {
           $this->load->model(array('Subscription','SystemLog'));
@@ -848,6 +848,7 @@ class Projects extends CI_Controller {
 
         $amount = 0;
         $tax = 0;
+        $subtotalFee = 0;
         $newPrize = 0;
         $addOns = '';
         $free_features = array();
@@ -860,6 +861,7 @@ class Projects extends CI_Controller {
             {
               $amount += $feature['price'];
               $tax += $this->project->taxRate() * $feature['price'];
+              $subtotalFee += $feature['price'];
               $addOns['features'][] = $feature_id;
             }
             else
@@ -874,6 +876,7 @@ class Projects extends CI_Controller {
         {
           $amount += project::$_EXTENSION_FEE;
           $tax += project::$_EXTENSION_FEE * $this->project->taxRate();
+          $subtotalFee += project::$_EXTENSION_FEE;
           $addOns['extend'] = 1;
         }
         if( $data['prizes'] )
@@ -886,6 +889,7 @@ class Projects extends CI_Controller {
           $newPrize -= $this->project->combinedPrizeAmounts();
           $amount += $newPrize;
           $tax += $newPrize * project::$_TOURNEY_PERCENT * $this->project->taxRate();
+          $prizeFee = $newPrize * project::$_TOURNEY_PERCENT;
         }
         if( $amount > 0 )
         {
@@ -893,6 +897,8 @@ class Projects extends CI_Controller {
           $data['amount'] = $amount;
           $data['balance_credit'] = $balance_credit;
           $data['tax'] = $tax;
+          $data['subtotalFee'] = $subtotalFee;
+          $data['prizeFee'] = $prizeFee;
           $data['newPrize'] = $newPrize;
           $data['custom'] = json_encode($addOns);
           $data['paypal_form'] = $this->setupPayPal('features', $data);
@@ -1281,7 +1287,7 @@ class Projects extends CI_Controller {
           }
         }
 
-		//send email if users first contest is about to expire
+    //send email if users first contest is about to expire
         if($this->auth_user->numberOfActivities(array('type' => 2))==0)
         {
           $this->load->model(array('Subscription','SystemLog'));
@@ -1623,7 +1629,7 @@ class Projects extends CI_Controller {
       $this->load->model('notification', 'notification', true);
       $this->notification->filesUploaded($this->file);
 
-	  //send email if the user hasnt confirmed files
+    //send email if the user hasnt confirmed files
       if($this->entry->project()->fileUploaded()==1)
       {
         $this->load->model(array('Subscription','SystemLog'));

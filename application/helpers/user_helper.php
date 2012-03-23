@@ -52,7 +52,7 @@
     if($input->post('first_name') || $input->post('last_name'))
       $user->save();
 
-    if($input->post('registration_countryCode'))
+    if($input->post('registration_countryCode') && (!$input->post('countryCode') || $input->post('different_billing')))
     {
       $ci->load->model('country');
       $ci->country->readByCode( $input->post('registration_countryCode') );
@@ -62,7 +62,7 @@
       else if( ($state = $input->post('registration_provinceCode')) !== false )
         $user->address()->state = $state;
 
-      if( ($phone_number = $input->post('registration_phone')) !== false )
+      if( ($phone_number = $input->post('registration_phone')) !== false && preg_match ( '/\d+-\d+-\d+/' , $phone_number ))
         $user->address()->phone_number = $phone_number;
 
       $user->address()->user_id = $user->id;
