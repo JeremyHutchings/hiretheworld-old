@@ -90,18 +90,36 @@ function saveJob( params ) {
       unitnameField.val(unitnameGeneralField.val());
     }
 
+    // save disabled attribute
+    ($(':input[disabled]')).each(function() {
+      $(this).data('old-disabled', $(this).attr('disabled'));
+    });
+
     $('#job-form').ajaxSubmit({
       url : url,
       dataType: 'json',
       success: function( data ){
         if( data.success === true ) {
           updateView( data );
-          $('input[type="file"]').each( function()
-          {
+          $('input[type="file"]').each( function() {
             $(this).wrap('<div id="file_input_container"></div>');
             $('#file_input_container').html( $('#file_input_container').html());
           });
-          if( onSuccess ) onSuccess();
+
+          if (onSuccess) {
+            onSuccess();
+          }
+
+          // restore disabled
+          ($(':input')).each(function() {
+            var old_disabled = $(this).data('old-disabled');
+            if (old_disabled)
+            {
+              $(this).attr('disabled', old_disabled);
+            }
+
+          });
+
         }
         else {
           $.fallr('show', {
@@ -490,6 +508,23 @@ $(function() {
       $('#job-form').valid();
     }
   });
+
+  // show new card info if there are no existing payment methods
+  var existing_pm = 0;
+  $(':radio[id^=payment_method_id]').each(function() {
+    var element = $(this);
+    if (element.attr('id').match(/^payment_method_id\d+/) && element.attr('checked'))
+    {
+      existing_pm++;
+      $('#new-card').hide();
+    }
+
+  });
+
+  if (existing_pm == 0)
+  {
+    $('#payment_method_id_new').click();
+  }
 
   // Event handler for clicking on the save function
   $('a.save').click(function(ev){

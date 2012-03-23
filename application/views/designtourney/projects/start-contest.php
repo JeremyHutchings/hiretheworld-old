@@ -107,8 +107,8 @@
                     }
 
                     $radio_properties['checked'] = $paymentMethod->isVerified() && $paymentMethod->isPrimary();
+                    echo form_radio($radio_properties);
                   ?>
-                  <?= form_radio($radio_properties) ?>
                 </div>
                 <div class="span-17 last">
                   <? if (isset($radio_properties['disabled'])): ?>
