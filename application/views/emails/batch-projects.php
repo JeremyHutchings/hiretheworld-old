@@ -1,4 +1,4 @@
-<?
+<?php
   // buffer all list output because we want to show total dollar stats
   // before showing the list
   $buf = '';
@@ -101,27 +101,28 @@
   <p>Hi <?= $user->user_name ?></p>
 <? endif ?>
 <p>
-  Here are the newest projects posted to HiretheWorld. <b>(that match your notification preferences)</b></p>
+  Here are the newest projects posted to HiretheWorld. <b>(that match your notification preferences)</b>
+</p>
 <a href="<?= site_url('settings/notifications') ?>">Click here to customize your notifications preferences</a>
 
-  <? if($contestCount): ?>
-    <p>
+<? if($contestCount): ?>
+  <p>
     <b><a href="<?= site_url('browse/Design-Contests~(DESIGN)') ?>">Design Contests:</a></b> <?= money( round($prizeTotal, -2),true ) ?> available across <?= $contestCount ?> contests <?=($newContests!=0 ? "(".$newContests." new)" : "") ?>
-    </p>
-  <? endif ?>
-  <? if(count($categories)): ?>
-    <b><a href="<?= site_url('browse/Freelance-Jobs~(FREELANCE)') ?>">Open Projects:</a></b>
-    <? foreach ($categories as $name => $category): ?>
-      <?='<a href="'.$category['url'].'">'.$name.' ('.$category['count'].')</a>'.($name == end(array_keys($categories)) ? '<br/><br/>' : ' |') ?>
-    <? endforeach ?>
+  </p>
+<? endif ?>
+<? if(count($categories)): ?>
+  <b><a href="<?= site_url('browse/Freelance-Jobs~(FREELANCE)') ?>">Open Projects:</a></b>
+  <? foreach ($categories as $name => $category): ?>
+    <?='<a href="'.$category['url'].'">'.$name.' ('.$category['count'].')</a>'.($name == end(array_keys($categories)) ? '<br/><br/>' : ' |') ?>
+  <? endforeach ?>
 
-    <? foreach ($categories as $name => $category): ?>
-      <? if(count($category['jobs'])): ?>
-        <?='<br/><table width = "750" height="30" bgcolor="#dfdfdf" style="font-size:120%"><tr><td><b><a href="'.$category['url'].'" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif">'.$name.'</a></b></td></tr></table><br/>' ?>
-        <? foreach ($category['jobs'] as $job): ?>
-          <?= $job ?>
-        <? endforeach ?>
-      <? endif ?>
-    <? endforeach ?>
-  <? endif ?>
-  <br/>
+  <? foreach ($categories as $name => $category): ?>
+    <? if(count($category['jobs'])): ?>
+      <?='<br/><table width = "750" height="30" bgcolor="#dfdfdf" style="font-size:120%"><tr><td><b><a href="'.$category['url'].'" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif">'.$name.'</a></b></td></tr></table><br/>' ?>
+      <? foreach ($category['jobs'] as $job): ?>
+        <?= $job ?>
+      <? endforeach ?>
+    <? endif ?>
+  <? endforeach ?>
+<? endif ?>
+<br/>

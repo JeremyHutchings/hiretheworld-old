@@ -80,18 +80,19 @@ class Tasks extends CI_Controller {
     $options->show_name = true;
 
     $number_of_users = 0;
-    $projectTotals= $this->systemproject->getContestTotals();
+    $projectTotals = $this->systemproject->getContestTotals();
 
     $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers() : array((int)$user_id);
-    foreach ($user_ids as $user_id)
+    foreach( $user_ids as $user_id )
     {
-      if(empty($user_id))
-        continue;
-      $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 100, 50004,$options); //This is the object_type and message_type for new jobs/contests subscriptions
+      if( empty($user_id) ) continue;
+
+      $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 100, 50004, $options); //This is the object_type and message_type for new jobs/contests subscriptions
       if( count($logEntries) )
       {
         // load each user individually
         $this->HTW_User->read($user_id);
+
         // emit email through standard email view
         $data['subject'] = 'New Projects at HiretheWorld';
         $data['recipients'] = $this->HTW_User->email_address;
@@ -106,7 +107,6 @@ class Tasks extends CI_Controller {
         sendMassEmail('emails/batch-projects', $data);
         $number_of_users++;
       }
-
     }
 
     sendCronEmail(__FUNCTION__, $number_of_users);
