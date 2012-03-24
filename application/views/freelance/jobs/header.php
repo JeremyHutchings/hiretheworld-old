@@ -6,6 +6,11 @@
         <strong>Congratulations!</strong><br />
         <div class="span-17">
           <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this project. Do you wish to accept this project?
+          <? if ($job->owner()->hasUnverifiedPaymentMethods() || (!$job->owner()->canVerifyBalance($job->candidate($this->auth_user)->terms()->upfrontPaymentTotal()))): ?>
+            <div>
+              Warning: This employer does not have enough funds to cover the initial escrow deposit.  No funds will be released from this project until they are verified.
+            </div>
+          <? endif ?>
         </div>
         <div class = "append-bottom">
           <a href="<?= site_url('freelance/applications/hireConfirm/'.$job->id) ?>" class="action">Yes</a>
@@ -147,13 +152,7 @@
   </ul>
 
   <? if( $this->auth_user->owns($job) ): ?>
-   <?
-    $job_approved = !$job->is('pending');
-   ?>
-    <a href = "<?= $job_approved ? site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) : '#' ?>" class = "action-tab invite <?= $job_approved ? '':'disabled'?>">Invite Freelancers</a>
-    <? if( !$job_approved ): ?>
-    <div class = "prepend-small span-6 hidden invite-content">You project posting is currently being reviewed to ensure it meets our quality standards. Once your project is approved you will be able to invite freelancers.</div>
-    <? endif ?>
+    <a href = "<?= site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) ?>" class = "action-tab invite'?>">Invite Freelancers</a>
   <? endif ?>
 
 <? elseif( !isset($this->applying) and $this->job->allowApplication($this->auth_user) ): ?>

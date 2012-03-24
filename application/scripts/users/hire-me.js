@@ -1,0 +1,230 @@
+function registerUserAJAX()
+{
+  $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
+
+  if($('input[name=existing_user]:checked').val() == 'login')
+  {
+    $('div.login-form form').submit();
+    $('div.login-form').bind('login-success', function(ev, email)
+    {
+      $('input[name=email]').val(email);
+      saveProjectAJAX();
+    });
+    return;
+  }
+
+  var registration_url = $('#base_url').val() + 'ajax/autoRegister/';
+  $('#registration-form').ajaxSubmit(
+  {
+    url: registration_url,
+    dataType: 'json',
+    success: function(data)
+    {
+      if( data.response === true )
+      {
+        $('div.login-form').trigger('login-success');
+        $('input[name=email]').val(data.email);
+        saveProjectAJAX();
+      }
+      else
+      {
+        $.modal.close();
+        if(data.message)
+        {
+          $.fallr('show', {
+            content: data.message
+          });
+        }
+      }
+    },
+    error: function()
+    {
+      $.modal.close();
+    }
+  });
+}
+
+function saveProjectAJAX()
+{
+  if($('div.user-form').length > 0)
+  {
+    registerUserAJAX();
+    return;
+  }
+
+  $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
+  $('#job-form').ajaxSubmit(
+  {
+    dataType: 'json',
+    success: function(data)
+    {
+      if( data.response === true )
+      {
+        payForProjectAJAX(data.id);
+      }
+      else
+      {
+        $.modal.close();
+      }
+    },
+    error: function()
+    {
+      $.modal.close();
+    }
+  });
+}
+
+function payForProjectAJAX(id)
+{
+  var url = $('#base_url').val() + 'freelance/jobs/pay/' + id + '/true';
+  $('#payment-form').ajaxSubmit(
+  {
+    dataType: 'json',
+    url: url,
+    success: function(data)
+    {
+      if( data.sucess === true  && data.rejected === false)
+      {
+        inviteContractorAJAX(id);
+      }
+      else if(data.rejected === true)
+      {
+        $.fallr('show', {
+          icon    : 'error',
+          position: 'center',
+          width   : '350px',
+          content : 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).',
+          buttons : { 'close' : { text : 'Close' } }
+        });
+      }
+      else
+      {
+        $.modal.close();
+      }
+    },
+    error: function()
+    {
+      $.modal.close();
+    }
+  });
+}
+
+function inviteContractorAJAX(id)
+{
+  var candidate_id = $('input[name="user_id"]').val();
+  var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + id;
+  $.getJSON(url, function(data)
+  {
+      if( data === true )
+      {
+        window.location = $('#base_url').val()+'freelance/jobs/view/'+id+'/invited/#applicants';
+      }
+      $.modal.close();
+    }
+  );
+}
+
+$(function()
+{
+  // Override new credit card getTotalCreditCardCharge function to prevent us from using the one in freelance/create.js
+  getTotalCreditCardCharge = null;
+
+  $('div.registration-form .different_billing').hide();
+
+  $('form#registration-form').validate(registrationValidator);
+  hideDifferentBilling = true;
+  validateNewCreditCardForm($('form#payment-form'));
+
+  $('div.login-form').bind('login-success', function() {
+    $('div.user-form').parent().delay(800).slideUp().remove();
+  });
+
+  $('input[name=existing_user]').live('change', function() {
+    if($(this).val() == 'login')
+    {
+      $('div.login-form').parent().show();
+      $('form#registration-form').parent().hide();
+    }
+    else
+    {
+      $('div.login-form').parent().hide();
+      $('form#registration-form').parent().show();
+    }
+  })
+
+  $('input[name=budget_type]').live('change', function()
+  {
+    $('input[name=budget_type_id]').val($(this).val());
+
+    if($(this).val() == '7') // ID = 7 means free job
+    {
+      $('div#payment-methods').hide();
+      $('div#total').hide();
+      $('div.registration-form .add-credit-card-info').show();
+      $('div.different_billing').hide();
+    }
+    else // Paid jobs
+    {
+      $('div#payment-methods').show();
+      $('div#total').show();
+      if($('input[name=different_billing]:checked').length == 0)
+      {
+        $('div.registration-form .add-credit-card-info').hide();
+      }
+      $('div.different_billing').show();
+    }
+  });
+
+  $('#hire-me-submit').click( function(ev)
+  {
+    ev.preventDefault();
+
+    var valid = true;
+    if($('form#payment-form').length > 0)
+    {
+      valid = valid && $('form#payment-form').valid()
+    }
+
+    if($('div.login-form form').length > 0)
+    {
+      valid = valid && $('div.login-form form').valid()
+    }
+
+    if($('form#registration-form').length > 0)
+    {
+      valid = valid && $('form#registration-form').valid()
+    }
+
+    if( $('#job-form').valid() && valid)
+    {
+      if($('.user-form').length > 0)
+      {
+        registerUserAJAX();
+      }
+      else
+      {
+        saveProjectAJAX();
+      }
+    }
+  });
+
+  $('select[name=job_id]').live('change', function()
+  {
+    if($(this).val() == '0') // Start a new project option
+    {
+      $('#invite-box').slideUp();
+      $('#post-a-job').slideDown();
+    }
+    else if($(this).val() == '') // Select One
+    {
+      $('#invite-box').slideUp();
+      $('#post-a-job').slideUp();
+    }
+    else
+    {
+      $('#invite-box').slideDown();
+      $('#post-a-job').slideUp();
+    }
+  });
+
+})

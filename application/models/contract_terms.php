@@ -79,13 +79,23 @@ class contract_terms extends BaseModel
    *
    * @return {float}
    */
-  public function taxRate()
+  public function taxRate($user = null, $state = null)
   {
-    if( strtoupper($this->client()->address($this->date)->country()->code) == 'CA' )
+    if(is_null($user))
+      $user = $this->client();
+
+    $date = 'now';
+    if(isset($this->date))
+      $date = $this->date;
+
+    if( empty($state) and $user->address($date)->country()->code == 'CA' )
+      $state = $user->address($date)->state;
+
+    if( !empty( $state ) && $state != '--' )
     {
       foreach( self::$_TAXES as $tax )
       {
-        if( strtotime($tax['start_date']) < strtotime($this->date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($this->date) ) and $tax['state'] == $this->client()->address($this->date)->state )
+        if( strtotime($tax['start_date']) < strtotime($date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($date) ) and $tax['state'] == $state )
         {
           return $tax['rate'];
         }
@@ -234,6 +244,20 @@ class contract_terms extends BaseModel
         return money($this->upfront_payment);
     }
 
+  }
+
+  /**
+   * returns the total upfront payment amount, including tax
+   *
+   * $date is a string, and $user is the owner user object.
+   *
+   * @param string
+   * @param object
+   * @return float
+   */
+  public function upfrontPaymentTotal($date = null, $user = null)
+  {
+    return $this->upfront_payment * (1 + ($this->feeRate($date) * $this->taxRate($user)));
   }
 
   /**

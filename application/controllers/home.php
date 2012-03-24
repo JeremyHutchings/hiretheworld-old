@@ -69,10 +69,10 @@ class Home extends CI_Controller {
       $data['contests'] = array();
 
       $data['now'] = date('Y-m-d H:i:s', now());
-      
+
       // Contests
       $data['cl_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up', 'Moderation', 'Draft'), 'owner_id' => $this->auth_user->id, 'deleted' => 0), array('end_date' => 'DESC'), 5);
-      
+
       $data['pr_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up'), 'provider_id' => $this->auth_user->id, 'dt_projects.deleted' => 0), array('end_date' => 'DESC'), 5);
 
       // Jobs
@@ -177,10 +177,7 @@ class Home extends CI_Controller {
     $data['page_description'] = 'Contact us through our community or our helpdesk';
 
     // If we're on production use the secure connection
-    if( ENVIRONMENT == 'production' )
-      $data['captcha'] = $this->recaptcha->get_html('en', true);
-    else
-      $data['captcha'] = $this->recaptcha->get_html('en', false);
+    $data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
 
     $this->load->view('includes/main', $data);
   }

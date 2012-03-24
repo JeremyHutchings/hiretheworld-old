@@ -102,10 +102,7 @@ class Entries extends CI_Controller {
     $data['view'] = 'projects/view';
 
     // If we're on production use the secure connection
-    if( ENVIRONMENT == 'production' )
-      $data['captcha'] = $this->recaptcha->get_html('en', true);
-    else
-      $data['captcha'] = $this->recaptcha->get_html('en', false);
+    $data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
 
     $this->load->view('includes/main', $data);
   }
@@ -132,33 +129,13 @@ class Entries extends CI_Controller {
     // Saving user's contact info if necessary
     if( $this->input->post('save_user_info') )
     {
-      $this->load->model('country');
-
-      if( !$this->auth_user->loggedIn() )
-        $ret = $this->auth_user->createNew($this->input->post('email'), $this->input);
-
-      if( $ret === false )
+      $this->load->helper('user_helper');
+      if( !processUserInfo() )
       {
         $this->session->set_usermsg(4, 'This user name or email address is already in use!');
         redirect('designtourney/entries/add/'.$this->project->id);
         return;
       }
-
-      $this->auth_user->first_name = $this->input->post('first_name');
-      $this->auth_user->last_name = $this->input->post('last_name');
-      $this->auth_user->save();
-
-      if( $this->input->post('countryCode') )
-      {
-        $this->country->readByCode( $this->input->post('countryCode') );
-        $this->auth_user->address()->state = $this->input->post('state');
-      }
-
-      $this->auth_user->address()->user_id = $this->auth_user->id;
-      $this->auth_user->address()->phone_number = $this->input->post('phone');
-      $this->auth_user->address()->country_id = $this->country->id;
-      $this->auth_user->address()->date = date('Y-m-d H:i:s');
-      $this->auth_user->address()->save();
     }
 
     if( !$this->auth_user->hasAgreedCodeOfConduct('designtourney') )
@@ -251,7 +228,7 @@ class Entries extends CI_Controller {
       }
       else
       {
-		$this->entry->delete();
+    $this->entry->delete();
         $this->session->set_usermsg(4, 'The file you attempted to upload is not an image. Please upload an image file.');
         $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
     }
@@ -379,6 +356,13 @@ class Entries extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before picking a contest winner.');
       redirect('users/login');
+      exit;
+    }
+    elseif ($this->entry->project()->systemProject()->project_has_unverified_funds)
+    {
+      $a = '<a href="' . site_url('/financials/payments/') . '">';
+      $this->session->set_usermsg(3, 'This contest was funded with unverified funds.  Please verify your '.$a.'payment methods</a> before selecting a winner.');
+      redirect('designtourney/projects/wrap-up/'.$this->entry->project()->id);
       exit;
     }
     else
