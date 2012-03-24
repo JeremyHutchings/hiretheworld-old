@@ -758,39 +758,55 @@ class Tasks extends CI_Controller {
     }
     sendCronEmail(__FUNCTION__, $numProcessed);
   }
-}
 
+  /**
+   * Uses the Google Adwords Keyword Suggestion API to return lists of SEO Keywords, given some input text
+   * @param  string  $verification   Expects UPC Code of Crystal Light
+   * @param  string  $title          Pagetitle that you're genereating keywords for
+   * @param  array   $other_keywords Any other keywords, that aren't part of the page title
+   * @param  int     $max_keywords   Maximum number of keywords to return
+   * @param  array   $salt_words     Any salt words that you want to add to every keyword before it gets fed to the API
+   * @return array
+   */
+  function generateKeywordsForPage($verification = null, $title = null, $other_keywords = null, $max_keywords = 10, $salt_words = null)
+  {
+    if( $verification != '6810006839' )
+      return;
+    if ($title == null)
+      return;
+    $keywords = $title.' '.$other_keywords.' '.$salt_words;
+    $keyword_list = $this->fetchKeywordsFromAdwordsAPI($verification, $keywords);
 
-/**
- * Uses the Google Adwords Keyword Suggestion API to return lists of SEO Keywords, given some input text
- * @param  string  $verification   Expects UPC Code of Crystal Light
- * @param  string  $title          Pagetitle that you're genereating keywords for
- * @param  array   $other_keywords Any other keywords, that aren't part of the page title
- * @param  int     $max_keywords   Maximum number of keywords to return
- * @param  array   $salt_words     Any salt words that you want to add to every keyword before it gets fed to the API
- * @return array
- */
-function generateKeywordsForPage($verification = null, $title = null, $other_keywords = null, $max_keywords = 10, $salt_words = null)
-{
-  if( $verification != '6810006839' )
-    return;
-  if ($title == null)
-    return;
+    echo '<style>table, th, td { border: 1px solid #ccc; border-collapse: collapse; font-family: monospace; padding: 0.2em; }</style>';
+    echo '<table>'."\n";
+    echo '<tr>';
+      echo '<th>count</th>';
+      echo '<th>keyword text</th>';
+      echo '<th>competition</th>';
+      echo '<th>avgMthlySrchs</th>';
+    echo '</tr>';
+    foreach ($keyword_list as $key => $word) {
+      if($key >= $max_keywords)
+        break;
+      echo '<tr><td>'.$key.'</td><td>'.$word['text'].'</td><td>'.$word['competition'].'</td><td>'.$word['monthlySearch'].'</td></tr>';
+    }
+    echo '</table>';
 
+  }
 
-}
-
-/**
- * Calls the Google Adwords keywords suggest API with a list of keywords and returns the result
- * @param  string  $verification Expects the UPC Code of Crystal Light
- * @param  array   $keywords Keywords to feed to the API
- * @return array
- */
-private function fetchKeywordsFromAdwordsAPI($verification = null, $keywords = null)
-{
-  if( $verification != '6810006839' )
-    return;
-  if ($keywords == null)
-    return;
-
+  /**
+   * Calls the Google Adwords keywords suggest API with a list of keywords and returns the result
+   * @param  string  $verification Expects the UPC Code of Crystal Light
+   * @param  array   $keywords Keywords to feed to the API
+   * @return array
+   */
+  private function fetchKeywordsFromAdwordsAPI($verification = null, $keywords = null)
+  {
+    if( $verification != '6810006839' )
+      return;
+    if ($keywords == null)
+      return;
+    $this->load->library('keyword_generator');
+    return $this->keyword_generator->generateKeywords($keywords);
+  }
 }
