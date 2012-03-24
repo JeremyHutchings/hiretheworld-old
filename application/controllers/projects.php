@@ -113,7 +113,11 @@ class Projects extends CI_Controller
     // might have to use the last saved user filter
     $postdata = '';
     $lastpage = null;
-    if ($this->session->userdata('current_filter_reload'))
+    if ($this->input->post('json_data'))
+    {
+      $this->UserFilter->populateFromJSON($this->input->post('json_data'));
+    }
+    elseif ($this->session->userdata('current_filter_reload'))
     {
       $this->session->unset_userdata('current_filter_reload');
 

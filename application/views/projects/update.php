@@ -397,8 +397,7 @@
   {
     // this is a page fragment
     var post_data = document.getElementById('post-data');
-    post_data = (post_data == null) ? null : post_data.innerHTML;
-    var post_object = ((post_data == null) || (post_data == '')) ? Array() : eval('(' + post_data + ')');
+    post_data = (post_data == null) ? '' : post_data.innerHTML;
 
     // create and submit form
     var form = document.createElement("form");
@@ -410,38 +409,17 @@
       form.setAttribute("action", '<?= site_url('browse') ?>');
     <? endif ?>
 
-    for (var key in post_object)
-    {
-      var val = post_object[key];
-      var isArray = (post_object[key].constructor == Array);
-
-      if (isArray)
-      {
-        for (var key2 in val)
-        {
-          var val2 = val[key2];
-          var field = document.createElement('input');
-          field.setAttribute('name', key + '[]');
-          field.setAttribute('value', val2);
-        }
-
-      }
-      else
-      {
-        var field = document.createElement('input');
-        field.setAttribute('name', key);
-        field.setAttribute('value', val);
-      }
-
-      form.appendChild(field);
-    }
+    var field = document.createElement('input');
+    field.setAttribute('name', 'json_data');
+    field.setAttribute('value', post_data);
+    form.appendChild(field);
 
     var field = document.createElement('input');
     field.setAttribute('type', 'submit');
     form.appendChild(field);
 
     document.body.appendChild(form);
-    //form.submit();
+    form.submit();
   }
 </script>
 <!-- END CONTENT -->
