@@ -389,6 +389,61 @@
     </div>
   <? endif ?>
 </div>
+<script>
+  // redirect to the 'real' page if this is a page fragment 'landing'
+  // page
+  var fragment_detect = document.getElementById('ie7-compat-dummy');
+  if (fragment_detect == null)
+  {
+    // this is a page fragment
+    var post_data = document.getElementById('post-data');
+    post_data = (post_data == null) ? null : post_data.innerHTML;
+    var post_object = ((post_data == null) || (post_data == '')) ? Array() : eval('(' + post_data + ')');
+
+    // create and submit form
+    var form = document.createElement("form");
+    form.setAttribute("method", 'post');
+    <? $per_page = $this->input->get('per_page') ?>
+    <? if ($per_page): ?>
+      form.setAttribute("action", '<?= site_url('browse?per_page=' . $per_page) ?>');
+    <? else: ?>
+      form.setAttribute("action", '<?= site_url('browse') ?>');
+    <? endif ?>
+
+    for (var key in post_object)
+    {
+      var val = post_object[key];
+      var isArray = (post_object[key].constructor == Array);
+
+      if (isArray)
+      {
+        for (var key2 in val)
+        {
+          var val2 = val[key2];
+          var field = document.createElement('input');
+          field.setAttribute('name', key + '[]');
+          field.setAttribute('value', val2);
+        }
+
+      }
+      else
+      {
+        var field = document.createElement('input');
+        field.setAttribute('name', key);
+        field.setAttribute('value', val);
+      }
+
+      form.appendChild(field);
+    }
+
+    var field = document.createElement('input');
+    field.setAttribute('type', 'submit');
+    form.appendChild(field);
+
+    document.body.appendChild(form);
+    //form.submit();
+  }
+</script>
 <!-- END CONTENT -->
 <? if (!isset($embedded)): ?>
 </body>
