@@ -35,11 +35,13 @@
     ?>
     <div id="no-results">
       <span>Sorry - we currently don't have any projects or contests that match this filter.</span>
-      <div id="sub-link">
-        <?= form_open('sub-push-form') ?>
-          <?= $subscribe_link ?>
-        <?= form_close() ?>
-      </div>
+      <? if( empty($search_term) ): ?>
+        <div id="sub-link">
+          <?= form_open('sub-push-form') ?>
+            <?= $subscribe_link ?>
+          <?= form_close() ?>
+        </div>
+      <? endif ?>
     </div>
   <? endif ?>
   <? foreach ( $projects as $proj ): ?>
