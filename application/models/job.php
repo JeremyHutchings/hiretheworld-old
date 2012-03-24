@@ -1309,7 +1309,7 @@ class Job extends BaseProject
     // Re-add first_reply
     $this->load->model('comment');
     $comments = $this->comments();
-    
+
     $added_users = array();
     $added_users[] = $this->owner_id;
 
@@ -1322,7 +1322,7 @@ class Job extends BaseProject
     {
       foreach($comments as $comment)
       {
-        
+
         // Add the user to clarification board and subscribe them to their own comments
         $this->comment->load($comment);
         if( !in_array($this->comment->user_id, $added_users) )
@@ -1775,5 +1775,23 @@ class Job extends BaseProject
       $valid = false;
     }
     return $valid;
+  }
+
+  /*
+  * getNiches
+  * returns an array of all the niches for a job. Returns 0 if no niches are found to select the 'none' item in the admin mkt panel select box.
+  *
+  * @return array of niche ids
+  */
+  public function getNiches()
+  {
+    $niches = $this->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 2))->get('mkt_metadata_all_niches')->result();
+    if(empty($niches))
+      return array('0');
+    $niche_array = array();
+    foreach ($niches as $row) {
+      $niche_array[] = $row->mkt_metadata_niche_id;
+    }
+    return $niche_array;
   }
 }
