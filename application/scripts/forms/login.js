@@ -29,9 +29,13 @@ $(function()
         error: function(data)
         {
           $('div.login-form div.login-error').addClass('error').html("Invalid Username or Password").slideDown(100);
+          setTimeout(function() {
+            var top = $('div.login-form div.login-error').offset().top;
+            $(document).scrollTop(top - 20);
+            $.modal.close();
+          }, 10);
         },
       });
     }
-
   });
 });
