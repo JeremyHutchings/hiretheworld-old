@@ -148,7 +148,7 @@ $(function()
         $('#paypal_province_input_div').append(input);
 
         $('input[name="state"]').autoFill( { type: 'province', callChange : true } );
-        input.change();
+        $('input[name="state"]', input).change();
       }
 
       if($('#province_input_div').length > 0)
@@ -234,6 +234,7 @@ $(function()
     if(!$('input[name=different_billing]').attr('checked'))
     {
       $('div.add-credit-card-form input[name="country_code"]').val($('div.registration-form input[name="registration_country_code"]').val());
+      $('div.add-credit-card-form input[name="country_code"]').change();
     }
   });
 
@@ -241,6 +242,7 @@ $(function()
     if(!$('input[name=different_billing]').attr('checked'))
     {
       $('div.add-credit-card-form input[name="area_code"]').val($('div.registration-form input[name="registration_area_code"]').val());
+      $('div.add-credit-card-form input[name="area_code"]').change();
     }
   });
 
@@ -248,6 +250,7 @@ $(function()
     if(!$('input[name=different_billing]').attr('checked'))
     {
       $('div.add-credit-card-form input[name="number"]').val($('div.registration-form input[name="registration_number"]').val());
+      $('div.add-credit-card-form input[name="number"]').change();
     }
   });
 

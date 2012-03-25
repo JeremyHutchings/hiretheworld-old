@@ -7,7 +7,6 @@ function registerUserAJAX()
     $('div.login-form form').submit();
     $('div.login-form').bind('login-success', function(ev, email)
     {
-      $('input[name=email]').val(email);
       saveProjectAJAX();
     });
     return;
@@ -23,7 +22,6 @@ function registerUserAJAX()
       if( data.response === true )
       {
         $('div.login-form').trigger('login-success');
-        $('input[name=email]').val(data.email);
         saveProjectAJAX();
       }
       else
@@ -76,6 +74,8 @@ function saveProjectAJAX()
 
 function payForProjectAJAX(id)
 {
+  // Make sure the phone number is built properly
+  $('#payment-form input[name="area_code"').change();
   var url = $('#base_url').val() + 'freelance/jobs/pay/' + id + '/true';
   $('#payment-form').ajaxSubmit(
   {
@@ -136,7 +136,10 @@ $(function()
   validateNewCreditCardForm($('form#payment-form'));
 
   $('div.login-form').bind('login-success', function() {
+    var email = $('input[name="email"]', '#registration-form').clone(true);
     $('div.user-form').parent().delay(800).slideUp().remove();
+    $('#payment-form').append( email );
+    email.hide();
   });
 
   $('input[name=existing_user]').live('change', function() {
