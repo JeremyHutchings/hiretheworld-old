@@ -442,7 +442,7 @@ class Jobs extends CI_Controller {
     if( $this->job->save() )
     {
 
-	  //sends email if the user doesn't do anything with their first draft
+    //sends email if the user doesn't do anything with their first draft
       if($this->job->status == Job::$_STATUS['draft'])
       {
         $this->load->model('notification');
@@ -660,7 +660,7 @@ class Jobs extends CI_Controller {
           $moderation = ($this->job->postJob() == job::$_STATUS['pending']);
           $this->job->save();
 
-		  //send email if the users job has applicants and they have not communicated or hired anyone
+      //send email if the users job has applicants and they have not communicated or hired anyone
           $this->load->model(array('Subscription','SystemLog'));
           $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['new_job']), $this->job->id, 1, true, Subscription::generateTrigger(2));
           $this->job->logClassMessage(Job::$_LOG_TYPES['new_job']);
@@ -672,7 +672,7 @@ class Jobs extends CI_Controller {
           }
 
           if($moderation)
-            $this->session->set_usermsg(2, 'Congratulations on posting a new project! Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href="'. site_url('browse/OPEN').'" target="_blank">Find Work</a> page. Should your project require any changes before being approved, we will contact you.');
+            $this->session->set_usermsg(2, 'Congratulations on posting your new job! We will be reviewing your project over the next little while to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once it is approved, it will be broadcast to thousands of potential candidates! In the meantime, be sure to confirm your email address and add a payment method to show candidates you\'re ready to start hiring!');
           else
             $this->session->set_usermsg(2, 'Congratulations on posting a new project!');
 

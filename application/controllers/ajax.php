@@ -318,7 +318,7 @@ class Ajax extends CI_Controller {
       else
       {
         $this->load->model('contract_terms');
-        $tax = $prize * $this->contract_terms->feeRate() * $this->contract_terms->taxRate(null, $state) + $fee * $this->contract_terms->taxRate(null, $state);
+        $tax = $prize * $this->contract_terms->feeRate() * $this->contract_terms->taxRate(null, $state) + $fee * $this->contract_terms->feeRate() * $this->contract_terms->taxRate(null, $state);
       }
 
       $data['tax'] = money($tax);

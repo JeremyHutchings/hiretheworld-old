@@ -129,7 +129,7 @@ function updateViews( data ) {
 }
 
 // Set getTotalCreditCardCharge to true since we handle the update in updateViews
-getTotalCreditCardCharge = true;
+var getTotalCreditCardCharge = true;
 
 function setup()
 {
