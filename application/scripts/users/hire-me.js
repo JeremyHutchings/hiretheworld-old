@@ -134,7 +134,7 @@ $(function()
   });
 
   $('div.login-form').bind('login-success', function(ev, email) {
-    addEmailtoPaymentForm( email );
+    window.location.reload();
   });
 
   // Override new credit card getTotalCreditCardCharge function to prevent us from using the one in freelance/create.js
@@ -149,13 +149,15 @@ $(function()
   $('input[name=existing_user]').live('change', function() {
     if($(this).val() == 'login')
     {
-      $('div.login-form').parent().show();
-      $('form#registration-form').parent().hide();
+      $('div.login-form').parent().slideDown();
+      $('form#registration-form').parent().slideUp();
+      $('#job-info').slideUp();
     }
     else
     {
-      $('div.login-form').parent().hide();
-      $('form#registration-form').parent().show();
+      $('div.login-form').parent().slideUp();
+      $('form#registration-form').parent().slideDown();
+      $('#job-info').slideDown();
     }
   })
 
