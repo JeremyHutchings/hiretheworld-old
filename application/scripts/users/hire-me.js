@@ -44,9 +44,11 @@ function registerUserAJAX()
 
 function saveProjectAJAX()
 {
+  $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
   if($('div.user-form').length > 0)
   {
     registerUserAJAX();
+    return;
   }
 
   $('#job-form').ajaxSubmit(
