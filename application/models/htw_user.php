@@ -1153,8 +1153,10 @@ class HTW_User extends BaseModel
     {
       // Query the invoices that we have paid for
       $this->load->model_only('ledger');
-      $result = $this->db->where(array('secondary_user_id'=> $this->id, 'status'=>Ledger::$_STATUS['external']))
+      $this->load->model_only('invoice');
+      $result = $this->db->where(array('secondary_user_id' => $this->id, 'status' => Ledger::$_STATUS['external']))
                ->select('SUM(amt_freelancer) as spent')
+               ->where('(action & ' . Invoice::$_ACTION['flag_fail'] . ') = 0')
                ->get('invoices');
 
       if( $result->num_rows() <= 0 )
