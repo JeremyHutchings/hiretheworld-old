@@ -62,10 +62,12 @@
       <? if ($this->auth_user->exists()): ?>
         <span>If you give it a name and save it for later, we can email you when something shows up.</span>
       <? endif ?>
-      <div id="sub-link">
-        <?= form_open('sub-push-form') ?>
-          <?= $subscribe_link ?>
-        <?= form_close() ?>
+      <? if( empty($search_term) ): ?>
+        <div id="sub-link">
+          <?= form_open('sub-push-form') ?>
+            <?= $subscribe_link ?>
+          <?= form_close() ?>
+      <? endif ?>
       </div>
     </div>
   <? endif ?>
