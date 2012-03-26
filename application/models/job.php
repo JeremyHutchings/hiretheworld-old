@@ -104,10 +104,12 @@ class Job extends BaseProject
   // All log types for this model
   /** @var static array **/
   static $_LOG_TYPES = array(
+    'new_job'                     => 1,     //A new job is created
     'expiry_date_changed'         => 10,    //Type for when the expiry date has changed
     'pending_expiry_message'      => 11,    //Type for when the expiry date message is needing to be sent out
     'job_has_expired'             => 12,    //Type for when job has expired
     'admin_delete'                => 25,    //Admin deleted this job
+    'first_draft_job'             => 50,    //User creates their first draft job
     'job_criteria_changed'        => 101,   //The job has been edited
     'job_clarification_activity'  => 103,   //Type for when there has been an activity on the job clarification board
     'job_first_comment'           => 104,
@@ -165,6 +167,8 @@ class Job extends BaseProject
   protected function parseConditions($conditions = null)
   {
     if ( !is_array($conditions) ) $conditions = array();
+
+    // Admin portal filters
     if ( isset($conditions['category_id']) )
     {
       $this->db->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id');
@@ -177,11 +181,14 @@ class Job extends BaseProject
       $conditions['users_campaigns.campaign_id'] = $conditions['campaign_id'];
       unset($conditions['campaign_id']);
     }
+
+    // Freelancer filters
     if ( isset($conditions['provider_id']) )
     {
       $this->db->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id');
       $conditions['fr_candidates.provider_id'] = $conditions['provider_id'];
       unset($conditions['provider_id']);
+
       if ( isset($conditions['application_status']) )
       {
         $this->load->model_only('candidate');
@@ -189,6 +196,27 @@ class Job extends BaseProject
         unset($conditions['application_status']);
       }
     }
+
+    // Dates and Search
+    if ( isset($conditions['date_from']) )
+    {
+      $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($conditions['date_from']));
+      unset($conditions['date_from']);
+    }
+    if ( isset($conditions['date_to']) )
+    {
+      $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d', strtotime($conditions['date_to']));
+      unset($conditions['date_to']);
+    }
+    if ( isset($conditions['search']) )
+    {
+      $this->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left');
+      $keyword = $conditions['search'];
+      $conditions["concat(fr_jobs.title, ' ', fr_jobs.description, ' ', skills.name) like"] = "%$keyword%";
+      unset($conditions['search']);
+    }
+
+    // Status filters
     if ( isset($conditions['active']) )
     {
       $conditions['active_jobs'] = array('sql' => '(exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status > 7 and fr_candidates.status < 10))');
@@ -215,23 +243,6 @@ class Job extends BaseProject
         $conditions['fr_jobs.status'] = self::statusFilter($conditions['status']);
 
       unset($conditions['status']);
-    }
-    if ( isset($conditions['date_from']) )
-    {
-      $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($conditions['date_from']));
-      unset($conditions['date_from']);
-    }
-    if ( isset($conditions['date_to']) )
-    {
-      $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d', strtotime($conditions['date_to']));
-      unset($conditions['date_to']);
-    }
-    if ( isset($conditions['search']) )
-    {
-      $this->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left');
-      $keyword = $conditions['search'];
-      $conditions["concat(fr_jobs.title, ' ', fr_jobs.description, ' ', skills.name) like"] = "%$keyword%";
-      unset($conditions['search']);
     }
 
     return $conditions;
@@ -327,7 +338,7 @@ class Job extends BaseProject
     elseif( $this->type == self::$_HOURLY_TYPE )
       return 'icon-job-hourly';
     else
-      return 'icon-job-perunit';
+      return 'icon-job-per-unit';
   }
 
   /**
@@ -579,7 +590,7 @@ class Job extends BaseProject
       return 'icon-status-white';
     elseif( $this->status == self::$_STATUS['pending'] )
       return 'icon-status-yellow';
-    elseif( $this->status() == 'Open' )
+    elseif( $this->status == self::$_STATUS['open'] )
       return 'icon-status-green';
     else
       return 'icon-status-red';
@@ -610,23 +621,8 @@ class Job extends BaseProject
       $diff = diffToString(diff($now, $this->publish_date));
       return 'Posted '.$diff;
     }
-    else
+   elseif( $this->status == self::$_STATUS['open'] )
     {
-      if( $this->numberOfAssignments('in-progress') > 0 )
-      {
-        return 'In Progress';
-      }
-      elseif( $this->numberOfAssignments('completed') > 0 )
-      {
-        return 'Completed';
-      }
-      elseif( $this->numberOfCandidates('pending') > 0 )
-      {
-        $diff = diffToString(diff($now, $this->last_change_date));
-        return 'Job offer sent '.$diff;
-      }
-      elseif( $this->status == self::$_STATUS['open'] )
-      {
         $diff = diffToString(diff($now, $this->publish_date));
         return 'Published '.$diff;
       }
@@ -634,7 +630,6 @@ class Job extends BaseProject
       {
         $diff = diffToString(diff($now, $this->close_date));
         return 'Closed '.$diff;
-      }
     }
 
     return 'No activity';
@@ -778,7 +773,7 @@ class Job extends BaseProject
     {
       $this->_custom_vars['_candidate'] = true;
       if( $this->exists() )
-        $this->_skills = $this->db->from('skills')->join('fr_jobs_skills', 'fr_jobs_skills.skill_id = skills.id')->where('fr_jobs_skills.job_id = '.$this->id)->get()->result();
+        $this->_skills = $this->db->from('skills_and_subcategories AS skills')->join('fr_jobs_skills', 'fr_jobs_skills.skill_id = skills.id')->where('fr_jobs_skills.job_id = '.$this->id)->get()->result();
       else
         $this->_skills = array();
     }
@@ -1067,11 +1062,10 @@ class Job extends BaseProject
   public function saveSkills($skills)
   {
     $this->db->delete('fr_jobs_skills', array('job_id'=>$this->id));
-    if( trim($skills) != '' )
+    if( count($skills) > 0 )
     {
       $CI = & get_instance();
       $CI->load->model('skill', 'skill', true);
-      $skills = explode(', ', $skills);
       $addedSkills = array();
 
       foreach( $skills as $skill )
@@ -1144,15 +1138,50 @@ class Job extends BaseProject
     $this->status = self::$_STATUS['open'];
     $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
     $this->publish_date = date( 'Y-m-d H:i:s' );
+    $this->close_date = '(null)';
     $expiry_log = $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
     $this->save();
 
+    $this->load->model(array('Subscription', 'SystemLog'));
     //Set this expiry date changed message as the successor to any other expiry related messages
-    $ci = &get_instance();
-    $ci->load->model('SystemLog', 'log');
-    $ci->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['expiry_date_changed']);
-    $ci->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['pending_expiry_message']);
-    $ci->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['job_has_expired']);
+    $this->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['expiry_date_changed']);
+    $this->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['pending_expiry_message']);
+    $this->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['job_has_expired']);
+
+    $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_has_expired']), $this->id);
+    $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['pending_expiry_message']), $this->id);
+
+    // Add the owner to clarification board activity
+    $this->Subscription->add($this->owner_id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id, 1);
+
+    // Re-add first_reply
+    $this->load->model('comment');
+    $comments = $this->comments();
+
+    $added_users = array();
+    $added_users[] = $this->owner_id;
+
+    // if there are no comments just add the owner to first_comment
+    if( count($comments) <= 0 )
+    {
+      $this->Subscription->add($this->owner_id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_first_comment']), $this->id, 1);
+    }
+    else
+    {
+      foreach($comments as $comment)
+      {
+
+        // Add the user to clarification board and subscribe them to their own comments
+        $this->comment->load($comment);
+        if( !in_array($this->comment->user_id, $added_users) )
+        {
+          $this->Subscription->add($this->comment->user_id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id, 1);
+          $added_users[] = $this->comment->user_id;
+        }
+
+        $this->Subscription->add($this->comment->user_id, 'Comment', SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']), $this->comment->id, 1, true);
+      }
+    }
   }
 
   /**
@@ -1171,6 +1200,16 @@ class Job extends BaseProject
     $this->load->model(array('Subscription', 'SystemLog'));
     $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id);
     $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_first_comment']), $this->id);
+
+    $this->load->model('comment');
+    $comments = $this->comments();
+
+    // Remove comment subscriptions for this job
+    foreach($comments as $comment)
+    {
+      $this->comment->load($comment);
+      $this->Subscription->removeAll('Comment', SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']), $this->comment->id);
+    }
 
     return $this->save();
   }
@@ -1217,6 +1256,7 @@ class Job extends BaseProject
 
   public function isCommentAnonymous($comment_id)
   {
+
     return $this->db->select('anonymous')->where( array('job_id' => $this->id, 'comment_id'=> $comment_id) )->get('fr_job_comments')->row()->anonymous;
   }
 
@@ -1714,5 +1754,23 @@ class Job extends BaseProject
       $valid = false;
     }
     return $valid;
+  }
+
+  /*
+  * getNiches
+  * returns an array of all the niches for a job. Returns 0 if no niches are found to select the 'none' item in the admin mkt panel select box.
+  *
+  * @return array of niche ids
+  */
+  public function getNiches()
+  {
+    $niches = $this->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 2))->get('mkt_metadata_all_niches')->result();
+    if(empty($niches))
+      return array('0');
+    $niche_array = array();
+    foreach ($niches as $row) {
+      $niche_array[] = $row->mkt_metadata_niche_id;
+    }
+    return $niche_array;
   }
 }

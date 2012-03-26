@@ -43,44 +43,38 @@
   padding-bottom: 5px;
 }
 
-.contract {
-  display: block;
-  padding-left: 30px;
-  clear: both;
-  margin: 0px;
-  margin-bottom: 20px;
-  font-size: 0.9em;
-  padding-bottom: 2px;
-  height: 41px;
+#dashboard .contract .avatar {
+  padding-left: 20px;
+  padding-right: 10px;
+  margin-bottom: 10px;
+  vertical-align: top;
 }
 
-.contract-title {
-  padding-left: 0px;
-  padding-top: 0px;
-  padding-right: 30px;
-}
-
-.contract-title .username {
+#dashboard .contract a.username {
   font-weight: bold;
-}
-
-.contract a {
   text-decoration: none;
   font-size: 1em;
+  float: none;
 }
 
-.contract .contract-title a:hover {
+#dashboard .contract a {
+  display: block;
+  float: left;
+  text-decoration: none;
+}
+
+#dashboard .contract a.username:hover {
   text-decoration: underline;
 }
 
-.contract .badge {
-  position: absolute;
-  left: 27px;
-  top: 23px;
+#dashboard .contract .badge {
+  position: relative;
+  left: -25px;
+  top: 25px;
   z-index: 998;
 }
 
-.contract .action-container {
+#dashboard .contract .action-container {
   height: 20px;
   margin-top: 2px;
 }

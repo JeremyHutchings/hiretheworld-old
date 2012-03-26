@@ -36,7 +36,7 @@ class Projects extends CI_Controller
    *
    * @return array
    */
-  private function getUpdateData($page = null)
+  private function getUpdateData($page = null, $username, $filter, $search_term = null)
   {
     // apply filter to SystemProject list
 
@@ -61,20 +61,33 @@ class Projects extends CI_Controller
     $data['filters'] = $this->auth_user->filters();
 
     // load data by page, but reset to first page if there are no results
-    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter, 10, $begin_page * 10);
+    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter, 10, $begin_page * 10, $search_term);
     if (empty($data['projects']) && ($begin_page > 0))
     {
       $per_page = 1;
       $begin_page = 0;
-      $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter, 10, $begin_page * 10);
+      $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter, 10, $begin_page * 10, $search_term);
     }
 
     $data['system_project'] = $this->SystemProject;
     $data['user_filter'] = $this->UserFilter;
-    $data['resultCount'] = $this->SystemProject->countJobsByFilter($this->UserFilter);
+    $data['resultCount'] = $this->SystemProject->countJobsByFilter($this->UserFilter, $search_term);
 
     $this->load->library('pagination');
-    $config['base_url'] = site_url('projects/update');
+
+    if (!empty($filter))
+    {
+      $config['base_url'] = site_url('projects/update/' . $username . '/' . $filter);
+    }
+    elseif (!empty($username))
+    {
+      $config['base_url'] = site_url('projects/update/' . $username);
+    }
+    else
+    {
+      $config['base_url'] = site_url('projects/update');
+    }
+
     $config['total_rows'] = ceil( $data['resultCount'] / 10 );
     $config['num_links'] = 3;
     $config['per_page'] = 1;
@@ -86,6 +99,8 @@ class Projects extends CI_Controller
     // keep track of the actual page number so that we can jump back to
     // the 'current' page after the 'back' button is clicked
     $data['thispage'] = $per_page;
+    $data['username'] = $username;
+    $data['filter'] = $filter;
 
     return $data;
   }
@@ -97,12 +112,27 @@ class Projects extends CI_Controller
    */
   public function browse($username = null, $filter = null)
   {
-    $this->UserFilter->readUserFilter($username, $filter);
+    // If we are searching, then return search results
+    if( $username === 'search-projects' )
+    {
+      // Create an All Filter
+      $this->UserFilter->readUserFilter(null, null);
+      $search_term = $filter;
+    }
+    else
+    {
+      $this->UserFilter->readUserFilter($username, $filter);
+      $search_term = null;
+    }
 
     // might have to use the last saved user filter
     $postdata = '';
     $lastpage = null;
-    if ($this->session->userdata('current_filter_reload'))
+    if ($this->input->post('json_data'))
+    {
+      $this->UserFilter->populateFromJSON($this->input->post('json_data'));
+    }
+    elseif ($this->session->userdata('current_filter_reload'))
     {
       $this->session->unset_userdata('current_filter_reload');
 
@@ -136,6 +166,8 @@ class Projects extends CI_Controller
       $data['header_title'] = 'Browse Design Contests';
     elseif ($this->UserFilter->name == "FREELANCE")
       $data['header_title'] = 'Browse Projects';
+    elseif( $username == 'search-projects')
+      $data['header_title'] = 'Searching : '.$search_term;
     else
       $data['header_title'] = 'Custom Filter: '.$this->UserFilter->name;
 
@@ -146,9 +178,12 @@ class Projects extends CI_Controller
     $data['current'] = 'browse';
 
     // data for function update
-    $data['update_data'] = $this->getUpdateData($lastpage);
+    $data['update_data'] = $this->getUpdateData($lastpage, $username, $filter, $search_term);
     $data['update_view'] = 'projects/update';
     $data['postdata'] = $postdata;
+
+    // Are we searching?
+    $data['search_term'] = $search_term;
 
     $this->load->view('includes/main', $data);
   }
@@ -185,8 +220,12 @@ class Projects extends CI_Controller
     $this->UserFilter->readUserFilter($username, $filter);
     $this->UserFilter->populateFromJSON($postdata);
 
-    $data = $this->getUpdateData();
+    // If there are no search terms, then set it to null
+    if( !$search_term = $this->input->get('search_term') )
+      $search_term = null;
+    $data = $this->getUpdateData(null, $username, $filter, $search_term);
     $data['postdata'] = $postdata;
+    $data['search_term'] = $search_term;
 
     $this->load->view('projects/update', $data);
   }
@@ -313,7 +352,7 @@ class Projects extends CI_Controller
     // Set feed url here so it is the same as the url visited so the validator doesn't throw an error
     $data['feed_url'] = current_url();
     $data['site_url'] = site_url("projects/browse/$username/$filter");
-    $data['page_description'] = 'Active contests and freelance jobs on HiretheWorld.com';
+    $data['page_description'] = 'Active contests and freelance projects on HiretheWorld.com';
     $data['page_language'] = 'en-ca';
     $data['copyright'] = 'Copyright ' . gmdate("Y", time()) . ' HiretheWorld.com';
     $data['creator_email'] = 'support@hiretheworld.com';

@@ -15,7 +15,7 @@
   }
 
   $tabs = array();
-  $tabs[] = (object)array('text' => 'All Jobs &amp; Contests', 'auto' => $defaultTab);
+  $tabs[] = (object)array('text' => 'All Projects &amp; Contests', 'auto' => $defaultTab);
   $tabs[] = $auto_design[1];
   $tabs[] = $auto_freelance[0];
   //$tabs[] = $auto_video[1];
@@ -70,7 +70,7 @@
             </div>
           </div>
           <div class="options">
-            <h1>Jobs</h1>
+            <h1>Projects</h1>
             <div id="job-categories">
               <?
                 foreach ($job_categories as $cat_id => $cat)
@@ -121,7 +121,7 @@
                 $maxlbl = 'all future dates';
               }
             ?>
-            <h1>Contest End / Job Posted Days</h1>
+            <h1>Contest End / Project Posted Days</h1>
             <div id="end-date" class="value-slider" maxval="<?= $default ?>"></div>
             <span id="end-date-values"><?= $maxlbl ?></span>
             <?= form_hidden('end_date', $default) ?>
@@ -152,7 +152,7 @@
           </div>
           <? if ( false ): // TODO: currently don't have these fields available DAVID ?>
             <div class="options">
-              <h1>Job Type</h1>
+              <h1>Project Type</h1>
               <?
                 foreach ( array(1=>'All Types', 2=>'Hourly Pricing', 3=>'Fixed Pricing') as $key=>$val )
                 {
@@ -187,7 +187,7 @@
       </div>
     </div>
     <h1 id="header_title"><?= $header_title ?></h1>
-    <? if ($this->auth_user->exists()): ?>
+    <? if ($this->auth_user->exists() ) : ?>
       <div class="span-14 filter-form">
         <h4>Save this Custom Filter:</h4>
         <?= form_label('Filter Name:', 'filter_name') ?>

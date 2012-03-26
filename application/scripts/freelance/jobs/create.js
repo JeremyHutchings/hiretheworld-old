@@ -17,6 +17,7 @@ function updateView( data ) {
 // if we are past the first step or
 // if there exists text for at least one required field
 function saveJob( params ) {
+
   var url = $('#job-form').attr('action');
   var save = false;
 
@@ -82,7 +83,7 @@ function saveJob( params ) {
         ajax_running = false;
       },
       error: function(er) {
-        if( show_loader ) $.modal.close();
+        if( showLoader ) $.modal.close();
         ajax_running = false;
       }
     });
@@ -188,11 +189,14 @@ $(function() {
       }, 0);
     }
   });
-  var skills = $('input[name="all_skills"]').val();
-  skills = eval('(' + skills + ')');
 
   // set up validation on the job form
   $('#job-form').validate();
+
+  $('#skills').chosen({add_new_options: true}).change( function()
+  {
+    saveJob();
+  });
 
   // setting up the smart dropdowns and skills autocomplete
   $('select[name="category_id"]').change(function(ev) {
@@ -224,43 +228,41 @@ $(function() {
         }
       });
 
-      $('input[name="skills"]').unautocomplete();
       url = $('#base_url').val()+'freelance/jobs/categorySkills/'+category_id+'/';
       $.getJSON(url,function(data) {
-          $('input[name="skills"]').autocomplete(data, {
-            multiple:true,
-            minChars: 0,
-            matchContains:true,
-            selectFirst: false,
-            multipleSeparator: ', ',
-            formatItem: function(row) {
-              return row.name;
-            },
-            formatResult: function(row) {
-              return row.name;
+        if(data.length)
+        {
+          // Rebuild the skills list
+          var added = new Array();
+          var selected = $('#skills').val() || new Array();
+          var job_skills = JSON.parse($('input[name="job_skills"]').val());
+
+          $('#skills').html('');
+          $.each(data, function(index, skill)
+          {
+            if( $.inArray(skill.name, added) <= -1 )
+            {
+              var is_selected = ($.inArray(skill.name, selected) > -1) ? 'selected="selected"' : '';
+              $('#skills').append('<option ' + is_selected + '>' + skill.name + '</option>');
+              added.push(skill.name);
             }
           });
-      });
-    } else {
-      $('input[name="skills"]').autocomplete(skills, {
-        multiple:true,
-        minChars: 0,
-        matchContains:true,
-        selectFirst: false,
-        multipleSeparator: ', ',
-        formatItem: function(row) {
-          return row.name;
-        },
-        formatResult: function(row) {
-          return row.name;
+
+          // add any new skills we have
+          $.each(job_skills, function(index, skill)
+          {
+            if( $.inArray(skill, added) <= -1 )
+            {
+              $('#skills').append('<option selected="selected" >' + skill + '</option>');
+            }
+          });
+
+          // Notify chosen we have updated
+          $('#skills').trigger('liszt:updated');
         }
       });
+    } else {
     }
-
-    // Every time a result is matched, save the brief
-    $('input[name="skills"]').result( function() {
-      saveJob();
-    });
   });
 
   $('select[name="category_id"]').change();
@@ -514,7 +516,7 @@ $(function() {
         $('#province').append(label);
         $('#province').find('label').append('<span style="color: red;"> *</span>');
         $('#province').append(select);
-        $('#province').show();
+        $('select[name="provinceCode"]').autoFill( { type : 'province' } );
       } else {
         var label = '<label for="state">State / Province</label>';
         var input = $('<input type="text" name="state" class="account-info" />');
@@ -524,6 +526,7 @@ $(function() {
         $('#province').append(label);
         $('#province').append(input);
         $('#province').append(provinceCode);
+        $('input[name="state"]').autoFill( { type : 'province' } );
       }
       $('#province').show();
     });
@@ -607,4 +610,6 @@ $(function() {
 
   $('textarea').autoResize();
 
+  $('#countryCode').autoFill( {callChange: true} );
+  $('#city').autoFill( {type : 'city'} );
 });

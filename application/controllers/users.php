@@ -71,7 +71,7 @@ class Users extends CI_Controller {
     $data['view'] = 'users/signup';
     $data['assets'] = get_assets('users/register');
     $data['page_title'] = 'Sign Up &raquo; Users';
-    $data['page_description'] = 'Sign up to access the World\'s best professional designers, writers, programmers for all of your creative needs! Sign up to access the World\'s best selection of freelance jobs!';
+    $data['page_description'] = 'Sign up to access the World\'s best professional designers, writers, programmers for all of your creative needs! Sign up to access the World\'s best selection of freelance projects!';
     $data['page'] = 'register';
     $this->load->view('includes/main', $data);
   }
@@ -111,7 +111,9 @@ class Users extends CI_Controller {
 
     if( $this->user->createNew($this->input->post('email_address'), $this->input, $this->input->post('newsletter'))->exists() )
     {
-     // Log that the user is created
+     // Log that the user is created and send email if no action after 24 hours
+      $this->load->model(array('Subscription','SystemLog'));
+      $this->Subscription->add($this->user->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']), $this->user->id, 1, true, Subscription::generateTrigger(1));
       $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user']);
 
       if( $this->tweet->logged_in() )
@@ -538,7 +540,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before selecting your job categories.');
+      $this->session->set_usermsg(4, 'Please log in as a freelancer before selecting your project categories.');
       redirect('users/login');
     }
   }
@@ -701,7 +703,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your skills.');
+      $this->session->set_usermsg(4, 'Please log in as a freelancer before editing your skills.');
       redirect('users/login');
     }
   }
@@ -1101,7 +1103,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your portfolio.');
+      $this->session->set_usermsg(4, 'Please log in as a freelancer before editing your portfolio.');
       redirect('users/login');
     }
   }
@@ -1463,7 +1465,7 @@ class Users extends CI_Controller {
     $data['page'] = 'provider-category';
     $data['page_title'] = 'Browse People';
     $data['page_subtitle'] = ' ';
-    $data['page_description'] = 'World&#8217;s best contractors for your creative needs! Post a job for free and hire professionals from all over the globe.';
+    $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';
 
     $this->load->view('includes/main', $data);
   }
@@ -1625,7 +1627,7 @@ class Users extends CI_Controller {
     $data['pagination'] = $this->pagination;
 
     if( count($data['contractors']) == 0 )
-      $data['error'] = 'No contractors matched your search criteria.';
+      $data['error'] = 'No freelancers matched your search criteria.';
 
     $data['openJobs'] = array();
     if( $this->auth_user->childModel('fr_user')->numberOfJobs('open', true) > 0 )
@@ -1643,7 +1645,7 @@ class Users extends CI_Controller {
     $data['assets'] = get_assets('users/browse');
     $data['page_title'] = 'Browse People';
     $data['page_subtitle'] = ' ';
-    $data['page_description'] = 'World&#8217;s best contractors for your creative needs! Post a job for free and hire professionals from all over the globe.';
+    $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';
     $data['view'] = 'users/browse-view';
     $data['view_tab'] = 'users/browse-provider-list';
     $data['page'] = 'provider-category';

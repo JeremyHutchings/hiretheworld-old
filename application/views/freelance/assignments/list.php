@@ -18,13 +18,13 @@
           </a>
         </li>
         <li class="last <?= ($filter_tab == 'completed') ? 'current' : '' ?>">
-          <a href="<?= site_url('freelance/assignments/mine/completed') ?>" title="Archived Jobs and Job Applications">
+          <a href="<?= site_url('freelance/assignments/mine/completed') ?>" title="Archived Projects and Project Applications">
             Archive<? $cnt = $this->auth_user->numberOfAssignments('completed'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
       </ul>
 
-      <a class="action-tab right" href="<?= site_url('/browse/Freelance-Jobs:(FREELANCE)/') ?>" title="Browse Jobs">Browse Jobs</a>
+      <a class="action-tab right" href="<?= site_url('/browse/Freelance-Jobs:(FREELANCE)/') ?>" title="Browse Projects">Browse Projects</a>
     </div>
 
     <? // LIST CONTENT ?>
@@ -50,7 +50,7 @@
           </td>
           <td class="span-10">
             <? // CURRENT APPLICATION STATUS BAR ?>
-            <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status() ?></span>
+            <span class="<?= $job->getStatusIcon() ?> icon-right status">Project Posting is <?= $job->status() ?></span>
             <table class="statusbar small">
             <thead>
               <tr>

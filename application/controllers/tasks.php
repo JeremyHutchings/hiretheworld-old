@@ -7,7 +7,7 @@ class Tasks extends CI_Controller {
     $this->load->library('email');
 
     // bump memory limit for the entire controller
-    ini_set('memory_limit', '128M');
+    ini_set('memory_limit', '256M');
   }
 
   function sendEmails( $verification = null )
@@ -74,37 +74,42 @@ class Tasks extends CI_Controller {
       return;
 
     $this->load->helper('email');
-    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog'));
+    $this->load->model(array('HTW_User', 'category', 'systemproject', 'userfilter', 'Subscription', 'SystemLog'));
+
+    $options = new stdClass;
+    $options->show_name = true;
 
     $number_of_users = 0;
+    $projectTotals = $this->systemproject->getContestTotals();
 
     $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers() : array((int)$user_id);
-    foreach ($user_ids as $user_id)
+    foreach( $user_ids as $user_id )
     {
-      $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 100, 50004); //This is the object_type and message_type for new jobs/contests subscriptions
+      if( empty($user_id) ) continue;
+
+      $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 100, 50004, $options); //This is the object_type and message_type for new jobs/contests subscriptions
       if( count($logEntries) )
       {
         // load each user individually
         $this->HTW_User->read($user_id);
 
         // emit email through standard email view
-        $data['subject'] = 'There are some jobs waiting for you!';
+        $data['subject'] = 'New Projects at HiretheWorld';
         $data['recipients'] = $this->HTW_User->email_address;
+
+        $data['prizeTotal'] = $projectTotals->prize_total;
+        $data['categoryObject'] = $this->category;
+        $data['userfilter'] = $this->userfilter;
+        $data['contestCount'] = $projectTotals->project_count;
 
         $data['logEntries'] = $logEntries;
         $data['user'] = $this->HTW_User;
-
         sendMassEmail('emails/batch-projects', $data);
         $number_of_users++;
       }
-
     }
 
-    $data['processed_objects'] = $number_of_users;
-    $data['user']->email_address = 'crons@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Batch Subscriptions Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail(__FUNCTION__, $number_of_users);
   }
 
   /**
@@ -297,7 +302,7 @@ class Tasks extends CI_Controller {
     echo 'Finished Generating Jobs XML!'.$newLine;
 
     echo 'Generating Contests XML'.$newLine;
-    $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+    $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
     $this->db->from('dt_projects');
     $count = $this->db->count_all_results();
 
@@ -315,7 +320,7 @@ class Tasks extends CI_Controller {
       xml_add_attribute($urlset_entry, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
       $entry_count = 0;
 
-      $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+      $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
       $this->db->limit($perFile, $i*$perFile);
       $result = $this->db->get('dt_projects');
       foreach ($result->result() as $row)
@@ -374,6 +379,7 @@ class Tasks extends CI_Controller {
         xml_add_child($url, 'changefreq', $changefreq);
         xml_add_child($url, 'priority', $priority);
 
+        echo 'Generating sitemap for Contest Entries'.$newLine;
         $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
         $this->db->from('dt_entries');
         $this->db->join('users', 'dt_entries.designer_id = users.id');
@@ -708,5 +714,48 @@ class Tasks extends CI_Controller {
       $row = $res->row();
 
     file_put_contents('./mkt/static/includes/credibility_numbers/entries.txt', number_format($row->total));
+  }
+
+    /**
+   * Sends an email if 24 hours have passed since the user signed up and they have done no actions
+   *
+   * @param  int $verification
+   */
+  function processUserWelcome($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'fr_user', 'Subscription', 'SystemLog', 'notification'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 10, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']));
+    $numProcessed = 0;
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->HTW_User->read($this->Subscription->user_id);
+      $this->fr_user->read($this->Subscription->user_id);
+
+      if($this->HTW_User->numberOfActivities() == 0 && isset($this->fr_user) && $this->fr_user->numberOfJobsApplied() == 0)
+      {
+        $data['recipients'] = $this->HTW_User->email_address;
+        $data['pending'] = true;
+
+        $data['subject'] = 'Welcome to HiretheWorld!';
+        $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+        $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+        $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+        $data['reply_to']['name'] = 'HiretheWorld Team';
+        $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+        $data['exclude_footer'] = true;
+        $data['exclude_header'] = true;
+
+        sendMassEmail('emails/welcome', $data);
+      }
+      $numProcessed++;
+      $this->Subscription->remove($this->Subscription->id);
+    }
+    sendCronEmail(__FUNCTION__, $numProcessed);
   }
 }
