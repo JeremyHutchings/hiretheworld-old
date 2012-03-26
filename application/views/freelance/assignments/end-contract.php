@@ -9,7 +9,7 @@
 ?>
 <div id="content" class="container end-contract">
   <div id="page-title" class="span-24 last prepend-top">
-    <h1>End Contract with <?= $assignment->provider()->_html->displayName() ?></h1>
+    <h1>Complete project with <?= $assignment->provider()->_html->displayName() ?></h1>
   </div>
 
   <form id="form" action="<?= site_url('freelance/assignments/endAssignment/'.$assignment->id) ?>" method="post">
@@ -190,7 +190,7 @@
 
     <div class="span-24 align-right last append-bottom prepend-top">
       <a class="action silver" href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">Cancel</a>
-      <a class="btn-submit action" id="btn-submit" href="#">End Contract</a>
+      <a class="btn-submit action" id="btn-submit" href="#">Complete Project</a>
     </div>
 
   </form>

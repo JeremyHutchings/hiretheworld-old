@@ -79,8 +79,8 @@
             Pending Escrow Deposit
             <?= zenhelp('ending', 'A contract may not end while an escrow deposit is pending.') ?>
           <? else: ?>
-            <a href="<?= site_url('freelance/assignments/ending/' . $assignment->id) ?>" class="icon-delete">End Contract</a>
-            <?= zenhelp('ending', 'Ending the contract allows you to make a final payment and end the project. You will also be asked to provide feedback on your freelancer\'s performance.') ?>
+            <a href="<?= site_url('freelance/assignments/ending/' . $assignment->id) ?>" class="icon-delete">Complete Project</a>
+            <?= zenhelp('ending', 'Completing the project allows you to make a final payment and end the project. You will also be asked to provide feedback on your freelancer\'s performance.') ?>
           <? endif ?>
         </li>
       <? endif ?>
