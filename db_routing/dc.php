@@ -38,6 +38,15 @@
           $type_name = pre_ci_run_db_routing_helper_url_segment($type_name);
 
           $url = "$type_name/contests/$contest_name/$project_id";
+
+          // handle pagination link
+          if (isset($matches[3]))
+          {
+            $filter = $matches[2];
+            $page = (int)$matches[3];
+            $url .= "/$filter/$page";
+          }
+
           return $url;
         }
 
@@ -53,7 +62,7 @@
   }
 
   /**
-   * design contest entries
+   * design contest individual entries
    */
   function db_routing_handler_entries(&$mode, $key, $target, $request_uri)
   {
