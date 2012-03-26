@@ -41,8 +41,8 @@
                       </td>
                     </tr>
                   </table>
-                  <p>February was a record month for us and it's all thanks to you and your support! To show our appreciation, we're giving away 5 contests with no fees (more details below).</p>
-                  <p>In this edition, we also have an update for you on our new escrow feature, and we've given you an inside look how other businesses are using HiretheWorld to get work done online.</p>
+                  <p>February was a record month and we want to thank you for your support! To show our appreciation, we are giving away 5 free contests (see below).</p>
+                  <p>We are also excited introduce our new escrow feature, and give you an inside look into how other businesses are using HiretheWorld to get work done online.</p>
                   <p>Thanks, and enjoy!</p>
                 </td>
               </tr>
@@ -102,8 +102,8 @@
                     </tr>
                   </table>
                   <p style="font-size:24px; margin-top:10px"><b>Escrow: The Safest Way to Pay Online Workers</b></p>
-                  <p>Our new escrow service allows you deposit funds into a project without releasing them to the worker until after you get a quality result (and it's free to use).</p>
-                  <p>Now you can work online in comfort knowing your money is protected if your worker doesn't live up to his/her end of the deal.</p>
+                  <p>You can now hire online knowing your money is protected using our free escrow service.</p>
+                  <p>Your money is held safely by HiretheWorld and not released until you approve the results.</p>
                 </td>
                 <td align="center" style="font-family: Arial, sans-serif">
                   <a href="http://www.hiretheworld.com/blog/company/announcements/lets-go-with-escrow?c=<?=$campaignCode?>" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/escrow.png" alt="Escrow keeps your money safe!" style="width:200px; height:150px"/>
@@ -117,9 +117,9 @@
               </tr>
               <tr>
                 <td style="font-family: Arial, sans-serif">
-                  <p style="font-size:24px; margin-top:10px"><b>How Businesses Regain their Momentum</b></p>
-                  <p>Our CEO, Terry Beech recently spoke about a phenomenon known as "The Dip," and how it can hold businesses back from achieving great results.</p>
-                  <p>Terry offers some strategies on getting past the dip as well as his thoughts on how this applies to startups, election campaigns and everything in between.</p>
+                  <p style="font-size:24px; margin-top:10px"><b>Accelerate Your Business Momentum</b></p>
+                  <p>"The Dip," a term coined by Seth Godin can negatively affect even the world's best businesses.</p>
+                  <p>Terry (our CEO) shares valuable strategies on beating the dip and how they apply to startups, election campaigns and everything in between.</p>
                 </td>
                 <td align="center" style="font-family: Arial, sans-serif">
                   <a href="http://www.youtube.com/watch?feature=player_embedded&v=vg6DhWhk9LM" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/terrystalk.png" alt="Listen to Terry's Talk" style="width:200px; height:150px"/>
@@ -134,13 +134,13 @@
               <tr>
                 <td style="font-family: Arial, sans-serif">
                   <p style="font-size:24px; margin-top:10px"><b>Contest Give-Away!</b></p>
-                  <p>As mentioned in the intro, to thank you for your support, we're going to pay the fees on the next 5 design contests posted:</p>
+                  <p>As mentioned in the intro, we're going to pay the fees of the next 5 budget or standard design contests started. Here's how:</p>
                   <ol>
-                    <li>Fill out your Contest Information</li>
-                    <li>Enter "<b>Create</b>" as your promo code when paying</li>
-                    <li>First 5 standard contests($95 value) get 100% off their fees. Everybody else gets $20 off.</li>
+                    <li>Start a design contest in the next 10 days</li>
+                    <li>When paying, enter "<b>CREATE</b>" as your promo code</li>
+                    <li>First 5 contests started receive a 100% discount ($95 value). Everyone else gets a $20 discount</li>
                   </ol>
-                  <p>This offer is on for the next 10 days, so tell your friends (but be sure to get your fee-free contest first)</p>
+                  <p>So make sure to tell your friends who need design work done!</p>
                 </td>
                 <td align="center" style="font-family: Arial, sans-serif">
                   <a href="http://www.hiretheworld.com/designtourney/projects/new?c=<?=$campaignCode?>" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/escrow.png" alt="Escrow keeps your money safe!" style="width:200px; height:150px"/>
