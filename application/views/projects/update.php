@@ -11,16 +11,25 @@
   // redirect to the 'real' page if this is a page fragment 'landing'
   // page
   $per_page = $this->input->get('per_page');
-  $action = ($per_page) ? site_url('browse?per_page=' . $per_page) : site_url('browse');
+  $per_page = ($per_page) ? '?per_page=' . $per_page : '';
+  $action = site_url('browse') . $per_page;
 ?>
+<? if (empty($filter) && empty($username)): ?>
 <form class="" id="re-render-form" action="<?= $action ?>" method="post">
   <?= form_input('json_data', $postdata) ?>
   <?= form_submit('') ?>
 </form>
+<? endif ?>
 <script>
   if (document.getElementById('ie7-compat-dummy') == null)
   {
-    //document.getElementById('re-render-form').submit();
+    <? if (!empty($filter)): ?>
+      location.replace("<?= site_url('browse/' . $username . '/' . $filter . $per_page) ?>");
+    <? elseif (!empty($username)): ?>
+      location.replace("<?= site_url('browse/' . $username . $per_page) ?>");
+    <? else: ?>
+      document.getElementById('re-render-form').submit();
+    <? endif ?>
   }
 </script>
 <div id="post-data" class="hidden"><?= $postdata ?></div>
