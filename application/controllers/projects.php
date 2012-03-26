@@ -36,7 +36,7 @@ class Projects extends CI_Controller
    *
    * @return array
    */
-  private function getUpdateData($page = null, $search_term = null)
+  private function getUpdateData($page = null, $username, $filter, $search_term = null)
   {
     // apply filter to SystemProject list
 
@@ -74,7 +74,20 @@ class Projects extends CI_Controller
     $data['resultCount'] = $this->SystemProject->countJobsByFilter($this->UserFilter, $search_term);
 
     $this->load->library('pagination');
-    $config['base_url'] = site_url('projects/update');
+
+    if (!empty($filter))
+    {
+      $config['base_url'] = site_url('projects/update/' . $username . '/' . $filter);
+    }
+    elseif (!empty($username))
+    {
+      $config['base_url'] = site_url('projects/update/' . $username);
+    }
+    else
+    {
+      $config['base_url'] = site_url('projects/update');
+    }
+
     $config['total_rows'] = ceil( $data['resultCount'] / 10 );
     $config['num_links'] = 3;
     $config['per_page'] = 1;
@@ -86,6 +99,8 @@ class Projects extends CI_Controller
     // keep track of the actual page number so that we can jump back to
     // the 'current' page after the 'back' button is clicked
     $data['thispage'] = $per_page;
+    $data['username'] = $username;
+    $data['filter'] = $filter;
 
     return $data;
   }
@@ -113,7 +128,11 @@ class Projects extends CI_Controller
     // might have to use the last saved user filter
     $postdata = '';
     $lastpage = null;
-    if ($this->session->userdata('current_filter_reload'))
+    if ($this->input->post('json_data'))
+    {
+      $this->UserFilter->populateFromJSON($this->input->post('json_data'));
+    }
+    elseif ($this->session->userdata('current_filter_reload'))
     {
       $this->session->unset_userdata('current_filter_reload');
 
@@ -159,7 +178,7 @@ class Projects extends CI_Controller
     $data['current'] = 'browse';
 
     // data for function update
-    $data['update_data'] = $this->getUpdateData($lastpage, $search_term);
+    $data['update_data'] = $this->getUpdateData($lastpage, $username, $filter, $search_term);
     $data['update_view'] = 'projects/update';
     $data['postdata'] = $postdata;
 
@@ -201,10 +220,10 @@ class Projects extends CI_Controller
     $this->UserFilter->readUserFilter($username, $filter);
     $this->UserFilter->populateFromJSON($postdata);
 
-  // If there are no search terms, then set it to null
+    // If there are no search terms, then set it to null
     if( !$search_term = $this->input->get('search_term') )
       $search_term = null;
-    $data = $this->getUpdateData(null, $search_term);
+    $data = $this->getUpdateData(null, $username, $filter, $search_term);
     $data['postdata'] = $postdata;
     $data['search_term'] = $search_term;
 
