@@ -519,7 +519,7 @@ class Tasks extends CI_Controller {
       $this->Subscription->load($subscription);
       $this->job->read($this->Subscription->object_key);
 
-      if($this->job->status == Job::$_STATUS['open'])
+      if($this->job->is('open') && !$this->job->deleted)
       {
         if($this->notification->userWantsEmail($this->Subscription->user_id, 40 ))
         {
@@ -563,7 +563,7 @@ class Tasks extends CI_Controller {
       $this->Subscription->load($subscription);
 
       $this->job->read($this->Subscription->object_key);
-      if(!$this->job->is('open'))
+      if($this->job->is('closed') && !$this->job->deleted)
       {
         if($this->notification->userWantsEmail($this->Subscription->user_id, 40 ))
         {
