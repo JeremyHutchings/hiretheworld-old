@@ -122,6 +122,8 @@ module PathToPaymentFormHelper
 
       countryCode = $driver[:name => 'countryCode']
 
+	sleep 2
+
       if !type.include? 'autofill'
         if type.include? 'Canada'
           #click countryCode
@@ -169,6 +171,10 @@ module PathToPaymentFormHelper
       click $driver[:id => 'add-promo-code']
       sendKeys $driver[:name => 'promo_code'], 'cr001'
 
+      sendKeys $driver[:name => 'question'], 'What Question?'
+      sendKeys $driver[:name => 'answer'], '42'
+      $driver[:name => 'agree'].click
+
       if( $driver[:name => 'email_address'].displayed? )
         sendKeys $driver[:name => 'email_address'], 'han_solo_dude@mailinator.com'
       end
@@ -191,6 +197,10 @@ module PathToPaymentFormHelper
       sendKeys $driver[:name => 'promo_code'], 'abc'
 
       sendKeys $driver[:name => 'email_address'], 'abc'
+
+      sendKeys $driver[:name => 'question'], 'What Question?'
+      sendKeys $driver[:name => 'answer'], '42'
+      $driver[:name => 'agree'].click
 
     elsif type.include? 'paypal'
       if !type.include? 'autofill'

@@ -77,5 +77,5 @@ module MainButtonHelper
     sleep 0.5
     element.click
   end
-
+  
 end

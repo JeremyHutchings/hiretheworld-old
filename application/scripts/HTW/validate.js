@@ -11,7 +11,7 @@ function makeZen(element) {
 function suck(element) {
   makeZen(element);
   var elem = $(element);
-  if( elem.is('input:text, input:password, select, textarea') ) {
+  if( elem.is('input:text, input:password, input:checkbox, select, textarea') ) {
     elem.addClass('notok').prev('label').addClass('notok');
   }
   replaceDummyButtons(); //replaces the buttons that were disabled on click
@@ -84,7 +84,8 @@ function feedbackPlacement(error, element, style) {
     position: {
       my: corners[ flipIt ? 0 : 1 ],
       at: corners[ flipIt ? 1 : 0 ],
-      viewport: $(window)
+      viewport: $(window),
+      container: elem.closest('.container')
     },
     show: {
       event: false,

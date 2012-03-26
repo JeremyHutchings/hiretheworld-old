@@ -81,7 +81,7 @@
               <?
                 $assignment = $assignmentObject->load($assignment);
                 $person = $assignment->provider();
-                $badge = $person->htwApproved();
+                $badge = $person->getBadge('htw-approved');
               ?>
               <div class="contract span-16 last">
                 <div class="avatar span-1">
