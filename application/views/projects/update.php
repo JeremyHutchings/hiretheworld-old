@@ -15,20 +15,19 @@
   $action = site_url('browse') . $per_page;
 ?>
 <? if (empty($filter) && empty($username)): ?>
-<form class="" id="re-render-form" action="<?= $action ?>" method="post">
-  <?= form_input('json_data', $postdata) ?>
-  <?= form_submit('') ?>
+<form class="hidden" id="re-render-form" action="<?= $action ?>" method="post">
+  <?= form_hidden('json_data', $postdata) ?>
 </form>
 <? endif ?>
 <script>
   if (document.getElementById('ie7-compat-dummy') == null)
   {
     <? if (!empty($filter)): ?>
-      location.replace("<?= site_url('browse/' . $username . '/' . $filter . $per_page) ?>");
+      //location.replace("<?= site_url('browse/' . $username . '/' . $filter . $per_page) ?>");
     <? elseif (!empty($username)): ?>
-      location.replace("<?= site_url('browse/' . $username . $per_page) ?>");
+      //location.replace("<?= site_url('browse/' . $username . $per_page) ?>");
     <? else: ?>
-      document.getElementById('re-render-form').submit();
+      //document.getElementById('re-render-form').submit();
     <? endif ?>
   }
 </script>
