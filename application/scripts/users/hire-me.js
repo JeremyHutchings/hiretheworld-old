@@ -1,56 +1,56 @@
+function addEmailtoPaymentForm(email) {
+  var email_input = $('<input type="hidden" name="email" value="'+email+'" />');
+  $('#payment-form').append( email_input );
+  $('div.user-form').parent().remove();
+}
+
 function registerUserAJAX()
 {
-  $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
 
-  if($('input[name=existing_user]:checked').val() == 'login')
-  {
+  if($('input[name=existing_user]:checked').val() == 'login') {
     $('div.login-form form').submit();
-    $('div.login-form').bind('login-success', function(ev, email)
-    {
-      saveProjectAJAX();
-    });
-    return;
   }
-
-  var registration_url = $('#base_url').val() + 'ajax/autoRegister/';
-  $('#registration-form').ajaxSubmit(
-  {
-    url: registration_url,
-    dataType: 'json',
-    success: function(data)
+  else {
+    var registration_url = $('#base_url').val() + 'ajax/autoRegister/';
+    $('#registration-form').ajaxSubmit(
     {
-      if( data.response === true )
+      url: registration_url,
+      dataType: 'json',
+      success: function(data)
       {
-        $('div.login-form').trigger('login-success');
-        saveProjectAJAX();
-      }
-      else
+        if( data.response === true )
+        {
+          var email = $('input[name="email"]', '#registration-form').val();
+          $('div.user-form').trigger('reg-success', [email]);
+        }
+        else
+        {
+          $.modal.close();
+          if(data.message)
+          {
+            $.fallr('show', {
+              content: data.message
+            });
+          }
+        }
+      },
+      error: function()
       {
         $.modal.close();
-        if(data.message)
-        {
-          $.fallr('show', {
-            content: data.message
-          });
-        }
       }
-    },
-    error: function()
-    {
-      $.modal.close();
-    }
-  });
+    });
+  }
 }
 
 function saveProjectAJAX()
 {
+  $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
   if($('div.user-form').length > 0)
   {
     registerUserAJAX();
     return;
   }
 
-  $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
   $('#job-form').ajaxSubmit(
   {
     dataType: 'json',
@@ -126,6 +126,17 @@ function inviteContractorAJAX(id)
 
 $(function()
 {
+
+  // Set up success events for registration and login
+  $('div.user-form').bind('reg-success', function( ev, email) {
+    addEmailtoPaymentForm(email);
+    saveProjectAJAX();
+  });
+
+  $('div.login-form').bind('login-success', function(ev, email) {
+    window.location.reload();
+  });
+
   // Override new credit card getTotalCreditCardCharge function to prevent us from using the one in freelance/create.js
   getTotalCreditCardCharge = null;
 
@@ -135,23 +146,18 @@ $(function()
   hideDifferentBilling = true;
   validateNewCreditCardForm($('form#payment-form'));
 
-  $('div.login-form').bind('login-success', function() {
-    var email = $('input[name="email"]', '#registration-form').clone(true);
-    $('div.user-form').parent().delay(800).slideUp().remove();
-    $('#payment-form').append( email );
-    email.hide();
-  });
-
   $('input[name=existing_user]').live('change', function() {
     if($(this).val() == 'login')
     {
-      $('div.login-form').parent().show();
-      $('form#registration-form').parent().hide();
+      $('div.login-form').parent().slideDown();
+      $('form#registration-form').parent().slideUp();
+      $('#job-info').slideUp();
     }
     else
     {
-      $('div.login-form').parent().hide();
-      $('form#registration-form').parent().show();
+      $('div.login-form').parent().slideUp();
+      $('form#registration-form').parent().slideDown();
+      $('#job-info').slideDown();
     }
   })
 
@@ -200,14 +206,8 @@ $(function()
 
     if( $('#job-form').valid() && valid)
     {
-      if($('.user-form').length > 0)
-      {
-        registerUserAJAX();
-      }
-      else
-      {
-        saveProjectAJAX();
-      }
+      $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
+      saveProjectAJAX();
     }
   });
 
@@ -229,5 +229,4 @@ $(function()
       $('#post-a-job').slideUp();
     }
   });
-
 })
