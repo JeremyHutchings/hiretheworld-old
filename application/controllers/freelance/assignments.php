@@ -404,7 +404,7 @@ class Assignments extends CI_Controller
         $data['section'] = 'payments';
         $data['page'] = 'payment-form';
         $data['view'] = 'assignments/view';
-        $data['tab_header'] = 'Release Escrow';
+        $data['tab_header'] = 'Make Payment';
         $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
         $data['page_description'] = '';
 
@@ -507,7 +507,7 @@ class Assignments extends CI_Controller
       $data['section'] = 'payments';
       $data['page'] = 'request-payment';
       $data['view'] = 'assignments/view';
-      $data['tab_header'] = 'Request Release';
+      $data['tab_header'] = 'Request Payment';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
 
@@ -886,7 +886,7 @@ class Assignments extends CI_Controller
               $this->invoice->save();
             }
 
-      			//send email if this is the contractors first payment ever
+            //send email if this is the contractors first payment ever
             if($first)
             {
               //send email if this is the freelancers first payment ever
@@ -1224,7 +1224,7 @@ class Assignments extends CI_Controller
       $data['section'] = 'payments';
       $data['page'] = ($transaction_pair[1]->user_id == $data['employer_id']) ? 'approve-escrow' : 'approve-payment';
       $data['view'] = 'assignments/view';
-      $data['tab_header'] = ($transaction_pair[1]->user_id == $data['employer_id']) ? 'Fund Escrow Account' : 'Release Escrow';
+      $data['tab_header'] = ($transaction_pair[1]->user_id == $data['employer_id']) ? 'Fund Escrow Account' : 'Make Payment';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
 

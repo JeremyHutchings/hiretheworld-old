@@ -133,15 +133,15 @@
     <div class="escrow-button-container">
       <? if ($this->auth_user->owns($job)): ?>
         <? if ($in_escrow): ?>
-          <a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="span-3 action small last">Release Escrow</a>
+          <a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="span-3 action small last">Make Payment</a>
         <? else: ?>
-          <a href="#" class="span-3 action small disabled last">Release Escrow</a>
+          <a href="#" class="span-3 action small disabled last">Make Payment</a>
         <? endif ?>
       <? else: ?>
         <? if ($in_escrow): ?>
-          <a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="span-3 action small last">Request Release</a>
+          <a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="span-3 action small last">Request Payment</a>
         <? else: ?>
-          <a href="#" class="span-3 action small disabled last">Request Release</a>
+          <a href="#" class="span-3 action small disabled last">Request Payment</a>
         <? endif ?>
       <? endif ?>
     </div>

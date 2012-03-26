@@ -54,7 +54,7 @@
           {
             $action_type = 'Release';
             $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
-            $action_approve = 'Release Escrow';
+            $action_approve = 'Make Payment';
             $action_cancel = 'Cancel';
             $action_final = 'Release';
             $action_final .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';

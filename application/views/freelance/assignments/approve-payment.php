@@ -65,7 +65,7 @@
     </div>
 
     <div class="span-15 prepend-top append-bottom">
-      <a class="action small last right" href="#" id="btn-submit">Release Escrow</a>
+      <a class="action small last right" href="#" id="btn-submit">Make Payment</a>
       <a class="action small silver right" href="<?= site_url('freelance/assignments/payments/' . $assignment->id) ?>">Cancel</a>
     </div>
 
