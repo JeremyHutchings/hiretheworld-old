@@ -59,11 +59,86 @@ class contract_terms extends BaseModel
    */
   public $interval;
 
+  /**
+   * @var datetime How long is this contract good for
+   * @access public
+   */
+  public $expiry_date;
+
+  /**
+   * @var {integer} Person who offered this contract
+   * @access public
+   */
+  public $user_id;
+
+  /**
+   * @var {character} Job type for this contract
+   * @access public
+   */
+  public $job_type;
+
+  /**
+   * @var  {integer} Hours/week for an hourly job
+   * @access  public
+   */
+  public $workload;
+  
+  /**
+   * @var  {integer} Project Timeline settings
+   * @access  public
+   */
+  public $project_timeline;
+  
+  /**
+   * @var  {datetime} Estimated end date
+   * @access  public
+   */
+  public $estimated_end_date;
+
+  /**
+   * @var  {string} Position Title
+   * @access  public
+   */
+  public $position_title;
+  
+
+  /**
+   * @var  {string} Definition of unit
+   * @access  public
+   */
+  public $unit_name;
+  
+
   // Any NON-DB Attribute MUST start with _
+
+  /** @var static string */
+  static $_HOURLY_TYPE = 'h';
+  /** @var static string */
+  static $_FIXED_BUDGET_TYPE = 'f';
+  /** @var static string */
+  static $_PER_UNIT_TYPE = 'p';
 
   /** @var {array} a list of all fields considered as contract terms. Is being used for loop checks instead of copy-pasted if statements */
   static $_TERMS_FIELDS = array(
-    'bid', 'upfront_payment', 'delivery'
+    'bid', 
+    'upfront_payment', 
+    'delivery', 
+    'expiry_date', 
+    'user_id', 
+    'interval', 
+    'job_type', 
+    'workload',
+    'project_timeline',
+    'estimated_end_date',
+    'position_title',
+    'unit_name'
+  );
+
+  /** @var {array} job types */
+  static $_JOB_TYPES = array(
+    'h' => 'Hourly Rate',
+    'f' => 'Fixed Budget',
+    'p' => 'Per Unit'
   );
 
   /** @var {array} delivery options */
@@ -73,6 +148,21 @@ class contract_terms extends BaseModel
     3 => '1 to 3 months',
     4 => '3 to 6 months',
     5 => 'More than 6 months'
+  );
+
+  /** @var static array */
+  static $_WORK_LOADS = array(
+    1 => '< 10',
+    2 => '10 to 30 ',
+    3 => '> 30'
+  );
+
+  /** @var static array */
+  static $_TIMELINE_SETTINGS = array(
+    0 => 'None',
+    1 => 'Standard',
+    2 => 'Custom',
+    3 => 'Don\'t Know'
   );
 
   /** @var array */
@@ -221,6 +311,36 @@ class contract_terms extends BaseModel
   }
 
   /**
+   * Returns 'true' if the job is paid at an hourly rate.
+   *
+   * @return {boolean}
+   */
+  public function isHourly()
+  {
+    return( $this->job_type == self:: $_HOURLY_TYPE );
+  }
+
+  /**
+   * Returns 'true' if the job is paid by a fixed price.
+   *
+   * @return {boolean}
+   */
+  public function isFixed()
+  {
+    return( $this->job_type == self:: $_FIXED_BUDGET_TYPE );
+  }
+
+  /**
+   * Returns 'true' if the job is paid per unit.
+   *
+   * @return {boolean}
+   */
+  public function isPerUnit()
+  {
+    return( $this->job_type == self:: $_PER_UNIT_TYPE );
+  }
+
+  /**
    * returns the bid description.
    *
    * @param string $type "number" by default
@@ -232,20 +352,20 @@ class contract_terms extends BaseModel
     switch($type)
     {
       case 'short':
-        if( $this->job()->isFixed() )
+        if( $this->isFixed() )
           return 'Fixed - '.money($this->bid);
-        elseif ($this->job()->isHourly() )
+        elseif ($this->isHourly() )
           return 'Hourly - '.money($this->bid).'/hour';
-        elseif ($this->job()->isPerUnit() )
+        elseif ($this->isPerUnit() )
           return 'Per Unit - '.money($this->bid).' / '.(empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name) ;
         else
           return money($this->bid);
       case 'full':
-        if( $this->job()->isFixed() )
+        if( $this->isFixed() )
           return 'Fixed '.money($this->bid).' USD ( '.money(abs($this->upfront_payment)).' Upfront, Delivery in '.$this->delivery().')';
-        elseif ($this->job()->isHourly() )
+        elseif ($this->isHourly() )
           return 'Hourly '.money($this->bid).' USD / hour ( Delivery in '.$this->delivery().')';
-        elseif ($this->job()->isPerUnit() )
+        elseif ($this->isPerUnit() )
           return 'Per Unit - '.money($this->bid).' USD / '.(empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name).' ( Delivery in '.$this->delivery().')';
         else
           return money($this->bid).' USD (Delivery in '.$this->delivery().')';
@@ -272,9 +392,9 @@ class contract_terms extends BaseModel
    *
    * @return {float}
    */
-  public function upfrontPayment($type)
+  public function upfrontPayment()
   {
-    switch ($type)
+    switch ($this->job_type)
     {
       case 'f' :
         if ($this->upfront_payment)
@@ -308,6 +428,39 @@ class contract_terms extends BaseModel
       return $this->fee() * $this->taxRate();
     else
       return 0;
+  }
+
+
+ /**
+   * Returns the job budget type (fixed/hourly/per unit).
+   *
+   * @return string
+   */
+  public function type()
+  {
+    if( $this->job_type == self::$_FIXED_BUDGET_TYPE )
+      return 'Fixed Budget';
+    elseif( $this->job_type == self::$_PER_UNIT_TYPE )
+      return 'Per Unit';
+    elseif( $this->job_type == self::$_HOURLY_TYPE )
+      return 'Hourly Rate';
+    else
+      return 'Undefined';
+  }
+
+  /**
+   * returns a CSS class with a background icon indicating this job's type
+   *
+   * @return {string}
+   */
+  public function getTypeIcon()
+  {
+    if( $this->job_type == 'p' )
+      return 'icon-job-per-unit';
+    elseif( $this->job_type == 'h' )
+      return 'icon-job-hourly';
+    else
+      return 'icon-job-fixed';
   }
 
   /**

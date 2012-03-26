@@ -300,24 +300,45 @@ class Contract extends BaseModel
   {
     return $this->getRelatedModel('job', 'job_id');
   }
-
+ 
   /**
-   * returns the latest version of both sides of the the contract_terms model for this application
-   *
-   * @return object
+   * 
+   * @param  {integer} $revision how many revisions to look for
+   * @param  {string}  $side     which side of the contract {'all', 'freelacner', 'employer'}
+   * @return {object}
    */
-  public function terms()
+  public function terms($revision = 0, $side = 'all')
   {
-    $conditions = array('user_id'=>array($this->employer_id, $this->provider_id), 'application_id'=>$this->id);
+    $conditions = array();
+
+    if( $side == 'freelancer' )
+    {
+      $conditions['user_id'] = $this->provider_id;
+    }
+    else if( $side == 'employer' )
+    {
+      $conditions['user_id'] = $this->employer_id;
+    }
+
+    $conditions['application_id'] = $this->id;
     $order_by = array('date'=>'DESC');
 
-    $index = $this->createIndex($conditions, $order_by);
+    $index = $this->createIndex($conditions, $order_by, $revision, $side);
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $this->load->model('contract_terms');
-      $this->db->group_by('user_id');
-      $this->_custom_vars[$index] = $this->contract_terms->get($conditions, $order_by, 2);
+      $terms = $this->db->where($conditions)
+                         ->order_by('date','DESC')
+                         ->limit(1, $revision)
+                         ->get('fr_contract_terms');
+
+      // Create a new contract term object and load it
+      $contract_terms = $this->load->model_temp('contract_terms', true);
+      $result = ( $terms->num_rows() > 0 ) ? current($terms->result()) : null;
+      $contract_terms->load($result);
+
+      $this->_custom_vars[$index] = $contract_terms;
     }
+
     return $this->_custom_vars[$index];
   }
 
@@ -379,8 +400,7 @@ class Contract extends BaseModel
    */
   public function delivery()
   {
-    return 0;
-    //return $this->terms()->delivery();
+    return $this->terms()->delivery();
   }
 
   /**
@@ -392,8 +412,7 @@ class Contract extends BaseModel
    */
   public function bid($type='number')
   {
-    return 0;
-    //return $this->terms()->bid($type);
+    return $this->terms()->bid($type);
   }
 
   /**
@@ -403,8 +422,7 @@ class Contract extends BaseModel
    */
   public function upfrontPaymentPercent()
   {
-    return 0;
-    //return $this->terms()->upfrontPaymentPercent();
+    return $this->terms()->upfrontPaymentPercent();
   }
 
   /**
@@ -414,9 +432,7 @@ class Contract extends BaseModel
    */
   public function upfrontPayment()
   {
-    $type = $this->job()->type;
-    return 0;
-    //return $this->terms()->upfrontPayment($type);
+    return $this->terms()->upfrontPayment();
   }
 
   /**

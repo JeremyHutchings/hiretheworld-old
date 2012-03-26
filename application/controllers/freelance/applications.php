@@ -249,6 +249,14 @@ class Applications extends CI_Controller
         $terms['delivery'] = $this->input->post('delivery');
       $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
 
+      //@TODO CHANGE
+      $terms['expiry_date'] = date('Y-m-d H:i:s', strtotime('+7 days'));
+      $terms['user_id'] = $this->auth_user->id;
+      $terms['job_type'] = $this->job->type;
+      $terms['workload'] = $this->job->workload;
+      $terms['project_timeline'] = 1;
+      $terms['estimated_end_date'] = $this->job->estimated_end_date;
+
       // Save draft application. If the file upload fails, the application will remain draft
       $this->application->saveDraft( $this->job->id, $this->auth_user->id, $coverLetter, $terms );
 
@@ -339,8 +347,8 @@ class Applications extends CI_Controller
       if($this->fr_user->numberOfJobsApplied('all')==1)
       {
         $this->load->model(array('Subscription','SystemLog'));
-        $this->Subscription->add($this->application->provider_id, 'Candidate', SystemLog::getMessageOffset('Candidate', Candidate::$_LOG_TYPES['first_application']), $this->application->id, 1, true, Subscription::generateTrigger(2));
-        $this->application->logClassMessage(Candidate::$_LOG_TYPES['first_application']);
+        $this->Subscription->add($this->application->provider_id, 'Contract', SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['first_application']), $this->application->id, 1, true, Subscription::generateTrigger(2));
+        $this->application->logClassMessage(Contract::$_LOG_TYPES['first_application']);
       }
 
       //If this is the first applicant of the users first job, send an email
@@ -853,6 +861,60 @@ class Applications extends CI_Controller
           redirect('freelance/jobs/view/'.$job_id);
         }
 
+      }
+      else
+      {
+        $this->session->set_usermsg(9, 'Invalid application status');
+        redirect();
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as a freelancer before accepting this project offer.');
+      redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
+  public function negotiation($application_id, $editting=false)
+  {
+    $this->application->read($application_id);
+    $this->job->read($this->application->job_id);
+
+    if( $this->auth_user->owns($this->application) || $this->auth_user->owns($this->job) )
+    {
+      if( !$this->application->is('hired') and !$this->application->is('invited') and !$this->application->is('archived') )
+      {
+        $this->load->model('contract', 'application', true);
+        $data['job'] = $this->job;
+        $data['application'] = $this->application;
+        $freelancer_terms = $this->application->terms(0,'freelancer');
+        $employer_terms = $this->application->terms(0,'employer');
+
+        if ( isset($employer_terms) && strtotime($freelancer_terms->date) < strtotime($employer_terms->date) ) 
+        {
+          $latest_terms = $employer_terms;
+          $prev_terms = $freelancer_terms;
+        }
+        else
+        {
+          $latest_terms = $freelancer_terms;
+          $prev_terms = $employer_terms;
+        }
+
+        $data['freelancer_terms'] = $freelancer_terms;
+        $data['employer_terms'] = $employer_terms;
+        $data['latest_terms'] = $latest_terms;
+        $data['prev_terms'] = $prev_terms;
+
+        $data['editting'] = $editting;
+
+        $data['assets'] = get_assets('freelance/applications/negotiation');
+        $data['view'] = 'applications/negotiation';
+        $data['page'] = 'negotiation';
+        $data['page_title'] = $this->job->title;
+        $data['page_description'] = '';
+
+        $this->load->view('includes/main', $data);
       }
       else
       {

@@ -498,7 +498,7 @@ class Assignment extends BaseProject
 
   public function type()
   {
-    return $this->job()->type();
+    return $this->application()->terms()->job_type;
   }
 
   /**

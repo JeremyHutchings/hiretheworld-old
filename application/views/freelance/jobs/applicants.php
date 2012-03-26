@@ -13,7 +13,31 @@
     $acceptable = ( !$application->is('hired') and !$application->is('invited') and !$application->is('archived') );
     $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized'));
     $pending = $application->is('pending');
-    $terms = $application->terms();
+    $freelancer_terms = $application->terms(0,'freelancer');
+    $employer_terms = $application->terms(0,'employer');
+
+    if ( isset($employer_terms) && strtotime($freelancer_terms->date) < strtotime($employer_terms->date) ) 
+    {
+      $latest_terms = $employer_terms;
+      $prev_terms = $freelancer_terms;
+    }
+    else
+    {
+      $latest_terms = $freelancer_terms;
+      $prev_terms = $employer_terms;
+    }
+
+    if( $latest_terms->user_id == $this->auth_user->id )
+    {
+      $changed_by = 'my-change';
+      $change_text = '<div class="changed-by">Your change</div>';
+    }
+    else
+    {
+      $changed_by = 'their-change';
+      $change_text = '<div class="changed-by">Their change</div>';      
+    }
+
   ?>
   <? // CANDIDATE ?>
   <div class="candidate">
@@ -22,9 +46,9 @@
     <div class = "span-24 last candidate-header bg-dark-grey">
       <div class = "span-24 last top">
         <? // HEADER > AVATAR ?>
-        <div class="span-2 align-center" id = "avatar-container">
+        <div class="span-1 align-center" id = "avatar-container">
           <a href="<?= site_url('profile/').$candidate->_uri->user_name ?>" class="font-blue">
-            <img src="<?= $candidate->avatar(60) ?>" width ="60" id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
+            <img src="<?= $candidate->avatar(40) ?>" class="avatar" id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
           </a>
           <? $badge = $candidate->htwApproved(); ?>
           <? if( $badge ): ?>
@@ -33,53 +57,59 @@
           <? endif ?>
         </div>
 
-        <? // HEADER > SUMMARY (name, title, country, status, actions) ?>
-        <div class="span-22 last">
-          <? // Name and title ?>
-          <? $span = ($application->is('completed') or $application->is('finalized')) ? 15 : 18; ?>
-          <div class = "span-<?= $span ?> header-xxlg">
-            <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>
-          </div>
+        <? // Name and title ?>
+        <div class = "span-15 last header-xxlg">
+          <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a>
+        </div>
 
-          <? // Current application status ?>
-          <? if( $acceptable and !$pending and !$hired ) : ?>
-            <a href="#" title="Offer Contract" class="action multi-click medium narrow" id = "hire-button">Hire</a>
-           <div class = "span-8 last right">
-            <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link">Decline Application</a>
-          </div>
-          <? else: ?>
-          <div class = "span-<?= 21-$span ?> right">
-            <? if( $application->is('pending') ): ?>
-              <span class="header-25">Pending</span>
-              <div class = "span-13 last right">
-                Your offer has been sent, please wait for <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
+        <? // Current application status ?>
+        <? if( $acceptable and !$pending and !$hired ) : ?>
+          <div class="offer-status">
+              <div class="offer-title">offer good for</div>
+              <? $now = new DateTime(date('Y-m-d H:i:s'));
+                 $expiry = new DateTime($latest_terms->expiry_date);
+                 $time_diff = $expiry->diff($now);
+              ?>
+              <div class="offer-expiry">
+                <? if( $time_diff->days > 0 ) : ?>
+                  <?= $time_diff->format('%a days') ?>
+                <? else : ?>
+                  Expired
+                <? endif ?>
               </div>
-            <? elseif( $hired ): ?>
-              <span class="header-25">
-                <?= ($application->is('hired')) ? 'Hired' : 'Work Completed' ?>
-              </span>
-              <div class = "span-8 last right">
-                <a href = "<?= site_url('freelance/assignments/view/').$application->assignment()->id ?>" id="head">View Workroom </a>
-                <span id = "divider"></span>
-                <a href="#" class = "icon-expand-right" id="expand-collapse">Expand Full Application</a>
-              </div>
-            <? endif ?>
           </div>
-          <? endif ?>
-
-          <? // Country and accepted invitation indicator - if applicable ?>
-          <div class = "span-10">
-            <div class = "span-10 left-links">
-              <a href = "<?= site_url('profile/'.$candidate->user_name) ?>">View Profile</a>
-              <span id = "divider"></span>
-              <a href = "<?= site_url('profile/'.$candidate->user_name).'#portfolio' ?>">View Portfolio</a>
-              <? if( $application->invited ): ?>
-              <span id = "divider"></span>
-              <span class = "icon-invitation-applied">
-                Invited Applicant
-              </span>
-            <? endif ?>
+        <? else: ?>
+        <div class = "span-7 right">
+          <? if( $application->is('pending') ): ?>
+            <span class="header-25">Pending</span>
+            <div class = "span-13 last right">
+              Your offer has been sent, please wait for <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
             </div>
+          <? elseif( $hired ): ?>
+            <span class="header-32">
+              <?= ($application->is('hired')) ? 'Hired' : 'Work Completed' ?>
+            </span>
+            <div class = "span-8 last right">
+              <a href = "<?= site_url('freelance/assignments/view/').$application->assignment()->id ?>" id="head">View Workroom </a>
+              <span id = "divider"></span>
+              <a href="#" class = "icon-expand-right" id="expand-collapse">Expand Full Application</a>
+            </div>
+          <? endif ?>
+        </div>
+        <? endif ?>
+
+        <? // Country and accepted invitation indicator - if applicable ?>
+        <div class = "span-10">
+          <div class = "span-10 left-links">
+            <a href = "<?= site_url('profile/'.$candidate->user_name) ?>">View Profile</a>
+            <span id = "divider"></span>
+            <a href = "<?= site_url('profile/'.$candidate->user_name).'#portfolio' ?>">View Portfolio</a>
+            <? if( $application->invited ): ?>
+            <span id = "divider"></span>
+            <span class = "icon-invitation-applied">
+              Invited Applicant
+            </span>
+          <? endif ?>
           </div>
         </div>
       </div>
@@ -112,15 +142,7 @@
           </div>
 -->
     </div>
-    <div class="status">
-        <span class="title">offer good for</span>
-        <? $now = new DateTime(date('Y-m-d H:i:s'));
-           $expiry = new DateTime($application->expiry_date);
-           $time_diff = $expiry->diff($now);
-           echo '::' . $application->expiry_date;
-           echo $time_diff->format('%a days');
-        ?>
-    </div>
+
     <? // MAIN PART ?>
     <div class = "span-25 last <?= $hired ? 'hidden':'' ?>" id = "collapse">
       <div class="left-col span-12 last">
@@ -178,7 +200,62 @@
         <? endif ?>
       </div>
 
+      <? // CONTRACT ?>
       <div class = "right-col span-12 last">
+        <? $job_changed = 
+            (($prev_terms->bid !== null && $prev_terms->job_type !== null and $prev_terms->workload !== null and $prev_terms->interval !== null)
+            and 
+            ($latest_terms->bid !== $prev_terms->bid || $latest_terms->job_type !== $prev_terms->job_type || $latest_terms->workload !== $prev_terms->workload || $latest_terms->interval !== $prev_terms->interval)) ? true : false ?>
+        <div class="offer-row clearfix <?= $job_changed ? $changed_by : '' ?>">
+          <div class="job-icon <?= $latest_terms->getTypeIcon() ?>"></div>
+          <? if( $latest_terms->job_type == 'h' ) : ?>
+            <div class="term">
+              <div class="term-title">Rate:</div>
+              <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small">/hr</span>' ?></div>
+            </div>
+            <div class="term">
+              <div class="term-title">Hours/week:</div>
+              <div class="term-value"><?= contract_terms::$_WORK_LOADS[$latest_terms->workload] ?></div>
+            </div>
+            <div class="term">
+              <div class="term-title">Preapproved hourly increments:</div>
+              <div class="term-value"><?= $latest_terms->interval / 60000 ?></div>
+            </div>
+          <? elseif ( $latest_terms->job_type == 'p' ) : ?>
+            <? $increment = '/' . (empty($job->unit_name) ? 'unit' : $job->unit_name) ?>
+            <div class="term">
+              <div class="term-title">Rate:</div>
+              <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small"><?= $increment ?></span>' ?></div>
+            </div>
+          <? else : ?>
+            <div class="term">
+              <div class="term-title">Budget:</div>
+              <div class="term-value"><?= money($latest_terms->bid(), true) ?></div>
+            </div>
+          <? endif ?>
+        </div>
+        <? $escrow_changed = ($prev_terms->upfront_payment !== null and $latest_terms->upfront_payment !== $prev_terms->upfront_payment) ? true : false ?>
+        <div class="offer-row <?= $escrow_changed ? $changed_by : '' ?> clearfix">
+          <div class="term-title">Escrow:</div>
+          <div class="term-value"><?= $latest_terms->upfrontPayment() ?></div>
+          <?= $escrow_changed ? $change_text : '' ?>
+        </div>
+        <? $deadline_changed = ($prev_terms->estimated_end_date !== null and $latest_terms->estimated_end_date !== $prev_terms->estimated_end_date) ? true : false ?>
+        <div class="offer-row <?= $deadline_changed ? $changed_by : '' ?> clearfix">
+          <div class="term-title">Deadline:</div>
+          <div class="term-value"><?= date('M j, Y g:ia', strtotime($latest_terms->estimated_end_date)) ?></div>
+          <?= $deadline_changed ? $change_text : '' ?>
+        </div>
+        <div class="offer-row clearfix">
+          <div class="term-title">Project Timeline Settings:</div>
+          <div class="term-value">Don't know</div>
+        </div>
+        <div class="contract-actions">
+          <a class="contract-action view-older-btn" href="#">View Older Offers</a> | <a class="contract-action not-interested-btn"  href="#">Mark as Not Interested</a> | <a class="contract-action counter-offer-btn"  href="#">Counter Offer</a>
+          <a class="action right" href="#">Accept</a>
+        </div>
+      </div>
+        <? /*
         <div class = "span-11 last coverletter">
           <div class = "span-5 last bold">Estimated End Date:</div>
           <div class = "span-2-5 last bold">Bid:</div>
@@ -294,7 +371,7 @@
           </div>
         </div>
         </form>
-      </div>
+        */ ?>
     </div>
   </div>
   <? endforeach ?>
@@ -309,11 +386,11 @@
       <div class="span-24 last top">
         <div class="span-2 align-center" id = "avatar-container">
           <a href="<?= site_url('profile/'.$candidate->_uri->user_name.'/') ?>" class="font-blue">
-            <img width = "60px" src="<?= $candidate->avatar(60) ?>" />
+            <img width = "40" src="<?= $candidate->avatar(40) ?>" />
           </a>
           <? $badge = $candidate->htwApproved(); ?>
           <? if ($badge): ?>
-            <img src="<?= $badge->url(); ?>" class="badge">
+            <img src="<?= $badge->small_url(); ?>" class="badge">
             <div class="help-content hidden"><?= $badge->_html->description ?></div>
           <? endif ?>
         </div>
@@ -351,7 +428,7 @@
         <div class = "span-24 last top">
           <div class="span-2 align-center" id = "avatar-container">
             <a href="<?= site_url('profile/').$candidate->_uri->user_name ?>" class="font-blue">
-              <img src="<?= $candidate->avatar(60) ?>" width ="60" id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
+              <img src="<?= $candidate->avatar(40) ?>" width ="40" id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
             </a>
             <? $badge = $candidate->htwApproved(); ?>
             <? if( $badge ): ?>

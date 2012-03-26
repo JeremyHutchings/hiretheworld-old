@@ -15,7 +15,7 @@
         <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(empty($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
         <div class = "header span-3 last" id="view-bid"><?= money($application->bid(), false).$increment ?></div>
         <div class = "header span-3-5 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
-        <div id="job-type" class="hidden"><?= $job->type ?></div>
+        <div id="job-type" class="hidden"><?= $application->terms()->job_type ?></div>
         <?= form_hidden('initial_bid', $application->terms()->bid()) ?>
         <?= form_hidden('bid-increment', $increment); ?>
         <?= form_hidden('view-upfront-percent', $application->upfrontPaymentPercent()) ?>
