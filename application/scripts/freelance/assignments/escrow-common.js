@@ -147,6 +147,12 @@ $(function()
     }
   });
 
+  // handler for manage escrow button
+  $('#manage-escrow').click(function() {
+    $(this).hide();
+    $('.withdraw-escrow-container').show();
+  });
+
   // show unpaid warning if it is available (only happens on approval pages)
   if ($('.unpaid-warning:visible').length)
   {

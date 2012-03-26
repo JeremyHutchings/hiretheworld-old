@@ -115,7 +115,9 @@
     </div>
     <? if ($show_escrow_buttons): ?>
       <? if ($this->auth_user->owns($job)): ?>
+        <a href="#" id="manage-escrow">Manage Escrow</a>
         <div class="withdraw-escrow-container">
+          <a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="action tiny">Fund Escrow</a>
           <? if ($in_escrow): ?>
             <a href="<?= site_url("freelance/assignments/dispute_escrow/{$assignment->id}") ?>" class="action tiny silver">Withdraw Escrow</a>
           <? else: ?>
@@ -144,9 +146,7 @@
       <? endif ?>
     </div>
     <div class="escrow-button-container">
-      <? if ($this->auth_user->owns($job)): ?>
-        <a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Fund Escrow</a>
-      <? else: ?>
+      <? if (!$this->auth_user->owns($job)): ?>
         <a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Request Escrow</a>
       <? endif ?>
     </div>
