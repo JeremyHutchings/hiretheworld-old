@@ -776,4 +776,10 @@ class SystemProject extends BaseModel
     return $ci->db->where('project_has_unverified_funds', $owner_id)->set('project_has_unverified_funds', 0)->update('projects');
   }
 
+  public function getContestTotals()
+  {
+    return $this->db->query('SELECT SUM(project_total) AS prize_total, COUNT(*) AS project_count FROM projects
+WHERE project_type = 2 AND project_global_status = 4 AND project_visible = 1 AND project_deleted = 0 AND project_date IS NOT NULL')->row();
+  }
+
 }

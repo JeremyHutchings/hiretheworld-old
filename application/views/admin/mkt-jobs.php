@@ -1,6 +1,12 @@
 <div id="report" class="span-24">
   <div class="span-24 prepend-top">
-    <p>These projects haven't been reviewed for their suitability for use in marketing yet. Go through them and choose yes or no for each one and choose a niche that the project falls into.</p>
+    <? if($selected == 'selected' ): ?>
+      <p>These projects have been selected fo use in marketing. You can change their niche or remove them from the list of marketing contests.</p>
+    <? elseif($selected == 'rejected' ): ?>
+      <p>These projects were marked as not suitable for use in marketing.</p>
+    <? elseif($selected == 'waiting' ): ?>
+      <p>These projects haven't been reviewed for their suitability for use in marketing yet. Go through them and choose yes or no for each one and choose a niche that the contest falls into.</p>
+    <? endif ?>
   </div>
   <table>
     <thead>
@@ -45,23 +51,23 @@
           <?= $job->owner()->address()->phone_number ?><br />
         </td>
         <td>
-          <?= form_open('admin/updateMktMaterial') ?>
+          <?= form_open('admin/updateMktMaterial/') ?>
           <?= form_dropdown('candidates',$candidates) ?>
         </td>
         <td>
-            <?= form_dropdown('niches',$niches) ?>
+            <?= form_multiselect('niches[]',$niches, $job->getNiches()) ?>
           </td>
           <td>
             <?= form_hidden('job-id', $job->id) ?>
-            <?= form_hidden('pageNum', $pageNum) ?>
+            <?= form_hidden('url', $url.'/'.$nicheFilter) ?>
             <? if($selected == 'waiting'): ?>
               <?= form_submit('Yes', 'Yes') ?>
               <?= form_submit('No', 'No') ?>
             <? elseif($selected == 'rejected'): ?>
               <?= form_submit('Yes', 'Yes') ?>
             <? else: ?>
-              <?= form_submit('Yes', 'Update') ?>
-              <?= form_submit('No', 'Remove') ?>
+              <?= form_submit('Update', 'Update') ?>
+              <?= form_submit('Remove', 'Remove') ?>
             <? endif ?>
             <?= form_close() ?>
             </form>
