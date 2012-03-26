@@ -7,6 +7,22 @@
 <?= form_hidden('expand-img', site_url('application/images/icon/expand.png')) ?>
 <?= form_hidden('collapse-img', site_url('application/images/icon/collapse.png')) ?>
 <!-- BEGIN CONTENT -->
+<?
+  // redirect to the 'real' page if this is a page fragment 'landing'
+  // page
+  $per_page = $this->input->get('per_page');
+  $action = ($per_page) ? site_url('browse?per_page=' . $per_page) : site_url('browse');
+?>
+<form class="" id="re-render-form" action="<?= $action ?>" method="post">
+  <?= form_input('json_data', $postdata) ?>
+  <?= form_submit('') ?>
+</form>
+<script>
+  if (document.getElementById('ie7-compat-dummy') == null)
+  {
+    //document.getElementById('re-render-form').submit();
+  }
+</script>
 <div id="post-data" class="hidden"><?= $postdata ?></div>
 <div id="this-page" class="hidden"><?= $thispage ?></div>
 <div class="span-14 append-bottom" id="results">
@@ -389,39 +405,6 @@
     </div>
   <? endif ?>
 </div>
-<script>
-  // redirect to the 'real' page if this is a page fragment 'landing'
-  // page
-  var fragment_detect = document.getElementById('ie7-compat-dummy');
-  if (fragment_detect == null)
-  {
-    // this is a page fragment
-    var post_data = document.getElementById('post-data');
-    post_data = (post_data == null) ? '' : post_data.innerHTML;
-
-    // create and submit form
-    var form = document.createElement("form");
-    form.setAttribute("method", 'post');
-    <? $per_page = $this->input->get('per_page') ?>
-    <? if ($per_page): ?>
-      form.setAttribute("action", '<?= site_url('browse?per_page=' . $per_page) ?>');
-    <? else: ?>
-      form.setAttribute("action", '<?= site_url('browse') ?>');
-    <? endif ?>
-
-    var field = document.createElement('input');
-    field.setAttribute('name', 'json_data');
-    field.setAttribute('value', post_data);
-    form.appendChild(field);
-
-    var field = document.createElement('input');
-    field.setAttribute('type', 'submit');
-    form.appendChild(field);
-
-    document.body.appendChild(form);
-    form.submit();
-  }
-</script>
 <!-- END CONTENT -->
 <? if (!isset($embedded)): ?>
 </body>
