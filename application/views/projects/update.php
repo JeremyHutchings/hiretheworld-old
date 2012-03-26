@@ -23,11 +23,11 @@
   if (document.getElementById('ie7-compat-dummy') == null)
   {
     <? if (!empty($filter)): ?>
-      //location.replace("<?= site_url('browse/' . $username . '/' . $filter . $per_page) ?>");
+      location.replace("<?= site_url('browse/' . $username . '/' . $filter . $per_page) ?>");
     <? elseif (!empty($username)): ?>
-      //location.replace("<?= site_url('browse/' . $username . $per_page) ?>");
+      location.replace("<?= site_url('browse/' . $username . $per_page) ?>");
     <? else: ?>
-      //document.getElementById('re-render-form').submit();
+      document.getElementById('re-render-form').submit();
     <? endif ?>
   }
 </script>
