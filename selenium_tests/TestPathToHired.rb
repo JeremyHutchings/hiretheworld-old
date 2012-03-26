@@ -184,16 +184,16 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_settings
     profile_asserts 'US'
 
-    browse_to_logout
-    browse_to_register
-    register_form_fill_hansolo
+#    browse_to_logout
+#    browse_to_register
+#    register_form_fill_hansolo
 
     # Make this guy the admin
-    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
+#    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
 
-    browse_to_admin_jobs
-    click $driver[:link_text => '[Approve]']
-    wait_for_page_load
+#    browse_to_admin_jobs
+ #   click $driver[:link_text => '[Approve]']
+#    wait_for_page_load
 
     browse_to_jobs
     assert_true $driver[:xpath => "//div[@id='results']/div[3]"].attribute('class').include? 'featured highlight'
@@ -220,16 +220,16 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_settings
     profile_asserts 'Canada'
 
-    browse_to_logout
-    browse_to_register
-    register_form_fill_hansolo
+#    browse_to_logout
+#    browse_to_register
+#    register_form_fill_hansolo
 
     # Make this guy the admin
-    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
+#    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
 
-    browse_to_admin_jobs
-    click $driver[:link_text => '[Approve]']
-    wait_for_page_load
+#    browse_to_admin_jobs
+#    click $driver[:link_text => '[Approve]']
+#    wait_for_page_load
 
     browse_to_jobs
     assert_true $driver[:xpath => "//div[@id='results']/div[3]"].attribute('class').include? 'featured highlight'
@@ -255,16 +255,16 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_settings
     profile_asserts 'Canada'
 
-    browse_to_logout
-    browse_to_register
-    register_form_fill_hansolo
+#    browse_to_logout
+#    browse_to_register
+#    register_form_fill_hansolo
 
     # Make this guy the admin
-    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
+#    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
 
-    browse_to_admin_jobs
-    click $driver[:link_text => '[Approve]']
-    wait_for_page_load
+#    browse_to_admin_jobs
+#    click $driver[:link_text => '[Approve]']
+#    wait_for_page_load
 
     browse_to_jobs
     assert_true $driver[:xpath => "//div[@id='results']/div[3]"].attribute('class').include? 'featured highlight'
@@ -391,16 +391,16 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_settings
     profile_asserts
 
-    browse_to_logout
-    browse_to_register
-    register_form_fill_hansolo
+#    browse_to_logout
+#    browse_to_register
+#    register_form_fill_hansolo
 
     # Make this guy the admin
-    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
+#    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
 
-    browse_to_admin_jobs
-    click $driver[:link_text => '[Approve]']
-    wait_for_page_load
+#    browse_to_admin_jobs
+#    click $driver[:link_text => '[Approve]']
+#    wait_for_page_load
 
     browse_to_jobs
     assert_true $driver[:xpath => "//div[@id='results']/div[3]"].attribute('class').include? 'featured highlight'
@@ -430,16 +430,16 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_settings
     profile_asserts
 
-    browse_to_logout
-    browse_to_register
-    register_form_fill_hansolo
+#    browse_to_logout
+#    browse_to_register
+#    register_form_fill_hansolo
 
     # Make this guy the admin
-    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
+#    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
 
-    browse_to_admin_jobs
-    click $driver[:link_text => '[Approve]']
-    wait_for_page_load
+#    browse_to_admin_jobs
+#    click $driver[:link_text => '[Approve]']
+#    wait_for_page_load
 
     browse_to_logout
     browse_to_login

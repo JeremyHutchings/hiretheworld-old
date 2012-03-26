@@ -122,14 +122,13 @@ module PathToPaymentFormHelper
 
       countryCode = $driver[:name => 'countryCode']
 
-	sleep 2
-
       if !type.include? 'autofill'
         if type.include? 'Canada'
           #click countryCode
           countryCode.find_elements( :tag_name => 'option' ).find do |option|
             option.text == 'Canada'
           end.click
+		sleep 2
           province = $driver[:name => 'provinceCode']
           #click province
           province.find_elements( :tag_name => 'option').find do |option|
@@ -140,6 +139,7 @@ module PathToPaymentFormHelper
           countryCode.find_elements( :tag_name => 'option' ).find do |option|
             option.text == 'United States'
           end.click
+		sleep 2
           province = $driver[:name => 'provinceCode']
           #click province
           province.find_elements( :tag_name => 'option').find do |option|
@@ -150,6 +150,7 @@ module PathToPaymentFormHelper
           countryCode.find_elements( :tag_name => 'option' ).find do |option|
             option.text == 'Bermuda'
           end.click
+		sleep 2
           $driver[:name => 'state'].clear
           sendKeys $driver[:name => 'state'], 'Bermudian State'
         end
