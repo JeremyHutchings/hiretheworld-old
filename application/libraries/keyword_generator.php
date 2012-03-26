@@ -41,10 +41,15 @@
       if($text == null)
         return array();
       // Create seed keyword.
-      $keyword = new Keyword();
-      // $keyword->text = 'mars cruise';
-      $keyword->text = $text;
-      $keyword->matchType = 'BROAD';
+      $words = explode("-",$text);
+
+      foreach ($words as $word) {
+        $keyword = new Keyword();
+        $keyword->text = $word;
+        $keyword->matchType = 'BROAD';
+        $keywords[] = $keyword;
+      }
+
 
       // Create selector.
       $selector = new TargetingIdeaSelector();
@@ -55,7 +60,7 @@
 
       // Create related to keyword search parameter.
       $selector->searchParameters[] =
-          new RelatedToKeywordSearchParameter(array($keyword));
+          new RelatedToKeywordSearchParameter($keywords);
 
       // Create keyword match type search parameter to ensure unique results.
       $selector->searchParameters[] =
@@ -83,7 +88,8 @@
             $averageMonthlySearches = isset($data['AVERAGE_TARGETED_MONTHLY_SEARCHES']->value)? $data['AVERAGE_TARGETED_MONTHLY_SEARCHES']->value : 0;
             $competition = isset($data['COMPETITION']->value) ? $data['COMPETITION']->value : 0;
             $result['text'] = $keyword->text;
-            $result['matchType'] = $keyword->matchType;
+            $result['words'] = count(explode(" ",$keyword->text));
+            //$result['matchType'] = $keyword->matchType;
             $result['competition'] = $competition;
             $result['monthlySearch'] = $averageMonthlySearches;
             $results[] = $result;

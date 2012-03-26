@@ -774,8 +774,16 @@ class Tasks extends CI_Controller {
       return;
     if ($title == null)
       return;
-    $keywords = $title.' '.$other_keywords.' '.$salt_words;
+    $keywords = $title.'-'.$other_keywords.'-'.$salt_words;
     $keyword_list = $this->fetchKeywordsFromAdwordsAPI($verification, $keywords);
+
+    $this->db->query('CREATE TABLE tmp_keywords (text char(100), competition char(6), monthlySearch int(11), words int(11) ) ENGINE=MEMORY');
+    $this->db->insert_batch('tmp_keywords', $keyword_list);
+    //do filtering here.
+    $keyword_list = $this->db->order_by('competition ASC, monthlySearch DESC, words DESC')->limit($max_keywords)->get('tmp_keywords')->result();
+    $this->db->query('DROP TABLE tmp_keywords');
+
+
 
     echo '<style>table, th, td { border: 1px solid #ccc; border-collapse: collapse; font-family: monospace; padding: 0.2em; }</style>';
     echo '<table>'."\n";
@@ -784,11 +792,10 @@ class Tasks extends CI_Controller {
       echo '<th>keyword text</th>';
       echo '<th>competition</th>';
       echo '<th>avgMthlySrchs</th>';
+      echo '<th>words</th>';
     echo '</tr>';
     foreach ($keyword_list as $key => $word) {
-      if($key >= $max_keywords)
-        break;
-      echo '<tr><td>'.$key.'</td><td>'.$word['text'].'</td><td>'.$word['competition'].'</td><td>'.$word['monthlySearch'].'</td></tr>';
+      echo '<tr><td>'.$key.'</td><td>'.$word->text.'</td><td>'.$word->competition.'</td><td>'.$word->monthlySearch.'</td><td>'.$word->words.'</td></tr>';
     }
     echo '</table>';
 
