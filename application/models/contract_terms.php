@@ -353,22 +353,40 @@ class contract_terms extends BaseModel
     {
       case 'short':
         if( $this->isFixed() )
+        {
           return 'Fixed - '.money($this->bid);
+        }
         elseif ($this->isHourly() )
+        {
           return 'Hourly - '.money($this->bid).'/hour';
+        }          
         elseif ($this->isPerUnit() )
-          return 'Per Unit - '.money($this->bid).' / '.(empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name) ;
+        {
+          $unit = (isset($this->unit_name)) ? $this->unit_name : (empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name);
+          return 'Per Unit - '.money($this->bid).' / '. $unit ;
+        }
         else
+        {
           return money($this->bid);
+        }
       case 'full':
         if( $this->isFixed() )
+        {
           return 'Fixed '.money($this->bid).' USD ( '.money(abs($this->upfront_payment)).' Upfront, Delivery in '.$this->delivery().')';
+        }
         elseif ($this->isHourly() )
+        {
           return 'Hourly '.money($this->bid).' USD / hour ( Delivery in '.$this->delivery().')';
+        }
         elseif ($this->isPerUnit() )
-          return 'Per Unit - '.money($this->bid).' USD / '.(empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name).' ( Delivery in '.$this->delivery().')';
+        {
+          $unit = (isset($this->unit_name)) ? $this->unit_name : (empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name);
+          return 'Per Unit - ' . money($this->bid) . ' USD / ' . $unit . ' ( Delivery in ' . $this->delivery() . ')';
+        }
         else
+        {
           return money($this->bid).' USD (Delivery in '.$this->delivery().')';
+        }
       default:
         return number_format($this->bid, 2, '.', '');
     }
@@ -430,6 +448,15 @@ class contract_terms extends BaseModel
       return 0;
   }
 
+
+  /**
+   * Returns the unit name of the job
+   */
+  public function getUnitName()
+  {
+    $unit = (isset($this->unit_name)) ? $this->unit_name : (empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name);
+    return $unit;
+  }
 
  /**
    * Returns the job budget type (fixed/hourly/per unit).

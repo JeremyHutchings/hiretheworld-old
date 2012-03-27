@@ -46,8 +46,9 @@
       <span class="span-2 last header-normal">Tax:</span>
       <span class="span-5 prepend-quarter last tax">
         <?
-          $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? (is_null($job->unit_name) ? 'unit' : $job->unit_name) : '');
-          $tail = ($job->isFixed()) ? '' : '/' . $increment;
+          $terms = $assignment->application()->terms();
+          $increment = $terms->isHourly() ? 'hour' : ($terms->isPerUnit() ? $terms->getUnitName() : '');
+          $tail = ($terms->isFixed()) ? '' : '/' . $increment;
         ?>
         <?= money($amounts->tax) . $tail ?> (on budget amount)
       </span>

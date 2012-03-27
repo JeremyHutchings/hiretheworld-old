@@ -7,11 +7,11 @@ alter table fr_contract_terms add column `user_id` integer(11) NOT NULL;
 /* Job Type can change */
 alter table fr_contract_terms add column `job_type` char(1) NOT NULL;
 /* Hours per week can change */
-alter table fr_contract_terms add column `workload` integer(3) NOT NULL;
+alter table fr_contract_terms add column `workload` integer(3);
 /* Timeline settings */
-alter table fr_contract_terms add column `project_timeline` integer(2) NOT NULL;
+alter table fr_contract_terms add column `project_timeline` integer(2) NOT NULL default 0;
 /* Estimated end date */
-alter table fr_contract_terms add column `estimated_end_date` datetime NOT NULL;
+alter table fr_contract_terms add column `estimated_end_date` datetime;
 /* Position Title */
 alter table fr_contract_terms add column `position_title` varchar(100);
 /* Position Title */

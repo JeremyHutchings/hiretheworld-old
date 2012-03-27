@@ -15,20 +15,20 @@ update fr_assignments
 	 set title = (select fr_jobs.title from fr_jobs where fr_jobs.id = fr_assignments.job_id)
  where fr_assignments.title is null or fr_assignments.title = '';
 
-alter table fr_assignments add column `percent_complete` not null default 0;
+alter table fr_assignments add column `percent_complete` integer not null default 0;
 
 create table work_diary(
-	id int(11) not null AUTO_INCREMENT PRIMARY KEY, 
+	id int not null AUTO_INCREMENT PRIMARY KEY, 
 	type tinyint not null default 0,
-	assignment_id int(11),
+	assignment_id int,
 	comment varchar(1000),
 	percent_complete int not null default 0,
-	status tinyint(1) not null default 0,
-	deleted tinyint(1) not null default 0,
+	status tinyint not null default 0,
+	deleted tinyint not null default 0,
 	timestamp datetime,
 	start_timestamp datetime,
 	end_timestamp datetime,
-	`interval` integer(11) default 0
+	`interval` integer default 0
 );
 
 create index work_diary_idx1 on work_diary(assignment_id, deleted);

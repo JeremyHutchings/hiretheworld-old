@@ -37,8 +37,8 @@
       $changed_by = 'their-change';
       $change_text = '<div class="changed-by">Their change</div>';      
     }
-
   ?>
+
   <? // CANDIDATE ?>
   <div class="candidate">
 
@@ -222,10 +222,10 @@
               <div class="term-value"><?= $latest_terms->interval / 60000 ?></div>
             </div>
           <? elseif ( $latest_terms->job_type == 'p' ) : ?>
-            <? $increment = '/' . (empty($job->unit_name) ? 'unit' : $job->unit_name) ?>
+            <? $increment = '/' . $latest_terms->getUnitName() ?>
             <div class="term">
               <div class="term-title">Rate:</div>
-              <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small"><?= $increment ?></span>' ?></div>
+              <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small">' . $increment . '</span>' ?></div>
             </div>
           <? else : ?>
             <div class="term">
@@ -251,8 +251,22 @@
           <div class="term-value">Don't know</div>
         </div>
         <div class="contract-actions">
-          <a class="contract-action view-older-btn" href="#">View Older Offers</a> | <a class="contract-action not-interested-btn"  href="#">Mark as Not Interested</a> | <a class="contract-action counter-offer-btn"  href="#">Counter Offer</a>
-          <a class="action right" href="#">Accept</a>
+          <ul>
+            <li><a class="contract-action view-older-btn" href="#">View Older Offers</a></li>
+
+            <? if( $this->auth_user->owns($job) ) : ?>
+              <li><a class="contract-action not-interested-btn" href="<?= site_url('freelance/applications/reject/' . $application->id) ?>">Mark as Not Interested</a></li>
+            <? endif ?>
+
+            <? if( $latest_terms->user_id != $this->auth_user->id ) : ?>
+              <li><a class="contract-action counter-offer-btn"  href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Counter Offer</a></li>
+            <? endif ?>
+          </ul>
+          <? if( $latest_terms->user_id != $this->auth_user->id ) : ?>
+            <a class="action right" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>">Accept</a>
+          <? else : ?>
+            <a class="action right" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Re-send Offer</a>
+          <? endif ?>
         </div>
       </div>
         <? /*

@@ -170,7 +170,9 @@
 }
 
 #content.negotiation #upfront_payment,
-#content.negotiation #upfront_percent
+#content.negotiation #upfront_percent,
+#content.negotiation #bid,
+#content.negotiation #unit_name
 {
 	width: 50px;
 }
@@ -178,4 +180,18 @@
 #content.negotiation #project_timeline
 {
 	width: 200px;
+}
+
+#content.negotiation .expiry-note
+{
+	font-size: 10px;
+	font-style: italic;
+	font-weight: normal;
+	margin-left: 40px;
+}
+
+#content.negotiation .send-btn,
+#content.negotiation .confirm-btn
+{
+	margin: 15px 10px;
 }

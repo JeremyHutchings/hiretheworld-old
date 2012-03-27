@@ -11,22 +11,21 @@
   font-size: 18px;
 }
 
-.application-form .left-col {
-  min-height: 556px;
-  width: 445px;
-  padding: 10px;
+.application-form .right-col {
+  min-height: 516px;
+  width: 464px;
   float: left;
   display: block;
   overflow-x: hidden;
   overflow-y: auto;
-  border-right: 1px solid #E6E6E6;;
-  background-color: #FAFAFA;
+  border-left: 1px solid #E6E6E6;;
+  background-color: #fcfcfc;
 }
 
-.application-form .right-col {
-  min-height: 576px;
+.application-form .left-col {
+  min-height: 516px;
   float: left;
-  width: 480px;
+  width: 485px;
 }
 
 .chat-box .interview.full {
@@ -122,4 +121,174 @@
 
 .board-title {
   font-size: 200%;
+}
+
+/** CONTRACT HEADER **/
+
+#content.application .contract-header
+{
+  background: #e5e6e6;
+  position: relative;
+}
+
+#content.application .contract-header h2
+{
+  text-align: left;
+}
+#content.application .contract-employer
+{
+  margin: 15px 0 5px 0;
+}
+#content.application .divider
+{
+  border-right: 1px solid #5C5C5C;
+  float: left;
+  height: 12px;
+  margin: 2px 8px -2px;
+  padding: 0;
+}
+
+#content.application #avatar-container
+{
+  margin: 15px;
+}
+
+#content.application #avatar-container,
+#content.application #avatar-container img
+{
+  width: 68px;
+  height: 68px;
+}
+
+
+#content.application .offer-status 
+{
+  z-index: 2;
+  float: right;
+  height: 100px;
+  background: #fcfcfc;
+  margin-top: -5px;
+  width: 165px;
+  text-align: left;
+  position: absolute;
+  top: 5px;
+  right: 0px;
+}
+
+#content.application .offer-status:before
+{
+  z-index: 2;
+  float: left;
+  position: relative;
+  content: "";
+  left: -23px;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-color: transparent #fcfcfc #fcfcfc transparent;
+  border-width: 49px 12px 49px 12px;
+  border-style: solid;
+}
+
+#content.application .offer-title
+{
+  color: #767676;
+  text-align: left;
+  font-size: 18px;
+  float: left;
+  position: absolute;
+  margin: 13px 0 0 37px;
+}
+
+#content.application .offer-expiry
+{
+  font-size: 26pt;
+  font-weight: bold;
+  margin: 28px 0 0 0;
+  padding: 0;
+  width: 100%;
+  text-align: center;
+  float: left;
+  position: absolute;
+}
+
+
+
+/** CONTRACT BODY **/
+#content.application .offer-row
+{
+  border-top: 1px solid #eaeaea;
+  padding: 12px 10px 12px 41px;
+}
+
+#content.application .offer-row.my-change
+{
+  background: #d5eed8;
+}
+
+#content.application .offer-row.their-change
+{
+  background: #f9cedc;
+}
+
+#content.application .offer-row:first-child
+{
+  border: 0; 
+}
+
+#content.application .offer-row .job-icon,
+#content.application .term
+{
+  float: left;
+}
+
+#content.application .term
+{
+  margin-right: 25px;
+}
+
+#content.application .term-title,
+#content.application .term-value
+{
+  float: left;
+  clear: left;
+}
+#content.application .term-value
+{
+  font-size: 14px;
+  font-weight: bold;
+}
+#content.application .changed-by
+{
+  float: right;
+  margin-top: -10px;
+  font-style: italic;
+}
+
+#content.application .contract-actions
+{
+  margin-top: 60px;
+  padding-left: 20px;
+}
+
+#content.application .contract-actions ul
+{
+  margin: 12px 0 0 0;
+  float: left;
+  padding: 0;
+  list-style-type: none;
+}
+
+#content.application .contract-actions ul li
+{
+  float: left;
+  margin: 0 5px 0 0;
+  padding: 0 0 0 5px;
+  border-left: 1px solid #000;
+  line-height: 10px;
+}
+
+#content.application .contract-actions ul li:first-child
+{
+  border: 0;
 }

@@ -440,12 +440,12 @@ class Applications extends CI_Controller
         $this->notification->rejectApplication($this->application, $this->auth_user);
 
         $this->session->set_usermsg(2, 'You have successfully rejected the freelancer\'s application.');
-        redirect('freelance/jobs/view/'.$this->job->id);
+        redirect('freelance/jobs/applicants/' . $this->job->id);
       }
       else
       {
         $this->session->set_usermsg(4, 'You can not reject a hired freelancer.');
-        redirect('freelance/jobs/view/'.$this->job->id);
+        redirect('freelance/jobs/applicants/' . $this->job->id);
       }
     }
     else
@@ -710,6 +710,47 @@ class Applications extends CI_Controller
     return;
   }
 
+  public function hire()
+  {
+    $job_id = $this->input->post('job_id');
+    $this->job->read($job_id);
+    $this->application->read($this->input->post('application_id'));
+    if($this->input->post('terms_id') != $this->application->terms()->id)
+    {
+      $this->session->set_usermsg(9, 'The terms has changed. Please review the new terms before confirming.');
+    }
+    else if( $this->auth_user->owns($this->job) )
+    {
+      // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
+      // of the job budget on his account
+      $this->load->model_only('Ledger');
+      if( $this->auth_user->hasVerifiedPaymentMethod()
+          or Ledger::userBalance($this->auth_user->id) >= round(0.1*$this->application->terms()->bid, 2) )
+      {
+        $title = $this->input->post('provider_title');
+
+        if( $title ) $this->application->provider_title = $title;
+        $this->application->makeJobOffer();
+
+        if( $this->input->post('accept_applications') ) $this->job->openPosting();
+        else $this->job->closePosting();
+
+        $this->load->model('notification', 'notification', true);
+        $this->notification->jobOffer($this->job, $this->application);
+
+        $this->session->set_usermsg(2, 'You have successfully sent a project offer to '.$this->application->provider()->displayName().'.');
+      }
+      else
+      {
+        $a = '<a href="' . site_url('/financials/payments/'). '">';
+        $this->session->set_usermsg(9, 'Please add a ' . $a . 'payment method</a> before hiring the freelancer.');
+        redirect('freelance/jobs/applicants/' . $job_id);
+        return;
+      }
+    }
+    redirect('freelance/jobs/applicants/' . $job_id);
+  }
+
   public function hireSubmit()
   {
     $job_id = $this->input->post('job_id');
@@ -926,6 +967,35 @@ class Applications extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as a freelancer before accepting this project offer.');
       redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
+  public function createOffer()
+  {
+    $this->application->read($this->input->post('application_id'));
+    $this->job->read($this->input->post('job_id'));
+
+    // You have to own the application or the job to be able to make an offer
+    if($this->auth_user->owns($this->application) || $this->auth_user->owns($this->job))
+    {
+      // Can we make an offer on this application?
+      if( !$this->application->is('hired') and !$this->application->is('invited') and !$this->application->is('archived') )
+      {
+        $this->load->model('contract_terms');
+        $terms = $this->input->post();
+        $terms['expiry_date'] = date('Y-m-d H:i:s', strtotime('+' . $this->input->post('good_for') . ' days'));
+        $terms['user_id'] = $this->auth_user->id;
+
+        $this->contract_terms->set($terms, $this->input->post('application_id'));
+
+        $this->session->set_usermsg(2, 'You have successfully submitted a new contract offer.');
+        redirect('freelance/jobs/' . $this->job->id);
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'You cannot make an offer on this application.');
+      redirect('freelace/jobs/' . $this->job->id);  // checked message and aware of problems
     }
   }
 }
