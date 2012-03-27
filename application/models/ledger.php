@@ -1679,7 +1679,7 @@ class Ledger extends BaseModel
           else
           {
             $invoice1->action |= Invoice::$_ACTION['pay_parts'] | Invoice::$_ACTION['flag_fail'];
-            $invoice1->note = 'verification amount 1';
+            $invoice1->note = 'Charge to payment method: verification amount 1';
           }
 
           $invoice1->save();
@@ -1698,7 +1698,7 @@ class Ledger extends BaseModel
           $invoice2->payment($user_id, $payment_method_id->ratio_amt_2, $payment_transaction_id_2);
           $invoice2->action |= (empty($invoice_id)) ? 0 : Invoice::$_ACTION['flag_direct_payment'];
           $invoice2->action |= Invoice::$_ACTION['pay_parts'] | Invoice::$_ACTION['flag_fail'];
-          $invoice2->note = 'verification amount 2';
+          $invoice2->note = 'Charge to payment method: verification amount 2';
           $invoice2->save();
 
           // Patch the transactions affected by this invoice.
@@ -1718,7 +1718,7 @@ class Ledger extends BaseModel
           $invoice->payment($user_id, $amount, $payment_transaction_id_1);
           $invoice->action |= (empty($invoice_id)) ? 0 : Invoice::$_ACTION['flag_direct_payment'];
           $invoice->action |= Invoice::$_ACTION['pay_temp'];
-          $invoice->note = "temporary invoice for payment verification; please verify this payment method";
+          $invoice->note = "Temporary invoice for payment verification; please verify this payment method";
           $invoice->save();
 
           // patch the invoice id specified and also set its status to
