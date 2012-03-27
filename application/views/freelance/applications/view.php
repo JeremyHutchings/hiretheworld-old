@@ -150,7 +150,7 @@
             </div>
             <? endif ?>
           </div>
-          <div class = "span-2 last right"><a class="btn-submit action small" href="#" >Send</a></div>
+          <div class = "span-2 last right"><a class="btn-submit action multi-click small" href="#" >Send</a></div>
         </div>
       </form>
 
@@ -163,7 +163,7 @@
       <? elseif( $withdrawn ): ?>
       <div class="span-12 bg-dark-grey message-box short align-center ">
         <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
-        <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="btn-reaply action small right">Re-apply</a>
+        <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="btn-reaply action multi-click small right">Re-apply</a>
       </div>
 
       <? elseif ($rejected): ?>

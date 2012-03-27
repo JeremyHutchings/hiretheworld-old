@@ -1,7 +1,7 @@
 <div class="sidebar">
   <div class="profile" itemscope="itemscope" itemtype="http://schema.org/Person">
     <a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>"><img class="avatar" itemprop="image" src="<?= $this->auth_user->avatar('50') ?>" alt="<?= $this->auth_user->_html->displayName() ?>" /></a>
-    <? $badge = $this->auth_user->htwApproved(); ?>
+    <? $badge = $this->auth_user->getBadge('htw-approved'); ?>
     <? if ($badge): ?>
       <img src="<?= $badge->small_url(); ?>" class="profile-badge" title="<?= $badge->_html->description ?>"/>
     <? endif ?>

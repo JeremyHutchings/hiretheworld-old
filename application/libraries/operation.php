@@ -28,6 +28,31 @@ class Operation
   }
 
   /**
+   * handle the project_has_unverified_funds field for contests
+   *
+   * $contest is a fully populated and existing project.  $amount should
+   * be an invoice amt_total.
+   *
+   * @param object
+   * @param float
+   */
+  protected function flagDCUnverifiedFunds($contest, $amount)
+  {
+    // Check to see if there are enough available funds to start the
+    // contest.  Flag the contest if there are not enough funds.
+    if ($contest->owner()->hasUnverifiedPaymentMethods() || (!$contest->owner()->canVerifyBalance($amount)))
+    {
+      $systemProject = $contest->systemProject();
+
+      $systemProject->project_has_unverified_funds = $contest->owner()->id;
+
+      // calling save_project directly to manually set the
+      // project_has_unverified_funds flag
+      $systemProject->save_project();
+    }
+  }
+
+  /**
    * startNewDC
    *
    * This function takes in a project object and start
@@ -67,6 +92,8 @@ class Operation
     $invoice->setCreated();
     $invoice->status = Ledger::$_STATUS['pending'];
     $invoice->save();
+
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
 
     // Transfer the admin fee from the project account to HTW
     if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $contest->adminFee(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['fees'], null, 'Listing fee for '.$contest->name, $invoice->id ) ) === false )
@@ -189,7 +216,6 @@ class Operation
 
     $global_project_id = $contest->project_get_project_id();
 
-
     // There is going to be an invoice for this operation, so lets
     // create that invoice
     $invoice->setModified();
@@ -203,6 +229,8 @@ class Operation
     $invoice->setCreated();
     $invoice->status = Ledger::$_STATUS['pending'];
     $invoice->save();
+
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
 
     // Transfer the extension fee from the project account to HTW
     if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $contest->extensionFee(true), $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, 'Extension fee for '.$contest->name, $invoice->id ) ) === false )
@@ -261,7 +289,6 @@ class Operation
 
     $global_project_id = $contest->project_get_project_id();
 
-
     // There is going to be an invoice for this operation, so lets
     // create that invoice
     $invoice->setModified();
@@ -291,6 +318,8 @@ class Operation
     $invoice->amt_total = $amount + $tax;
     $invoice->amt_tax = $tax;
     $invoice->amt_htw = $amount;
+
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
 
     // Transfer the features tax from the project account to HTW
     if( $tax > 0 )
@@ -375,7 +404,9 @@ class Operation
     $invoice->amt_htw = $com;
     $invoice->amt_freelancer = $invoice->amt_total - $invoice->amt_tax - $invoice->amt_htw;
 
-  // Transfer the commision from the project to HTW
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
+
+    // Transfer the commision from the project to HTW
     if( $com > 0 )
     {
       if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $com, $contest->owner_id, $global_project_id, Ledger::$_TYPE['commission'], null, 'Commission for '.$contest->name, $invoice->id ) ) === false )
@@ -639,6 +670,7 @@ class Operation
     $invoice = $this->ci->load->model_temp('invoice');
     $budgetType = $this->ci->load->model_temp('budget_types');
     $systemproject = $this->ci->load->model_temp('systemproject');
+    $contract_terms = $this->ci->load->model_temp('contract_terms');
 
     $paymentMethod->clear();
     $systemproject->clear();
@@ -650,19 +682,31 @@ class Operation
     // Record things in ledger, if this isnt a free posting
     if( $budgetType->amount( $job->owner() ) > 0 )
     {
+      // update user profile if there is no address
+      if ((!$job->owner()->address()->exists()) && (!$job->owner()->saveAddressFromPayment()))
+      {
+        return array('status' => false,'confidence' => false);
+      }
+
       $tax = $job->tax();
 
-      // iF there is going to be an invoice for this operation
+      // if there is going to be an invoice for this operation
       if( $budgetType->fee > 0 )
       {
+        // calculate the the tax portion of the deposit
+        // - the tax portion undoes what $job->tax does
+        $deposit = $job->deposit();
+
+        $deposit_tax = $deposit * $contract_terms->feeRate() * $job->taxRate();
+
         $invoice->setModified();
         $invoice->user_id = $job->owner_id;
         $invoice->project_id = $global_project_id;
         $invoice->note = 'Fee for posting Freelance Job "'.$job->title.'"';
         $invoice->action = Invoice::$_ACTION['fr_posting_payment'];
-        $invoice->amt_total = $job->adminFee() + $tax;
-        $invoice->amt_tax = $tax;
         $invoice->amt_htw = $job->adminFee();
+        $invoice->amt_tax = $tax - $deposit_tax;
+        $invoice->amt_total = $invoice->amt_htw + $invoice->amt_tax;
         if( !empty( $job->publish_date ) )
           $invoice->created = $job->publish_date;
         $invoice->setCreated();
@@ -677,22 +721,26 @@ class Operation
         }
 
         // Transfer the tax from the project account to HTW
-        if( $tax > 0 )
+        if ($invoice->amt_tax > 0)
         {
-          if( ledger::pushTransactions( $transaction_ids, self::transferToHTW( $tax, $job->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$job->title, $invoice->id ) ) === false )
+          if (ledger::pushTransactions($transaction_ids, self::transferToHTW($invoice->amt_tax, $job->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$job->title, $invoice->id)) === false)
           {
             $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
             return array('status' => false,'confidence' => false);
           }
+
         }
 
         // Transfer each paid feature from the project account to HTW
         foreach( $job->features('paid') as $feature )
+        {
           if( ledger::pushTransactions( $transaction_ids, self::transferToHTW( $feature['price'], $job->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, $feature['name'].' for '.$job->title, $invoice->id ) ) === false )
           {
             $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
             return array('status' => false,'confidence' => false);
           }
+
+        }
 
         // Now fund the project account with the total amount payable
         // If the job's budget type requires a deposit,
@@ -705,22 +753,23 @@ class Operation
           return array('status' => false,'confidence' => false);
         }
 
-        if( ($amount - $budgetType->fee) == $budgetType->deposit )
+        if ($deposit > 0)
         {
-          if( ledger::pushTransactions( $transaction_ids, ledger::withdrawProject($budgetType->deposit, $job->owner_id, $global_project_id, null, 'Deposit for payment method verification', $invoice->id) ) === false )
+          if (ledger::pushTransactions($transaction_ids, ledger::withdrawProject($deposit + $deposit_tax, $job->owner_id, $global_project_id, null, 'Deposit for payment method verification', $invoice->id)) === false)
           {
-            self::externalToDefault( $job->owner_id, $global_project_id );
+            self::externalToDefault($job->owner_id, $global_project_id);
             $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
             return array('status' => false,'confidence' => false);
           }
+
         }
 
         $invoice->status = Ledger::$_STATUS['completed'];
         $invoice->save();
       }
-      else
+      elseif ($budgetType->deposit > 0)
       {
-        if( Ledger::pushTransactions($transaction_ids, Ledger::fundUser($budgetType->deposit, $job->owner_id, $payment_info, null, 'Deposit for payment method verification')) === false )
+        if( Ledger::pushTransactions($transaction_ids, Ledger::fundUser($budgetType->deposit + $tax, $job->owner_id, $payment_info, null, 'Deposit for payment method verification')) === false )
           return array('status' => false,'confidence' => false);
       }
 
@@ -1601,7 +1650,9 @@ class Operation
 
     if( $xdebit_balance > 0 )
     {
-      $invoice = $this->ci->load->model_temp('invoice', true);
+      $ci = &get_instance();
+
+      $invoice = $ci->load->model_temp('invoice', true);
       $invoice->setModified();
       $invoice->secondary_user_id = $user_id;
       $invoice->amt_total = $xdebit_balance;

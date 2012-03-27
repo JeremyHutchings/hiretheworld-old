@@ -200,12 +200,7 @@ class Applications extends CI_Controller
         $data['view'] = 'applications/form';
         $data['page'] = 'form';
 
-        // If we're on production use the secure connection
-        if( ENVIRONMENT == 'production' )
-          $data['captcha'] = $this->recaptcha->get_html('en', true);
-        else
-          $data['captcha'] = $this->recaptcha->get_html('en', false);
-
+        $data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
         $this->load->view('includes/main', $data);
       }
       else
@@ -672,19 +667,31 @@ class Applications extends CI_Controller
   public function hireSubmit()
   {
     $job_id = $this->input->post('job_id');
-    $this->job->read($job_id);
-    $this->application->read($this->input->post('application_id'));
+    $application_id = $this->input->post('application_id');
+    if ((!$this->job->read($job_id)) || (!$this->application->read($application_id)))
+    {
+      // invalid job or application
+      $this->session->set_usermsg(4, 'This job does not exist.');
+      redirect();
+      return;
+    }
+
     if($this->input->post('contract_terms_id') != $this->application->terms_id)
     {
       $this->session->set_usermsg(9, 'The freelancer has changed the terms of their application. Please review the new terms before hiring them.');
     }
     else if( $this->auth_user->owns($this->job) )
     {
-      // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
-      // of the job budget on his account
       $this->load->model_only('Ledger');
-      if( $this->auth_user->hasVerifiedPaymentMethod()
-          or Ledger::userBalance($this->auth_user->id) >= round(0.1*$this->application->terms()->bid, 2) )
+
+      // Allow the client to hire freelancers if he has a enough
+      // verified funds for the initial escrow deposit OR has a payment
+      // method at least in progress.
+      $upfrontPayment = floatval($this->application->terms()->upfront_payment);
+      $upfrontPayment += $upfrontPayment * $this->application->terms()->feeRate() * $this->application->terms()->taxRate();
+      $paymentMethod = $this->auth_user->primaryPaymentMethod();
+
+      if ((Ledger::ge(Ledger::userBalance($this->job->owner_id), $upfrontPayment)) || ($this->job->owner()->canVerifyBalance($upfrontPayment)))
       {
         $title = $this->input->post('provider_title');
 
@@ -701,9 +708,8 @@ class Applications extends CI_Controller
       }
       else
       {
-        $a = '<a href="' . site_url('/financials/payments/'). '">';
-        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
-        redirect('freelance/jobs/applicants/'.$job_id);
+        $a = '<a href="' . site_url('/financials/payments/') . '">';
+        $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
       }
 
     }
@@ -804,6 +810,19 @@ class Applications extends CI_Controller
             $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
             $this->invoice->setStatus($status);
             $this->invoice->save();
+
+            // Check to see if there are enough available funds in the
+            // contract.  Flag the contract if there are not enough
+            // funds.
+            $systemProject = $this->application->assignment()->systemProject();
+            if ($this->application->assignment()->client()->hasUnverifiedPaymentMethods() || (!$this->application->assignment()->client()->canVerifyBalance($amounts->total, $systemProject->project_id)))
+            {
+              $systemProject->project_has_unverified_funds = $this->application->assignment()->client()->id;
+
+              // calling save_project directly to manually set the
+              // project_has_unverified_funds flag
+              $systemProject->save_project();
+            }
 
             $this->session->set_usermsg(2, 'Escrow has been successfully funded with ' . money($amounts->raw));
 
