@@ -173,7 +173,8 @@ class Applications extends CI_Controller
       if( !$this->application->status
         or $this->application->is('withdrawn')
         or $this->application->is('draft')
-        or $this->application->is('invited') )
+        or $this->application->is('invited')
+        or $this->application->is('applied') )
       {
         $this->load->model('contract_terms');
         $this->load->model('file');
@@ -210,7 +211,7 @@ class Applications extends CI_Controller
       else
       {
         $this->session->set_usermsg(3, 'You\'ve already applied to this project!');
-        redirect('freelance/jobs/view/'.$jobID);
+        redirect('freelance/applications/view/'.$jobID);
       }
     }
   }
