@@ -1,4 +1,4 @@
-<table bgcolor="#dfdfdf" border="0" cellspacing="0" cellpadding="22" style="padding-right:10px; padding-left:10px">
+<table bgcolor="#dfdfdf" border="0" cellspacing="0" cellpadding="19" style="padding-right:10px; padding-left:10px">
   <tr>
     <td align="center">
       <?= (isset($type) && $type=='blog' ? '' : '<a href="http://www.hiretheworld.com/designtourney/projects/sendNewsletter/employer?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; font-size:11px; text-decoration:none; color:#686868">Having trouble viewing this email? <b>View it in your web-browser</b></a>' ) ?>
@@ -134,7 +134,7 @@
               <tr>
                 <td style="font-family: Arial, sans-serif">
                   <p style="font-size:24px; margin-top:10px"><b>Contest Give-Away!</b></p>
-                  <p>As mentioned in the intro, we're going to pay the fees of the next 5 budget or standard design contests started. Here's how:</p>
+                  <p>To thank you for all your support, we're going to pay the fees of the next 5 budget or standard design contests started! Here's how to take advantage:</p>
                   <ol>
                     <li>Start a design contest in the next 10 days</li>
                     <li>When paying, enter "<b>CREATE</b>" as your promo code</li>
@@ -143,7 +143,7 @@
                   <p>So make sure to tell your friends who need design work done!</p>
                 </td>
                 <td align="center" style="font-family: Arial, sans-serif">
-                  <a href="http://www.hiretheworld.com/designtourney/projects/new?c=<?=$campaignCode?>" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/escrow.png" alt="Escrow keeps your money safe!" style="width:200px; height:150px"/>
+                  <a href="http://www.hiretheworld.com/designtourney/projects/new?c=<?=$campaignCode?>" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/thank-you.png" alt="Thank You!" style="width:200px; height:150px"/>
                   <br/>Start your contest now!</a>
                 </td>
               </tr>
@@ -175,13 +175,13 @@
                   <table cellpadding="10">
                     <tr>
                       <td>
-                        <a href="https://www.westcoastdailydeals.ca/index.php/active-deals.html"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/webdesign.png" alt="Web Design &amp; Development" style="width:200px; height:150px"/></a>
+                        <a href="https://www.westcoastdailydeals.ca/index.php/active-deals.html"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/webdesign.png" alt="Web Design &amp; Development" style="border: 1px solid #ccc; width:200px; height:150px"/></a>
                       </td>
                       <td>
-                        <a href="http://www.therapeuticlifestyleinspired.com/"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/csediting.png" alt="CS4, CS5 Editing!" style="width:200px; height:150px"/></a>
+                        <a href="http://www.therapeuticlifestyleinspired.com/"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/csediting.png" alt="CS4, CS5 Editing!" style="border: 1px solid #ccc; width:200px; height:150px"/></a>
                       </td>
                       <td>
-                        <a href="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/hatchetlogo.png"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/hatchetlogo-small.png" alt="Logo Design" style="width:200px; height:150px"/></a>
+                        <a href="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/hatchetlogo.png"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/hatchetlogo-small.png" alt="Logo Design" style="border: 1px solid #ccc; width:200px; height:150px"/></a>
                       </td>
                     </tr>
                     <tr style="font-size:12px" align="center">
