@@ -28,13 +28,7 @@
     <div class="container">
       <div class="nav">
         <div class="logo span-4">
-          <a href="<?= site_url('') ?>" title="Dashboard" class="dashboard-link">
-            <? if( empty( $og_img ) ): ?>
-              <img itemprop="image" class="logo" src="<?= site_url('application/images/logo-header.png') ?>" alt="Hire the World" />
-            <? else : ?>
-              <img class="logo" src="<?= site_url('application/images/logo-header.png') ?>" alt="Hire the World" />
-            <? endif ?>
-          </a>
+          <a href="<?= site_url('') ?>" title="Dashboard" class="dashboard-link"><? if( empty( $og_img ) ): ?><img itemprop="image" class="logo" src="<?= site_url('application/images/logo-header.png') ?>" alt="Hire the World" /><? else : ?><img class="logo" src="<?= site_url('application/images/logo-header.png') ?>" alt="Hire the World" /><? endif ?></a>
           <? if( empty($og_title) ) : ?>
           <meta itemprop="name" content="HiretheWorld" />
           <? else : ?>

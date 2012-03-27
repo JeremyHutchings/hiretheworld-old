@@ -9,6 +9,7 @@
 ?>
 <div class="social-widget pending social-sharing-widget-vert span-24 append-bottom">
   <span class="data-holder hidden" data-url="<?= $share_link ?>" data-count-tw="vertical" data-counter-li="top" data-onsuccess-li="linkedInClicks"></span>
+  <a href="#" class="action hidden tiny yellow share span-2">Share</a>
   <div class="fb-like-box" style="margin-right: 5px; float:left">
     <div class="fb-like" data-send="false" data-layout="box_count" data-show-face="false" data-href="<?= $share_link ?>" data-ref="<?= $share_ref ?>"></div>
   </div>

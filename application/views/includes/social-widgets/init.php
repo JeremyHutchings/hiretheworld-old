@@ -102,15 +102,30 @@
 
   // Load Social buttons
   function loadSocialWidgets() {
-    $('.social-widget:in-viewport').each(function(ind, ele) {
-      if( $(ele).hasClass('pending') )
-      {
-        var container = $(ele);
+    if( $.browser.msie ) {
+      $('a.share').show();
+    }
+    else {
+      var collection = $('.social-widget.pending:in-viewport');
+      loadButtons( collection );
+
+      // If there are no more buttons to load,
+      // then unbind the scroll event
+      if( $('.social-widget.pending').length == 0 ) {
+        $(window).unbind('scroll');
+      }
+    }
+  }
+
+  function loadButtons( collection ) {
+    for( var i = 0; i < collection.length; i++ ) {
+      if( $(collection[i]).hasClass('pending') ) {
+        var container = $(collection[i]);
         var data_holder = $('.data-holder', container);
         // Load FB likes
-        FB.XFBML.parse( ele );
+        FB.XFBML.parse( collection[i] );
         // Load GPlus
-        gapi.plusone.go( ele );
+        gapi.plusone.go( collection[i] );
         // Load Tweet buttons
         $('.tweet-box', container).append('<a href="https://twitter.com/share" class="twitter-share-button" data-count="'+data_holder.attr('data-count-tw')+'">Tweet</a>');
         twttr.widgets.load();
@@ -119,19 +134,26 @@
         IN.parse();
         container.removeClass('pending');
       }
-    });
-
-    // If there are no more buttons to load,
-    // then unbind the scroll event
-    if( $('.social-widget.pending').length == 0 ) {
-      $(window).unbind('scroll');
     }
   }
 
-  $(window).scroll(function(ev){
-    clearTimeout(scroll_timer);
-    scroll_timer = setTimeout(loadSocialWidgets, 700);
-  });
-
-  $(window).scroll();
+  if( $('.social-widget.pending').length > 0 ){
+    if( $.browser.msie ) {
+      // Bind mouseover event to load social buttons
+      // Only for IE
+      $('a.share').live('mouseover', function(ev) {
+        var collection = $(this).parent('.social-widget');
+        loadButtons( collection );
+        $(this).remove();
+      });
+      loadSocialWidgets();
+    }
+    else {
+      $(window).scroll(function(ev){
+        clearTimeout(scroll_timer);
+        scroll_timer = setTimeout(loadSocialWidgets, 700);
+      });
+      $(window).scroll();
+    }
+  }
 </script>
