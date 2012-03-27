@@ -176,9 +176,4 @@ $(function()
     $(this).closest('form').submit();
   });
 
-  // prevent default for href=#
-  $('a.action.disabled[href="#"]').click(function() {
-    return false;
-  });
-
 });
