@@ -166,8 +166,6 @@ RewriteRule mkthome2.php / [R=301,L]
 # Fixes for Webmaster Tools - Crawl errors - Unreachable (500s)
 # 1. index.html in profile urls is a baddie
 RewriteRule profile/(.*)/index.html /profile/$1 [R=301,L]
-# 2. profile shouldn't have numbers after it. This needs to be handled by the Users controller.
-RewriteRule profile/([^/]+)/\d+/ /profile/$1 [R=301,L]
 
 # Redirect mkt static pages
 RewriteRule how-it-works/design-contests /graphic-design [R=301,L]

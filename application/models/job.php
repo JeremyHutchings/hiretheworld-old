@@ -65,6 +65,8 @@ class Job extends BaseProject
   public $last_change_date;
   /** @var datetime */
   public $close_date;
+  /** @var integer */
+  public $hire_me_user_to_invite;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -1265,6 +1267,20 @@ class Job extends BaseProject
       {
         $ci = & get_instance();
 
+        $ci->load->model('contract');
+        $ci->load->model('job');
+        $ci->load->model('notification');
+
+        $invites = $ci->db->select('job_id, id')->from('fr_candidates')->where('invited', '1')->where('job_id', $this->id)->get()->result_array();
+        foreach ($invites as $invite)
+        {
+          $ci->job->read($invite['job_id']);
+          $ci->candidate->read($invite['id']);
+          $ci->candidate->status = Contract::$_STATUS['invited'];
+          $ci->candidate->save();
+          $ci->notification->jobInvitation($ci->job, $ci->candidate);
+        }
+
         // Set owner subscription for job activity
         $ci->load->model(array('Subscription', 'SystemLog'));
 
@@ -1508,52 +1524,6 @@ class Job extends BaseProject
     parent::saveFeatures(config_item('sites')->freelance, $paid_features, $free_features, $date);
   }
 
-  /**
-   * Returns a boolean indicating whether $feature is in the project's budgetType.
-   *
-   * @param {mixed} $feature : String (match against feature code) | integer
-   * @param $is_default: Check to make sure the feature is a default option for this budget type
-   *
-   * @return boolean
-   */
-  public function inBudgetType( $feature, $is_default = false )
-  {
-    if( !$is_default )
-      return parent::inBudgetType($feature);
-    else
-    {
-      $budgetType = $this->budgetType();
-      return $this->db->where('feature_id', $feature['id'])->where('budget_type_id', $budgetType['id'])->where('default', 1)->get('job_budget_types_features')->num_rows == 1;
-    }
-    return false;
-  }
-
-
-  public function logMessageList($messageType, $lastProcessed = null, $options = null)
-  {
-    $ci = & get_instance();
-    $obj = $ci->load->model_temp('systemlog');
-    $table = $obj->_table;
-
-    $objType = SystemLog::getObjectType(get_class($this));
-
-    $conditions['successor'] = null;
-    $conditions['object_type'] = $objType;
-    $conditions['message_type'] = $messageType;
-    if(!is_null($options))
-    {
-      $filters = $this->prepareFilters( $options );
-      $conditions += $filters['filter'];
-    }
-    if (!is_null($lastProcessed))
-    {
-      $conditions['modified >='] = $lastProcessed;
-    }
-
-    $ci = &get_instance();
-    return $ci->db->where($conditions)->get($table)->result();
-  }
-
   /****************************************************************
    * BaseProject FUNCTIONALITY 
    ****************************************************************/
@@ -1632,7 +1602,20 @@ class Job extends BaseProject
   }
 
   /**
-   * See superclass documentation.
+   * Returns the amount of the deposit
+   */
+  public function deposit()
+  {
+    if(count( $this->auth_user->paymentMethods('active') ) > 0 || count( $this->auth_user->paymentMethods('inProgress') ) > 0)
+      return 0;
+
+    $this->load->model('budget_types', 'budgetType', true);
+    $this->budgetType->read( $this->job->budget_type_id );
+    return $this->budgetType->deposit;
+  }
+
+  /**
+   * The total amount of budget on the job, including the administrator fees and feature fees.
    *
    * @return int
    */
@@ -1684,6 +1667,70 @@ class Job extends BaseProject
     else
       return 0;
   }
+
+  /**
+   * Returns a boolean indicating whether $feature is in the project's budgetType.
+   *
+   * @param {mixed} $feature : String (match against feature code) | integer
+   * @param $is_default: Check to make sure the feature is a default option for this budget type
+   *
+   * @return boolean
+   */
+  public function inBudgetType( $feature, $is_default = false )
+  {
+    if( !$is_default )
+      return parent::inBudgetType($feature);
+    else
+    {
+      $budgetType = $this->budgetType();
+      return $this->db->where('feature_id', $feature['id'])->where('budget_type_id', $budgetType['id'])->where('default', 1)->get('job_budget_types_features')->num_rows == 1;
+    }
+    return false;
+  }
+
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
+  {
+    $ci = & get_instance();
+    $obj = $ci->load->model_temp('systemlog');
+    $table = $obj->_table;
+
+    $objType = SystemLog::getObjectType(get_class($this));
+
+    $conditions['successor'] = null;
+    $conditions['object_type'] = $objType;
+    $conditions['message_type'] = $messageType;
+    if(!is_null($options))
+    {
+      $filters = $this->prepareFilters( $options );
+      $conditions += $filters['filter'];
+    }
+    if (!is_null($lastProcessed))
+    {
+      $conditions['modified >='] = $lastProcessed;
+    }
+
+    $ci = &get_instance();
+    return $ci->db->where($conditions)->get($table)->result();
+  }
+
+  public function postJob()
+  {
+    $ci = & get_instance();
+    $conditions['status'] = Job::$_STATUS['open'];
+    $count = $ci->auth_user->numberOfJobsStarted($conditions);
+
+    if($this->budget_type_id == 7) // Free job
+      $this->status = Job::$_STATUS['pending'];
+    else if(count($ci->auth_user->paymentMethods('active')) > 0)
+      $this->status = Job::$_STATUS['open'];
+    else if(count($ci->auth_user->paymentMethods('inProgress')) > 0 && $count == 0)
+      $this->status = Job::$_STATUS['open'];
+    else
+      $this->status = Job::$_STATUS['pending'];
+
+    return $this->status;
+  }
+
 
   /****************************************************************
    * BACK-END VALIDATION

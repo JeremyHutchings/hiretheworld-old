@@ -97,10 +97,11 @@
         $rejected = $application->is('rejected');
         if ($hired) $interview_height = 'full';
         elseif( $withdrawn or $rejected ) $interview_height = 'tall';
+        elseif( $bidChange and !$message ) $interview_height = 'tall';
         else
         {
-          if ($message) $interview_height .= ' message';
-          if ($bidChange)
+          if( $message ) $interview_height .= ' message';
+          if( $bidChange )
           {
             if ($job->isFixed()) $interview_height .= ' bid fixed';
             else $interview_height .= ' bid';
@@ -128,8 +129,8 @@
               echo '<b>There has been no messages sent</b>';
         ?>
 
-        <? if ($application->is(array('hired', 'completed', 'finalized'))): ?>
-          <? if ($this->auth_user->id == $application->provider_id): ?>
+        <? if( $application->is(array('hired', 'completed', 'finalized')) ): ?>
+          <? if( $this->auth_user->id == $application->provider_id ): ?>
             <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">workroom</a></b>
           <? elseif ($this->auth_user->isAdministrator()): ?>
             <b><a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
@@ -142,13 +143,19 @@
         </div>
       </div>
 
-      <? if ($message || $bidChange): ?>
-        <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">
-          <?= form_hidden('job_id', $job->id) ?>
-          <?= form_hidden('application_id', $application->id) ?>
-          <?= form_hidden('htw-fee-percent', $assignment->feeRateNow()) ?>
-          <div class="bg-dark-grey message-box">
-            <div class = "span-12 last red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp</div>
+      <? if( $message ): ?>
+      <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">
+        <?= form_hidden('job_id', $job->id) ?>
+        <?= form_hidden('application_id', $application->id) ?>
+        <?= form_hidden('htw-fee-percent', $assignment->feeRateNow()) ?>
+        <div class="bg-dark-grey message-box">
+          <div class = "span-12 last red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp</div>
+
+          <? if ($message): ?>
+            <div class = "span-10">
+              <?= form_textarea('body', set_value('body'), 'class="send-message body"') ?>
+            </div>
+          <? endif ?>
 
             <? if ($message): ?>
               <div class = "span-10">
@@ -271,20 +278,14 @@
           <div class = "warning span-11">
             <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
           </div>
-        <? endif ?>
-
-        <div class = "span-11">
-        <? if (count($application->files())): ?>
-          <div class="span-11 last header-lg prepend-top">Files:</div>
-          <? foreach ($application->files() as $file): $file = $fileObj->load( $file ) ?>
-            <a href="<?= $file->link() ?>" id = "application-attachment" class = "span-11"><?= $file->name ?></a>
-          <? endforeach ?>
-        <? endif ?>
+          <div class = "span-2 last right"><a class="btn-submit action multi-click small" href="#" >Send</a></div>
         </div>
 
-        <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
+      <? elseif( $bidChange ): ?>
+      <div class="span-12 bg-dark-grey message-box short align-center ">
+        <h3 id = "red"><?= $application->lastActivity() ?></h3>
+        <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="btn-reaply action small right">Edit Application</a>
       </div>
-      <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= auto_link(nl2br($application->_html->cover_letter),'url',true) ?></div>
 
       <a href = "#" id = "read-more" class="span-11 hidden">Read More</a>
       */ ?>
