@@ -518,9 +518,13 @@ class HTW_User extends BaseModel
   {
     if( !$this->exists() )
       return array();
-    $CI = &get_instance();
-    $CI->load->model('paymentmethod', 'paymentMethod', true);
-    return $CI->paymentMethod->get( array('user_id' => $this->id, 'status' => $status, 'external' => 0, 'deleted'=>0) );
+    $ci = &get_instance();
+    $pm = $ci->load->model_temp('paymentmethod', true);
+    if( !is_numeric( $status ) and !empty($status) )
+    {
+      $status = paymentMethod::$_STATUSES[$status];
+    }
+    return $pm->get( array('user_id' => $this->id, 'status' => $status, 'external' => 0, 'deleted'=>0) );
   }
 
   /**
@@ -557,6 +561,86 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * returns true if this user is a verified employer
+   *
+   * @return bool
+   */
+  public function isVerifiedEmployer()
+  {
+    return $this->hasVerifiedPaymentMethod();
+  }
+
+  /**
+   * returns the total unverified charges across all payment methods
+   * belonging to $user_id
+   *
+   * @param integer
+   * @return float
+   */
+  public function getTotalUnverified()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('PaymentMethod');
+
+    return PaymentMethod::getTotalUnverified($this->id);
+  }
+
+  /**
+   * gets the total amount that can be charged to a project
+   *
+   * The total amount that can be charged to a project is the total
+   * amount in the project account + the user's default amount - the
+   * total unverified amounts on all payment methods.
+   *
+   * @param integer
+   * @return float
+   */
+  public function getVerifiedBalance($project_id = null)
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
+    $balance = 0;
+    $balance += (empty($project_id)) ? 0 : Ledger::userBalance($this->id, $project_id);
+    $balance += Ledger::userBalance($this->id, null);
+    $balance -= $this->getTotalUnverified();
+
+    return $balance;
+  }
+
+  /**
+   * calls getVerifiedBalance to determine if $amount can be safely
+   * charged to the user.
+   *
+   * If the user has a primary payment method that is not external,
+   * always return true for canVerifyBalance.
+   *
+   * @param float
+   * @param integer
+   * @return bool
+   */
+  public function canVerifyBalance($amount, $project_id = null)
+  {
+    $paymentMethod = $this->primaryPaymentMethod();
+    if
+    (
+      $paymentMethod->exists() &&
+      (!$paymentMethod->deleted) &&
+      (!$paymentMethod->external) &&
+      $paymentMethod->is('active') &&
+      (!$paymentMethod->isExpired())
+    )
+    {
+      return true;
+    }
+
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
+    return Ledger::le($amount, $this->getVerifiedBalance($project_id));
+  }
+
+  /**
    * Returns the user's payment method object with type 'paypal'.
    * The payment method's results cannot have 'disabled' status.
    *
@@ -564,13 +648,12 @@ class HTW_User extends BaseModel
    */
   public function paypalPaymentMethod()
   {
-
-      $index = '_payPal_paymentMethod_'.$this->id;
-      $CI = &get_instance();
-      $CI->load->model('paymentmethod', $index, true);
-      if ( $this->exists() )
-        $CI->$index->makeExternal( $this->id, 'paypal' );
-      return $CI->$index;
+    $index = '_payPal_paymentMethod_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
+    if ( $this->exists() )
+      $CI->$index->makeExternal( $this->id, 'paypal' );
+    return $CI->$index;
   }
 
   /**
@@ -581,43 +664,192 @@ class HTW_User extends BaseModel
    */
   public function unknownPaymentMethod()
   {
-
-      $index = '_payPal_paymentMethod_'.$this->id;
-      $CI = &get_instance();
-      $CI->load->model('paymentmethod', $index, true);
-      if ( $this->exists() )
-        $CI->$index->makeExternal( $this->id );
-      return $CI->$index;
+    $index = '_payPal_paymentMethod_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
+    if ( $this->exists() )
+      $CI->$index->makeExternal( $this->id );
+    return $CI->$index;
   }
 
   /**
-   * Adds a payment method $params. @todo
+   * add a new payment method that does a ratio verification
    *
-   * @param mixed $params : Can be string or array
+   * Works like addPaymentMethod, except that the credit card is charged
+   * twice before the profile is created.
    *
-   * Returns payment method object on success or false on failure.
+   * If ratio_amt_1 is properly set, a payment profile is initially
+   * created with status 'preRatio'.  If ratio_amt_2 is properly set too
+   * then the status is set to 'inProgress'.
    *
-   * @return mixed object|boolean
+   * Ensure that $amount is at least 1.  It really should be at least 2,
+   * and ideally at least 10.
+   *
+   * If the payment method object was created return the object EVEN IF
+   * the second charge does NOT succeed.  If the second charge does not
+   * succeed, ratio_amt_2 will be empty.
+   *
+   * @param array
+   * @param float
+   * @return object|false
    */
-  public function addPaymentMethod($params, $amount = null)
+  public function addPaymentMethodRatio($params, $amount)
   {
+    if
+    (
+      (!$this->exists()) ||
+      (!is_array($params)) ||
+      (!is_numeric($amount)) ||
+      ($amount < 1.00)
+    )
+    {
+      return false;
+    }
+
+    $amount = Ledger::roundExternal($amount);
+
+    // create amounts
+    // - amount1 must be at least 0.20
+    // - ratio should be <= 0.5
+    $amount1 = 0;
+    while ($amount1 < 0.20)
+    {
+      $ratio = rand() / getrandmax();
+      $ratio = ($ratio <= 0.5) ? $ratio : (1 - $ratio);
+
+      $amount1 = $ratio * $amount;
+      $amount1 = Ledger::roundExternal($amount1);
+    }
+
+    $amount2 = Ledger::roundExternal($amount - $amount1);
+
+    // charge card
     $ci = &get_instance();
     $ci->load->library('beanstream');
     $paymentmethod = $ci->load->model_temp('paymentmethod', true, true);
-    $add_profile = true;
-    if( is_numeric( $amount ) )
+
+    $orderNumber = time();
+
+    // charge with amount 1
+    $ci->beanstream->clear();
+    $ci->beanstream->populate($params);
+    $ci->beanstream->orderNumber = $this->id . 'T' . $orderNumber;
+    $ci->beanstream->amount = $amount1;
+
+    $result = $ci->beanstream->chargeCard();
+    if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
     {
-      $ci->beanstream->populate( $params );
-      $ci->beanstream->orderNumber = time();
-      $ci->beanstream->amount = $amount;
-      $result = $ci->beanstream->chargeCard();
-      if( array_key_exists('trnApproved', $result) and $result['trnApproved'] == 1 )
-        $add_profile = true;
-      else
-        $add_profile = false;
+      $profileOk = $paymentmethod->add($this->id, $params);
+      if ($profileOk === false)
+      {
+        // we've already successfully charged the card, so even if the
+        // profile isn't created successfully, we still need to create
+        // a payment method record to record the charge operation
+        $paymentmethod->clear();
+        $paymentmethod->addFailed($this->id, $params);
+      }
+
+      // avs address and postal match fields from beanstream
+      $avs_addr_match = (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
+      $avs_postal_match = (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
+
+      // patch the payment method to preRatio status
+      $paymentmethod->status = PaymentMethod::$_STATUSES['preRatio'];
+      $paymentmethod->verification_amount = $amount;
+      $paymentmethod->ratio_amt_1 = $amount1;
+      $paymentmethod->avs_id = (array_key_exists('avsId', $result)) ? $result['avsId'] : null;
+      $paymentmethod->save();
+
+      if ($profileOk === false)
+      {
+        // don't want to do anything more with the payment method, but
+        // since the payment method was created, we should return it for
+        // the caller to handle
+        return $paymentmethod;
+      }
+
     }
-    if ( $this->exists() and $add_profile and $paymentmethod->add($this->id, $params) !== false ) return $paymentmethod;
-    else return false;
+    else
+    {
+      return false;
+    }
+
+    // charge with amount 2
+    $ci->beanstream->clear();
+    $ci->beanstream->populate($params);
+    $ci->beanstream->orderNumber = $this->id . 'T' . ($orderNumber + 1);
+    $ci->beanstream->amount = $amount2;
+
+    $result = $ci->beanstream->chargeCard();
+    if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
+    {
+      // both avs_*_match fields must have been '1' to store as '1' in
+      // the payment method
+      $avs_addr_match = (!$avs_addr_match) ? false : (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
+      $avs_postal_match = (!$avs_postal_match) ? false : (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
+
+      $payment_method->avs_addr_match = ($avs_addr_match) ? 1 : 0;
+      $payment_method->avs_postal_match = ($avs_postal_match) ? 1 : 0;
+
+      // patch the payment method to preRatio status
+      $paymentmethod->status = PaymentMethod::$_STATUSES['inProgress'];
+      $paymentmethod->ratio_amt_2 = $amount2;
+      $paymentmethod->save();
+    }
+
+    // Update the users address
+    $this->auth_user->saveAddressFromPayment();
+
+    // Create a security question for the user
+    if( !$this->auth_user->securityQuestion()->exists() )
+    {
+      $this->load->model('securityquestion');
+      $this->securityquestion->question = $this->input->post('question');
+      $this->securityquestion->answer = md5( strtolower( $this->input->post('answer') ) );
+      $this->securityquestion->user_id = $this->auth_user->id;
+      $this->securityquestion->date = date('Y-m-d H:i:s');
+      $this->securityquestion->save();
+    }
+
+    // NOTE!  The second charge may NOT have succeeded.  Always check to
+    // see if ratio_amt_2 is not empty!
+    return $paymentmethod;
+  }
+
+  /**
+   * Return true if the user has unverified payment methods
+   */
+  public function hasUnverifiedPaymentMethods()
+  {
+    $ci = &get_instance();
+    $payment_method = $ci->load->model_temp('paymentmethod', true);
+
+    $results = $ci->db->where('user_id', $this->id)->get('payment_methods')->result();
+    foreach ($results as $row)
+    {
+      $payment_method->load($row);
+      if
+      (
+        ((!empty($payment_method->ratio_amt_1)) && ($payment_method->ratio_amt_1 > 0)) ||
+        ((!empty($payment_method->ratio_amt_2)) && ($payment_method->ratio_amt_2 > 0))
+      )
+      {
+        return true;
+      }
+
+    }
+
+    return false;
+  }
+
+  /**
+   * clear project_has_unverified_funds
+   */
+  public function clear_project_has_unverified_funds()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+    SystemProject::clear_project_has_unverified_funds($this->id);
   }
 
   /**
@@ -694,20 +926,6 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * hasEnoughMoney
-   *
-   * checks if the user has enough money on his HTW account to finance a given payment
-   *
-   * @param {float} $payment : a money amount this user should be able to pay
-   *
-   * @return {boolean}
-   */
-  public function hasEnoughMoney($payment)
-  {
-    return ($this->balance(null, 1, true) >= $payment);
-  }
-
-  /**
    * Saves the connect token ( facebook, twitter , etc ) for the user
    */
   public function saveToken($token, $type)
@@ -775,50 +993,101 @@ class HTW_User extends BaseModel
    */
   function saveAddressFromPayment()
   {
-  if(!$this->exists())
-  {
-    return false;
-  }
-
-    $name = explode( ' ', $this->input->post('cardOwner'), 2 );
-    if( empty( $this->first_name ) )
-      $this->first_name = $name[0];
-    if( empty( $this->last_name ) and count( $name ) > 1 )
-      $this->last_name = $name[1];
-
-    $this->load->model('country');
-    if( $this->input->post('countryCode') )
+    if(!$this->exists())
     {
-      $this->country->readByCode( $this->input->post('countryCode') );
+      return false;
     }
 
-    if( empty( $this->address()->state ) )
-    {
-      $this->address()->state = $this->input->post('provinceCode');
-    }
-    if (empty( $this->address()->city ))
-    {
-      $this->address()->city = $this->input->post('city');
-    }
-    if (empty( $this->address()->zip_code ))
-    {
-      $this->address()->zip_code = $this->input->post('postalCode');
-    }
-    if (empty( $this->address()->phone_number))
-    {
-      $this->address()->phone_number = $this->input->post('phone');
-    }
+    $fname = $this->input->post('first_name');
+    $lname = $this->input->post('last_name');
+    $name = $this->input->post('cardOwner');
+    $country = $this->input->post('countryCode');
+    $state = $this->input->post('state');
+    $prov = $this->input->post('provinceCode');
+    $city = $this->input->post('city');
+    $postal = $this->input->post('postalCode');
+    $phone = $this->input->post('phone');
+    $address = $this->input->post('address1');
 
-    if (empty( $this->address()->street))
+    if($this->input->post('different_billing'))
     {
-      $this->address()->street = $this->input->post('address1') . ' ' . $this->input->post('address2');
-    }
+      $this->load->model('country');
 
-    if( !$this->address()->country()->exists() )
+      $country = $this->input->post('registration_countryCode');
+      $state = $this->input->post('registration_provinceCode');
+      $prov = $this->input->post('registration_provinceCode');
+      $phone = $this->input->post('registration_phone');
+
+      if(!empty($fname) && empty($this->first_name))
+      {
+        $this->first_name = $fname;
+      }
+      if(!empty($lname) && empty($this->last_name))
+      {
+        $this->last_name = $lname;
+      }
+      if(!empty($country) && !$this->address()->country()->exists())
+      {
+        $this->country->readByCode($country);
+        $this->address()->country_id = $this->country->id;
+      }
+      if(!empty($state) && empty( $this->address()->state))
+      {
+        $this->address()->state = $state;
+      }
+      if(!empty($prov) && empty( $this->address()->state))
+      {
+        $this->address()->state = $prov;
+      }
+      if(!empty($phone) && empty($this->address()->phone_number))
+      {
+        $this->address()->phone_number = $phone;
+      }
+    }
+    else
     {
-      $this->address()->country_id = $this->country->id;
-    }
+      $this->load->model('country');
 
+      if(!empty($name) && empty($this->first_name) && empty($this->last_name))
+      {
+        $name = explode( ' ', $name, 2 );
+        $this->first_name = $name[0];
+        if( count( $name ) > 1 )
+          $this->last_name = $name[1];
+      }
+      if(!empty($country) && !$this->address()->country()->exists())
+      {
+        $this->country->readByCode($country);
+        $this->address()->country_id = $this->country->id;
+      }
+      if(!empty($state) && empty( $this->address()->state))
+      {
+        $this->address()->state = $state;
+      }
+      if(!empty($prov) && empty( $this->address()->state))
+      {
+        $this->address()->state = $prov;
+      }
+      if(!empty($city) && empty( $this->address()->city))
+      {
+        $this->address()->city = $city;
+      }
+      if(!empty($postal) && empty( $this->address()->zip_code ))
+      {
+        $this->address()->zip_code = $postal;
+      }
+      if(!empty($phone) && empty($this->address()->phone_number))
+      {
+        $this->address()->phone_number = $phone;
+      }
+      if(!empty($address) && empty( $this->address()->street))
+      {
+        if($this->input->post('address2') != false)
+          $address .= ' ' . $this->input->post('address2');
+
+        $this->address()->street =  $address;
+      }
+    }
     $this->address()->date = date('Y-m-d H:i:s');
     $this->address()->user_id = $this->id;
 
@@ -1057,6 +1326,11 @@ class HTW_User extends BaseModel
    */
   public function withdrawable()
   {
+    // users may only withdraw verified amounts
+    $balance = $this->getVerifiedBalance();
+    return ($balance < 0) ? 0 : $balance;
+    // because we return here, the CODE BELOW IS NOT USED
+
       $end_date = date('Y-m-d H:i:s');
 
       //Get user balance where project_id is NULL (default account)
@@ -2800,31 +3074,80 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns '1' if the user has the HTW approval badge. Returns '0' otherwise.
-   * @return integer
-   */
-  function htwApproved()
-  {
-    return $this->getBadge(1); // id #1 is the approval badge
-  }
-
-  /**
-   * Returns the badge object if the user has it. Returns null if user does not have badge.
+   * Returns the badge object if the user has it. Returns null if user
+   * does not have badge.
+   *
+   * See Badge::getBadgeId for documentation on the $badge_id parameter.
+   *
    * @param integer $badge_id
    * @return badge object
    */
   function getBadge($badge_id)
   {
-    if (count( $this->db->select('users_badges.badge_id')->from('users_badges')->where(array('user_id'=>$this->id, 'badge_id'=>$badge_id))->limit(1)->get()->row() ))
+    $ci = &get_instance();
+    $ci->load->model_only('Badge');
+
+    return Badge::getBadge($this->id, $badge_id);
+  }
+
+  /**
+   * sets a badge
+   *
+   * Return false if the badge already exists.  See Badge::setBadge for
+   * documentation on the $badge_id parameter.
+   *
+   * @param integer|string
+   * @return bool
+   */
+  function setBadge($badge_id)
+  {
+    if ($this->getBadge($badge_id))
     {
-      $this->load->model('badge', 'badge', true);
-      $this->badge->read($badge_id);
-      return $this->badge;
+      return false;
+    }
+
+    return Badge::setBadge($this->id, $badge_id);
+  }
+
+  /**
+   * unsets a badge
+   *
+   * Return false if the badge doesn't exist.  See Badge::unsetBadge for
+   * documentation on the $badge_id parameter.
+   *
+   * @param integer|string
+   * @return bool
+   */
+  function unsetBadge($badge_id)
+  {
+    if (!$this->getBadge($badge_id))
+    {
+      return false;
+    }
+
+    return Badge::unsetBadge($this->id, $badge_id);
+  }
+
+  /**
+   * update the verified payment badge
+   *
+   * Sets or unsets the verified payment badge according to if the user
+   * has an active default payment method.
+   */
+  function updateVerifiedPaymentBadge()
+  {
+    $ci = &get_instance();
+    $paymentMethod = $ci->load->model_temp('paymentmethod', 'paymentMethod', true);
+
+    if ($paymentMethod->readPrimary($this->id) && ($paymentMethod->status == PaymentMethod::$_STATUSES['active']))
+    {
+      $this->setBadge('verified-payment');
     }
     else
     {
-      return null;
+      $this->unsetBadge('verified-payment');
     }
+
   }
 
   /**
@@ -2961,14 +3284,6 @@ class HTW_User extends BaseModel
     return $this->db->select('COUNT(*) cnt')->get('user_activity')->row()->cnt;
   }
 
-  public function numberOfJobs()
-  {
-    if( !$this->exists() ) return 0;
-
-    $this->db->where('owner_id = '.$this->id);
-    return $this->db->select('COUNT(*) cnt')->get('fr_jobs')->row()->cnt;
-  }
-
   /**
    * returns a prmo code object. if the user qualifies for a promocode object,
    * then it reads the promocode and returns it. Otherwise, it returns an empty promo code.
@@ -2997,6 +3312,25 @@ class HTW_User extends BaseModel
       $this->_custom_vars[$index] = $ci->$name;
     }
     return $this->_custom_vars[$index];
+  }
+
+  public function numberOfJobsStarted($conditions)
+  {
+    if( !$this->exists() ) return 0;
+
+    if( isset($conditions['status']) )
+        $this->db->where('status in ('.$conditions['status'].')');
+
+    if( isset($conditions['not_status']) )
+        $this->db->where('status not in ('.$conditions['not_status'].')');
+
+    $this->db->where('owner_id = '.$this->id);
+    return $this->db->select('COUNT(*) cnt')->get('fr_jobs')->row()->cnt;
+  }
+
+  public function numberOfJobs($conditions)
+  {
+    numberOfJobsStarted($conditions);
   }
 
   /**
@@ -3076,6 +3410,7 @@ class HTW_User extends BaseModel
       // Creating a new user, use input data
       if( $input !== false ) $this->populate($input);
       $this->email_address = $emailAddr;
+      $this->id = null;
 
       // Remember registration and last activity dates
       $this->registration_date = date('Y-m-d');
@@ -3091,6 +3426,15 @@ class HTW_User extends BaseModel
       $nameGenerated = false;
       if( !isset($this->user_name) )
       {
+        $name = $this->input->post('cardOwner');
+        if(empty($this->first_name) && empty($this->last_name) && !empty($name))
+        {
+          $name = explode( ' ', $name, 2 );
+          $this->first_name = $name[0];
+          if( count( $name ) > 1 )
+            $this->last_name = $name[1];
+        }
+
         $this->user_name = $this->generateUsername();
         $nameGenerated = true;
       }
@@ -3108,6 +3452,7 @@ class HTW_User extends BaseModel
 
       if( !empty($this->fb_id) and is_numeric($this->fb_id) )
         $this->confirmed = 1;
+
 
       // Save the user
       if( $this->save() )
@@ -3150,7 +3495,6 @@ class HTW_User extends BaseModel
 
         $ci->load->helper('user_helper');
         register_user_to_campaign($this);
-
         $this->updateProfileCompleteness();
 
         // If there is a job or a contest floating in the session, assign it to the new user
@@ -3432,18 +3776,23 @@ class HTW_User extends BaseModel
     // Try first name if there is no last name
     if( $this->first_name ) $baseUsername[] = substr( $this->first_name, 0, 20 );
     // Use a word 'user' otherwise
-    $baseUsername[] = 'htw-user';
+    if(count( $baseUsername ) == 0)
+      $baseUsername[] = 'htw-user';
 
     // Add a number to the user name. Keep trying different numbers until the name becomes unique
-    $i = 1;
-    for( $i = 0 ; $i < count( $baseUsername ); $i++ )
+    $x = 0;
+    while(true)
     {
-      $username = $baseUsername[$i];
-      $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
-      $username = array_slice($username, 0, 2);
-      $username = implode('-', $username);
-      if( !$this->checkUsernameExists($username) )
-        return strtolower( $username );
+      for( $i = 0 ; $i < count( $baseUsername ); $i++ )
+      {
+        $username = $baseUsername[$i].($x == 0 ? '' : $x);
+        $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
+        $username = array_slice($username, 0, 2);
+        $username = implode('-', $username);
+        if( !$this->checkUsernameExists($username) )
+          return strtolower( $username );
+      }
+      $x++;
     }
   }
 

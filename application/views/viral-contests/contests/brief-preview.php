@@ -101,7 +101,7 @@
   <h2 id="details" class="align-left">Contest Details</h2>
   <div class="span-24 prepend-top">
     <div class="span-8">
-      <a href="<?= $contest->directorsPackage() ?>" class="action last package append-bottom">
+      <a href="<?= $contest->directorsPackage() ?>" class="action multi-click last package append-bottom">
         <span class="download align-left">
           <span class="small">download the</span><br/>
           <span class="giant">director's package</span>
