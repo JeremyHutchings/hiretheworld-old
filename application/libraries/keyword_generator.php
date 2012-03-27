@@ -36,12 +36,20 @@
       }
     }
 
-    function stopWordFilter($text = null)
+    function stopWordFilter($text = null, $filter = 'search-engine')
     {
       if ($text == null)
         return;
+      if ($filter == null)
+        return;
 
-      $stopWords = file('C:/Documents and Settings/Administrator/Desktop/search_engine_stopwords.txt');
+      include 'stopwords.php';
+
+      if($filter == 'htw')
+        $stopWords = $htwStopWords;
+      else
+        $stopWords = $searchEngineStopWords;
+
       $text = preg_split('/[\s,-:\/&\\\\_]+/',$text);
       foreach ($text as $index => $word) {
         foreach ($stopWords as $stopWord) {
@@ -127,8 +135,9 @@
       // Create keyword match type search parameter to ensure unique results.
       $selector->searchParameters[] =
           new KeywordMatchTypeSearchParameter(array('BROAD'));
+
       // exclude these results.
-      $htwStopWords = file('C:/Documents and Settings/Administrator/Desktop/htw-stop-words.txt');
+      include 'stopwords.php';
       foreach ($htwStopWords as $stopWord) {
         $stopKeyword = new Keyword();
         $stopKeyword->text = trim($stopWord);
@@ -137,6 +146,14 @@
       }
       $selector->searchParameters[] =
           new ExcludedKeywordSearchParameter($stopFilter);
+
+      $selector->searchParameters[] =
+          new CompetitionSearchParameter(array('LOW'));
+
+      $english = new Language();
+      $english->id = 1000;
+      $selector->searchParameters[] =
+          new LanguageSearchParameter($english);
 
       // Set selector paging (required by this service).
       $selector->paging = new Paging(0, PAGE_SIZE);
@@ -157,7 +174,7 @@
             $result['words'] = count(explode(" ",$keyword->text));
             //$result['matchType'] = $keyword->matchType;
             $result['competition'] = $competition;
-            $result['monthlySearch'] = $averageMonthlySearches;
+            $result['monthly_search'] = $averageMonthlySearches;
             $results[] = $result;
           }
         }
@@ -166,6 +183,60 @@
       } while ($page->totalNumEntries > $selector->paging->startIndex);
         return $results;
     }
+
+  /**
+   * Uses the Google Adwords Keyword Suggestion API to return lists of SEO Keywords, given some input text
+   * @param  string  $title          Pagetitle that you're genereating keywords for
+   * @param  array   $other_keywords Any other keywords, that aren't part of the page title
+   * @param  int     $max_keywords   Maximum number of keywords to return
+   * @param  array   $salt_words     Any salt words that you want to add to every keyword before it gets fed to the API
+   * @return array
+   */
+  function generateKeywordsForPage($title = null, $other_keywords = null, $max_keywords = 10, $salt_words = null)
+  {
+    if ($title == null)
+      return array();
+
+    $salt_words = $this->stopWordFilter($salt_words);
+
+    $title = $this->stopWordFilter($title);
+    $title = $this->removeDuplicateWords($title);
+    $titleWords = explode(" ", $title);
+    $title.= ' '.$salt_words;
+
+    $other_keywords = $this->stopWordFilter($other_keywords);
+    $other_keywords = $this->removeDuplicateWords($other_keywords);
+    $other_keywords = $this->splitKeywords($other_keywords, 80-strlen($salt_words));
+
+    foreach ($other_keywords as $key => $value) {
+      $other_keywords[$key].= ' '.$salt_words;
+    }
+
+    $keywords = array_merge(array($title), $other_keywords);
+    $keyword_list = array();
+    foreach ($keywords as $keyword) {
+      $keyword_list = array_merge($keyword_list, $this->generateKeywords($keyword));
+    }
+    $CI =& get_instance();
+    $CI->db->query('DROP TABLE IF EXISTS tmp_keywords');
+    $CI->db->query('CREATE TEMPORARY TABLE tmp_keywords (text char(100), competition DECIMAL(3,2), monthly_search int(11), words int(2) ) ENGINE=MEMORY');
+    $CI->db->insert_batch('tmp_keywords', $keyword_list);
+
+    //do filtering here.
+    $nameFilter = 'text LIKE "%'.$titleWords[0].'%" ';
+    for($i = 1; $i<count($titleWords); $i++)
+    {
+      $nameFilter.= 'OR text LIKE "%'.$titleWords[$i].'%" ';
+    }
+
+    $CI->db->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))
+             ->where('('.$nameFilter.')');
+
+    $keyword_list = $CI->db->order_by('competition ASC, monthly_search DESC, words DESC')->group_by('text')->limit($max_keywords)->get('tmp_keywords')->result();
+    $CI->db->query('DROP TABLE tmp_keywords');
+
+    return $keyword_list;
   }
+}
 
 ?>

@@ -1773,4 +1773,10 @@ class Job extends BaseProject
     }
     return $niche_array;
   }
+
+  public function generateKeywords($number = 10)
+  {
+    $this->load->library('keyword_generator');
+    return $this->keyword_generator->generateKeywordsForPage($this->title, $this->description, $number, 'job '.$this->subcategory()->category()->name);
+  }
 }

@@ -1001,4 +1001,29 @@ class Jobs extends CI_Controller {
     }
   }
 
+  //TEMPORARY LOCATION
+  public function createSEOPage($id = null)
+  {
+    if($id == null)
+      return;
+
+    $this->load->model('htw_user', 'user', true);
+
+    $data['keywords'] = $this->db->select('DISTINCT seo_keywords.id, seo_keywords.text', false)->join('seo_keywords', 'seo_keywords.id = seo_parents.keyword_id')->where('parent_id IN (SELECT parent_id FROM seo_parents WHERE keyword_id = '.$id.')')->limit(10)->get('seo_parents')->result();
+    $data['jobs']  = $this->db->select('DISTINCT parent_id AS id', false)->where(array('parent_type' => 3, 'keyword_id' => $id))->limit(10)->get('seo_parents')->result();
+    $data['users'] = $this->db->select('DISTINCT users.id', false)->join('users', 'users.id = provider_id')->where('job_id IN (SELECT parent_id FROM seo_parents WHERE keyword_id = 1 AND parent_type = 3)')->limit(10)->get('fr_candidates')->result();
+    $data['view'] = 'scalable-content/seo-keyword-page';
+
+    $data['page_title'] = $this->db->select('text')->where('id', $id)->get('seo_keywords')->row()->text;
+    $data['page_description'] = '';
+    $data['assets'] = get_assets('freelance/jobs/createSEOPage');
+
+    $data['jobObject'] = $this->job;
+    $data['userObject'] = $this->user;
+
+
+    $this->load->view('includes/main', $data);
+
+  }
+
 }

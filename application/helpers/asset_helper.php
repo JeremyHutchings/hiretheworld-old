@@ -845,6 +845,11 @@ function get_assets($path)
       $assets['style_sheets'] = array_merge($viewCSS, array('freelance/end-contract.css', 'HTW/rating.css'));
       $assets['scripts'] = array('jquery/rating.js', 'freelance/assignments/feedback.js', 'HTW/zenhelp.js');
       break;
+    //temporary
+    case 'freelance/jobs/createSEOPage':
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW\mini-profiles.css','scalable-content/keyword-page.css'));
+      $assets['scripts'] = array();
+      break;
     }
 
   }

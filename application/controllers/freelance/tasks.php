@@ -587,5 +587,26 @@ class Tasks extends CI_Controller {
     sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
+  public function generateJobKeywords($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $ids = array(698, 489, 1425);
+    $this->load->model('job', 'job', true);
+
+    foreach ($ids as $id) {
+      $job = $this->job->read($id);
+      $keyword_list = $job->generateKeywords();
+
+      foreach ($keyword_list as $keyword) {
+        $this->db->query('INSERT IGNORE INTO seo_keywords (text, competition, monthly_search, words) VALUES ("'.$keyword->text.'",'.$keyword->competition.','.$keyword->monthly_search.','.$keyword->words.')');
+        $this->db->where('text', $keyword->text)->set('fetch_count','fetch_count+1', false)->update('seo_keywords');
+        $keyword_id = $this->db->select('id')->where('text', $keyword->text)->get('seo_keywords')->row()->id;
+        $this->db->query('INSERT IGNORE INTO seo_parents (keyword_id, parent_id, parent_type, last_generated) VALUES ("'.$keyword_id.'",'.$job->id.', 3, NOW())');
+      }
+    }
+  }
+
 }
 ?>
