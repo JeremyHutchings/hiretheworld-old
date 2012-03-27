@@ -105,6 +105,32 @@ class Jobs extends CI_Controller {
     }
   }
 
+  public function load_terms()
+  {
+    $this->load->model('contract_terms', 'terms', true);
+    $this->terms->read($this->input->post('term_id'));
+
+    $data['success'] = false;
+    if($this->terms->user_id == $this->auth_user->id || $this->terms->application()->employer_id == $this->auth_user->id)
+    {
+      //$data['terms'] = $this->terms;
+      $data['term_id'] = $this->terms->id;
+      $data['icon'] = $this->terms->getTypeIcon();
+      $data['job_type'] = $this->terms->job_type;
+      $data['upfront'] = $this->terms->upfrontPayment();
+      $data['bid'] = money($this->terms->bid(), true);
+      $data['workload'] = (isset($this->terms->workload) && $this->terms->workload != 0 ) ? contract_terms::$_WORK_LOADS[$this->terms->workload] : '';
+      $data['unit_name'] = $this->terms->getUnitName();
+      $data['interval'] = $this->terms->interval;
+      $data['deadline'] = date('M j, Y g:ia', strtotime($this->terms->estimated_end_date));
+      $data['timeline'] = 'Not Defined';
+      $data['success'] = true;
+    }
+
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
   public function applicants($id)
   {
     $this->job->read($id);

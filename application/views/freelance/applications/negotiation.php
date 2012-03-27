@@ -212,6 +212,8 @@
 						<? if( !$this->auth_user->hasVerifiedPaymentMethod()
 										or Ledger::userBalance($this->auth_user->id) < round(0.1*$this->application->terms()->bid, 2) ) : ?>
 							
+							<? // ADD PAYMENT METHOD ?>
+
 						<? endif ?>
 					<? endif ?>
 				<? endif ?>

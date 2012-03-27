@@ -37,6 +37,25 @@
       $changed_by = 'their-change';
       $change_text = '<div class="changed-by">Their change</div>';      
     }
+    
+    $now = new DateTime(date('Y-m-d H:i:s'));
+    $expiry = new DateTime($latest_terms->expiry_date);
+    $time_diff = $expiry->diff($now);
+    $expired = ($time_diff->days < 0 && $time_diff->h < 0 && $time_diff->i < 0 );
+    
+    // what has changed?
+    $changed = array();
+    foreach( contract_terms::$_TERMS_FIELDS as $field )
+    {
+      if( $prev_terms->$field !== null && $latest_terms->$field !== $prev_terms->$field )
+      {
+        $changed[$field] = true;
+      }
+      else
+      {
+        $changed[$field] = false;
+      }
+    }
   ?>
 
   <? // CANDIDATE ?>
@@ -71,8 +90,14 @@
                  $time_diff = $expiry->diff($now);
               ?>
               <div class="offer-expiry">
-                <? if( $time_diff->days > 0 ) : ?>
-                  <?= $time_diff->format('%a days') ?>
+                <? if( !$expired ) : ?>
+                  <? if( $time_diff->days > 0) : ?>
+                    <?= $time_diff->format('%a days') ?>
+                  <? elseif( $time_diff->h > 0 ) : ?>
+                    <?= $time_diff->format('%h hours') ?>
+                  <? elseif( $time_diff->i > 0 ) : ?>
+                    <?= $time_diff->format('%i minutes') ?>
+                  <? endif ?>
                 <? else : ?>
                   Expired
                 <? endif ?>
@@ -202,57 +227,77 @@
 
       <? // CONTRACT ?>
       <div class = "right-col span-12 last">
-        <? $job_changed = 
-            (($prev_terms->bid !== null && $prev_terms->job_type !== null and $prev_terms->workload !== null and $prev_terms->interval !== null)
-            and 
-            ($latest_terms->bid !== $prev_terms->bid || $latest_terms->job_type !== $prev_terms->job_type || $latest_terms->workload !== $prev_terms->workload || $latest_terms->interval !== $prev_terms->interval)) ? true : false ?>
-        <div class="offer-row clearfix <?= $job_changed ? $changed_by : '' ?>">
-          <div class="job-icon <?= $latest_terms->getTypeIcon() ?>"></div>
-          <? if( $latest_terms->job_type == 'h' ) : ?>
-            <div class="term">
-              <div class="term-title">Rate:</div>
-              <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small">/hr</span>' ?></div>
-            </div>
-            <div class="term">
-              <div class="term-title">Hours/week:</div>
-              <div class="term-value"><?= contract_terms::$_WORK_LOADS[$latest_terms->workload] ?></div>
-            </div>
-            <div class="term">
-              <div class="term-title">Preapproved hourly increments:</div>
-              <div class="term-value"><?= $latest_terms->interval / 60000 ?></div>
-            </div>
-          <? elseif ( $latest_terms->job_type == 'p' ) : ?>
-            <? $increment = '/' . $latest_terms->getUnitName() ?>
-            <div class="term">
-              <div class="term-title">Rate:</div>
-              <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small">' . $increment . '</span>' ?></div>
-            </div>
-          <? else : ?>
-            <div class="term">
-              <div class="term-title">Budget:</div>
-              <div class="term-value"><?= money($latest_terms->bid(), true) ?></div>
-            </div>
-          <? endif ?>
+        <div class="current-version">
+          <? $job_changed = ($changed['bid'] || $changed['job_type'] || $changed['interval'] || $changed['workload']) ?>
+          <div class="offer-row clearfix <?= $job_changed ? $changed_by : '' ?>">
+            <div class="job-icon <?= $latest_terms->getTypeIcon() ?>"></div>
+            <? if( $latest_terms->job_type == 'h' ) : ?>
+              <div class="term">
+                <div class="term-title">Rate:</div>
+                <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small">/hr</span>' ?></div>
+              </div>
+              <div class="term">
+                <div class="term-title">Hours/week:</div>
+                <div class="term-value"><?= contract_terms::$_WORK_LOADS[$latest_terms->workload] ?></div>
+              </div>
+              <div class="term">
+                <div class="term-title">Preapproved hourly increments:</div>
+                <div class="term-value"><?= $latest_terms->interval / 60000 ?></div>
+              </div>
+            <? elseif ( $latest_terms->job_type == 'p' ) : ?>
+              <? $increment = '/' . $latest_terms->getUnitName() ?>
+              <div class="term">
+                <div class="term-title">Rate:</div>
+                <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small">' . $increment . '</span>' ?></div>
+              </div>
+            <? else : ?>
+              <div class="term">
+                <div class="term-title">Budget:</div>
+                <div class="term-value"><?= money($latest_terms->bid(), true) ?></div>
+              </div>
+            <? endif ?>
+          </div>
+          <? $escrow_changed = ($prev_terms->upfront_payment !== null and $latest_terms->upfront_payment !== $prev_terms->upfront_payment) ? true : false ?>
+          <div class="offer-row <?= $escrow_changed ? $changed_by : '' ?> clearfix">
+            <div class="term-title">Escrow:</div>
+            <div class="term-value"><?= $latest_terms->upfrontPayment() ?></div>
+            <?= $escrow_changed ? $change_text : '' ?>
+          </div>
+          <? $deadline_changed = ($prev_terms->estimated_end_date !== null and $latest_terms->estimated_end_date !== $prev_terms->estimated_end_date) ? true : false ?>
+          <div class="offer-row <?= $deadline_changed ? $changed_by : '' ?> clearfix">
+            <div class="term-title">Deadline:</div>
+            <div class="term-value"><?= date('M j, Y g:ia', strtotime($latest_terms->estimated_end_date)) ?></div>
+            <?= $deadline_changed ? $change_text : '' ?>
+          </div>
+          <div class="offer-row clearfix">
+            <div class="term-title">Project Timeline Settings:</div>
+            <div class="term-value">Don't know</div>
+          </div>
         </div>
-        <? $escrow_changed = ($prev_terms->upfront_payment !== null and $latest_terms->upfront_payment !== $prev_terms->upfront_payment) ? true : false ?>
-        <div class="offer-row <?= $escrow_changed ? $changed_by : '' ?> clearfix">
-          <div class="term-title">Escrow:</div>
-          <div class="term-value"><?= $latest_terms->upfrontPayment() ?></div>
-          <?= $escrow_changed ? $change_text : '' ?>
-        </div>
-        <? $deadline_changed = ($prev_terms->estimated_end_date !== null and $latest_terms->estimated_end_date !== $prev_terms->estimated_end_date) ? true : false ?>
-        <div class="offer-row <?= $deadline_changed ? $changed_by : '' ?> clearfix">
-          <div class="term-title">Deadline:</div>
-          <div class="term-value"><?= date('M j, Y g:ia', strtotime($latest_terms->estimated_end_date)) ?></div>
-          <?= $deadline_changed ? $change_text : '' ?>
-        </div>
-        <div class="offer-row clearfix">
-          <div class="term-title">Project Timeline Settings:</div>
-          <div class="term-value">Don't know</div>
-        </div>
+        
+        <? // To load older versions of the contract ?>
+        <div class="older-version hidden"></div>
+
         <div class="contract-actions">
-          <ul>
-            <li><a class="contract-action view-older-btn" href="#">View Older Offers</a></li>
+          <ul class="action-list">
+            <? $revisions = $this->application->getTermsRevisions(); ?>
+            <? if( count($revisions) > 0 ) : ?>
+              <li>
+                <a class="contract-action view-older-btn" href="#">View Older Offers</a>
+                <ul class="revision-list hidden">
+                  <? $count = 0; foreach( $revisions as $revision ) : $count++;?>
+                    <? // Since we are already showing the most current. skip the first revision ?>
+                    <? if ( $count == 1 ) continue ?>
+
+                    <? // Add to the revision list ?>
+                    <li class="<?= $count == 2 ? 'first' : ($count == count($revisions) ? 'last' : '') ?>" >
+                      <?= form_hidden('terms_id', $revision['id']) ?>
+                      <a href="#" class="load-revision"><?= $revision['side']?> - <?= date('M d', strtotime($revision['date'])) ?></a>
+                    </li>
+                  <? endforeach ?>
+                </ul>
+              </li>
+            <? endif ?>
 
             <? if( $this->auth_user->owns($job) ) : ?>
               <li><a class="contract-action not-interested-btn" href="<?= site_url('freelance/applications/reject/' . $application->id) ?>">Mark as Not Interested</a></li>
@@ -263,9 +308,9 @@
             <? endif ?>
           </ul>
           <? if( $latest_terms->user_id != $this->auth_user->id ) : ?>
-            <a class="action right" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>">Accept</a>
+            <a class="action right accept-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>">Accept</a>
           <? else : ?>
-            <a class="action right" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Re-send Offer</a>
+            <a class="action right resend-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Re-send Offer</a>
           <? endif ?>
         </div>
       </div>

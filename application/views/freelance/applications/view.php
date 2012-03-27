@@ -224,7 +224,7 @@
         <div class="offer-row <?= $changed['estimated_end_date'] ? $changed_by : '' ?> clearfix">
           <div class="term-title">Deadline:</div>
           <div class="term-value"><?= date('M j, Y g:ia', strtotime($latest_terms->estimated_end_date)) ?></div>
-          <?= $changed['estimated_end_date'] ? $change_text : '' ?>
+          <?= $changed['estimated_end_date'] ? $changed_text : '' ?>
         </div>
         <div class="offer-row clearfix">
           <div class="term-title">Project Timeline Settings:</div>

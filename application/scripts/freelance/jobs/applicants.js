@@ -1,0 +1,131 @@
+$(function()
+{
+	$('.view-older-btn').click(function(ev)
+	{
+		ev.preventDefault();
+
+		$('.revision-list').toggle();
+		if( $(this).hasClass('open') )
+		{
+			$(this).removeClass('open');
+		}
+		else
+		{
+			$(this).addClass('open');
+		}
+	}); 
+
+
+	$('.load-revision').click(function(ev)
+	{
+		ev.preventDefault();
+		var terms_id = $(this).siblings('input[name="terms_id"]').val();
+		var contract = $(this).parents('.right-col');
+
+		// Load the contract term
+		$.ajax(
+		{
+			url: '/freelance/jobs/load_terms/',
+			dataType: 'json',
+			data: {term_id: terms_id},
+			type: 'POST',
+			success: function(data)
+			{
+				if( data.success )
+				{
+					// Construct the contract
+					contract_html = '';
+					var job = '';
+					if ( data.job_type == 'f' )
+					{
+						job = '<div class="term">'
+								 		+ '<div class="term-title">Budget:</div>'
+                 		+ '<div class="term-value">' + data.bid +'</div>'
+                 	+ '</div>';
+					}
+					else if( data.job_type == 'h' )
+					{
+						job = '<div class="term">'
+								 		+ '<div class="term-title">Rate:</div>'
+                 		+ '<div class="term-value">' + data.bid +'<span class="small">/hr</span></div>'
+                 	+ '</div>';
+					}
+					else
+					{
+						job = '<div class="term">'
+								 		+ '<div class="term-title">Rate:</div>'
+                 		+ '<div class="term-value">' + data.bid +'<span class="small">/' + data.unit_name + '</span></div>'
+                 	+ '</div>'
+                 	+ '<div class="term">'
+								 		+ '<div class="term-title">Hours/Week:</div>'
+                 		+ '<div class="term-value">' + data.workload +'</div>'
+                 	+ '</div>'
+                 	+ '<div class="term">'
+								 		+ '<div class="term-title">Preapproved hourly increments:</div>'
+                 		+ '<div class="term-value">' + parseInt(data.interval / 60000) +'<span class="small">/hr</span></div>'
+                 	+ '</div>';
+					}
+
+					var bid = '<div class="offer-row clearfix ">'
+            					+ '<div class="job-icon ' + data.icon + '"></div>'
+            					+ job
+                    +'</div>';
+          
+          var escrow = '<div class="offer-row clearfix ">'
+            						+ '<div class="term">'
+            							+ '<div class="term-title">Escrow:</div>'
+            							+ '<div class="term-value">' + data.upfront + '</div>'
+            						+ '</div>' 
+                    	+'</div>';
+					var deadline = '<div class="offer-row clearfix ">'
+            						+ '<div class="term">'
+            							+ '<div class="term-title">Deadline:</div>'
+            							+ '<div class="term-value">' + data.deadline + '</div>'
+            						+ '</div>' 
+                    	+'</div>';
+					var timeline = '<div class="offer-row clearfix ">'
+            						+ '<div class="term">'
+            							+ '<div class="term-title">Project Timeline Settings:</div>'
+            							+ '<div class="term-value">' + data.timeline + '</div>'
+            						+ '</div>' 
+                    	+'</div>';
+
+          contract_html += bid;
+          contract_html += escrow;
+          contract_html += deadline;
+          contract_html += timeline;
+
+          // Animate the old contract
+					contract.find('.current-version').slideUp(350);
+					contract.find('.older-version').html(contract_html).slideDown(350);	
+        
+					// Close the popup and hide the actions
+					contract.find('.view-older-btn').trigger('click');
+					contract.find('.action-list').hide();
+
+					// Show the back button
+					contract.find('.contract-actions').append('<a href="#" class="back-to-contract">Back to Current Offer</a>');
+
+					// hide action buttons
+					contract.find('.accept-btn').hide();
+					contract.find('.resend-btn').hide();
+				}
+			}
+		});
+	});
+
+	$('.back-to-contract').live('click', function(ev)
+	{
+		ev.preventDefault();
+
+		var contract = $(this).parents('.right-col');
+		contract.find('.older-version').slideUp(350);
+		contract.find('.current-version').slideDown(350);	
+		contract.find('.action-list').show();
+		contract.find('.accept-btn').show();
+		contract.find('.resend-btn').show();
+
+		// Remove the back button
+		$(this).remove();
+	});
+});

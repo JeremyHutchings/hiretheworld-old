@@ -306,10 +306,10 @@
 #content.applicants .contract-actions
 {
   margin-top: 60px;
-  padding-left: 20px;
+  padding-left: 10px;
 }
 
-#content.applicants .contract-actions ul
+#content.applicants .contract-actions ul.action-list
 {
   margin: 12px 0 0 0;
   float: left;
@@ -317,7 +317,7 @@
   list-style-type: none;
 }
 
-#content.applicants .contract-actions ul li
+#content.applicants .contract-actions ul.action-list > li
 {
   float: left;
   margin: 0 5px 0 0;
@@ -326,7 +326,81 @@
   line-height: 10px;
 }
 
-#content.applicants .contract-actions ul li:first-child
+#content.applicants .contract-actions ul.action-list > li:first-child
 {
   border: 0;
+}
+
+#content.applicants .contract-actions ul.revision-list
+{
+  position: absolute;
+  margin-left: -18px;
+  margin-top: 13px;
+  z-index: 10;
+  list-style-type: none;
+}
+#content.applicants .contract-actions ul.revision-list a
+{
+  background: #494848;
+  color: #FFFFFF;
+  margin: 0;
+  display: block;
+  width: auto;
+  border-radius: 0;
+  padding: 10px 13px 10px 11px;
+  border: 1px solid #3a3130;
+  border-bottom: 1px solid #282727;
+  border-top: 1px solid #626161;
+  text-decoration: none;
+}
+
+#content.applicants ul.revision-list a:hover
+{
+  background: #efefef;
+  color: #494848;
+  border-radius: 0;
+  -moz-border-radius: 0;
+  -webkit-border-radius: 0;
+  padding: 10px 13px 10px 11px;
+}
+
+#content.applicants ul.revision-list .first a,
+#content.applicants ul.revision-list .first a:hover
+{
+  border-top-right-radius: 5px;
+  -moz-border-top-right-radius: 5px;
+  -webkit-border-top-right-radius: 5px;
+}
+
+#content.applicants ul.revision-list .last a,
+#content.applicants ul.revision-list .last a:hover
+{
+  border-bottom-left-radius: 5px;
+  -moz-border-bottom-left-radius: 5px;
+  -webkit-border-bottom-left-radius: 5px;
+  border-bottom-right-radius: 5px;
+  -moz-border-bottom-right-radius: 5px;
+  -webkit-border-bottom-right-radius: 5px;
+}
+
+#content.applicants .view-older-btn.open  
+{
+  text-decoration: none;
+  padding: 8px 8px 10px 8px;
+  border: 1px solid transparent;
+
+  background: #494848;
+  color: #FFFFFF;
+  border: 1px solid #3a3130;
+  border-bottom: 1px solid #282727;
+  border-top: 1px solid #626161;
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+  -moz-border-radius: 5px 5px 0 0;
+  -webkit-border-top-left-radius: 5px;
+  -webkit-border-top-right-radius: 5px;
+  -webkit-border-bottom-right-radius: 0;
+  -webkit-border-bottom-left-radius: 0;
 }

@@ -17,7 +17,7 @@
   font-size: 13px;
   font-weight: bold;
 }
-
+/*
 .interview, #chat-box {
   display: block;
   vertical-align: top;
@@ -25,7 +25,10 @@
   overflow-x: hidden;
   padding: 0 10px;
 }
-
+*/
+.interview, #chat-box {
+  padding: 0 10px;
+}
 .warning {
   color: red;
   font-size: 11px;

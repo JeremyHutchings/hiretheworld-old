@@ -43,7 +43,11 @@ $(function()
 	$('#deadline').datepicker(
 	{
 		minDate: $('input[name="min_date"]').val(),
-    dateFormat: 'M dd,yy'
+    dateFormat: 'M dd,yy',
+    onSelect: function()
+    {
+      changeTerm($(this));
+    }
   });
 
   $('select[name="job_type"]').change(function()

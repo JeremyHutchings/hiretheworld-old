@@ -310,6 +310,14 @@ class contract_terms extends BaseModel
     return self::$_DELIVERY[$this->delivery];
   }
 
+  public function isExpired()
+  {
+    if( !$this->exists() )
+      return false;
+    
+    return (strtotime($this->expiry_date) < strtotime('now'));
+  }
+
   /**
    * Returns 'true' if the job is paid at an hourly rate.
    *
@@ -329,6 +337,7 @@ class contract_terms extends BaseModel
   {
     return( $this->job_type == self:: $_FIXED_BUDGET_TYPE );
   }
+
 
   /**
    * Returns 'true' if the job is paid per unit.

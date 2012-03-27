@@ -343,6 +343,42 @@ class Contract extends BaseModel
   }
 
   /**
+   * Returns an array with date and term id
+   * @return [type] [description]
+   */
+  public function getTermsRevisions()
+  {
+    $conditions = array();
+    $conditions['application_id'] = $this->id;
+
+    $index = $this->createIndex('revisions', $conditions, 'DESC');
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $terms = $this->db->where($conditions)->order_by('date','DESC')->get('fr_contract_terms')->result();
+      $last_user_id = null;
+      $revisions = array();
+      
+      foreach( $terms as $term )
+      {
+        if($last_user_id === null || $term->user_id !== $last_user_id)
+        {
+          $revisions[] = array(
+            'id'    => $term->id, 
+            'date'  => $term->date,
+            'side'  => ($term->user_id == $this->employer_id) ? 'employer' : 'freelancer'
+            );
+        }
+
+        $last_user_id = $term->user_id;
+      }
+
+      $this->_custom_vars[$index] = $revisions;
+    }
+
+    return $this->_custom_vars[$index];
+  }
+
+  /**
    * Returns the job (position) title
    *
    * @return {string}

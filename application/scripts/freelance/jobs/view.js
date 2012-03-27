@@ -165,6 +165,8 @@ $(function(){
     leftCol.parents('div.candidate').find('a#hire-button').show();
     leftCol.find('a.btn-submit').show();
   });
+  
+  $('.interview-thread').htwScroll({height: '220px', width: '475px'});
 
   $('div.interview').change(function(ev){
     $(this).scrollTop($(this).find('div.interview-thread').height()+30);
