@@ -1524,52 +1524,6 @@ class Job extends BaseProject
     parent::saveFeatures(config_item('sites')->freelance, $paid_features, $free_features, $date);
   }
 
-  /**
-   * Returns a boolean indicating whether $feature is in the project's budgetType.
-   *
-   * @param {mixed} $feature : String (match against feature code) | integer
-   * @param $is_default: Check to make sure the feature is a default option for this budget type
-   *
-   * @return boolean
-   */
-  public function inBudgetType( $feature, $is_default = false )
-  {
-    if( !$is_default )
-      return parent::inBudgetType($feature);
-    else
-    {
-      $budgetType = $this->budgetType();
-      return $this->db->where('feature_id', $feature['id'])->where('budget_type_id', $budgetType['id'])->where('default', 1)->get('job_budget_types_features')->num_rows == 1;
-    }
-    return false;
-  }
-
-
-  public function logMessageList($messageType, $lastProcessed = null, $options = null)
-  {
-    $ci = & get_instance();
-    $obj = $ci->load->model_temp('systemlog');
-    $table = $obj->_table;
-
-    $objType = SystemLog::getObjectType(get_class($this));
-
-    $conditions['successor'] = null;
-    $conditions['object_type'] = $objType;
-    $conditions['message_type'] = $messageType;
-    if(!is_null($options))
-    {
-      $filters = $this->prepareFilters( $options );
-      $conditions += $filters['filter'];
-    }
-    if (!is_null($lastProcessed))
-    {
-      $conditions['modified >='] = $lastProcessed;
-    }
-
-    $ci = &get_instance();
-    return $ci->db->where($conditions)->get($table)->result();
-  }
-
   /****************************************************************
    * BaseProject FUNCTIONALITY 
    ****************************************************************/
@@ -1733,7 +1687,6 @@ class Job extends BaseProject
     }
     return false;
   }
-
 
   public function logMessageList($messageType, $lastProcessed = null, $options = null)
   {
