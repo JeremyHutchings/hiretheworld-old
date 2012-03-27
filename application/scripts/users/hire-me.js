@@ -167,20 +167,20 @@ $(function()
 
     if($(this).val() == '7') // ID = 7 means free job
     {
-      $('div#payment-methods').hide();
-      $('div#total').hide();
-      $('div.registration-form .add-credit-card-info').show();
-      $('div.different_billing').hide();
+      $('div#payment-methods').slideUp();
+      $('div#total').slideUp();
+      $('div.registration-form .add-credit-card-info').slideDown();
+      $('div.different_billing').slideUp();
     }
     else // Paid jobs
     {
-      $('div#payment-methods').show();
-      $('div#total').show();
+      $('div#payment-methods').slideDown();
+      $('div#total').slideDown();
       if($('input[name=different_billing]:checked').length == 0)
       {
-        $('div.registration-form .add-credit-card-info').hide();
+        $('div.registration-form .add-credit-card-info').slideUp();
       }
-      $('div.different_billing').show();
+      $('div.different_billing').slideDown();
     }
   });
 
@@ -218,15 +218,16 @@ $(function()
       $('#invite-box').slideUp();
       $('#post-a-job').slideDown();
     }
-    else if($(this).val() == '') // Select One
-    {
-      $('#invite-box').slideUp();
-      $('#post-a-job').slideUp();
-    }
     else
     {
       $('#invite-box').slideDown();
       $('#post-a-job').slideUp();
     }
   });
+
+  if($('select[name=job_id]').val() == '0') // Start a new project option
+  {
+    $('#invite-box').slideUp();
+    $('#post-a-job').slideDown();
+  }
 })

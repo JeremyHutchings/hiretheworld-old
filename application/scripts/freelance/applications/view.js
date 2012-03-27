@@ -160,8 +160,8 @@ $(function(){
     }
     else
     {
-
       alert('Did you forget to type your comment?');
+      replaceDummyButtons();
     }
   });
 

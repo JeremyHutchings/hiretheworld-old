@@ -23,7 +23,7 @@
           </ul>
         </fieldset>
         <div class="login-submit span-10 prepend-third last">
-          <a class="btn-login action-right medium right" href="#">Login</a>
+          <a class="btn-login action align-right medium right" href="#">Login</a>
         </div>
         <div class="login-submit span-10 prepend-third last">
           <a href="<?= site_url('users/fbLogin') ?>" class="fb-login">&nbsp;</a><br />
