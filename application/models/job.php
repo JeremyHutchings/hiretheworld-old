@@ -65,6 +65,8 @@ class Job extends BaseProject
   var $last_change_date;
   /** @var datetime */
   var $close_date;
+  /** @var integer */
+  var $hire_me_user_to_invite;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -475,7 +477,7 @@ class Job extends BaseProject
 
     $xlist = $this->db
       ->select('fr_candidates.job_id, fr_candidates.provider_id')
-      ->where( array('owner_id' => $ownerId, 'fr_jobs.deleted' => 0, 'fr_jobs.status' => 4) )
+      ->where( array('owner_id' => $ownerId, 'fr_jobs.deleted' => 0) )
       ->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id and fr_candidates.status != 3')
       ->group_by('fr_candidates.job_id, fr_candidates.provider_id')
       ->get($this->_table)->result();
@@ -1111,6 +1113,20 @@ class Job extends BaseProject
       {
         $ci = & get_instance();
 
+        $ci->load->model('candidate');
+        $ci->load->model('job');
+        $ci->load->model('notification');
+
+        $invites = $ci->db->select('job_id, id')->from('fr_candidates')->where('invited', '1')->where('job_id', $this->id)->get()->result_array();
+        foreach ($invites as $invite)
+        {
+          $ci->job->read($invite['job_id']);
+          $ci->candidate->read($invite['id']);
+          $ci->candidate->status = Candidate::$_STATUS['invited'];
+          $ci->candidate->save();
+          $ci->notification->jobInvitation($ci->job, $ci->candidate);
+        }
+
         // Set owner subscription for job activity
         $ci->load->model(array('Subscription', 'SystemLog'));
 
@@ -1157,7 +1173,7 @@ class Job extends BaseProject
     // Re-add first_reply
     $this->load->model('comment');
     $comments = $this->comments();
-    
+
     $added_users = array();
     $added_users[] = $this->owner_id;
 
@@ -1170,7 +1186,7 @@ class Job extends BaseProject
     {
       foreach($comments as $comment)
       {
-        
+
         // Add the user to clarification board and subscribe them to their own comments
         $this->comment->load($comment);
         if( !in_array($this->comment->user_id, $added_users) )
@@ -1529,7 +1545,7 @@ class Job extends BaseProject
    * Returns the total tax for this job.
    *
    */
-  public function tax($item=null, $state = null)
+  public function tax($item = null, $state = null)
   {
     $feature_tax = 0;
     $job_tax = 0;
@@ -1544,10 +1560,13 @@ class Job extends BaseProject
     {
       if( is_null($item) )
       {
-        $job_tax = ( $this->adminFee() + $this->adjustment() ) * $this->taxRate( $state );
-        $feature_tax = $this->featuresFee() * $this->taxRate( $state );
+        $this->load->model('contract_terms');
+        $job_tax = ($this->adminFee() + $this->adjustment() + ($this->deposit() * $this->contract_terms->feeRate())) * $this->taxRate($state);
+        $feature_tax = $this->featuresFee() * $this->taxRate($state);
       }
+
     }
+
     return $job_tax + $feature_tax;
   }
 
@@ -1563,6 +1582,19 @@ class Job extends BaseProject
       $date = date('Y-m-d H:i:s');
 
     return parent::taxRate( $date, $state );
+  }
+
+  /**
+   * Returns the amount of the deposit
+   */
+  public function deposit()
+  {
+    if(count( $this->auth_user->paymentMethods('active') ) > 0 || count( $this->auth_user->paymentMethods('inProgress') ) > 0)
+      return 0;
+
+    $this->load->model('budget_types', 'budgetType', true);
+    $this->budgetType->read( $this->job->budget_type_id );
+    return $this->budgetType->deposit;
   }
 
   /**
@@ -1663,7 +1695,23 @@ class Job extends BaseProject
     return $ci->db->where($conditions)->get($table)->result();
   }
 
+  public function postJob()
+  {
+    $ci = & get_instance();
+    $conditions['status'] = Job::$_STATUS['open'];
+    $count = $ci->auth_user->numberOfJobsStarted($conditions);
 
+    if($this->budget_type_id == 7) // Free job
+      $this->status = Job::$_STATUS['pending'];
+    else if(count($ci->auth_user->paymentMethods('active')) > 0)
+      $this->status = Job::$_STATUS['open'];
+    else if(count($ci->auth_user->paymentMethods('inProgress')) > 0 && $count == 0)
+      $this->status = Job::$_STATUS['open'];
+    else
+      $this->status = Job::$_STATUS['pending'];
+
+    return $this->status;
+  }
 
   public function validateChild()
   {
@@ -1754,5 +1802,23 @@ class Job extends BaseProject
       $valid = false;
     }
     return $valid;
+  }
+
+  /*
+  * getNiches
+  * returns an array of all the niches for a job. Returns 0 if no niches are found to select the 'none' item in the admin mkt panel select box.
+  *
+  * @return array of niche ids
+  */
+  public function getNiches()
+  {
+    $niches = $this->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 2))->get('mkt_metadata_all_niches')->result();
+    if(empty($niches))
+      return array('0');
+    $niche_array = array();
+    foreach ($niches as $row) {
+      $niche_array[] = $row->mkt_metadata_niche_id;
+    }
+    return $niche_array;
   }
 }

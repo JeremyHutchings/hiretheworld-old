@@ -835,6 +835,20 @@ class Project extends BaseProject
   }
 
   /**
+   * Retrieves contests in moderation, ordered by $order_by
+   *
+   * $order_by is a string array.  Return an array of dt_project
+   * objects.
+   *
+   * @param array
+   * @return array
+   */
+  public function moderation($order_by = array('dt_projects.id'=>'asc'))
+  {
+    return $this->get(array('status' => self::$_STATUS['Moderation']), $order_by);
+  }
+
+  /**
    * Retrieves archived (ended contests with a winner selected) projects, ordered by $order_by.
    *
    * @param array $order_by : String array. Default value is array('dt_projects.id'=>'asc')
@@ -2786,5 +2800,23 @@ class Project extends BaseProject
       $valid = false;
     }
     return $valid;
+  }
+
+  /*
+  * getNiches
+  * returns an array of all the niches for a contest. Returns 0 if no niches are found to select the 'none' item in the admin mkt panel select box.
+  *
+  * @return array of niche ids
+  */
+  public function getNiches()
+  {
+    $niches = $this->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 1))->get('mkt_metadata_all_niches')->result();
+    if(empty($niches))
+      return array('0');
+    $niche_array = array();
+    foreach ($niches as $row) {
+      $niche_array[] = $row->mkt_metadata_niche_id;
+    }
+    return $niche_array;
   }
 }

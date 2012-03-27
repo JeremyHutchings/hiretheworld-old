@@ -61,6 +61,8 @@ abstract class BaseProject extends BaseModel
   protected $_project_entries;
   /** @var integer */
   protected $_project_fr_workload;
+  /** @var integer */
+  protected $_project_has_unverified_funds;
 
   // Any NON-DB Attribute MUST start with _
 
@@ -226,6 +228,20 @@ abstract class BaseProject extends BaseModel
   }
 
   /**
+   * load the associated system project
+   *
+   * @return object|false
+   */
+  public function systemProject()
+  {
+    $ci = & get_instance();
+    $systemProject = $ci->load->model_temp('SystemProject', true);
+
+    $systemProject->read_job($this->project_get_type(), $this->project_get_job_id());
+    return ($systemProject->exists()) ? $systemProject : false;
+  }
+
+  /**
    * get project id
    *
    * Special getter for project id that queries for the current project
@@ -245,11 +261,8 @@ abstract class BaseProject extends BaseModel
       return $this->_project_id;
     }
 
-    $ci = & get_instance();
-    $systemProject = $ci->load->model_temp('SystemProject', true);
-
-    $systemProject->read_job($this->project_get_type(), $this->project_get_job_id());
-    if ($systemProject->exists())
+    $systemProject = $this->systemProject();
+    if ($systemProject)
     {
       $this->_project_id = $systemProject->project_id;
     }

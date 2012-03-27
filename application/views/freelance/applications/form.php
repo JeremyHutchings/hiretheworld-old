@@ -214,7 +214,9 @@
             <br/><h3>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></h3>
           <? endif ?>
         </div>
-        <? $this->load->view('users/registration-widget'); ?>
+        <div class="span-20 right prepend-top align-center">
+          <? $this->load->view('forms/registration'); ?>
+        </div>
         <div class="hint prepend-2 span-16 append-bottom">
           This information will only be used by HiretheWorld staff and will not be shared with third parties. Click to view our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.
         </div>

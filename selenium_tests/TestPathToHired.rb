@@ -142,6 +142,27 @@ class TestPathToHired < Test::Unit::TestCase
     profile_asserts 'Canada'
   end
 
+  def test_deposit_job_logged_out_different_billing
+    browse_to_new_job
+
+    form_fill_first_page 'good hourly'
+    first_page_asserts
+    click $driver[:id => 'from-job-description']
+
+    # Post a deposit job
+    click $driver[:id => '8']
+
+    form_fill_third_page 'paid autofill different_billing'
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+
+    assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+    profile_asserts 'Canada'
+  end
+
   def test_highlighted_job_logged_out
     browse_to_new_job
 
@@ -163,16 +184,16 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_settings
     profile_asserts 'US'
 
-    browse_to_logout
-    browse_to_register
-    register_form_fill_hansolo
+#    browse_to_logout
+#    browse_to_register
+#    register_form_fill_hansolo
 
     # Make this guy the admin
-    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
+#    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
 
-    browse_to_admin_jobs
-    click $driver[:link_text => '[Approve]']
-    wait_for_page_load
+#    browse_to_admin_jobs
+ #   click $driver[:link_text => '[Approve]']
+#    wait_for_page_load
 
     browse_to_jobs
     assert_true $driver[:xpath => "//div[@id='results']/div[3]"].attribute('class').include? 'featured highlight'
@@ -199,16 +220,51 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_settings
     profile_asserts 'Canada'
 
-    browse_to_logout
-    browse_to_register
-    register_form_fill_hansolo
+#    browse_to_logout
+#    browse_to_register
+#    register_form_fill_hansolo
 
     # Make this guy the admin
-    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
+#    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
 
-    browse_to_admin_jobs
-    click $driver[:link_text => '[Approve]']
-    wait_for_page_load
+#    browse_to_admin_jobs
+#    click $driver[:link_text => '[Approve]']
+#    wait_for_page_load
+
+    browse_to_jobs
+    assert_true $driver[:xpath => "//div[@id='results']/div[3]"].attribute('class').include? 'featured highlight'
+  end
+
+  def test_highlighted_job_logged_out_different_billing
+    browse_to_new_job
+
+    form_fill_first_page 'good per_unit'
+    first_page_asserts
+    click $driver[:id => 'from-job-description']
+
+    # Post a highlighted job
+    click $driver[:id => '9']
+
+    form_fill_third_page 'paid autofill different_billing'
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+
+    assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+    profile_asserts 'Canada'
+
+#    browse_to_logout
+#    browse_to_register
+#    register_form_fill_hansolo
+
+    # Make this guy the admin
+#    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
+
+#    browse_to_admin_jobs
+#    click $driver[:link_text => '[Approve]']
+#    wait_for_page_load
 
     browse_to_jobs
     assert_true $driver[:xpath => "//div[@id='results']/div[3]"].attribute('class').include? 'featured highlight'
@@ -287,6 +343,30 @@ class TestPathToHired < Test::Unit::TestCase
     profile_asserts 'Canada'
   end
 
+  def test_deposit_logged_in_different_billing
+    browse_to_register
+    register_form_fill_lando
+
+    browse_to_new_job
+
+    form_fill_first_page
+    first_page_asserts
+    click $driver[:id => 'from-job-description']
+
+    # Post a deposit
+    click $driver[:id => '8']
+
+    form_fill_third_page 'paid autofill different_billing', true
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+
+    assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+    profile_asserts 'Canada'
+  end
+
   def test_highlighted_logged_in
     browse_to_register
     register_form_fill_lando
@@ -311,16 +391,16 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_settings
     profile_asserts
 
-    browse_to_logout
-    browse_to_register
-    register_form_fill_hansolo
+#    browse_to_logout
+#    browse_to_register
+#    register_form_fill_hansolo
 
     # Make this guy the admin
-    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
+#    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
 
-    browse_to_admin_jobs
-    click $driver[:link_text => '[Approve]']
-    wait_for_page_load
+#    browse_to_admin_jobs
+#    click $driver[:link_text => '[Approve]']
+#    wait_for_page_load
 
     browse_to_jobs
     assert_true $driver[:xpath => "//div[@id='results']/div[3]"].attribute('class').include? 'featured highlight'
@@ -350,16 +430,16 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_settings
     profile_asserts
 
-    browse_to_logout
-    browse_to_register
-    register_form_fill_hansolo
+#    browse_to_logout
+#    browse_to_register
+#    register_form_fill_hansolo
 
     # Make this guy the admin
-    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
+#    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
 
-    browse_to_admin_jobs
-    click $driver[:link_text => '[Approve]']
-    wait_for_page_load
+#    browse_to_admin_jobs
+#    click $driver[:link_text => '[Approve]']
+#    wait_for_page_load
 
     browse_to_logout
     browse_to_login
@@ -567,23 +647,23 @@ class TestPathToHired < Test::Unit::TestCase
       assert_equal 'han_solo1@mailinator.com', $driver[:id => 'email'].attribute('value')
     end
     if( !logged_in )
-      assert_equal 'han_solo1', $driver[:id => 'user_name'].attribute('value')
+      assert_equal 'han_solo1', $driver[:xpath => "//div[contains(@class, 'registration-form')]//input[@name='user_name']"].attribute('value')
     end
     if( !logged_in )
-      assert_equal '1234', $driver[:id => 'password'].attribute('value')
+      assert_equal '1234', $driver[:xpath => "//div[contains(@class, 'registration-form')]//input[@name='password']"].attribute('value')
     end
     if( !logged_in )
-      assert_equal '1234', $driver[:id => 'confirm_password'].attribute('value')
+      assert_equal '1234', $driver[:name => 'confirm_password'].attribute('value')
     end
     assert_equal '778', $driver[:id => 'area_code'].attribute('value')
     assert_equal '1234567', $driver[:id => 'number'].attribute('value')
 
     if type == 'paid'
-      assert_equal '4030000010001234', $driver[:id => 'cardNumber'].attribute('value')
-      assert_equal '123', $driver[:id => 'CVDNumber'].attribute('value')
-      assert_equal '123 Fake St.', $driver[:id => 'address1'].attribute('value')
-      assert_equal 'vancouver', $driver[:id => 'city'].attribute('value').downcase
-      assert_equal 'V1V 2V2', $driver[:id => 'postalCode'].attribute('value')
+      assert_equal '4030000010001234', $driver[:name => 'cardNumber'].attribute('value')
+      assert_equal '123', $driver[:name => 'CVDNumber'].attribute('value')
+      assert_equal '123 Fake St.', $driver[:name => 'address1'].attribute('value')
+      assert_equal 'vancouver', $driver[:name => 'city'].attribute('value').downcase
+      assert_equal 'V1V 2V2', $driver[:name => 'postalCode'].attribute('value')
     end
   end
 
