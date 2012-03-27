@@ -47,7 +47,7 @@
       <? // LIST CONTENT ?>
       <? foreach($users as $user): $frUserObject = $frUserObject->read($user->freelancer_id); $dtUserObject = $dtUserObject->read($user->freelancer_id)  ?>
         <div class="span-18 last freelancer-panel">
-          <? $badge = $frUserObject->htwApproved() ?>
+          <? $badge = $frUserObject->getBadge('htw-approved') ?>
           <? $hiredJobs = $frUserObject->numberOfAssignments('completed') ?>
           <? $contestsWon = $dtUserObject->countTourneysWon() ?>
           <? $feedbackScore = round($frUserObject->feedbackScore('provider'),0) ?>
