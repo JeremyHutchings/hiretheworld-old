@@ -384,9 +384,9 @@ class Tasks extends CI_Controller {
       return;
 
     $this->load->helper('email');
-    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'candidate', 'notification'));
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'contract', 'notification'));
 
-    $subscriptions = Subscription::getPendingSubscriptions(null, 30, SystemLog::getMessageOffset('Candidate', Candidate::$_LOG_TYPES['first_application']));
+    $subscriptions = Subscription::getPendingSubscriptions(null, 30, SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['first_application']));
     $processed_subscriptions=0;
 
     foreach($subscriptions as $subscription)
@@ -394,7 +394,7 @@ class Tasks extends CI_Controller {
       $this->Subscription->load($subscription);
       $this->candidate->read($this->Subscription->object_key);
 
-      if($this->candidate->status < Candidate::$_STATUS['hired'])
+      if($this->candidate->status < Contract::$_STATUS['hired'])
       {
         $this->HTW_User->read($this->Subscription->user_id);
 

@@ -1265,7 +1265,7 @@ class Job extends BaseProject
       {
         $ci = & get_instance();
 
-        $ci->load->model('candidate');
+        $ci->load->model('contract');
         $ci->load->model('job');
         $ci->load->model('notification');
 
@@ -1274,7 +1274,7 @@ class Job extends BaseProject
         {
           $ci->job->read($invite['job_id']);
           $ci->candidate->read($invite['id']);
-          $ci->candidate->status = Candidate::$_STATUS['invited'];
+          $ci->candidate->status = Contract::$_STATUS['invited'];
           $ci->candidate->save();
           $ci->notification->jobInvitation($ci->job, $ci->candidate);
         }

@@ -335,8 +335,8 @@ class Applications extends CI_Controller
       if($this->fr_user->numberOfJobsApplied('all')==1)
       {
         $this->load->model(array('Subscription','SystemLog'));
-        $this->Subscription->add($this->application->provider_id, 'Candidate', SystemLog::getMessageOffset('Candidate', Candidate::$_LOG_TYPES['first_application']), $this->application->id, 1, true, Subscription::generateTrigger(2));
-        $this->application->logClassMessage(Candidate::$_LOG_TYPES['first_application']);
+        $this->Subscription->add($this->application->provider_id, 'Contract', SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['first_application']), $this->application->id, 1, true, Subscription::generateTrigger(2));
+        $this->application->logClassMessage(Contract::$_LOG_TYPES['first_application']);
       }
 
       //If this is the first applicant of the users first job, send an email
