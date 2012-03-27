@@ -2942,7 +2942,7 @@ class HTW_User extends BaseModel
    * If $object is 'Payment', its type has to be 'assignment' or 'design contest fee' or it will return 'false'.
    * Otherwise, return 'false'. If $strict is set to true then only returns true if user actually is the owner, not an admin.
    *
-   * @param mixed object $object : 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Candidate'
+   * @param mixed object $object : 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Contract'
    * @param bool $strict : if set to true then function only returns true if user is actually the owner, not an admin
    *
    * @return boolean
