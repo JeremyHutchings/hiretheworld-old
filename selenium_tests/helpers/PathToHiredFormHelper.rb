@@ -73,8 +73,10 @@ module PathToHiredFormHelper
 
   def form_fill_third_page type = 'free', logged_in = false
 
+	sleep 1;
+
     if type.include? 'different_billing'
-      $driver.mouse.move_to $driver[:id => "different_billing"]
+      #$driver.mouse.move_to $driver[:id => "different_billing"]
       click $driver[:id => "different_billing"]
     end
 

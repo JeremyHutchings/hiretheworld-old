@@ -1356,7 +1356,7 @@ class Users extends CI_Controller {
     if(!$data['owns'])
     {
       $openJobs = $this->auth_user->childModel('fr_user')->jobs(array('open', 'pending'), true);
-      $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
+      $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id', 'Start a New Project', 0);
       $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
     }
 
@@ -2090,28 +2090,9 @@ class Users extends CI_Controller {
         $amt1 = $this->input->post('amt1');
         $amt2 = $this->input->post('amt2');
 
-        $verified = $this->paymentMethod->verifyRatio($amt1, $amt2);
-        if ($verified)
+        if ($this->paymentMethod->verifyRatio($amt1, $amt2))
         {
-          // clear project_has_unverified_funds flag
-          if (!$this->auth_user->hasUnverifiedPaymentMethods())
-          {
-            $this->auth_user->clear_project_has_unverified_funds();
-          }
-
-          // move contests in moderation to active
-          $this->load->model('project', 'project', true);
-          $this->project->setOwner($this->id);
-          foreach ($this->project->moderation() as $data)
-          {
-            $project = $this->load->model_temp('project', true);
-            $project->load($data);
-            $project->approve();
-          }
-
-          // if ratio verification completes, add relevant badges
-          $this->auth_user->setBadge('has-paid');
-          $this->auth_user->setBadge('verified-payment');
+          $this->paymentMethod->verifyRatioSuccess();
 
           $this->session->set_usermsg(2, 'This payment method has been verified.');
           $this->history->pop();
@@ -2430,6 +2411,72 @@ class Users extends CI_Controller {
   {
     if(!$this->input->cookie('no_standards'))
       $this->input->set_cookie('no_standards', 'true', '40000000');
+  }
+
+  public function myFreelancers($tab = 'all', $filter = 'name', $page = 1)
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->load->model(array('fr_user', 'dt_user'));
+
+      $freelancersPerPage = 10;
+
+      $data['deleted'] = ($tab=='deleted');
+      $data['tab'] = $tab;
+
+      $data['users'] = $this->auth_user->myFreelancers($filter, $data['deleted'], $freelancersPerPage, ($page-1)*$freelancersPerPage);
+      $data['usersCount'] = $this->auth_user->countMyFreelancers();
+      $data['deletedUsersCount'] = $this->auth_user->countMyFreelancers(true);
+
+      $this->load->library('pagination');
+      $config['per_page'] = 1;
+      $config['uri_segment'] = 4;
+      $config['total_rows'] = ceil($this->auth_user->countMyFreelancers(($data['deleted'] ? 1 : 0))/$freelancersPerPage);
+      $config['base_url'] = site_url('users/myFreelancers/'.$tab.'/'.$filter);
+      $this->pagination->initialize($config);
+
+      $data['filter'] = array('name' => 'Name', 'earned' => 'Money Earned', 'projects' => 'Projects Completed', 'contests' => 'Contests Won');
+      $data['currentFilter'] = $filter;
+
+      $data['view'] = 'users/my-freelancers';
+      $data['frUserObject'] = $this->fr_user;
+      $data['dtUserObject'] = $this->dt_user;
+      $data['page_title'] = 'My Freelancers';
+      $data['page_description'] = '';
+      $data['page_num'] = $page;
+      $data['sidebar'] = '';
+      $data['assets'] = get_assets('users/myFreelancers');
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in to continue.');
+      redirect('users/login');
+    }
+  }
+
+  public function updateMyFreelancers($action = '', $id = null, $tab='all', $filter = 'name')
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      if(isset($id))
+      {
+        if( $action=='add' )
+        {
+          $this->auth_user->addMyFreelancer($id);
+        }
+        elseif( $action == 'remove' )
+        {
+          $this->auth_user->removeMyFreelancer($id);
+        }
+        redirect('users/myFreelancers/'.$tab.'/'.$filter);
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in to continue.');
+      redirect('users/login');
+    }
   }
 
   /**********************************************************

@@ -1,7 +1,6 @@
 <?
   // manually create the dropdown list here because we want to exclude users who have withdrawn
   $filteredJobs = array();
-  $filteredJobs[0] = "Start a New Project";
   foreach ($openJobs as $k => $v)
   {
     if ( !isset($openRestrictedJobs[$k]) )
@@ -22,11 +21,11 @@
   }
 ?>
 <?= (!$loadJob && $hasDraft) ? form_hidden('showFallr', 'true') : form_hidden('showFallr', 'false') ?>
-<? if(!$loadJob && count($filteredJobs) > 2): ?>
+<? if(!$loadJob && count($filteredJobs) > 1): ?>
 <div class="span-23 box container" id="jobSelector">
-  <h3 class="span-23">Invite or Start New Project</h3>
+  <h3 class="span-23">Invite to Existing Project or Start New Project</h3>
   <hr class="dark" />
-  <?= form_label('Job Opening', 'job_id', array('class'=>'prepend-top span-4')) ?>
+  <?= form_label('Project Opening', 'job_id', array('class'=>'prepend-top span-4')) ?>
   <?= form_dropdown('job_id', $filteredJobs, '', 'class="prepend-top span-8"') ?>
 </div>
 <div class="span-23 box hidden container" id="invite-box">
@@ -45,11 +44,11 @@
       </div>
     </div>
   </div>
-  <div class = "prepend-3 span-7 hidden red" id = "disabled-tooltip">You can only invite contractors once the job is approved.</div>
+  <div class = "prepend-3 span-7 hidden red" id = "disabled-tooltip">You can only invite contractors once the project is approved.</div>
 </div>
 <? endif ?>
 
-<div class="span-23 box container <?= (!$loadJob && count($filteredJobs) > 2) ? 'hidden' : '' ?>" id="post-a-job">
+<div class="span-23 box container <?= (!$loadJob && count($filteredJobs) > 1) ? 'hidden' : '' ?>" id="post-a-job">
   <h3> Offer a Project to <?= $displayName ?>:</h3>
 
   <? if( !$this->auth_user->loggedIn()): ?>

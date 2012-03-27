@@ -860,6 +860,7 @@ class Assignments extends CI_Controller
         {
           $first = (!$this->assignment->provider()->totalEarnedFreelance());
 
+          $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
           $this->invoice->secondary_user_id = $this->assignment->provider_id;
           $this->invoice->action = Invoice::$_ACTION['fr_e_payment'];
           $this->invoice->note = $note;
@@ -1030,6 +1031,7 @@ class Assignments extends CI_Controller
 
         $this->invoice->clear();
         $this->invoice->setRawAmount($this->assignment, $amount);
+        $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
         $this->invoice->secondary_user_id = $this->assignment->provider_id;
         $this->invoice->action = Invoice::$_ACTION['fr_f_payment'];
         $this->invoice->note = $note;
@@ -1651,6 +1653,7 @@ class Assignments extends CI_Controller
 
             $this->invoice->clear();
             $this->invoice->setRawAmount($this->assignment, $amount);
+            $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
             $this->invoice->secondary_user_id = $this->assignment->provider_id;
             $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
             $this->invoice->note = $note;
@@ -1756,6 +1759,7 @@ class Assignments extends CI_Controller
 
             $this->invoice->clear();
             $this->invoice->setRawAmount($this->assignment, $amount);
+            $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
             $this->invoice->secondary_user_id = $this->assignment->provider_id;
             $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
             $this->invoice->note = $note;

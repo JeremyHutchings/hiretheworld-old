@@ -1,6 +1,6 @@
 <div class="span-3 prepend-15 last">
   <? if( $this->auth_user->withdrawable() > 0 ): ?>
-    <a href="#" class="action" id="withdraw-link">Withdraw</a>
+    <a href="#" class="action multi-click" id="withdraw-link">Withdraw</a>
   <? else: ?>
     <a href="#" class="action disabled" id="withdraw-link-disabled">Withdraw</a>
   <? endif ?>
