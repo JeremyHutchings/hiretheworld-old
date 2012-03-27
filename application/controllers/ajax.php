@@ -297,11 +297,11 @@ class Ajax extends CI_Controller {
     $this->load->model('socialclick', 'sc');
     $this->sc->type = socialclick::getType($type)->id;
     $this->sc->clicker_id = $this->auth_user->id;
-    if( $page = socialclick::getPageByUrl( $url ) !== false )
+    if( ($page = socialclick::getPageByUrl( $url )) !== false )
       $this->sc->page = $page->id;
     else
       return;
-    if( $receiver = socialclick::getReceiver( $url, $this->sc->page ) !== false )
+    if( ($receiver = socialclick::getReceiver( $url, $this->sc->page )) !== false )
       $this->sc->receiver_id = $receiver->id;
     else
       return;
@@ -317,11 +317,22 @@ class Ajax extends CI_Controller {
     $url = $this->input->get('url');
     $ref = $this->session->userdata('social_ref');
     $this->load->model('socialclick', 'sc');
-    $conds = array();
     $conds['type'] = socialclick::getType($type)->id;
+    $conds['clicker_id'] = $this->auth_user->id;
+    if( ($page = socialclick::getPageByUrl( $url )) !== false )
+      $conds['page'] = $page->id;
+    else
+      return;
+    if( ($receiver = socialclick::getReceiver( $url, $page->id )) !== false )
+      $conds['receiver_id'] = $receiver->id;
+    else
+      return;
+    $conds['ref'] = $this->session->userdata('social_ref');
     $conds['link'] = $url;
-    $this->sc->read( $conds );
-    $this->sc->delete();
+    $conds['deleted'] = '0';
+    $this->sc->readFirstRow( $conds, true );
+    if( $this->sc->exists() )
+      $this->sc->delete();
   }
 }
 ?>
