@@ -58,7 +58,7 @@ $(function(){
     },
     invalidHandler: function(form) {
       setTimeout(function() {
-        var top = $('input.error:first').offset.top;
+        var top = $('input.error:first').offset().top;
         $(document).scrollTop(top - 20);
       }, 0);
     }

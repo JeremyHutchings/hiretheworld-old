@@ -1,6 +1,6 @@
 <div class="span-3 prepend-15 last">
   <? if( $this->auth_user->withdrawable() > 0 ): ?>
-    <a href="#" class="action" id="withdraw-link">Withdraw</a>
+    <a href="#" class="action multi-click" id="withdraw-link">Withdraw</a>
   <? else: ?>
     <a href="#" class="action disabled" id="withdraw-link-disabled">Withdraw</a>
   <? endif ?>
@@ -11,7 +11,7 @@
     <div class="span-12 prepend-half last">Withdraw Money</div>
     <div class="portalButtons">
       <a href="#" class="action confirm-withdrawal">Withdraw Money</a>
-      <a href="#" class="action cancel-withdrawal">Cancel</a>
+      <a href="#" class="action multi-click cancel-withdrawal">Cancel</a>
     </div>
   </div>
   <div class="span-18 prepend-top append-bottom">

@@ -112,7 +112,7 @@ $(function(){
           $('textarea[name="invite_msg"]').val("");
           $('#invite-box').slideUp();
           // hides invite buttons (except for invited message) if no more jobs ("Select One ..." option always there)
-          if( $('select[name="job_id"] option').size() == 2 )
+          if( $('select[name="job_id"] option').size() == 1 )
           {
             $('#jobSelector').slideUp();
             $('#post-a-job').slideDown();
