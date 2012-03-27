@@ -607,6 +607,17 @@ class Contract extends BaseModel
     return false;
   }
 
+  public function canView($user)
+  {
+    if( !$this->exists() ) return false;
+
+    $user_id = self::checkId($user);
+    
+    if( !$user_id ) return false;
+
+    return ( $this->provider_id == $user_id || $this->employer_id == $user_id );
+  }
+
   /**
    * Checks if this application can be withdrawn.
    * Draft, withdrawn, rejected and hired applications cannot be withdrawn
@@ -748,6 +759,7 @@ class Contract extends BaseModel
 
     // If any contract terms were proposed - save them.
     // This will also save current record once again.
+    $terms['user_id'] = $userId;    
     if( count($terms) > 0 ) $this->changeTerms($terms);
 
     return $this;

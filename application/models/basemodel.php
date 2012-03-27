@@ -348,10 +348,9 @@ class BaseModel extends CI_Model
   public function createIndex()
   {
     $args = func_get_args();
-    $index = '_' . $this->_table . '_' . $this->{$this->_pk};
+    $index = '_' . $this->_table . '_' . $this->getPK();
     foreach($args as $arg)
     {
-      
       if( is_array($arg) )
       {
         foreach($arg as $key => $val)

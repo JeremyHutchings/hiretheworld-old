@@ -111,7 +111,7 @@ class Jobs extends CI_Controller {
     $this->terms->read($this->input->post('term_id'));
 
     $data['success'] = false;
-    if($this->terms->user_id == $this->auth_user->id || $this->terms->application()->employer_id == $this->auth_user->id)
+    if( $this->terms->application()->canView($this->auth_user->id) )
     {
       //$data['terms'] = $this->terms;
       $data['term_id'] = $this->terms->id;

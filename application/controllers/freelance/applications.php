@@ -245,13 +245,11 @@ class Applications extends CI_Controller
         $terms['delivery'] = $this->input->post('delivery');
       $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
 
-      //@TODO CHANGE
-      $terms['expiry_date'] = date('Y-m-d H:i:s', strtotime('+7 days'));
-      $terms['user_id'] = $this->auth_user->id;
-      $terms['job_type'] = $this->job->type;
-      $terms['workload'] = $this->job->workload;
-      $terms['project_timeline'] = 1;
-      $terms['estimated_end_date'] = $this->job->estimated_end_date;
+      $terms['expiry_date'] = ( $this->input->post('expiry_date') !== false ) ? $this->input->post('expiry_date') : date('Y-m-d H:i:s', strtotime('+7 days'));
+      $terms['job_type'] = ( $this->input->post('job_type') !== false ) ? $this->input->post('job_type') : $this->job->type;
+      $terms['workload'] = ( $this->input->post('workload') !== false ) ? $this->input->post('workload') : $this->job->workload;
+      $terms['project_timeline'] = ( $this->input->post('project_timeline') !== false ) ? $this->input->post('project_timeline') : 1;
+      $terms['estimated_end_date'] = ( $this->input->post('estimated_end_date') !== false ) ? $this->input->post('estimated_end_date') : $this->job->estimated_end_date;
 
       // Save draft application. If the file upload fails, the application will remain draft
       $this->application->saveDraft( $this->job->id, $this->auth_user->id, $coverLetter, $terms );
@@ -1041,14 +1039,12 @@ class Applications extends CI_Controller
   public function negotiation($application_id, $editting=false)
   {
     $this->application->read($application_id);
-    $this->job->read($this->application->job_id);
 
-    if( $this->auth_user->owns($this->application) || $this->auth_user->owns($this->job) )
+    if( $this->auth_user->owns($this->application) || $this->auth_user->owns($this->application->job()) )
     {
       if( !$this->application->is('hired') and !$this->application->is('invited') and !$this->application->is('archived') )
       {
-        $this->load->model('contract', 'application', true);
-        $data['job'] = $this->job;
+        $data['job'] = $this->application->job();
         $data['application'] = $this->application;
         $freelancer_terms = $this->application->terms(0,'freelancer');
         $employer_terms = $this->application->terms(0,'employer');
@@ -1074,7 +1070,7 @@ class Applications extends CI_Controller
         $data['assets'] = get_assets('freelance/applications/negotiation');
         $data['view'] = 'applications/negotiation';
         $data['page'] = 'negotiation';
-        $data['page_title'] = $this->job->title;
+        $data['page_title'] = $this->application->job()->title;
         $data['page_description'] = '';
 
         $this->load->view('includes/main', $data);
@@ -1087,7 +1083,7 @@ class Applications extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as a freelancer before accepting this project offer.');
+      $this->session->set_usermsg(9, 'Please log in as a freelancer before viewing this offer.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -1095,10 +1091,9 @@ class Applications extends CI_Controller
   public function createOffer()
   {
     $this->application->read($this->input->post('application_id'));
-    $this->job->read($this->input->post('job_id'));
 
     // You have to own the application or the job to be able to make an offer
-    if($this->auth_user->owns($this->application) || $this->auth_user->owns($this->job))
+    if( $this->auth_user->owns($this->application) || $this->auth_user->owns($this->application->job()) )
     {
       // Can we make an offer on this application?
       if( !$this->application->is('hired') and !$this->application->is('invited') and !$this->application->is('archived') )
