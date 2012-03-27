@@ -36,6 +36,72 @@
       }
     }
 
+    function stopWordFilter($text = null)
+    {
+      if ($text == null)
+        return;
+
+      $stopWords = file('C:/Documents and Settings/Administrator/Desktop/search_engine_stopwords.txt');
+      $text = preg_split('/[\s,-:\/&\\\\_]+/',$text);
+      foreach ($text as $index => $word) {
+        foreach ($stopWords as $stopWord) {
+          if(strcasecmp(trim($word), trim($stopWord)) == 0)
+          {
+            $text[$index] = "";
+            continue;
+          }
+        }
+      }
+      return implode(" ", $text);
+    }
+
+    function removeDuplicateWords($text = null)
+    {
+      if ($text == null)
+        return;
+
+      $text = preg_split('/[\s,-:\/&\\\\_]+/',$text);
+      foreach ($text as $index1 => $word) {
+        foreach ($text as $index2 => $secondWord) {
+          if(strcasecmp(trim($word), trim($secondWord)) == 0 && $index1 != $index2)
+          {
+            $text[$index1] = "";
+            continue;
+          }
+        }
+      }
+      return implode(" ", $text);
+    }
+
+    function splitKeywords($text = null, $length = 0)
+    {
+      if ($text == null)
+        return;
+      if($length == 0)
+        return;
+
+      $text = preg_split('/[\s,-:\/&\\\\_]+/',$text);
+      $startIndex = 0;
+      $totalLength = 0;
+      $textCount = count($text);
+      for($i = 0; $i<$textCount; $i++) {
+        $totalLength+=strlen($text[$i]);
+        if($totalLength+$i-$startIndex>=$length)
+        {
+          $word = implode(" ", array_slice($text, $startIndex, $i-$startIndex));
+          $keywords[] = $word;
+          $startIndex = $i;
+          $totalLength = strlen($text[$i]);
+        }
+      }
+      if($startIndex<$textCount)
+      {
+        $keywords[] = implode(" ", array_slice($text, $startIndex, $textCount));
+      }
+
+     return $keywords;
+    }
+
     public function generateKeywords($text = null)
     {
       if($text == null)
@@ -43,13 +109,9 @@
       // Create seed keyword.
       $words = explode("-",$text);
 
-      foreach ($words as $word) {
-        $keyword = new Keyword();
-        $keyword->text = $word;
-        $keyword->matchType = 'BROAD';
-        $keywords[] = $keyword;
-      }
-
+      $keyword = new Keyword();
+      $keyword->text = $text;
+      $keyword->matchType = 'BROAD';
 
       // Create selector.
       $selector = new TargetingIdeaSelector();
@@ -60,17 +122,21 @@
 
       // Create related to keyword search parameter.
       $selector->searchParameters[] =
-          new RelatedToKeywordSearchParameter($keywords);
+          new RelatedToKeywordSearchParameter(array($keyword));
 
       // Create keyword match type search parameter to ensure unique results.
       $selector->searchParameters[] =
           new KeywordMatchTypeSearchParameter(array('BROAD'));
       // exclude these results.
-      $exclude = new Keyword();
-      $exclude->text = 'red herring';
-      $exclude->matchType = 'BROAD';
+      $htwStopWords = file('C:/Documents and Settings/Administrator/Desktop/htw-stop-words.txt');
+      foreach ($htwStopWords as $stopWord) {
+        $stopKeyword = new Keyword();
+        $stopKeyword->text = trim($stopWord);
+        $stopKeyword->matchType = 'BROAD';
+        $stopFilter[] = $stopKeyword;
+      }
       $selector->searchParameters[] =
-          new ExcludedKeywordSearchParameter(array($exclude));
+          new ExcludedKeywordSearchParameter($stopFilter);
 
       // Set selector paging (required by this service).
       $selector->paging = new Paging(0, PAGE_SIZE);

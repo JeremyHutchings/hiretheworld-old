@@ -774,16 +774,71 @@ class Tasks extends CI_Controller {
       return;
     if ($title == null)
       return;
-    $keywords = $title.'-'.$other_keywords.'-'.$salt_words;
-    $keyword_list = $this->fetchKeywordsFromAdwordsAPI($verification, $keywords);
 
-    $this->db->query('CREATE TABLE tmp_keywords (text char(100), competition char(6), monthlySearch int(11), words int(11) ) ENGINE=MEMORY');
-    $this->db->insert_batch('tmp_keywords', $keyword_list);
+    $this->load->library('keyword_generator');
+
+    $title = 'Unique Logo Design Wanted for Energy Investors Conferences';
+    $other_keywords = 'We are an event / conference management company hosting an event in Banff, Alberta, in Canada. The Event will specifically host Oil & Gas companies and finance professionals (stock brokers, hedge fund managers, money managers etc).';
+
+    $salt_words = $this->keyword_generator->stopWordFilter($salt_words);
+
+    $title = $this->keyword_generator->stopWordFilter($title);
+    $title = $this->keyword_generator->removeDuplicateWords($title);
+    $titleWords = explode(" ", $title);
+    $title.= ' '.$salt_words;
+
+    $other_keywords = $this->keyword_generator->stopWordFilter($other_keywords);
+    $other_keywords = $this->keyword_generator->removeDuplicateWords($other_keywords);
+    $other_keywords = $this->keyword_generator->splitKeywords($other_keywords, 80-strlen($salt_words));
+
+    foreach ($other_keywords as $key => $value) {
+      $other_keywords[$key].= ' '.$salt_words;
+    }
+
+    echo $title.'<br/>';
+    var_dump($other_keywords);
+
+    // $keywords = array_merge(array($title), $other_keywords);
+    // $keyword_list = array();
+    // foreach ($keywords as $keyword) {
+    //   $keyword_list = array_merge($keyword_list, $this->fetchKeywordsFromAdwordsAPI($verification, $keyword));
+    // }
+
+    $this->db->query('DROP TABLE IF EXISTS tmp_keywords');
+    $this->db->query('CREATE TEMPORARY TABLE tmp_keywords (text char(100), competition DECIMAL(3,2), monthlySearch int(11), words int(11) ) ENGINE=MEMORY');
+    //$this->db->insert_batch('tmp_keywords', $keyword_list);
+    $dir = 'logo-design';
+    $numberOfFiles = 4;
+    for($i = 1; $i<=$numberOfFiles; $i++)
+    {
+      $this->db->query('LOAD DATA LOCAL INFILE \'C:/Documents and Settings/Administrator/Desktop/adwords/'.$dir.'/keywords'.$i.'.csv\'
+                      INTO TABLE tmp_keywords
+                      FIELDS TERMINATED BY \',\'
+                      LINES TERMINATED BY \'\n\'
+                      (text, competition, monthlySearch, words);');
+    }
+
     //do filtering here.
-    $keyword_list = $this->db->order_by('competition ASC, monthlySearch DESC, words DESC')->limit($max_keywords)->get('tmp_keywords')->result();
+    //$titleWords = explode(" ", $title);
+    $nameFilter = 'text LIKE "%'.$titleWords[0].'%" ';
+    for($i = 1; $i<count($titleWords); $i++)
+    {
+      $nameFilter.= 'OR text LIKE "%'.$titleWords[$i].'%" ';
+    }
+
+    $htwStopWords = file('C:/Documents and Settings/Administrator/Desktop/htw-stop-words.txt');
+    $stopFilter = 'text NOT LIKE "%'.trim($htwStopWords[0]).'%" ';
+    for($i = 1; $i<count($htwStopWords); $i++)
+    {
+      $stopFilter.= 'AND text NOT LIKE "%'.trim($htwStopWords[$i]).'%" ';
+    }
+
+    $this->db->where(array('words >' => 2, 'competition >=' => 0.2))
+             ->where('('.$nameFilter.')')
+             ->where($stopFilter);
+
+    $keyword_list = $this->db->order_by('competition ASC, monthlySearch DESC, words DESC')->group_by('text')->limit($max_keywords)->get('tmp_keywords')->result();
     $this->db->query('DROP TABLE tmp_keywords');
-
-
 
     echo '<style>table, th, td { border: 1px solid #ccc; border-collapse: collapse; font-family: monospace; padding: 0.2em; }</style>';
     echo '<table>'."\n";
