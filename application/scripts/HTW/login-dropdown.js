@@ -8,6 +8,7 @@ function dropdownSubmit() {
     },
     error: function(data) {
       $('div#login-fail').addClass('error').html("Invalid Username or Password");
+      replaceDummyButtons();
     }
   });
 }
