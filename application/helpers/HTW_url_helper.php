@@ -191,7 +191,7 @@ function entry_urls($comment, $entries)
   $CI =& get_instance();
   $entryObject = $CI->load->model_temp('entry', true);
 
-  foreach ($entries as $entry)
+  foreach( $entries as $entry )
   {
     $entry = $entryObject->load($entry);
     $rel = $entry->file()->thumb();
@@ -199,7 +199,7 @@ function entry_urls($comment, $entries)
 
     if($CI->auth_user->canView($entry))
     {
-      $comment = preg_replace("/#".$entry->number."/", "<a class='tooltip-comment' href=".site_url('designtourney/entries/view/'.$entry->id).">#".$entry->number."</a> <div class='hidden'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment, 1);
+      $comment = preg_replace("/#".$entry->number."/", "<a class='tooltip-comment' href=".site_url('designtourney/entries/view/'.$entry->id).">#".$entry->number."</a> <div class='hidden'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment);
     }
   }
 

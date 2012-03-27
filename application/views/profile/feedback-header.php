@@ -33,11 +33,11 @@
     <div class="span-4 last bold">Number of Reviews</div>
     <div class="span-2 last align-right bold"><?= $numberOfActivities ?></div>
     <hr>
-    <div class="span-3 last bold">Contests Won</div>
-    <div class="span-3 last align-right bold"><?= $dt_user->numberOfTourneysWon() ?></div>
+    <div class="span-4 last bold">Contests Won</div>
+    <div class="span-2 last align-right bold"><?= $dt_user->numberOfTourneysWon() ?></div>
     <hr>
-    <div class="span-3 last bold">Projects Completed</div>
-    <div class="span-3 last align-right bold"><?= $fr_user->numberOfAssignments('completed') ?></div>
+    <div class="span-4 last bold">Projects Completed</div>
+    <div class="span-2 last align-right bold"><?= $fr_user->numberOfAssignments('completed') ?></div>
     <hr>
     <div class="span-3 last">Member Since</div>
     <div class="span-3 last align-right"><?= dateShort($user->registration_date) ?></div>
@@ -51,8 +51,8 @@
       <? endif ?>
     </div>
     <hr>
-    <div class="span-3 last">Active Projects</div>
-    <div class="span-3 last align-right"><?= $fr_user->numberOfAssignments('in-progress') + $fr_user->numberOfContracts('in-progress') ?></div>
+    <div class="span-4 last">Active Projects</div>
+    <div class="span-2 last align-right"><?= $fr_user->numberOfAssignments('in-progress') + $fr_user->numberOfContracts('in-progress') ?></div>
     <hr>
     <div class="span-3 last">Total Earned</div>
     <div class="span-3 last align-right"><?= money($user->totalEarned()) ?></div>

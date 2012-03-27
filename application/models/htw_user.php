@@ -1204,8 +1204,10 @@ class HTW_User extends BaseModel
     {
       // Query the invoices that we have paid for
       $this->load->model_only('ledger');
-      $result = $this->db->where(array('secondary_user_id'=> $this->id, 'status'=>Ledger::$_STATUS['external']))
+      $this->load->model_only('invoice');
+      $result = $this->db->where(array('secondary_user_id' => $this->id, 'status' => Ledger::$_STATUS['external']))
                ->select('SUM(amt_freelancer) as spent')
+               ->where('(action & ' . Invoice::$_ACTION['flag_fail'] . ') = 0')
                ->get('invoices');
 
       if( $result->num_rows() <= 0 )
@@ -1247,6 +1249,18 @@ class HTW_User extends BaseModel
       }
     }
     return $this->$index;
+  }
+
+  /*
+  * Returns the total money earned from freelance jobs
+  *
+  * @return float
+  */
+  public function totalEarnedFreelance()
+  {
+    return (float)$this->db->query('SELECT IFNULL(SUM(amt_freelancer), 0) AS total_paid FROM invoices
+            WHERE secondary_user_id = '.$this->id.' AND
+            (invoices.action & 0xFF000000) = 0x02000000')->row()->total_paid;
   }
 
   /**
@@ -1645,7 +1659,7 @@ class HTW_User extends BaseModel
     $index = '_get_featured_skills_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
+      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->order_by('level desc, skills_and_subcategories.name')->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
     }
     return $this->_custom_vars[$index];
   }
@@ -2947,6 +2961,14 @@ class HTW_User extends BaseModel
     return $this->db->select('COUNT(*) cnt')->get('user_activity')->row()->cnt;
   }
 
+  public function numberOfJobs()
+  {
+    if( !$this->exists() ) return 0;
+
+    $this->db->where('owner_id = '.$this->id);
+    return $this->db->select('COUNT(*) cnt')->get('fr_jobs')->row()->cnt;
+  }
+
   /**
    * returns a prmo code object. if the user qualifies for a promocode object,
    * then it reads the promocode and returns it. Otherwise, it returns an empty promo code.
@@ -3135,19 +3157,6 @@ class HTW_User extends BaseModel
         $this->load->helper('session');
         assignFloatingProjects();
 
-        //When the user is registered, add a subscription for "job will expire" emails
-        $ci->load->model('subscription', 'subscription', true);
-        $ci->load->model_only('systemlog');
-        $ci->load->model('job', 'job', true);
-        $ci->load->model_only('project');
-        $job_class = get_class($ci->job);
-        $this->subscription->add($this->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
-
-        //When the user is registered, add a subscription for "Contest extended" emails
-        $ci->load->model('project', 'project', true);
-        $project_class = get_class($ci->project);
-        $this->subscription->add($this->id, $project_class, SystemLog::getMessageOffset($project_class, project::$_LOG_TYPES['paid_extension']));
-
         return $this;
       }
     }
@@ -3203,7 +3212,7 @@ class HTW_User extends BaseModel
     // Make sure we have max one row per user
     if ( $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows == 0 )
       $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$source_id, 'description'=>$description ) );
-  }
+      }
 
   /**
    * gets all the user filters for the currently logged in user
@@ -3688,5 +3697,23 @@ class HTW_User extends BaseModel
       $valid = false;
     }
     return $valid;
+  }
+
+  /*
+  * getNiches
+  * returns an array of all the niches for a user
+  *
+  * @return array of niche ids
+  */
+  public function getNiches()
+  {
+    $niches = $this->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 3))->get('mkt_metadata_all_niches')->result();
+    if(empty($niches))
+      return array('0');
+    $niche_array = array();
+    foreach ($niches as $row) {
+      $niche_array[] = $row->mkt_metadata_niche_id;
+    }
+    return $niche_array;
   }
 }
