@@ -1153,8 +1153,10 @@ class HTW_User extends BaseModel
     {
       // Query the invoices that we have paid for
       $this->load->model_only('ledger');
-      $result = $this->db->where(array('secondary_user_id'=> $this->id, 'status'=>Ledger::$_STATUS['external']))
+      $this->load->model_only('invoice');
+      $result = $this->db->where(array('secondary_user_id' => $this->id, 'status' => Ledger::$_STATUS['external']))
                ->select('SUM(amt_freelancer) as spent')
+               ->where('(action & ' . Invoice::$_ACTION['flag_fail'] . ') = 0')
                ->get('invoices');
 
       if( $result->num_rows() <= 0 )
@@ -3624,4 +3626,21 @@ class HTW_User extends BaseModel
     return $valid;
   }
 
+  /*
+  * getNiches
+  * returns an array of all the niches for a user
+  *
+  * @return array of niche ids
+  */
+  public function getNiches()
+  {
+    $niches = $this->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 3))->get('mkt_metadata_all_niches')->result();
+    if(empty($niches))
+      return array('0');
+    $niche_array = array();
+    foreach ($niches as $row) {
+      $niche_array[] = $row->mkt_metadata_niche_id;
+    }
+    return $niche_array;
+  }
 }

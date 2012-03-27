@@ -32,3 +32,22 @@
   height:50px!important;
   z-index: 1;
 }
+
+.niche-box {
+  float:right;
+  width:200px;
+}
+
+.niche-box a{
+  margin: 10px;
+}
+
+.niche-input {
+  border: 1px solid #eec;
+  background-color:#FFd;
+  padding:10px;
+}
+
+.selected-box {
+  display:inline-block;
+}

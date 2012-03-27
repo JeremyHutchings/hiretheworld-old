@@ -16,6 +16,15 @@ $(document).ready(function() {
     });
   });
 
+  $('#niche-button').click(function(ev){
+    ev.preventDefault();
+    if ($("div.niche-input").is(":hidden")) {
+      $("div.niche-input").slideDown();
+    } else {
+      $("div.niche-input").slideUp();
+    }
+  });
+
   $('#selected').live('change', function()
   {
     var len = $(this).next('input[type=hidden]').length;

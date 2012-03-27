@@ -7,6 +7,30 @@
 <?= form_hidden('expand-img', site_url('application/images/icon/expand.png')) ?>
 <?= form_hidden('collapse-img', site_url('application/images/icon/collapse.png')) ?>
 <!-- BEGIN CONTENT -->
+<?
+  // redirect to the 'real' page if this is a page fragment 'landing'
+  // page
+  $per_page = $this->input->get('per_page');
+  $per_page = ($per_page) ? '?per_page=' . $per_page : '';
+  $action = site_url('browse') . $per_page;
+?>
+<? if (empty($filter) && empty($username)): ?>
+<form class="hidden" id="re-render-form" action="<?= $action ?>" method="post">
+  <?= form_hidden('json_data', $postdata) ?>
+</form>
+<? endif ?>
+<script>
+  if (document.getElementById('ie7-compat-dummy') == null)
+  {
+    <? if (!empty($filter)): ?>
+      location.replace("<?= site_url('browse/' . $username . '/' . $filter . $per_page) ?>");
+    <? elseif (!empty($username)): ?>
+      location.replace("<?= site_url('browse/' . $username . $per_page) ?>");
+    <? else: ?>
+      document.getElementById('re-render-form').submit();
+    <? endif ?>
+  }
+</script>
 <div id="post-data" class="hidden"><?= $postdata ?></div>
 <div id="this-page" class="hidden"><?= $thispage ?></div>
 <div class="span-14 append-bottom" id="results">
@@ -34,11 +58,16 @@
       }
     ?>
     <div id="no-results">
-      <span>Sorry - we currently don't have any projects or contests that match this filter.</span>
-      <div id="sub-link">
-        <?= form_open('sub-push-form') ?>
-          <?= $subscribe_link ?>
-        <?= form_close() ?>
+      <span>Sorry, we currently don't have any projects or contests that match this filter.</span>
+      <? if ($this->auth_user->exists()): ?>
+        <span>If you give it a name and save it for later, we can email you when something shows up.</span>
+      <? endif ?>
+      <? if( empty($search_term) ): ?>
+        <div id="sub-link">
+          <?= form_open('sub-push-form') ?>
+            <?= $subscribe_link ?>
+          <?= form_close() ?>
+      <? endif ?>
       </div>
     </div>
   <? endif ?>
@@ -359,7 +388,7 @@
       <div class="span-4 prepend-top">
         <? $this->load->view('announcements/escrow'); ?>
         <br />
-		    <? $this->load->view('announcements/menshealth'); ?>
+        <? $this->load->view('announcements/menshealth'); ?>
       </div>
       <div id="user-filters-rename" class="span-4 last hidden">
         <?= form_input('filter_name', '', 'class="span-4" maxlength="60"') ?>
@@ -381,7 +410,7 @@
       <a class="action wrap span-3" href="<?= site_url("freelance/jobs/create") ?>">Post Your<br>Project Now</a>
       <div class="span-4 prepend-top">
         <? $this->load->view('announcements/escrow'); ?>
-  	  <? $this->load->view('announcements/menshealth'); ?>
+      <? $this->load->view('announcements/menshealth'); ?>
       </div>
     </div>
   <? endif ?>
