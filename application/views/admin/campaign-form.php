@@ -100,16 +100,6 @@ Example: spring_sale</p>
     </ul>
   <?= form_fieldset_close(); ?>
 
-  <?= form_fieldset('Other???'); ?>
-    <p class="error">I have no idea what this stuff does. Probably nothing, but I would leave it alone if I were you.</p>
-    <ul>
-      <li class="fieldrow">
-        <?= form_label('Landing Page','landing_page') ?>
-        <?= form_input('landing_page',$campaign->landing_page,'maxlength="100" id="landing_page"') ?>
-      </li>
-    </ul>
-  <?= form_fieldset_close(); ?>
-
   <a href="#" class="action">Save</a>
   <?= form_hidden('route_id',$campaign->route_id) ?>
   </form>
