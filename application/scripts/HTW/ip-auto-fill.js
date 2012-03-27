@@ -1,5 +1,7 @@
 (function( $ ) {
   var data_val = null;
+  var processingAJAX = false;
+  var timer;
 
   $.fn.autoFill = function( options ) {
 
@@ -16,6 +18,15 @@
 
     if( settings.useID ) {
       url += '?use_id=true';
+    }
+
+    var wait = function() {
+      if( processingAJAX ) {
+        clearTimeout( timer );
+        timer = setTimeout(wait, 100);
+      }
+      else 
+        setProperty();
     }
 
     // Specify the return property of the json object
@@ -41,10 +52,15 @@
     if( data_val != null ) {
       setProperty();
     }
+    else if( processingAJAX ) {
+      wait();
+    }
     else {
+      processingAJAX = true;
       $.getJSON( url, function(data) {
         data_val = data;
         setProperty();
+        processingAJAX = false;
       });
     }
     return this;

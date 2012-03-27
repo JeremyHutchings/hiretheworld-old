@@ -668,7 +668,7 @@ class Jobs extends CI_Controller {
 
           if( $payment_confidence == false )
           {
-            $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please visit your <a href="'.site_url('financials/payments').'">financials</a> page and verifiy your payment method.');
+            $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please visit your <a href="' . site_url('financials/payments') . '">financials</a> page and verifiy your payment method.');
           }
 
           if($moderation)
