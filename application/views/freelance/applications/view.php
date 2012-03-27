@@ -46,7 +46,7 @@
     <div class = "right-col">
       <?
         $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized'));
-        $message = ($application->allowMessage($this->auth_user) and !$hired);
+        $message = ($application->allowMessage($this->auth_user) && !$hired);
         $bidChange = $application->allowBidChange();
         $interview_height = '';
         $withdrawn = $application->is('withdrawn');
