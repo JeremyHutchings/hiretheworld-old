@@ -52,7 +52,7 @@
       <span class="span-2-5 align-right bold" id="total-amount"><?= money(0) ?></span>
     </div>
 
-    <div class="span-17 last">
+    <div class="span-15 last">
       <?= form_label('Memo:<br/><span class="char-count header-sm">70</span><span class="header-sm"> characters left</span>', '', array('class' => 'span-4 last align-right', 'for' => 'note')) ?>
       <span class="required-spacer">&nbsp;</span>
       <?= form_textarea('note', '', 'class="payment-memo" maxlength="70"') ?>

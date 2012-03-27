@@ -39,7 +39,7 @@
       <span class="span-2-5 align-right bold" id="total-charge"><?= money($amounts->total) ?></span>
     </div>
 
-    <div class="span-17 last">
+    <div class="span-15 last">
       <span class="span-4 last align-right">Memo:</span>
       <span class="required-spacer">&nbsp;</span>
       <span class="span-6"><?= $note ?></span>

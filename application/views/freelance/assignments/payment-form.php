@@ -15,7 +15,11 @@
     </div>
 
     <div class="span-15 prepend-top last">
-      <?= form_label('Amount to Release:', '', array('class'=>'span-4 last align-right')) ?>
+      <a href="<?= site_url('freelance/assignments/ending/' . $assignment->id) ?>">Click here to complete your project and make a final payment.</a>
+    </div>
+
+    <div class="span-15 prepend-top last">
+      <?= form_label('Payment Amount:', '', array('class'=>'span-4 last align-right')) ?>
       <span class="required-spacer-dollar-sign">*</span>
       <span class="dollar-sign">$</span>
       <div class="span-10">
@@ -24,6 +28,16 @@
         <div class="hint">minimum payment amount is $1.00</div>
         <span class="unpaid-warning-amount hidden" id="unpaid-warning-amount"><?= money($ledger->diff_todate->raw - $ledger->pending->raw - $ledger->escrow_payment_overlap->raw - $ledger->proposed_employer->raw) ?></span>
       </div>
+    </div>
+
+    <div class="span-12 prepend-5 last">
+      <?= form_checkbox('use_escrow', '', false, 'id="use-escrow"') ?>
+      <?= form_label('Use Escrow', 'use-escrow') ?>
+      <?= zenhelp(false, 'For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?>
+    </div>
+
+    <div class="span-12 prepend-5 last">
+      <span class="hint">note: We recommend leaving your funds in escrow until your final payment. If you pay out of escrow the freelancer may request you to redeposit funds prior to continuing to work.</span>
     </div>
 
     <div class="span-15 last hidden">
@@ -40,7 +54,7 @@
       <span class="span-2-5 align-right bold" id="fee-amount"><?= money(0) ?></span>
     </div>
 
-    <div class="span-15 prepend-top last tax-detail hidden">
+    <div class="span-15 prepend-top last tax-detail<?= ($assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
       <span class="span-4 last align-right">+ Tax:</span>
       <span class="span-2-5 align-right bold" id="tax-amount"><?= money(0) ?></span>
     </div>
@@ -53,12 +67,12 @@
 
     <hr class="span-7 prepend-1" />
 
-    <div class="span-15 append-bottom last hidden">
+    <div class="span-15 append-bottom last<?= ($assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
       <span class="span-4 last align-right">Total Charged:</span>
       <span class="span-2-5 align-right bold" id="total-amount"><?= money(0) ?></span>
     </div>
 
-    <div class="span-17 last">
+    <div class="span-15 last">
       <?= form_label('Memo:<br/><span class="char-count header-sm">70</span><span class="header-sm"> characters left</span>', '', array('class' => 'span-4 last align-right', 'for' => 'note')) ?>
       <span class="required-spacer">&nbsp;</span>
       <?= form_textarea('note', '', 'class="payment-memo" maxlength="70"') ?>
