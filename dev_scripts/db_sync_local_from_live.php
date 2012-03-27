@@ -9,6 +9,7 @@
   //   - keepledger: if this option is given, it will override nosanitize and keep financials, but clear authorizations and emails
   // - dumpnew: immediately dump a copy of the new database
   // - linkbase=xxx: if specified, replace https://www.hiretheworld.com with xxx
+  // - localdb=xxx: if specified, use an alternate local database name
 
   // restrict access to cli invocation only
   // - when we are on a server, we have a REQUEST_URI
@@ -61,6 +62,7 @@
 
   // process parameters
   $linkbase = '';
+  $localdb = '';
   $params = array(
     'nobackup' => false,
     'nosanitize' => false,
@@ -69,13 +71,21 @@
   );
   foreach ($argv as $index => $value)
   {
-    if ($index && array_key_exists($value, $params))
+    if ($index)
     {
-      $params[$value] = true;
-    }
-    elseif ($index && preg_match('/linkbase=(.+)/', $value, $matches))
-    {
-      $linkbase = $matches[1];
+      if (array_key_exists($value, $params))
+      {
+        $params[$value] = true;
+      }
+      elseif (preg_match('/linkbase=(.+)/', $value, $matches))
+      {
+        $linkbase = $matches[1];
+      }
+      elseif (preg_match('/localdb=(.+)/', $value, $matches))
+      {
+        $localdb = $matches[1];
+      }
+
     }
 
   }
@@ -106,6 +116,12 @@
   if ($password_local != '' )
   {
     $MYSQL_LOGIN .= " -p'$password_local'";
+  }
+
+  // overrides
+  if (!empty($localdb))
+  {
+    $db_name_local = $localdb;
   }
 
   // backup before sync
