@@ -173,7 +173,8 @@ class Applications extends CI_Controller
       if( !$this->application->status
         or $this->application->is('withdrawn')
         or $this->application->is('draft')
-        or $this->application->is('invited') )
+        or $this->application->is('invited')
+        or $this->application->is('applied') )
       {
         $this->load->model('contract_terms');
         $this->load->model('file');
@@ -205,7 +206,7 @@ class Applications extends CI_Controller
       else
       {
         $this->session->set_usermsg(3, 'You\'ve already applied to this project!');
-        redirect('freelance/jobs/view/'.$jobID);
+        redirect('freelance/applications/view/'.$jobID);
       }
     }
   }
@@ -387,6 +388,29 @@ class Applications extends CI_Controller
     else
     {
       $this->session->set_usermsg(9, 'Please log in as a freelancer before withdrawing your application for this project.');
+      redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
+  public function deleteDraft($job_id)
+  {
+    $this->job->read($job_id);
+    $application = $this->job->candidate( $this->auth_user->id );
+    if( $this->auth_user->owns($application) )
+    {
+      if( $application->allowWithdraw() )
+      {
+        $application->delete();
+        $this->session->set_usermsg(2, 'You application draft was deleted.');
+      }
+      else
+        $this->session->set_usermsg(9, 'You can\'t delete this application draft.');
+
+      redirect();
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as a freelancer before deleten your draft application.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
