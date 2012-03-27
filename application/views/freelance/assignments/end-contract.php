@@ -1,5 +1,5 @@
 <?
-  $amount_unpaid_warn = $amount_unpaid;
+  $amount_unpaid_warn = $amount_unpaid + $amount_inescrow;
 
   if (!$assignment->job()->isFixed())
   {
@@ -16,7 +16,7 @@
     <div id="job-type" class="hidden"><?= $assignment->job()->type ?></div>
     <?= form_hidden('tax-rate', $assignment->taxRateNow()) ?>
     <?= form_hidden('fee-rate', $assignment->feeRateNow()) ?>
-    <?= form_hidden('initial-remaining', $amount_unpaid) ?>
+    <?= form_hidden('initial-remaining', $amount_unpaid + $amount_inescrow) ?>
     <?= form_hidden('amount-unpaid-warn', $amount_unpaid_warn) ?>
     <?= form_hidden('initial-unpaid', $initial_unpaid) ?>
 
@@ -60,32 +60,34 @@
 
       <div class="span-22 prepend-1 append-1 prepend-top append-bottom"><hr /></div>
 
+      <div class="span-24 append-bottom last">
+        <?= form_label('Payment Amount:', '', array('class' => 'span-6-5 prepend-3 last align-right required')) ?>
+        <span class="required-spacer-dollar-sign">*</span>
+        <span class="dollar-sign">$</span>
+        <div class="span-10">
+          <?= form_input('amount_number', ($amount_unpaid + $amount_inescrow > 0) ? str_replace('$', '', money($amount_unpaid + $amount_inescrow)) : 0, 'class="forget required"') ?>
+          <?= form_hidden('amount', $amount_unpaid + $amount_inescrow) ?>
+          <?= zenhelp('final-payment', 'The amount suggested in the \'Payment Amount\' field will pay out everything left in the contract terms.') ?>
+          <div class="unpaid-warning hidden"><span><b>Warning</b>: This amount exceeds the remaining budget for this project.</span></div>
+          <span class="unpaid-warning-amount hidden" id="unpaid-warning-amount"><?= money($amount_unpaid_warn + $amount_inescrow) ?></span>
+          <div class="overpaid-warning hidden"><span>warning: overpayment by <span class="overpaid-warning-amount" id="overpaid-warning-amount"><?= money($amount_warn) ?> (from original contract terms)</span></span></div>
+        </div>
+      </div>
+
       <div class="span-24 last append-bottom<?= ($amount_inescrow > 0) ? '' : ' hidden' ?>" id="section-escrow">
-        <span class="span-6-5 prepend-3 last align-right">Already in Escrow:</span>
+        <span class="span-6-5 prepend-3 last align-right">- In Escrow:</span>
         <span class="span-2-5 align-right bold"><?= money($amount_inescrow) ?></span>
         <?= form_hidden('amount_inescrow', $amount_inescrow) ?>
         <?= zenhelp('inescrow', 'The full amount currently in escrow will be paid out when you end the contract.') ?>
       </div>
 
-      <div class="span-24 append-bottom last">
-        <?= form_label('Additional Payment:', '', array('class' => 'span-6-5 prepend-3 last align-right required')) ?>
-        <span class="required-spacer-dollar-sign">*</span>
-        <span class="dollar-sign">$</span>
-        <div class="span-10">
-          <?= form_input('amount_number', ($amount_unpaid > 0) ? str_replace('$', '', money($amount_unpaid)) : 0, 'class="forget required"') ?>
-          <?= form_hidden('amount', $amount_unpaid) ?>
-          <?= zenhelp('final-payment', 'The amount suggested in the \'Additional Payment\' field will pay out everything left in the contract terms.') ?>
-          <div class="unpaid-warning hidden"><span><b>Warning</b>: This amount exceeds the remaining budget for this project.</span></div>
-          <span class="unpaid-warning-amount hidden" id="unpaid-warning-amount"><?= money($amount_unpaid_warn) ?></span>
-          <div class="overpaid-warning hidden"><span>warning: overpayment by <span class="overpaid-warning-amount" id="overpaid-warning-amount"><?= money($amount_warn) ?> (from original contract terms)</span></span></div>
-        </div>
+      <div class="span-17 prepend-7 append-bottom last<?= ($assignment->feeRateNow() * $assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
+        <hr class="span-8" />
       </div>
 
-      <div class="span-24 last append-bottom<?= ($amount_unapproved > 0) ? '' : ' hidden' ?>" id="section-unapproved">
-        <span class="span-6-5 prepend-3 last align-right">+ Outstanding Payment Requests:</span>
-        <span class="span-2-5 align-right bold"><?= money($amount_unapproved) ?></span>
-        <?= form_hidden('amount_unapproved', $amount_unapproved) ?>
-        <?= zenhelp('unapproved', 'You have ' . money($amount_unapproved) . ' in unapproved payment requests.  If you end the contract now, ' . money($amount_unapproved) . ' will be paid out to the freelancer.  You may <a href="' . site_url('freelance/assignments/payments/'.$assignment->id) . '">go back to the workroom</a> to decline payment requests.  Remember that you may only decline payment requests that cannot be funded from escrow.') ?>
+      <div class="span-24 last append-bottom<?= ($assignment->feeRateNow() * $assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
+        <span class="span-6-5 prepend-3 last align-right">Total Payment:</span>
+        <span class="span-2-5 align-right bold" id="subtotal"><?= money($amount_unpaid) ?></span>
       </div>
 
       <div class="span-24 last append-bottom<?= ($assignment->feeRateNow() * $assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
