@@ -5,7 +5,7 @@
     </div>
     <div class="span-18 last">
       <div class="span-15 prepend-2 last prepend-top">
-        All new payment methods will be charged $10 for verification purposes.  This amount will be split into two separate charges onto your payment method which you will be asked to provide to fully activate your payment method.
+        All new payment methods will be charged an amount for verification purposes.  This amount will be split into two separate charges onto your payment method which you will be asked to provide to fully activate your payment method.
       </div>
       <div class="span-18 last prepend-top">
         <div class="span-8 align-right header-lg">
