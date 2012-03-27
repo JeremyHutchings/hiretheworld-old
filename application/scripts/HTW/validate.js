@@ -247,6 +247,20 @@ jQuery.validator.addMethod("alpha", function(value, element) {
 }, "Please use letters only"
 );
 
+// Beanstream accepts MasterCard (International Diners?), Visa (Visa Electron?), American Express, Discover
+// We accept MasterCard, Visa ?
+// MasterCard /5[1-5]\d{14}/, 54* and 55* are Canada/US Diners Club cards and are treated as MasterCards Worldwide
+// 36* might be treated as a MasterCard in Canada and US or a Discovery (Look this up if its important)
+// Visa /4\d{12}(\d{3})?/
+// Visa Electron 4026, 417500, 4508, 4844, 4913, 4917
+// American Express /3[47]\d{13}/
+// Discover /6(011\d{2}|22{3}|4[4-9]{3}|5{4})[0-9]{10}/
+
+jQuery.validator.addMethod("limitedcreditcard", function(value, element) {
+  return this.optional(element) || /5[1-5]\d{14}/.test(value) || /4\d{12}(\d{3})?/.test(value);
+}, "Please enter a valid Visa or MasterCard number"
+);
+
 // setting defaults for le validator
 jQuery.validator.setDefaults({
   errorClass: 'error-message',
