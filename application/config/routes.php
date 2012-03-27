@@ -61,6 +61,7 @@ $route['atom/(:any)'] = "projects/feed/atom/$1";
 
 $route['financials'] = 'users/financials';
 $route['financials/payments'] = 'users/paymentMethods';
+$route['financials/payments/(:any)'] = 'users/paymentMethods/$1';
 $route['financials/withdrawals'] = 'users/withdrawalMethods';
 $route['invoice/(:num)'] = 'users/invoice/$1';
 $route['affiliate'] = "users/affiliate";

@@ -10,7 +10,7 @@
         <a rel="author" href="<?= site_url('profile/'.$contractor->_uri->user_name) ?>" title="view complete profile">
           <img src="<?= $contractor->avatar(80) ?>" class="profile_avatar" />
         </a>
-        <? $badge = $contractor->htwApproved(); ?>
+        <? $badge = $contractor->getBadge('htw-approved'); ?>
         <? if( $badge ): ?>
           <img src="<?= $badge->url(); ?>" class="badge">
           <div class="help-content hidden"><?= $badge->_html->description ?></div>
@@ -50,74 +50,9 @@
         <strong>About:&nbsp;</strong><?= $contractor->_html->about ?>
       </div>
     </div>
-  <? if ($this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0): ?>
-    <?
-      // manually create the dropdown list here because we want to exclude users who have withdrawn
-      $filteredJobs = array();
-      foreach ($openJobs as $k => $v)
-        if ( !isset($openRestrictedJobs[$k]) )
-        {
-          $filteredJobs[$k] = $v;
-        }
-        elseif ( !in_array($contractor->id, $openRestrictedJobs[$k]) )
-        {
-          if ( !isset($openRestrictedJobs[$k]) )
-          {
-            $filteredJobs[$k] = $v;
-          }
-          elseif ( !in_array($contractor->id, $openRestrictedJobs[$k]) )
-          {
-            $filteredJobs[$k] = $v;
-          }
-        }
-      ?>
-      <? if ( (count($filteredJobs) > 1) and ($this->auth_user->id != $contractor->id) ): ?>
-        <div class="invited-message-box span-16 hide">
-          <a id="invited-x-text" class="invited-x" href="#">X</a>
-        </div>
-        <div class="invite-button span-17 last">
-          <a href="#" class="invitation action multi-click right">Invite</a>
-        </div>
-        <div class="span-17 last invitation-details hide prepend-top">
-          <div class="span-17 last invite-header">
-            <div class="span-8 prepend-3 last">
-              Invite freelancer to work
-            </div>
-          </div>
-          <div class="span-17 last invite-box">
-            <div class="span-17 last prepend-top">
-              <div class="prepend-3 span-4 prepend-top header-sm">
-                <?= form_label('Project Opening') ?>
-              </div>
-              <div class="span-10 prepend-top last">
-                <form>
-                  <?= form_dropdown('job_id', $filteredJobs, '', 'class="required job_id"') ?>
-                  <?= form_hidden('candidate_id', $contractor->id) ?>
-                </form>
-              </div>
-              <div class="prepend-3 span-4 prepend-top">
-                <div class="header-sm">
-                  <?= form_label('Message (Optional)','invite_msg') ?>
-                </div>
-                <div class="charRemaining">
-                  (<span class="count">500</span> characters remaining)
-                </div>
-              </div>
-              <div class="span-7 prepend-top last">
-                <form class="invMsgForm">
-                  <?= form_textarea( 'invite_msg', '', 'class="invTxt" maxlength="500" style="resize: none"' ) ?>
-                </form>
-              </div>
-            </div>
-            <div class="prepend-3 span-10 prepend-top append-bottom">
-              <a href="#" class="action send-invitation">Invite Freelancer</a>
-              <a href="#" class="action cancel-invitation">Cancel Invitation</a>
-            </div>
-            <div class = "prepend-3 span-10 hidden red" id = "disabled-tooltip">You can only invite freelancers once the project is approved.</div>
-          </div>
-        </div>
-      <? endif ?>
-    <? endif ?>
+    <div class="invite-button span-17 last">
+      <a href="<?= site_url('profile/'.$contractor->_uri->user_name) ?>#hire-me" class="invitation action right">Hire</a>
+    </div>
   </div>
 
   <? // Relationship Display ?>

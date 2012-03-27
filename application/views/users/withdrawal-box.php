@@ -1,9 +1,11 @@
-<? if( $this->auth_user->withdrawable() > 0 ): ?>
-  <div class="span-3 prepend-15 last">
+<div class="span-3 prepend-15 last">
+  <? if( $this->auth_user->withdrawable() > 0 ): ?>
     <a href="#" class="action multi-click" id="withdraw-link">Withdraw</a>
-  </div>
-  <?= form_hidden('total_balance',$this->auth_user->withdrawable()) ?>
-<? endif ?>
+  <? else: ?>
+    <a href="#" class="action disabled" id="withdraw-link-disabled">Withdraw</a>
+  <? endif ?>
+</div>
+<?= form_hidden('total_balance',$this->auth_user->withdrawable()) ?>
 <div id="withdrawal-box" class="sectionEdit span-18 portalBlock hide">
   <div id="addNewDiv" class="portalHeaderEdit span-18">
     <div class="span-12 prepend-half last">Withdraw Money</div>

@@ -517,6 +517,12 @@ $(function() {
 
   });
 
+  // prevent default for href=#
+  $('a.action.disabled[href="#"]').click(function(ev) {
+    ev.preventDefault();
+    return false;
+  });
+
   //disable clicking buttons multiple times.
   $('a.action:not(.multi-click, .disabled)').click(function(ev){
     var dummyButton = $('<a href="#" class="'+$(this).attr('class')+' current dummy-button"></a>');
@@ -531,7 +537,6 @@ $(function() {
   });
 
 });
-
 
 $(window).load(function() {
   // this adds an ID to the "Copyright" spiel at the bottom of the page to

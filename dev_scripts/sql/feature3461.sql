@@ -1,0 +1,1 @@
+ALTER TABLE `projects` ADD COLUMN `project_has_unverified_funds` INTEGER  DEFAULT 0 COMMENT 'does this project use unverified funds? value is the owner id of the unverified funds if not 0' AFTER `project_fr_workload`;
