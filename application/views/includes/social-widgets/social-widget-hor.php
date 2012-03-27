@@ -8,7 +8,7 @@
     $share_link = current_url();
 ?>
 <div class="social-widget pending social-sharing-widget-vert left prepend-top" style="clear:left">
-  <span class="data-holder hidden" data-url="<?= $share_link ?>" data-count-tw="horizontal" data-counter-li="right" data-onsuccess-li="linkedInClicks"></span>
+  <span class="data-holder hidden" data-url="<?= $share_link ?>" data-count-tw="horizontal" data-text-tw="<?= $og_title ?>" data-counter-li="right" data-onsuccess-li="linkedInClicks"></span>
   <a href="#" class="action hidden tiny yellow share span-2">Share</a>
   <div class="g-plus-box" style="float:left; width: 60px; margin-right: 5px;">
     <g:plusone size="medium" href="<?= $share_link ?>" callback="function(param){ captureClicks(param, 'gp'); }"></g:plusone>

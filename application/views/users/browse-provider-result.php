@@ -88,6 +88,7 @@
       {
         $data['assets']['share_link'] = share_url( $contractor );
         $data['assets']['share_ref'] = 'contractor-browse';
+        set_OG_data($contractor, $data);
         $this->load->view('includes/social-widgets/social-widget-hor', $data);
       }
     ?>
