@@ -9,7 +9,21 @@
     $has = 'has="'.$project->projectType()->name.' Design"';
   else
     $has = '';
+
+  $country = set_value('countryCode', $this->auth_user->address()->country()->code);
+  $province = set_value('state');
+  if(empty($province))
+    $province = set_value('provinceCode', $this->auth_user->address()->state);
+
+  if(!empty($country))
+    $provinces = $this->province->getByCountryCode($country);
+  else
+    $provinces = array();
+
+  if(!empty($provinces))
+    $provinces = prepare_for_dropdown($provinces, 'name', 'code');
 ?>
+
 <div id="start-contest">
   <?= form_hidden('project_id',$project->id) ?>
   <div class="span-24 box">
@@ -66,16 +80,41 @@
           </div>
 
           <div id="cc-section" class="span-23 append-bottom">
-
-            <? $count = 1; ?>
-
+            <?
+              $count = 1;
+              $count_verified = 0;
+            ?>
             <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObject->load( $paymentMethod ) ?>
               <div class="span-23 last">
                 <div class="prepend-4 span-1">
-                  <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is(paymentMethod::$_STATUSES['active']),'class'=>'required')) ?>
+                  <?
+                    $radio_properties = array(
+                      'name' => 'payment_method_id',
+                      'id' => 'payment_method_id'.$count,
+                      'value' => $paymentMethod->id,
+                    );
+
+                    if ($paymentMethod->is('active'))
+                    {
+                      $count_verified++;
+                      $radio_properties['class'] = 'required';
+                    }
+                    else
+                    {
+                      $radio_properties['disabled'] = 'disabled';
+                    }
+
+                    $radio_properties['checked'] = $paymentMethod->isVerified() && $paymentMethod->isPrimary();
+                    echo form_radio($radio_properties);
+                  ?>
                 </div>
                 <div class="span-17 last">
-                  <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
+                  <? if (isset($radio_properties['disabled'])): ?>
+                    <?= form_label('Unverified '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
+                    <?= zenhelp(false, 'This payment method is unverified.  You need to <a href="' . site_url('financials/payments') . '">complete verification</a> in order to continue using this payment method') ?>
+                  <? else: ?>
+                    <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
+                  <? endif ?>
                 </div>
               </div>
               <? $count++ ?>
@@ -83,7 +122,7 @@
 
             <div class="span-23 prepend-top">
               <div class="prepend-4 span-1">
-                <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id_new','value'=>'','checked'=>count( $this->auth_user->paymentMethods() ) == 0,'class'=>'required')) ?>
+                <?= form_radio(array('name' => 'payment_method_id', 'id' => 'payment_method_id_new', 'value' => '', 'checked' => ($count_verified == 0), 'class' => 'required')) ?>
               </div>
               <div class="span-17 last">
                 <?= form_label('Add a new Visa or Master Card', 'payment_method_id_new') ?>
@@ -91,61 +130,30 @@
             </div>
 
             <div class="span-23" id="new-card">
-              <div class="span-12 append-bottom">
-                <?= form_label('Full Name', 'cardOwner') ?>
-                <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'needed nosave account-info cc-info') ) ?>
-              </div>
-              <div class="span-12 append-bottom">
-                <?= form_label('Card Number', 'cardNumber') ?>
-                <?= form_input( array('name'=>'cardNumber', 'id'=>'cardNumber', 'class'=>'needed digits nosave cc-info') ) ?>
-              </div>
-              <div class="span-12 append-bottom">
-                <?= form_label('CVD / CVV Number', 'CVDNumber') ?>
-                <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'needed digits nosave cc-info') ) ?>
-              </div>
-              <div class="span-12 append-bottom">
-                <?= form_label('Expiry', 'expMonth') ?>
-                <?= form_dropdown( 'expMonth', $months, '', 'class="needed nosave cc-info" id="expMonth"' ) ?>
-                <?= form_dropdown( 'expYear', $years, '', 'class="needed nosave cc-info" id="expYear"' ) ?>
-              </div>
-              <div class="span-12 append-bottom">
-                <?= form_label('Address', 'address1') ?>
-                <?= form_input( array('name'=>'address1', 'id'=>'address1', 'class'=>'needed nosave account-info cc-info', 'maxlength'=>30) ) ?>
-                <?= form_input( array('name'=>'address2', 'id'=>'address2', 'maxlength'=>30, 'placeholder'=>'Optional', 'class="nosave account-info cc-info"') ) ?>
-              </div>
-              <div class="span-12 append-bottom">
-                <?= form_label('City', 'city') ?>
-                <?= form_input( array('name'=>'city', 'id'=>'city', 'class'=>'needed nosave account-info cc-info') ) ?>
-              </div>
-              <div class="span-12 append-bottom">
-                <?= form_label('Country', 'countryCode') ?>
-                <?= form_dropdown_with_separator( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info" id="countryCode"') ?>
-              </div>
-              <div class="span-12 append-bottom hidden province">
-              </div>
-              <div class="span-12 append-bottom">
-                <?= form_label('Zip / Postal Code', 'postalCode') ?>
-                <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class'=>'needed nosave account-info cc-info') ) ?>
-              </div>
-              <div class="span-15 append-bottom">
-                <?= form_label('Phone Number', 'country_code') ?></th>
-                <?= form_input('country_code', '', 'class="needed country-code digits" id="country_code"') ?>
-                <?= form_input('area_code', '', 'class="needed area-code digits" id="area_code"') ?>
-                <?= form_input('number', '', 'class="needed local-number digits" id="number"') ?>
-                <div class="country-code hint">(Country Code)</div>
-                <div class="area-code hint">(Area Code)</div>
-                <div class="local-number hint">(Dialing Number)</div>
-                <?= form_hidden('phone', '') ?>
-              </div>
+              <?= $this->load->view('forms/new_credit_card') ?>
             </div>
           </div>
 
           <div id="paypal-section" class="hide span-23">
             <div class="span-12 append-bottom">
-              <?= form_label('Country','paypal-country') ?>
-              <?= form_dropdown_with_separator('paypal-country',$countries,$this->auth_user->address()->country()->code, 'class="nosave needed"') ?>
+              <div class="span-4 left first">
+                <?= form_label('Country', 'paypal-country') ?>
+              </div>
+              <div class="span-8 left last">
+                <?= form_dropdown( 'paypal-country', $countries, $country, 'class="nosave needed required"') ?>
+              </div>
             </div>
-            <div class="span-12 append-bottom province">
+            <div id="paypal_province_input_div" class="<?= empty($country) ? 'hidden' : '' ?> province span-12 append-bottom">
+              <div class="span-4 left first">
+                <?= form_label('State / Province','paypal-province') ?>
+              </div>
+              <div class="span-8 left last">
+                <? if(count($provinces) > 0): ?>
+                  <?= form_dropdown( 'paypal-province', $provinces, $province, 'class="required needed nosave account-info"') ?>
+                <? else: ?>
+                  <?= form_input( array('name'=>'state', 'value' => set_value('state'), 'class'=>'account-info') ) ?>
+                <? endif ?>
+              </div>
             </div>
           </div>
         </div>

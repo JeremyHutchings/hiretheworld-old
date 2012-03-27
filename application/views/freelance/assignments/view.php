@@ -10,9 +10,9 @@
   <div id= "workroom-content" class="span-19 last append-bottom">
   <? if( $section != 'workdiary' ) : ?>
     <div id="tab-header" class="span-18 prepend-top prepend-1 append-1">
-      <div class="header-xlg span-12"><?= $tab_header ?></div>
-      <div class="span-6 last">
-        <div class="span-6 last">
+      <div class="header-xlg span-11"><?= $tab_header ?></div>
+      <div class="span-7 last">
+        <div class="span-7 last">
           <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">
             View original project posting and application
           </a>

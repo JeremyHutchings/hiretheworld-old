@@ -22,7 +22,7 @@ class SystemMessage extends BaseModel
     'payment_method' => array(
       'id' => 2,
       'sticky'  => true,
-      'message' => 'You don\'t have a verified payment method yet! <a href="/financials/payments">Add a payment method</a>.'
+      'message' => 'You don\'t have a verified payment method yet! <a href="/financials/payments/add">Add a payment method</a>.'
     ),
     'complete_profile' => array(
       'id' => 3,

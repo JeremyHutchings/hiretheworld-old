@@ -252,6 +252,7 @@ class Assignments extends CI_Controller
     $data['invoices'] = Invoice::projectInvoices($project_id);
     $data['final_invoice'] = Invoice::finalInvoice($project_id);
     $data['final_payment'] = (is_null($data['final_invoice'])) ? 0 : $data['final_invoice']->rawTotal();
+    $data['final_total'] = (is_null($data['final_invoice'])) ? 0 : $data['final_invoice']->amt_total;
   }
 
   public function payments($id)
@@ -907,28 +908,38 @@ class Assignments extends CI_Controller
         return;
       }
 
-      // employer is making payment
-      $this->load->model('payment', 'payment', true);
+      if ($this->assignment->client()->canVerifyBalance(0.01, $this->assignment->project_get_project_id()))
+      {
+        // employer is making payment
+        $this->load->model('payment', 'payment', true);
 
-      $this->payments_data($data, $this->assignment);
+        $this->payments_data($data, $this->assignment);
 
-      $data['assignment'] = $this->assignment;
-      $data['paymentObject'] = $this->payment;
-      $data['job'] = $this->assignment->job();
-      $data['candidate'] = $this->assignment->provider();
-      $data['application'] = $this->assignment->application();
+        $data['assignment'] = $this->assignment;
+        $data['paymentObject'] = $this->payment;
+        $data['job'] = $this->assignment->job();
+        $data['candidate'] = $this->assignment->provider();
+        $data['application'] = $this->assignment->application();
 
-      $data['subtypes'] = prepare_for_dropdown(payment::$_SUBTYPES, 'caption', 'id');
+        $data['subtypes'] = prepare_for_dropdown(payment::$_SUBTYPES, 'caption', 'id');
 
-      $data['assets'] = get_assets('freelance/assignments/payment-form');
-      $data['section'] = 'payments';
-      $data['page'] = 'payment-form';
-      $data['view'] = 'assignments/view';
-      $data['tab_header'] = 'Release Escrow';
-      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
-      $data['page_description'] = '';
+        $data['assets'] = get_assets('freelance/assignments/payment-form');
+        $data['section'] = 'payments';
+        $data['page'] = 'payment-form';
+        $data['view'] = 'assignments/view';
+        $data['tab_header'] = 'Release Escrow';
+        $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+        $data['page_description'] = '';
 
-      $this->load->view('includes/main', $data);
+        $this->load->view('includes/main', $data);
+      }
+      else
+      {
+        $a = '<a href="' . site_url('/financials/payments/') . '">';
+        $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+      }
+
     }
     else
     {
@@ -959,23 +970,33 @@ class Assignments extends CI_Controller
         return;
       }
 
-      // employer is funding escrow
-      $this->payments_data($data, $this->assignment);
+      if ($this->assignment->client()->canVerifyBalance(0.01))
+      {
+        // employer is funding escrow
+        $this->payments_data($data, $this->assignment);
 
-      $data['assignment'] = $this->assignment;
-      $data['job'] = $this->assignment->job();
-      $data['candidate'] = $this->assignment->provider();
-      $data['application'] = $this->assignment->application();
+        $data['assignment'] = $this->assignment;
+        $data['job'] = $this->assignment->job();
+        $data['candidate'] = $this->assignment->provider();
+        $data['application'] = $this->assignment->application();
 
-      $data['assets'] = get_assets('freelance/assignments/fund-escrow');
-      $data['section'] = 'payments';
-      $data['page'] = 'fund-escrow';
-      $data['view'] = 'assignments/view';
-      $data['tab_header'] = 'Fund Escrow Account';
-      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
-      $data['page_description'] = '';
+        $data['assets'] = get_assets('freelance/assignments/fund-escrow');
+        $data['section'] = 'payments';
+        $data['page'] = 'fund-escrow';
+        $data['view'] = 'assignments/view';
+        $data['tab_header'] = 'Fund Escrow Account';
+        $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+        $data['page_description'] = '';
 
-      $this->load->view('includes/main', $data);
+        $this->load->view('includes/main', $data);
+      }
+      else
+      {
+        $a = '<a href="' . site_url('/financials/payments/') . '">';
+        $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+      }
+
     }
     else
     {
@@ -1349,18 +1370,19 @@ class Assignments extends CI_Controller
       {
 /// *************************** ESCROW GOES HERE ***********************
 
+        // get post values
+        $amount = $this->input->post('amount');
+        $note = $this->input->post('note');
+        $note = strip_tags($note);
+
+        $this->invoice->clear();
+        $this->invoice->setRawAmount($this->assignment, $amount);
+
         // Allow the client to pay only if he has a verified payment method or has enough money on his account
-        if ($this->assignment->client()->hasVerifiedPaymentMethod())
+        if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $this->assignment->project_get_project_id()))
         {
-
           $first = (!$this->assignment->provider()->totalEarnedFreelance());
-          // get post values
-          $amount = $this->input->post('amount');
-          $note = $this->input->post('note');
-          $note = strip_tags($note);
 
-          $this->invoice->clear();
-          $this->invoice->setRawAmount($this->assignment, $amount);
           $this->invoice->secondary_user_id = $this->assignment->provider_id;
           $this->invoice->action = Invoice::$_ACTION['fr_e_payment'];
           $this->invoice->note = $note;
@@ -1387,7 +1409,7 @@ class Assignments extends CI_Controller
               $this->invoice->save();
             }
 
-			//send email if this is the contractors first payment ever
+      			//send email if this is the contractors first payment ever
             if($first)
             {
               //send email if this is the freelancers first payment ever
@@ -1411,8 +1433,7 @@ class Assignments extends CI_Controller
         else
         {
           $a = '<a href="' . site_url('/financials/payments/') . '">';
-          $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
-          redirect("freelance/applications/view/$job_id/$provider_id");
+          $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
         }
 
       }
@@ -1448,16 +1469,17 @@ class Assignments extends CI_Controller
       {
 /// *************************** ESCROW GOES HERE ***********************
 
-        // Allow the client to pay only if he has a verified payment method or has enough money on his account
-        if ($this->assignment->client()->hasVerifiedPaymentMethod())
-        {
-          // get post values
-          $amount = $this->input->post('amount');
-          $note = $this->input->post('note');
-          $note = strip_tags($note);
+        // get post values
+        $amount = $this->input->post('amount');
+        $note = $this->input->post('note');
+        $note = strip_tags($note);
 
-          $this->invoice->clear();
-          $this->invoice->setRawAmount($this->assignment, $amount);
+        $this->invoice->clear();
+        $this->invoice->setRawAmount($this->assignment, $amount);
+
+        // Allow the client to pay only if he has a verified payment method or has enough money on his account
+        if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total))
+        {
           $this->invoice->action = Invoice::$_ACTION['fr_e_escrow'];
           $this->invoice->note = $note;
           $this->invoice->status = Ledger::$_STATUS['pending'];
@@ -1493,8 +1515,7 @@ class Assignments extends CI_Controller
         else
         {
           $a = '<a href="' . site_url('/financials/payments/') . '">';
-          $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
-          redirect("freelance/applications/view/$job_id/$provider_id");
+          $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
         }
 
       }
@@ -1752,24 +1773,24 @@ class Assignments extends CI_Controller
     {
 /// *************************** ESCROW GOES HERE ***********************
 
-      // Allow the client to pay only if he has a verified payment method or has enough money on his account
-      if ($this->assignment->client()->hasVerifiedPaymentMethod())
+      $transaction_pair = $transaction_pairs[$transaction_id];
+      if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
       {
-        $transaction_pair = $transaction_pairs[$transaction_id];
-        if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
-        {
-          $this->session->set_usermsg(4, 'This transaction has already been handled.');
+        $this->session->set_usermsg(4, 'This transaction has already been handled.');
 
-          redirect('freelance/assignments/payments/' . $this->assignment->id);
-          return;
-        }
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
 
-        // get values
-        $amount = $transaction_pair[0]->debit;
-        $note = $transaction_pair[0]->note;
-        $invoice_id = $transaction_pair[0]->invoice_id;
-        $parent_id = $transaction_pair[0]->parent_id;
+      // get values
+      $amount = $transaction_pair[0]->debit;
+      $note = $transaction_pair[0]->note;
+      $invoice_id = $transaction_pair[0]->invoice_id;
+      $parent_id = $transaction_pair[0]->parent_id;
 
+      // Allow the client to pay only if he has a verified payment method or has enough money on his account
+      if ($this->assignment->client()->canVerifyBalance($amount))
+      {
         if (!$this->invoice->read($transaction_pair[0]->invoice_id))
         {
           $this->invoice->clear();
@@ -1808,8 +1829,7 @@ class Assignments extends CI_Controller
       else
       {
         $a = '<a href="' . site_url('/financials/payments/') . '">';
-        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
-        redirect("freelance/applications/view/$job_id/$provider_id");
+        $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
       }
 
     }
@@ -1833,24 +1853,24 @@ class Assignments extends CI_Controller
     {
 /// *************************** ESCROW GOES HERE ***********************
 
-      // Allow the client to pay only if he has a verified payment method or has enough money on his account
-      if ($this->assignment->client()->hasVerifiedPaymentMethod())
+      $transaction_pair = $transaction_pairs[$transaction_id];
+      if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
       {
-        $transaction_pair = $transaction_pairs[$transaction_id];
-        if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+        $this->session->set_usermsg(4, 'This transaction has already been handled.');
+
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
+
+      if ($this->invoice->read($transaction_pair[0]->invoice_id))
+      {
+        $amount = $transaction_pair[0]->debit;
+        $note = $transaction_pair[0]->note;
+        $parent_id = $transaction_pair[0]->parent_id;
+
+        // Allow the client to pay only if he has a verified payment method or has enough money on his account
+        if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $this->assignment->project_get_project_id()))
         {
-          $this->session->set_usermsg(4, 'This transaction has already been handled.');
-
-          redirect('freelance/assignments/payments/' . $this->assignment->id);
-          return;
-        }
-
-        if ($this->invoice->read($transaction_pair[0]->invoice_id))
-        {
-          $amount = $transaction_pair[0]->debit;
-          $note = $transaction_pair[0]->note;
-          $parent_id = $transaction_pair[0]->parent_id;
-
           $this->operation->handleFRPayment($escrow_ok, $this->assignment, $this->invoice, $note, $parent_id);
           if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
@@ -1875,13 +1895,12 @@ class Assignments extends CI_Controller
           }
 
         }
+        else
+        {
+          $a = '<a href="' . site_url('/financials/payments/') . '">';
+          $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
+        }
 
-      }
-      else
-      {
-        $a = '<a href="' . site_url('/financials/payments/') . '">';
-        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
-        redirect("freelance/applications/view/$job_id/$provider_id");
       }
 
     }
@@ -2172,6 +2191,41 @@ class Assignments extends CI_Controller
         {
           // reason was 'completed'
 
+          // calculate amounts for transfer verification checks
+          // - these amounts are different from what is displayed
+          //   because we are interested in the actual amount (post-tax)
+          //   that will be paid out of the employer's project account
+          $post_amount = 0;
+          if ($this->input->post('amount') > 0)
+          {
+            $post_amount = $this->input->post('amount');
+            $post_amount = ($post_amount < 0) ? 0 : $post_amount; // clamp to 0
+          }
+          $post_amount = floatval($post_amount);
+
+          $pending = $data['ledger']->pending->raw - $data['ledger']->pending_escrow->raw;
+          $pending = ($pending < 0) ? 0 : $pending; // clamp to 0
+
+          $inescrow = $data['ledger']->summary->raw + $data['ledger']->pending_escrow->raw;
+          $inescrow = ($inescrow < 0) ? 0 : $inescrow; // clamp to 0
+
+          $unapproved = $data['ledger']->payment_escrow_nooverlap->raw;
+          $unapproved = ($unapproved < 0) ? 0 : $unapproved; // clamp to 0
+
+          $subtotal = Ledger::roundExternal($post_amount + $pending + $unapproved + $inescrow);
+          $tax = Ledger::roundExternal($subtotal * $this->assignment->feeRateNow() * $this->assignment->taxRateNow());
+          $total = Ledger::roundExternal($subtotal + $tax);
+
+          // employer may not complete a contract without sufficient
+          // verified funds
+          if (!$this->assignment->client()->canVerifyBalance($total, $this->assignment->project_get_project_id()))
+          {
+            $a = '<a href="' . site_url('/financials/payments/') . '">';
+            $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
+            redirect('freelance/assignments/payments/' . $this->assignment->id);
+            return;
+          }
+
           $amount_acc = 0;
 
           // complete all proposed transactions
@@ -2336,27 +2390,40 @@ class Assignments extends CI_Controller
       {
         if( !$this->auth_user->rated($this->assignment) )
         {
-          $this->load->model('rating', 'rating', true);
-          $this->load->model('htw_user', 'client', true);
+          // may not leave feedback resulting in funds transfer if
+          // employer does not have a valid payment method
+          $this->payments_data($data, $this->assignment);
+          if ($this->assignment->client()->canVerifyBalance($data['ledger']->summary->total, $this->assignment->project_get_project_id()))
+          {
+            $this->load->model('rating', 'rating', true);
+            $this->load->model('htw_user', 'client', true);
 
-          $this->client = $this->assignment->client();
+            $this->client = $this->assignment->client();
 
-          $data['assets']     = get_assets('freelance/assignments/feedback');
-          $data['view']       = 'assignments/feedback';
-          $data['page_title'] = 'Give Feedback to '.$this->client->displayName(false);
-          $data['page_description'] = '';
+            $data['assets']     = get_assets('freelance/assignments/feedback');
+            $data['view']       = 'assignments/feedback';
+            $data['page_title'] = 'Give Feedback to '.$this->client->displayName(false);
+            $data['page_description'] = '';
 
-          $data['assignment'] = $this->assignment;
-          $data['client_ratings'] = $this->rating->client();
-          $data['site_ratings'] = $this->rating->site();
+            $data['assignment'] = $this->assignment;
+            $data['client_ratings'] = $this->rating->client();
+            $data['site_ratings'] = $this->rating->site();
 
-          $this->load->view('includes/main', $data);
+            $this->load->view('includes/main', $data);
+          }
+          else
+          {
+            $this->session->set_usermsg(3, 'You may not leave feedback until your employer has enough verified funds.');
+            redirect('freelance/assignments/payments/' . $this->assignment->id);
+          }
+
         }
         else
         {
           $this->session->set_usermsg(4, 'You have already provided your feedback for this project.');
           redirect('freelance/assignments/view/' . $this->assignment->id);
         }
+
       }
       else
       {
@@ -2386,41 +2453,56 @@ class Assignments extends CI_Controller
     {
       if(!$this->auth_user->rated($this->assignment))
       {
-        $this->load->model('rating', 'rating', true);
-
-        $this->rating->rateClient( $this->assignment->id, $this->assignment->job()->owner_id, 3, $this->input->post('client_rating') );
-        $this->assignment->rateSite( $this->input->post('site_rating'), 'provider' );
-        $this->assignment->save();
-
-        if (trim($this->input->post('comments_for_client')))
+        // may not leave feedback resulting in funds transfer if
+        // employer does not have a valid payment method
+        $this->payments_data($data, $this->assignment);
+        if ($this->assignment->client()->canVerifyBalance($data['ledger']->summary->total, $this->assignment->project_get_project_id()))
         {
-          $this->comment->body = $this->input->post('comments_for_client');
-          $this->comment->date = date('Y-m-d H:i:s');
-          $this->comment->user_id = $this->assignment->provider_id;
-          $this->comment->toClient($this->assignment->id, config_item('sites')->freelance);
+          $this->load->model('rating', 'rating', true);
+
+          $this->rating->rateClient( $this->assignment->id, $this->assignment->job()->owner_id, 3, $this->input->post('client_rating') );
+          $this->assignment->rateSite( $this->input->post('site_rating'), 'provider' );
+          $this->assignment->save();
+
+          if (trim($this->input->post('comments_for_client')))
+          {
+            $this->comment->body = $this->input->post('comments_for_client');
+            $this->comment->date = date('Y-m-d H:i:s');
+            $this->comment->user_id = $this->assignment->provider_id;
+            $this->comment->toClient($this->assignment->id, config_item('sites')->freelance);
+          }
+
+          if (trim($this->input->post('site_comments')))
+          {
+            $this->comment->clear();
+            $this->comment->body = $this->input->post('site_comments');
+            $this->comment->date = date('Y-m-d H:i:s');
+            $this->comment->user_id = $this->assignment->provider_id;
+            $this->comment->toSite($this->assignment->id, config_item('sites')->freelance);
+          }
+
+          $this->assignment->application()->finalize();
+
+          // transfer any remaining funds out of this project
+          $this->operation->releaseFRFinalPayment($this->assignment);
+
+          $this->session->set_usermsg(2, 'Your message has been sent to '.$this->assignment->job()->owner()->displayName().'.');
+        }
+        else
+        {
+          $this->session->set_usermsg(3, 'You may not leave feedback until your employer has enough verified funds.');
+          redirect('freelance/assignments/payments/' . $this->assignment->id);
+          return;
         }
 
-        if (trim($this->input->post('site_comments')))
-        {
-          $this->comment->clear();
-          $this->comment->body = $this->input->post('site_comments');
-          $this->comment->date = date('Y-m-d H:i:s');
-          $this->comment->user_id = $this->assignment->provider_id;
-          $this->comment->toSite($this->assignment->id, config_item('sites')->freelance);
-        }
-
-        $this->assignment->application()->finalize();
-
-        // transfer any remaining funds out of this project
-        $this->operation->releaseFRFinalPayment($this->assignment);
-
-        $this->session->set_usermsg(2, 'Your message has been sent to '.$this->assignment->job()->owner()->displayName().'.');
       }
       else
       {
         $this->session->set_usermsg(4, 'You have already provided your feedback for this project.');
         redirect('freelance/assignments/view/' . $this->assignment->id);
+        return;
       }
+
     }
 
     redirect('home/dashboard');

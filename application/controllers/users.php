@@ -405,7 +405,7 @@ class Users extends CI_Controller {
    *
    * @returns none|HTTP error
    */
-  public function processLogin($dropdown = false)
+  public function processLogin($dropdown = false, $ajax = false)
   {
     $user_name = $this->input->post('user_name');
     $password = $this->input->post('password');
@@ -432,7 +432,7 @@ class Users extends CI_Controller {
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
         redirect('home');
-      else
+      else if(!$ajax)
       {
         $prelogin_request_uri = $this->session->userdata('prelogin_request_uri');
         $this->session->unset_userdata('prelogin_request_uri');
@@ -449,6 +449,12 @@ class Users extends CI_Controller {
         }
         redirect();
         exit;
+      }
+      else
+      {
+        $data['email'] = $this->auth_user->email_address;
+        $data['data'] = json_encode($data);
+        $this->load->view('ajax-response', $data);
       }
     }
     elseif($dropdown)
@@ -1323,10 +1329,12 @@ class Users extends CI_Controller {
     $data['skills'] = $this->skill->all();
     $data['entryObj'] = $this->entry;
 
+    $data = $this->hireMeData($data, $this->user, $viewPublic);
+
     if(!$data['owns'])
     {
-      $openJobs = $this->auth_user->childModel('fr_user')->jobs('open', true);
-      $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
+      $openJobs = $this->auth_user->childModel('fr_user')->jobs(array('open', 'pending'), true);
+      $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id', 'Start a New Project', 0);
       $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
     }
 
@@ -1341,7 +1349,7 @@ class Users extends CI_Controller {
     $data['keyword_description'] = remove_symbol($this->user->keyword_description);
     $data['input_keyword'] = get_keywords($this->user->keyword_description);
 
-    $data['categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
+    $data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
     $data['portfolio'] = $this->portfolio->get(array('user_id' => $this->user->id, 'deleted' => 0), array('ddate' => 'DESC'));
 
 
@@ -1350,6 +1358,90 @@ class Users extends CI_Controller {
     $data['update_view'] = 'profile/update';
     $data['filter_type'] = 'all';
     $this->load->view('includes/main', $data);
+  }
+
+  // Generate data to pass to the hire-me view
+  private function hireMeData($data, $user, $job_draft)
+  {
+    // Retrieve cookie information, if you can find it
+    $cookie_name = 'htw_freelance_job_for_user_'.$user->user_name;
+    $cookie = $this->input->cookie($cookie_name);
+    if(!$this->job->exists() and $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ))
+    {
+      $this->job->read( $cookie_job->id );
+
+      if( $this->job->deleted)
+        $this->job->clear();
+    }
+
+    if(is_numeric($job_draft))
+    {
+      $this->job->read( $job_draft );
+      $data['loadJob'] = ($this->job->exists() && $this->auth_user->owns($this->job));
+      if(!$this->auth_user->owns($this->job))
+        $this->job->clear();
+    }
+    else
+    {
+      $data['loadJob'] = false;
+    }
+
+    $data['hasDraft'] = $this->job->exists();
+
+    $this->load->library('recaptcha');
+    $this->lang->load('recaptcha');
+
+    $this->load->helper('array_helper');
+
+    $this->load->model_only('ledger');
+    $this->load->model_only('contract_terms');
+    $this->load->model('skill');
+    $this->load->model('country');
+    $this->load->model('province');
+    $this->load->model('paymentMethod');
+
+    $category_id = null;
+    if ( is_numeric($this->job->subcategory()->category_id) )
+      $category_id = $this->job->subcategory()->category_id;
+
+    $data['category_id'] = $category_id;
+    $data['cookie_name'] = $cookie_name;
+    $data['displayName'] = $user->displayName();
+    $data['job'] = $this->job;
+    $data['job_types'] = array(''=>'Select One') + job:: $_TYPES;;
+    $data['durations'] = array(''=>'Select One') + contract_terms::$_DELIVERY;;
+    $data['workloads'] = array(''=>'Select One') + job:: $_WORK_LOADS;
+    $data['skills'] = $this->skill->all();
+    $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+
+    $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
+    $data['years'] = array();
+    for( $i = 0; $i <= 10; $i++ )
+    {
+      $year = date('y') + $i;
+      $data['years'][$year] = date('Y') + $i;
+    }
+
+    switch($this->job->type)
+    {
+      case Job::$_FIXED_BUDGET_TYPE:
+        $data['pricing_text'] = 'total budget?';
+        break;
+      case Job::$_HOURLY_TYPE:
+        $data['pricing_text'] = 'rate per hour?';
+        break;
+      case Job::$_PER_UNIT_TYPE:
+        $data['pricing_text'] = 'per-unit price?';
+        break;
+      default:
+        $data['pricing_text'] = 'budget?';
+        break;
+    }
+
+    // If we're on production use the secure connection
+    //$data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
+
+    return $data;
   }
 
   public function updateFeedback($username,  $entry_filter = null, $order_by = null)
@@ -1759,12 +1851,13 @@ class Users extends CI_Controller {
     }
   }
 
-  function paymentMethods()
+  function paymentMethods($action = null)
   {
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->load->model('country', 'country', true);
+      $this->load->model('province', 'province', true);
       $data['orderNumber'] = date('YmdHis');
       $data['paymentMethodObject'] = $this->paymentMethod;
       $data['methods'] = $this->auth_user->paymentMethods();
@@ -1774,6 +1867,14 @@ class Users extends CI_Controller {
       // #3333 reverted
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['years'] = array();
+
+      if($this->session->userdata('payment_method_add_failed') || $action == 'add')
+      {
+        $data['showForm'] = true;
+        $this->session->unset_userdata('payment_method_add_failed');
+      }
+      else
+        $data['showForm'] = false;
 
       for( $i = 0; $i <= 10; $i++ )
       {
@@ -1802,19 +1903,57 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      if( !$this->auth_user->securityQuestion()->exists() )
-      {
-        $this->load->model('securityquestion');
-        $this->securityquestion->question = $this->input->post('question');
-        $this->securityquestion->answer = md5( strtolower( $this->input->post('answer') ) );
-        $this->securityquestion->user_id = $this->auth_user->id;
-        $this->securityquestion->date = date('Y-m-d H:i:s');
-        $this->securityquestion->save();
-      }
-
       $params = array();
       foreach( $_POST as $key => $value) $params[$key] = $this->input->post($key);
-      $paymentMethod = $this->auth_user->addPaymentMethod($params);
+
+      // update user profile if there is no address
+      if ((!$this->auth_user->address()->exists()) && (!$this->auth_user->saveAddressFromPayment()))
+      {
+        $this->session->set_usermsg(9, 'No address is available.');
+        redirect('financials/payments');
+        return;
+      }
+
+      $this->load->model('contract_terms');
+      $amount = 10;
+      $tax = $amount * $this->contract_terms->feeRate() * ($this->contract_terms->taxRate($this->auth_user));
+
+      $amount += $tax;
+      $this->load->model_only('Ledger');
+      $transaction_ids = Ledger::fundUser($amount, $this->auth_user->id, $params, null, 'ratio verification');
+
+      // if fundUser failed, a payment method may still have been
+      // created, but the charges on it would not have been completed
+      $paymentMethod = false;
+      if (is_array($transaction_ids))
+      {
+        // if fundUser returns an array, it may contain one or two
+        // external charges.  Either of these charges will contain a
+        // reference to the new payment method id
+        $transaction_rows = Ledger::listTransactionRows($transaction_ids);
+        if (is_array($transaction_rows))
+        {
+          $paymentMethod = $this->load->model_temp('paymentmethod', true);
+          foreach ($transaction_rows as $transaction_row)
+          {
+            if (is_numeric($transaction_row->payment_method_id) && $paymentMethod->read($transaction_row->payment_method_id))
+            {
+              break;
+            }
+
+          }
+
+          // make sure that we have a valid payment method
+          if (!$paymentMethod->exists())
+          {
+            $paymentMethod = false;
+          }
+
+        }
+
+      }
+
+      // process paymentMethod
       if ($paymentMethod)
       {
         $this->load->model('notification', 'notification', true);
@@ -1823,9 +1962,6 @@ class Users extends CI_Controller {
           $this->session->set_usermsg(2, 'Your payment method was saved and verified succesfully.');
         elseif( $paymentMethod->is('inProgress') )
           $this->session->set_usermsg(3, 'Your payment method has been saved, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('settings'). '">email address and the phone number</a> listed in your profile are correct.');
-
-        //Update User profile if there is no address
-        $this->auth_user->saveAddressFromPayment();
 
         // Let moderation know there is a new paymentmethod
         if( ENVIRONMENT == 'production' )
@@ -1847,6 +1983,7 @@ class Users extends CI_Controller {
       else
       {
         $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        $this->session->set_userdata('payment_method_add_failed', true);
         redirect('financials/payments');
       }
     }
@@ -1857,31 +1994,112 @@ class Users extends CI_Controller {
     }
   }
 
-  public function sendVerificationAmounts($id)
+  /**
+   * enter verification amounts
+   *
+   * $id is the id of the payment method to verify.  This payment method
+   * must belong to $this->id.
+   *
+   * @param integer
+   */
+  public function verifyPaymentMethod($id)
   {
-    $this->load->model('paymentmethod', 'paymentMethod', true);
-    $this->paymentMethod->read($id);
-    if( $this->auth_user->owns($this->paymentMethod) )
+    if( $this->auth_user->loggedIn() )
     {
-      if( $this->paymentMethod->startVerification() )
+      $this->history->push($_SERVER['HTTP_REFERER']);
+
+      $this->load->model('paymentmethod', 'paymentMethod', true);
+      if ($this->paymentMethod->read($id) && $this->paymentMethod->exists() && ($this->paymentMethod->user_id == $this->auth_user->id))
       {
-        $this->paymentMethod->save();
-        $this->load->model('notification', 'notification', true);
-        $this->notification->verificationSent($this->paymentMethod);
-        $this->session->set_usermsg(2, 'Your verification withdrawal was successful. Please refer to the email that was sent to '.$this->auth_user->email_address.'. Check our <a href="http://hiretheworld.zendesk.com/entries/504859-how-do-i-verify-my-payment-method" target="_blank">help center</a> for instructions on how to proceed with verification.');
-        redirect('financials/payments');
+        if ($this->paymentMethod->tried < 3)
+        {
+          $data['paymentMethod'] = $this->paymentMethod;
+
+          $data['page_title'] = 'Financials &raquo; Verify Payment Method';
+          $data['page_description'] = '';
+          $data['filter_tab'] = 'payments';
+          $data['assets'] = get_assets('users/paymentMethods');
+          $data['sidebar']    = '';
+          $data['view'] = 'users/financials';
+          $data['view_tab'] = 'users/verify-payment-method';
+
+          $this->load->view('includes/main', $data);
+        }
+        else
+        {
+          $this->session->set_usermsg(4, 'You have exceeded the maximum number of verification attempts.  Please contact us by phone (1-888-771-9675) or email (support@hiretheworld.com) to complete the verification process.');
+          redirect($this->history->pop());
+        }
+
       }
       else
       {
-        $this->session->set_usermsg(4, 'We were unable to process your verification withdrawal. You may try again, or contact us by phone (1-888-771-9675) or email (support@hiretheworld.com).');
-        redirect('financials/payments');
+        $this->session->set_usermsg(4, 'This payment method can not be verified.');
+        redirect($this->history->pop());
       }
+
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in first.');
+      $this->session->set_usermsg(9, 'Please log in before viewing your payment methods.');
       redirect('users/login');
     }
+
+  }
+
+  /**
+   * process verification amounts
+
+   * $id is the id of the payment method to verify.  This payment method
+   * must belong to $this->id.  $amt1 and $amt2 are used for ratio
+   * verification.
+   *
+   * @param integer
+   */
+  public function processVerifyPaymentMethod($id)
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->history->push($_SERVER['HTTP_REFERER']);
+
+      $this->load->model('paymentmethod', 'paymentMethod', true);
+      if ($this->paymentMethod->read($id) && $this->paymentMethod->exists() && ($this->paymentMethod->user_id == $this->auth_user->id))
+      {
+        $amt1 = $this->input->post('amt1');
+        $amt2 = $this->input->post('amt2');
+
+        if ($this->paymentMethod->verifyRatio($amt1, $amt2))
+        {
+          $this->paymentMethod->verifyRatioSuccess();
+
+          $this->session->set_usermsg(2, 'This payment method has been verified.');
+          $this->history->pop();
+        }
+        else
+        {
+          $this->paymentMethod->tried++;
+          $this->paymentMethod->save();
+
+          $tries_left = 3 - $this->paymentMethod->tried;
+          $tries_left_string = ($tries_left > 1) ? "$tries_left tries" : "1 try";
+
+          $this->session->set_usermsg(4, "You have provided incorrect verification amounts.  You have $tries_left_string left.");
+        }
+
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'This payment method can not be verified.');
+      }
+
+      redirect($this->history->pop());
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before viewing your payment methods.');
+      redirect('users/login');
+    }
+
   }
 
   public function choosePrimaryPaymentMethod($id)
@@ -1911,6 +2129,8 @@ class Users extends CI_Controller {
     {
       if( $this->paymentMethod->close() )
       {
+        $this->auth_user->updateVerifiedPaymentBadge();
+
         $this->load->model('notification', 'notification', true);
         $this->notification->paymentMethodRemoved($this->paymentMethod);
         $this->session->set_usermsg(2, 'Your payment method has now been removed.');

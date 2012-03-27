@@ -10,7 +10,7 @@
             <? else: ?>
               <img itemprop="image" class="avatar" src="<?= $this->user->avatar(120) ?>" alt ="" />
             <? endif ?>
-            <? $badge = $user->htwApproved(); ?>
+            <? $badge = $user->getBadge('htw-approved'); ?>
             <? if( $badge ): ?>
               <img src="<?= $badge->url(); ?>" class="approval_badge" alt="" />
               <span class = "approval_badge_tooltip hidden">HiretheWorld Approved Freelancer</span>
