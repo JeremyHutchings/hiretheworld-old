@@ -37,10 +37,10 @@
       <?= form_textarea('invite_msg','','class = "span-6 append" maxlength = "500"') ?>
       <div class = "span-7 prepend-top align-center">
         <div class = "span-3">
-          <a href = "#" class = "action cancel-invitation">Cancel</a>
+          <a href = "#" class = "action multi-click cancel-invitation">Cancel</a>
         </div>
         <div class = "span-3">
-          <a href = "#" class = "action send-invitation">Invite</a>
+          <a href = "#" class = "action multi-click send-invitation">Invite</a>
         </div>
       </div>
       <div class = "prepend-3 span-7 hidden red" id = "disabled-tooltip">You can only invite freelancers once the project is approved.</div>
