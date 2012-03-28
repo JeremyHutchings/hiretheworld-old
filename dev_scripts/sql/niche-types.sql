@@ -1,18 +1,8 @@
-INSERT INTO `htw`.`mkt_metadata_niches_types` (`mkt_metadata_niche_type`) VALUES ('Industry');
-INSERT INTO `htw`.`mkt_metadata_niches_types` (`mkt_metadata_niche_type`) VALUES ('Geographic');
+INSERT INTO `mkt_metadata_niches_types` (`mkt_metadata_niche_type`) VALUES ('Industry');
+INSERT INTO `mkt_metadata_niches_types` (`mkt_metadata_niche_type`) VALUES ('Geographic');
 
+DELETE FROM `mkt_metadata_niches` WHERE `id` in (4, 6);
 
-UPDATE `htw`.`mkt_metadata_niches` SET `niche_type`=1 WHERE `id`='5';
-UPDATE `htw`.`mkt_metadata_niches` SET `niche_type`=2 WHERE `id`='12';
-UPDATE `htw`.`mkt_metadata_niches` SET `niche_type`=1 WHERE `id`='13';
-UPDATE `htw`.`mkt_metadata_niches` SET `niche_type`=1 WHERE `id`='14';
-UPDATE `htw`.`mkt_metadata_niches` SET `niche_type`=1 WHERE `id`='10';
-UPDATE `htw`.`mkt_metadata_niches` SET `niche_type`=1 WHERE `id`='9';
-UPDATE `htw`.`mkt_metadata_niches` SET `niche_type`=1 WHERE `id`='8';
-UPDATE `htw`.`mkt_metadata_niches` SET `niche_type`=1 WHERE `id`='7';
-DELETE FROM `htw`.`mkt_metadata_niches` WHERE `id`='6';
-UPDATE `htw`.`mkt_metadata_niches` SET `niche_type`=1 WHERE `id`='11';
-DELETE FROM `htw`.`mkt_metadata_niches` WHERE `id`='4';
-UPDATE `htw`.`mkt_metadata_niches` SET `niche_type`=1 WHERE `id`='2';
-UPDATE `htw`.`mkt_metadata_niches` SET `niche_type`=1 WHERE `id`='1';
-UPDATE `htw`.`mkt_metadata_niches` SET `niche_type`=1 WHERE `id`='3';
+UPDATE `mkt_metadata_niches` SET `niche_type`=1 WHERE `id` in (1, 2, 3, 5, 7, 8, 9, 10, 11, 13, 14);
+
+UPDATE `mkt_metadata_niches` SET `niche_type`=2 WHERE `id`='12';
