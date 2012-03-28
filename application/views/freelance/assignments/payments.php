@@ -1,13 +1,14 @@
 <? $this->load->view('freelance/assignments/payments_summary'); ?>
 <div id="payments-history" class="span-17 prepend-top prepend-1 append-1">
   <table>
-    <? $header = '
+    <?
+      $header = '
       <tr>
         <th class="t-date">Date</th>
         <th class="t-description">Description</th>
         <th class="t-action">Action</th>
-        <th class="t-money">Deposited</th>
-        <th class="t-money">Released</th>
+        <th class="t-money">Escrow</th>
+        <th class="t-money">Payment</th>
         <th class="t-expand">&nbsp;</th>
         <th class="t-filler">&nbsp;</th>
       </tr>';
@@ -15,6 +16,9 @@
     <thead><?= $header ?></thead>
     <tbody>
       <?
+        $total_escrow = 0;
+        $total_payment = 0;
+
         foreach ($invoices as $invoice_data)
         {
           $invoice->load($invoice_data);
@@ -37,6 +41,7 @@
 
           $escrow_amount = 0;
           $paid_amount = 0;
+          $project_amount = 0;
 
           $hide_expand = false;
 
@@ -52,11 +57,11 @@
           }
           elseif ($invoice->isAction('fr_payment'))
           {
-            $action_type = 'Release';
+            $action_type = 'Payment';
             $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
             $action_approve = 'Make Payment';
             $action_cancel = 'Cancel';
-            $action_final = 'Release';
+            $action_final = 'Payment';
             $action_final .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
           }
 
@@ -186,6 +191,7 @@
               elseif ($invoice->isAction('fr_payment'))
               {
                 $paid_amount = $invoice->rawTotal();
+                $project_amount = $invoice->prj_subtotal;
               }
 
               if ($invoice->isAction('flag_final') && (!$invoice->isAction('flag_final_released')))
@@ -228,7 +234,22 @@
           }
 
           $escrow_amount_field = (empty($escrow_amount)) ? '&nbsp;' : money($escrow_amount);
+          $total_escrow += (is_numeric($escrow_amount)) ? $escrow_amount : 0;
+
           $paid_amount_field = (empty($paid_amount)) ? '&nbsp;' : money($paid_amount);
+          $total_payment += (is_numeric($paid_amount)) ? $paid_amount : 0;
+
+          if (!empty($project_amount))
+          {
+            if (!$this->auth_user->owns($job))
+            {
+              $action_class = "class = \"icon-pending-small\"";
+              $action_field .= "<strong $action_class>Escrow Released " . zenhelp(false, 'The employer has used escrow funds for this payment. Please ensure that you are comfortable with the amount remaining in escrow before continuing to work.') . "</strong>";
+            }
+
+            $escrow_amount_field = money(-1 * $project_amount);
+            $total_escrow -= $project_amount;
+          }
       ?>
         <tr>
           <td class="t-date"><?= date_format(new DateTime($modified), 'M d, Y, h:ia') ?></td>
@@ -272,11 +293,35 @@
           <td class="t-action"><?= $action_field ?></td>
           <td class="t-money"><?= $escrow_amount_field ?></td>
           <td class="t-money"><?= $paid_amount_field ?></td>
-          <td class="t-expand<?= ($hide_expand) ? ' hidden' : '' ?>"><img src="<?= site_url("application/images/icon/expand.png") ?>" class="expand-button"><img src="<?= site_url("application/images/icon/collapse.png") ?>" class="collapse-button hidden"></td>
+          <td class="t-expand"><img <?= ($hide_expand) ? 'class="hidden" ' : '' ?>src="<?= site_url("application/images/icon/expand.png") ?>" class="expand-button"><img src="<?= site_url("application/images/icon/collapse.png") ?>" class="collapse-button hidden"></td>
         </tr>
       <?
         } // foreach ($transaction_pairs)
       ?>
     </tbody>
+    <?
+     $footer = '
+      <tr class="top">
+        <th class="t-date">&nbsp;</th>
+        <th class="t-description">&nbsp;</th>
+        <th class="t-action">&nbsp;</th>
+        <th class="t-money">Escrow</th>
+        <th class="t-money">Payment</th>
+        <th class="t-expand">&nbsp;</th>
+        <th class="t-filler">&nbsp;</th>
+      </tr>';
+
+     $footer .= '
+      <tr class="totals">
+        <th class="t-date">&nbsp;</th>
+        <th class="t-description">&nbsp;</th>
+        <th class="t-action">Totals:</th>
+        <th class="t-money">' . money($total_escrow) . '</th>
+        <th class="t-money">' . money($total_payment) . '</th>
+        <th class="t-expand">&nbsp;</th>
+        <th class="t-filler">&nbsp;</th>
+      </tr>';
+    ?>
+    <tfoot><?= $footer ?></tfoot>
   </table>
 </div>

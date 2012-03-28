@@ -36,6 +36,10 @@ class Invoice extends BaseModel
   var $amt_tax;
   /** @var float amount to freelancer */
   var $amt_total;
+  /** @var float project transfer subtotal */
+  var $prj_subtotal;
+  /** @var float project transfer total */
+  var $prj_total;
   /** @var integer status of invoice (follows ledger transaction status) */
   var $status;
   /** @var integer id of associated ledger row containing payment */
