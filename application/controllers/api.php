@@ -118,6 +118,7 @@ class Api extends CI_Controller
 
     $newStatus = $this->input->post('status');
     $assignmentId = $this->input->post('assignment_id');
+    $this->api_user->auto_post = $this->input->post('auto_post');
     $this->api_user->updateStatus($newStatus, $assignmentId);
 
     return $ret;
@@ -193,62 +194,6 @@ class Api extends CI_Controller
     return $ret;
   }
 
-  /**
-   * returns list of IDs and names for the records of a given type
-   * 
-   * @return JSON
-   */
-/*  protected function get_list()
-  {
-    $className = $this->input->post('class');
-    $ret = $this->checkModelAPI($className, 'apiGet');
-
-    if( $ret->success )
-    {
-      $records = $this->$className->apiGet($this->api_user);
-      $list = array();
-      foreach( $records as $record )
-      {
-        $this->$className->load($record);
-        $list[] = array(
-          'id'    => $this->$className->id, 
-          'name'  => $this->$className->name()
-        );
-      }
-
-      $ret->data_class = $className;
-      $ret->data = $list;
-    }
-
-    return $ret;    
-  }
-*/
-  /**
-   * returns the string representation of a given record
-   * 
-   * @return JSON
-   */
-/*  protected function get_name()
-  {
-    $className = $this->input->post('class');
-    $ret = $this->checkModelAPI($className, 'apiRead');
-
-    if( $ret->success )
-    {
-      $id = $this->input->post('id');
-      $res = $this->$className->apiRead($this->api_user, $id);
-      if( $res and method_exists($this->$className, 'name') )
-      {
-        $ret->data = $this->$className->name();
-        $ret->data_class = $className;
-      }
-      else
-        $ret->success = false;
-    }
-
-    return $ret;
-  }
-*/
   protected function post()
   {
     $className = $this->input->post('class');

@@ -93,6 +93,13 @@ class HTW_User extends BaseModel
    * @access public
    */
   public $current_assignment;
+  /**
+   * @var {integer} timeline updates delaying flag: 
+   *                  1 - don't delay user's timeline updates
+   *                  0 - applay the delay as usual
+   * @access public
+   */
+  public $auto_post
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */

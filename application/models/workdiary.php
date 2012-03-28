@@ -61,15 +61,20 @@ class WorkDiary extends BaseModel
   /**
    * updates a work diary record with data posted via API.
    *
-   * @param {mixed} $user : user object or ID
+   * @param {object} $user : freelancer, MUST be of an object type
    * @param {integer} $id : assignment ID
    *
    * @return {boolean} 
    */
   public function apiPost( $user, $postData )
   {
-    $userId = self::checkId($user);
-    if( !$userId ) return array();
+    // We are not doing self::checkId($user) here because 
+    // we expect the $user variable to be of a certain type
+    if( ! $user instanceof HTW_User ) return false;
+    if( ! $user->exists() ) return false;
+
+    $userId = $user->getPK();
+    if( !$userId ) return false;
       
     $id = isset($postData['id']) ? $postData['id'] : 0;
     
@@ -92,14 +97,24 @@ class WorkDiary extends BaseModel
 
       // Generate proper status for the new records:
       if( $this->type == self::$_TYPES['auto'] )
-        $this->status = self::$_STATUS['delayed'];
+        if( $user->auto_post )
+          $this->status = self::$_STATUS['approved'];
+        else
+          $this->status = self::$_STATUS['delayed'];
+
       elseif( $this->type == self::$_TYPES['manual'] )
-        $this->status = self::$_STATUS['delayed'];
+        if( $user->auto_post )
+          $this->status = self::$_STATUS['pending'];
+        else
+          $this->status = self::$_STATUS['delayed'];
+
       elseif( $this->type == self::$_TYPES['start'] 
               or $this->type == self::$_TYPES['stop'] )
         $this->status = self::$_STATUS['approved'];
 
       $this->save();
+      
+      
 
       // Update assignment's current percent completed
       if( $assignment->percent_complete != $this->percent_complete )

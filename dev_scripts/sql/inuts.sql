@@ -2,6 +2,7 @@
 alter table users add column `work_status` integer(11) default 0;
 alter table users add column `current_assignment` integer(11) default 0;
 alter table users add column `last_checkin` datetime;
+alter table users add column `auto_post` tinyint not null default 0;
 alter table fr_contract_terms add column `interval` integer(11) default 0;
 
 alter table fr_candidates add column `employer_id` integer(11) not null default 0;
