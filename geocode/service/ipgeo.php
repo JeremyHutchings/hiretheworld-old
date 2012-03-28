@@ -322,6 +322,16 @@
         $this->ipgeo_lat = $data[4];
         $this->ipgeo_long = $data[5];
 
+        if
+        (
+          ($this->ipgeo_city == 'ACCESS DENIED') ||
+          ($this->ipgeo_lat == '') ||
+          ($this->ipgeo_long == '')
+        )
+        {
+          return false;
+        }
+
         return true;
       }
 
