@@ -616,6 +616,38 @@ class Invoice extends BaseModel
   }
 
   /**
+   * get associated payment method id
+   *
+   * This may not always return a payment method id if the payment
+   * transaction id is not valid, or does not contain a payment method
+   * id
+   *
+   * @return mixed interger|false
+   */
+  public function paymentMethodId()
+  {
+    if (empty($this->payment_transaction_id))
+    {
+      return false;
+    }
+
+    $ci = &get_instance();
+    $row_1 = $ci->load->model_temp('Ledger', true);
+    if ($row_1->readTransaction($this->payment_transaction_id) && (!empty($row_1->payment_method_id)))
+    {
+      return $row_1->payment_method_id;
+    }
+
+    $row_2 = $ci->load->model_temp('Ledger', true);
+    if ($row_2->readTransaction($this->payment_transaction_id, false) && (!empty($row_2->payment_method_id)))
+    {
+      return $row_2->payment_method_id;
+    }
+
+    return false;
+  }
+
+  /**
    * create an object compatible with amountParts
    *
    * see Operation::rawFRAmountParts
