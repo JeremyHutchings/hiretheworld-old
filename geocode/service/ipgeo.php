@@ -315,6 +315,10 @@
         $this->ipgeo_provider = 100;
 
         $data = explode('|', $reply);
+        if (($data[0] == 'ACCESS DENIED') || (count($data) <= 6))
+        {
+          return false;
+        }
 
         $this->ipgeo_city = $data[0];
         $this->ipgeo_region = $data[1];
@@ -324,7 +328,6 @@
 
         if
         (
-          ($this->ipgeo_city == 'ACCESS DENIED') ||
           ($this->ipgeo_lat == '') ||
           ($this->ipgeo_long == '')
         )
