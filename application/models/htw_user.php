@@ -99,7 +99,7 @@ class HTW_User extends BaseModel
    *                  0 - applay the delay as usual
    * @access public
    */
-  public $auto_post
+  public $auto_post;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
