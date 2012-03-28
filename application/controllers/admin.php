@@ -3487,6 +3487,8 @@ class Admin extends CI_Controller {
         // Get POST Data
         $input = $this->input->post();
 
+        $contest_ids = $this->input->post('CONTESTS[ids]');
+
         // Add all the form data
         foreach($input as $key => $value)
         {
@@ -3505,6 +3507,12 @@ class Admin extends CI_Controller {
           $config->save();
           $data['success'] = true;
           // Execute scripts to generate file
+          if(!empty($contest_ids))
+          {
+            exec('python2 ./dev_scripts/mkt/htw-get-contest-thumbnail.py '.$contest_ids);
+            exec('python2 ./dev_scripts/mkt/htw-get-sample-contest-thumbnails.py '.$contest_ids);
+          }
+          exec('python2 ./dev_scripts/mkt/htw-create-niche-landing-page.py ./dev_scripts/mkt/landing-pages/'.$file.' > ./mkt/static/'.$this->input->post('niche').'.php');
         }
         catch (Config_Lite_Exception $e)
         {
@@ -3518,7 +3526,7 @@ class Admin extends CI_Controller {
         return;
       }
       // Get the configuration from the file and return by ajax
-      if(!empty($file))
+      if(!empty($niche))
       {
         // Get the file name
         $file = $niche.'-niche-config.ini';

@@ -23,47 +23,47 @@ config = ConfigParser.ConfigParser()
 config.read(sys.argv[1])
 
 # set page metadata from config file
-page_title = config.get('PAGE_INFO', 'page_title')
-page_description = config.get('PAGE_INFO', 'page_description')
-current = config.get('PAGE_INFO', 'current')
-category = config.get('PAGE_INFO', 'category')
+page_title = config.get('PAGE_INFO', 'page_title').strip('"')
+page_description = config.get('PAGE_INFO', 'page_description').strip('"')
+current = config.get('PAGE_INFO', 'current').strip('"')
+category = config.get('PAGE_INFO', 'category').strip('"')
 
 
 # set page content from config file
-first_header = config.get('HEADER', 'first_header')
-second_header = config.get('HEADER', 'second_header')
-header_style = int(config.get('HEADER', 'header_style'))
-content_block_1 = config.get('CONTENT', 'content_block_1')
-content_block_2 = config.get('CONTENT', 'content_block_2')
-content_block_3 = config.get('CONTENT', 'content_block_3')
-content_block_middle = config.get('CONTENT', 'content_block_middle')
-content_block_step_1 = config.get('CONTENT', 'content_block_step_1')
-content_block_step_2 = config.get('CONTENT', 'content_block_step_2')
-content_block_step_3 = config.get('CONTENT', 'content_block_step_3')
-image = config.get('MAIN_IMAGE', 'image')
-alt_text = config.get('MAIN_IMAGE', 'alt_text')
+first_header = config.get('HEADER', 'first_header').strip('"')
+second_header = config.get('HEADER', 'second_header').strip('"')
+header_style = int(config.get('HEADER', 'header_style').strip('"'))
+content_block_1 = config.get('CONTENT', 'content_block_1').strip('"')
+content_block_2 = config.get('CONTENT', 'content_block_2').strip('"')
+content_block_3 = config.get('CONTENT', 'content_block_3').strip('"')
+content_block_middle = config.get('CONTENT', 'content_block_middle').strip('"')
+content_block_step_1 = config.get('CONTENT', 'content_block_step_1').strip('"')
+content_block_step_2 = config.get('CONTENT', 'content_block_step_2').strip('"')
+content_block_step_3 = config.get('CONTENT', 'content_block_step_3').strip('"')
+image = config.get('MAIN_IMAGE', 'image').strip('"')
+alt_text = config.get('MAIN_IMAGE', 'alt_text').strip('"')
 
 # set flags for displaying certain sections from config file
-start_contest_now = config.get('CONTENT_FLAGS', 'start_contest_now')
-get_now_button_1 = config.get('CONTENT_FLAGS', 'get_now_button_1')
-three_simple_steps = config.get('CONTENT_FLAGS', 'three_simple_steps')
-contest_samples = config.get('CONTENT_FLAGS', 'contest_samples')
-under_samples_tagline = config.get('CONTENT_FLAGS', 'under_samples_tagline')
-great_designs = config.get('CONTENT_FLAGS', 'great_designs')
-recent_contests = config.get('CONTENT_FLAGS', 'recent_contests')
-faq = config.get('CONTENT_FLAGS', 'faq')
-get_now_button_2 = config.get('CONTENT_FLAGS', 'get_now_button_2')
+start_contest_now = config.get('CONTENT_FLAGS', 'start_contest_now').strip('"')
+get_now_button_1 = config.get('CONTENT_FLAGS', 'get_now_button_1').strip('"')
+three_simple_steps = config.get('CONTENT_FLAGS', 'three_simple_steps').strip('"')
+contest_samples = config.get('CONTENT_FLAGS', 'contest_samples').strip('"')
+under_samples_tagline = config.get('CONTENT_FLAGS', 'under_samples_tagline').strip('"')
+great_designs = config.get('CONTENT_FLAGS', 'great_designs').strip('"')
+recent_contests = config.get('CONTENT_FLAGS', 'recent_contests').strip('"')
+faq = config.get('CONTENT_FLAGS', 'faq').strip('"')
+get_now_button_2 = config.get('CONTENT_FLAGS', 'get_now_button_2').strip('"')
 
 # set number of list items and their content from config file
-list_items_count = int(config.get('LIST', 'list_items_count'))
+list_items_count = int(config.get('LIST', 'list_items_count').strip('"'))
 list_items = []
 
 for i in range(1, list_items_count + 1):
-    list_items.append(config.get('LIST', 'list_item_%d' % i))
+    list_items.append(config.get('LIST', 'list_item[%d]' % i).strip('"'))
 
 # set niche category name and contest ids from config file
-category_text = config.get('CATEGORY', 'category_text')
-contest_ids = config.get('CONTESTS', 'ids')
+category_text = config.get('CATEGORY', 'category_text').strip('"')
+contest_ids = config.get('CONTESTS', 'ids').strip('"')
 
 # connect to the database
 conn = pymysql.connect(host="localhost", user="root", passwd="", db="htw")
