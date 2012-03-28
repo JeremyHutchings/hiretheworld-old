@@ -1,8 +1,7 @@
 <? $this->load->view('freelance/assignments/payments_summary'); ?>
 <div id="payments-history" class="span-17 prepend-top prepend-1 append-1">
   <table>
-    <?
-      $header = '
+    <thead>
       <tr>
         <th class="t-date">Date</th>
         <th class="t-description">Description</th>
@@ -11,9 +10,8 @@
         <th class="t-money">Payment</th>
         <th class="t-expand">&nbsp;</th>
         <th class="t-filler">&nbsp;</th>
-      </tr>';
-    ?>
-    <thead><?= $header ?></thead>
+      </tr>
+    </thead>
     <tbody>
       <?
         $total_escrow = 0;
@@ -299,8 +297,7 @@
         } // foreach ($transaction_pairs)
       ?>
     </tbody>
-    <?
-     $footer = '
+    <tfoot>
       <tr class="top">
         <th class="t-date">&nbsp;</th>
         <th class="t-description">&nbsp;</th>
@@ -309,19 +306,16 @@
         <th class="t-money">Payment</th>
         <th class="t-expand">&nbsp;</th>
         <th class="t-filler">&nbsp;</th>
-      </tr>';
-
-     $footer .= '
+      </tr>
       <tr class="totals">
         <th class="t-date">&nbsp;</th>
         <th class="t-description">&nbsp;</th>
         <th class="t-action">Totals:</th>
-        <th class="t-money">' . money($total_escrow) . '</th>
-        <th class="t-money">' . money($total_payment) . '</th>
+        <th class="t-money"><?= money($total_escrow) ?></th>
+        <th class="t-money"><?= money($total_payment) ?></th>
         <th class="t-expand">&nbsp;</th>
         <th class="t-filler">&nbsp;</th>
-      </tr>';
-    ?>
-    <tfoot><?= $footer ?></tfoot>
+      </tr>
+    </tfoot>
   </table>
 </div>
