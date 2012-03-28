@@ -3486,8 +3486,7 @@ class Admin extends CI_Controller {
 
         // Get POST Data
         $input = $this->input->post();
-
-        $contest_ids = $this->input->post('CONTESTS[ids]');
+        $contest_ids = $input['CONTESTS']['ids'];
 
         // Add all the form data
         foreach($input as $key => $value)
@@ -3509,6 +3508,7 @@ class Admin extends CI_Controller {
           // Execute scripts to generate file
           if(!empty($contest_ids))
           {
+            exec('python2 ./dev_scripts/mkt/htw-get-sample-contest-list.py '.$contest_ids.' > ./mkt/static/includes/contests/sample-contests-list-'.$this->input->post('niche').'.php');
             exec('python2 ./dev_scripts/mkt/htw-get-contest-thumbnail.py '.$contest_ids);
             exec('python2 ./dev_scripts/mkt/htw-get-sample-contest-thumbnails.py '.$contest_ids);
           }

@@ -80,6 +80,7 @@ $(function()
     ev.preventDefault();
     if($('select[name="niche"]').val() != '')
     {
+      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
       $('form').ajaxSubmit(
       {
         dataType: 'json',
@@ -93,6 +94,12 @@ $(function()
           {
             alert(data.error);
           }
+          $.modal.close();
+        },
+        error: function(data)
+        {
+          alert("Could not save "+data);
+          $.modal.close();
         }
       });
     }

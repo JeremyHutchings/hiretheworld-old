@@ -111,6 +111,8 @@ print """<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3
 
     include('mkt/static/includes/common-meta-tags.php');
   ?>
+
+  <link rel="stylesheet" href="/mkt/css/did-you-know.css" type="text/css" />
   </head>""" % (page_title, page_description, current, category)
 
 print """
@@ -216,25 +218,38 @@ if contest_samples == 'true':
           </div>
           <div class="span-24 center screenshots">""" % (category_text.title())
 
+    count = len(r_names)
+    if count > 8:
+	count = 8;
+
     # sets proper css class depending on number of contest samples
-    if len(r_names) == 2:
-        print """           <div class="two">"""
-    elif len(r_names) == 3:
+    if count % 4 == 0 or count > 6:
+        print """           <div>"""
+	mod = 4
+    else:
         print """           <div class="three">"""
+	mod = 3
 
     # display contest samples
     counter = 0
+
     for r_name in r_names:
-        counter = counter + 1
         c_id = r_name[0]
         c_name = r_name[1]
-        if counter < len(r_names):
-            print '            <a href="/designtourney/project/%s/entries/%d/"><img src="<?=$img_path?>/how-it-works/contests/samples/view_contest_%d.png" alt="%s Design for %s" width="208px" height="227px" class="screenshot" /></a>' % (url_title(c_name), c_id, c_id, category_text.title(), c_name.title())
-        else:
-            print '            <a href="/designtourney/project/%s/entries/%d/"><img src="<?=$img_path?>/how-it-works/contests/samples/view_contest_%d.png" alt="%s Design for %s" width="208px" height="227px" class="screenshot last" /></a>' % (url_title(c_name), c_id, c_id, category_text.title(), c_name.title())
 
-    print"""        <br class="clear" />
-            </div>
+	classes = ""
+
+        if counter % mod == mod-1:
+		classes = "last"
+
+	if counter % mod == 0:
+		classes = "first"
+
+
+        print '            <a href="/designtourney/project/%s/entries/%d/"><img src="<?=$img_path?>/how-it-works/contests/samples/view_contest_%d.png" alt="%s Design for %s" width="208px" height="227px" class="screenshot %s" /></a>' % (url_title(c_name), c_id, c_id, category_text.title(), c_name.title(), classes)
+        counter = counter + 1
+
+    print"""</div>
           </div>"""
 
 # display tagline to go under contest samples if value set to 'true'
