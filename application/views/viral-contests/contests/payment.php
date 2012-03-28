@@ -59,8 +59,8 @@
           </div>
         <? endif ?>
         <div class="span-24 prepend-top">
-          <a href="<?= site_url('viral-contests/contests/pay/'.$contest->id) ?>" id="pay-with-cc" class="action">Pay with Credit Card</a>
-          <a href="#" id="pay-with-paypal" class="action">Pay with Paypal</a>
+          <a href="<?= site_url('viral-contests/contests/pay/'.$contest->id) ?>" id="pay-with-cc" class="action multi-click">Pay with Credit Card</a>
+          <a href="#" id="pay-with-paypal" class="action multi-click">Pay with Paypal</a>
           <?= $paypal_form ?>
         </div>
         <div class="span-24 prepend-top">

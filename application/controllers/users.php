@@ -1356,7 +1356,7 @@ class Users extends CI_Controller {
     if(!$data['owns'])
     {
       $openJobs = $this->auth_user->childModel('fr_user')->jobs(array('open', 'pending'), true);
-      $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
+      $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id', 'Start a New Project', 0);
       $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
     }
 
@@ -1983,7 +1983,7 @@ class Users extends CI_Controller {
         if( $paymentMethod->is('active') )
           $this->session->set_usermsg(2, 'Your payment method was saved and verified succesfully.');
         elseif( $paymentMethod->is('inProgress') )
-          $this->session->set_usermsg(3, 'Your payment method has been saved, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('settings'). '">email address and the phone number</a> listed in your profile are correct.');
+          $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please visit your <a href="' . site_url('financials/payments') . '">financials</a> page and verifiy your payment method.');
 
         // Let moderation know there is a new paymentmethod
         if( ENVIRONMENT == 'production' )
@@ -2090,28 +2090,9 @@ class Users extends CI_Controller {
         $amt1 = $this->input->post('amt1');
         $amt2 = $this->input->post('amt2');
 
-        $verified = $this->paymentMethod->verifyRatio($amt1, $amt2);
-        if ($verified)
+        if ($this->paymentMethod->verifyRatio($amt1, $amt2))
         {
-          // clear project_has_unverified_funds flag
-          if (!$this->auth_user->hasUnverifiedPaymentMethods())
-          {
-            $this->auth_user->clear_project_has_unverified_funds();
-          }
-
-          // move contests in moderation to active
-          $this->load->model('project', 'project', true);
-          $this->project->setOwner($this->id);
-          foreach ($this->project->moderation() as $data)
-          {
-            $project = $this->load->model_temp('project', true);
-            $project->load($data);
-            $project->approve();
-          }
-
-          // if ratio verification completes, add relevant badges
-          $this->auth_user->setBadge('has-paid');
-          $this->auth_user->setBadge('verified-payment');
+          $this->paymentMethod->verifyRatioSuccess();
 
           $this->session->set_usermsg(2, 'This payment method has been verified.');
           $this->history->pop();

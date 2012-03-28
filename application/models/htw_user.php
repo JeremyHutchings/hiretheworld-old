@@ -1427,8 +1427,10 @@ class HTW_User extends BaseModel
     {
       // Query the invoices that we have paid for
       $this->load->model_only('ledger');
-      $result = $this->db->where(array('secondary_user_id'=> $this->id, 'status'=>Ledger::$_STATUS['external']))
+      $this->load->model_only('invoice');
+      $result = $this->db->where(array('secondary_user_id' => $this->id, 'status' => Ledger::$_STATUS['external']))
                ->select('SUM(amt_freelancer) as spent')
+               ->where('(action & ' . Invoice::$_ACTION['flag_fail'] . ') = 0')
                ->get('invoices');
 
       if( $result->num_rows() <= 0 )
@@ -2621,13 +2623,18 @@ class HTW_User extends BaseModel
       $system_msgs[] = SystemMessage::$_TYPES['email'];
     }
 
-    if( !$this->hasVerifiedPaymentMethod() )
+    if( !$this->hasVerifiedPaymentMethod() && count( $this->paymentMethods( 'inProgress' ) ) == 0 )
     {
       if( $this->childModel('fr_user')->numberOfJobs('active') > 0 )
       {
         // add payment method sticky
         $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
       }
+    }
+    elseif( count( $this->paymentMethods( 'inProgress' ) ) > 0 )
+    {
+      // add payment method needs verification sticky
+        $system_msgs[] = SystemMessage::$_TYPES['verify_payment_method'];
     }
 
     if( !$this->minProfileCompleteness() and $this->mustSee('complete_profile') and $this->isProvider() )

@@ -224,7 +224,7 @@
     <? endif ?>
     <? if( $application->is('draft') ): ?>
     <div class="prepend-4 span-13 align-left prepend-top append-bottom">
-      <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-3">Delete Draft</a>
+      <a href="<?= site_url('freelance/applications/deleteDraft/'.$job->id) ?>" class="action link withdraw small span-3">Delete Draft</a>
     <? else: ?>
     <div class="prepend-8 span-9 align-left prepend-top append-bottom">
     <? endif ?>

@@ -872,6 +872,35 @@ class PaymentMethod extends BaseModel
   }
 
   /**
+   * these should be run if verifyRatio succeeds
+   */
+  public function verifyRatioSuccess()
+  {
+    $owner = $this->owner();
+
+    // clear project_has_unverified_funds flag
+    if (!$owner->hasUnverifiedPaymentMethods())
+    {
+      $owner->clear_project_has_unverified_funds();
+    }
+
+    // move contests in moderation to active
+    $ci = &get_instance();
+    $ci->load->model('project', 'project', true);
+    $ci->project->setOwner($owner);
+    foreach ($ci->project->moderation() as $data)
+    {
+      $project = $ci->load->model_temp('project', true);
+      $project->load($data);
+      $project->approve();
+    }
+
+    // if ratio verification completes, add relevant badges
+    $owner->setBadge('has-paid');
+    $owner->setBadge('verified-payment');
+  }
+
+  /**
   * Create
   * Overwriting the default behaviour
   * If a payment method is being added, as long as it's not
