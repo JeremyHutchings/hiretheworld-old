@@ -155,7 +155,7 @@
         loadSocialWidgets();
       }
       else {
-        $(window).live('scroll', function(ev){
+        $(window).scroll(function(ev){
           clearTimeout(scroll_timer);
           scroll_timer = setTimeout(loadSocialWidgets, 700);
         });
