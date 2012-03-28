@@ -142,23 +142,26 @@
     }
   }
 
-  if( $('.social-widget.pending').length > 0 ){
-    if( $.browser.msie ) {
-      // Bind mouseover event to load social buttons
-      // Only for IE
-      $('a.share').live('mouseover', function(ev) {
-        var collection = $(this).parent('.social-widget');
-        loadButtons( collection );
-        $(this).remove();
-      });
-      loadSocialWidgets();
-    }
-    else {
-      $(window).scroll(function(ev){
-        clearTimeout(scroll_timer);
-        scroll_timer = setTimeout(loadSocialWidgets, 700);
-      });
-      $(window).scroll();
+  function setupSocialHandlers() {
+    if( $('.social-widget.pending').length > 0 ){
+      if( $.browser.msie ) {
+        // Bind mouseover event to load social buttons
+        // Only for IE
+        $('a.share').live('mouseover', function(ev) {
+          var collection = $(this).parent('.social-widget');
+          loadButtons( collection );
+          $(this).remove();
+        });
+        loadSocialWidgets();
+      }
+      else {
+        $(window).live('scroll', function(ev){
+          clearTimeout(scroll_timer);
+          scroll_timer = setTimeout(loadSocialWidgets, 700);
+        });
+        $(window).scroll();
+      }
     }
   }
+  setupSocialHandlers();
 </script>
