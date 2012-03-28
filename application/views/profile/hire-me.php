@@ -79,12 +79,12 @@
     <form id="job-form" action="<?= site_url('freelance/jobs/save') ?>" method="post" enctype="multipart/form-data">
       <div class="append-bottom span-13 append-10">
         <?= form_label('Project Title:', 'title') ?>
-        <a href="#" id="title-help" class="zenhelp" title="The project title is the first thing that contractors see when looking at your posting. Try to be as specific as possible."></a>
+        <?= zenhelp('title', 'The project title is the first thing that contractors see when looking at your posting. Try to be as specific as possible.') ?>
         <?= form_input( array('id' => 'title', 'name' => 'title', 'class' => 'required description_field jesusbig', 'maxlength' => 60), $job->title ) ?>
       </div>
       <div class="append-bottom span-13 append-10">
         <?= form_label('Project Category:', 'category_id') ?>
-        <a href="#" id="category-help" class="zenhelp" title="Choosing the proper category allows contractors to find your project more easily."></a>
+        <?= zenhelp('category', 'Choosing the proper category allows contractors to find your project more easily.') ?>
         <?= form_dropdown('category_id', $categories, $category_id, 'id="category_id" class="required description_field"') ?>
       </div>
       <div class="append-bottom span-13 append-10">
@@ -97,12 +97,12 @@
 
       <div class="prepend-top append-bottom span-13 append-6">
         <?= form_label('Specify the detailed project requirements. Be clear and concise about what kind of help you’re looking for:','description') ?>
-        <a href="#" id="description-help" class="zenhelp" title="What does the task involve? Describe:<ul><li>Detailed project responsibilities and requirements</li><li>Your expected timeline </li><li>What portfolio items or work samples you’re looking for</li></ul><p>Click <a href='http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title'>here</a> for more information</p><p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>"></a>
+        <?= zenhelp('description', 'What does the task involve? Describe:<ul><li>Detailed project responsibilities and requirements</li><li>Your expected timeline </li><li>What portfolio items or work samples you’re looking for</li></ul><p>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information</p><p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?>
         <?= form_textarea( array('id' => 'description','name' => 'description','class' => 'required jesusbig'), $job->description ) ?>
       </div>
       <div class="append-bottom span-13 append-6">
         <?= form_label('Describe what the end deliverables are for your project:','deliverables') ?>
-        <a href="#" id="deliverables-help" class="zenhelp" title="When the project is finished, what will it be? Describe:<ul><li>File type</li><li>Functionality</li><li>Other relevant characteristics</li></ul>Click <a href='http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title'>here</a> for more information"></a>
+        <?= zenhelp('deliverables', 'When the project is finished, what will it be? Describe:<ul><li>File type</li><li>Functionality</li><li>Other relevant characteristics</li></ul>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information') ?>
         <?= form_textarea(array('id' => 'deliverables', 'name' => 'deliverables', 'class' => 'required jesusbig'), $job->deliverables) ?>
       </div>
       <div class="append-bottom span-13 append-10">
@@ -121,7 +121,7 @@
       </div>
       <div class="files span-13 append-10 last prepend-top append-bottom">
         <?= form_label('Upload File(s):') ?>
-        <a href="#" class="zenhelp" title="Upload any files you think would be useful for applicants."></a><br /></span>
+        <?= zenhelp(false, 'Upload any files you think would be useful for applicants.') ?>
 
         <div id="files-container">
         <? foreach($job->files() as $file): ?>
@@ -196,7 +196,7 @@
             <div>
               <?= form_radio( array('id' => 'choose', 'name'=>'now_or_later', 'value'=>2, 'checked'=> !$job->startsImmediately() ) ); ?>
               <?= form_label('Choose start date.', 'choose') ?>
-              <a href="#" class="zenhelp" title="Use this to give your applicants an idea of when they will be expected to begin working."></a>
+              <?= zenhelp(false, 'Use this to give your applicants an idea of when they will be expected to begin working.') ?>
               <?= form_input( array('name' => 'chosen_start_date','id' => 'chosen_start_date','value' => format($job->estimated_start_date,'Y-m-d'), 'class' => 'dateISO') ) ?>
             </div>
           </div>

@@ -1,7 +1,6 @@
 (function( $ ) {
   var data_val = null;
   var processingAJAX = false;
-  var timer;
 
   $.fn.autoFill = function( options ) {
 
@@ -20,6 +19,7 @@
       url += '?use_id=true';
     }
 
+    var timer;
     var wait = function() {
       if( processingAJAX ) {
         clearTimeout( timer );
