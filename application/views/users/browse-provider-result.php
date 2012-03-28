@@ -79,7 +79,7 @@
         <strong class="left">Skills : </strong>
         <? foreach($contractor->getFeaturedSkills() as $skill): ?>
           <div class="featured-skill left">
-            <span class = "action yellow narrow small append-bottom1"><?= htmlentities($skill->name) ?></span>
+            <a class="action yellow narrow small append-bottom1" href="<?= site_url('contractors/browse-by-category/featured_skill/'.$skill->id) ?>" title="View freelancers that can work on <?= htmlentities($skill->name) ?> projects"><?= htmlentities($skill->name) ?></a>
           </div>
         <? endforeach ?>
       </div>
