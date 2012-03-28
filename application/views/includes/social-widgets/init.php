@@ -74,6 +74,7 @@
         for( var i = 0; i < url.length; i++ ) {
           if( url[i].slice(0,3) === 'url' ) {
             url = url[i].slice(4, url[i].length);
+            url = decodeURIComponent( url );
             var param = { 'href' : url, 'state' : 'on'};
             captureClicks(param, 'tw');
             break;
