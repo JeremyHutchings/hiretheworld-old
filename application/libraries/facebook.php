@@ -36,12 +36,9 @@ class Facebook extends BaseFacebook
     $this->ci = &get_instance();
     if( is_null($config) )
       $config = config_item('facebook');
-    if (!session_id()) {
-      session_start();
-    }
     parent::__construct($config);
   }
-  
+
   protected static $kSupportedKeys =
     array('state', 'code', 'access_token', 'user_id');
 
@@ -51,9 +48,9 @@ class Facebook extends BaseFacebook
    * a store for authorization codes, user ids, CSRF states, and
    * access tokens.
    */
-  protected function setPersistentData($key, $value) 
+  protected function setPersistentData($key, $value)
   {
-    if (!in_array($key, self::$kSupportedKeys)) 
+    if (!in_array($key, self::$kSupportedKeys))
     {
       self::errorLog('Unsupported key passed to setPersistentData.');
       return;
@@ -63,9 +60,9 @@ class Facebook extends BaseFacebook
     $this->ci->session->set_userdata($session_var_name, $value);
   }
 
-  protected function getPersistentData($key, $default = false) 
+  protected function getPersistentData($key, $default = false)
   {
-    if (!in_array($key, self::$kSupportedKeys)) 
+    if (!in_array($key, self::$kSupportedKeys))
     {
       self::errorLog('Unsupported key passed to getPersistentData.');
       return $default;
@@ -76,9 +73,9 @@ class Facebook extends BaseFacebook
       $this->ci->session->userdata($session_var_name) : $default;
   }
 
-  protected function clearPersistentData($key) 
+  protected function clearPersistentData($key)
   {
-    if (!in_array($key, self::$kSupportedKeys)) 
+    if (!in_array($key, self::$kSupportedKeys))
     {
       self::errorLog('Unsupported key passed to clearPersistentData.');
       return;
@@ -88,23 +85,23 @@ class Facebook extends BaseFacebook
     $this->ci->session->unset_userdata( $session_var_name );
   }
 
-  protected function clearAllPersistentData() 
+  protected function clearAllPersistentData()
   {
     foreach (self::$kSupportedKeys as $key) {
       $this->clearPersistentData($key);
     }
   }
 
-  protected function constructSessionVariableName($key) 
+  protected function constructSessionVariableName($key)
   {
     return implode('_', array('fb', $this->getAppId(), $key));
   }
-  
+
   // checks if we have valid user
   public function logged_in($token = null)
   {
     $profile = null;
-    try 
+    try
     {
       if( !empty($token) )
         $profile = $this->api('/me?fields=id,first_name,last_name,email,username,location', array('access_token'=>$token));
@@ -112,14 +109,14 @@ class Facebook extends BaseFacebook
         $profile = $this->api('/me?fields=id,first_name,last_name,email,username,location&access_token='.$this->getAccessToken());
       else
         return false;
-    } 
-    catch (FacebookApiException $e) 
+    }
+    catch (FacebookApiException $e)
     {
       error_log($e);
       return false;
     }
 
-    // if we successfully connect to facebook, stick the user info 
+    // if we successfully connect to facebook, stick the user info
     $fb_data = array(
       'me' => $profile,
     );
@@ -127,10 +124,10 @@ class Facebook extends BaseFacebook
     $this->ci->session->set_userdata('fb_data', $fb_data);
     return true;
   }
-  
+
   public function validUser()
   {
-    
+
   }
 
   public function login_url()
@@ -146,13 +143,13 @@ class Facebook extends BaseFacebook
   public function name()
   {
     $fb_data = $this->ci->session->userdata('fb_data');
-    return $fb_data['me']['first_name'].' '.$fb_data['me']['last_name']; 
+    return $fb_data['me']['first_name'].' '.$fb_data['me']['last_name'];
   }
 
   public function email()
   {
     $fb_data = $this->ci->session->userdata('fb_data');
-    return $fb_data['me']['email']; 
+    return $fb_data['me']['email'];
   }
 
   public function picture()
@@ -180,6 +177,6 @@ class Facebook extends BaseFacebook
       $url = self::$DOMAIN_MAP['graph'].'fql?q='.urlencode( $url ).'&access_token='.$this->getAccessToken();
     else
       $url = self::$DOMAIN_MAP['graph'].'fql?q='.urlencode( $url );
-    return json_decode( file_get_contents( $url ) ); 
+    return json_decode( file_get_contents( $url ) );
   }
 }

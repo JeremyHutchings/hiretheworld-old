@@ -85,6 +85,9 @@ a:hover {
 }
 
 .hidden {
+  display: none;
+}
+.social-widget .hidden {
   display: none !important;
 }
 

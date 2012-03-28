@@ -22,7 +22,7 @@
         </div>
         <div class="span-5">
         <a href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" class="font-blue"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
-        <? $badge = $comment->author()->htwApproved(); ?>
+        <? $badge = $comment->author()->getBadge('htw-approved'); ?>
         <? if( $badge ): ?>
           <img src="<?= $badge->small_url(); ?>" class="badge">
           <div class="help-content hidden"><?= $badge->_html->description ?></div>

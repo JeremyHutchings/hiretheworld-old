@@ -835,6 +835,20 @@ class Project extends BaseProject
   }
 
   /**
+   * Retrieves contests in moderation, ordered by $order_by
+   *
+   * $order_by is a string array.  Return an array of dt_project
+   * objects.
+   *
+   * @param array
+   * @return array
+   */
+  public function moderation($order_by = array('dt_projects.id'=>'asc'))
+  {
+    return $this->get(array('status' => self::$_STATUS['Moderation']), $order_by);
+  }
+
+  /**
    * Retrieves archived (ended contests with a winner selected) projects, ordered by $order_by.
    *
    * @param array $order_by : String array. Default value is array('dt_projects.id'=>'asc')

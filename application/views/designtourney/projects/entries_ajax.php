@@ -56,7 +56,11 @@
                   <? if (isset($project) && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn): ?>
                   <div class="not-interested">
                     <? if ( !$project->status('Complete') and $project->ended() and !$entry->isWinner() ): ?>
-                      [ <a href="#" class="winner-btn">winner</a> ]
+                      <? if ($project->systemProject()->project_has_unverified_funds): ?>
+                        [ <a href="#" class="winner-btn unverified">winner</a> ]
+                      <? else: ?>
+                        [ <a href="#" class="winner-btn">winner</a> ]
+                      <? endif ?>
                     <? elseif ( $project->ended() and $entry->isWinner() ): ?>
                       Winner # <?= $entry->winner_rank ?>
                     <? endif ?>
@@ -121,7 +125,11 @@
                   <? if (isset($project) && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn): ?>
                     <div class="not-interested">
                       <? if ( !$project->status('Complete') and $project->ended() and !$entry->isWinner() ): ?>
-                        [ <a href="#" class="winner-btn">winner</a> ]
+                        <? if ($project->systemProject()->project_has_unverified_funds): ?>
+                          [ <a href="#" class="winner-btn unverified">winner</a> ]
+                        <? else: ?>
+                          [ <a href="#" class="winner-btn">winner</a> ]
+                        <? endif ?>
                       <? endif ?>
                       <?= form_hidden('entry_id', $entry->id) ?>
                     </div>
@@ -254,13 +262,17 @@
                     <? if ( ($project->ended() and !$project->status('Complete') ) || ( $project->refunded && $this->auth_user->isAdministrator() )  ): ?>
                       <li class="winner-select">
                         <div class="not-interested">
-                          [ <a href="#" class="winner-btn">winner</a> ]
+                          <? if ($project->systemProject()->project_has_unverified_funds): ?>
+                            [ <a href="#" class="winner-btn unverified">winner</a> ]
+                          <? else: ?>
+                            [ <a href="#" class="winner-btn">winner</a> ]
+                          <? endif ?>
                           <?= form_hidden('entry_id', $entry->id) ?>
                         </div>
                       </li>
                     <? endif ?>
                   <? endif ?>
-                	<?
+                  <?
                     $diff = diff('now', $this->entry->date);
                     $action = (($diff->days > 0) || ($diff->hours > 0)) ? 'withdraw' : 'delete';
                   ?>

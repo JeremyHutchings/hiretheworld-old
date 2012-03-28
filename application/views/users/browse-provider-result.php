@@ -14,7 +14,7 @@
         <a rel="author" href="<?= site_url('profile/'.$contractor->_uri->user_name) ?>" title="view complete profile">
           <img src="<?= $contractor->avatar(80) ?>" class="profile_avatar" />
         </a>
-        <? $badge = $contractor->htwApproved(); ?>
+        <? $badge = $contractor->getBadge('htw-approved'); ?>
         <? if( $badge ): ?>
           <img src="<?= $badge->url(); ?>" class="badge">
           <div class="help-content hidden"><?= $badge->_html->description ?></div>

@@ -7,13 +7,37 @@
 <?= form_hidden('expand-img', site_url('application/images/icon/expand.png')) ?>
 <?= form_hidden('collapse-img', site_url('application/images/icon/collapse.png')) ?>
 <!-- BEGIN CONTENT -->
+<?
+  // redirect to the 'real' page if this is a page fragment 'landing'
+  // page
+  $per_page = $this->input->get('per_page');
+  $per_page = ($per_page) ? '?per_page=' . $per_page : '';
+  $action = site_url('browse') . $per_page;
+?>
+<? if (empty($filter) && empty($username)): ?>
+<form class="hidden" id="re-render-form" action="<?= $action ?>" method="post">
+  <?= form_hidden('json_data', $postdata) ?>
+</form>
+<? endif ?>
+<script>
+  if (document.getElementById('ie7-compat-dummy') == null)
+  {
+    <? if (!empty($filter)): ?>
+      location.replace("<?= site_url('browse/' . $username . '/' . $filter . $per_page) ?>");
+    <? elseif (!empty($username)): ?>
+      location.replace("<?= site_url('browse/' . $username . $per_page) ?>");
+    <? else: ?>
+      document.getElementById('re-render-form').submit();
+    <? endif ?>
+  }
+</script>
 <div id="post-data" class="hidden"><?= $postdata ?></div>
 <div id="this-page" class="hidden"><?= $thispage ?></div>
 <div class="span-14 append-bottom" id="results">
   <? if (!empty($projects)): ?>
     <div class="expand-buttons last">
-      <a href="#" class="action small expand-all">Expand All</a>
-      <a href="#" class="action small last collapse-all">Collapse All</a>
+      <a href="#" class="action multi-click small expand-all">Expand All</a>
+      <a href="#" class="action multi-click small last collapse-all">Collapse All</a>
       <? if ($resultCount == 1): ?>
         <span class="results"><?= $resultCount ?> Result</span>
       <? else: ?>
@@ -195,7 +219,7 @@
           </div>
           <? if( !$this->auth_user->owns($proj->obj) ): ?>
           <div class="span-2 last">
-            <a href="<?= $isOpen ? $submit_url : $proj_url ?>" class="small action-right span-2"><?= $isOpen ? 'Submit Entry' : 'View Contest' ?></a>
+            <a href="<?= $isOpen ? $submit_url : $proj_url ?>" class="small action align-right span-2"><?= $isOpen ? 'Submit Entry' : 'View Contest' ?></a>
           </div>
           <? endif ?>
           <div class="prepend-top span-13 last hidden public-description">
@@ -243,7 +267,7 @@
               <? if( $this->auth_user->childModel('fr_user')->hasApplied($proj->obj) ): ?>
                 <a href="<?= site_url('freelance/applications/view') . '/'.$proj->obj->id ?>" class="span-2 action link small prepend-half"><img src = "<?= site_url('/application/images/check.png') ?>" />Applied</a>
               <? else: ?>
-                <a href="<?= site_url('freelance/applications/create') . '/'.$proj->obj->id ?>" class="small action-right span-2">Apply</a>
+                <a href="<?= site_url('freelance/applications/create') . '/'.$proj->obj->id ?>" class="small action align-right span-2">Apply</a>
               <? endif ?>
             <? else: ?>
               <a href="<?= site_url('freelance/jobs/view') . '/'.$proj->obj->id ?>" class="small action-right span-2">View Project</a>

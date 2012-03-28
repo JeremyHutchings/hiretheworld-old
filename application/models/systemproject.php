@@ -59,6 +59,8 @@ class SystemProject extends BaseModel
   var $project_entries;
   /** @var integer */
   var $project_fr_workload;
+  /** @var integer */
+  var $project_has_unverified_funds;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -754,6 +756,24 @@ class SystemProject extends BaseModel
     }
 
     return $temp_paymentmethod;
+  }
+
+  /**
+   * clear project_has_unverified_funds field
+   *
+   * The project_has_unverified_funds fields holds the id of the owner
+   * of the project.  Once a user has verified all his payment methods,
+   * this method should be called to clear the flag for all affected
+   * projects so that the unverified funds warning doesn't show up for
+   * that project anymore.
+   *
+   * @param integer
+   * @return bool
+   */
+  public static function clear_project_has_unverified_funds($owner_id)
+  {
+    $ci = &get_instance();
+    return $ci->db->where('project_has_unverified_funds', $owner_id)->set('project_has_unverified_funds', 0)->update('projects');
   }
 
   public function getContestTotals()

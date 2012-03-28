@@ -99,17 +99,35 @@ class Ajax extends CI_Controller {
      $this->load->view('ajax-response', $data);
   }
 
-  public function autoRegister( $source = 'credit-card' )
+  /**
+   *
+   * Creates a new user account based on the form input
+   *
+   * @param captchaBypass Pass 'A Boy Falls From the Sky' to bypass captacha validation
+   *
+   * */
+  public function autoRegisterCaptcha($captchaBypass = false)
   {
     if( !$this->auth_user->loggedIn() )
     {
       $this->load->library('form_validation');
 
+      // Captcha check for logged out users
+      if($captchaBypass != 'A Boy Falls From the Sky')
+      {
+        $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|check_captcha');
+        if( $this->form_validation->run('check_captcha') == false )
+        {
+          $data['message'] = 'reCaptcha entered incorrectly, please try again.';
+        }
+      }
+
       if( $this->input->post('email') )
         $email = $this->input->post('email');
       else
         $email = $this->input->post('email_address');
-      if( $this->form_validation->email( $email ) )
+
+      if( $this->form_validation->email( $email ) && empty($data['message']))
       {
         if( $this->db->where( "email_address = '".$email."'" )->from('users')->get()->num_rows() == 0 )
         {
@@ -122,7 +140,7 @@ class Ajax extends CI_Controller {
         else
           $data['message'] = 'This email address is in use. If you own this address, please <a href="'.site_url('users/login/').'"><strong>log in</strong></a> to continue';
       }
-      else
+      else if (empty($data['message']))
         $data['message'] = 'Invalid email address. Make sure the spelling is correct';
     }
 
@@ -131,52 +149,19 @@ class Ajax extends CI_Controller {
     // from their credit card and fill the database with it
     if( $this->auth_user->loggedIn() )
     {
-      if( !$this->auth_user->hasCompleted('company') and $source == 'credit-card' )
-      {
-        $this->load->model('country');
-        $name = explode( ' ', $this->input->post('cardOwner'), 2 );
-        if( empty( $this->auth_user->first_name ) )
-          $this->auth_user->first_name = $name[0];
-        if( empty( $this->auth_user->last_name ) and count( $name ) > 1 )
-          $this->auth_user->last_name = $name[1];
-        if( $this->input->post('countryCode') )
-          $this->country->readByCode( $this->input->post('countryCode') );
-        if( empty($this->auth_user->address()->phone_number) )
-          $this->auth_user->address()->phone_number = $this->input->post('phone');
-        if( empty( $this->auth_user->address()->state ) )
-        {
-          if( $this->input->post('state') )
-            $this->auth_user->address()->state = $this->input->post('state');
-          elseif( $this->input->post('provinceCode') )
-            $this->auth_user->address()->state = $this->input->post('provinceCode');
-        }
-        $this->auth_user->save();
-        if( !$this->auth_user->address()->country()->exists() )
-          $this->auth_user->address()->country_id = $this->country->id;
-        $this->auth_user->address()->date = date('Y-m-d H:i:s');
-        $this->auth_user->address()->user_id = $this->auth_user->id;
-        if( $this->country->exists() )
-          $this->auth_user->address()->save();
-      }
-      elseif( !$this->auth_user->hasCompleted('company') and $source == 'paypal' )
-      {
-        $this->load->model('country');
-        if( $this->input->post('countryCode') )
-          $this->country->readByCode( $this->input->post('countryCode') );
-        if( empty( $this->auth_user->address()->state ) )
-          $this->auth_user->address()->state = $this->input->post('provinceCode');
-        if( !$this->auth_user->address()->country()->exists() )
-          $this->auth_user->address()->country_id = $this->country->id;
-        $this->auth_user->address()->date = date('Y-m-d H:i:s');
-        $this->auth_user->address()->user_id = $this->auth_user->id;
-        if( $this->country->exists() )
-          $this->auth_user->address()->save();
-      }
+      $this->load->helper('user_helper');
+      processUserInfo();
     }
 
     $data['response'] = $this->auth_user->exists();
+    $data['email'] = $this->auth_user->email_address;
     $data['data'] = json_encode( $data );
     $this->load->view('ajax-response', $data);
+  }
+
+  public function autoRegister()
+  {
+    $this->autoRegisterCaptcha('A Boy Falls From the Sky');
   }
 
   public function paypalForm()
@@ -360,5 +345,70 @@ class Ajax extends CI_Controller {
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
   }
+
+  // Estimate the tax that will be charged based on the entered address
+  public function estimateTax($fee = 0, $prize = 10, $state = null)
+  {
+    if($this->input->post('different_billing') && $this->input->post('registration_countryCode') && $this->input->post('registration_countryCode') != 'CA')
+    {
+      $state = '--';
+    }
+    else if($this->input->post('countryCode') && $this->input->post('countryCode') != 'CA')
+    {
+      $state = '--';
+    }
+    else if(is_null($state))
+    {
+      if($this->input->post('provinceCode'))
+      {
+        $state = $this->input->post('provinceCode');
+      }
+
+      if($this->input->post('different_billing') && $this->input->post('registration_provinceCode'))
+      {
+        $state = $this->input->post('registration_provinceCode');
+      }
+
+      if($this->auth_user->loggedIn())
+      {
+        $this->load->model('address');
+        $this->address->readForUser($this->auth_user->id);
+        if(!empty($this->address->state))
+          $state = $this->address->state;
+      }
+    }
+
+    if(empty($state))
+    {
+      $data['success'] = false;
+    }
+    else
+    {
+      if($state == '--')
+      {
+        $tax = 0;
+      }
+      else
+      {
+        $this->load->model('contract_terms');
+        $tax = $prize * $this->contract_terms->feeRate() * $this->contract_terms->taxRate(null, $state) + $fee * $this->contract_terms->taxRate(null, $state);
+      }
+
+      $data['tax'] = money($tax);
+      $data['total'] = money($fee + $prize + $tax);
+      $data['success'] = true;
+    }
+
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
+  // Deletes the specified cookie
+  public function deleteCookie($name)
+  {
+    $this->load->helper('cookie');
+    delete_cookie($name);
+  }
+
 }
 ?>
