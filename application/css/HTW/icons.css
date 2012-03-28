@@ -68,11 +68,17 @@
   display: inline-block;
   min-height: 20px;
 }
+.icon-complete {
+  background: url("/application/images/icon/toolbars-icons-complete.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
+}
 .icon-reply {
-	background: url("/application/images/icon/reply-icon.png") no-repeat left;
-	padding-left: 28px;
-	display: inline-block;
-	min-height: 20px;
+  background: url("/application/images/icon/reply-icon.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
 }
 .icon-edit {
   background: url("/application/images/icon/toolbars-icons-edit.png") no-repeat left;
@@ -183,9 +189,9 @@
 }
 
 .icon-invitation-declined {
-	background: url("/application/images/icon/invitation-icons-applied.png") no-repeat left;
-	padding-left: 32px;
-	display: inline-block;
+  background: url("/application/images/icon/invitation-icons-applied.png") no-repeat left;
+  padding-left: 32px;
+  display: inline-block;
 }
 
 .icon-collapse-left {
