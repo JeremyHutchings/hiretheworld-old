@@ -42,7 +42,7 @@
       <?= form_input( array('name'=>'cardOwner', 'value' => set_value('cardOwner', $name), 'class'=>'required needed nosave account-info cc-info"') ) ?>
     </div>
     <div class="span-1 last">
-      <a href="#" class="zenhelp" title='Enter the name that appears on your card'></a>
+      <?= zenhelp(false, 'Enter the name that appears on your card'); ?>
     </div>
   </div>
   <div class="span-13 append-bottom">
@@ -53,7 +53,7 @@
       <?= form_input( array('name'=>'cardNumber','class'=>'required needed digits nosave cc-info forget creditcard"', 'maxlength'=>'19') ) ?>
     </div>
     <div class="span-1 last">
-      <a href="#" class="zenhelp" title='Enter the card number without spaces'></a>
+      <?= zenhelp(false, 'Enter the card number without spaces') ?>
     </div>
   </div>
   <div class="span-13 append-bottom">
@@ -64,7 +64,7 @@
       <?= form_input( array('name'=>'CVDNumber', 'class'=>'required needed digits nosave cc-info forget', 'maxlength'=>'4') ) ?>
     </div>
     <div class="span-1 last">
-      <a href="#" class="zenhelp" title='The CVD/CVV is a 3 digit number that appears on the back of your card'></a>
+      <?= zenhelp(false, 'The CVD/CVV is a 3 digit number that appears on the back of your card') ?>
     </div>
   </div>
   <div class="span-12 append-bottom">
@@ -74,7 +74,7 @@
     <div class="span-8 left last">
       <?= form_dropdown( 'expMonth', $months, '', 'class="required needed nosave cc-info forget" id="expMonth"' ) ?>
       <?= form_dropdown( 'expYear', $years, '', 'class="required needed nosave cc-info forget" id="expYear"' ) ?>
-      <a href="#" class="zenhelp" title='Please enter the expiry date as it appears on your card'></a>
+      <?= zenhelp(false, 'Please enter the expiry date as it appears on your card') ?>
     </div>
   </div>
   <div class="span-13 append-bottom">
@@ -86,7 +86,7 @@
       <?= form_input( array('name'=>'address2', 'value' => set_value('address2'), 'maxlength'=>30, 'placeholder'=>'Optional', 'class="nosave account-info cc-info"') ) ?>
     </div>
     <div class="span-1 last">
-      <a href="#" class="zenhelp" title='Please enter the address you used to apply for your card'></a>
+      <?= zenhelp(false, 'Please enter the address you used to apply for your card') ?>
     </div>
   </div>
   <div class="span-12 append-bottom">
@@ -149,7 +149,7 @@
         <?= form_input('question',set_value('question'),'class="required" maxlength=500') ?>
       </div>
       <div class="span-1 last">
-        <a href="#" class="zenhelp" title="The answer to this question will be used to secure all of your account's payment activities"></a>
+        <?= zenhelp(false, 'The answer to this question will be used to secure all of your account\'s payment activities') ?>
       </div>
     </div>
     <div class="span-12 append-bottom">
@@ -163,13 +163,13 @@
   <? endif ?>
   <div class="span-13 append-bottom checkbox">
     <div class="span-11 left first align-right">
-      <?= form_label('I understand my credit card will be charged <span class="bold total">$10</span>', 'agree') ?>
+      <?= form_label('I understand my payment method will be charged <span class="bold total">$10</span>', 'agree') ?>
     </div>
     <div class="span-1 last">
       <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
     </div>
     <div class="span-1 last">
-        <a href="#" id="contract-help" class="zenhelp" title='For more information about how your account will be charged, click <a href="https://hiretheworld.zendesk.com/entries/21134383-payment-method-verification" target="_blank">here</a>.'></a>
+        <?= zenhelp(false, 'Learn more about <a href="https://hiretheworld.zendesk.com/entries/21134383-payment-method-verification">verification</a>') ?>
     </div>
   </div>
   <? if ($this->auth_user->exists()): ?>
