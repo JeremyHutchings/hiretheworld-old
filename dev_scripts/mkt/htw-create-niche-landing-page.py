@@ -156,7 +156,7 @@ if start_contest_now == 'true':
     print """          <div class="button-container short"><a href="/users/register/?register_action=start-a-contest" class="action-right large">Start Your Contest Now</a></div>"""
 print """          <div class="quiet prepend-top">
             <p class="small">As featured in:<br/>
-            <img src="/mkt/images/generic/as-featured-in.png"/>
+            <img src="<?=$img_path?>/generic/as-featured-in.png"/>
             </p>
           </div>
         </div>"""

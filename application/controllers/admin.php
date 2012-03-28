@@ -3453,5 +3453,117 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
+
+/**
+ * Saves the form data into a config file if post data is set
+ * Shows a list of current generated landing pages and allows the admin to create a new landing page if $file is empty.
+ * Returns the contents of the specified config file otherwise
+ *
+ * @requires Config_Lite
+ *
+ * @param[in]  niche  The niche to attempt to read its configuration file
+ *
+ */
+
+  public function landing_pages($niche = null)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      // Save Configuration from POST
+      if($this->input->post('niche'))
+      {
+        // Include Config/Lite
+        require_once 'Config/Lite.php';
+
+        // Get the file name
+        $file = $this->input->post('niche').'-niche-config.ini';
+
+        // Prevent directory traversal
+        $file = preg_replace('/[\/\\\\]/', '', $file);
+
+        // Open the file
+        $config = new Config_Lite('./dev_scripts/mkt/landing-pages/'.$file);
+
+        // Get POST Data
+        $input = $this->input->post();
+
+        // Add all the form data
+        foreach($input as $key => $value)
+        {
+          if(is_array($value))
+          {
+            foreach($value as $key2 => $value2)
+            {
+              $config->set($key, $key2, $value2);
+            }
+          }
+        }
+
+        // Save the file
+        try
+        {
+          $config->save();
+          $data['success'] = true;
+          // Execute scripts to generate file
+        }
+        catch (Config_Lite_Exception $e)
+        {
+          $data['success'] = false;
+          $data['error'] = $e->getMessage();
+        }
+
+        // AJAX return
+        $data['data'] = json_encode($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
+        $this->load->view('ajax-response', $data);
+        return;
+      }
+      // Get the configuration from the file and return by ajax
+      if(!empty($file))
+      {
+        // Get the file name
+        $file = $niche.'-niche-config.ini';
+
+        // Prevent directory traversal
+        $file = preg_replace('/[\/\\\\]/', '', $file);
+
+        // Read the file
+        $ini_array = parse_ini_file('./dev_scripts/mkt/landing-pages/'.$file, true);
+
+        //AJAX return
+        $data['data'] = json_encode($ini_array, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
+        $this->load->view('ajax-response', $data);
+        return;
+      }
+
+      // Get the list of niches
+      $this->db->select('niche_name')->from('mkt_metadata_niches');
+      $niches = array();
+      $query = $this->db->get();
+      $data['niches'] = array();
+      foreach ($query->result() as $row)
+      {
+        $data['niches'][] = $row->niche_name;
+      }
+
+      // Load the form helper for the view
+      $this->load->helper('form');
+
+      // Information about this view
+      $data['view_page'] = 'admin/landing_pages';
+      $data['page'] = 'landing_pages';
+      $data['assets'] = get_assets('admin/landing_pages');
+      $data['page_title'] = 'Administrator Panel &raquo; Landing Page Generation';
+      $data['page_description'] = 'Create and Edit Landing Pages';
+
+      // Default admin panel view information
+      $data['view'] = 'admin/wrapper';
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+    }
+  }
 }
 ?>
