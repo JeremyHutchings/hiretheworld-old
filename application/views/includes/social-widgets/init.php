@@ -101,6 +101,10 @@
     captureClicks(param, 'li');
   }
 
+  function googleClicks(param) {
+    captureClicks(param, 'gp');
+  }
+
   // Load Social buttons
   function loadSocialWidgets() {
     if( $.browser.msie ) {

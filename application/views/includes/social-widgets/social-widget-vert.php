@@ -14,7 +14,7 @@
     <div class="fb-like" data-send="false" data-layout="box_count" data-show-face="false" data-href="<?= $share_link ?>" data-ref="<?= $share_ref ?>"></div>
   </div>
   <div class="g-plus-box" style="margin-right: 10px; float:left; margin-top: 2px">
-    <g:plusone size="tall" href="<?= $share_link ?>" callback="captureClicks"></g:plusone>
+    <g:plusone size="tall" href="<?= $share_link ?>" callback="googleClicks"></g:plusone>
   </div>
   <div class="linkedin-share-box" style="margin-right: 10px; float:left">
   </div>
