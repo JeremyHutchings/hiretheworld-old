@@ -163,13 +163,13 @@
   <? endif ?>
   <div class="span-13 append-bottom checkbox">
     <div class="span-11 left first align-right">
-      <?= form_label('I understand my credit card will be charged <span class="bold total">$10</span>', 'agree') ?>
+      <?= form_label('I understand my payment method will be charged <span class="bold total">$10</span>', 'agree') ?>
     </div>
     <div class="span-1 last">
       <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
     </div>
     <div class="span-1 last">
-        <a href="#" id="contract-help" class="zenhelp" title='For more information about how your account will be charged, click <a href="https://hiretheworld.zendesk.com/entries/21134383-payment-method-verification" target="_blank">here</a>.'></a>
+        <?= zenhelp(false, 'Learn more about <a href="https://hiretheworld.zendesk.com/entries/21134383-payment-method-verification">verification</a>') ?>
     </div>
   </div>
   <? if ($this->auth_user->exists()): ?>
