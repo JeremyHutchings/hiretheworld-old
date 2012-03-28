@@ -291,6 +291,7 @@ class Ajax extends CI_Controller {
   // Save a social click into the database
   public function saveClicks()
   {
+    $data['ret'] = true;
     $type = $this->input->get('type');
     $url = $this->input->get('url');
     $ref = $this->session->userdata('social_ref');
@@ -300,19 +301,32 @@ class Ajax extends CI_Controller {
     if( ($page = socialclick::getPageByUrl( $url )) !== false )
       $this->sc->page = $page->id;
     else
-      return;
+    {
+      $data['ret'] = false;
+      $data['reason'] = 'Failed on getting page';
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
+    }
     if( ($receiver = socialclick::getReceiver( $url, $this->sc->page )) !== false )
       $this->sc->receiver_id = $receiver->id;
     else
-      return;
+    {
+      $data['ret'] = false;
+      $data['reason'] = 'Failed on getting receiver';
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
+    }
     $this->sc->ref = $this->session->userdata('social_ref');
     $this->sc->link = $url;
     $this->sc->save();
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
   }
 
   // Remove a social click from the database
   public function removeClicks()
   {
+    $data['ret'] = true;
     $type = $this->input->get('type');
     $url = $this->input->get('url');
     $ref = $this->session->userdata('social_ref');
@@ -322,17 +336,29 @@ class Ajax extends CI_Controller {
     if( ($page = socialclick::getPageByUrl( $url )) !== false )
       $conds['page'] = $page->id;
     else
-      return;
+    {
+      $data['ret'] = false;
+      $data['reason'] = 'Failed on getting receiver';
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
+    }
     if( ($receiver = socialclick::getReceiver( $url, $page->id )) !== false )
       $conds['receiver_id'] = $receiver->id;
     else
-      return;
+    {
+      $data['ret'] = false;
+      $data['reason'] = 'Failed on getting receiver';
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
+    }
     $conds['ref'] = $this->session->userdata('social_ref');
     $conds['link'] = $url;
     $conds['deleted'] = '0';
     $this->sc->readFirstRow( $conds, true );
     if( $this->sc->exists() )
       $this->sc->delete();
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
   }
 }
 ?>
