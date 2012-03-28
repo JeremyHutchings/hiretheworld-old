@@ -314,10 +314,8 @@ class Ajax extends CI_Controller {
     $data['ret'] = true;
     $type = $this->input->get('type');
     $url = $this->input->get('url');
-    $ref = $this->session->userdata('social_ref');
     $this->load->model('socialclick', 'sc');
     $conds['type'] = socialclick::getType($type)->id;
-    $conds['clicker_id'] = $this->auth_user->id;
     if( ($page = socialclick::getPageByUrl( $url )) !== false )
       $conds['page'] = $page->id;
     else
@@ -336,7 +334,6 @@ class Ajax extends CI_Controller {
       $data['data'] = json_encode($data);
       $this->load->view('ajax-response', $data);
     }
-    $conds['ref'] = $this->session->userdata('social_ref');
     $conds['link'] = $url;
     $conds['deleted'] = '0';
     $this->sc->readFirstRow( $conds, true );
