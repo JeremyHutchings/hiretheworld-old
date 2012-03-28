@@ -484,7 +484,6 @@ class ip_validation
 
     $auth = hash_hmac($auth_algol, $query, $auth_secret);
     $url = "http://geocode.hiretheworld.com/$auth/ipgeo?$query";
-    $url = "http://geocode.localhost/$auth/ipgeo?$query";
     $reply = $this->curl($url);
     if (!empty($reply))
     {
