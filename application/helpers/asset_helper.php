@@ -13,6 +13,7 @@
  *     - HTW/qtip.css
  *     - HTW/fallr.css
  *     - HTW/inputs.css
+ *     - HTW/social-widgets.css
  *   - javascript
  *     - jquery/jquery.js
  *     - jquery/ui.js
