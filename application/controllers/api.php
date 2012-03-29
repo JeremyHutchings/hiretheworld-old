@@ -58,4 +58,10 @@ Email='.$this->auth_user->email_address;
     echo get_link($this->config->item('container_bucket'), $folder.'/'.$file);
   }
 
+  function get_mini_profile($username)
+  {
+    $this->load->model( 'htw_user', 'user', true );
+    $this->user->readFromUsername($username);
+    echo $this->user->getMiniProfile();
+  }
 }
