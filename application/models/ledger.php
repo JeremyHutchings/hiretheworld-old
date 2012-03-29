@@ -1178,11 +1178,15 @@ class Ledger extends BaseModel
       $source->modified = $self->modified;
       $source->save();
       $source->transaction_id = $source->id;
+      $source->x_user_id = $target->user_id;
+      $source->x_project_id = $target->project_id;
       $source->save();
 
       $target->id = null;
       $target->modified = $source->modified;
       $target->transaction_id = $source->transaction_id;
+      $target->x_user_id = $source->user_id;
+      $target->x_project_id = $source->project_id;
       $target->save();
 
       // store new transaction ids in list to update
@@ -3636,6 +3640,9 @@ class Ledger extends BaseModel
     $source->note = $note;
     $source->invoice_id = $invoice_id;
 
+    $source->x_user_id = $target_user_id;
+    $source->x_project_id = $target_project_id;
+
     if (!$source->save())
     {
       return false;
@@ -3666,6 +3673,9 @@ class Ledger extends BaseModel
     $target->note = null;
     $target->invoice_id = $source->invoice_id;
     $target->parent_id = $source->parent_id;
+
+    $target->x_user_id = $source_user_id;
+    $target->x_project_id = $source_project_id;
 
     if (!$target->save())
     {
@@ -3757,6 +3767,8 @@ class Ledger extends BaseModel
     $source->payment_method_id = (is_null($payment_method_id)) ? $source->payment_method_id : $payment_method_id;
     $source->save();
     $source->transaction_id = $source->id;
+    $source->x_user_id = $target->user_id;
+    $source->x_project_id = $target->project_id;
     $source->save();
 
     $target->id = null;
@@ -3767,6 +3779,8 @@ class Ledger extends BaseModel
     $target->debit = 0;
     $target->credit = $amount;
     $target->transaction_id = $source->id;
+    $target->x_user_id = $source->user_id;
+    $target->x_project_id = $source->project_id;
     $target->save();
 
     self::pushTransactions($transaction_ids, $source->transaction_id);
