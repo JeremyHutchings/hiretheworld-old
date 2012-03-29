@@ -26,40 +26,41 @@
           </a>
         </li>
      </ul>
-   </div>
-   <div class ="span-18">
-    <br/>
+    </div>
+    <div class ="span-16 prepend-top">
     <? if($deletedUsersCount > 0 || !$deleted): ?>
       <?= form_label('Sort By:','filter') ?>
       <?= form_dropdown('filter', $filter, $currentFilter, 'id = "filter"')?>
     <? endif ?>
-  </div>
+    </div>
+    <div class="span-2 prepend-top pagination right last">
+      <?= $this->pagination->create_links(); ?>
+    </div>
     <div id="my-freelancers">
       <? if($deleted && $deletedUsersCount == 0): ?>
         <hr class="space"/>
         <h2>You have no deleted freelancers</h2><br/>
             When you delete a freelancer from your My Freelancers list they will be kept here so you can always re-add them or keep track of who you worked with.
       <? else: ?>
-      <div class="pagination right append-top prepend-bottom">
-        <?= $this->pagination->create_links(); ?>
-      </div>
 
       <? // LIST CONTENT ?>
       <? foreach($users as $user): $frUserObject = $frUserObject->read($user->freelancer_id); $dtUserObject = $dtUserObject->read($user->freelancer_id)  ?>
-        <div class="span-18 last freelancer-panel">
+        <div class="span-18 last frame bg-dark-grey prepend-top">
           <? $badge = $frUserObject->getBadge('htw-approved') ?>
           <? $hiredJobs = $frUserObject->numberOfAssignments('completed') ?>
           <? $contestsWon = $dtUserObject->countTourneysWon() ?>
           <? $feedbackScore = round($frUserObject->feedbackScore('provider'),0) ?>
           <div class="freelancer-info span-18 last">
-            <a href="<?= site_url('profile/'.$frUserObject->user_name) ?>" class="freelancer-avatar">
-              <img src="<?= $frUserObject->avatar(60) ?>" alt="<?=$frUserObject->user_name ?>" class="freelancer-avatar"/>
-            </a>
-            <? if( $badge ): ?>
-              <img src="<?= $badge->url(); ?>" class="badge">
-              <div class="help-content hidden"><?= $badge->_html->description ?></div>
-            <? endif ?>
-            <div class="relation-info span-14 last">
+            <div class="freelancer-avatar span-2">
+              <a href="<?= site_url('profile/'.$frUserObject->user_name) ?>">
+                <img src="<?= $frUserObject->avatar(60) ?>" alt="<?=$frUserObject->user_name ?>" class="freelancer-avatar"/>
+              </a>
+              <? if( $badge ): ?>
+                <img src="<?= $badge->url(); ?>" class="badge">
+                <div class="help-content hidden"><?= $badge->_html->description ?></div>
+              <? endif ?>
+            </div>
+            <div class="span-11 last freelancer-name-container">
               <img src="<?= site_url('application/images/flags/'.$frUserObject->address()->country()->_uri->flag()) ?>"  title="<?= $frUserObject->address()->country()->_html->name ?>" />
               <a href="<?= site_url('profile/'.$frUserObject->user_name) ?>" class="freelancer-name"><?= $frUserObject->user_name ?></a>
               <span class="<?=($feedbackScore ? 'stars' : 'stars0') ?>"><?=starRating($feedbackScore) ?>(<?=number_format($frUserObject->rating_provider,1) ?>)</span>
@@ -71,33 +72,36 @@
                   <? endforeach ?>
                 </div>
               <? endif ?>
-              <br/><b>Work Completed:</b><br/>
-              <b>&nbsp;For You: </b> Total Earned: <div class="money-display"><?= money((isset($user->total_earned) ? $user->total_earned : 0))  ?></div> | Projects Completed: <div class="number-display"><?= $user->projects_completed ?></div> | Contests Won: <div class="number-display"><?= $user->contests_won ?></div>
+              <br/><b>Work Completed:</b>
             </div>
-            <div class="hire-button">
+
+            <div class="span-5 last right hire-button align-right">
             <? if($user->active_projects): ?>
-              <div class="working">
-                Currently Working
-              </div>
-              <a href="<?= site_url('profile/'.$frUserObject->user_name).'#hire-me' ?>" class="hire-another">Hire for another project?</a>
+              <strong class="working">Currently Working</strong>
+              <a href="<?= site_url('profile/'.$frUserObject->user_name).'#hire-me' ?>" class="right hire-another">Hire for another project?</a>
             <? else: ?>
                 <a href="<?= site_url('profile/'.$frUserObject->user_name).'#hire-me' ?>" class="action align-right">Hire</a>
             <? endif ?>
             </div>
-            <span class="add-remove-button hidden">
-            <? if($deleted): ?>
-              <a href="<?= site_url('users/updateMyFreelancers/add/'.$frUserObject->id.'/'.$tab.'/'.$currentFilter) ?>" class="icon-attachment icon-right">Add</a>
-            <? else: ?>
-              <a href="<?= site_url('users/updateMyFreelancers/remove/'.$frUserObject->id.'/'.$tab.'/'.$currentFilter) ?>" class="icon-delete-small icon-right">Remove</a>
-            <? endif ?>
-            </span>
+
+            <div class="span-16 last">
+              <b>For You: </b> Total Earned: <span class="money-display"><?= money((isset($user->total_earned) ? $user->total_earned : 0))  ?></span> | Projects Completed: <span class="number-display"><?= $user->projects_completed ?></span> | Contests Won: <span class="number-display"><?= $user->contests_won ?></span>
+
+              <span class="add-remove-button hidden right">
+              <? if($deleted): ?>
+                <a href="<?= site_url('users/updateMyFreelancers/add/'.$frUserObject->id.'/'.$tab.'/'.$currentFilter) ?>" class="icon-attachment icon-right">Add</a>
+              <? else: ?>
+                <a href="<?= site_url('users/updateMyFreelancers/remove/'.$frUserObject->id.'/'.$tab.'/'.$currentFilter) ?>" class="icon-delete-small icon-right">Remove</a>
+              <? endif ?>
+              </span>
+            </div>
           </div>
-          <div class ="global-info span-18 last">
-            <b>&nbsp;All HiretheWorld: </b>Total Earned: <div class="money-display"><?=money($frUserObject->totalEarned()) ?></div> | Projects Completed: <div class="number-display"><?=$hiredJobs ?></div> | Contests Won: <div class="number-display"><?=$contestsWon ?></div>
+          <div class ="global-info span-17">
+            <b>&nbsp;All HiretheWorld: </b>Total Earned: <span class="money-display"><?=money($frUserObject->totalEarned()) ?></span> | Projects Completed: <span class="number-display"><?=$hiredJobs ?></span> | Contests Won: <span class="number-display"><?=$contestsWon ?></span>
           </div>
         </div>
       <? endforeach ?>
-      <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
+      <div class="pagination right prepend-top"><?= $this->pagination->create_links(); ?></div>
     <? endif ?>
     </div>
   <? endif ?>
