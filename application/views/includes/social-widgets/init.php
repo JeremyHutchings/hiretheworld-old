@@ -108,7 +108,6 @@
 
   // Load Social buttons
   function loadSocialWidgets() {
-    $('a.share').show();
     if( !$.browser.msie ) {
       if( in_viewport === null )
         in_viewport = $('.social-widget.pending:in-viewport')
@@ -148,6 +147,7 @@
   }
 
   function setupSocialHandlers() {
+    $('a.share').show();
     if( $('.social-widget.pending').length > 0 ) {
       // Bind mouseover event to load social buttons
       // Only for IE
