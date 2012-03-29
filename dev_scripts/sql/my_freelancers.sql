@@ -1,3 +1,4 @@
+/* including origin_user_id.sql */
 ALTER TABLE invoices ADD COLUMN origin_user_id INT(11) AFTER user_id;
  
  UPDATE invoices AS i
@@ -10,7 +11,8 @@ ALTER TABLE invoices ADD COLUMN origin_user_id INT(11) AFTER user_id;
  JOIN fr_assignments AS a ON p.project_job_id = a.id AND p.project_type=101
  JOIN fr_jobs AS f ON a.job_id = f.id
  SET i.origin_user_id = f.owner_id;
- 
+
+/* original my_freelancers.sql */ 
 DROP TABLE IF EXISTS users_my_freelancers;
 CREATE TABLE `users_my_freelancers` (
   `id` INT(11) NOT NULL AUTO_INCREMENT,
