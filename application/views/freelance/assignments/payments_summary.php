@@ -105,7 +105,7 @@
   $show_escrow_buttons = (isset($show_escrow_buttons) && $show_escrow_buttons && $assignment->isActive());
 
   // in escrow amount
-  $in_escrow = $ledger->summary->raw;
+  $in_escrow = Invoice::getRawEscrowAmount($assignment->project_get_project_id());
 ?>
 <div class="span-18 prepend-1">
   <div class="escrow-amount-container">
@@ -132,17 +132,9 @@
   <? if ($show_escrow_buttons): ?>
     <div class="escrow-button-container">
       <? if ($this->auth_user->owns($job)): ?>
-        <? if ($in_escrow): ?>
-          <a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="span-3 action small last">Make Payment</a>
-        <? else: ?>
-          <a href="#" class="span-3 action small disabled last">Make Payment</a>
-        <? endif ?>
+        <a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="span-3 action small last">Make Payment</a>
       <? else: ?>
-        <? if ($in_escrow): ?>
-          <a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="span-3 action small last">Request Payment</a>
-        <? else: ?>
-          <a href="#" class="span-3 action small disabled last">Request Payment</a>
-        <? endif ?>
+        <a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="span-3 action small last">Request Payment</a>
       <? endif ?>
     </div>
     <div class="escrow-button-container">

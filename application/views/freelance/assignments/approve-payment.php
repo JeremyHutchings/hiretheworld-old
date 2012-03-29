@@ -21,7 +21,7 @@
     </div>
 
     <div class="span-12 prepend-5 prepend-top last">
-      <?= form_checkbox('use_escrow', '', false, 'id="use-escrow"') ?>
+      <?= form_checkbox('use_escrow', 1, false, 'id="use-escrow"') ?>
       <?= form_label('Use Escrow', 'use-escrow') ?>
       <?= zenhelp(false, 'For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?>
     </div>

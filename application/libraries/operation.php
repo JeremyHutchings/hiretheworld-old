@@ -1391,7 +1391,12 @@ class Operation
    * false).  If we return false, then escrow is not fully funded and
    * $escrow_ok is false.
    *
-   * @parm bool (by reference)
+   * If $use_escrow is not true, attempt to fully fund the invoice
+   * amount from the payment method.  Fail if the full amount can not be
+   * immediately funded.
+   *
+   * @param bool (by reference)
+   * @param bool
    * @param object
    * @param object
    * @param double
@@ -1399,7 +1404,7 @@ class Operation
    * @param integer
    * @return array|false
    */
-  public function handleFRPayment(&$escrow_ok, $assignment, $invoice, $note = null, $parent_id = null)
+  public function handleFRPayment(&$escrow_ok, $use_escrow, $assignment, $invoice, $note = null, $parent_id = null)
   {
     $transaction_ids = array();
 
@@ -1407,8 +1412,21 @@ class Operation
     $freelancer_id = $assignment->provider_id;
     $project_id = $assignment->project_get_project_id();
 
-    $balance = Ledger::balance($employer_id, $project_id);
     $invoice_id = $invoice->id;
+
+    // if we're not using escrow funds, attempt to fund the project
+    // account with the full invoice amount
+    if (!$use_escrow)
+    {
+      if (Ledger::pushTransactions($transaction_ids, Ledger::fundProject($invoice->amt_total, $employer_id, $project_id, null, $note, $invoice_id, $parent_id)) === false)
+      {
+        $escrow_ok = false;
+        return false;
+      }
+
+    }
+
+    $balance = Ledger::balance($employer_id, $project_id);
 
     $escrow_ok = true;
     if (Ledger::ge($balance, $invoice->amt_total))
@@ -1517,6 +1535,26 @@ class Operation
           $escrow_ok = false;
         }
 
+      }
+
+    }
+
+    // update the prj_* fields if we're using escrow funds
+    if ($use_escrow)
+    {
+      // The project balance that we got earlier is how much was
+      // originally in the project account.  If the project balance was
+      // greater than the invoice total, then log the invoice total
+      // amount, else log all of the project balance as what we used.
+      if (Ledger::ge($balance, $invoice->amt_total))
+      {
+        $invoice->prj_subtotal = $invoice->amt_freelancer + $invoice->amt_htw;
+        $invoice->prj_total = $invoice->amt_total;
+      }
+      else
+      {
+        $invoice->prj_subtotal = Invoice::getRawEscrowAmount($invoice->project_id);
+        $invoice->prj_total = $balance;
       }
 
     }

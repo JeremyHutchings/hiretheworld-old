@@ -189,7 +189,7 @@
               elseif ($invoice->isAction('fr_payment'))
               {
                 $paid_amount = $invoice->rawTotal();
-                $project_amount = $invoice->prj_subtotal;
+                $project_amount = floatval($invoice->prj_subtotal);
               }
 
               if ($invoice->isAction('flag_final') && (!$invoice->isAction('flag_final_released')))

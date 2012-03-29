@@ -846,6 +846,7 @@ class Assignments extends CI_Controller
       if( $this->form_validation->run() )
       {
 /// *************************** ESCROW GOES HERE ***********************
+        $use_escrow = $this->input->post('use_escrow');
 
         // get post values
         $amount = $this->input->post('amount');
@@ -867,7 +868,7 @@ class Assignments extends CI_Controller
           $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
 
-          $this->operation->handleFRPayment($escrow_ok, $this->assignment, $this->invoice, $note);
+          $this->operation->handleFRPayment($escrow_ok, $use_escrow, $this->assignment, $this->invoice, $note);
           if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
             // payment failed
@@ -1329,6 +1330,7 @@ class Assignments extends CI_Controller
     if ($this->auth_user->owns( $this->assignment->job()) && is_array($transaction_pairs))
     {
 /// *************************** ESCROW GOES HERE ***********************
+      $use_escrow = $this->input->post('use_escrow');
 
       $transaction_pair = $transaction_pairs[$transaction_id];
       if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
@@ -1348,7 +1350,7 @@ class Assignments extends CI_Controller
         // Allow the client to pay only if he has a verified payment method or has enough money on his account
         if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $this->assignment->project_get_project_id()))
         {
-          $this->operation->handleFRPayment($escrow_ok, $this->assignment, $this->invoice, $note, $parent_id);
+          $this->operation->handleFRPayment($escrow_ok, $use_escrow, $this->assignment, $this->invoice, $note, $parent_id);
           if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
             // payment failed; leave pending
@@ -1723,7 +1725,7 @@ class Assignments extends CI_Controller
               $note = $transaction_pair[0]->note;
               $parent_id = $transaction_pair[0]->parent_id;
 
-              $this->operation->handleFRPayment($escrow_ok, $this->assignment, $this->invoice, $note, $parent_id);
+              $this->operation->handleFRPayment($escrow_ok, true, $this->assignment, $this->invoice, $note, $parent_id);
               Ledger::markTransferCompleted($transaction_id);
 
               $amount_acc += $this->invoice->amt_total;
