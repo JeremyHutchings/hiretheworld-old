@@ -237,6 +237,92 @@
 
     return $keyword_list;
   }
+
+  function generateKeywordsFromFile($file = null, $max_keywords = 10)
+  {
+
+    switch ($file) {
+      case 'book-cover':
+        $title = 'Book Cover and matching pages';
+        $other_keywords = 'I would like a book cover that can be used for self publishing in hard copy and self publishing in downloadable ibook.
+                          The title of the book is ESC Computer Pain: Seven Commandments of Ergonomics. I would like the front cover, back cover, spine and inside flaps designed. The cover should include a 4 color process. The cover should include author name and repeated on the spine of the book. The back cover should have room for short author bio, brief book description, and an ISBN.
+                          I would like pages that match, header and footer and page numbers.
+                          I would like the cover to look good when it is small, like a folder on itunes or amazon and also when it is displayed on a shelf.
+
+                          I will be unable to pick the successful applicant until week of March 26., 2012.';
+        $salt_words = 'job graphic design';
+        $numberOfFiles = 5;
+        break;
+      case 'ios-ui':
+        $title = 'ios iphone app ui/ux wireframe';
+        $other_keywords = 'First few panels of a consumer facing iphone app. We will provide some paper mockups and describe functions. Best designs we will offer rest of project to.';
+        $salt_words = 'job graphic design';
+        $numberOfFiles = 2;
+        break;
+      case 'logo-design':
+        $title = 'Unique Logo Design Wanted for Energy Investors Conference';
+        $other_keywords = 'We are an event / conference management company hosting an event in Banff, Alberta, in Canada. The Event will specifically host Oil & Gas companies and finance professionals (stock brokers, hedge fund managers, money managers etc).';
+        $salt_words = 'job graphic design';
+        $numberOfFiles = 4;
+        break;
+      default:
+        echo 'file not found!!';
+        return array();
+        break;
+    }
+
+    $salt_words = $this->stopWordFilter($salt_words);
+
+    $title = $this->stopWordFilter($title);
+    $title = $this->removeDuplicateWords($title);
+    $titleWords = explode(" ", $title);
+    $title.= ' '.$salt_words;
+
+    $other_keywords = $this->stopWordFilter($other_keywords);
+    $other_keywords = $this->removeDuplicateWords($other_keywords);
+    $other_keywords = $this->splitKeywords($other_keywords, 80-strlen($salt_words));
+
+    foreach ($other_keywords as $key => $value) {
+      $other_keywords[$key].= ' '.$salt_words;
+    }
+
+    $CI =& get_instance();
+    $CI->db->query('DROP TABLE IF EXISTS tmp_keywords');
+    $CI->db->query('CREATE TEMPORARY TABLE tmp_keywords (text char(100), competition DECIMAL(3,2), monthly_search int(11), words int(2) ) ENGINE=MEMORY');
+    //testing code
+    for($i = 1; $i<=$numberOfFiles; $i++)
+    {
+      $CI->db->query('LOAD DATA LOCAL INFILE \'C:/Documents and Settings/Administrator/Desktop/adwords/'.$file.'/keywords'.$i.'.csv\'
+                      INTO TABLE tmp_keywords
+                      FIELDS TERMINATED BY \',\'
+                      LINES TERMINATED BY \'\n\'
+                      (text, competition, monthly_search, words);');
+    }
+
+    //do filtering here.
+    $nameFilter = 'text LIKE "%'.$titleWords[0].'%" ';
+    for($i = 1; $i<count($titleWords); $i++)
+    {
+      $nameFilter.= 'OR text LIKE "%'.$titleWords[$i].'%" ';
+    }
+
+    //for testing htw stopwords filter
+    include 'stopwords.php';
+    $stopFilter = 'text NOT LIKE "%'.trim($htwStopWords[0]).'%" ';
+    for($i = 1; $i<count($htwStopWords); $i++)
+    {
+      $stopFilter.= 'AND text NOT LIKE "%'.trim($htwStopWords[$i]).'%" ';
+    }
+
+    $CI->db->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))
+             ->where('('.$nameFilter.')')
+             ->where($stopFilter);
+
+    $keyword_list = $CI->db->order_by('competition ASC, monthly_search DESC, words DESC')->group_by('text')->limit($max_keywords)->get('tmp_keywords')->result();
+    $CI->db->query('DROP TABLE tmp_keywords');
+
+    return $keyword_list;
+  }
 }
 
 ?>

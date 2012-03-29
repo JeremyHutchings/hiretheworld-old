@@ -592,7 +592,7 @@ class Tasks extends CI_Controller {
     if($verification != '6810006839')
       return;
 
-    $ids = array(698, 489, 1425);
+    $ids = array(698, 489, 1170);
     $this->load->model('job', 'job', true);
 
     foreach ($ids as $id) {
