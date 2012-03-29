@@ -3119,14 +3119,22 @@ class Ledger extends BaseModel
     {
       $ci->db->where_in('src.user_id', $src_user_id);
     }
+    elseif ($src_user_id === 'NOT NULL')
+    {
+      $ci->db->where('src.user_id IS NOT NULL');
+    }
     elseif ($src_user_id !== false)
     {
       $ci->db->where('src.user_id', $src_user_id);
     }
-
+    
     if (is_array($src_project_id))
     {
       $ci->db->where_in('src.project_id', $src_project_id);
+    }
+    elseif ($src_project_id === 'NOT NULL')
+    {
+      $ci->db->where('src.project_id IS NOT NULL');
     }
     elseif ($src_project_id !== false)
     {
@@ -3137,6 +3145,10 @@ class Ledger extends BaseModel
     {
       $ci->db->where_in('dst.user_id', $dst_user_id);
     }
+    elseif ($dst_user_id === 'NOT NULL')
+    {
+      $ci->db->where('dst.user_id IS NOT NULL');
+    }
     elseif ($dst_user_id !== false)
     {
       $ci->db->where('dst.user_id', $dst_user_id);
@@ -3145,6 +3157,10 @@ class Ledger extends BaseModel
     if (is_array($dst_project_id))
     {
       $ci->db->where_in('dst.project_id', $dst_project_id);
+    }
+    elseif ($dst_project_id === 'NOT NULL')
+    {
+      $ci->db->where('dst.project_id IS NOT NULL');
     }
     elseif ($dst_project_id !== false)
     {

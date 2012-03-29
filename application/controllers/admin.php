@@ -811,6 +811,199 @@ class Admin extends CI_Controller {
 
   }
 
+  function newRevenue($start_date = null, $end_date = null)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->library('reports');
+      $this->load->library('HTW_Debug');
+
+      $this->load->model('ledger');
+      $this->load->model('invoice');
+      $this->load->model('systemproject');
+
+      if( is_null($start_date) )
+      {
+        $last_month = date('m', strtotime('last month'));
+        $last_year = date('Y', strtotime('last month'));
+        $start_date = mktime(0, 0, 0, $last_month, 1, $last_year);
+      }
+      else
+      {
+        $start_date = strtotime($start_date);
+      }
+      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
+
+      if( is_null($end_date) )
+      {
+        $end_date = strtotime('23:59:59');
+      }
+      else
+      {
+        $end_date = strtotime($end_date);
+      }
+
+      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
+
+
+      //$this->db->where('src.modified <=', $end_date);
+      //$this->db->where('src.modified >=', $start_date);
+      //$transactions = Ledger::x_listTransactions(false, 'NOT NULL', 'NOT NULL', 'NOT NULL', Ledger::$_TYPE['default'] , false, Ledger::$_STATUS['completed'], null, false, false, false, false, null);
+
+      $period = new reportPeriod($start_date, $end_date);
+
+      $result = $this->db->query("
+        select  date_format(modified, '{$period->SQLkeyFormat}') array_key, p.project_type, p.project_subcategory_id, l.type, sum(l.credit) cred, count(distinct l.project_id) proj_cnt
+          from ledger l, projects p
+         where l.project_id IS NOT NULL
+           and debit = 0 and p.project_id = l.project_id 
+           and date(modified) >= '$start_date' and date(modified) <= '$end_date'
+         group by p.project_type, p.project_subcategory_id, l.type
+        ")->result();
+
+      //$this->htw_debug->dump($this->db->last_query());
+      //echo $this->db->last_query();
+
+      $breakdown = array();
+      $summary = array();
+
+      foreach( $result as $cur )
+      {
+        $key = '';  
+        switch($cur->project_type)
+        {
+          case 3:   $key = 'freelance'; break;
+          case 101: $key = 'freelance'; break;
+          case 2:   $key = 'contests';  break;
+          default:  $key = 'total';
+        }
+
+        if($cur->type == 0)
+        {
+          $breakdown[$key][$cur->project_subcategory_id]['proj_cnt'] = $cur->proj_cnt;
+        }
+
+        if( !isset($summary[$key][$cur->type]) )
+          $summary[$key][$cur->type] = 0;
+
+        if( !isset($summary['total'][$cur->type]) )
+          $summary['total'][$cur->type] = 0;
+          
+        $summary[$key][$cur->type] += $cur->cred;
+        $summary['total'][$cur->type] += $cur->cred;
+        $breakdown[$key][$cur->project_subcategory_id][$cur->type] = $cur->cred;
+      }
+
+      //$this->htw_debug->dump($summary);
+      //$this->htw_debug->dump($breakdown['contests']);
+
+      $data['breakdown'] = $breakdown;
+      $data['summary'] = $summary;
+
+      /*
+      $breakdown = array();
+      $summary = array();
+      $total = array();
+      $total['projects'] = array();
+
+      foreach($transactions as $transaction)
+      {
+        $project_id = $transaction->dst_project_id;
+        $this->systemproject->read($project_id);
+
+        $project_type = $this->systemproject->project_type;
+        $project_subtype = $this->systemproject->project_subcategory_id;
+
+        // Treat assignments as jobs
+        if($project_type = 101)
+          $project_type = 3;
+
+        $transaction_type = $transaction->dst_type;
+        $amount = $transaction->amount;
+
+        if( !isset($breakdown[$project_type]) ) 
+          $breakdown[$project_type] = array();
+
+        if( !isset($breakdown[$project_type][$project_subtype]) ) 
+        {          $breakdown[$project_type][$project_subtype] = array();
+          $breakdown[$project_type][$project_subtype]['projects'] = array();
+        }
+
+        if( !isset($breakdown[$project_type][$project_subtype][$transaction_type]) ) 
+          $breakdown[$project_type][$project_subtype][$transaction_type] = 0;
+          
+        
+        if( !isset($summary[$project_type]) )
+        {
+          $summary[$project_type] = array();
+          $summary[$project_type]['projects'] = array();
+        }
+
+        if( !isset($summary[$project_type][$transaction_type]) )
+          $summary[$project_type][$transaction_type] = 0;
+        if( !isset($total[$transaction_type]) )
+          $total[$transaction_type] = 0;
+
+        $breakdown[$project_type][$project_subtype][$transaction_type] += $amount;
+        $summary[$project_type][$transaction_type] += $amount;
+        $total[$transaction_type] += $amount;
+
+        if( !in_array($project_id, $breakdown[$project_type][$project_subtype]['projects']) )
+          $breakdown[$project_type][$project_subtype]['projects'][] = $project_id;
+
+        if( !in_array($project_id, $summary[$project_type]['projects']) )
+          $summary[$project_type]['projects'][] = $project_id;
+
+        if( !in_array($project_id, $total['projects']) )
+          $total['projects'][] = $project_id;
+      }
+
+      // echo '<pre>';
+      // print_r($breakdown);
+      // echo '</pre>';
+      // exit();
+      */
+     
+      $this->load->model('projectType');
+      $types = $this->projectType->get( array('minimum_price IS NOT null'=>null) );
+      $contest_types = array();
+      foreach($types as $type)
+      {
+        $contest_types[$type->id] = $type->name;
+      }
+
+      $this->load->model('subcategory', 'subcategory', true);
+      $subcategories = $this->subcategory->get();
+      $job_types = array();
+      foreach($subcategories as $subcategory)
+      {
+        $job_types[$subcategory->id] = $subcategory->name;
+
+      }
+
+      $data['contest_types'] = $contest_types;
+      $data['job_types'] = $job_types;
+
+      $data['start_date'] = $start_date;
+      $data['end_date'] = $end_date;
+      $data['allow_no_dates'] = false;
+
+      $data['assets'] = get_assets('admin/revenue');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/newRevenue';
+      $data['page'] = 'Revenue Report';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Revenue Report';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+
   function revenue($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
