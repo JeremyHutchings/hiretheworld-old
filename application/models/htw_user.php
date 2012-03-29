@@ -1601,12 +1601,12 @@ class HTW_User extends BaseModel
     return $this->_custom_vars[$index];
   }
 
-  public function getFeaturedSkills()
+  public function getFeaturedSkills($limit=null)
   {
-    $index = '_get_featured_skills_'.$this->id;
+    $index = '_get_featured_skills_'.$this->id.($limit==null ? '' : '_'.$limit);
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->order_by('level desc, skills_and_subcategories.name')->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
+      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->order_by('level desc, skills_and_subcategories.name')->limit(($limit == null ? $this->numberOfFeaturedSkillAllowed() : $limit ))->get()->result();
     }
     return $this->_custom_vars[$index];
   }

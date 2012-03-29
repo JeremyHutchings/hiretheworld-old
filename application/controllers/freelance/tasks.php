@@ -597,7 +597,7 @@ class Tasks extends CI_Controller {
 
     foreach ($ids as $id) {
       $job = $this->job->read($id);
-      $keyword_list = $job->generateKeywords();
+      $keyword_list = $job->generateKeywords(12);
 
       foreach ($keyword_list as $keyword) {
         $this->db->query('INSERT IGNORE INTO seo_keywords (text, competition, monthly_search, words) VALUES ("'.$keyword->text.'",'.$keyword->competition.','.$keyword->monthly_search.','.$keyword->words.')');

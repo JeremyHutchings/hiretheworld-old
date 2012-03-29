@@ -6,7 +6,9 @@ CREATE TABLE `seo_keywords` (
   `monthly_search` INT(11) DEFAULT NULL,
   `words` INT(2) DEFAULT NULL,
   `fetch_count` INT(11) NOT NULL DEFAULT '0',
-  `special_flag` TINYINT(1) NOT NULL DEFAULT '0',
+  `custom_title` VARCHAR(100) DEFAULT NULL,
+  `custom_desc` VARCHAR(100) DEFAULT NULL,
+  `custom_content` MEDIUMTEXT DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `idx_seo_keywords_text` (`text`)
 ) ENGINE=INNODB DEFAULT CHARSET=utf8;

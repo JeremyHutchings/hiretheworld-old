@@ -847,8 +847,8 @@ function get_assets($path)
       break;
     //temporary
     case 'freelance/jobs/createSEOPage':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW\mini-profiles.css','scalable-content/keyword-page.css'));
-      $assets['scripts'] = array();
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/frames.css','HTW\mini-profiles.css','scalable-content/keyword-page.css'));
+      $assets['scripts'] = array('scalable-content/keyword-page.js');
       break;
     }
 
