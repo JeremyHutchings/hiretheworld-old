@@ -51,7 +51,7 @@ function get_assets($path)
   $assets['share_link'] = '';
 
   /* Patterns */
-  $listCSS = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css');
+  $listCSS = array('HTW/pagination.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css');
   $viewCSS = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/tooltip.css', 'HTW/frames.css');
 
   $ci = &get_instance();
@@ -679,6 +679,10 @@ function get_assets($path)
       $assets['style_sheets'] = array('users/browse.css', 'HTW/portal.css', 'HTW/tooltip.css', 'HTW/rating.css', 'users/relationship.css', 'HTW/pagination.css', 'HTW/modal.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/rating.js', 'users/browse.js', 'users/relationship.js');
       $assets['category'] = 'browse';
+      break;
+    case 'users/myFreelancers':
+      $assets['style_sheets'] = array_merge($listCSS, array('users/my-freelancers.css', 'HTW/frames.css'));
+      $assets['scripts'] = array('jquery/modal.js', 'users/my-freelancers.js');
       break;
     case 'users/profile':
       $assets['style_sheets'] = array('HTW/frames.css', 'HTW/chosen.css', 'HTW/qtip.css', 'HTW/icons.css', 'HTW/headers.css', 'HTW/button-tabs.css','HTW/modal.css', 'HTW/portal.css', 'HTW/tooltip.css', 'users/profile.css', 'users/relationship.css', 'users/profile-approval.css', 'HTW/pagination.css', 'path-to-x.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'forms/login.css');
