@@ -111,6 +111,10 @@ class Ledger extends BaseModel
   var $user_id;
   /** @var integer system project sub-account this transaction applies to */
   var $project_id;
+  /** @var integer partially joined user id: the user id of the other half of the transaction */
+  var $x_user_id;
+  /** @var integer partially joined project id: the project id of the other half of the transaction */
+  var $x_project_id;
   /** @var string two letter country code of currency */
   var $currency;
   /** @var float */
