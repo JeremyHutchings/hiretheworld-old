@@ -2623,13 +2623,18 @@ class HTW_User extends BaseModel
       $system_msgs[] = SystemMessage::$_TYPES['email'];
     }
 
-    if( !$this->hasVerifiedPaymentMethod() )
+    if( !$this->hasVerifiedPaymentMethod() && count( $this->paymentMethods( 'inProgress' ) ) == 0 )
     {
       if( $this->childModel('fr_user')->numberOfJobs('active') > 0 )
       {
         // add payment method sticky
         $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
       }
+    }
+    elseif( count( $this->paymentMethods( 'inProgress' ) ) > 0 )
+    {
+      // add payment method needs verification sticky
+        $system_msgs[] = SystemMessage::$_TYPES['verify_payment_method'];
     }
 
     if( !$this->minProfileCompleteness() and $this->mustSee('complete_profile') and $this->isProvider() )
@@ -3740,6 +3745,113 @@ class HTW_User extends BaseModel
       $this->_custom_vars[$index] = $sq;
     }
     return $this->_custom_vars[$index];
+  }
+
+  /*
+  * myFreelancers
+  * Returns a list of users for the myFreelancers tab, filtered by the specified filter
+  */
+  public function myFreelancers($filter = 'name', $deleted = false, $limit = 10, $offset=0)
+  {
+    $this->db->order_by('active_projects', 'desc');
+
+    if($deleted)
+      $this->db->where('users_my_freelancers.deleted', 1);
+    else
+      $this->db->where('users_my_freelancers.deleted', 0);
+
+    switch ($filter) {
+      case 'earned':
+        $this->db->order_by('total_earned','desc');
+        break;
+      case 'projects':
+        $this->db->order_by('projects_completed','desc');
+        break;
+      case 'contests':
+        $this->db->order_by('contests_won','desc');
+        break;
+      default:
+        $this->db->order_by('users.user_name');
+        break;
+    }
+
+    return $this->db->select('users.user_name, users_my_freelancers.freelancer_id, SUM(i.summ) AS total_earned,
+                              SUM(IF(a.end_date IS NULL, 0, 1)) AS projects_completed, COUNT(dt_entries.id) AS contests_won,
+                              (SELECT IF(COUNT(*)>0, 1, 0) FROM fr_assignments JOIN fr_jobs ON fr_assignments.job_id = fr_jobs.id WHERE fr_assignments.provider_id = users_my_freelancers.freelancer_id AND fr_jobs.owner_id = users_my_freelancers.employer_id and fr_assignments.end_date IS NULL) AS active_projects', false)
+                    ->join('users', 'users.id = users_my_freelancers.freelancer_id')
+                    ->join('(SELECT secondary_user_id, project_id, SUM(invoices.amt_freelancer) summ FROM invoices WHERE origin_user_id = '.$this->id.'  GROUP BY secondary_user_id, project_id) i', 'users_my_freelancers.freelancer_id = i.secondary_user_id', 'left')
+                    ->join('projects','i.project_id = projects.project_id', 'left')
+                    ->join('fr_assignments AS a','projects.project_job_id = a.id AND a.start_date IS NOT NULL AND a.reason_id = 1', 'left')
+                    ->join('dt_projects_winners','projects.project_job_id = dt_projects_winners.project_id', 'left')
+                    ->join('dt_entries','dt_projects_winners.entry_id = dt_entries.id AND dt_entries.designer_id = users_my_freelancers.freelancer_id', 'left')
+                    ->where('users_my_freelancers.employer_id', $this->id)
+                    ->group_by('users_my_freelancers.freelancer_id')
+                    ->limit($limit, $offset)
+                    ->get('users_my_freelancers')->result();
+
+  }
+
+  /*
+  * countMyFreelancers
+  * Returns the number of users for the myFreelancers tab, filtered by the specified filter
+  */
+  public function countMyFreelancers($deleted = false)
+  {
+    $index = '_count_my_freelancers_'.($deleted ? 'deleted' : '').$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = $this->db
+        ->select('count(*) as count')
+        ->where(array('employer_id' => $this->id, 'users_my_freelancers.deleted' => ($deleted ? 1 : 0)))
+        ->get('users_my_freelancers')->row()->count;
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+  * addMyfreelancer
+  * Adds a freelancer to users my freelancer list
+  *
+  * @param {mixed} $user : a freelancer or a user id to add
+  */
+  public function addMyFreelancer($user)
+  {
+    if( !$this->exists() ) return false;
+
+    $user_id = self::checkId($user);
+    if( !$user_id ) return false;
+
+    $conditions = array('employer_id' => $this->id, 'freelancer_id' => $user_id);
+    if( !$this->db->select('count(*) as cnt')->where($conditions)->get('users_my_freelancers')->row()->cnt )
+    {
+      $this->db->insert('users_my_freelancers', $conditions);
+    }
+    else
+    {
+      $this->db->where($conditions)->update('users_my_freelancers', array('deleted' => 0));
+    }
+
+    return true;
+  }
+
+  /*
+  * removeMyfreelancer
+  * remove a freelancer to users my freelancer list
+  */
+  public function removeMyFreelancer($user)
+  {
+    if( !$this->exists() ) return false;
+
+    $user_id = self::checkId($user);
+    if( !$user_id ) return false;
+
+    $conditions = array('employer_id' => $this->id, 'freelancer_id' => $user_id);
+    if( $this->db->select('count(*) as cnt')->where($conditions)->get('users_my_freelancers')->row()->cnt )
+    {
+      $this->db->where($conditions)->update('users_my_freelancers', array('deleted' => 1));
+    }
+
+    return true;
   }
 
   /********************************************************************

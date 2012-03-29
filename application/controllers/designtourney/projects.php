@@ -671,6 +671,7 @@ class Projects extends CI_Controller {
 
   function view($id, $filter='all', $page_number=1, $rating=false)
   {
+    $this->load->model_only('entry');
     $this->project->read( $id );
 
     $this->checkDeleted();
@@ -715,7 +716,7 @@ class Projects extends CI_Controller {
         }
         else
         {
-          $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 40);
+          $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / entry::$_PER_PAGE);
         }
         $config['base_url'] = HTW.'designtourney/project/'.url_title($this->project->name).'/'.$this->project->id.'/'.$filter;
         $this->pagination->initialize($config);
@@ -770,6 +771,7 @@ class Projects extends CI_Controller {
         $data['assets']['body_bottom_code'] .= self::getConversionCode('p2p-completion');
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
+        set_OG_data($this->project, $data);
 
         if(!$this->project->ended())
         {
@@ -1742,6 +1744,9 @@ class Projects extends CI_Controller {
 
       $this->load->model('projectwinner', 'projectWinner', true);
       $this->projectWinner->load($winner);
+
+      //add to contest owners my freelancers page
+      $this->project->owner()->addMyFreelancer($this->projectWinner->entry()->designer_id);
 
       $this->dt_user->read($this->projectWinner->entry()->designer()->id);
 

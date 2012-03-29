@@ -44,6 +44,8 @@ class SystemProject extends BaseModel
   /** @var integer */
   var $project_job_id;
   /** @var integer */
+  var $project_owner_id;
+  /** @var integer */
   var $project_status;
   /** @var string */
   var $project_name;
@@ -779,7 +781,7 @@ class SystemProject extends BaseModel
   public function getContestTotals()
   {
     return $this->db->query('SELECT SUM(project_total) AS prize_total, COUNT(*) AS project_count FROM projects
-WHERE project_type = 2 AND project_global_status = 4 AND project_visible = 1 AND project_deleted = 0 AND project_date IS NOT NULL')->row();
+      WHERE project_type = 2 AND project_global_status = 4 AND project_visible = 1 AND project_deleted = 0 AND project_date IS NOT NULL')->row();
   }
 
 }
