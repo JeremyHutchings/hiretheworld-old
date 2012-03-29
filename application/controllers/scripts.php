@@ -69,6 +69,71 @@ class Scripts extends CI_Controller {
 
   }
 
+  /**
+   * patch expiry dates of credit cards
+   */
+  function patchExpiryDates($pass = null)
+  {
+    if( $pass !== '6810006839' )
+      return;
+
+    $this->load->library('beanstream');
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+
+    $results = $this->db->where('expired', null)->get('payment_methods')->result();
+    foreach ($results as $data)
+    {
+      $this->paymentMethod->load($data);
+      $response = $this->beanstream->queryProfile($this->paymentMethod->code);
+
+      if (isset($response['trnCardExpiry']))
+      {
+        $expiryString = $response['trnCardExpiry'];
+        if (preg_match('/(\d\d)(\d\d)/', $expiryString, $matches))
+        {
+          $month = $matches[1];
+          $year = $matches[2];
+
+          $this->paymentMethod->expired = date('Y-m-d', strtotime("20{$year}-{$month}-01 first day of next month"));
+          $this->paymentMethod->save();
+        }
+
+      }
+
+    }
+
+  }
+
+  /**
+   * update user badges
+   */
+  function updateUserBadges($pass = null)
+  {
+    if( $pass !== '6810006839' )
+      return;
+
+    ini_set('memory_limit', '256M');
+
+    $this->load->model('htw_user', 'user', true);
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+
+    $users = $this->db->get('users')->result();
+    foreach ($users as $data)
+    {
+      $this->user->load($data);
+
+      if ($this->paymentMethod->readFirstRow(array(
+        'user_id = ' => $this->user->id,
+        'status = ' => PaymentMethod::$_STATUSES['active'])))
+      {
+        $this->user->setBadge('has-paid');
+      }
+
+      $this->user->updateVerifiedPaymentBadge();
+    }
+
+  }
+
   function fixMensHealth($pass)
   {
     if( $pass !== '6810006839' )
@@ -93,6 +158,49 @@ class Scripts extends CI_Controller {
     // FIX TITLE
     $this->db->where(array('id'=> 1));
     $this->db->update('vt_contests', array('name', '$5000 Man Up <br />Viral Video Contest'));
+  }
+
+  function fixAvatars()
+  {
+    $this->load->model('file');
+    $avs = $this->db->where('type', 14)->get('files')->result();
+    $this->load->library('s3');
+    $this->load->helper('file');
+    $this->load->library('image_lib');
+    $done = 0;
+    $failed = 0;
+    foreach ($avs as $av)
+    {
+      $this->file->clear();
+      $this->file->load( $av );
+      $content = $this->s3->getObject($this->file->hashed_name, $this->file->type()->bucket);
+      $location = file::$_UPLOAD_PATH.$this->file->hashed_name;
+      file_put_contents($location, $content);
+      $mime = get_mime_by_info($location);
+      if( $mime == 'application/xml')
+      {
+        $failed++;
+        echo 'Couldnt find file id '.$this->file->id.' in s3<br />';
+        continue;
+      }
+      if( $mime != 'image/png' )
+      {
+        $this->image_lib->clear();
+        $config['quality'] = 100;
+        $config['source_image'] = $location;
+
+        $this->image_lib->initialize($config);
+        $this->image_lib->convert();
+        $content = file_get_contents($location);
+        $mime = get_mime_by_info($location);
+        $this->s3->putObject($this->file->hashed_name, $content, $this->file->type()->bucket, 'public-read', $mime, null, true);
+      }
+      if( !$this->file->createThumb(120, './application/files/avatar.png') )
+        echo 'failed for file id '.$this->file->id.'<br />';
+      $done++;
+    }
+    echo 'looped over '.$done.'<br /> failed '.$failed;
+
   }
 
 

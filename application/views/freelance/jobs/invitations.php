@@ -19,7 +19,7 @@
         <a href="<?= site_url('profile/'.$candidate->_uri->user_name.'/') ?>" class="font-blue">
           <img width = "60px" src="<?= $candidate->avatar(60) ?>" />
         </a>
-        <? $badge = $candidate->htwApproved(); ?>
+        <? $badge = $candidate->getBadge('htw-approved'); ?>
         <? if ($badge): ?>
           <img src="<?= $badge->url(); ?>" class="badge">
           <div class="help-content hidden"><?= $badge->_html->description ?></div>

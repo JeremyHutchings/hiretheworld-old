@@ -141,9 +141,21 @@ $(document).ready(function() {
     $('a.winner-btn').click(function(ev)
     {
       ev.preventDefault();
-      if( $(this).hasClass('non-guaranteed') )
+      if ($(this).hasClass('non-guaranteed'))
       {
-        alert('You must guarantee the prizes before you can select winners');
+        $.fallr('show', {
+          content: 'You must guarantee the prizes before you can select winners',
+          position: 'center',
+          icon: 'error'
+        });
+      }
+      else if ($(this).hasClass('unverified'))
+      {
+        $.fallr('show', {
+          content: 'You must complete verification for your payment methods before you can select winners. Please <a href="' + $('#base_url').val() + 'financials/payments/">complete verification on your payment methods</a> to proceed.',
+          position: 'center',
+          icon: 'error'
+        });
       }
       else
       {
@@ -198,6 +210,7 @@ $(document).ready(function() {
     });
     url = $('#base_url').val()+'/application/scripts/designtourney/entries/rate.js';
     $.getScript(url+='?'+token);
+    setupSocialHandlers();
   });
 
   $('.design-contests .desc').hide();

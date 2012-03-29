@@ -2077,16 +2077,19 @@ class Admin extends CI_Controller {
   */
   function approvePaymentMethod($id)
   {
-    if( $this->auth_user->isAdministrator() )
+    if ($this->auth_user->isAdministrator())
     {
       $this->load->model('paymentmethod', 'paymentMethod');
-      $this->paymentMethod->read( $id );
-      $this->paymentMethod->confidence = 1;
-      $this->paymentMethod->status = paymentmethod::$_STATUSES['active'];
-      $this->paymentMethod->save();
-      $this->load->model('notification');
-      $this->notification->paymentMethodVerified($this->paymentMethod);
-      $this->session->set_usermsg(2, 'The payment method has been verified');
+      $this->paymentMethod->read($id);
+      if ($this->paymentMethod->verifyRatio($this->paymentMethod->ratio_amt_1, $this->paymentMethod->ratio_amt_2))
+      {
+        $this->paymentMethod->verifyRatioSuccess();
+
+        $this->load->model('notification');
+        $this->notification->paymentMethodVerified($this->paymentMethod);
+        $this->session->set_usermsg(2, 'The payment method has been verified');
+      }
+
       redirect($_SERVER['HTTP_REFERER']);
     }
     else
