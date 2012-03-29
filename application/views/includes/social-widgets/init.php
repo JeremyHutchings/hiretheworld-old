@@ -88,6 +88,7 @@
 <? // Capturing Clicks ?>
 <script>
   var scroll_timer;
+  var in_viewport = null;
   function captureClicks(param, type) {
     if( param.state === 'on' )
       var url = $('#base_url').val()+'ajax/saveClicks';
@@ -107,11 +108,11 @@
 
   // Load Social buttons
   function loadSocialWidgets() {
-    if( $.browser.msie ) {
-      $('a.share').show();
-    }
-    else {
-      var collection = $('.social-widget.pending:in-viewport');
+    $('a.share').show();
+    if( !$.browser.msie ) {
+      if( in_viewport === null )
+        in_viewport = $('.social-widget.pending:in-viewport')
+      var collection = in_viewport.slice(0, 1);
       loadButtons( collection );
 
       // If there are no more buttons to load,
@@ -119,45 +120,49 @@
       if( $('.social-widget.pending').length == 0 ) {
         $(window).unbind('scroll');
       }
+      else if( in_viewport.length ) {
+        scroll_timer = setTimeout( loadSocialWidgets, 300 );
+      }
     }
   }
 
   function loadButtons( collection ) {
     for( var i = 0; i < collection.length; i++ ) {
-      if( $(collection[i]).hasClass('pending') ) {
-        var container = $(collection[i]);
-        var data_holder = $('.data-holder', container);
-        // Load FB likes
-        FB.XFBML.parse( collection[i] );
-        // Load GPlus
-        gapi.plusone.go( collection[i] );
-        // Load Tweet buttons
-        $('.tweet-box', container).append('<a href="https://twitter.com/share" class="twitter-share-button" data-url="'+data_holder.attr('data-url')+'" data-count="'+data_holder.attr('data-count-tw')+'" data-text="'+data_holder.attr('data-text-tw')+'" data-via="Hiretheworld">Tweet</a>');
-        twttr.widgets.load();
-        // Load linkedin shares
-        $('.linkedin-share-box', container).append('<script type="IN/Share" data-counter="'+data_holder.attr('data-counter-li')+'" data-url="'+data_holder.attr('data-url')+'" data-onsuccess="'+data_holder.attr('data-onsuccess-li')+'" />');
-        IN.parse();
-        container.removeClass('pending');
-      }
+      var container = $(collection[i]);
+      var data_holder = $('.data-holder', container);
+      $('a.share', container).remove();
+      if( in_viewport !== null && in_viewport.length )
+        in_viewport.splice(0,1);
+      // Load FB likes
+      FB.XFBML.parse( collection[i] );
+      // Load GPlus
+      gapi.plusone.go( collection[i] );
+      // Load Tweet buttons
+      $('.tweet-box', container).append('<a href="https://twitter.com/share" class="twitter-share-button" data-url="'+data_holder.attr('data-url')+'" data-count="'+data_holder.attr('data-count-tw')+'" data-text="'+data_holder.attr('data-text-tw')+'" data-via="Hiretheworld">Tweet</a>');
+      twttr.widgets.load();
+      // Load linkedin shares
+      $('.linkedin-share-box', container).append('<script type="IN/Share" data-counter="'+data_holder.attr('data-counter-li')+'" data-url="'+data_holder.attr('data-url')+'" data-onsuccess="'+data_holder.attr('data-onsuccess-li')+'" />');
+      IN.parse();
+      container.removeClass('pending');
     }
   }
 
   function setupSocialHandlers() {
-    if( $('.social-widget.pending').length > 0 ){
-      if( $.browser.msie ) {
-        // Bind mouseover event to load social buttons
-        // Only for IE
-        $('a.share').live('mouseover', function(ev) {
-          var collection = $(this).parent('.social-widget');
-          loadButtons( collection );
-          $(this).remove();
-        });
-        loadSocialWidgets();
-      }
-      else {
+    if( $('.social-widget.pending').length > 0 ) {
+      // Bind mouseover event to load social buttons
+      // Only for IE
+      $('a.share').live('mouseover', function(ev) {
+        var collection = $(this).parent('.social-widget');
+        $(this).remove();
+        in_viewport = null;
+        loadButtons( collection );
+      });
+
+      if( !$.browser.msie ) {
         $(window).scroll(function(ev){
+          in_viewport = null;
           clearTimeout(scroll_timer);
-          scroll_timer = setTimeout(loadSocialWidgets, 700);
+          scroll_timer = setTimeout(loadSocialWidgets, 500);
         });
         $(window).scroll();
       }
