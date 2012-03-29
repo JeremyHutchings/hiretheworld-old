@@ -2459,18 +2459,28 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      if(isset($id))
+      $user = $this->load->model_temp('htw_user', true);
+      $user->read($id);
+
+      if( $user->exists() )
       {
         if( $action=='add' )
         {
           $this->auth_user->addMyFreelancer($id);
+          $this->session->set_usermsg(2, 'You have successfully added ' .$user->displayName() .' to your freelancers list');
         }
         elseif( $action == 'remove' )
         {
           $this->auth_user->removeMyFreelancer($id);
+          $this->session->set_usermsg(2, 'You have successfully removed ' .$user->displayName() .' from your freelancers list');
         }
-        redirect('users/myFreelancers/'.$tab.'/'.$filter);
       }
+      else
+      {
+        $this->session->set_usermsg(4, 'The system couldn\'t find specified user');
+      }
+
+      redirect('users/myFreelancers/'.$tab.'/'.$filter);
     }
     else
     {
