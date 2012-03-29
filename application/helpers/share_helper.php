@@ -38,6 +38,7 @@ function set_OG_data( $object, &$data )
   $ci = &get_instance();
   if( strstr(get_class($object), 'User') )
   {
+    $data['og_type'] = 'profile';
     $skills = $object->getFeaturedSkills();
     $data['og_img'] = $object->avatar(120);
     if( count( $skills ) )
