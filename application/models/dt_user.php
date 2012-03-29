@@ -149,6 +149,24 @@ class DT_User extends HTW_User {
   }
 
   /**
+   * returns the number of a user's won design contest objects
+   *
+   * @return array: stdObject
+   */
+  public function countTourneysWon()
+  {
+    $index = '_tourneys_won_count_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->_custom_vars[$index] = $this->db
+        ->select('COUNT(*) as cnt')
+        ->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id AND dt_entries.designer_id = '.$this->id)
+        ->get('dt_projects_winners')->row()->cnt;
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
    * returns an array of a user's participated design contest objects
    *
    * @return array: stdObject
