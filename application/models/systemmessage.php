@@ -45,6 +45,11 @@ class SystemMessage extends BaseModel
       'id' => 8,
       'sticky' => false,
       'message' => 'How did you hear about us?'
+    ),
+    'verify_payment_method' => array(
+      'id' => 9,
+      'sticky' => true,
+      'message' => 'Please <a href="/financials/payments/">verify</a> your newly added payment method'
     )
   );
   static $_ACTIONS = array(

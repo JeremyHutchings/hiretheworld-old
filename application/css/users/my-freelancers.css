@@ -1,87 +1,61 @@
-.freelancer-panel {
-  margin-top: 10px;
-  margin-bottom: 10px;
-  background-color: #E6E6E6;
-  border: solid;
-  border-color: #E6E6E6;
-  border-width: 1px;
-
-/*  -webkit-border-radius: 5px;
-  -khtml-border-radius: 5px;
-  -moz-border-radius: 5px;
-  border-radius: 5px;
-*/}
-
-.global-info {
+#my-freelancers .global-info {
   background-color: #FFF;
   color: #808080;
-  padding: 5px 0px 5px 30px;
-  width: 680px;
+  padding: 5px 36px 5px 32px;
+  margin: 0 0px -14px -14px;
+ 
+  -webkit-border-radius: 0 0 5px 5px;
+  -khtml-border-radius: 0 0 5px 5px;
+  -moz-border-radius: 0 0 5px 5px;
+  border-radius: 0 0 5px 5px;
 }
 
-.freelancer-info {
-  position: relative;
-  padding: 10px 10px 5px 15px;
-  width: 690px;
+#my-freelancers .freelancer-info {
+  padding-bottom: 5px;
 }
 
-.freelancer-avatar {
+#my-freelancers .freelancer-avatar {
   width: 60px;
   height: 60px;
 }
 
-a.freelancer-avatar {
-  display: block;
-  float: left;
-  margin-right: 5px;
+#my-freelancers .badge {
+  position: relative;
+  left: 40px;
+  top: -27px;
 }
 
-.freelancer-name {
-  text-decoration: none;
+#my-freelancers .freelancer-name {
   font-size: 170%;
   font-weight: bold;
 }
 
-.hire-button {
-  position: absolute;
-  right: 10px;
-  top: 10px;
-}
-
-.add-remove-button {
-  position: absolute;
-  right: 10px;
-  bottom: 5px;
-}
-
-.add-remove-button a {
+#my-freelancers a {
   text-decoration: none;
 }
 
-.badge {
-  position:absolute;
-  left:50px;
-  top:50px;
+#my-freelancers a:hover {
+  text-decoration: underline;
 }
 
-.money-display {
+#my-freelancers .freelancer-name-container,
+#my-freelancers .hire-button {
+  margin-top: -4px;
+}
+
+#my-freelancers .money-display {
   display: inline-block;
   width: 64px;
   text-align: right;
 }
 
-.number-display {
+#my-freelancers .number-display {
   display: inline-block;
   width: 24px;
   text-align: right;
 }
 
-.working {
+#my-freelancers .working {
   font-weight:bold;
-  font-size: 160%;
-}
-
-.hire-another {
-  float:right;
-  text-decoration: none;
+  font-size: 150%;
 }

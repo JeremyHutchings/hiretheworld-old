@@ -677,7 +677,7 @@ function get_assets($path)
       $assets['category'] = 'browse';
       break;
     case 'users/myFreelancers':
-      $assets['style_sheets'] = array_merge($listCSS, array('users/my-freelancers.css'));
+      $assets['style_sheets'] = array_merge($listCSS, array('users/my-freelancers.css', 'HTW/frames.css'));
       $assets['scripts'] = array('jquery/modal.js', 'users/my-freelancers.js');
       break;
     case 'users/profile':
