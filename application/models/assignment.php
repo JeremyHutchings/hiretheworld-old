@@ -770,6 +770,16 @@ class Assignment extends BaseProject
 
   /**
    * See superclass documentation.
+   * 
+   * @return  int
+   */
+  public function project_get_owner_id()
+  {
+    return $this->owner()->id;
+  }
+
+  /**
+   * See superclass documentation.
    *
    * @return date
    */
