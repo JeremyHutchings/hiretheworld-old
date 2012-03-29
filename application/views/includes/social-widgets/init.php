@@ -120,7 +120,7 @@
         $(window).unbind('scroll');
       }
       else if( in_viewport.length ) {
-        scroll_timer = setTimeout( loadSocialWidgets, 300 );
+        scroll_timer = setTimeout( loadSocialWidgets, 500 );
       }
     }
   }
@@ -137,10 +137,12 @@
       // Load GPlus
       gapi.plusone.go( collection[i] );
       // Load Tweet buttons
-      $('.tweet-box', container).append('<a href="https://twitter.com/share" class="twitter-share-button" data-url="'+data_holder.attr('data-url')+'" data-count="'+data_holder.attr('data-count-tw')+'" data-text="'+data_holder.attr('data-text-tw')+'" data-via="Hiretheworld">Tweet</a>');
+      if( $('a.twitter-share-button', container).length == 0 )
+        $('.tweet-box', container).append('<a href="https://twitter.com/share" class="twitter-share-button" data-url="'+data_holder.attr('data-url')+'" data-count="'+data_holder.attr('data-count-tw')+'" data-text="'+data_holder.attr('data-text-tw')+'" data-via="Hiretheworld">Tweet</a>');
       twttr.widgets.load();
       // Load linkedin shares
-      $('.linkedin-share-box', container).append('<script type="IN/Share" data-counter="'+data_holder.attr('data-counter-li')+'" data-url="'+data_holder.attr('data-url')+'" data-onsuccess="'+data_holder.attr('data-onsuccess-li')+'" />');
+      if( $('script[type="IN/Share"]', container).length == 0 )
+        $('.linkedin-share-box', container).append('<script type="IN/Share" data-counter="'+data_holder.attr('data-counter-li')+'" data-url="'+data_holder.attr('data-url')+'" data-onsuccess="'+data_holder.attr('data-onsuccess-li')+'" />');
       IN.parse();
       container.removeClass('pending');
     }
