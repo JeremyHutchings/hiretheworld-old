@@ -5,7 +5,7 @@ CREATE TABLE `seo_keywords` (
   `competition` DECIMAL(3,2) DEFAULT NULL,
   `monthly_search` INT(11) DEFAULT NULL,
   `words` INT(2) DEFAULT NULL,
-  `fetch_count` INT(11) NOT NULL DEFAULT '0',
+  `fetch_count` INT(11) NOT NULL DEFAULT '10',
   `custom_title` VARCHAR(100) DEFAULT NULL,
   `custom_desc` VARCHAR(100) DEFAULT NULL,
   `custom_content` MEDIUMTEXT DEFAULT NULL,

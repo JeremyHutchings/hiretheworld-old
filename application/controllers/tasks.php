@@ -876,4 +876,9 @@ class Tasks extends CI_Controller {
     $this->load->library('keyword_generator');
     return $this->keyword_generator->generateKeywords($keywords);
   }
+
+  public function decrementKeywordFetchCount()
+  {
+    $this->db->set('fetch_count','fetch_count-1', false)->update('seo_keywords');
+  }
 }

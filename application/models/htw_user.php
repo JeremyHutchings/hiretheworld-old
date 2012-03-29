@@ -1601,12 +1601,12 @@ class HTW_User extends BaseModel
     return $this->_custom_vars[$index];
   }
 
-  public function getFeaturedSkills($limit=null)
+  public function getFeaturedSkills()
   {
-    $index = '_get_featured_skills_'.$this->id.($limit==null ? '' : '_'.$limit);
+    $index = '_get_featured_skills_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->order_by('level desc, skills_and_subcategories.name')->limit(($limit == null ? $this->numberOfFeaturedSkillAllowed() : $limit ))->get()->result();
+      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->order_by('level desc, skills_and_subcategories.name')->limit($this->numberOfFeaturedSkillAllowed())->get()->result();
     }
     return $this->_custom_vars[$index];
   }
@@ -3640,5 +3640,46 @@ class HTW_User extends BaseModel
       $niche_array[] = $row->mkt_metadata_niche_id;
     }
     return $niche_array;
+  }
+
+  /*
+  * getMiniProfile
+  * returns the html for the mini profile for this user
+  *
+  * @return string of html
+  */
+  public function getMiniProfile()
+  {
+    $country = $this->address()->country();
+    $skills = '';
+    foreach ($this->getFeaturedSkills() as $skill)
+    {
+      $skills.='<a href="'.site_url('scalable_content/createSEOPage/skill/'.$skill->id).'" class="action yellow small">'.$skill->name.'</a> ';
+    }
+    return '<div class="mini-profile frame grey">
+            <a href="'.site_url('profile').$this->user_name.'" itemprop="url">
+              <div class="avatar">
+                <img src="'.$this->avatar(80).'" alt="'.$this->user_name.'" class="left" itemprop="image">
+                '.($this->htwApproved() ?
+                  '<img class="approved" src="'.site_url('application/images/badges').'htw-approved.png'.'" oldtitle="HiretheWorld Approved Freelancer">'
+                  : '').
+              '</div>
+              <div class="left">
+                <h3 itemprop="name">'.$this->user_name.'</h3>
+                <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
+                  <img src="'.site_url('application/images/flags').$country->flag().'" alt=".'.$country->name.'" class="flag">
+                  <span itemprop="addressCountry">'.$country->name.'</span>
+                  <p>Hourly Rate: '.money($this->hourly_rate).'&nbsp;|&nbsp;Total Earned: '.money($this->totalEarned()).'</p>
+                </span>
+                '.starRating(round($this->feedbackScore('provider'),0)).'
+              </div>
+              <p class="about left">'.substr($this->about, 0, 150).(strlen($this->about) > 150 ? '...' : '').'</p>
+              <hr>
+              <h4>'.(strlen($skills) >0 ? 'Featured Skills' : '<br/>' ).'</h4>
+            </a>
+            <div class="skills">'.
+            $skills
+            .'</div>
+          </div>';
   }
 }

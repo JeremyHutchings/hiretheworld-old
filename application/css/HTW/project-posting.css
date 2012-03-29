@@ -1,0 +1,37 @@
+.project-posting {
+  border: 1px solid #ddd;
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  padding: 10px;
+  margin-top: 10px;
+  float: left;
+  position: relative;
+  min-height:115px;
+}
+.project-posting.open {
+  background: #f5f6f7 url('/application/images/employers-jobs-status-open.png') 99% 5px no-repeat;
+}
+.project-posting.closed {
+  background: #f5f6f7 url('/application/images/employers-jobs-status-closed.png') 99% 5px no-repeat;
+}
+.project-posting .v-divider
+{
+  border-right: 1px solid #DCDDDC;
+}
+.project-posting img.project-icon {
+  width: 40px;
+  margin-right: 10px;
+  float: left;
+}
+.project-posting .giant {
+  font-size: 24px;
+  line-height: 24px;
+  font-weight: bold;
+}
+.project-posting .description-toggler {
+  cursor: pointer;
+  position: absolute;
+  right: 10px;
+  bottom: 5px;
+}

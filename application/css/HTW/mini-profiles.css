@@ -47,6 +47,10 @@ div.mini-profile {
   height: 80px;
   float: left;
 }
+.mini-profile div.avatar img{
+  width: 80px;
+  height: 80px;
+}
 .mini-profile div.avatar img.approved {
   position: absolute;
   z-index: 10;
