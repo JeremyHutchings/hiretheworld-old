@@ -46,7 +46,7 @@
       <a href="#" class="span-2-5 align-right" id="fee-tax-detail">(details)</a>
     </div>
 
-    <hr class="span-7 prepend-1" />
+    <hr class="span-7 prepend-1<?= ($assignment->taxRateNow() > 0) ? '' : ' hidden' ?>" />
 
     <div class="span-15 append-bottom last<?= ($assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
       <span class="span-4 last align-right">Total Charged:</span>
