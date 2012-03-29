@@ -1,0 +1,73 @@
+/* SOCIAL BUTTONS HORIZONTAL */
+.social-sharing-widget-hor .g-plus-box {
+  float:left;
+  width: 60px;
+  margin-right: 5px;
+}
+.social-sharing-widget-hor .tweet-box {
+  float:left;
+  width: 77px;
+  margin-right: 5px;
+}
+.social-sharing-widget-hor .linkedin-share-box {
+  float:left;
+  margin-right: 5px;
+}
+.social-sharing-widget-hor .fb-like-box {
+  float:left;
+  margin-right: 5px;
+}
+
+/* SOCIAL BUTTONS VERTICAL */
+.social-sharing-widget-vert .g-plus-box {
+  margin-right: 10px;
+  float:left;
+  margin-top: 2px;
+}
+.social-sharing-widget-vert .tweet-box {
+  margin-right: 10px;
+  float:left
+}
+.social-sharing-widget-vert .linkedin-share-box {
+  margin-right: 10px;
+  float:left;
+}
+.social-sharing-widget-vert .fb-like-box {
+  margin-right: 5px;
+  float:left;
+}
+
+/* SOCIAL BUTTONS GALLERY */
+.social-sharing-widget-gal .g-plus-box {
+  width: 65px;
+  float: left;
+}
+.social-sharing-widget-gal .fb-like-box {
+  float:left;
+}
+
+.social-widget a.share-icon-ie.small {
+  float: left;
+  width: 50px;
+  background: url('/application/images/share-icon-sm.png') no-repeat;
+  padding-left: 20px;
+  line-height: 22px;
+  font-size: 15px;
+  display: none;
+  text-decoration: none;
+}
+.social-widget a.share-icon-ie.large {
+  float: left;
+  width: 50px;
+  background: url('/application/images/share-icon-l.png') no-repeat;
+  padding-left: 40px;
+  line-height: 37px;
+  font-size: 15px;
+  display: none;
+  text-decoration: none;
+}
+.social-widget a.share-icon-ie.small:hover,
+.social-widget a.share-icon-ie.large:hover {
+  text-decoration: none;
+}
+
