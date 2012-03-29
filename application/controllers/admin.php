@@ -3470,13 +3470,14 @@ class Admin extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
     {
       // Save Configuration from POST
-      if($this->input->post('niche'))
+      if($this->input->post('url_hidden'))
       {
         // Include Config/Lite
         require_once 'Config/Lite.php';
 
         // Get the file name
-        $file = $this->input->post('niche').'-niche-config.ini';
+        $file = $this->input->post('url_hidden').'-config.ini';
+        $url = $this->input->post('url_hidden');
 
         // Prevent directory traversal
         $file = preg_replace('/[\/\\\\]/', '', $file);
@@ -3486,6 +3487,36 @@ class Admin extends CI_Controller {
 
         // Get POST Data
         $input = $this->input->post();
+
+        // Set checkboxes to false if they aren't in the POST
+        if(!isset($input['CONTENT_FLAGS']['start_contest_now']))
+          $input['CONTENT_FLAGS']['start_contest_now'] = false;
+        if(!isset($input['CONTENT_FLAGS']['get_now_button_1']))
+          $input['CONTENT_FLAGS']['get_now_button_1'] = false;
+        if(!isset($input['CONTENT_FLAGS']['three_simple_steps']))
+          $input['CONTENT_FLAGS']['three_simple_steps'] = false;
+        if(!isset($input['CONTENT_FLAGS']['contest_samples']))
+          $input['CONTENT_FLAGS']['contest_samples'] = false;
+        if(!isset($input['CONTENT_FLAGS']['under_samples_tagline']))
+          $input['CONTENT_FLAGS']['under_samples_tagline'] = false;
+        if(!isset($input['CONTENT_FLAGS']['great_designs']))
+          $input['CONTENT_FLAGS']['great_designs'] = false;
+        if(!isset($input['CONTENT_FLAGS']['recent_contests']))
+          $input['CONTENT_FLAGS']['recent_contests'] = false;
+        if(!isset($input['CONTENT_FLAGS']['faq']))
+          $input['CONTENT_FLAGS']['faq'] = false;
+        if(!isset($input['CONTENT_FLAGS']['get_now_button_2']))
+          $input['CONTENT_FLAGS']['get_now_button_2'] = false;
+
+        // Set list_item_count to 0 if it isn't set
+        if(empty($input['LIST']['list_items_count']))
+          $input['LIST']['list_items_count'] = 0;
+
+        // Strip Spaces
+        if(!empty($input['CONTESTS']['ids']))
+          $input['CONTESTS']['ids'] = preg_replace('/\s/', '', $input['CONTESTS']['ids']);
+
+        // Get Contest IDs
         $contest_ids = $input['CONTESTS']['ids'];
 
         // Add all the form data
@@ -3508,11 +3539,11 @@ class Admin extends CI_Controller {
           // Execute scripts to generate file
           if(!empty($contest_ids))
           {
-            exec('python2 ./dev_scripts/mkt/htw-get-sample-contest-list.py '.$contest_ids.' > ./mkt/static/includes/contests/sample-contests-list-'.$this->input->post('niche').'.php');
-            exec('python2 ./dev_scripts/mkt/htw-get-contest-thumbnail.py '.$contest_ids);
-            exec('python2 ./dev_scripts/mkt/htw-get-sample-contest-thumbnails.py '.$contest_ids);
+            passthru('python2 ./dev_scripts/mkt/htw-get-sample-contest-list.py '.$contest_ids.' > ./mkt/static/includes/contests/sample-contests-list-'.$url.'.php');
+            passthru('python2 ./dev_scripts/mkt/htw-get-contest-thumbnail.py '.$contest_ids);
+            passthru('python2 ./dev_scripts/mkt/htw-get-sample-contest-thumbnails.py '.$contest_ids);
           }
-          exec('python2 ./dev_scripts/mkt/htw-create-niche-landing-page.py ./dev_scripts/mkt/landing-pages/'.$file.' > ./mkt/static/'.$this->input->post('niche').'.php');
+          passthru('python2 ./dev_scripts/mkt/htw-create-niche-landing-page.py ./dev_scripts/mkt/landing-pages/'.$file.' > ./mkt/static/'.$url.'.php');
         }
         catch (Config_Lite_Exception $e)
         {

@@ -58,7 +58,7 @@ get_now_button_2 = config.get('CONTENT_FLAGS', 'get_now_button_2').strip('"')
 list_items_count = int(config.get('LIST', 'list_items_count').strip('"'))
 list_items = []
 
-for i in range(1, list_items_count + 1):
+for i in range(0, list_items_count):
     list_items.append(config.get('LIST', 'list_item[%d]' % i).strip('"'))
 
 # set niche category name and contest ids from config file
@@ -143,8 +143,8 @@ if content_block_3 != '':
     print """          <p class="small">%s</p>""" % (content_block_3)
 
 print """
-          <h4>Benefits of running a %s Design Contest</h4>
-          <ul class="small">""" % (category_text.title())
+          <p class="small">Using the HiretheWorld process means:</p>
+          <ul class="small">"""
 # display checklist items
 for i in range(0, list_items_count):
     print   """            <li>%s</li>""" % (list_items[i])
@@ -220,34 +220,39 @@ if contest_samples == 'true':
 
     count = len(r_names)
     if count > 8:
-	count = 8;
+      count = 8
 
     # sets proper css class depending on number of contest samples
     if count % 4 == 0 or count > 6:
         print """           <div>"""
-	mod = 4
+        mod = 4
     else:
         print """           <div class="three">"""
-	mod = 3
+        mod = 3
 
     # display contest samples
     counter = 0
 
     for r_name in r_names:
-        c_id = r_name[0]
-        c_name = r_name[1]
+      if counter >= count:
+        break
 
-	classes = ""
+      c_id = r_name[0]
+      c_name = r_name[1]
+      if len(r_name) < 2:
+        continue
 
-        if counter % mod == mod-1:
-		classes = "last"
+      classes = ""
 
-	if counter % mod == 0:
-		classes = "first"
+      if counter % mod == mod-1:
+        classes = "last"
+
+      if counter % mod == 0:
+        classes = "first"
 
 
-        print '            <a href="/designtourney/project/%s/entries/%d/"><img src="<?=$img_path?>/how-it-works/contests/samples/view_contest_%d.png" alt="%s Design for %s" width="208px" height="227px" class="screenshot %s" /></a>' % (url_title(c_name), c_id, c_id, category_text.title(), c_name.title(), classes)
-        counter = counter + 1
+      print '            <a href="/designtourney/project/%s/entries/%d/"><img src="<?=$img_path?>/how-it-works/contests/samples/view_contest_%d.png" alt="%s Design for %s" width="208px" height="227px" class="screenshot %s" /></a>' % (url_title(c_name), c_id, c_id, category_text.title(), c_name.title(), classes)
+      counter = counter + 1
 
     print"""</div>
           </div>"""
@@ -296,6 +301,8 @@ if recent_contests == 'true':
             <? include('mkt/static/includes/contests/sample-contests-list-%s.php'); ?>
           </div>""" % (category)
 
+print"""    <? include('mkt/static/includes/did-you-know-design.php'); ?> """
+
 # display FAQ section if value set to 'true'
 if faq == 'true':
     print """
@@ -330,8 +337,6 @@ if get_now_button_2 == 'true':
         </div>""" % (category_text.title())
 
 print """
-        <? include('mkt/static/includes/did-you-know-design.php'); ?>
-
       </div> <!-- end container  -->
 
     </div>

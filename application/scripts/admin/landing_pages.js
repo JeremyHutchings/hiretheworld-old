@@ -9,9 +9,18 @@ function setInput(obj, name)
 {
   for(var item in obj)
   {
-    if (obj.hasOwnProperty(item))
+    if (obj.hasOwnProperty(item) && typeof obj[item] != 'object')
     {
       $('input[name="'+name+'['+item+']"]').val(obj[item]);
+      $('input[name="'+name+'['+item+']"]').change();
+    }
+    else if(typeof obj[item] == 'object')
+    {
+      for(i in obj[item])
+      {
+        $('input[name="'+name+'['+item+']['+i+']"]').val(obj[item][i]);
+        $('input[name="'+name+'['+item+']['+i+']"]').change();
+      }
     }
   }
 }
@@ -20,15 +29,6 @@ $(function()
 {
   $('select[name="niche"]').live('change', function()
   {
-    // Save the current value of files
-    $('input[name="niche"]').val($('select[name="niche"] option:selected').text());
-
-    // Clear
-    $('#list_items_container').html('');
-    $('form input[type="text"]').val('');
-    $('form select').val('');
-    $('form input[type="checkbox"]').prop("checked", false);
-
     if($(this).val() != "")
     {
       var url = $('#base_url').val()+'admin/landing_pages/'+encodeURIComponent($('select[name="niche"] option:selected').text());
@@ -38,17 +38,26 @@ $(function()
         $('select[name="HEADER[header_style]"]').val(data.HEADER.header_style);
         $('input[name="HEADER[first_header]"]').val(data.HEADER.first_header);
         $('input[name="HEADER[second_header]"]').val(data.HEADER.second_header);
+        $('select[name="HEADER[header_style]"]').change();
+        $('input[name="HEADER[first_header]"]').change();
+        $('input[name="HEADER[second_header]"]').change();
 
         // CONTENT
         setInput(data.CONTENT, 'CONTENT');
 
         // LIST
-        $('input[name="LIST[list_items_count]"]').val(data.LIST.list_items_count);
-        for(var item in data.LIST.list_item)
+        var i = 0;
+        while(i < data.LIST.list_items_count)
         {
-           $('#list_items_container').append('<div class="span-6"><label for="LIST[list_item][]">List Item:</label></div>'+
-              '<div class="span-10"><input type="text" name="LIST[list_item][]" value="'+data.LIST.list_item[item]+'"></div><br />');
+          if($('#basic_list_items_container').find('textarea[name="list_item_'+i+'"]').length == 0)
+          {
+            $('#basic_list_items_container').append('<div><div class="span-4 first"><label for="list_item_'+i+'">List Item:</label></div><div class="append-bottom span-10"><textarea name="list_item_'+i+'" cols="90" rows="12"></textarea></div><br /></div>');
+            $('#list_items_container').append('<div><div class="span-4 first"><label for="LIST['+i+'][]">List Item:</label></div><div class="span-10"><input type="text" name="LIST[list_item]['+i+']" class="list_item"></div><br /></div>');
+          }
+
+          i++;
         }
+        setInput(data.LIST, 'LIST');
 
         // CATEGORY
         setInput(data.CATEGORY, 'CATEGORY');
@@ -62,6 +71,7 @@ $(function()
           if (data.CONTENT_FLAGS.hasOwnProperty(item))
           {
             $('input[name="CONTENT_FLAGS['+item+']"]').prop("checked", data.CONTENT_FLAGS[item]);
+            $('input[name="CONTENT_FLAGS['+item+']"]').change();
           }
         }
 
@@ -105,8 +115,9 @@ $(function()
     }
   });
 
-  $('#advanced-link').live('click', function()
+  $('#advanced-link').live('click', function(ev)
   {
+    ev.preventDefault();
     if($('#advanced-config:hidden').length > 0)
     {
       $('#advanced-config').slideDown();
@@ -116,4 +127,117 @@ $(function()
       $('#advanced-config').slideUp();
     }
   });
+
+  $('.add-list-item').live('click', function(ev)
+  {
+    ev.preventDefault();
+    var i = $('.list_item').length;
+    $('#basic_list_items_container').append('<div><div class="span-4 first"><label for="list_item_'+i+'">List Item:</label></div><div class="append-bottom span-10"><textarea name="list_item_'+i+'" cols="90" rows="12"></textarea></div><br /></div>');
+    $('#list_items_container').append('<div><div class="span-4 first"><label for="LIST[list_item]['+i+']">List Item:</label></div><div class="span-10"><input type="text" name="LIST[list_item]['+i+']" class="list_item" /></div><br /></div>');
+    $('input[name="LIST[list_items_count]"]').val($('.list_item').length);
+    $('input[name="LIST[list_items_count]"]').change();
+
+  });
+
+  $('.remove-list-item').live('click', function(ev)
+  {
+    ev.preventDefault();
+    var i = $('.list_item').length - 1;
+    $('textarea[name="list_item_'+i+'"]').parent().parent().remove();
+    $('input[name="LIST[list_item]['+i+']"]').parent().parent().remove();
+    $('input[name="LIST[list_items_count]"]').val($('.list_item').length);
+    $('input[name="LIST[list_items_count]"]').change();
+  });
+
+  $('select[name="layout_type"]').live('change', function()
+  {
+    // Clear
+    $('#basic_list_items_container').html('');
+    $('#list_items_container').html('');
+
+    $('form input[type="text"]').val('');
+    $('form select').val('');
+    $('form input[type="checkbox"]').prop("checked", false);
+
+    if($(this).val() == 0)
+    {
+      $('#first_header, #second_header, #image, #alt_text, #page_description, #page_title, #list_items, #url, #displayName, #nicheList').slideDown();
+      $('#content_block_1, #content_block_step_1, #content_block_step_2, #content_block_step_3').slideDown();
+      $('select[name="HEADER[header_style]"]').val('1');
+      $('input[name="CONTENT_FLAGS[start_contest_now]"]').attr('checked', false);
+      $('input[name="CONTENT_FLAGS[get_now_button_1]"]').attr('checked', true);
+      $('input[name="CONTENT_FLAGS[three_simple_steps]"]').attr('checked', true);
+      $('input[name="CONTENT_FLAGS[contest_samples]"]').attr('checked', true);
+      $('input[name="CONTENT_FLAGS[under_samples_tagline]"]').attr('checked', false);
+      $('input[name="CONTENT_FLAGS[great_designs]"]').attr('checked', false);
+      $('input[name="CONTENT_FLAGS[recent_contests]"]').attr('checked', true);
+      $('input[name="CONTENT_FLAGS[faq]"]').attr('checked', true);
+      $('input[name="CONTENT_FLAGS[get_now_button_2]"]').attr('checked', true);
+      $('input[name="PAGE_INFO[current]"]').val('design');
+      $('input[name="PAGE_INFO[category]"]').val($('select[name="niche"] option:selected').text());
+      $('input[name="CATEGORY[category_text]"]').val($('select[name="niche"] option:selected').text());
+
+      var count = 3;
+    }
+    else if($(this).val() == 1)
+    {
+      $('#first_header, #second_header, #image, #alt_text, #page_description, #page_title, #list_items, #url, #displayName, #nicheList').slideDown();
+      $('#content_block_1, #content_block_2, #content_block_middle, #content_block_step_1, #content_block_step_2, #content_block_step_3').slideDown();
+      $('select[name="HEADER[header_style]"]').val('2');
+      $('input[name="CONTENT_FLAGS[start_contest_now]"]').attr('checked', false);
+      $('input[name="CONTENT_FLAGS[get_now_button_1]"]').attr('checked', true);
+      $('input[name="CONTENT_FLAGS[three_simple_steps]"]').attr('checked', true);
+      $('input[name="CONTENT_FLAGS[contest_samples]"]').attr('checked', true);
+      $('input[name="CONTENT_FLAGS[under_samples_tagline]"]').attr('checked', false);
+      $('input[name="CONTENT_FLAGS[great_designs]"]').attr('checked', false);
+      $('input[name="CONTENT_FLAGS[recent_contests]"]').attr('checked', false);
+      $('input[name="CONTENT_FLAGS[faq]"]').attr('checked', true);
+      $('input[name="CONTENT_FLAGS[get_now_button_2]"]').attr('checked', true);
+      $('input[name="PAGE_INFO[current]"]').val('design');
+      $('input[name="PAGE_INFO[category]"]').val($('select[name="niche"] option:selected').text());
+      $('input[name="CATEGORY[category_text]"]').val($('select[name="niche"] option:selected').text());
+
+      var count = 3;
+    }
+    else if($(this).val() == 2)
+    {
+      var count = 0;
+    }
+    else
+    {
+      $('#first_header, #second_header, #image, #alt_text, #page_description, #page_title, #list_items, #url, #displayName, #nicheList').slideUp();
+      $('#content_block_1, #content_block_2, #content_block_3, #content_block_middle, #content_block_step_1, #content_block_step_2, #content_block_step_3').slideUp();
+      var count = 0;
+    }
+
+    $('input[name="LIST[list_items_count]"]').val(count);
+    var i = 0;
+    while(i < count)
+    {
+       $('#basic_list_items_container').append('<div><div class="span-4 first"><label for="list_item_'+i+'">List Item:</label></div><div class="append-bottom span-10"><textarea name="list_item_'+i+'" cols="90" rows="12"></textarea></div><br /></div>');
+       $('#list_items_container').append('<div><div class="span-4 first"><label for="LIST[list_item]['+i+']">List Item:</label></div><div class="span-10"><input type="text" name="LIST[list_item]['+i+']" class="list_item" /></div><br /></div>');
+       i++;
+    }
+  });
+
+  $('#first_header textarea, input[name="HEADER[first_header]"]').live('change', function() { $('#first_header textarea, input[name="HEADER[first_header]"]').val($(this).val()) } );
+  $('#second_header textarea, input[name="HEADER[second_header]"]').live('change', function() { $('#second_header textarea, input[name="HEADER[second_header]"]').val($(this).val()) } );
+  $('#image input, input[name="MAIN_IMAGE[image]"]').live('change', function() { $('#image input, input[name="MAIN_IMAGE[image]"]').val($(this).val()) } );
+  $('#alt_text input, input[name="MAIN_IMAGE[alt_text]"]').live('change', function() { $('#alt_text input, input[name="MAIN_IMAGE[alt_text]"]').val($(this).val()) } );
+  $('#page_title input, input[name="PAGE_INFO[page_title]"]').live('change', function() { $('#page_title input, input[name="PAGE_INFO[page_title]"]').val($(this).val()) } );
+  $('#page_description textarea, input[name="PAGE_INFO[page_description]"]').live('change', function() { $('#page_description textarea, input[name="PAGE_INFO[page_description]"]').val($(this).val()) } );
+
+  $('#content_block_1 textarea, input[name="CONTENT[content_block_1]"]').live('change', function() { $('#content_block_1 textarea, input[name="CONTENT[content_block_1]"]').val($(this).val()) } );
+  $('#content_block_2 textarea, input[name="CONTENT[content_block_2]"]').live('change', function() { $('#content_block_2 textarea, input[name="CONTENT[content_block_2]"]').val($(this).val()) } );
+  $('#content_block_3 textarea, input[name="CONTENT[content_block_3]"]').live('change', function() { $('#content_block_3 textarea, input[name="CONTENT[content_block_3]"]').val($(this).val()) } );
+  $('#content_block_middle textarea, input[name="CONTENT[content_block_middle]"]').live('change', function() { $('#content_block_middle textarea, input[name="CONTENT[content_block_middle]"]').val($(this).val()) } );
+  $('#content_block_step_1 textarea, input[name="CONTENT[content_block_step_1]"]').live('change', function() { $('#content_block_step_1 textarea, input[name="CONTENT[content_block_step_1]"]').val($(this).val()) } );
+  $('#content_block_step_2 textarea, input[name="CONTENT[content_block_step_2]"]').live('change', function() { $('#content_block_step_2 textarea, input[name="CONTENT[content_block_step_2]"]').val($(this).val()) } );
+  $('#content_block_step_3 textarea, input[name="CONTENT[content_block_step_3]"]').live('change', function() { $('#content_block_step_3 textarea, input[name="CONTENT[content_block_step_3]"]').val($(this).val()) } );
+
+  $('textarea[name*="list_item_"], input[name*="LIST[list_item]["]').live('change', function() { var i = ($(this).attr('name')).match(/\d+/)[0]; $('textarea[name="list_item_'+i+'"], input[name="LIST[list_item]['+i+']"]').val($(this).val()) } );
+
+  $('input[name="url"], input[name="PAGE_INFO[category]"]').live('change', function() { $('input[name="url_hidden"], input[name="url"], input[name="PAGE_INFO[category]"]').val($(this).val()) } );
+  $('input[name="displayName"], input[name="CATEGORY[category_text]"]').live('change', function() { $('input[name="displayName"], input[name="CATEGORY[category_text]"]').val($(this).val()) } );
+
 });

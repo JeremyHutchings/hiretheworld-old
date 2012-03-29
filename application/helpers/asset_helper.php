@@ -620,8 +620,8 @@ function get_assets($path)
       $assets['scripts'] = array();
       break;
     case 'admin/landing_pages':
-      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css', 'admin/landing_pages.css');
-      $assets['scripts'] = array('admin/landing_pages.js', 'jquery/form.js');
+      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css', 'admin/landing_pages.css', 'HTW/modal.css');
+      $assets['scripts'] = array('admin/landing_pages.js', 'jquery/form.js', 'jquery/modal.js');
       break;
 
       /* assets for home controller */
