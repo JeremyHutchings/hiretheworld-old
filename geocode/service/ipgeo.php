@@ -315,12 +315,25 @@
         $this->ipgeo_provider = 100;
 
         $data = explode('|', $reply);
+        if (($data[0] == 'ACCESS DENIED') || (count($data) <= 6))
+        {
+          return false;
+        }
 
         $this->ipgeo_city = $data[0];
         $this->ipgeo_region = $data[1];
         $this->ipgeo_country = $data[6];
         $this->ipgeo_lat = $data[4];
         $this->ipgeo_long = $data[5];
+
+        if
+        (
+          ($this->ipgeo_lat == '') ||
+          ($this->ipgeo_long == '')
+        )
+        {
+          return false;
+        }
 
         return true;
       }
