@@ -350,10 +350,10 @@ class Users extends CI_Controller {
   public function login($error = null)
   {
     // sanity check: the login page should not be shown if the user is already logged in
-    if ($this->auth_user->loggedIn())
+    if( $this->auth_user->loggedIn() )
     {
       $login_action = $this->input->get('login_action');
-      if ($login_action == 'vanilla')
+      if( $login_action == 'vanilla' )
       {
         redirect('forum');
         exit;

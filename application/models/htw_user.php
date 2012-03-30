@@ -78,6 +78,8 @@ class HTW_User extends BaseModel
   /** @var integer */
   var $new_projects;
   /**#@-*/
+  /** $var bool */
+  var $banned;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -2071,6 +2073,7 @@ class HTW_User extends BaseModel
   {
     $username = preg_replace('/\s+/', '-', $username);
 
+    $conditions['banned'] = 0;
     $conditions['user_name'] = $username;
     $conditions['password'] = md5($password);
 
