@@ -162,7 +162,7 @@ class File extends BaseModel
       'bucket'              => 'work-diary',
       'thumb_bucket'        => 'work-diary/thumbs',
       'convert'             => true,
-      's3_acl'              => 'authenticated-read
+      's3_acl'              => 'authenticated-read'
     )
  );
 
