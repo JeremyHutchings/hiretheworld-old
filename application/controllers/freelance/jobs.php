@@ -96,6 +96,7 @@ class Jobs extends CI_Controller {
       $data['page'] = 'description';
       $data['page_title'] = $this->job->title;
       $data['page_description'] = '';
+      set_OG_data($this->job, $data);
 
       $this->load->view('includes/main', $data);
     }
@@ -319,6 +320,7 @@ class Jobs extends CI_Controller {
 
     $this->load->model_only('candidate');
     $this->load->model('country');
+    $this->load->model('province');
     // #3333 reverted
     $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
 
@@ -329,6 +331,12 @@ class Jobs extends CI_Controller {
     $data['assets'] = get_assets('freelance/jobs/create');
     $data['page_title'] ='Post a New Project' ;
     $data['page_description'] = '';
+
+    $this->load->library('recaptcha');
+    $this->lang->load('recaptcha');
+
+    // If we're on production use the secure connection
+    //$data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
 
     // If we are on step 1, then put the
     // google conversion code in
@@ -390,7 +398,13 @@ class Jobs extends CI_Controller {
       $this->job->read($this->input->post('id'));
     else
     {
-      $cookie = $this->input->cookie('htw_freelance_job');
+      $cookie_name = 'htw_freelance_job';
+
+      if($this->input->post('cookie_name'))
+        $cookie_name = $this->input->post('cookie_name');
+
+      $cookie = $this->input->cookie($cookie_name);
+
       if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
         $this->job->read( $cookie_job->id );
     }
@@ -422,14 +436,14 @@ class Jobs extends CI_Controller {
     // If the job doesn't exist yet, set the budget type
     // to basic
 
-    if( !$this->job->exists() )
+    if( !$this->job->exists() && empty($this->job->budget_type_id))
       $this->job->budget_type_id = $this->job->budgetType('basic')->id;
 
     // If we successfully save, then set the cookie
     if( $this->job->save() )
     {
 
-	  //sends email if the user doesn't do anything with their first draft
+    //sends email if the user doesn't do anything with their first draft
       if($this->job->status == Job::$_STATUS['draft'])
       {
         $this->load->model('notification');
@@ -461,7 +475,7 @@ class Jobs extends CI_Controller {
 
       // If we're past step 1, then
       // add sej, if it's already been selected
-      if( $this->input->post('step') > 1 )
+      if( $this->input->post('step') > 1  || !$this->input->post('step'))
       {
         if( $this->job->has('sej') )
           $free_features[] = $this->job->feature('sej', true)->id;
@@ -501,6 +515,9 @@ class Jobs extends CI_Controller {
       if( !$this->job->published() )
       {
         $job_cookie_name = 'htw_freelance_job';
+        if($this->input->post('cookie_name'))
+          $job_cookie_name = $this->input->post('cookie_name');
+
         $job_cookie_expire = 5 * 365 * 24 * 60 * 60;
         $cookie_object->id = $this->job->id;
         $cookie_object->step = 1;
@@ -514,6 +531,7 @@ class Jobs extends CI_Controller {
         $this->session->set_userdata('job_id', $this->job->id);
 
       $data['response'] = true;
+      $data['id'] = $this->job->id;
 
       // return the tax and the total for the job posting
       $tax = 0;
@@ -536,7 +554,9 @@ class Jobs extends CI_Controller {
         $balance_credit = 0;
 
       $total = $this->job->adminFee() + $tax - $balance_credit;
-      // Add teh deposit to the total, if we need to
+      if( $total < 0 )
+        $total = 0;
+      // Add the deposit to the total, if we need to
       $this->load->model('budget_types', 'budgetType', true);
       $this->budgetType->read( $this->job->budget_type_id );
       if( $this->budgetType->amount() > $this->job->adminFee() )
@@ -567,7 +587,7 @@ class Jobs extends CI_Controller {
    * @param  [type] $id [description]
    * @return [type]
    */
-  public function pay($id)
+  public function pay($id, $ajax = false)
   {
     $this->job->read( $id );
 
@@ -579,7 +599,11 @@ class Jobs extends CI_Controller {
         $this->job->owner_id = $this->auth_user->id;
       $this->job->save();
       $this->session->unset_userdata('job_id');
+
       $job_cookie_name = 'htw_freelance_job';
+      if($this->input->post('cookie_name'))
+        $job_cookie_name = $this->input->post('cookie_name');
+
       $job_cookie_expire = 0;
       $cookie_object->id = 0;
       $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
@@ -589,7 +613,6 @@ class Jobs extends CI_Controller {
     // deposit amount is used to determine how much to transfer into
     // the employer's default account
     $deposit_amount = 0;
-
     if( $this->auth_user->owns( $this->job ) )
     {
       $this->load->model( 'paymentmethod', 'paymentMethod', true );
@@ -618,7 +641,9 @@ class Jobs extends CI_Controller {
         $payment_info = $this->paymentMethod->id;
       }
       else
+      {
         $payment_info = false;
+      }
 
       $payment_confidence = false;
 
@@ -633,10 +658,10 @@ class Jobs extends CI_Controller {
         if( $result['status'] == true )
         {
           $this->job->publish_date = date('Y-m-d H:i:s');
-          $this->job->status = job::$_STATUS['pending'];
+          $moderation = ($this->job->postJob() == job::$_STATUS['pending']);
           $this->job->save();
 
-		  //send email if the users job has applicants and they have not communicated or hired anyone
+      //send email if the users job has applicants and they have not communicated or hired anyone
           $this->load->model(array('Subscription','SystemLog'));
           $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['new_job']), $this->job->id, 1, true, Subscription::generateTrigger(2));
           $this->job->logClassMessage(Job::$_LOG_TYPES['new_job']);
@@ -644,18 +669,32 @@ class Jobs extends CI_Controller {
 
           if( $payment_confidence == false )
           {
-            $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
+            $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please visit your <a href="' . site_url('financials/payments') . '">financials</a> page and verifiy your payment method.');
           }
 
-          $this->session->set_usermsg(2, 'Congratulations on posting a new project! Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href="'. site_url('browse/OPEN').'" target="_blank">Find Work</a> page. Should your project require any changes before being approved, we will contact you.');
+          if($moderation)
+            $this->session->set_usermsg(2, 'Congratulations on posting your new job! We will be reviewing your project over the next little while to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once it is approved, it will be broadcast to thousands of potential candidates! In the meantime, be sure to confirm your email address and add a payment method to show candidates you\'re ready to start hiring!');
+          else
+            $this->session->set_usermsg(2, 'Congratulations on posting a new project!');
 
           $this->session->add_event('Post Project', array('Category' => $this->job->subcategory()->category()->name, 'Subcategory' => $this->job->subcategory()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
         }
         else
         {
-          $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-          redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
-          exit;
+          if($ajax)
+          {
+            $data['sucess'] = false;
+            $data['rejected'] = true;
+            $data['data'] = json_encode($data);
+            $this->load->view('ajax-response', $data);
+            exit;
+          }
+          else
+          {
+            $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+            redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
+            exit;
+          }
         }
       }
       else
@@ -686,7 +725,19 @@ class Jobs extends CI_Controller {
         $this->job->logClassMessage($this->job->status, 'No payment method');
         sendEmail($data, false);
       }
+
+      $data['sucess'] = true;
+      $data['rejected'] = false;
+
+      if($ajax)
+      {
+        $data['data'] = json_encode($data);
+        $this->load->view('ajax-response', $data);
+      }
+      else
+      {
       redirect('freelance/jobs/view/'.$this->job->id);
+      }
     }
     else
     {
@@ -876,10 +927,12 @@ class Jobs extends CI_Controller {
   public function invite($candidate_id, $job_id)
   {
     $this->job->read($job_id);
-    if( $this->job->is('open') )
+    if($this->auth_user->owns($this->job))
     {
       $this->load->model('candidate', 'application', true);
-      $this->application->invite($job_id, $candidate_id, $this->input->get('msg'));
+      $message = $this->input->get('msg');
+
+      $this->application->invite($job_id, $candidate_id, $message );
 
       $this->load->model('notification', 'notification', true);
       $this->load->model('fr_user', 'fr_user', true);
@@ -889,7 +942,9 @@ class Jobs extends CI_Controller {
 
       $this->fr_user->addInterest(); // Adds user to the fr_users table if not there
 
-      $this->notification->jobInvitation($this->job, $this->application);
+      if( $this->job->is('open'))
+        $this->notification->jobInvitation($this->job, $this->application);
+
       $data['data'] = true;
     }
     else

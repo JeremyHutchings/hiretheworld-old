@@ -78,7 +78,7 @@ label.notok {
 
 input[type=text].notok,
 input[type=password].notok,
-textarea.notok
+textarea.notok,
 select.notok {
   border: 2px solid #ED1C24;
 }

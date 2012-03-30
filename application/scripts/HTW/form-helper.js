@@ -15,10 +15,38 @@ function countChars(ev) {
     span.removeClass('error');
 }
 
-function fillCountryCode(oSel) {
+function fillCountryCode(oSel, input) {
   var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
-  $.getJSON(url, function(country){
-    $('input[name="country_code"]').val(country.country_code).change();
+
+  if(typeof input == 'undefined')
+    input = $('input[name="country_code"]');
+
+  $.getJSON(url, function(country)
+  {
+    $(input).val(country.country_code).change();
+  });
+}
+
+function setRequired() {
+  $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function() {
+    if(!/\*/i.test($(this).siblings('label').children('span').text()) && $(this).siblings('label').length > 0)
+    {
+      $(this).siblings('label').append('<span style="color: red;"> *</span>');
+    }
+    else if(!/\*/i.test($(this).parent().parent().find('label').children('span').text()))
+    {
+      $(this).parent().parent().find('label').append('<span style="color: red;"> *</span>');
+    }
+    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
+  });
+}
+
+function unsetRequired() {
+  $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function()
+  {
+    $('span', $(this).siblings('label')).remove();
+    $('span', $(this).parent().find('label')).remove();
+    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   });
 }
 

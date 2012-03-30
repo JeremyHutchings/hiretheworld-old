@@ -1,12 +1,1 @@
-#new-card input[type="text"] {
-	width: 266px;
-}
 
-#new-card select {
-	width: 185px;
-}
-
-#new-card select[name="expMonth"],
-#new-card select[name="expYear"] {
-	width: 122px;
-}

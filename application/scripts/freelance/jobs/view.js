@@ -22,7 +22,7 @@ $(function(){
     if( !confirm('Are you sure you want to delete this job?') )
       ev.preventDefault();
   });
-  
+
   $('a#expand-collapse').click(function(ev){
     ev.preventDefault();
     var page = $(this).parents('div.candidate').find('div#collapse');
@@ -36,7 +36,7 @@ $(function(){
       page.show('fast');
       var c = $(this).parents('div.candidate');
       c.find('div.interview').scrollTop(c.find('div.interview-thread').height());
-    }    
+    }
   });
 
   $('.pending').qtip({
@@ -160,8 +160,8 @@ $(function(){
     coverletter.show();
     hire.hide()
     // change the left column height, show hire action button
-    // change interview    
-    
+    // change interview
+
     rightCol.parents('div.candidate').find('a#hire-button').show();
     rightCol.find('a.btn-submit').show();
   });
@@ -199,8 +199,8 @@ $(function(){
     }
     else
     {
-
       alert('Did you forget to type your comment?');
+      replaceDummyButtons();
     }
   });
 

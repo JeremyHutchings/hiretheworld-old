@@ -56,7 +56,11 @@
                   <? if (isset($project) && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn): ?>
                   <div class="not-interested">
                     <? if ( !$project->status('Complete') and $project->ended() and !$entry->isWinner() ): ?>
-                      [ <a href="#" class="winner-btn">winner</a> ]
+                      <? if ($project->systemProject()->project_has_unverified_funds): ?>
+                        [ <a href="#" class="winner-btn unverified">winner</a> ]
+                      <? else: ?>
+                        [ <a href="#" class="winner-btn">winner</a> ]
+                      <? endif ?>
                     <? elseif ( $project->ended() and $entry->isWinner() ): ?>
                       Winner # <?= $entry->winner_rank ?>
                     <? endif ?>
@@ -121,7 +125,11 @@
                   <? if (isset($project) && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn): ?>
                     <div class="not-interested">
                       <? if ( !$project->status('Complete') and $project->ended() and !$entry->isWinner() ): ?>
-                        [ <a href="#" class="winner-btn">winner</a> ]
+                        <? if ($project->systemProject()->project_has_unverified_funds): ?>
+                          [ <a href="#" class="winner-btn unverified">winner</a> ]
+                        <? else: ?>
+                          [ <a href="#" class="winner-btn">winner</a> ]
+                        <? endif ?>
                       <? endif ?>
                       <?= form_hidden('entry_id', $entry->id) ?>
                     </div>
@@ -155,7 +163,7 @@
             <? $deleted_class = ($isAdmin && $entry->deleted) ? 'deleted' : ''; ?>
             <? $runner_up_class = ( $order == 'mkt' && !$entry->isWinner() && $c < 5 && $project->winnersSelected() && $page_number == 1) ? 'runner-up' : ''; ?>
             <? $container = $this->config->item('container_bucket') ?>
-            <? $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png') : $entry->file()->thumb() ?>
+            <? $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png', false) : $entry->file()->thumb() ?>
             <? $href = ((!$isAdmin) && ($entry->deleted || $entry->withdrawn)) ? '#' : site_url('designtourney/entries/view/'.$entry->id) ?>
 
             <li class="entries-block <?= $deleted_class ?> <?= $entry->isWinner() ? 'winner' : '' ?> <?= $runner_up_class ?>" itemscope="itemscope" itemType="http://schema.org/CreativeWork">
@@ -254,13 +262,17 @@
                     <? if ( ($project->ended() and !$project->status('Complete') ) || ( $project->refunded && $this->auth_user->isAdministrator() )  ): ?>
                       <li class="winner-select">
                         <div class="not-interested">
-                          [ <a href="#" class="winner-btn">winner</a> ]
+                          <? if ($project->systemProject()->project_has_unverified_funds): ?>
+                            [ <a href="#" class="winner-btn unverified">winner</a> ]
+                          <? else: ?>
+                            [ <a href="#" class="winner-btn">winner</a> ]
+                          <? endif ?>
                           <?= form_hidden('entry_id', $entry->id) ?>
                         </div>
                       </li>
                     <? endif ?>
                   <? endif ?>
-                	<?
+                  <?
                     $diff = diff('now', $this->entry->date);
                     $action = (($diff->days > 0) || ($diff->hours > 0)) ? 'withdraw' : 'delete';
                   ?>
@@ -272,6 +284,14 @@
 
                 </ul>
               </div>
+            <?
+              if( !$project->has('see') and !$project->has('nda') )
+              {
+                $data['assets']['share_ref'] = 'contest-gallery';
+                $data['assets']['share_link'] = share_url( $entry );
+                $this->load->view('includes/social-widgets/social-widget-gallery', $data);
+              }
+            ?>
             </li>
           <? endif ?>
         <? endforeach ?>

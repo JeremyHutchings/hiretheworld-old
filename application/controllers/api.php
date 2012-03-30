@@ -58,11 +58,21 @@ Email='.$this->auth_user->email_address;
     echo get_link($this->config->item('container_bucket'), $folder.'/'.$file);
   }
 
+  function get_mini_profile($username = null)
+  {
+    if(empty($username))
+      return;
+    $this->load->model( 'htw_user', 'user', true );
+    $this->user->readFromUsername($username);
+    if(empty($this->user->user_name))
+      return;
+    echo $this->user->getMiniProfile();
+  }
+
   function get_project_posting($job_id)
   {
     $this->load->model( 'job', 'job', true );
     $this->job->read($job_id);
-    return $this->job->getPosting();
+    echo $this->job->getPosting();
   }
-
 }

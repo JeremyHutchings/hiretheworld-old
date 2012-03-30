@@ -15,7 +15,8 @@
         'HTW/fallr.css',
         'HTW/qtip.css',
         'HTW/inputs.css',
-        'HTW/message-counter.css'
+        'HTW/message-counter.css',
+        'HTW/social-widgets.css'
       );
       if( ENVIRONMENT == 'testing' || ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
       {

@@ -33,6 +33,12 @@
 
     <? foreach( $financials as $financial ): $financial = $financialObject->load($financial); ?>
       <?
+        // skip failed transactions
+        if ($financial->isAction('flag_fail'))
+        {
+          continue;
+        }
+
         $invoice_ids[] = $financial->id;
 
         // Skip escrow fund or escrow request invoices
@@ -87,9 +93,23 @@
 
           $description = financial_description($financial, $source );
         }
-        // Use the note field for design contests
+        elseif ($financial->isAction('subsystem_payment') && $financial->isAction('pay_temp'))
+        {
+          $payment_method_id = $financial->paymentMethodId();
+
+          if ($payment_method_id)
+          {
+            $description = '<a href="' . site_url('users/verifyPaymentMethod/' . $payment_method_id) . '">' . $financial->note . '</a>';
+          }
+          else
+          {
+            $description = '<a href="' . site_url('financials/payments') . '">' . $financial->note . '</a>';
+          }
+
+        }
         else
         {
+          // Use the note field for design contests
           $source = $this->load->model_temp('project', true);
           $source->read($projectObject->project_job_id);
 
@@ -141,11 +161,11 @@
         </tr>
         <tr>
           <th>Balance</th>
-          <td><?= money($balance) ?></td>
+          <td><?= money($balance + Invoice::totalTempInvoices($this->auth_user->id)->total) ?></td>
         </tr>
         <tr>
           <th>Withdrawable Balance</th>
-          <td><?= money(Ledger::userBalance($this->auth_user->id)) ?></td>
+          <td><?= money($this->auth_user->withdrawable()) ?></td>
         </tr>
       </table>
     </div>

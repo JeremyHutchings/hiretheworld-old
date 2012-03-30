@@ -835,6 +835,20 @@ class Project extends BaseProject
   }
 
   /**
+   * Retrieves contests in moderation, ordered by $order_by
+   *
+   * $order_by is a string array.  Return an array of dt_project
+   * objects.
+   *
+   * @param array
+   * @return array
+   */
+  public function moderation($order_by = array('dt_projects.id'=>'asc'))
+  {
+    return $this->get(array('status' => self::$_STATUS['Moderation']), $order_by);
+  }
+
+  /**
    * Retrieves archived (ended contests with a winner selected) projects, ordered by $order_by.
    *
    * @param array $order_by : String array. Default value is array('dt_projects.id'=>'asc')
@@ -879,7 +893,7 @@ class Project extends BaseProject
    * @access public
    * @return array
    */
-  public function entries($filter=null, $page=1, $condition=null, $or_condition=null, $user = null, $order = 'rating')
+  public function entries($filter=null, $page=1, $condition=null, $or_condition=null, $user = null, $order = 'rating', $limit = null)
   {
     $winners_selected = $this->winnersSelected();
     $sort_sql =
@@ -941,6 +955,8 @@ class Project extends BaseProject
       }
       $this->db->limit($offset, $start);
     }
+    elseif( !empty( $limit ) )
+      $this->db->limit($limit);
     $this->db->select('dt_entries.*, users.user_name as designer');
     $this->db->where('dt_entries.project_id = '.$this->id);
     return $this->db->join('dt_entries_votes', 'dt_entries_votes.entry_id=dt_entries.id', 'left')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->group_by('dt_entries.id')->get('dt_entries')->result();
@@ -2660,19 +2676,33 @@ class Project extends BaseProject
   {
     $this->status = $status;
     $this->save();
-    $this->load->model_only('systemlog');
+    $ci = &get_instance();
     if($status == project::$_STATUS['Open'])
     {
-      $this->load->model('Subscription');
-      $this->Subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id, 1, true);
-      $this->Subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id, 1, true);
+      $ci->load->model_only('systemlog');
+      $subscription = $ci->load->model_temp('Subscription');
+      $subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id, 1, true);
+      $subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id, 1, true);
     }
     else if($status == project::$_STATUS['Wrap Up'])
     {
-      $this->load->model('Subscription');
-      $this->Subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id);
-      $this->Subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id);
+      $ci->load->model_only('systemlog');
+      $subscription = $ci->load->model_temp('Subscription');
+      $subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id);
+      $subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id);
     }
+  }
+
+  /**
+  * Returns the highest rated entry from this project
+  */
+  public function highestRatedEntry()
+  {
+    $ci = & get_instance();
+    $entry = $ci->load->model_temp('entry', true);
+    $row = $this->db->where('project_id', $this->id)->where('deleted', 0)->where('withdrawn', 0)->order_by('rating', 'desc')->limit(1)->get('dt_entries')->row();
+    $entry->load( $row );
+    return $entry;
   }
 
   public function validateChild()

@@ -10,7 +10,7 @@
             <? else: ?>
               <img itemprop="image" class="avatar" src="<?= $this->user->avatar(120) ?>" alt ="" />
             <? endif ?>
-            <? $badge = $user->htwApproved(); ?>
+            <? $badge = $user->getBadge('htw-approved'); ?>
             <? if( $badge ): ?>
               <img src="<?= $badge->url(); ?>" class="approval_badge" alt="" />
               <span class = "approval_badge_tooltip hidden">HiretheWorld Approved Freelancer</span>
@@ -71,4 +71,13 @@
     </div>
   </div>
 </div>
+<?
+  if( !$user->private )
+  {
+    $data['assets']['share_ref'] = 'profile-page';
+    $data['assets']['share_link'] = share_url( $user );
+    $this->session->set_userdata('social_ref', 'profile-page');
+    $this->load->view('includes/social-widgets/social-widget-vert', $data);
+  }
+?>
 

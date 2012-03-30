@@ -760,125 +760,47 @@ class Tasks extends CI_Controller {
   }
 
   /**
-   * Uses the Google Adwords Keyword Suggestion API to return lists of SEO Keywords, given some input text
-   * @param  string  $verification   Expects UPC Code of Crystal Light
-   * @param  string  $title          Pagetitle that you're genereating keywords for
-   * @param  array   $other_keywords Any other keywords, that aren't part of the page title
-   * @param  int     $max_keywords   Maximum number of keywords to return
-   * @param  array   $salt_words     Any salt words that you want to add to every keyword before it gets fed to the API
-   * @return array
+   * expire credit cards
+   *
+   * If the expired date is >= today's date, expire the payment method
+   * by setting the status to 'expired'
    */
-  function generateKeywordsForPage($verification = null, $title = null, $other_keywords = null, $max_keywords = 10, $salt_words = null)
+  function expirePaymentMethods($verification = null)
   {
+    // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
-    if ($title == null)
-      return;
 
-    $this->load->library('keyword_generator');
-//     //testing code
-//     $title = 'Book Cover and matching pages';
-//     $other_keywords = 'I would like a book cover that can be used for self publishing in hard copy and self publishing in downloadable ibook.
-// The title of the book is ESC Computer Pain: Seven Commandments of Ergonomics. I would like the front cover, back cover, spine and inside flaps designed. The cover should include a 4 color process. The cover should include author name and repeated on the spine of the book. The back cover should have room for short author bio, brief book description, and an ISBN.
-// I would like pages that match, header and footer and page numbers.
-// I would like the cover to look good when it is small, like a folder on itunes or amazon and also when it is displayed on a shelf.
-
-// I will be unable to pick the successful applicant until week of March 26., 2012.';
-//     $salt_words = 'job graphic design';
-
-    $salt_words = $this->keyword_generator->stopWordFilter($salt_words);
-
-    $title = $this->keyword_generator->stopWordFilter($title);
-    $title = $this->keyword_generator->removeDuplicateWords($title);
-    $titleWords = explode(" ", $title);
-    $title.= ' '.$salt_words;
-
-    $other_keywords = $this->keyword_generator->stopWordFilter($other_keywords);
-    $other_keywords = $this->keyword_generator->removeDuplicateWords($other_keywords);
-    $other_keywords = $this->keyword_generator->splitKeywords($other_keywords, 80-strlen($salt_words));
-
-    foreach ($other_keywords as $key => $value) {
-      $other_keywords[$key].= ' '.$salt_words;
-    }
-
-    $keywords = array_merge(array($title), $other_keywords);
-    $keyword_list = array();
-    foreach ($keywords as $keyword) {
-      $keyword_list = array_merge($keyword_list, $this->fetchKeywordsFromAdwordsAPI($verification, $keyword));
-    }
-
-    $this->db->query('DROP TABLE IF EXISTS tmp_keywords');
-    $this->db->query('CREATE TEMPORARY TABLE tmp_keywords (text char(100), competition DECIMAL(3,2), monthly_search int(11), words int(11) ) ENGINE=MEMORY');
-    $this->db->insert_batch('tmp_keywords', $keyword_list);
-
-    // //testing code
-    // $dir = 'book-cover';
-    // $numberOfFiles = 5;
-    // for($i = 1; $i<=$numberOfFiles; $i++)
-    // {
-    //   $this->db->query('LOAD DATA LOCAL INFILE \'C:/Documents and Settings/Administrator/Desktop/adwords/'.$dir.'/keywords'.$i.'.csv\'
-    //                   INTO TABLE tmp_keywords
-    //                   FIELDS TERMINATED BY \',\'
-    //                   LINES TERMINATED BY \'\n\'
-    //                   (text, competition, monthly_search, words);');
-    // }
-
-    //do filtering here.
-    $nameFilter = 'text LIKE "%'.$titleWords[0].'%" ';
-    for($i = 1; $i<count($titleWords); $i++)
+    // loop through the expired cards so that we can have the chance to
+    // set a new primary payment method and to notify somebody
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+    $expiring = PaymentMethod::getExpiring();
+    foreach ($expiring as $data)
     {
-      $nameFilter.= 'OR text LIKE "%'.$titleWords[$i].'%" ';
+      $this->paymentMethod->load($data);
+
+      // close the profile because we can't use this profile anymore,
+      // but don't set the deleted flag because we still want to show it
+      $user_id = $this->paymentMethod->user_id;
+      $this->paymentMethod->close();
+
+      $user = $this->load->model_temp('htw_user', true);
+      if ($user->read($user_id))
+      {
+        $user->updateVerifiedPaymentBadge();
+      }
+
+      // re-load after close because close modifies the database
+      $pk = $this->paymentMethod->getPK();
+      $this->paymentMethod->clear();
+      $this->paymentMethod->read($pk);
+
+      $this->paymentMethod->deleted = 0;
+      $this->paymentMethod->status = PaymentMethod::$_STATUSES['expired'];
+
+      $this->paymentMethod->save();
     }
 
-    // //for testing htw stopwords filter
-    // $htwStopWords = file('C:/Documents and Settings/Administrator/Desktop/htw-stopwords.txt');
-    // $stopFilter = 'text NOT LIKE "%'.trim($htwStopWords[0]).'%" ';
-    // for($i = 1; $i<count($htwStopWords); $i++)
-    // {
-    //   $stopFilter.= 'AND text NOT LIKE "%'.trim($htwStopWords[$i]).'%" ';
-    // }
-
-    $this->db->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))
-             ->where('('.$nameFilter.')');
-             //->where($stopFilter);
-
-    $keyword_list = $this->db->order_by('competition ASC, monthly_search DESC, words DESC')->group_by('text')->limit($max_keywords)->get('tmp_keywords')->result();
-    $this->db->query('DROP TABLE tmp_keywords');
-
-    echo '<style>table, th, td { border: 1px solid #ccc; border-collapse: collapse; font-family: monospace; padding: 0.2em; }</style>';
-    echo '<table>'."\n";
-    echo '<tr>';
-      echo '<th>count</th>';
-      echo '<th>keyword text</th>';
-      echo '<th>competition</th>';
-      echo '<th>avgMthlySrchs</th>';
-      echo '<th>words</th>';
-    echo '</tr>';
-    foreach ($keyword_list as $key => $word) {
-      echo '<tr><td>'.$key.'</td><td>'.$word->text.'</td><td>'.$word->competition.'</td><td>'.$word->monthly_search.'</td><td>'.$word->words.'</td></tr>';
-    }
-    echo '</table>';
-
   }
 
-  /**
-   * Calls the Google Adwords keywords suggest API with a list of keywords and returns the result
-   * @param  string  $verification Expects the UPC Code of Crystal Light
-   * @param  array   $keywords Keywords to feed to the API
-   * @return array
-   */
-  private function fetchKeywordsFromAdwordsAPI($verification = null, $keywords = null)
-  {
-    if( $verification != '6810006839' )
-      return;
-    if ($keywords == null)
-      return;
-    $this->load->library('keyword_generator');
-    return $this->keyword_generator->generateKeywords($keywords);
-  }
-
-  public function decrementKeywordFetchCount()
-  {
-    $this->db->set('fetch_count','fetch_count-1', false)->update('seo_keywords');
-  }
 }

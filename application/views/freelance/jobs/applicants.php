@@ -25,7 +25,7 @@
           <a href="<?= site_url('profile/').$candidate->_uri->user_name ?>" class="font-blue">
             <img src="<?= $candidate->avatar(60) ?>" width = '60px' id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
           </a>
-          <? $badge = $candidate->htwApproved(); ?>
+          <? $badge = $candidate->getBadge('htw-approved'); ?>
           <? if( $badge ): ?>
             <img src="<?= $badge->small_url(); ?>" class="badge">
             <div class="help-content hidden"><?= $badge->_html->description ?></div>
