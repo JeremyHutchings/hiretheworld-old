@@ -32,7 +32,11 @@
     <? endforeach ?>
     <? endif ?>
     <meta property="og:title" content="<?= !empty($og_title)? $og_title : $page_title ?>" />
+    <? if( !empty( $og_type ) ): ?>
+    <meta property="og:type" content="<?= $og_type ?>" />
+    <? else: ?>
     <meta property="og:type" content="website" />
+    <? endif ?>
     <meta property="og:url" content="<?= current_url() ?>" />
     <meta property="og:site_name" content="HiretheWorld" />
     <meta property="og:description" content="<?= !empty($og_description)? $og_description : $page_description ?>" />
