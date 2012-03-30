@@ -5,6 +5,9 @@ ALTER TABLE `ledger` ADD COLUMN `x_user_id` INTEGER  DEFAULT NULL COMMENT 'parti
     ON DELETE SET NULL
     ON UPDATE CASCADE;
 
+-- add index on x_user_id column
+ALTER TABLE `ledger` ADD INDEX `ledger_x_user_id`(`x_user_id`);
+
 -- patch table
 UPDATE `ledger` AS s INNER JOIN `ledger` AS t ON s.transaction_id = t.transaction_id SET s.x_user_id = t.user_id, s.x_project_id = t.project_id WHERE s.id != t.id;
 

@@ -275,7 +275,8 @@ class Ledger extends BaseModel
         }
 
         $row = $result[0];
-        if (($row->debit <= 0) || ($row->credit != 0))
+        if ((($row->debit <= 0) || ($row->credit != 0)) &&
+            (($row->debit != 0) || ($row->credit != 0) || (empty($row->note))))
         {
           return false;
         }
@@ -285,7 +286,8 @@ class Ledger extends BaseModel
         if ($first)
         {
           $row = $result[0];
-          if (($row->debit <= 0) || ($row->credit != 0))
+          if ((($row->debit <= 0) || ($row->credit != 0)) &&
+              (($row->debit != 0) || ($row->credit != 0) || (empty($row->note))))
           {
             return false;
           }
@@ -294,7 +296,8 @@ class Ledger extends BaseModel
         else
         {
           $row = $result[1];
-          if (($row->debit != 0) || ($row->credit <= 0))
+          if ((($row->debit != 0) || ($row->credit <= 0)) &&
+              (($row->debit != 0) || ($row->credit != 0) || (empty($row->note))))
           {
             return false;
           }
