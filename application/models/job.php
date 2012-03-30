@@ -233,7 +233,7 @@ class Job extends BaseProject
     // Status filters
     if ( isset($conditions['active']) )
     {
-      $conditions['active_jobs'] = array('sql' => '(exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status > 7 and fr_candidates.status < 10))');
+      $conditions['active_jobs'] = array('sql' => '(exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status IN(8,9) ))');
       unset($conditions['active']);
     }
     if ( isset($conditions['hired']) )
@@ -250,9 +250,9 @@ class Job extends BaseProject
     if ( isset($conditions['status']) )
     {
       if( $conditions['status'] == 'active' )
-        $conditions['active_jobs'] = array('sql' => '((exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status > 7 and fr_candidates.status < 10)) or fr_jobs.status in ('.self::$_STATUS['open'].','.self::$_STATUS['pending'].'))');
+        $conditions['active_jobs'] = array('sql' => '((exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status IN(8,9) )) or fr_jobs.status in ('.self::$_STATUS['open'].','.self::$_STATUS['pending'].'))');
       elseif( $conditions['status'] == 'archive' )
-        $conditions['(not exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status > 7 and fr_candidates.status < 10)) and fr_jobs.status = '] = self::$_STATUS['closed'];
+        $conditions['(not exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status IN(8,9) )) and fr_jobs.status = '] = self::$_STATUS['closed'];
       else
         $conditions['fr_jobs.status'] = self::statusFilter($conditions['status']);
 
@@ -317,10 +317,12 @@ class Job extends BaseProject
 
     if( !$ownerId ) return array();
 
+    $this->load->model_only('contract');
+
     $xlist = $this->db
       ->select('fr_candidates.job_id, fr_candidates.provider_id')
       ->where( array('owner_id' => $ownerId, 'fr_jobs.deleted' => 0, 'fr_jobs.status' => 4) )
-      ->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id and fr_candidates.status != 3')
+      ->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id and fr_candidates.status NOT IN (' . implode(',', array(contract::$_STATUS['withdrawn'], contract::$_STATUS['invitation_declined'])) . ')')
       ->group_by('fr_candidates.job_id, fr_candidates.provider_id')
       ->get($this->_table)->result();
 
@@ -516,7 +518,7 @@ class Job extends BaseProject
   {
     if( !$this->exists() ) return array();
 
-    $index = '_applications_'.$this->id.'_'.$status;
+    $index = '_applications_'.$this->id.'_'.implode('_', (array)$status);
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
@@ -537,7 +539,7 @@ class Job extends BaseProject
   {
     if( !$this->exists() ) return 0;
 
-    $index = '_number_of_applications_'.$this->id.'_'.$status;
+    $index = '_number_of_applications_'.$this->id.'_'.implode('_', (array)$status);
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
