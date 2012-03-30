@@ -53,11 +53,11 @@ class Scalable_content extends CI_Controller {
 
     if($type == 'skill')
     {
-      $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->where('fr_jobs.id IN (SELECT job_id FROM fr_jobs_skills WHERE skill_id = '.$id.')')->where(array('status !=' => 3, 'status !=' => 1, 'deleted' => 0, 'private' => 0))->order_by('status desc, publish_date')->limit(10)->get('fr_jobs')->result();
+      $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->where('fr_jobs.id IN (SELECT job_id FROM fr_jobs_skills WHERE skill_id = '.$id.')')->where(array('status !=' => 3, 'status !=' => 1, 'deleted' => 0, 'private' => 0))->order_by('status desc, publish_date desc')->get('fr_jobs')->result();
     }
     else
     {
-      $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->join('fr_jobs', 'parent_id = fr_jobs.id')->where(array('parent_type' => 3, 'keyword_id' => $id))->where(array('status !=' => 3, 'status !=' => 1, 'deleted' => 0, 'private' => 0))->order_by('status desc, publish_date')->limit(10)->get('seo_parents')->result();
+      $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->join('fr_jobs', 'parent_id = fr_jobs.id')->where(array('parent_type' => 3, 'keyword_id' => $id))->where(array('status !=' => 3, 'status !=' => 1, 'deleted' => 0, 'private' => 0))->order_by('status desc, publish_date desc')->get('seo_parents')->result();
     }
 
     $try = 0;
@@ -68,14 +68,14 @@ class Scalable_content extends CI_Controller {
 
       switch ($try) {
         case 0:
-          $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where(array('status !=' => 3, 'status !=' => 1, 'deleted' => 0, 'private' => 0, 'subcategory_id' => $jobs[0]->subcategory_id))->order_by('status desc, publish_date')->limit(10-count($jobs))->get('fr_jobs')->result());
+          $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where(array('status !=' => 3, 'status !=' => 1, 'deleted' => 0, 'private' => 0, 'subcategory_id' => $jobs[0]->subcategory_id))->order_by('status desc, publish_date desc')->get('fr_jobs')->result());
           break;
         case 1:
           $category_id = $this->subcategory->read($jobs[0]->subcategory_id)->category()->id;
-          $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where(array('status !=' => 3, 'status !=' => 1, 'deleted' => 0, 'private' => 0))->where('subcategory_id IN (SELECT id FROM subcategories WHERE category_id = '.$category_id.')')->order_by('status desc, publish_date')->limit(10-count($jobs))->get('fr_jobs')->result());
+          $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where(array('status !=' => 3, 'status !=' => 1, 'deleted' => 0, 'private' => 0))->where('subcategory_id IN (SELECT id FROM subcategories WHERE category_id = '.$category_id.')')->order_by('status desc, publish_date desc')->get('fr_jobs')->result());
           break;
         case 2:
-          $jobs = array_merge($jobs, $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where(array('status !=' => 3, 'status !=' => 1, 'deleted' => 0, 'private' => 0))->order_by('status desc, publish_date')->limit(10-count($jobs))->get('fr_jobs')->result());
+          $jobs = array_merge($jobs, $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where(array('status !=' => 3, 'status !=' => 1, 'deleted' => 0, 'private' => 0))->order_by('status desc, publish_date desc')->get('fr_jobs')->result());
           break;
         default:
           break 2;
@@ -104,7 +104,8 @@ class Scalable_content extends CI_Controller {
     if(count($users) <10)
       $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'users.id = provider_id')->where_in('job_id',$jobList)->order_by('fr_candidates.status desc, users.rating_provider desc')->limit(10-count($users))->get('fr_candidates')->result());
 
-    $data['jobs'] = $jobs;
+
+    $data['jobs'] = array_slice($jobs, 0, 10);
     $data['keywords'] = $keywords;
     $data['users'] = $users;
 

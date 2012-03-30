@@ -666,6 +666,11 @@ $htwStopWords = array(
 '99 design',
 'your own',
 'my own',
-'free');
+'free',
+'buy',
+'review',
+'news',
+'hedge funds'
+);
 
 ?>
