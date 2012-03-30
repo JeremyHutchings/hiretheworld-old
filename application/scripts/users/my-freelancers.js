@@ -1,16 +1,5 @@
 $(function()
 {
-  $('.freelancer-info').live({
-    mouseenter:
-      function(){
-        $(this).find('.add-remove-button').show();
-      },
-    mouseleave:
-      function(){
-        $(this).find('.add-remove-button').hide();
-      }
-  });
-
   $('.stars').each(function(){
     $(this).qtip({
       content: {

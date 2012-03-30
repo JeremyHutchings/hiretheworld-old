@@ -21,8 +21,8 @@
           </a>
         </li>
         <li class="last<?=($deleted ? ' current' : '') ?>">
-          <a href="<?= site_url('users/myFreelancers/deleted/name') ?>" title="Deleted">
-            Deleted (<?=$deletedUsersCount ?>)
+          <a href="<?= site_url('users/myFreelancers/deleted/name') ?>" title="Removed">
+            Removed (<?=$deletedUsersCount ?>)
           </a>
         </li>
      </ul>
@@ -39,8 +39,8 @@
     <div id="my-freelancers">
       <? if($deleted && $deletedUsersCount == 0): ?>
         <hr class="space"/>
-        <h2>You have no deleted freelancers</h2><br/>
-            When you delete a freelancer from your My Freelancers list they will be kept here so you can always re-add them or keep track of who you worked with.
+        <h2>You have no removed freelancers</h2><br/>
+            When you remove a freelancer from your My Freelancers list they will be kept here so you can always re-add them or keep track of who you worked with.
       <? else: ?>
 
       <? // LIST CONTENT ?>
@@ -84,16 +84,16 @@
             <? endif ?>
             </div>
 
-            <div class="span-16 last">
+            <div class="span-14 last">
               <b>For You: </b> Total Earned: <span class="money-display"><?= money((isset($user->total_earned) ? $user->total_earned : 0))  ?></span> | Projects Completed: <span class="number-display"><?= $user->projects_completed ?></span> | Contests Won: <span class="number-display"><?= $user->contests_won ?></span>
+            </div>
 
-              <span class="add-remove-button hidden right">
+            <div class="span-2 last add-remove-button right align-right">
               <? if($deleted): ?>
                 <a href="<?= site_url('users/updateMyFreelancers/add/'.$frUserObject->id.'/'.$tab.'/'.$currentFilter) ?>" class="icon-attachment icon-right">Add</a>
               <? else: ?>
                 <a href="<?= site_url('users/updateMyFreelancers/remove/'.$frUserObject->id.'/'.$tab.'/'.$currentFilter) ?>" class="icon-delete-small icon-right">Remove</a>
               <? endif ?>
-              </span>
             </div>
           </div>
           <div class ="global-info span-17">
