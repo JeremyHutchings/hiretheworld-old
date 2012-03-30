@@ -68,7 +68,7 @@ insert into `dt_project_types_skills` (`project_type_id`, `skill_id`) values (35
 -- /*
 --
 --     If a user has won a contest, add the appropriate skill if they don't already have it. Use the dt_project_types_skills table determine the
---     appropriate skills to add.
+--     appropriate skills to add. Use the number of contests won to determine skill level
 --
 --     Eg: If they've won a Web Design Contest, add the Web Design skill if they don't already have it.
 --
