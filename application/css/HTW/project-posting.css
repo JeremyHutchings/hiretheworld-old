@@ -9,7 +9,7 @@
   position: relative;
   min-height:115px;
 }
-.project-posting .highlight
+.project-posting.open.highlight
 {
   background-color: #FFFFCC;
   border-color: #FFE442;

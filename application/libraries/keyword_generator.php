@@ -279,7 +279,8 @@
   }
 
   /**
-   * Generates a list of keywords from the adwords api from a spreadsheet
+   * Generates a list of keywords from the adwords api from a spreadsheet, if you need to generate new files,
+   * put in job id as the $file parameter to get the keywords to put into the adwords tool
    *
    * @param  string the file set to get data from, these must be setup manually
    * @param  int     $max_keywords   Maximum number of keywords to return
@@ -288,7 +289,7 @@
    */
   function generateKeywordsFromFile($file = null, $max_keywords = 10)
   {
-
+    $CI =& get_instance();
     switch ($file) {
       case 'book-cover':
         $title = 'Book Cover and matching pages';
@@ -313,8 +314,57 @@
         $salt_words = 'job graphic design';
         $numberOfFiles = 4;
         break;
+      case 'ios-game':
+        $title = 'iPhone puzzle game';
+        $other_keywords = 'I am programming an iPhone puzzle game and I need someone to do all of the visuals. For the game I will need the following:
+- The title screen of the game
+- 3 arcade looking backgrounds (1 design with 3 different colors is fine)
+- 3 colored blocks with a dissolve animation and an explosion animation (1 design with 3 different colors)
+- a gold coin
+- a generic touch screen button that goes with the backgrounds';
+        $salt_words = 'job graphic design';
+        $numberOfFiles = 3;
+        break;
+      case 'silk-screen':
+        $title = 'Graphic Design for silk screening on itemse';
+        $other_keywords = 'I am looking designer to help design promotional product drawstring backpacks and more poster flyers. Must able to produce item themselves';
+        $salt_words = 'job graphic design';
+        $numberOfFiles = 3;
+        break;
+      case 'realty':
+        $title = 'Niburski Realty';
+        $other_keywords = 'Looking to get a logo design done for a real estate team out of Hamilton Ontario Canada. Looking for something that would be fitting for this domain: http://waldiniburski.mm4a.com/index.php. The logo should be clean and not too complicated or cluttered.';
+        $salt_words = 'job graphic design';
+        $numberOfFiles = 4;
+        break;
       default:
-        echo 'file not found!!';
+        $CI->load->model_only('job');
+        $job = $CI->job->read(intval($file));
+        if(empty($job->title))
+          return array();
+        $title = $job->title;
+        $other_keywords = $job->description;
+        $salt_words ='job '.$job->subcategory()->category()->name;
+        $salt_words = $this->stopWordFilter($salt_words);
+
+        $title = $this->stopWordFilter($title);
+        $title = $this->removeDuplicateWords($title);
+        $titleWords = explode(" ", $title);
+        $title.= ' '.$salt_words;
+
+        $other_keywords = $this->stopWordFilter($other_keywords);
+        $other_keywords = $this->removeDuplicateWords($other_keywords);
+        $other_keywords = $this->splitKeywords($other_keywords, 80-strlen($salt_words));
+
+        foreach ($other_keywords as $key => $value) {
+          $other_keywords[$key].= ' '.$salt_words;
+        }
+
+        $keywords = array_merge(array($title), $other_keywords);
+
+        foreach ($keywords as $keyword) {
+          echo $keyword.'<br/>';
+        }
         return array();
         break;
     }
@@ -323,7 +373,7 @@
 
     $title = $this->stopWordFilter($title);
     $title = $this->removeDuplicateWords($title);
-    $titleWords = explode(" ", $title);
+    $filterWords = explode(" ", $title);
     $title.= ' '.$salt_words;
 
     $other_keywords = $this->stopWordFilter($other_keywords);
@@ -334,9 +384,8 @@
       $other_keywords[$key].= ' '.$salt_words;
     }
 
-    $CI =& get_instance();
     $CI->db->query('DROP TABLE IF EXISTS tmp_keywords');
-    $CI->db->query('CREATE TEMPORARY TABLE tmp_keywords (text char(100), competition DECIMAL(3,2), monthly_search int(11), words int(2) ) ENGINE=MEMORY');
+    $CI->db->query('CREATE TABLE tmp_keywords (text char(100), competition DECIMAL(3,2), monthly_search int(11), words int(2) ) ENGINE=MEMORY');
     //testing code
     for($i = 1; $i<=$numberOfFiles; $i++)
     {
@@ -348,10 +397,10 @@
     }
 
     //do filtering here.
-    $nameFilter = 'text LIKE "%'.$titleWords[0].'%" ';
-    for($i = 1; $i<count($titleWords); $i++)
+    $nameFilter = 'text LIKE "%'.$filterWords[0].'%" ';
+    for($i = 1; $i<count($filterWords); $i++)
     {
-      $nameFilter.= 'OR text LIKE "%'.$titleWords[$i].'%" ';
+      $nameFilter.= 'OR text LIKE "%'.$filterWords[$i].'%" ';
     }
 
     //for testing htw stopwords filter
@@ -367,6 +416,11 @@
              ->where($stopFilter);
 
     $keyword_list = $CI->db->order_by('competition ASC, monthly_search DESC, words DESC')->group_by('text')->limit($max_keywords)->get('tmp_keywords')->result();
+
+    if(count($keyword_list) <10)
+    {
+      $keyword_list = array_merge($keyword_list, $CI->db->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))->where($stopFilter)->order_by('competition ASC, monthly_search DESC, words DESC')->group_by('text')->limit($max_keywords)->get('tmp_keywords')->result());
+    }
     $CI->db->query('DROP TABLE tmp_keywords');
 
     return $keyword_list;
