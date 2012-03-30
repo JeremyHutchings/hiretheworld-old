@@ -84,16 +84,16 @@
             <? endif ?>
             </div>
 
-            <div class="span-16 last">
+            <div class="span-14 last">
               <b>For You: </b> Total Earned: <span class="money-display"><?= money((isset($user->total_earned) ? $user->total_earned : 0))  ?></span> | Projects Completed: <span class="number-display"><?= $user->projects_completed ?></span> | Contests Won: <span class="number-display"><?= $user->contests_won ?></span>
+            </div>
 
-              <span class="add-remove-button hidden right">
-              <? if($deleted): ?>
-                <a href="<?= site_url('users/updateMyFreelancers/add/'.$frUserObject->id.'/'.$tab.'/'.$currentFilter) ?>" class="icon-attachment icon-right">Add</a>
-              <? else: ?>
-                <a href="<?= site_url('users/updateMyFreelancers/remove/'.$frUserObject->id.'/'.$tab.'/'.$currentFilter) ?>" class="icon-delete-small icon-right">Remove</a>
-              <? endif ?>
-              </span>
+            <div class="span-2 last right align-right add remove-button">
+            <? if($deleted): ?>
+              <a href="<?= site_url('users/updateMyFreelancers/add/'.$frUserObject->id.'/'.$tab.'/'.$currentFilter) ?>" class="icon-attachment icon-right">Add</a>
+            <? else: ?>
+              <a href="<?= site_url('users/updateMyFreelancers/remove/'.$frUserObject->id.'/'.$tab.'/'.$currentFilter) ?>" class="icon-delete-small icon-right">Remove</a>
+            <? endif ?>
             </div>
           </div>
           <div class ="global-info span-17">
