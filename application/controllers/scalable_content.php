@@ -1,11 +1,11 @@
 <?php
 /**
- * the messages controller
+ * the scalable content controller
  *
- * Manages internal messaging pages
+ * Manages scalable content pages
  *
  * @package HTW
- * @subpackage messages
+ * @subpackage scalable-content
  */
 class Scalable_content extends CI_Controller {
 
@@ -19,9 +19,13 @@ class Scalable_content extends CI_Controller {
 
   public function index()
   {
-    $this->createSEOPage(1);
+    $this->skills();
   }
 
+  /**
+  * skills
+  * Displays a list of all skills with a category
+  */
   public function skills()
   {
     $this->load->model('category', 'category', true);
@@ -39,6 +43,12 @@ class Scalable_content extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  /**
+  * createSEOPage
+  * creates an landing page for a skill or keyword
+  * @param string $type the type of page(keyword/skill)
+  * @param int $id the id of the object the page is being generated for
+  */
   public function createSEOPage($type = 'keyword', $id = null)
   {
     if($type == null)
@@ -60,6 +70,7 @@ class Scalable_content extends CI_Controller {
       $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->join('fr_jobs', 'parent_id = fr_jobs.id')->where(array('parent_type' => 3, 'keyword_id' => $id))->where(array('status !=' => 3, 'status !=' => 1, 'deleted' => 0, 'private' => 0))->order_by('status desc, publish_date desc')->get('seo_parents')->result();
     }
 
+    //if the previous query did not get 10 or more jobs try to get more, first try: same subcategory, second try: same category, third try: any
     $try = 0;
     while(count($jobs) < 10)
     {
@@ -87,6 +98,7 @@ class Scalable_content extends CI_Controller {
       $jobList[]=$job->id;
     }
 
+    //get keywords related to the keyword for this page(if it is a keyword page), if there is less than 12, get keywords from the jobs
     $keywords = array();
     if($type=='keyword')
     {
@@ -97,6 +109,7 @@ class Scalable_content extends CI_Controller {
       $keywords = array_merge($keywords, $this->db->select('DISTINCT seo_keywords.id, seo_keywords.text', false)->join('seo_keywords', 'seo_keywords.id = seo_parents.keyword_id')->where_in('parent_id',$jobList)->order_by('fetch_count desc, competition asc, monthly_search desc')->limit(12-count($keywords))->get('seo_parents')->result());
     }
 
+    //get users who have this skill(if it is a skill page), if there is less than 10 users, get the users who applied for the jobs on this page.
     $users = array();
     if($type == 'skill')
       $users = $this->db->select('DISTINCT users.id', false)->where('users.id IN (SELECT user_id FROM users_skills WHERE skill_id = '.$id.')')->order_by('users.rating_provider', 'desc')->limit(10)->get('users')->result();
@@ -122,6 +135,7 @@ class Scalable_content extends CI_Controller {
       $keyword = $this->db->where('id', $id)->get('seo_keywords')->row();
     }
 
+    //if there is a custom title or description, use those
     $data['page_title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Get '.$keyword->text.' projects done online!');
     $data['page_description'] = (isset($keyword->custom_desc) ? $keyword->custom_desc : 'Get '.ucwords($keyword->text).' projects done online!');
     $data['custom_title'] = (isset($keyword->custom_title) ? $keyword->custom_title : null );

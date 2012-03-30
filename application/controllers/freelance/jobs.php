@@ -80,6 +80,8 @@ class Jobs extends CI_Controller {
         return;
       }
 
+      $data['keywords'] = $this->job->getKeywords();
+
       $this->load->model('file');
       $this->load->model('comment', 'comment', true);
       $this->load->model('comment', 'parent', true);

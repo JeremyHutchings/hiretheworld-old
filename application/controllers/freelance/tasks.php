@@ -587,6 +587,12 @@ class Tasks extends CI_Controller {
     sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
+  /**
+   * Generates adwords keywords for a list of jobs and inserts them into the database
+   *
+   * @param  int $verification
+   *
+   */
   public function generateJobKeywords($verification = null)
   {
     if($verification != '6810006839')

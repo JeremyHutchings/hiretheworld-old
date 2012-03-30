@@ -71,8 +71,12 @@ Email='.$this->auth_user->email_address;
 
   function get_project_posting($job_id)
   {
+    if(empty($job_id))
+      return;
     $this->load->model( 'job', 'job', true );
     $this->job->read($job_id);
+    if(empty($this->job->title))
+      return;
     echo $this->job->getPosting();
   }
 }

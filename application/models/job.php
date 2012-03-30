@@ -1822,6 +1822,13 @@ class Job extends BaseProject
     return $niche_array;
   }
 
+  /**
+   * generateKeywords
+   * Generate adwords keywords for this job
+   *
+   * @param  int $number
+   * @return array of keywords
+   */
   public function generateKeywords($number = 10)
   {
     $this->load->library('keyword_generator');
@@ -1836,6 +1843,23 @@ class Job extends BaseProject
     return $this->keyword_generator->generateKeywordsForPage($this->title, $this->description, $number, 'job '.$this->subcategory()->category()->name);
   }
 
+  /**
+  * getKeywords
+  * returns the list of keywords from the database for this job
+  *
+  * @param int $limit the number of keywords to return
+  * @return array of keywords
+  */
+  public function getKeywords($limit = 12)
+  {
+    return $this->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where('seo_parents.parent_id', $this->id)->limit($limit)->get('seo_parents')->result();
+  }
+
+  /**
+   * Returns the html for a project posting for this job
+   *
+   * @return  html string
+   */
   public function getPosting()
   {
     $subcategory = $this->subcategory();
@@ -1848,7 +1872,7 @@ class Job extends BaseProject
       $this_type = '<img src="'.site_url('application/images').'icon-jobs-perunit.png" alt="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Per Unit Freelance Project" title="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Per Unit Freelance Project" class="project-icon">';
 
     return
-    '<div class="project-posting '.($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ).'">
+    '<div class="project-posting '.($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ).($this->project_get_display() ? ' highlight' : '' ).'">
             <div>
               <a href="'.site_url('freelance/jobs/view/'.$this->id).'" class="large">'.$this->title.'</a>
               <div class="small">

@@ -36,6 +36,13 @@
       }
     }
 
+  /**
+   * Filters out a list of stop words from a string
+   *
+   * @param  string the text to filter
+   * @param  string the filter to use: 'search-engine' or 'htw'
+   * @return string the filtered text
+   */
     function stopWordFilter($text = null, $filter = 'search-engine')
     {
       if ($text == null)
@@ -63,6 +70,13 @@
       return implode(" ", $text);
     }
 
+  /**
+   * Filters out duplicate words from a string
+   *
+   * @param  string the text to filter
+   * @return string the filtered text
+   *
+   */
     function removeDuplicateWords($text = null)
     {
       if ($text == null)
@@ -81,6 +95,14 @@
       return implode(" ", $text);
     }
 
+  /**
+   * Splits a string into specified length chunks since adwords only allows max 80 character keywords
+   *
+   * @param  string the text to split
+   * @param  int the length of the strings to split into
+   * @return array of $length length strings
+   *
+   */
     function splitKeywords($text = null, $length = 0)
     {
       if ($text == null)
@@ -110,6 +132,13 @@
      return $keywords;
     }
 
+  /**
+   * Generates a list of keywords from the adwords api for a string
+   *
+   * @param  string the text to generate keywords for
+   * @return array of keywords
+   *
+   */
     public function generateKeywords($text = null)
     {
       if($text == null)
@@ -139,10 +168,21 @@
       // exclude these results.
       include 'stopwords.php';
       foreach ($htwStopWords as $stopWord) {
-        $stopKeyword = new Keyword();
-        $stopKeyword->text = trim($stopWord);
-        $stopKeyword->matchType = 'BROAD';
-        $stopFilter[] = $stopKeyword;
+        $found = false;
+        foreach (explode(' ', $keyword->text) as $word) {
+          if(strcasecmp(trim($word), trim($stopWord)) == 0)
+          {
+            $found = true;
+            break;
+          }
+        }
+        if(!$found)
+        {
+          $stopKeyword = new Keyword();
+          $stopKeyword->text = trim($stopWord);
+          $stopKeyword->matchType = 'BROAD';
+          $stopFilter[] = $stopKeyword;
+        }
       }
       $selector->searchParameters[] =
           new ExcludedKeywordSearchParameter($stopFilter);
@@ -238,6 +278,14 @@
     return $keyword_list;
   }
 
+  /**
+   * Generates a list of keywords from the adwords api from a spreadsheet
+   *
+   * @param  string the file set to get data from, these must be setup manually
+   * @param  int     $max_keywords   Maximum number of keywords to return
+   * @return array of keywords
+   *
+   */
   function generateKeywordsFromFile($file = null, $max_keywords = 10)
   {
 
