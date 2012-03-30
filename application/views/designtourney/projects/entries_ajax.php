@@ -163,7 +163,7 @@
             <? $deleted_class = ($isAdmin && $entry->deleted) ? 'deleted' : ''; ?>
             <? $runner_up_class = ( $order == 'mkt' && !$entry->isWinner() && $c < 5 && $project->winnersSelected() && $page_number == 1) ? 'runner-up' : ''; ?>
             <? $container = $this->config->item('container_bucket') ?>
-            <? $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png') : $entry->file()->thumb() ?>
+            <? $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png', false) : $entry->file()->thumb() ?>
             <? $href = ((!$isAdmin) && ($entry->deleted || $entry->withdrawn)) ? '#' : site_url('designtourney/entries/view/'.$entry->id) ?>
 
             <li class="entries-block <?= $deleted_class ?> <?= $entry->isWinner() ? 'winner' : '' ?> <?= $runner_up_class ?>" itemscope="itemscope" itemType="http://schema.org/CreativeWork">
@@ -284,6 +284,14 @@
 
                 </ul>
               </div>
+            <?
+              if( !$project->has('see') and !$project->has('nda') )
+              {
+                $data['assets']['share_ref'] = 'contest-gallery';
+                $data['assets']['share_link'] = share_url( $entry );
+                $this->load->view('includes/social-widgets/social-widget-gallery', $data);
+              }
+            ?>
             </li>
           <? endif ?>
         <? endforeach ?>

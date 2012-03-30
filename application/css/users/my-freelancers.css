@@ -1,0 +1,61 @@
+#my-freelancers .global-info {
+  background-color: #FFF;
+  color: #808080;
+  padding: 5px 36px 5px 32px;
+  margin: 0 0px -14px -14px;
+ 
+  -webkit-border-radius: 0 0 5px 5px;
+  -khtml-border-radius: 0 0 5px 5px;
+  -moz-border-radius: 0 0 5px 5px;
+  border-radius: 0 0 5px 5px;
+}
+
+#my-freelancers .freelancer-info {
+  padding-bottom: 5px;
+}
+
+#my-freelancers .freelancer-avatar {
+  width: 60px;
+  height: 60px;
+}
+
+#my-freelancers .badge {
+  position: relative;
+  left: 40px;
+  top: -27px;
+}
+
+#my-freelancers .freelancer-name {
+  font-size: 170%;
+  font-weight: bold;
+}
+
+#my-freelancers a {
+  text-decoration: none;
+}
+
+#my-freelancers a:hover {
+  text-decoration: underline;
+}
+
+#my-freelancers .freelancer-name-container,
+#my-freelancers .hire-button {
+  margin-top: -4px;
+}
+
+#my-freelancers .money-display {
+  display: inline-block;
+  width: 64px;
+  text-align: right;
+}
+
+#my-freelancers .number-display {
+  display: inline-block;
+  width: 24px;
+  text-align: right;
+}
+
+#my-freelancers .working {
+  font-weight:bold;
+  font-size: 150%;
+}

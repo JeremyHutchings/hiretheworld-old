@@ -20,6 +20,8 @@ class Invoice extends BaseModel
   var $modified;
   /** @var integer source user account this invoice applies to */
   var $user_id;
+  /** @var integer origin user account this invoice comes from */
+  var $origin_user_id;
   /** @var integer secondary user account this invoice applies to */
   var $secondary_user_id;
   /** @var integer system project sub-account this invoice applies to */
