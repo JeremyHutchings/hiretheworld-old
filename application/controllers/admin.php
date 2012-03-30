@@ -641,7 +641,7 @@ class Admin extends CI_Controller {
       $data['page'] = $listPage;
       $data['page_title'] = 'Edit '.ucfirst($objectType);
       if ( $objectId )
-        $data['page_description'] = $this->$objectType->description();
+        $data['page_description'] = $this->$objectType->name();
       else
         $data['page_description'] = 'New';
 

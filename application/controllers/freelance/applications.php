@@ -5,7 +5,7 @@
  * Manages job applications. Use this controller's list function for contractor list pages
  *
  * @package Freelance
- * @subpackage Contract
+ * @subpackage Posting
  */
 class Applications extends CI_Controller
 {
@@ -17,7 +17,7 @@ class Applications extends CI_Controller
     $this->load->library('form_validation');
     $this->load->library('operation');
     $this->load->model('job', 'job', true);
-    $this->load->model('candidate', 'application', true);
+    $this->load->model('contract', 'application', true);
     $this->load->model('fr_user', 'fr_user', true);
     $this->load->model('UserFilter', 'UserFilter', true);
   }
@@ -335,8 +335,8 @@ class Applications extends CI_Controller
       if($this->fr_user->numberOfJobsApplied('all')==1)
       {
         $this->load->model(array('Subscription','SystemLog'));
-        $this->Subscription->add($this->application->provider_id, 'Candidate', SystemLog::getMessageOffset('Candidate', Candidate::$_LOG_TYPES['first_application']), $this->application->id, 1, true, Subscription::generateTrigger(2));
-        $this->application->logClassMessage(Candidate::$_LOG_TYPES['first_application']);
+        $this->Subscription->add($this->application->provider_id, 'Contract', SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['first_application']), $this->application->id, 1, true, Subscription::generateTrigger(2));
+        $this->application->logClassMessage(Contract::$_LOG_TYPES['first_application']);
       }
 
       //If this is the first applicant of the users first job, send an email
@@ -477,6 +477,7 @@ class Applications extends CI_Controller
     if( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) )
     {
       $success = true;
+      $has_files = false;
 
       $this->comment->populate( $this->input );
       $this->comment->user_id = $this->auth_user->id;
@@ -485,6 +486,7 @@ class Applications extends CI_Controller
 
       if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
+        $has_files = true;
         $this->load->model('file');
         if(is_array($_FILES['attachment']['name']))
           $ret = file::bulkUpload('attachment', $this->comment, 'cf');
@@ -504,6 +506,15 @@ class Applications extends CI_Controller
           }
         }
         $success = $is_success;
+      }
+
+      if( $success and $has_files )
+      {
+        $this->application->logClassMessage(Contract::$_LOG_TYPES['file_uploaded'], 
+          json_encode(array(
+            'job_id'        => $this->application->job_id,
+            'assignment_id' => $this->application->assignment()->id
+            )));
       }
 
       if( $success )
