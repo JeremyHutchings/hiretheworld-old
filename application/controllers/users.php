@@ -1286,7 +1286,7 @@ class Users extends CI_Controller {
     }
     if( !$username ) $username = $this->auth_user->user_name;
 
-    if( !$this->user->readFromUsername($username) )
+    if( !$this->user->readFromUsername($username) || $this->user->banned )
     {
       $this->session->set_usermsg(4, 'Sorry, this username does not exist.');
       redirect('home');
@@ -2072,7 +2072,7 @@ class Users extends CI_Controller {
 
   /**
    * process verification amounts
-
+   *
    * $id is the id of the payment method to verify.  This payment method
    * must belong to $this->id.  $amt1 and $amt2 are used for ratio
    * verification.
