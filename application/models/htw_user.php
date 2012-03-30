@@ -4104,4 +4104,45 @@ class HTW_User extends BaseModel
     }
     return $niche_array;
   }
+
+  /*
+  * getMiniProfile
+  * returns the html for the mini profile for this user
+  *
+  * @return string of html
+  */
+  public function getMiniProfile()
+  {
+    $country = $this->address()->country();
+    $skills = '';
+    $badge = $this->getBadge('htw-approved');
+    foreach ($this->getFeaturedSkills() as $skill)
+    {
+      $skills.='<a href="'.site_url('scalable_content/createSEOPage/skill/'.$skill->id).'" class="action yellow small">'.$skill->name.'</a> ';
+    }
+    return '<div class="mini-profile frame grey">
+            <a href="'.site_url('profile').$this->user_name.'" itemprop="url">
+              <div class="avatar">
+                <img src="'.$this->avatar(80).'" alt="'.$this->user_name.'" class="left" itemprop="image">
+                '.($badge ? '<img src="'.$badge->url().'" class="badge">
+                  <div class="help-content hidden">'.$badge->_html->description.'</div>' : '').
+              '</div>
+              <div class="left">
+                <h3 itemprop="name">'.$this->user_name.'</h3>
+                <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
+                  <img src="'.site_url('application/images/flags').$country->flag().'" alt=".'.$country->name.'" class="flag">
+                  <span itemprop="addressCountry">'.$country->name.'</span>
+                  <p>Hourly Rate: '.money($this->hourly_rate).'&nbsp;|&nbsp;Total Earned: '.money($this->totalEarned()).'</p>
+                </span>
+                '.starRating(round($this->feedbackScore('provider'),0)).'
+              </div>
+              <p class="about left">'.substr($this->about, 0, 150).(strlen($this->about) > 150 ? '...' : '').'</p>
+              <hr>
+              <h4>'.(strlen($skills) >0 ? 'Featured Skills' : '<br/>' ).'</h4>
+            </a>
+            <div class="skills">'.
+            $skills
+            .'</div>
+          </div>';
+  }
 }
