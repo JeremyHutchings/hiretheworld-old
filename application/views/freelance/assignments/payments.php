@@ -239,7 +239,7 @@
 
           if (!empty($project_amount))
           {
-            if (!$this->auth_user->owns($job))
+            if ((!$this->auth_user->owns($job)) && (!$invoice->isAction('flag_final')) && (!$invoice->isAction('flag_final_released')))
             {
               $action_class = "class = \"icon-pending-small\"";
               $action_field .= "<strong $action_class>Escrow Released " . zenhelp(false, 'The employer has used escrow funds for this payment. Please ensure that you are comfortable with the amount remaining in escrow before continuing to work.') . "</strong>";
