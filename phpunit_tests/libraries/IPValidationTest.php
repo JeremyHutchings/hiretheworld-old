@@ -169,8 +169,8 @@ class IPValidationTest extends CIUnit_TestCase
     global $ip_validation;
 
     $ip_addrs = array(
-      //'198.103.238.30' => array(45.42, -75.70),  // canada.gc.ca @ ottawa
-      //'204.244.192.235' => array(49.25, -123.13),  // rysk-1.ryskmanagement.com @ 1 alexander st.
+      '198.103.238.30' => array(45.42, -75.70),  // canada.gc.ca @ ottawa
+      '204.244.192.235' => array(49.25, -123.13),  // rysk-1.ryskmanagement.com @ 1 alexander st.
     );
 
     foreach ($ip_addrs as $ip_addr => $location)
@@ -238,12 +238,12 @@ class IPValidationTest extends CIUnit_TestCase
     global $ip_validation;
 
     $tests = array(
-      //array('204.244.192.235', null, 'v6a1b2', 'ca', 1.00),  // rysk-1.ryskmanagement.com vs. 1 alexander st.
-      //array('142.58.102.68',   null, 'v6a1b2', 'ca', 1.00),  // www.sfu.ca vs. 1 alexander st.
-      //array('207.194.125.100', null, 'v6a1b2', 'ca', 0.96),  // www.chilliwack.com vs. 1 alexander st.
-      //array('198.162.157.161', null, 'v6a1b2', 'ca', 0.79),  // www.kamloops.ca vs. 1 alexander st.
-      //array('208.98.229.39',   null, 'v6a1b2', 'ca', 0.37),  // www.calgary.ca vs. 1 alexander st.
-      //array('198.103.238.30',  null, 'v6a1b2', 'ca', 0.00),  // www.gc.ca vs. 1 alexander st.
+      array('204.244.192.235', null, 'v6a1b2', 'ca', 1.00),  // rysk-1.ryskmanagement.com vs. 1 alexander st.
+      array('142.58.102.68',   null, 'v6a1b2', 'ca', 1.00),  // www.sfu.ca vs. 1 alexander st.
+      array('207.194.125.100', null, 'v6a1b2', 'ca', 0.96),  // www.chilliwack.com vs. 1 alexander st.
+      array('198.162.157.161', null, 'v6a1b2', 'ca', 0.79),  // www.kamloops.ca vs. 1 alexander st.
+      array('208.98.229.39',   null, 'v6a1b2', 'ca', 0.37),  // www.calgary.ca vs. 1 alexander st.
+      array('198.103.238.30',  null, 'v6a1b2', 'ca', 0.00),  // www.gc.ca vs. 1 alexander st.
 
       array('204.244.192.235', null, 'V6A 1B2', 'ca', 1.00),  // rysk-1.ryskmanagement.com vs. 1 alexander st.
       array('204.244.192.235', null, 'V5A 1S6', 'ca', 1.00),  // rysk-1.ryskmanagement.com vs. sfu

@@ -379,7 +379,7 @@
                 <div class="span-23 append-bottom">
                   <div class="bold">
                     <span class="span-3">View Points</span>
-                    <a href="#" class="action" name="view-points">Click for more details</a>
+                    <a href="#" class="action multi-click" name="view-points">Click for more details</a>
                   </div>
                   <div class="view-points hidden prepend-top">
                     "View Points" scoring encourages you to direct viewers to watch your video as much as possible.
@@ -390,7 +390,7 @@
                 <div class="span-23 append-bottom">
                   <div class="bold">
                     <span class="span-3">Social Points</span>
-                    <a href="#" class="action" name="social-points">Click for more details</a>
+                    <a href="#" class="action multi-click" name="social-points">Click for more details</a>
                   </div>
                   <div class="social-points hidden prepend-top">
                     "Social Points" are awarded to you when you and your network share your video.
@@ -403,7 +403,7 @@
                 <div class="span-23 append-bottom">
                   <div class="bold">
                     <span class="span-3">Feedback Points</span>
-                    <a href="#" class="action" name="feedback-points">Click for more details</a>
+                    <a href="#" class="action multi-click" name="feedback-points">Click for more details</a>
                   </div>
                   <div class="feedback-points hidden prepend-top">
                     "Feedback Points" are awarded based on how viewers are rating your video through the HiretheWorld site.
@@ -415,7 +415,7 @@
                 <div class="span-23">
                   <div class="bold">
                     <span class="span-3">Bonus Points</span>
-                    <a href="#" class="action" name="bonus-points">Click for more details</a>
+                    <a href="#" class="action multi-click" name="bonus-points">Click for more details</a>
                   </div>
                   <div class="bonus-points hidden prepend-top">
                     <div class="bold">
@@ -533,7 +533,7 @@
               <div class="span-23 prepend-top append-bottom">
                 <div class="bold">
                   <span class="span-3">Sharing Points</span>
-                  <a href="#" class="action sharing-action" name="sharing-points">Click for more details</a>
+                  <a href="#" class="action multi-click sharing-action" name="sharing-points">Click for more details</a>
                 </div>
                 <div class="sharing-points hidden prepend-top">
                   When you sign up for HiretheWorld.com you are given a unique code in your URL.

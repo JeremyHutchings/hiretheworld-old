@@ -186,8 +186,8 @@ class Scripts extends CI_Controller {
     $this->load->model('project');
     $this->project->read($contestId);
     $this->project->save();
-    if( $this->project->status == project::$_STATUS['Complete'] 
-     or $this->project->status == project::$_STATUS['Wrap Up'] ) 
+    if( $this->project->status == project::$_STATUS['Complete']
+     or $this->project->status == project::$_STATUS['Wrap Up'] )
       $this->project->updateEntriesRanks();
   }
 
@@ -206,6 +206,71 @@ class Scripts extends CI_Controller {
       $i_fee = $invoice->amt_htw;
       if( $p_fee > $i_fee )
         $this->db->update('invoices', array('amt_htw'=> $p_fee), array('id'=> $invoice->id) );
+    }
+
+  }
+
+  /**
+   * patch expiry dates of credit cards
+   */
+  function patchExpiryDates($pass = null)
+  {
+    if( $pass !== '6810006839' )
+      return;
+
+    $this->load->library('beanstream');
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+
+    $results = $this->db->where('expired', null)->get('payment_methods')->result();
+    foreach ($results as $data)
+    {
+      $this->paymentMethod->load($data);
+      $response = $this->beanstream->queryProfile($this->paymentMethod->code);
+
+      if (isset($response['trnCardExpiry']))
+      {
+        $expiryString = $response['trnCardExpiry'];
+        if (preg_match('/(\d\d)(\d\d)/', $expiryString, $matches))
+        {
+          $month = $matches[1];
+          $year = $matches[2];
+
+          $this->paymentMethod->expired = date('Y-m-d', strtotime("20{$year}-{$month}-01 first day of next month"));
+          $this->paymentMethod->save();
+        }
+
+      }
+
+    }
+
+  }
+
+  /**
+   * update user badges
+   */
+  function updateUserBadges($pass = null)
+  {
+    if( $pass !== '6810006839' )
+      return;
+
+    ini_set('memory_limit', '256M');
+
+    $this->load->model('htw_user', 'user', true);
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+
+    $users = $this->db->get('users')->result();
+    foreach ($users as $data)
+    {
+      $this->user->load($data);
+
+      if ($this->paymentMethod->readFirstRow(array(
+        'user_id = ' => $this->user->id,
+        'status = ' => PaymentMethod::$_STATUSES['active'])))
+      {
+        $this->user->setBadge('has-paid');
+      }
+
+      $this->user->updateVerifiedPaymentBadge();
     }
 
   }
@@ -235,7 +300,6 @@ class Scripts extends CI_Controller {
     $this->db->where(array('id'=> 1));
     $this->db->update('vt_contests', array('name', '$5000 Man Up <br />Viral Video Contest'));
   }
-
 
   // Run once to update date columns which have not been set on older items
   // Need for lastmod date for sitemap

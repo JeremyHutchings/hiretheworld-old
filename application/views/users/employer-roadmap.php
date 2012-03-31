@@ -1,26 +1,31 @@
-<h2 class="center last">Two Innovative Ways to Get Your Work Done Online:</h3>
-<hr class="space">
+<? if($page_title == 'My Freelancers'): ?>
+  <h2 class="center last">Build your online team now by starting a project or a <br/>design contest!</h3>
+  <hr class="space">
+<? else: ?>
+  <h2 class="center last">Two Innovative Ways to Get Your Work Done Online:</h3>
+  <hr class="space">
 
-<div class="span-19 contests last">
-  <div class="span-9 frame grey align-center">
-    <h2 class="center"><em>Creative Contests</em></h2>
-    <img src="/mkt/images/contests-vs-freelance/contestants-example-small.jpg" />
-    <div class="text-padding">
-      <h3 class="prepend-top"><em>Hundreds</em> of <em>talented professionals</em> <br/> each striving to submit work that best meets your needs.</h3>
+  <div class="span-19 contests last">
+    <div class="span-9 frame grey align-center">
+      <h2 class="center"><em>Creative Contests</em></h2>
+      <img src="/mkt/images/contests-vs-freelance/contestants-example-small.jpg" />
+      <div class="text-padding">
+        <h3 class="prepend-top"><em>Hundreds</em> of <em>talented professionals</em> <br/> each striving to submit work that best meets your needs.</h3>
+      </div>
     </div>
-  </div>
-  <div class="span-9 frame grey align-center last">
+    <div class="span-9 frame grey align-center last">
     <h2 class="center"><em>Hire a Freelancer</em></h2>
-    <img src="/mkt/images/contests-vs-freelance/freelancer-example-small.jpg" />
-    <div class="text-padding">
+      <img src="/mkt/images/contests-vs-freelance/freelancer-example-small.jpg" />
+      <div class="text-padding">
       <h3 class="prepend-top">A <em>specialized</em> <br/> freelancer to complete any task that can be done online.</h3>
+      </div>
     </div>
   </div>
-</div>
+<? endif ?>
 
 <div class="span-19 contests align-center prepend-top append-bottom last">
   <div class="span-9 align-center">
-    <a class="action-right medium center" href="<?= site_url('/designtourney/projects/new/') ?>">Start a Contest Today</a>
+    <a class="action align-right medium center" href="<?= site_url('/designtourney/projects/new/') ?>">Start a Contest Today</a>
   </div>
   <div class="span-9 prepend-left align-center last">
     <a class="action-right medium center" href="<?= site_url('/freelance/jobs/create') ?>">Start a Project for Free</a>

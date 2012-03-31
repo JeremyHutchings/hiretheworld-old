@@ -17,8 +17,8 @@ class Tasks extends CI_Controller {
       return;
     if ( ENVIRONMENT == 'production' )
       $config = array(
-        'mailtype'=>'html',
-        'newline' => "\r\n"
+        'mailtype' => 'html',
+        'newline'  => "\r\n"
       );
     else
       $config = array(
@@ -33,7 +33,7 @@ class Tasks extends CI_Controller {
 
     $this->email->initialize($config);
     $time = time();
-    $this->db->update('email_queue', array('in_process'=>$time), array('in_process <'=>$time - 60 * 60));
+    $this->db->update('email_queue', array('in_process' => $time), array('in_process <' => $time - 60 * 60));
     $emails = $this->db->from('email_queue')->where('in_process', $time)->get()->result();
     $processed_email_ids = array();
 
@@ -272,11 +272,9 @@ class Tasks extends CI_Controller {
         }
 
         $url = xml_add_child($urlset, 'url');
-        xml_add_child
-        (
+        xml_add_child(
           $url,
-          'loc',site_url
-            (
+          'loc', site_url(
               pre_ci_run_db_routing_helper_url_segment($categories[$subcategories[$row->subcategory_id]]).
               '/projects/'.
               pre_ci_run_db_routing_helper_url_segment($row->title).
@@ -364,11 +362,9 @@ class Tasks extends CI_Controller {
         $change_date = substr($change_date, 0, 10);
 
         $url = xml_add_child($urlset, 'url');
-        xml_add_child
-        (
+        xml_add_child(
           $url,
-          'loc',site_url
-            (
+          'loc', site_url(
               pre_ci_run_db_routing_helper_url_segment($project_types[$row->project_type_id].' Design').
               '/contests/'.
               pre_ci_run_db_routing_helper_url_segment($row->name).
@@ -388,11 +384,9 @@ class Tasks extends CI_Controller {
         foreach ($result2->result() as $row2)
         {
           $url_entry = xml_add_child($urlset_entry, 'url');
-          xml_add_child
-          (
+          xml_add_child(
             $url_entry,
-            'loc',site_url
-              (
+            'loc', site_url(
                 pre_ci_run_db_routing_helper_url_segment($project_types[$row->project_type_id].' Design').'/'.
                 'contests/'.
                 pre_ci_run_db_routing_helper_url_segment($row->name).'/'.
@@ -508,7 +502,7 @@ class Tasks extends CI_Controller {
     $this->db->select('entry_id, hashed_name, temp_path, status, x1, x2, y1, y2');
     $this->db->from('mkt_metadata_contest_thumbs');
     $this->db->join('files', 'entry_id=source_id');
-    $this->db->where('type','13');
+    $this->db->where('type', '13');
     $res = $this->db->get();
 
     foreach($res->result() as $row)
@@ -758,4 +752,49 @@ class Tasks extends CI_Controller {
     }
     sendCronEmail(__FUNCTION__, $numProcessed);
   }
+
+  /**
+   * expire credit cards
+   *
+   * If the expired date is >= today's date, expire the payment method
+   * by setting the status to 'expired'
+   */
+  function expirePaymentMethods($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    // loop through the expired cards so that we can have the chance to
+    // set a new primary payment method and to notify somebody
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+    $expiring = PaymentMethod::getExpiring();
+    foreach ($expiring as $data)
+    {
+      $this->paymentMethod->load($data);
+
+      // close the profile because we can't use this profile anymore,
+      // but don't set the deleted flag because we still want to show it
+      $user_id = $this->paymentMethod->user_id;
+      $this->paymentMethod->close();
+
+      $user = $this->load->model_temp('htw_user', true);
+      if ($user->read($user_id))
+      {
+        $user->updateVerifiedPaymentBadge();
+      }
+
+      // re-load after close because close modifies the database
+      $pk = $this->paymentMethod->getPK();
+      $this->paymentMethod->clear();
+      $this->paymentMethod->read($pk);
+
+      $this->paymentMethod->deleted = 0;
+      $this->paymentMethod->status = PaymentMethod::$_STATUSES['expired'];
+
+      $this->paymentMethod->save();
+    }
+
+  }
+
 }

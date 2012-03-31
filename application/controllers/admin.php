@@ -202,7 +202,6 @@ class Admin extends CI_Controller {
       $data['total_pages'] = $this->user->count($filter)/20;
       self::preparePagination($data);
 
-      // @todo: filter text
       $filterText = '';
 
       $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
@@ -214,7 +213,7 @@ class Admin extends CI_Controller {
 
       foreach( $listAll as $cur )
         if( isset($listUsed[$cur->id]) )
-          $promoCodes[] = (object) array('id' => $cur->id, 'name' => $cur->code);
+          $promoCodes[] = (object)array('id' => $cur->id, 'name' => $cur->code);
 
       $data['promo_codes'] = prepare_for_dropdown($promoCodes, 'name', 'id');
 
@@ -231,12 +230,13 @@ class Admin extends CI_Controller {
         $data['notifications'][$key] = $this->db->query("select sum(if(wants_email = 1, 1, 0)) subscribed, count(*) total from users_settings where user_id=".$value->id)->row(0);
       }
 
-      if( $method === 'export' )
-      {
+      //if( $method === 'export' )
+      //{
         //$this->load->helper('csv');
         //query_to_csv($this->db->query($this->db->last_query()), true, 'users.csv');
-      }
-      elseif( $method === 'ajax' )
+      //}
+      //else
+      if( $method === 'ajax' )
         $this->load->view('admin/users-list', $data);
       else
       {
@@ -311,12 +311,13 @@ class Admin extends CI_Controller {
 
       $data['records'] = $this->paymentmethod->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
 
-      if( $method === 'export' )
-      {
+      //if( $method === 'export' )
+      //{
         //$this->load->helper('csv');
         //query_to_csv($this->db->query($this->db->last_query()), true, 'users.csv');
-      }
-      elseif( $method === 'ajax' )
+      //}
+      //else
+      if( $method === 'ajax' )
         $this->load->view('admin/paymentmethod-list', $data);
       else
       {
@@ -1416,6 +1417,31 @@ class Admin extends CI_Controller {
   }
 
   /**
+  * addNiche
+  *
+  * Adds a niche to the niche list.
+  */
+  function addNiche()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $name = $this->input->post('name');
+      $url = $this->input->post('url');
+
+      if(strlen(trim($name))>0)
+      {
+        $this->db->insert('mkt_metadata_niches', array('niche_name' => $name));
+      }
+      redirect($url);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+
+  /**
    * updateMktMaterial
    *
    * Saves the individual item when you click yes/no in the mkt material tab
@@ -1426,59 +1452,113 @@ class Admin extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
     {
       $add = $this->input->post('Yes');
-      $remove = $this->input->post('No');
-      $niche = $this->input->post('niches');
+      $update = $this->input->post('Update');
+      $remove = $this->input->post('Remove');
+      $niches = $this->input->post('niches');
       $contestId = $this->input->post('contest-id');
       $jobId = $this->input->post('job-id');
       $userId = $this->input->post('user-id');
-      $pageNum = $this->input->post('pageNum');
+      $url = $this->input->post('url');
 
       if($contestId)
       {
         if($add)
         {
           $this->db->insert('mkt_metadata_contest', array('contest_id' => $contestId));
-          if($niche)
-            $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_niche_id' => $niche, 'mkt_metadata_type_id' => 1));
-
-          $this->db->where('id', $contestId)->update('dt_projects', array('mkt_material_checked' => 1));
+          if(!empty($niches))
+          {
+            foreach ($niches as $niche_id) {
+              if($niche_id != 0)
+                $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 1));
+            }
+          }
         }
-        else
+        elseif($update)
+        {
+          $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_type_id' => 1));
+          if(!empty($niches))
+          {
+            foreach ($niches as $niche_id) {
+              if($niche_id != 0)
+                $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 1));
+            }
+          }
+        }
+        elseif($remove)
         {
           $this->db->delete('mkt_metadata_contest', array('contest_id' => $contestId));
-          $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId));
-          $this->db->where('id', $contestId)->update('dt_projects', array('mkt_material_checked' => 0));
+          $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_type_id' => 1));
         }
-
-        redirect('admin/mkt/contest/selected/'.$pageNum);
+        $this->db->where('id', $contestId)->update('dt_projects', array('mkt_material_checked' => 1));
+        redirect($url);
       }
       elseif($jobId)
         {
-        $candidate = explode('|',$this->input->post('candidates'));
+        $candidate = explode('|', $this->input->post('candidates'));
 
-        if($add)
+        if( $add )
         {
           $this->db->query('INSERT INTO `mkt_metadata_job`(job_id, user_name, total_earned) VALUES('.$jobId.',"'.$candidate[0].'",'.$candidate[1].')');
-          if($niche)
-            $this->db->query('INSERT INTO `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_niche_id`, `mkt_metadata_type_id`) VALUES ('.$jobId.','.$niche.', 2)');
-
+          if(!empty($niches))
+          {
+            foreach( $niches as $niche_id ) {
+              if( $niche_id != 0 )
+                $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $jobId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 2));
+            }
+          }
         }
-        $this->db->query('UPDATE fr_jobs SET mkt_material_checked = 1 WHERE fr_jobs.id ='.$jobId);
+        elseif( $update )
+        {
+          $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $jobId, 'mkt_metadata_type_id' => 2));
+          if(!empty($niches))
+          {
+            foreach ($niches as $niche_id) {
+              if($niche_id != 0)
+                $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $jobId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 2));
+            }
+          }
+        }
+        elseif($remove)
+        {
+          $this->db->delete('mkt_metadata_job', array('job_id' => $jobId));
+          $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $jobId, 'mkt_metadata_type_id' => 2));
+        }
+        $this->db->where('id', $jobId)->update('fr_jobs', array('mkt_material_checked' => 1));
 
-        redirect('admin/mkt/job/selected/'.$pageNum);
+        redirect($url);
       }
       elseif($userId)
       {
         if($add)
         {
           $this->db->query('INSERT INTO `mkt_metadata_users`(user_id, last_checked_date) VALUES('.$userId.', NOW())');
-          if($niche)
-            $this->db->query('INSERT INTO `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_niche_id`, `mkt_metadata_type_id`) VALUES ('.$userId.','.$niche.', 3)');
-
+          if(!empty($niches))
+          {
+            foreach ($niches as $niche_id) {
+              if($niche_id != 0)
+                $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $userId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 3));
+            }
+          }
         }
-        $this->db->query('UPDATE users SET mkt_material_checked = 1 WHERE users.id ='.$userId);
+        elseif($update)
+        {
+          $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $userId, 'mkt_metadata_type_id' => 3));
+          if(!empty($niches))
+          {
+            foreach ($niches as $niche_id) {
+              if($niche_id != 0)
+                $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $userId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 3));
+            }
+          }
+        }
+        elseif($remove)
+        {
+          $this->db->delete('mkt_metadata_users', array('user_id' => $userId));
+          $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $userId, 'mkt_metadata_type_id' => 3));
+        }
+        $this->db->where('id', $userId)->update('users', array('mkt_material_checked' => 1));
 
-        redirect('admin/mkt/users/selected/'.$pageNum);
+        redirect($url);
       }
     }
     else
@@ -1495,10 +1575,14 @@ class Admin extends CI_Controller {
    * assign to niches, etc...
    *
    */
-  function mkt($type = 'contest', $selected = 'waiting', $page = 1)
+  function mkt($type = 'contest', $selected = 'waiting', $page = 1, $niche = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
+      $nichePost = $this->input->post('nicheFilter');
+      if($nichePost && $nichePost != 0)
+        $niche = $nichePost;
+      $data['nicheFilter'] = $niche;
       if($type == 'contest')
       {
         $this->load->model('project', 'project', true);
@@ -1514,7 +1598,12 @@ class Admin extends CI_Controller {
           $filter['mkt_material_checked'] = 1;
 
           if($selected == 'selected')
-            $query = $this->db->query('SELECT `id` FROM `dt_projects` WHERE `id` IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
+          {
+            if(!empty($niche))
+              $query = $this->db->query('SELECT `mkt_metadata_source_id` AS id FROM `mkt_metadata_all_niches` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 1');
+            else
+              $query = $this->db->query('SELECT `id` FROM `dt_projects` WHERE `id` IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
+          }
           else if($selected == 'rejected')
             $query = $this->db->query('SELECT `id` FROM `dt_projects` WHERE `id` NOT IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
 
@@ -1526,6 +1615,10 @@ class Admin extends CI_Controller {
                 $ids[] = $row->id;
              }
           }
+          else
+          {
+            $noResults = true;
+          }
 
           $filter['`dt_projects`.`id`'] = $ids;
         }
@@ -1534,11 +1627,11 @@ class Admin extends CI_Controller {
 
         $filter['status'] = 4;
         $filter['deleted'] = 0;
-        $projects = $this->project->get($filter, null, $projPerPage, ($page-1)*$projPerPage);
+        $projects = (isset($noResults) ? array() : $this->project->get($filter, null, $projPerPage, ($page-1)*$projPerPage));
 
         $config['per_page'] = 1;
         $config['uri_segment'] = 5;
-        $config['total_rows'] = ceil($this->project->count($filter)/$projPerPage);
+        $config['total_rows'] = (isset($noResults) ? 0 : ceil($this->project->count($filter)/$projPerPage));
         $config['base_url'] = site_url('admin/mkt/'.$type.'/'.$selected);
         $this->pagination->initialize($config);
 
@@ -1550,19 +1643,40 @@ class Admin extends CI_Controller {
       {
         $this->load->model('job', 'job', true);
 
-        $data['jobs'] = $this->db->query(
-          'SELECT users.user_name,
-            (SELECT ((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type IN (1,7)) -
-            IFNULL((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type = 2 ), 0))) as total_paid,
-            fr_jobs.* FROM fr_jobs
-            JOIN fr_candidates ON fr_candidates.job_id = fr_jobs.id
-            JOIN users ON fr_candidates.provider_id = users.id
-            JOIN fr_assignments ON fr_assignments.application_id = fr_candidates.id
-            WHERE fr_jobs.mkt_material_checked = 0 AND fr_jobs.status =2 AND fr_jobs.deleted = 0 AND fr_jobs.private = 0 AND fr_candidates.status >=9
-            AND IFNULL(fr_candidates.bid, 0) <= (SELECT ((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type IN (1,7)) -
-            IFNULL((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type = 2 ), 0)))
-            ORDER BY fr_jobs.publish_date DESC'
-          )->result();
+        if($selected == 'selected' || $selected == 'rejected')
+        {
+          $this->db->where('fr_jobs.mkt_material_checked', 1);
+          if($selected == 'selected')
+          {
+            if(!empty($niche))
+              $this->db->where('fr_jobs.id IN (SELECT `mkt_metadata_source_id` AS id FROM `mkt_metadata_all_niches` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 2)');
+            else
+              $this->db->where('fr_jobs.id IN (SELECT job_id FROM mkt_metadata_job)');
+          }
+          elseif($selected == 'rejected')
+            $this->db->where('fr_jobs.id NOT IN (SELECT job_id FROM mkt_metadata_job)');
+        }
+        else
+        {
+          $this->db->where('fr_jobs.mkt_material_checked', 0);
+        }
+
+        $data['jobs'] = $this->db
+          ->select('users.user_name,
+            (SELECT SUM(amt_total) FROM invoices
+            JOIN projects ON invoices.project_id= projects.project_id
+            JOIN fr_assignments ON projects.project_job_id = fr_assignments.id
+            WHERE fr_assignments.job_id = fr_jobs.id AND (invoices.action & 0xFF000000) = 0x02000000 AND secondary_user_id IS NOT NULL) AS total_paid,
+            fr_jobs.*', false)
+          ->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id')
+          ->join('users', 'fr_candidates.provider_id = users.id')
+          ->where(array('fr_jobs.status' => 2, 'fr_jobs.deleted' => 0, 'fr_jobs.private' => 0, 'fr_candidates.status >=' => 9))
+          ->where('IFNULL(fr_candidates.bid, 0) <= (SELECT SUM(amt_total) FROM invoices
+            JOIN projects ON invoices.project_id= projects.project_id
+            JOIN fr_assignments ON projects.project_job_id = fr_assignments.id
+            WHERE fr_assignments.job_id = fr_jobs.id AND (invoices.action & 0xFF000000) = 0x02000000 AND secondary_user_id IS NOT NULL)')
+          ->order_by('fr_jobs.publish_date', 'desc')
+          ->get('fr_jobs')->result();
 
         $data['jobObject'] = $this->job;
       }
@@ -1570,32 +1684,33 @@ class Admin extends CI_Controller {
       {
         $this->load->model('htw_user', 'user', true);
 
-        $data['users'] = $this->db->query(
-          'SELECT SUM(total_paid) AS total, paid_users.id, paid_users.first_name, paid_users.last_name, paid_users.user_name, paid_users.email_address, paid_users.profile_completeness, paid_users.last_active FROM
-            (SELECT
-            SUM(((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type IN (1,7)) -
-            IFNULL((SELECT SUM(amount) FROM payments WHERE source_id = fr_assignments.id AND site = 3 AND funded = 1 AND payments.type = 2 ),0))) AS total_paid,
-            users.*
-            FROM users
-            JOIN fr_assignments ON fr_assignments.provider_id = users.id
-            GROUP BY user_name
+        if($selected == 'selected' || $selected == 'rejected')
+        {
+          $this->db->where('users.mkt_material_checked', 1);
+          if($selected == 'selected')
+          {
+            if(!empty($niche))
+              $this->db->where('users.id IN (SELECT `mkt_metadata_source_id` AS id FROM `mkt_metadata_all_niches` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 3)');
+            else
+              $this->db->where('users.id IN (SELECT user_id FROM mkt_metadata_users)');
+          }
+          elseif($selected == 'rejected')
+            $this->db->where('users.id NOT IN (SELECT user_id FROM mkt_metadata_users)');
+        }
+        else
+        {
+          $this->db->where('users.mkt_material_checked', 0);
+        }
 
-            UNION
+        $data['users'] = $this->db
+        ->select('SUM(amt_freelancer) as total, users.*', false)
+        ->join('users', 'invoices.secondary_user_id = users.id')
+        ->where('secondary_user_id IS NOT NULL')
+        ->group_by('secondary_user_id')
+        ->order_by('total', 'desc')
+        ->get('invoices')->result();
 
-            SELECT
-            SUM((SELECT SUM(amount) FROM payments WHERE source_id = dt_projects_winners.id AND site = 2 AND funded = 1 AND payments.type = 5)) AS total_paid,
-            users.* FROM users
-            JOIN dt_entries ON dt_entries.designer_id=users.id
-            JOIN dt_projects_winners ON dt_projects_winners.entry_id=dt_entries.id
-            GROUP BY user_name
-            )
-
-            AS paid_users
-            WHERE mkt_material_checked = 0 AND total_paid >0
-            GROUP BY user_name
-            ORDER BY total DESC')->result();
-
-            $data['userObject'] = $this->user;
+        $data['userObject'] = $this->user;
       }
 
         $data['niches'] = array('None');
@@ -1611,6 +1726,7 @@ class Admin extends CI_Controller {
         $data['pageNum'] = $page;
         $data['page_description'] = 'Marketing Material Review';
         $data['page_title'] = 'Marketing Stuff';
+        $data['url'] = site_url('admin/mkt/'.$type.'/'.$selected.'/'.$page);
 
         $data['selected'] = $selected;
 
@@ -1661,9 +1777,9 @@ class Admin extends CI_Controller {
         }
 
         // Insert into database
-        $this->db->query('INSERT INTO `mkt_metadata_contest_thumbs` (`entry_id`, `x1`, `y1`, `x2`, `y2`) '.
-        'VALUES ('.$entry_id.', '.$x1.', '.$y1.', '.$x2.', '.$y2.')'.
-        ' ON DUPLICATE KEY UPDATE x1='.$x1.', y1='.$y1.', x2='.$x2.', y2='.$y2.';');
+        $this->db->query('INSERT INTO `mkt_metadata_contest_thumbs` (`entry_id`, `x1`, `y1`, `x2`, `y2`) 
+        VALUES ('.$entry_id.', '.$x1.', '.$y1.', '.$x2.', '.$y2.') ON DUPLICATE KEY UPDATE x1='.$x1.
+        ', y1='.$y1.', x2='.$x2.', y2='.$y2.';');
 
         redirect('admin/mkt');
         exit(true);
@@ -1962,16 +2078,19 @@ class Admin extends CI_Controller {
   */
   function approvePaymentMethod($id)
   {
-    if( $this->auth_user->isAdministrator() )
+    if ($this->auth_user->isAdministrator())
     {
       $this->load->model('paymentmethod', 'paymentMethod');
-      $this->paymentMethod->read( $id );
-      $this->paymentMethod->confidence = 1;
-      $this->paymentMethod->status = paymentmethod::$_STATUSES['active'];
-      $this->paymentMethod->save();
-      $this->load->model('notification');
-      $this->notification->paymentMethodVerified($this->paymentMethod);
-      $this->session->set_usermsg(2, 'The payment method has been verified');
+      $this->paymentMethod->read($id);
+      if ($this->paymentMethod->verifyRatio($this->paymentMethod->ratio_amt_1, $this->paymentMethod->ratio_amt_2))
+      {
+        $this->paymentMethod->verifyRatioSuccess();
+
+        $this->load->model('notification');
+        $this->notification->paymentMethodVerified($this->paymentMethod);
+        $this->session->set_usermsg(2, 'The payment method has been verified');
+      }
+
       redirect($_SERVER['HTTP_REFERER']);
     }
     else
@@ -2426,7 +2545,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('simulationfunctions','card');
+          $this->load->model('simulationfunctions', 'card');
           $this->card->type = $this->input->post('ctype');
           $this->card->identifier = $this->input->post('identifier');
           $this->card->inprogress = $this->input->post('inprogress');
@@ -2440,7 +2559,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('simulationfunctions','card');
+          $this->load->model('simulationfunctions', 'card');
           $this->card->identifier = $this->input->post('identifier');
 
           $data['user'] = $this->user;
@@ -2508,7 +2627,7 @@ class Admin extends CI_Controller {
           $this->user->first_name = $this->input->post('fname');
           $this->user->owns = $this->input->post('owns');
 
-          $this->load->model('simulationfunctions','assignment');
+          $this->load->model('simulationfunctions', 'assignment');
           $this->assignment->owner_name = $this->input->post('oname');
           $this->assignment->job_title = $this->input->post('title');
           $this->assignment->id = $this->input->post('aid');
@@ -2538,7 +2657,7 @@ class Admin extends CI_Controller {
         }
         elseif($id == '15')
         {
-          $this->load->model('category','category',true);
+          $this->load->model('category', 'category', true);
 
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
@@ -2563,7 +2682,7 @@ class Admin extends CI_Controller {
           $this->user->first_name = $this->input->post('fname');
           $this->user->owns = $this->input->post('owns');
 
-          $this->load->model('simulationfunctions','assignment');
+          $this->load->model('simulationfunctions', 'assignment');
           $this->assignment->provider_name = $this->input->post('pname');
           $this->assignment->provider_title = $this->input->post('title');
           $this->assignment->id = $this->input->post('aid');
@@ -2616,7 +2735,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('simulationfunctions','assignment');
+          $this->load->model('simulationfunctions', 'assignment');
           $this->assignment->job_title = $this->input->post('title');
 
           $this->load->model('simulationfunctions', 'comment');
@@ -2656,7 +2775,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('simulationfunctions','card');
+          $this->load->model('simulationfunctions', 'card');
           $this->card->type = $this->input->post('ctype');
           $this->card->identifier = $this->input->post('identifier');
 
@@ -2669,7 +2788,7 @@ class Admin extends CI_Controller {
         }
         elseif($id == '23')
         {
-          $this->load->model('category','category',true);
+          $this->load->model('category', 'category', true);
 
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
@@ -2707,7 +2826,7 @@ class Admin extends CI_Controller {
         }
         elseif($id == '25')
         {
-          $this->load->model('category','category',true);
+          $this->load->model('category', 'category', true);
 
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
@@ -2726,7 +2845,7 @@ class Admin extends CI_Controller {
         }
         elseif($id == '26')
         {
-          $this->load->model('category','category',true);
+          $this->load->model('category', 'category', true);
 
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
@@ -2754,7 +2873,7 @@ class Admin extends CI_Controller {
         }
         elseif($id == '27')
         {
-          $this->load->model('category','category',true);
+          $this->load->model('category', 'category', true);
 
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
@@ -2789,7 +2908,7 @@ class Admin extends CI_Controller {
         }
         elseif($id == '29')
         {
-          $this->load->model('category','category',true);
+          $this->load->model('category', 'category', true);
 
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
@@ -2832,7 +2951,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('simulationfunctions','card');
+          $this->load->model('simulationfunctions', 'card');
           $this->card->type = $this->input->post('ctype');
           $this->card->identifier = $this->input->post('identifier');
 
@@ -2859,7 +2978,7 @@ class Admin extends CI_Controller {
         }
         elseif($id == '35')
         {
-          $this->load->model('category','category',true);
+          $this->load->model('category', 'category', true);
 
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
@@ -2882,7 +3001,7 @@ class Admin extends CI_Controller {
         }
         elseif($id == '36')
         {
-          $this->load->model('category','category',true);
+          $this->load->model('category', 'category', true);
 
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
@@ -2980,7 +3099,7 @@ class Admin extends CI_Controller {
         }
         elseif($id == '53')
         {
-          $this->load->model('category','category',true);
+          $this->load->model('category', 'category', true);
 
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
@@ -3047,7 +3166,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('simulationfunctions','assignment');
+          $this->load->model('simulationfunctions', 'assignment');
           $this->assignment->provider_title = $this->input->post('title');
           $this->assignment->id = $this->input->post('jid');
 
@@ -3060,7 +3179,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('simulationfunctions','assignment');
+          $this->load->model('simulationfunctions', 'assignment');
           $this->assignment->provider_title = $this->input->post('title');
           $this->assignment->id = $this->input->post('jid');
 
@@ -3073,7 +3192,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('simulationfunctions','assignment');
+          $this->load->model('simulationfunctions', 'assignment');
           $this->assignment->provider_title = $this->input->post('title');
           $this->assignment->id = $this->input->post('jid');
 
@@ -3086,7 +3205,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('simulationfunctions','assignment');
+          $this->load->model('simulationfunctions', 'assignment');
           $this->assignment->provider_title = $this->input->post('title');
           $this->assignment->id = $this->input->post('jid');
 
@@ -3100,7 +3219,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('simulationfunctions','assignment');
+          $this->load->model('simulationfunctions', 'assignment');
           $this->assignment->provider_title = $this->input->post('title');
           $this->assignment->id = $this->input->post('jid');
 
@@ -3113,7 +3232,7 @@ class Admin extends CI_Controller {
           $this->load->model('simulationfunctions', 'user');
           $this->user->first_name = $this->input->post('fname');
 
-          $this->load->model('simulationfunctions','assignment');
+          $this->load->model('simulationfunctions', 'assignment');
           $this->assignment->provider_title = $this->input->post('title');
           $this->assignment->id = $this->input->post('jid');
 
@@ -3133,7 +3252,7 @@ class Admin extends CI_Controller {
         }
         elseif($id == '72')
         {
-          $this->load->model('category','category',true);
+          $this->load->model('category', 'category', true);
 
           $this->load->model('simulationfunctions', 'user');
           $this->user->user_name = $this->input->post('uname');

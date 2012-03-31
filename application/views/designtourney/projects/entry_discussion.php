@@ -45,7 +45,7 @@
           <? endif ?>
             <div class="comment-avatar">
               <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author()->avatar(35) ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
-              <? $badge = $comment->author()->htwApproved(); ?>
+              <? $badge = $comment->author()->getBadge('htw-approved'); ?>
               <? if( $badge ): ?>
                 <img src="<?= $badge->small_url(); ?>" class="badge">
                 <div class="help-content hidden"><?= $badge->_html->description ?></div>
