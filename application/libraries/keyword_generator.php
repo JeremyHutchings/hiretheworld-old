@@ -287,87 +287,34 @@
    * @return array of keywords
    *
    */
-  function generateKeywordsFromFile($file = null, $max_keywords = 10)
+  function generateKeywordsFromFile($job_id = null, $max_keywords = 10)
   {
-    $CI =& get_instance();
-    switch ($file) {
-      case 'book-cover':
-        $title = 'Book Cover and matching pages';
-        $other_keywords = 'I would like a book cover that can be used for self publishing in hard copy and self publishing in downloadable ibook.
-                          The title of the book is ESC Computer Pain: Seven Commandments of Ergonomics. I would like the front cover, back cover, spine and inside flaps designed. The cover should include a 4 color process. The cover should include author name and repeated on the spine of the book. The back cover should have room for short author bio, brief book description, and an ISBN.
-                          I would like pages that match, header and footer and page numbers.
-                          I would like the cover to look good when it is small, like a folder on itunes or amazon and also when it is displayed on a shelf.
+    if(empty($job_id))
+      return array();
 
-                          I will be unable to pick the successful applicant until week of March 26., 2012.';
-        $salt_words = 'job graphic design';
-        $numberOfFiles = 5;
-        break;
-      case 'ios-ui':
-        $title = 'ios iphone app ui/ux wireframe';
-        $other_keywords = 'First few panels of a consumer facing iphone app. We will provide some paper mockups and describe functions. Best designs we will offer rest of project to.';
-        $salt_words = 'job graphic design';
-        $numberOfFiles = 2;
-        break;
-      case 'logo-design':
-        $title = 'Unique Logo Design Wanted for Energy Investors Conference';
-        $other_keywords = 'We are an event / conference management company hosting an event in Banff, Alberta, in Canada. The Event will specifically host Oil & Gas companies and finance professionals (stock brokers, hedge fund managers, money managers etc).';
-        $salt_words = 'job graphic design';
-        $numberOfFiles = 4;
-        break;
-      case 'ios-game':
-        $title = 'iPhone puzzle game';
-        $other_keywords = 'I am programming an iPhone puzzle game and I need someone to do all of the visuals. For the game I will need the following:
-- The title screen of the game
-- 3 arcade looking backgrounds (1 design with 3 different colors is fine)
-- 3 colored blocks with a dissolve animation and an explosion animation (1 design with 3 different colors)
-- a gold coin
-- a generic touch screen button that goes with the backgrounds';
-        $salt_words = 'job graphic design';
-        $numberOfFiles = 3;
-        break;
-      case 'silk-screen':
-        $title = 'Graphic Design for silk screening on itemse';
-        $other_keywords = 'I am looking designer to help design promotional product drawstring backpacks and more poster flyers. Must able to produce item themselves';
-        $salt_words = 'job graphic design';
-        $numberOfFiles = 3;
-        break;
-      case 'realty':
-        $title = 'Niburski Realty';
-        $other_keywords = 'Looking to get a logo design done for a real estate team out of Hamilton Ontario Canada. Looking for something that would be fitting for this domain: http://waldiniburski.mm4a.com/index.php. The logo should be clean and not too complicated or cluttered.';
-        $salt_words = 'job graphic design';
-        $numberOfFiles = 4;
-        break;
-      default:
-        $CI->load->model_only('job');
-        $job = $CI->job->read(intval($file));
-        if(empty($job->title))
-          return array();
-        $title = $job->title;
-        $other_keywords = $job->description;
-        $salt_words ='job '.$job->subcategory()->category()->name;
-        $salt_words = $this->stopWordFilter($salt_words);
+    $dir = 'C:/Documents and Settings/Administrator/Desktop/adwords/'.$job_id.'/';
 
-        $title = $this->stopWordFilter($title);
-        $title = $this->removeDuplicateWords($title);
-        $titleWords = explode(" ", $title);
-        $title.= ' '.$salt_words;
-
-        $other_keywords = $this->stopWordFilter($other_keywords);
-        $other_keywords = $this->removeDuplicateWords($other_keywords);
-        $other_keywords = $this->splitKeywords($other_keywords, 80-strlen($salt_words));
-
-        foreach ($other_keywords as $key => $value) {
-          $other_keywords[$key].= ' '.$salt_words;
-        }
-
-        $keywords = array_merge(array($title), $other_keywords);
-
-        foreach ($keywords as $keyword) {
-          echo $keyword.'<br/>';
-        }
-        return array();
-        break;
+    if ($handle = opendir($dir)) {
+      while (false !== ($entry = readdir($handle))) {
+        if($entry != '.' && $entry != '..')
+         $files[]=$entry;
+      }
+      closedir($handle);
     }
+
+    if(empty($files))
+      return array();
+
+    $CI =& get_instance();
+    $CI->load->model_only('job');
+    $job = $CI->job->read($job_id);
+
+    if(empty($job->title))
+      return array();
+
+    $title = $job->title;
+    $other_keywords = $job->description;
+    $salt_words ='job '.$job->subcategory()->category()->name;
 
     $salt_words = $this->stopWordFilter($salt_words);
 
@@ -387,14 +334,17 @@
     $CI->db->query('DROP TABLE IF EXISTS tmp_keywords');
     $CI->db->query('CREATE TABLE tmp_keywords (text char(100), competition DECIMAL(3,2), monthly_search int(11), words int(2) ) ENGINE=MEMORY');
     //testing code
-    for($i = 1; $i<=$numberOfFiles; $i++)
-    {
-      $CI->db->query('LOAD DATA LOCAL INFILE \'C:/Documents and Settings/Administrator/Desktop/adwords/'.$file.'/keywords'.$i.'.csv\'
+    foreach ($files as $file) {
+      $CI->db->query('LOAD DATA LOCAL INFILE \''.$dir.$file.'\'
                       INTO TABLE tmp_keywords
                       FIELDS TERMINATED BY \',\'
                       LINES TERMINATED BY \'\n\'
+                      IGNORE 2 LINES
                       (text, competition, monthly_search, words);');
     }
+    //fix the word count
+    $CI->db->query('UPDATE seo_keywords AS t1, (SELECT s2.id, SUM( LENGTH(s2.text) - LENGTH(REPLACE(s2.text, \' \', \'\'))+1) AS word_count
+FROM seo_keywords AS s2 GROUP BY id) AS t2 SET words = t2.word_count WHERE t1.id = t2.id;');
 
     //do filtering here.
     $nameFilter = 'text LIKE "%'.$filterWords[0].'%" ';

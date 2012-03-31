@@ -1835,19 +1835,13 @@ class Job extends BaseProject
   {
     $this->load->library('keyword_generator');
 
-    if($this->id == 698)
-      return $this->keyword_generator->generateKeywordsFromFile('book-cover', $number);
-    if($this->id == 489)
-      return $this->keyword_generator->generateKeywordsFromFile('ios-ui', $number);
-    if($this->id == 1170)
-      return $this->keyword_generator->generateKeywordsFromFile('logo-design', $number);
-    if($this->id == 1588)
-      return $this->keyword_generator->generateKeywordsFromFile('ios-game', $number);
-    if($this->id == 662)
-      return $this->keyword_generator->generateKeywordsFromFile('silk-screen', $number);
-    if($this->id == 704)
-      return $this->keyword_generator->generateKeywordsFromFile('realty', $number);
-    return $this->keyword_generator->generateKeywordsForPage($this->title, $this->description, $number, 'job '.$this->subcategory()->category()->name);
+
+    $keywords = $this->keyword_generator->generateKeywordsFromFile($this->id, $number);
+
+    //if(empty($keywords))
+      //$keywords = $this->keyword_generator->generateKeywordsForPage($this->title, $this->description, $number, 'job '.$this->subcategory()->category()->name);
+
+    return $keywords;
   }
 
   /**
