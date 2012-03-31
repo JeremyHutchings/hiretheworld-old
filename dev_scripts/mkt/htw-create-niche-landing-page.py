@@ -15,12 +15,18 @@ import re
 
 
 # get calling paramters
-if len(sys.argv) != 2:
+if len(sys.argv) < 2:
     print 'Usage: %s <config_file_name>' % sys.argv[0]
     sys.exit(1)
 
 config = ConfigParser.ConfigParser()
 config.read(sys.argv[1])
+
+# Get directory for includes
+if len(sys.argv) >= 3:
+    directory = "/%s/"% (sys.argv[1])
+else:
+  directory = ""
 
 # set page metadata from config file
 page_title = config.get('PAGE_INFO', 'page_title').strip('"')
@@ -155,7 +161,7 @@ print """           </ul>
         <div class="span-13 last prepend-top center">"""
 if image != '':
     print """
-            <img src="<?=$img_path?>%s" alt="%s" width="480px" height="321px" />""" % (image, alt_text)
+            <img src="<?=$img_path?>%s" alt="%s" />""" % (image, alt_text)
 else:
     print """
             <img src="<?=$img_path?>/does-not-exist.png" alt="%s" width="480px" height="321px" />""" % (alt_text)
@@ -298,8 +304,8 @@ if great_designs == 'true':
 if recent_contests == 'true':
     print"""        <div class="span-24 recent-contests append-bottom">
             <h3>Recent Graphic Design Contests</h3>
-            <? include('mkt/static/includes/contests/sample-contests-list-%s.php'); ?>
-          </div>""" % (category)
+            <? include('mkt/static/%sincludes/contests/sample-contests-list-%s.php'); ?>
+          </div>""" % (directory, category)
 
 print"""    <? include('mkt/static/includes/did-you-know-design.php'); ?> """
 

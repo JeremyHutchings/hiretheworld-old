@@ -3461,11 +3461,11 @@ class Admin extends CI_Controller {
  *
  * @requires Config_Lite
  *
- * @param[in]  niche  The niche to attempt to read its configuration file
+ * @param[in]  file  The configuration file to attempt to read or preview to generate a preview of the page
  *
  */
 
-  public function landing_pages($niche = null)
+  public function landing_pages($file = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -3474,6 +3474,13 @@ class Admin extends CI_Controller {
       {
         // Include Config/Lite
         require_once 'Config/Lite.php';
+
+        // Sanity check on input
+        if(!empty($file) && $file != 'preview')
+          return;
+
+        // Save input
+        $type = $file;
 
         // Get the file name
         $file = $this->input->post('url_hidden').'-config.ini';
@@ -3536,14 +3543,22 @@ class Admin extends CI_Controller {
         {
           $config->save();
           $data['success'] = true;
+
+          // Get the directory to save into
+          if(!empty($type))
+            $dir = $type.'/';
+          else
+            $dir = '';
+
           // Execute scripts to generate file
           if(!empty($contest_ids))
           {
-            passthru('python2 ./dev_scripts/mkt/htw-get-sample-contest-list.py '.$contest_ids.' > ./mkt/static/includes/contests/sample-contests-list-'.$url.'.php');
+            passthru('python2 ./dev_scripts/mkt/htw-get-sample-contest-list.py '.$contest_ids.' '.$file.' > ./mkt/static/'.$dir.'includes/contests/sample-contests-list-'.$url.'.php');
             passthru('python2 ./dev_scripts/mkt/htw-get-contest-thumbnail.py '.$contest_ids);
             passthru('python2 ./dev_scripts/mkt/htw-get-sample-contest-thumbnails.py '.$contest_ids);
           }
-          passthru('python2 ./dev_scripts/mkt/htw-create-niche-landing-page.py ./dev_scripts/mkt/landing-pages/'.$file.' > ./mkt/static/'.$url.'.php');
+          passthru('python2 ./dev_scripts/mkt/htw-create-niche-landing-page.py ./dev_scripts/mkt/landing-pages/'.$file.' '.$type.' > ./mkt/static/'.$dir.$url.'.php');
+          $data['url'] = site_url($dir.$url.'.php');
         }
         catch (Config_Lite_Exception $e)
         {
@@ -3557,11 +3572,8 @@ class Admin extends CI_Controller {
         return;
       }
       // Get the configuration from the file and return by ajax
-      if(!empty($niche))
+      if(!empty($file))
       {
-        // Get the file name
-        $file = $niche.'-niche-config.ini';
-
         // Prevent directory traversal
         $file = preg_replace('/[\/\\\\]/', '', $file);
 
@@ -3574,14 +3586,26 @@ class Admin extends CI_Controller {
         return;
       }
 
+      // Get list of configuration files
+      $data['files'] = array();
+      if ($dh = opendir('./dev_scripts/mkt/landing-pages/'))
+      {
+        while (($file = readdir($dh)) !== false)
+        {
+            if(pathinfo('./dev_scripts/mkt/landing-pages/'.$file, PATHINFO_EXTENSION) == 'ini')
+              $data['files'][$file] = substr($file, 0, -4);
+        }
+        closedir($dh);
+      }
+
       // Get the list of niches
-      $this->db->select('niche_name')->from('mkt_metadata_niches');
+      $this->db->select('niche_name, id')->from('mkt_metadata_niches');
       $niches = array();
       $query = $this->db->get();
       $data['niches'] = array();
       foreach ($query->result() as $row)
       {
-        $data['niches'][] = $row->niche_name;
+        $data['niches'][$row->id] = $row->niche_name;
       }
 
       // Load the form helper for the view
@@ -3597,6 +3621,50 @@ class Admin extends CI_Controller {
       // Default admin panel view information
       $data['view'] = 'admin/wrapper';
       $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+    }
+  }
+
+/**
+ * Gets the list of contests in a given niche, generates a view for contest selection, and returns the the view in an AJAX response
+ *
+ * @param[in]  niche  The niche id from which to get the contests
+ *
+ */
+
+  public function contest_selection($niche = null)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      if(!is_numeric($niche))
+      {
+        $data['success'] = false;
+        $data['view'] = '';
+      }
+      else
+      {
+        $this->db->select('mkt_metadata_source_id')->where('mkt_metadata_type_id = 1')->where('mkt_metadata_niche_id', $niche)->from('mkt_metadata_all_niches');
+        $query = $this->db->get();
+
+        $contests = array();
+        $data['contests'] = array();
+        foreach ($query->result() as $row)
+        {
+          $data['contests'][] = $row->mkt_metadata_source_id;
+        }
+
+        $this->load->model('project');
+        $data['view'] = $this->load->view('admin/contest-selection', $data, true);
+      }
+
+      //AJAX return
+      $data['data'] = json_encode($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
+      $this->load->view('ajax-response', $data);
+      return;
     }
     else
     {

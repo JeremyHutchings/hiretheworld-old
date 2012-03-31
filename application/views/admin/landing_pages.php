@@ -4,19 +4,30 @@
     <div class="frame append-bottom">
       <h2>Basic:</h2>
       <br />
-      <div id="nicheList" class="append-bottom">
+      <div class="append-bottom">
+        <h3> List of Files: </h3>
+        <br />
+        <?= form_dropdown('files', prepare_for_dropdown($files, null, null, 'Create a new file', 0)); ?>
+      </div>
+      <div class="append-bottom">
         <h3>Layout Type:</h3>
         <br />
         <?= form_dropdown('layout_type', prepare_for_dropdown(array('Layout 1 (Logo Design)', 'Layout 2 (Book Cover Design)', 'Layout 3'))); ?>
         <br />
       </div>
-      <div id="nicheList" class="hidden append-bottom">
+      <div id="nicheList" class="hidden append-bottom span-12">
         <h3> List of Niches: </h3>
         <br />
         <?= form_dropdown('niche', prepare_for_dropdown($niches, null, null, 'Create a new landing page')); ?>
-        <br />
       </div>
-      <div id="url" class="hidden append-bottom">
+      <div id="contest_selection" class="hidden append-bottom clear">
+        <div class="span-4 first">
+          <?= form_label('Sample Contests:', 'sample_contests') ?>
+        </div>
+        <div id="contest_selection_list"></div>
+      </div>
+      <br />
+      <div id="url" class="hidden append-bottom clear">
         <div class="span-4 first">
           <?= form_label('URL Name:', 'url') ?>
         </div>
@@ -157,8 +168,14 @@
           <?= form_textarea('page_description'); ?>
         </div>
       </div>
+      <?= form_submit('preview', 'Preview') ?>
+      <?= form_submit('publish', 'Publish') ?>
+    </div>
+
+    <div class="frame hidden append-bottom">
+      <h2>Preview:</h2>
       <br />
-      <?= form_submit('basic_save', 'Save'); ?>
+      <IFRAME src="" width=900 height=500></IFRAME>
     </div>
 
     <div class="frame append-bottom">
@@ -166,7 +183,8 @@
       <br />
       <div id="advanced-config" class="hidden">
         <?= form_open('admin/landing_pages') ?>
-          <?= form_hidden('niche', '') ?>
+          <?= form_hidden('CONFIG_INFO[layout_type]') ?>
+          <?= form_hidden('CONFIG_INFO[niche]') ?>
           <h3>Header Configuration:</h3>
           <br />
 

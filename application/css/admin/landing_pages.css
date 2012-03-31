@@ -20,3 +20,15 @@
   float: none;
   text-align: left;
 }
+
+.contest_winner
+{
+  position: relative;
+}
+
+.contest_selection_checkbox
+{
+  position: absolute;
+  left: 180px;
+  top: 2px;
+}

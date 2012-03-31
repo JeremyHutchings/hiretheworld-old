@@ -25,15 +25,97 @@ function setInput(obj, name)
   }
 }
 
+/**
+* Adds a sample contest to the list of sample contests to display
+*
+* @param[in]  val  The id of the contest to add to the list of sample contests
+*
+*/
+function addContest(val)
+{
+  var re = new RegExp('[\s,]'+val+'[\s,]');
+  var reS = new RegExp('^'+val+'[\s,]');
+  var reE = new RegExp('[\s,]'+val+'$');
+  if(!re.test($('input[name="CONTESTS[ids]"]').val()) && !reS.test($('input[name="CONTESTS[ids]"]').val()) && !reE.test($('input[name="CONTESTS[ids]"]').val()))
+  {
+    if($.trim($('input[name="CONTESTS[ids]"]').val()).length > 0)
+    {
+      val = ','+val
+    }
+
+    $('input[name="CONTESTS[ids]"]').val($('input[name="CONTESTS[ids]"]').val() + val)
+  }
+}
+
+/**
+* Removes a contest from the list of sample contests to display
+*
+* @param[in]  val  The id of the contest to remove from the list of sample contests
+*
+*/
+function removeContest(val)
+{
+  var contests = $('input[name="CONTESTS[ids]"]').val().split(',');
+  var list = "";
+  for(c in contests)
+  {
+    id = $.trim(contests[c]);
+    if(id != val && id != "")
+    {
+      list += id+',';
+    }
+  }
+  list = list.substring(0, list.length - 1);
+  $('input[name="CONTESTS[ids]"]').val(list);
+}
+
+
+/**
+* Checks all of the sample contests currently in the list
+*/
+function addContests()
+{
+  var contests = $('input[name="CONTESTS[ids]"]').val().split(',');
+  for(c in contests)
+  {
+    id = $.trim(contests[c]);
+    $('div.contest_'+id+' input[type="checkbox"].contest_selection_checkbox').attr('checked', true);
+  }
+}
+
+/**
+* Clears all of the checked sample contests
+*/
+function removeContests()
+{
+  $('input[type="checkbox"].contest_selection_checkbox').attr('checked', false);
+}
+
 $(function()
 {
-  $('select[name="niche"]').live('change', function()
+  $('select[name="files"]').live('change', function()
   {
+    // Clear
+    $('#basic_list_items_container').html('');
+    $('#list_items_container').html('');
+    $('#contest_selection_list').html('');
+
+    $('input[type="text"]').val('');
+    $('textarea').val('');
+    $('select').not(this).val('');
+    $('input[type="checkbox"]').prop("checked", false);
+
     if($(this).val() != "")
     {
-      var url = $('#base_url').val()+'admin/landing_pages/'+encodeURIComponent($('select[name="niche"] option:selected').text());
+      var url = $('#base_url').val()+'admin/landing_pages/'+encodeURIComponent($(this).val());
       $.get(url, function(data)
       {
+        // CONFIG_INFO
+        $('select[name="niche"]').val(data.CONFIG_INFO.niche);
+        $('select[name="niche"]').change();
+        $('select[name="layout_type"]').val(data.CONFIG_INFO.layout_type);
+        $('select[name="layout_type"]').change();
+
         // HEADER
         $('select[name="HEADER[header_style]"]').val(data.HEADER.header_style);
         $('input[name="HEADER[first_header]"]').val(data.HEADER.first_header);
@@ -83,6 +165,22 @@ $(function()
 
       }, 'json');
     }
+    else
+    {
+    }
+  });
+
+  $('select[name="niche"]').live('change', function()
+  {
+    if($(this).val() != "")
+    {
+      var url = $('#base_url').val()+'admin/contest_selection/'+$(this).val();
+      $.get(url, function(data)
+      {
+        $('#contest_selection_list').html(data.view);
+        $('input[name="CONTESTS[ids]"]').change();
+      }, 'json');
+    }
   });
 
   $('input[type="submit"]').live('click', function(ev)
@@ -91,14 +189,25 @@ $(function()
     if($('select[name="niche"]').val() != '')
     {
       $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+      var name = $(this).attr('name');
+      var url = $('form').attr('action');
+
+      if( name == "preview")
+      {
+        url += 'preview/';
+      }
+
       $('form').ajaxSubmit(
       {
         dataType: 'json',
+        url: url,
         success: function(data)
         {
           if( data.success )
           {
             alert("Saved");
+            $("IFRAME").parent().show();
+            $("IFRAME").attr('src', data.url);
           }
           else
           {
@@ -154,14 +263,11 @@ $(function()
     // Clear
     $('#basic_list_items_container').html('');
     $('#list_items_container').html('');
-
-    $('form input[type="text"]').val('');
-    $('form select').val('');
-    $('form input[type="checkbox"]').prop("checked", false);
+    $('#contest_selection_list').html('');
 
     if($(this).val() == 0)
     {
-      $('#first_header, #second_header, #image, #alt_text, #page_description, #page_title, #list_items, #url, #displayName, #nicheList').slideDown();
+      $('#first_header, #second_header, #image, #alt_text, #page_description, #page_title, #list_items, #url, #displayName, #nicheList, #contest_selection').slideDown();
       $('#content_block_1, #content_block_step_1, #content_block_step_2, #content_block_step_3').slideDown();
       $('select[name="HEADER[header_style]"]').val('1');
       $('input[name="CONTENT_FLAGS[start_contest_now]"]').attr('checked', false);
@@ -174,14 +280,12 @@ $(function()
       $('input[name="CONTENT_FLAGS[faq]"]').attr('checked', true);
       $('input[name="CONTENT_FLAGS[get_now_button_2]"]').attr('checked', true);
       $('input[name="PAGE_INFO[current]"]').val('design');
-      $('input[name="PAGE_INFO[category]"]').val($('select[name="niche"] option:selected').text());
-      $('input[name="CATEGORY[category_text]"]').val($('select[name="niche"] option:selected').text());
 
       var count = 3;
     }
     else if($(this).val() == 1)
     {
-      $('#first_header, #second_header, #image, #alt_text, #page_description, #page_title, #list_items, #url, #displayName, #nicheList').slideDown();
+      $('#first_header, #second_header, #image, #alt_text, #page_description, #page_title, #list_items, #url, #displayName, #nicheList, #contest_selection').slideDown();
       $('#content_block_1, #content_block_2, #content_block_middle, #content_block_step_1, #content_block_step_2, #content_block_step_3').slideDown();
       $('select[name="HEADER[header_style]"]').val('2');
       $('input[name="CONTENT_FLAGS[start_contest_now]"]').attr('checked', false);
@@ -194,8 +298,6 @@ $(function()
       $('input[name="CONTENT_FLAGS[faq]"]').attr('checked', true);
       $('input[name="CONTENT_FLAGS[get_now_button_2]"]').attr('checked', true);
       $('input[name="PAGE_INFO[current]"]').val('design');
-      $('input[name="PAGE_INFO[category]"]').val($('select[name="niche"] option:selected').text());
-      $('input[name="CATEGORY[category_text]"]').val($('select[name="niche"] option:selected').text());
 
       var count = 3;
     }
@@ -205,7 +307,7 @@ $(function()
     }
     else
     {
-      $('#first_header, #second_header, #image, #alt_text, #page_description, #page_title, #list_items, #url, #displayName, #nicheList').slideUp();
+      $('#first_header, #second_header, #image, #alt_text, #page_description, #page_title, #list_items, #url, #displayName, #nicheList, #contest_selection').slideUp();
       $('#content_block_1, #content_block_2, #content_block_3, #content_block_middle, #content_block_step_1, #content_block_step_2, #content_block_step_3').slideUp();
       var count = 0;
     }
@@ -240,4 +342,9 @@ $(function()
   $('input[name="url"], input[name="PAGE_INFO[category]"]').live('change', function() { $('input[name="url_hidden"], input[name="url"], input[name="PAGE_INFO[category]"]').val($(this).val()) } );
   $('input[name="displayName"], input[name="CATEGORY[category_text]"]').live('change', function() { $('input[name="displayName"], input[name="CATEGORY[category_text]"]').val($(this).val()) } );
 
+  $('input[type="checkbox"].contest_selection_checkbox').live('change', function() { if($(this).attr('checked')) { addContest($(this).val()) } else { removeContest($(this).val()) } } );
+  $('input[name="CONTESTS[ids]"]').live('change', function() { removeContests(); addContests() } );
+
+  $('select[name="niche"]').live('change', function() { $('input[name="CONFIG_INFO[niche]"]').val($(this).val()) } );
+  $('select[name="layout_type"]').live('change', function() { $('input[name="CONFIG_INFO[layout_type]"]').val($(this).val()) } );
 });
