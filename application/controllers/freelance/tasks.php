@@ -598,14 +598,14 @@ class Tasks extends CI_Controller {
       return;
     $now = strtotime(date('Y-m-d H:i:s'));
 
-    // 2 HOURS
-    $DELAY = 2*60*60;
+    // 1 HOUR
+    $DELAY = 1*60*60;
 
     $this->load->model('workdiary');
     $updates = $this->workdiary->get(array(
       'status' => workdiary::$_STATUS['delayed'],
       'type'   => array(workdiary::$_TYPES['auto'], workdiary::$_TYPES['manual'])
-      ));
+    ));
 
     $num_processed = 0;
     foreach($updates as $update)
