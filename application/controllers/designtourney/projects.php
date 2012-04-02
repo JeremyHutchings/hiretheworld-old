@@ -330,6 +330,7 @@ class Projects extends CI_Controller {
         $this->load->library('bitly');
         $this->load->helper('twitter_helper');
         $this->load->helper('email');
+        $this->load->model('systemlog');
 
         $data['user'] = $this->project->owner();
         $data['subject'] = 'HiretheWorld Contest has been Approved';
