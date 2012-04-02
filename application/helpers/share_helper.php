@@ -38,6 +38,7 @@ function set_OG_data( $object, &$data )
   $ci = &get_instance();
   if( strstr(get_class($object), 'User') )
   {
+    $data['og_type'] = 'profile';
     $skills = $object->getFeaturedSkills();
     $data['og_img'] = $object->avatar(120);
     if( count( $skills ) )
@@ -105,11 +106,11 @@ function set_OG_data( $object, &$data )
     {
       $data['og_title'] = 'Project '.$object->title.' is being done on HiretheWorld.com';
       if( $object->isFixed() )
-        $data['og_description'] = 'This '.$project_type.' project is live and accpeting applicants for a fixed budget of '.money($object->budget);
+        $data['og_description'] = 'This '.$project_type.' project is live and accepting applicants for a fixed budget of '.money($object->budget);
       elseif( $object->isHourly() )
-        $data['og_description'] = 'This '.$project_type.' project is live and accpeting applicants for an hourly budget of '.money($object->budget).' per hour';
+        $data['og_description'] = 'This '.$project_type.' project is live and accepting applicants for an hourly budget of '.money($object->budget).' per hour';
       else
-        $data['og_description'] = 'This '.$project_type.' project is live and accpeting applicants for a budget of '.money($object->budget).' per '. ( empty( $object->unit_name ) ) ? 'unit' : $object->unit_name;
+        $data['og_description'] = 'This '.$project_type.' project is live and accepting applicants for a budget of '.money($object->budget).' per '. ( empty( $object->unit_name ) ) ? 'unit' : $object->unit_name;
     }
     else
     {

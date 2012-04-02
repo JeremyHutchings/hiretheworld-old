@@ -45,8 +45,8 @@ class Scripts extends CI_Controller {
     $this->load->model('project');
     $this->project->read($contestId);
     $this->project->save();
-    if( $this->project->status == project::$_STATUS['Complete'] 
-     or $this->project->status == project::$_STATUS['Wrap Up'] ) 
+    if( $this->project->status == project::$_STATUS['Complete']
+     or $this->project->status == project::$_STATUS['Wrap Up'] )
       $this->project->updateEntriesRanks();
   }
 
@@ -159,50 +159,6 @@ class Scripts extends CI_Controller {
     $this->db->where(array('id'=> 1));
     $this->db->update('vt_contests', array('name', '$5000 Man Up <br />Viral Video Contest'));
   }
-
-  function fixAvatars()
-  {
-    $this->load->model('file');
-    $avs = $this->db->where('type', 14)->get('files')->result();
-    $this->load->library('s3');
-    $this->load->helper('file');
-    $this->load->library('image_lib');
-    $done = 0;
-    $failed = 0;
-    foreach ($avs as $av)
-    {
-      $this->file->clear();
-      $this->file->load( $av );
-      $content = $this->s3->getObject($this->file->hashed_name, $this->file->type()->bucket);
-      $location = file::$_UPLOAD_PATH.$this->file->hashed_name;
-      file_put_contents($location, $content);
-      $mime = get_mime_by_info($location);
-      if( $mime == 'application/xml')
-      {
-        $failed++;
-        echo 'Couldnt find file id '.$this->file->id.' in s3<br />';
-        continue;
-      }
-      if( $mime != 'image/png' )
-      {
-        $this->image_lib->clear();
-        $config['quality'] = 100;
-        $config['source_image'] = $location;
-
-        $this->image_lib->initialize($config);
-        $this->image_lib->convert();
-        $content = file_get_contents($location);
-        $mime = get_mime_by_info($location);
-        $this->s3->putObject($this->file->hashed_name, $content, $this->file->type()->bucket, 'public-read', $mime, null, true);
-      }
-      if( !$this->file->createThumb(120, './application/files/avatar.png') )
-        echo 'failed for file id '.$this->file->id.'<br />';
-      $done++;
-    }
-    echo 'looped over '.$done.'<br /> failed '.$failed;
-
-  }
-
 
   // Run once to update date columns which have not been set on older items
   // Need for lastmod date for sitemap
