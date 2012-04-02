@@ -598,14 +598,14 @@ class Tasks extends CI_Controller {
       return;
     $now = strtotime(date('Y-m-d H:i:s'));
 
-    // 2 HOURS
-    $DELAY = 2*60*60;
+    // 1 HOUR
+    $DELAY = 1*60*60;
 
     $this->load->model('workdiary');
     $updates = $this->workdiary->get(array(
       'status' => workdiary::$_STATUS['delayed'],
       'type'   => array(workdiary::$_TYPES['auto'], workdiary::$_TYPES['manual'])
-      ));
+    ));
 
     $num_processed = 0;
     foreach($updates as $update)
@@ -627,5 +627,42 @@ class Tasks extends CI_Controller {
     sendEmail($data, false);
   }
 
+  function lockTimelineUpdates($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    // 1 week
+    $LOCK_DELAY = 1;
+    
+    $current_pay_period = date('YW');
+
+    $this->load->model('workdiary');
+    $updates = $this->workdiary->get(array(
+      'status != ' => workdiary::$_STATUS['locked'],
+      'type'   => array(workdiary::$_TYPES['auto'], workdiary::$_TYPES['manual'])
+    ));
+
+    $num_processed = 0;
+    foreach($updates as $update)
+    {
+      if( $update->pay_period <= ($current_pay_period - $LOCK_DELAY) )
+      {
+        $this->workdiary->clear();
+        $this->workdiary->load($update);
+        $this->workdiary->status = workdiary::$_STATUS['locked'];
+        $this->workdiary->save();
+      }
+
+      $num_processed++;
+    }
+
+    $data['processed_objects'] = $num_processed;
+    $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Timeline Update Lock Cron Complete';
+    sendEmail($data, false);
+  }
 }
 ?>

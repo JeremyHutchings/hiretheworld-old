@@ -165,7 +165,6 @@ class Api extends CI_Controller
     return $ret;    
   }
 
-<<<<<<< HEAD
   /**
    * returns one record of a given type
    * 
@@ -224,7 +223,9 @@ class Api extends CI_Controller
     }
 
     return $ret;
-=======
+  }
+
+
   function get_mini_profile($username = null)
   {
     if(empty($username))
@@ -234,6 +235,5 @@ class Api extends CI_Controller
     if(empty($this->user->user_name))
       return;
     echo $this->user->getMiniProfile();
->>>>>>> master
   }
 }
