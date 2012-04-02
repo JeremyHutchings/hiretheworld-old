@@ -1073,6 +1073,13 @@ class Invoice extends BaseModel
    */
   public static function getRawEscrowAmount($project_id)
   {
+    static $cache = array();
+    $index = "_escrowamount_{$project_id}";
+    if (isset($cache[$index]))
+    {
+      return $cache[$index];
+    }
+
     $invoice = new self;
 
     $ci = &get_instance();
@@ -1096,6 +1103,7 @@ class Invoice extends BaseModel
 
     }
 
+    $cache[$index] = $acc;
     return $acc;
   }
 

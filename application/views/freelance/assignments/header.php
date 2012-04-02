@@ -62,7 +62,7 @@
     // Toolbar
 
     // in escrow amount
-    $in_escrow = $ledger->summary->raw + $ledger->pending->raw;
+    $in_escrow = Invoice::getRawEscrowAmount($assignment->project_get_project_id());
   ?>
   <ul class="links">
     <li><a href="<?= site_url('freelance/assignments/discussion/' . $assignment->id) ?>" class="icon-messages">Send a Message</a></li>
