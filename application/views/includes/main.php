@@ -7,7 +7,7 @@
 <? if (isset($jsData)) $this->jsData = $jsData; else $this->jsData = array(); ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:og="http://ogp.me/ns#"
-      xmlns:fb="http://www.facebook.com/2008/fbml"
+      xmlns:fb="http://ogpd.me/ns/fb#"
       xml:lang="en" lang="en">
   <head>
     <? include('analytics/head_top.php');?>
@@ -24,15 +24,24 @@
     <meta name="copyright" content="&copy; HiretheWorld 2009 - 2011" />
 
     <meta http-equiv="imagetoolbar" content="no" />
-
-    <? if( isset( $fb_img ) ): ?>
-    <meta property="og:image" content="<?= $fb_img ?>" />
+    <? if( !empty( $og_img ) and !is_array($og_img) ): ?>
+    <meta property="og:image" content="<?= $og_img ?>" />
+    <? elseif( !empty( $og_img) and is_array($og_img) ): ?>
+    <? foreach( $og_img as $img ): ?>
+    <meta property="og:image" content="<?= $img ?>" />
+    <? endforeach ?>
     <? endif ?>
-    <meta property="og:title" content="<?= $page_title ?>" />
+    <meta property="og:title" content="<?= !empty($og_title)? $og_title : $page_title ?>" />
+    <? if( !empty( $og_type ) ): ?>
+    <meta property="og:type" content="<?= $og_type ?>" />
+    <? else: ?>
     <meta property="og:type" content="website" />
+    <? endif ?>
     <meta property="og:url" content="<?= current_url() ?>" />
     <meta property="og:site_name" content="HiretheWorld" />
-    <meta property="og:description" content="<?= $page_description ?>" />
+    <meta property="og:description" content="<?= !empty($og_description)? $og_description : $page_description ?>" />
+    <? $fb_config = config_item('facebook'); ?>
+    <meta property="fb:app_id" content="<?= $fb_config['appId'] ?>" />
 
     <!--[if IE 6]>
       <script type="text/javascript">
@@ -146,5 +155,6 @@
       var HTW = <?= (isset($this->jsData))?json_encode($this->jsData):"{}" ?>;
     </script>
     <? include('analytics/body_bottom.php');?>
+    <? include('social-widgets/init.php'); ?>
   </body>
 </html>

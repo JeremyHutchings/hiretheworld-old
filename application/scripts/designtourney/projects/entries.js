@@ -210,6 +210,7 @@ $(document).ready(function() {
     });
     url = $('#base_url').val()+'/application/scripts/designtourney/entries/rate.js';
     $.getScript(url+='?'+token);
+    setupSocialHandlers();
   });
 
   $('.design-contests .desc').hide();
