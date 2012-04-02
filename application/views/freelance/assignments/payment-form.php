@@ -1,9 +1,11 @@
 <? $this->load->view('freelance/assignments/payments_summary'); ?>
+<? $in_escrow = Invoice::getRawEscrowAmount($assignment->project_get_project_id()) ?>
 <div class="span-17 prepend-1 append-1">
   <form id="payment-form" action="<?= site_url('freelance/assignments/processPayment') ?>" method="post">
     <div id="job-type" class="hidden"><?= $assignment->job()->type ?></div>
     <?= form_hidden('source_id', $assignment->id, 'class="forget"') ?>
     <?= form_hidden('receiver', '', 'class="forget"') ?>
+    <?= form_hidden('inescrow', $in_escrow) ?>
     <?= form_hidden('tax-rate', $assignment->taxRateNow()) ?>
     <?= form_hidden('fee-rate', $assignment->feeRateNow()) ?>
 
@@ -30,14 +32,26 @@
       </div>
     </div>
 
-    <div class="span-12 prepend-5 last">
+    <div class="span-12 prepend-5 last<?= ($in_escrow > 0) ? '' : ' hidden' ?>">
       <?= form_checkbox('use_escrow', 1, false, 'id="use-escrow"') ?>
       <?= form_label('Use Escrow', 'use-escrow') ?>
       <?= zenhelp(false, 'For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?>
     </div>
 
-    <div class="span-12 prepend-5 last">
+    <div class="span-12 prepend-5 last escrow-inuse hidden">
       <span class="hint">note: We recommend leaving your funds in escrow until your final payment. If you pay out of escrow the freelancer may request you to redeposit funds prior to continuing to work.</span>
+    </div>
+
+    <div class="span-15 prepend-top escrow-inuse hidden">
+      <span class="span-4 last align-right">- Escrow Used:</span>
+      <span class="span-2-5 align-right bold" id="escrow-used"><?= money(0) ?></span>
+    </div>
+
+    <hr class="span-7 prepend-1 escrow-inuse hidden" />
+
+    <div class="span-15 escrow-inuse hidden">
+      <span class="span-4 last align-right">Total Payment:</span>
+      <span class="span-2-5 align-right bold" id="subtotal"><?= money(0) ?></span>
     </div>
 
     <div class="span-15 last hidden">

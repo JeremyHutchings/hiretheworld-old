@@ -52,12 +52,23 @@ $(function()
 
     var amount = round2($(this).val());
 
+    var checked = $('#use-escrow').is(':checked');
+
+    var inescrow = $('input[name="inescrow"]').val();
+    inescrow = (inescrow < amount) ? inescrow : amount;
+
     var tax_rate = $('input[name="tax-rate"]').val();
     var fee_rate = $('input[name="fee-rate"]').val();
-    var fee = round2(fee_rate * amount);
-    var freelancer = round2(amount - fee);
+
+    var subtotal = (checked) ? amount - inescrow : amount;
+
+    var fee = round2(fee_rate * subtotal);
+    var freelancer = round2(subtotal - fee);
     var tax = round2(tax_rate * fee);
     var total_charge = round2(freelancer + fee + tax);
+
+    $('span#escrow-used').html('$' + (amount - subtotal).toFixed(2));
+    $('span#subtotal').html('$' + subtotal.toFixed(2));
 
     $('span#fee-amount').html('$' + fee.toFixed(2));
     $('span#tax-amount').html('$' + tax.toFixed(2));
@@ -180,6 +191,21 @@ $(function()
   $('a#btn-submit').live('click',function(ev) {
     ev.preventDefault();
     $(this).closest('form').submit();
+  });
+
+  // handle 'use escrow' checkbox
+  $('#use-escrow').click(function(ev) {
+    var checked = $(this).is(':checked');
+    if (checked)
+    {
+      $('.escrow-inuse').show();
+    }
+    else
+    {
+      $('.escrow-inuse').hide();
+    }
+
+    $('input[name="amount"]').keyup();
   });
 
 });
