@@ -12,17 +12,16 @@
       </form>
     </div>
   <? // RESULT LIST ?>
-  <div class="span-17 last">
-    <span class="span-7">Returned <?= $resultCount ?> Users</span>
+  <div class="span-18 last pull-border">
     <? if($pagination->total_rows > 1): ?>
-    <div class="span-10 align-right last pagination append-bottom">
+    <div class="span-18 align-right last pagination append-bottom">
       <div class="right">
         <?= $pagination->create_links() ?>
       </div>
     </div>
     <? endif ?>
     <? $this->load->view('users/browse-provider-result') ?>
-    <div class="span-10 align-right last pagination">
+    <div class="span-18 align-right last pagination">
       <div class="right">
         <?= $pagination->create_links() ?>
       </div>

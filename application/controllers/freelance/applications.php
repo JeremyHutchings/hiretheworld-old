@@ -342,7 +342,7 @@ class Applications extends CI_Controller
       //If this is the first applicant of the users first job, send an email
       if($this->job->numberOfCandidates()==0 && $this->job->owner()->numberOfJobs()==1)
       {
-        $this->load->model('notification','notification',true);
+        $this->load->model('notification', 'notification', true);
         $this->load->helper('email');
         $data['user'] = $this->job->owner();
         $data['subject'] = 'You’ve Received Your First Applicant!';
@@ -503,7 +503,7 @@ class Applications extends CI_Controller
             $file_list=$file_list.' '.$ret['file']['name'][$key];
           }
         }
-        $success=$is_success;
+        $success = $is_success;
       }
 
       if( $success )
@@ -557,7 +557,7 @@ class Applications extends CI_Controller
   public function contractCommentSubmit($id)
   {
     //if array, trim array
-    if(is_array($_FILES['attachment']['name']))
+    if( is_array($_FILES['attachment']['name']) )
     {
       foreach ($_FILES['attachment'] as $key => $value) {
         foreach ($value as $key2 => $value2) {
@@ -567,10 +567,11 @@ class Applications extends CI_Controller
           }
         }
       }
-      $empty_files=!empty($_FILES['attachment']['name']);
+      $empty_files = !empty($_FILES['attachment']['name']);
     }
-    else{
-      $empty_files= trim($_FILES['attachment']['name']) != '';
+    else 
+    {
+      $empty_files = trim($_FILES['attachment']['name']) != '';
     }
 
     if( trim($this->input->post('body')) != '' or $empty_files)
@@ -805,6 +806,8 @@ class Applications extends CI_Controller
         if( $hire_ok )
         {
           $this->application->acceptJobOffer();
+          //add to job owners my freelancers page
+          $this->job->owner()->addMyFreelancer($this->application->provider_id);
 
           $this->load->model('notification', 'notification', true);
           $this->notification->assignmentStarted($this->application->assignment());
