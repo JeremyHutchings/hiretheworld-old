@@ -7,11 +7,19 @@
           <table class="span-18">
             <tr>
               <th class="first">Product</th>
-              <th class="span-3"># Transactions</th>
-              <th class="span-3">Revenue</th>
+              <th class="span-3"># Projects</th>
+              <th class="span-3" colspan="2">Revenue</th>
               <th class="span-3">COGS</th>
               <th class="span-3">Taxes</th>
-              <th class="span-3 last">HTW Income</th>
+              <th class="span-3 last" colspan="2">HTW Income</th>
+            </tr>
+            <tr>
+              <th colspan="2"></th>
+              <th class="span-1">Total</th>
+              <th class="span-1">Average</th>
+              <th colspan="2"></th>
+              <th class="span-3">Total</th>
+              <th class="span-3">Average</th>
             </tr>
 
             <? // Design Contests  // ?>
@@ -19,24 +27,28 @@
               <? $amounts = admin_revenue_parts($summary['contests']) ?>
               <tr class="clickable" >
                 <td><strong><?= wordwrap('Design Contests') ?></strong></td>
-                <td><strong></strong></td>
+                <td><strong><?= $summary['contests']['proj_cnt'] ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['revenue']), 15, "<br>", true) ?></strong></td>
+                <td><strong><?= wordwrap(money($amounts['revenue'] / $summary['contests']['proj_cnt'] ), 15, "<br>", true) ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['cogs']), 15, "<br>", true) ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['taxes']), 15, "<br>", true) ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['income']), 15, "<br>", true) ?></strong></td>
+                <td><strong><?= wordwrap(money($amounts['income'] / $summary['contests']['proj_cnt'] ), 15, "<br>", true) ?></strong></td>
               </tr>
               <tr class="hidden">
-                <td colspan="6">
+                <td colspan="8">
                   <table class="span-17"> 
                     <? foreach($breakdown['contests'] as $project_type=>$data): ?>
                       <? $amounts = admin_revenue_parts($data) ?>
                       <tr>
                         <td class="first"><?= $contest_types[$project_type] ?></td>
-                        <td class="span-3"><?= $breakdown['contests'][$project_type]['proj_cnt'] ?></td>
+                        <td class="span-3"><?= $data['proj_cnt'] ?></td>
                         <td class="span-3"><?= wordwrap(money($amounts['revenue']), 15, "<br>", true) ?></td>
+                        <td class="span-3"><?= wordwrap(money($amounts['revenue'] / $data['proj_cnt']) , 15, "<br>", true) ?></td>
                         <td class="span-3"><?= wordwrap(money($amounts['cogs']), 15, "<br>", true) ?></td>
                         <td class="span-3"><?= wordwrap(money($amounts['taxes']), 15, "<br>", true) ?></td>
                         <td class="span-3 last"><?= wordwrap(money($amounts['income']), 15, "<br>", true) ?></td>
+                        <td class="span-3 last"><?= wordwrap(money($amounts['income'] / $data['proj_cnt']), 15, "<br>", true) ?></td>
                       </tr>
                     <? endforeach ?>
                   </table>
@@ -48,20 +60,22 @@
               <? $amounts = admin_revenue_parts($summary['freelance']) ?>
               <tr class="clickable" >
                 <td><strong>Freelancer</strong></td>
-                <td><strong></strong></td>
+                <td><strong><?= $summary['freelance']['proj_cnt'] ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['revenue']), 15, "<br>", true) ?></strong></td>
+                <td><strong><?= wordwrap(money($amounts['revenue'] / $summary['freelance']['proj_cnt'] ), 15, "<br>", true) ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['cogs']), 15, "<br>", true) ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['taxes']), 15, "<br>", true) ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['income']), 15, "<br>", true) ?></strong></td>
+                <td><strong><?= wordwrap(money($amounts['income'] / $summary['freelance']['proj_cnt'] ), 15, "<br>", true) ?></strong></td>
               </tr>
               <tr class="hidden">
-                <td colspan="6">
+                <td colspan="8">
                   <table class="span-17"> 
                     <? foreach($breakdown['freelance'] as $project_type=>$data): ?>
                       <? $amounts = admin_revenue_parts($data) ?>
                       <tr>
                         <td class="first"><?= wordwrap($job_types[$project_type]) ?></td>
-                        <td class="span-3">-</td>
+                        <td class="span-3"><?= $data['proj_cnt'] ?></td>
                         <td class="span-3"><?= wordwrap(money($amounts['revenue']), 15, "<br>", true) ?></td>
                         <td class="span-3"><?= wordwrap(money($amounts['cogs']), 15, "<br>", true) ?></td>
                         <td class="span-3"><?= wordwrap(money($amounts['taxes']), 15, "<br>", true) ?></td>
@@ -77,14 +91,61 @@
             <tr class="total">
               <td><strong>Total</strong></td>
               <td><strong></strong></td>
-              <td><strong><?= wordwrap(money($amounts['revenue']), 15, "<br>", true) ?></strong></td>
+              <td colspan="2"><strong><?= wordwrap(money($amounts['revenue']), 15, "<br>", true) ?></strong></td>
               <td><strong><?= wordwrap(money($amounts['cogs']), 15, "<br>", true) ?></strong></td>
               <td><strong><?= wordwrap(money($amounts['taxes']), 15, "<br>", true) ?></strong></td>
-              <td><strong><?= wordwrap(money($amounts['income']), 15, "<br>", true) ?></strong></td>
+              <td colspan="2"><strong><?= wordwrap(money($amounts['income']), 15, "<br>", true) ?></strong></td>
             </tr>
           </table>
         </div>
       </div>
     </div>
+    <select id="chart-type-select">
+      <option value="revenue" <?= $chart_type=='Revenue' ? 'selected' : ''?>>Revenue</option>
+      <option value="taxes" <?= $chart_type=='Taxes' ? 'selected' : ''?>>Taxes</option>
+      <option value="income" <?= $chart_type=='Income' ? 'selected' : ''?>>HTW Income</option>
+    </select>
+    <div id="revenue_chart"></div>
   </div>
+  <a class="action export-btn  multi-click" href="#">export</a>
 </div>
+
+<script type="text/javascript" src="https://www.google.com/jsapi"></script>
+<script type="text/javascript"><!--
+  google.load("visualization", "1", {packages:["corechart"]});
+  google.setOnLoadCallback(drawChart);
+    function drawChart() {
+      <? $data = array("1")?>
+      <? foreach ($data as $d): ?>
+        var <?="data" . $d?> = new google.visualization.DataTable();
+      <? endforeach ?>
+      <?
+        $interval = $chartInterval;
+        $rows = count($gchart_total);
+      ?>
+      <? foreach ($data as $d): ?>
+        <?="data" . $d?>.addColumn('string', <?="'".$interval."'"?>);
+        <?
+        switch ($d){
+         case "1":
+          echo "data".$d.".addColumn('number', 'Freelance');";
+          echo "data".$d.".addColumn('number', 'Contests');";
+          echo "data".$d.".addColumn('number', 'Total');";
+          break;
+        }?>
+        <?="data".$d?>.addRows(<?=$rows?>);
+    <? endforeach ?>
+    <? for($i=0; $i<$rows; $i++): ?>
+        <? foreach ($data as $d): ?>
+           <?="data".$d?>.setValue(<?=$i?>, 0, '<?=$gchart_xname[$i]?>');
+        <? endforeach ?>
+        data1.setValue(<?=$i?>, 1,<?=$gchart_freelance[$i]?>);
+        data1.setValue(<?=$i?>, 2,<?=$gchart_contests[$i]?>);
+        data1.setValue(<?=$i?>, 3,<?=$gchart_total[$i]?>);
+
+    <? endfor ?>
+
+    var chart1 = new google.visualization.LineChart(document.getElementById("revenue_chart"));
+    chart1.draw(data1, {width: 700, height: 300, title: <?="'" . $chart_type . " by " . $interval . "'"?>});
+  }
+--></script>

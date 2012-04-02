@@ -811,13 +811,13 @@ class Admin extends CI_Controller {
 
   }
 
-  function newRevenue($start_date = null, $end_date = null)
+  function newRevenue($start_date = null, $end_date = null, $chart_type = 'revenue', $export = false)
   {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->library('reports');
       $this->load->library('HTW_Debug');
-
+     
       $this->load->model('ledger');
       $this->load->model('invoice');
       $this->load->model('systemproject');
@@ -842,31 +842,25 @@ class Admin extends CI_Controller {
       {
         $end_date = strtotime($end_date);
       }
-
       $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
-
-      //$this->db->where('src.modified <=', $end_date);
-      //$this->db->where('src.modified >=', $start_date);
-      //$transactions = Ledger::x_listTransactions(false, 'NOT NULL', 'NOT NULL', 'NOT NULL', Ledger::$_TYPE['default'] , false, Ledger::$_STATUS['completed'], null, false, false, false, false, null);
-
-      $period = new reportPeriod($start_date, $end_date);
-
+      // TABLE //
       $result = $this->db->query("
-        select  date_format(modified, '{$period->SQLkeyFormat}') array_key, p.project_type, p.project_subcategory_id, l.type, sum(l.credit) cred, count(distinct l.project_id) proj_cnt
+        select p.project_type, p.project_subcategory_id, l.type, sum(l.debit) amount, count(distinct l.project_id) proj_cnt
           from ledger l, projects p
          where l.project_id IS NOT NULL
-           and debit = 0 and p.project_id = l.project_id 
-           and date(modified) >= '$start_date' and date(modified) <= '$end_date'
-         group by p.project_type, p.project_subcategory_id, l.type
+            and l.credit = 0 
+            and l.status = 1
+            and p.project_id = l.project_id 
+            and ( p.project_owner_id != l.user_id or l.user_id IS NULL )
+            and date(l.modified) >= '{$start_date}'
+            and date(l.modified) <= '{$end_date}'
+         group by p.project_type, p.project_subcategory_id, l.type with rollup
         ")->result();
-
-      //$this->htw_debug->dump($this->db->last_query());
-      //echo $this->db->last_query();
-
+     
       $breakdown = array();
       $summary = array();
-
+      $proj_list = array();
       foreach( $result as $cur )
       {
         $key = '';  
@@ -875,13 +869,18 @@ class Admin extends CI_Controller {
           case 3:   $key = 'freelance'; break;
           case 101: $key = 'freelance'; break;
           case 2:   $key = 'contests';  break;
-          default:  $key = 'total';
+          case 4:   $key = 'contests';  break;
         }
 
-        if($cur->type == 0)
+        if($cur->type === null)
         {
-          $breakdown[$key][$cur->project_subcategory_id]['proj_cnt'] = $cur->proj_cnt;
+          if($cur->project_subcategory_id === null)
+            $summary[$key]['proj_cnt'] = $cur->proj_cnt;
+          else
+            $breakdown[$key][$cur->project_subcategory_id]['proj_cnt'] = $cur->proj_cnt;
+          continue;
         }
+
 
         if( !isset($summary[$key][$cur->type]) )
           $summary[$key][$cur->type] = 0;
@@ -889,81 +888,147 @@ class Admin extends CI_Controller {
         if( !isset($summary['total'][$cur->type]) )
           $summary['total'][$cur->type] = 0;
           
-        $summary[$key][$cur->type] += $cur->cred;
-        $summary['total'][$cur->type] += $cur->cred;
-        $breakdown[$key][$cur->project_subcategory_id][$cur->type] = $cur->cred;
+        $summary[$key][$cur->type] += $cur->amount;
+        $summary['total'][$cur->type] += $cur->amount;
+        $breakdown[$key][$cur->project_subcategory_id][$cur->type] = $cur->amount;
+      }
+     
+      //$this->htw_debug->dump($this->db->last_query());
+      //$this->htw_debug->dump($breakdown);
+
+      // GRAPH //
+      $types = '';
+      if( $chart_type == 'taxes')
+      {
+        $types = 'and l.type = ' . ledger::$_TYPE['taxes'];
+      }
+      else if( $chart_type == 'income' )
+      {
+        $types = 'and l.type IN (' . implode(',',array(
+          ledger::$_TYPE['fees'],
+          ledger::$_TYPE['commission'],
+          ledger::$_TYPE['options']))
+        . ')'; 
       }
 
-      //$this->htw_debug->dump($summary);
-      //$this->htw_debug->dump($breakdown['contests']);
+      $period = new reportPeriod($start_date, $end_date);
+      $result = $this->db->query("
+        select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, p.project_type, sum(l.debit) amount
+          from ledger l, projects p
+         where l.project_id IS NOT NULL
+            and l.credit = 0 
+            and l.status = 1
+            {$types}
+            and p.project_id = l.project_id 
+            and ( p.project_owner_id != l.user_id or l.user_id IS NULL )
+            and date(l.modified) >= '{$start_date}'
+            and date(l.modified) <= '{$end_date}'
+         group by date_format(l.modified, '{$period->SQLkeyFormat}') asc, p.project_type
+        ")->result();
+
+      //$this->htw_debug->dump($this->db->last_query());
+      //exit();
+
+      $prevFreelanceValue = 0;
+      $prevContestValue = 0;
+
+      if ( count($result) > 0 )
+      {
+        foreach( $result as $cur )
+        {
+          $period->set($start_date);
+          do
+          {
+            $key = $period->key();
+            switch( $cur->project_type )
+            {
+              case 3:
+              case 101:
+              {
+                $aRes[$key]['period_name'] = $period->name();
+
+                if( $key == $cur->array_key )
+                  $aRes[$key]['freelance'] =  $cur->amount;
+                else if ( !isset($aRes[$key]['freelance']) )
+                  $aRes[$key]['freelance'] = 0;
+
+                if( !isset($aRes[$key]['contests']) )
+                  $aRes[$key]['contests'] = 0;
+
+                $aRes[$key]['total'] = $aRes[$key]['freelance'] + $aRes[$key]['contests'];
+
+                
+                break;
+              }
+              case 4:
+              case 2:
+              {
+                $aRes[$key]['period_name'] = $period->name();
+
+                if( !isset($aRes[$key]['freelance']) )
+                  $aRes[$key]['freelance'] = 0;
+
+                if( $key == $cur->array_key )
+                  $aRes[$key]['contests'] =  $cur->amount;
+                else if ( !isset($aRes[$key]['contests']) )
+                  $aRes[$key]['contests'] = 0;
+
+                $aRes[$key]['total'] = $aRes[$key]['freelance'] + $aRes[$key]['contests'];
+                break;
+              }
+            }
+
+            $period->next();
+          }
+          while($key != $cur->array_key);
+
+          switch( $cur->project_type )
+          {
+            case 3:
+            case 101:  
+              $prevFreelanceValue += $cur->amount;  
+              break;
+            case 4:
+            case 2:    
+              $prevContestValue += $cur->amount;    
+              break;
+          }
+
+        }
+      }
+      else
+      {
+        $key = $period->key();
+        $aRes[$key] = (object)array(
+          'period_name' => $period->name(),
+          'freelance'   => 0,
+          'contests'    => 0,
+          'total' => $prevValue
+        );
+      }
+
+      $data['chartInterval'] = ucfirst($period->getType());
+
+      foreach( $aRes as $cur )
+      {
+        $gchart_xname[] = $cur['period_name'];
+        $gchart_contests[] = $cur['contests'];
+        $gchart_freelance[] = $cur['freelance'];
+        $gchart_total[] = $cur['total'];
+      }
+
+      $data['gchart_xname'] = $gchart_xname;
+      $data['gchart_contests'] = $gchart_contests;
+      $data['gchart_freelance'] = $gchart_freelance;
+      $data['gchart_total'] = $gchart_total;
+      $data['chart_type'] = ucfirst($chart_type);
+
+      //$this->htw_debug->dump($aRes);
 
       $data['breakdown'] = $breakdown;
       $data['summary'] = $summary;
+      $data['revenue_data'] = $aRes;
 
-      /*
-      $breakdown = array();
-      $summary = array();
-      $total = array();
-      $total['projects'] = array();
-
-      foreach($transactions as $transaction)
-      {
-        $project_id = $transaction->dst_project_id;
-        $this->systemproject->read($project_id);
-
-        $project_type = $this->systemproject->project_type;
-        $project_subtype = $this->systemproject->project_subcategory_id;
-
-        // Treat assignments as jobs
-        if($project_type = 101)
-          $project_type = 3;
-
-        $transaction_type = $transaction->dst_type;
-        $amount = $transaction->amount;
-
-        if( !isset($breakdown[$project_type]) ) 
-          $breakdown[$project_type] = array();
-
-        if( !isset($breakdown[$project_type][$project_subtype]) ) 
-        {          $breakdown[$project_type][$project_subtype] = array();
-          $breakdown[$project_type][$project_subtype]['projects'] = array();
-        }
-
-        if( !isset($breakdown[$project_type][$project_subtype][$transaction_type]) ) 
-          $breakdown[$project_type][$project_subtype][$transaction_type] = 0;
-          
-        
-        if( !isset($summary[$project_type]) )
-        {
-          $summary[$project_type] = array();
-          $summary[$project_type]['projects'] = array();
-        }
-
-        if( !isset($summary[$project_type][$transaction_type]) )
-          $summary[$project_type][$transaction_type] = 0;
-        if( !isset($total[$transaction_type]) )
-          $total[$transaction_type] = 0;
-
-        $breakdown[$project_type][$project_subtype][$transaction_type] += $amount;
-        $summary[$project_type][$transaction_type] += $amount;
-        $total[$transaction_type] += $amount;
-
-        if( !in_array($project_id, $breakdown[$project_type][$project_subtype]['projects']) )
-          $breakdown[$project_type][$project_subtype]['projects'][] = $project_id;
-
-        if( !in_array($project_id, $summary[$project_type]['projects']) )
-          $summary[$project_type]['projects'][] = $project_id;
-
-        if( !in_array($project_id, $total['projects']) )
-          $total['projects'][] = $project_id;
-      }
-
-      // echo '<pre>';
-      // print_r($breakdown);
-      // echo '</pre>';
-      // exit();
-      */
-     
       $this->load->model('projectType');
       $types = $this->projectType->get( array('minimum_price IS NOT null'=>null) );
       $contest_types = array();
@@ -989,13 +1054,23 @@ class Admin extends CI_Controller {
       $data['allow_no_dates'] = false;
 
       $data['assets'] = get_assets('admin/revenue');
-      $data['view'] = 'admin/wrapper';
-      $data['view_page'] = 'admin/newRevenue';
+
+
       $data['page'] = 'Revenue Report';
       $data['page_description'] = '';
       $data['page_title'] = 'Revenue Report';
 
-      $this->load->view('includes/main', $data);
+      if( $export )
+      {
+        $this->load->view('admin/revenue-export', $data);
+
+      }
+      else
+      {
+        $data['view'] = 'admin/wrapper';
+        $data['view_page'] = 'admin/newRevenue';
+        $this->load->view('includes/main', $data);
+      }
     }
     else
     {

@@ -57,7 +57,7 @@
 
     foreach($breakdown as $type=>$amount)
     {
-      if( is_numeric($amount) )
+      if( is_numeric($amount) && is_numeric($type) )
       {
         $result['revenue'] += $amount;
 
