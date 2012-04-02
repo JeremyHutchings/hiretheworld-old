@@ -29,7 +29,8 @@ create table work_diary(
 	timestamp datetime,
 	start_timestamp datetime,
 	end_timestamp datetime,
-	`interval` integer default 0
+	`interval` integer default 0,
+	pay_period integer not null
 );
 
 create index work_diary_idx1 on work_diary(assignment_id, deleted);
