@@ -2031,14 +2031,22 @@ class Project extends BaseProject
   public function entriesSinceLastRated()
   {
     $index = '_entries_since_last_rated_'.$this->id;
+
     if( !isset($this->_custom_vars[$index]) )
     {
       if( is_null( $this->last_rated ) )
         $this->last_rated = $this->start_date;
-      $this->$index = $this->db->select('COUNT(*) cnt')->from('dt_entries')->where( array('project_id'=>$this->id, 'date >='=>$this->last_rated) )->get()->row()->cnt;
-      $this->_custom_vars[$index] = true;
+
+      if( !is_null( $this->last_rated ) )
+        $this->db->where( array('date >= ' => $this->last_rated) );
+
+      $this->_custom_vars[$index] = $this->db
+        ->select('COUNT(*) cnt')
+        ->where( array('project_id' => $this->id) )
+        ->get('dt_entries')->row()->cnt;
     }
-    return $this->$index;
+
+    return $this->_custom_vars[$index];
   }
 
   /**
