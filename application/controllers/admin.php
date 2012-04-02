@@ -812,7 +812,7 @@ class Admin extends CI_Controller {
 
   }
 
-  function newRevenue($start_date = null, $end_date = null, $chart_type = 'revenue', $export = false)
+  function revenue($start_date = null, $end_date = null, $chart_type = 'revenue', $export = false)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -847,16 +847,18 @@ class Admin extends CI_Controller {
 
       // TABLE //
       $result = $this->db->query("
-        select p.project_type, p.project_subcategory_id, l.type, sum(l.debit) amount, count(distinct l.project_id) proj_cnt
+        select p.project_type, p.project_subcategory_id, l.type, sum(l.debit+l.credit) amount, l.attr, count(distinct l.project_id) proj_cnt
           from ledger l, projects p
          where l.project_id IS NOT NULL
             and l.credit = 0 
             and l.status = 1
             and p.project_id = l.project_id 
-            and ( p.project_owner_id != l.user_id or l.user_id IS NULL )
+            and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
+              or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
+            and (attr & 32768 = 0)
             and date(l.modified) >= '{$start_date}'
             and date(l.modified) <= '{$end_date}'
-         group by p.project_type, p.project_subcategory_id, l.type with rollup
+         group by p.project_type, p.project_subcategory_id, l.attr, l.type with rollup
         ")->result();
      
       $breakdown = array();
@@ -873,12 +875,13 @@ class Admin extends CI_Controller {
           case 4:   $key = 'contests';  break;
         }
 
-        if($cur->type === null)
+        if($cur->type === null && $cur->attr === null)
         {
           if($cur->project_subcategory_id === null)
-            $summary[$key]['proj_cnt'] = $cur->proj_cnt;
+            $summary[$key]['proj_cnt'] = ( isset($summary[$key]['proj_cnt']) ) ? $summary[$key]['proj_cnt'] + $cur->proj_cnt : $cur->proj_cnt;
           else
             $breakdown[$key][$cur->project_subcategory_id]['proj_cnt'] = $cur->proj_cnt;
+
           continue;
         }
 
@@ -888,10 +891,13 @@ class Admin extends CI_Controller {
 
         if( !isset($summary['total'][$cur->type]) )
           $summary['total'][$cur->type] = 0;
-          
-        $summary[$key][$cur->type] += $cur->amount;
-        $summary['total'][$cur->type] += $cur->amount;
-        $breakdown[$key][$cur->project_subcategory_id][$cur->type] = $cur->amount;
+         
+        //subtract discounts
+        $val = ($cur->attr == 4) ? -1 * $cur->amount : $cur->amount;
+
+        $summary[$key][$cur->type] += $val;
+        $summary['total'][$cur->type] += $val;
+        $breakdown[$key][$cur->project_subcategory_id][$cur->type] = $val;
       }
      
       //$this->htw_debug->dump($this->db->last_query());
@@ -914,14 +920,16 @@ class Admin extends CI_Controller {
 
       $period = new reportPeriod($start_date, $end_date);
       $result = $this->db->query("
-        select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, p.project_type, sum(l.debit) amount
+        select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, p.project_type, sum(l.debit+l.credit) amount, l.attr
           from ledger l, projects p
          where l.project_id IS NOT NULL
             and l.credit = 0 
             and l.status = 1
             {$types}
             and p.project_id = l.project_id 
-            and ( p.project_owner_id != l.user_id or l.user_id IS NULL )
+            and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
+              or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
+            and (attr & 32768 = 0)
             and date(l.modified) >= '{$start_date}'
             and date(l.modified) <= '{$end_date}'
          group by date_format(l.modified, '{$period->SQLkeyFormat}') asc, p.project_type
@@ -1057,7 +1065,7 @@ class Admin extends CI_Controller {
       $data['assets'] = get_assets('admin/revenue');
 
 
-      $data['page'] = 'Revenue Report';
+      $data['page'] = 'revenue';
       $data['page_description'] = '';
       $data['page_title'] = 'Revenue Report';
 
@@ -1069,7 +1077,7 @@ class Admin extends CI_Controller {
       else
       {
         $data['view'] = 'admin/wrapper';
-        $data['view_page'] = 'admin/newRevenue';
+        $data['view_page'] = 'admin/revenue';
         $this->load->view('includes/main', $data);
       }
     }
@@ -1080,7 +1088,7 @@ class Admin extends CI_Controller {
     }
   }
 
-  function revenue($start_date = null, $end_date = null)
+  function oldRevenue($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {

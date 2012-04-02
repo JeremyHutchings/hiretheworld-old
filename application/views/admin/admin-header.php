@@ -10,7 +10,7 @@
     <li <?= ($page == 'campaigns')? 'class="current"' : '' ?>><a href="<?= site_url('admin/campaigns') ?>">Campaigns</a></li>
     <li <?= ($page == 'promoCodes')? 'class="current"' : '' ?>><a href="<?=site_url('admin/promoCodes') ?>">Promo Codes</a></li>
     <!--<li <?= ($page == 'revenue')? 'class="current"' : '' ?>><a href="<?= site_url('admin/revenue') ?>">Revenue</a></li>-->
-    <li <?= ($page == 'newRevenue')? 'class="current"' : '' ?>><a href="<?= site_url('admin/newRevenue') ?>">Ledger Revenue</a></li>
+    <li <?= ($page == 'revenue')? 'class="current"' : '' ?>><a href="<?= site_url('admin/revenue') ?>">Revenue Report</a></li>
     <li <?= ($page == 'financial_summary')? 'class="current"' : '' ?>><a href="<?= site_url('admin/financial_summary') ?>">Financials</a></li>
     <li <?= ($page == 'simulation')? 'class="current"' : '' ?>><a href="<?= site_url('admin/simulation') ?>">Simulation</a></li>
     <li <?= ($page == 'mkt')? 'class="current"' : '' ?>><a href="<?= site_url('admin/mkt/contest/waiting/1') ?>">Mkt</a></li>
