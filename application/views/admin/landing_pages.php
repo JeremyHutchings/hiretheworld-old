@@ -24,6 +24,7 @@
         <div class="span-4 first">
           <?= form_label('Sample Contests:', 'sample_contests') ?>
         </div>
+        <br />
         <div id="contest_selection_list"></div>
       </div>
       <br />
@@ -129,8 +130,11 @@
       <div id="list_items" class="hidden append-bottom">
         <div class="align-center" id="basic_list_items_container"></div>
         <br />
-        <a href="#" class="add-list-item">Add a list Item</a>
-        <a href="#" class="remove-list-item">Remove last list Item</a>
+        <div class="span-15">
+          <a href="#" class="right add-list-item">Add a list Item</a>
+          <br />
+          <a href="#" class="right remove-list-item">Remove last list Item</a>
+        </div>
         <br />
       </div>
       <div id="image" class="hidden append-bottom">

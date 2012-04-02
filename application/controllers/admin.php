@@ -1579,6 +1579,17 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
+      $query = $this->db->query('SELECT `id`, `niche_name` FROM `mkt_metadata_niches` WHERE `id` IN (SELECT nid FROM (SELECT DISTINCT COUNT(*) AS c, mkt_metadata_niche_id as nid FROM mkt_metadata_all_niches GROUP BY mkt_metadata_niche_id) AS dtable_1 WHERE c > 6) AND id NOT IN (SELECT DISTINCT niche FROM mkt_metadata_niche_landing_pages)');
+      $niches_for_landing_page = array();
+      if ($query->num_rows() > 0)
+      {
+         foreach ($query->result() as $row)
+         {
+            $niches_for_landing_page[$row->id] = $row->niche_name;
+         }
+      }
+      $data['niches_for_landing_page'] = $niches_for_landing_page;
+
       $nichePost = $this->input->post('nicheFilter');
       if($nichePost && $nichePost != 0)
         $niche = $nichePost;
@@ -1777,7 +1788,7 @@ class Admin extends CI_Controller {
         }
 
         // Insert into database
-        $this->db->query('INSERT INTO `mkt_metadata_contest_thumbs` (`entry_id`, `x1`, `y1`, `x2`, `y2`) 
+        $this->db->query('INSERT INTO `mkt_metadata_contest_thumbs` (`entry_id`, `x1`, `y1`, `x2`, `y2`)
         VALUES ('.$entry_id.', '.$x1.', '.$y1.', '.$x2.', '.$y2.') ON DUPLICATE KEY UPDATE x1='.$x1.
         ', y1='.$y1.', x2='.$x2.', y2='.$y2.';');
 
@@ -3560,6 +3571,30 @@ class Admin extends CI_Controller {
           }
           passthru('python2 ./dev_scripts/mkt/htw-create-niche-landing-page.py ./dev_scripts/mkt/landing-pages/'.$file.' '.$type.' > ./mkt/static/'.$dir.$url.'.php');
           $data['url'] = site_url($dir.$url.'.php');
+
+          // If we are publishing the page
+          if(empty($type))
+          {
+            // Save DB record
+            $niche = $input['CONFIG_INFO']['niche'];
+            $display_name = $input['CATEGORY']['category_text'];
+            $result = $this->db->query('INSERT INTO `mkt_metadata_niche_landing_pages` '.
+              '(`niche`, `ini_file_name`, `url_file_name`, `display_name`) VALUES ('.$niche.', "'.$file.'", "'.$url.'", "'.$display_name.'") '.
+              ' ON DUPLICATE KEY UPDATE `niche`="'.$niche.'", `ini_file_name`="'.$file.'", `url_file_name`="'.$url.'", `display_name`="'.$display_name.'"'
+            );
+
+            // Get Niche Type
+            $this->db->select('t.id, t.mkt_metadata_niche_type')->where('n.id', $niche);
+            $this->db->from('mkt_metadata_niches AS n');
+            $this->db->join('mkt_metadata_niches_types AS t', 'n.niche_type = t.id');
+            $query = $this->db->get();
+
+            foreach ($query->result() as $row)
+            {
+              // Regenerate Niche Type Index Page
+              passthru('python2 ./dev_scripts/mkt/htw-create-niche-type-index-page.py '.$row->id.' dev_scripts/mkt/landing-pages/ > ./mkt/static/'.$row->mkt_metadata_niche_type.'.php');
+            }
+          }
         }
         catch (Config_Lite_Exception $e)
         {
