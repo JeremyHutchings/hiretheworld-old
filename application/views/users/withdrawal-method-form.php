@@ -6,8 +6,8 @@
   $credential5 = null;
   $credential6 = null;
 
-  // Paypal and Payoneer
-  if( $type['type'] == 1 || $type['type'] == 2 )
+  // Paypal, Payoneer and Email money transfer
+  if( $type['type'] == 1 || $type['type'] == 2 || $type['type'] == 5)
     $credential1 = $this->auth_user->email_address;
   // Western Union
   elseif( $type['type'] == 3 )
