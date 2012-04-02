@@ -1418,17 +1418,7 @@ class Operation
 
     // if we're not using escrow funds, attempt to fund the project
     // account with the full invoice amount
-    if (!$use_escrow)
-    {
-      if (Ledger::pushTransactions($transaction_ids, Ledger::fundProject($invoice->amt_total, $employer_id, $project_id, null, $note, $invoice_id, $parent_id)) === false)
-      {
-        $escrow_ok = false;
-        return false;
-      }
-
-    }
-
-    $balance = Ledger::balance($employer_id, $project_id);
+    $balance = ($use_escrow) ? Ledger::balance($employer_id, $project_id) : 0;
 
     $escrow_ok = true;
     if (Ledger::ge($balance, $invoice->amt_total))
