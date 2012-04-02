@@ -8,7 +8,7 @@ $(function()
   // the application handles fractions internally
   function round2(value)
   {
-    value = (typeof(value) === 'number') ? value : parseFloat(Number(value.replace(/,/g, '')));
+    value = (typeof(value) === 'number') ? value : parseFloat(Number(value.replace(/[\$,]/g, '')));
     if (isNaN(value))
     {
       return 0;
@@ -43,6 +43,40 @@ $(function()
 
   }
 
+  function updateApprovePayment()
+  {
+    var escrow_amount = $('#escrow-amount');
+    if (escrow_amount.length == 0)
+    {
+      return;
+    }
+
+    var amount = round2(escrow_amount.html());
+
+    var checked = $('#use-escrow').is(':checked');
+
+    var inescrow = $('input[name="inescrow"]').val();
+    inescrow = (inescrow < amount) ? inescrow : amount;
+
+    var tax_rate = $('input[name="tax-rate"]').val();
+    var fee_rate = $('input[name="fee-rate"]').val();
+
+    var subtotal = (checked) ? amount - inescrow : amount;
+
+    var fee = round2(fee_rate * subtotal);
+    var freelancer = round2(subtotal - fee);
+    var tax = round2(tax_rate * fee);
+    var total_charge = round2(freelancer + fee + tax);
+
+    $('span#escrow-used').html('$' + (amount - subtotal).toFixed(2));
+    $('span#subtotal').html('$' + subtotal.toFixed(2));
+
+    $('span#fee-amount').html('$' + fee.toFixed(2));
+    $('span#tax-amount').html('$' + tax.toFixed(2));
+    $('span#fee-tax-amount').html('$' + (fee + tax).toFixed(2));
+    $('span#total-charge').html('$' + total_charge.toFixed(2));
+  }
+
   $('input[name="amount"]').keyup(function(ev) {
     if ($(this).val() == $(this).data('lastAmt'))
     {
@@ -73,7 +107,7 @@ $(function()
     $('span#fee-amount').html('$' + fee.toFixed(2));
     $('span#tax-amount').html('$' + tax.toFixed(2));
     $('span#fee-tax-amount').html('$' + (fee + tax).toFixed(2));
-    $('span#total-amount').html('$' + total_charge.toFixed(2));
+    $('span#total-charge').html('$' + total_charge.toFixed(2));
 
     var ctrl = $('input[name="freelancer"]');
     ctrl.val(freelancer.toFixed(2));
@@ -103,7 +137,7 @@ $(function()
     $('span#fee-amount').html('$' + fee.toFixed(2));
     $('span#tax-amount').html('$' + tax.toFixed(2));
     $('span#fee-tax-amount').html('$' + (fee + tax).toFixed(2));
-    $('span#total-amount').html('$' + total_charge.toFixed(2));
+    $('span#total-charge').html('$' + total_charge.toFixed(2));
 
     var ctrl = $('input[name="amount"]');
     ctrl.val(amount.toFixed(2));
@@ -205,7 +239,9 @@ $(function()
       $('.escrow-inuse').hide();
     }
 
+    // one of the following will run
     $('input[name="amount"]').keyup();
+    updateApprovePayment();
   });
 
 });

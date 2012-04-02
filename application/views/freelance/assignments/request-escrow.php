@@ -49,7 +49,7 @@
 
     <div class="span-15 append-bottom last hidden">
       <span class="span-4 last align-right">Total Charged:</span>
-      <span class="span-2-5 align-right bold" id="total-amount"><?= money(0) ?></span>
+      <span class="span-2-5 align-right bold" id="total-charge"><?= money(0) ?></span>
     </div>
 
     <div class="span-15 last">
