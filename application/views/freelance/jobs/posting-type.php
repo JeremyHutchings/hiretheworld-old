@@ -18,7 +18,7 @@
 
             <div class="features">
               <? if( empty($address->country_id) ): ?>
-                <a href="<?= site_url('freelance/jobs/create/'.$job->id.'?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Project</a>
+                <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Project</a>
               <? else: ?>
                 <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Project</a>
               <? endif ?>
@@ -55,7 +55,7 @@
               <li>More Applicants</li>
             </ul>
             <? if( count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0  || empty($address->country_id)): ?>
-              <a href="<?= site_url('freelance/jobs/create/'.$job->id.'?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Project</a>
+              <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Project</a>
             <? else: ?>
               <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Project</a>
             <? endif ?>
@@ -89,7 +89,7 @@
               <li>Faster Process</li>
               <li><em>Way</em> More Applicants</li>
             </ul>
-            <a href="<?= site_url('freelance/jobs/create/'.$job->id.'?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('highlighted')->id ?>">Post a Highlighted Project</a>
+            <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('highlighted')->id ?>">Post a Highlighted Project</a>
           </div>
         </li>
       <ul>
