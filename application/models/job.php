@@ -1838,8 +1838,13 @@ class Job extends BaseProject
 
     $keywords = $this->keyword_generator->generateKeywordsFromFile($this->id, $number);
 
+    //$other_keywords = $this->description;
+    // foreach ($this->skills() as $skill) {
+    //   $other_keywords.= ' '.$skill->name;
+    // }
+
     //if(empty($keywords))
-      //$keywords = $this->keyword_generator->generateKeywordsForPage($this->title, $this->description, $number, 'job '.$this->subcategory()->category()->name);
+      //$keywords = $this->keyword_generator->generateKeywordsForPage($this->title, $other_keywords, $number, $job->subcategory()->name);
 
     return $keywords;
   }

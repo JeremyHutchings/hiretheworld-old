@@ -241,8 +241,8 @@
 
     $title = $this->stopWordFilter($title);
     $title = $this->removeDuplicateWords($title);
-    $titleWords = explode(" ", $title);
     $title.= ' '.$salt_words;
+    $titleWords = explode(" ", $title);
 
     $other_keywords = $this->stopWordFilter($other_keywords);
     $other_keywords = $this->removeDuplicateWords($other_keywords);
@@ -273,16 +273,21 @@
              ->where('('.$nameFilter.')');
 
     $keyword_list = $CI->db->order_by('competition ASC, monthly_search DESC, words DESC')->group_by('text')->limit($max_keywords)->get('tmp_keywords')->result();
+
+    if(count($keyword_list) < $max_keywords)
+    {
+      $keyword_list = array_merge($keyword_list, $CI->db->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))->order_by('competition ASC, monthly_search DESC, words DESC')->group_by('text')->limit($max_keywords-count($keyword_list))->get('tmp_keywords')->result());
+    }
+
     $CI->db->query('DROP TABLE tmp_keywords');
 
     return $keyword_list;
   }
 
   /**
-   * Generates a list of keywords from the adwords api from a spreadsheet, if you need to generate new files,
-   * put in job id as the $file parameter to get the keywords to put into the adwords tool
+   * Generates a list of keywords from the adwords api from a spreadsheet
    *
-   * @param  string the file set to get data from, these must be setup manually
+   * @param  int     $job_id         The job id to get data for
    * @param  int     $max_keywords   Maximum number of keywords to return
    * @return array of keywords
    *
@@ -314,14 +319,18 @@
 
     $title = $job->title;
     $other_keywords = $job->description;
-    $salt_words ='job '.$job->subcategory()->category()->name;
+    // foreach ($job->skills() as $skill) {
+    //   $other_keywords.= ' '.$skill->name;
+    // }
+
+    $salt_words =$job->subcategory()->name;
 
     $salt_words = $this->stopWordFilter($salt_words);
 
     $title = $this->stopWordFilter($title);
     $title = $this->removeDuplicateWords($title);
-    $filterWords = explode(" ", $title);
     $title.= ' '.$salt_words;
+    $filterWords = explode(" ", $title);
 
     $other_keywords = $this->stopWordFilter($other_keywords);
     $other_keywords = $this->removeDuplicateWords($other_keywords);
@@ -332,7 +341,7 @@
     }
 
     $CI->db->query('DROP TABLE IF EXISTS tmp_keywords');
-    $CI->db->query('CREATE TABLE tmp_keywords (text char(100), competition DECIMAL(3,2), monthly_search int(11), words int(2) ) ENGINE=MEMORY');
+    $CI->db->query('CREATE TEMPORARY TABLE tmp_keywords (text char(100), competition DECIMAL(3,2), monthly_search int(11), words int(2) ) ENGINE=MEMORY');
     //testing code
     foreach ($files as $file) {
       $CI->db->query('LOAD DATA LOCAL INFILE \''.$dir.$file.'\'
@@ -367,13 +376,47 @@ FROM seo_keywords AS s2 GROUP BY id) AS t2 SET words = t2.word_count WHERE t1.id
 
     $keyword_list = $CI->db->order_by('competition ASC, monthly_search DESC, words DESC')->group_by('text')->limit($max_keywords)->get('tmp_keywords')->result();
 
-    if(count($keyword_list) <10)
+    if(count($keyword_list) < $max_keywords)
     {
-      $keyword_list = array_merge($keyword_list, $CI->db->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))->where($stopFilter)->order_by('competition ASC, monthly_search DESC, words DESC')->group_by('text')->limit($max_keywords)->get('tmp_keywords')->result());
+      $keyword_list = array_merge($keyword_list, $CI->db->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))->where($stopFilter)->order_by('competition ASC, monthly_search DESC, words DESC')->group_by('text')->limit($max_keywords-count($keyword_list))->get('tmp_keywords')->result());
     }
     $CI->db->query('DROP TABLE tmp_keywords');
 
     return $keyword_list;
+  }
+
+  /*
+  * generateKeywordList
+  * Generates a list of keywords to put into adwords keyword tool
+  * @param  string  $title          Pagetitle that you're genereating keywords for
+  * @param  array   $other_keywords Any other keywords, that aren't part of the page title
+  * @param  array   $salt_words     Any salt words that you want to add to every keyword before it gets fed to the API
+  */
+  function generateKeywordList($title = null, $other_keywords = null, $salt_words = null)
+  {
+    if ($title == null)
+      return array();
+
+    $salt_words = $this->stopWordFilter($salt_words);
+
+    $title = $this->stopWordFilter($title);
+    $title = $this->removeDuplicateWords($title);
+    $titleWords = explode(" ", $title);
+    $title.= ' '.$salt_words;
+
+    $other_keywords = $this->stopWordFilter($other_keywords);
+    $other_keywords = $this->removeDuplicateWords($other_keywords);
+    $other_keywords = $this->splitKeywords($other_keywords, 80-strlen($salt_words));
+
+    foreach ($other_keywords as $key => $value) {
+      $other_keywords[$key].= ' '.$salt_words;
+    }
+
+    $keywords = array_merge(array($title), $other_keywords);
+
+    foreach ($keywords as $keyword) {
+      echo $keyword.'<br/>';
+    }
   }
 }
 

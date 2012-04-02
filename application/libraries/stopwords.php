@@ -670,13 +670,16 @@ $htwStopWords = array(
 'buy',
 'review',
 'news',
-'hedge funds',
+'hedge fund',
 'college',
 'interviews',
 'resume',
 'find',
 'career',
-'agency'
+'agency',
+'app store',
+'conference',
+'tutorial'
 );
 
 ?>
