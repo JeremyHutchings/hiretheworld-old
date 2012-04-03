@@ -99,6 +99,11 @@ set @twitter = 2246;
 
 set @t_shirt_design = 1731;
 
+set @article_rewriting = 1819;
+set @article_writing = 1912;
+set @ebook_writing = 2248;
+set @blog_writing = 1071;
+
 
 -- Add new skills where needed
 insert into skills_and_subcategories (name, category_id) values ('Python', @cat_software_and_web);
@@ -117,6 +122,9 @@ update skills_and_subcategories set category_id = @cat_sales_and_marketing where
 update skills_and_subcategories set name = 'T-Shirt Design' where id = @t_shirt_design;
 update skills_and_subcategories set name = 'ActionScript' where id = @actionscript;
 update skills_and_subcategories set name = 'SQL Azure' where id = @sql_azure;
+update skills_and_subcategories set name = 'Article Rewriting', category_id = @cat_writing where id = @article_rewriting;
+update skills_and_subcategories set name = 'eBook Writing', category_id = @cat_writing where id = @ebook_writing;
+update skills_and_subcategories set name = 'Blog Writing', category_id = @cat_writing where id = @ebook_writing;
 
 -- merge 737 Cover Design into 1988 Book Cover Design
 update ignore users_skills   set skill_id = @book_design where skill_id in (737);
@@ -188,11 +196,11 @@ delete from users_skills where   skill_id in                                   (
 delete from fr_jobs_skills where skill_id in                                   (1248, 1170, 1493, 1036, 1081, 1905, 1763);
 
 -- Consolidate Web Design
-update ignore users_skills   set skill_id = @web_design where skill_id in (1857, 882, 2446, 1875);
-update ignore fr_jobs_skills set skill_id = @web_design where skill_id in (1857, 882, 2446, 1875);
-delete from skills_and_subcategories where id in                          (1857, 882, 2446, 1875);
-delete from users_skills where   skill_id in                              (1857, 882, 2446, 1875);
-delete from fr_jobs_skills where skill_id in                              (1857, 882, 2446, 1875);
+update ignore users_skills   set skill_id = @web_design where skill_id in (1857, 882, 2446, 1875, 269);
+update ignore fr_jobs_skills set skill_id = @web_design where skill_id in (1857, 882, 2446, 1875, 269);
+delete from skills_and_subcategories where id in                          (1857, 882, 2446, 1875, 269);
+delete from users_skills where   skill_id in                              (1857, 882, 2446, 1875, 269);
+delete from fr_jobs_skills where skill_id in                              (1857, 882, 2446, 1875, 269);
 
 -- Consolidate and split 'web Design and Development' - 1758
 -- Consolidate and split ' Web designs & Programming' - 2235
@@ -278,18 +286,18 @@ delete from skills_and_subcategories where id in (1683);
 
 -- Consolidate and split 'JavaScript  database adobe illustrator' - 2186
 insert ignore into users_skills (user_id, skill_id, level)
-select user_id, @javascript, level from users_skills where skill_id in (2186);
+select user_id, @javascript, level from users_skills where skill_id in (2186)
 union
-select user_id, @adobe_illustrator, level from users_skills where skill_id in (2186);
+select user_id, @adobe_illustrator, level from users_skills where skill_id in (2186)
 union
-select user_id, @database_dev, level from users_skills where skill_id in (2186);
+select user_id, @database_dev, level from users_skills where skill_id in (2186)
 ;
 insert ignore into fr_jobs_skills (job_id, skill_id)
-select job_id, @javascript from fr_jobs_skills where skill_id in (2186);
+select job_id, @javascript from fr_jobs_skills where skill_id in (2186)
 union
-select job_id, @adobe_illustrator from fr_jobs_skills where skill_id in (2186);
+select job_id, @adobe_illustrator from fr_jobs_skills where skill_id in (2186)
 union
-select job_id, @database_dev from fr_jobs_skills where skill_id in (2186);
+select job_id, @database_dev from fr_jobs_skills where skill_id in (2186)
 ;
 delete from users_skills where skill_id in (2186);
 delete from fr_jobs_skills where skill_id in (2186);
@@ -339,7 +347,7 @@ delete from fr_jobs_skills where skill_id in                                  (1
 
 -- Consolidate and split 'ASP.NET/SQL Azure' - 1766
 -- Consolidate and split 'Programming knowledge in ASP.NET' - 1013
--- Special case, don't copy.
+-- ** Special case, don't copy. **
 insert ignore into users_skills (user_id, skill_id, level)
 select user_id, @asp_net, level from users_skills where skill_id in (1766, 1013);
 ;
@@ -349,3 +357,24 @@ select job_id, @asp_net from fr_jobs_skills where skill_id in (1766, 1013);
 delete from users_skills where skill_id in (1013);
 delete from fr_jobs_skills where skill_id in (1013);
 delete from skills_and_subcategories where id in (1013);
+
+-- Consolidate ReWriting
+update ignore users_skills   set skill_id = @article_rewriting where skill_id in (1688);
+update ignore fr_jobs_skills set skill_id = @article_rewriting where skill_id in (1688);
+delete from skills_and_subcategories where id in                                 (1688);
+delete from users_skills where   skill_id in                                     (1688);
+delete from fr_jobs_skills where skill_id in                                     (1688);
+
+-- Consolidate Writer-type-stuff into Article Writing
+update ignore users_skills   set skill_id = @article_writing where skill_id in (1043, 1820, 1803, 1728);
+update ignore fr_jobs_skills set skill_id = @article_writing where skill_id in (1043, 1820, 1803, 1728);
+delete from skills_and_subcategories where id in                               (1043, 1820, 1803, 1728);
+delete from users_skills where   skill_id in                                   (1043, 1820, 1803, 1728);
+delete from fr_jobs_skills where skill_id in                                   (1043, 1820, 1803, 1728);
+
+  -- Give Josh Persson some skills
+insert ignore into users_skills (user_id, skill_id, level, featured) values
+  (4922, 1938, 5, 1),
+  (4922, 1338, 5, 1),
+  (4922, 2289, 5, 1)
+;
