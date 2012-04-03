@@ -1112,7 +1112,7 @@ class Operation
    * @param float
    * @return object
    */
-  public function rawFRAmountParts($assignment, $raw_amount)
+  public static function rawFRAmountParts($assignment, $raw_amount)
   {
     // split raw amount into:
     // - amount for htw
@@ -1163,13 +1163,13 @@ class Operation
    * @param float
    * @return object
    */
-  public function totalFRAmountParts($assignment, $total_amount)
+  public static function totalFRAmountParts($assignment, $total_amount)
   {
     $htw_percentage = $assignment->feeRateNow();
     $tax_rate = $assignment->taxRateNow();
 
     $raw_amount = $total_amount / (1 + ($tax_rate * $htw_percentage));
-    $parts = $this->rawFRAmountParts($assignment, $raw_amount);
+    $parts = self::rawFRAmountParts($assignment, $raw_amount);
 
     // make sure that $total_amount matches $parts->total
     $total_amount = Ledger::roundExternal($total_amount);
@@ -1200,6 +1200,28 @@ class Operation
     }
 
     return $parts;
+  }
+
+  /**
+   * get the diff of two amount parts objects
+   *
+   * Returns an object compatible with amountParts.
+   *
+   * @param object
+   * @param object
+   * @return object
+   */
+  public static function diffAmountParts($a, $b)
+  {
+    // build return object
+    return
+      (object)array(
+        'htw' => Ledger::roundExternal($a->htw - $b->htw),
+        'freelancer' => Ledger::roundExternal($a->freelancer - $b->freelancer),
+        'tax' => Ledger::roundExternal($a->tax - $b->tax),
+        'total' => Ledger::roundExternal($a->total - $b->total),
+        'raw' => Ledger::roundExternal($a->raw - $b->raw),
+      );
   }
 
   /**
@@ -1608,7 +1630,7 @@ class Operation
     //   payments (because pending payments are already transferred
     //   to the freelancer when batch processing runs)
     $pending_escrow = Ledger::summary($employer_id, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
-    $pending_escrow = $this->totalFRAmountParts($assignment, $pending_escrow->credit);
+    $pending_escrow = $this->diffAmountParts($invoice->amountParts(), $amounts);
 
     $escrow_ok = true;
     if (Ledger::gt($pending_escrow->raw, 0))
