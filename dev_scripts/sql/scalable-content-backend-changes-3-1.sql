@@ -67,9 +67,13 @@ set @twitter = 2246;
 
 set @t_shirt_design = 1731;
 
+
+-- Add new skills where needed
 insert into skills_and_subcategories (name, category_id) values ('Python', @cat_software_and_web);
 set @python = LAST_INSERT_ID();
 
+
+-- Put some skills into subcategories
 -- Into Design
 update skills_and_subcategories set category_id = @cat_design where id in (@coreldraw, @corelpainter, @t_shirt_design);
 -- Into Software & Web
