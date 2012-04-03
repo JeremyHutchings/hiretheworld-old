@@ -1,3 +1,29 @@
+ALTER TABLE `skills_and_subcategories`
+ADD COLUMN `freelancer_description` VARCHAR(255) NULL COMMENT 'What do you call someone with this skills? Eg: PHP Developer'  AFTER `description`;
+
+-- Set a freelancer_description, in cases where we can do better than '<skill_name> freelancer'
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Graphic Designers' WHERE `id` = '1983';
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Website Designers' WHERE `id` = '1993';
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Logo Designers' WHERE `id` = '1986';
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Book Cover Designers' WHERE `id` = '1988';
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Brochure Designers' WHERE `id` = '1978';
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Illustrators' WHERE `id` = '1984';
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Print Designers' WHERE `id` = '1990';
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Banner Ad Designers' WHERE `id` = '1977';
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Packaging Designers' WHERE `id` = '1985';
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Fashion Designers' WHERE `id` = '740';
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'User Interface Designers' WHERE `id` = '1992';
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Stationery Designers' WHERE `id` = '1991';
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Menu or Catalogue Designers' WHERE `id` = '1987';
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Clothing Designers' WHERE `id` = '1981';
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'CD/DVD Cover Designers' WHERE `id` = '1980';
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Infographic Designers' WHERE `id` = '1196';
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Presentation Designers' WHERE `id` = '1989';
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Cover Designers' WHERE `id` = '737';
+
+
+UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Django Developers', category_id = 1 WHERE `id` = '1155';
+
  -- merge press release subcategories together
 UPDATE IGNORE users_skills   SET skill_id = 1922 WHERE skill_id = 1948;
 	    UPDATE IGNORE fr_jobs_skills SET skill_id = 1922 WHERE skill_id = 1948;
@@ -65,7 +91,7 @@ BEGIN
     DECLARE cur_skill CURSOR FOR
       SELECT s1.id AS subcategory_id, s2.id AS skill_id FROM skills_and_subcategories AS s1
 	JOIN skills_and_subcategories AS s2 ON s1.name = s2.name AND s1.id != s2.id
-	WHERE s1.is_subcategory =0 AND s1.category_id IS NOT NULL;
+	WHERE s1.is_subcategory = 0 AND s1.category_id IS NOT NULL;
 
     skills: BEGIN
 
@@ -97,4 +123,4 @@ DROP PROCEDURE IF EXISTS `merge_duplicate_skills` $$
 DELIMITER ;
 
 -- make skill name unique, if this fails add new query like the above that does not require the target skill have a category
-ALTER TABLE `htw`.`skills_and_subcategories` ADD UNIQUE `idx_skills_and_subcategories_name` (`name`);
+ALTER TABLE `skills_and_subcategories` ADD UNIQUE `idx_skills_and_subcategories_name` (`name`);
