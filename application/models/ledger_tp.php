@@ -547,7 +547,7 @@ class Ledger_TP extends Ledger
           continue;
         }
 
-        $amount = $original_charges[$user_id][$payment_method_id] - $amount;
+        $amount = self::roundExternal($original_charges[$user_id][$payment_method_id] - $amount);
       }
 
     }
@@ -622,6 +622,7 @@ class Ledger_TP extends Ledger
       foreach ($payment_methods as $payment_method_id => &$amount)
       {
         // don't try to run charges if there is nothing to run
+        self::roundExternal($amount);
         if ($amount <= 0)
         {
           continue;
