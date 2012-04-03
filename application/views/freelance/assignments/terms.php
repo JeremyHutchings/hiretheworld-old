@@ -57,7 +57,7 @@
   <div class="span-17 prepend-top">
     <span class="span-2 last header-normal">Total Paid:</span>
     <span class="span-5 prepend-quarter last header-lg">
-      <?= money($ledger->to_date->total) ?>
+      <?= money(Invoice::getPaidAmounts($assignment->project_get_project_id())->raw) ?>
     </span>
   </div>
 
