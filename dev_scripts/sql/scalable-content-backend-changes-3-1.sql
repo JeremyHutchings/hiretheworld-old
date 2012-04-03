@@ -50,15 +50,45 @@ set @cat_system_admin = 14;
 
 -- Assign named variables to some skills_and_subcategories we'll be using
 
+set @illustration = 1984;
+set @graphic_design = 1983;
+
 set @coreldraw = 161;
 set @corelpainter = 1435;
 
+set @adobe_acrobat = 1106;
+set @adobe_creative_suite = 1192;
+set @adobe_photoshop = 42;
+set @adobe_illustrator = 43;
+set @adobe_flash = 27;
+set @adobe_in_design = 131;
+set @adobe_pagemaker = 1293;
+set @adobe_fireworks = 349;
+set @adobe_dreamweaver = 993;
+set @adobe_after_effects = 1083;
+set @adobe_soundbooth = 1851;
+
 set @web_design = 1993;
+
+set @web_development = 990;
+
+set @php = 13;
 set @django = 1155;
 set @ruby = 1011;
 set @ruby_on_rails = 1473;
 set @wordpress = 23;
 set @codeigniter = 2146;
+set @asp_net = 1020;
+
+set @cms = 1152;
+set @joomla = 1058;
+
+set @css = 6;
+set @javascript = 994;
+
+set @sql_azure = 1766;
+set @mysql = 33;
+set @database_dev = 446;
 
 set @actionscript = 2224;
 
@@ -77,13 +107,14 @@ set @python = LAST_INSERT_ID();
 -- Into Design
 update skills_and_subcategories set category_id = @cat_design where id in (@coreldraw, @corelpainter, @t_shirt_design);
 -- Into Software & Web
-update skills_and_subcategories set category_id = @cat_software_and_web where id in (@django, @ruby, @ruby_on_rails, @codeigniter, @actionscript);
+update skills_and_subcategories set category_id = @cat_software_and_web where id in (@django, @ruby, @ruby_on_rails, @codeigniter, @actionscript, @asp_net, @sql_azure);
 -- Into Sales & Marketing
 update skills_and_subcategories set category_id = @cat_sales_and_marketing where id in (@facebook, @twitter);
 
 -- Rename some skills
 update skills_and_subcategories set name = 'T-Shirt Design' where id = @t_shirt_design;
 update skills_and_subcategories set name = 'ActionScript' where id = @actionscript;
+update skills_and_subcategories set name = 'SQL Azure' where id = @sql_azure;
 
 -- Consolidate CorelDraw
 update ignore users_skills   set skill_id = @coreldraw where skill_id in (1737, 1864, 2183, 2237, 378);
@@ -93,11 +124,88 @@ delete from users_skills where   skill_id in                             (1737, 
 delete from fr_jobs_skills where skill_id in                             (1737, 1864, 2183, 2237, 378);
 
 -- Consolidate Ruby on Rails
-update ignore users_skills   set skill_id = @coreldraw where skill_id in (2219);
-update ignore fr_jobs_skills set skill_id = @coreldraw where skill_id in (2219);
-delete from skills_and_subcategories where id in                         (2219);
-delete from users_skills where   skill_id in                             (2219);
-delete from fr_jobs_skills where skill_id in                             (2219);
+update ignore users_skills   set skill_id = @ruby_on_rails where skill_id in (2219);
+update ignore fr_jobs_skills set skill_id = @ruby_on_rails where skill_id in (2219);
+delete from skills_and_subcategories where id in                             (2219);
+delete from users_skills where   skill_id in                                 (2219);
+delete from fr_jobs_skills where skill_id in                                 (2219);
+
+-- Consolidate Joomla
+update ignore users_skills   set skill_id = @joomla where skill_id in (1708);
+update ignore fr_jobs_skills set skill_id = @joomla where skill_id in (1708);
+delete from skills_and_subcategories where id in                      (1708);
+delete from users_skills where   skill_id in                          (1708);
+delete from fr_jobs_skills where skill_id in                          (1708);
+
+-- Consolidate PHP
+update ignore users_skills   set skill_id = @php where skill_id in (1703, 2270, 1505, 1349);
+update ignore fr_jobs_skills set skill_id = @php where skill_id in (1703, 2270, 1505, 1349);
+delete from skills_and_subcategories where id in                   (1703, 2270, 1505, 1349);
+delete from users_skills where   skill_id in                       (1703, 2270, 1505, 1349);
+delete from fr_jobs_skills where skill_id in                       (1703, 2270, 1505, 1349);
+
+
+-- Consolidate and split 'PHP css' - 910
+-- Consolidate and split 'Has good knowledge of PHP / MySQL' - 1404
+-- Consolidate and split 'Php HIGH KNOWLEDGE of Joomla' - 1866
+insert ignore into users_skills (user_id, skill_id, level)
+select user_id, @php, level from users_skills where skill_id in (910, 1404, 1866)
+union
+select user_id, @css, level from users_skills where skill_id in (910)
+union
+select user_id, @mysql, level from users_skills where skill_id in (910, 1404)
+union
+select user_id, @joomla, level from users_skills where skill_id in (1866)
+;
+insert ignore into fr_jobs_skills (job_id, skill_id)
+select job_id, @php from fr_jobs_skills where skill_id in (910, 1404, 1866)
+union
+select job_id, @css from fr_jobs_skills where skill_id in (910)
+union
+select job_id, @mysql from fr_jobs_skills where skill_id in (910, 1404)
+union
+select job_id, @joomla from fr_jobs_skills where skill_id in (1866)
+;
+delete from users_skills where skill_id in (910, 1404, 1866);
+delete from fr_jobs_skills where skill_id in (910, 1404, 1866);
+delete from skills_and_subcategories where id in (910, 1404, 1866);
+
+
+-- Consolidate Web Developement
+update ignore users_skills   set skill_id = @web_development where skill_id in (1248, 1170, 1493, 1036, 1081, 1905, 1763);
+update ignore fr_jobs_skills set skill_id = @web_development where skill_id in (1248, 1170, 1493, 1036, 1081, 1905, 1763);
+delete from skills_and_subcategories where id in                               (1248, 1170, 1493, 1036, 1081, 1905, 1763);
+delete from users_skills where   skill_id in                                   (1248, 1170, 1493, 1036, 1081, 1905, 1763);
+delete from fr_jobs_skills where skill_id in                                   (1248, 1170, 1493, 1036, 1081, 1905, 1763);
+
+-- Consolidate Web Design
+update ignore users_skills   set skill_id = @web_design where skill_id in (1857, 882, 2446, 1875);
+update ignore fr_jobs_skills set skill_id = @web_design where skill_id in (1857, 882, 2446, 1875);
+delete from skills_and_subcategories where id in                          (1857, 882, 2446, 1875);
+delete from users_skills where   skill_id in                              (1857, 882, 2446, 1875);
+delete from fr_jobs_skills where skill_id in                              (1857, 882, 2446, 1875);
+
+-- Consolidate and split 'web Design and Development' - 1758
+-- Consolidate and split ' Web designs & Programming' - 2235
+-- Consolidate and split 'WEB PROGRAMMING AND DESIGN FOR SOCIAL NETWORK SITE' - 922
+-- Consolidate and split 'WEB DESIGN WEB PROGRAMMING/DEVELOPMENT/ SOCIAL NET' - 930
+-- Consolidate and split 'WEB DEVELOPMENT SOCIAL NETWORK SITE' - 933
+-- Consolidate and split 'Web/Programming/Design and Development' - 1314
+-- Consolidate and split 'WEBSITE' - 1810
+-- Consolidate and split 'Other - Web & Programming including create the too' - 2266
+insert ignore into users_skills (user_id, skill_id, level)
+select user_id, @web_design, level from users_skills where skill_id in (1758, 2235, 922, 930, 933, 1314, 1810, 2266)
+union
+select user_id, @web_development, level from users_skills where skill_id in (1758, 2235, 922, 930, 933, 1314, 1810, 2266)
+;
+insert ignore into fr_jobs_skills (job_id, skill_id)
+select job_id, @web_design from fr_jobs_skills where skill_id in (1758, 2235, 922, 930, 933, 1314, 1810, 2266)
+union
+select job_id, @web_development from fr_jobs_skills where skill_id in (1758, 2235, 922, 930, 933, 1314, 1810, 2266)
+;
+delete from users_skills where skill_id in (1758, 2235, 922, 930, 933, 1314, 1810, 2266);
+delete from fr_jobs_skills where skill_id in (1758, 2235, 922, 930, 933, 1314, 1810, 2266);
+delete from skills_and_subcategories where id in (1758, 2235, 922, 930, 933, 1314, 1810, 2266);
 
 -- Consolidate and split 'Ruby/Python' - 1530
 insert ignore into users_skills (user_id, skill_id, level)
@@ -142,6 +250,63 @@ delete from users_skills where skill_id in (1835);
 delete from fr_jobs_skills where skill_id in (1835);
 delete from skills_and_subcategories where id in (1835);
 
+
+-- Consolidate and split 'Graphic Artist /Illustrator' - 1683
+insert ignore into users_skills (user_id, skill_id, level)
+select user_id, @graphic_design, level from users_skills where skill_id = 1683
+union
+select user_id, @illustration, level from users_skills where skill_id = 1683
+;
+insert ignore into fr_jobs_skills (job_id, skill_id)
+select job_id, @graphic_design from fr_jobs_skills where skill_id = 1683
+union
+select job_id, @illustration from fr_jobs_skills where skill_id = 1683
+;
+delete from users_skills where skill_id in (1683);
+delete from fr_jobs_skills where skill_id in (1683);
+delete from skills_and_subcategories where id in (1683);
+
+
+-- Consolidate and split 'JavaScript  database adobe illustrator' - 2186
+insert ignore into users_skills (user_id, skill_id, level)
+select user_id, @javascript, level from users_skills where skill_id in (2186);
+union
+select user_id, @adobe_illustrator, level from users_skills where skill_id in (2186);
+union
+select user_id, @database_dev, level from users_skills where skill_id in (2186);
+;
+insert ignore into fr_jobs_skills (job_id, skill_id)
+select job_id, @javascript from fr_jobs_skills where skill_id in (2186);
+union
+select job_id, @adobe_illustrator from fr_jobs_skills where skill_id in (2186);
+union
+select job_id, @database_dev from fr_jobs_skills where skill_id in (2186);
+;
+delete from users_skills where skill_id in (2186);
+delete from fr_jobs_skills where skill_id in (2186);
+delete from skills_and_subcategories where id in (2186);
+
+-- Consolidate Illustration
+update ignore users_skills   set skill_id = @illustration where skill_id in (1022);
+update ignore fr_jobs_skills set skill_id = @illustration where skill_id in (1022);
+delete from skills_and_subcategories where id in                            (1022);
+delete from users_skills where   skill_id in                                (1022);
+delete from fr_jobs_skills where skill_id in                                (1022);
+
+-- Consolidate Adobe Illustrator
+update ignore users_skills   set skill_id = @adobe_illustrator where skill_id in (287);
+update ignore fr_jobs_skills set skill_id = @adobe_illustrator where skill_id in (287);
+delete from skills_and_subcategories where id in                                 (287);
+delete from users_skills where   skill_id in                                     (287);
+delete from fr_jobs_skills where skill_id in                                     (287);
+
+-- Consolidate Adobe Photoshop
+update ignore users_skills   set skill_id = @adobe_photoshop where skill_id in (2271);
+update ignore fr_jobs_skills set skill_id = @adobe_photoshop where skill_id in (2271);
+delete from skills_and_subcategories where id in                               (2271);
+delete from users_skills where   skill_id in                                   (2271);
+delete from fr_jobs_skills where skill_id in                                   (2271);
+
 -- Consolidate Facebook
 update ignore users_skills   set skill_id = @facebook where skill_id in (2250, 1878);
 update ignore fr_jobs_skills set skill_id = @facebook where skill_id in (2250, 1878);
@@ -162,3 +327,16 @@ update ignore fr_jobs_skills set skill_id = @t_shirt_design where skill_id in (1
 delete from skills_and_subcategories where id in                              (1222, 2236);
 delete from users_skills where   skill_id in                                  (1222, 2236);
 delete from fr_jobs_skills where skill_id in                                  (1222, 2236);
+
+-- Consolidate and split 'ASP.NET/SQL Azure' - 1766
+-- Consolidate and split 'Programming knowledge in ASP.NET' - 1013
+-- Special case, don't copy.
+insert ignore into users_skills (user_id, skill_id, level)
+select user_id, @asp_net, level from users_skills where skill_id in (1766, 1013);
+;
+insert ignore into fr_jobs_skills (job_id, skill_id)
+select job_id, @asp_net from fr_jobs_skills where skill_id in (1766, 1013);
+;
+delete from users_skills where skill_id in (1013);
+delete from fr_jobs_skills where skill_id in (1013);
+delete from skills_and_subcategories where id in (1013);
