@@ -43,6 +43,18 @@
     <? $fb_config = config_item('facebook'); ?>
     <meta property="fb:app_id" content="<?= $fb_config['appId'] ?>" />
 
+    <? if ( !empty( $canonical ) ) : ?>
+      <link rel="canonical" href="<?= canonicalize_url($canonical) ?>" />
+    <? endif ?>
+
+    <? if ( !empty( $rel_prev ) ) : ?>
+      <link rel="prev" href="<?= $rel_prev ?>" />
+    <? endif ?>
+
+    <? if ( !empty( $rel_next ) ) : ?>
+      <link rel="next" href="<?= $rel_next ?>" />
+    <? endif ?>
+
     <!--[if IE 6]>
       <script type="text/javascript">
       /* <![CDATA[ */

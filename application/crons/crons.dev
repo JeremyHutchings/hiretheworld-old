@@ -7,6 +7,5 @@ MAILTO=""
 #*/15 * * * * wget -O /dev/null http://dev.hiretheworld.com/viral-contests/tasks/directorsPackage/6810006839/
 #*/15 * * * * wget -O /dev/null http://dev.hiretheworld.com/viral-contests/tasks/processVideos/6810006839/
 */15 * * * * wget -O /dev/null http://dev.hiretheworld.com/files/sendToS3/all/
-
-
+*/30 * * * * wget -O /dev/null http://dev.hiretheworld.com/freelance/tasks/processTimelineUpdates/6810006839
 

@@ -330,6 +330,7 @@ class Projects extends CI_Controller {
         $this->load->library('bitly');
         $this->load->helper('twitter_helper');
         $this->load->helper('email');
+        $this->load->model('systemlog');
 
         $data['user'] = $this->project->owner();
         $data['subject'] = 'HiretheWorld Contest has been Approved';
@@ -766,6 +767,11 @@ class Projects extends CI_Controller {
         $data['projectObject'] = $this->projectObject;
 
         $data['view'] = 'projects/view';
+
+        $rel_links = $this->pagination->prev_next_links();
+        $data['canonical'] = current_url();
+        $data['rel_next'] = $rel_links['next'];
+        $data['rel_prev'] = $rel_links['prev'];
 
         $data['assets'] = get_assets('projects/view');
         $data['assets']['body_bottom_code'] .= self::getConversionCode('p2p-completion');
