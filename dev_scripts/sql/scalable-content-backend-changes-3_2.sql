@@ -56,6 +56,8 @@ set @graphic_design = 1983;
 set @coreldraw = 161;
 set @corelpainter = 1435;
 
+set @book_design = 1988;
+
 set @adobe_acrobat = 1106;
 set @adobe_creative_suite = 1192;
 set @adobe_photoshop = 42;
@@ -115,6 +117,13 @@ update skills_and_subcategories set category_id = @cat_sales_and_marketing where
 update skills_and_subcategories set name = 'T-Shirt Design' where id = @t_shirt_design;
 update skills_and_subcategories set name = 'ActionScript' where id = @actionscript;
 update skills_and_subcategories set name = 'SQL Azure' where id = @sql_azure;
+
+-- merge 737 Cover Design into 1988 Book Cover Design
+update ignore users_skills   set skill_id = @book_design where skill_id in (737);
+update ignore fr_jobs_skills set skill_id = @book_design where skill_id in (737);
+delete from skills_and_subcategories where id in                             (737);
+delete from users_skills where   skill_id in                                 (737);
+delete from fr_jobs_skills where skill_id in                                 (737);
 
 -- Consolidate CorelDraw
 update ignore users_skills   set skill_id = @coreldraw where skill_id in (1737, 1864, 2183, 2237, 378);

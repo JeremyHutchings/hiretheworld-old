@@ -19,7 +19,6 @@ UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Clothin
 UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'CD/DVD Cover Designers' WHERE `id` = '1980';
 UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Infographic Designers' WHERE `id` = '1196';
 UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Presentation Designers' WHERE `id` = '1989';
-UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Cover Designers' WHERE `id` = '737';
 
 
 UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Django Developers', category_id = 1 WHERE `id` = '1155';
