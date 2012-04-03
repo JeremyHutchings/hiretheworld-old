@@ -26,10 +26,10 @@ UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Django 
 
  -- merge press release subcategories together
 UPDATE IGNORE users_skills   SET skill_id = 1922 WHERE skill_id = 1948;
-	    UPDATE IGNORE fr_jobs_skills SET skill_id = 1922 WHERE skill_id = 1948;
-	    DELETE FROM users_skills WHERE   skill_id = 1948;
-	    DELETE FROM fr_jobs_skills WHERE skill_id = 1948;
-	    DELETE FROM skills_and_subcategories WHERE id = 1948;
+UPDATE IGNORE fr_jobs_skills SET skill_id = 1922 WHERE skill_id = 1948;
+DELETE FROM users_skills WHERE   skill_id = 1948;
+DELETE FROM fr_jobs_skills WHERE skill_id = 1948;
+DELETE FROM skills_and_subcategories WHERE id = 1948;
 
 
  -- merge duplicate skills into subcategories
@@ -124,3 +124,4 @@ DELIMITER ;
 
 -- make skill name unique, if this fails add new query like the above that does not require the target skill have a category
 ALTER TABLE `skills_and_subcategories` ADD UNIQUE `idx_skills_and_subcategories_name` (`name`);
+
