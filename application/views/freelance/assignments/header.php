@@ -77,7 +77,7 @@
         <li>
           <? if (isset($ledger->pending_escrow) && ($ledger->pending_escrow->total > 0)): ?>
             Pending Escrow Deposit
-            <?= zenhelp('ending', 'A contract may not end while an escrow deposit is pending.') ?>
+            <?= zenhelp('ending', 'A contract may not end while a payment or an escrow deposit is pending.') ?>
           <? else: ?>
             <a href="<?= site_url('freelance/assignments/ending/' . $assignment->id) ?>" class="icon-complete">Complete Project</a>
             <?= zenhelp('ending', 'Completing the project allows you to make a final payment and end the project. You will also be asked to provide feedback on your freelancer\'s performance.') ?>
