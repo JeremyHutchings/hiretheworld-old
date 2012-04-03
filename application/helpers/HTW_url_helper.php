@@ -104,6 +104,27 @@ function url_cleanup($url)
 }
 
 /**
+ * deletes any query included in the url 
+ *  anything after "?" and "#" is removed
+ * @param  string $url
+ * @return string
+ */
+function canonicalize_url($url)
+{
+  if( strpos($url, '?') !== false )
+  {
+    $url = substr($url, 0, strpos($url, '?'));
+  }
+
+  if( strpos($url, '#') !== false )
+  {
+    $url = substr($url, 0, strpos($url, '#'));
+  }
+
+  return $url;
+}
+
+/**
  * Corrects (mainly user-submitted) URLs.
  * Disallows mailto: and javascript URL's
  *
