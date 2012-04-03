@@ -1375,7 +1375,7 @@ class Users extends CI_Controller {
     $data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
     $data['portfolio'] = $this->portfolio->get(array('user_id' => $this->user->id, 'deleted' => 0), array('ddate' => 'DESC'));
 
-
+    $data['canonical'] = current_url();
     $data['assets'] = get_assets(($data['edit'])?'users/profileEdit':'users/profile');
     $data['update_data'] = $this->getUserFeedback($this->user);
     $data['update_view'] = 'profile/update';
@@ -1718,6 +1718,10 @@ class Users extends CI_Controller {
     $pagination['cur_page'] = $page_number;
     $this->load->library('pagination', $pagination);
     $data['pagination'] = $this->pagination;
+
+    $rel_links = $this->pagination->prev_next_links();
+    $data['rel_next'] = $rel_links['next'];
+    $data['rel_prev'] = $rel_links['prev'];
 
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No freelancers matched your search criteria.';
