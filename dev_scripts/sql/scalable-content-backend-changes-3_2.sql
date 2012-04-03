@@ -101,7 +101,7 @@ set @t_shirt_design = 1731;
 
 set @article_rewriting = 1819;
 set @article_writing = 1912;
-set @ebook_writing = 2248;
+set @ebook_writing = 1916;
 set @blog_writing = 1071;
 
 
@@ -123,15 +123,15 @@ update skills_and_subcategories set name = 'T-Shirt Design' where id = @t_shirt_
 update skills_and_subcategories set name = 'ActionScript' where id = @actionscript;
 update skills_and_subcategories set name = 'SQL Azure' where id = @sql_azure;
 update skills_and_subcategories set name = 'Article Rewriting', category_id = @cat_writing where id = @article_rewriting;
-update skills_and_subcategories set name = 'eBook Writing', category_id = @cat_writing where id = @ebook_writing;
-update skills_and_subcategories set name = 'Blog Writing', category_id = @cat_writing where id = @ebook_writing;
+update skills_and_subcategories set name = 'Blog Writing', category_id = @cat_writing where id = @blog_writing;
+
 
 -- merge 737 Cover Design into 1988 Book Cover Design
 update ignore users_skills   set skill_id = @book_design where skill_id in (737);
 update ignore fr_jobs_skills set skill_id = @book_design where skill_id in (737);
-delete from skills_and_subcategories where id in                             (737);
-delete from users_skills where   skill_id in                                 (737);
-delete from fr_jobs_skills where skill_id in                                 (737);
+delete from skills_and_subcategories where id in                           (737);
+delete from users_skills where   skill_id in                               (737);
+delete from fr_jobs_skills where skill_id in                               (737);
 
 -- Consolidate CorelDraw
 update ignore users_skills   set skill_id = @coreldraw where skill_id in (1737, 1864, 2183, 2237, 378);
@@ -183,8 +183,8 @@ select job_id, @mysql from fr_jobs_skills where skill_id in (910, 1404)
 union
 select job_id, @joomla from fr_jobs_skills where skill_id in (1866)
 ;
-delete from users_skills where skill_id in (910, 1404, 1866);
-delete from fr_jobs_skills where skill_id in (910, 1404, 1866);
+delete from users_skills where skill_id in       (910, 1404, 1866);
+delete from fr_jobs_skills where skill_id in     (910, 1404, 1866);
 delete from skills_and_subcategories where id in (910, 1404, 1866);
 
 
@@ -235,8 +235,8 @@ select job_id, @python from fr_jobs_skills where skill_id = 1530
 union
 select job_id, @ruby from fr_jobs_skills where skill_id = 1530
 ;
-delete from users_skills where skill_id in (1530);
-delete from fr_jobs_skills where skill_id in (1530);
+delete from users_skills where skill_id in       (1530);
+delete from fr_jobs_skills where skill_id in     (1530);
 delete from skills_and_subcategories where id in (1530);
 
 -- Consolidate CodeIgniter
@@ -263,8 +263,8 @@ select job_id, @wordpress from fr_jobs_skills where skill_id = 1835
 union
 select job_id, @web_design from fr_jobs_skills where skill_id = 1835
 ;
-delete from users_skills where skill_id in (1835);
-delete from fr_jobs_skills where skill_id in (1835);
+delete from users_skills where skill_id in       (1835);
+delete from fr_jobs_skills where skill_id in     (1835);
 delete from skills_and_subcategories where id in (1835);
 
 
@@ -279,8 +279,8 @@ select job_id, @graphic_design from fr_jobs_skills where skill_id = 1683
 union
 select job_id, @illustration from fr_jobs_skills where skill_id = 1683
 ;
-delete from users_skills where skill_id in (1683);
-delete from fr_jobs_skills where skill_id in (1683);
+delete from users_skills where skill_id in       (1683);
+delete from fr_jobs_skills where skill_id in     (1683);
 delete from skills_and_subcategories where id in (1683);
 
 
@@ -299,8 +299,8 @@ select job_id, @adobe_illustrator from fr_jobs_skills where skill_id in (2186)
 union
 select job_id, @database_dev from fr_jobs_skills where skill_id in (2186)
 ;
-delete from users_skills where skill_id in (2186);
-delete from fr_jobs_skills where skill_id in (2186);
+delete from users_skills where skill_id in       (2186);
+delete from fr_jobs_skills where skill_id in     (2186);
 delete from skills_and_subcategories where id in (2186);
 
 -- Consolidate Illustration
@@ -354,8 +354,8 @@ select user_id, @asp_net, level from users_skills where skill_id in (1766, 1013)
 insert ignore into fr_jobs_skills (job_id, skill_id)
 select job_id, @asp_net from fr_jobs_skills where skill_id in (1766, 1013);
 ;
-delete from users_skills where skill_id in (1013);
-delete from fr_jobs_skills where skill_id in (1013);
+delete from users_skills where skill_id in       (1013);
+delete from fr_jobs_skills where skill_id in     (1013);
 delete from skills_and_subcategories where id in (1013);
 
 -- Consolidate ReWriting
@@ -371,6 +371,30 @@ update ignore fr_jobs_skills set skill_id = @article_writing where skill_id in (
 delete from skills_and_subcategories where id in                               (1043, 1820, 1803, 1728);
 delete from users_skills where   skill_id in                                   (1043, 1820, 1803, 1728);
 delete from fr_jobs_skills where skill_id in                                   (1043, 1820, 1803, 1728);
+
+-- Consolidate Blog
+update ignore users_skills   set skill_id = @blog_writing where skill_id in (1755);
+update ignore fr_jobs_skills set skill_id = @blog_writing where skill_id in (1755);
+delete from skills_and_subcategories where id in                            (1755);
+delete from users_skills where   skill_id in                                (1755);
+delete from fr_jobs_skills where skill_id in                                (1755);
+
+-- Consolidate eBook Writing
+-- ** Special case, don't copy. **
+-- Everyone who has @ebook_writing (1916), gets @blog_writing
+insert ignore into users_skills (user_id, skill_id, level)
+select user_id, @blog_writing, level from users_skills where skill_id in (@ebook_writing);
+insert ignore into fr_jobs_skills (job_id, skill_id)
+select job_id, @blog_writing from fr_jobs_skills where skill_id in (@ebook_writing);
+-- Merge 'eBook Writing' (2248) -> @ebook_writing (1916); remove 2248
+update ignore users_skills   set skill_id = @ebook_writing where skill_id in (2248);
+update ignore fr_jobs_skills set skill_id = @ebook_writing where skill_id in (2248);
+delete from skills_and_subcategories where id in                             (2248);
+delete from users_skills where   skill_id in                                 (2248);
+delete from fr_jobs_skills where skill_id in                                 (2248);
+-- Finally, rename 1916 to 'eBook Writing'
+update skills_and_subcategories set name = 'eBook Writing', category_id = @cat_writing where id = @ebook_writing;
+
 
   -- Give Josh Persson some skills
 insert ignore into users_skills (user_id, skill_id, level, featured) values
