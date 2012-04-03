@@ -1690,10 +1690,6 @@ class Assignments extends CI_Controller
         Ledger::rejectTransfer($proposed_ids);
         Invoice::cancelByTransactionId($proposed_ids);
 
-        // if we get to here, there is enough in escrow to complete the
-        // contract
-        $this->notification->acceptPayment($this->assignment, $amount);
-
         // feedback messages
         if ($amount > 0)
         {
@@ -1705,7 +1701,7 @@ class Assignments extends CI_Controller
         }
 
         $this->load->model('notification', 'notification', true);
-        $this->notification->fundPayment($this->assignment, $payment_amounts->raw);
+        $this->notification->fundPayment($this->assignment, $amount);
 
         // payment complete; handle ratings
         $this->rating->rateProvider( $this->assignment->id, $this->assignment->provider_id, 3, $this->input->post('provider_rating') );
