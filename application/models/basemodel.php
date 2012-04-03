@@ -342,13 +342,14 @@ class BaseModel extends CI_Model
    * result object (or the query result as an array) in an optionally
    * specified order
    *
-   * @param {array} $conditions : filters
-   * @param {array} $order_by ascending order of id's by default
-   * @param {string} $return_type 'object' (by default) or 'array'
+   * @param {array} $conditions    : filters
+   * @param {array} $order_by      : ascending order of id's by default
+   * @param {string} $return_type  : 'object' (by default) or 'array'
+   * @param {string|array} $fields : model fields to be included in the result set
    *
    * @return {array}: query result object or pure array depending on $return_type
    */
-  public function get( $conditions = null, $order_by = null, $return_type = 'object' )
+  public function get( $conditions = null, $order_by = null, $return_type = 'object', $fields = null )
   {
     $order_by = (is_null($order_by)) ? array($this->_pk => 'ASC') : $order_by;
 
@@ -356,18 +357,37 @@ class BaseModel extends CI_Model
     $index = 'list'.$filter['key'];
     if ( !isset($this->_custom_vars[$index]) )
     {
+      // Generate 'order by' clause
       foreach( $order_by as $key => $value )
       {
         if( strlen($key) > 1 ) $this->db->order_by( $key, $value );
         else $this->db->order_by( $key );
       }
+
+      // Generate 'where' clause
       foreach ( $filter['filter'] as $name => $value )
       {
         if ( is_array($value) ) $this->db->where_in($name, $value);
         else $this->db->where($name, $value);
       }
 
-      $query = $this->_custom_vars[$index] = $this->db->select( $this->_table.'.*' )->get( $this->_table );
+      // Generate comma-separated list of fields
+      if( empty($fields) ) 
+        $fields = $this->_table.'.*';
+      elseif( is_array($fields) )
+      {
+        $str = '';
+        $separator = '';
+        foreach( $fields as $name => $alias )
+        {
+          $str .= $separator .$name .' ' .$alias;
+          $separator = ',';
+        }
+        $fields = $str;
+      }
+
+      // Execure database query
+      $query = $this->_custom_vars[$index] = $this->db->select( $fields )->get( $this->_table );
 
       if( $return_type == 'array' )
         $this->_custom_vars[$index] = $query->result_array();

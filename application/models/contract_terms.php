@@ -9,27 +9,57 @@
  */
 class contract_terms extends BaseModel
 {
-  // db attributes
-  /** @var {integer} unique record id */
-  var $id;
-  /** @var {integer} freelancer's application id. We assume that it is possible to have multiple applications from the same freelancer for the same job. However, we are not implementing this feature at the moment and we don't know where exactly it can be used */
-  var $application_id;
-  /** @var {date} the date the contract terms were proposed */
-  var $date;
-  /** @var {integer} an id of the comment that was posted with this contract proposal */
-  var $comment_id;
+  /** 
+   * @var {integer} unique record id 
+   * @access public
+   */
+  public $id;
+
+  /** 
+   * @var {integer} contract id.
+   * @access public
+   * @todo  rename to contract_id
+   */
+  public $application_id;
+
+  /**
+   * @var {date} the date the contract terms were proposed 
+   * @access public
+   */
+  public $date;
+
+  /**
+   * @var {integer} an id of the comment that was posted with this contract proposal
+   * @access public 
+   */
+  public $comment_id;
 
   /****** Contract terms *******/
-  /** @var {float} bid amount (dollars) */
-  var $bid;
-  /** @var {float} upfront payment amount (dollars) */
-  var $upfront_payment;
-  /** @var {integer} delivery */
-  var $delivery;
+  /**
+   * @var {float} bid amount (dollars)
+   * @access public
+   */
+  public $bid;
+
+  /**
+   * @var {float} upfront payment amount (dollars)
+   * @access public
+   */
+  public $upfront_payment;
+
+  /**
+   * @var {integer} delivery 
+   * @access public
+   */
+  public $delivery;
+
+  /**
+   * @var {integer} iNUTS auto-update interval
+   * @access public
+   */
+  public $interval;
 
   // Any NON-DB Attribute MUST start with _
-  /** @var string table name */
-  var $_table;
 
   /** @var {array} a list of all fields considered as contract terms. Is being used for loop checks instead of copy-pasted if statements */
   static $_TERMS_FIELDS = array(
@@ -68,7 +98,7 @@ class contract_terms extends BaseModel
     array('state'=>'YT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05)
   );
 
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->_table = 'fr_contract_terms';
@@ -129,17 +159,27 @@ class contract_terms extends BaseModel
   }
 
   /**
-   * returns an application that this contract (assignment) is based on
-   *
+   * returns an application that this contract is based on
+   * @deprecated use 'contract()' instead
    * @return object
    */
   public function application()
   {
-    return $this->getRelatedModel('candidate', 'application_id');
+    return $this->getRelatedModel('contract', 'application_id');
   }
 
   /**
-   * returns an instance of the job model object for the assignment's job
+   * returns a contract record for this terms
+   *
+   * @return object
+   */
+  public function contract()
+  {
+    return $this->getRelatedModel('contract', 'application_id');
+  }
+
+  /**
+   * returns an instance of the job model object for the contract's job
    *
    * @return object
    */
@@ -149,7 +189,7 @@ class contract_terms extends BaseModel
   }
 
   /**
-   * returns an instance of the fr_user model object for the assignment's provider
+   * returns an instance of the fr_user model object for th contract's provider
    *
    * @return object
    */
@@ -159,7 +199,7 @@ class contract_terms extends BaseModel
   }
 
   /**
-   * returns an instance of the user model object for the assignment's owner
+   * returns an instance of the user model object for th contract's owner
    *
    * @return object
    */
