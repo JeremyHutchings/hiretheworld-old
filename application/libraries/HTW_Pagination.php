@@ -1,7 +1,7 @@
 <?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * Overwrite the CodeIgniter pagination class to add styles and to start counting from page 1
-
+ *
 */
 class HTW_Pagination extends CI_Pagination {
 
@@ -239,6 +239,76 @@ class HTW_Pagination extends CI_Pagination {
 
     }
     return $this->last_page;
+  }
+
+  function current_page()
+  {
+    // Determine the current page number.
+    $CI =& get_instance();
+
+    if( empty($this->cur_page) )
+    {
+      if ($this->page_query_string === TRUE)
+      {
+        if ($CI->input->get($this->query_string_segment) != 0)
+        {
+          $this->cur_page = $CI->input->get($this->query_string_segment);
+
+          // Prep the current page - no funny business!
+          $this->cur_page = (int) $this->cur_page;
+        }
+      }
+      else
+      {
+        if ($CI->uri->segment($this->uri_segment) != 0)
+        {
+          $this->cur_page = $CI->uri->segment($this->uri_segment);
+
+          // Prep the current page - no funny business!
+          $this->cur_page = (int) $this->cur_page;
+        }
+      }
+    }
+
+    return $this->cur_page;
+  }
+
+  public function prev_next_links()
+  {
+    $num_pages = ceil($this->total_rows / $this->per_page);
+    $cur_page = $this->current_page();
+
+    $ret = array(
+      'prev'  => null,
+      'next'  => null
+    );
+
+    if ($this->page_query_string === TRUE)
+    {
+      $glue_char = strpos($this->base_url, '?') ? '&' : '?';
+      $this->base_url = rtrim($this->base_url) . $glue_char . $this->query_string_segment.'=';
+      $suffix_char = '';
+    }
+    else
+    {
+      $this->base_url = rtrim($this->base_url, '/') .'/';
+      $suffix_char = '/';
+    }
+
+    $prev_page = $cur_page - 1;
+    $next_page = $cur_page + 1;
+      
+    if( $cur_page > 1 && $num_pages > 1 )
+    {
+      $ret['prev'] = $this->base_url.$prev_page.$suffix_char;
+    }
+
+    if( $cur_page < $num_pages && $num_pages > 1 )
+    {
+      $ret['next'] = $this->base_url.$next_page.$suffix_char;   
+    }
+
+    return $ret;
   }
 }
 // END Pagination Class

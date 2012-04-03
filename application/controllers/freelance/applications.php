@@ -5,7 +5,7 @@
  * Manages job applications. Use this controller's list function for contractor list pages
  *
  * @package Freelance
- * @subpackage Contract
+ * @subpackage Posting
  */
 class Applications extends CI_Controller
 {
@@ -17,7 +17,7 @@ class Applications extends CI_Controller
     $this->load->library('form_validation');
     $this->load->library('operation');
     $this->load->model('job', 'job', true);
-    $this->load->model('candidate', 'application', true);
+    $this->load->model('contract', 'application', true);
     $this->load->model('fr_user', 'fr_user', true);
     $this->load->model('UserFilter', 'UserFilter', true);
   }
@@ -173,7 +173,8 @@ class Applications extends CI_Controller
       if( !$this->application->status
         or $this->application->is('withdrawn')
         or $this->application->is('draft')
-        or $this->application->is('invited') )
+        or $this->application->is('invited')
+        or $this->application->is('applied') )
       {
         $this->load->model('contract_terms');
         $this->load->model('file');
@@ -205,7 +206,7 @@ class Applications extends CI_Controller
       else
       {
         $this->session->set_usermsg(3, 'You\'ve already applied to this project!');
-        redirect('freelance/jobs/view/'.$jobID);
+        redirect('freelance/applications/view/'.$jobID);
       }
     }
   }
@@ -334,14 +335,14 @@ class Applications extends CI_Controller
       if($this->fr_user->numberOfJobsApplied('all')==1)
       {
         $this->load->model(array('Subscription','SystemLog'));
-        $this->Subscription->add($this->application->provider_id, 'Candidate', SystemLog::getMessageOffset('Candidate', Candidate::$_LOG_TYPES['first_application']), $this->application->id, 1, true, Subscription::generateTrigger(2));
-        $this->application->logClassMessage(Candidate::$_LOG_TYPES['first_application']);
+        $this->Subscription->add($this->application->provider_id, 'Contract', SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['first_application']), $this->application->id, 1, true, Subscription::generateTrigger(2));
+        $this->application->logClassMessage(Contract::$_LOG_TYPES['first_application']);
       }
 
       //If this is the first applicant of the users first job, send an email
       if($this->job->numberOfCandidates()==0 && $this->job->owner()->numberOfJobs()==1)
       {
-        $this->load->model('notification','notification',true);
+        $this->load->model('notification', 'notification', true);
         $this->load->helper('email');
         $data['user'] = $this->job->owner();
         $data['subject'] = 'You’ve Received Your First Applicant!';
@@ -391,6 +392,52 @@ class Applications extends CI_Controller
     }
   }
 
+  public function deleteDraft($job_id)
+  {
+    $this->job->read($job_id);
+    $application = $this->job->candidate( $this->auth_user->id );
+    if( $this->auth_user->owns($application) )
+    {
+      if( $application->allowWithdraw() )
+      {
+        $application->delete();
+        $this->session->set_usermsg(2, 'You application draft was deleted.');
+      }
+      else
+        $this->session->set_usermsg(9, 'You can\'t delete this application draft.');
+
+      redirect();
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as a freelancer before deleten your draft application.');
+      redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
+  public function declineInvitation($job_id)
+  {
+    $this->job->read($job_id);
+    $application = $this->job->candidate( $this->auth_user->id );
+    if( $this->auth_user->owns($application) )
+    {
+      if( $application->allowWithdraw() )
+      {
+        $application->declineInvitation();
+        $this->session->set_usermsg(2, 'You have declined the invitation.');
+      }
+      else
+        $this->session->set_usermsg(9, 'You can\'t decline this invitation.');
+
+      redirect();
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as a freelancer before declining an invitation for this project.');
+      redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
   public function reject($id)
   {
     $this->application->read($id);
@@ -431,7 +478,7 @@ class Applications extends CI_Controller
       $this->notification->ApplicationRestore($this->application, $this->auth_user);
 
       $this->session->set_usermsg(2, 'You have successfully restored the freelancer\'s application.');
-      redirect('freelance/jobs/lists/'.$this->job->id.'/archive');
+      redirect('freelance/jobs/applicants/' . $this->job->id);
     }
     else
     {
@@ -453,6 +500,7 @@ class Applications extends CI_Controller
     if( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) )
     {
       $success = true;
+      $has_files = false;
 
       $this->comment->populate( $this->input );
       $this->comment->user_id = $this->auth_user->id;
@@ -461,6 +509,7 @@ class Applications extends CI_Controller
 
       if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
+        $has_files = true;
         $this->load->model('file');
         if(is_array($_FILES['attachment']['name']))
           $ret = file::bulkUpload('attachment', $this->comment, 'cf');
@@ -479,7 +528,16 @@ class Applications extends CI_Controller
             $file_list=$file_list.' '.$ret['file']['name'][$key];
           }
         }
-        $success=$is_success;
+        $success = $is_success;
+      }
+
+      if( $success and $has_files )
+      {
+        $this->application->logClassMessage(Contract::$_LOG_TYPES['file_uploaded'], 
+          json_encode(array(
+            'job_id'        => $this->application->job_id,
+            'assignment_id' => $this->application->assignment()->id
+            )));
       }
 
       if( $success )
@@ -533,7 +591,7 @@ class Applications extends CI_Controller
   public function contractCommentSubmit($id)
   {
     //if array, trim array
-    if(is_array($_FILES['attachment']['name']))
+    if( is_array($_FILES['attachment']['name']) )
     {
       foreach ($_FILES['attachment'] as $key => $value) {
         foreach ($value as $key2 => $value2) {
@@ -543,10 +601,11 @@ class Applications extends CI_Controller
           }
         }
       }
-      $empty_files=!empty($_FILES['attachment']['name']);
+      $empty_files = !empty($_FILES['attachment']['name']);
     }
-    else{
-      $empty_files= trim($_FILES['attachment']['name']) != '';
+    else 
+    {
+      $empty_files = trim($_FILES['attachment']['name']) != '';
     }
 
     if( trim($this->input->post('body')) != '' or $empty_files)
@@ -781,6 +840,8 @@ class Applications extends CI_Controller
         if( $hire_ok )
         {
           $this->application->acceptJobOffer();
+          //add to job owners my freelancers page
+          $this->job->owner()->addMyFreelancer($this->application->provider_id);
 
           $this->load->model('notification', 'notification', true);
           $this->notification->assignmentStarted($this->application->assignment());

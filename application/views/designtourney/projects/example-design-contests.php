@@ -1,8 +1,8 @@
 <input type="hidden" id="base_url" value="<?= base_url() ?>" />
 <input type="hidden" id="page_num" value="<?= $page_num ?>"/>
 <div id="ajax-loader" class="noprint hidden">
-      <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
-  </div>
+  <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
+</div>
 <div id="content" class="container">
 
 <div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
@@ -27,7 +27,7 @@
   </div>
 </div>
 <div id='projects'>
-  <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
+  <div class="pagination right"><?= $this->pagination->create_links(); ?></div>
   <? foreach($projects as $project): $numEntries = $project->entryCount; $project = $projectObject->load($project) ?>
       <div class="span-24">
       <? $entries = $project->getUniqueEntries(); ?>

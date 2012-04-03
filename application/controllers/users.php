@@ -1254,28 +1254,6 @@ class Users extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  function team($status = 'active')
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->load->model('candidate', 'candidate', true);
-      $data['members'] = $this->auth_user->team($status);
-      $data['memberObject'] = $this->candidate;
-      $data['page'] = $status;
-      $data['view'] = 'users/team';
-      $data['page_title'] = 'My Team';
-      $data['page_description'] = '';
-      $data['assets'] = get_assets('users/team');
-
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Please log in as an employer before viewing your team.');
-      redirect('users/login');  // checked message and aware of problems
-    }
-  }
-
   function profile($username = '', $viewPublic = null)
   {
     if( !$username and !$this->auth_user->loggedIn() )
@@ -1330,6 +1308,7 @@ class Users extends CI_Controller {
 
     $this->load->helper( 'encoding_helper' );
 
+    set_OG_data( $this->user, $data );
     // Passing models to the view
     $data['categoryObject'] = $this->category;
     $data['subcategoryObject'] = $this->subcategory;
@@ -1374,7 +1353,7 @@ class Users extends CI_Controller {
     $data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
     $data['portfolio'] = $this->portfolio->get(array('user_id' => $this->user->id, 'deleted' => 0), array('ddate' => 'DESC'));
 
-
+    $data['canonical'] = current_url();
     $data['assets'] = get_assets(($data['edit'])?'users/profileEdit':'users/profile');
     $data['update_data'] = $this->getUserFeedback($this->user);
     $data['update_view'] = 'profile/update';
@@ -1540,7 +1519,7 @@ class Users extends CI_Controller {
   public function browseCategories()
   {
     $this->load->model('category', 'category', true);
-    $this->load->model('candidate', 'candidate', true);
+    $this->load->model('contract', 'candidate', true);
     $this->load->model('subcategory', 'subcategory', true);
     $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
     $data['contractors'] = array();
@@ -1717,6 +1696,10 @@ class Users extends CI_Controller {
     $pagination['cur_page'] = $page_number;
     $this->load->library('pagination', $pagination);
     $data['pagination'] = $this->pagination;
+
+    $rel_links = $this->pagination->prev_next_links();
+    $data['rel_next'] = $rel_links['next'];
+    $data['rel_prev'] = $rel_links['prev'];
 
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No freelancers matched your search criteria.';
@@ -1983,7 +1966,7 @@ class Users extends CI_Controller {
         if( $paymentMethod->is('active') )
           $this->session->set_usermsg(2, 'Your payment method was saved and verified succesfully.');
         elseif( $paymentMethod->is('inProgress') )
-          $this->session->set_usermsg(3, 'Your payment method has been saved, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('settings'). '">email address and the phone number</a> listed in your profile are correct.');
+          $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please visit your <a href="' . site_url('financials/payments') . '">financials</a> page and verifiy your payment method.');
 
         // Let moderation know there is a new paymentmethod
         if( ENVIRONMENT == 'production' )
@@ -2203,10 +2186,17 @@ class Users extends CI_Controller {
     {
       $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
       $data['type'] = withdrawalMethod::$_TYPES[$typeId];
+      // Western Union
       if( $typeId == 3 )
       {
         $this->load->model('country');
         $data['countries'] = $this->country->countryDropDownList();
+      }
+      // Mailed Cheque
+      elseif( $typeId == 4 )
+      {
+        $this->load->model('province');
+        $data['provinces'] = prepare_for_dropdown($this->province->getByCountryCode('US'), 'name', 'code');
       }
       $this->load->view('users/withdrawal-method-form', $data);
     }
@@ -2411,6 +2401,82 @@ class Users extends CI_Controller {
   {
     if(!$this->input->cookie('no_standards'))
       $this->input->set_cookie('no_standards', 'true', '40000000');
+  }
+
+  public function myFreelancers($tab = 'all', $filter = 'name', $page = 1)
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->load->model(array('fr_user', 'dt_user'));
+
+      $freelancersPerPage = 10;
+
+      $data['deleted'] = ($tab=='deleted');
+      $data['tab'] = $tab;
+
+      $data['users'] = $this->auth_user->myFreelancers($filter, $data['deleted'], $freelancersPerPage, ($page-1)*$freelancersPerPage);
+      $data['usersCount'] = $this->auth_user->countMyFreelancers();
+      $data['deletedUsersCount'] = $this->auth_user->countMyFreelancers(true);
+
+      $this->load->library('pagination');
+      $config['per_page'] = 1;
+      $config['uri_segment'] = 4;
+      $config['total_rows'] = ceil($this->auth_user->countMyFreelancers(($data['deleted'] ? 1 : 0))/$freelancersPerPage);
+      $config['base_url'] = site_url('users/myFreelancers/'.$tab.'/'.$filter);
+      $this->pagination->initialize($config);
+
+      $data['filter'] = array('name' => 'Name', 'earned' => 'Money Earned', 'projects' => 'Projects Completed', 'contests' => 'Contests Won');
+      $data['currentFilter'] = $filter;
+
+      $data['view'] = 'users/my-freelancers';
+      $data['frUserObject'] = $this->fr_user;
+      $data['dtUserObject'] = $this->dt_user;
+      $data['page_title'] = 'My Freelancers';
+      $data['page_description'] = '';
+      $data['page_num'] = $page;
+      $data['sidebar'] = '';
+      $data['assets'] = get_assets('users/myFreelancers');
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in to continue.');
+      redirect('users/login');
+    }
+  }
+
+  public function updateMyFreelancers($action = '', $id = null, $tab='all', $filter = 'name')
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $user = $this->load->model_temp('htw_user', true);
+      $user->read($id);
+
+      if( $user->exists() )
+      {
+        if( $action=='add' )
+        {
+          $this->auth_user->addMyFreelancer($id);
+          $this->session->set_usermsg(2, 'You have successfully added ' .$user->displayName() .' to your freelancers list');
+        }
+        elseif( $action == 'remove' )
+        {
+          $this->auth_user->removeMyFreelancer($id);
+          $this->session->set_usermsg(2, 'You have successfully removed ' .$user->displayName() .' from your freelancers list');
+        }
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'The system couldn\'t find specified user');
+      }
+
+      redirect('users/myFreelancers/'.$tab.'/'.$filter);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in to continue.');
+      redirect('users/login');
+    }
   }
 
   /**********************************************************

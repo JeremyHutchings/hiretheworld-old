@@ -93,9 +93,23 @@
 
           $description = financial_description($financial, $source );
         }
-        // Use the note field for design contests
+        elseif ($financial->isAction('subsystem_payment') && $financial->isAction('pay_temp'))
+        {
+          $payment_method_id = $financial->paymentMethodId();
+
+          if ($payment_method_id)
+          {
+            $description = '<a href="' . site_url('users/verifyPaymentMethod/' . $payment_method_id) . '">' . $financial->note . '</a>';
+          }
+          else
+          {
+            $description = '<a href="' . site_url('financials/payments') . '">' . $financial->note . '</a>';
+          }
+
+        }
         else
         {
+          // Use the note field for design contests
           $source = $this->load->model_temp('project', true);
           $source->read($projectObject->project_job_id);
 

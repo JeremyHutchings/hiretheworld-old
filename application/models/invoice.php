@@ -20,6 +20,8 @@ class Invoice extends BaseModel
   var $modified;
   /** @var integer source user account this invoice applies to */
   var $user_id;
+  /** @var integer origin user account this invoice comes from */
+  var $origin_user_id;
   /** @var integer secondary user account this invoice applies to */
   var $secondary_user_id;
   /** @var integer system project sub-account this invoice applies to */
@@ -608,6 +610,38 @@ class Invoice extends BaseModel
     {
       $transaction_ids = Ledger::listTransactionIds(false, false, false, Ledger::$_STATUS['proposed'], null, false, $this->id);
       return ($transaction_ids === false) ? false : key($transaction_ids);
+    }
+
+    return false;
+  }
+
+  /**
+   * get associated payment method id
+   *
+   * This may not always return a payment method id if the payment
+   * transaction id is not valid, or does not contain a payment method
+   * id
+   *
+   * @return mixed interger|false
+   */
+  public function paymentMethodId()
+  {
+    if (empty($this->payment_transaction_id))
+    {
+      return false;
+    }
+
+    $ci = &get_instance();
+    $row_1 = $ci->load->model_temp('Ledger', true);
+    if ($row_1->readTransaction($this->payment_transaction_id) && (!empty($row_1->payment_method_id)))
+    {
+      return $row_1->payment_method_id;
+    }
+
+    $row_2 = $ci->load->model_temp('Ledger', true);
+    if ($row_2->readTransaction($this->payment_transaction_id, false) && (!empty($row_2->payment_method_id)))
+    {
+      return $row_2->payment_method_id;
     }
 
     return false;

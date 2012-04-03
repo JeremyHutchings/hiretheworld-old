@@ -1,9 +1,9 @@
-<?
+<?php
 /**
  * Comments
  *
  * @uses CI_Controller
- * @package Designtourney
+ * @package Freelance
  */
 
 class Comments extends CI_Controller {
@@ -150,8 +150,8 @@ class Comments extends CI_Controller {
         }
         else if($this->job->owner()->id == $this->comment->user_id && !$anonymous)
         {
-          $this->load->model('candidate', 'candidate', true);
-          $candidates = $this->candidate->get( array('job_id' => $this->job, 'status' => 'active') );
+          $this->load->model('contract', 'application', true);
+          $candidates = $this->job->candidates('active');
 
           //Log should be here and not in notification model, so that it is only processed once per job edit
           $this->job->logClassMessage(Job::$_LOG_TYPES['job_clarification_activity'], json_encode( array(
@@ -162,8 +162,8 @@ class Comments extends CI_Controller {
         
           foreach( $candidates as $candidate )
           {
-            $this->candidate->load($candidate);
-            $this->notification->jobClarificationPosted($this->job, $this->candidate);
+            $this->application->load($candidate);
+            $this->notification->jobClarificationPosted($this->job, $this->application);
           }
         }
       }
