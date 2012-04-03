@@ -3,7 +3,6 @@ from windmill.authoring import WindmillTestClient
 import subprocess
 
 def logout():
-  subprocess.call(["./updateServer.sh"])
   client = WindmillTestClient(__name__)
 
   client.open(url=u'http://test.localhost/users/logout')
@@ -50,8 +49,65 @@ def fill_first_page( extra_info = False, email = False ):
     client.click(id=u'email_address')
     client.type(text=u'aj@mailinator.com', id=u'email_address')
 
+def fill_credit_card(use_promo=False):
+  client = WindmillTestClient(__name__)
+
+  client.click(name=u'cardOwner')
+  client.type(text=u'Han Solo', name=u'cardOwner')
+  client.click(name=u'cardNumber')
+  client.type(text=u'5100000010001004', name=u'cardNumber')
+  client.click(name=u'CVDNumber')
+  client.type(text=u'123', name=u'CVDNumber')
+  client.click(id=u'expMonth')
+  client.select(option=u'12', id=u'expMonth')
+  client.click(value=u'12')
+  client.click(id=u'expYear')
+  client.select(option=u'2016', id=u'expYear')
+  client.click(value=u'16')
+  client.click(name=u'address1')
+  client.type(text=u'#100 No Street', name=u'address1')
+  client.click(name=u'city')
+  client.click(id=u'postalCode')
+  client.doubleClick(id=u'postalCode')
+  client.type(text=u'1V1 2V2', id=u'postalCode')
+  client.click(id=u'area_code')
+  client.doubleClick(id=u'area_code')
+  client.type(text=u'604', id=u'area_code')
+  client.click(id=u'number')
+  client.doubleClick(id=u'number')
+  client.type(text=u'123456', id=u'number')
+  client.click(name=u'question')
+  client.type(text=u'What am I thinking about right now?', name=u'question')
+  client.click(name=u'answer')
+  client.type(text=u'uFace', name=u'answer')
+  client.check(id=u'agree')
+  if use_promo == True:
+    client.click(id=u'add-promo-code')
+    client.type(text=u'cr001', name=u'promo_code')
+
 def assert_user_registered():
   client = WindmillTestClient(__name__)
 
   client.asserts.assertNode(xpath=u"//div[@id='1']/div")
   client.asserts.assertText(xpath=u"//div[@id='1']/div", validator=u"You haven't confirmed your email yet! Remedy this now!")
+
+def assert_contest_started():
+  client = WindmillTestClient(__name__)
+
+  client.asserts.assertNode(xpath=u"//div[@id='notification-messages']/div/div")
+  client.asserts.assertText(xpath=u"//div[@id='notification-messages']/div/div", validator=u'Congratulations on starting a new contest! Be sure to check out some of our best practices!')
+  client.asserts.assertNode(xpath=u"//div[@id='page-title']/h1")
+  client.asserts.assertTextIn(xpath=u"//div[@id='page-title']/h1", validator=u'Testing - Some Awesome with Dash /')
+  client.asserts.assertNode(xpath=u"//div[@id='status-bar']/table/tbody/tr[1]/td[1]")
+  client.asserts.assertText(xpath=u"//div[@id='status-bar']/table/tbody/tr[1]/td[1]", validator=u'$200')
+
+def assert_user_settings():
+  client = WindmillTestClient(__name__)
+
+  client.asserts.assertValue(validator=u'Han', name=u'first_name')
+  client.asserts.assertValue(validator=u'Solo', name=u'last_name')
+  client.asserts.assertSelected(name=u"country_id", validator=u'39')
+  client.asserts.assertSelected(validator='BC', name=u'state')
+  client.asserts.assertValue(validator=u'1', name=u'country_code')
+  client.asserts.assertValue(validator=u'604', name=u'area_code')
+  client.asserts.assertValue(validator=u'123456', name=u'number')

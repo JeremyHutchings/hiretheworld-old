@@ -2,7 +2,7 @@
 from windmill.authoring import WindmillTestClient
 import dc_helper
 
-def test_start_logo():
+def test_start_logo_budget():
     client = WindmillTestClient(__name__)
 
     dc_helper.logout()
@@ -15,5 +15,14 @@ def test_start_logo():
     dc_helper.assert_user_registered()
 
     client.click(id=u'continue-budget')
-    client.waits.forPageLoad(timeout=u'20000')
+    client.waits.forElement(timeout=u'15000', name=u'cardOwner')
 
+    dc_helper.fill_credit_card()
+    client.click(id=u'from-start-contest')
+    client.waits.forElement(timeout=u'15000', xpath=u"//div[@id='notification-messages']/div/div")
+
+    dc_helper.assert_contest_started()
+    client.open(url=u'http://test.localhost/settings/')
+    client.waits.forPageLoad(timeout=u'20000')
+    client.waits.forElement(timeout=u'15000', name=u'first_name')
+    dc_helper.assert_user_settings()
