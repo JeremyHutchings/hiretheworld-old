@@ -343,6 +343,25 @@ class File extends BaseModel
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mime_type = finfo_file($finfo, realpath($file));
     finfo_close($finfo);
+
+    // Check for Office 2007+ files
+    // Mime types from http://filext.com/faq/office_mime_types.php
+    $zipTypes = array('application/zip', 'application/x-zip', 'application/x-zip-compressed');
+    $extensions = array(
+      'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'dotx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.template',
+      'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'xltx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.template',
+      'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      'potx' => 'application/vnd.openxmlformats-officedocument.presentationml.template',
+      'ppsx' => 'application/vnd.openxmlformats-officedocument.presentationml.slideshow'
+    );
+    $extension = pathinfo(realpath($file), PATHINFO_EXTENSION);
+    if (in_array($mime_type, $zipTypes) && array_key_exists($extension, $extensions))
+    {
+      $mime_type = $extensions[$extension];
+    }
+
     return $mime_type;
   }
 
@@ -944,8 +963,6 @@ class File extends BaseModel
       return 'css.png';
     elseif( strstr( $this->mime_type, 'text' ) !== false )
       return 'txt.png';
-    elseif( strstr( $this->mime_type, 'xml' ) !== false )
-      return 'xml.png';
     elseif( strstr( $this->mime_type, 'java' ) !== false )
       return 'java.png';
     elseif( strstr( $this->mime_type, 'zip' ) !== false )
@@ -972,16 +989,20 @@ class File extends BaseModel
       return 'aac.png';
     elseif( strstr( $this->mime_type, 'aiff' ) !== false )
       return 'aiff.png';
-    elseif( strstr( $this->mime_type, 'msword' ) !== false or strstr( $this->mime_type, 'wordprocessingml.document') !== false )
+    elseif( strstr( $this->mime_type, 'msword' ) !== false)
       return 'doc.png';
-    elseif( strstr( $this->mime_type, 'spreadsheetml.sheet' ) !== false or strstr( $this->mime_type, 'excel' ) !== false ) {
-      if(strstr( $this->link(), '.xlsx' ) !== false)
-        return 'xlsx.png';
-      else
-        return 'xls.png';
-    }
-    elseif( strstr( $this->mime_type, 'powerpoint' ) !== false )
+    elseif( strstr( $this->mime_type, 'wordprocessingml' ) !== false )
+      return 'doc.png';
+    elseif( strstr( $this->mime_type, 'excel' ) !== false)
+      return 'xls.png';
+    elseif( strstr( $this->mime_type, 'spreadsheetml' ) !== false )
+      return 'xlsx.png';
+    elseif( strstr( $this->mime_type, 'powerpoint' ) !== false)
       return 'ppt.png';
+    elseif( strstr( $this->mime_type, 'presentationml' ) !== false )
+      return 'ppt.png';
+    elseif( strstr( $this->mime_type, 'xml' ) !== false )
+      return 'xml.png';
     else
       return '_blank.png';
   }
