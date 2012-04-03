@@ -1071,7 +1071,7 @@ class Invoice extends BaseModel
    * @param integer
    * @return float
    */
-  public static function getRawEscrowAmount($project_id)
+  public static function getRawEscrowAmount($project_id, $status = null)
   {
     static $cache = array();
     $index = "_escrowamount_{$project_id}";
@@ -1085,7 +1085,9 @@ class Invoice extends BaseModel
     $ci = &get_instance();
     $ci->load->model_only('Ledger');
 
-    $results = $ci->db->where('project_id', $project_id)->where('status', Ledger::$_STATUS['completed'])->where('(action & ' . self::$_ACTION['enumeration_mask'] . ') = ' . self::$_ACTION['subsystem_fr'])->where('(action & ' . self::$_ACTION['flag_fail'] . ') = 0')->get($invoice->_table)->result();
+    $status = (is_null($status)) ? Ledger::$_STATUS['completed'] : $status;
+
+    $results = $ci->db->where('project_id', $project_id)->where('status', $status)->where('(action & ' . self::$_ACTION['enumeration_mask'] . ') = ' . self::$_ACTION['subsystem_fr'])->where('(action & ' . self::$_ACTION['flag_fail'] . ') = 0')->get($invoice->_table)->result();
 
     $acc = 0;
     foreach ($results as $row)

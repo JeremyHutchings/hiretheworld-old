@@ -1595,11 +1595,6 @@ class Assignments extends CI_Controller
   {
     $this->load->model('comment', 'comment', true);
     $this->load->model('reason', 'reason', true);
-
-    $this->load->model('notification', 'notification', true);
-    $this->load->model('payment', 'payment', true);
-    $this->load->model('rating', 'rating', true);
-
     $this->assignment->read($id);
 
     if ($this->auth_user->owns($this->assignment->job()))
@@ -1610,137 +1605,134 @@ class Assignments extends CI_Controller
 
       if ($this->form_validation->run())
       {
+        $reason_id = $this->input->post('reason_id');
+
         $employer_id = $this->assignment->job()->owner_id;
         $freelancer_id = $this->assignment->provider_id;
         $project_id = $this->assignment->project_get_project_id();
 
-        $reason_id = $this->input->post('reason_id');
-        $use_escrow = true;
+        $this->load->model('notification', 'notification', true);
+        $this->load->model('payment', 'payment', true);
+        $this->load->model('rating', 'rating', true);
 
-        // get post values
+        // grab standard payments data
+        $data = array();
+        $this->payments_data($data, $this->assignment);
+
+        // at this time, make sure that the total amount that needs to
+        // be funded is in escrow, except for any pending amounts
+        // - the contract won't actually close until all pending amounts
+        //   are transferred to the freelancer
+
         $amount = $this->input->post('amount');
-        $note = 'escrow payout at end of contract';
+        $note = 'final payment ending contract';
 
         $this->invoice->clear();
         $this->invoice->setRawAmount($this->assignment, $amount);
+        $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
+        $this->invoice->secondary_user_id = $this->assignment->provider_id;
+        $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
+        $this->invoice->note = $note;
+        $this->invoice->status = Ledger::$_STATUS['pending'];
+        $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
 
-        // Allow the client to pay only if he has a verified payment method or has enough money on his account
-        if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $this->assignment->project_get_project_id()))
+        $this->invoice->save();
+
+        $parent_id = null;
+        $invoice_id = $this->invoice->id;
+
+        $inescrow = $data['ledger']->summary->total;
+        $new_funding = $this->invoice->amt_total - $inescrow;
+        $payment_amounts = $this->operation->totalFRAmountParts($this->assignment, $new_funding);
+
+        $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $payment_amounts, $note, $this->invoice->id, $parent_id, false);
+        if ($escrow_ok)
         {
-          $first = (!$this->assignment->provider()->totalEarnedFreelance());
-
-          // grab standard payments data
-          $data = array();
-          $this->payments_data($data, $this->assignment);
-
-          // decline any proposed escrow requests
-          $proposed_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['proposed'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
-          Ledger::reverseTransactionIds($proposed_ids);
-          Invoice::cancelByTransactionId($proposed_ids);
-
-          // decline any proposed payment requests
-          $proposed_ids = Ledger::listTransactionIds(array($data['employer_id'], $data['freelancer_id']), $data['project_id'], false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
-          Ledger::rejectTransfer($proposed_ids);
-          Invoice::cancelByTransactionId($proposed_ids);
-
-          // create invoice
-          $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
-          $this->invoice->secondary_user_id = $this->assignment->provider_id;
-          $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
-          $this->invoice->note = $note;
-          $this->invoice->status = Ledger::$_STATUS['pending'];
-          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
-          $this->invoice->save();
-
-          $this->operation->handleFRPayment($escrow_ok, true, $this->assignment, $this->invoice, $note);
-          if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
+          // The project balance that we got earlier is how much was
+          // originally in the project account.  If the project balance was
+          // greater than the invoice total, then log the invoice total
+          // amount, else log all of the project balance as what we used.
+          if (Ledger::ge($inescrow, $this->invoice->amt_total))
           {
-            // payment failed
-            $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
-            $this->invoice->action |= Invoice::$_ACTION['flag_fail'] | Invoice::$_ACTION['rel_system'];
-            $this->invoice->save();
-
-            $this->session->set_usermsg(4, 'Payment failed');
+            $this->invoice->prj_subtotal = $this->invoice->amt_freelancer + $this->invoice->amt_htw;
+            $this->invoice->prj_total = $this->invoice->amt_total;
           }
           else
           {
-            if ($escrow_ok)
-            {
-              // payment completed
-              $this->invoice->setStatus(Ledger::$_STATUS['completed']);
-              $this->invoice->save();
-            }
-
-            //send email if this is the contractors first payment ever
-            if($first)
-            {
-              //send email if this is the freelancers first payment ever
-              $this->load->helper('email');
-              $data['user'] = $this->assignment->provider();
-              $data['view'] = 'emails/first-time-paid';
-              $data['subject'] = 'You got Paid!';
-              $data['from'] = 'support@hiretheworld.com';
-              $data['from_label'] = 'HiretheWorld Team';
-              $data['reply_to'] = $data['from'];
-              sendEmail($data, false);
-            }
-
-            $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($this->invoice->rawTotal()));
-
-            $this->load->model('notification', 'notification', true);
-            $this->notification->fundPayment($this->assignment, $this->invoice->rawTotal());
-
-            // feedback messages
-            if ($this->invoice->amt_total > 0)
-            {
-              $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($this->invoice->amt_total) . ' and ended the project "' . $this->assignment->application()->provider_title . '".');
-            }
-            else
-            {
-              $this->session->set_usermsg(2, 'You have successfully ended the project "' . $this->assignment->application()->provider_title . '".');
-            }
-
-            $this->load->model('notification', 'notification', true);
-            $this->notification->fundPayment($this->assignment, $this->invoice->rawTotal());
-
-            // payment complete; handle ratings
-            $this->rating->rateProvider( $this->assignment->id, $this->assignment->provider_id, 3, $this->input->post('provider_rating') );
-            $this->assignment->rateSite( $this->input->post('site_rating'), 'client' );
-            $this->assignment->reason_id = $this->input->post('reason_id');
-            $this->assignment->end_date = date('Y-m-d H:i:s');
-            $this->assignment->save();
-
-            if ( trim($this->input->post('comments_for_provider')) )
-            {
-              $this->comment->body = $this->input->post('comments_for_provider');
-              $this->comment->date = date('Y-m-d H:i:s');
-              $this->comment->user_id = $this->assignment->job()->owner_id;
-              $this->comment->toProvider($this->assignment->id, config_item('sites')->freelance);
-            }
-
-            $this->notification->assignmentEnded($this->assignment, $this->input->post('comments_for_provider'));
-
-            if ( trim($this->input->post('comments_for_site')) )
-            {
-              $this->comment->clear();
-              $this->comment->body = $this->input->post('site_comments');
-              $this->comment->date = date('Y-m-d H:i:s');
-              $this->comment->user_id = $this->assignment->job()->owner_id;
-              $this->comment->toSite($this->assignment->id, config_item('sites')->freelance);
-            }
-
-            $this->assignment->application()->end();
+            $this->invoice->prj_subtotal = Invoice::getRawEscrowAmount($this->invoice->project_id);
+            $this->invoice->prj_total = $inescrow;
           }
 
+          // invoice is complete
+          $this->invoice->status = Ledger::$_STATUS['completed'];
+          $this->invoice->save();
         }
         else
         {
-          $a = '<a href="' . site_url('/financials/payments/') . '">';
-          $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
+          // invoice failed
+          $this->invoice->action |= Invoice::$_ACTION['flag_fail'];
+          $this->invoice->status = Ledger::$_STATUS['cancelled'];
+          $this->invoice->save();
+
+          $this->session->set_usermsg(4, 'Payment failed');
           redirect('freelance/assignments/payments/' . $this->assignment->id);
           return;
         }
 
+        // decline any proposed escrow requests
+        $proposed_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['proposed'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+        Ledger::reverseTransactionIds($proposed_ids);
+        Invoice::cancelByTransactionId($proposed_ids);
+
+        // decline any proposed payment requests
+        $proposed_ids = Ledger::listTransactionIds(array($data['employer_id'], $data['freelancer_id']), $data['project_id'], false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+        Ledger::rejectTransfer($proposed_ids);
+        Invoice::cancelByTransactionId($proposed_ids);
+
+        // if we get to here, there is enough in escrow to complete the
+        // contract
+        $this->notification->acceptPayment($this->assignment, $amount);
+
+        // feedback messages
+        if ($amount > 0)
+        {
+          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amount) . ' and ended the project "' . $this->assignment->application()->provider_title . '".');
+        }
+        else
+        {
+          $this->session->set_usermsg(2, 'You have successfully ended the project "' . $this->assignment->application()->provider_title . '".');
+        }
+
+        $this->load->model('notification', 'notification', true);
+        $this->notification->fundPayment($this->assignment, $payment_amounts->raw);
+
+        // payment complete; handle ratings
+        $this->rating->rateProvider( $this->assignment->id, $this->assignment->provider_id, 3, $this->input->post('provider_rating') );
+        $this->assignment->rateSite( $this->input->post('site_rating'), 'client' );
+        $this->assignment->reason_id = $this->input->post('reason_id');
+        $this->assignment->end_date = date('Y-m-d H:i:s');
+        $this->assignment->save();
+
+        if ( trim($this->input->post('comments_for_provider')) )
+        {
+          $this->comment->body = $this->input->post('comments_for_provider');
+          $this->comment->date = date('Y-m-d H:i:s');
+          $this->comment->user_id = $this->assignment->job()->owner_id;
+          $this->comment->toProvider($this->assignment->id, config_item('sites')->freelance);
+        }
+
+        $this->notification->assignmentEnded($this->assignment, $this->input->post('comments_for_provider'));
+
+        if ( trim($this->input->post('comments_for_site')) )
+        {
+          $this->comment->clear();
+          $this->comment->body = $this->input->post('site_comments');
+          $this->comment->date = date('Y-m-d H:i:s');
+          $this->comment->user_id = $this->assignment->job()->owner_id;
+          $this->comment->toSite($this->assignment->id, config_item('sites')->freelance);
+        }
+
+        $this->assignment->application()->end();
       }
       else
       {
