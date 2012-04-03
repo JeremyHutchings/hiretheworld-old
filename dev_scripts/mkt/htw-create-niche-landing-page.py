@@ -180,13 +180,13 @@ print """
 # display middle content paragraph if value set to 'true'
 if content_block_middle != '':
     print """
-          <p>%s</p>""" % (content_block_middle)
+          <p>%s</p>
+         </div>""" % (content_block_middle)
 # display first "Get Your Perfect _____ Button if value set to 'true'
 if get_now_button_1 == 'true':
     print """              <h2>Join our thousands of satisfied customers...</h2>
-          <div class="button-container short"><a href="/users/register/?register_action=start-a-contest" class="action-right large long">Get Your Perfect %s Now!</a></div>""" % (category_text.title())
-print """
-         </div>"""
+          <div class="button-container center short"><a href="/users/register/?register_action=start-a-contest" class="action center large long">Get Your Perfect %s Now!</a></div>""" % (category_text.title())
+
 
 # display the three simple steps section if value set to 'true'
 if three_simple_steps == 'true':

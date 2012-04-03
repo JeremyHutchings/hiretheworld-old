@@ -442,7 +442,7 @@ $(function()
 
     for(keyword in keywords)
     {
-      if(title.indexOf(keywords[keyword]) <= title_first_part)
+      if(title.toLowerCase().indexOf(keywords[keyword].toLowerCase()) <= title_first_part)
       {
         return true;
       }
@@ -638,7 +638,7 @@ $(function()
 
     for(keyword in keywords)
     {
-      if(headerText.indexOf(keywords[keyword]) <= headerText_first_part)
+      if(headerText.toLowerCase().indexOf(keywords[keyword].toLowerCase()) <= headerText_first_part)
       {
         return true;
       }
@@ -684,7 +684,7 @@ $(function()
 
     for(keyword in keywords)
     {
-      if(alt.indexOf(keywords[keyword]) == -1)
+      if(alt.toLowerCase().indexOf(keywords[keyword].toLowerCase()) == -1)
       {
         $('input[name="alt_text"]').qtip({content: { text:"The image alt info does not contain the keyword "+keywords[keyword]+"." }, position: { my: 'left center', at: 'right center', container: $('input[name="alt_text"]').parent().parent() }, hide: false });
         $('input[name="alt_text"]').qtip('show');
