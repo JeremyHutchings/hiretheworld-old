@@ -17,7 +17,7 @@
 		 $now = new DateTime(date('Y-m-d H:i:s'));
 		 $expiry = new DateTime($latest_terms->expiry_date);
 		 $time_diff = $expiry->diff($now);
-		 $expired = ($time_diff->days < 0 && $time_diff->h < 0 && $time_diff->i < 0 );
+		 $expired = ($time_diff->days < 0 && $time_diff->h < 0 && $time_diff->i < 0 ) or $time_diff->days  > 10 ;
 
 		 $changed = array();
 		 foreach( contract_terms::$_TERMS_FIELDS as $field )
@@ -119,7 +119,7 @@
 					<div class="term-row bid-row <?= $changed['bid'] ? $changed_by : '' ?>">
 						<div class="term-title">Rate:</div>
 						<div class="term-value">
-							<?= $editting ? '$ <input type="text" value="' . $latest_terms->bid() . '" name="bid" id="bid"/> /hr' : money($latest_terms->bid(), true) ?>
+							<?= $editting ? '$ <input type="text" value="' . $latest_terms->bid() . '" name="bid" id="bid"/> <span id="unit-div">/hr</span>' : money($latest_terms->bid(), true) ?>
 						</div>
 						<?= $changed['bid'] ? $changed_text : '' ?>
 					</div>
@@ -140,7 +140,7 @@
 					<div class="term-row bid-row <?= $changed['bid'] ? $changed_by : '' ?>">
 						<div class="term-title">Budget:</div>
 						<div class="term-value">
-							<?= $editting ? '$ <input type="text" value="' . $latest_terms->bid() . '" name="bid" id="bid"/> /hr' : money($latest_terms->bid(), true) ?>
+							<?= $editting ? '$ <input type="text" value="' . $latest_terms->bid() . '" name="bid" id="bid"/>' : money($latest_terms->bid(), true) ?>
 						</div>
 						<?= $changed['bid'] ? $changed_text : '' ?>
 					</div>

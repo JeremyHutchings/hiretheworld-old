@@ -45,8 +45,8 @@ class Scripts extends CI_Controller {
     $this->load->model('project');
     $this->project->read($contestId);
     $this->project->save();
-    if( $this->project->status == project::$_STATUS['Complete'] 
-     or $this->project->status == project::$_STATUS['Wrap Up'] ) 
+    if( $this->project->status == project::$_STATUS['Complete']
+     or $this->project->status == project::$_STATUS['Wrap Up'] )
       $this->project->updateEntriesRanks();
   }
 
@@ -189,7 +189,6 @@ class Scripts extends CI_Controller {
     $this->db->where(array('id'=> 1));
     $this->db->update('vt_contests', array('name', '$5000 Man Up <br />Viral Video Contest'));
   }
-
 
   // Run once to update date columns which have not been set on older items
   // Need for lastmod date for sitemap

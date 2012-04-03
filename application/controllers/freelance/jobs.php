@@ -86,6 +86,7 @@ class Jobs extends CI_Controller {
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
 
+      $data['canonical'] = current_url();
       $data['assets'] = get_assets('freelance/jobs/view');
 
       $data['job_comments'] = $this->job->comments($this->auth_user->isModerator());
@@ -95,6 +96,7 @@ class Jobs extends CI_Controller {
       $data['page'] = 'description';
       $data['page_title'] = $this->job->title;
       $data['page_description'] = '';
+      set_OG_data($this->job, $data);
 
       $this->load->view('includes/main', $data);
     }
@@ -686,7 +688,7 @@ class Jobs extends CI_Controller {
           $moderation = ($this->job->postJob() == job::$_STATUS['pending']);
           $this->job->save();
 
-      //send email if the users job has applicants and they have not communicated or hired anyone
+	      //send email if the users job has applicants and they have not communicated or hired anyone
           $this->load->model(array('Subscription','SystemLog'));
           $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['new_job']), $this->job->id, 1, true, Subscription::generateTrigger(2));
           $this->job->logClassMessage(Job::$_LOG_TYPES['new_job']);

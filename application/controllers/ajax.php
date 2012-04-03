@@ -305,6 +305,76 @@ Email='.$this->auth_user->email_address;
     $this->load->view('ajax-response', $data );
   }
 
+  // Save a social click into the database
+  public function saveClicks()
+  {
+    $data['ret'] = true;
+    $type = $this->input->get('type');
+    $url = $this->input->get('url');
+    $ref = $this->session->userdata('social_ref');
+    $this->load->model('socialclick', 'sc');
+    $this->sc->type = socialclick::getType($type)->id;
+    $this->sc->clicker_id = $this->auth_user->id;
+    if( ($page = socialclick::getPageByUrl( $url )) !== false )
+      $this->sc->page = $page->id;
+    else
+    {
+      $data['ret'] = false;
+      $data['reason'] = 'Failed on getting page';
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
+    }
+    if( ($receiver = socialclick::getReceiver( $url, $this->sc->page )) !== false )
+      $this->sc->receiver_id = $receiver->id;
+    else
+    {
+      $data['ret'] = false;
+      $data['reason'] = 'Failed on getting receiver';
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
+    }
+    $this->sc->ref = $this->session->userdata('social_ref');
+    $this->sc->link = $url;
+    $this->sc->save();
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
+  // Remove a social click from the database
+  public function removeClicks()
+  {
+    $data['ret'] = true;
+    $type = $this->input->get('type');
+    $url = $this->input->get('url');
+    $this->load->model('socialclick', 'sc');
+    $conds['type'] = socialclick::getType($type)->id;
+    if( ($page = socialclick::getPageByUrl( $url )) !== false )
+      $conds['page'] = $page->id;
+    else
+    {
+      $data['ret'] = false;
+      $data['reason'] = 'Failed on getting receiver';
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
+    }
+    if( ($receiver = socialclick::getReceiver( $url, $page->id )) !== false )
+      $conds['receiver_id'] = $receiver->id;
+    else
+    {
+      $data['ret'] = false;
+      $data['reason'] = 'Failed on getting receiver';
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
+    }
+    $conds['link'] = $url;
+    $conds['deleted'] = '0';
+    $this->sc->readFirstRow( $conds, true );
+    if( $this->sc->exists() )
+      $this->sc->delete();
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
   // Estimate the tax that will be charged based on the entered address
   public function estimateTax($fee = 0, $prize = 10, $state = null)
   {

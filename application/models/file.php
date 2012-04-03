@@ -35,7 +35,8 @@ class File extends BaseModel
       'purpose'             => 'vt_contest_brief_files',
       'code'                => 'vcbf',
       'bucket'              => 'vt-contests-files',
-      'source'              => ''
+      'source'              => '',
+      's3_acl'              => 'authenticated-read'
     ),
     array(
       'id'                  => 2,
@@ -43,49 +44,56 @@ class File extends BaseModel
       'code'                => 'vcbl',
       'bucket'              => 'vt-contests-logos',
       'source'              => '',
-      'convert'             => true
+      'convert'             => true,
+      's3_acl'              => 'authenticated-read'
     ),
     array(
       'id'                  => 3,
       'purpose'             => 'htw_static_files',
       'code'                => 'static',
       'bucket'              => 'static',
-      'source'              => ''
+      'source'              => '',
+      's3_acl'              => 'public-read'
     ),
     array(
       'id'                  => 4,
       'purpose'             => 'design_contest_brief_files',
       'code'                => 'dcbf',
       'bucket'              => 'dt-projects-files',
-      'source'              => 'project'
+      'source'              => 'project',
+      's3_acl'              => 'authenticated-read'
     ),
     array(
       'id'                  => 5,
       'purpose'             => 'freelance_job_posting_files',
       'code'                => 'fjpf',
       'bucket'              => 'fr-jobs-files',
-      'source'              => 'job'
+      'source'              => 'job',
+      's3_acl'              => 'authenticated-read'
     ),
     array(
       'id'                  => 6,
       'purpose'             => 'design_contest_wrap_up',
       'code'                => 'dcwu',
       'bucket'              => 'dt-projects-winning-files',
-      'source'              => 'ProjectWinner'
+      'source'              => 'ProjectWinner',
+      's3_acl'              => 'authenticated-read'
     ),
     array(
       'id'                  => 7,
       'purpose'             => 'freelance_job_application_files',
       'code'                => 'fjaf',
       'bucket'              => 'fr-candidates-files',
-      'source'              => 'contract'
+      'source'              => 'candidate',
+      's3_acl'              => 'authenticated-read'
     ),
     array(
       'id'                  => 8,
       'purpose'             => 'messages_files',
       'code'                => 'mf',
       'bucket'              => 'messages-files',
-      'source'              => 'message'
+      'source'              => 'message',
+      's3_acl'              => 'authenticated-read'
     ),
     array(
       'id'                  => 9,
@@ -93,14 +101,16 @@ class File extends BaseModel
       'code'                => 'cf',
       'bucket'              => 'comment-files',
       'source'              => 'comment',
-      'retain_name'         => true
+      'retain_name'         => true,
+      's3_acl'              => 'authenticated-read'
     ),
     array(
       'id'                  => 10,
       'purpose'             => 'vt_contest_pitches_files',
       'code'                => 'vcpf',
       'bucket'              => 'vt-pitches-files',
-      'source'              => ''
+      'source'              => '',
+      's3_acl'              => 'authenticated-read'
     ),
     array(
       'id'                  => 11,
@@ -109,13 +119,15 @@ class File extends BaseModel
       'bucket'              => 'portfolio-images',
       'thumb_bucket'        => 'portfolio-images/thumbs',
       'source'              => 'portfolio',
-      'convert'             => true
+      'convert'             => true,
+      's3_acl'              => 'public-read'
     ),
     array(
       'id'                  => 12,
       'purpose'             => 'idea_contest_brief_files',
       'code'                => 'icbf',
-      'bucket'              => 'dt-projects-files'
+      'bucket'              => 'dt-projects-files',
+      's3_acl'              => 'authenticated-read'
     ),
     array(
       'id'                  => 13,
@@ -124,7 +136,8 @@ class File extends BaseModel
       'bucket'              => 'dt-contest-entries',
       'thumb_bucket'        => 'dt-contest-entries/thumbs',
       'small_thumb_bucket'  => 'dt-contest-entries/thumbs/small',
-      'convert'             => true
+      'convert'             => true,
+      's3_acl'              => 'public-read'
     ),
     array(
       'id'                  => 14,
@@ -132,13 +145,15 @@ class File extends BaseModel
       'code'                => 'avatar',
       'bucket'              => 'avatars',
       'thumb_bucket'        => 'avatars/thumbs',
-      'convert'             => true
+      'convert'             => true,
+      's3_acl'              => 'public-read'
     ),
     array(
       'id'                  => 15,
       'purpose'             => 'design_contest_contracts',
       'code'                => 'dt-contract',
-      'bucket'              => 'projects-contracts'
+      'bucket'              => 'projects-contracts',
+      's3_acl'              => 'authenticated-read'
     ),
     array(
       'id'                  => 16,
@@ -211,8 +226,10 @@ class File extends BaseModel
     if( $this->hashed_name ) $name = $this->hashed_name;
     else $name = $this->name;
 
+    ( $this->type()->s3_acl == 'authenticated-read' )? $auth = true : $auth = false;
+
     if( $this->is('confirmed') )
-      return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$name);
+      return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$name, $auth);
     else
       return site_url(self::$_TEMP_PATH).$name;
   }
@@ -255,8 +272,10 @@ class File extends BaseModel
     if( empty($thumbBucketName) )
       $thumbBucketName = 'thumb_bucket';
 
+    ( $this->type()->s3_acl == 'authenticated-read' )? $auth = true : $auth = false;
+
     //if( $this->is('confirmed') )
-      return get_link(config_item('container_bucket'), $this->type()->$thumbBucketName.'/'.$name);
+      return get_link(config_item('container_bucket'), $this->type()->$thumbBucketName.'/'.$name, $auth);
     //else
     //  return site_url(self::$_TEMP_PATH).'thumb_'.$name;
   }
@@ -381,11 +400,8 @@ class File extends BaseModel
 
     elseif( $size == 'thumb' )
     {
-      $file_info = explode('.', $this->hashed_name);
-      $extension = $file_info[ count( $file_info ) - 1];
-      $file_name = $file_info[0].'_thumb.'.$extension;
       $image = $this->s3->getObject($this->hashed_name, $bucket);
-      $location = self::$_UPLOAD_PATH.$file_name;
+      $location = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
       file_put_contents($location, $image);
     }
 
@@ -403,7 +419,7 @@ class File extends BaseModel
 
     $contents = file_get_contents($location);
     $filetype = $this->get_mime_by_info($location);
-    if( $CI->s3->putObject($this->hashed_name, $contents, $bucket, 'authenticated-read', $filetype, null, true) )
+    if( $CI->s3->putObject($this->hashed_name, $contents, $bucket, $this->type()->s3_acl, $filetype, null, true) )
       unlink($location);
   }
 
@@ -423,6 +439,7 @@ class File extends BaseModel
       $location = self::$_UPLOAD_PATH.$this->hashed_name;
 
     $thumb = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
+
     // Resizes image to 190px max on height or width while maintaining aspect ratio
     unset($image_config);
     $image_config['image_library'] = 'gd2';
@@ -465,7 +482,7 @@ class File extends BaseModel
       $objectdata = file_get_contents($image_config['new_image']);
       $content_type = $this->get_mime_by_info($image_config['new_image']);
 
-      if($CI->s3->putObject($this->hashed_name, $objectdata, $bucketname, 'authenticated-read', $content_type, null, true))
+      if($CI->s3->putObject($this->hashed_name, $objectdata, $bucketname, $this->type()->s3_acl, $content_type, null, true))
         $success = true;
     }
 
@@ -700,7 +717,7 @@ class File extends BaseModel
   /**
    * saves the file to S3
    */
-  public function saveToS3( $authenticated = true )
+  public function saveToS3()
   {
     // We should not process locked files because we can't be sure that they are not currently being changed
     // Confirmed files also can't be sent to S3 because they are not supposed to have local copies
@@ -723,8 +740,6 @@ class File extends BaseModel
     $ci->load->library('s3');
     $ci->load->helper('file');
 
-    $permission = $authenticated ? 'authenticated-read' : 'public-read';
-
     // increase the memory limit by (n) times the file upload size
     // - n > 1: currently 3 because memory is not handled very
     //   efficiently
@@ -742,7 +757,7 @@ class File extends BaseModel
     // buffer file in memory to pass into the s3 library
     $contents = file_get_contents($this->temp_path);
     $file_type = $this->get_mime_by_info($this->temp_path);
-    $ret = $ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $permission, $file_type, null, true);
+    $ret = $ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $this->type()->s3_acl, $file_type, null, true);
     if( $ret )
     {
       $this->status = self::$_STATUS['sent'];
@@ -787,7 +802,7 @@ class File extends BaseModel
    * @param string
    * @param bool
    */
-  public function renameToS3($target, $authenticated = true)
+  public function renameToS3($target)
   {
     $target = trim($target);
     if (empty($target) || ($this->hashed_name == $target))
@@ -799,7 +814,7 @@ class File extends BaseModel
     {
       $original_name = $this->hashed_name;
 
-      if ($this->putObjCopy($target, $original_name, $authenticated) === false)
+      if ($this->putObjCopy($target, $original_name) === false)
       {
         return false;
       }
@@ -980,7 +995,7 @@ class File extends BaseModel
    * @param $target
    * @return string|false
    */
-  protected function putObjCopy($key, $source, $authenticated = true)
+  protected function putObjCopy($key, $source)
   {
     $key = trim($key);
     $source = trim($source);
@@ -990,11 +1005,9 @@ class File extends BaseModel
       return false;
     }
 
-    $permission = $authenticated ? 'authenticated-read' : 'public-read';
-
     $ci = &get_instance();
     $ci->load->library('s3');
-    return $ci->s3->putObjectCopy($key, $source, $this->type()->bucket, $permission, null, null, true);
+    return $ci->s3->putObjectCopy($key, $source, $this->type()->bucket, $this->type()->s3_acl, null, null, true);
   }
 
   /**

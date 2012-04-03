@@ -42,7 +42,7 @@
     $expiry = new DateTime($latest_terms->expiry_date);
     $time_diff = $expiry->diff($now);
     $expired = ($time_diff->days < 0 && $time_diff->h < 0 && $time_diff->i < 0 );
-    
+
     // what has changed?
     $changed = array();
     foreach( contract_terms::$_TERMS_FIELDS as $field )

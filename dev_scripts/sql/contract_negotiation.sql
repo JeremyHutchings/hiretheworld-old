@@ -20,3 +20,13 @@ alter table fr_contract_terms add column `unit_name` varchar(10);
 /* All initial contracts are offered by the candidate */
 update fr_contract_terms 
 	 set user_id = (select fr_candidates.provider_id from fr_candidates where fr_candidates.id = fr_contract_terms.application_id);
+
+/* On the first run set all the job types */
+update fr_contract_terms
+	set job_type = 
+	(
+		select fr_jobs.type from fr_contract_terms
+ 			join fr_candidates on fr_candidates.id = fr_contract_terms.application_id
+ 			join fr_jobs on fr_jobs.id = fr_candidates.job_id
+		where fr_contract_terms.id = 2477
+	)
