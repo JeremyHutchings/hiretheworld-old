@@ -201,6 +201,13 @@ a.action-tab.right {
   padding: 0 0.2em 0 0.2em;
 }
 
+#tabs.buttons.small li a {
+  padding: 0.3em 0.5em;
+  min-width: inherit;
+  line-height: inherit;
+  font-size: 105%;
+}
+
 
 /* Tab pane content styles */
 #tabs.buttons .tabContent {

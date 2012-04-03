@@ -84,7 +84,7 @@ class File extends BaseModel
       'purpose'             => 'freelance_job_application_files',
       'code'                => 'fjaf',
       'bucket'              => 'fr-candidates-files',
-      'source'              => 'candidate',
+      'source'              => 'contract',
       's3_acl'              => 'authenticated-read'
     ),
     array(
@@ -154,8 +154,17 @@ class File extends BaseModel
       'code'                => 'dt-contract',
       'bucket'              => 'projects-contracts',
       's3_acl'              => 'authenticated-read'
+      ),
+    array(
+      'id'                  => 16,
+      'purpose'             => 'work_diary_files',
+      'code'                => 'wdf',
+      'bucket'              => 'work-diary',
+      'thumb_bucket'        => 'work-diary/thumbs',
+      'convert'             => true,
+      's3_acl'              => 'authenticated-read'
     )
-  );
+ );
 
   static $_HTW_FILES = array(
     array(

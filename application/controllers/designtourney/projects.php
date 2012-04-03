@@ -768,6 +768,11 @@ class Projects extends CI_Controller {
 
         $data['view'] = 'projects/view';
 
+        $rel_links = $this->pagination->prev_next_links();
+        $data['canonical'] = current_url();
+        $data['rel_next'] = $rel_links['next'];
+        $data['rel_prev'] = $rel_links['prev'];
+
         $data['assets'] = get_assets('projects/view');
         $data['assets']['body_bottom_code'] .= self::getConversionCode('p2p-completion');
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;

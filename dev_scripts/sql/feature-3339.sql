@@ -1,0 +1,1 @@
+ALTER TABLE `withdrawal_methods`     ADD COLUMN `credential4` VARCHAR(250) NULL AFTER `credential3`,     ADD COLUMN `credential5` VARCHAR(250) NULL AFTER `credential4`,     ADD COLUMN `credential6` VARCHAR(250) NULL AFTER `credential5`;

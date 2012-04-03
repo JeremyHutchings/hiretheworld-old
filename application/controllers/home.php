@@ -119,6 +119,8 @@ class Home extends CI_Controller {
   protected function showFreelanceSubscription()
   {
     $this->load->model('Category', 'Category', true);
+    $this->load->helper('date_helper');
+
     $data['job_categories'] = $this->Category->all(1, true);
     $data['frequency'] = array('Once a Day', 'Once a Week', 'Once a month');
     $data['view'] = 'users/home-freelance';

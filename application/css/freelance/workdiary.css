@@ -1,0 +1,684 @@
+#work-diary .fixed
+{
+	background: #fff;
+	position: relative;
+	top: 0;
+	width: 768px;
+	z-index: 20;
+}
+.section-header
+{
+	z-index: 20;
+}
+.section .list
+{
+	z-index: 21;
+}
+
+#work-diary .progress
+{
+	background-color: #065c90;
+	background-image: linear-gradient(top, #2b8abe, #065c90);
+	background-image: -moz-linear-gradient(top, #2b8abe, #065c90);
+	background-image: -webkit-linear-gradient(top, #2b8abe, #065c90);
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#2b8abe), color-stop(100%,#065c90)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #2b8abe 0%,#065c90 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #2b8abe 0%,#065c90 100%); /* IE10+ */
+	
+	height: 8px;
+}
+#work-diary .progress-bar
+{
+	background: #aaa;
+	height: 8px;
+
+	border-color: #3a3130 #595251 #898383 #3a3130;
+	border-width: 1px;
+	border-style: solid;
+	border-radius: 2px;
+
+	background-color: #ededed;
+	background-image: linear-gradient(top, #aaaaaa, #dedfdf);
+	background-image: -moz-linear-gradient(top, #aaaaaa, #dedfdf);
+	background-image: -webkit-linear-gradient(top, #aaaaaa, #dedfdf);
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#aaaaaa), color-stop(100%,#dedfdf)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #aaaaaa 0%,#dedfdf 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #aaaaaa 0%,#dedfdf 100%); /* IE10+ */
+
+	-webkit-border-radius: 2px;
+	-moz-border-radius: 2px;
+	border-radius: 2px;
+	margin: 10px 15px;
+}
+
+#work-diary .update-percent-complete .progress-bar
+{
+	margin-top: 5px;
+}
+
+#work-diary .delivery-date,
+#work-diary .progress-title,
+#work-diary .time-logged
+{
+	font-size: 115%;
+}
+#work-diary .progress-title
+{
+	float: left;
+}
+#work-diary .delivery-date,
+#work-diary .progress-title
+{
+	margin: 5px 0 5px 0;
+}
+#work-diary .time-logged
+{
+	margin: 0 0 15px 0;
+}
+
+/** OVERWRITING DATE PICKER SIZING **/
+#work-diary .date-picker
+{
+	height: 22px;
+	width: 120px;
+	padding: 0 7px;
+}
+/** OVERWRITING DATE PICKER BLUE BORDER **/
+#work-diary .date-picker:focus
+{
+    border-color: #3A3130 #3A3130 #4B4B4B;
+    border-style: solid;
+    border-width: 1px;
+}
+#work-diary #timeline
+{
+	margin: 0 0 40px 40px;
+}
+#work-diary #timeline a.next-day,
+#work-diary #timeline a.prev-day
+{
+	line-height: 15px;
+}
+#work-diary #timeline a.next-day img,
+#work-diary #timeline a.prev-day img
+{
+	height: 8px;
+	width: 7px;
+}
+#work-diary #time-scale .buttons a
+{
+	width: 50px;
+	line-height: 15px;
+	text-decoration: none;
+}
+#work-diary #time-scale .buttons a:hover
+{
+	text-decoration: none;
+}
+#work-diary #graph #time
+{
+	float: left;
+	height: 43px;
+	background-color: #fefefe;
+	background-image: linear-gradient(top, #fefefe, #e5e6e6);
+	background-image: -moz-linear-gradient(top, #fefefe, #e5e6e6);
+	background-image: -webkit-linear-gradient(top, #fefefe, #e5e6e6);
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#fefefe), color-stop(100%,#e5e6e6)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #fefefe 0%,#e5e6e6 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #fefefe 0%,#e5e6e6 100%); /* IE10+ */
+
+	border-color: #e5e6e6 transparent  #4b4b4b transparent;
+	border-width: 1px 0 1px 0;
+	border-style: solid;
+	margin-right: 0;
+	width: 649px;
+}
+#work-diary #graph .day-scale,
+#work-diary #graph .week-scale, 
+#work-diary #graph .month-28-scale,
+#work-diary #graph .month-29-scale,
+#work-diary #graph .month-30-scale,
+#work-diary #graph .month-31-scale
+{
+	height: 100%;
+	float: left;
+	position: relative;
+}
+
+#work-diary #graph .work
+{
+	background-color: #b0acac;
+	background-image: linear-gradient(top, #b0acac 0%, #a19e9d 100%);
+	background-image: -moz-linear-gradient(top, #b0acac 0%, #a19e9d 100%);
+	background-image: -webkit-linear-gradient(top, #b0acac 0%, #a19e9d 100%);
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#b0acac), color-stop(100%,#a19e9d)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #b0acac 0%,#a19e9d 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #b0acac 0%,#a19e9d 100%); /* IE10+ */
+
+	width: 105%;
+	position: absolute;
+	z-index: 0;
+	bottom: 0;
+}
+
+#work-diary #graph .work.today
+{
+	background-color: #fee232;
+	background-image: linear-gradient(top, #fee232 0%, #fdbc04 100%);
+	background-image: -moz-linear-gradient(top, #fee232 0%, #fdbc04 100%);
+	background-image: -webkit-linear-gradient(top, #fee232 0%, #fdbc04 100%);
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#b0acac), color-stop(100%,#fdbc04)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #fee232 0%,#fdbc04 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #fee232 0%,#fdbc04 100%); /* IE10+ */
+}
+
+#work-diary #graph .day-scale {width: 27px;}
+#work-diary #graph .week-scale {width: 23px;}
+#work-diary #graph .month-28-scale {width: 12px;}
+#work-diary #graph .month-29-scale {width: 11px;}
+#work-diary #graph .month-30-scale {width: 11px;}
+#work-diary #graph .month-31-scale {width: 10px;}
+
+#work-diary #graph .time-stamp.today
+{
+	color: #FAC200;
+}
+
+#work-diary #graph .indicator
+{
+	width: 100%;
+	border-right: 1px solid #bfbfbf;
+	z-index: 2;
+	position: absolute;
+}
+#work-diary #graph .indicator.filled
+{
+	border-right: 1px solid #949292;
+}
+
+#work-diary #graph .indicator.minor
+{
+	margin-top: 30px;
+	height: 13px;
+}
+#work-diary #graph .indicator.significant
+{
+	margin-top: 25px;
+	height: 18px;
+}
+#work-diary #graph .indicator.major
+{
+	height: 100%;
+	border-right: 1px solid #4f4746;
+}
+#work-diary #graph .day-scale .time-stamp,
+#work-diary #graph .week-scale .time-stamp,
+#work-diary #graph .month-28-scale .time-stamp,
+#work-diary #graph .month-29-scale .time-stamp,
+#work-diary #graph .month-30-scale .time-stamp,
+#work-diary #graph .month-31-scale .time-stamp
+{
+	font-size: 80%;
+	border-left: 1px solid #4f4746;
+	overflow: visible;
+	position: relative;
+	width: 40px;
+	height: 11px;
+	padding: 2px 0 0 3px;
+	margin: 44px 0 0 0;
+}
+#work-diary #graph .day-scale .time-stamp
+{
+	margin-left: 27px;
+}
+
+#work-diary #graph .week-scale .time-stamp
+{
+	margin-left: 23px;
+}
+
+#work-diary #graph .month-28-scale .time-stamp {margin-left: 12px;}
+#work-diary #graph .month-29-scale .time-stamp {margin-left: 11px;}
+#work-diary #graph .month-30-scale .time-stamp {margin-left: 11px;}
+#work-diary #graph .month-31-scale .time-stamp {margin-left: 10px;}
+
+#work-diary #updates .error
+{
+	float: left;
+	clear: both;
+	margin: 20px 0 0 40px;
+	font-weight: bold;
+	height: 500px;
+}
+#work-diary .update
+{
+	float: left;
+	border-top: 1px solid #e5e6e6;
+	padding-top: 10px;
+	margin: 0;
+	width: 100%;
+	height: 90px;
+}
+#work-diary .update.parent.narrow
+{
+	height: 80px;
+}
+#work-diary .update.narrow
+{
+	height: 60px;
+}
+#work-diary .update.parent
+{
+	height: 120px;
+}
+
+#work-diary .update.no-border
+{
+	border: 0;
+}
+#work-diary .update.system
+{
+	float: left;
+	border-top: 1px solid #0978BE;
+	margin: 0 0 20px 0;
+	height: 50px;
+	background: #dff3ff;
+	width: 100%;
+}
+#work-diary .update.start
+{
+	float: left;
+	border-top: 1px solid #0978BE;
+	margin: 0 0 20px 20px;
+	height: 20px;
+	padding-top: 3px;
+	color: #0978BE;
+	width: 95%;
+}
+#work-diary .update.stop
+{
+	float: left;
+	border-top: 1px solid #0978BE;
+	margin: 0 0 20px 20px;
+	height: 20px;
+	padding-top: 3px;
+	color: #0978BE;
+	width: 95%;
+}
+#work-diary .update.stop .timestamp
+{
+	float: left;
+}
+#work-diary .update.stop .total
+{
+	float: right;
+	font-size: 120%;
+	font-weight: bold;
+}
+
+#work-diary .update.delayed
+{
+	float: left;
+	border-top: 1px solid #e5e6e6;
+	margin: 0 0 0 0;
+	height: 50px;
+	background: #ebebeb;
+	width: 100%;
+}
+
+#work-diary .update.back-grey { background: #ebebeb; }
+#work-diary .update.back-yellow { background: #fffbe5; }
+#work-diary .update.back-red { background: #fde8e9; }
+
+#work-diary .day-indicator
+{
+	float: left;
+	margin: 0 0 10px 0;
+	border-top: #000 1px solid;
+	width: 100%;
+
+}
+#work-diary .day-indicator h2
+{
+	line-height: 40px;
+	font-weight: bold;
+	font-size: 150%;
+	margin: 0 0 0 20px;
+	text-align: left;
+}
+
+#work-diary .update.edit
+{
+	border: 2px solid #0978be;
+	background: #b0e0ff !important;
+}
+#work-diary .update.edit textarea
+{
+	height: 40px;
+}
+#work-diary .update.edit span
+{
+	float: left;
+}
+#work-diary .update.edit .value-slider
+{
+	width: 150px;
+	float: left;
+	margin-right: 20px;
+}
+#work-diary .update.edit .percent-complete-value
+{
+	margin-right: 20px;
+}
+#work-diary .update .edit-submit
+{
+	display: none;
+	margin: 7px 12px;
+	float: right;
+}
+
+#work-diary .system .update-message
+{
+	float: left;
+	margin: 12px 0 0 75px;
+	font-weight: bold;
+}
+#work-diary .urgent
+{
+	color: #ff0000;
+	font-style: italic;
+}
+#work-diary .update-info
+{
+	float: right;
+}
+#work-diary .update-date
+{
+	float: right;
+	font-style: normal;
+	margin: 0 23px 0 0;
+	font-size: 90%;
+	clear: both;
+	text-align: right;
+}
+#work-diary .update-interval
+{
+	float: right;
+	color: #0978be;
+	font-weight: bold;
+	margin: 0 23px 0 0;
+	font-size: 110%;
+	clear: both;
+}
+#work-diary a.open-close-btn
+{
+	float: right;
+	color: #0978be;
+	clear: both;
+	padding: 0 20px 0 0;
+	margin: 20px 23px 0 0;
+	font-weight: bold;
+	text-decoration: none;
+	cursor: pointer;
+}
+#work-diary a.expand
+{
+	background: url('/application/images/expandPitch.png') top right no-repeat;
+}
+#work-diary a.collapse
+{
+	background: url('/application/images/collapsePitch.png') top right no-repeat;
+}
+#work-diary .update .lock
+{
+	float: left;
+	width: 50px;
+	height: 100%;
+}
+#work-diary .update .lock img
+{
+	margin: 10px 0 0 30px;
+}
+#work-diary .update-comment
+{
+	float: left;
+	margin: 0 0 0 20px;
+}
+#work-diary .update-screenshot 
+{
+	float: left;
+	margin: 0 0 0 20px;
+	width: 120px;
+	height: 75px;
+	background: #928e8d;
+	color: #fff;
+	position: relative;
+}
+#work-diary .update-screenshot img
+{
+	width: 120px;
+	height: 75px;
+	position: absolute;
+}
+
+#work-diary .screenshot-1,
+#work-diary .screenshot-2,
+#work-diary .screenshot-3
+{
+	position: absolute;
+}
+#work-diary .screenshot-1
+{
+	top: 0;
+	left: 0;
+	z-index: 3;
+}
+#work-diary .screenshot-2
+{
+	top: 4px;
+	left: 4px;
+	z-index: 2;
+}
+#work-diary .screenshot-3
+{
+	top: 8px;
+	left: 8px;
+	z-index: 1;
+}
+#work-diary .update-screenshot .update-number-back
+{
+	position: relative;
+	background: #333;
+	-ms-filter:"progid:DXImageTransform.Microsoft.Alpha(Opacity=30)";
+	filter: alpha(opacity=30);
+	-moz-opacity:0.3;
+	-khtml-opacity: 0.3;
+	opacity: 0.5;
+	height: 75px;
+	z-index: 4;
+}
+#work-diary .update-screenshot .update-number 
+{
+   	color: #fff;
+    left: 95px;
+    position: absolute;
+    top: 55px;
+    z-index: 5;
+}
+#work-diary .update-screenshot .update-count
+{
+	text-align: center;
+	display: block;
+	position: absolute;
+	top: 85px;
+	color: #000;
+	width: 100%;
+}
+#work-diary .update-type
+{
+	float: right;
+	clear: both;
+	display: block;
+}
+#work-diary .update-action
+{
+	display: block;
+	float: right;
+	clear: both;
+}
+#work-diary .update-action .approved,
+#work-diary .update-action .rejected
+{
+	margin: 5px 0 0 0;
+}
+#work-diary a.icon-approve
+{
+	padding: 6px 6px 1px 6px;
+	
+	-moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+	-webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+	box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+
+	background-color: #57bd2b;
+	background-image: linear-gradient(top, #6cc545 0%, #57bd2b 2%, #38b317 100%);
+	background-image: -moz-linear-gradient(top, #6cc545 0%, #57bd2b 2%, #38b317 100%);
+	background-image: -webkit-linear-gradient(top, #6cc545 0%, #57bd2b 2%, #38b317 100%);
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#6cc545), color-stop(2%,#38b317), color-stop(100%,#38b317)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #6cc545 0%,#57bd2b 2%,#38b317 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #6cc545 0%,#57bd2b 2%,#38b317 100%); /* IE10+ */
+
+	-webkit-border-top-left-radius: 3px;
+	-webkit-border-bottom-left-radius: 3px;
+	-moz-border-radius-topleft: 3px;
+	-moz-border-radius-bottomleft: 3px;
+	border-top-left-radius: 3px;
+	border-bottom-left-radius: 3px;
+	border: 1px solid #38b317;
+	float: left;
+}
+#work-diary a.icon-approve:hover
+{
+	background-image: linear-gradient(top, #6cc545 0%, #38b317 2%, #57bd2b 100%);
+	background-image: -moz-linear-gradient(top, #6cc545 0%, #38b317 2%, #57bd2b 100%);
+	background-image: -webkit-linear-gradient(top, #6cc545 0%, #38b317 2%, #57bd2b 100%);
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#6cc545), color-stop(2%,#38b317), color-stop(100%,#57bd2b)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #6cc545 0%,#38b317 2%,#57bd2b 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #6cc545 0%,#38b317 2%,#57bd2b 100%); /* IE10+ */
+}
+#work-diary a.icon-reject
+{
+	padding: 6px 6px 1px 6px;
+	-moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+	-webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+	box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+	background-color: #f93a43;
+	background-image: linear-gradient(top, #fb535b 0%, #f93a43 2%, #eb031e 100%);
+	background-image: -moz-linear-gradient(top, #fb535b 0%, #f93a43 2%, #eb031e 100%);
+	background-image: -webkit-linear-gradient(top, #fb535b 0%, #f93a43 2%, #eb031e 100%);
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#fb535b), color-stop(2%,#f93a43), color-stop(100%,#eb031e)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #fb535b 0%,#f93a43 2%,#eb031e 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #fb535b 0%,#f93a43 2%,#eb031e 100%); /* IE10+ */
+
+	border: 1px solid #eb031e;
+	-webkit-border-top-right-radius: 3px;
+	-webkit-border-bottom-right-radius: 3px;
+	-moz-border-radius-topright: 3px;
+	-moz-border-radius-bottomright: 3px;
+	border-top-right-radius: 3px;
+	border-bottom-right-radius: 3px;
+	float: left;
+}
+#work-diary a.icon-reject:hover
+{
+	background-image: linear-gradient(top, #fb535b 0%, #eb031e 2%, #f93a43 100%);
+	background-image: -moz-linear-gradient(top, #fb535b 0%, #eb031e 2%, #f93a43 100%);
+	background-image: -webkit-linear-gradient(top, #fb535b 0%, #eb031e 2%, #f93a43 100%);	
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#fb535b), color-stop(2%,#eb031e), color-stop(100%,#f93a43)); /* Chrome,Safari4+ */
+	background-image: -o-linear-gradient(top, #fb535b 0%,#eb031e 2%,#f93a43 100%); /* Opera 11.10+ */
+	background-image: -ms-linear-gradient(top, #fb535b 0%,#eb031e 2%,#f93a43 100%); /* IE10+ */
+}
+#work-diary #update-loading 
+{
+	position: relative;
+	text-align: center;
+	top: 10px;
+}
+
+#work-diary .endtime-clock-icon
+{
+	margin: 5px 10px 0 0;
+}
+/*********************************************************
+ * GRAPH BUTTONS. TAKEN FROM THE BUTTONS-TAB STYLE FILE  *
+ *********************************************************/
+#work-diary #graph .buttons
+{
+	float: left;
+	background: #3C3A3A url('/application/images/buttons/tabbutton-darkgrey-bg.png') repeat-x 50% 0; /* Old browsers */
+	background: -moz-linear-gradient(top, #b3b2b2 0%, #7a7a7a 3%, #5c5c5c 5%, #3c3a3a 100%); /* FF3.6+ */
+	background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#b3b2b2), color-stop(3%,#7a7a7a), color-stop(5%,#5c5c5c), color-stop(100%,#3c3a3a)); /* Chrome,Safari4+ */
+	background: -webkit-linear-gradient(top, #b3b2b2 0%,#7a7a7a 3%,#5c5c5c 5%,#3c3a3a 100%); /* Chrome10+,Safari5.1+ */
+	background: -o-linear-gradient(top, #b3b2b2 0%,#7a7a7a 3%,#5c5c5c 5%,#3c3a3a 100%); /* Opera 11.10+ */
+	background: -ms-linear-gradient(top, #b3b2b2 0%,#7a7a7a 3%,#5c5c5c 5%,#3c3a3a 100%); /* IE10+ */
+	background: linear-gradient(top, #b3b2b2 0%,#7a7a7a 3%,#5c5c5c 5%,#3c3a3a 100%); /* W3C */
+
+	text-shadow: 1px 1px 2px #000;
+
+	border: 1px solid #3A3130;
+	border-bottom: 1px solid #4B4B4B;
+	display: block;
+	width: 27px;
+	text-align: center;
+	color: #fff;
+	font-size: 130%;
+	font-weight: bold;
+	line-height: 43px;
+	text-decoration: none;
+	text-shadow: 1px 1px 2px #333;
+
+	 -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+	-webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+	      box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+}
+#work-diary #graph .buttons:hover
+{
+  background: #1A1A1A url('/application/images/buttons/tabbutton-darkgrey-bg-hover.png') repeat-x 50% 0; /* Old browsers */
+  background: -moz-linear-gradient(top, #a8a8a8 0%, #686767 3%, #474646 5%, #3d3c3c 30%, #242323 76%, #1a1a1a 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#a8a8a8), color-stop(3%,#686767), color-stop(5%,#474646), color-stop(30%,#3d3c3c), color-stop(76%,#242323), color-stop(100%,#1a1a1a)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #a8a8a8 0%,#686767 3%,#474646 5%,#3d3c3c 30%,#242323 76%,#1a1a1a 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #a8a8a8 0%,#686767 3%,#474646 5%,#3d3c3c 30%,#242323 76%,#1a1a1a 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #a8a8a8 0%,#686767 3%,#474646 5%,#3d3c3c 30%,#242323 76%,#1a1a1a 100%); /* IE10+ */
+  background: linear-gradient(top, #a8a8a8 0%,#686767 3%,#474646 5%,#3d3c3c 30%,#242323 76%,#1a1a1a 100%); /* W3C */
+}
+#work-diary #graph .prev-btn
+{
+	-webkit-border-top-left-radius: 3px;
+	-webkit-border-bottom-left-radius: 3px;
+	-moz-border-radius-topleft: 3px;
+	-moz-border-radius-bottomleft: 3px;
+	border-top-left-radius: 3px;
+	border-bottom-left-radius: 3px;
+}
+#work-diary #graph .next-btn
+{
+	-webkit-border-top-right-radius: 3px;
+	-webkit-border-bottom-right-radius: 3px;
+	-moz-border-radius-topright: 3px;
+	-moz-border-radius-bottomright: 3px;
+	border-top-right-radius: 3px;
+	border-bottom-right-radius: 3px;
+}
+
+/******************
+ SCROLLER
+ ******************/
+
+div.HTW-scroll {
+    overflow: hidden;
+}
+div.HTW-scroll:hover {
+    overflow-y: scroll;
+}
+ul {
+    list-style-type: none;
+}
