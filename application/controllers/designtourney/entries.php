@@ -294,6 +294,8 @@ class Entries extends CI_Controller {
       $data['entry_discussion'] = $this->load->view('projects/entry_discussion', $data, true);
       $data['page'] = 'entries';
       $data['mktBanner'] = false;
+
+      $data['canonical'] = current_url();
       $data['assets'] = get_assets('entries/view');
       $data['view'] = 'entries/view';
       $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design No. '. $this->entry->number .' by '.$this->entry->designer()->_html->user_name;
