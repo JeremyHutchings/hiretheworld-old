@@ -40,7 +40,9 @@ class DT_User extends HTW_User {
     $last = $last - 1;
     $last = $preferred_days[$last];
     $time = date('H:i:s');
-    foreach( self::$_DAYS_OF_WEEK as $text_day=>$day )
+
+    $this->load->helper('date_helper');
+    foreach( weekDays() as $text_day => $day )
     {
       if( $day == $last )
         $last = strtotime('Last '.$text_day.' '.$time);
@@ -579,6 +581,22 @@ class DT_User extends HTW_User {
       ->order_by('end_date', 'desc')
       ->get('dt_projects')
       ->result();
+  }
+
+  /**
+   * returns the number of design contests which a user has won
+   *
+   * @return integer
+   */
+  public function numberOfTourneysWon()
+  {
+    $index = '_number_of_tourneys_won_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->$index = $this->db->select('count(distinct dt_projects.id) as nom')->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->join('dt_projects', 'dt_projects.id=dt_projects_winners.project_id')->where( array('dt_entries.designer_id'=>$this->id, 'dt_projects.deleted'=>0))->get()->row()->nom;
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
   }
 
   /**

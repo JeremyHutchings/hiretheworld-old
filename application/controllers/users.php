@@ -1254,28 +1254,6 @@ class Users extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  function team($status = 'active')
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->load->model('candidate', 'candidate', true);
-      $data['members'] = $this->auth_user->team($status);
-      $data['memberObject'] = $this->candidate;
-      $data['page'] = $status;
-      $data['view'] = 'users/team';
-      $data['page_title'] = 'My Team';
-      $data['page_description'] = '';
-      $data['assets'] = get_assets('users/team');
-
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Please log in as an employer before viewing your team.');
-      redirect('users/login');  // checked message and aware of problems
-    }
-  }
-
   function profile($username = '', $viewPublic = null)
   {
     if( !$username and !$this->auth_user->loggedIn() )
@@ -1541,7 +1519,7 @@ class Users extends CI_Controller {
   public function browseCategories()
   {
     $this->load->model('category', 'category', true);
-    $this->load->model('candidate', 'candidate', true);
+    $this->load->model('contract', 'candidate', true);
     $this->load->model('subcategory', 'subcategory', true);
     $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
     $data['contractors'] = array();
@@ -2208,10 +2186,17 @@ class Users extends CI_Controller {
     {
       $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
       $data['type'] = withdrawalMethod::$_TYPES[$typeId];
+      // Western Union
       if( $typeId == 3 )
       {
         $this->load->model('country');
         $data['countries'] = $this->country->countryDropDownList();
+      }
+      // Mailed Cheque
+      elseif( $typeId == 4 )
+      {
+        $this->load->model('province');
+        $data['provinces'] = prepare_for_dropdown($this->province->getByCountryCode('US'), 'name', 'code');
       }
       $this->load->view('users/withdrawal-method-form', $data);
     }
