@@ -100,7 +100,7 @@ function removeContests()
 function getKeywords()
 {
   var keywords = new Array();
-  var input = $('#keywords textarea').val().split(/(\r\n|\n|\r)/mig);
+  var input = $('#keywords textarea').val().split(/\r?\n?[\r\n]+/mig);
   for(var word in input)
   {
     keywords.push(input[word]);
@@ -390,8 +390,8 @@ $(function()
   $('input[name="url"], input[name="PAGE_INFO[category]"]').live('change', function() { $('input[name="url_hidden"], input[name="url"], input[name="PAGE_INFO[category]"]').val($(this).val()) } );
   $('input[name="displayName"], input[name="CATEGORY[category_text]"]').live('change', function() { $('input[name="displayName"], input[name="CATEGORY[category_text]"]').val($(this).val()) } );
 
-  $('#keywords textarea').live('change', function() { $('input[name="KEYWORDS[keywords]"]').val($(this).val().replace(/,/mig,'\\,').replace(/(\r\n|\n|\r)/mig,',')) } );
-  $('input[name="KEYWORDS[keywords]"]').live('change', function() { $('#keywords textarea').val($(this).val().replace(/[^\\],/mig,'\n').replace(/\\,/mig,'\,')) } );
+  $('#keywords textarea').live('change', function() { $('input[name="KEYWORDS[keywords]"]').val($(this).val().replace(/,/mig,'\\,').replace(/\r?\n?[\r\n]+/mig,',')) } );
+  $('input[name="KEYWORDS[keywords]"]').live('change', function() { $('#keywords textarea').val($(this).val().replace(/([^\\]),/mig,'$1\n').replace(/\\,/mig,'\,')) } );
 
   $('input[type="checkbox"].contest_selection_checkbox').live('change', function() { if($(this).attr('checked')) { addContest($(this).val()) } else { removeContest($(this).val()) } } );
   $('input[name="CONTESTS[ids]"]').live('change', function() { removeContests(); addContests() } );
