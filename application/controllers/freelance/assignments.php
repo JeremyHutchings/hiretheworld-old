@@ -1646,7 +1646,18 @@ class Assignments extends CI_Controller
         $payment_amounts = $this->operation->totalFRAmountParts($this->assignment, $new_funding);
 
         $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $payment_amounts, $note, $this->invoice->id, $parent_id, false);
-        if ($escrow_ok)
+        if (($escrow_ok === false) && Ledger::ge($payment_amounts->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
+        {
+          // invoice failed
+          $this->invoice->action |= Invoice::$_ACTION['flag_fail'];
+          $this->invoice->status = Ledger::$_STATUS['cancelled'];
+          $this->invoice->save();
+
+          $this->session->set_usermsg(4, 'Payment failed');
+          redirect('freelance/assignments/payments/' . $this->assignment->id);
+          return;
+        }
+        else
         {
           // The project balance that we got earlier is how much was
           // originally in the project account.  If the project balance was
@@ -1664,19 +1675,9 @@ class Assignments extends CI_Controller
           }
 
           // invoice is complete
-          $this->invoice->status = Ledger::$_STATUS['completed'];
+          $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
+          $this->invoice->setStatus($status);
           $this->invoice->save();
-        }
-        else
-        {
-          // invoice failed
-          $this->invoice->action |= Invoice::$_ACTION['flag_fail'];
-          $this->invoice->status = Ledger::$_STATUS['cancelled'];
-          $this->invoice->save();
-
-          $this->session->set_usermsg(4, 'Payment failed');
-          redirect('freelance/assignments/payments/' . $this->assignment->id);
-          return;
         }
 
         // decline any proposed escrow requests
