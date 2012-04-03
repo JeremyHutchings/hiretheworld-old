@@ -81,11 +81,11 @@
         <?= zenhelp('inescrow', 'The full amount currently in escrow will be paid out when you end the contract.') ?>
       </div>
 
-      <div class="span-17 prepend-7 append-bottom last<?= ($assignment->feeRateNow() * $assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
+      <div class="span-17 prepend-7 append-bottom last<?= ($amount_inescrow > 0) ? '' : ' hidden' ?>">
         <hr class="span-8" />
       </div>
 
-      <div class="span-24 last append-bottom<?= ($assignment->feeRateNow() * $assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
+      <div class="span-24 last append-bottom<?= ($amount_inescrow > 0) ? '' : ' hidden' ?>">
         <span class="span-6-5 prepend-3 last align-right">Total Payment:</span>
         <span class="span-2-5 align-right bold" id="subtotal"><?= money($amount_unpaid) ?></span>
       </div>
@@ -96,7 +96,7 @@
         <?= zenhelp('tax', 'Sorry! Employers based in Canada are required to pay provincial taxes on the success fee charged to freelancers. <a href="http://hiretheworld.zendesk.com/entries/20972133-death-and-taxes" target="_blank">Click here to learn more</a>.') ?>
       </div>
 
-      <div class="span-17 prepend-7 append-bottom last">
+      <div class="span-17 prepend-7 append-bottom last<?= ($assignment->feeRateNow() * $assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
         <hr class="span-8" />
       </div>
 
