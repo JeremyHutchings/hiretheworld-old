@@ -91,6 +91,46 @@ function removeContests()
   $('input[type="checkbox"].contest_selection_checkbox').attr('checked', false);
 }
 
+/**
+* Reads the value of the keywords textarea and returns an array of keywords
+*
+* @return An array of the keywords for the page
+*
+*/
+function getKeywords()
+{
+  var keywords = new Array();
+  var input = $('#keywords textarea').val().split(/(\r\n|\n|\r)/gm);
+  for(var word in input)
+  {
+    keywords.push(input[word]);
+  }
+  return keywords;
+}
+
+/**
+* Reads all input which will appear on the page and concatenates it into a string
+*
+* @return A string with the body of the page
+*
+*/
+function getBody()
+{
+  var body = $('#first_header textarea').val() + ' ' + $('#second_header textarea').val();
+
+  $('div[id^="content"] textarea').each(function ()
+  {
+    body = body + ' ' + $(this).val();
+  });
+
+  $('div[id^="list_item"] textarea').each(function ()
+  {
+    body = body + ' ' + $(this).val();
+  });
+
+  return body;
+}
+
 $(function()
 {
   $('select[name="files"]').live('change', function()
@@ -163,6 +203,9 @@ $(function()
         // MAIN_IMAGE
         setInput(data.MAIN_IMAGE, 'MAIN_IMAGE');
 
+        // KEYWORDS
+        setInput(data.KEYWORDS, 'KEYWORDS');
+
       }, 'json');
     }
     else
@@ -185,6 +228,10 @@ $(function()
 
   $('input[type="submit"]').live('click', function(ev)
   {
+    if($(this).attr('name') == 'check_seo')
+    {
+      return;
+    }
     ev.preventDefault();
     if($('select[name="niche"]').val() != '')
     {
@@ -267,7 +314,7 @@ $(function()
 
     if($(this).val() == 0)
     {
-      $('#first_header, #second_header, #image, #alt_text, #page_description, #page_title, #list_items, #url, #displayName, #nicheList, #contest_selection').slideDown();
+      $('#first_header, #second_header, #image, #alt_text, #page_description, #page_title, #list_items, #url, #displayName, #nicheList, #contest_selection, #keywords').slideDown();
       $('#content_block_1, #content_block_step_1, #content_block_step_2, #content_block_step_3').slideDown();
       $('select[name="HEADER[header_style]"]').val('1');
       $('input[name="CONTENT_FLAGS[start_contest_now]"]').attr('checked', false);
@@ -285,7 +332,7 @@ $(function()
     }
     else if($(this).val() == 1)
     {
-      $('#first_header, #second_header, #image, #alt_text, #page_description, #page_title, #list_items, #url, #displayName, #nicheList, #contest_selection').slideDown();
+      $('#first_header, #second_header, #image, #alt_text, #page_description, #page_title, #list_items, #url, #displayName, #nicheList, #contest_selection, #keywords').slideDown();
       $('#content_block_1, #content_block_2, #content_block_middle, #content_block_step_1, #content_block_step_2, #content_block_step_3').slideDown();
       $('select[name="HEADER[header_style]"]').val('2');
       $('input[name="CONTENT_FLAGS[start_contest_now]"]').attr('checked', false);
@@ -307,7 +354,7 @@ $(function()
     }
     else
     {
-      $('#first_header, #second_header, #image, #alt_text, #page_description, #page_title, #list_items, #url, #displayName, #nicheList, #contest_selection').slideUp();
+      $('#first_header, #second_header, #image, #alt_text, #page_description, #page_title, #list_items, #url, #displayName, #nicheList, #contest_selection, #keywords').slideUp();
       $('#content_block_1, #content_block_2, #content_block_3, #content_block_middle, #content_block_step_1, #content_block_step_2, #content_block_step_3').slideUp();
       var count = 0;
     }
@@ -322,6 +369,7 @@ $(function()
     }
   });
 
+  // Input Synchronization
   $('#first_header textarea, input[name="HEADER[first_header]"]').live('change', function() { $('#first_header textarea, input[name="HEADER[first_header]"]').val($(this).val()) } );
   $('#second_header textarea, input[name="HEADER[second_header]"]').live('change', function() { $('#second_header textarea, input[name="HEADER[second_header]"]').val($(this).val()) } );
   $('#image input, input[name="MAIN_IMAGE[image]"]').live('change', function() { $('#image input, input[name="MAIN_IMAGE[image]"]').val($(this).val()) } );
@@ -342,9 +390,175 @@ $(function()
   $('input[name="url"], input[name="PAGE_INFO[category]"]').live('change', function() { $('input[name="url_hidden"], input[name="url"], input[name="PAGE_INFO[category]"]').val($(this).val()) } );
   $('input[name="displayName"], input[name="CATEGORY[category_text]"]').live('change', function() { $('input[name="displayName"], input[name="CATEGORY[category_text]"]').val($(this).val()) } );
 
+  $('#keywords textarea').live('change', function() { $('input[name="KEYWORDS[keywords]"]').val($(this).val().replace(/,/gm,'\\,').replace(/(\r\n|\n|\r)/gm,',')) } );
+  $('input[name="KEYWORDS[keywords]"]').live('change', function() { $('#keywords textarea').val($(this).val().replace(/[^\\],/gm,'\n').replace(/\\,/gm,'\,')) } );
+
   $('input[type="checkbox"].contest_selection_checkbox').live('change', function() { if($(this).attr('checked')) { addContest($(this).val()) } else { removeContest($(this).val()) } } );
   $('input[name="CONTESTS[ids]"]').live('change', function() { removeContests(); addContests() } );
 
   $('select[name="niche"]').live('change', function() { $('input[name="CONFIG_INFO[niche]"]').val($(this).val()) } );
   $('select[name="layout_type"]').live('change', function() { $('input[name="CONFIG_INFO[layout_type]"]').val($(this).val()) } );
+
+  //////////////////////////////////////////////////////////////////////
+  //
+  // SEO Rules
+  //
+  //////////////////////////////////////////////////////////////////////
+
+  // Keywords in Page Title
+  function SEO_keywords_title()
+  {
+    var title = $('#page_title input').val();
+    var keywords = getKeywords();
+
+    for(keyword in keywords)
+    {
+      if(title.indexOf(keywords[keyword]) == -1)
+      {
+        $('#page_title input').qtip({content: { text:"The page title doesn't contain the keyword "+keywords[keyword] }, position: { my: 'left center', at: 'right center', container: $('#page_title').parent() }, hide: false });
+        $('#page_title input').qtip('show');
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // Keywords Position in Title
+  function SEO_keywords_title_position()
+  {
+    var title = $('#page_title input').val();
+    var title_first_part = title.length/4;
+    var keywords = getKeywords();
+
+    for(keyword in keywords)
+    {
+      if(title.indexOf(keywords[keyword]) <= title_first_part)
+      {
+        return true;
+      }
+    }
+
+    $('#page_title input').qtip({content: { text:"The page title doesn't contain any keywords in the first 25%."}, position: { my: 'left center', at: 'right center', container: $('#page_title').parent() }, hide: false });
+    $('#page_title input').qtip('show');
+    return false;
+  }
+
+  // Page Title 66 or Fewer Characters
+  function SEO_title_66()
+  {
+    if($('#page_title input').val().length > 66)
+    {
+      $('#page_title input').qtip({content: { text:"Please keep the length of the page title to under 66 characters" }, position: { my: 'left center', at: 'right center', container: $('#page_title').parent() }, hide: false });
+      $('#page_title input').qtip('show');
+      return false;
+    }
+    return true;
+  }
+
+  // Page Title SEO
+  $('#page_title input, input[name="KEYWORDS[keywords]"]').live('change', function()
+  {
+    setTimeout(function()
+      {
+        if(SEO_keywords_title() && SEO_keywords_title_position() && SEO_title_66())
+        {
+          $('#page_title input').qtip('destroy');
+        }
+      }
+    ,500);
+  });
+
+  // Keywords in Body
+  function SEO_keywords_body()
+  {
+    var body = getBody();
+    var keywords = getKeywords();
+
+    for(keyword in keywords)
+    {
+      var regex = new RegExp(keywords[keyword], 'gm');
+      var count = body.match(regex);
+      if (count == null)
+      {
+        count = 0;
+      }
+      else
+      {
+        count = count.length;
+      }
+      if(count < 4)
+      {
+        $('#first_header textarea').qtip({content: { text:"The page contains the keyword "+keywords[keyword]+" "+count+" times. Each keyword should appear in the body at least 4 times." }, position: { my: 'left center', at: 'right center', container: $('#page_title').parent() }, hide: false });
+        $('#first_header textarea').qtip('show');
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // Body SEO
+  $('#first_header textarea, #second_header textarea, div[id^="content"] textarea, div[id^="list_item"] textarea, input[name="KEYWORDS[keywords]"]').live('change', function()
+  {
+    setTimeout(function()
+      {
+        if(SEO_keywords_body())
+        {
+          $('#first_header textarea').qtip('destroy');
+        }
+      }
+    ,800);
+  });
+
+  // Keywords in Image Alt
+  function SEO_keywords_image_alt()
+  {
+    var alt = $('input[name="alt_text"]').val();
+    var keywords = getKeywords();
+
+    for(keyword in keywords)
+    {
+      if(alt.indexOf(keywords[keyword]) == -1)
+      {
+        $('input[name="alt_text"]').qtip({content: { text:"The image alt info does not contain the keyword "+keywords[keyword]+"." }, position: { my: 'left center', at: 'right center', container: $('#page_title').parent() }, hide: false });
+        $('input[name="alt_text"]').qtip('show');
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  // Image Alt SEO
+  $('input[name="alt_text"], input[name="KEYWORDS[keywords]"]').live('change', function()
+  {
+    setTimeout(function()
+      {
+        if(SEO_keywords_image_alt())
+        {
+          $('input[name="alt_text"]').qtip('destroy');
+        }
+      }
+    ,800);
+  });
+
+  // Run All SEO checks
+  function SEO ()
+  {
+    if(SEO_keywords_title() && SEO_keywords_title_position() && SEO_title_66())
+    {
+      $('#page_title input').qtip('destroy');
+    }
+
+    if(SEO_keywords_body())
+    {
+      $('#first_header textarea').qtip('destroy');
+    }
+  }
+
+  $('input[name="check_seo"]').live('click', function(ev)
+  {
+    SEO();
+    ev.stopPropagation();
+  });
+
 });

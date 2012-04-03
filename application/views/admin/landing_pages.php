@@ -28,6 +28,15 @@
         <div id="contest_selection_list"></div>
       </div>
       <br />
+      <div id="keywords" class="hidden append-bottom clear">
+        <div class="span-4 first">
+          <?= form_label('Keywords:', 'keywords') ?>
+        </div>
+        <div class="span-12">
+          <?= form_textarea('keywords', '', 'class="span-10"'); ?>
+        </div>
+        <br />
+      </div>
       <div id="url" class="hidden append-bottom clear">
         <div class="span-4 first">
           <?= form_label('URL Name:', 'url') ?>
@@ -37,12 +46,47 @@
         </div>
         <br />
       </div>
+      <div id="page_title" class="hidden append-bottom">
+        <div class="span-4 first">
+          <?= form_label('Page Title:', 'page_title') ?>
+        </div>
+        <div class="span-12">
+          <?= form_input('page_title', '', 'class="span-10"'); ?>
+        </div>
+        <br />
+      </div>
+      <div id="page_description" class="hidden append-bottom">
+        <div class="span-4 first">
+          <?= form_label('Page Description:', 'page_description') ?>
+        </div>
+        <div class="span-12">
+          <?= form_textarea('page_description'); ?>
+        </div>
+      </div>
       <div id="displayName" class="hidden append-bottom">
         <div class="span-4 first">
           <?= form_label('Display Name:', 'displayName') ?>
         </div>
         <div class="span-12">
           <?= form_input('displayName', '', 'class="span-10"'); ?>
+        </div>
+        <br />
+      </div>
+      <div id="image" class="hidden append-bottom">
+        <div class="span-4 first">
+          <?= form_label('Main Image File Location:', 'image') ?>
+        </div>
+        <div class="span-12">
+          <?= form_input('image', '', 'class="span-10"'); ?>
+        </div>
+        <br />
+      </div>
+      <div id="alt_text" class="hidden append-bottom">
+        <div class="span-4 first">
+          <?= form_label('Main Image Alternate Text:', 'alt_text') ?>
+        </div>
+        <div class="span-12">
+          <?= form_input('alt_text', '', 'class="span-10"'); ?>
         </div>
         <br />
       </div>
@@ -137,43 +181,9 @@
         </div>
         <br />
       </div>
-      <div id="image" class="hidden append-bottom">
-        <div class="span-4 first">
-          <?= form_label('Main Image File Location:', 'image') ?>
-        </div>
-        <div class="span-12">
-          <?= form_input('image', '', 'class="span-10"'); ?>
-        </div>
-        <br />
-      </div>
-      <div id="alt_text" class="hidden append-bottom">
-        <div class="span-4 first">
-          <?= form_label('Main Image Alternate Text:', 'alt_text') ?>
-        </div>
-        <div class="span-12">
-          <?= form_input('alt_text', '', 'class="span-10"'); ?>
-        </div>
-        <br />
-      </div>
-      <div id="page_title" class="hidden append-bottom">
-        <div class="span-4 first">
-          <?= form_label('Page Title:', 'page_title') ?>
-        </div>
-        <div class="span-12">
-          <?= form_input('page_title', '', 'class="span-10"'); ?>
-        </div>
-        <br />
-      </div>
-      <div id="page_description" class="hidden append-bottom">
-        <div class="span-4 first">
-          <?= form_label('Page Description:', 'page_description') ?>
-        </div>
-        <div class="span-12">
-          <?= form_textarea('page_description'); ?>
-        </div>
-      </div>
       <?= form_submit('preview', 'Preview') ?>
       <?= form_submit('publish', 'Publish') ?>
+      <?= form_submit('check_seo', 'Run SEO checks') ?>
     </div>
 
     <div class="frame hidden append-bottom">
@@ -190,6 +200,14 @@
           <?= form_hidden('CONFIG_INFO[layout_type]') ?>
           <?= form_hidden('CONFIG_INFO[niche]') ?>
           <h3>Header Configuration:</h3>
+          <br />
+
+          <div class="span-4 first">
+            <?= form_label('Keywords:', 'KEYWORDS[keywords]') ?>
+          </div>
+          <div class="span-10">
+            <?= form_input('KEYWORDS[keywords]'); ?>
+          </div>
           <br />
 
           <div class="span-4 first">

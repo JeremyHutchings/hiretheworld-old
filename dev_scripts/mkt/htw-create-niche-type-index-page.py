@@ -14,7 +14,7 @@ import re
 
 # get calling paramters
 if len(sys.argv) < 2:
-    print 'Usage: %s <niche_type_id> <location_to_ini_files>' % sys.argv[0]
+    print 'Usage: %s <niche_type_id> <location_to_ini_files_(optional)>' % sys.argv[0]
     sys.exit(1)
 
 # get niche type id
@@ -38,8 +38,8 @@ niche_results = cursor.fetchall()
 
 # set variables
 for r in types_results:
-  page_title = "Browse By %s" % (r[0]) 
-  page_description = "Browse Page for %s" % (r[0]) 
+  page_title = "Browse By %s" % (r[0])
+  page_description = "Browse Page for %s" % (r[0])
 
 if len(sys.argv) >= 3:
   ini_location = sys.argv[2]
@@ -69,7 +69,7 @@ print """
     <? include('mkt/static/includes/header.php'); ?>
     <div id="content" class="how-it-works contests">
       <div class="container">
-        <div class="span-24 center">
+        <div class="span-24">
           <h1>Browse By %s</h1>""" % (r[0])
 for r in niche_results:
   # get list of landing pages to include
@@ -80,22 +80,26 @@ for r in niche_results:
   print """
           <br />
           <div class="prepend-top">
-            <h2>%s</h2>
-          </div>
+            <h2 class="span-24 center">%s</h2>
+            <img src="http://dummyimage.com/150x150/000/fff" class="left sapn-5"/>
+            <div class="right span-19">
     """ % (r[1])
   for r2 in landing_pages_results:
     config = ConfigParser.ConfigParser()
     config.read("%s%s" % (ini_location, r2[2]))
     print """
-          <div class="append-bottom">
-            <a href="<?= site_url('%s') ?>">            
-              <img src="<?=$img_path?>%s" />
-              <h3>Learn more about how we can help you with your %s design</h3>
-            </a>
+              <div class="append-bottom align-left">
+                <a href="<?= site_url('%s') ?>">
+                  <h3>%s</h3>
+                  <p class="small">%s</p>
+                </a>
+              </div>
+    """ % (r2[1], r2[0], config.get('PAGE_INFO', 'page_description').strip('"'))
+
+  print """
+            </div>
           </div>
-    """ % (r2[1], config.get('MAIN_IMAGE', 'image').strip('"'), r2[0])
-  
-  print """<br />"""
+          """
 
 print """
         </div>
