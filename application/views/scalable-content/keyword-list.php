@@ -5,7 +5,7 @@
     <? foreach ($keywords as $index => $word): ?>
       <?= ($index % 3 == 0 ? '<tr>' : '') ?>
         <td>
-          <a href="<?= site_url('scalable_content/createSEOPage/keyword/'.$word->id) ?>"><?= $word->text ?></a>
+          <a href="<?= site_url('freelance/related/'.str_replace(' ', '-',str_replace('-', '_', $word->text))) ?>"><?= $word->text ?></a>
         </td>
       <?= ($index % 3 == 2 ? '</tr>' : '') ?>
     <? endforeach ?>

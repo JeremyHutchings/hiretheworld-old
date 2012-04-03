@@ -1921,6 +1921,7 @@ class HTW_User extends BaseModel
    */
   public function saveSkill($skill, $data)
   {
+    $skill = str_replace("_", " ", $skill);
     $index = '_skill_'.$this->id;
     $name = $index.'_model';
     $CI = &get_instance();
@@ -4109,26 +4110,27 @@ class HTW_User extends BaseModel
   * getMiniProfile
   * returns the html for the mini profile for this user
   *
+  * @param boolean $scalable_content if true, skills will link to scalable content pages, if false they link to freelancer search by skill
   * @return string of html
   */
-  public function getMiniProfile()
+  public function getMiniProfile($scalable_content = false)
   {
     $country = $this->address()->country();
     $skills = '';
     $badge = $this->getBadge('htw-approved');
     foreach ($this->getFeaturedSkills() as $skill)
     {
-      $skills.='<a href="'.site_url('scalable_content/createSEOPage/skill/'.$skill->id).'" class="action yellow small">'.$skill->name.'</a> ';
+      $skills.='<a href="'.($scalable_content ? site_url('skill/'.str_replace(' ', '-',str_replace('-', '_', $skill->name))) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small">'.$skill->name.'</a> ';
     }
     return '<div class="mini-profile frame grey">
             <a href="'.site_url('profile').$this->user_name.'" itemprop="url">
               <div class="avatar">
-                <img src="'.$this->avatar(80).'" alt="'.$this->user_name.'" class="left" itemprop="image">
+                <img src="'.$this->avatar(80).'" alt="'.$this->displayName(false).'" class="left" itemprop="image">
                 '.($badge ? '<img src="'.$badge->url().'" class="badge">
                   <div class="help-content hidden">'.$badge->_html->description.'</div>' : '').
               '</div>
               <div class="left">
-                <h3 itemprop="name">'.$this->user_name.'</h3>
+                <h3 itemprop="name">'.$this->displayName(false).'</h3><br/>
                 <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
                   <img src="'.site_url('application/images/flags').$country->flag().'" alt=".'.$country->name.'" class="flag">
                   <span itemprop="addressCountry">'.$country->name.'</span>

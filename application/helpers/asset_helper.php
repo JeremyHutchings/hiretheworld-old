@@ -839,8 +839,8 @@ function get_assets($path)
       break;
 
     /*assets for scalable content controller */
-    case 'scalable-content/createSEOPage':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/frames.css','HTW\mini-profiles.css','HTW\project-posting.css','scalable-content/keyword-page.css'));
+    case 'scalable-content/createPage':
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/widget.css','HTW/frames.css','HTW\mini-profiles.css','HTW\project-posting.css','scalable-content/keyword-page.css'));
       $assets['scripts'] = array('HTW\project-posting.js','scalable-content/keyword-page.js');
       break;
     case 'scalable-content/skills':

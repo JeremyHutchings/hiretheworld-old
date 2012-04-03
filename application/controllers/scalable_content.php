@@ -44,16 +44,16 @@ class Scalable_content extends CI_Controller {
   }
 
   /**
-  * createSEOPage
+  * createPage
   * creates an landing page for a skill or keyword
   * @param string $type the type of page(keyword/skill)
   * @param int $id the id of the object the page is being generated for
   */
-  public function createSEOPage($type = 'keyword', $id = null)
+  public function createPage($type = 'keyword', $name = null)
   {
     if($type == null)
       return;
-    if($id == null)
+    if($name == null)
       return;
 
     $this->load->model('htw_user', 'user', true);
@@ -61,13 +61,21 @@ class Scalable_content extends CI_Controller {
     $this->load->model('subcategory', 'subcategory', true);
     $this->load->model('category', 'category', true);
 
+    if($type=='keyword')
+      $id = $this->db->select('id')->where('text', str_replace('_', '-',str_replace('-', ' ', $name)))->get('seo_keywords')->row()->id;
+    elseif($type=='skill')
+      $id = $this->db->select('id')->where('name', str_replace('_', '-',str_replace('-', ' ', $name)))->get('skills_and_subcategories')->row()->id;
+
+    if(empty($id))
+      return;
+
     if($type == 'skill')
     {
-      $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->where('fr_jobs.id IN (SELECT job_id FROM fr_jobs_skills WHERE skill_id = '.$id.')')->where(array('status !=' => 3, 'status !=' => 1, 'deleted' => 0, 'private' => 0))->order_by('status desc, publish_date desc')->get('fr_jobs')->result();
+      $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->where('fr_jobs.id IN (SELECT job_id FROM fr_jobs_skills WHERE skill_id = '.$id.')')->where('status NOT IN (1,3)')->where(array('deleted' => 0, 'private' => 0))->order_by('status desc, publish_date desc')->get('fr_jobs')->result();
     }
     else
     {
-      $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->join('fr_jobs', 'parent_id = fr_jobs.id')->where(array('parent_type' => 3, 'keyword_id' => $id))->where(array('status !=' => 3, 'status !=' => 1, 'deleted' => 0, 'private' => 0))->order_by('status desc, publish_date desc')->get('seo_parents')->result();
+      $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->join('fr_jobs', 'parent_id = fr_jobs.id')->where(array('parent_type' => 3, 'keyword_id' => $id))->where('status NOT IN (1,3)')->where(array('deleted' => 0, 'private' => 0))->order_by('status desc, publish_date desc')->get('seo_parents')->result();
     }
 
     //if the previous query did not get 10 or more jobs try to get more, first try: same subcategory, second try: same category, third try: any
@@ -79,14 +87,14 @@ class Scalable_content extends CI_Controller {
 
       switch ($try) {
         case 0:
-          $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where(array('status !=' => 3, 'status !=' => 1, 'deleted' => 0, 'private' => 0, 'subcategory_id' => $jobs[0]->subcategory_id))->order_by('status desc, publish_date desc')->get('fr_jobs')->result());
+          $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where('status NOT IN (1,3)')->where(array('deleted' => 0, 'private' => 0, 'subcategory_id' => $jobs[0]->subcategory_id))->order_by('status desc, publish_date desc')->get('fr_jobs')->result());
           break;
         case 1:
           $category_id = $this->subcategory->read($jobs[0]->subcategory_id)->category()->id;
-          $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where(array('status !=' => 3, 'status !=' => 1, 'deleted' => 0, 'private' => 0))->where('subcategory_id IN (SELECT id FROM subcategories WHERE category_id = '.$category_id.')')->order_by('status desc, publish_date desc')->get('fr_jobs')->result());
+          $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where('status NOT IN (1,3)')->where(array('deleted' => 0, 'private' => 0))->where('subcategory_id IN (SELECT id FROM subcategories WHERE category_id = '.$category_id.')')->order_by('status desc, publish_date desc')->get('fr_jobs')->result());
           break;
         case 2:
-          $jobs = array_merge($jobs, $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where(array('status !=' => 3, 'status !=' => 1, 'deleted' => 0, 'private' => 0))->order_by('status desc, publish_date desc')->get('fr_jobs')->result());
+          $jobs = array_merge($jobs, $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where('status NOT IN (1,3)')->where(array('deleted' => 0, 'private' => 0))->order_by('status desc, publish_date desc')->get('fr_jobs')->result());
           break;
         default:
           break 2;
@@ -109,13 +117,13 @@ class Scalable_content extends CI_Controller {
       $keywords = array_merge($keywords, $this->db->select('DISTINCT seo_keywords.id, seo_keywords.text', false)->join('seo_keywords', 'seo_keywords.id = seo_parents.keyword_id')->where_in('parent_id',$jobList)->order_by('fetch_count desc, competition asc, monthly_search desc')->limit(12-count($keywords))->get('seo_parents')->result());
     }
 
-    //get users who have this skill(if it is a skill page), if there is less than 10 users, get the users who applied for the jobs on this page.
+    //get users who have this skill(if it is a skill page), if there is less than 6 users, get the users who applied for the jobs on this page.
     $users = array();
     if($type == 'skill')
-      $users = $this->db->select('DISTINCT users.id', false)->where('users.id IN (SELECT user_id FROM users_skills WHERE skill_id = '.$id.')')->order_by('users.rating_provider', 'desc')->limit(10)->get('users')->result();
+      $users = $this->db->select('DISTINCT users.id', false)->where('users.id IN (SELECT user_id FROM users_skills WHERE skill_id = '.$id.')')->order_by('users.rating_provider', 'desc')->limit(6)->get('users')->result();
 
-    if(count($users) <10)
-      $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'users.id = provider_id')->where_in('job_id',$jobList)->order_by('fr_candidates.status desc, users.rating_provider desc')->limit(10-count($users))->get('fr_candidates')->result());
+    if(count($users) <6)
+      $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'users.id = provider_id')->where_in('job_id',$jobList)->order_by('fr_candidates.status desc, users.rating_provider desc')->limit(6-count($users))->get('fr_candidates')->result());
 
 
     $data['jobs'] = array_slice($jobs, 0, 10);
@@ -138,14 +146,15 @@ class Scalable_content extends CI_Controller {
     //if there is a custom title or description, use those
     $data['page_title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Get '.$keyword->text.' projects done online!');
     $data['page_description'] = (isset($keyword->custom_desc) ? $keyword->custom_desc : 'Get '.ucwords($keyword->text).' projects done online!');
-    $data['custom_title'] = (isset($keyword->custom_title) ? $keyword->custom_title : null );
-    $data['custom_content'] = $keyword->custom_content;
-    $data['assets'] = get_assets('scalable-content/createSEOPage');
+    $data['title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Hire the World\'s Best '.ucwords($keyword->text).' Freelancers' );
+    $data['content'] = (isset($keyword->custom_content) ? $keyword->custom_content : 'Access top '.ucwords($keyword->text).' Freelancers within your budget <br/>Work tools ensure your projects stay on track <br/>Payments are only released when results are approved');
+    $data['assets'] = get_assets('scalable-content/createPage');
 
     $data['jobObject'] = $this->job;
     $data['userObject'] = $this->user;
     $data['categories'] = $this->categories();
     $data['keyword'] = $keyword->text;
+    $data['type'] = $type;
 
 
     $this->load->view('includes/main', $data);

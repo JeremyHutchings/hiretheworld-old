@@ -1073,6 +1073,7 @@ class Job extends BaseProject
       foreach( $skills as $skill )
       {
         $skill = trim($skill);
+        $skill = str_replace('_', ' ', $skill);
         if( $skill != '' && !in_array($skill, $addedSkills))
         {
           $CI->skill->clear();
@@ -1879,8 +1880,9 @@ class Job extends BaseProject
 
     return
     '<div class="project-posting '.($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ).($this->project_get_display() ? ' highlight' : '' ).'">
-            <div>
-              <a href="'.site_url('freelance/jobs/view/'.$this->id).'" class="large">'.$this->title.'</a>
+            <div>'
+              .$this_type.
+              '<a href="'.site_url('freelance/jobs/view/'.$this->id).'" class="large">'.$this->title.'</a>
               <div class="small">
                 <a href="'.site_url('browse/Freelance-Jobs~(FREELANCE)').'">Projects</a> » <a href="'.site_url('browse/'.url_title($category->name).'~(F'.$category->id.')').'">'.$category->name.'</a> » <a href="'.site_url('browse/'.url_title($subcategory->name).'~(f'.$subcategory->id.')').'">'.$subcategory->name.'</a>
               </div>
@@ -1888,7 +1890,7 @@ class Job extends BaseProject
             <div class="prepend-top">
               <div class="span-3 v-divider">
                 <div class="small">
-                  <img src="http://localhost/application/images/browse-icons-prize.png" alt="">Budget
+                  <img src="'.site_url('application/images').'browse-icons-prize.png'.'" alt="">Budget
                 </div>
                 <div class="giant">
                   '.money($this->budget, true).'
@@ -1896,13 +1898,13 @@ class Job extends BaseProject
               </div>
               <div class="span-4 v-divider">
                 <div class="small">
-                  <img src="http://localhost/application/images/browse-icons-time.png" alt="">Publish Date
+                  <img src="'.site_url('application/images').'browse-icons-time.png'.'" alt="">Publish Date
                 </div>
                 <div class="giant">'.date('M j, Y', strtotime($this->publish_date)).'</div>
               </div>
               <div class="span-2">
                 <div class="small">
-                  <img src="http://localhost/application/images/browse-icons-entries.png" alt="">Applicants
+                  <img src="'.site_url('application/images').'browse-icons-entries.png'.'" alt="">Applicants
                 </div>
                 <div class="giant">'.$this->numberOfCandidates('all').' </div>
               </div>
@@ -1916,7 +1918,7 @@ class Job extends BaseProject
                 '.nl2br($this->description).'
                 <br/><br/>
               </div>
-              <img src="http://localhost/application/images/icon/expand.png" class="description-toggler" alt="">
+              <img src="'.site_url('application/images/icon').'expand.png'.'" class="description-toggler" alt="">
             </div>
           </div>';
   }

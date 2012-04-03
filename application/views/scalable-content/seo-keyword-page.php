@@ -4,24 +4,65 @@
   <div class="span-22">
     <div id="title-box" class="frame border prepend-top append-bottom span-24">
       <div class="span-12">
-        <h1><?=(isset($custom_title) ? $custom_title : 'Get '.ucwords($keyword).' Projects Done Online!' )?></h1>
-        <p><?=(isset($custom_content) ? $custom_content : 'Get all the assistance you need with your '.$keyword.' projects - outsource it today on HiretheWorld!' ) ?></p>
+        <h1><?=$title ?></h1>
+        <h2>Use HiretheWorld to hire and manage freelance workers online.</h2>
+        <p><?=$content ?></p>
       </div>
       <div class="span-12 last">
-        <div id="project-box" class="span-6">
+        <div id="project-box" class="span-6 align-center">
           <h2>What do you need to get done?</h2>
           <?= form_open(site_url('freelance/jobs/create') ,array('id' => 'job-options')) ?>
           <?= form_dropdown('category_id', $categories) ?>
           <?= form_close() ?>
           <br/>
-          <a href="#" class="btn-project action medium wide">Start a Project</a>
+          <a href="#" class="btn-project action medium wide">Start a Project</a><br/>
+          (It's Free)
         </div>
       </div>
     </div>
 
+    <? if($type=='keyword'): ?>
+      <br/><br/>
+      <? $this->load->view('scalable-content/keyword-list') ?>
+    <? endif ?>
+
     <br/><br/>
 
-    <? $this->load->view('scalable-content/keyword-list') ?>
+    <div id="freelancers" class="span-24 prepend-top append-bottom">
+      <h2>Top <?=ucwords($keyword) ?> Freelancers</h2>
+      <div class="span-20">
+        <? foreach ($users as $index => $user): $user = $userObject->read($user->id) ?>
+          <div class="span-10 <?=($index % 2 == 0 ? '' : ' last') ?>">
+            <?= $user->getMiniProfile(true) ?>
+          </div>
+        <? endforeach ?>
+      </div>
+
+      <div class="span-4 last">
+        <div id="why-use-hiretheworld" class="widget announcement why">
+          <h2>Why use HiretheWorld?</h2>
+          <h3>100% free to Hire:</h3>
+          <div class="free">
+            <p>
+             Search and hire the perfect <?= $keyword ?> freelancer for free. Only pay for the time actually worked at the price you and your freelancer agree on.
+            </p>
+          </div>
+          <h3>Friendly Customer Support:</h3>
+          <div class="support">
+            <p>
+              Our online work experts are committed to making sure you have a great online work experience. <a href="<?= site_url('contact-us') ?>" alt="Contact Us">Contact us</a> anytime.
+            </p>
+          </div>
+          <h3>Payment Security:</h3>
+          <div class="secure">
+            <p>
+              <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20957466-an-introduction-to-escrow" alt="Escrow Payment">Escrow Payments</a> are only released when results are approved.</p>
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
 
     <br/><br/>
 
@@ -34,15 +75,10 @@
       <? endforeach ?>
     </div>
 
-    <br/><br/>
+    <? if($type=='skill'): ?>
+      <br/><br/>
+      <? $this->load->view('scalable-content/keyword-list') ?>
+    <? endif ?>
 
-    <div id="freelancers" class="span-24 prepend-top append-bottom">
-      <h2>Top <?=ucwords($keyword) ?> Freelancers</h2>
-      <? foreach ($users as $index => $user): $user = $userObject->read($user->id) ?>
-        <div class="span-12 <?=($index % 2 == 0 ? '' : ' last') ?>">
-          <?= $user->getMiniProfile() ?>
-        </div>
-      <? endforeach ?>
-    </div>
   </div>
 </div>

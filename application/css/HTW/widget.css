@@ -308,6 +308,12 @@
   width: 167px;
   border: 1px solid #0978BE;
 }
+.widget.announcement.why
+{
+  background: #fff;
+  width: 167px;
+  border: 1px solid #0978BE;
+}
 
 #escrow-announcement h2
 {
@@ -423,4 +429,47 @@
 {
   margin-bottom: 14px;
   margin-left: 5px;
+}
+
+#why-use-hiretheworld h3
+{
+  font-weight: bold;
+  background: #fff;
+  color: #000;
+  font-size: 90%;
+  margin: 0;
+  text-align: left;
+  margin: 0 0 0 19px;
+}
+
+#why-use-hiretheworld p
+{
+  padding: 0;
+  width: 100px;
+  text-align: left;
+  margin: 5px 0 23px 55px;
+}
+
+#why-use-hiretheworld .free,
+#why-use-hiretheworld .secure,
+#why-use-hiretheworld .support
+{
+  text-align: right;
+  margin:  1px 0 0 0;
+  width: 100%;
+}
+
+#why-use-hiretheworld .free
+{
+  background: url('/application/images/widget/free.png') 18px 0px no-repeat;
+}
+
+#why-use-hiretheworld .secure
+{
+  background: url('/application/images/widget/secure.png') 22px 1px no-repeat;
+}
+
+#why-use-hiretheworld .support
+{
+  background: url('/application/images/widget/support.png') 18px 0px no-repeat;
 }

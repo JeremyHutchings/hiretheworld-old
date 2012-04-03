@@ -8,7 +8,7 @@
       <? foreach ($skill_list as $index => $skill): ?>
         <?=($index % $skillsPerRow == 0 ? '<tr>' : '') ?>
           <td>
-            <a href="<?=site_url('scalable_content/createSEOPage/skill/'.$skill->id) ?>"><?= $skill->name ?></a>
+            <a href="<?=site_url('skill/'.str_replace(' ', '-',str_replace('-', '_', $skill->name))) ?>"><?= $skill->name ?></a>
           </td>
         <?=($index % $skillsPerRow == $skillsPerRow-1 ? '</tr>' : '') ?>
       <? endforeach ?>
