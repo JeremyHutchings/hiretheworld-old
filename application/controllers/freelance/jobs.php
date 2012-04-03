@@ -5,7 +5,6 @@
  * Manages freelance job postings. List functions in this controller are used for employer views
  *
  * @package Freelance
- * @subpackage jobs
  * @subpackage Posting
  */
 class Jobs extends CI_Controller {
@@ -87,6 +86,7 @@ class Jobs extends CI_Controller {
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
 
+      $data['canonical'] = current_url();
       $data['assets'] = get_assets('freelance/jobs/view');
 
       $data['job_comments'] = $this->job->comments($this->auth_user->isModerator());
@@ -127,14 +127,15 @@ class Jobs extends CI_Controller {
 
       $this->load->model('file');
       $this->load->model('comment', 'comment', true);
-      $this->load->model('candidate', 'application', true);
+      $this->load->model('contract', 'application', true);
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
       $data['commentObject'] = $this->comment;
       $data['application'] = $this->application;
       $data['deliveries'] = $this->durations();
       $data['candidates'] = $this->job->candidates('active');
-
+      $data['invited_candidates'] = $this->job->candidates(array('invited','invitation_declined'));
+      $data['rejected_candidates'] = $this->job->candidates(array('rejected','withdrawn'));
       // View fileneme, assets and titles
       $data['assets'] = get_assets('freelance/jobs/applicants');
       $data['view'] = 'jobs/applicants';
@@ -170,7 +171,7 @@ class Jobs extends CI_Controller {
         return;
       }
 
-      $this->load->model('candidate', 'application', true);
+      $this->load->model('contract', 'application', true);
       $data['job'] = $this->job;
       $data['application'] = $this->application;
       if( $tab == 'invited')
@@ -205,7 +206,8 @@ class Jobs extends CI_Controller {
     $clear_cookie = $this->input->get('clear_old_job');
 
     // If the id is numeric, then we're ediding
-    if( is_numeric( $id ) )
+    // If current user is undefined, then we are posting a new project
+    if( $this->auth_user->exists() and is_numeric( $id ) )
     {
       $this->job->read( $id );
       if( !$this->auth_user->owns($this->job) )
@@ -318,7 +320,7 @@ class Jobs extends CI_Controller {
       $data['years'][$year] = date('Y') + $i;
     }
 
-    $this->load->model_only('candidate');
+    $this->load->model_only('contract');
     $this->load->model('country');
     $this->load->model('province');
     // #3333 reverted
@@ -929,7 +931,7 @@ class Jobs extends CI_Controller {
     $this->job->read($job_id);
     if($this->auth_user->owns($this->job))
     {
-      $this->load->model('candidate', 'application', true);
+      $this->load->model('contract', 'application', true);
       $message = $this->input->get('msg');
 
       $this->application->invite($job_id, $candidate_id, $message );
@@ -1014,21 +1016,21 @@ class Jobs extends CI_Controller {
    */
   private function jobChangeNotification($id)
   {
-    $this->load->model('candidate', 'candidate', true);
+    $this->load->model('contract', 'application', true);
     $this->load->model('notification', 'notification', true);
 
     // read the job
     $this->job->read($id);
 
-    $candidates = $this->candidate->get( array('job_id' => $this->job, 'status' => 'active') );
+    $candidates = $this->job->candidates('active');
 
     //Log should be here and not in notification model, so that it is only processed once per job edit
     $this->job->logClassMessage(Job::$_LOG_TYPES['job_criteria_changed']);
 
     foreach( $candidates as $candidate )
     {
-      $this->candidate->load($candidate);
-      $this->notification->jobCriteriaChange($this->job, $this->candidate);
+      $this->application->load($candidate);
+      $this->notification->jobCriteriaChange($this->job, $this->application);
     }
   }
 

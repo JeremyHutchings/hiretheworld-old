@@ -76,7 +76,7 @@
       <? endif ?>
       <div class="span-15">
         <div class = "left">
-          <?= $project->name()?>
+          <?= $project->typeFull()?>
         </div>
         <div class = "left divider"></div>
         <div class = "left" itemprop="dtstart"><?= dateShort($activity->date)?></div>

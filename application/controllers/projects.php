@@ -95,7 +95,8 @@ class Projects extends CI_Controller
     $config['page_query_string'] = true;
     $this->pagination->initialize($config);
     $data['links'] = $this->pagination->create_links();
-
+    $data['rel_links'] = $this->pagination->prev_next_links();
+    
     // keep track of the actual page number so that we can jump back to
     // the 'current' page after the 'back' button is clicked
     $data['thispage'] = $per_page;
@@ -181,6 +182,10 @@ class Projects extends CI_Controller
     $data['update_data'] = $this->getUpdateData($lastpage, $username, $filter, $search_term);
     $data['update_view'] = 'projects/update';
     $data['postdata'] = $postdata;
+    
+    $data['rel_next'] = $data['update_data']['rel_links']['next'];
+    $data['rel_prev'] = $data['update_data']['rel_links']['prev'];
+    $data['canonical'] = current_url();
 
     // Are we searching?
     $data['search_term'] = $search_term;
