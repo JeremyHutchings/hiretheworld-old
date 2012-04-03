@@ -2186,10 +2186,17 @@ class Users extends CI_Controller {
     {
       $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
       $data['type'] = withdrawalMethod::$_TYPES[$typeId];
+      // Western Union
       if( $typeId == 3 )
       {
         $this->load->model('country');
         $data['countries'] = $this->country->countryDropDownList();
+      }
+      // Mailed Cheque
+      elseif( $typeId == 4 )
+      {
+        $this->load->model('province');
+        $data['provinces'] = prepare_for_dropdown($this->province->getByCountryCode('US'), 'name', 'code');
       }
       $this->load->view('users/withdrawal-method-form', $data);
     }
