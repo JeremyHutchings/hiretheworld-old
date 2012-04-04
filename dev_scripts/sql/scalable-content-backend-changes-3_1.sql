@@ -1,5 +1,13 @@
+-- Remove some crappy skills which are gong to cause problems later if they're still around.
+DELETE FROM users_skills WHERE       skill_id in (884, 1073, 764, 105, 936, 2253, 2223, 103, 1024, 344, 290, 936, 116, 111, 101, 113, 1676, 1674, 1677, 1675, 1678, 1884, 2174, 2164, 967, 1398, 104, 106);
+DELETE FROM fr_jobs_skills WHERE     skill_id in (884, 1073, 764, 105, 936, 2253, 2223, 103, 1024, 344, 290, 936, 116, 111, 101, 113, 1676, 1674, 1677, 1675, 1678, 1884, 2174, 2164, 967, 1398, 104, 106);
+DELETE FROM skills_and_subcategories WHERE id in (884, 1073, 764, 105, 936, 2253, 2223, 103, 1024, 344, 290, 936, 116, 111, 101, 113, 1676, 1674, 1677, 1675, 1678, 1884, 2174, 2164, 967, 1398, 104, 106);
+
+
 ALTER TABLE `skills_and_subcategories`
-ADD COLUMN `freelancer_description` VARCHAR(255) NULL COMMENT 'What do you call someone with this skills? Eg: PHP Developer'  AFTER `description`;
+ADD COLUMN `freelancer_description` VARCHAR(255) NULL COMMENT 'What do you call someone with this skills? Eg: PHP Developer'  AFTER `description`,
+ADD COLUMN `skill_url` VARCHAR(255) NULL COMMENT 'The ideal URL fragment for this skills page'  AFTER `freelancer_description`
+;
 
 -- Set a freelancer_description, in cases where we can do better than '<skill_name> freelancer'
 UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Graphic Designers' WHERE `id` = '1983';
@@ -19,7 +27,6 @@ UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Clothin
 UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'CD/DVD Cover Designers' WHERE `id` = '1980';
 UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Infographic Designers' WHERE `id` = '1196';
 UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Presentation Designers' WHERE `id` = '1989';
-
 
 UPDATE IGNORE `skills_and_subcategories` SET `freelancer_description` = 'Django Developers', category_id = 1 WHERE `id` = '1155';
 
@@ -121,4 +128,5 @@ DELIMITER ;
 
 -- make skill name unique, if this fails add new query like the above that does not require the target skill have a category
 ALTER TABLE `skills_and_subcategories` ADD UNIQUE `idx_skills_and_subcategories_name` (`name`);
+ALTER TABLE `skills_and_subcategories` ADD UNIQUE `idx_skill_url` (`skill_url`);
 
