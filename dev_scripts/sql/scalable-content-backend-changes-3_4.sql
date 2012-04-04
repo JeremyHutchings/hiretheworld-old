@@ -23,6 +23,9 @@ create temporary table `skill_url_new` as
   replace(
   replace(
   replace(
+  replace(
+  replace(
+  replace(
       trim(name),
   ' etc...', ''),
   ' etc..', ''),
@@ -40,7 +43,10 @@ create temporary table `skill_url_new` as
   '...', ''),
   '..', ''),
   '--', '-'),
-  '!', '')
+  '!', ''),
+  '(', '-'),
+  ')', '-'),
+  '--', '-')
 
   )
   )
