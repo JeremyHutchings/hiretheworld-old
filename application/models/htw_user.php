@@ -1921,7 +1921,6 @@ class HTW_User extends BaseModel
    */
   public function saveSkill($skill, $data)
   {
-    $skill = str_replace("_", " ", $skill);
     $index = '_skill_'.$this->id;
     $name = $index.'_model';
     $CI = &get_instance();

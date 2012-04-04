@@ -1073,7 +1073,6 @@ class Job extends BaseProject
       foreach( $skills as $skill )
       {
         $skill = trim($skill);
-        $skill = str_replace('_', ' ', $skill);
         if( $skill != '' && !in_array($skill, $addedSkills))
         {
           $CI->skill->clear();
