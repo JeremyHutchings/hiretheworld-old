@@ -37,9 +37,9 @@
       <span class="span-2-5 align-right bold" id="escrow-used"><?= money(0) ?></span>
     </div>
 
-    <hr class="span-7 prepend-1 escrow-inuse hidden" />
+    <hr class="span-7 prepend-1<?= ($assignment->taxRateNow() > 0) ? ' escrow-inuse' : '' ?> hidden" />
 
-    <div class="span-15 escrow-inuse hidden">
+    <div class="span-15<?= ($assignment->taxRateNow() > 0) ? ' escrow-inuse' : '' ?>  hidden">
       <span class="span-4 last align-right">Total Payment:</span>
       <span class="span-2-5 align-right bold" id="subtotal"><?= money(0) ?></span>
     </div>
@@ -60,9 +60,9 @@
       <a href="#" class="span-2-5 align-right" id="fee-tax-detail">(details)</a>
     </div>
 
-    <hr class="span-7 prepend-1<?= ($assignment->taxRateNow() > 0) ? '' : ' hidden' ?>" />
+    <hr class="span-7 prepend-1<?= ($assignment->taxRateNow() > 0) ? '' : ' escrow-inuse hidden' ?>" />
 
-    <div class="span-15 append-bottom last<?= ($assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
+    <div class="span-15 append-bottom last<?= ($assignment->taxRateNow() > 0) ? '' : ' escrow-inuse hidden' ?>">
       <span class="span-4 last align-right">Total Charged:</span>
       <span class="span-2-5 align-right bold" id="total-charge"><?= money($amounts->total) ?></span>
     </div>
