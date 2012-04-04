@@ -323,6 +323,31 @@ class Users extends CI_Controller {
     }
   }
 
+  // user clicked 'Start Hiring' or 'Start Working'
+  public function start($activity)
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      if( $activity == 'hiring' )
+      {
+        $this->auth_user->recordSystemMessageAction('destiny_page', 1);
+        redirect('freelance/jobs/mine/active');
+      }
+      elseif( $activity == 'working' )
+      {
+        $this->auth_user->recordSystemMessageAction('destiny_page', 2);
+        redirect('home/freelance');
+      }
+      else
+        redirect('/dashboard');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before taking this action');
+      redirect('users/login');
+    }
+  }
+
   /*
    * Activate:
    * activates the username, and displays the confirmation page.
