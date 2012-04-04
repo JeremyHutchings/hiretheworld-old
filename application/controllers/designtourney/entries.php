@@ -420,6 +420,9 @@ class Entries extends CI_Controller {
 
       $this->file->uploadFromServer($file_data, $this->entry->id, 'design_contest_contracts');
 
+      //add to contest owners my freelancers page
+      $this->project->owner()->addMyFreelancer($this->entry->designer_id);
+
       $this->load->model('notification', 'notification', true);
       $this->notification->winner($this->entry, $this->entry->designer());
       $this->notification->pickWinner($this->entry);
