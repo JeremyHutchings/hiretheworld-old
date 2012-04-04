@@ -141,7 +141,7 @@ class Job extends BaseProject
    * handles aliases for complex statuses by generating a list of associated IDs
    *
    * @param {mixed} $status : a status code, name or alias to translate into status codes
-   * 
+   *
    * @return {array} : a set of status codes representing the given alias
    */
   protected static function statusFilter( $status )
@@ -181,7 +181,7 @@ class Job extends BaseProject
     if ( !is_array($conditions) ) $conditions = array();
 
     $ci = &get_instance();
- 
+
     // Admin portal filters
     if ( isset($conditions['category_id']) )
     {
@@ -349,14 +349,14 @@ class Job extends BaseProject
   {
     $this->load->model_only('systemlog');
     $this->load->helper('array');
-    
+
     $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['pending_expiry_message']);
     $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
-    
+
     $pending_job_ids = extract_subelements_from_array($pending_job_expiry, 'object_key');
     if( !empty($pending_job_ids) )
       $this->db->where_not_in('id', $pending_job_ids);
-    
+
     return $this->db->where('expiry_date <=', date('Y-m-d H:i:s', strtotime("+3 day")))->where('expiry_date >=', date('Y-m-d H:i:s'))->where('close_date', null)->where('status', 4)->get($this->_table)->result();
   }
 
@@ -421,7 +421,7 @@ class Job extends BaseProject
    * @param {mixed} $user : user object or ID
    * @param {integer} $id : job ID
    *
-   * @return {boolean} 
+   * @return {boolean}
    */
   public function apiGet( $user, $id = 0 )
   {
@@ -468,7 +468,7 @@ class Job extends BaseProject
   public function skills()
   {
     if( !$this->exists() ) return array();
-    
+
     $index = '_skills_job_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -484,15 +484,15 @@ class Job extends BaseProject
 
   /* FILES */
   /**
-   * returns files attached to the job posting 
-   * 
+   * returns files attached to the job posting
+   *
    * @return {array} an array of standard objects representing file model records
    */
   public function files()
   {
     // if this job is not a populated object return an empty array
     if( !$this->exists() ) return array();
-    
+
     $index = '_file_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -512,7 +512,7 @@ class Job extends BaseProject
    *
    * @param {integer} $status
    *
-   * @return {array} 
+   * @return {array}
    */
   public function candidates($status = null)
   {
@@ -656,7 +656,7 @@ class Job extends BaseProject
    *******************************************************************/
   /**
    * returns user friendly class name for this model
-   * 
+   *
    * @return {string}
    */
   public function typeFull()
@@ -666,7 +666,7 @@ class Job extends BaseProject
 
   /**
    * conventional function to get the object's name
-   * 
+   *
    * @return [type]
    */
   public function name()
@@ -726,10 +726,10 @@ class Job extends BaseProject
    */
   public function status()
   {
-    if( !$this->exists() ) 
+    if( !$this->exists() )
       return 'Draft';
-    
-    elseif( $this->deleted ) 
+
+    elseif( $this->deleted )
       return 'Deleted';
 
     elseif( $this->status == self::$_STATUS['draft'] )
@@ -744,7 +744,7 @@ class Job extends BaseProject
 
     elseif( $this->status == self::$_STATUS['closed'] )
       return 'Closed';
-    
+
     else
       return 'Undefined';
   }
@@ -756,10 +756,10 @@ class Job extends BaseProject
    */
   public function getStatusIcon()
   {
-    if( !$this->exists() ) 
+    if( !$this->exists() )
       return 'icon-status-white';
-    
-    elseif( $this->deleted ) 
+
+    elseif( $this->deleted )
       return 'icon-status-red';
 
     elseif( $this->status == self::$_STATUS['draft'] )
@@ -832,9 +832,9 @@ class Job extends BaseProject
    */
   public function workload()
   {
-    if( !$this->exists() or empty($this->workload) 
+    if( !$this->exists() or empty($this->workload)
      or !isset(self::$_WORK_LOADS[$this->workload]) ) return '';
-    
+
     return self::$_WORK_LOADS[$this->workload];
   }
 
@@ -846,7 +846,7 @@ class Job extends BaseProject
   public function startDate()
   {
     if( !$this->exists() ) return '';
-    
+
     elseif( $this->startsImmediately() )
       return 'Immediately after hiring';
 
@@ -859,7 +859,7 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns either the fixed price of the job or the hourly rate of the job, 
+   * Returns either the fixed price of the job or the hourly rate of the job,
    * depending on the job type.
    *
    * @return string
@@ -881,7 +881,7 @@ class Job extends BaseProject
 
   /**
    * synonym for terms()
-   * 
+   *
    * @return {string}
    */
   public function budget()
@@ -994,7 +994,7 @@ class Job extends BaseProject
     else $user_id = $user;
 
     return( ($user_id == $this->owner_id) or $this->candidate($user_id)->exists()
-          or (!$this->is('draft') and !$this->is('pending') 
+          or (!$this->is('draft') and !$this->is('pending')
             and !$this->private and !$this->deleted) );
   }
 
@@ -1069,7 +1069,7 @@ class Job extends BaseProject
   {
     if( !$this->acceptsApplications() ) return false;
 
-    // We always allow non-existing users to apply: 
+    // We always allow non-existing users to apply:
     // they will be prompted to register/login on the application page
     $user_id = self::checkId($user);
     if( !$user_id ) return true;
@@ -1227,6 +1227,7 @@ class Job extends BaseProject
       foreach( $skills as $skill )
       {
         $skill = trim($skill);
+        $skill = str_replace('_', ' ', $skill);
         if( $skill != '' && !in_array($skill, $addedSkills))
         {
           $CI->skill->clear();
@@ -1525,7 +1526,7 @@ class Job extends BaseProject
   }
 
   /****************************************************************
-   * BaseProject FUNCTIONALITY 
+   * BaseProject FUNCTIONALITY
    ****************************************************************/
   /**
    * See superclass documentation.
@@ -1538,7 +1539,7 @@ class Job extends BaseProject
     if( !$this->exists() or $this->deleted or $this->private ) return 0;
 
     // Draft and pending jobs are also invisible
-    if( $this->status == self::$_STATUS['closed'] 
+    if( $this->status == self::$_STATUS['closed']
      or $this->status == self::$_STATUS['open'] )
       return 1;
     else

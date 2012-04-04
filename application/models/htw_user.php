@@ -94,7 +94,7 @@ class HTW_User extends BaseModel
    */
   public $current_assignment;
   /**
-   * @var {integer} timeline updates delaying flag: 
+   * @var {integer} timeline updates delaying flag:
    *                  1 - don't delay user's timeline updates
    *                  0 - applay the delay as usual
    * @access public
@@ -133,9 +133,9 @@ class HTW_User extends BaseModel
   /** @var static array */
   static $_STATUS = array(
     'none'                => 0,  // Invisible?
-    'offline'             => 1, 
-    'online'              => 2, 
-    'away'                => 3, 
+    'offline'             => 1,
+    'online'              => 2,
+    'away'                => 3,
     'working'             => 4
   );
 
@@ -384,10 +384,10 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * updates user's current work status. 
+   * updates user's current work status.
    * For now is being used only for iNUTS.
-   * 
-   * @param  {mixed}  $newStatus   : id or alias of the user's status 
+   *
+   * @param  {mixed}  $newStatus   : id or alias of the user's status
    * @param  integer $assignmentId : id of the assignment this user is currently working on (optional)
    * @return {void}
    */
@@ -395,13 +395,13 @@ class HTW_User extends BaseModel
   {
     if( !$this->exists() ) return;
 
-    if( isset(self::$_STATUS[$newStatus]) ) 
+    if( isset(self::$_STATUS[$newStatus]) )
       $newStatus = self::$_STATUS[$newStatus];
-    
-    if( is_numeric($newStatus) ) 
+
+    if( is_numeric($newStatus) )
       $this->work_status = $newStatus;
 
-    if( is_numeric($assignmentId) ) 
+    if( is_numeric($assignmentId) )
       $this->current_assignment = $assignmentId;
 
     $this->last_checkin = date('Y-m-d H:i:s');
@@ -1979,6 +1979,7 @@ class HTW_User extends BaseModel
    */
   public function saveSkill($skill, $data)
   {
+    $skill = str_replace("_", " ", $skill);
     $index = '_skill_'.$this->id;
     $name = $index.'_model';
     $CI = &get_instance();
@@ -2158,9 +2159,9 @@ class HTW_User extends BaseModel
   /**
    * API function.
    * Checks if the password matches the database record for the current user.
-   * 
-   * @param  [type] $password : md5-encrypted password 
-   * 
+   *
+   * @param  [type] $password : md5-encrypted password
+   *
    * @return {boolean}
    */
   public function checkPassword($password)
