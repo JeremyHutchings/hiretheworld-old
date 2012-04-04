@@ -6,7 +6,7 @@ DELETE FROM skills_and_subcategories WHERE id in (884, 1073, 764, 105, 936, 2253
 
 ALTER TABLE `skills_and_subcategories`
 ADD COLUMN `freelancer_description` VARCHAR(255) NULL COMMENT 'What do you call someone with this skills? Eg: PHP Developer'  AFTER `description`,
-ADD COLUMN `skill_url` VARCHAR(255) NULL COMMENT 'The ideal URL fragment for this skills page'  AFTER `freelancer_description`
+ADD COLUMN `skill_url` VARCHAR(50) NULL COMMENT 'The ideal URL fragment for this skills page'  AFTER `freelancer_description`
 ;
 
 -- Set a freelancer_description, in cases where we can do better than '<skill_name> freelancer'
