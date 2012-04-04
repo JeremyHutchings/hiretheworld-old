@@ -1,28 +1,43 @@
 <div id="seo-page" class="container">
   <?= form_hidden('expand-img', site_url('application/images/icon/expand.png')) ?>
   <?= form_hidden('collapse-img', site_url('application/images/icon/collapse.png')) ?>
-  <div class="span-22">
+  <div class="span-24">
     <div id="title-box" class="frame border prepend-top append-bottom span-24">
-      <div class="span-12">
+      <div class="span-13">
         <h1><?=$title ?></h1>
-        <h2>Use HiretheWorld to hire and manage freelance workers online.</h2>
+        <h4>Use HiretheWorld to hire and manage freelance workers online.</h4>
         <ul class="blue-ok">
-          <li>Access top <strong><?=ucwords($keyword) ?></strong> Freelancers within your budget</li>
+          <li>Access top <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Freelancers' ) ?> within your budget</li>
           <li>Work tools ensure your projects stay on track</li>
           <li>Payments are only released when results are approved</li>
         </ul>
-        <p><?=$content ?></p>
-      </div>
-      <div class="span-12 last">
-        <div id="project-box" class="span-6 align-center">
-          <h2>What do you need to get done?</h2>
-          <?= form_open(site_url('freelance/jobs/create') ,array('id' => 'job-options')) ?>
-          <?= form_dropdown('category_id', $categories) ?>
-          <?= form_close() ?>
-          <br/>
-          <a href="#" class="btn-project action medium wide">Start a Project</a><br/>
-          (It's Free!)
+        <div class="span-10 info-box frame grey">
+          <p><?= substr($content, 0, 200) ?><span class="elip">...</span><span class="more hidden"><?= substr($content, 200) ?><br/><br/></span></p>
+          <img src="<?= site_url('application/images/icon').'expand.png'?>" class="more-toggler" alt="">
         </div>
+      </div>
+      <div class="span-10 last">
+        <div id="why-box" class="span-10">
+          <div class="free">
+            <h3>100% free to Hire:</h3>
+            <p>
+             Search and hire the perfect <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Freelancers' ) ?> for free. Only pay for the time actually worked at the price you and your freelancer agree on.
+            </p>
+          </div>
+          <div class="support">
+            <h3>Customer Support:</h3>
+            <p>
+              Our online work experts are committed to making sure you have a great online work experience. <a href="<?= site_url('contact-us') ?>" alt="Contact Us">Contact us</a> anytime.
+            </p>
+          </div>
+          <div class="secure">
+            <h3>Payment Security:</h3>
+            <p>
+              <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20957466-an-introduction-to-escrow" alt="Escrow Payment">Escrow Payments</a> are only released when results are approved.</p>
+            </p>
+          </div>
+        </div>
+        <a href="#" class="btn-project action align-right large wide">Start a Project</a><br/>
       </div>
     </div>
 
@@ -34,58 +49,7 @@
     <br/><br/>
 
     <div id="freelancers" class="span-24 prepend-top append-bottom">
-      <h2>Top <?=ucwords($keyword) ?> Freelancers</h2>
-      <div class="span-20">
-        <? foreach ($users as $index => $user): $user = $userObject->read($user->id) ?>
-          <div class="span-10 <?=($index % 2 == 0 ? '' : ' last') ?>">
-            <?= $user->getMiniProfile(true) ?>
-          </div>
-        <? endforeach ?>
-      </div>
-
-      <div class="span-4 last">
-        <div id="why-use-hiretheworld" class="widget announcement why">
-          <h2>Why use HiretheWorld?</h2>
-          <h3>100% free to Hire:</h3>
-          <div class="free">
-            <p>
-             Search and hire the perfect <strong><?= $keyword ?></strong> freelancer for free. Only pay for the time actually worked at the price you and your freelancer agree on.
-            </p>
-          </div>
-          <h3>Customer Support:</h3>
-          <div class="support">
-            <p>
-              Our online work experts are committed to making sure you have a great online work experience. <a href="<?= site_url('contact-us') ?>" alt="Contact Us">Contact us</a> anytime.
-            </p>
-          </div>
-          <h3>Payment Security:</h3>
-          <div class="secure">
-            <p>
-              <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20957466-an-introduction-to-escrow" alt="Escrow Payment">Escrow Payments</a> are only released when results are approved.</p>
-            </p>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <br/><br/>
-
-    <div id="freelancers" class="span-24 prepend-top append-bottom">
-      <h2>Top <?=ucwords($keyword) ?> Freelancers</h2>
-      <div class="span-24">
-        <? foreach ($users as $index => $user): $user = $userObject->read($user->id) ?>
-          <div class="span-12 <?=($index % 2 == 0 ? '' : ' last') ?>">
-            <?= $user->getMiniProfile(true) ?>
-          </div>
-        <? endforeach ?>
-      </div>
-    </div>
-
-    <br/><br/>
-
-    <div id="freelancers" class="span-24 prepend-top append-bottom">
-      <h2>Top <?=ucwords($keyword) ?> Freelancers</h2>
+      <h2>Top <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Freelancers' ) ?></h2>
       <div class="span-24">
         <? foreach ($users as $index => $user): $user = $userObject->read($user->id) ?>
           <div class="span-8 <?=($index % 3 == 2 ? ' last' : '') ?>">

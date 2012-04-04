@@ -61,10 +61,12 @@ class Scalable_content extends CI_Controller {
     $this->load->model('subcategory', 'subcategory', true);
     $this->load->model('category', 'category', true);
 
+    $name = urldecode(str_replace('_', '-',str_replace('-', ' ', $name)));
+
     if($type=='keyword')
-      $id = $this->db->select('id')->where('text', str_replace('_', '-',str_replace('-', ' ', $name)))->get('seo_keywords')->row()->id;
+      $id = $this->db->select('id')->where('text', $name)->get('seo_keywords')->row()->id;
     elseif($type=='skill')
-      $id = $this->db->select('id')->where('name', str_replace('_', '-',str_replace('-', ' ', $name)))->get('skills_and_subcategories')->row()->id;
+      $id = $this->db->select('id')->where('name', $name)->get('skills_and_subcategories')->row()->id;
 
     if(empty($id))
       return;
@@ -126,18 +128,18 @@ class Scalable_content extends CI_Controller {
     {
       $users = $this->db->select('DISTINCT users.id, users_skills.level', false)
       ->join('users_skills', 'users_skills.user_id = users.id AND skill_id = '.$id)
-      ->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('users.rating_provider desc, users_skills.level desc, users.profile_completeness desc')->limit(6)->get('users')->result();
+      ->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('users.rating_provider desc, users_skills.featured desc, users_skills.level desc, users.profile_completeness desc')->limit(9)->get('users')->result();
 
       //if there isn't enough users with that skill, get more with skills in the same category
-      if(count($users) <6)
+      if(count($users) <9)
       {
         $category_id = $this->db->select('category_id')->where('id', $id)->get('skills_and_subcategories')->row()->category_id;
-        $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users_skills', 'user_id = users.id')->join('skills_and_subcategories', 'users_skills.skill_id = skills_and_subcategories.id AND skills_and_subcategories.category_id = '.$category_id)->order_by('users.rating_provider desc, users.profile_completeness desc')->limit(6-count($users))->get('users')->result());
+        $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users_skills', 'user_id = users.id')->join('skills_and_subcategories', 'users_skills.skill_id = skills_and_subcategories.id AND skills_and_subcategories.category_id = '.$category_id)->order_by('users.rating_provider desc, users.profile_completeness desc')->limit(9-count($users))->get('users')->result());
       }
     }
     //get users from the jobs displayed, order by those wo got hired first
-    if(count($users) <6)
-      $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'users.id = provider_id')->where_in('job_id',$jobList)->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('fr_candidates.status desc, users.rating_provider desc, profile_completeness desc')->limit(6-count($users))->get('fr_candidates')->result());
+    if(count($users) <9)
+      $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'users.id = provider_id')->where_in('job_id',$jobList)->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('fr_candidates.status desc, users.rating_provider desc, profile_completeness desc')->limit(9-count($users))->get('fr_candidates')->result());
 
 
     $data['jobs'] = array_slice($jobs, 0, 10);
@@ -151,6 +153,7 @@ class Scalable_content extends CI_Controller {
       $skill = $this->db->where('id', $id)->get('skills_and_subcategories')->row();
       $keyword->text = $skill->name;
       $keyword->custom_content = $skill->description;
+      $data['freelancer_title'] = $skill->freelancer_description;
     }
     else
     {
@@ -160,7 +163,7 @@ class Scalable_content extends CI_Controller {
     //if there is a custom title or description, use those
     $data['page_title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Get '.$keyword->text.' projects done online!');
     $data['page_description'] = (isset($keyword->custom_desc) ? $keyword->custom_desc : 'Get '.ucwords($keyword->text).' projects done online!');
-    $data['title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Hire the World\'s Best '.ucwords($keyword->text).' Freelancers' );
+    $data['title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Hire the World\'s Best '.(isset($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Freelancers') );
     $data['content'] = (isset($keyword->custom_content) ? $keyword->custom_content : '');
     $data['assets'] = get_assets('scalable-content/createPage');
 

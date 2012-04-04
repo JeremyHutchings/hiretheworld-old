@@ -1,15 +1,73 @@
+#seo-page #title-box {
+  box-sizing: border-box;
+  -moz-box-sizing: border-box;
+}
+
 #seo-page p{
   font-size:12px;
 }
-#seo-page div#project-box {
-  position:relative;
-  left:140px;
-  top:30px;
+#seo-page div#why-box {
+  margin-top:30px;
+}
+#seo-page div#why-box h3 {
+  font-size:13px;
 }
 #seo-page h2 {
   text-align:left;
 }
+#seo-page h4 {
+  font-size:16px;
+}
 
-.why-widget {
-  float:right;
+#seo-page .free,
+#seo-page .secure,
+#seo-page .support {
+  padding-left:80px;
+}
+
+#seo-page .free
+{
+  background: url('/application/images/widget/free.png') 18px 0px no-repeat;
+}
+
+#seo-page .secure
+{
+  background: url('/application/images/widget/secure.png') 22px 1px no-repeat;
+}
+
+#seo-page .support
+{
+  background: url('/application/images/widget/support.png') 18px 0px no-repeat;
+}
+#seo-page .blue-ok {
+   list-style-type: none;
+}
+#seo-page .blue-ok li {
+  padding-left: 40px;
+  margin-top: 5px;
+  background: url('/mkt/images/home3/blue-ok.png') left top no-repeat;
+  line-height: 28px;
+}
+
+#seo-page .info-box {
+  position: relative;
+  background-image: url('/application/images/info.png');
+  background-repeat: no-repeat;
+  background-position: 10px 17px;
+}
+
+#seo-page .info-box p {
+  margin:0 0 0 50px;
+  font-size:11px;
+}
+
+#seo-page .info-box .more-toggler {
+  cursor: pointer;
+  position: absolute;
+  right: 10px;
+  bottom: 5px;
+}
+
+#seo-page .btn-project {
+  margin-left:70px;
 }
