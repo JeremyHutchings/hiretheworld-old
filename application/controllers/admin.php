@@ -1600,19 +1600,24 @@ class Admin extends CI_Controller {
           if($selected == 'selected')
           {
             if(!empty($niche))
-              $query = $this->db->query('SELECT `mkt_metadata_source_id` AS id FROM `mkt_metadata_all_niches` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 1');
+              $query = $this->db->query('SELECT `mkt_metadata_source_id` AS id, `mkt_metadata_contest_thumbs`.`x1` AS thumb FROM `mkt_metadata_all_niches` LEFT JOIN (`mkt_metadata_contest_thumbs` LEFT JOIN `dt_entries` ON mkt_metadata_contest_thumbs.entry_id = dt_entries.id) ON `mkt_metadata_all_niches`.`mkt_metadata_source_id` = `dt_entries`.`project_id` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 1');
             else
-              $query = $this->db->query('SELECT `id` FROM `dt_projects` WHERE `id` IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
+              $query = $this->db->query('SELECT `dt_projects`.`id` AS id, `mkt_metadata_contest_thumbs`.`x1` AS thumb FROM `dt_projects` LEFT JOIN (`mkt_metadata_contest_thumbs` JOIN `dt_entries` ON `mkt_metadata_contest_thumbs`.`entry_id` = `dt_entries`.`id`) ON `dt_entries`.`project_id` = `dt_projects`.`id` WHERE `dt_projects`.`id` IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
           }
           else if($selected == 'rejected')
             $query = $this->db->query('SELECT `id` FROM `dt_projects` WHERE `id` NOT IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
 
           $ids = array();
+          $thumbs = array();
           if ($query->num_rows() > 0)
           {
              foreach ($query->result() as $row)
              {
                 $ids[] = $row->id;
+                if(isset($row->thumb))
+                  $thumbs[$row->id] = true;
+                else
+                  $thumbs[$row->id] = false;
              }
           }
           else
@@ -1620,6 +1625,7 @@ class Admin extends CI_Controller {
             $noResults = true;
           }
 
+          $data['thumbs'] = $thumbs;
           $filter['`dt_projects`.`id`'] = $ids;
         }
         else
@@ -1777,7 +1783,7 @@ class Admin extends CI_Controller {
         }
 
         // Insert into database
-        $this->db->query('INSERT INTO `mkt_metadata_contest_thumbs` (`entry_id`, `x1`, `y1`, `x2`, `y2`) 
+        $this->db->query('INSERT INTO `mkt_metadata_contest_thumbs` (`entry_id`, `x1`, `y1`, `x2`, `y2`)
         VALUES ('.$entry_id.', '.$x1.', '.$y1.', '.$x2.', '.$y2.') ON DUPLICATE KEY UPDATE x1='.$x1.
         ', y1='.$y1.', x2='.$x2.', y2='.$y2.';');
 
