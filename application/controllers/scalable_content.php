@@ -32,7 +32,7 @@ class Scalable_content extends CI_Controller {
     $categories = $this->category->all(category::$_TYPES['category'], true);
 
     foreach ($categories as $category) {
-      $skills[$category->name] = $this->db->select('skills_and_subcategories.id, skills_and_subcategories.name')->where('category_id', $category->id)->group_by('skills_and_subcategories.id')->get('skills_and_subcategories')->result();
+      $skills[$category->name] = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name')->where('category_id', $category->id)->group_by('skills_and_subcategories.id')->get('skills_and_subcategories')->result();
     }
     $data['skills'] = $skills;
     $data['view'] = 'scalable-content/skills';
@@ -61,12 +61,10 @@ class Scalable_content extends CI_Controller {
     $this->load->model('subcategory', 'subcategory', true);
     $this->load->model('category', 'category', true);
 
-    $name = urldecode(str_replace('_', '-',str_replace('-', ' ', $name)));
-
     if($type=='keyword')
       $id = $this->db->select('id')->where('text', $name)->get('seo_keywords')->row()->id;
     elseif($type=='skill')
-      $id = $this->db->select('id')->where('name', $name)->get('skills_and_subcategories')->row()->id;
+      $id = $this->db->select('id')->where('skill_url', $name)->get('skills_and_subcategories')->row()->id;
 
     if(empty($id))
       return;

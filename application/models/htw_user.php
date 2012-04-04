@@ -1940,7 +1940,7 @@ class HTW_User extends BaseModel
     $index = '_get_featured_skills_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->order_by('level desc, skills_and_subcategories.name')->limit($this->numberOfFeaturedSkillAllowed())->get()->result();
+      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id, skill_url')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->order_by('level desc, skills_and_subcategories.name')->limit($this->numberOfFeaturedSkillAllowed())->get()->result();
     }
     return $this->_custom_vars[$index];
   }
@@ -4202,10 +4202,11 @@ class HTW_User extends BaseModel
     $skillsCount = count($featuredSkills);
     foreach ($featuredSkills as $index => $skill)
     {
-      $skills.='<a href="'.($scalable_content ? site_url('skill/'.str_replace(' ', '-',str_replace('-', '_', $skill->name))) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
+      $skills.='<a href="'.($scalable_content ? site_url('skill/'.$skill->skill_url) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
     }
     return '<div class="mini-profile frame grey">
             <a href="'.site_url('profile').$this->user_name.'" itemprop="url">
+              <div class="hire-me"></div>
               <div class="avatar span-3">
                 <img src="'.$this->avatar(70).'" alt="'.$this->displayName(false).'" class="left" itemprop="image">
                 '.($badge ? '<img src="'.$badge->url().'" class="badge">
