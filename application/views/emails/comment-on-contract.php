@@ -9,5 +9,5 @@
 <p>
   To reply to this message, follow the link below:
   <br />
-  <a href="<?= site_url('freelance/assignments/view/').$source_id.'/#interview-thread' ?>"><?= site_url('freelance/assignments/view/').$source_id.'/#interview-thread' ?></a>
+  <a href="<?= site_url('freelance/assignments/discussion/'.$source_id) ?>"><?= site_url('freelance/assignments/discussion/'.$source_id) ?></a>
 </p>
