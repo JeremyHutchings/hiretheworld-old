@@ -1,6 +1,21 @@
 $(function()
 {
 
+  // Focus the first input box.
+  $('#code').focus();
+
+  $(".has_counter").each( function() {
+      $(this).charCount({
+        allowed: $(this).attr('maxlength'),
+        warning: $(this).attr('maxlength') * 0.2,
+        counterText: ''
+      })
+    }
+  );
+
+  $('form fieldset li.fieldrow input').focus(function() { $(this).parent().children('p').addClass('active'); });
+  $('form fieldset li.fieldrow input').blur(function() { $(this).parent().children('p').removeClass('active'); });
+
   function autofill_url() {
     $('#uri').val($('#code').val());
     $('#uri').change();
@@ -69,7 +84,7 @@ $(function()
     $('#redirect').val(normalize_uri($('#redirect').val()));
     redirect_url = 'https://www.hiretheworld.com/' + $('#redirect').val() + '/';
 
-    $('#preview_redirect').val(public_uri);
+    $('#preview_redirect').val(redirect_url);
     $('#redirect_test').attr('href', redirect_url);
     generate_final_url();
   });

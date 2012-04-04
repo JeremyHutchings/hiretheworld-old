@@ -22,6 +22,7 @@
 }
 #edit fieldset {
   border: 1px solid #ccc;
+  border-radius: 5px;
 }
 #edit fieldset legend {
   font-size: 160%;
@@ -38,3 +39,22 @@
 #edit input#amount_input {
   width: 200px;
 }
+
+/*#edit .counter {
+  position: absolute;
+  right: 0;
+  top: 10%;
+  font-size: 150%;
+  font-weight: bold;
+  color: #ccc;
+}*/
+#edit .counter {
+  position: relative;
+  right: -10px;
+  top: 10%;
+  font-size: 145%;
+  /*font-weight: bold;*/
+  color: #ddd;
+}
+#edit .warning{ color: #800;}
+#edit .exceeded{ color: #d00;}
