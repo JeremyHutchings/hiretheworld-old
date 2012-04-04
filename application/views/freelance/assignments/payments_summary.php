@@ -102,7 +102,7 @@
   $bar_px = (object)$bar_px;
 
   // should we show escrow action butons?
-  $show_escrow_buttons = (isset($show_escrow_buttons) && $show_escrow_buttons && $assignment->isActive());
+  $show_escrow_buttons = (isset($show_escrow_buttons) && $show_escrow_buttons && ($assignment->isActive() || ($this->auth_user->owns($assignment) && $this->auth_user->isHacked())));
 
   // in escrow amount
   $in_escrow = Invoice::getRawEscrowAmount($assignment->project_get_project_id());

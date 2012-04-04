@@ -24,9 +24,9 @@ class Assignments extends CI_Controller
 
   /**
    * helper function that check if the current user can view assignment pages
-   * 
+   *
    * @param  {integer} $id assignment id
-   * 
+   *
    * @return boolean
    */
   protected function canViewAssignment($id)
@@ -417,7 +417,7 @@ class Assignments extends CI_Controller
       if( $application->is('pending') )
       {
         return;
-      } 
+      }
 
       //@todo Clean up
       switch($time_scale)
@@ -425,7 +425,7 @@ class Assignments extends CI_Controller
         default:
         case 'day':
           $start_time = date('Y-m-d 00:00:00', strtotime($start_date));
-          $end_time = date('Y-m-d 23:59:59', strtotime($start_date));  
+          $end_time = date('Y-m-d 23:59:59', strtotime($start_date));
         break;
         case 'week':
           $date = $this->getWeek($start_date);
@@ -440,8 +440,8 @@ class Assignments extends CI_Controller
       }
 
       $today_start = date('Y-m-d 00:00:00', strtotime($start_date));
-      $today_end = date('Y-m-d 23:59:59', strtotime($start_date)); 
-     
+      $today_end = date('Y-m-d 23:59:59', strtotime($start_date));
+
       $this->load->model_temp('systemlog');
 
       $messages = $this->assignment->getWorkdiary($today_start, $today_end, $page);
@@ -451,7 +451,7 @@ class Assignments extends CI_Controller
       if( count($messages) <= 0 && !$forced )
       {
         $updates = $this->assignment->getClosestUpdate($today_start, $this->input->get('direction'));
-        
+
         if( count($updates['result']) > 0 )
         {
           $messages = $updates['result'];
@@ -460,7 +460,7 @@ class Assignments extends CI_Controller
           $output['new_date'] = date('F d,Y', strtotime($updates['new_date']));
 
           $today_start = date('Y-m-d 00:00:00', strtotime($output['new_date']));
-          $today_end = date('Y-m-d 23:59:59', strtotime($output['new_date'])); 
+          $today_end = date('Y-m-d 23:59:59', strtotime($output['new_date']));
 
           if( $time_scale == 'day' )
           {
@@ -477,7 +477,7 @@ class Assignments extends CI_Controller
           {
             $date = $this->getMonth($updates['new_date']);
             $start_time = $date['start'];
-            $end_time = $date['end'];            
+            $end_time = $date['end'];
           }
         }
       }
@@ -511,7 +511,7 @@ class Assignments extends CI_Controller
         {
           //create stop record
           $stop = (object)array(
-              'status'    => 3, 
+              'status'    => 3,
               'type'      => workdiary::$_TYPES['stop'],
               'timestamp' => $message->end_timestamp);
 
@@ -523,11 +523,11 @@ class Assignments extends CI_Controller
         {
           //create stop/start records
           $start = (object)array(
-              'status'    => 3, 
+              'status'    => 3,
               'type'      => workdiary::$_TYPES['start'],
               'timestamp' => $last_start_timestamp);
           $stop = (object)array(
-              'status'    => 3, 
+              'status'    => 3,
               'type'      => workdiary::$_TYPES['stop'],
               'timestamp' => $message->end_timestamp);
 
@@ -545,7 +545,7 @@ class Assignments extends CI_Controller
         }
 
         // We have to check for isset() because $message could be a systemlog not a workdiary object
-        if( isset($message->comment) && $message->comment !== NULL && $message->comment === $last_message 
+        if( isset($message->comment) && $message->comment !== NULL && $message->comment === $last_message
             && (isset($message->status) && $message->status != workdiary::$_STATUS['delayed']) )
         {
           $index = count($grouped_updates) - 1;
@@ -554,8 +554,8 @@ class Assignments extends CI_Controller
             if( !is_array($grouped_updates[$index]) )
             {
               // Don't group system updates and delayed updates!!
-              if( $grouped_updates[$index]->type != workdiary::$_TYPES['start'] 
-                  && $grouped_updates[$index]->type != workdiary::$_TYPES['stop'] 
+              if( $grouped_updates[$index]->type != workdiary::$_TYPES['start']
+                  && $grouped_updates[$index]->type != workdiary::$_TYPES['stop']
                   && $grouped_updates[$index]->status != workdiary::$_STATUS['delayed'] )
               {
                 $temp = $grouped_updates[$index];
@@ -584,7 +584,7 @@ class Assignments extends CI_Controller
         {
           $start = (object)array(
               'interval'  => 0,
-              'status'    => 3, 
+              'status'    => 3,
               'comment'   => null,
               'type'      => workdiary::$_TYPES['start'],
               'timestamp' => $message->start_timestamp);
@@ -723,7 +723,7 @@ class Assignments extends CI_Controller
       $this->workdiary->read($this->input->post('update_id'));
       $this->workdiary->comment = $this->input->post('comment');
       $this->workdiary->percent_complete = $this->input->post('percent_complete');
-      
+
       $next_update = $this->workdiary->findNextUpdate($id, $this->workdiary->end_timestamp);
 
       // This must be latest update
@@ -738,8 +738,8 @@ class Assignments extends CI_Controller
       if( $isAjax )
       {
         $data['data'] = json_encode(array(
-          'status'          => 'success', 
-          'update_percent'  => $this->input->post('percent_complete'), 
+          'status'          => 'success',
+          'update_percent'  => $this->input->post('percent_complete'),
           'new_percent'     => $this->assignment->percent_complete,
           'new_comment'     => $this->workdiary->_html->comment
           ));
@@ -832,7 +832,7 @@ class Assignments extends CI_Controller
       else
       {
         $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
-        redirect('users/login');        
+        redirect('users/login');
       }
     }
   }
@@ -875,7 +875,7 @@ class Assignments extends CI_Controller
       else
       {
         $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
-        redirect('users/login');        
+        redirect('users/login');
       }
     }
   }
@@ -886,7 +886,7 @@ class Assignments extends CI_Controller
 
     if ($this->auth_user->owns($this->assignment->job()))
     {
-      if (!$this->assignment->isActive())
+      if ((!$this->assignment->isActive()) && (!$this->auth_user->isHacked()))
       {
         $this->session->set_usermsg(4, 'This project has already ended.');
 
