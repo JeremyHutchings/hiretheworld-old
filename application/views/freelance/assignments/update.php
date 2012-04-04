@@ -26,7 +26,7 @@
   </div>
   <? if( $updateObject->file()->exists() && ( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment)) )) : ?>
     <div class="update-screenshot">
-      <a href="<?= $updateObject->file()->link() ?>" alt="screenshot">
+      <a href="<?= $updateObject->file()->link() ?>" target="_blank" alt="screenshot">
       <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) )  ) : ?>
         <img src="<?= $updateObject->file()->thumb() ?>" class="screenshot" />
       <? endif ?>
