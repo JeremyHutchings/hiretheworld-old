@@ -4,7 +4,7 @@
   public_description: Compassion, competence, professionalism
   budget_type_id: 1
   tagline: people caring for people
-  organization_name:
+  organization_name: sdf
   organization_description: Provides services in clients homes (usually elderly or people with disabilities) to help with activities of daily living, like house keeping, meal preparation, assisting with personal activities (bathing, toileting, etc), companionship (visiting, sitting).
   audience_description: Primary target is baby boomers - people 45 - 65 years of age who are caring for independently living elderly parents or grand parents. These people are more often women, and don't have time to meet demands. Secondary targets are elderly themselves, or people with disabilities or people recovering from hospital.
   product_description: Compassion, competence, professionalism
@@ -23,7 +23,6 @@
     2009-09-12 09:48:46
   code: a12b1
   draft: 0
-  featured: 0
   saved: |
     0000-00-00 00:00:00
   extended: |
