@@ -70,6 +70,30 @@ function feedbackPlacement(error, element, style) {
   }
 
   var elem = $(element);
+
+  // Try to use the label for a checkbox
+  if(elem.is(':checkbox'))
+  {
+    if(elem.next('label[for="'+elem.attr('name')+'"]').length == 1)
+    {
+        elem = elem.next('label[for="'+elem.attr('name')+'"]').length == 1
+    }
+    else if(elem.siblings().length == 0 && elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]').length == 1)
+    {
+        elem = elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]');
+    }
+  }
+
+  // Check for error_placment override
+  if(elem.next('.error_placement').length == 1)
+  {
+    elem = elem.next('.error_placement');
+  }
+  else if(elem.siblings().length == 0 && elem.parent().siblings().find('.error_placement').length == 1)
+  {
+    elem = elem.parent().siblings().find('.error_placement');
+  }
+
   var error_buffer = (typeof(elem.data('error_buffer')) == 'undefined') ? {} : elem.data('error_buffer');
 
   // buffer this error, and remove it in the 'else' part of this 'if'
