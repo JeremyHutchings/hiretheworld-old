@@ -133,10 +133,13 @@
   $LINKBASE = '';
   if (!empty($linkbase))
   {
-    $linkbase = (preg_match('/^https?:\/\//', $linkbase)) ? $linkbase : 'http://' . $linkbase;
-    $linkbase = preg_replace('/\/+$/', '/', $linkbase . '/');
-    $linkbase = preg_replace('/\//', '\\\/', $linkbase);
-    $LINKBASE = "perl -pe 's/https:\/\/www\.hiretheworld\.com\//$linkbase/g' | ";
+    $linkbaseS = (preg_match('/^https?:\/\//', $linkbase)) ? $linkbase : 'http://' . $linkbase;
+    $linkbaseS = preg_replace('/\/+$/', '/', $linkbaseS . '/');
+    $linkbaseS = preg_replace('/\//', '\\\/', $linkbaseS);
+
+    $linkbase = preg_replace('/^https/', 'http', $linkbaseS);
+
+    $LINKBASE = "perl -pe 's/https:\/\/www\.hiretheworld\.com\//$linkbaseS/g' | perl -pe 's/http:\/\/www\.hiretheworld\.com\//$linkbase/g' | ";
   }
 
   // synchronize local database with data from remote database
