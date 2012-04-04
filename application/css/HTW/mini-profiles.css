@@ -135,10 +135,10 @@ div.mini-profile {
   background-image: url('/application/images/hire-me.png');
   background-repeat:no-repeat;
   background-position: top right;
-  width:280px;
-  height:100px;
+  width:73px;
+  height:72px;
 }
 
-.mini-profile .hire-me:hover{
+.mini-profile:hover .hire-me{
   background-image: url('/application/images/hire-me-highlight.png');
 }

@@ -11,10 +11,12 @@
           <li>Work tools ensure your projects stay on track</li>
           <li>Payments are only released when results are approved</li>
         </ul>
-        <div class="span-10 info-box frame grey">
-          <p><?= substr($content, 0, 200) ?><span class="elip">...</span><span class="more hidden"><?= substr($content, 200) ?><br/><br/></span></p>
-          <img src="<?= site_url('application/images/icon').'expand.png'?>" class="more-toggler" alt="">
-        </div>
+        <? if(!empty($content)): ?>
+          <div class="span-10 info-box frame grey">
+            <p><?= substr($content, 0, 200) ?><span class="elip">...</span><span class="more hidden"><?= substr($content, 200) ?><br/><br/></span></p>
+            <img src="<?= site_url('application/images/icon').'expand.png'?>" class="more-toggler" alt="">
+          </div>
+        <? endif ?>
       </div>
       <div class="span-10 last">
         <div id="why-box" class="span-10">

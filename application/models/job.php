@@ -1227,7 +1227,7 @@ class Job extends BaseProject
       foreach( $skills as $skill )
       {
         $skill = trim($skill);
-        $skill = str_replace('_', ' ', $skill);
+
         if( $skill != '' && !in_array($skill, $addedSkills))
         {
           $CI->skill->clear();
@@ -1235,6 +1235,7 @@ class Job extends BaseProject
           if( !$CI->skill->exists() )
           {
             $CI->skill->name = ucfirst( $skill );
+            $CI->skill->setSkillURL();
             $CI->skill->save();
           }
           $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
