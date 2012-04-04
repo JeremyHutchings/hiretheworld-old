@@ -511,9 +511,7 @@ class Assignments extends CI_Controller
         {
           //create stop record
           $stop = (object)array(
-              'interval'  => 0,
               'status'    => 3, 
-              'comment'   => null,
               'type'      => workdiary::$_TYPES['stop'],
               'timestamp' => $message->end_timestamp);
 
@@ -521,19 +519,15 @@ class Assignments extends CI_Controller
           $timeTotals[] = strtotime($stop->timestamp);
         }
 
-        if( $message->end_timestamp != $last_start_timestamp  && $last_start_timestamp != null && $message->end_timestamp != null)
+        if( abs(strtotime($message->end_timestamp) - strtotime($last_start_timestamp)) > 30 && $last_start_timestamp != null && $message->end_timestamp != null)
         {
           //create stop/start records
           $start = (object)array(
-              'interval'  => 0,
               'status'    => 3, 
-              'comment'   => null,
               'type'      => workdiary::$_TYPES['start'],
               'timestamp' => $last_start_timestamp);
           $stop = (object)array(
-              'interval'  => 0,
               'status'    => 3, 
-              'comment'   => null,
               'type'      => workdiary::$_TYPES['stop'],
               'timestamp' => $message->end_timestamp);
 

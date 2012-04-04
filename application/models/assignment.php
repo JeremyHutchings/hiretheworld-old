@@ -660,11 +660,6 @@ class Assignment extends BaseProject
     // Manually adding an end time which is NOW.
     $date_now = date('Y-m-d H:i:s');
 
-    //$working_hours[] = (object)array(
-    //  'type'      => workdiary::$_TYPES['stop'],
-    //  'timestamp' => $date_now
-    //);
-
     $start = strtotime($start_time);
     $last_start = $start;
 
