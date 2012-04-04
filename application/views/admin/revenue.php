@@ -92,7 +92,9 @@
             <? endif ?>
 
             <? $amounts = admin_revenue_parts($summary['total']) ?>
-            <? $total_projects = $summary['freelance']['proj_cnt'] + $summary['contests']['proj_cnt']; ?>
+            <? $num_contests = isset($summary['contests']['proj_cnt']) ?  $summary['contests']['proj_cnt'] : 0 ?>
+            <? $num_freelance = isset($summary['freelance']['proj_cnt']) ?  $summary['freelance']['proj_cnt'] : 0 ?>
+            <? $total_projects = $num_contests + $num_freelance; ?>
             <tr class="total">
               <td><strong>Total</strong></td>
               <td><strong><?= $total_projects ?></strong></td>
