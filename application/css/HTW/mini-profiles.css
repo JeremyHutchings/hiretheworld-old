@@ -7,11 +7,12 @@
 
 div.mini-profile {
   margin-bottom: 10px;
+  padding:13px;
 }
 
 .mini-profile h2 {
   color: #000;
-  font-size: 24px;
+  font-size: 18px;
 }
 
 
@@ -22,7 +23,7 @@ div.mini-profile {
 }
 
 .mini-profile h3 {
-  font-size: 24px;
+  font-size: 18px;
   font-weight: bold;
   margin: 0;
   color: black;
@@ -33,9 +34,9 @@ div.mini-profile {
 }
 
 .mini-profile h4 {
-  font-size: 18px;
+  font-size: 13px;
   font-weight: bold;
-  margin: 4px 0 7px;
+  margin: 2px 0 3px;
   color: black;
 }
 
@@ -43,13 +44,13 @@ div.mini-profile {
 .mini-profile div.avatar {
   display: block;
   position: relative;
-  width: 80px;
-  height: 80px;
+  width: 70px;
+  height: 70px;
   float: left;
 }
 .mini-profile div.avatar img{
-  width: 80px;
-  height: 80px;
+  width: 70px;
+  height: 70px;
 }
 .mini-profile div.avatar img.badge {
   position: absolute;
@@ -61,10 +62,18 @@ div.mini-profile {
 }
 
 /* Stuff to the left of the avatar */
-.mini-profile div.left {
+.span-8 .mini-profile div.left {
   margin-left: 14px;
   width: 65%;
+  height:120px;
 }
+
+.span-10 .mini-profile div.left,
+.span-12 .mini-profile div.left {
+  margin-left: 14px;
+  width: 73%;
+}
+
 .mini-profile div.left p {
   margin: 0;
   line-height: auto;
@@ -72,7 +81,6 @@ div.mini-profile {
 
 
 .mini-profile p {
-  margin: 10px 0;
   line-height: 18px;
   font-size: 12px;
 }
@@ -80,12 +88,20 @@ div.mini-profile {
   clear: both;
   height: 11ex;
   width: 100%;
+  margin:0;
 }
 .span-8 .mini-profile p.about {
-  height: 11ex;
+  height: 9ex;
+  overflow: hidden;
+}
+
+.span-10 .mini-profile p.about {
+  height: 5.8ex;
+  overflow: hidden;
 }
 .span-12 .mini-profile p.about {
   height: 6ex;
+  overflow: hidden;
 }
 
 .mini-profile img.stars {
@@ -95,13 +111,18 @@ div.mini-profile {
 
 /* Skills section */
 .span-8 .mini-profile div.skills {
-  height: 12ex;
+  height: 8ex;
+}
+
+.span-10 .mini-profile div.skills {
+  height: 5ex;
 }
 .span-12 .mini-profile div.skills {
-  height: 8ex;
+  height: 5ex;
 }
 .mini-profile a.action.yellow {
   font-size: 10px;
-  margin-right: 7px;
-  margin-bottom: 7px;
+  margin-right: 2px;
+  margin-bottom: 4px;
+  padding: 0 0.5em;
 }

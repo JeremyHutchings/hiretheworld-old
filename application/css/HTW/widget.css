@@ -302,12 +302,7 @@
   margin-bottom: 10px;
   vertical-align: top;
 }
-.widget.announcement.escrow
-{
-  background: #fff;
-  width: 167px;
-  border: 1px solid #0978BE;
-}
+.widget.announcement.escrow,
 .widget.announcement.why
 {
   background: #fff;
@@ -315,7 +310,8 @@
   border: 1px solid #0978BE;
 }
 
-#escrow-announcement h2
+#escrow-announcement h2,
+#why-use-hiretheworld h2
 {
   font-weight: bold;
   background: #fff;
@@ -327,7 +323,8 @@
 }
 
 #dashboard #escrow-announcement h3,
-#escrow-announcement h3
+#escrow-announcement h3,
+#why-use-hiretheworld h3
 {
   font-weight: bold;
   background: #fff;
@@ -338,7 +335,8 @@
   margin: 0 0 0 19px;
 }
 
-#escrow-announcement p
+#escrow-announcement p,
+#why-use-hiretheworld p
 {
   padding: 0;
   width: 100px;
@@ -348,24 +346,30 @@
 
 #escrow-announcement .free,
 #escrow-announcement .secure,
-#escrow-announcement .support
+#escrow-announcement .support,
+#why-use-hiretheworld .free,
+#why-use-hiretheworld .secure,
+#why-use-hiretheworld .support
 {
   text-align: right;
   margin:  1px 0 0 0;
   width: 100%;
 }
 
-#escrow-announcement .free
+#escrow-announcement .free,
+#why-use-hiretheworld .free
 {
   background: url('/application/images/widget/free.png') 18px 0px no-repeat;
 }
 
-#escrow-announcement .secure
+#escrow-announcement .secure,
+#why-use-hiretheworld .secure
 {
   background: url('/application/images/widget/secure.png') 22px 1px no-repeat;
 }
 
-#escrow-announcement .support
+#escrow-announcement .support,
+#why-use-hiretheworld .support
 {
   background: url('/application/images/widget/support.png') 18px 0px no-repeat;
 }
@@ -429,47 +433,4 @@
 {
   margin-bottom: 14px;
   margin-left: 5px;
-}
-
-#why-use-hiretheworld h3
-{
-  font-weight: bold;
-  background: #fff;
-  color: #000;
-  font-size: 90%;
-  margin: 0;
-  text-align: left;
-  margin: 0 0 0 19px;
-}
-
-#why-use-hiretheworld p
-{
-  padding: 0;
-  width: 100px;
-  text-align: left;
-  margin: 5px 0 23px 55px;
-}
-
-#why-use-hiretheworld .free,
-#why-use-hiretheworld .secure,
-#why-use-hiretheworld .support
-{
-  text-align: right;
-  margin:  1px 0 0 0;
-  width: 100%;
-}
-
-#why-use-hiretheworld .free
-{
-  background: url('/application/images/widget/free.png') 18px 0px no-repeat;
-}
-
-#why-use-hiretheworld .secure
-{
-  background: url('/application/images/widget/secure.png') 22px 1px no-repeat;
-}
-
-#why-use-hiretheworld .support
-{
-  background: url('/application/images/widget/support.png') 18px 0px no-repeat;
 }

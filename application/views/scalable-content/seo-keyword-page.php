@@ -6,6 +6,11 @@
       <div class="span-12">
         <h1><?=$title ?></h1>
         <h2>Use HiretheWorld to hire and manage freelance workers online.</h2>
+        <ul class="blue-ok">
+          <li>Access top <strong><?=ucwords($keyword) ?></strong> Freelancers within your budget</li>
+          <li>Work tools ensure your projects stay on track</li>
+          <li>Payments are only released when results are approved</li>
+        </ul>
         <p><?=$content ?></p>
       </div>
       <div class="span-12 last">
@@ -16,7 +21,7 @@
           <?= form_close() ?>
           <br/>
           <a href="#" class="btn-project action medium wide">Start a Project</a><br/>
-          (It's Free)
+          (It's Free!)
         </div>
       </div>
     </div>
@@ -44,10 +49,10 @@
           <h3>100% free to Hire:</h3>
           <div class="free">
             <p>
-             Search and hire the perfect <?= $keyword ?> freelancer for free. Only pay for the time actually worked at the price you and your freelancer agree on.
+             Search and hire the perfect <strong><?= $keyword ?></strong> freelancer for free. Only pay for the time actually worked at the price you and your freelancer agree on.
             </p>
           </div>
-          <h3>Friendly Customer Support:</h3>
+          <h3>Customer Support:</h3>
           <div class="support">
             <p>
               Our online work experts are committed to making sure you have a great online work experience. <a href="<?= site_url('contact-us') ?>" alt="Contact Us">Contact us</a> anytime.
@@ -65,6 +70,30 @@
     </div>
 
     <br/><br/>
+
+    <div id="freelancers" class="span-24 prepend-top append-bottom">
+      <h2>Top <?=ucwords($keyword) ?> Freelancers</h2>
+      <div class="span-24">
+        <? foreach ($users as $index => $user): $user = $userObject->read($user->id) ?>
+          <div class="span-12 <?=($index % 2 == 0 ? '' : ' last') ?>">
+            <?= $user->getMiniProfile(true) ?>
+          </div>
+        <? endforeach ?>
+      </div>
+    </div>
+
+    <br/><br/>
+
+    <div id="freelancers" class="span-24 prepend-top append-bottom">
+      <h2>Top <?=ucwords($keyword) ?> Freelancers</h2>
+      <div class="span-24">
+        <? foreach ($users as $index => $user): $user = $userObject->read($user->id) ?>
+          <div class="span-8 <?=($index % 3 == 2 ? ' last' : '') ?>">
+            <?= $user->getMiniProfile(true) ?>
+          </div>
+        <? endforeach ?>
+      </div>
+    </div>
 
     <div id="projects" class="span-24 prepend-top append-bottom">
       <h2>Recent <?=ucwords($keyword) ?> Projects:</h2>

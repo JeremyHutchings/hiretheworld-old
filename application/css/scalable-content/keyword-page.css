@@ -1,11 +1,10 @@
-#seo-page div#title-box {
-  background: url('/mkt/images/home4/hp-slides-bg-0-edp.jpg') 103% 100% no-repeat;
-  height:300px;
+#seo-page p{
+  font-size:12px;
 }
 #seo-page div#project-box {
   position:relative;
   left:140px;
-  top:90px;
+  top:30px;
 }
 #seo-page h2 {
   text-align:left;

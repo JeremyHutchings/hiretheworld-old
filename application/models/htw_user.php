@@ -4118,19 +4118,21 @@ class HTW_User extends BaseModel
     $country = $this->address()->country();
     $skills = '';
     $badge = $this->getBadge('htw-approved');
-    foreach ($this->getFeaturedSkills() as $skill)
+    $featuredSkills = $this->getFeaturedSkills();
+    $skillsCount = count($featuredSkills);
+    foreach ($featuredSkills as $index => $skill)
     {
-      $skills.='<a href="'.($scalable_content ? site_url('skill/'.str_replace(' ', '-',str_replace('-', '_', $skill->name))) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small">'.$skill->name.'</a> ';
+      $skills.='<a href="'.($scalable_content ? site_url('skill/'.str_replace(' ', '-',str_replace('-', '_', $skill->name))) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
     }
     return '<div class="mini-profile frame grey">
             <a href="'.site_url('profile').$this->user_name.'" itemprop="url">
-              <div class="avatar">
-                <img src="'.$this->avatar(80).'" alt="'.$this->displayName(false).'" class="left" itemprop="image">
+              <div class="avatar span-3">
+                <img src="'.$this->avatar(70).'" alt="'.$this->displayName(false).'" class="left" itemprop="image">
                 '.($badge ? '<img src="'.$badge->url().'" class="badge">
                   <div class="help-content hidden">'.$badge->_html->description.'</div>' : '').
               '</div>
               <div class="left">
-                <h3 itemprop="name">'.$this->displayName(false).'</h3><br/>
+                <h3 itemprop="name">'.$this->displayName(false).'</h3><br class="clear"/>
                 <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
                   <img src="'.site_url('application/images/flags').$country->flag().'" alt=".'.$country->name.'" class="flag">
                   <span itemprop="addressCountry">'.$country->name.'</span>
@@ -4138,9 +4140,8 @@ class HTW_User extends BaseModel
                 </span>
                 '.starRating(round($this->feedbackScore('provider'),0)).'
               </div>
-              <p class="about left">'.substr($this->about, 0, 150).(strlen($this->about) > 150 ? '...' : '').'</p>
+              <p class="about left">'.substr($this->about, 0, 128).(strlen($this->about) > 128 ? '...' : '').'</p>
               <hr>
-              <h4>'.(strlen($skills) >0 ? 'Featured Skills' : '<br/>' ).'</h4>
             </a>
             <div class="skills">'.
             $skills
