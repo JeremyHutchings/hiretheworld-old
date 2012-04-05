@@ -4212,7 +4212,7 @@ class HTW_User extends BaseModel
       $skills.='<a href="'.($scalable_content ? site_url('skill/'.$skill->skill_url) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
     }
     return '<div class="mini-profile frame grey">
-            <a href="'.site_url('profile').$this->user_name.'" itemprop="url">
+            <a href="'.site_url('profile').$this->user_name.'/#hire-me" itemprop="url">
               <div class="hire-me"></div>
               <div class="avatar span-3">
                 <img src="'.$this->avatar(70).'" alt="'.$this->displayName(false).'" class="left" itemprop="image">
