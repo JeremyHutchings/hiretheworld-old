@@ -1983,16 +1983,11 @@ class HTW_User extends BaseModel
     $index = '_skill_'.$this->id;
     $name = $index.'_model';
     $CI->load->model('skill', $name, true);
-    $existingSkill = $this->db->where('skill_url', Skill::generateURL($skill))->get('skills_and_subcategories')->row();
-
-    if(!empty($existingSkill->name))
-      $skill = $existingSkill->name;
 
     $CI->$name->readByName($skill);
     if( !$CI->$name->exists() )
     {
       $CI->$name->name = $skill;
-      $CI->$name->setSkillURL();
       $CI->$name->save();
     }
     $ret['new_skill'] = false;
