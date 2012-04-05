@@ -563,7 +563,7 @@
                 <br/><a class="action yellow tiny" href="<?= site_url('freelance/applications/view/'.$job->id)?>">view offer</a>
               <? elseif( $candidate->is('invited') ): ?>
                 <br/><a class="action yellow tiny" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">accept</a>
-                <a class="action yellow tiny" href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>">decline</a>
+                <a class="action yellow tiny" href="<?= site_url('freelance/applications/declineInvitation/'.$job->id) ?>">decline</a>
               <? endif ?>
               </td>
               <td><span class="<?= $candidate->job()->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->job()->status() ?></span></td>
