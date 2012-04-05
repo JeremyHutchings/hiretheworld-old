@@ -10,14 +10,13 @@
     <li><a href="<?= site_url('admin/listPaymentMethods') ?>">Payment Methods</a></li>
     <li><a href="<?= site_url('admin/jobs') ?>">Jobs</a></li>
     <li><a href="<?= site_url('admin/designContests') ?>">Contests</a></li>
-    <li><a href="<?= site_url('admin/freelancers') ?>">Freelancers</a></li>
-    <li><a href="<?= site_url('admin/employers') ?>">Employers</a></li>
   </ul>
 
   <h2>Reports</h2>
   <ul>
-    <li><a href="<?= site_url('admin/users') ?>">Users</a></li>
     <li><a href="<?= site_url('admin/revenue') ?>">Revenue</a></li>
+    <li><a href="<?= site_url('admin/employers') ?>">Employers</a></li>
+    <li><a href="<?= site_url('admin/freelancers') ?>">Freelancers</a></li>
     <li><a href="<?= site_url('admin/withdrawals') ?>">Withdrawals</a></li>
   </ul>
 
