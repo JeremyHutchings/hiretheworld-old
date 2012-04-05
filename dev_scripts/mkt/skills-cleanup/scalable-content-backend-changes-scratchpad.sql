@@ -1,8 +1,13 @@
 -- Broad numbers
 SELECT 
+COUNT(*) AS total_number_of_skills,
 (SELECT COUNT(*) FROM skills_and_subcategories WHERE category_id IS NOT NULL) AS skills_in_categories,
-(SELECT COUNT(*) FROM skills_and_subcategories WHERE category_id IS NULL) AS skills_not_categories,
-COUNT(*) AS total_number_of_skills
+(SELECT COUNT(*) FROM skills_and_subcategories WHERE category_id IS NULL) AS skills_not_in_categories,
+(select avg((select count(*) from users_skills where users_skills.skill_id = skills_and_subcategories.id)) from skills_and_subcategories) as avg_people_per_skill,
+(select avg((select count(*) from users_skills where users_skills.user_id = users.id)) from users) as avg_skills_per_person,
+(select count(*) from users where id in (select user_id from users_skills)) as people_with_skills,
+(select count(*) from users where id not in (select user_id from users_skills)) as people_without_skills,
+(((select count(*) from users where id in (select user_id from users_skills)) / (select count(*) from users where id not in (select user_id from users_skills))) * 100) as precent_people_with_skills
 FROM skills_and_subcategories;
 
 SELECT * FROM skills;
@@ -131,7 +136,7 @@ skills.is_subcategory,
 fr_ready
 FROM skills_and_subcategories AS skills
 WHERE 
-name LIKE '%net%'
+name LIKE '%now%'
 -- or name like '%virt%'
 -- name like '%spanish%'
 -- name like '%maya%'
