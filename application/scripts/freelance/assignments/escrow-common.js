@@ -43,15 +43,28 @@ $(function()
 
   }
 
-  function updateApprovePayment()
+  // this handles both the make and approve payment forms
+  function updatePaymentFields()
   {
     var escrow_amount = $('#escrow-amount');
-    if (escrow_amount.length == 0)
-    {
-      return;
-    }
+    var in_make_payment = (escrow_amount.length == 0);
 
-    var amount = round2(escrow_amount.html());
+    var amount = 0;
+    if (in_make_payment)
+    {
+      var input_amount = $('input[name="amount"]');
+      if (input_amount.val() == input_amount.data('lastAmt'))
+      {
+        return;
+      }
+      input_amount.data('lastAmt', '');
+
+      amount = round2(input_amount.val());
+    }
+    else
+    {
+      amount = round2(escrow_amount.html());
+    }
 
     var checked = $('#use-escrow').is(':checked');
 
@@ -75,47 +88,22 @@ $(function()
     $('span#tax-amount').html('$' + tax.toFixed(2));
     $('span#fee-tax-amount').html('$' + (fee + tax).toFixed(2));
     $('span#total-charge').html('$' + total_charge.toFixed(2));
+
+    if (in_make_payment)
+    {
+      var ctrl = $('input[name="freelancer"]');
+      ctrl.val(freelancer.toFixed(2));
+      ctrl.data('lastAmt', ctrl.val());
+      ctrl.data('previousValue', null).valid();
+      notsuck(ctrl);
+
+      warn_unpaid(amount);
+    }
+
   }
 
   $('input[name="amount"]').keyup(function(ev) {
-    if ($(this).val() == $(this).data('lastAmt'))
-    {
-      return;
-    }
-    $(this).data('lastAmt', '');
-
-    var amount = round2($(this).val());
-
-    var checked = $('#use-escrow').is(':checked');
-
-    var inescrow = $('input[name="inescrow"]').val();
-    inescrow = (inescrow < amount) ? inescrow : amount;
-
-    var tax_rate = $('input[name="tax-rate"]').val();
-    var fee_rate = $('input[name="fee-rate"]').val();
-
-    var subtotal = (checked) ? amount - inescrow : amount;
-
-    var fee = round2(fee_rate * subtotal);
-    var freelancer = round2(subtotal - fee);
-    var tax = round2(tax_rate * fee);
-    var total_charge = round2(freelancer + fee + tax);
-
-    $('span#escrow-used').html('$' + (amount - subtotal).toFixed(2));
-    $('span#subtotal').html('$' + subtotal.toFixed(2));
-
-    $('span#fee-amount').html('$' + fee.toFixed(2));
-    $('span#tax-amount').html('$' + tax.toFixed(2));
-    $('span#fee-tax-amount').html('$' + (fee + tax).toFixed(2));
-    $('span#total-charge').html('$' + total_charge.toFixed(2));
-
-    var ctrl = $('input[name="freelancer"]');
-    ctrl.val(freelancer.toFixed(2));
-    ctrl.data('lastAmt', ctrl.val());
-    ctrl.data('previousValue', null).valid();
-    notsuck(ctrl);
-
-    warn_unpaid(amount);
+    updatePaymentFields();
   });
 
   $('input[name="freelancer"]').keyup(function(ev) {
@@ -239,9 +227,7 @@ $(function()
       $('.escrow-inuse').hide();
     }
 
-    // one of the following will run
-    $('input[name="amount"]').keyup();
-    updateApprovePayment();
+    updatePaymentFields();
   });
 
 });
