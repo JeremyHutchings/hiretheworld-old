@@ -32,7 +32,13 @@ class Admin extends CI_Controller {
    */
   function index()
   {
-    $this->listUsers();
+    // $this->listUsers();
+    $data['assets'] = get_assets('admin/welcome');
+
+    $data['page_description'] = 'Welcome to Magical Customer Service Land! Population: You';
+    $data['page_title'] = 'Welcome to Magical<span style="font-size: 60%; vertical-align: top; color: #ccc;">*</span> Customer Service Land!';
+    $data['view'] = 'admin/admin-welcome';
+    $this->load->view('includes/main', $data);
   }
 
   /**
@@ -1777,7 +1783,7 @@ class Admin extends CI_Controller {
         }
 
         // Insert into database
-        $this->db->query('INSERT INTO `mkt_metadata_contest_thumbs` (`entry_id`, `x1`, `y1`, `x2`, `y2`) 
+        $this->db->query('INSERT INTO `mkt_metadata_contest_thumbs` (`entry_id`, `x1`, `y1`, `x2`, `y2`)
         VALUES ('.$entry_id.', '.$x1.', '.$y1.', '.$x2.', '.$y2.') ON DUPLICATE KEY UPDATE x1='.$x1.
         ', y1='.$y1.', x2='.$x2.', y2='.$y2.';');
 
@@ -3444,7 +3450,7 @@ class Admin extends CI_Controller {
       $data['view_page'] = 'admin/simulation';
       $data['page'] = 'simulation';
       $data['assets'] = get_assets('admin/simulation');
-      $data['page_title'] = 'Administrator Panel &raquo; Simulation';
+      $data['page_title'] = 'Simulation';
       $data['page_description'] = 'Simulate Events';
       $this->load->view('includes/main', $data);
     }

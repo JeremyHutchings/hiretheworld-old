@@ -17,6 +17,27 @@ $(function()
     $('#preview_final_uri').val(url);
   }
 
+  function generate_redirect_url () {
+    $('#redirect').val(normalize_uri($('#redirect').val()));
+    redirect_url = 'https://www.hiretheworld.com/' + $('#redirect').val();
+
+    $('#preview_redirect').val(redirect_url);
+    $('#redirect_test').attr('href', redirect_url);
+  }
+
+  function generate_public_url() {
+    $('#uri').val(normalize_uri($('#uri').val()));
+    public_uri = 'https://www.hiretheworld.com/' + $('#uri').val() + '/';
+
+    $('#preview_public_uri').val(public_uri);
+    $('#preview_public_uri_test').attr('href', public_uri);
+
+    if ($('#redirect').val() === '') {
+      $('#redirect').val(public_uri);
+      $('#redirect').change();
+    }
+  }
+
   function normalize_code(code_str) {
     code_str = code_str.replace(/[^0-9a-zA-Z\-_\.]/gi, '');
     return code_str.toLowerCase();
@@ -43,20 +64,17 @@ $(function()
   }
   // This function gets run when the #uri input box is updated
   function update_uri() {
-    $('#uri').val(normalize_uri($('#uri').val()));
-    public_uri = 'https://www.hiretheworld.com/' + $('#uri').val() + '/';
-
-    $('#preview_public_uri').val(public_uri);
-    $('#preview_public_uri_test').attr('href', public_uri);
-
-    if ($('#redirect').val() === '') {
-      $('#redirect').val(public_uri);
-      $('#redirect').change();
-    }
+    generate_public_url();
   }
+
+
 
   // Focus the first input box.
   $('#code').focus();
+  // Populate the preview boxes
+  generate_final_url();
+  generate_redirect_url();
+  generate_public_url();
 
   $(".has_counter").each( function() {
       $(this).charCount({
@@ -88,11 +106,7 @@ $(function()
 
   $('#redirect').change(function(ev)
   {
-    $('#redirect').val(normalize_uri($('#redirect').val()));
-    redirect_url = 'https://www.hiretheworld.com/' + $('#redirect').val();
-
-    $('#preview_redirect').val(redirect_url);
-    $('#redirect_test').attr('href', redirect_url);
+    generate_redirect_url();
     generate_final_url();
   });
 
