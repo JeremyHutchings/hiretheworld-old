@@ -27,8 +27,6 @@ class Campaign extends BaseModel
   var $expiry;
   /** @var integer */
   var $promo_code_id;
-  /** @var string */
-  var $landing_page;
 
   /** db routing integration */
 
@@ -275,7 +273,7 @@ class Campaign extends BaseModel
   /**
    * returns a string representation of this object
    */
-  public function description()
+  public function name()
   {
     return $this->description;
   }

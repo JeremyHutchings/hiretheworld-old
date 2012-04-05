@@ -206,13 +206,15 @@ class Project extends BaseProject
    *
    * @return {array} : a prepared list of filters
    */
-  protected function parseConditions($conditions = null)
+  protected static function parseConditions($conditions = null)
   {
     if ( !is_array($conditions) ) $conditions = array();
 
+    $ci = &get_instance();
+
     if ( isset($conditions['campaign_id']) )
     {
-      $this->db->join('users_campaigns', 'users_campaigns.user_id = dt_projects.owner_id', 'LEFT');
+      $ci->db->join('users_campaigns', 'users_campaigns.user_id = dt_projects.owner_id', 'LEFT');
       $conditions['users_campaigns.campaign_id'] = $conditions['campaign_id'];
       unset($conditions['campaign_id']);
     }
@@ -221,7 +223,7 @@ class Project extends BaseProject
 
     if ( isset($conditions['provider_id']) )
     {
-      $this->db->join('dt_entries', 'dt_entries.project_id = dt_projects.id')->join('dt_projects_winners', 'dt_projects_winners.entry_id = dt_entries.id', 'left')->select('max(dt_projects_winners.id) project_winner_id');
+      $ci->db->join('dt_entries', 'dt_entries.project_id = dt_projects.id')->join('dt_projects_winners', 'dt_projects_winners.entry_id = dt_entries.id', 'left')->select('max(dt_projects_winners.id) project_winner_id');
       $conditions['dt_entries.designer_id'] = $conditions['provider_id'];
       unset($conditions['provider_id']);
     }
@@ -242,7 +244,7 @@ class Project extends BaseProject
    */
   public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
   {
-    $conditions = $this->parseConditions($conditions);
+    $conditions = self::parseConditions($conditions);
 
     $this->db->select('dt_projects.*, ADDDATE(dt_projects.start_date, dt_projects.length) as end_date, ABS( DATEDIFF( NOW(), ADDDATE(dt_projects.start_date, dt_projects.length) ) ) as sort, IF(ADDDATE(dt_projects.start_date, dt_projects.length) <= NOW(), "0", "1") as active', false);
     $this->db->join('dt_project_types', 'dt_project_types.id = dt_projects.project_type_id');
@@ -268,8 +270,7 @@ class Project extends BaseProject
    */
   public function count( $conditions = null )
   {
-    $conditions = $this->parseConditions($conditions);
-
+    $conditions = self::parseConditions($conditions);
     return parent::count( $conditions );
   }
 
@@ -893,7 +894,7 @@ class Project extends BaseProject
    * @access public
    * @return array
    */
-  public function entries($filter=null, $page=1, $condition=null, $or_condition=null, $user = null, $order = 'rating')
+  public function entries($filter=null, $page=1, $condition=null, $or_condition=null, $user = null, $order = 'rating', $limit = null)
   {
     $winners_selected = $this->winnersSelected();
     $sort_sql =
@@ -955,6 +956,8 @@ class Project extends BaseProject
       }
       $this->db->limit($offset, $start);
     }
+    elseif( !empty( $limit ) )
+      $this->db->limit($limit);
     $this->db->select('dt_entries.*, users.user_name as designer');
     $this->db->where('dt_entries.project_id = '.$this->id);
     return $this->db->join('dt_entries_votes', 'dt_entries_votes.entry_id=dt_entries.id', 'left')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->group_by('dt_entries.id')->get('dt_entries')->result();
@@ -2029,14 +2032,22 @@ class Project extends BaseProject
   public function entriesSinceLastRated()
   {
     $index = '_entries_since_last_rated_'.$this->id;
+
     if( !isset($this->_custom_vars[$index]) )
     {
       if( is_null( $this->last_rated ) )
         $this->last_rated = $this->start_date;
-      $this->$index = $this->db->select('COUNT(*) cnt')->from('dt_entries')->where( array('project_id'=>$this->id, 'date >='=>$this->last_rated) )->get()->row()->cnt;
-      $this->_custom_vars[$index] = true;
+
+      if( !is_null( $this->last_rated ) )
+        $this->db->where( array('date >= ' => $this->last_rated) );
+
+      $this->_custom_vars[$index] = $this->db
+        ->select('COUNT(*) cnt')
+        ->where( array('project_id' => $this->id) )
+        ->get('dt_entries')->row()->cnt;
     }
-    return $this->$index;
+
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -2227,7 +2238,7 @@ class Project extends BaseProject
     return $this->projectType()->name;
   }
 
-  public function name()
+  public function typeFull()
   {
     return $this->projectType()->name.' '.$this->getContestTypeString();
   }
@@ -2674,19 +2685,33 @@ class Project extends BaseProject
   {
     $this->status = $status;
     $this->save();
-    $this->load->model_only('systemlog');
+    $ci = &get_instance();
     if($status == project::$_STATUS['Open'])
     {
-      $this->load->model('Subscription');
-      $this->Subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id, 1, true);
-      $this->Subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id, 1, true);
+      $ci->load->model_only('systemlog');
+      $subscription = $ci->load->model_temp('Subscription');
+      $subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id, 1, true);
+      $subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id, 1, true);
     }
     else if($status == project::$_STATUS['Wrap Up'])
     {
-      $this->load->model('Subscription');
-      $this->Subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id);
-      $this->Subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id);
+      $ci->load->model_only('systemlog');
+      $subscription = $ci->load->model_temp('Subscription');
+      $subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id);
+      $subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id);
     }
+  }
+
+  /**
+  * Returns the highest rated entry from this project
+  */
+  public function highestRatedEntry()
+  {
+    $ci = & get_instance();
+    $entry = $ci->load->model_temp('entry', true);
+    $row = $this->db->where('project_id', $this->id)->where('deleted', 0)->where('withdrawn', 0)->order_by('rating', 'desc')->limit(1)->get('dt_entries')->row();
+    $entry->load( $row );
+    return $entry;
   }
 
   public function validateChild()

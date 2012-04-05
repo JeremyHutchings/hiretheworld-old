@@ -95,6 +95,9 @@
       // populate if data is available
       if ($this->obj->response)
       {
+        // patch data before it gets returned
+        $this->patch_obj();
+
         $this->obj->city = $this->ipgeo_city;
         $this->obj->region = $this->ipgeo_region;
         $this->obj->country = $this->ipgeo_country;
@@ -171,6 +174,47 @@
       $stmt->bindParam(':provider', $this->ipgeo_provider);
 
       $stmt->execute();
+    }
+
+    /**
+     * patch $this->obj before it gets returned
+     *
+     * Return false if a database lookup failed.  This does not mean
+     * that there is an error, but only that a patch was not performed.
+     * Return true if a patch was successful or not necessary.
+     *
+     * @return bool
+     */
+    protected function patch_obj()
+    {
+      // CA and US needs to map region strings to codes
+      switch ($this->ipgeo_country)
+      {
+        case 'CA' :
+        case 'US' :
+          $stmt = $this->dbh->prepare("SELECT `code` FROM `htw_regions` WHERE `cc` = :cc AND `region` = :region LIMIT 1");
+          $stmt->bindParam(':cc', $this->ipgeo_country);
+          $stmt->bindParam(':region', $this->ipgeo_region);
+
+          if (!$stmt->execute())
+          {
+            return false;
+          }
+
+          $row = $stmt->fetch(PDO::FETCH_ASSOC);
+          if ($row === false)
+          {
+            return false;
+          }
+
+          $stmt->closeCursor();
+
+          $this->ipgeo_region = $row['code'];
+
+          break;
+      }
+
+      return true;
     }
 
     /**

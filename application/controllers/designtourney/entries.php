@@ -175,7 +175,9 @@ class Entries extends CI_Controller {
     $this->dt_user->addInterest();
     $this->auth_user->addType('Provider');
 
-    // Save entry
+    if( !empty( $_FILES ) and !empty($_FILES['upload']['name']) )
+    {
+      // Save entry
       $this->entry->populate( $this->input );
       $this->entry->designer_id = $this->auth_user->id;
 
@@ -188,17 +190,15 @@ class Entries extends CI_Controller {
       $this->entry->disclaimer = $disclaimer;
       $this->entry->save();
 
-    // Upload file
-    $this->load->model('file', 'file', true);
-
-    if( !empty( $_FILES ) and !empty($_FILES['upload']['name']) )
-      {
+      // Upload file
+      $this->load->model('file', 'file', true);
       $ret = $this->file->upload('upload', $this->entry, 'dce', 'jpg|jpeg|png|gif', false);
-      }
+    }
     else
     {
       $this->session->set_usermsg(4, 'No file selected to upload.');
       redirect('designtourney/entries/add/'.$this->project->id);
+      exit;
     }
 
     if($ret['success'])
@@ -228,14 +228,15 @@ class Entries extends CI_Controller {
       }
       else
       {
-    $this->entry->delete();
+        $this->entry->delete();
         $this->session->set_usermsg(4, 'The file you attempted to upload is not an image. Please upload an image file.');
         $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
-    }
+      }
       $this->file->release();
     }
     else
     {
+      $this->entry->delete();
       $this->session->set_usermsg(4, $this->upload->display_errors());
       $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
     }
@@ -294,10 +295,13 @@ class Entries extends CI_Controller {
       $data['entry_discussion'] = $this->load->view('projects/entry_discussion', $data, true);
       $data['page'] = 'entries';
       $data['mktBanner'] = false;
+
+      $data['canonical'] = current_url();
       $data['assets'] = get_assets('entries/view');
       $data['view'] = 'entries/view';
       $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design No. '. $this->entry->number .' by '.$this->entry->designer()->_html->user_name;
       $data['page_description'] = 'Original submission of design entry #'.$this->entry->number.' by '.$this->entry->designer()->_html->user_name.' for &quot;'.$this->entry->project()->_html->name.'&quot; listed under '.$this->entry->project()->projectType()->category()->_html->name.' - '.$this->entry->project()->projectType()->_html->name.'.';
+      set_OG_data( $this->entry, $data );
       $this->load->view('includes/main', $data);
     }
   }
@@ -416,10 +420,14 @@ class Entries extends CI_Controller {
 
       $this->file->uploadFromServer($file_data, $this->entry->id, 'design_contest_contracts');
 
+      //add to contest owners my freelancers page
+      $this->project->owner()->addMyFreelancer($this->entry->designer_id);
+
       $this->load->model('notification', 'notification', true);
       $this->notification->winner($this->entry, $this->entry->designer());
       $this->notification->pickWinner($this->entry);
       $this->session->set_usermsg(2, 'Congratulations! The contest winner has now been notified via email.');
+
       if( $this->project->winnersSelected() )
         redirect('designtourney/projects/wrap-up/'.$this->project->id);
       else
