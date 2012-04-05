@@ -10,13 +10,15 @@
       <h5 <?= ($section == 'discussion')? 'class="current"' : '' ?>>
         <a href="<?= site_url('freelance/assignments/discussion/').$assignment->id ?>">Messages</a>
       </h5>
-      <? // FILES section is coming soon ?>
       <h5 <?= ($section == 'files')? 'class="current"' : '' ?>>
         <a href="<?= site_url('freelance/assignments/files/').$assignment->id ?>">Files</a>
       </h5>
+      <? // DISABLING TIMELINE TAB FOR NOW ?>
+      <? if( false ): ?>
       <h5 <?= ($section == 'workdiary')? 'class="current"' : '' ?>>
         <a href="<?= site_url('freelance/assignments/workdiary/').$assignment->id ?>">Timeline</a>
       </h5>
+      <? endif ?>
     </div>
   </div>
 </div>
