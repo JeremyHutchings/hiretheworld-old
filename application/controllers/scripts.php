@@ -80,6 +80,7 @@ class Scripts extends CI_Controller {
 
       $workdiary->save();
     }
+  }
 
   function fixContests()
   {
@@ -127,11 +128,8 @@ class Scripts extends CI_Controller {
           $this->paymentMethod->expired = date('Y-m-d', strtotime("20{$year}-{$month}-01 first day of next month"));
           $this->paymentMethod->save();
         }
-
       }
-
     }
-
   }
 
   /**
@@ -161,7 +159,6 @@ class Scripts extends CI_Controller {
 
       $this->user->updateVerifiedPaymentBadge();
     }
-
   }
 
   function fixMensHealth($pass)
@@ -231,7 +228,6 @@ class Scripts extends CI_Controller {
 
     $this->db->query('UPDATE fr_jobs SET subcategory_id = NULL WHERE subcategory_id NOT IN (SELECT id FROM skills_and_subcategories)');
     echo "done";
-    exit();
+    exit;
   }
 }
-
