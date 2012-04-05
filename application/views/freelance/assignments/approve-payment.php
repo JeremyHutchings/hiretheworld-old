@@ -7,6 +7,16 @@
     <?= form_hidden('tax-rate', $assignment->taxRateNow()) ?>
     <?= form_hidden('fee-rate', $assignment->feeRateNow()) ?>
 
+    <div class="span-15 prepend-top">
+      <span class="span-4 last bold align-right">Is this your final payment?</span>
+      <span class="required-spacer">&nbsp;</span>
+      <span class="span-2-5"><a class="action silver small last" href="<?= site_url('freelance/assignments/ending/' . $assignment->id) ?>">Make Final Payment</a></span>
+    </div>
+
+    <div class="span-15 prepend-top">
+      <hr />
+    </div>
+
     <div class="span-15 prepend-top last">
       <span class="span-4 last align-right">Payment Amount:</span>
       <span class="span-2-5 align-right bold" id="escrow-amount"><?= money($amounts->raw) ?></span>
