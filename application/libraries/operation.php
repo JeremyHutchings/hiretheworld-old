@@ -1112,7 +1112,7 @@ class Operation
    * @param float
    * @return object
    */
-  public function rawFRAmountParts($assignment, $raw_amount)
+  public static function rawFRAmountParts($assignment, $raw_amount)
   {
     // split raw amount into:
     // - amount for htw
@@ -1163,13 +1163,13 @@ class Operation
    * @param float
    * @return object
    */
-  public function totalFRAmountParts($assignment, $total_amount)
+  public static function totalFRAmountParts($assignment, $total_amount)
   {
     $htw_percentage = $assignment->feeRateNow();
     $tax_rate = $assignment->taxRateNow();
 
     $raw_amount = $total_amount / (1 + ($tax_rate * $htw_percentage));
-    $parts = $this->rawFRAmountParts($assignment, $raw_amount);
+    $parts = self::rawFRAmountParts($assignment, $raw_amount);
 
     // make sure that $total_amount matches $parts->total
     $total_amount = Ledger::roundExternal($total_amount);
@@ -1200,6 +1200,28 @@ class Operation
     }
 
     return $parts;
+  }
+
+  /**
+   * get the diff of two amount parts objects
+   *
+   * Returns an object compatible with amountParts.
+   *
+   * @param object
+   * @param object
+   * @return object
+   */
+  public static function diffAmountParts($a, $b)
+  {
+    // build return object
+    return
+      (object)array(
+        'htw' => Ledger::roundExternal($a->htw - $b->htw),
+        'freelancer' => Ledger::roundExternal($a->freelancer - $b->freelancer),
+        'tax' => Ledger::roundExternal($a->tax - $b->tax),
+        'total' => Ledger::roundExternal($a->total - $b->total),
+        'raw' => Ledger::roundExternal($a->raw - $b->raw),
+      );
   }
 
   /**
@@ -1393,7 +1415,12 @@ class Operation
    * false).  If we return false, then escrow is not fully funded and
    * $escrow_ok is false.
    *
-   * @parm bool (by reference)
+   * If $use_escrow is not true, attempt to fully fund the invoice
+   * amount from the payment method.  Fail if the full amount can not be
+   * immediately funded.
+   *
+   * @param bool (by reference)
+   * @param bool
    * @param object
    * @param object
    * @param double
@@ -1401,7 +1428,7 @@ class Operation
    * @param integer
    * @return array|false
    */
-  public function handleFRPayment(&$escrow_ok, $assignment, $invoice, $note = null, $parent_id = null)
+  public function handleFRPayment(&$escrow_ok, $use_escrow, $assignment, $invoice, $note = null, $parent_id = null)
   {
     $transaction_ids = array();
 
@@ -1409,8 +1436,11 @@ class Operation
     $freelancer_id = $assignment->provider_id;
     $project_id = $assignment->project_get_project_id();
 
-    $balance = Ledger::balance($employer_id, $project_id);
     $invoice_id = $invoice->id;
+
+    // if we're not using escrow funds, attempt to fund the project
+    // account with the full invoice amount
+    $balance = ($use_escrow) ? Ledger::balance($employer_id, $project_id) : 0;
 
     $escrow_ok = true;
     if (Ledger::ge($balance, $invoice->amt_total))
@@ -1523,6 +1553,26 @@ class Operation
 
     }
 
+    // update the prj_* fields if we're using escrow funds
+    if ($use_escrow)
+    {
+      // The project balance that we got earlier is how much was
+      // originally in the project account.  If the project balance was
+      // greater than the invoice total, then log the invoice total
+      // amount, else log all of the project balance as what we used.
+      if (Ledger::ge($balance, $invoice->amt_total))
+      {
+        $invoice->prj_subtotal = $invoice->amt_freelancer + $invoice->amt_htw;
+        $invoice->prj_total = $invoice->amt_total;
+      }
+      else
+      {
+        $invoice->prj_subtotal = Invoice::getRawEscrowAmount($invoice->project_id);
+        $invoice->prj_total = $balance;
+      }
+
+    }
+
     $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
     $invoice->setStatus($status);
     $invoice->action |= ( !$this->ci->auth_user->exists() || $this->ci->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
@@ -1580,7 +1630,7 @@ class Operation
     //   payments (because pending payments are already transferred
     //   to the freelancer when batch processing runs)
     $pending_escrow = Ledger::summary($employer_id, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
-    $pending_escrow = $this->totalFRAmountParts($assignment, $pending_escrow->credit);
+    $pending_escrow = $this->diffAmountParts($invoice->amountParts(), $amounts);
 
     $escrow_ok = true;
     if (Ledger::gt($pending_escrow->raw, 0))
