@@ -7,34 +7,40 @@ $(function()
   }
 
   function generate_final_url() {
-    url = 'http://hiretheworld.com/';
-    url += $('#redirect').val();
-    url += '?c='            + $('#code').val();
-    url += '&utm_source='   + $('#utm_source').val();
-    url += '&utm_medium='   + $('#utm_medium').val();
-    url += '&utm_campaign=' + $('#utm_campaign').val();
+    if ($('#redirect').val() !== '') {
+      url = 'http://hiretheworld.com/';
+      url += $('#redirect').val();
+      url += '?c='            + $('#code').val();
+      url += '&utm_source='   + $('#utm_source').val();
+      url += '&utm_medium='   + $('#utm_medium').val();
+      url += '&utm_campaign=' + $('#utm_campaign').val();
 
-    $('#preview_final_uri').val(url);
+      $('#preview_final_uri').val(url);
+    }
   }
 
   function generate_redirect_url () {
-    $('#redirect').val(normalize_uri($('#redirect').val()));
-    redirect_url = 'https://www.hiretheworld.com/' + $('#redirect').val();
+    if ($('#redirect').val() !== '') {
+      $('#redirect').val(normalize_uri($('#redirect').val()));
+      redirect_url = 'https://www.hiretheworld.com/' + $('#redirect').val();
 
-    $('#preview_redirect').val(redirect_url);
-    $('#redirect_test').attr('href', redirect_url);
+      $('#preview_redirect').val(redirect_url);
+      $('#redirect_test').attr('href', redirect_url);
+    }
   }
 
   function generate_public_url() {
-    $('#uri').val(normalize_uri($('#uri').val()));
-    public_uri = 'https://www.hiretheworld.com/' + $('#uri').val() + '/';
+    if ($('#uri').val() !== '') {
+      $('#uri').val(normalize_uri($('#uri').val()));
+      public_uri = 'https://www.hiretheworld.com/' + $('#uri').val() + '/';
 
-    $('#preview_public_uri').val(public_uri);
-    $('#preview_public_uri_test').attr('href', public_uri);
+      $('#preview_public_uri').val(public_uri);
+      $('#preview_public_uri_test').attr('href', public_uri);
 
-    if ($('#redirect').val() === '') {
-      $('#redirect').val(public_uri);
-      $('#redirect').change();
+      if ($('#redirect').val() === '') {
+        $('#redirect').val(public_uri);
+        $('#redirect').change();
+      }
     }
   }
 

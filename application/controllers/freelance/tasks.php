@@ -468,7 +468,7 @@ class Tasks extends CI_Controller {
       }
       else
       {
-        if($this->job->numberOfCandidates('application')==$this->job->numberOfCandidates() && $this->job->numberOfCandidates('application') >= 2)
+        if($this->job->numberOfCandidates('candidate') == $this->job->numberOfCandidates() && $this->job->numberOfCandidates('candidate') >= 2)
         {
           if($this->notification->userWantsEmail($this->Subscription->user_id, 40 ))
           {
