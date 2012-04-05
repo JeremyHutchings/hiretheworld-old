@@ -2144,57 +2144,67 @@ class Assignments extends CI_Controller
         $amount = $this->input->post('amount');
         $note = 'final payment ending contract';
 
-        $this->invoice->clear();
-        $this->invoice->setRawAmount($this->assignment, $amount);
-        $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
-        $this->invoice->secondary_user_id = $this->assignment->provider_id;
-        $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
-        $this->invoice->note = $note;
-        $this->invoice->status = Ledger::$_STATUS['pending'];
-        $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
-
-        $this->invoice->save();
-
-        $parent_id = null;
-        $invoice_id = $this->invoice->id;
-
-        $inescrow = $data['ledger']->summary->total;
-        $inescrow_parts = $this->operation->totalFRAmountParts($this->assignment, $inescrow);
-        $payment_amounts = $this->operation->diffAmountParts($this->invoice->amountParts(), $inescrow_parts);
-
-        $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $payment_amounts, $note, $this->invoice->id, $parent_id, false);
-        if (($escrow_ok === false) && Ledger::ge($payment_amounts->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
+        if ($amount > 0)
         {
-          // invoice failed
-          $this->invoice->action |= Invoice::$_ACTION['flag_fail'];
-          $this->invoice->status = Ledger::$_STATUS['cancelled'];
+          $this->invoice->clear();
+          $this->invoice->setRawAmount($this->assignment, $amount);
+          $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
+          $this->invoice->secondary_user_id = $this->assignment->provider_id;
+          $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
+          $this->invoice->note = $note;
+          $this->invoice->status = Ledger::$_STATUS['pending'];
+          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+
           $this->invoice->save();
 
-          $this->session->set_usermsg(4, 'Payment failed');
-          redirect('freelance/assignments/payments/' . $this->assignment->id);
-          return;
-        }
-        else
-        {
-          // The project balance that we got earlier is how much was
-          // originally in the project account.  If the project balance was
-          // greater than the invoice total, then log the invoice total
-          // amount, else log all of the project balance as what we used.
-          if (Ledger::ge($inescrow, $this->invoice->amt_total))
+          $parent_id = null;
+          $invoice_id = $this->invoice->id;
+
+          $inescrow = $data['ledger']->summary->total;
+          $inescrow_parts = $this->operation->totalFRAmountParts($this->assignment, $inescrow);
+          $payment_amounts = $this->operation->diffAmountParts($this->invoice->amountParts(), $inescrow_parts);
+
+          $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $payment_amounts, $note, $this->invoice->id, $parent_id, false);
+          if (($escrow_ok === false) && Ledger::ge($payment_amounts->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
-            $this->invoice->prj_subtotal = $this->invoice->amt_freelancer + $this->invoice->amt_htw;
-            $this->invoice->prj_total = $this->invoice->amt_total;
+            // invoice failed
+            $this->invoice->action |= Invoice::$_ACTION['flag_fail'];
+            $this->invoice->status = Ledger::$_STATUS['cancelled'];
+            $this->invoice->save();
+
+            $this->session->set_usermsg(4, 'Payment failed');
+            redirect('freelance/assignments/payments/' . $this->assignment->id);
+            return;
           }
           else
           {
-            $this->invoice->prj_subtotal = Invoice::getRawEscrowAmount($this->invoice->project_id);
-            $this->invoice->prj_total = $inescrow;
+            // The project balance that we got earlier is how much was
+            // originally in the project account.  If the project balance was
+            // greater than the invoice total, then log the invoice total
+            // amount, else log all of the project balance as what we used.
+            if (Ledger::ge($inescrow, $this->invoice->amt_total))
+            {
+              $this->invoice->prj_subtotal = $this->invoice->amt_freelancer + $this->invoice->amt_htw;
+              $this->invoice->prj_total = $this->invoice->amt_total;
+            }
+            else
+            {
+              $this->invoice->prj_subtotal = Invoice::getRawEscrowAmount($this->invoice->project_id);
+              $this->invoice->prj_total = $inescrow;
+            }
+
+            // invoice is complete
+            $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
+            $this->invoice->setStatus($status);
+            $this->invoice->save();
           }
 
-          // invoice is complete
-          $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
-          $this->invoice->setStatus($status);
-          $this->invoice->save();
+          $this->notification->fundPayment($this->assignment, $amount);
+          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amount) . ' and ended the project "' . $this->assignment->application()->provider_title . '".');
+        }
+        else
+        {
+          $this->session->set_usermsg(2, 'You have successfully ended the project "' . $this->assignment->application()->provider_title . '".');
         }
 
         // decline any proposed escrow requests
@@ -2206,19 +2216,6 @@ class Assignments extends CI_Controller
         $proposed_ids = Ledger::listTransactionIds(array($data['employer_id'], $data['freelancer_id']), $data['project_id'], false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
         Ledger::rejectTransfer($proposed_ids);
         Invoice::cancelByTransactionId($proposed_ids);
-
-        // feedback messages
-        if ($amount > 0)
-        {
-          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amount) . ' and ended the project "' . $this->assignment->application()->provider_title . '".');
-        }
-        else
-        {
-          $this->session->set_usermsg(2, 'You have successfully ended the project "' . $this->assignment->application()->provider_title . '".');
-        }
-
-        $this->load->model('notification', 'notification', true);
-        $this->notification->fundPayment($this->assignment, $amount);
 
         // payment complete; handle ratings
         $this->rating->rateProvider( $this->assignment->id, $this->assignment->provider_id, 3, $this->input->post('provider_rating') );
