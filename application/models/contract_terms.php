@@ -87,9 +87,9 @@ class contract_terms extends BaseModel
   /** @var static array */
   static $_TIMELINE_SETTINGS = array(
     0 => 'None',
-    1 => 'Standard',
-    2 => 'Custom',
-    3 => 'Don\'t Know'
+    1 => 'Random Screen-shots',
+    2 => 'Controlled Screen-shots',
+    3 => 'Text Updates'
   );
 
   /** @var array */
