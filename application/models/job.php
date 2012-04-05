@@ -1227,18 +1227,30 @@ class Job extends BaseProject
       foreach( $skills as $skill )
       {
         $skill = trim($skill);
+        $skill = str_replace('_', ' ', $skill);
 
         if( $skill != '' && !in_array($skill, $addedSkills))
         {
           $CI->skill->clear();
+          $existingSkill = $this->db->where('skill_url', Skill::generateURL($skill))->get('skills_and_subcategories')->row();
+
+          if(!empty($existingSkill->name))
+            $skill = $existingSkill->name;
+
           $CI->skill->readByName( $skill );
           if( !$CI->skill->exists() )
           {
             $CI->skill->name = ucfirst( $skill );
+            $CI->skill->setSkillURL();
             $CI->skill->save();
           }
+          $existingSkill = $this->db->select('skill_id')->where(array('skill_id' => $CI->skill->id, 'job_id' => $this->id))->get('fr_jobs_skills')->row();
+          if(empty($existingSkill->skill_id))
+          {
             $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
+
             $addedSkills[] = $skill;
+          }
         }
       }
 
@@ -1905,7 +1917,7 @@ class Job extends BaseProject
               .$this_type.
               '<a href="'.site_url('freelance/jobs/view/'.$this->id).'" class="large">'.$this->title.'</a>
               <div class="small">
-                <a href="'.site_url('browse/Freelance-Jobs~(FREELANCE)').'">Projects</a> Â» <a href="'.site_url('browse/'.url_title($category->name).'~(F'.$category->id.')').'">'.$category->name.'</a> Â» <a href="'.site_url('browse/'.url_title($subcategory->name).'~(f'.$subcategory->id.')').'">'.$subcategory->name.'</a>
+                <a href="'.site_url('browse/Freelance-Jobs~(FREELANCE)').'">Projects</a> » <a href="'.site_url('browse/'.url_title($category->name).'~(F'.$category->id.')').'">'.$category->name.'</a> » <a href="'.site_url('browse/'.url_title($subcategory->name).'~(f'.$subcategory->id.')').'">'.$subcategory->name.'</a>
               </div>
             </div>
             <div class="prepend-top">

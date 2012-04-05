@@ -18,6 +18,8 @@ class Skill extends BaseModel
   var $level;
   /** @var integer */
   var $category_id;
+  /** @var string */
+  var $skill_url;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -144,4 +146,19 @@ class Skill extends BaseModel
     }
     return $valid;
 	}
+
+  public function setSkillURL()
+  {
+    $this->skill_url = self::generateURL($this->name);
+  }
+
+  public static function generateURL($skillName = null)
+  {
+    if(empty($skillName))
+      return '';
+    $skill_url = str_replace(array('，','&','#'), array(',','and','-sharp'), $skillName);
+    $skill_url = str_replace(array(' etc...', ' etc..', ' etc', '....', '...', '..', ':'), '', $skill_url);
+    $skill_url = str_replace(array(',', ' ', '\'', '/', '--', '--', '!', '(', ')', '--'), '-', $skill_url);
+    return $skill_url;
+  }
 }
