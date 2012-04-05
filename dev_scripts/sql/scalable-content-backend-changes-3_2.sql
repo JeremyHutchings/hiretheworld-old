@@ -71,7 +71,7 @@ set @adobe_after_effects = 1083;
 set @adobe_soundbooth = 1851;
 
 set @web_design = 1993;
-set @web_development = 990;
+set @web_development = 1905;
 
 set @php = 13;
 set @django = 1155;
@@ -222,11 +222,11 @@ delete from skills_and_subcategories where id in (910, 1404, 1866);
 
 
 -- Consolidate Web Developement
-update ignore users_skills   set skill_id = @web_development where skill_id in (1248, 1170, 1493, 1036, 1081, 1905, 1763);
-update ignore fr_jobs_skills set skill_id = @web_development where skill_id in (1248, 1170, 1493, 1036, 1081, 1905, 1763);
-delete from skills_and_subcategories where id in                               (1248, 1170, 1493, 1036, 1081, 1905, 1763);
-delete from users_skills where   skill_id in                                   (1248, 1170, 1493, 1036, 1081, 1905, 1763);
-delete from fr_jobs_skills where skill_id in                                   (1248, 1170, 1493, 1036, 1081, 1905, 1763);
+update ignore users_skills   set skill_id = @web_development where skill_id in (1248, 1170, 1493, 1036, 1081, 990, 1763);
+update ignore fr_jobs_skills set skill_id = @web_development where skill_id in (1248, 1170, 1493, 1036, 1081, 990, 1763);
+delete from skills_and_subcategories where id in                               (1248, 1170, 1493, 1036, 1081, 990, 1763);
+delete from users_skills where   skill_id in                                   (1248, 1170, 1493, 1036, 1081, 990, 1763);
+delete from fr_jobs_skills where skill_id in                                   (1248, 1170, 1493, 1036, 1081, 990, 1763);
 
 -- Consolidate Web Design
 update ignore users_skills   set skill_id = @web_design where skill_id in (1857, 882, 2446, 1875, 269);
