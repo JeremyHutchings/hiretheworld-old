@@ -1,0 +1,100 @@
+<? $this->load->view('admin/date-filter') ?>
+<div id="content">
+	<div id="report" class="span-24 prepend-top last">
+		<table class="span-22">
+			<thead>
+				<tr>
+					<th>Report</th>
+					<? $period->set($start_date) ?>
+					<? do{ ?>
+						<th><?= $period->name() ?></th>
+					<? }while( $period->next() ); ?>
+				</tr>
+			</thead>
+			<tbody>
+				<? // ACTIVE EMPLOYERS // ?>
+				<tr>
+					<td><strong>Active Employers</strong></td>
+					<? $period->set($start_date) ?>
+					<? do { ?>
+						<? $num = 0 ?>
+						<? foreach ( $active_employers as $index=>$cur ) : ?>
+							<? if( $cur->array_key == $period->key() ) : ?>
+								<? $num = $cur->cnt ?>
+								<? unset($active_employers[$index]) ?>
+								<? break ?>
+							<? endif ?>
+						<? endforeach ?>
+						<td>
+							<?= $num ?>
+						</td>
+					<? } while( $period->next() ) ; ?>
+				</tr>
+
+				<? // NEW EMPLOYERS // ?>
+				<tr>
+					<td><strong>New Employers</strong></td>
+					<? $period->set($start_date) ?>
+					<? do { ?>
+						<? $num = 0 ?>
+						<? foreach ( $new_employers as $index=>$cur ) : ?>
+							<? if( $cur->array_key == $period->key() ) : ?>
+								<? $num = $cur->cnt ?>
+								<? unset($new_employers[$index]) ?>
+								<? break ?>
+							<? endif ?>
+						<? endforeach ?>
+						<td>
+							<?= $num ?>
+						</td>
+					<? } while( $period->next() ) ; ?>
+				</tr>
+
+				<? // REPEAT EMPLOYERS // ?>
+				<tr>
+					<td><strong>Repeat Employers</strong></td>
+					<? $period->set($start_date) ?>
+					<? do { ?>
+						<? $num = 0 ?>
+						<? foreach ( $repeat_employers as $index=>$cur ) : ?>
+							<? if( $cur->array_key == $period->key() ) : ?>
+								<? $num = $cur->cnt ?>
+								<? unset($repeat_employers[$index]) ?>
+								<? break ?>
+							<? endif ?>
+						<? endforeach ?>
+						<td>
+							<?= $num ?>
+						</td>
+					<? } while( $period->next() ) ; ?>
+				</tr>
+
+				<? // TOTAL EMPLOYERS // ?>
+				<tr>
+					<td><strong>Total Employers</strong></td>
+					<? $period->set($start_date) ?>
+					<? do { ?>
+						<td>
+							<? if( isset($total_employers_key[$period->key()]) ) : ?>
+								<?= $total_employers_key[$period->key()] ?>
+							<? else : ?>
+								0
+							<? endif ?>
+						</td>
+					<? } while( $period->next() ) ; ?>
+				</tr>		
+
+				<? // PERCENTAGE // ?>
+				<tr>
+					<td><strong>Total Employers Percentage</strong></td>
+					<? $period->set($start_date) ?>
+					<? do { ?>
+						<td>
+							<?= round(($total_employers_key[$period->key()] / $total_users_key[$period->key()] ) * 100, 0) . '%' ?>
+						</td>
+					<? } while( $period->next() ) ; ?>
+				</tr>	
+			</tbody>
+		</table>
+	</div>
+</div>
