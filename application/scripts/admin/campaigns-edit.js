@@ -8,7 +8,7 @@ $(function()
 
   function generate_final_url() {
     url = 'http://hiretheworld.com/';
-    url += $('#uri').val();
+    url += $('#redirect').val();
     url += '?c='            + $('#code').val();
     url += '&utm_source='   + $('#utm_source').val();
     url += '&utm_medium='   + $('#utm_medium').val();

@@ -19,9 +19,4 @@ $(function()
 
     location.href = $('#base_url').val()+'admin/campaigns/'+start_date+'/'+end_date+'/';
   })
-
-  $('input#code').change(function(ev)
-  {
-    alert('Handler for .change() called.');
-  })
 });
