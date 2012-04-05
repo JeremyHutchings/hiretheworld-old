@@ -2113,7 +2113,17 @@ class Users extends CI_Controller {
           $tries_left = 3 - $this->paymentMethod->tried;
           $tries_left_string = ($tries_left > 1) ? "$tries_left tries" : "1 try";
 
-          $this->session->set_usermsg(4, "You have provided incorrect verification amounts.  You have $tries_left_string left.");
+          if ($tries_left == 0)
+          {
+            $this->session->set_usermsg(4, 'You have provided incorrect verification amounts and have exceeded the allowable number of verification attempts.  Please <a href="' . site_url('contact-us') . '">contact HiretheWorld support</a>.');
+            redirect('home/dashboard');
+            return;
+          }
+          else
+          {
+            $this->session->set_usermsg(4, "You have provided incorrect verification amounts.  You have $tries_left_string left.");
+          }
+
         }
 
       }
