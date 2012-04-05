@@ -71,3 +71,100 @@
 #seo-page .btn-project {
   margin-left:70px;
 }
+
+#seo-page .total {
+  font-size:24px;
+  font-weight:normal;
+}
+
+#seo-page .freelancer-search {
+  margin-top:15px;
+}
+
+#seo-page .freelancer-search .action {
+  margin-top:2px;
+}
+
+#seo-page .freelancer-btns {
+  margin-top:15px;
+}
+
+#seo-page .browse {
+  margin:0 45px 0 180px;
+}
+
+#seo-page .mini-profile,
+#seo-page .project-posting {
+  -moz-box-shadow: 3px 3px 4px #CBCBCB;
+  -webkit-box-shadow: 3px 3px 4px #CBCBCB;
+  box-shadow: 3px 3px 4px #CBCBCB;
+  /* For IE 8 */
+  -ms-filter: "progid:DXImageTransform.Microsoft.Shadow(Strength=4, Direction=135, Color='#CBCBCB')";
+  /* For IE 5.5 - 7 */
+  filter: progid:DXImageTransform.Microsoft.Shadow(Strength=4, Direction=135, Color='#CBCBCB');
+}
+
+.as-featured-in .financial-post {
+  width:238px;
+  height:36px;
+  background: url('/mkt/images/featured/financial-post-bw.png') no-repeat;
+}
+
+.as-featured-in .financial-post:hover {
+  width:238px;
+  height:36px;
+  background: url('/mkt/images/featured/financial-post.png') no-repeat;
+}
+
+.as-featured-in .bnn {
+  width:88px;
+  height:39px;
+  background: url('/mkt/images/featured/business-news-network-bw.png') no-repeat;
+}
+
+.as-featured-in .bnn:hover {
+  width:88px;
+  height:39px;
+  background: url('/mkt/images/featured/business-news-network.png') no-repeat;
+}
+
+.as-featured-in .vancouver-sun {
+  width:230px;
+  height:36px;
+  background: url('/mkt/images/featured/vancouver-sun-bw.png') no-repeat;
+}
+
+.as-featured-in .vancouver-sun:hover {
+  width:230px;
+  height:36px;
+  background: url('/mkt/images/featured/vancouver-sun.png') no-repeat;
+}
+
+.as-featured-in .oxford {
+  width:139px;
+  height:44px;
+  background: url('/mkt/images/featured/oxford-said-business-school-bw.png') no-repeat;
+}
+
+.as-featured-in .oxford:hover {
+  width:139px;
+  height:44px;
+  background: url('/mkt/images/featured/oxford-said-business-school.png') no-repeat;
+}
+
+.as-featured-in .ctv {
+  width:129px;
+  height:42px;
+  background: url('/mkt/images/featured/ctv-bw.png') no-repeat;
+}
+
+.as-featured-in .ctv:hover {
+  width:129px;
+  height:42px;
+  background: url('/mkt/images/featured/ctv.png') no-repeat;
+}
+
+.as-featured-in div {
+  float:left;
+  margin-right:20px;
+}

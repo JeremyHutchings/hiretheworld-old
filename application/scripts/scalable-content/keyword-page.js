@@ -14,4 +14,9 @@ $(function()
       }
     });
   });
+  $('a#search-button').live('click',function(ev)
+  {
+    ev.preventDefault();
+    $('form#search-form').submit();
+  });
 });

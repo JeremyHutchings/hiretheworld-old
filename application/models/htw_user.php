@@ -4200,7 +4200,7 @@ class HTW_User extends BaseModel
   * @param boolean $scalable_content if true, skills will link to scalable content pages, if false they link to freelancer search by skill
   * @return string of html
   */
-  public function getMiniProfile($scalable_content = false)
+  public function getMiniProfile($scalable_content = false, $earned =  true)
   {
     $country = $this->address()->country();
     $skills = '';
@@ -4224,7 +4224,7 @@ class HTW_User extends BaseModel
                 <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
                   <img src="'.site_url('application/images/flags').$country->flag().'" alt=".'.$country->name.'" class="flag">
                   <span itemprop="addressCountry">'.$country->name.'</span>
-                  <p>Hourly Rate: '.money($this->hourly_rate).'&nbsp;|&nbsp;Total Earned: '.money($this->totalEarned()).'</p>
+                  <p>Hourly Rate: '.money($this->hourly_rate).'&nbsp;'.($earned ? '|&nbsp;Total Earned: '.money($this->totalEarned()) : '').'</p>
                 </span>
                 '.starRating(round($this->feedbackScore('provider'),0)).'
               </div>

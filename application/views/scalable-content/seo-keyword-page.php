@@ -39,7 +39,7 @@
             </p>
           </div>
         </div>
-        <a href="#" class="btn-project action align-right large wide">Start a Project</a><br/>
+        <a href="<?= site_url('freelance/jobs/create') ?>" class="btn-project action align-right large wide">Start a Project</a><br/>
       </div>
     </div>
 
@@ -51,15 +51,52 @@
     <br/><br/>
 
     <div id="freelancers" class="span-24 prepend-top append-bottom">
-      <h2>Top <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Freelancers' ) ?></h2>
+      <div class="span-24">
+        <div class="span-12"><h2>Top 9 <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Freelancers' ) ?> <span class="total hint">(<?= $userCount ?> total)</span></h2></div>
+        <div class="freelancer-search right span-7 last">
+              <form id="search-form" method="post" action="<?= site_url('contractors/browse-by-category/search/') ?>">
+              <?= form_input('search',$filter_parameters['search'],'class="required span-4" placeholder="I am looking for a..."') ?>
+              <a class="action small" id="search-button" href="#">Search</a>
+              <?= form_close() ?>
+          </form>
+        </div>
+      </div>
       <div class="span-24">
         <? foreach ($users as $index => $user): $user = $userObject->read($user->id) ?>
           <div class="span-8 <?=($index % 3 == 2 ? ' last' : '') ?>">
-            <?= $user->getMiniProfile(true) ?>
+            <?= $user->getMiniProfile(true, false) ?>
           </div>
         <? endforeach ?>
       </div>
+      <div class="span-24 freelancer-btns">
+        <a class="action silver medium browse span-5" href="<?= site_url('contractors/browse-by-category') ?>">Browse Freelancers</a><a class="span-5 action medium" href="<?= site_url('freelance/jobs/create') ?>">Start a Project</a>
+      </div>
     </div>
+
+    <br/><br/>
+
+    <div class="span-24">
+      <div class="as-featured-in">
+        <h4 class="align-center">As featured in</h4>
+        <a href="http://business.financialpost.com/2011/09/26/from-geek-speak-to-global-business/">
+          <div class="financial-post"></div>
+        </a>
+        <a href="http://watch.bnn.ca/#clip406607">
+          <div class="bnn"></div>
+        </a>
+        <a href="http://www.vancouversun.com/technology/Video+Hiretheworld/5451455/story.html">
+          <div class="vancouver-sun"></div>
+        </a>
+        <a href="http://www.sbs.ox.ac.uk/centres/entrepreneurship/venturecreation/Pages/venturefund.aspx">
+          <div class="oxford"></div>
+        </a>
+        <a href="http://youtu.be/cZLNmqiSmg0">
+          <div class="ctv"></div>
+        </a>
+      </div>
+    </div>
+
+    <br/><br/>
 
     <div id="projects" class="span-24 prepend-top append-bottom">
       <h2>Recent <?=ucwords($keyword) ?> Projects:</h2>

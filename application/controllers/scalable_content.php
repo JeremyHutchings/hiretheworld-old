@@ -90,13 +90,34 @@ class Scalable_content extends CI_Controller {
 
       switch ($try) {
         case 0:
+          if(!empty($jobs))
+          {
+            foreach ($jobs as $job) {
+              $jobList[]=$job->id;
+            }
+            $this->db->where_in('fr_jobs.id NOT', $jobList);
+          }
           $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where($jobWhere)->where('subcategory_id', $jobs[0]->subcategory_id)->order_by($jobOrder)->get('fr_jobs')->result());
           break;
         case 1:
           $category_id = $this->subcategory->read($jobs[0]->subcategory_id)->category()->id;
+          if(!empty($jobs))
+          {
+            foreach ($jobs as $job) {
+              $jobList[]=$job->id;
+            }
+            $this->db->where_in('fr_jobs.id NOT', $jobList);
+          }
           $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where($jobWhere)->where('subcategory_id IN (SELECT id FROM subcategories WHERE category_id = '.$category_id.')')->order_by($jobOrder)->get('fr_jobs')->result());
           break;
         case 2:
+          if(!empty($jobs))
+          {
+            foreach ($jobs as $job) {
+              $jobList[]=$job->id;
+            }
+            $this->db->where_in('fr_jobs.id NOT', $jobList);
+          }
           $jobs = array_merge($jobs, $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where($jobWhere)->order_by($jobOrder)->get('fr_jobs')->result());
           break;
         default:
@@ -105,6 +126,7 @@ class Scalable_content extends CI_Controller {
       $try++;
     }
 
+    $jobList = array();
     foreach ($jobs as $job) {
       $jobList[]=$job->id;
     }
@@ -117,6 +139,13 @@ class Scalable_content extends CI_Controller {
     }
     if(count($keywords) <12)
     {
+      if(!empty($keywords))
+      {
+        foreach ($keywords as $word) {
+          $keywordList[]=$word->id;
+        }
+        $this->db->where_in('seo_keywords.id NOT', $keywordList);
+      }
       $keywords = array_merge($keywords, $this->db->select('DISTINCT seo_keywords.id, seo_keywords.text', false)->join('seo_keywords', 'seo_keywords.id = seo_parents.keyword_id')->where_in('parent_id',$jobList)->order_by('fetch_count desc, competition asc, monthly_search desc')->limit(12-count($keywords))->get('seo_parents')->result());
     }
 
@@ -132,12 +161,28 @@ class Scalable_content extends CI_Controller {
       if(count($users) <9)
       {
         $category_id = $this->db->select('category_id')->where('id', $id)->get('skills_and_subcategories')->row()->category_id;
-        $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users_skills', 'user_id = users.id')->join('skills_and_subcategories', 'users_skills.skill_id = skills_and_subcategories.id AND skills_and_subcategories.category_id = '.$category_id)->order_by('users.rating_provider desc, users.profile_completeness desc')->limit(9-count($users))->get('users')->result());
+        if(!empty($users))
+        {
+          foreach ($users as $user) {
+            $user_ids[] = $user->id;
+          }
+          $this->db->where_in('users.id NOT', $user_ids);
+        }
+        $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users_skills', 'user_id = users.id')->join('skills_and_subcategories', 'users_skills.skill_id = skills_and_subcategories.id AND skills_and_subcategories.category_id = '.$category_id)->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('users.rating_provider desc, users.profile_completeness desc')->limit(9-count($users))->get('users')->result());
       }
     }
     //get users from the jobs displayed, order by those wo got hired first
     if(count($users) <9)
+    {
+      if(!empty($users))
+      {
+        foreach ($users as $user) {
+          $user_ids[] = $user->id;
+        }
+        $this->db->where_in('users.id NOT', $user_ids);
+      }
       $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'users.id = provider_id')->where_in('job_id',$jobList)->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('fr_candidates.status desc, users.rating_provider desc, profile_completeness desc')->limit(9-count($users))->get('fr_candidates')->result());
+    }
 
 
     $data['jobs'] = array_slice($jobs, 0, 10);
@@ -161,7 +206,7 @@ class Scalable_content extends CI_Controller {
     //if there is a custom title or description, use those
     $data['page_title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Get '.$keyword->text.' projects done online!');
     $data['page_description'] = (isset($keyword->custom_desc) ? $keyword->custom_desc : 'Get '.ucwords($keyword->text).' projects done online!');
-    $data['title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Hire the World\'s Best '.(isset($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Freelancers') );
+    $data['title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Hire the World\'s Best<br/> '.(isset($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Freelancers') );
     $data['content'] = (isset($keyword->custom_content) ? $keyword->custom_content : '');
     $data['assets'] = get_assets('scalable-content/createPage');
 
@@ -170,7 +215,8 @@ class Scalable_content extends CI_Controller {
     $data['categories'] = $this->categories();
     $data['keyword'] = $keyword->text;
     $data['type'] = $type;
-
+    $data['userCount'] = $this->db->select('count(*) as count')->get('users')->row()->count;
+    $data['filter_parameters']['search'] = null;
 
     $this->load->view('includes/main', $data);
 
