@@ -1,6 +1,5 @@
 <div class="span-24">
   <ul id="tabs" class="buttons compact dark-grey">
-    <li <?= ($page == 'users')? 'class="first current"' : 'class="first"' ?>><a href="<?= site_url('admin/users') ?>">Users</a></li>
     <li <?= ($page == 'listUsers')? 'class="current"' : '' ?>><a href="<?= site_url('admin/listUsers') ?>">Users List</a></li>
     <li <?= ($page == 'listPaymentMethods')? 'class="current"' : '' ?>><a href="<?= site_url('admin/listPaymentMethods') ?>">Paymnt Mthds</a></li>
     <li <?= ($page == 'jobs')? 'class="current"' : '' ?>><a href="<?=site_url('admin/jobs') ?>">Jobs</a></li>
