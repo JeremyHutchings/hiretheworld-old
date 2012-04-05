@@ -50,7 +50,7 @@
       <?= form_label('Card Number', 'cardNumber') ?>
     </div>
     <div class="span-8 last">
-      <?= form_input( array('name'=>'cardNumber','class'=>'required needed digits nosave cc-info forget creditcard"', 'maxlength'=>'19') ) ?>
+      <?= form_input( array('name'=>'cardNumber', 'spellcheck' => 'false', 'class'=>'limitedcreditcard required needed nosave cc-info forget creditcard', 'maxlength'=>'16') ) ?>
     </div>
     <div class="span-1 last">
       <?= zenhelp(false, 'Enter the card number without spaces') ?>
@@ -61,7 +61,7 @@
       <?= form_label('CVD / CVV Number', 'CVDNumber') ?>
     </div>
     <div class="span-8 last">
-      <?= form_input( array('name'=>'CVDNumber', 'class'=>'required needed digits nosave cc-info forget', 'maxlength'=>'4') ) ?>
+      <?= form_input( array('name'=>'CVDNumber', 'class'=>'required needed digits nosave cc-info forget', 'maxlength'=>'3') ) ?>
     </div>
     <div class="span-1 last">
       <?= zenhelp(false, 'The CVD/CVV is a 3 digit number that appears on the back of your card') ?>
