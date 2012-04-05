@@ -16,8 +16,14 @@
       <?= form_dropdown('subtype', $subtypes, '', 'class="span-5 last"') ?>
     </div>
 
-    <div class="span-15 prepend-top last">
-      <a href="<?= site_url('freelance/assignments/ending/' . $assignment->id) ?>">Click here to complete your project and make a final payment.</a>
+    <div class="span-15 prepend-top">
+      <span class="span-4 last bold align-right">Is this your final payment?</span>
+      <span class="required-spacer">&nbsp;</span>
+      <span class="span-2-5"><a class="action silver small last" href="<?= site_url('freelance/assignments/ending/' . $assignment->id) ?>">Make Final Payment</a></span>
+    </div>
+
+    <div class="span-15 prepend-top">
+      <hr />
     </div>
 
     <div class="span-15 prepend-top last">
@@ -43,13 +49,13 @@
     </div>
 
     <div class="span-15 prepend-top escrow-inuse hidden">
-      <span class="span-4 last align-right">- Escrow Used:</span>
+      <span class="span-4 last align-right">- From Escrow:</span>
       <span class="span-2-5 align-right bold" id="escrow-used"><?= money(0) ?></span>
     </div>
 
-    <hr class="span-7 prepend-1<?= ($assignment->taxRateNow() > 0) ? ' escrow-inuse' : '' ?> hidden" />
+    <hr class="span-7 prepend-1 hidden" />
 
-    <div class="span-15<?= ($assignment->taxRateNow() > 0) ? ' escrow-inuse' : '' ?> hidden">
+    <div class="span-15 hidden">
       <span class="span-4 last align-right">Total Payment:</span>
       <span class="span-2-5 align-right bold" id="subtotal"><?= money(0) ?></span>
     </div>
@@ -84,6 +90,7 @@
     <div class="span-15 append-bottom last<?= ($assignment->taxRateNow() > 0) ? '' : ' escrow-inuse hidden' ?>">
       <span class="span-4 last align-right">Total Charged:</span>
       <span class="span-2-5 align-right bold" id="total-charge"><?= money(0) ?></span>
+      <?= zenhelp(false, 'This amount will be charged to your HiretheWorld account. For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?>
     </div>
 
     <div class="span-15 last">

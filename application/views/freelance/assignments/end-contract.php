@@ -81,11 +81,11 @@
         <?= zenhelp('inescrow', 'The full amount currently in escrow will be paid out when you end the contract.') ?>
       </div>
 
-      <div class="span-17 prepend-7 append-bottom last<?= (($amount_inescrow > 0) && ($assignment->feeRateNow() * $assignment->taxRateNow() > 0)) ? '' : ' hidden' ?>">
+      <div class="span-17 prepend-7 append-bottom last hidden">
         <hr class="span-8" />
       </div>
 
-      <div class="span-24 last append-bottom<?= (($amount_inescrow > 0) && ($assignment->feeRateNow() * $assignment->taxRateNow() > 0)) ? '' : ' hidden' ?>">
+      <div class="span-24 last append-bottom hidden">
         <span class="span-6-5 prepend-3 last align-right">Total Payment:</span>
         <span class="span-2-5 align-right bold" id="subtotal"><?= money($amount_unpaid) ?></span>
       </div>
@@ -103,6 +103,7 @@
       <div class="span-24 last append-bottom<?= (($amount_unapproved > 0) || ($amount_inescrow > 0) || ($assignment->feeRateNow() * $assignment->taxRateNow() > 0)) ? '' : ' hidden' ?>">
         <span class="span-6-5 prepend-3 last align-right">Total Charged:</span>
         <span class="span-2-5 align-right bold" id="total-charge"><?= money($total) ?></span>
+        <?= zenhelp(false, 'This amount will be charged to your HiretheWorld account. For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?>
       </div>
 
       <? if( !$this->auth_user->isHacked() ): ?>

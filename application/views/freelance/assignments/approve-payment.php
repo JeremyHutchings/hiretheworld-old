@@ -33,13 +33,13 @@
     </div>
 
     <div class="span-15 prepend-top escrow-inuse hidden">
-      <span class="span-4 last align-right">- Escrow Used:</span>
+      <span class="span-4 last align-right">- From Escrow:</span>
       <span class="span-2-5 align-right bold" id="escrow-used"><?= money(0) ?></span>
     </div>
 
-    <hr class="span-7 prepend-1<?= ($assignment->taxRateNow() > 0) ? ' escrow-inuse' : '' ?> hidden" />
+    <hr class="span-7 prepend-1 hidden" />
 
-    <div class="span-15<?= ($assignment->taxRateNow() > 0) ? ' escrow-inuse' : '' ?>  hidden">
+    <div class="span-15 hidden">
       <span class="span-4 last align-right">Total Payment:</span>
       <span class="span-2-5 align-right bold" id="subtotal"><?= money(0) ?></span>
     </div>
@@ -65,6 +65,7 @@
     <div class="span-15 append-bottom last<?= ($assignment->taxRateNow() > 0) ? '' : ' escrow-inuse hidden' ?>">
       <span class="span-4 last align-right">Total Charged:</span>
       <span class="span-2-5 align-right bold" id="total-charge"><?= money($amounts->total) ?></span>
+      <?= zenhelp(false, 'This amount will be charged to your HiretheWorld account. For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?>
     </div>
 
     <div class="span-15 last">

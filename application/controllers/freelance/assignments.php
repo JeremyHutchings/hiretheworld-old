@@ -2200,11 +2200,11 @@ class Assignments extends CI_Controller
           }
 
           $this->notification->fundPayment($this->assignment, $amount);
-          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amount) . ' and ended the project "' . $this->assignment->application()->provider_title . '".');
+          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amount) . ' and ended the project "' . $this->assignment->application()->provider_title . '".  If you have further suggestions, please let us know in our <a href="' . site_url('forum') . '">forum</a>');
         }
         else
         {
-          $this->session->set_usermsg(2, 'You have successfully ended the project "' . $this->assignment->application()->provider_title . '".');
+          $this->session->set_usermsg(2, 'You have successfully ended the project "' . $this->assignment->application()->provider_title . '".  If you have further suggestions, please let us know in our <a href="' . site_url('forum') . '">forum</a>');
         }
 
         // decline any proposed escrow requests
@@ -2366,7 +2366,9 @@ class Assignments extends CI_Controller
           // transfer any remaining funds out of this project
           $this->operation->releaseFRFinalPayment($this->assignment);
 
-          $this->session->set_usermsg(2, 'Your message has been sent to '.$this->assignment->job()->owner()->displayName().'.');
+          $this->session->set_usermsg(2, 'Your feedback has been successfully submitted.  If you have further suggestions, please let us know in our <a href="' . site_url('forum') . '">forum</a>');
+          redirect('freelance/assignments/view/' . $this->assignment->id);
+          return;
         }
         else
         {
