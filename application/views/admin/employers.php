@@ -69,6 +69,25 @@
 					<? } while( $period->next() ) ; ?>
 				</tr>
 
+				<? // NEW INACTIVE EMPLOYERS // ?>
+				<tr>
+					<td><strong>New Inactive Employers</strong></td>
+					<? $period->set($start_date) ?>
+					<? do { ?>
+						<? $num = 0 ?>
+						<? foreach ( $new_inactive_employers as $index=>$cur ) : ?>
+							<? if( $cur->array_key == $period->key() ) : ?>
+								<? $num = $cur->cnt ?>
+								<? unset($new_inactive_employers[$index]) ?>
+								<? break ?>
+							<? endif ?>
+						<? endforeach ?>
+						<td>
+							<?= $num ?>
+						</td>
+					<? } while( $period->next() ) ; ?>
+				</tr>
+
 				<? // TOTAL EMPLOYERS // ?>
 				<tr>
 					<td><strong>Total Employers</strong></td>
@@ -93,7 +112,19 @@
 							<?= round(($total_employers_key[$period->key()] / $total_users_key[$period->key()] ) * 100, 0) . '%' ?>
 						</td>
 					<? } while( $period->next() ) ; ?>
-				</tr>	
+				</tr>
+
+				<? // AVERAGE PROJECT PER EMPLOYER // ?>
+				<tr>
+					<td><strong>Average Projects per Employer</strong></td>
+					<? $period->set($start_date) ?>
+					<? do { ?>
+						<td>
+							<?=  round($total_published_projects_key[$period->key()] / $total_employers_key[$period->key()], 2) ?>
+						</td>
+					<? } while( $period->next() ) ; ?>
+				</tr>
+
 			</tbody>
 		</table>
 	</div>
