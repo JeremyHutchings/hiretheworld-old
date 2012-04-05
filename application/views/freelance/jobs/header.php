@@ -102,13 +102,7 @@
       <tbody>
         <tr>
           <td><?= $job->terms() ?></td>
-          <td>
-            <? if( $this->auth_user->owns($job) ) : ?>
-              <?= $job->numberOfCandidates('all') ?>
-            <? else : ?>
-              <?= $job->numberOfCandidates() ?>
-            <? endif ?>
-          </td>
+          <td><?= $job->numberOfCandidates() ?></td>
           <td class = "last-child">
           <?= date('M d, Y', strtotime($job->publish_date)) ?>
           </td>
@@ -156,9 +150,8 @@
         <a href = "<?= site_url('freelance/applications/view/'.$job->id) ?>">My Application</a>
       </li>
     <? else:?>
-      <? $cnt = ($job->numberOfCandidates('all')); ?>
       <li class="last <?= ($page == 'applicants')? 'current' :'' ?>">
-        <a href = "<?= site_url('freelance/jobs/applicants/'.$job->id) ?>">Applicants<? if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
+        <a href = "<?= site_url('freelance/jobs/applicants/'.$job->id) ?>">Applicants</a>
       </li>
     <? endif ?>
   </ul>
@@ -174,7 +167,7 @@
 
 <? if( !isset($this->applying) and $job->candidate($this->auth_user)->allowWithdraw() ): ?>
   <? if( $this->auth_user->childModel('fr_user')->isInvitedTo($job) ): ?>
-    <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action multi-click link withdraw small span-5">Decline Invitation</a>
+    <a href="<?= site_url('freelance/applications/declineInvitation/'.$job->id) ?>" class="action multi-click link withdraw small span-5">Decline Invitation</a>
   <? else: ?>
     <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action multi-click link withdraw small span-5">Withdraw Application</a>
   <? endif ?>

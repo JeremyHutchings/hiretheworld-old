@@ -32,7 +32,13 @@ class Admin extends CI_Controller {
    */
   function index()
   {
-    $this->listUsers();
+    // $this->listUsers();
+    $data['assets'] = get_assets('admin/welcome');
+
+    $data['page_description'] = 'Welcome to Magical Customer Service Land! Population: You';
+    $data['page_title'] = 'Welcome to Magical* Customer Service Land!';
+    $data['view'] = 'admin/admin-welcome';
+    $this->load->view('includes/main', $data);
   }
 
   /**
@@ -3450,7 +3456,7 @@ class Admin extends CI_Controller {
       $data['view_page'] = 'admin/simulation';
       $data['page'] = 'simulation';
       $data['assets'] = get_assets('admin/simulation');
-      $data['page_title'] = 'Administrator Panel &raquo; Simulation';
+      $data['page_title'] = 'Simulation';
       $data['page_description'] = 'Simulate Events';
       $this->load->view('includes/main', $data);
     }
