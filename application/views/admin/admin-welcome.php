@@ -4,19 +4,18 @@
   </div>
 </div>
 <div id="content" class="container admin-welcome">
-  <h2>General User Admin.</h2>
+  <h2>Administration</h2>
   <ul>
-    <li><a href="<?= site_url('admin/users') ?>">Users</a></li>
-    <li><a href="<?= site_url('admin/listUsers') ?>">Users List</a></li>
+    <li><a href="<?= site_url('admin/listUsers') ?>">Users</a></li>
     <li><a href="<?= site_url('admin/listPaymentMethods') ?>">Payment Methods</a></li>
     <li><a href="<?= site_url('admin/jobs') ?>">Jobs</a></li>
     <li><a href="<?= site_url('admin/designContests') ?>">Contests</a></li>
   </ul>
 
-  <h2>Revenue &amp; Finance</h2>
+  <h2>Reports</h2>
   <ul>
+    <li><a href="<?= site_url('admin/users') ?>">Users</a></li>
     <li><a href="<?= site_url('admin/revenue') ?>">Revenue</a></li>
-    <li><a href="<?= site_url('admin/financial_summary') ?>">Financials</a></li>
     <li><a href="<?= site_url('admin/withdrawals') ?>">Withdrawals</a></li>
   </ul>
 
