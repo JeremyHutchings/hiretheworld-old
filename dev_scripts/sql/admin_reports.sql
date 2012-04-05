@@ -51,4 +51,4 @@ CREATE VIEW `reports_freelancers` AS
 CREATE VIEW `reports_employers` AS 
  select `fr_jobs`.`owner_id` AS `user_id`,cast(`fr_jobs`.`publish_date` as date) AS `date` from `fr_jobs` where (`fr_jobs`.`publish_date` > '0000-00-00 00:00:00') 
  union select `dt_projects`.`owner_id` AS `user_id`,cast(`dt_projects`.`start_date` as date) AS `date` from `dt_projects` where (`dt_projects`.`start_date` > '0000-00-00 00:00:00') 
- union select `vt_contests`.`user_id` AS `user_id`,cast(`vt_contests`.`start_date` as date) AS `date` from `vt_contests` where (`vt_contests`.`start_date` > '0000-00-00 00:00:00')
+ union select `vt_contests`.`user_id` AS `user_id`,cast(`vt_contests`.`start_date` as date) AS `date` from `vt_contests` where (`vt_contests`.`start_date` > '0000-00-00 00:00:00');
