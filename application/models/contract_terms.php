@@ -54,6 +54,12 @@ class contract_terms extends BaseModel
   public $delivery;
 
   /**
+   * @var  {integer} Project Timeline settings
+   * @access  public
+   */
+  public $project_timeline;
+
+  /**
    * @var {integer} iNUTS auto-update interval
    * @access public
    */
@@ -63,7 +69,10 @@ class contract_terms extends BaseModel
 
   /** @var {array} a list of all fields considered as contract terms. Is being used for loop checks instead of copy-pasted if statements */
   static $_TERMS_FIELDS = array(
-    'bid', 'upfront_payment', 'delivery'
+    'bid', 
+    'upfront_payment', 
+    'delivery',
+    'project_timeline'
   );
 
   /** @var {array} delivery options */
@@ -73,6 +82,14 @@ class contract_terms extends BaseModel
     3 => '1 to 3 months',
     4 => '3 to 6 months',
     5 => 'More than 6 months'
+  );
+  
+  /** @var static array */
+  static $_TIMELINE_SETTINGS = array(
+    0 => 'None',
+    1 => 'Standard',
+    2 => 'Custom',
+    3 => 'Don\'t Know'
   );
 
   /** @var array */
