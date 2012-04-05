@@ -1,5 +1,5 @@
-<div class="span-24 last prepend-top append-bottom">
-  <?= form_hidden('view_page', $view_page) ?>
+<div class="span-24 prepend-top" id="filter">
+   <?= form_hidden('view_page', $view_page) ?>
   <div class="span-24">
     <div class="span-2">
       <?= form_label('Start Date:','start_date') ?>
@@ -17,8 +17,7 @@
       <a href="#" class="action" id="submit-date">Update</a>
     </div>
   </div>
-</div>
-<div class="span-24">
+
   <? if( $allow_no_dates === true ): ?>
   <div class="span-3">
     <a href="<?= site_url($view_page) ?>">Don't Filter by Date</a>

@@ -57,10 +57,10 @@
 					<? $period->set($start_date) ?>
 					<? do { ?>
 						<? $num = 0 ?>
-						<? foreach ( $new_freelancers as $index=>$cur ) : ?>
+						<? foreach ( $repeat_freelancers as $index=>$cur ) : ?>
 							<? if( $cur->array_key == $period->key() ) : ?>
 								<? $num = $cur->cnt ?>
-								<? unset($new_freelancers[$index]) ?>
+								<? unset($repeat_freelancers[$index]) ?>
 								<? break ?>
 							<? endif ?>
 						<? endforeach ?>
@@ -73,18 +73,17 @@
 				<? // TOTAL FREELANCERS // ?>
 				<tr>
 					<td><strong>Total Freelancers</strong></td>
-					<? $num_freelancers = $start_freelancer_count ?>
-					<? foreach( $total_freelancers as $cur ) : ?>
-						<? $num_freelancers += $cur->cnt; ?>
+					<? $period->set($start_date) ?>
+					<? do { ?>
 						<td>
-							<? if( $cur == end($total_freelancers) ) : ?>
-								<strong><?= $num_freelancers ?></strong>
+							<? if( isset($total_freelancers_key[$period->key()]) ) : ?>
+								<?= $total_freelancers_key[$period->key()] ?>
 							<? else : ?>
-								<?= $num_freelancers ?>
+								0
 							<? endif ?>
 						</td>
-					<? endforeach ?>
-				</tr>
+					<? } while( $period->next() ) ; ?>
+				</tr>		
 
 				<? // PERCENTAGE FREELANCERS // ?>
 				<tr>

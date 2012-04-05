@@ -1751,9 +1751,6 @@ class Projects extends CI_Controller {
       $this->load->model('projectwinner', 'projectWinner', true);
       $this->projectWinner->load($winner);
 
-      //add to contest owners my freelancers page
-      $this->project->owner()->addMyFreelancer($this->projectWinner->entry()->designer_id);
-
       $this->dt_user->read($this->projectWinner->entry()->designer()->id);
 
       $this->load->model('notification', 'notification', true);

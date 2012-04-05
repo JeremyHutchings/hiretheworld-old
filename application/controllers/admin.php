@@ -32,7 +32,13 @@ class Admin extends CI_Controller {
    */
   function index()
   {
-    $this->listUsers();
+    // $this->listUsers();
+    $data['assets'] = get_assets('admin/welcome');
+
+    $data['page_description'] = 'Welcome to Magical Customer Service Land! Population: You';
+    $data['page_title'] = 'Welcome to Magical* Customer Service Land!';
+    $data['view'] = 'admin/admin-welcome';
+    $this->load->view('includes/main', $data);
   }
 
   /**
@@ -144,16 +150,159 @@ class Admin extends CI_Controller {
     );
   }
 
-  function prepareFreelancersQuery($q, $period)
+  function employers($start_date = null, $end_date = null)
   {
-    $query = 
-    "select date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt 
-        from (" . $q . ") z
-        WHERE date(z.date) >= '{$dates->start_date}' and date(z.date) <= '{$dates->end_date}'
-        GROUP BY date_format(z.date, '{$period->SQLkeyFormat}') ASC
-        ";
+    if( $this->auth_user->isAdministrator() )
+    {
+      $dates = $this->prepareDates($start_date, $end_date, true);
+      
+      $this->load->library('reports');
+      $this->load->library('HTW_Debug');
 
-    return $query;
+      $period = new reportPeriod($dates->start_date, $dates->end_date);
+      $period->setType('month');
+
+
+      $active_employers = $this->db->query("
+        select  date_format(z.date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt 
+         from reports_employers z
+        WHERE date(z.date) >= '{$dates->start_date}' 
+         and date(z.date) <= '{$dates->end_date}'
+        GROUP BY date_format(z.date, '{$period->SQLkeyFormat}') ASC
+      ")->result();
+
+      $new_employers = $this->db->query("
+        select date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt 
+          from (select z1.user_id, min(z1.date) as date from reports_employers z1 group by z1.user_id) z
+         WHERE date(z.date) >= '{$dates->start_date}'
+          and date(z.date) <= '{$dates->end_date}'
+         GROUP BY date_format(z.date, '{$period->SQLkeyFormat}') ASC
+      ")->result();
+
+      $repeat_freelancers = $this->db->query("
+        select  date_format(e1.date, '{$period->SQLkeyFormat}') array_key, count(distinct e1.user_id) cnt
+          from reports_employers e1, reports_employers e2
+         WHERE e1.user_id = e2.user_id
+           and date(e1.date) >= '{$dates->start_date}' and date(e1.date) <= '{$dates->end_date}'
+           and ( 
+            ( MONTH(date(e2.date)) < MONTH(date(e1.date)) AND YEAR(date(e2.date)) = YEAR(date(e1.date)) )
+            OR YEAR(date(e2.date)) < YEAR(date(e1.date)) 
+           )
+         GROUP BY date_format(e1.date, '{$period->SQLkeyFormat}') ASC
+      ")->result();
+
+
+      // Total number of employers
+      $start_employer_count = $this->db->query("
+        SELECT count(distinct user_id) cnt FROM contractors e
+        JOIN users u ON u.id = e.user_id
+        WHERE date(registration_date) < '{$dates->start_date}'
+      ")->row()->cnt;
+
+      $total_employers = $this->db->query("
+        select  date_format(u.registration_date, '{$period->SQLkeyFormat}') array_key, count(distinct user_id) cnt from employers e
+        JOIN users u ON u.id = e.user_id
+        WHERE date(u.registration_date) >= '{$dates->start_date}' and date(u.registration_date) <= '{$dates->end_date}'
+        GROUP BY date_format(u.registration_date, '{$period->SQLkeyFormat}') ASC
+      ")->result();
+
+
+      $total_employers_key = array();
+      $prev_val = $start_employer_count;
+      foreach( $total_employers as $cur )
+      {
+        $total_employers_key[$cur->array_key] = $prev_val + $cur->cnt;
+        $prev_val += $cur->cnt;
+      }
+
+      $start_user_count = $this->db->query("
+        SELECT count(*) cnt FROM users
+        WHERE date(registration_date) < '{$dates->start_date}'
+        ")->row()->cnt;
+
+      $new_users_per_month = $this->db->query("
+        SELECT date_format(registration_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt FROM users
+        WHERE date(registration_date) >= '{$dates->start_date}' and date(registration_date) <= '{$dates->end_date}'
+        GROUP BY date_format(registration_date, '{$period->SQLkeyFormat}') ASC
+      ")->result();
+
+      $total_users_key = array(); 
+      $prev_val = $start_user_count;
+      foreach( $new_users_per_month as $cur )
+      {
+        $total_users_key[$cur->array_key] = $prev_val + $cur->cnt;
+        $prev_val += $cur->cnt;
+      }
+
+      $total_employer_accounts = $this->db->query("
+        SELECT date_format(registration_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
+         FROM users
+        WHERE date(registration_date) >= '{$dates->start_date}' 
+         and date(registration_date) <= '{$dates->end_date}'
+         and user_type_id = 1
+        GROUP BY date_format(registration_date, '{$period->SQLkeyFormat}') ASC        
+      ")->result();
+
+      $total_published_projects = $this->db->query("
+        SELECT date_format(publish_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
+         FROM fr_jobs
+        WHERE date(publish_date) >= '{$dates->start_date}' 
+         and date(publish_date) <= '{$dates->end_date}'
+         and status IN (2,4)
+        GROUP BY date_format(publish_date, '{$period->SQLkeyFormat}') ASC        
+      ")->result();
+
+
+      $total_employer_accounts_key = array(); 
+      $prev_val = $start_user_count;
+      foreach( $total_employer_accounts as $cur )
+      {
+        $total_employer_accounts_key[$cur->array_key] = $cur->cnt;
+        $prev_val += $cur->cnt;
+      }
+
+      $total_published_projects_key = array(); 
+      $prev_val = $start_user_count;
+      foreach( $total_published_projects as $cur )
+      {
+        $total_published_projects_key[$cur->array_key] = $cur->cnt;
+        $prev_val += $cur->cnt;
+      }
+
+      $data['active_employers'] = $active_employers;
+      $data['new_employers'] = $new_employers;
+      $data['repeat_freelancers'] = $repeat_freelancers;
+
+      $data['total_employers_key'] = $total_employers_key;
+      $data['start_employer_count'] = $start_employer_count;
+
+      $data['start_user_count'] = $start_user_count;
+      $data['total_users_key'] = $total_users_key;
+
+      $data['total_employer_accounts_key'] = $total_employer_accounts_key;
+      $data['total_published_projects_key'] = $total_published_projects_key;
+
+      $data['period'] = $period;
+      
+      $data['start_date'] = $dates->start_date;
+      $data['end_date'] = $dates->end_date;
+      $data['allow_no_dates'] = false;
+
+      $data['assets'] = get_assets('admin/employers');
+
+      $data['page'] = 'employers';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Employers Report';
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/employers';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
   }
 
   function freelancers($start_date = null, $end_date = null)
@@ -170,43 +319,42 @@ class Admin extends CI_Controller {
 
       // Total number of freelancers 
       $start_freelancer_count = $this->db->query("
-        SELECT count(user_id) cnt FROM contractors c
+        SELECT count(distinct user_id) cnt FROM contractors c
         JOIN users u ON u.id = c.user_id
         WHERE date(registration_date) < '{$dates->start_date}'
         ")->row()->cnt;
 
-
       $total_freelancers = $this->db->query("
-        select  date_format(u.registration_date, '{$period->SQLkeyFormat}') array_key, count(user_id) cnt from contractors c
+        select  date_format(u.registration_date, '{$period->SQLkeyFormat}') array_key, count(distinct user_id) cnt from contractors c
         JOIN users u ON u.id = c.user_id
         WHERE date(u.registration_date) >= '{$dates->start_date}' and date(u.registration_date) <= '{$dates->end_date}'
         GROUP BY date_format(u.registration_date, '{$period->SQLkeyFormat}') ASC
         ")->result();
 
       $active_freelancers = $this->db->query("
-        select  date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt from (
-          select `dt_entries`.`designer_id` AS `user_id`, date from `dt_entries`  where date > '0000-00-00 00:00:00' group by user_id
-          union select `fr_candidates`.`provider_id` AS `user_id`, activity_date as date  from `fr_candidates`  where activity_date > '0000-00-00 00:00:00' group by user_id
-          union select `vt_contests_participants`.`user_id` AS `user_id`, date from `vt_contests_participants`  where date > '0000-00-00 00:00:00' group by user_id
-        ) z
-        WHERE date(z.date) >= '{$dates->start_date}' and date(z.date) <= '{$dates->end_date}'
-        GROUP BY date_format(z.date, '{$period->SQLkeyFormat}') ASC
+        select  date_format(f.date, '{$period->SQLkeyFormat}') array_key, count(distinct f.user_id) cnt from freelancers f
+        WHERE date(f.date) >= '{$dates->start_date}' and date(f.date) <= '{$dates->end_date}'
+        GROUP BY date_format(f.date, '{$period->SQLkeyFormat}') ASC
         ")->result();
 
       $new_freelancers = $this->db->query("
-        select  date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt from (
-        select z1.user_id, min(z1.date) as date from (
-          select designer_id as user_id, min(date) as date from `dt_entries` where date > '0000-00-00 00:00:00' group by user_id
-          union 
-          select `fr_candidates`.`provider_id` AS `user_id`, min(activity_date) as date from `fr_candidates` where activity_date > '0000-00-00 00:00:00' group by user_id
-          union 
-          select `vt_contests_participants`.`user_id` AS `user_id`, min(date) as date from `vt_contests_participants` where date > '0000-00-00 00:00:00' group by user_id
-        ) z1 group by z1.user_id) z
+        select  date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt 
+        from (select z1.user_id, min(z1.date) as date from freelancers z1 group by z1.user_id) z
         WHERE date(z.date) >= '{$dates->start_date}' and date(z.date) <= '{$dates->end_date}'
         GROUP BY date_format(z.date, '{$period->SQLkeyFormat}') ASC
         ")->result();
-
-      // $this->htw_debug->dump($this->db->last_query());
+      
+      $repeat_freelancers = $this->db->query("
+        select  date_format(f1.date, '{$period->SQLkeyFormat}') array_key, count(distinct f1.user_id) cnt
+          from freelancers f1, freelancers f2
+         WHERE f1.user_id = f2.user_id
+           and date(f1.date) >= '{$dates->start_date}' and date(f1.date) <= '{$dates->end_date}'
+           and ( 
+            ( MONTH(date(f2.date)) < MONTH(date(f1.date)) AND YEAR(date(f2.date)) = YEAR(date(f1.date)) )
+            OR YEAR(date(f2.date)) < YEAR(date(f1.date)) 
+           )
+         GROUP BY date_format(f1.date, '{$period->SQLkeyFormat}') ASC
+      ")->result();
 
       $start_user_count = $this->db->query("
         SELECT count(*) cnt FROM users
@@ -218,7 +366,6 @@ class Admin extends CI_Controller {
         WHERE date(registration_date) >= '{$dates->start_date}' and date(registration_date) <= '{$dates->end_date}'
         GROUP BY date_format(registration_date, '{$period->SQLkeyFormat}') ASC
         ")->result();
-
 
       $total_freelancers_key = array();
       $prev_val = $start_freelancer_count;
@@ -240,14 +387,13 @@ class Admin extends CI_Controller {
       $data['active_freelancers'] = $active_freelancers;
       $data['start_freelancer_count'] = $start_freelancer_count;
       $data['total_freelancers'] = $total_freelancers;
+      $data['repeat_freelancers'] = $repeat_freelancers;
 
       $data['new_users_per_month'] = $new_users_per_month;
       $data['start_user_count'] = $start_user_count;
 
       $data['total_freelancers_key'] = $total_freelancers_key;
       $data['total_users_key'] = $total_users_key;
-
-     // $this->htw_debug->dump($total_freelancers_key);
 
       $data['period'] = $period;
       
@@ -256,7 +402,6 @@ class Admin extends CI_Controller {
       $data['allow_no_dates'] = false;
 
       $data['assets'] = get_assets('admin/freelancers');
-
 
       $data['page'] = 'freelancers';
       $data['page_description'] = '';
@@ -2210,7 +2355,7 @@ class Admin extends CI_Controller {
         }
 
         // Insert into database
-        $this->db->query('INSERT INTO `mkt_metadata_contest_thumbs` (`entry_id`, `x1`, `y1`, `x2`, `y2`) 
+        $this->db->query('INSERT INTO `mkt_metadata_contest_thumbs` (`entry_id`, `x1`, `y1`, `x2`, `y2`)
         VALUES ('.$entry_id.', '.$x1.', '.$y1.', '.$x2.', '.$y2.') ON DUPLICATE KEY UPDATE x1='.$x1.
         ', y1='.$y1.', x2='.$x2.', y2='.$y2.';');
 
@@ -3877,7 +4022,7 @@ class Admin extends CI_Controller {
       $data['view_page'] = 'admin/simulation';
       $data['page'] = 'simulation';
       $data['assets'] = get_assets('admin/simulation');
-      $data['page_title'] = 'Administrator Panel &raquo; Simulation';
+      $data['page_title'] = 'Simulation';
       $data['page_description'] = 'Simulate Events';
       $this->load->view('includes/main', $data);
     }

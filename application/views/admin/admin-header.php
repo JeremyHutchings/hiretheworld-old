@@ -10,6 +10,7 @@
     <li <?= ($page == 'campaigns')? 'class="current"' : '' ?>><a href="<?= site_url('admin/campaigns') ?>">Campaigns</a></li>
     <li <?= ($page == 'promoCodes')? 'class="current"' : '' ?>><a href="<?=site_url('admin/promoCodes') ?>">Promo Codes</a></li>
     <li <?= ($page == 'freelancers')? 'class="current"' : '' ?>><a href="<?= site_url('admin/freelancers') ?>">Freelancers</a></li>
+    <li <?= ($page == 'employers')? 'class="current"' : '' ?>><a href="<?= site_url('admin/employers') ?>">Employers</a></li>
     <li <?= ($page == 'revenue')? 'class="current"' : '' ?>><a href="<?= site_url('admin/revenue') ?>">Revenue Report</a></li>
     <li <?= ($page == 'financial_summary')? 'class="current"' : '' ?>><a href="<?= site_url('admin/financial_summary') ?>">Financials</a></li>
     <li <?= ($page == 'simulation')? 'class="current"' : '' ?>><a href="<?= site_url('admin/simulation') ?>">Simulation</a></li>
