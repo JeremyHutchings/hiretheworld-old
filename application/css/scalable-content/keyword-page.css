@@ -83,6 +83,7 @@
 
 #seo-page .freelancer-search .action {
   margin-top:2px;
+  margin-bottom:20px;
 }
 
 #seo-page .freelancer-btns {
@@ -90,7 +91,7 @@
 }
 
 #seo-page .browse {
-  margin:0 45px 0 180px;
+  margin:0 45px 0 150px;
 }
 
 #seo-page .mini-profile,
@@ -98,8 +99,4 @@
   -moz-box-shadow: 3px 3px 4px #CBCBCB;
   -webkit-box-shadow: 3px 3px 4px #CBCBCB;
   box-shadow: 3px 3px 4px #CBCBCB;
-  /* For IE 8 */
-  -ms-filter: "progid:DXImageTransform.Microsoft.Shadow(Strength=4, Direction=135, Color='#CBCBCB')";
-  /* For IE 5.5 - 7 */
-  filter: progid:DXImageTransform.Microsoft.Shadow(Strength=4, Direction=135, Color='#CBCBCB');
 }

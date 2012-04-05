@@ -72,7 +72,7 @@
       <p>
         <? $skills = $job->skills() ?>
         <? foreach ($skills as $index => $skill): ?>
-          <a href="<?= site_url('skill/'.str_replace(' ', '-',str_replace('-', '_', $skill->name))) ?>"><?=$skill->name?></a><?=($index != count($skills)-1 ? ', ' : '') ?>
+          <a href="<?= site_url('skill/'.$skill->skill_url) ?>"><?=$skill->name?></a><?=($index != count($skills)-1 ? ', ' : '') ?>
         <? endforeach ?>
       </p>
     </div>

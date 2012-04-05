@@ -5,8 +5,6 @@
 }
 
 .as-featured-in .financial-post:hover {
-  width:238px;
-  height:36px;
   background: url('/mkt/images/featured/financial-post.png') no-repeat;
 }
 
@@ -17,8 +15,6 @@
 }
 
 .as-featured-in .bnn:hover {
-  width:88px;
-  height:39px;
   background: url('/mkt/images/featured/business-news-network.png') no-repeat;
 }
 
@@ -29,8 +25,6 @@
 }
 
 .as-featured-in .vancouver-sun:hover {
-  width:230px;
-  height:36px;
   background: url('/mkt/images/featured/vancouver-sun.png') no-repeat;
 }
 
@@ -41,8 +35,6 @@
 }
 
 .as-featured-in .oxford:hover {
-  width:139px;
-  height:44px;
   background: url('/mkt/images/featured/oxford-said-business-school.png') no-repeat;
 }
 
@@ -53,8 +45,6 @@
 }
 
 .as-featured-in .ctv:hover {
-  width:129px;
-  height:42px;
   background: url('/mkt/images/featured/ctv.png') no-repeat;
 }
 
