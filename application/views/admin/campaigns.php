@@ -21,7 +21,7 @@
   $total = array();
   foreach( $columns as $key => $value ) $total[$key] = 0;
 ?>
-<div id="report" class="span-24 prepend-top last">
+<div id="report" class="span-24">
   <a class="action span-4 append-bottom" href="<?= site_url('admin/edit/campaigns/campaign') ?>">Add new campaign</a>
   <table class="span-24">
     <thead>

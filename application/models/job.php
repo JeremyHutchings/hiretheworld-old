@@ -535,7 +535,7 @@ class Job extends BaseProject
    *
    * @return integer
    */
-  public function numberOfCandidates($status = 'active')
+  public function numberOfCandidates($status = 'application')
   {
     if( !$this->exists() ) return 0;
 

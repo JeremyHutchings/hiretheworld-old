@@ -556,6 +556,9 @@ function get_assets($path)
       break;
 
       /* assets for admin controller */
+    case 'admin/welcome':
+      $assets['style_sheets'] = array('admin/admin-welcome.css');
+      break;
     case 'admin/surveys':
       $assets['style_sheets'] = array('admin/report.css');
       $assets['scripts'] = array('admin/surveys.js');
@@ -609,7 +612,7 @@ function get_assets($path)
       break;
     case 'admin/edit':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/tooltip.css', 'admin/edit.css', 'admin/admin-header.css');
-      $assets['scripts'] = array('jquery/jquery.ui.datepicker.js', 'admin/edit.js');
+      $assets['scripts'] = array('jquery/jquery.ui.datepicker.js', 'admin/edit.js', 'jquery/charCount.jquery.js', 'admin/campaigns-edit.js');
       break;
     case 'admin/simulation':
       $assets['style_sheets'] = array('HTW/button-tabs.css','HTW/tooltip.css', 'admin/edit.css', 'admin/admin-header.css');

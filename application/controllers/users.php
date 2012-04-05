@@ -375,10 +375,10 @@ class Users extends CI_Controller {
   public function login($error = null)
   {
     // sanity check: the login page should not be shown if the user is already logged in
-    if ($this->auth_user->loggedIn())
+    if( $this->auth_user->loggedIn() )
     {
       $login_action = $this->input->get('login_action');
-      if ($login_action == 'vanilla')
+      if( $login_action == 'vanilla' )
       {
         redirect('forum');
         exit;
@@ -1289,7 +1289,7 @@ class Users extends CI_Controller {
     }
     if( !$username ) $username = $this->auth_user->user_name;
 
-    if( !$this->user->readFromUsername($username) )
+    if( !$this->user->readFromUsername($username) || $this->user->banned )
     {
       $this->session->set_usermsg(4, 'Sorry, this username does not exist.');
       redirect('home');
@@ -2079,7 +2079,7 @@ class Users extends CI_Controller {
 
   /**
    * process verification amounts
-
+   *
    * $id is the id of the payment method to verify.  This payment method
    * must belong to $this->id.  $amt1 and $amt2 are used for ratio
    * verification.
