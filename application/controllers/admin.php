@@ -193,12 +193,13 @@ class Admin extends CI_Controller {
 
       $new_inactive_employers = $this->db->query("
         SELECT date_format(date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
-         FROM users_system_messages
+         FROM users_system_messages u
         WHERE date(date) >= '{$dates->start_date}' 
          and date(date) <= '{$dates->end_date}'
          and message_id = 10
          and action_id = 1
-        GROUP BY date_format(date, '{$period->SQLkeyFormat}') ASC        
+         and NOT EXISTS( select * from reports_employers e where e.user_id = u.user_id)
+        GROUP BY date_format(date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
       // Total number of employers
@@ -209,9 +210,11 @@ class Admin extends CI_Controller {
       ")->row()->cnt;
 
       $total_employers = $this->db->query("
-        select  date_format(u.registration_date, '{$period->SQLkeyFormat}') array_key, count(distinct user_id) cnt from employers e
-        JOIN users u ON u.id = e.user_id
-        WHERE date(u.registration_date) >= '{$dates->start_date}' and date(u.registration_date) <= '{$dates->end_date}'
+        select  date_format(u.registration_date, '{$period->SQLkeyFormat}') array_key, count(distinct user_id) cnt 
+         from employers e
+         JOIN users u ON u.id = e.user_id
+        WHERE date(u.registration_date) >= '{$dates->start_date}' 
+         and date(u.registration_date) <= '{$dates->end_date}'
         GROUP BY date_format(u.registration_date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
@@ -243,29 +246,27 @@ class Admin extends CI_Controller {
         $prev_val += $cur->cnt;
       }
 
+      $start_published_projects = $this->db->query("
+        SELECT count(*) cnt 
+         from fr_jobs
+        where  date(publish_date) < '{$dates->start_date}' 
+         and status in (2,4)
+      ")->row()->cnt;
+
       $total_published_projects = $this->db->query("
         SELECT date_format(publish_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
          FROM fr_jobs
         WHERE date(publish_date) >= '{$dates->start_date}' 
          and date(publish_date) <= '{$dates->end_date}'
          and status IN (2,4)
-        GROUP BY date_format(publish_date, '{$period->SQLkeyFormat}') ASC        
+        GROUP BY date_format(publish_date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
-
-      $total_employer_accounts_key = array(); 
-      $prev_val = $start_user_count;
-      foreach( $total_employer_accounts as $cur )
-      {
-        $total_employer_accounts_key[$cur->array_key] = $cur->cnt;
-        $prev_val += $cur->cnt;
-      }
-
       $total_published_projects_key = array(); 
-      $prev_val = $start_user_count;
+      $prev_val = $start_published_projects;
       foreach( $total_published_projects as $cur )
       {
-        $total_published_projects_key[$cur->array_key] = $cur->cnt;
+        $total_published_projects_key[$cur->array_key] = $start_published_projects + $cur->cnt;
         $prev_val += $cur->cnt;
       }
 
@@ -280,7 +281,6 @@ class Admin extends CI_Controller {
       $data['start_user_count'] = $start_user_count;
       $data['total_users_key'] = $total_users_key;
 
-      $data['total_employer_accounts_key'] = $total_employer_accounts_key;
       $data['total_published_projects_key'] = $total_published_projects_key;
 
       $data['period'] = $period;

@@ -18,8 +18,6 @@
     <li><a href="<?= site_url('admin/employers') ?>">Employers</a></li>
     <li><a href="<?= site_url('admin/freelancers') ?>">Freelancers</a></li>
     <li><a href="<?= site_url('admin/withdrawals') ?>">Withdrawals</a></li>
-    <li><a href="<?= site_url('admin/freelancers') ?>">Freelancers</a></li>
-    <li><a href="<?= site_url('admin/employers') ?>">Employers</a></li>
   </ul>
 
   <h2>Marketing</h2>
