@@ -72,7 +72,7 @@ $(function()
 
   // Credit Card Input Mask
   $('input[name="cardNumber"]').mask("9999 9999 9999 9999", {placeholder:"#"});
-  $('input[name="CVDNumber"]').mask("999", {placeholder:" "});
+  $('input[name="CVDNumber"]').mask("999", {placeholder:"#"});
 
   // Get the estimated charge with tax
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
