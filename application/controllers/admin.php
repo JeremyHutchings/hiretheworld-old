@@ -179,7 +179,7 @@ class Admin extends CI_Controller {
          GROUP BY date_format(z.date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
-      $repeat_freelancers = $this->db->query("
+      $repeat_employers = $this->db->query("
         select  date_format(e1.date, '{$period->SQLkeyFormat}') array_key, count(distinct e1.user_id) cnt
           from reports_employers e1, reports_employers e2
          WHERE e1.user_id = e2.user_id
@@ -191,6 +191,15 @@ class Admin extends CI_Controller {
          GROUP BY date_format(e1.date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
+      $new_inactive_employers = $this->db->query("
+        SELECT date_format(date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
+         FROM users_system_messages
+        WHERE date(date) >= '{$dates->start_date}' 
+         and date(date) <= '{$dates->end_date}'
+         and message_id = 10
+         and action_id = 1
+        GROUP BY date_format(date, '{$period->SQLkeyFormat}') ASC        
+      ")->result();
 
       // Total number of employers
       $start_employer_count = $this->db->query("
@@ -234,15 +243,6 @@ class Admin extends CI_Controller {
         $prev_val += $cur->cnt;
       }
 
-      $total_employer_accounts = $this->db->query("
-        SELECT date_format(registration_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
-         FROM users
-        WHERE date(registration_date) >= '{$dates->start_date}' 
-         and date(registration_date) <= '{$dates->end_date}'
-         and user_type_id = 1
-        GROUP BY date_format(registration_date, '{$period->SQLkeyFormat}') ASC        
-      ")->result();
-
       $total_published_projects = $this->db->query("
         SELECT date_format(publish_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
          FROM fr_jobs
@@ -271,7 +271,8 @@ class Admin extends CI_Controller {
 
       $data['active_employers'] = $active_employers;
       $data['new_employers'] = $new_employers;
-      $data['repeat_freelancers'] = $repeat_freelancers;
+      $data['repeat_employers'] = $repeat_employers;
+      $data['new_inactive_employers'] = $new_inactive_employers;
 
       $data['total_employers_key'] = $total_employers_key;
       $data['start_employer_count'] = $start_employer_count;
