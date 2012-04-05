@@ -187,7 +187,7 @@
       </div>
     </div>
     <h1 id="header_title"><?= $header_title ?></h1>
-    <? if ($this->auth_user->exists()): ?>
+    <? if ($this->auth_user->exists() ) : ?>
       <div class="span-14 filter-form">
         <h4>Save this Custom Filter:</h4>
         <?= form_label('Filter Name:', 'filter_name') ?>
@@ -196,7 +196,7 @@
           <?= form_checkbox(array('name' => 'email', 'checked' => '', 'value' => 'checked', 'id' => 'email')) ?>
           <?= form_label('Subscribe to Email', 'email') ?>
         </div>
-        <a href="<?= site_url('projects/saveFilter') ?>" class="action-right right save-filter">Save</a>
+        <a href="<?= site_url('projects/saveFilter') ?>" class="action multi-click align-right right save-filter">Save</a>
       </div>
     <? endif ?>
     <?= form_close() ?>

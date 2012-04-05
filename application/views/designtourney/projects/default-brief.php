@@ -1,25 +1,29 @@
 <div id="brief" class="span-24 last append-bottom ">
   <!-- BRIEF BUTTON -->
-<ul id="tabs" class="buttons dark-grey light-grey expander">
-    <li class="first" id="brief-button">
+  <ul id="tabs" class="buttons dark-grey light-grey expander">
+    <li class="first last" id="brief-button">
       <a href="#">Show Brief</a>
     </li>
-    <? if( $this->auth_user->owns($project) and !$project->ended()): ?>
-    <li class="<?= ($page == 'view') ? 'current' : '' ?>">
+  </ul>
+
+  <!-- OTHER TAB BUTTONS -->
+  <ul id="tabs" class="buttons dark-grey light-grey">
+    <? if( $this->auth_user->owns($project) and !$project->ended() ): ?>
+    <li class="first <?= ($page == 'view') ? 'current' : '' ?>">
       <a href="<?= site_url('designtourney/project/' . url_title($project->name) . '/' . $project->id) ?>" >View Entries</a>
     </li>
     <li class="last <?= ($page == 'rating') ? 'current' : '' ?>">
       <a href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Rate Entries</a>
     </li>
-    <? else: ?>
-      <li class="last <?= ($page == 'view') ? 'current' : '' ?>">
+    <? elseif( $page != 'view' ): ?>
+      <li class="first last <?= ($page == 'view') ? 'current' : '' ?>">
         <a href="<?= site_url('designtourney/project/' . url_title($project->name) . '/' . $project->id) ?>" >View Entries</a>
       </li>
     <? endif ?>
 </ul>
   <!--
   <div id="brief-button" class="span-5 frame light-grey expander">
-    <a href="#" class="action-right current dark-grey">Show Brief</a>
+    <a href="#" class="action align-right current dark-grey">Show Brief</a>
   </div> -->
   <div id="button-controls">
   <? if( $this->project->published() && !$project->refunded ): ?>

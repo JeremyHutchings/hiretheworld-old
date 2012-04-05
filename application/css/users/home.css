@@ -67,15 +67,10 @@
   text-decoration: underline;
 }
 
-#dashboard .contract div {
-  display: block;
-  float: left;
-}
-
 #dashboard .contract .badge {
-  position: absolute;
-  left: 27px;
-  top: 23px;
+  position: relative;
+  left: -25px;
+  top: 25px;
   z-index: 998;
 }
 

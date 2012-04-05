@@ -9,7 +9,7 @@
         <div class="span-16 pad-projectDiscussion-title">
           <strong class="font-dark">Project Discussion</strong>
           <strong class="prepend-small hint"> Use # to tag an entry (eg. #112), or @ to tag a user (eg. @username)</strong>
-          <?= zenhelp('filter', 'Feel free to clarify any information from the contest brief and ask questions that might help you meet the contest holder’s expectations.') ?>
+          <?= zenhelp('filter', 'Feel free to clarify any information from the contest brief and ask questions that might help you meet the contest holder\'s expectations.') ?>
         </div>
         <div class="span-7 prepend-small align-right last font-dark padding-dropDown">
           Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only contest holder")) ?>
@@ -45,7 +45,7 @@
         <? endif ?>
           <div class="comment-avatar">
             <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author()->avatar(35) ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
-            <? $badge = $comment->author()->htwApproved(); ?>
+            <? $badge = $comment->author()->getBadge('htw-approved'); ?>
             <? if( $badge ): ?>
               <img src="<?= $badge->small_url(); ?>" class="badge">
               <div class="help-content hidden"><?= $badge->_html->description ?></div>

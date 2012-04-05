@@ -1,13 +1,17 @@
 <div id="content" itemscope="itemscope" itemType="http://schema.org/CreativeWork" >
   <div id="entry-page" class="container">
     <? $this->load->view('projects/header') ?>
-    <h2>
-      <span itemprop="genre"><?= $entry->project()->projectType()->_html->name ?> Design </span> by
-      <a rel="author" href="<?= site_url('profile/'.$entry->designer()->_uri->user_name) ?>">
-        <span itemprop="author"><?= $entry->designer()->_html->user_name ?></span>
-      </a>
-      - Entry No. <?= $entry->number ?>
-    </h2>
+    <? if( $this->auth_user->loggedIn() || empty( $og_title ) ): ?>
+      <h2>
+        <span itemprop="genre"><?= $entry->project()->projectType()->_html->name ?> Design </span> by
+        <a rel="author" href="<?= site_url('profile/'.$entry->designer()->_uri->user_name) ?>">
+          <span itemprop="author"><?= $entry->designer()->_html->user_name ?></span>
+        </a>
+        - Entry No. <?= $entry->number ?>
+      </h2>
+    <? elseif( !empty( $og_title ) ) : ?>
+      <h2 itemprop="title"><?= $og_title ?></h2>
+    <? endif ?>
 
     <? $name = strtolower($project->projectType()->_html->name) ?>
     <? if( $entry->isWinner() ): ?>
@@ -22,12 +26,14 @@
       <? $ratingDescription = $project->projectType()->_html->name.' design' ?>
     <? endif ?>
     <div class = "span-24">
-      <img src="<?= $entry->file()->link() ?>" alt="<?= $entry->project()->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name : 'Entry' ?>" class="prepend-top append-bottom entry hidden" />
+      <img itemprop="image" src="<?= $entry->file()->link() ?>" alt="<?= $entry->project()->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name : 'Entry' ?>" class="prepend-top append-bottom entry hidden" />
     </div>
 
-    <? if(!empty($entry->description)): ?>
+    <? if($this->auth_user->loggedIn() and !empty($entry->description) || empty($og_description)): ?>
       <h5><?= $entry->project()->projectType()->_html->name ?> Description:</h5>
       <p><span itemprop="description"><?= $entry->_html->description ?></span></p>
+    <? elseif( !empty( $og_description ) ) : ?>
+      <h5 itemprop="description"><?= $og_description ?></h5>
     <? endif ?>
 
     <? if(!empty($entry->disclaimer)): ?>

@@ -9,7 +9,7 @@
  */
 class Assignments extends CI_Controller
 {
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->config->setSite('freelance');
@@ -20,6 +20,26 @@ class Assignments extends CI_Controller
     $this->load->model('assignment', 'assignment', true);
     $this->load->model('invoice', 'invoice', true);
     $this->load->model_only('Ledger');
+  }
+
+  /**
+   * helper function that check if the current user can view assignment pages
+   * 
+   * @param  {integer} $id assignment id
+   * 
+   * @return boolean
+   */
+  protected function canViewAssignment($id)
+  {
+    $this->assignment->read($id);
+    if( $this->assignment->involves($this->auth_user) or $this->auth_user->isAdministrator() )
+      return true;
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      redirect('users/login');
+      return false;
+    }
   }
 
   /**
@@ -232,6 +252,7 @@ class Assignments extends CI_Controller
     $data['invoices'] = Invoice::projectInvoices($project_id);
     $data['final_invoice'] = Invoice::finalInvoice($project_id);
     $data['final_payment'] = (is_null($data['final_invoice'])) ? 0 : $data['final_invoice']->rawTotal();
+    $data['final_total'] = (is_null($data['final_invoice'])) ? 0 : $data['final_invoice']->amt_total;
   }
 
   public function payments($id)
@@ -362,6 +383,503 @@ class Assignments extends CI_Controller
     }
   }
 
+  private function getWeek($date)
+  {
+    $date = strtotime($date);
+    $day_of_week = date('w', $date);
+    $start_time = date('Y-m-d 00:00:00', strtotime('-' . $day_of_week . 'days', $date));
+    $end_time = date('Y-m-d 23:59:59', strtotime('+' . 7-$day_of_week . 'days', $date));
+    return array('start'=> $start_time, 'end'=> $end_time);
+  }
+
+  private function getMonth($date)
+  {
+    $date = strtotime($date);
+
+    $day = date('d', $date);
+    $month = date('m', $date);
+    $year = date('Y', $date);
+    $start_time = date('Y-m-d 00:00:00', strtotime($year . '-' . $month.'-01 00:00:00'));
+    $end_time = date('Y-m-d 23:59:59', strtotime('-1 second',strtotime('+1 month',strtotime($year . '-' . $month.'-01 00:00:00'))));
+
+    $ret =  array('start' => $start_time, 'end' => $end_time);
+  }
+
+  public function workdiary_ajax($id, $start_date, $time_scale, $page)
+  {
+    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    {
+      $this->assignment->read($id);
+      $application = $this->assignment->application();
+
+      $this->load->model('workdiary');
+
+      if( $application->is('pending') )
+      {
+        return;
+      } 
+
+      //@todo Clean up
+      switch($time_scale)
+      {
+        default:
+        case 'day':
+          $start_time = date('Y-m-d 00:00:00', strtotime($start_date));
+          $end_time = date('Y-m-d 23:59:59', strtotime($start_date));  
+        break;
+        case 'week':
+          $date = $this->getWeek($start_date);
+          $start_time = $date['start'];
+          $end_time = $date['end'];
+        break;
+        case 'month':
+          $date = $this->getMonth($start_date);
+          $start_time = $date['start'];
+          $end_time = $date['end'];
+        break;
+      }
+
+      $today_start = date('Y-m-d 00:00:00', strtotime($start_date));
+      $today_end = date('Y-m-d 23:59:59', strtotime($start_date)); 
+     
+      $this->load->model_temp('systemlog');
+
+      $messages = $this->assignment->getWorkdiary($today_start, $today_end, $page);
+
+      // No data for today, let's try and load another day based on the direction we are going
+      $forced = $this->input->get('forced');
+      if( count($messages) <= 0 && !$forced )
+      {
+        $updates = $this->assignment->getClosestUpdate($today_start, $this->input->get('direction'));
+        
+        if( count($updates['result']) > 0 )
+        {
+          $messages = $updates['result'];
+          $page = 1;
+
+          $output['new_date'] = date('F d,Y', strtotime($updates['new_date']));
+
+          $today_start = date('Y-m-d 00:00:00', strtotime($output['new_date']));
+          $today_end = date('Y-m-d 23:59:59', strtotime($output['new_date'])); 
+
+          if( $time_scale == 'day' )
+          {
+            $start_time = $today_start;
+            $end_time = $today_end;
+          }
+          else if( $time_scale == 'week' )
+          {
+            $date = $this->getWeek($updates['new_date']);
+            $start_time = $date['start'];
+            $end_time = $date['end'];
+          }
+          else if ( $time_scale == 'month' )
+          {
+            $date = $this->getMonth($updates['new_date']);
+            $start_time = $date['start'];
+            $end_time = $date['end'];            
+          }
+        }
+      }
+
+      // @TODO check for more system messages.
+      $file_uploads = $application->logMessageList(SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']), null, array('object_key'=> $application->id, 'modified >=' => $today_start, 'modified <=' => $today_end));
+
+      if( $file_uploads )
+      {
+        $messages = array_merge($messages, $file_uploads);
+        uasort($messages, array($this, 'sort_updates'));
+      }
+
+      // Check if updates belong in the same group
+      // timetotals contains total time for each working period
+      $timeTotals = array();
+      $last_message = null;
+      $last_start_timestamp = null;
+
+      //grouped_updates is in descending order and contains all the records
+      //working_hours is in ascending order and contains only the generated start/stop records
+      $grouped_updates = array();
+
+      // We will add the last end record to working_hours at the end of this for each
+      $end_record;
+
+      foreach( $messages  as $key => $message)
+      {
+        // if this is the first record add the end time
+        if(count($grouped_updates) == 0)
+        {
+          //create stop record
+          $stop = (object)array(
+              'status'    => 3, 
+              'type'      => workdiary::$_TYPES['stop'],
+              'timestamp' => $message->end_timestamp);
+
+          $grouped_updates[] = $stop;
+          $timeTotals[] = strtotime($stop->timestamp);
+        }
+
+        if( abs(strtotime($message->end_timestamp) - strtotime($last_start_timestamp)) > 30 && $last_start_timestamp != null && $message->end_timestamp != null)
+        {
+          //create stop/start records
+          $start = (object)array(
+              'status'    => 3, 
+              'type'      => workdiary::$_TYPES['start'],
+              'timestamp' => $last_start_timestamp);
+          $stop = (object)array(
+              'status'    => 3, 
+              'type'      => workdiary::$_TYPES['stop'],
+              'timestamp' => $message->end_timestamp);
+
+          // add the records to both working_hours and grouped_updates
+          // grouped_updates : descending
+          $grouped_updates[] = $start;
+          $grouped_updates[] = $stop;
+
+          // calculate the total time now that we have a start record
+          $last_end = end($timeTotals);
+          $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+
+          // add the new end time to our timeTotal list
+          $timeTotals[] = strtotime($stop->timestamp);
+        }
+
+        // We have to check for isset() because $message could be a systemlog not a workdiary object
+        if( isset($message->comment) && $message->comment !== NULL && $message->comment === $last_message 
+            && (isset($message->status) && $message->status != workdiary::$_STATUS['delayed']) )
+        {
+          $index = count($grouped_updates) - 1;
+          if( $index >= 0 )
+          {
+            if( !is_array($grouped_updates[$index]) )
+            {
+              // Don't group system updates and delayed updates!!
+              if( $grouped_updates[$index]->type != workdiary::$_TYPES['start'] 
+                  && $grouped_updates[$index]->type != workdiary::$_TYPES['stop'] 
+                  && $grouped_updates[$index]->status != workdiary::$_STATUS['delayed'] )
+              {
+                $temp = $grouped_updates[$index];
+                $grouped_updates[$index] = array();
+                $grouped_updates[$index][] = $temp;
+              }
+            }
+
+            // Sanity Check
+            if( is_array($grouped_updates[$index]) )
+              $grouped_updates[$index][] = $message;
+            else
+              $grouped_updates[] = $message;
+          }
+        }
+        else
+        {
+          $grouped_updates[] = $message;
+        }
+
+        $last_message = (isset($message->comment)) ? $message->comment : '';
+        $last_start_timestamp = $message->start_timestamp;
+
+        // this is the last message assume that the start time is now
+        if( $message == end($messages) )
+        {
+          $start = (object)array(
+              'interval'  => 0,
+              'status'    => 3, 
+              'comment'   => null,
+              'type'      => workdiary::$_TYPES['start'],
+              'timestamp' => $message->start_timestamp);
+
+          $grouped_updates[] = $start;
+
+          $last_end = end($timeTotals);
+          $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+        }
+      }
+
+      $data['work_diary'] = $grouped_updates;
+      $data['end_time_totals'] = $timeTotals;
+      $data['selected_date'] = ( isset($output['new_date']) ) ? $output['new_date'] : $start_date;
+      $data['start_date'] = $start_time;
+      $data['end_date'] = $end_time;
+      $data['working_times'] = $this->assignment->calculateWorkingPercents($start_time, $end_time, $time_scale);
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $application->job();
+      $data['scale'] = $time_scale;
+      $data['updateObject'] = $this->workdiary;
+      $data['page'] = $page;
+
+
+      $output['workdiary'] = $this->load->view('freelance/assignments/workdiary_ajax', $data, true);
+      $output['graph'] = $this->load->view('freelance/assignments/workdiary_graph', $data, true);
+
+      $view_data['data'] = json_encode($output);
+      $this->load->view('ajax-response', $view_data);
+    }
+  }
+
+  /**
+   * Sorts Updates.
+   * Looks at modified time for system logs
+   * and timestamp for workdiary rows
+   */
+  private function sort_updates($a, $b)
+  {
+    $a_compare = ( isset($a->modified) ) ? strtotime($a->modified) : strtotime($a->timestamp);
+    $b_compare = ( isset($b->modified) ) ? strtotime($b->modified) : strtotime($b->timestamp);
+
+    if( $a_compare == $b_compare )
+    {
+      return 0;
+    }
+    else
+    {
+      return ($a_compare < $b_compare) ? 1 : -1;
+    }
+
+  }
+
+  public function workdiary($id, $date = null, $scale = 'day')
+  {
+
+    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    {
+      $this->assignment->read($id);
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        redirect('freelance/jobs/view/' . $this->job->id);
+        return;
+      }
+
+      $this->payments_data($data, $this->assignment);
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $application;
+      $data['total_time_logged'] = $this->assignment->totalLoggedHours();
+
+      $data['scale'] = $scale;
+      $data['start_date'] = ($date == null) ? date('F d,Y') : $date;
+
+      $data['assets'] = get_assets('freelance/assignments/workdiary');
+      $data['section'] = 'workdiary';
+      $data['page'] = 'workdiary';
+      $data['view'] = 'assignments/view';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
+      redirect('users/login');
+    }
+  }
+
+  public function approveUpdate($id)
+  {
+    $this->assignment->read($id);
+    if( ( $this->auth_user->owns($this->assignment->job()) && $this->auth_user->inContract($id) ) or $this->auth_user->isAdministrator() )
+    {
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        redirect('freelance/jobs/view/' . $this->job->id);
+        return;
+      }
+
+      $this->load->model('workdiary');
+      $this->workdiary->read($this->input->post('update_id'));
+      $this->workdiary->approve();
+
+      $this->session->set_usermsg(2, 'You have successfully approved a work update.');
+      redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
+      redirect('users/login');
+    }
+  }
+
+  public function editUpdate($id, $isAjax = false)
+  {
+    $this->assignment->read($id);
+    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    {
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        redirect('freelance/jobs/view/' . $this->job->id);
+        return;
+      }
+
+      $this->load->model('workdiary');
+      $this->workdiary->read($this->input->post('update_id'));
+      $this->workdiary->comment = $this->input->post('comment');
+      $this->workdiary->percent_complete = $this->input->post('percent_complete');
+      
+      $next_update = $this->workdiary->findNextUpdate($id, $this->workdiary->end_timestamp);
+
+      // This must be latest update
+      if( $next_update == null )
+      {
+        $this->assignment->percent_complete = $this->workdiary->percent_complete;
+        $this->assignment->save();
+      }
+
+      $this->workdiary->save();
+
+      if( $isAjax )
+      {
+        $data['data'] = json_encode(array(
+          'status'          => 'success', 
+          'update_percent'  => $this->input->post('percent_complete'), 
+          'new_percent'     => $this->assignment->percent_complete,
+          'new_comment'     => $this->workdiary->_html->comment
+          ));
+        $this->load->view('ajax-response', $data);
+      }
+      else
+      {
+        $this->session->set_usermsg(2, 'You have successfully editted your work update.');
+        redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+      }
+    }
+    else
+    {
+      if( $isAjax )
+      {
+        $data['data'] = json_encode(array('status' => 'failed'));
+        $this->load->view('ajax-response', $data);
+      }
+      else
+      {
+        $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
+        redirect('users/login');
+      }
+    }
+  }
+
+  public function rejectUpdate($id)
+  {
+    $this->assignment->read($id);
+    if( ( $this->auth_user->owns($this->assignment->job()) && $this->auth_user->inContract($id) ) or $this->auth_user->isAdministrator() )
+    {
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        redirect('freelance/jobs/view/' . $this->job->id);
+        return;
+      }
+
+      $this->load->model('workdiary');
+      $this->workdiary->read($this->input->post('update_id'));
+      $this->workdiary->reject();
+
+      $this->session->set_usermsg(2, 'You have successfully rejected a work update.');
+      redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
+      redirect('users/login');
+    }
+  }
+
+  public function deleteUpdate($id, $isAjax = false)
+  {
+    $this->assignment->read($id);
+    if( ($this->assignment->provider_id == $this->auth_user->id && $this->auth_user->inContract($id)) or $this->auth_user->isAdministrator() )
+    {
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        redirect('freelance/jobs/view/' . $this->job->id);
+        return;
+      }
+
+      $this->load->model('workdiary');
+      $this->workdiary->read($this->input->post('update_id'));
+      $this->workdiary->delete();
+
+
+      if( $isAjax )
+      {
+        $data['data'] = json_encode(array('status' => 'success'));
+        $this->load->view('ajax-response', $data);
+      }
+      else
+      {
+        $this->session->set_usermsg(2, 'You have successfully deleted a work update.');
+        redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+      }
+    }
+    else
+    {
+      if( $isAjax )
+      {
+        $data['data'] = json_encode(array('status' => 'failed'));
+        $this->load->view('ajax-response', $data);
+      }
+      else
+      {
+        $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
+        redirect('users/login');        
+      }
+    }
+  }
+
+  public function sendUpdate($id, $isAjax = false)
+  {
+    $this->assignment->read($id);
+    if( ($this->assignment->provider_id == $this->auth_user->id && $this->auth_user->inContract($id)) or $this->auth_user->isAdministrator() )
+    {
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        redirect('freelance/jobs/view/' . $this->job->id);
+        return;
+      }
+
+      $this->load->model('workdiary');
+      $this->workdiary->read($this->input->post('update_id'));
+      $this->workdiary->sendToEmployer();
+
+      if( $isAjax )
+      {
+        $data['data'] = json_encode(array('status' => 'success'));
+        $this->load->view('ajax-response', $data);
+      }
+      else
+      {
+        $this->session->set_usermsg(2, 'You have successfully sent a work update to the employer.');
+        redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+      }
+    }
+    else
+    {
+      if( $isAjax )
+      {
+        $data['data'] = json_encode(array('status' => 'failed'));
+        $this->load->view('ajax-response', $data);
+      }
+      else
+      {
+        $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
+        redirect('users/login');        
+      }
+    }
+  }
+
   public function makePayment($id)
   {
     $this->assignment->read($id);
@@ -384,28 +902,38 @@ class Assignments extends CI_Controller
         return;
       }
 
-      // employer is making payment
-      $this->load->model('payment', 'payment', true);
+      if ($this->assignment->client()->canVerifyBalance(0.01, $this->assignment->project_get_project_id()))
+      {
+        // employer is making payment
+        $this->load->model('payment', 'payment', true);
 
-      $this->payments_data($data, $this->assignment);
+        $this->payments_data($data, $this->assignment);
 
-      $data['assignment'] = $this->assignment;
-      $data['paymentObject'] = $this->payment;
-      $data['job'] = $this->assignment->job();
-      $data['candidate'] = $this->assignment->provider();
-      $data['application'] = $this->assignment->application();
+        $data['assignment'] = $this->assignment;
+        $data['paymentObject'] = $this->payment;
+        $data['job'] = $this->assignment->job();
+        $data['candidate'] = $this->assignment->provider();
+        $data['application'] = $this->assignment->application();
 
-      $data['subtypes'] = prepare_for_dropdown(payment::$_SUBTYPES, 'caption', 'id');
+        $data['subtypes'] = prepare_for_dropdown(payment::$_SUBTYPES, 'caption', 'id');
 
-      $data['assets'] = get_assets('freelance/assignments/payment-form');
-      $data['section'] = 'payments';
-      $data['page'] = 'payment-form';
-      $data['view'] = 'assignments/view';
-      $data['tab_header'] = 'Release Escrow';
-      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
-      $data['page_description'] = '';
+        $data['assets'] = get_assets('freelance/assignments/payment-form');
+        $data['section'] = 'payments';
+        $data['page'] = 'payment-form';
+        $data['view'] = 'assignments/view';
+        $data['tab_header'] = 'Release Escrow';
+        $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+        $data['page_description'] = '';
 
-      $this->load->view('includes/main', $data);
+        $this->load->view('includes/main', $data);
+      }
+      else
+      {
+        $a = '<a href="' . site_url('/financials/payments/') . '">';
+        $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+      }
+
     }
     else
     {
@@ -436,23 +964,33 @@ class Assignments extends CI_Controller
         return;
       }
 
-      // employer is funding escrow
-      $this->payments_data($data, $this->assignment);
+      if ($this->assignment->client()->canVerifyBalance(0.01))
+      {
+        // employer is funding escrow
+        $this->payments_data($data, $this->assignment);
 
-      $data['assignment'] = $this->assignment;
-      $data['job'] = $this->assignment->job();
-      $data['candidate'] = $this->assignment->provider();
-      $data['application'] = $this->assignment->application();
+        $data['assignment'] = $this->assignment;
+        $data['job'] = $this->assignment->job();
+        $data['candidate'] = $this->assignment->provider();
+        $data['application'] = $this->assignment->application();
 
-      $data['assets'] = get_assets('freelance/assignments/fund-escrow');
-      $data['section'] = 'payments';
-      $data['page'] = 'fund-escrow';
-      $data['view'] = 'assignments/view';
-      $data['tab_header'] = 'Fund Escrow Account';
-      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
-      $data['page_description'] = '';
+        $data['assets'] = get_assets('freelance/assignments/fund-escrow');
+        $data['section'] = 'payments';
+        $data['page'] = 'fund-escrow';
+        $data['view'] = 'assignments/view';
+        $data['tab_header'] = 'Fund Escrow Account';
+        $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+        $data['page_description'] = '';
 
-      $this->load->view('includes/main', $data);
+        $this->load->view('includes/main', $data);
+      }
+      else
+      {
+        $a = '<a href="' . site_url('/financials/payments/') . '">';
+        $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+      }
+
     }
     else
     {
@@ -826,16 +1364,20 @@ class Assignments extends CI_Controller
       {
 /// *************************** ESCROW GOES HERE ***********************
 
-        // Allow the client to pay only if he has a verified payment method or has enough money on his account
-        if ($this->assignment->client()->hasVerifiedPaymentMethod())
-        {
-          // get post values
-          $amount = $this->input->post('amount');
-          $note = $this->input->post('note');
-          $note = strip_tags($note);
+        // get post values
+        $amount = $this->input->post('amount');
+        $note = $this->input->post('note');
+        $note = strip_tags($note);
 
-          $this->invoice->clear();
-          $this->invoice->setRawAmount($this->assignment, $amount);
+        $this->invoice->clear();
+        $this->invoice->setRawAmount($this->assignment, $amount);
+
+        // Allow the client to pay only if he has a verified payment method or has enough money on his account
+        if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $this->assignment->project_get_project_id()))
+        {
+          $first = (!$this->assignment->provider()->totalEarnedFreelance());
+
+          $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
           $this->invoice->secondary_user_id = $this->assignment->provider_id;
           $this->invoice->action = Invoice::$_ACTION['fr_e_payment'];
           $this->invoice->note = $note;
@@ -862,6 +1404,20 @@ class Assignments extends CI_Controller
               $this->invoice->save();
             }
 
+      			//send email if this is the contractors first payment ever
+            if($first)
+            {
+              //send email if this is the freelancers first payment ever
+              $this->load->helper('email');
+              $data['user'] = $this->assignment->provider();
+              $data['view'] = 'emails/first-time-paid';
+              $data['subject'] = 'You got Paid!';
+              $data['from'] = 'support@hiretheworld.com';
+              $data['from_label'] = 'HiretheWorld Team';
+              $data['reply_to'] = $data['from'];
+              sendEmail($data, false);
+            }
+
             $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($this->invoice->rawTotal()));
 
             $this->load->model('notification', 'notification', true);
@@ -872,8 +1428,7 @@ class Assignments extends CI_Controller
         else
         {
           $a = '<a href="' . site_url('/financials/payments/') . '">';
-          $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
-          redirect("freelance/applications/view/$job_id/$provider_id");
+          $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
         }
 
       }
@@ -909,16 +1464,17 @@ class Assignments extends CI_Controller
       {
 /// *************************** ESCROW GOES HERE ***********************
 
-        // Allow the client to pay only if he has a verified payment method or has enough money on his account
-        if ($this->assignment->client()->hasVerifiedPaymentMethod())
-        {
-          // get post values
-          $amount = $this->input->post('amount');
-          $note = $this->input->post('note');
-          $note = strip_tags($note);
+        // get post values
+        $amount = $this->input->post('amount');
+        $note = $this->input->post('note');
+        $note = strip_tags($note);
 
-          $this->invoice->clear();
-          $this->invoice->setRawAmount($this->assignment, $amount);
+        $this->invoice->clear();
+        $this->invoice->setRawAmount($this->assignment, $amount);
+
+        // Allow the client to pay only if he has a verified payment method or has enough money on his account
+        if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total))
+        {
           $this->invoice->action = Invoice::$_ACTION['fr_e_escrow'];
           $this->invoice->note = $note;
           $this->invoice->status = Ledger::$_STATUS['pending'];
@@ -954,8 +1510,7 @@ class Assignments extends CI_Controller
         else
         {
           $a = '<a href="' . site_url('/financials/payments/') . '">';
-          $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
-          redirect("freelance/applications/view/$job_id/$provider_id");
+          $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
         }
 
       }
@@ -993,6 +1548,7 @@ class Assignments extends CI_Controller
 
         $this->invoice->clear();
         $this->invoice->setRawAmount($this->assignment, $amount);
+        $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
         $this->invoice->secondary_user_id = $this->assignment->provider_id;
         $this->invoice->action = Invoice::$_ACTION['fr_f_payment'];
         $this->invoice->note = $note;
@@ -1213,24 +1769,24 @@ class Assignments extends CI_Controller
     {
 /// *************************** ESCROW GOES HERE ***********************
 
-      // Allow the client to pay only if he has a verified payment method or has enough money on his account
-      if ($this->assignment->client()->hasVerifiedPaymentMethod())
+      $transaction_pair = $transaction_pairs[$transaction_id];
+      if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
       {
-        $transaction_pair = $transaction_pairs[$transaction_id];
-        if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
-        {
-          $this->session->set_usermsg(4, 'This transaction has already been handled.');
+        $this->session->set_usermsg(4, 'This transaction has already been handled.');
 
-          redirect('freelance/assignments/payments/' . $this->assignment->id);
-          return;
-        }
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
 
-        // get values
-        $amount = $transaction_pair[0]->debit;
-        $note = $transaction_pair[0]->note;
-        $invoice_id = $transaction_pair[0]->invoice_id;
-        $parent_id = $transaction_pair[0]->parent_id;
+      // get values
+      $amount = $transaction_pair[0]->debit;
+      $note = $transaction_pair[0]->note;
+      $invoice_id = $transaction_pair[0]->invoice_id;
+      $parent_id = $transaction_pair[0]->parent_id;
 
+      // Allow the client to pay only if he has a verified payment method or has enough money on his account
+      if ($this->assignment->client()->canVerifyBalance($amount))
+      {
         if (!$this->invoice->read($transaction_pair[0]->invoice_id))
         {
           $this->invoice->clear();
@@ -1269,8 +1825,7 @@ class Assignments extends CI_Controller
       else
       {
         $a = '<a href="' . site_url('/financials/payments/') . '">';
-        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
-        redirect("freelance/applications/view/$job_id/$provider_id");
+        $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
       }
 
     }
@@ -1294,24 +1849,24 @@ class Assignments extends CI_Controller
     {
 /// *************************** ESCROW GOES HERE ***********************
 
-      // Allow the client to pay only if he has a verified payment method or has enough money on his account
-      if ($this->assignment->client()->hasVerifiedPaymentMethod())
+      $transaction_pair = $transaction_pairs[$transaction_id];
+      if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
       {
-        $transaction_pair = $transaction_pairs[$transaction_id];
-        if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+        $this->session->set_usermsg(4, 'This transaction has already been handled.');
+
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
+
+      if ($this->invoice->read($transaction_pair[0]->invoice_id))
+      {
+        $amount = $transaction_pair[0]->debit;
+        $note = $transaction_pair[0]->note;
+        $parent_id = $transaction_pair[0]->parent_id;
+
+        // Allow the client to pay only if he has a verified payment method or has enough money on his account
+        if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $this->assignment->project_get_project_id()))
         {
-          $this->session->set_usermsg(4, 'This transaction has already been handled.');
-
-          redirect('freelance/assignments/payments/' . $this->assignment->id);
-          return;
-        }
-
-        if ($this->invoice->read($transaction_pair[0]->invoice_id))
-        {
-          $amount = $transaction_pair[0]->debit;
-          $note = $transaction_pair[0]->note;
-          $parent_id = $transaction_pair[0]->parent_id;
-
           $this->operation->handleFRPayment($escrow_ok, $this->assignment, $this->invoice, $note, $parent_id);
           if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
@@ -1321,6 +1876,7 @@ class Assignments extends CI_Controller
           else
           {
             // payment completed
+
             $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
             $this->invoice->setStatus($status);
             $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
@@ -1335,13 +1891,12 @@ class Assignments extends CI_Controller
           }
 
         }
+        else
+        {
+          $a = '<a href="' . site_url('/financials/payments/') . '">';
+          $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
+        }
 
-      }
-      else
-      {
-        $a = '<a href="' . site_url('/financials/payments/') . '">';
-        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
-        redirect("freelance/applications/view/$job_id/$provider_id");
       }
 
     }
@@ -1615,6 +2170,7 @@ class Assignments extends CI_Controller
 
             $this->invoice->clear();
             $this->invoice->setRawAmount($this->assignment, $amount);
+            $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
             $this->invoice->secondary_user_id = $this->assignment->provider_id;
             $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
             $this->invoice->note = $note;
@@ -1631,6 +2187,41 @@ class Assignments extends CI_Controller
         else
         {
           // reason was 'completed'
+
+          // calculate amounts for transfer verification checks
+          // - these amounts are different from what is displayed
+          //   because we are interested in the actual amount (post-tax)
+          //   that will be paid out of the employer's project account
+          $post_amount = 0;
+          if ($this->input->post('amount') > 0)
+          {
+            $post_amount = $this->input->post('amount');
+            $post_amount = ($post_amount < 0) ? 0 : $post_amount; // clamp to 0
+          }
+          $post_amount = floatval($post_amount);
+
+          $pending = $data['ledger']->pending->raw - $data['ledger']->pending_escrow->raw;
+          $pending = ($pending < 0) ? 0 : $pending; // clamp to 0
+
+          $inescrow = $data['ledger']->summary->raw + $data['ledger']->pending_escrow->raw;
+          $inescrow = ($inescrow < 0) ? 0 : $inescrow; // clamp to 0
+
+          $unapproved = $data['ledger']->payment_escrow_nooverlap->raw;
+          $unapproved = ($unapproved < 0) ? 0 : $unapproved; // clamp to 0
+
+          $subtotal = Ledger::roundExternal($post_amount + $pending + $unapproved + $inescrow);
+          $tax = Ledger::roundExternal($subtotal * $this->assignment->feeRateNow() * $this->assignment->taxRateNow());
+          $total = Ledger::roundExternal($subtotal + $tax);
+
+          // employer may not complete a contract without sufficient
+          // verified funds
+          if (!$this->assignment->client()->canVerifyBalance($total, $this->assignment->project_get_project_id()))
+          {
+            $a = '<a href="' . site_url('/financials/payments/') . '">';
+            $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
+            redirect('freelance/assignments/payments/' . $this->assignment->id);
+            return;
+          }
 
           $amount_acc = 0;
 
@@ -1685,6 +2276,7 @@ class Assignments extends CI_Controller
 
             $this->invoice->clear();
             $this->invoice->setRawAmount($this->assignment, $amount);
+            $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
             $this->invoice->secondary_user_id = $this->assignment->provider_id;
             $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
             $this->invoice->note = $note;
@@ -1796,27 +2388,40 @@ class Assignments extends CI_Controller
       {
         if( !$this->auth_user->rated($this->assignment) )
         {
-          $this->load->model('rating', 'rating', true);
-          $this->load->model('htw_user', 'client', true);
+          // may not leave feedback resulting in funds transfer if
+          // employer does not have a valid payment method
+          $this->payments_data($data, $this->assignment);
+          if ($this->assignment->client()->canVerifyBalance($data['ledger']->summary->total, $this->assignment->project_get_project_id()))
+          {
+            $this->load->model('rating', 'rating', true);
+            $this->load->model('htw_user', 'client', true);
 
-          $this->client = $this->assignment->client();
+            $this->client = $this->assignment->client();
 
-          $data['assets']     = get_assets('freelance/assignments/feedback');
-          $data['view']       = 'assignments/feedback';
-          $data['page_title'] = 'Give Feedback to '.$this->client->displayName(false);
-          $data['page_description'] = '';
+            $data['assets']     = get_assets('freelance/assignments/feedback');
+            $data['view']       = 'assignments/feedback';
+            $data['page_title'] = 'Give Feedback to '.$this->client->displayName(false);
+            $data['page_description'] = '';
 
-          $data['assignment'] = $this->assignment;
-          $data['client_ratings'] = $this->rating->client();
-          $data['site_ratings'] = $this->rating->site();
+            $data['assignment'] = $this->assignment;
+            $data['client_ratings'] = $this->rating->client();
+            $data['site_ratings'] = $this->rating->site();
 
-          $this->load->view('includes/main', $data);
+            $this->load->view('includes/main', $data);
+          }
+          else
+          {
+            $this->session->set_usermsg(3, 'You may not leave feedback until your employer has enough verified funds.');
+            redirect('freelance/assignments/payments/' . $this->assignment->id);
+          }
+
         }
         else
         {
           $this->session->set_usermsg(4, 'You have already provided your feedback for this project.');
           redirect('freelance/assignments/view/' . $this->assignment->id);
         }
+
       }
       else
       {
@@ -1836,52 +2441,66 @@ class Assignments extends CI_Controller
    */
   public function processFeedback($id)
   {
-    $this->load->model('candidate', 'candidate', true);
     $this->load->model('comment', 'comment', true);
     $this->load->model('invoice', 'invoice', true);
 
     $this->assignment->read($id);
-    $this->candidate = $this->assignment->application();
+    $this->contract = $this->assignment->application();
 
-    if( $this->candidate->is('completed') )
+    if( $this->contract->is('completed') )
     {
       if(!$this->auth_user->rated($this->assignment))
       {
-        $this->load->model('rating', 'rating', true);
-
-        $this->rating->rateClient( $this->assignment->id, $this->assignment->job()->owner_id, 3, $this->input->post('client_rating') );
-        $this->assignment->rateSite( $this->input->post('site_rating'), 'provider' );
-        $this->assignment->save();
-
-        if (trim($this->input->post('comments_for_client')))
+        // may not leave feedback resulting in funds transfer if
+        // employer does not have a valid payment method
+        $this->payments_data($data, $this->assignment);
+        if ($this->assignment->client()->canVerifyBalance($data['ledger']->summary->total, $this->assignment->project_get_project_id()))
         {
-          $this->comment->body = $this->input->post('comments_for_client');
-          $this->comment->date = date('Y-m-d H:i:s');
-          $this->comment->user_id = $this->assignment->provider_id;
-          $this->comment->toClient($this->assignment->id, config_item('sites')->freelance);
+          $this->load->model('rating', 'rating', true);
+
+          $this->rating->rateClient( $this->assignment->id, $this->assignment->job()->owner_id, 3, $this->input->post('client_rating') );
+          $this->assignment->rateSite( $this->input->post('site_rating'), 'provider' );
+          $this->assignment->save();
+
+          if (trim($this->input->post('comments_for_client')))
+          {
+            $this->comment->body = $this->input->post('comments_for_client');
+            $this->comment->date = date('Y-m-d H:i:s');
+            $this->comment->user_id = $this->assignment->provider_id;
+            $this->comment->toClient($this->assignment->id, config_item('sites')->freelance);
+          }
+
+          if (trim($this->input->post('site_comments')))
+          {
+            $this->comment->clear();
+            $this->comment->body = $this->input->post('site_comments');
+            $this->comment->date = date('Y-m-d H:i:s');
+            $this->comment->user_id = $this->assignment->provider_id;
+            $this->comment->toSite($this->assignment->id, config_item('sites')->freelance);
+          }
+
+          $this->assignment->application()->finalize();
+
+          // transfer any remaining funds out of this project
+          $this->operation->releaseFRFinalPayment($this->assignment);
+
+          $this->session->set_usermsg(2, 'Your message has been sent to '.$this->assignment->job()->owner()->displayName().'.');
+        }
+        else
+        {
+          $this->session->set_usermsg(3, 'You may not leave feedback until your employer has enough verified funds.');
+          redirect('freelance/assignments/payments/' . $this->assignment->id);
+          return;
         }
 
-        if (trim($this->input->post('site_comments')))
-        {
-          $this->comment->clear();
-          $this->comment->body = $this->input->post('site_comments');
-          $this->comment->date = date('Y-m-d H:i:s');
-          $this->comment->user_id = $this->assignment->provider_id;
-          $this->comment->toSite($this->assignment->id, config_item('sites')->freelance);
-        }
-
-        $this->assignment->application()->finalize();
-
-        // transfer any remaining funds out of this project
-        $this->operation->releaseFRFinalPayment($this->assignment);
-
-        $this->session->set_usermsg(2, 'Your message has been sent to '.$this->assignment->job()->owner()->displayName().'.');
       }
       else
       {
         $this->session->set_usermsg(4, 'You have already provided your feedback for this project.');
         redirect('freelance/assignments/view/' . $this->assignment->id);
+        return;
       }
+
     }
 
     redirect('home/dashboard');

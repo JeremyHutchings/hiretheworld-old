@@ -177,7 +177,7 @@
         <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count" maxlength="1500"') ?>
       </div>
       <span style = "color: red;"> *</span>
-      <?= zenhelp(false, 'Your cover letter is the first thing the employer will see so it’s important to spend some quality time on it. Click <a href="http://hiretheworld.zendesk.com/entries/20693347-the-application">here</a> for additional tips on writing a cover letter.') ?>
+      <?= zenhelp(false, 'Your cover letter is the first thing the employer will see so it\'s important to spend some quality time on it. Click <a href="http://hiretheworld.zendesk.com/entries/20693347-the-application">here</a> for additional tips on writing a cover letter.') ?>
       <br />
     </div>
     <div class="span-24 last">
@@ -214,7 +214,9 @@
             <br/><h3>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></h3>
           <? endif ?>
         </div>
-        <? $this->load->view('users/registration-widget'); ?>
+        <div class="span-20 right prepend-top align-center">
+          <? $this->load->view('forms/registration'); ?>
+        </div>
         <div class="hint prepend-2 span-16 append-bottom">
           This information will only be used by HiretheWorld staff and will not be shared with third parties. Click to view our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.
         </div>
@@ -222,7 +224,7 @@
     <? endif ?>
     <? if( $application->is('draft') ): ?>
     <div class="prepend-4 span-13 align-left prepend-top append-bottom">
-      <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-3">Delete Draft</a>
+      <a href="<?= site_url('freelance/applications/deleteDraft/'.$job->id) ?>" class="action link withdraw small span-3">Delete Draft</a>
     <? else: ?>
     <div class="prepend-8 span-9 align-left prepend-top append-bottom">
     <? endif ?>

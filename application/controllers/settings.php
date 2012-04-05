@@ -113,6 +113,7 @@ class Settings extends CI_Controller {
     $this->checkLogged('Please log in to change your email settings');
     $this->load->model('notification', 'notification', true);
     $this->load->model('userfilter', 'userfilter', true);
+    $this->load->helper('date_helper');
 
     $data['notifications'] = array();
     foreach (notification::$_GROUPS as $group => $name)
@@ -185,6 +186,7 @@ class Settings extends CI_Controller {
         $this->load->library('MCAPI');
         $listID = htw_user::$_MAILING_LIST_ID['htw'];
         $emailAddr = $this->input->post('email_addr');
+        $mergevars = array( 'FNAME'=> $this->auth_user->first_name, 'LNAME'=> $this->auth_user->last_name );
         $this->mcapi->listSubscribe( $listID, $emailAddr, $mergevars, 'html', false );
       }
     }

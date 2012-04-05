@@ -1,7 +1,7 @@
 <div class="sidebar">
   <div class="profile" itemscope="itemscope" itemtype="http://schema.org/Person">
     <a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>"><img class="avatar" itemprop="image" src="<?= $this->auth_user->avatar('50') ?>" alt="<?= $this->auth_user->_html->displayName() ?>" /></a>
-    <? $badge = $this->auth_user->htwApproved(); ?>
+    <? $badge = $this->auth_user->getBadge('htw-approved'); ?>
     <? if ($badge): ?>
       <img src="<?= $badge->small_url(); ?>" class="profile-badge" title="<?= $badge->_html->description ?>"/>
     <? endif ?>
@@ -29,6 +29,7 @@
   <? if( $this->auth_user->hasRole('client') ): ?>
     <? $myContests = $auth_dt_user->numberOfContests('client', array('Open', 'Wrap Up', 'Draft')); ?>
     <? $myJobs = $auth_fr_user->numberOfJobs('active', true) + $auth_fr_user->numberOfJobs('draft', true); ?>
+    <? $myFreelancers = $this->auth_user->countMyFreelancers() ?>
     <div class="section">
       <div class="header">
         <h4>Employer Account</h4>
@@ -37,7 +38,7 @@
       <div class="list">
         <h5 <?= ($view == 'jobs/list')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/jobs/mine/active') ?>">Projects<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
         <h5 <?= ($view == 'projects/mine' && $user_type == 'client')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/client/all') ?>">Contests<?= ( $myContests > 0 ) ? ' ('.$myContests.')' : '' ?></a></h5>
-        <h5><a href="<?= site_url('contractors/browse-by-category/search/') ?>">Freelancers</a></h5>
+        <h5><a href="<?= site_url('users/myFreelancers') ?>">My Freelancers <?= ( $myFreelancers > 0 ) ? ' ('.$myFreelancers.')' : '' ?></a></h5>
       </div>
     </div>
   <? endif ?>
