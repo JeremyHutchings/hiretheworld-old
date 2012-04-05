@@ -898,7 +898,7 @@ class Invoice extends BaseModel
     $ci = &get_instance();
     $self = $ci->load->model_temp('Invoice', true);
 
-    $ci->db->where('project_id', $project_id)->where('(action & ' . self::$_ACTION['flag_final'] . ') > 0');
+    $ci->db->where('project_id', $project_id)->where('(action & ' . self::$_ACTION['flag_final'] . ') > 0')->where('(action & ' . self::$_ACTION['flag_fail'] . ') = 0');
 
     $result = $ci->db->get($self->_table)->result();
     if (count($result))
