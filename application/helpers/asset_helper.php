@@ -840,6 +840,16 @@ function get_assets($path)
       $assets['style_sheets'] = array_merge($viewCSS, array('freelance/end-contract.css', 'HTW/rating.css'));
       $assets['scripts'] = array('jquery/rating.js', 'freelance/assignments/feedback.js', 'HTW/zenhelp.js');
       break;
+
+    /*assets for scalable content controller */
+    case 'scalable-content/createPage':
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/widget.css','HTW/frames.css','HTW/mini-profiles.css','HTW/project-posting.css','scalable-content/keyword-page.css'));
+      $assets['scripts'] = array('HTW/project-posting.js','scalable-content/keyword-page.js');
+      break;
+    case 'scalable-content/skills':
+      $assets['style_sheets'] = array_merge($viewCSS, array());
+      $assets['scripts'] = array();
+      break;
     }
 
   }

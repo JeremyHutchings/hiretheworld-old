@@ -1,9 +1,14 @@
 -- Broad numbers
 SELECT 
-(SELECT COUNT(*) FROM skills WHERE category_id IS NOT NULL) AS skills_in_categories,
-(SELECT COUNT(*) FROM skills WHERE category_id IS NULL) AS skills_not_categories,
-COUNT(*) AS total_number_of_skills
-FROM skills;
+COUNT(*) AS total_number_of_skills,
+(SELECT COUNT(*) FROM skills_and_subcategories WHERE category_id IS NOT NULL) AS skills_in_categories,
+(SELECT COUNT(*) FROM skills_and_subcategories WHERE category_id IS NULL) AS skills_not_in_categories,
+(select avg((select count(*) from users_skills where users_skills.skill_id = skills_and_subcategories.id)) from skills_and_subcategories) as avg_people_per_skill,
+(select avg((select count(*) from users_skills where users_skills.user_id = users.id)) from users) as avg_skills_per_person,
+(select count(*) from users where id in (select user_id from users_skills)) as people_with_skills,
+(select count(*) from users where id not in (select user_id from users_skills)) as people_without_skills,
+(((select count(*) from users where id in (select user_id from users_skills)) / (select count(*) from users where id not in (select user_id from users_skills))) * 100) as precent_people_with_skills
+FROM skills_and_subcategories;
 
 SELECT * FROM skills;
 
@@ -131,11 +136,13 @@ skills.is_subcategory,
 fr_ready
 FROM skills_and_subcategories AS skills
 WHERE 
-NAME LIKE '%excel%'
--- name like '%web%'
+name LIKE '%now%'
+-- or name like '%virt%'
 -- name like '%spanish%'
--- or name like '%write%'
-ORDER BY total_users DESC
+-- name like '%maya%'
+-- or name like '%brush%'
+-- or name like '%max%'
+ORDER BY skill_name
 ;
 
 
@@ -163,67 +170,4 @@ skills.name AS skill_name
 FROM users_skills
 INNER JOIN skills_and_subcategories AS skills ON skills.id = users_skills.skill_id
 JOIN users ON users.id = user_id
-WHERE user_id = 7099;
-
-/*
-
-    Assign each selected project all the skills from all it's applicants
-    or
-    Assign each selected project all the skills from the person hired to do it
-
-
-*/
-
-DELIMITER $$
-
-DROP PROCEDURE IF EXISTS `assign_skills_to_projects` $$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `assign_skills_to_projects`()
-BEGIN
-
-    DECLARE v_project_id INT(11);
-
-    -- Select all jobs that we want to assign skills to
-    -- Currently this selects all freelance design projects
-    DECLARE cur_project CURSOR FOR
-      SELECT fr_jobs.id AS project_id
-      FROM fr_jobs
-      INNER JOIN subcategories ON fr_jobs.subcategory_id = subcategories.id
-      INNER JOIN categories ON subcategories.category_id = categories.id
-      WHERE category_id = 25
-      AND fr_jobs.status = 2
-      AND fr_jobs.private = 0
-      AND fr_jobs.deleted = 0
-      AND fr_jobs.publish_date IS NOT NULL
-      ;
-
-    projects: BEGIN
-        -- Loop through all the projects, fetch the applicants (or hired people) and get their (featured?) skills.
-        -- Assign these skills to the current job.
-
-        DECLARE no_more_projects BOOLEAN DEFAULT FALSE;
-
-        DECLARE CONTINUE HANDLER FOR NOT FOUND SET `no_more_projects` = TRUE;
-        OPEN cur_project;
-        projects_loop: LOOP
-            FETCH cur_project
-            INTO
-                v_project_id;
-
-            IF `no_more_projects` THEN LEAVE projects_loop; END IF;
-
-            -- Fetch the applicants (or hired people) and get their (featured?) skills.
-            -- Assign these skills to the current job.            
-            
-            /* INSERT IGNORE INTO fr_jobs_skills (job_id, skill_id)
-	    SELECT DISTINCT v_project_id, users_skills.skill_id FROM users_skills 
-	    JOIN skills_and_subcategories ON users_skills.skill_id = skills_and_subcategories.id AND skills_and_subcategories.category_id = 25
-	    WHERE user_id IN
-	   (SELECT provider_id FROM fr_candidates WHERE job_id = v_project_id); */
-
-        END LOOP projects_loop;
-        CLOSE cur_project;
-    END projects;
-END$$
-CALL assign_skills_to_projects(); $$
-DROP PROCEDURE IF EXISTS `assign_skills_to_projects` $$
-DELIMITER ;
+WHERE user_id = 4922;

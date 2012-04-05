@@ -94,7 +94,7 @@ class HTW_User extends BaseModel
    */
   public $current_assignment;
   /**
-   * @var {integer} timeline updates delaying flag: 
+   * @var {integer} timeline updates delaying flag:
    *                  1 - don't delay user's timeline updates
    *                  0 - applay the delay as usual
    * @access public
@@ -135,9 +135,9 @@ class HTW_User extends BaseModel
   /** @var static array */
   static $_STATUS = array(
     'none'                => 0,  // Invisible?
-    'offline'             => 1, 
-    'online'              => 2, 
-    'away'                => 3, 
+    'offline'             => 1,
+    'online'              => 2,
+    'away'                => 3,
     'working'             => 4
   );
 
@@ -386,10 +386,10 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * updates user's current work status. 
+   * updates user's current work status.
    * For now is being used only for iNUTS.
-   * 
-   * @param  {mixed}  $newStatus   : id or alias of the user's status 
+   *
+   * @param  {mixed}  $newStatus   : id or alias of the user's status
    * @param  integer $assignmentId : id of the assignment this user is currently working on (optional)
    * @return {void}
    */
@@ -397,13 +397,13 @@ class HTW_User extends BaseModel
   {
     if( !$this->exists() ) return;
 
-    if( isset(self::$_STATUS[$newStatus]) ) 
+    if( isset(self::$_STATUS[$newStatus]) )
       $newStatus = self::$_STATUS[$newStatus];
-    
-    if( is_numeric($newStatus) ) 
+
+    if( is_numeric($newStatus) )
       $this->work_status = $newStatus;
 
-    if( is_numeric($assignmentId) ) 
+    if( is_numeric($assignmentId) )
       $this->current_assignment = $assignmentId;
 
     $this->last_checkin = date('Y-m-d H:i:s');
@@ -1942,7 +1942,7 @@ class HTW_User extends BaseModel
     $index = '_get_featured_skills_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->order_by('level desc, skills_and_subcategories.name')->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
+      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id, skill_url')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->order_by('level desc, skills_and_subcategories.name')->limit($this->numberOfFeaturedSkillAllowed())->get()->result();
     }
     return $this->_custom_vars[$index];
   }
@@ -1981,14 +1981,22 @@ class HTW_User extends BaseModel
    */
   public function saveSkill($skill, $data)
   {
+    $skill = str_replace("_", " ", $skill);
+    $CI = &get_instance();
     $index = '_skill_'.$this->id;
     $name = $index.'_model';
     $CI = &get_instance();
     $CI->load->model('skill', $name, true);
+    $existingSkill = $this->db->where('skill_url', Skill::generateURL($skill))->get('skills_and_subcategories')->row();
+
+    if(!empty($existingSkill->name))
+      $skill = $existingSkill->name;
+
     $CI->$name->readByName($skill);
     if( !$CI->$name->exists() )
     {
       $CI->$name->name = $skill;
+      $CI->$name->setSkillURL();
       $CI->$name->save();
     }
     $ret['new_skill'] = false;
@@ -2161,9 +2169,9 @@ class HTW_User extends BaseModel
   /**
    * API function.
    * Checks if the password matches the database record for the current user.
-   * 
-   * @param  [type] $password : md5-encrypted password 
-   * 
+   *
+   * @param  [type] $password : md5-encrypted password
+   *
    * @return {boolean}
    */
   public function checkPassword($password)
@@ -4192,36 +4200,39 @@ class HTW_User extends BaseModel
   * getMiniProfile
   * returns the html for the mini profile for this user
   *
+  * @param boolean $scalable_content if true, skills will link to scalable content pages, if false they link to freelancer search by skill
   * @return string of html
   */
-  public function getMiniProfile()
+  public function getMiniProfile($scalable_content = false, $earned =  true)
   {
     $country = $this->address()->country();
     $skills = '';
     $badge = $this->getBadge('htw-approved');
-    foreach ($this->getFeaturedSkills() as $skill)
+    $featuredSkills = $this->getFeaturedSkills();
+    $skillsCount = count($featuredSkills);
+    foreach ($featuredSkills as $index => $skill)
     {
-      $skills.='<a href="'.site_url('scalable_content/createSEOPage/skill/'.$skill->id).'" class="action yellow small">'.$skill->name.'</a> ';
+      $skills.='<a href="'.($scalable_content ? site_url('skill/'.$skill->skill_url) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
     }
     return '<div class="mini-profile frame grey">
-            <a href="'.site_url('profile').$this->user_name.'" itemprop="url">
-              <div class="avatar">
-                <img src="'.$this->avatar(80).'" alt="'.$this->user_name.'" class="left" itemprop="image">
+            <a href="'.site_url('profile').$this->user_name.'/#hire-me" itemprop="url">
+              <div class="hire-me"></div>
+              <div class="avatar span-3">
+                <img src="'.$this->avatar(70).'" alt="'.$this->displayName(false).'" class="left" itemprop="image">
                 '.($badge ? '<img src="'.$badge->url().'" class="badge">
                   <div class="help-content hidden">'.$badge->_html->description.'</div>' : '').
               '</div>
               <div class="left">
-                <h3 itemprop="name">'.$this->user_name.'</h3>
+                <h3 itemprop="name">'.$this->displayName(false).'</h3><br class="clear"/>
                 <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
                   <img src="'.site_url('application/images/flags').$country->flag().'" alt=".'.$country->name.'" class="flag">
                   <span itemprop="addressCountry">'.$country->name.'</span>
-                  <p>Hourly Rate: '.money($this->hourly_rate).'&nbsp;|&nbsp;Total Earned: '.money($this->totalEarned()).'</p>
+                  <p>Hourly Rate: '.money($this->hourly_rate).'&nbsp;'.($earned ? '|&nbsp;Total Earned: '.money($this->totalEarned()) : '').'</p>
                 </span>
                 '.starRating(round($this->feedbackScore('provider'),0)).'
               </div>
-              <p class="about left">'.substr($this->about, 0, 150).(strlen($this->about) > 150 ? '...' : '').'</p>
+              <p class="about left">'.substr($this->about, 0, 128).(strlen($this->about) > 128 ? '...' : '').'</p>
               <hr>
-              <h4>'.(strlen($skills) >0 ? 'Featured Skills' : '<br/>' ).'</h4>
             </a>
             <div class="skills">'.
             $skills
