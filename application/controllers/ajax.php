@@ -231,7 +231,7 @@ class Ajax extends CI_Controller {
   {
     $this->load->model('country');
     $this->country->readByCode($code);
-    $this->country->country_code = preg_replace( "/\D/", "", $this->country->country_code );
+    $this->country->country_code = preg_replace( "/[^\d-]/", "", $this->country->country_code );
     $data['data'] = json_encode($this->country);
     $this->load->view('ajax-response', $data);
   }

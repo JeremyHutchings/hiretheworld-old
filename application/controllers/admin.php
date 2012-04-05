@@ -114,6 +114,311 @@ class Admin extends CI_Controller {
   } // users
 
   /**
+   * If start/end is not set returns beginning of this year until today
+   * 
+   * @param  [type] $start_date [description]
+   * @param  [type] $end_date   [description]
+   * @return [type]             [description]
+   */
+  private function prepareDates($start_date = null, $end_date = null, $start_year = false)
+  {
+    if( is_null($start_date) )
+    {
+      $last_month = ($start_year) ? 1 : date('m', strtotime('last month'));
+      $last_year = date('Y', strtotime('last month'));
+      $start_date = mktime(0, 0, 0, $last_month, 1, $last_year);
+    }
+    else
+    {
+      $start_date = strtotime($start_date);
+    }
+    $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
+
+    if( is_null($end_date) )
+    {
+      $end_date = strtotime('23:59:59');
+    }
+    else
+    {
+      $end_date = strtotime($end_date);
+    }
+    $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
+
+    return (object)array(
+      'start_date' => $start_date,
+      'end_date' => $end_date
+    );
+  }
+
+  function employers($start_date = null, $end_date = null)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $dates = $this->prepareDates($start_date, $end_date, true);
+      
+      $this->load->library('reports');
+      $this->load->library('HTW_Debug');
+
+      $period = new reportPeriod($dates->start_date, $dates->end_date);
+      $period->setType('month');
+
+
+      $active_employers = $this->db->query("
+        select  date_format(z.date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt 
+         from reports_employers z
+        WHERE date(z.date) >= '{$dates->start_date}' 
+         and date(z.date) <= '{$dates->end_date}'
+        GROUP BY date_format(z.date, '{$period->SQLkeyFormat}') ASC
+      ")->result();
+
+      $new_employers = $this->db->query("
+        select date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt 
+          from (select z1.user_id, min(z1.date) as date from reports_employers z1 group by z1.user_id) z
+         WHERE date(z.date) >= '{$dates->start_date}'
+          and date(z.date) <= '{$dates->end_date}'
+         GROUP BY date_format(z.date, '{$period->SQLkeyFormat}') ASC
+      ")->result();
+
+      $repeat_freelancers = $this->db->query("
+        select  date_format(e1.date, '{$period->SQLkeyFormat}') array_key, count(distinct e1.user_id) cnt
+          from reports_employers e1, reports_employers e2
+         WHERE e1.user_id = e2.user_id
+           and date(e1.date) >= '{$dates->start_date}' and date(e1.date) <= '{$dates->end_date}'
+           and ( 
+            ( MONTH(date(e2.date)) < MONTH(date(e1.date)) AND YEAR(date(e2.date)) = YEAR(date(e1.date)) )
+            OR YEAR(date(e2.date)) < YEAR(date(e1.date)) 
+           )
+         GROUP BY date_format(e1.date, '{$period->SQLkeyFormat}') ASC
+      ")->result();
+
+
+      // Total number of employers
+      $start_employer_count = $this->db->query("
+        SELECT count(distinct user_id) cnt FROM contractors e
+        JOIN users u ON u.id = e.user_id
+        WHERE date(registration_date) < '{$dates->start_date}'
+      ")->row()->cnt;
+
+      $total_employers = $this->db->query("
+        select  date_format(u.registration_date, '{$period->SQLkeyFormat}') array_key, count(distinct user_id) cnt from employers e
+        JOIN users u ON u.id = e.user_id
+        WHERE date(u.registration_date) >= '{$dates->start_date}' and date(u.registration_date) <= '{$dates->end_date}'
+        GROUP BY date_format(u.registration_date, '{$period->SQLkeyFormat}') ASC
+      ")->result();
+
+
+      $total_employers_key = array();
+      $prev_val = $start_employer_count;
+      foreach( $total_employers as $cur )
+      {
+        $total_employers_key[$cur->array_key] = $prev_val + $cur->cnt;
+        $prev_val += $cur->cnt;
+      }
+
+      $start_user_count = $this->db->query("
+        SELECT count(*) cnt FROM users
+        WHERE date(registration_date) < '{$dates->start_date}'
+        ")->row()->cnt;
+
+      $new_users_per_month = $this->db->query("
+        SELECT date_format(registration_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt FROM users
+        WHERE date(registration_date) >= '{$dates->start_date}' and date(registration_date) <= '{$dates->end_date}'
+        GROUP BY date_format(registration_date, '{$period->SQLkeyFormat}') ASC
+      ")->result();
+
+      $total_users_key = array(); 
+      $prev_val = $start_user_count;
+      foreach( $new_users_per_month as $cur )
+      {
+        $total_users_key[$cur->array_key] = $prev_val + $cur->cnt;
+        $prev_val += $cur->cnt;
+      }
+
+      $total_employer_accounts = $this->db->query("
+        SELECT date_format(registration_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
+         FROM users
+        WHERE date(registration_date) >= '{$dates->start_date}' 
+         and date(registration_date) <= '{$dates->end_date}'
+         and user_type_id = 1
+        GROUP BY date_format(registration_date, '{$period->SQLkeyFormat}') ASC        
+      ")->result();
+
+      $total_published_projects = $this->db->query("
+        SELECT date_format(publish_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
+         FROM fr_jobs
+        WHERE date(publish_date) >= '{$dates->start_date}' 
+         and date(publish_date) <= '{$dates->end_date}'
+         and status IN (2,4)
+        GROUP BY date_format(publish_date, '{$period->SQLkeyFormat}') ASC        
+      ")->result();
+
+
+      $total_employer_accounts_key = array(); 
+      $prev_val = $start_user_count;
+      foreach( $total_employer_accounts as $cur )
+      {
+        $total_employer_accounts_key[$cur->array_key] = $cur->cnt;
+        $prev_val += $cur->cnt;
+      }
+
+      $total_published_projects_key = array(); 
+      $prev_val = $start_user_count;
+      foreach( $total_published_projects as $cur )
+      {
+        $total_published_projects_key[$cur->array_key] = $cur->cnt;
+        $prev_val += $cur->cnt;
+      }
+
+      $data['active_employers'] = $active_employers;
+      $data['new_employers'] = $new_employers;
+      $data['repeat_freelancers'] = $repeat_freelancers;
+
+      $data['total_employers_key'] = $total_employers_key;
+      $data['start_employer_count'] = $start_employer_count;
+
+      $data['start_user_count'] = $start_user_count;
+      $data['total_users_key'] = $total_users_key;
+
+      $data['total_employer_accounts_key'] = $total_employer_accounts_key;
+      $data['total_published_projects_key'] = $total_published_projects_key;
+
+      $data['period'] = $period;
+      
+      $data['start_date'] = $dates->start_date;
+      $data['end_date'] = $dates->end_date;
+      $data['allow_no_dates'] = false;
+
+      $data['assets'] = get_assets('admin/employers');
+
+      $data['page'] = 'employers';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Employers Report';
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/employers';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+
+  function freelancers($start_date = null, $end_date = null)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $dates = $this->prepareDates($start_date, $end_date, true);
+
+      $this->load->library('reports');
+      $this->load->library('HTW_Debug');
+
+      $period = new reportPeriod($dates->start_date, $dates->end_date);
+      $period->setType('month');
+
+      // Total number of freelancers 
+      $start_freelancer_count = $this->db->query("
+        SELECT count(distinct user_id) cnt FROM contractors c
+        JOIN users u ON u.id = c.user_id
+        WHERE date(registration_date) < '{$dates->start_date}'
+        ")->row()->cnt;
+
+      $total_freelancers = $this->db->query("
+        select  date_format(u.registration_date, '{$period->SQLkeyFormat}') array_key, count(distinct user_id) cnt from contractors c
+        JOIN users u ON u.id = c.user_id
+        WHERE date(u.registration_date) >= '{$dates->start_date}' and date(u.registration_date) <= '{$dates->end_date}'
+        GROUP BY date_format(u.registration_date, '{$period->SQLkeyFormat}') ASC
+        ")->result();
+
+      $active_freelancers = $this->db->query("
+        select  date_format(f.date, '{$period->SQLkeyFormat}') array_key, count(distinct f.user_id) cnt from freelancers f
+        WHERE date(f.date) >= '{$dates->start_date}' and date(f.date) <= '{$dates->end_date}'
+        GROUP BY date_format(f.date, '{$period->SQLkeyFormat}') ASC
+        ")->result();
+
+      $new_freelancers = $this->db->query("
+        select  date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt 
+        from (select z1.user_id, min(z1.date) as date from freelancers z1 group by z1.user_id) z
+        WHERE date(z.date) >= '{$dates->start_date}' and date(z.date) <= '{$dates->end_date}'
+        GROUP BY date_format(z.date, '{$period->SQLkeyFormat}') ASC
+        ")->result();
+      
+      $repeat_freelancers = $this->db->query("
+        select  date_format(f1.date, '{$period->SQLkeyFormat}') array_key, count(distinct f1.user_id) cnt
+          from freelancers f1, freelancers f2
+         WHERE f1.user_id = f2.user_id
+           and date(f1.date) >= '{$dates->start_date}' and date(f1.date) <= '{$dates->end_date}'
+           and ( 
+            ( MONTH(date(f2.date)) < MONTH(date(f1.date)) AND YEAR(date(f2.date)) = YEAR(date(f1.date)) )
+            OR YEAR(date(f2.date)) < YEAR(date(f1.date)) 
+           )
+         GROUP BY date_format(f1.date, '{$period->SQLkeyFormat}') ASC
+      ")->result();
+
+      $start_user_count = $this->db->query("
+        SELECT count(*) cnt FROM users
+        WHERE date(registration_date) < '{$dates->start_date}'
+        ")->row()->cnt;
+
+      $new_users_per_month = $this->db->query("
+        SELECT date_format(registration_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt FROM users
+        WHERE date(registration_date) >= '{$dates->start_date}' and date(registration_date) <= '{$dates->end_date}'
+        GROUP BY date_format(registration_date, '{$period->SQLkeyFormat}') ASC
+        ")->result();
+
+      $total_freelancers_key = array();
+      $prev_val = $start_freelancer_count;
+      foreach( $total_freelancers as $cur )
+      {
+        $total_freelancers_key[$cur->array_key] = $prev_val + $cur->cnt;
+        $prev_val += $cur->cnt;
+      }
+
+      $total_users_key = array(); 
+      $prev_val = $start_user_count;
+      foreach( $new_users_per_month as $cur )
+      {
+        $total_users_key[$cur->array_key] = $prev_val + $cur->cnt;
+        $prev_val += $cur->cnt;
+      }
+
+      $data['new_freelancers'] = $new_freelancers;
+      $data['active_freelancers'] = $active_freelancers;
+      $data['start_freelancer_count'] = $start_freelancer_count;
+      $data['total_freelancers'] = $total_freelancers;
+      $data['repeat_freelancers'] = $repeat_freelancers;
+
+      $data['new_users_per_month'] = $new_users_per_month;
+      $data['start_user_count'] = $start_user_count;
+
+      $data['total_freelancers_key'] = $total_freelancers_key;
+      $data['total_users_key'] = $total_users_key;
+
+      $data['period'] = $period;
+      
+      $data['start_date'] = $dates->start_date;
+      $data['end_date'] = $dates->end_date;
+      $data['allow_no_dates'] = false;
+
+      $data['assets'] = get_assets('admin/freelancers');
+
+      $data['page'] = 'freelancers';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Freelancers Report';
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/freelancers';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+
+  /**
    * prepareSortOrder
    *
    * fetches sort order settings from the filters
@@ -818,7 +1123,274 @@ class Admin extends CI_Controller {
 
   }
 
-  function revenue($start_date = null, $end_date = null)
+  function revenue($start_date = null, $end_date = null, $chart_type = 'revenue', $export = false)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->library('reports');
+      $this->load->library('HTW_Debug');
+     
+      $this->load->model('ledger');
+      $this->load->model('invoice');
+      $this->load->model('systemproject');
+
+      if( is_null($start_date) )
+      {
+        $last_month = date('m', strtotime('last month'));
+        $last_year = date('Y', strtotime('last month'));
+        $start_date = mktime(0, 0, 0, $last_month, 1, $last_year);
+      }
+      else
+      {
+        $start_date = strtotime($start_date);
+      }
+      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
+
+      if( is_null($end_date) )
+      {
+        $end_date = strtotime('23:59:59');
+      }
+      else
+      {
+        $end_date = strtotime($end_date);
+      }
+      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
+
+      // TABLE //
+      $result = $this->db->query("
+        select p.project_type, p.project_subcategory_id, l.type, sum(l.debit+l.credit) amount, l.attr, count(distinct l.project_id) proj_cnt
+          from ledger l, projects p
+         where l.project_id IS NOT NULL
+            and l.credit = 0 
+            and l.status = 1
+            and p.project_id = l.project_id 
+            and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
+              or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
+            and (attr & 32768 = 0)
+            and date(l.modified) >= '{$start_date}'
+            and date(l.modified) <= '{$end_date}'
+         group by p.project_type, p.project_subcategory_id, l.attr, l.type with rollup
+        ")->result();
+     
+      $breakdown = array();
+      $summary = array();
+      $proj_list = array();
+      foreach( $result as $cur )
+      {
+        $key = '';  
+        switch($cur->project_type)
+        {
+          case 3:   $key = 'freelance'; break;
+          case 101: $key = 'freelance'; break;
+          case 2:   $key = 'contests';  break;
+          case 4:   $key = 'contests';  break;
+        }
+
+        if($cur->type === null && $cur->attr === null)
+        {
+          if($cur->project_subcategory_id === null)
+            $summary[$key]['proj_cnt'] = ( isset($summary[$key]['proj_cnt']) ) ? $summary[$key]['proj_cnt'] + $cur->proj_cnt : $cur->proj_cnt;
+          else
+            $breakdown[$key][$cur->project_subcategory_id]['proj_cnt'] = $cur->proj_cnt;
+
+          continue;
+        }
+
+
+        if( !isset($summary[$key][$cur->type]) )
+          $summary[$key][$cur->type] = 0;
+
+        if( !isset($summary['total'][$cur->type]) )
+          $summary['total'][$cur->type] = 0;
+         
+        //subtract discounts
+        $val = ($cur->attr == 4) ? -1 * $cur->amount : $cur->amount;
+
+        $summary[$key][$cur->type] += $val;
+        $summary['total'][$cur->type] += $val;
+        $breakdown[$key][$cur->project_subcategory_id][$cur->type] = $val;
+      }
+
+      // GRAPH //
+      $types = '';
+      if( $chart_type == 'taxes')
+      {
+        $types = 'and l.type = ' . ledger::$_TYPE['taxes'];
+      }
+      else if( $chart_type == 'income' )
+      {
+        $types = 'and l.type IN (' . implode(',',array(
+          ledger::$_TYPE['fees'],
+          ledger::$_TYPE['commission'],
+          ledger::$_TYPE['options']))
+        . ')'; 
+      }
+
+      $period = new reportPeriod($start_date, $end_date);
+      $result = $this->db->query("
+        select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, p.project_type, sum(l.debit+l.credit) amount, l.attr
+          from ledger l, projects p
+         where l.project_id IS NOT NULL
+            and l.credit = 0 
+            and l.status = 1
+            {$types}
+            and p.project_id = l.project_id 
+            and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
+              or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
+            and (attr & 32768 = 0)
+            and date(l.modified) >= '{$start_date}'
+            and date(l.modified) <= '{$end_date}'
+         group by date_format(l.modified, '{$period->SQLkeyFormat}') asc, p.project_type
+        ")->result();
+
+      $prevFreelanceValue = 0;
+      $prevContestValue = 0;
+
+      if ( count($result) > 0 )
+      {
+        foreach( $result as $cur )
+        {
+          $period->set($start_date);
+          do
+          {
+            $key = $period->key();
+            switch( $cur->project_type )
+            {
+              case 3:
+              case 101:
+              {
+                $aRes[$key]['period_name'] = $period->name();
+
+                if( $key == $cur->array_key )
+                  $aRes[$key]['freelance'] =  $cur->amount;
+                else if ( !isset($aRes[$key]['freelance']) )
+                  $aRes[$key]['freelance'] = 0;
+
+                if( !isset($aRes[$key]['contests']) )
+                  $aRes[$key]['contests'] = 0;
+
+                $aRes[$key]['total'] = $aRes[$key]['freelance'] + $aRes[$key]['contests'];
+
+                
+                break;
+              }
+              case 4:
+              case 2:
+              {
+                $aRes[$key]['period_name'] = $period->name();
+
+                if( !isset($aRes[$key]['freelance']) )
+                  $aRes[$key]['freelance'] = 0;
+
+                if( $key == $cur->array_key )
+                  $aRes[$key]['contests'] =  $cur->amount;
+                else if ( !isset($aRes[$key]['contests']) )
+                  $aRes[$key]['contests'] = 0;
+
+                $aRes[$key]['total'] = $aRes[$key]['freelance'] + $aRes[$key]['contests'];
+                break;
+              }
+            }
+
+            $period->next();
+          }
+          while($key != $cur->array_key);
+
+          switch( $cur->project_type )
+          {
+            case 3:
+            case 101:  
+              $prevFreelanceValue += $cur->amount;  
+              break;
+            case 4:
+            case 2:    
+              $prevContestValue += $cur->amount;    
+              break;
+          }
+        }
+      }
+      else
+      {
+        $key = $period->key();
+        $aRes[$key] = (object)array(
+          'period_name' => $period->name(),
+          'freelance'   => 0,
+          'contests'    => 0,
+          'total' => 0
+        );
+      }
+
+      $data['chartInterval'] = ucfirst($period->getType());
+
+      foreach( $aRes as $cur )
+      {
+        $gchart_xname[] = $cur['period_name'];
+        $gchart_contests[] = $cur['contests'];
+        $gchart_freelance[] = $cur['freelance'];
+        $gchart_total[] = $cur['total'];
+      }
+
+      $data['gchart_xname'] = $gchart_xname;
+      $data['gchart_contests'] = $gchart_contests;
+      $data['gchart_freelance'] = $gchart_freelance;
+      $data['gchart_total'] = $gchart_total;
+      $data['chart_type'] = ucfirst($chart_type);
+
+      $data['breakdown'] = $breakdown;
+      $data['summary'] = $summary;
+      $data['revenue_data'] = $aRes;
+
+      $this->load->model('projectType');
+      $types = $this->projectType->get( array('minimum_price IS NOT null'=>null) );
+      $contest_types = array();
+      foreach($types as $type)
+      {
+        $contest_types[$type->id] = $type->name;
+      }
+
+      $this->load->model('subcategory', 'subcategory', true);
+      $subcategories = $this->subcategory->get();
+      $job_types = array();
+      foreach($subcategories as $subcategory)
+      {
+        $job_types[$subcategory->id] = $subcategory->name;
+
+      }
+
+      $data['contest_types'] = $contest_types;
+      $data['job_types'] = $job_types;
+
+      $data['start_date'] = $start_date;
+      $data['end_date'] = $end_date;
+      $data['allow_no_dates'] = false;
+
+      $data['assets'] = get_assets('admin/revenue');
+
+
+      $data['page'] = 'revenue';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Revenue Report';
+
+      if( $export )
+      {
+        $this->load->view('admin/revenue-export', $data);
+
+      }
+      else
+      {
+        $data['view'] = 'admin/wrapper';
+        $data['view_page'] = 'admin/revenue';
+        $this->load->view('includes/main', $data);
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+
+  function oldRevenue($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -1606,19 +2178,24 @@ class Admin extends CI_Controller {
           if($selected == 'selected')
           {
             if(!empty($niche))
-              $query = $this->db->query('SELECT `mkt_metadata_source_id` AS id FROM `mkt_metadata_all_niches` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 1');
+              $query = $this->db->query('SELECT `mkt_metadata_source_id` AS id, `mkt_metadata_contest_thumbs`.`x1` AS thumb FROM `mkt_metadata_all_niches` LEFT JOIN (`mkt_metadata_contest_thumbs` LEFT JOIN `dt_entries` ON mkt_metadata_contest_thumbs.entry_id = dt_entries.id) ON `mkt_metadata_all_niches`.`mkt_metadata_source_id` = `dt_entries`.`project_id` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 1');
             else
-              $query = $this->db->query('SELECT `id` FROM `dt_projects` WHERE `id` IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
+              $query = $this->db->query('SELECT `dt_projects`.`id` AS id, `mkt_metadata_contest_thumbs`.`x1` AS thumb FROM `dt_projects` LEFT JOIN (`mkt_metadata_contest_thumbs` JOIN `dt_entries` ON `mkt_metadata_contest_thumbs`.`entry_id` = `dt_entries`.`id`) ON `dt_entries`.`project_id` = `dt_projects`.`id` WHERE `dt_projects`.`id` IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
           }
           else if($selected == 'rejected')
             $query = $this->db->query('SELECT `id` FROM `dt_projects` WHERE `id` NOT IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
 
           $ids = array();
+          $thumbs = array();
           if ($query->num_rows() > 0)
           {
              foreach ($query->result() as $row)
              {
                 $ids[] = $row->id;
+                if(isset($row->thumb))
+                  $thumbs[$row->id] = true;
+                else
+                  $thumbs[$row->id] = false;
              }
           }
           else
@@ -1626,6 +2203,7 @@ class Admin extends CI_Controller {
             $noResults = true;
           }
 
+          $data['thumbs'] = $thumbs;
           $filter['`dt_projects`.`id`'] = $ids;
         }
         else

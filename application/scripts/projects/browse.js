@@ -599,7 +599,8 @@ $(function(){
   // On Enter, search Projects
   $('#search_projects').live('keypress', function(ev) {
     if( ev.keyCode == 13 ) {
-      window.location.href = $('#base_url').val() + 'browse/search-projects/'+$(this).val();
+      var val = $(this).val().replace(/[#%&\*{}\\:<>\?\/'"]/gm, '');
+      window.location.href = $('#base_url').val() + 'browse/search-projects/'+encodeURIComponent(val);
     }
   });
 
