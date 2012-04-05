@@ -1227,19 +1227,28 @@ class Job extends BaseProject
       foreach( $skills as $skill )
       {
         $skill = trim($skill);
-        $skill = str_replace('_', ' ', $skill);
+
         if( $skill != '' && !in_array($skill, $addedSkills))
         {
           $CI->skill->clear();
+          $existingSkill = $this->db->where('skill_url', Skill::generateURL($skill))->get('skills_and_subcategories')->row();
+
+          if(!empty($existingSkill->name))
+            $skill = $existingSkill->name;
+
           $CI->skill->readByName( $skill );
           if( !$CI->skill->exists() )
           {
             $CI->skill->name = ucfirst( $skill );
+            $CI->skill->setSkillURL();
             $CI->skill->save();
           }
-          $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
-
-          $addedSkills[] = $skill;
+          $existingSkill = $this->db->select('skill_id')->where(array('skill_id' => $CI->skill->id, 'job_id' => $this->id))->get('fr_jobs_skills')->row();
+          if(empty($existingSkill->skill_id))
+          {
+            $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
+            $addedSkills[] = $skill;
+          }
         }
       }
 
