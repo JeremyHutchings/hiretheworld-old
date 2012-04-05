@@ -18,7 +18,7 @@ $(function()
     var end_date = $('input[name="end_date"]').val();
     var type = $('#chart-type-select').val();
     
-    location.href = $('#base_url').val()+'admin/newRevenue/'+start_date+'/'+end_date+'/'+type+'/'; 
+    location.href = $('#base_url').val()+'admin/revenue/'+start_date+'/'+end_date+'/'+type+'/'; 
   });
 
   $('#chart-type-select').change(function()
@@ -26,7 +26,7 @@ $(function()
     var start_date = $('input[name="start_date"]').val();
     var end_date = $('input[name="end_date"]').val();
     
-    location.href = $('#base_url').val() + 'admin/newRevenue/' + start_date + '/' + end_date + '/' + $(this).val(); 
+    location.href = $('#base_url').val() + 'admin/revenue/' + start_date + '/' + end_date + '/' + $(this).val(); 
   });
 
   $('.export-btn').click(function(ev)
@@ -37,7 +37,7 @@ $(function()
     var end_date = $('input[name="end_date"]').val();
     var type = $('#chart-type-select').val();
 
-    location.href = $('#base_url').val() + 'admin/newRevenue/' + start_date + '/' + end_date + '/' + type + '/true'; 
+    location.href = $('#base_url').val() + 'admin/revenue/' + start_date + '/' + end_date + '/' + type + '/true'; 
   });
 
   $('a#add-expense').click(function(ev)

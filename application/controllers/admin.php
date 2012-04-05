@@ -108,6 +108,172 @@ class Admin extends CI_Controller {
   } // users
 
   /**
+   * If start/end is not set returns beginning of this year until today
+   * 
+   * @param  [type] $start_date [description]
+   * @param  [type] $end_date   [description]
+   * @return [type]             [description]
+   */
+  private function prepareDates($start_date = null, $end_date = null, $start_year = false)
+  {
+    if( is_null($start_date) )
+    {
+      $last_month = ($start_year) ? 1 : date('m', strtotime('last month'));
+      $last_year = date('Y', strtotime('last month'));
+      $start_date = mktime(0, 0, 0, $last_month, 1, $last_year);
+    }
+    else
+    {
+      $start_date = strtotime($start_date);
+    }
+    $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
+
+    if( is_null($end_date) )
+    {
+      $end_date = strtotime('23:59:59');
+    }
+    else
+    {
+      $end_date = strtotime($end_date);
+    }
+    $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
+
+    return (object)array(
+      'start_date' => $start_date,
+      'end_date' => $end_date
+    );
+  }
+
+  function prepareFreelancersQuery($q, $period)
+  {
+    $query = 
+    "select date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt 
+        from (" . $q . ") z
+        WHERE date(z.date) >= '{$dates->start_date}' and date(z.date) <= '{$dates->end_date}'
+        GROUP BY date_format(z.date, '{$period->SQLkeyFormat}') ASC
+        ";
+
+    return $query;
+  }
+
+  function freelancers($start_date = null, $end_date = null)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $dates = $this->prepareDates($start_date, $end_date, true);
+
+      $this->load->library('reports');
+      $this->load->library('HTW_Debug');
+
+      $period = new reportPeriod($dates->start_date, $dates->end_date);
+      $period->setType('month');
+
+      // Total number of freelancers 
+      $start_freelancer_count = $this->db->query("
+        SELECT count(user_id) cnt FROM contractors c
+        JOIN users u ON u.id = c.user_id
+        WHERE date(registration_date) < '{$dates->start_date}'
+        ")->row()->cnt;
+
+
+      $total_freelancers = $this->db->query("
+        select  date_format(u.registration_date, '{$period->SQLkeyFormat}') array_key, count(user_id) cnt from contractors c
+        JOIN users u ON u.id = c.user_id
+        WHERE date(u.registration_date) >= '{$dates->start_date}' and date(u.registration_date) <= '{$dates->end_date}'
+        GROUP BY date_format(u.registration_date, '{$period->SQLkeyFormat}') ASC
+        ")->result();
+
+      $active_freelancers = $this->db->query("
+        select  date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt from (
+          select `dt_entries`.`designer_id` AS `user_id`, date from `dt_entries`  where date > '0000-00-00 00:00:00' group by user_id
+          union select `fr_candidates`.`provider_id` AS `user_id`, activity_date as date  from `fr_candidates`  where activity_date > '0000-00-00 00:00:00' group by user_id
+          union select `vt_contests_participants`.`user_id` AS `user_id`, date from `vt_contests_participants`  where date > '0000-00-00 00:00:00' group by user_id
+        ) z
+        WHERE date(z.date) >= '{$dates->start_date}' and date(z.date) <= '{$dates->end_date}'
+        GROUP BY date_format(z.date, '{$period->SQLkeyFormat}') ASC
+        ")->result();
+
+      $new_freelancers = $this->db->query("
+        select  date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt from (
+        select z1.user_id, min(z1.date) as date from (
+          select designer_id as user_id, min(date) as date from `dt_entries` where date > '0000-00-00 00:00:00' group by user_id
+          union 
+          select `fr_candidates`.`provider_id` AS `user_id`, min(activity_date) as date from `fr_candidates` where activity_date > '0000-00-00 00:00:00' group by user_id
+          union 
+          select `vt_contests_participants`.`user_id` AS `user_id`, min(date) as date from `vt_contests_participants` where date > '0000-00-00 00:00:00' group by user_id
+        ) z1 group by z1.user_id) z
+        WHERE date(z.date) >= '{$dates->start_date}' and date(z.date) <= '{$dates->end_date}'
+        GROUP BY date_format(z.date, '{$period->SQLkeyFormat}') ASC
+        ")->result();
+
+      // $this->htw_debug->dump($this->db->last_query());
+
+      $start_user_count = $this->db->query("
+        SELECT count(*) cnt FROM users
+        WHERE date(registration_date) < '{$dates->start_date}'
+        ")->row()->cnt;
+
+      $new_users_per_month = $this->db->query("
+        SELECT date_format(registration_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt FROM users
+        WHERE date(registration_date) >= '{$dates->start_date}' and date(registration_date) <= '{$dates->end_date}'
+        GROUP BY date_format(registration_date, '{$period->SQLkeyFormat}') ASC
+        ")->result();
+
+
+      $total_freelancers_key = array();
+      $prev_val = $start_freelancer_count;
+      foreach( $total_freelancers as $cur )
+      {
+        $total_freelancers_key[$cur->array_key] = $prev_val + $cur->cnt;
+        $prev_val += $cur->cnt;
+      }
+
+      $total_users_key = array(); 
+      $prev_val = $start_user_count;
+      foreach( $new_users_per_month as $cur )
+      {
+        $total_users_key[$cur->array_key] = $prev_val + $cur->cnt;
+        $prev_val += $cur->cnt;
+      }
+
+      $data['new_freelancers'] = $new_freelancers;
+      $data['active_freelancers'] = $active_freelancers;
+      $data['start_freelancer_count'] = $start_freelancer_count;
+      $data['total_freelancers'] = $total_freelancers;
+
+      $data['new_users_per_month'] = $new_users_per_month;
+      $data['start_user_count'] = $start_user_count;
+
+      $data['total_freelancers_key'] = $total_freelancers_key;
+      $data['total_users_key'] = $total_users_key;
+
+     // $this->htw_debug->dump($total_freelancers_key);
+
+      $data['period'] = $period;
+      
+      $data['start_date'] = $dates->start_date;
+      $data['end_date'] = $dates->end_date;
+      $data['allow_no_dates'] = false;
+
+      $data['assets'] = get_assets('admin/freelancers');
+
+
+      $data['page'] = 'freelancers';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Freelancers Report';
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/freelancers';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+
+  /**
    * prepareSortOrder
    *
    * fetches sort order settings from the filters
@@ -641,7 +807,7 @@ class Admin extends CI_Controller {
       $data['page'] = $listPage;
       $data['page_title'] = 'Edit '.ucfirst($objectType);
       if ( $objectId )
-        $data['page_description'] = $this->$objectType->description();
+        $data['page_description'] = $this->$objectType->name();
       else
         $data['page_description'] = 'New';
 
@@ -899,9 +1065,6 @@ class Admin extends CI_Controller {
         $summary['total'][$cur->type] += $val;
         $breakdown[$key][$cur->project_subcategory_id][$cur->type] = $val;
       }
-     
-      //$this->htw_debug->dump($this->db->last_query());
-      //$this->htw_debug->dump($breakdown);
 
       // GRAPH //
       $types = '';
@@ -934,9 +1097,6 @@ class Admin extends CI_Controller {
             and date(l.modified) <= '{$end_date}'
          group by date_format(l.modified, '{$period->SQLkeyFormat}') asc, p.project_type
         ")->result();
-
-      //$this->htw_debug->dump($this->db->last_query());
-      //exit();
 
       $prevFreelanceValue = 0;
       $prevContestValue = 0;
@@ -1002,7 +1162,6 @@ class Admin extends CI_Controller {
               $prevContestValue += $cur->amount;    
               break;
           }
-
         }
       }
       else
@@ -1012,7 +1171,7 @@ class Admin extends CI_Controller {
           'period_name' => $period->name(),
           'freelance'   => 0,
           'contests'    => 0,
-          'total' => $prevValue
+          'total' => 0
         );
       }
 
@@ -1031,8 +1190,6 @@ class Admin extends CI_Controller {
       $data['gchart_freelance'] = $gchart_freelance;
       $data['gchart_total'] = $gchart_total;
       $data['chart_type'] = ucfirst($chart_type);
-
-      //$this->htw_debug->dump($aRes);
 
       $data['breakdown'] = $breakdown;
       $data['summary'] = $summary;

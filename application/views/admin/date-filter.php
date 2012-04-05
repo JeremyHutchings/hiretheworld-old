@@ -1,4 +1,5 @@
 <div class="span-24 last prepend-top append-bottom">
+  <?= form_hidden('view_page', $view_page) ?>
   <div class="span-24">
     <div class="span-2">
       <?= form_label('Start Date:','start_date') ?>

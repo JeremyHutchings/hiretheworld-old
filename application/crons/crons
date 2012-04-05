@@ -5,6 +5,8 @@ MAILTO=""
 0 */12 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processJobActivity/6810006839/
 */10 * * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processDirectReply/6810006839/
 */10 * * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processFirstComment/6810006839/
+*,30 * * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processTimelineUpdates/6810006839/
+0 0 * * 5 wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/lockTimelineUpdates/6810006839/
 0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processSubscriptions/6810006839/
 */15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sendEmails/6810006839/
 15 0 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/youtubeStats/6810006839/

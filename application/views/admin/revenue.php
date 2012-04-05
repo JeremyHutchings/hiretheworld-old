@@ -7,18 +7,15 @@
           <table class="span-20">
             <thead>
               <tr>
-                <th class="first">Product</th>
-                <th class="span-3"># Projects</th>
-                <th class="span-3" colspan="2">Revenue</th>
-                <th class="span-3">COGS</th>
-                <th class="span-3">Taxes</th>
-                <th class="span-3 last" colspan="2">HTW Income</th>
+                <th rowspan="2" class="first">Product</th>
+                <th rowspan="2" class="span-3"># Projects</th>
+                <th class="span-3" colspan="2">Project Value</th>
+                <th rowspan="2" class="span-3">Taxes</th>
+                <th class="span-3 last" colspan="2">HTW Revenue</th>
               </tr>
               <tr>
-                <th colspan="2"></th>
                 <th class="span-1">Total</th>
                 <th class="span-1">Average</th>
-                <th colspan="2"></th>
                 <th class="span-3">Total</th>
                 <th class="span-3">Average</th>
               </tr>
@@ -32,7 +29,6 @@
                 <td><strong><?= $summary['contests']['proj_cnt'] ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['revenue']), 15, "<br>", true) ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['revenue'] / $summary['contests']['proj_cnt'] ), 15, "<br>", true) ?></strong></td>
-                <td><strong><?= wordwrap(money($amounts['cogs']), 15, "<br>", true) ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['taxes']), 15, "<br>", true) ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['income']), 15, "<br>", true) ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['income'] / $summary['contests']['proj_cnt'] ), 15, "<br>", true) ?></strong></td>
@@ -47,7 +43,6 @@
                         <td class="span-3"><?= $data['proj_cnt'] ?></td>
                         <td class="span-3"><?= wordwrap(money($amounts['revenue']), 15, "<br>", true) ?></td>
                         <td class="span-3"><?= wordwrap(money($amounts['revenue'] / $data['proj_cnt']) , 15, "<br>", true) ?></td>
-                        <td class="span-3"><?= wordwrap(money($amounts['cogs']), 15, "<br>", true) ?></td>
                         <td class="span-3"><?= wordwrap(money($amounts['taxes']), 15, "<br>", true) ?></td>
                         <td class="span-3"><?= wordwrap(money($amounts['income']), 15, "<br>", true) ?></td>
                         <td class="span-3 last"><?= wordwrap(money($amounts['income'] / $data['proj_cnt']), 15, "<br>", true) ?></td>
@@ -61,11 +56,10 @@
             <? if( isset($breakdown['freelance']) && is_array($breakdown['freelance']) ) : ?>
               <? $amounts = admin_revenue_parts($summary['freelance']) ?>
               <tr class="clickable" >
-                <td><strong>Freelancer</strong></td>
+                <td><strong>Freelance</strong></td>
                 <td><strong><?= $summary['freelance']['proj_cnt'] ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['revenue']), 15, "<br>", true) ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['revenue'] / $summary['freelance']['proj_cnt'] ), 15, "<br>", true) ?></strong></td>
-                <td><strong><?= wordwrap(money($amounts['cogs']), 15, "<br>", true) ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['taxes']), 15, "<br>", true) ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['income']), 15, "<br>", true) ?></strong></td>
                 <td><strong><?= wordwrap(money($amounts['income'] / $summary['freelance']['proj_cnt'] ), 15, "<br>", true) ?></strong></td>
@@ -80,7 +74,6 @@
                         <td class="span-3"><?= $data['proj_cnt'] ?></td>
                         <td class="span-3"><?= wordwrap(money($amounts['revenue']), 15, "<br>", true) ?></td>
                         <td class="span-3"><?= wordwrap(money($amounts['revenue'] / $data['proj_cnt'] ), 15, "<br>", true) ?></td>
-                        <td class="span-3"><?= wordwrap(money($amounts['cogs']), 15, "<br>", true) ?></td>
                         <td class="span-3"><?= wordwrap(money($amounts['taxes']), 15, "<br>", true) ?></td>
                         <td class="span-3"><?= wordwrap(money($amounts['income']), 15, "<br>", true) ?></td>
                         <td class="span-3"><?= wordwrap(money($amounts['income'] / $data['proj_cnt'] ), 15, "<br>", true) ?></td>
@@ -100,7 +93,6 @@
               <td><strong><?= $total_projects ?></strong></td>
               <td><strong><?= wordwrap(money($amounts['revenue']), 15, "<br>", true) ?></strong></td>
               <td><strong><?= wordwrap(money($amounts['revenue'] / $total_projects), 15, "<br>", true) ?></strong></td>
-              <td><strong><?= wordwrap(money($amounts['cogs']), 15, "<br>", true) ?></strong></td>
               <td><strong><?= wordwrap(money($amounts['taxes']), 15, "<br>", true) ?></strong></td>
               <td><strong><?= wordwrap(money($amounts['income']), 15, "<br>", true) ?></strong></td>
               <td><strong><?= wordwrap(money($amounts['income'] / $total_projects), 15, "<br>", true) ?></strong></td>

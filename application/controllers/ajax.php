@@ -78,6 +78,7 @@ class Ajax extends CI_Controller {
       $this->load->view('ajax-response', $data);
     }
   }
+  
   function mailChimpSubscribe()
   {
     $this->load->library('MCAPI');
@@ -233,6 +234,37 @@ class Ajax extends CI_Controller {
     $this->country->country_code = preg_replace( "/\D/", "", $this->country->country_code );
     $data['data'] = json_encode($this->country);
     $this->load->view('ajax-response', $data);
+  }
+
+/* DO NOT REFORMAT text output of this function
+refer to: http://vanillaforums.org/page/ProxyConnect_SSO */
+  public function vanillaSSO()
+  {
+    if( $this->auth_user->loggedIn() ) {
+    $data['data'] = 'UniqueID='.$this->auth_user->id.'
+Name='.$this->auth_user->user_name.'
+Email='.$this->auth_user->email_address;
+    }
+    else {
+      $data['data'] = '';
+    }
+    $this->load->view('ajax-response', $data);
+  }
+
+  /**
+   * Sets a user message into session data.
+   */
+  public function set_usermsg($code, $msg)
+  {
+    $code = intval($code);
+    $msg = urldecode($msg);
+    $this->session->set_usermsg($code, $msg);
+  }
+
+  public function get_link($folder, $file)
+  {
+    $this->load->helper('s3_auth');
+    echo get_link($this->config->item('container_bucket'), $folder.'/'.$file);
   }
 
   public function saveHeardAboutUs()
