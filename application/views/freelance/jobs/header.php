@@ -144,19 +144,14 @@
     <li class="first <?= ($page == 'description') ? 'current' : '' ?>">
       <a href = "<?= site_url('freelance/jobs/'.$job->id) ?>">Project Details</a>
     </li>
+
     <? if( $this->auth_user->hasApplied($job) ): ?>
       <li class="last <?= ($page == 'application')? 'current' :'' ?>">
         <a href = "<?= site_url('freelance/applications/view/'.$job->id) ?>">My Application</a>
       </li>
     <? else:?>
-      <li class="<?= ($page == 'applicants')? 'current' :'' ?>">
-        <a href = "<?= site_url('freelance/jobs/applicants/'.$job->id) ?>">Applicants<? $cnt = $job->numberOfCandidates(); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
-      </li>
-      <li class="<?= ($page == 'invited')? 'current' :'' ?>">
-        <a href = "<?= site_url('freelance/jobs/lists/'.$job->id. '/invited') ?>">Invitations<? $cnt = $job->numberOfInvitations(); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
-      </li>
-      <li class="<?= ($page == 'rejected')? 'current' :'' ?> last">
-        <a href = "<?= site_url('freelance/jobs/lists/'.$job->id.'/rejected') ?>">Declined<? $cnt = $job->numberOfCandidates('rejected'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
+      <li class="last <?= ($page == 'applicants')? 'current' :'' ?>">
+        <a href = "<?= site_url('freelance/jobs/applicants/'.$job->id) ?>">Applicants</a>
       </li>
     <? endif ?>
   </ul>
@@ -172,7 +167,7 @@
 
 <? if( !isset($this->applying) and $job->candidate($this->auth_user)->allowWithdraw() ): ?>
   <? if( $this->auth_user->childModel('fr_user')->isInvitedTo($job) ): ?>
-    <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action multi-click link withdraw small span-5">Decline Invitation</a>
+    <a href="<?= site_url('freelance/applications/declineInvitation/'.$job->id) ?>" class="action multi-click link withdraw small span-5">Decline Invitation</a>
   <? else: ?>
     <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action multi-click link withdraw small span-5">Withdraw Application</a>
   <? endif ?>

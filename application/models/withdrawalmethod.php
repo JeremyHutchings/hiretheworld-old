@@ -29,6 +29,12 @@ class WithdrawalMethod extends BaseModel
   var $credential2;
   /** @var string */
   var $credential3;
+  /** @var string */
+  var $credential4;
+  /** @var string */
+  var $credential5;
+  /** @var string */
+  var $credential6;
   /** @var integer */
   var $ip_addr;
   /** @var double */
@@ -65,6 +71,22 @@ class WithdrawalMethod extends BaseModel
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered Full Name:'),
         array('field' => 'credential2', 'label' => 'Registered Country:', 'field_type'=>'dropdown', 'options'=>'countries')
+      )
+    ),
+    4 => array(
+      'name'=>'Mailed Cheque - US Only', 'fee'=>1, 'type'=>4,
+      'credentials' => array(
+        array('field' => 'credential1', 'label' => 'First and Last Name:'),
+        array('field' => 'credential2', 'label' => 'Street Address:'),
+        array('field' => 'credential3', 'label' => 'City:'),
+        array('field' => 'credential4', 'label' => 'State:', 'field_type'=>'dropdown', 'options'=>'states'),
+        array('field' => 'credential5', 'label' => 'Zip Code:')
+      )
+    ),
+    5 => array(
+      'name'=>'Email Money Transfer - Canada Only', 'fee'=>1, 'type'=>5,
+      'credentials' => array(
+        array('field' => 'credential1', 'label' => 'Email Address:'),
       )
     )
   );

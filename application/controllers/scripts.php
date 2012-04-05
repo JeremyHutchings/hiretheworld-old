@@ -50,23 +50,36 @@ class Scripts extends CI_Controller {
       $this->project->updateEntriesRanks();
   }
 
-  function fixContests()
+  function generateWorkDiary($assignment_id, $entries, $pass=null)
   {
-    $this->load->model('project');
-    $projects = $this->project->db->where('start_date is not null', null)->where('refunded', 0)->get('dt_projects')->result();
+    if( $pass !== '6810006839' )
+      return;
+    
+    $workdiary = $this->load->model_temp('workdiary');
+    $lorem = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus molestie lacinia libero. Aenean sit amet erat et nulla elementum lobortis. Aliquam viverra porta egestas. Maecenas ullamcorper, libero eu molestie porta, urna erat ultrices turpis, id faucibus metus magna ac sapien. Curabitur commodo magna sapien, egestas consequat erat. Quisque dapibus urna vitae est vehicula tincidunt. Sed facilisis ullamcorper consectetur. Ut vehicula ullamcorper lectus, vitae tempor odio tempus ac. Suspendisse fermentum vulputate urna non dignissim. Aliquam adipiscing sem vel neque dignissim cursus. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris a dolor non turpis porttitor mollis.';
+    $lorem_len = strlen($lorem);
 
-    foreach( $projects as $project )
+    $next_type = -1;
+
+    for($i=0;$i<$entries;$i++)
     {
-      $this->project->load( $project );
-      $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
-      $gp_id = $this->project->project_get_project_id();
-      $invoice = $this->db->where('secondary_user_id is null', null)->where('project_id', $gp_id)->like('note', 'starting')->get('invoices')->row();
-      $p_fee = $this->project->tourneyCharge() + $this->project->fees();
-      $i_fee = $invoice->amt_htw;
-      if( $p_fee > $i_fee )
-        $this->db->update('invoices', array('amt_htw'=> $p_fee), array('id'=> $invoice->id) );
-    }
+      $workdiary->clear();
 
+      $workdiary->assignment_id = $assignment_id;
+      $workdiary->type = ($next_type != -1) ? $next_type : rand(1, 5);
+      $next_type = ($workdiary->type == 4) ? 5 : -1;
+      if($workdiary->type == 3)
+        continue;
+      $workdiary->status = rand(0, 5);
+      $start = mt_rand(0, $lorem_len-140);
+      $workdiary->comment = substr($lorem, $start, $start+140); 
+      $rand_date = mt_rand(strtotime('2012-03-01 00:00:00'),strtotime('2012-03-30 23:59:59'));
+      $workdiary->timestamp = date('Y-m-d H:i:s', $rand_date);
+      $workdiary->start_timestamp = date('Y-m-d H:i:s', $rand_date);
+      $workdiary->end_timestamp = date('Y-m-d H:i:s', $rand_date);
+
+      $workdiary->save();
+    }
   }
 
   /**
@@ -97,11 +110,8 @@ class Scripts extends CI_Controller {
           $this->paymentMethod->expired = date('Y-m-d', strtotime("20{$year}-{$month}-01 first day of next month"));
           $this->paymentMethod->save();
         }
-
       }
-
     }
-
   }
 
   /**
@@ -131,7 +141,6 @@ class Scripts extends CI_Controller {
 
       $this->user->updateVerifiedPaymentBadge();
     }
-
   }
 
   function fixMensHealth($pass)
@@ -201,7 +210,6 @@ class Scripts extends CI_Controller {
 
     $this->db->query('UPDATE fr_jobs SET subcategory_id = NULL WHERE subcategory_id NOT IN (SELECT id FROM skills_and_subcategories)');
     echo "done";
-    exit();
+    exit;
   }
 }
-
