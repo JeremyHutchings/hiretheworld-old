@@ -168,7 +168,7 @@ form fieldset li.fieldrow button {
   font-size: 15px;
   padding: 0.3em 0.2em;
 }
-form fieldset li.fieldrow p {
+form fieldset li.fieldrow p.hint {
   color: #ccc;
   padding: 0.3em 0.2em;
   margin: 0 0 0 165px;
@@ -176,7 +176,7 @@ form fieldset li.fieldrow p {
   font-style: italic;
   line-height: 1.1;
 }
-form fieldset li.fieldrow p.active {
+form fieldset li.fieldrow p.hint.active {
   color: #444;
   -moz-transition: color linear 0.25s;
   -webkit-transition: color linear 0.25s;

@@ -1,35 +1,20 @@
 $(function()
 {
 
-  // Focus the first input box.
-  $('#code').focus();
-
-  $(".has_counter").each( function() {
-      $(this).charCount({
-        allowed: $(this).attr('maxlength'),
-        warning: $(this).attr('maxlength') * 0.2,
-        counterText: ''
-      })
-    }
-  );
-
-  $('form fieldset li.fieldrow input').focus(function() { $(this).parent().children('p').addClass('active'); });
-  $('form fieldset li.fieldrow input').blur(function() { $(this).parent().children('p').removeClass('active'); });
-
   function autofill_url() {
     $('#uri').val($('#code').val());
     $('#uri').change();
   }
 
   function generate_final_url() {
-    $('#preview_final_uri').val(
-      'http://hiretheworld.com/'
-      + $('#uri').val()
-      + '?c=' + $('#code').val()
-      + '&utm_source=' + $('#utm_source').val()
-      + '&utm_medium=' + $('#utm_medium').val()
-      + '&utm_campaign=' + $('#utm_campaign').val()
-    )
+    url = 'http://hiretheworld.com/';
+    url += $('#uri').val();
+    url += '?c='            + $('#code').val();
+    url += '&utm_source='   + $('#utm_source').val();
+    url += '&utm_medium='   + $('#utm_medium').val();
+    url += '&utm_campaign=' + $('#utm_campaign').val();
+
+    $('#preview_final_uri').val(url);
   }
 
   function normalize_code(code_str) {
@@ -38,24 +23,56 @@ $(function()
   }
 
   function normalize_uri(uri_str) {
-    uri_str = uri_str.replace(/(https?:\/\/)?(www\.)?hiretheworld\.com\//, '')
+    uri_str = uri_str.replace(/(https?:\/\/)?(www\.)?hiretheworld\.com\//, '');
     uri_str = uri_str.replace(/^\/|\/$/g, '');
     uri_str = uri_str.replace(/[^0-9a-zA-Z\-_+\.\/]/gi, '');
     return uri_str.toLowerCase();
   }
 
-  $('#code').change(function(ev)
-  {
+  // This function gets run when the #code input box is updated
+  function update_code() {
     $('#code').val(normalize_code($('#code').val()));
     $('#utm_campaign').val($('#code').val()).change();
-    if ($('#utm_source').val() == '') {
+    if ($('#utm_source').val() === '') {
       $('#utm_source').val($('#code').val());
-    };
+    }
 
-    if ($('#uri').val() == '') {
+    if ($('#uri').val() === '') {
       autofill_url();
-    };
-  });
+    }
+  }
+  // This function gets run when the #uri input box is updated
+  function update_uri() {
+    $('#uri').val(normalize_uri($('#uri').val()));
+    public_uri = 'https://www.hiretheworld.com/' + $('#uri').val() + '/';
+
+    $('#preview_public_uri').val(public_uri);
+    $('#preview_public_uri_test').attr('href', public_uri);
+
+    if ($('#redirect').val() === '') {
+      $('#redirect').val(public_uri);
+      $('#redirect').change();
+    }
+  }
+
+  // Focus the first input box.
+  $('#code').focus();
+
+  $(".has_counter").each( function() {
+      $(this).charCount({
+        allowed: $(this).attr('maxlength'),
+        warning: $(this).attr('maxlength') * 0.2,
+        counterText: ''
+      });
+    }
+  );
+
+  $('form fieldset li.fieldrow input').focus(function() { $(this).parent().children('p').addClass('active'); });
+  $('form fieldset li.fieldrow input').blur(function()  { $(this).parent().children('p').removeClass('active'); });
+
+
+  $('#code').change(  function(ev) { update_code(); });
+  // $('#code').keypress(function(ev) { update_code(); });
 
   $('button#uri_autofill').click(function(ev)
   {
@@ -65,24 +82,14 @@ $(function()
     generate_final_url();
   });
 
-  $('#uri').change(function(ev)
-  {
-    $('#uri').val(normalize_uri($('#uri').val()));
-    public_uri = 'https://www.hiretheworld.com/' + $('#uri').val() + '/';
 
-    $('#preview_public_uri').val(public_uri);
-    $('#preview_public_uri_test').attr('href', public_uri);
-
-    if ($('#redirect').val() == '') {
-      $('#redirect').val(public_uri);
-      $('#redirect').change();
-    };
-  });
+  $('#uri').change(  function(ev) { update_uri(); });
+  // $('#uri').keypress(function(ev) { update_uri(); });
 
   $('#redirect').change(function(ev)
   {
     $('#redirect').val(normalize_uri($('#redirect').val()));
-    redirect_url = 'https://www.hiretheworld.com/' + $('#redirect').val() + '/';
+    redirect_url = 'https://www.hiretheworld.com/' + $('#redirect').val();
 
     $('#preview_redirect').val(redirect_url);
     $('#redirect_test').attr('href', redirect_url);
