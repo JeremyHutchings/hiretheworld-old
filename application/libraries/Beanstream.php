@@ -44,10 +44,10 @@ class Beanstream
   function fixData()
   {
     // phone numbers can't contain dashes or spaces
-    $this->phone = preg_replace('/ -/', '', $this->phone);
+    $this->phone = preg_replace('/(\s|-)*/', '', $this->phone);
 
     // Remove spaces and dashes from credit card
-    $this->cardNumber = preg_replace('/ -/', '', $this->cardNumber);
+    $this->cardNumber = preg_replace('/(\s|-)*/', '', $this->cardNumber);
   }
 
   function chargeProfile()
