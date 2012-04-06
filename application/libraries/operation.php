@@ -1661,7 +1661,7 @@ class Operation
     // directly transfer any funds currently in escrow
     if (Ledger::gt($escrow_transfer->total, 0))
     {
-      if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $escrow_transfer->total, $note, $invoice_id, $parent_id)) === false)
+      if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $escrow_transfer, $note, $invoice_id, $parent_id)) === false)
       {
         return false;
       }
