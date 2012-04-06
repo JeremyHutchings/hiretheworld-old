@@ -80,23 +80,6 @@ class Scripts extends CI_Controller {
 
       $workdiary->save();
     }
-
-  function fixContests()
-  {
-    $this->load->model('project');
-    $projects = $this->project->db->where('start_date is not null', null)->where('refunded', 0)->get('dt_projects')->result();
-
-    foreach( $projects as $project )
-    {
-      $this->project->load( $project );
-      $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
-      $gp_id = $this->project->project_get_project_id();
-      $invoice = $this->db->where('secondary_user_id is null', null)->where('project_id', $gp_id)->like('note', 'starting')->get('invoices')->row();
-      $p_fee = $this->project->tourneyCharge() + $this->project->fees();
-      $i_fee = $invoice->amt_htw;
-      if( $p_fee > $i_fee )
-        $this->db->update('invoices', array('amt_htw'=> $p_fee), array('id'=> $invoice->id) );
-    }
   }
 
   /**
@@ -127,11 +110,8 @@ class Scripts extends CI_Controller {
           $this->paymentMethod->expired = date('Y-m-d', strtotime("20{$year}-{$month}-01 first day of next month"));
           $this->paymentMethod->save();
         }
-
       }
-
     }
-
   }
 
   /**
@@ -161,7 +141,6 @@ class Scripts extends CI_Controller {
 
       $this->user->updateVerifiedPaymentBadge();
     }
-
   }
 
   function fixMensHealth($pass)
@@ -231,7 +210,6 @@ class Scripts extends CI_Controller {
 
     $this->db->query('UPDATE fr_jobs SET subcategory_id = NULL WHERE subcategory_id NOT IN (SELECT id FROM skills_and_subcategories)');
     echo "done";
-    exit();
+    exit;
   }
 }
-
