@@ -673,11 +673,11 @@ class TestPathToHired < Test::Unit::TestCase
     assert_equal '778', $driver[:name => 'area_code'].attribute('value')
     assert_equal '1234567', $driver[:name => 'number'].attribute('value')
     if type.include? 'regular'
-      assert_equal '1441', $driver[:name => 'country_code'].attribute('value')
+      assert_equal '98', $driver[:name => 'country_code'].attribute('value')
       assert_equal 'Bermudian State', $driver[:name => 'state'].attribute('value')
       $driver[:name => 'country_id'].find_elements( :tag_name => 'option' ).find do |option|
         if option.attribute('checked') == 'true'
-          assert_equal 'Bermuda', option.text
+          assert_equal 'Iran', option.text
         end
       end
     elsif type.include? 'Canada'
