@@ -392,7 +392,7 @@ class Jobs extends CI_Controller {
      * this check prevents people from submitting the project form, without actually
      * interacting with the form ( clicking on the submit button ).
      */
-    if ( $this->input->post('title') !== $this->input->post('jscheck') )
+    if ( $this->input->post('jscheck') !== 'something' )
       return;
 
     // Running validation in order to strip ,'s and $'s from budget input
