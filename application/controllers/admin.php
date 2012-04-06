@@ -331,7 +331,7 @@ class Admin extends CI_Controller {
     }
   }
 
-  function freelancers($start_date = null, $end_date = null)
+  public function freelancers($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
