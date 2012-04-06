@@ -56,6 +56,7 @@ class Blog_Integration extends CI_Controller {
     $data['fb_config'] = config_item('facebook');
     if( !empty( $share_ref ) && !empty( $share_url ) )
     {
+      $this->session->set_userdata('social_ref', $share_ref);
       $data['assets']['share_ref'] = $share_ref;
       $data['assets']['share_link'] =  $share_url;
     }
