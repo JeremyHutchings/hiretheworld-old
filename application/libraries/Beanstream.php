@@ -47,7 +47,7 @@ class Beanstream
     $this->phone = preg_replace('/ -/', '', $this->phone);
 
     // Remove spaces and dashes from credit card
-    $this->cardNumber = preg_replace('/ -/', '', $this->phone);
+    $this->cardNumber = preg_replace('/ -/', '', $this->cardNumber);
   }
 
   function chargeProfile()
