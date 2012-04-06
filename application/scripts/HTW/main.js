@@ -235,32 +235,6 @@ function displayNotificationMessage() {
   }
 }
 
-/* TODO These functions are not used. If not used by April 2012 then let's remove them!
-function queueNotificationMessage(type, msg) {
-  var global_message_class;
-  switch (type) {
-    case 1 : global_message_class = "general"; break;
-    case 2 : global_message_class = "success"; break;
-    case 3 : global_message_class = "warn"; break;
-    case 4 : global_message_class = "error"; break;
-    default : global_message_class = "general";
-  }
-
-  var global_message_container = $('#global-message');
-  if (global_message_container.length === 0) {
-    global_message_container = $('<div id="global-message" class="hidden"><div class="hidden"></div></div>');
-    $('body').append(global_message_container);
-  } else {
-    $('#global-message').append($('<div class="hidden"></div>'));
-  }
-}
-
-function setNotificationMessage(type, msg) {
-  queueNotificationMessage(type, msg);
-  displayNotificationMessage();
-}
-*/
-
 function confirmDelete() {
   return confirm('Are you sure you want to delete this?');
 }

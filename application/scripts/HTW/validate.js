@@ -281,7 +281,7 @@ jQuery.validator.addMethod("alpha", function(value, element) {
 // Discover /6(011\d{2}|22{3}|4[4-9]{3}|5{4})[0-9]{10}/
 
 jQuery.validator.addMethod("limitedcreditcard", function(value, element) {
-  value = value.replace(/ -/, '');
+  value = value.replace(/(\s|-)*/g, '');
   return this.optional(element) || /5[1-5]\d{14}/.test(value) || /4\d{1}/.test(value);
 }, "Please enter a valid Visa or MasterCard number"
 );

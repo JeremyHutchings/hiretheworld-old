@@ -95,6 +95,7 @@ function saveJob( params ) {
       $(this).data('old-disabled', $(this).attr('disabled'));
     });
 
+    $('form#job-form').append($('<input type="hidden" name="jscheck" />').val($('input[name="title"]').val()));
     $('#job-form').ajaxSubmit({
       url : url,
       dataType: 'json',
@@ -117,7 +118,6 @@ function saveJob( params ) {
             {
               $(this).attr('disabled', old_disabled);
             }
-
           });
 
         }
@@ -129,14 +129,17 @@ function saveJob( params ) {
 
         if( showLoader ) $.modal.close();
         ajax_running = false;
+        $('input[name="jscheck"]').remove();
       },
       error: function(er) {
         if( showLoader ) $.modal.close();
         ajax_running = false;
+        $('input[name="jscheck"]').remove();
       }
     });
   }
 }
+
 $(function() {
   $('form#job-form').validate({
     rules: {
@@ -302,12 +305,6 @@ $(function() {
     $('#advanced_options').toggle();
     $('#advanced_options').parent().next('hr').toggle();
     // TODO add triangle, animate
-  });
-
-  // submit button is clicked
-  $('a.btn-submit').click(function(ev) {
-    ev.preventDefault();
-    $('form#job').submit();
   });
 
   // attach datepicker
