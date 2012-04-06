@@ -95,7 +95,7 @@ function saveJob( params ) {
       $(this).data('old-disabled', $(this).attr('disabled'));
     });
 
-    $('form#job-form').append($('<input type="hidden" name="jscheck" />').val($('input[name="title"]').val()));
+    $('form#job-form').append($('<input type="hidden" name="jscheck" />').val('something'));
     $('#job-form').ajaxSubmit({
       url : url,
       dataType: 'json',
