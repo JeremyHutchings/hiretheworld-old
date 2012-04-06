@@ -148,7 +148,7 @@ module PathToPaymentFormHelper
         else
           #click countryCode
           countryCode.find_elements( :tag_name => 'option' ).find do |option|
-            option.text == 'Bermuda'
+            option.text == 'Iran'
           end.click
 		sleep 2
           $driver[:name => 'state'].clear

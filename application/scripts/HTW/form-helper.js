@@ -23,6 +23,7 @@ function fillCountryCode(oSel, input) {
 
   $.getJSON(url, function(country)
   {
+    console.log(country);
     var c = country.country_code.split('-');
     $(input).val(c[0]).change();
     if(c.length > 1)
