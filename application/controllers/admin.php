@@ -358,21 +358,21 @@ class Admin extends CI_Controller {
         ")->result();
 
       $active_freelancers = $this->db->query("
-        select  date_format(f.date, '{$period->SQLkeyFormat}') array_key, count(distinct f.user_id) cnt from freelancers f
+        select  date_format(f.date, '{$period->SQLkeyFormat}') array_key, count(distinct f.user_id) cnt from reports_freelancers f
         WHERE date(f.date) >= '{$dates->start_date}' and date(f.date) <= '{$dates->end_date}'
         GROUP BY date_format(f.date, '{$period->SQLkeyFormat}') ASC
         ")->result();
 
       $new_freelancers = $this->db->query("
         select  date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt 
-        from (select z1.user_id, min(z1.date) as date from freelancers z1 group by z1.user_id) z
+        from (select z1.user_id, min(z1.date) as date from reports_freelancers z1 group by z1.user_id) z
         WHERE date(z.date) >= '{$dates->start_date}' and date(z.date) <= '{$dates->end_date}'
         GROUP BY date_format(z.date, '{$period->SQLkeyFormat}') ASC
         ")->result();
       
       $repeat_freelancers = $this->db->query("
         select  date_format(f1.date, '{$period->SQLkeyFormat}') array_key, count(distinct f1.user_id) cnt
-          from freelancers f1, freelancers f2
+          from reports_freelancers f1, reports_freelancers f2
          WHERE f1.user_id = f2.user_id
            and date(f1.date) >= '{$dates->start_date}' and date(f1.date) <= '{$dates->end_date}'
            and ( 

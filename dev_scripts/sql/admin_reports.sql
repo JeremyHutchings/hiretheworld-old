@@ -43,7 +43,7 @@ UPDATE `projects` AS p
 -- drop index ledger_report_idx on ledger;
 CREATE INDEX ledger_report_idx ON ledger(status, project_id, credit);
 
-CREATE VIEW `freelancers` AS 
+CREATE VIEW `reports_freelancers` AS 
  select `dt_entries`.`designer_id` AS `user_id`,`dt_entries`.`date` AS `date` from `dt_entries` where (`dt_entries`.`date` > '0000-00-00 00:00:00') 
  union select `fr_candidates`.`provider_id` AS `user_id`,`fr_candidates`.`activity_date` AS `date` from `fr_candidates` where (`fr_candidates`.`activity_date` > '0000-00-00 00:00:00') 
  union select `vt_contests_participants`.`user_id` AS `user_id`,`vt_contests_participants`.`date` AS `date` from `vt_contests_participants` where (`vt_contests_participants`.`date` > '0000-00-00 00:00:00');
@@ -51,4 +51,4 @@ CREATE VIEW `freelancers` AS
 CREATE VIEW `reports_employers` AS 
  select `fr_jobs`.`owner_id` AS `user_id`,cast(`fr_jobs`.`publish_date` as date) AS `date` from `fr_jobs` where (`fr_jobs`.`publish_date` > '0000-00-00 00:00:00') 
  union select `dt_projects`.`owner_id` AS `user_id`,cast(`dt_projects`.`start_date` as date) AS `date` from `dt_projects` where (`dt_projects`.`start_date` > '0000-00-00 00:00:00') 
- union select `vt_contests`.`user_id` AS `user_id`,cast(`vt_contests`.`start_date` as date) AS `date` from `vt_contests` where (`vt_contests`.`start_date` > '0000-00-00 00:00:00')
+ union select `vt_contests`.`user_id` AS `user_id`,cast(`vt_contests`.`start_date` as date) AS `date` from `vt_contests` where (`vt_contests`.`start_date` > '0000-00-00 00:00:00');
