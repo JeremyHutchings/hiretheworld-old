@@ -1,14 +1,15 @@
 <? $this->load->view('admin/date-filter') ?>
 <div id="content">
 	<div id="report" class="span-24 prepend-top last">
-		<table class="span-22">
+		<h2>Employer Stats</h2>
+		<table>
 			<thead>
 				<tr>
 					<th>Report</th>
 					<? $period->set($start_date) ?>
-					<? do{ ?>
-						<th><?= $period->name() ?></th>
-					<? }while( $period->next() ); ?>
+					<? foreach( $period as $key=>$name ) : ?>
+						<th><?= $name ?></th>
+					<? endforeach ?>
 				</tr>
 			</thead>
 			<tbody>
@@ -92,39 +93,65 @@
 				<tr>
 					<td><strong>Total Employers</strong></td>
 					<? $period->set($start_date) ?>
-					<? do { ?>
+					<? foreach( $period as $key=>$name ) : ?>
 						<td>
-							<? if( isset($total_employers_key[$period->key()]) ) : ?>
-								<?= $total_employers_key[$period->key()] ?>
+							<? if( isset($total_employers_key[$key]) ) : ?>
+								<?= $total_employers_key[$key] ?>
 							<? else : ?>
 								0
 							<? endif ?>
 						</td>
-					<? } while( $period->next() ) ; ?>
+					<? endforeach ?>
 				</tr>		
 
 				<? // PERCENTAGE // ?>
 				<tr>
 					<td><strong>Total Employers Percentage</strong></td>
 					<? $period->set($start_date) ?>
-					<? do { ?>
+					<? foreach( $period as $key=>$name ) : ?>
 						<td>
-							<?= round(($total_employers_key[$period->key()] / $total_users_key[$period->key()] ) * 100, 0) . '%' ?>
+							<?= round(($total_employers_key[$key] / $total_users_key[$key] ) * 100, 0) . '%' ?>
 						</td>
-					<? } while( $period->next() ) ; ?>
+					<? endforeach ?>
 				</tr>
 
 				<? // AVERAGE PROJECT PER EMPLOYER // ?>
 				<tr>
 					<td><strong>Average Projects per Employer</strong></td>
 					<? $period->set($start_date) ?>
-					<? do { ?>
+					<? foreach( $period as $key=>$name ) : ?>
 						<td>
-							<?=  round($total_published_projects_key[$period->key()] / $total_employers_key[$period->key()], 2) ?>
+							<?=  round($total_published_projects_key[$key] / $total_employers_key[$key], 3) ?>
 						</td>
-					<? } while( $period->next() ) ; ?>
+					<? endforeach ?>
 				</tr>
 
+				<? // AVERAGE PROJECT PER EMPLOYER // ?>
+				<tr>
+					<td><strong>Average Contests per Employer</strong></td>
+					<? $period->set($start_date) ?>
+					<? foreach( $period as $key=>$name ) : ?>
+						<td>
+							<?=  round($total_published_contests_key[$key] / $total_employers_key[$key], 3) ?>
+						</td>
+					<? endforeach ?>
+				</tr>
+			</tbody>
+		</table>
+
+		<h2>Freelance Project Funnel</h2>
+		<table>
+			<thead>
+				<tr>
+					<th>Report</th>
+					<? $period->set($start_date) ?>
+					<? foreach( $period as $key=>$name ) : ?>
+						<th><?= $name ?></th>
+					<? endforeach ?>
+				</tr>
+			</thead>
+
+			<tbody>
 			</tbody>
 		</table>
 	</div>

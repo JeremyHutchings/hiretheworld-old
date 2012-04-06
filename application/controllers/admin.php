@@ -266,7 +266,31 @@ class Admin extends CI_Controller {
       $prev_val = $start_published_projects;
       foreach( $total_published_projects as $cur )
       {
-        $total_published_projects_key[$cur->array_key] = $start_published_projects + $cur->cnt;
+        $total_published_projects_key[$cur->array_key] = $prev_val + $cur->cnt;
+        $prev_val += $cur->cnt;
+      }
+
+      $start_published_contests = $this->db->query("
+        SELECT count(*) cnt 
+         from dt_projects
+        where  date(start_date) < '{$dates->start_date}' 
+         and status IN (2,3,4)
+      ")->row()->cnt;
+
+      $total_published_contests = $this->db->query("
+        SELECT date_format(start_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
+         FROM dt_projects
+        WHERE date(start_date) >= '{$dates->start_date}' 
+         and date(start_date) <= '{$dates->end_date}'
+         and status IN (2,3,4)
+        GROUP BY date_format(start_date, '{$period->SQLkeyFormat}') ASC
+      ")->result();
+
+      $total_published_contests_key = array(); 
+      $prev_val = $start_published_contests;
+      foreach( $total_published_contests as $cur )
+      {
+        $total_published_contests_key[$cur->array_key] = $prev_val + $cur->cnt;
         $prev_val += $cur->cnt;
       }
 
@@ -282,6 +306,7 @@ class Admin extends CI_Controller {
       $data['total_users_key'] = $total_users_key;
 
       $data['total_published_projects_key'] = $total_published_projects_key;
+      $data['total_published_contests_key'] = $total_published_contests_key;
 
       $data['period'] = $period;
       
