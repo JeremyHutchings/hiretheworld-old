@@ -1,74 +1,21 @@
 <? $this->load->view('admin/date-filter') ?>
 <div id="content">
   <div id="report" class="span-24 prepend-top last">
-    <table class="span-22">
+    <table>
       <thead>
         <tr>
-          <th>Report</th>
-          <? $period->set($start_date) ?>
-          <? do{ ?>
-            <th><?= $period->name() ?></th>
-          <? }while( $period->next() ); ?>
+          <th class="span-4">Freelancer Accounts</th>
+          <? 
+          $period->set($start_date);
+          do 
+          { 
+            echo '<th>' .$period->name() .'</th>';
+          } 
+          while( $period->next() );
+          ?>
         </tr>
       </thead>
       <tbody>
-
-        <? // ACTIVE FREELANCERS // ?>
-        <tr>
-          <td><strong>Active Freelancers</strong></td>
-          <? $period->set($start_date) ?>
-          <? do { ?>
-            <? $num = 0 ?>
-            <? foreach ( $active_freelancers as $index=>$cur ) : ?>
-              <? if( $cur->array_key == $period->key() ) : ?>
-                <? $num = $cur->cnt ?>
-                <? unset($active_freelancers[$index]) ?>
-                <? break ?>
-              <? endif ?>
-            <? endforeach ?>
-            <td>
-              <?= $num ?>
-            </td>
-          <? } while( $period->next() ) ; ?>
-        </tr>
-
-        <? // NEW FREELANCERS // ?>
-        <tr>
-          <td><strong>New Freelancers</strong></td>
-          <? $period->set($start_date) ?>
-          <? do { ?>
-            <? $num = 0 ?>
-            <? foreach ( $new_freelancers as $index=>$cur ) : ?>
-              <? if( $cur->array_key == $period->key() ) : ?>
-                <? $num = $cur->cnt ?>
-                <? unset($new_freelancers[$index]) ?>
-                <? break ?>
-              <? endif ?>
-            <? endforeach ?>
-            <td>
-              <?= $num ?>
-            </td>
-          <? } while( $period->next() ) ; ?>
-        </tr>
-
-        <? // REPEAT FREELANCERS // ?>
-        <tr>
-          <td><strong>Repeat Freelancers</strong></td>
-          <? $period->set($start_date) ?>
-          <? do { ?>
-            <? $num = 0 ?>
-            <? foreach ( $repeat_freelancers as $index=>$cur ) : ?>
-              <? if( $cur->array_key == $period->key() ) : ?>
-                <? $num = $cur->cnt ?>
-                <? unset($repeat_freelancers[$index]) ?>
-                <? break ?>
-              <? endif ?>
-            <? endforeach ?>
-            <td>
-              <?= $num ?>
-            </td>
-          <? } while( $period->next() ) ; ?>
-        </tr>
 
         <? // TOTAL FREELANCERS // ?>
         <tr>
@@ -87,7 +34,7 @@
 
         <? // PERCENTAGE FREELANCERS // ?>
         <tr>
-          <td><strong>Total Freelancers Percentage</strong></td>
+          <td><strong>Percent of Users</strong></td>
           <? $period->set($start_date) ?>
           <? do { ?>
             <td>
@@ -95,6 +42,63 @@
             </td>
           <? } while( $period->next() ) ; ?>
         </tr>       
+
+        <? // ACTIVE FREELANCERS // ?>
+        <tr>
+          <td><strong>&nbsp;&nbsp;Active</strong></td>
+          <? $period->set($start_date) ?>
+          <? do { ?>
+            <? $num = 0 ?>
+            <? foreach ( $active_freelancers as $index=>$cur ) : ?>
+              <? if( $cur->array_key == $period->key() ) : ?>
+                <? $num = $cur->cnt ?>
+                <? unset($active_freelancers[$index]) ?>
+                <? break ?>
+              <? endif ?>
+            <? endforeach ?>
+            <td>
+              <?= $num ?>
+            </td>
+          <? } while( $period->next() ) ; ?>
+        </tr>
+
+        <? // NEW FREELANCERS // ?>
+        <tr>
+          <td><strong>&nbsp;&nbsp;New</strong></td>
+          <? $period->set($start_date) ?>
+          <? do { ?>
+            <? $num = 0 ?>
+            <? foreach ( $new_freelancers as $index=>$cur ) : ?>
+              <? if( $cur->array_key == $period->key() ) : ?>
+                <? $num = $cur->cnt ?>
+                <? unset($new_freelancers[$index]) ?>
+                <? break ?>
+              <? endif ?>
+            <? endforeach ?>
+            <td>
+              <?= $num ?>
+            </td>
+          <? } while( $period->next() ) ; ?>
+        </tr>
+
+        <? // REPEAT FREELANCERS // ?>
+        <tr>
+          <td><strong>&nbsp;&nbsp;Repeat</strong></td>
+          <? $period->set($start_date) ?>
+          <? do { ?>
+            <? $num = 0 ?>
+            <? foreach ( $repeat_freelancers as $index=>$cur ) : ?>
+              <? if( $cur->array_key == $period->key() ) : ?>
+                <? $num = $cur->cnt ?>
+                <? unset($repeat_freelancers[$index]) ?>
+                <? break ?>
+              <? endif ?>
+            <? endforeach ?>
+            <td>
+              <?= $num ?>
+            </td>
+          <? } while( $period->next() ) ; ?>
+        </tr>
 
       </tbody>
     </table>
