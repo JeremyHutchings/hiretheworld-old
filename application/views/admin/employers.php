@@ -167,8 +167,8 @@
 
           <? $period->set($start_date) ?>
           <? foreach( $period as $key => $name ) : ?>
-            <td><?= round($projects[$stage][$key]['runnning_total'] * 100 / $projects[1][$key]['runnning_total'], 0) ?>%</td>
-            <td><?= $projects[$stage][$key]['runnning_total'] ?></td>
+            <td><?= round($projects[$stage][$key]['running_total'] * 100 / $projects[1][$key]['running_total'], 0) ?>%</td>
+            <td><?= $projects[$stage][$key]['value'] ?></td>
           <? endforeach ?>
         </tr>
         <? endforeach ?>

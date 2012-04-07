@@ -231,20 +231,31 @@ class Admin extends CI_Controller {
         'With Payments'   => '5',
         'Ended'           => '6'
       );
-      
-      $prev_val = array();
-      foreach( $projectKeys as $cur ) $prev_val[$cur] = 0;
 
-      $resultSet = $this->db->query("
-       select z.stage, count(distinct id) cnt
-         from reports_fr_projects_funnel z 
-        where z.date < '{$dates->start_date}'
-        group by z.stage
-      ")->result();
-      foreach( $resultSet as $cur )
+      $projects = array();
+      foreach( $projectKeys as $cur ) $projects[$cur] = array();
+      
+      $period->set($start_date);
+      do
       {
-        $prev_val[$cur->stage] += $cur->cnt;
-      }
+        $firstDate = $period->firstDate();
+
+        $resultSet = $this->db->query("
+         select z.stage, count(distinct id) cnt
+           from reports_fr_projects_funnel z 
+          where z.date < '$firstDate'
+          group by z.stage
+        ")->result();
+
+        foreach( $resultSet as $cur )
+        {
+          $projects[$cur->stage][$period->key()] = array(
+            'running_total' => $cur->cnt,
+            'value'         => 0
+          );
+        }
+      } 
+      while ($period->next());
 
       $resultSet = $this->db->query("
        select z.stage, date_format(z.date, '{$period->SQLkeyFormat}') array_key, count(distinct id) cnt
@@ -254,16 +265,9 @@ class Admin extends CI_Controller {
         GROUP BY z.stage, date_format(z.date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
-      $projects = array();
-      foreach( $projectKeys as $cur ) $projects[$cur] = array();
-
       foreach( $resultSet as $cur )
       {
-        $prev_val[$cur->stage] += $cur->cnt;
-        $projects[$cur->stage][$cur->array_key] = array(
-          'value'          => $cur->cnt,
-          'runnning_total' => $prev_val[$cur->stage]
-        );
+        $projects[$cur->stage][$cur->array_key]['value'] = $cur->cnt;
       }  
 
 
