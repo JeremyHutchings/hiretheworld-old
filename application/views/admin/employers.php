@@ -5,9 +5,9 @@
     <table>
       <thead>
         <tr>
-          <th class="span-5">Report</th>
+          <th class="span-5">Title</th>
           <? $period->set($start_date) ?>
-          <? foreach( $period as $key=>$name ) : ?>
+          <? foreach( $period as $key => $name ) : ?>
             <th><?= $name ?></th>
           <? endforeach ?>
         </tr>
@@ -123,7 +123,7 @@
           <? $period->set($start_date) ?>
           <? foreach( $period as $key=>$name ) : ?>
             <td>
-              <?=  round($total_published_projects_key[$key] / $total_employers_key[$key], 3) ?>
+              <?= round($total_published_projects_key[$key] / $total_employers_key[$key], 3) ?>
             </td>
           <? endforeach ?>
         </tr>
@@ -132,9 +132,9 @@
         <tr>
           <td><strong>Average Contests/Employer</strong></td>
           <? $period->set($start_date) ?>
-          <? foreach( $period as $key=>$name ) : ?>
+          <? foreach( $period as $key => $name ) : ?>
             <td>
-              <?=  round($total_published_contests_key[$key] / $total_employers_key[$key], 3) ?>
+              <?= round($total_published_contests_key[$key] / $total_employers_key[$key], 3) ?>
             </td>
           <? endforeach ?>
         </tr>
@@ -145,15 +145,33 @@
     <table>
       <thead>
         <tr>
-          <th>Report</th>
+          <th class="span-5" rowspan="2">Title</th>
           <? $period->set($start_date) ?>
-          <? foreach( $period as $key=>$name ) : ?>
-            <th><?= $name ?></th>
+          <? foreach( $period as $key => $name ) : ?>
+            <th colspan="2"><?= $name ?></th>
+          <? endforeach ?>
+        </tr>
+        <tr>
+          <? $period->set($start_date) ?>
+          <? foreach( $period as $cur) : ?>
+            <th>Conversion</th>
+            <th>Count</th>
           <? endforeach ?>
         </tr>
       </thead>
 
       <tbody>
+        <? foreach( $projectKeys as $stageName => $stage ) : ?>
+        <tr>
+          <td><strong><?= $stageName ?></strong></td>
+
+          <? $period->set($start_date) ?>
+          <? foreach( $period as $key => $name ) : ?>
+            <td><?= round($projects[$stage][$key]['runnning_total'] * 100 / $projects[1][$key]['runnning_total'], 0) ?>%</td>
+            <td><?= $projects[$stage][$key]['runnning_total'] ?></td>
+          <? endforeach ?>
+        </tr>
+        <? endforeach ?>
       </tbody>
     </table>
   </div>

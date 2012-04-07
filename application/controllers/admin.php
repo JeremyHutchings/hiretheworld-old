@@ -44,9 +44,9 @@ class Admin extends CI_Controller {
   /**
    * If start/end is not set returns beginning of this year until today
    * 
-   * @param  [type] $start_date [description]
-   * @param  [type] $end_date   [description]
-   * @return [type]             [description]
+   * @param  {string} $start_date
+   * @param  {string} $end_date
+   * @return {object}
    */
   private function prepareDates($start_date = null, $end_date = null, $start_year = false)
   {
@@ -78,7 +78,7 @@ class Admin extends CI_Controller {
     );
   }
 
-  function employers($start_date = null, $end_date = null)
+  public function employers($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -223,14 +223,30 @@ class Admin extends CI_Controller {
       }
 
       //--------------- Freelance Projects Funnel
-      $start_projects = $this->db->query("
+      $projectKeys = array(
+        'Posted'          => '1',
+        'With Applicants' => '2',
+        'With Interviews' => '3',
+        'Started'         => '4',
+        'With Payments'   => '5',
+        'Ended'           => '6'
+      );
+      
+      $prev_val = array();
+      foreach( $projectKeys as $cur ) $prev_val[$cur] = 0;
+
+      $resultSet = $this->db->query("
        select z.stage, count(distinct id) cnt
          from reports_fr_projects_funnel z 
         where z.date < '{$dates->start_date}'
         group by z.stage
       ")->result();
+      foreach( $resultSet as $cur )
+      {
+        $prev_val[$cur->stage] += $cur->cnt;
+      }
 
-      $projects = $this->db->query("
+      $resultSet = $this->db->query("
        select z.stage, date_format(z.date, '{$period->SQLkeyFormat}') array_key, count(distinct id) cnt
          from reports_fr_projects_funnel z 
         where date(z.date) >= '{$dates->start_date}'
@@ -238,18 +254,18 @@ class Admin extends CI_Controller {
         GROUP BY z.stage, date_format(z.date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
-      $projects_key = array(); 
-      $total_projects_key = array(); 
-      $prev_val = $start_projects;
-      foreach( $projects as $row )
+      $projects = array();
+      foreach( $projectKeys as $cur ) $projects[$cur] = array();
+
+      foreach( $resultSet as $cur )
       {
-        foreach( $row as $stage => $cur )
-        {
-          $projects_key[$cur->array_key] = $prev_val + $cur->cnt;
-          $prev_val += $cur->cnt;
-        }
-      }     
-      
+        $prev_val[$cur->stage] += $cur->cnt;
+        $projects[$cur->stage][$cur->array_key] = array(
+          'value'          => $cur->cnt,
+          'runnning_total' => $prev_val[$cur->stage]
+        );
+      }  
+
 
       $data['active_employers'] = $active_employers;
       $data['new_employers'] = $new_employers;
@@ -265,8 +281,8 @@ class Admin extends CI_Controller {
       $data['total_published_projects_key'] = $total_published_projects_key;
       $data['total_published_contests_key'] = $total_published_contests_key;
 
-      $data['projects_key'] = $projects_key;
-      $data['total_projects_key'] = $total_projects_key;
+      $data['projects'] = $projects;
+      $data['projectKeys'] = $projectKeys;
 
       $data['period'] = $period;
       
