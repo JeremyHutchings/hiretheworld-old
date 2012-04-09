@@ -14,11 +14,11 @@
         <a href="<?= site_url('freelance/assignments/files/').$assignment->id ?>">Files</a>
       </h5>
       <? // DISABLING TIMELINE TAB FOR NOW ?>
-      <? if( false ): ?>
+      <? //if( false ): ?>
       <h5 <?= ($section == 'workdiary')? 'class="current"' : '' ?>>
         <a href="<?= site_url('freelance/assignments/workdiary/').$assignment->id ?>">Timeline</a>
       </h5>
-      <? endif ?>
+      <? //endif ?>
     </div>
   </div>
 </div>

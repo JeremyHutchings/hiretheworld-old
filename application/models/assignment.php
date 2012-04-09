@@ -799,7 +799,7 @@ class Assignment extends BaseProject
     {
       $this->calculateIntervalHeights($start_time, $working_hours, $result, $intervals, '6 hours', 21600);
     }
-    else if ($time_scale == 'month')
+    else if ( $time_scale == 'month' )
     {
       $this->calculateIntervalHeights($start_time, $working_hours, $result, $intervals, '12 hours', 43200);
     }

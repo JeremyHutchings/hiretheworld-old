@@ -401,8 +401,7 @@ class Assignments extends CI_Controller
     $year = date('Y', $date);
     $start_time = date('Y-m-d 00:00:00', strtotime($year . '-' . $month.'-01 00:00:00'));
     $end_time = date('Y-m-d 23:59:59', strtotime('-1 second',strtotime('+1 month',strtotime($year . '-' . $month.'-01 00:00:00'))));
-
-    $ret =  array('start' => $start_time, 'end' => $end_time);
+    return array('start' => $start_time, 'end' => $end_time);
   }
 
   public function workdiary_ajax($id, $start_date, $time_scale, $page)

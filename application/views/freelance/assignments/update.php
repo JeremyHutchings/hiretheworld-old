@@ -74,9 +74,14 @@
         <img src="/application/images/icon/timeline-clock-segments.png" />
         <? $time =  $updateObject->getTimeLogged() ?> 
         <? if( $time['hours'] > 0 ) : ?>
-          <?= $time['hours'] ?> hours and 
+          <?= $time['hours'] ?> <?= ($time['hours'] == 1) ? 'hour' : 'hour' ?>
         <? endif ?>
-        <?= $time['mins'] ?> mins
+
+        <?= ( $time['hours'] > 0 && $time['mins'] > 1 ) ? ' and ' : '' ?>
+        
+        <? if( $time['mins'] > 1) : ?>
+          <?= $time['mins'] ?> mins
+        <? endif ?>
       </div>
     <? endif ?>
     <div class="update-date">

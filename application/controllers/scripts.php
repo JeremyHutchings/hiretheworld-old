@@ -60,25 +60,85 @@ class Scripts extends CI_Controller {
     $lorem_len = strlen($lorem);
 
     $next_type = -1;
+    $last_end = -1;
 
     for($i=0;$i<$entries;$i++)
     {
       $workdiary->clear();
 
       $workdiary->assignment_id = $assignment_id;
-      $workdiary->type = ($next_type != -1) ? $next_type : rand(1, 5);
-      $next_type = ($workdiary->type == 4) ? 5 : -1;
-      if($workdiary->type == 3)
-        continue;
-      $workdiary->status = rand(0, 5);
-      $start = mt_rand(0, $lorem_len-140);
-      $workdiary->comment = substr($lorem, $start, $start+140); 
-      $rand_date = mt_rand(strtotime('2012-03-01 00:00:00'),strtotime('2012-03-30 23:59:59'));
-      $workdiary->timestamp = date('Y-m-d H:i:s', $rand_date);
-      $workdiary->start_timestamp = date('Y-m-d H:i:s', $rand_date);
-      $workdiary->end_timestamp = date('Y-m-d H:i:s', $rand_date);
+
+      $comment_start = mt_rand(0, $lorem_len-140);
+      $comment_length = mt_rand(0, 100);
+
+      $workdiary->comment = trim(substr($lorem, $comment_start, $comment_length)); 
+      
+      $rand_timestamp = mt_rand(strtotime('2012-04-02 00:00:00'),strtotime('2012-04-10 23:59:59'));
+      if( $last_end != -1 )
+      {
+        $j = mt_rand(0,1);
+        if($j == 0)
+        {
+          $start_timestamp = $rand_timestamp;
+        }
+        else
+        {
+          $start_timestamp = $last_end;
+        }
+      }
+      else
+      {
+        $start_timestamp = $rand_timestamp;
+      }
+
+
+      $end_timestamp = $start_timestamp + 600;
+      $last_end = $end_timestamp;
+
+      $workdiary->start_timestamp = date('Y-m-d H:i:s', $start_timestamp);
+      $workdiary->end_timestamp = date('Y-m-d H:i:s', $end_timestamp);
+      $workdiary->timestamp = date('Y-m-d H:i:s', mt_rand($start_timestamp, $end_timestamp));
+
+
+      $workdiary->percent_complete = mt_rand(0,100);
+      $workdiary->status = mt_rand(0,5);
+      $workdiary->type = mt_rand(1, 2);
+      $workdiary->deleted = mt_rand(0,1);
+      $workdiary->interval = 100000;
+      $workdiary->pay_period = date('YW', $start_timestamp);
 
       $workdiary->save();
+    }
+
+    // Grouped ?
+    $grouped = $entries / 6;
+    for( $i = 0; $i < $grouped; $i++ )
+    {
+      $start_time = mt_rand(strtotime('2012-04-02 00:00:00'),strtotime('2012-04-10 23:59:59'));
+      $last_end = $start_time + 600;
+      $num_updates = mt_rand(2, 6);
+
+      for( $j = 0; $j < $num_updates; $j++ )
+      {
+        $workdiary->clear();
+
+        $workdiary->assignment_id = $assignment_id;
+        $workdiary->comment = 'AUTO GENERATED UPDATE'; 
+        $workdiary->start_timestamp = date('Y-m-d H:i:s', $start_time);
+        $workdiary->end_timestamp = date('Y-m-d H:i:s', $last_end);
+        $workdiary->timestamp = date('Y-m-d H:i:s', mt_rand($start_time, $last_end));
+        $workdiary->percent_complete = mt_rand(0,100);
+        $workdiary->status = 3;
+        $workdiary->type = 2;
+        $workdiary->deleted = 0;
+        $workdiary->interval = 100000;
+        $workdiary->pay_period = date('YW', $start_time);
+
+        $workdiary->save();
+
+        $start_time = $last_end;
+        $last_end += 600;
+      }
     }
   }
 

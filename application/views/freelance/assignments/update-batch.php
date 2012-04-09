@@ -93,10 +93,15 @@
             <? $hours = (int)($total_mins / 3600); ?>
             <? $mins = round(((($total_mins / 3600) - $hours) * 60), 1); ?>
             <span class="update-total-time">
-              <? if ($hours > 0) : ?>
-                <?= $hours ?> hours and 
+              <? if( $hours > 0 ) : ?>
+                <?= $hours ?> <?= ($hours == 1) ? 'hour' : 'hour' ?>
               <? endif ?>
-              <?= $mins ?> mins
+
+              <?= ( $hours > 0 && $mins > 1 ) ? ' and ' : '' ?>
+              
+              <? if( $mins > 1) : ?>
+                <?= $mins ?> mins
+              <? endif ?>
             </span>
             <span class="update-single-time hidden">
               <? $time =  $updateObject->getTimeLogged() ?> 
