@@ -54,7 +54,7 @@ class Scripts extends CI_Controller {
   {
     if( $pass !== '6810006839' )
       return;
-    
+
     $workdiary = $this->load->model_temp('workdiary');
     $lorem = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus molestie lacinia libero. Aenean sit amet erat et nulla elementum lobortis. Aliquam viverra porta egestas. Maecenas ullamcorper, libero eu molestie porta, urna erat ultrices turpis, id faucibus metus magna ac sapien. Curabitur commodo magna sapien, egestas consequat erat. Quisque dapibus urna vitae est vehicula tincidunt. Sed facilisis ullamcorper consectetur. Ut vehicula ullamcorper lectus, vitae tempor odio tempus ac. Suspendisse fermentum vulputate urna non dignissim. Aliquam adipiscing sem vel neque dignissim cursus. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris a dolor non turpis porttitor mollis.';
     $lorem_len = strlen($lorem);
@@ -64,6 +64,8 @@ class Scripts extends CI_Controller {
 
     for($i=0;$i<$entries;$i++)
     {
+      $add_screenshot = mt_rand(0,1);
+
       $workdiary->clear();
 
       $workdiary->assignment_id = $assignment_id;
@@ -108,6 +110,13 @@ class Scripts extends CI_Controller {
       $workdiary->pay_period = date('YW', $start_timestamp);
 
       $workdiary->save();
+
+      if( $add_screenshot )
+      {
+        $this->db->query("
+          INSERT INTO files VALUES(NULL, 'sc51333396483813.png', 'a9fe9bafcefb54ff9f341fb4ef5e55c7.png', 16, '{$workdiary->timestamp}', 0, '{$workdiary->id}',  '/var/www/htw_dev/application/tmp/a9fe9bafcefb54ff9f341fb4ef5e55c7.png', NULL, 2, 'image/png')
+        ");
+      }
     }
 
     // Grouped ?
@@ -117,6 +126,7 @@ class Scripts extends CI_Controller {
       $start_time = mt_rand(strtotime('2012-04-02 00:00:00'),strtotime('2012-04-10 23:59:59'));
       $last_end = $start_time + 600;
       $num_updates = mt_rand(2, 6);
+      $add_screenshot = mt_rand(0,1);
 
       for( $j = 0; $j < $num_updates; $j++ )
       {
@@ -138,6 +148,13 @@ class Scripts extends CI_Controller {
 
         $start_time = $last_end;
         $last_end += 600;
+
+        if( $add_screenshot )
+        {
+          $this->db->query("
+            INSERT INTO files VALUES(NULL, 'sc51333396483813.png', 'a9fe9bafcefb54ff9f341fb4ef5e55c7.png', 16, '{$workdiary->timestamp}', 0, '{$workdiary->id}',  '/var/www/htw_dev/application/tmp/a9fe9bafcefb54ff9f341fb4ef5e55c7.png', NULL, 2, 'image/png')
+          ");
+        }
       }
     }
   }
