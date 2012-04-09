@@ -41,7 +41,7 @@ class HTW_Image_lib extends CI_Image_lib
       }
 
       $this->full_dst_path = $this->dest_folder . end($this->explode_name($this->dest_image)) . '.' . $type;
-      $cmd = "$im_path {$this->full_src_path} {$this->full_dst_path}";
+      $cmd = "$im_path {$this->full_src_path} -colorspace rgb {$this->full_dst_path}";
       exec(escapeshellcmd($cmd));
 
       // check success if output file exists

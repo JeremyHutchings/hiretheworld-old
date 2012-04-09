@@ -34,7 +34,8 @@
     <? $tooltip = zenhelp(false, 'Talk about any accomplishments or awards you received during this time.') ?>
     <?= form_label('Description '.$tooltip,'description', array('class'=>'span-6 prepend-top')) ?>
     <div class="span-16 append-bottom last">
-      <?= form_textarea('description',$education->description,'class="span-16" maxlength=500 id="description"') ?>
+      <?= form_textarea('description',$education->description,'class="span-16 char-limit" maxlength=500 id="description"') ?>
+      <label for="description" class="left chars"><span class="char-count">500</span> characters remaining</label>
     </div>
   </div>
   <div class="span-16 align-right">

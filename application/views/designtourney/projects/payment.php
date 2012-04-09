@@ -93,13 +93,13 @@
         </div>
         <? if ( $project->amount() > $balance_credit ): ?>
           <div class="span-24 prepend-top">
-            <a href="<?= HTW.'designtourney/projects/pay/'.$project->id ?>" id="pay-with-cc" class="action multi-click">Pay with Credit Card</a>
+            <a href="<?= site_url('designtourney/projects/pay/'.$project->id) ?>" id="pay-with-cc" class="action multi-click">Pay with Credit Card</a>
             <a href="#" id="pay-with-paypal" class="action multi-click">Pay with Paypal</a>
             <?= $paypal_form ?>
           </div>
           <div class="span-24">
             <div class="span-5 prepend-1" title="Pay using Visa or Master">
-              <img src="<?= HTW.'application/images/visa.png' ?>" alt="Visa" />
+              <img src="<?= site_url('application/images/visa.png') ?>" alt="Visa" />
               <img src="<?= HTW.'application/images/master.png' ?>" alt="Master" />
             </div>
             <div class="span-5 append-13 last" title="Pay using American Express or checkout through PayPal">

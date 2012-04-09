@@ -260,15 +260,17 @@
         <p id="prize-note">Ownership: For your <?= $budgetType['name'].' '.( $project_type->name == 'Web Page' ? $number_of_pages.' page ' : '' ).$project_type->name ?> Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than <?= money( $min_prize, true ) ?></p>
 
         <div class="span-11 prizes prepend-1">
-          <? if( count( $project->prizes() ) == 0 ): ?>
-            <?= form_label('1st Place Prize $' . form_input(array('name'=>'prize[1]', 'id'=>'prize_1', 'value'=>'', 'class'=>'number')) . '<br />', 'prize_1'); ?>
-          <? else: ?>
-            <? $count = 1; ?>
-            <? foreach ($project->prizes() as $prize): ?>
-              <?= form_label(ordinal($count) . ' Place Prize $' . form_input(array('name'=>'prize['.$count.']', 'id'=>'prize_'.$count, 'value'=>$prize->amount, 'class'=>'number')) . '<br />', 'prize_'.$count); ?>
-              <? $count++; ?>
-            <? endforeach ?>
-          <? endif ?>
+          <div id="prizeList">
+            <? if( count( $project->prizes() ) == 0 ): ?>
+              <?= form_label('1st Place Prize $' . form_input(array('name'=>'prize[1]', 'id'=>'prize_1', 'value'=>'', 'class'=>'number')) . '<br />', 'prize_1'); ?>
+            <? else: ?>
+              <? $count = 1; ?>
+              <? foreach ($project->prizes() as $prize): ?>
+                <?= form_label(ordinal($count) . ' Place Prize $' . form_input(array('name'=>'prize['.$count.']', 'id'=>'prize_'.$count, 'value'=>$prize->amount, 'class'=>'number')) . '<br />', 'prize_'.$count); ?>
+                <? $count++; ?>
+              <? endforeach ?>
+            <? endif ?>
+            </div>
           <a id="add-prizes" href="#">Add more prizes</a>
         </div>
         <div class="span-5">
