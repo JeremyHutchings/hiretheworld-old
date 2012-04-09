@@ -350,6 +350,16 @@ img.badge {
   height: 1px;
 }
 
+.workroom .withdraw-escrow-container
+{
+  display: none;
+}
+
+.workroom #manage-escrow {
+  display: block;
+  margin-top: -4px;
+}
+
 /*----------------------------------------
  *
  * Payments history layout
@@ -463,12 +473,28 @@ img.badge {
   display: block;
 }
 
-.workroom thead th {
+.workroom thead th,
+.workroom tfoot th {
   background-color: #CEF;
-  border-bottom: 1px solid #aaa;
   font-size: 12px;
   font-weight: normal;
   font-style: normal;
+}
+
+.workroom thead th {
+  border-bottom: 1px solid #aaa;
+}
+
+.workroom tfoot tr.top th {
+  border-top: 1px solid #aaa;
+}
+
+.workroom tfoot tr.totals th.t-action {
+  text-align: right;
+}
+
+.workroom tfoot tr.totals th.t-money {
+  font-weight: bold;
 }
 
 .workroom tbody td {
@@ -491,8 +517,8 @@ img.badge {
 }
 
 .workroom .t-date {
-  width: 75px;
-  max-width: 75px;
+  width: 80px;
+  max-width: 80px;
 }
 
 .workroom .t-date.date {
@@ -500,8 +526,8 @@ img.badge {
 }
 
 .workroom .t-description {
-  width: 215px;
-  max-width: 215px;
+  width: 210px;
+  max-width: 210px;
 }
 
 .workroom .t-action
@@ -515,6 +541,8 @@ img.badge {
 }
 
 .workroom .t-money {
+  text-align: right;
+
   width: 70px;
   max-width: 70px;
 }
@@ -537,7 +565,10 @@ img.badge {
 }
 
 .workroom .t-filler {
-  width: 10px;
+  margin: 0px;
+  padding: 0px;
+
+  width: 15px;
 }
 
 /* sub-description */

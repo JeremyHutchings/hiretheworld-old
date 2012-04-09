@@ -1997,6 +1997,8 @@ class Notification extends BaseModel
 
   public function acceptPayment($assignment, $amount)
   {
+    $amount = money($amount);
+
     $data['amount'] = $amount;
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
@@ -2020,6 +2022,8 @@ class Notification extends BaseModel
 
   public function fundPayment($assignment, $amount)
   {
+    $amount = money($amount);
+
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['amount'] = $amount;
