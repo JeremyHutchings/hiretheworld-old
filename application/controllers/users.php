@@ -375,10 +375,10 @@ class Users extends CI_Controller {
   public function login($error = null)
   {
     // sanity check: the login page should not be shown if the user is already logged in
-    if ($this->auth_user->loggedIn())
+    if( $this->auth_user->loggedIn() )
     {
       $login_action = $this->input->get('login_action');
-      if ($login_action == 'vanilla')
+      if( $login_action == 'vanilla' )
       {
         redirect('forum');
         exit;
@@ -1289,7 +1289,7 @@ class Users extends CI_Controller {
     }
     if( !$username ) $username = $this->auth_user->user_name;
 
-    if( !$this->user->readFromUsername($username) )
+    if( !$this->user->readFromUsername($username) || $this->user->banned )
     {
       $this->session->set_usermsg(4, 'Sorry, this username does not exist.');
       redirect('home');
@@ -2036,8 +2036,6 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->history->push($_SERVER['HTTP_REFERER']);
-
       $this->load->model('paymentmethod', 'paymentMethod', true);
       if ($this->paymentMethod->read($id) && $this->paymentMethod->exists() && ($this->paymentMethod->user_id == $this->auth_user->id))
       {
@@ -2058,14 +2056,14 @@ class Users extends CI_Controller {
         else
         {
           $this->session->set_usermsg(4, 'You have exceeded the maximum number of verification attempts.  Please contact us by phone (1-888-771-9675) or email (support@hiretheworld.com) to complete the verification process.');
-          redirect($this->history->pop());
+          redirect('financials/payments');
         }
 
       }
       else
       {
         $this->session->set_usermsg(4, 'This payment method can not be verified.');
-        redirect($this->history->pop());
+        redirect('financials/payments');
       }
 
     }
@@ -2079,7 +2077,7 @@ class Users extends CI_Controller {
 
   /**
    * process verification amounts
-
+   *
    * $id is the id of the payment method to verify.  This payment method
    * must belong to $this->id.  $amt1 and $amt2 are used for ratio
    * verification.
@@ -2090,8 +2088,6 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->history->push($_SERVER['HTTP_REFERER']);
-
       $this->load->model('paymentmethod', 'paymentMethod', true);
       if ($this->paymentMethod->read($id) && $this->paymentMethod->exists() && ($this->paymentMethod->user_id == $this->auth_user->id))
       {
@@ -2113,7 +2109,11 @@ class Users extends CI_Controller {
           $tries_left = 3 - $this->paymentMethod->tried;
           $tries_left_string = ($tries_left > 1) ? "$tries_left tries" : "1 try";
 
-          $this->session->set_usermsg(4, "You have provided incorrect verification amounts.  You have $tries_left_string left.");
+          if ($tries_left > 0)
+          {
+            $this->session->set_usermsg(4, "You have provided incorrect verification amounts.  You have $tries_left_string left.");
+          }
+
         }
 
       }
@@ -2122,7 +2122,7 @@ class Users extends CI_Controller {
         $this->session->set_usermsg(4, 'This payment method can not be verified.');
       }
 
-      redirect($this->history->pop());
+      redirect('users/verifyPaymentMethod/' . $id);
     }
     else
     {
