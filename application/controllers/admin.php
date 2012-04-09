@@ -238,12 +238,12 @@ class Admin extends CI_Controller {
       $period->set($start_date);
       do
       {
-        $firstDate = $period->firstDate();
+        $lastDate = $period->lastDate();
 
         $resultSet = $this->db->query("
          select z.stage, count(distinct id) cnt
            from reports_fr_projects_funnel z 
-          where z.date < '$firstDate'
+          where z.date < '$lastDate'
           group by z.stage
         ")->result();
 
@@ -257,18 +257,18 @@ class Admin extends CI_Controller {
       } 
       while ($period->next());
 
-      $resultSet = $this->db->query("
-       select z.stage, date_format(z.date, '{$period->SQLkeyFormat}') array_key, count(distinct id) cnt
-         from reports_fr_projects_funnel z 
-        where date(z.date) >= '{$dates->start_date}'
-           and date(z.date) <= '{$dates->end_date}'
-        GROUP BY z.stage, date_format(z.date, '{$period->SQLkeyFormat}') ASC
-      ")->result();
+      // $resultSet = $this->db->query("
+      //  select z.stage, date_format(z.date, '{$period->SQLkeyFormat}') array_key, count(distinct id) cnt
+      //    from reports_fr_projects_funnel z 
+      //   where date(z.date) >= '{$dates->start_date}'
+      //      and date(z.date) <= '{$dates->end_date}'
+      //   GROUP BY z.stage, date_format(z.date, '{$period->SQLkeyFormat}') ASC
+      // ")->result();
 
-      foreach( $resultSet as $cur )
-      {
-        $projects[$cur->stage][$cur->array_key]['value'] = $cur->cnt;
-      }  
+      // foreach( $resultSet as $cur )
+      // {
+      //   $projects[$cur->stage][$cur->array_key]['value'] = $cur->cnt;
+      // }  
 
 
       $data['active_employers'] = $active_employers;
