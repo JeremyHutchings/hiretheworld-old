@@ -2504,6 +2504,15 @@ class Users extends CI_Controller {
     }
   }
 
+  public function inviteYourFriends()
+  {
+      $data['view'] = 'users/invite-your-friends';
+      $data['page_title'] = 'Invite Your Friends';
+      $data['page_description'] = '';
+      $data['assets'] = get_assets('users/invite-your-friends');
+      $this->load->view('includes/main', $data);
+  }
+
   /**********************************************************
     AJAX SUPPORT
    ***********************************************************/
@@ -2545,7 +2554,6 @@ class Users extends CI_Controller {
     $data['data'] = true;
     $this->load->view('ajax-response', $data);
   }
-
 
   /**********************************************************
     PRIVATE FUNCTIONS

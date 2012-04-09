@@ -1,0 +1,130 @@
+#invite-friends .header-box .how p {
+  padding:0 20px 0 20px;
+}
+
+#invite-friends .header-box .top {
+  position:relative;
+}
+
+#invite-friends .header-box .top hr {
+  margin-left:10px;
+}
+
+#invite-friends .header-box .top .left-side p {
+  font-size:140%;
+}
+
+#invite-friends .header-box .top .right-side {
+  text-align:center;
+}
+
+#invite-friends .header-box .top .right-side .action {
+  position:absolute;
+  bottom:30px;
+  padding:10px 15px 10px 15px;
+}
+
+#invite-friends .link {
+  font-size:180%;
+}
+
+#invite-friends .link input {
+  font-size:100%;
+  width:500px;
+}
+
+#invite-friends .share .bottom {
+  background:#f5f7f6;
+}
+
+#invite-friends .share .share-btn img {
+  width:30px;
+  height:30px;
+  margin:3px 10px 3px 5px;
+  vertical-align: middle;
+}
+
+#invite-friends .share .share-btn {
+  color:black;
+  padding-left:0px;
+  font-size:100%;
+  text-align:left;
+  padding-right:35px;
+  margin-bottom:5px;
+  -moz-box-shadow:    1px 1px 1px #505050;
+  -webkit-box-shadow: 1px 1px 1px #505050;
+  box-shadow:         1px 1px 1px #505050;
+}
+
+#invite-friends .share .btn-back {
+  padding:5px;
+}
+
+#invite-friends .share .btn-back.current {
+  border: 1px solid #c5c5c5;
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  background:#f5f7f6;
+  position: relative;
+  padding: 5px;
+  margin-bottom: -2px;
+  border-bottom: 1px solid transparent;
+  -webkit-border-bottom-left-radius: 0;
+  -moz-border-radius-bottomleft: 0;
+  border-bottom-left-radius: 0;
+  -webkit-border-bottom-right-radius: 0;
+  -moz-border-radius-bottomright: 0;
+  border-bottom-right-radius: 0;
+  z-index: 1;
+}
+
+#invite-friends .share .side-table {
+  float:left;
+  height:100%;
+  margin-right:0;
+}
+
+#invite-friends .share .bottom {
+  border: 1px solid #c5c5c5;
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  -webkit-border-top-left-radius: 0;
+}
+
+#invite-friends .share .bottom .side-table tbody tr td {
+  background:#f5f7f6;
+}
+
+#invite-friends .share .bottom .side-table tr{
+  border-bottom:1px solid #c5c5c5;
+}
+
+#invite-friends .share .bottom .side-table tr.last{
+  border-bottom: none;
+}
+
+#invite-friends .share .bottom .side-table tbody tr td:hover {
+  background: #c5c5c5;
+}
+
+#invite-friends .share .bottom .side-table tr p{
+  margin:10px 0;
+  font-size:140%;
+  font-weight:bold;
+}
+
+#invite-friends .share .bottom .right-side {
+  background:#fff;
+  padding-left:10px;
+}
+
+#invite-friends .share .bottom .right-side textarea{
+  height:100px;
+}
+
+#invite-friends .share .bottom .right-side select{
+  height:200px;
+  width:300px;
+}
