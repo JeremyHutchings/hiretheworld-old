@@ -78,7 +78,7 @@ class Ajax extends CI_Controller {
       $this->load->view('ajax-response', $data);
     }
   }
-  
+
   function mailChimpSubscribe()
   {
     $this->load->library('MCAPI');
@@ -311,7 +311,6 @@ Email='.$this->auth_user->email_address;
     $data['ret'] = true;
     $type = $this->input->get('type');
     $url = $this->input->get('url');
-    $ref = $this->session->userdata('social_ref');
     $this->load->model('socialclick', 'sc');
     $this->sc->type = socialclick::getType($type)->id;
     $this->sc->clicker_id = $this->auth_user->id;

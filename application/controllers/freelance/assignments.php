@@ -2162,7 +2162,10 @@ class Assignments extends CI_Controller
 
           $inescrow = $data['ledger']->summary->total;
           $inescrow_parts = $this->operation->totalFRAmountParts($this->assignment, $inescrow);
-          $payment_amounts = $this->operation->diffAmountParts($this->invoice->amountParts(), $inescrow_parts);
+          $invoice_parts = $this->invoice->amountParts();
+
+          // how much extra do we need to put into escrow?
+          $payment_amounts = ($inescrow_parts->total > $invoice_parts->total) ? Operation::zeroAmountParts() : Operation::diffAmountParts($this->invoice->amountParts(), $inescrow_parts);
 
           $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $payment_amounts, $note, $this->invoice->id, $parent_id, false);
           if (($escrow_ok === false) && Ledger::ge($payment_amounts->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))

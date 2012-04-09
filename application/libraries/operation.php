@@ -1225,6 +1225,47 @@ class Operation
   }
 
   /**
+   * get the sum of two amount parts objects
+   *
+   * Returns an object compatible with amountParts.
+   *
+   * @param object
+   * @param object
+   * @return object
+   */
+  public static function sumAmountParts($a, $b)
+  {
+    // build return object
+    return
+      (object)array(
+        'htw' => Ledger::roundExternal($a->htw + $b->htw),
+        'freelancer' => Ledger::roundExternal($a->freelancer + $b->freelancer),
+        'tax' => Ledger::roundExternal($a->tax + $b->tax),
+        'total' => Ledger::roundExternal($a->total + $b->total),
+        'raw' => Ledger::roundExternal($a->raw + $b->raw),
+      );
+  }
+
+  /**
+   * create the zero amount parts object
+   *
+   * Returns an object compatible with amountParts.
+   *
+   * @return object
+   */
+  public static function zeroAmountParts()
+  {
+    return
+      (object)array(
+        'htw' => 0,
+        'freelancer' => 0,
+        'tax' => 0,
+        'total' => 0,
+        'raw' => 0,
+      );
+  }
+
+  /**
    * transfer funds to freelancer and pay fees and taxes at the same
    * time
    *
@@ -1610,15 +1651,22 @@ class Operation
     $invoice_id = $invoice->id;
     $parent_id = null;
 
+    // how much of the amount currently in escrow should we transfer?
+    // - don't need to consider pending escrow here because if the
+    //   invoice amount is less than the escrow amount, there will not
+    //   be any pending escrow.
+    $invoice_amounts = $invoice->amountParts();
+    $escrow_transfer = ($invoice_amounts->total <= $amounts->total) ? $invoice_amounts : $amounts;
+
     // directly transfer any funds currently in escrow
-    if (Ledger::gt($amounts->raw, 0))
+    if (Ledger::gt($escrow_transfer->total, 0))
     {
-      if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id)) === false)
+      if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $escrow_transfer, $note, $invoice_id, $parent_id)) === false)
       {
         return false;
       }
 
-      if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($amounts->freelancer, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id)) === false)
+      if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($escrow_transfer->freelancer, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id)) === false)
       {
         return false;
       }
@@ -1629,11 +1677,16 @@ class Operation
     // - these ONLY cover pending escrow funding, and NOT pending
     //   payments (because pending payments are already transferred
     //   to the freelancer when batch processing runs)
-    $pending_escrow = Ledger::summary($employer_id, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+    // - pending escrow is only generated if we needed extra funding at
+    //   endAssignment.  Whatever pending escrow is generated should be
+    //   transferred to the freelancer.
+    // - get the exact amount of pending escrow we need to put through
+    //   by assuming that whatever wasn't already in escrow is being
+    //   made up in pending_escrow
     $pending_escrow = $this->diffAmountParts($invoice->amountParts(), $amounts);
 
     $escrow_ok = true;
-    if (Ledger::gt($pending_escrow->raw, 0))
+    if (Ledger::gt($pending_escrow->total, 0))
     {
       // cancel out pending escrow deposits first
       $tx_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['pending'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);

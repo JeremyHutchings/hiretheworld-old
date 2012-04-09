@@ -99,7 +99,7 @@
       <?= form_textarea('note', '', 'class="payment-memo" maxlength="70"') ?>
     </div>
 
-    <? if (!$this->auth_user->isAdministrator()): ?>
+    <? if( !$this->auth_user->isHacked() ): ?>
       <div class="span-15 prepend-top last">
         <?= form_label($this->auth_user->securityQuestion()->question, 'answer', array('class'=>'span-4 last align-right required')) ?>
         <span style="color: red; float: left; margin-right: 20px;"> *</span>

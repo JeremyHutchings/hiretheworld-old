@@ -42,83 +42,11 @@ class Admin extends CI_Controller {
   }
 
   /**
-   * users
-   *
-   * generates a summary report of contractors stats/activity
-   *
-   * @param {date} $start_date
-   * @param {date} $end_date
-   */
-  function users($start_date = null, $end_date = null)
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->helper('form');
-      $this->load->library('reports');
-
-      if( is_null($start_date) )
-        $start_date = strtotime('-30 days', now());
-      else
-        $start_date = strtotime($start_date);
-
-      $start_date = date('Y-m-d', $start_date);
-
-      if( is_null($end_date) )
-        $end_date = date('Y-m-d');
-      else
-        $end_date = date('Y-m-d', strtotime($end_date));
-
-      $res = $this->reports->countUsers($start_date, $end_date);
-      $data['total'] = $res;
-      $total_new_users = $res->new_users;
-      $total_users = $res->total_users;
-
-      $historyData = $this->reports->countUsersHistory( $start_date, $end_date );
-      $data['chartInterval'] = ucfirst($historyData['period']);
-      $historyData = $historyData['data'];
-
-      foreach( $historyData as $cur )
-      {
-        $gchart_xname[] = $cur->period_name;
-        $gchart_total_new[] = $cur->new_users; // New users PER DAY
-        $gchart_total[] = $cur->total_users;
-      }
-
-      $this->load->model('htw_user', 'user', true);
-
-      $data['assets'] = get_assets('admin/users');
-      $data['view'] = 'admin/wrapper';
-      $data['view_page'] = 'admin/users';
-      $data['page'] = 'users';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Users';
-      $data['start_date'] = $start_date;
-      $data['end_date'] = $end_date;
-      $data['allow_no_dates'] = false;
-
-      $data['total_new_users'] = $total_new_users;
-      $data['total_users'] = $total_users;
-      $data['categories'] = $this->reports->countUsersCategories($start_date, $end_date);
-
-      $data['gchart_xname'] = $gchart_xname;
-      $data['gchart_total_new'] = $gchart_total_new;
-      $data['gchart_total'] = $gchart_total;
-
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
-  } // users
-
-  /**
    * If start/end is not set returns beginning of this year until today
    * 
-   * @param  [type] $start_date [description]
-   * @param  [type] $end_date   [description]
-   * @return [type]             [description]
+   * @param  {string} $start_date
+   * @param  {string} $end_date
+   * @return {object}
    */
   private function prepareDates($start_date = null, $end_date = null, $start_year = false)
   {
@@ -150,7 +78,7 @@ class Admin extends CI_Controller {
     );
   }
 
-  function employers($start_date = null, $end_date = null)
+  public function employers($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -204,7 +132,7 @@ class Admin extends CI_Controller {
 
       // Total number of employers
       $start_employer_count = $this->db->query("
-        SELECT count(distinct user_id) cnt FROM contractors e
+        SELECT count(distinct user_id) cnt FROM employers e
         JOIN users u ON u.id = e.user_id
         WHERE date(registration_date) < '{$dates->start_date}'
       ")->row()->cnt;
@@ -250,7 +178,7 @@ class Admin extends CI_Controller {
         SELECT count(*) cnt 
          from fr_jobs
         where  date(publish_date) < '{$dates->start_date}' 
-         and status in (2,4)
+         and status not in (1, 3)
       ")->row()->cnt;
 
       $total_published_projects = $this->db->query("
@@ -266,22 +194,138 @@ class Admin extends CI_Controller {
       $prev_val = $start_published_projects;
       foreach( $total_published_projects as $cur )
       {
-        $total_published_projects_key[$cur->array_key] = $start_published_projects + $cur->cnt;
+        $total_published_projects_key[$cur->array_key] = $prev_val + $cur->cnt;
         $prev_val += $cur->cnt;
       }
+
+      $start_published_contests = $this->db->query("
+        SELECT count(*) cnt 
+         from dt_projects
+        where  date(start_date) < '{$dates->start_date}' 
+         and status IN (2,3,4)
+      ")->row()->cnt;
+
+      $total_published_contests = $this->db->query("
+        SELECT date_format(start_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
+         FROM dt_projects
+        WHERE date(start_date) >= '{$dates->start_date}' 
+         and date(start_date) <= '{$dates->end_date}'
+         and status IN (2,3,4)
+        GROUP BY date_format(start_date, '{$period->SQLkeyFormat}') ASC
+      ")->result();
+
+      $total_published_contests_key = array(); 
+      $prev_val = $start_published_contests;
+      foreach( $total_published_contests as $cur )
+      {
+        $total_published_contests_key[$cur->array_key] = $prev_val + $cur->cnt;
+        $prev_val += $cur->cnt;
+      }
+
+      $start_ltv = $this->db->query("
+        select sum(l.debit) amount
+          from ledger l, projects p
+         where l.project_id IS NOT NULL
+           and l.credit = 0 
+           and l.status = 1
+           and l.type in (1024, 1040, 1056)
+           and p.project_id = l.project_id 
+           and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
+             or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
+           and (attr & 32768 = 0)
+           and date(l.modified) < '{$dates->start_date}'
+      ")->row()->amount;
+
+      $total_ltv = $this->db->query("
+        select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, sum(l.debit) amount
+          from ledger l, projects p
+         where l.project_id IS NOT NULL
+           and l.credit = 0 
+           and l.status = 1
+           and l.type in (1024, 1040, 1056)
+           and p.project_id = l.project_id 
+           and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
+             or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
+           and (attr & 32768 = 0)
+           and date(l.modified) >= '{$dates->start_date}' 
+           and date(l.modified) <= '{$dates->end_date}'
+        GROUP BY date_format(l.modified, '{$period->SQLkeyFormat}') ASC
+      ")->result();
+
+      $total_ltv_key = array(); 
+      $prev_val = $start_ltv;
+      foreach( $total_ltv as $cur )
+      {
+        $total_ltv_key[$cur->array_key] = $prev_val + $cur->amount;
+        $prev_val += $cur->amount;
+      }
+
+      //--------------- Freelance Projects Funnel
+      $projectKeys = array(
+        'Posted'          => '1',
+        'With Applicants' => '2',
+        'With Interviews' => '3',
+        'Started'         => '4',
+        'With Payments'   => '5',
+        'Ended'           => '6'
+      );
+
+      $projects = array();
+      foreach( $projectKeys as $cur ) $projects[$cur] = array();
+      
+      $period->set($start_date);
+      do
+      {
+        $lastDate = $period->lastDate();
+
+        $resultSet = $this->db->query("
+         select z.stage, count(distinct id) cnt
+           from reports_fr_projects_funnel z 
+          where z.date < '$lastDate'
+          group by z.stage
+        ")->result();
+
+        foreach( $resultSet as $cur )
+        {
+          $projects[$cur->stage][$period->key()] = array(
+            'running_total' => $cur->cnt,
+            'value'         => 0
+          );
+        }
+      } 
+      while ($period->next());
+
+      // $resultSet = $this->db->query("
+      //  select z.stage, date_format(z.date, '{$period->SQLkeyFormat}') array_key, count(distinct id) cnt
+      //    from reports_fr_projects_funnel z 
+      //   where date(z.date) >= '{$dates->start_date}'
+      //      and date(z.date) <= '{$dates->end_date}'
+      //   GROUP BY z.stage, date_format(z.date, '{$period->SQLkeyFormat}') ASC
+      // ")->result();
+
+      // foreach( $resultSet as $cur )
+      // {
+      //   $projects[$cur->stage][$cur->array_key]['value'] = $cur->cnt;
+      // }  
+
 
       $data['active_employers'] = $active_employers;
       $data['new_employers'] = $new_employers;
       $data['repeat_employers'] = $repeat_employers;
       $data['new_inactive_employers'] = $new_inactive_employers;
 
-      $data['total_employers_key'] = $total_employers_key;
       $data['start_employer_count'] = $start_employer_count;
+      $data['total_employers_key'] = $total_employers_key;
 
       $data['start_user_count'] = $start_user_count;
       $data['total_users_key'] = $total_users_key;
 
       $data['total_published_projects_key'] = $total_published_projects_key;
+      $data['total_published_contests_key'] = $total_published_contests_key;
+      $data['total_ltv_key'] = $total_ltv_key;
+
+      $data['projects'] = $projects;
+      $data['projectKeys'] = $projectKeys;
 
       $data['period'] = $period;
       
@@ -306,7 +350,7 @@ class Admin extends CI_Controller {
     }
   }
 
-  function freelancers($start_date = null, $end_date = null)
+  public function freelancers($start_date = null, $end_date = null)
   {
     if( $this->auth_user->isAdministrator() )
     {

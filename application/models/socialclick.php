@@ -40,6 +40,7 @@ class SocialClick extends BaseModel
     array('id'=>2, 'code'=>'dc', 'name'=>'design contest', 'ref'=>array('contest-gallery')),
     array('id'=>3, 'code'=>'fp', 'name'=>'project', 'ref'=>array('project-description')),
     array('id'=>4, 'code'=>'de', 'name'=>'design entry', 'ref'=>array('single-entry', 'contest-gallery')),
+    array('id'=>5, 'code'=>'bl', 'name'=>'blog article', 'ref'=>array('single-article', 'article-list')),
   );
 
   // Any NON-DB Attribute MUST start with _
@@ -114,6 +115,11 @@ class SocialClick extends BaseModel
         $project->read( $id );
         return $project->owner();
       break;
+      case 'bl':
+        // Give the credit to HTW ( we assume receiver_id 0 is HTW )
+        $receiver->id = 0;
+        return $receiver;
+      break;
     }
     return false;
   }
@@ -139,6 +145,10 @@ class SocialClick extends BaseModel
     elseif( preg_match('/.*\/projects\/[\w-]+\/view\/(\d+)\/?$/', $url, $matches) )
     {
       return self::getPage('fp');
+    }
+    elseif( preg_match('/.*\/blog\/.*\/?$/', $url, $matches) )
+    {
+      return self::getPage('bl');
     }
     return false;
 
