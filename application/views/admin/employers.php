@@ -148,14 +148,7 @@
           <th class="span-5" rowspan="2">Title</th>
           <? $period->set($start_date) ?>
           <? foreach( $period as $key => $name ) : ?>
-            <th colspan="2"><?= $name ?></th>
-          <? endforeach ?>
-        </tr>
-        <tr>
-          <? $period->set($start_date) ?>
-          <? foreach( $period as $cur) : ?>
-            <th>Conversion</th>
-            <th>Count</th>
+            <th><?= $name ?></th>
           <? endforeach ?>
         </tr>
       </thead>
@@ -168,7 +161,7 @@
           <? $period->set($start_date) ?>
           <? foreach( $period as $key => $name ) : ?>
             <td><?= round($projects[$stage][$key]['running_total'] * 100 / $projects[1][$key]['running_total'], 0) ?>%</td>
-            <td><?= $projects[$stage][$key]['value'] ?></td>
+<!--             <td><?= $projects[$stage][$key]['value'] ?></td>-->
           <? endforeach ?>
         </tr>
         <? endforeach ?>
