@@ -915,6 +915,66 @@ class Assignment extends BaseProject
   }
 
   /**
+   * Amount of time billable for the provided pay period
+   *   defaults to current pay period
+   * 
+   * @param  {string} $period YYYYWW
+   * @return {integer} total seconds
+   */
+  public function timeBillable($period = null)
+  {
+    if( !$this->exists() )
+      return 0;
+
+    if( $period == null )
+      $period = date('YW');
+
+    $this->load->model('workdiary');
+
+    $conditions = array(
+      'assignment_id' => $this->id,
+      'deleted'       => 0,
+      'type'          => WorkDiary::$_TYPES['auto'],
+      'status'        => WorkDiary::$_STATUS['approved'],
+      'pay_period'    => $period
+    );
+
+    $updates = $this->workdiary->get($conditions, array('timestamp' => 'desc'));
+    //echo $this->db->last_query();
+
+    $total = 0;
+    foreach( $updates as $update )
+    {
+      $this->workdiary->load($update);
+
+      if( $this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0
+          && strtotime($this->workdiary->end_timestamp) > strtotime($this->workdiary->start_timestamp))
+      {
+        $total += strtotime($this->workdiary->end_timestamp) - strtotime($this->workdiary->start_timestamp);
+      }
+    }
+
+    $total = ( $total < 0 ) ? 0 : $total;
+
+    return $total;
+  }
+
+  /**
+   * Total amount billable for given pay period
+   * 
+   * @param  {string} $period YYYYWW
+   * @return {integer} total dollar value
+   */
+  public function amountBillable($period = null)
+  {
+    $total_time = $this->timeBillable($period);
+    $hours = $total_time / 3600;
+
+    $amount = $this->application()->bid() * $hours;
+    return $amount;
+  }
+
+  /**
    * returns the number of hours that has been billed
    *
    * @return float

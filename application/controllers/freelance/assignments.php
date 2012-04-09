@@ -679,33 +679,6 @@ class Assignments extends CI_Controller
     }
   }
 
-  public function approveUpdate($id)
-  {
-    $this->assignment->read($id);
-    if( ( $this->auth_user->owns($this->assignment->job()) && $this->auth_user->inContract($id) ) or $this->auth_user->isAdministrator() )
-    {
-      $application = $this->assignment->application();
-
-      if( $application->is('pending') )
-      {
-        redirect('freelance/jobs/view/' . $this->job->id);
-        return;
-      }
-
-      $this->load->model('workdiary');
-      $this->workdiary->read($this->input->post('update_id'));
-      $this->workdiary->approve();
-
-      $this->session->set_usermsg(2, 'You have successfully approved a work update.');
-      redirect('freelance/assignments/workdiary/' . $this->assignment->id);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
-      redirect('users/login');
-    }
-  }
-
   public function editUpdate($id, $isAjax = false)
   {
     $this->assignment->read($id);
@@ -763,33 +736,6 @@ class Assignments extends CI_Controller
         $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
         redirect('users/login');
       }
-    }
-  }
-
-  public function rejectUpdate($id)
-  {
-    $this->assignment->read($id);
-    if( ( $this->auth_user->owns($this->assignment->job()) && $this->auth_user->inContract($id) ) or $this->auth_user->isAdministrator() )
-    {
-      $application = $this->assignment->application();
-
-      if( $application->is('pending') )
-      {
-        redirect('freelance/jobs/view/' . $this->job->id);
-        return;
-      }
-
-      $this->load->model('workdiary');
-      $this->workdiary->read($this->input->post('update_id'));
-      $this->workdiary->reject();
-
-      $this->session->set_usermsg(2, 'You have successfully rejected a work update.');
-      redirect('freelance/assignments/workdiary/' . $this->assignment->id);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
-      redirect('users/login');
     }
   }
 
