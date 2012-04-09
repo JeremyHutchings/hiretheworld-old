@@ -138,6 +138,17 @@
             </td>
           <? endforeach ?>
         </tr>
+
+        <? // AVERAGE LIFE-TIME VALUE OF AN EMPLOYER // ?>
+        <tr>
+          <td><strong>Average Employer LTV</strong></td>
+          <? $period->set($start_date) ?>
+          <? foreach( $period as $key => $name ) : ?>
+            <td>
+              <?= money(round($total_ltv_key[$key] / $total_employers_key[$key], 2)) ?>
+            </td>
+          <? endforeach ?>
+        </tr>
       </tfoot>
     </table>
 

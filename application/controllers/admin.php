@@ -222,6 +222,44 @@ class Admin extends CI_Controller {
         $prev_val += $cur->cnt;
       }
 
+      $start_ltv = $this->db->query("
+        select sum(l.debit) amount
+          from ledger l, projects p
+         where l.project_id IS NOT NULL
+           and l.credit = 0 
+           and l.status = 1
+           and l.type in (1024, 1040, 1056)
+           and p.project_id = l.project_id 
+           and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
+             or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
+           and (attr & 32768 = 0)
+           and date(l.modified) < '{$dates->start_date}'
+      ")->row()->amount;
+
+      $total_ltv = $this->db->query("
+        select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, sum(l.debit) amount
+          from ledger l, projects p
+         where l.project_id IS NOT NULL
+           and l.credit = 0 
+           and l.status = 1
+           and l.type in (1024, 1040, 1056)
+           and p.project_id = l.project_id 
+           and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
+             or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
+           and (attr & 32768 = 0)
+           and date(l.modified) >= '{$dates->start_date}' 
+           and date(l.modified) <= '{$dates->end_date}'
+        GROUP BY date_format(l.modified, '{$period->SQLkeyFormat}') ASC
+      ")->result();
+
+      $total_ltv_key = array(); 
+      $prev_val = $start_ltv;
+      foreach( $total_ltv as $cur )
+      {
+        $total_ltv_key[$cur->array_key] = $prev_val + $cur->amount;
+        $prev_val += $cur->amount;
+      }
+
       //--------------- Freelance Projects Funnel
       $projectKeys = array(
         'Posted'          => '1',
@@ -284,6 +322,7 @@ class Admin extends CI_Controller {
 
       $data['total_published_projects_key'] = $total_published_projects_key;
       $data['total_published_contests_key'] = $total_published_contests_key;
+      $data['total_ltv_key'] = $total_ltv_key;
 
       $data['projects'] = $projects;
       $data['projectKeys'] = $projectKeys;
