@@ -41,8 +41,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->testAll = true;
 
     // Load the models that the tests below will need to use
-    $this->CI->load->model('Ledger');
-    $this->CI->load->model('Invoice');
+    $this->CI->load->model('Ledger', 'Ledger', true);
+    $this->CI->load->model('Invoice', 'Invoice', true);
   }
 
   /**
@@ -78,6 +78,47 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function tearDown()
   {
+    if (isset($this->CI->db))
+    {
+      //$this->check_x_constraints();
+    }
+
+  }
+
+  /**
+   * test x_user_id and x_project_id fields
+   *
+   * This is a passive test that gets called at the end of some other
+   * tests after they've created some ledger entries.  Check to see that
+   * the x_user_id and x_project_id values are properly mirroring the
+   * other entry
+   */
+  protected function check_x_constraints()
+  {
+    global $ledger;
+
+    // get all the transaction ids currently in the ledger
+    $transaction_ids = Ledger::listTransactionIds(false, false, false, false, false, false, false, false, false);
+    foreach ($transaction_ids as $transaction_id)
+    {
+      $ledger->readTransaction($transaction_id);
+      $ledger2 = $ledger->otherEntry();
+
+      if ((!$ledger->exists()) || empty($ledger2))
+      {
+        continue;
+      }
+
+      if ((!is_numeric($ledger->user_id)) || ($ledger->user_id != 0))
+      {
+        $this->assertEquals($ledger->user_id, $ledger2->x_user_id, "source row user_id = target row x_user_id on transaction_id $transaction_id");
+        $this->assertEquals($ledger2->user_id, $ledger->x_user_id, "target row user_id = source row x_user_id on transaction_id $transaction_id");
+      }
+
+      $this->assertEquals($ledger->project_id, $ledger2->x_project_id, "source row project_id = target row x_project_id on transaction_id $transaction_id");
+      $this->assertEquals($ledger2->project_id, $ledger->x_project_id, "target row project_id = source row x_project_id on transaction_id $transaction_id");
+    }
+
   }
 
   /**
@@ -810,7 +851,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testTransfer_type_change()
   {
-    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',

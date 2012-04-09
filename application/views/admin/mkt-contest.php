@@ -101,7 +101,11 @@
               <td>
                 <?= form_open('admin/create_contest_thumb') ?>
                 <?= form_hidden('contest_id', $project->id) ?>
-                <?= form_submit('Create_Thumb', 'Create Thumb') ?>
+                <? if($thumbs[$project->id]): ?>
+                  <?= form_submit('Create_Thumb', 'Update Thumb') ?>
+                <? else: ?>
+                  <?= form_submit('Create_Thumb', 'Create Thumb') ?>
+                <? endif ?>
                 <?= form_close() ?>
               </td>
             <? endif ?>
