@@ -10,9 +10,6 @@ RewriteRule ^blog/(.*)$ mkt/blog/$1 [L]
 RewriteCond %{REQUEST_URI} ^/ajax/
 RewriteRule ^(.*?)/?$ index.php/$1 [L,QSA]
 
-RewriteCond %{REQUEST_URI} ^/users/pollMsgs/
-RewriteRule ^(.*?)/?$ index.php/$1 [L,QSA]
-
 RewriteCond %{REQUEST_URI} ^/projects/feed/
 RewriteRule ^(.*?)/?$ index.php/$1 [L,QSA]
 
