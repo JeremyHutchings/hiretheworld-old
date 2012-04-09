@@ -659,7 +659,6 @@ class TestPathToHired < Test::Unit::TestCase
     assert_equal '1234567', $driver[:id => 'number'].attribute('value')
 
     if type == 'paid'
-      assert_equal '4030000010001234', $driver[:name => 'cardNumber'].attribute('value')
       assert_equal '123', $driver[:name => 'CVDNumber'].attribute('value')
       assert_equal '123 Fake St.', $driver[:name => 'address1'].attribute('value')
       assert_equal 'vancouver', $driver[:name => 'city'].attribute('value').downcase

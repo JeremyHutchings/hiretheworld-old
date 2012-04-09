@@ -296,6 +296,17 @@ class Assignment extends BaseProject
   }
 
   /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_subcategory_id()
+  {
+    return $this->job()->subcategory_id;
+  }
+
+
+  /**
    * returns an instance of the user model object for the assignment's owner
    *
    * @return object
@@ -1137,6 +1148,16 @@ class Assignment extends BaseProject
   public function project_get_name()
   {
     return $this->name();
+  }
+
+  /**
+   * See superclass documentation.
+   * 
+   * @return  int
+   */
+  public function project_get_owner_id()
+  {
+    return $this->owner()->id;
   }
 
   /**

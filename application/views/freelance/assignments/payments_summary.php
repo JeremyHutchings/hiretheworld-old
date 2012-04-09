@@ -102,10 +102,10 @@
   $bar_px = (object)$bar_px;
 
   // should we show escrow action butons?
-  $show_escrow_buttons = (isset($show_escrow_buttons) && $show_escrow_buttons && $assignment->isActive());
+  $show_escrow_buttons = (isset($show_escrow_buttons) && $show_escrow_buttons && ($assignment->isActive() || ($this->auth_user->owns($assignment) && $this->auth_user->isHacked())));
 
   // in escrow amount
-  $in_escrow = $ledger->summary->raw;
+  $in_escrow = Invoice::getRawEscrowAmount($assignment->project_get_project_id());
 ?>
 <div class="span-18 prepend-1">
   <div class="escrow-amount-container">
@@ -115,7 +115,9 @@
     </div>
     <? if ($show_escrow_buttons): ?>
       <? if ($this->auth_user->owns($job)): ?>
+        <a href="#" id="manage-escrow">Manage Escrow</a>
         <div class="withdraw-escrow-container">
+          <a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="action tiny">Fund Escrow</a>
           <? if ($in_escrow): ?>
             <a href="<?= site_url("freelance/assignments/dispute_escrow/{$assignment->id}") ?>" class="action tiny silver">Withdraw Escrow</a>
           <? else: ?>
@@ -130,23 +132,13 @@
   <? if ($show_escrow_buttons): ?>
     <div class="escrow-button-container">
       <? if ($this->auth_user->owns($job)): ?>
-        <? if ($in_escrow): ?>
-          <a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="span-3 action small last">Release Escrow</a>
-        <? else: ?>
-          <a href="#" class="span-3 action small disabled last">Release Escrow</a>
-        <? endif ?>
+        <a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="span-3 action small last">Make Payment</a>
       <? else: ?>
-        <? if ($in_escrow): ?>
-          <a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="span-3 action small last">Request Release</a>
-        <? else: ?>
-          <a href="#" class="span-3 action small disabled last">Request Release</a>
-        <? endif ?>
+        <a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="span-3 action small last">Request Payment</a>
       <? endif ?>
     </div>
     <div class="escrow-button-container">
-      <? if ($this->auth_user->owns($job)): ?>
-        <a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Fund Escrow</a>
-      <? else: ?>
+      <? if (!$this->auth_user->owns($job)): ?>
         <a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Request Escrow</a>
       <? endif ?>
     </div>
