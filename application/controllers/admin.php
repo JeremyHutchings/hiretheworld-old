@@ -222,7 +222,7 @@ class Admin extends CI_Controller {
         $prev_val += $cur->cnt;
       }
 
-      $start_ltv = $this->db->query("
+      $start_spent = $this->db->query("
         select sum(l.debit) amount
           from ledger l, projects p
          where l.project_id IS NOT NULL
@@ -236,7 +236,7 @@ class Admin extends CI_Controller {
            and date(l.modified) < '{$dates->start_date}'
       ")->row()->amount;
 
-      $total_ltv = $this->db->query("
+      $total_spent = $this->db->query("
         select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, sum(l.debit) amount
           from ledger l, projects p
          where l.project_id IS NOT NULL
@@ -252,11 +252,11 @@ class Admin extends CI_Controller {
         GROUP BY date_format(l.modified, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
-      $total_ltv_key = array(); 
-      $prev_val = $start_ltv;
-      foreach( $total_ltv as $cur )
+      $total_spent_key = array(); 
+      $prev_val = $start_spent;
+      foreach( $total_spent as $cur )
       {
-        $total_ltv_key[$cur->array_key] = $prev_val + $cur->amount;
+        $total_spent_key[$cur->array_key] = $prev_val + $cur->amount;
         $prev_val += $cur->amount;
       }
 
@@ -322,7 +322,7 @@ class Admin extends CI_Controller {
 
       $data['total_published_projects_key'] = $total_published_projects_key;
       $data['total_published_contests_key'] = $total_published_contests_key;
-      $data['total_ltv_key'] = $total_ltv_key;
+      $data['total_spent_key'] = $total_spent_key;
 
       $data['projects'] = $projects;
       $data['projectKeys'] = $projectKeys;
