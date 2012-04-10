@@ -327,7 +327,6 @@ class WorkDiary extends BaseModel
     }
   }
 
-
   /**
    * Returns an array with hours and minutes logged for this update
    * @return array ["hours" , "mins"]
@@ -339,7 +338,6 @@ class WorkDiary extends BaseModel
     {
       $interval = (strtotime($this->end_timestamp) - strtotime($this->start_timestamp));
 
-      
       // interval is seconds
       $hours = (int)($interval / 3600);
       $mins = round(((($interval / 3600) - $hours) * 60), 1);

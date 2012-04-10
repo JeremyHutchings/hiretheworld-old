@@ -18,7 +18,7 @@ class Tasks extends CI_Controller {
   /**
    * Run through all jobs and put log entries in for all jobs that will expire within the next 3 days
    */
-  function processUpcomingJobExpiry($verification = null)
+  public function processUpcomingJobExpiry($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
@@ -47,7 +47,7 @@ class Tasks extends CI_Controller {
   /**
    * Run through all jobs and put log entries in for all jobs that have expired, and expire them
    */
-  function processJobsExpired($verification = null)
+ public function processJobsExpired($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
@@ -91,7 +91,7 @@ class Tasks extends CI_Controller {
    * @param  int $verification
    * @param  int $user_id
    */
-  function processJobActivity($verification = null)
+ public function processJobActivity($verification = null)
   {
     if($verification != '6810006839')
       return;
@@ -185,7 +185,7 @@ class Tasks extends CI_Controller {
    * @param  int $verification
    * @param  int $user_id
    */
-  function processDirectReply($verification = null)
+ public function processDirectReply($verification = null)
   {
     if($verification != '6810006839')
       return;
@@ -279,7 +279,7 @@ class Tasks extends CI_Controller {
    * @param  int $verification
    * @param  int $user_id
    */
-  function processFirstComment($verification = null)
+ public function processFirstComment($verification = null)
   {
     if($verification != '6810006839')
       return;
@@ -333,7 +333,7 @@ class Tasks extends CI_Controller {
    *
    * @param  int $verification
    */
-  function processDraftJobs($verification = null)
+ public function processDraftJobs($verification = null)
   {
     if($verification != '6810006839')
       return;
@@ -378,7 +378,7 @@ class Tasks extends CI_Controller {
    *
    * @param  int $verification
    */
-  function processFirstApplication($verification = null)
+ public function processFirstApplication($verification = null)
   {
     if($verification != '6810006839')
       return;
@@ -425,7 +425,7 @@ class Tasks extends CI_Controller {
    *
    * @param  int $verification
    */
-  function processApplicationReminder($verification = null)
+ public function processApplicationReminder($verification = null)
   {
     if($verification != '6810006839')
       return;
@@ -503,7 +503,7 @@ class Tasks extends CI_Controller {
    *
    * @param  int $verification
    */
-  function processExpiryReminder($verification = null)
+ public function processExpiryReminder($verification = null)
   {
     if($verification != '6810006839')
       return;
@@ -547,7 +547,7 @@ class Tasks extends CI_Controller {
    *
    * @param  int $verification
    */
-  function processExpiredReminder($verification = null)
+ public function processExpiredReminder($verification = null)
   {
     if($verification != '6810006839')
       return;
@@ -591,7 +591,7 @@ class Tasks extends CI_Controller {
    * Goes through all the processes that are delayed 
    * Puts them in to pending if 2 hours has passed
    */
-  function processTimelineUpdates($verification = null)
+  public function processTimelineUpdates($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
@@ -627,7 +627,7 @@ class Tasks extends CI_Controller {
     sendEmail($data, false);
   }
 
-  function lockTimelineUpdates($verification = null)
+  public function lockTimelineUpdates($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
@@ -663,6 +663,35 @@ class Tasks extends CI_Controller {
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Timeline Update Lock Cron Complete';
     sendEmail($data, false);
+  }
+
+  /**
+   * 
+   */
+  public function autoBillAssignments()
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->model('assignment');
+    $this->load->library('')
+
+    $assignments = $this->assignment->get(array(
+      'end_date' => NULL
+    ));
+
+    $period = date('YW') - 1;
+
+    foreach( $assignments as $assignment )
+    {
+      $this->assignment->clear();
+      $this->assignment->load($assignment);
+      $bill_amount = $this->assignment->amountBillable($period);
+
+      // @TODO charge the employer but hold the funds
+
+    }
   }
 }
 ?>
