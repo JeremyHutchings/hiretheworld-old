@@ -54,7 +54,7 @@
           <div class="update-count">(<?=count($updates)?> screenshots)</div>
         </div>
       <? endif ?>
-      <div class="update-comment span-11">
+      <div class="update-comment span-10">
         <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) ) ) : ?>
           <? if( isset($updateObject->comment) ) : ?>
             <div class="comment-text span-10">
