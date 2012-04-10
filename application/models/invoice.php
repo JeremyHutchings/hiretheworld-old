@@ -38,6 +38,10 @@ class Invoice extends BaseModel
   var $amt_tax;
   /** @var float amount to freelancer */
   var $amt_total;
+  /** @var float project transfer subtotal */
+  var $prj_subtotal;
+  /** @var float project transfer total */
+  var $prj_total;
   /** @var integer status of invoice (follows ledger transaction status) */
   var $status;
   /** @var integer id of associated ledger row containing payment */
@@ -894,7 +898,7 @@ class Invoice extends BaseModel
     $ci = &get_instance();
     $self = $ci->load->model_temp('Invoice', true);
 
-    $ci->db->where('project_id', $project_id)->where('(action & ' . self::$_ACTION['flag_final'] . ') > 0');
+    $ci->db->where('project_id', $project_id)->where('(action & ' . self::$_ACTION['flag_final'] . ') > 0')->where('(action & ' . self::$_ACTION['flag_fail'] . ') = 0');
 
     $result = $ci->db->get($self->_table)->result();
     if (count($result))
@@ -1040,25 +1044,6 @@ class Invoice extends BaseModel
   }
 
   /**
-   * get an invoice based on user id and project id
-   *
-   * @param  integer $user_id    [description]
-   * @param  integer $project_id [description]
-   * @return Invoice Model
-   */
-  public static function getInvoice($user_id, $project_id)
-  {
-    $self = new self;
-
-    $ci = &get_instance();
-    $invoice = $ci->db->where(array('project_id'=>$project_id, 'user_id'=>$user_id))->get('invoices')->result();
-
-    $self->load($invoice);
-
-    return $self;
-  }
-
-  /**
    * Gets all of invoices that are attached to a user_id
    * conditions:
    *   invoices.user_id           = user_id
@@ -1076,6 +1061,112 @@ class Invoice extends BaseModel
                   ->where_in('status', array(Ledger::$_STATUS['completed'], Ledger::$_STATUS['undefined'], Ledger::$_STATUS['external']))
                   ->order_by('created desc, id desc')
                   ->get('invoices')->result();
+  }
+
+  /**
+   * gets the escrow amount from the invoices of a project
+   *
+   * Return the raw (pre-tax) escrow value.
+   *
+   * @param integer
+   * @return float
+   */
+  public static function getRawEscrowAmount($project_id, $status = null)
+  {
+    static $cache = array();
+    $index = "_escrowamount_{$project_id}";
+    if (isset($cache[$index]))
+    {
+      return $cache[$index];
+    }
+
+    $invoice = new self;
+
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
+    $status = (is_null($status)) ? Ledger::$_STATUS['completed'] : $status;
+
+    $results = $ci->db->where('project_id', $project_id)->where('status', $status)->where('(action & ' . self::$_ACTION['enumeration_mask'] . ') = ' . self::$_ACTION['subsystem_fr'])->where('(action & ' . self::$_ACTION['flag_fail'] . ') = 0')->get($invoice->_table)->result();
+
+    $acc = 0;
+    foreach ($results as $row)
+    {
+      $invoice->load($row);
+
+      if ($invoice->isAction('fr_escrow'))
+      {
+        $acc += $invoice->amt_htw + $invoice->amt_freelancer;
+      }
+      elseif ($invoice->isAction('fr_payment'))
+      {
+        $acc -= $invoice->prj_subtotal;
+      }
+
+    }
+
+    $cache[$index] = $acc;
+    return $cache[$index];
+  }
+
+  /**
+   * gets the escrow amount from the invoices of a project
+   *
+   * Return an array in amountParts format
+   *
+   * @param integer
+   * @return object
+   */
+  public static function getPaidAmounts($project_id, $status = null)
+  {
+    static $cache = array();
+    $index = "_paidamount_{$project_id}";
+    if (isset($cache[$index]))
+    {
+      return $cache[$index];
+    }
+
+    $invoice = new self;
+
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
+    $status = (is_null($status)) ? Ledger::$_STATUS['completed'] : $status;
+
+    $results = $ci->db->where('project_id', $project_id)->where('status', $status)->where('(action & ' . self::$_ACTION['enumeration_mask'] . ') = ' . self::$_ACTION['subsystem_fr'])->where('(action & ' . self::$_ACTION['flag_fail'] . ') = 0')->get($invoice->_table)->result();
+
+    $amt_htw = 0;
+    $amt_freelancer = 0;
+    $amt_tax = 0;
+    $amt_total = 0;
+    $amt_raw = 0;
+
+    foreach ($results as $row)
+    {
+      $invoice->load($row);
+
+      if ($invoice->isAction('fr_payment'))
+      {
+        $amt_htw += $invoice->amt_htw;
+        $amt_freelancer += $invoice->amt_freelancer;
+        $amt_tax += $invoice->amt_tax;
+        $amt_total += $invoice->amt_htw + $invoice->amt_tax + $invoice->amt_freelancer;
+        $amt_raw += $invoice->amt_htw + $invoice->amt_freelancer;
+      }
+
+    }
+
+    // build return object
+    $cache[$index] =
+      (object)array(
+        'htw' => Ledger::roundExternal($amt_htw),
+        'freelancer' => Ledger::roundExternal($amt_freelancer),
+        'tax' => Ledger::roundExternal($amt_tax),
+        'total' => Ledger::roundExternal($amt_total),
+        'raw' => Ledger::roundExternal($amt_raw),
+      );
+
+    return $cache[$index];
   }
 
   /**

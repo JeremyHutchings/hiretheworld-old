@@ -2036,8 +2036,6 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->history->push($_SERVER['HTTP_REFERER']);
-
       $this->load->model('paymentmethod', 'paymentMethod', true);
       if ($this->paymentMethod->read($id) && $this->paymentMethod->exists() && ($this->paymentMethod->user_id == $this->auth_user->id))
       {
@@ -2058,14 +2056,14 @@ class Users extends CI_Controller {
         else
         {
           $this->session->set_usermsg(4, 'You have exceeded the maximum number of verification attempts.  Please contact us by phone (1-888-771-9675) or email (support@hiretheworld.com) to complete the verification process.');
-          redirect($this->history->pop());
+          redirect('financials/payments');
         }
 
       }
       else
       {
         $this->session->set_usermsg(4, 'This payment method can not be verified.');
-        redirect($this->history->pop());
+        redirect('financials/payments');
       }
 
     }
@@ -2090,8 +2088,6 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->history->push($_SERVER['HTTP_REFERER']);
-
       $this->load->model('paymentmethod', 'paymentMethod', true);
       if ($this->paymentMethod->read($id) && $this->paymentMethod->exists() && ($this->paymentMethod->user_id == $this->auth_user->id))
       {
@@ -2103,7 +2099,8 @@ class Users extends CI_Controller {
           $this->paymentMethod->verifyRatioSuccess();
 
           $this->session->set_usermsg(2, 'This payment method has been verified.');
-          $this->history->pop();
+          redirect('financials/payments');
+          return;
         }
         else
         {
@@ -2113,7 +2110,11 @@ class Users extends CI_Controller {
           $tries_left = 3 - $this->paymentMethod->tried;
           $tries_left_string = ($tries_left > 1) ? "$tries_left tries" : "1 try";
 
-          $this->session->set_usermsg(4, "You have provided incorrect verification amounts.  You have $tries_left_string left.");
+          if ($tries_left > 0)
+          {
+            $this->session->set_usermsg(4, "You have provided incorrect verification amounts.  You have $tries_left_string left.");
+          }
+
         }
 
       }
@@ -2122,7 +2123,7 @@ class Users extends CI_Controller {
         $this->session->set_usermsg(4, 'This payment method can not be verified.');
       }
 
-      redirect($this->history->pop());
+      redirect('users/verifyPaymentMethod/' . $id);
     }
     else
     {
@@ -2507,33 +2508,6 @@ class Users extends CI_Controller {
   /**********************************************************
     AJAX SUPPORT
    ***********************************************************/
-  /**
-   * poll user messages
-   *
-   * Return a JSON encoded response with the following fields:
-   * - loggedIn (bool)
-   * - newMessages (int)
-   * - newNotifications (int)
-   */
-  public function pollMsgs()
-  {
-    $data->loggedIn = (bool)$this->auth_user->loggedIn();
-    if ($data->loggedIn)
-    {
-      $data->newMessages = (int)$this->auth_user->newMessages();
-      $data->newNotifications = (int)$this->auth_user->newNotifications();
-    }
-    else
-    {
-      // separated here to save some queries if we're not logged in
-      $data->newMessages = 0;
-      $data->newNotifications = 0;
-    }
-
-    // simple enough not to load a view
-    echo json_encode($data);
-  }
-
   public function userConfirmed(){
     $data['data'] = $this->auth_user->confirmed;
     $this->load->view('ajax-response', $data);

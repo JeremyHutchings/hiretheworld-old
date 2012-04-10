@@ -1734,9 +1734,7 @@ class Job extends BaseProject
 
     if($this->budget_type_id == 7) // Free job
       $this->status = Job::$_STATUS['pending'];
-    else if(count($ci->auth_user->paymentMethods('active')) > 0)
-      $this->status = Job::$_STATUS['open'];
-    else if(count($ci->auth_user->paymentMethods('inProgress')) > 0 && $count == 0)
+    else if((count($ci->auth_user->paymentMethods('inProgress')) > 0 || count($ci->auth_user->paymentMethods('active')) > 0) && $count == 0)
       $this->status = Job::$_STATUS['open'];
     else
       $this->status = Job::$_STATUS['pending'];
