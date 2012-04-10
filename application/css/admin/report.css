@@ -40,3 +40,6 @@
   color: #ff8080;
   text-decoration: underline;
 }
+#report .top-line {
+  border-top: solid black 1px;
+}

@@ -8,7 +8,7 @@
       $thumbs[] = $updateObject->file()->thumb();
     }
 
-    $total_mins += $updateObject->interval;
+    $total_mins += (strtotime($updateObject->end_timestamp) - strtotime($updateObject->start_timestamp));
   endforeach;
 ?>
 
@@ -42,7 +42,7 @@
       <? if( $updateObject->file()->exists() && ( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment)) )) : ?>
         <div class="update-screenshot">
           <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) )  ) : ?>
-            <a href="<?= $updateObject->file()->link() ?>" alt="screenshot">
+            <a href="<?= $updateObject->file()->link() ?>" target="_blank" alt="screenshot">
               <? $count = min(count($thumbs), 3); ?>
               <? for($i=0;$i<$count; $i++) : ?>
                 <img src="<?= $thumbs[$i] ?>" class="screenshot-<?= $i + 1 ?>" />
@@ -90,13 +90,13 @@
       <div class="update-info">
         <? if( $updateObject->isType('auto') ) : ?>
           <div class="update-interval">
-            <? $hours = (int)($total_mins / 3600000) ?>
-            <? $minutes = (($total_mins % 3600000) / 60000)?>
+            <? $hours = (int)($total_mins / 3600); ?>
+            <? $mins = round(((($total_mins / 3600) - $hours) * 60), 1); ?>
             <span class="update-total-time">
               <? if ($hours > 0) : ?>
                 <?= $hours ?> hours and 
               <? endif ?>
-              <?= $minutes ?> mins
+              <?= $mins ?> mins
             </span>
             <span class="update-single-time hidden">
               <? $time =  $updateObject->getTimeLogged() ?> 

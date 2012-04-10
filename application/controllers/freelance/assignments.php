@@ -24,9 +24,9 @@ class Assignments extends CI_Controller
 
   /**
    * helper function that check if the current user can view assignment pages
-   * 
+   *
    * @param  {integer} $id assignment id
-   * 
+   *
    * @return boolean
    */
   protected function canViewAssignment($id)
@@ -417,7 +417,7 @@ class Assignments extends CI_Controller
       if( $application->is('pending') )
       {
         return;
-      } 
+      }
 
       //@todo Clean up
       switch($time_scale)
@@ -425,7 +425,7 @@ class Assignments extends CI_Controller
         default:
         case 'day':
           $start_time = date('Y-m-d 00:00:00', strtotime($start_date));
-          $end_time = date('Y-m-d 23:59:59', strtotime($start_date));  
+          $end_time = date('Y-m-d 23:59:59', strtotime($start_date));
         break;
         case 'week':
           $date = $this->getWeek($start_date);
@@ -440,8 +440,8 @@ class Assignments extends CI_Controller
       }
 
       $today_start = date('Y-m-d 00:00:00', strtotime($start_date));
-      $today_end = date('Y-m-d 23:59:59', strtotime($start_date)); 
-     
+      $today_end = date('Y-m-d 23:59:59', strtotime($start_date));
+
       $this->load->model_temp('systemlog');
 
       $messages = $this->assignment->getWorkdiary($today_start, $today_end, $page);
@@ -451,7 +451,7 @@ class Assignments extends CI_Controller
       if( count($messages) <= 0 && !$forced )
       {
         $updates = $this->assignment->getClosestUpdate($today_start, $this->input->get('direction'));
-        
+
         if( count($updates['result']) > 0 )
         {
           $messages = $updates['result'];
@@ -460,7 +460,7 @@ class Assignments extends CI_Controller
           $output['new_date'] = date('F d,Y', strtotime($updates['new_date']));
 
           $today_start = date('Y-m-d 00:00:00', strtotime($output['new_date']));
-          $today_end = date('Y-m-d 23:59:59', strtotime($output['new_date'])); 
+          $today_end = date('Y-m-d 23:59:59', strtotime($output['new_date']));
 
           if( $time_scale == 'day' )
           {
@@ -477,7 +477,7 @@ class Assignments extends CI_Controller
           {
             $date = $this->getMonth($updates['new_date']);
             $start_time = $date['start'];
-            $end_time = $date['end'];            
+            $end_time = $date['end'];
           }
         }
       }
@@ -511,9 +511,7 @@ class Assignments extends CI_Controller
         {
           //create stop record
           $stop = (object)array(
-              'interval'  => 0,
-              'status'    => 3, 
-              'comment'   => null,
+              'status'    => 3,
               'type'      => workdiary::$_TYPES['stop'],
               'timestamp' => $message->end_timestamp);
 
@@ -521,19 +519,15 @@ class Assignments extends CI_Controller
           $timeTotals[] = strtotime($stop->timestamp);
         }
 
-        if( $message->end_timestamp != $last_start_timestamp  && $last_start_timestamp != null && $message->end_timestamp != null)
+        if( abs(strtotime($message->end_timestamp) - strtotime($last_start_timestamp)) > 30 && $last_start_timestamp != null && $message->end_timestamp != null)
         {
           //create stop/start records
           $start = (object)array(
-              'interval'  => 0,
-              'status'    => 3, 
-              'comment'   => null,
+              'status'    => 3,
               'type'      => workdiary::$_TYPES['start'],
               'timestamp' => $last_start_timestamp);
           $stop = (object)array(
-              'interval'  => 0,
-              'status'    => 3, 
-              'comment'   => null,
+              'status'    => 3,
               'type'      => workdiary::$_TYPES['stop'],
               'timestamp' => $message->end_timestamp);
 
@@ -551,7 +545,7 @@ class Assignments extends CI_Controller
         }
 
         // We have to check for isset() because $message could be a systemlog not a workdiary object
-        if( isset($message->comment) && $message->comment !== NULL && $message->comment === $last_message 
+        if( isset($message->comment) && $message->comment !== NULL && $message->comment === $last_message
             && (isset($message->status) && $message->status != workdiary::$_STATUS['delayed']) )
         {
           $index = count($grouped_updates) - 1;
@@ -560,8 +554,8 @@ class Assignments extends CI_Controller
             if( !is_array($grouped_updates[$index]) )
             {
               // Don't group system updates and delayed updates!!
-              if( $grouped_updates[$index]->type != workdiary::$_TYPES['start'] 
-                  && $grouped_updates[$index]->type != workdiary::$_TYPES['stop'] 
+              if( $grouped_updates[$index]->type != workdiary::$_TYPES['start']
+                  && $grouped_updates[$index]->type != workdiary::$_TYPES['stop']
                   && $grouped_updates[$index]->status != workdiary::$_STATUS['delayed'] )
               {
                 $temp = $grouped_updates[$index];
@@ -590,7 +584,7 @@ class Assignments extends CI_Controller
         {
           $start = (object)array(
               'interval'  => 0,
-              'status'    => 3, 
+              'status'    => 3,
               'comment'   => null,
               'type'      => workdiary::$_TYPES['start'],
               'timestamp' => $message->start_timestamp);
@@ -729,7 +723,7 @@ class Assignments extends CI_Controller
       $this->workdiary->read($this->input->post('update_id'));
       $this->workdiary->comment = $this->input->post('comment');
       $this->workdiary->percent_complete = $this->input->post('percent_complete');
-      
+
       $next_update = $this->workdiary->findNextUpdate($id, $this->workdiary->end_timestamp);
 
       // This must be latest update
@@ -744,8 +738,8 @@ class Assignments extends CI_Controller
       if( $isAjax )
       {
         $data['data'] = json_encode(array(
-          'status'          => 'success', 
-          'update_percent'  => $this->input->post('percent_complete'), 
+          'status'          => 'success',
+          'update_percent'  => $this->input->post('percent_complete'),
           'new_percent'     => $this->assignment->percent_complete,
           'new_comment'     => $this->workdiary->_html->comment
           ));
@@ -838,7 +832,7 @@ class Assignments extends CI_Controller
       else
       {
         $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
-        redirect('users/login');        
+        redirect('users/login');
       }
     }
   }
@@ -881,7 +875,7 @@ class Assignments extends CI_Controller
       else
       {
         $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
-        redirect('users/login');        
+        redirect('users/login');
       }
     }
   }
@@ -892,7 +886,7 @@ class Assignments extends CI_Controller
 
     if ($this->auth_user->owns($this->assignment->job()))
     {
-      if (!$this->assignment->isActive())
+      if ((!$this->assignment->isActive()) && (!$this->auth_user->isHacked()))
       {
         $this->session->set_usermsg(4, 'This project has already ended.');
 
@@ -927,7 +921,7 @@ class Assignments extends CI_Controller
         $data['section'] = 'payments';
         $data['page'] = 'payment-form';
         $data['view'] = 'assignments/view';
-        $data['tab_header'] = 'Release Escrow';
+        $data['tab_header'] = 'Make Payment';
         $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
         $data['page_description'] = '';
 
@@ -1030,7 +1024,7 @@ class Assignments extends CI_Controller
       $data['section'] = 'payments';
       $data['page'] = 'request-payment';
       $data['view'] = 'assignments/view';
-      $data['tab_header'] = 'Request Release';
+      $data['tab_header'] = 'Request Payment';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
 
@@ -1274,7 +1268,7 @@ class Assignments extends CI_Controller
   {
     $this->assignment->read($id);
 
-    if ($this->auth_user->owns($this->assignment->job()))
+    if ($this->assignment->involves($this->auth_user))
     {
       $this->payments_data($data, $this->assignment);
 
@@ -1287,8 +1281,8 @@ class Assignments extends CI_Controller
       $data['section'] = 'payments';
       $data['page'] = 'dispute_escrow';
       $data['view'] = 'assignments/view';
-      $data['tab_header'] = 'Withdraw Escrow';
-      $data['page_title'] = 'Withdraw Escrow';
+      $data['tab_header'] = ($this->auth_user->owns( $this->assignment->job())) ? 'Withdraw Escrow' : 'Dispute Escrow';
+      $data['page_title'] = ($this->auth_user->owns( $this->assignment->job())) ? 'Withdraw Escrow' : 'Dispute Escrow';
       $data['page_description'] = '';
 
       $this->load->view('includes/main', $data);
@@ -1369,6 +1363,7 @@ class Assignments extends CI_Controller
       if( $this->form_validation->run() )
       {
 /// *************************** ESCROW GOES HERE ***********************
+        $use_escrow = $this->input->post('use_escrow');
 
         // get post values
         $amount = $this->input->post('amount');
@@ -1391,7 +1386,7 @@ class Assignments extends CI_Controller
           $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
 
-          $this->operation->handleFRPayment($escrow_ok, $this->assignment, $this->invoice, $note);
+          $this->operation->handleFRPayment($escrow_ok, $use_escrow, $this->assignment, $this->invoice, $note);
           if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
             // payment failed
@@ -1410,7 +1405,7 @@ class Assignments extends CI_Controller
               $this->invoice->save();
             }
 
-      			//send email if this is the contractors first payment ever
+            //send email if this is the contractors first payment ever
             if($first)
             {
               //send email if this is the freelancers first payment ever
@@ -1749,7 +1744,7 @@ class Assignments extends CI_Controller
       $data['section'] = 'payments';
       $data['page'] = ($transaction_pair[1]->user_id == $data['employer_id']) ? 'approve-escrow' : 'approve-payment';
       $data['view'] = 'assignments/view';
-      $data['tab_header'] = ($transaction_pair[1]->user_id == $data['employer_id']) ? 'Fund Escrow Account' : 'Release Escrow';
+      $data['tab_header'] = ($transaction_pair[1]->user_id == $data['employer_id']) ? 'Fund Escrow Account' : 'Make Payment';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
 
@@ -1854,6 +1849,7 @@ class Assignments extends CI_Controller
     if ($this->auth_user->owns( $this->assignment->job()) && is_array($transaction_pairs))
     {
 /// *************************** ESCROW GOES HERE ***********************
+      $use_escrow = $this->input->post('use_escrow');
 
       $transaction_pair = $transaction_pairs[$transaction_id];
       if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
@@ -1873,7 +1869,7 @@ class Assignments extends CI_Controller
         // Allow the client to pay only if he has a verified payment method or has enough money on his account
         if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $this->assignment->project_get_project_id()))
         {
-          $this->operation->handleFRPayment($escrow_ok, $this->assignment, $this->invoice, $note, $parent_id);
+          $this->operation->handleFRPayment($escrow_ok, $use_escrow, $this->assignment, $this->invoice, $note, $parent_id);
           if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
             // payment failed; leave pending
@@ -2071,16 +2067,17 @@ class Assignments extends CI_Controller
   {
     $this->assignment->read($source_id);
 
-    if ($this->auth_user->owns($this->assignment->job()))
+    if ($this->assignment->involves($this->auth_user))
     {
       $note = $this->input->post('note');
       $note = strip_tags($note);
+      $by = ($this->auth_user->owns($this->assignment->job())) ? 'employer' : 'freelancer';
 
       $this->load->helper('email');
       $user = new stdClass();
       $user->email_address = (ENVIRONMENT == 'production') ? 'support@hiretheworld.com' : 'htw-support@mailinator.com';
       $data['user'] = $user;
-      $data['subject'] = 'Dispute for escrow amount in assignment: ' . $this->assignment->application()->_html->title();
+      $data['subject'] = "Dispute (by $by) for escrow amount in assignment: " . $this->assignment->application()->_html->title();
       $data['message'] = _htmltransform($note);
 
       $data['freelancer_username'] = $this->assignment->provider()->user_name;
@@ -2140,206 +2137,89 @@ class Assignments extends CI_Controller
         $data = array();
         $this->payments_data($data, $this->assignment);
 
-        // always decline any proposed escrow requests
+        // at this time, make sure that the total amount that needs to
+        // be funded is in escrow, except for any pending amounts
+        // - the contract won't actually close until all pending amounts
+        //   are transferred to the freelancer
+
+        $amount = $this->input->post('amount');
+        $note = 'final payment ending contract';
+
+        if ($amount > 0)
+        {
+          $this->invoice->clear();
+          $this->invoice->setRawAmount($this->assignment, $amount);
+          $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
+          $this->invoice->secondary_user_id = $this->assignment->provider_id;
+          $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
+          $this->invoice->note = $note;
+          $this->invoice->status = Ledger::$_STATUS['pending'];
+          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+
+          $this->invoice->save();
+
+          $parent_id = null;
+          $invoice_id = $this->invoice->id;
+
+          $inescrow = $data['ledger']->summary->total;
+          $inescrow_parts = $this->operation->totalFRAmountParts($this->assignment, $inescrow);
+          $invoice_parts = $this->invoice->amountParts();
+
+          // how much extra do we need to put into escrow?
+          $payment_amounts = ($inescrow_parts->total > $invoice_parts->total) ? Operation::zeroAmountParts() : Operation::diffAmountParts($this->invoice->amountParts(), $inescrow_parts);
+
+          $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $payment_amounts, $note, $this->invoice->id, $parent_id, false);
+          if (($escrow_ok === false) && Ledger::ge($payment_amounts->raw, Operation::$_MIN_IMMEDIATE_AMOUNT))
+          {
+            // invoice failed
+            $this->invoice->action |= Invoice::$_ACTION['flag_fail'];
+            $this->invoice->status = Ledger::$_STATUS['cancelled'];
+            $this->invoice->save();
+
+            $this->session->set_usermsg(4, 'Payment failed');
+            redirect('freelance/assignments/payments/' . $this->assignment->id);
+            return;
+          }
+          else
+          {
+            // The project balance that we got earlier is how much was
+            // originally in the project account.  If the project balance was
+            // greater than the invoice total, then log the invoice total
+            // amount, else log all of the project balance as what we used.
+            if (Ledger::ge($inescrow, $this->invoice->amt_total))
+            {
+              $this->invoice->prj_subtotal = $this->invoice->amt_freelancer + $this->invoice->amt_htw;
+              $this->invoice->prj_total = $this->invoice->amt_total;
+            }
+            else
+            {
+              $this->invoice->prj_subtotal = Invoice::getRawEscrowAmount($this->invoice->project_id);
+              $this->invoice->prj_total = $inescrow;
+            }
+
+            // invoice is complete
+            $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
+            $this->invoice->setStatus($status);
+            $this->invoice->save();
+          }
+
+          $this->notification->fundPayment($this->assignment, $amount);
+          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amount) . ' and ended the project "' . $this->assignment->application()->provider_title . '".  If you have further suggestions, please let us know in our <a href="' . site_url('forum') . '">forum</a>');
+        }
+        else
+        {
+          $this->session->set_usermsg(2, 'You have successfully ended the project "' . $this->assignment->application()->provider_title . '".  If you have further suggestions, please let us know in our <a href="' . site_url('forum') . '">forum</a>');
+        }
+
+        // decline any proposed escrow requests
         $proposed_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['proposed'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
         Ledger::reverseTransactionIds($proposed_ids);
         Invoice::cancelByTransactionId($proposed_ids);
 
-        $amount = 0;
-        $invoice_id = null;
-        $parent_id = null;
-
-        if ($reason_id != 1)
-        {
-          // reason was 'incomplete' or 'cancelled'
-
-          // decline any proposed payment requests
-          $proposed_ids = Ledger::listTransactionIds(array($data['employer_id'], $data['freelancer_id']), $data['project_id'], false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
-          Ledger::rejectTransfer($proposed_ids);
-          Invoice::cancelByTransactionId($proposed_ids);
-
-          // force pay out of the entire escrow amount
-          $amount = $data['ledger']->summary->raw;
-
-          // add on employer-entered amount
-          if ($this->input->post('amount') > 0)
-          {
-            $extra_amount = $this->input->post('amount');
-            $extra_amount = ($extra_amount < 0) ? 0 : $extra_amount; // clamp to 0
-
-            $amount += $extra_amount;
-          }
-
-          if ($amount > 0)
-          {
-            $note = 'escrow payout at end of contract';
-
-            $this->invoice->clear();
-            $this->invoice->setRawAmount($this->assignment, $amount);
-            $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
-            $this->invoice->secondary_user_id = $this->assignment->provider_id;
-            $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
-            $this->invoice->note = $note;
-            $this->invoice->status = Ledger::$_STATUS['completed'];
-            $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
-            $this->invoice->save();
-
-            $invoice_id = $this->invoice->id;
-
-            // leave funds in escrow until freelancer leaves feedback
-          }
-
-        }
-        else
-        {
-          // reason was 'completed'
-
-          // calculate amounts for transfer verification checks
-          // - these amounts are different from what is displayed
-          //   because we are interested in the actual amount (post-tax)
-          //   that will be paid out of the employer's project account
-          $post_amount = 0;
-          if ($this->input->post('amount') > 0)
-          {
-            $post_amount = $this->input->post('amount');
-            $post_amount = ($post_amount < 0) ? 0 : $post_amount; // clamp to 0
-          }
-          $post_amount = floatval($post_amount);
-
-          $pending = $data['ledger']->pending->raw - $data['ledger']->pending_escrow->raw;
-          $pending = ($pending < 0) ? 0 : $pending; // clamp to 0
-
-          $inescrow = $data['ledger']->summary->raw + $data['ledger']->pending_escrow->raw;
-          $inescrow = ($inescrow < 0) ? 0 : $inescrow; // clamp to 0
-
-          $unapproved = $data['ledger']->payment_escrow_nooverlap->raw;
-          $unapproved = ($unapproved < 0) ? 0 : $unapproved; // clamp to 0
-
-          $subtotal = Ledger::roundExternal($post_amount + $pending + $unapproved + $inescrow);
-          $tax = Ledger::roundExternal($subtotal * $this->assignment->feeRateNow() * $this->assignment->taxRateNow());
-          $total = Ledger::roundExternal($subtotal + $tax);
-
-          // employer may not complete a contract without sufficient
-          // verified funds
-          if (!$this->assignment->client()->canVerifyBalance($total, $this->assignment->project_get_project_id()))
-          {
-            $a = '<a href="' . site_url('/financials/payments/') . '">';
-            $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
-            redirect('freelance/assignments/payments/' . $this->assignment->id);
-            return;
-          }
-
-          $amount_acc = 0;
-
-          // complete all proposed transactions
-          $proposed_ids = Ledger::listTransactionIds(array($data['employer_id'], $data['freelancer_id']), $data['project_id'], false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
-          $transaction_pairs = Ledger::listTransactionPairs($proposed_ids);
-          $transaction_pairs = ($transaction_pairs === false) ? array() : $transaction_pairs;
-          foreach ($transaction_pairs as $transaction_pair)
-          {
-            if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
-            {
-              continue;
-            }
-
-            if ($this->invoice->read($transaction_pair[0]->invoice_id))
-            {
-              $transaction_id = $transaction_pair[0]->id;
-              $amount = $transaction_pair[0]->debit;
-              $note = $transaction_pair[0]->note;
-              $parent_id = $transaction_pair[0]->parent_id;
-
-              $this->operation->handleFRPayment($escrow_ok, $this->assignment, $this->invoice, $note, $parent_id);
-              Ledger::markTransferCompleted($transaction_id);
-
-              $amount_acc += $this->invoice->amt_total;
-
-              $this->notification->acceptPayment($this->assignment, $this->invoice->rawTotal());
-            }
-
-          }
-
-          // create a new transaction of post amount
-          $amount = 0;
-          if ($this->input->post('amount') > 0)
-          {
-            $amount = $this->input->post('amount');
-            $amount = ($amount < 0) ? 0 : $amount; // clamp to 0
-          }
-
-          // add any escrow funds into $amount
-          $amount += $data['ledger']->escrow_payment_nooverlap->raw;
-
-          if ($amount > 0)
-          {
-            $note = 'final payment ending contract';
-            $parent_id = null;
-
-            // Do not consider escrow funds in amount to process at this
-            // time because we will not be paying out escrow funds yet.
-            // This amount is transferred into escrow pending payout.
-            $payment_amounts = $this->operation->rawFRAmountParts($this->assignment, $amount - $data['ledger']->escrow_payment_nooverlap->raw);
-
-            $this->invoice->clear();
-            $this->invoice->setRawAmount($this->assignment, $amount);
-            $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
-            $this->invoice->secondary_user_id = $this->assignment->provider_id;
-            $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
-            $this->invoice->note = $note;
-            $this->invoice->status = Ledger::$_STATUS['pending'];
-            $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
-
-            // nudge the payment_amounts total by what is necesary to
-            // make it match the invoice amount (limit to $0.01)
-            $this->invoice->nudgeAmountParts($data['ledger']->escrow_payment_nooverlap->total + $payment_amounts->total, $payment_amounts);
-
-            $this->invoice->save();
-
-            $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $payment_amounts, $note, $this->invoice->id, $parent_id, false);
-
-            $amounts = $this->operation->rawFRAmountParts($this->assignment, $amount);
-            $amount_acc += $amounts->total;
-
-            $this->notification->acceptPayment($this->assignment, $amounts->raw);
-          }
-
-        }
-
-        // add transfers onto pending escrow funding transactions
-        // - these ONLY cover pending escrow funding, and NOT pending
-        //   payments (because pending payments are already transferred
-        //   to the freelancer when batch processing runs)
-        if (Ledger::gt($data['ledger']->pending_escrow->total, 0))
-        {
-          // cancel out pending escrow deposits first
-          $tx_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['pending'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
-          Ledger::reverseTransactionIds($tx_ids);
-
-          // do not transfer funds to freelancer: leave in escrow until
-          // feedback is provided by the freelancer
-          $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $data['ledger']->pending_escrow, 'consolidating pending escrow funding', $invoice_id, $parent_id, false);
-
-          // update invoice amount with pending escrow transfer
-          $amount += $data['ledger']->pending_escrow->raw;
-          $this->invoice->setRawAmount($this->assignment, $amount);
-          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
-          $this->invoice->save();
-
-          $amount_acc += $data['ledger']->pending_escrow->total;
-        }
-
-        // feedback messages
-        if ($amount_acc > 0)
-        {
-          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amount_acc) . ' and ended the project "' . $this->assignment->application()->provider_title . '".');
-        }
-        else
-        {
-          $this->session->set_usermsg(2, 'You have successfully ended the project "' . $this->assignment->application()->provider_title . '".');
-        }
-
-        $this->load->model('notification', 'notification', true);
-        $this->notification->fundPayment($this->assignment, $amounts->raw);
+        // decline any proposed payment requests
+        $proposed_ids = Ledger::listTransactionIds(array($data['employer_id'], $data['freelancer_id']), $data['project_id'], false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+        Ledger::rejectTransfer($proposed_ids);
+        Invoice::cancelByTransactionId($proposed_ids);
 
         // payment complete; handle ratings
         $this->rating->rateProvider( $this->assignment->id, $this->assignment->provider_id, 3, $this->input->post('provider_rating') );
@@ -2490,7 +2370,9 @@ class Assignments extends CI_Controller
           // transfer any remaining funds out of this project
           $this->operation->releaseFRFinalPayment($this->assignment);
 
-          $this->session->set_usermsg(2, 'Your message has been sent to '.$this->assignment->job()->owner()->displayName().'.');
+          $this->session->set_usermsg(2, 'Your feedback has been successfully submitted.  If you have further suggestions, please let us know in our <a href="' . site_url('forum') . '">forum</a>');
+          redirect('freelance/assignments/view/' . $this->assignment->id);
+          return;
         }
         else
         {

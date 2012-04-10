@@ -2,12 +2,11 @@
 <hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  <?= $author->_html->displayName() ?> has sent you a message about the project "<?= $assignment->job()->_html->title ?>":
+  <?= $author->_html->displayName() ?> has sent you a message about the project "<?= $assignment->job()->_html->title ?>". If you wish to respond to this message, be sure to log back into your account or simply click the link below.
 </p>
 <p><?= nl2br($comment->_html->body) ?></p>
-<hr />
 <p>
-  To reply to this message, follow the link below:
+  <strong>Please do not reply to this email<strong>.To view your message, click <a href="<?= site_url('freelance/assignments/discussion/'.$source_id) ?>">here</a> :
   <br />
-  <a href="<?= site_url('freelance/assignments/view/').$source_id.'/#interview-thread' ?>"><?= site_url('freelance/assignments/view/').$source_id.'/#interview-thread' ?></a>
+  <a href="<?= site_url('freelance/assignments/discussion/'.$source_id) ?>"><?= site_url('freelance/assignments/discussion/'.$source_id) ?></a>
 </p>

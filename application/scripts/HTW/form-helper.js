@@ -23,7 +23,15 @@ function fillCountryCode(oSel, input) {
 
   $.getJSON(url, function(country)
   {
-    $(input).val(country.country_code).change();
+    console.log(country);
+    var c = country.country_code.split('-');
+    $(input).val(c[0]).change();
+    if(c.length > 1)
+    {
+      $(input).siblings('input[name="area_code"]').val(c[1]).change();
+      $(input).siblings('input[name="registration_area_code"]').val(c[1]).change();
+    }
+
   });
 }
 

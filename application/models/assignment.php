@@ -296,6 +296,17 @@ class Assignment extends BaseProject
   }
 
   /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_subcategory_id()
+  {
+    return $this->job()->subcategory_id;
+  }
+
+
+  /**
    * returns an instance of the user model object for the assignment's owner
    *
    * @return object
@@ -659,9 +670,6 @@ class Assignment extends BaseProject
   {
     // Manually adding an end time which is NOW.
     $date_now = date('Y-m-d H:i:s');
-    $now = new WorkDiary();
-    $now->populate(array('type' => WorkDiary::$_TYPES['stop'], 'timestamp' => $date_now));
-    $working_hours[] = $now;
 
     $start = strtotime($start_time);
     $last_start = $start;
@@ -750,63 +758,43 @@ class Assignment extends BaseProject
       'deleted !='    => 1
     );
 
-    $messages = $this->workdiary->get($conditions, array('timestamp' => 'desc', 'type'=> 'asc'));
+    $messages = $this->workdiary->get($conditions, array('timestamp' => 'asc', 'type'=> 'asc'));
 
     // We will add the last end record to working_hours at the end of this for each
     $working_hours = array();
-    $end_record;
-    $last_start_timestamp = null;
-    $count = 0;
+    $last_end_timestamp = null;
     foreach( $messages as $message )
     {
-      // if this is the first record add the end time
-      if($count == 0)
+      if( $message->start_timestamp != $last_end_timestamp )
       {
-        //create stop record
-        $stop = (object)array(
-            'interval'  => 0,
-            'status'    => 3, 
-            'comment'   => null,
-            'type'      => workdiary::$_TYPES['stop'],
-            'timestamp' => $message->end_timestamp);
-        $end_record = $stop;
-      }
-
-      if( $message->end_timestamp != $last_start_timestamp  && $last_start_timestamp != null)
-      {
-        //create stop/start records
+        if( $last_end_timestamp !== null)
+        {
+          $stop = (object)array(
+              'type'      => workdiary::$_TYPES['stop'],
+              'timestamp' => $last_end_timestamp
+          );
+          $working_hours[] = $stop;
+        }
+        
         $start = (object)array(
-            'interval'  => 0,
-            'status'    => 3, 
-            'comment'   => null,
             'type'      => workdiary::$_TYPES['start'],
-            'timestamp' => $last_start_timestamp);
-        $stop = (object)array(
-            'interval'  => 0,
-            'status'    => 3, 
-            'comment'   => null,
-            'type'      => workdiary::$_TYPES['stop'],
-            'timestamp' => $message->end_timestamp);
-        $working_hours[] = $stop;
+            'timestamp' => $message->start_timestamp
+        );
         $working_hours[] = $start;
       }
 
-      // this is the last message assume that the start time is now
+      // Stop
       if( $message == end($messages) )
       {
-        $start = (object)array(
-            'interval'  => 0,
-            'status'    => 3, 
-            'comment'   => null,
-            'type'      => workdiary::$_TYPES['start'],
-            'timestamp' => $message->start_timestamp);
-
-        //Push the start time to the beginning of the working hours array
-        array_unshift($working_hours, $start);
+        $stop = (object)array(
+            'type'      => workdiary::$_TYPES['stop'],
+            'timestamp' => $message->end_timestamp
+        );
+        $working_hours[] = $stop;
       }
 
-      $last_start_timestamp = $message->start_timestamp;
-      $count++;
+      $last_end_timestamp = $message->end_timestamp;
+      
     }
 
     if( isset($end_record) )
@@ -1160,6 +1148,16 @@ class Assignment extends BaseProject
   public function project_get_name()
   {
     return $this->name();
+  }
+
+  /**
+   * See superclass documentation.
+   * 
+   * @return  int
+   */
+  public function project_get_owner_id()
+  {
+    return $this->owner()->id;
   }
 
   /**
