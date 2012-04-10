@@ -70,19 +70,10 @@ $(function(){
     if ($(this).val() != 1) //Assignment not completed or cancelled
     {
       t.val(0.00).keyup();
-
-      $('#section-unapproved').hide();
     }
     else
     {
       t.val($('input[name=initial-remaining]').val()).keyup();
-
-      var unapproved = parseFloat($('input[name="amount_unapproved"]').val());
-      if (unapproved > 0)
-      {
-        $('#section-unapproved').show();
-      }
-
     }
   });
 
@@ -91,19 +82,20 @@ $(function(){
 
     var tax_rate = parseFloat($('input[name="tax-rate"]').val());
     var fee_rate = parseFloat($('input[name="fee-rate"]').val());
-    var unapproved = parseFloat($('input[name="amount_unapproved"]').val());
     var inescrow = parseFloat($('input[name="amount_inescrow"]').val());
     var amount = parseFloat($(this).val().replace(/[,$]/g, ''));
     amount = (isNaN(amount)) ? 0 : amount;
 
     var reason_id = $('input[name="reason_id"]:checked').val();
-    unapproved = (reason_id == 1) ? unapproved : 0;
 
     validator.element($('input[name="amount"]').val(amount));
-    var subtotal = amount + unapproved + inescrow;
-    var tax = (amount + unapproved) * fee_rate * tax_rate;
+    var subtotal = amount - inescrow;
+    subtotal = (subtotal < 0) ? 0 : subtotal;
+
+    var tax = subtotal * fee_rate * tax_rate;
     var total_charge = subtotal + tax;
 
+    $('#subtotal').html('$' + subtotal.toFixed(2));
     $('#tax').html('$' + tax.toFixed(2));
     $('#total-charge').html('$' + total_charge.toFixed(2));
 
@@ -115,7 +107,7 @@ $(function(){
 
     // warn if total_charge > unpaid amount
     var unpaid_amount = $('input[name="amount-unpaid-warn"]').val();
-    var overpaid_amount = subtotal - initial_unpaid;
+    var overpaid_amount = amount - initial_unpaid;
     if (unpaid_amount >= 0)
     {
       overpaid_amount = overpaid_amount.toFixed(2);
