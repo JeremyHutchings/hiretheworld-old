@@ -668,18 +668,19 @@ class Tasks extends CI_Controller {
   /**
    * 
    */
-  public function autoBillAssignments()
+  public function autoBillAssignments($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
 
     $this->load->model('assignment');
-    $this->load->library('')
 
     $assignments = $this->assignment->get(array(
-      'end_date' => NULL
+      'end_date IS NULL'=>NULL
     ));
+
+    echo $this->db->last_query();
 
     $period = date('YW') - 1;
 
@@ -689,6 +690,7 @@ class Tasks extends CI_Controller {
       $this->assignment->load($assignment);
       $bill_amount = $this->assignment->amountBillable($period);
 
+      echo $assignment->id . ' :: ' . $bill_amount . '<br />';
       // @TODO charge the employer but hold the funds
 
     }

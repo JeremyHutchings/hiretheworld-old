@@ -947,6 +947,8 @@ class Assignment extends BaseProject
     {
       $this->workdiary->load($update);
 
+      // @TODO this check depends on contract terms
+      // rewrite when contract-negotiation is merged
       if( $this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0
           && strtotime($this->workdiary->end_timestamp) > strtotime($this->workdiary->start_timestamp))
       {
