@@ -174,36 +174,20 @@ class Admin extends CI_Controller {
         $prev_val += $cur->cnt;
       }
 
-      $start_published_projects = $this->db->query("
-        SELECT count(*) cnt 
-         from fr_jobs
-        where  date(publish_date) < '{$dates->start_date}' 
-         and status not in (1, 3)
-      ")->row()->cnt;
-
       $total_published_projects = $this->db->query("
         SELECT date_format(publish_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
          FROM fr_jobs
-        WHERE date(publish_date) >= '{$dates->start_date}' 
+        WHERE date(publish_date) >= '{$dates->start_date}'  and publish_date > '0000-00-00 00:00:00'
          and date(publish_date) <= '{$dates->end_date}'
-         and status IN (2,4)
+         and status IN (2,4) and deleted = 0
         GROUP BY date_format(publish_date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
       $total_published_projects_key = array(); 
-      $prev_val = $start_published_projects;
       foreach( $total_published_projects as $cur )
       {
-        $total_published_projects_key[$cur->array_key] = $prev_val + $cur->cnt;
-        $prev_val += $cur->cnt;
+        $total_published_projects_key[$cur->array_key] = $cur->cnt;
       }
-
-      $start_published_contests = $this->db->query("
-        SELECT count(*) cnt 
-         from dt_projects
-        where  date(start_date) < '{$dates->start_date}' 
-         and status IN (2,3,4)
-      ")->row()->cnt;
 
       $total_published_contests = $this->db->query("
         SELECT date_format(start_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
@@ -215,34 +199,18 @@ class Admin extends CI_Controller {
       ")->result();
 
       $total_published_contests_key = array(); 
-      $prev_val = $start_published_contests;
       foreach( $total_published_contests as $cur )
       {
-        $total_published_contests_key[$cur->array_key] = $prev_val + $cur->cnt;
-        $prev_val += $cur->cnt;
+        $total_published_contests_key[$cur->array_key] = $cur->cnt;
       }
 
-      $start_spent = $this->db->query("
-        select sum(l.debit) amount
+      $total_spend = $this->db->query("
+        select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, 
+               sum(if(type in (1024, 1040, 1056), l.debit, 0)) htw, sum(l.debit) total
           from ledger l, projects p
          where l.project_id IS NOT NULL
            and l.credit = 0 
            and l.status = 1
-           and l.type in (1024, 1040, 1056)
-           and p.project_id = l.project_id 
-           and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
-             or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
-           and (attr & 32768 = 0)
-           and date(l.modified) < '{$dates->start_date}'
-      ")->row()->amount;
-
-      $total_spent = $this->db->query("
-        select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, sum(l.debit) amount
-          from ledger l, projects p
-         where l.project_id IS NOT NULL
-           and l.credit = 0 
-           and l.status = 1
-           and l.type in (1024, 1040, 1056)
            and p.project_id = l.project_id 
            and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
              or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
@@ -252,12 +220,13 @@ class Admin extends CI_Controller {
         GROUP BY date_format(l.modified, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
-      $total_spent_key = array(); 
-      $prev_val = $start_spent;
-      foreach( $total_spent as $cur )
+      $total_spend_key = array(); 
+      foreach( $total_spend as $cur )
       {
-        $total_spent_key[$cur->array_key] = $prev_val + $cur->amount;
-        $prev_val += $cur->amount;
+        $total_spend_key[$cur->array_key] = array(
+          'htw'   => $cur->htw,
+          'total' => $cur->total
+        );
       }
 
       //--------------- Freelance Projects Funnel
@@ -273,7 +242,7 @@ class Admin extends CI_Controller {
       $projects = array();
       foreach( $projectKeys as $cur ) $projects[$cur] = array();
       
-      $period->set($start_date);
+      $period->set($dates->start_date);
       do
       {
         $lastDate = $period->lastDate();
@@ -281,7 +250,7 @@ class Admin extends CI_Controller {
         $resultSet = $this->db->query("
          select z.stage, count(distinct id) cnt
            from reports_fr_projects_funnel z 
-          where z.date < '$lastDate'
+          where date(z.date) <= '$lastDate'
           group by z.stage
         ")->result();
 
@@ -294,19 +263,6 @@ class Admin extends CI_Controller {
         }
       } 
       while ($period->next());
-
-      // $resultSet = $this->db->query("
-      //  select z.stage, date_format(z.date, '{$period->SQLkeyFormat}') array_key, count(distinct id) cnt
-      //    from reports_fr_projects_funnel z 
-      //   where date(z.date) >= '{$dates->start_date}'
-      //      and date(z.date) <= '{$dates->end_date}'
-      //   GROUP BY z.stage, date_format(z.date, '{$period->SQLkeyFormat}') ASC
-      // ")->result();
-
-      // foreach( $resultSet as $cur )
-      // {
-      //   $projects[$cur->stage][$cur->array_key]['value'] = $cur->cnt;
-      // }  
 
 
       $data['active_employers'] = $active_employers;
@@ -322,7 +278,7 @@ class Admin extends CI_Controller {
 
       $data['total_published_projects_key'] = $total_published_projects_key;
       $data['total_published_contests_key'] = $total_published_contests_key;
-      $data['total_spent_key'] = $total_spent_key;
+      $data['total_spend_key'] = $total_spend_key;
 
       $data['projects'] = $projects;
       $data['projectKeys'] = $projectKeys;
@@ -375,6 +331,17 @@ class Admin extends CI_Controller {
         WHERE date(u.registration_date) >= '{$dates->start_date}' and date(u.registration_date) <= '{$dates->end_date}'
         GROUP BY date_format(u.registration_date, '{$period->SQLkeyFormat}') ASC
         ")->result();
+
+      $new_inactive_freelancers = $this->db->query("
+        SELECT date_format(date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
+         FROM users_system_messages u
+        WHERE date(date) >= '{$dates->start_date}' 
+         and date(date) <= '{$dates->end_date}'
+         and message_id = 10
+         and action_id = 2
+         and NOT EXISTS( select * from reports_freelancers e where e.user_id = u.user_id)
+        GROUP BY date_format(date, '{$period->SQLkeyFormat}') ASC
+      ")->result();
 
       $active_freelancers = $this->db->query("
         select  date_format(f.date, '{$period->SQLkeyFormat}') array_key, count(distinct f.user_id) cnt from reports_freelancers f
@@ -430,6 +397,7 @@ class Admin extends CI_Controller {
 
       $data['new_freelancers'] = $new_freelancers;
       $data['active_freelancers'] = $active_freelancers;
+      $data['new_inactive_freelancers'] = $new_inactive_freelancers;
       $data['start_freelancer_count'] = $start_freelancer_count;
       $data['total_freelancers'] = $total_freelancers;
       $data['repeat_freelancers'] = $repeat_freelancers;
