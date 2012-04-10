@@ -675,6 +675,9 @@ class Tasks extends CI_Controller {
       return;
 
     $this->load->model('assignment');
+    $this->load->model('invoice');
+    $this->load->model('ledger');
+    $this->load->library('operation');
 
     $assignments = $this->db->where('end_date IS NULL')
                             ->order_by('start_date DESC')
@@ -691,10 +694,133 @@ class Tasks extends CI_Controller {
       $this->assignment->load($assignment);
       $bill_amount = $this->assignment->amountBillable($period);
 
-      echo '<br />' . $assignment->id . ' :: ' . $bill_amount;
-      // @TODO charge the employer but hold the funds
+      if( $bill_amount > 0 )
+      {
+        echo '<br />' . $assignment->id . ' :: ' . $bill_amount;
 
+        $note = 'Auto Bill';
+
+        $this->invoice->clear();
+        $this->invoice->setRawAmount($this->assignment, $bill_amount);
+        $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
+        $this->invoice->secondary_user_id = $this->assignment->provider_id;
+        $this->invoice->action = Invoice::$_ACTION['fr_autobill_pending'];
+        $this->invoice->note = $note;
+        $this->invoice->status = Ledger::$_STATUS['proposed'];
+        $this->invoice->save();
+
+        // Attach the invoice to work_diary updates
+        // 
+        $employer_id = $this->assignment->client()->id;
+        $project_id = $this->assignment->project_get_project_id();
+        $freelancer_id = $this->assignment->application()->provider_id;
+
+        Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $this->invoice->id);
+      }
     }
+  }
+
+  public function processAutoBillInvoices($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->model('invoice');
+    $this->load->model('ledger');
+    $this->load->model('systemproject');
+    $this->load->library('operation');
+
+    // Getting auto bill pending invoices
+    $invoices = $this->db->where('(action & 0x7F490008) = 0x02490008')
+                         ->where('status = ' . Ledger::$_STATUS['proposed'])
+                         ->get('invoices')->result();
+
+    $failed_invoices = array();
+
+    foreach( $invoices as $invoice )
+    {
+      // load the invoice and assignment
+      $this->invoice->load($invoice);
+      $this->systemproject->project_factory($invoice->project_id, 'assignment');
+      
+      // Allow the client to pay only if he has a verified payment method or has enough money on his account
+      if( $this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $invoice->project_id) )
+      {
+        $transaction_ids = array();
+
+        $employer_id = $this->assignment->job()->owner_id;
+        $freelancer_id = $this->assignment->provider_id;
+        $project_id = $this->assignment->project_get_project_id();
+
+        // direct funding failed, so attempt to charge payment method if
+        // $invoice->rawTotal > min_immediate
+        if (Ledger::pushTransactions($transaction_ids, Ledger::fundProject($this->invoice->amt_total, $employer_id, $project_id, null, $this->invoice->note, $this->invoice->id, null, true, true)) === false)
+        {
+          // Charge Failed
+          $failed_invoices[] = $this->invoice->id; 
+          continue;
+        }
+
+        // enough funds in escrow: do a direct transfer
+        if (Ledger::pushTransactions($transaction_ids, $this->operation->transferFREscrowFunds($this->assignment, $this->invoice->amountParts(), $this->invoice->note, $this->invoice->id, null)) === false)
+        {
+          $failed_invoices[] = $this->invoice->id; 
+          continue;
+        }
+
+        Ledger::markTransferCompleted($this->invoice->proposedTransactionId());
+
+        $status = Ledger::$_STATUS['completed'];
+        $this->invoice->setStatus($status);
+        $this->invoice->save();
+      }
+      else
+      {
+        
+      }
+    }
+  }
+
+  public function releaseAutobillFunds($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->model('invoice');
+    $this->load->model('ledger');
+    $this->load->model('systemproject');
+    $this->load->library('operation');
+
+    // Getting auto bill pending invoices that are charged
+    $invoices = $this->db->where('(action & 0x7F490008) = 0x02490008')
+                         ->where('status = ' . Ledger::$_STATUS['completed'])
+                         ->get('invoices')->result();
+    
+    $failed_invoices = array();
+
+    foreach( $invoices as $invoice )
+    {
+      $this->invoice->load($invoice);
+      $this->systemproject->project_factory($invoice->project_id, 'assignment');
+
+      $transaction_ids = array();
+
+      $employer_id = $this->assignment->job()->owner_id;
+      $freelancer_id = $this->assignment->provider_id;
+      $project_id = $this->assignment->project_get_project_id();
+
+      if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($this->invoice->amt_freelancer, $freelancer_id, $project_id, null, $this->invoice->note, $this->invoice->id, null)) === false)
+      {
+        $failed_invoices[] = $this->invoice->id;
+        continue;
+      }
+
+      $this->invoice->action = Invoice::$_ACTION['fr_autobill_released'];
+      $this->invoice->save();
+    }
+
   }
 }
 ?>

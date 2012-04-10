@@ -84,62 +84,67 @@ class Invoice extends BaseModel
   //        - 7e: payments
   //        - 7f: withdrawals
   static $_ACTION = array(
-    'undefined'             => 0x00000000,  // unknown reason for the invoice
+    'undefined'               => 0x00000000,  // unknown reason for the invoice
 
-    'enumeration_mask'      => 0x7f000000,  // enumeration mask
+    'enumeration_mask'        => 0x7f000000,  // enumeration mask
 
     // subsystem constants
-    'subsystem_dc'          => 0x01000000,  // design contests
-    'subsystem_fr'          => 0x02000000,  // freelance
-    'subsystem_system'      => 0x7d000000,  // system transfers (includes manual transactions by admin)
-    'subsystem_payment'     => 0x7e000000,  // payments
-    'subsystem_withdrawal'  => 0x7f000000,  // withdrawals
+    'subsystem_dc'            => 0x01000000,  // design contests
+    'subsystem_fr'            => 0x02000000,  // freelance
+    'subsystem_system'        => 0x7d000000,  // system transfers (includes manual transactions by admin)
+    'subsystem_payment'       => 0x7e000000,  // payments
+    'subsystem_withdrawal'    => 0x7f000000,  // withdrawals
 
     // relationship constants
-    'rel_freelancer'        => 0x00100000,  // freelancer
-    'rel_employer'          => 0x00200000,  // employer
-    'rel_system'            => 0x00400000,  // system
+    'rel_freelancer'          => 0x00100000,  // freelancer
+    'rel_employer'            => 0x00200000,  // employer
+    'rel_system'              => 0x00400000,  // system
 
     // flags
-    'flag_direct_payment'   => 0x00004000,  // direct payment (vs. queued)
-    'flag_fail'             => 0x00008000,  // invoice failed
-    'flag_disputed'         => 0x00010000,  // disputed payment requests
-    'flag_resolved'         => 0x00020000,  // dispute resolved
-    'flag_final'            => 0x00040000,  // final payment
-    'flag_final_released'   => 0x00080000,  // final payment released
+    'flag_direct_payment'     => 0x00004000,  // direct payment (vs. queued)
+    'flag_fail'               => 0x00008000,  // invoice failed
+    'flag_disputed'           => 0x00010000,  // disputed payment requests
+    'flag_resolved'           => 0x00020000,  // dispute resolved
+    'flag_final'              => 0x00040000,  // final payment
+    'flag_final_released'     => 0x00080000,  // final payment released
+    'flag_autobill_pending'   => 0x00090000,  // auto bill invoice in review period
+    'flag_autobill_released'  => 0x000a0000,  // auto bill paid to the freelancer
 
     // freelance separated constants
-    'fr_escrow'             => 0x00000001,  // escrow
-    'fr_payment'            => 0x00000002,  // payment
-    'fr_posting'            => 0x00000004,  // job posting
+    'fr_escrow'               => 0x00000001,  // escrow
+    'fr_payment'              => 0x00000002,  // payment
+    'fr_posting'              => 0x00000004,  // job posting
+    'fr_autobill'             => 0x00000008,  // autobill
 
     // freelance combined constants
-    'fr_f_escrow'           => 0x02100001,  // freelancer created escrow request
-    'fr_f_payment'          => 0x02100002,  // freelancer created payment request
-    'fr_e_escrow'           => 0x02200001,  // employer initiated escrow funding
-    'fr_e_payment'          => 0x02200002,  // employer initiated payment
-    'fr_final_payment'      => 0x02240002,  // final payment
-    'fr_final_released'     => 0x02280002,
-    'fr_posting_payment'    => 0x02200004,
+    'fr_f_escrow'             => 0x02100001,  // freelancer created escrow request
+    'fr_f_payment'            => 0x02100002,  // freelancer created payment request
+    'fr_e_escrow'             => 0x02200001,  // employer initiated escrow funding
+    'fr_e_payment'            => 0x02200002,  // employer initiated payment
+    'fr_final_payment'        => 0x02240002,  // final payment
+    'fr_final_released'       => 0x02280002,
+    'fr_posting_payment'      => 0x02200004,
+    'fr_autobill_pending'     => 0x02490008,  // system autobill pending
+    'fr_autobill_released'    => 0x024a0008,  // system autobill released
 
     // design contest constants
-    'dc_payment'            => 0x00000001,
-    'dc_e_payment'          => 0x01200001,
-    'dc_final_released'     => 0x01480000,
-    'dc_final_pending'      => 0x01440000,
+    'dc_payment'              => 0x00000001,
+    'dc_e_payment'            => 0x01200001,
+    'dc_final_released'       => 0x01480000,
+    'dc_final_pending'        => 0x01440000,
 
     // payment separated constants
-    'pay_parts'             => 0x00000001,  // payment parts used for ratio verification
-    'pay_temp'              => 0x00000002,  // temporary invoice generated during ratio verification
+    'pay_parts'               => 0x00000001,  // payment parts used for ratio verification
+    'pay_temp'                => 0x00000002,  // temporary invoice generated during ratio verification
 
     // system separated constants
-    'sys_default'           => 0x00000001,
-    'sys_htwcredit'         => 0x00000002,
-    'sys_htwdiscount'       => 0x00000004,
-    'sys_refund'            => 0x00000008,
+    'sys_default'             => 0x00000001,
+    'sys_htwcredit'           => 0x00000002,
+    'sys_htwdiscount'         => 0x00000004,
+    'sys_refund'              => 0x00000008,
 
     // Charge PM but failed to start project
-    'pay_resume'            => 0X7e440001,
+    'pay_resume'              => 0X7e440001,
   );
 
   /**

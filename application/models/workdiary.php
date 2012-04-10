@@ -266,6 +266,19 @@ class WorkDiary extends BaseModel
     {
       $this->deleted = 1;
       $this->save();
+
+      // Need to recalculate the invoice if it exists
+      // What if there are more than one invoices pending
+      $this->load->model('ledger');
+      $this->load->model('invoice');
+       
+      $invoice_pay_period = $this->pay_period + 1;
+      $invoice = $this->db->where(array(
+        'status'  => Ledger::$_STATUS['proposed'],
+        '(action & 0x7F490008) = 0x02490008', // pending
+        'DATE_FORMAT(date, \'%Y%u\') = ' . $invoice_pay_period
+      ))->get('invoices')->row();
+      
     }
   }
 

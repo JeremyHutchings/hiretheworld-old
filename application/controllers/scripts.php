@@ -212,4 +212,19 @@ class Scripts extends CI_Controller {
     echo "done";
     exit;
   }
+
+  function test()
+  {
+    $this->load->model('ledger');
+    $this->load->model('invoice');
+
+    $invoice_pay_period = 2015;
+    $invoice = $this->db->where(array(
+      'status'  => Ledger::$_STATUS['proposed'],
+      '(action & 0x7F490008) = 0x02490008' => NULL, // pending
+      'DATE_FORMAT(created, \'%Y%u\') = ' . $invoice_pay_period => NULL
+    ))->get('invoices')->row();
+    
+    echo $this->db->last_query();
+  }
 }
