@@ -387,8 +387,6 @@
       </div>
       <div class="span-4 prepend-top">
         <? $this->load->view('announcements/escrow'); ?>
-        <br />
-        <? $this->load->view('announcements/menshealth'); ?>
       </div>
       <div id="user-filters-rename" class="span-4 last hidden">
         <?= form_input('filter_name', '', 'class="span-4" maxlength="60"') ?>
