@@ -17,8 +17,8 @@ class Tasks extends CI_Controller {
       return;
     if ( ENVIRONMENT == 'production' )
       $config = array(
-        'mailtype'=>'html',
-        'newline' => "\r\n"
+        'mailtype' => 'html',
+        'newline'  => "\r\n"
       );
     else
       $config = array(
@@ -33,7 +33,7 @@ class Tasks extends CI_Controller {
 
     $this->email->initialize($config);
     $time = time();
-    $this->db->update('email_queue', array('in_process'=>$time), array('in_process <'=>$time - 60 * 60));
+    $this->db->update('email_queue', array('in_process' => $time), array('in_process <' => $time - 60 * 60));
     $emails = $this->db->from('email_queue')->where('in_process', $time)->get()->result();
     $processed_email_ids = array();
 
@@ -74,38 +74,42 @@ class Tasks extends CI_Controller {
       return;
 
     $this->load->helper('email');
-    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog'));
+    $this->load->model(array('HTW_User', 'category', 'systemproject', 'userfilter', 'Subscription', 'SystemLog'));
+
+    $options = new stdClass;
+    $options->show_name = true;
 
     $number_of_users = 0;
+    $projectTotals = $this->systemproject->getContestTotals();
 
     $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers() : array((int)$user_id);
-    foreach ($user_ids as $user_id)
+    foreach( $user_ids as $user_id )
     {
-      if(empty($user_id))
-        continue;
-      $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 100, 50004); //This is the object_type and message_type for new jobs/contests subscriptions
+      if( empty($user_id) ) continue;
+
+      $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 100, 50004, $options); //This is the object_type and message_type for new jobs/contests subscriptions
       if( count($logEntries) )
       {
         // load each user individually
         $this->HTW_User->read($user_id);
+
         // emit email through standard email view
-        $data['subject'] = 'There are some projects waiting for you!';
+        $data['subject'] = 'New Projects at HiretheWorld';
         $data['recipients'] = $this->HTW_User->email_address;
+
+        $data['prizeTotal'] = $projectTotals->prize_total;
+        $data['categoryObject'] = $this->category;
+        $data['userfilter'] = $this->userfilter;
+        $data['contestCount'] = $projectTotals->project_count;
 
         $data['logEntries'] = $logEntries;
         $data['user'] = $this->HTW_User;
-
         sendMassEmail('emails/batch-projects', $data);
         $number_of_users++;
       }
-
     }
 
-    $data['processed_objects'] = $number_of_users;
-    $data['user']->email_address = 'crons@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Batch Subscriptions Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail(__FUNCTION__, $number_of_users);
   }
 
   /**
@@ -268,11 +272,9 @@ class Tasks extends CI_Controller {
         }
 
         $url = xml_add_child($urlset, 'url');
-        xml_add_child
-        (
+        xml_add_child(
           $url,
-          'loc',site_url
-            (
+          'loc', site_url(
               pre_ci_run_db_routing_helper_url_segment($categories[$subcategories[$row->subcategory_id]]).
               '/projects/'.
               pre_ci_run_db_routing_helper_url_segment($row->title).
@@ -360,11 +362,9 @@ class Tasks extends CI_Controller {
         $change_date = substr($change_date, 0, 10);
 
         $url = xml_add_child($urlset, 'url');
-        xml_add_child
-        (
+        xml_add_child(
           $url,
-          'loc',site_url
-            (
+          'loc', site_url(
               pre_ci_run_db_routing_helper_url_segment($project_types[$row->project_type_id].' Design').
               '/contests/'.
               pre_ci_run_db_routing_helper_url_segment($row->name).
@@ -384,11 +384,9 @@ class Tasks extends CI_Controller {
         foreach ($result2->result() as $row2)
         {
           $url_entry = xml_add_child($urlset_entry, 'url');
-          xml_add_child
-          (
+          xml_add_child(
             $url_entry,
-            'loc',site_url
-              (
+            'loc', site_url(
                 pre_ci_run_db_routing_helper_url_segment($project_types[$row->project_type_id].' Design').'/'.
                 'contests/'.
                 pre_ci_run_db_routing_helper_url_segment($row->name).'/'.
@@ -504,7 +502,7 @@ class Tasks extends CI_Controller {
     $this->db->select('entry_id, hashed_name, temp_path, status, x1, x2, y1, y2');
     $this->db->from('mkt_metadata_contest_thumbs');
     $this->db->join('files', 'entry_id=source_id');
-    $this->db->where('type','13');
+    $this->db->where('type', '13');
     $res = $this->db->get();
 
     foreach($res->result() as $row)
@@ -711,4 +709,92 @@ class Tasks extends CI_Controller {
 
     file_put_contents('./mkt/static/includes/credibility_numbers/entries.txt', number_format($row->total));
   }
+
+    /**
+   * Sends an email if 24 hours have passed since the user signed up and they have done no actions
+   *
+   * @param  int $verification
+   */
+  function processUserWelcome($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'fr_user', 'Subscription', 'SystemLog', 'notification'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 10, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']));
+    $numProcessed = 0;
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->HTW_User->read($this->Subscription->user_id);
+      $this->fr_user->read($this->Subscription->user_id);
+
+      if($this->HTW_User->numberOfActivities() == 0 && isset($this->fr_user) && $this->fr_user->numberOfJobsApplied() == 0)
+      {
+        $data['recipients'] = $this->HTW_User->email_address;
+        $data['pending'] = true;
+
+        $data['subject'] = 'Welcome to HiretheWorld!';
+        $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+        $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+        $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+        $data['reply_to']['name'] = 'HiretheWorld Team';
+        $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+        $data['exclude_footer'] = true;
+        $data['exclude_header'] = true;
+
+        sendMassEmail('emails/welcome', $data);
+      }
+      $numProcessed++;
+      $this->Subscription->remove($this->Subscription->id);
+    }
+    sendCronEmail(__FUNCTION__, $numProcessed);
+  }
+
+  /**
+   * expire credit cards
+   *
+   * If the expired date is >= today's date, expire the payment method
+   * by setting the status to 'expired'
+   */
+  function expirePaymentMethods($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    // loop through the expired cards so that we can have the chance to
+    // set a new primary payment method and to notify somebody
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+    $expiring = PaymentMethod::getExpiring();
+    foreach ($expiring as $data)
+    {
+      $this->paymentMethod->load($data);
+
+      // close the profile because we can't use this profile anymore,
+      // but don't set the deleted flag because we still want to show it
+      $user_id = $this->paymentMethod->user_id;
+      $this->paymentMethod->close();
+
+      $user = $this->load->model_temp('htw_user', true);
+      if ($user->read($user_id))
+      {
+        $user->updateVerifiedPaymentBadge();
+      }
+
+      // re-load after close because close modifies the database
+      $pk = $this->paymentMethod->getPK();
+      $this->paymentMethod->clear();
+      $this->paymentMethod->read($pk);
+
+      $this->paymentMethod->deleted = 0;
+      $this->paymentMethod->status = PaymentMethod::$_STATUSES['expired'];
+
+      $this->paymentMethod->save();
+    }
+
+  }
+
 }

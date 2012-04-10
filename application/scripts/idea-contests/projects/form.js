@@ -28,12 +28,12 @@ $(function() {
     ev.preventDefault();
     var new_prize = $('.prize:last').clone();
     var number_of_prizes = parseInt($('.prize').length + 1);
-    $('span.prize-label',new_prize).html('Prize '+number_of_prizes+' ( <em>optional</em> )');
-    $('input[type="text"]',new_prize).attr('name','prize['+number_of_prizes+']').attr('min',0);
-    $('label.notok',new_prize).attr('for','prize['+number_of_prizes+']');
+    $('span.prize-label', new_prize).html('Prize '+number_of_prizes+' ( <em>optional</em> )');
+    $('input[type="text"]', new_prize).attr('name', 'prize['+number_of_prizes+']').attr('min', 0);
+    $('label.notok', new_prize).attr('for', 'prize['+number_of_prizes+']');
     $('input.help,textarea.help,a.help', new_prize).tooltip().dynamic();
     $('.prize:last').after(new_prize);
-    $('input[type="text"]','div.prize').keyup();
+    $('input[type="text"]', 'div.prize').keyup();
 
     showRemovePrize();
   });

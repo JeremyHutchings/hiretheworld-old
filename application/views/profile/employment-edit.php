@@ -28,7 +28,8 @@
     </div>
     <?= form_label('Description','description', array('class'=>'span-16 prepend-top')) ?>
     <div class="span-16 append-bottom last">
-      <?= form_textarea('description',$employment->description,'class="span-16" id="description"') ?>
+      <?= form_textarea('description',$employment->description,'class="span-16 char-limit" maxlength=500 id="description"') ?>
+      <label for="description" class="left chars"><span class="char-count">500</span> characters remaining</label>
     </div>
   </div>
   <div class="span-16 align-right">

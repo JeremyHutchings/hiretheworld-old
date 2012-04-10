@@ -78,6 +78,30 @@ class HTW_User extends BaseModel
   /** @var integer */
   var $new_projects;
   /**#@-*/
+  /**
+   * @var {date} date and tame of the last status update for this user
+   * @access public
+   */
+  public $last_checkin;
+  /**
+   * @var {integer} current status of the user (online/offline/away, etc...). Refers to self::$_STATUS
+   * @access public
+   */
+  public $work_status;
+  /**
+   * @var {integer} ID of the assignment this user is currently working on
+   * @access public
+   */
+  public $current_assignment;
+  /**
+   * @var {integer} timeline updates delaying flag:
+   *                  1 - don't delay user's timeline updates
+   *                  0 - applay the delay as usual
+   * @access public
+   */
+  public $auto_post;
+  /** $var bool */
+  var $banned;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -108,33 +132,42 @@ class HTW_User extends BaseModel
 
   static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3);
 
+  /** @var static array */
+  static $_STATUS = array(
+    'none'                => 0,  // Invisible?
+    'offline'             => 1,
+    'online'              => 2,
+    'away'                => 3,
+    'working'             => 4
+  );
+
   static $_LOG_TYPES = array(
-      'new_user'                      => 10,  //New user account has been created
-      'user_confirmed'                => 11,  //User account confirmed
-      'new_user_fb'                   => 12,  //New user account from facebook created
-      'new_private_message'           => 20,  //User has received a new private message
-      'password_changed'              => 50,  //Password Changed
-      'password_reset'                => 51,  //Password Reset
-      'change_email_attempt'          => 55,  //User is attempting to change their email. New email in message text
-      'email_changed'                 => 56,  //User has successfully changed their email. New email in message text
-      'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation. New email in message text
-      'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
-    );
+    'new_user'                      => 10,  //New user account has been created
+    'user_confirmed'                => 11,  //User account confirmed
+    'new_user_fb'                   => 12,  //New user account from facebook created
+    'new_private_message'           => 20,  //User has received a new private message
+    'password_changed'              => 50,  //Password Changed
+    'password_reset'                => 51,  //Password Reset
+    'change_email_attempt'          => 55,  //User is attempting to change their email. New email in message text
+    'email_changed'                 => 56,  //User has successfully changed their email. New email in message text
+    'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation. New email in message text
+    'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
+  );
 
-    static $_PROFILE_SECTIONS = array(
-      //'links'      => '5',
-      'education'  => '4',
-      'employment' => '3',
-      'skills'     => '2',
-      'about'      => '1'
-    );
+  static $_PROFILE_SECTIONS = array(
+    //'links'      => '5',
+    'education'  => '4',
+    'employment' => '3',
+    'skills'     => '2',
+    'about'      => '1'
+  );
 
-    static $_PRIVACY_LEVELS = array(
-      'only_me'              => 1,
-      'people_I_work_with'   => 2,
-      'hiretheworld_members' => 3,
-      'everyone'             => 4
-    );
+  static $_PRIVACY_LEVELS = array(
+    'only_me'              => 1,
+    'people_I_work_with'   => 2,
+    'hiretheworld_members' => 3,
+    'everyone'             => 4
+  );
 
   /**
    * constructor
@@ -168,27 +201,29 @@ class HTW_User extends BaseModel
    *
    * @return {array}
    */
-  protected function parseConditions($conditions = null, $withStats = false)
+  protected static function parseConditions($conditions = null, $withStats = false)
   {
     if ( !is_array($conditions) ) $conditions = array();
+
+    $ci = &get_instance();
 
     // Expert category & subcategory
     if ( isset($conditions['subcategory_id']) )
     {
-      $this->db->join('users_subcategories', 'users.id = users_subcategories.user_id');
+      $ci->db->join('users_subcategories', 'users.id = users_subcategories.user_id');
       $conditions['users_subcategories.subcategory_id'] = $conditions['subcategory_id'];
       unset($conditions['subcategory_id']);
     }
     elseif ( isset($conditions['category_id']) )
     {
-      $this->db->join('users_subcategories', 'users.id = users_subcategories.user_id');
-      $this->db->join('subcategories', 'subcategories.id = users_subcategories.subcategory_id');
+      $ci->db->join('users_subcategories', 'users.id = users_subcategories.user_id');
+      $ci->db->join('subcategories', 'subcategories.id = users_subcategories.subcategory_id');
       $conditions['subcategories.category_id'] = $conditions['category_id'];
       unset($conditions['category_id']);
     }
     elseif ( isset($conditions['promo_code_id']) )
     {
-      $this->db->join('users_promo_codes', 'users.id = users_promo_codes.user_id');
+      $ci->db->join('users_promo_codes', 'users.id = users_promo_codes.user_id');
       $conditions['users_promo_codes.promo_code_id'] = $conditions['promo_code_id'];
       unset($conditions['promo_code_id']);
     }
@@ -196,7 +231,7 @@ class HTW_User extends BaseModel
     // Campaign
     if ( isset($conditions['campaign_id']) )
     {
-      $this->db->join('users_campaigns', 'users.id = users_campaigns.user_id');
+      $ci->db->join('users_campaigns', 'users.id = users_campaigns.user_id');
       $conditions['users_campaigns.campaign_id'] = $conditions['campaign_id'];
       unset($conditions['campaign_id']);
     }
@@ -219,7 +254,7 @@ class HTW_User extends BaseModel
     // Joining user activity statistics (view) if needed
     if( isset($conditions['last_record']) ) $withStats = true;
     if( $withStats )
-      $this->db->select('user_activity_summary.*')->join('user_activity_summary', 'user_activity_summary.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
+      $ci->db->select('user_activity_summary.*')->join('user_activity_summary', 'user_activity_summary.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
 
     // Search by name: username, first or last name
     if ( isset($conditions['name']) )
@@ -302,7 +337,7 @@ class HTW_User extends BaseModel
    */
   public function get( $conditions = null, $order_by = null, $limit = null, $start = null, $withStats = false )
   {
-    $conditions = $this->parseConditions($conditions, $withStats);
+    $conditions = self::parseConditions($conditions, $withStats);
     $this->db->group_by($this->_table.'.id');
     if ( is_null($order_by) ) $order_by = array( 'first_name' => 'ASC', 'last_name' => 'ASC' );
     if ( !is_null($limit) )
@@ -322,7 +357,7 @@ class HTW_User extends BaseModel
    */
   public function count( $conditions = null )
   {
-    $conditions = $this->parseConditions( $conditions );
+    $conditions = self::parseConditions( $conditions );
     return parent::count( $conditions );
   }
 
@@ -348,6 +383,31 @@ class HTW_User extends BaseModel
 
     // fall through and pass $input to parent
     parent::populate($input);
+  }
+
+  /**
+   * updates user's current work status.
+   * For now is being used only for iNUTS.
+   *
+   * @param  {mixed}  $newStatus   : id or alias of the user's status
+   * @param  integer $assignmentId : id of the assignment this user is currently working on (optional)
+   * @return {void}
+   */
+  public function updateStatus($newStatus, $assignmentId = 0)
+  {
+    if( !$this->exists() ) return;
+
+    if( isset(self::$_STATUS[$newStatus]) )
+      $newStatus = self::$_STATUS[$newStatus];
+
+    if( is_numeric($newStatus) )
+      $this->work_status = $newStatus;
+
+    if( is_numeric($assignmentId) )
+      $this->current_assignment = $assignmentId;
+
+    $this->last_checkin = date('Y-m-d H:i:s');
+    $this->save();
   }
 
   /**
@@ -467,9 +527,13 @@ class HTW_User extends BaseModel
   {
     if( !$this->exists() )
       return array();
-    $CI = &get_instance();
-    $CI->load->model('paymentmethod', 'paymentMethod', true);
-    return $CI->paymentMethod->get( array('user_id' => $this->id, 'status' => $status, 'external' => 0, 'deleted'=>0) );
+    $ci = &get_instance();
+    $pm = $ci->load->model_temp('paymentmethod', true);
+    if( !is_numeric( $status ) and !empty($status) )
+    {
+      $status = paymentMethod::$_STATUSES[$status];
+    }
+    return $pm->get( array('user_id' => $this->id, 'status' => $status, 'external' => 0, 'deleted'=>0) );
   }
 
   /**
@@ -506,6 +570,86 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * returns true if this user is a verified employer
+   *
+   * @return bool
+   */
+  public function isVerifiedEmployer()
+  {
+    return $this->hasVerifiedPaymentMethod();
+  }
+
+  /**
+   * returns the total unverified charges across all payment methods
+   * belonging to $user_id
+   *
+   * @param integer
+   * @return float
+   */
+  public function getTotalUnverified()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('PaymentMethod');
+
+    return PaymentMethod::getTotalUnverified($this->id);
+  }
+
+  /**
+   * gets the total amount that can be charged to a project
+   *
+   * The total amount that can be charged to a project is the total
+   * amount in the project account + the user's default amount - the
+   * total unverified amounts on all payment methods.
+   *
+   * @param integer
+   * @return float
+   */
+  public function getVerifiedBalance($project_id = null)
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
+    $balance = 0;
+    $balance += (empty($project_id)) ? 0 : Ledger::userBalance($this->id, $project_id);
+    $balance += Ledger::userBalance($this->id, null);
+    $balance -= $this->getTotalUnverified();
+
+    return $balance;
+  }
+
+  /**
+   * calls getVerifiedBalance to determine if $amount can be safely
+   * charged to the user.
+   *
+   * If the user has a primary payment method that is not external,
+   * always return true for canVerifyBalance.
+   *
+   * @param float
+   * @param integer
+   * @return bool
+   */
+  public function canVerifyBalance($amount, $project_id = null)
+  {
+    $paymentMethod = $this->primaryPaymentMethod();
+    if
+    (
+      $paymentMethod->exists() &&
+      (!$paymentMethod->deleted) &&
+      (!$paymentMethod->external) &&
+      $paymentMethod->is('active') &&
+      (!$paymentMethod->isExpired())
+    )
+    {
+      return true;
+    }
+
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
+    return Ledger::le($amount, $this->getVerifiedBalance($project_id));
+  }
+
+  /**
    * Returns the user's payment method object with type 'paypal'.
    * The payment method's results cannot have 'disabled' status.
    *
@@ -513,13 +657,12 @@ class HTW_User extends BaseModel
    */
   public function paypalPaymentMethod()
   {
-
-      $index = '_payPal_paymentMethod_'.$this->id;
-      $CI = &get_instance();
-      $CI->load->model('paymentmethod', $index, true);
-      if ( $this->exists() )
-        $CI->$index->makeExternal( $this->id, 'paypal' );
-      return $CI->$index;
+    $index = '_payPal_paymentMethod_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
+    if ( $this->exists() )
+      $CI->$index->makeExternal( $this->id, 'paypal' );
+    return $CI->$index;
   }
 
   /**
@@ -530,43 +673,192 @@ class HTW_User extends BaseModel
    */
   public function unknownPaymentMethod()
   {
-
-      $index = '_payPal_paymentMethod_'.$this->id;
-      $CI = &get_instance();
-      $CI->load->model('paymentmethod', $index, true);
-      if ( $this->exists() )
-        $CI->$index->makeExternal( $this->id );
-      return $CI->$index;
+    $index = '_payPal_paymentMethod_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
+    if ( $this->exists() )
+      $CI->$index->makeExternal( $this->id );
+    return $CI->$index;
   }
 
   /**
-   * Adds a payment method $params. @todo
+   * add a new payment method that does a ratio verification
    *
-   * @param mixed $params : Can be string or array
+   * Works like addPaymentMethod, except that the credit card is charged
+   * twice before the profile is created.
    *
-   * Returns payment method object on success or false on failure.
+   * If ratio_amt_1 is properly set, a payment profile is initially
+   * created with status 'preRatio'.  If ratio_amt_2 is properly set too
+   * then the status is set to 'inProgress'.
    *
-   * @return mixed object|boolean
+   * Ensure that $amount is at least 1.  It really should be at least 2,
+   * and ideally at least 10.
+   *
+   * If the payment method object was created return the object EVEN IF
+   * the second charge does NOT succeed.  If the second charge does not
+   * succeed, ratio_amt_2 will be empty.
+   *
+   * @param array
+   * @param float
+   * @return object|false
    */
-  public function addPaymentMethod($params, $amount = null)
+  public function addPaymentMethodRatio($params, $amount)
   {
+    if
+    (
+      (!$this->exists()) ||
+      (!is_array($params)) ||
+      (!is_numeric($amount)) ||
+      ($amount < 1.00)
+    )
+    {
+      return false;
+    }
+
+    $amount = Ledger::roundExternal($amount);
+
+    // create amounts
+    // - amount1 must be at least 0.20
+    // - ratio should be <= 0.5
+    $amount1 = 0;
+    while ($amount1 < 0.20)
+    {
+      $ratio = rand() / getrandmax();
+      $ratio = ($ratio <= 0.5) ? $ratio : (1 - $ratio);
+
+      $amount1 = $ratio * $amount;
+      $amount1 = Ledger::roundExternal($amount1);
+    }
+
+    $amount2 = Ledger::roundExternal($amount - $amount1);
+
+    // charge card
     $ci = &get_instance();
     $ci->load->library('beanstream');
     $paymentmethod = $ci->load->model_temp('paymentmethod', true, true);
-    $add_profile = true;
-    if( is_numeric( $amount ) )
+
+    $orderNumber = time();
+
+    // charge with amount 1
+    $ci->beanstream->clear();
+    $ci->beanstream->populate($params);
+    $ci->beanstream->orderNumber = $this->id . 'T' . $orderNumber;
+    $ci->beanstream->amount = $amount1;
+
+    $result = $ci->beanstream->chargeCard();
+    if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
     {
-      $ci->beanstream->populate( $params );
-      $ci->beanstream->orderNumber = time();
-      $ci->beanstream->amount = $amount;
-      $result = $ci->beanstream->chargeCard();
-      if( array_key_exists('trnApproved', $result) and $result['trnApproved'] == 1 )
-        $add_profile = true;
-      else
-        $add_profile = false;
+      $profileOk = $paymentmethod->add($this->id, $params);
+      if ($profileOk === false)
+      {
+        // we've already successfully charged the card, so even if the
+        // profile isn't created successfully, we still need to create
+        // a payment method record to record the charge operation
+        $paymentmethod->clear();
+        $paymentmethod->addFailed($this->id, $params);
+      }
+
+      // avs address and postal match fields from beanstream
+      $avs_addr_match = (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
+      $avs_postal_match = (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
+
+      // patch the payment method to preRatio status
+      $paymentmethod->status = PaymentMethod::$_STATUSES['preRatio'];
+      $paymentmethod->verification_amount = $amount;
+      $paymentmethod->ratio_amt_1 = $amount1;
+      $paymentmethod->avs_id = (array_key_exists('avsId', $result)) ? $result['avsId'] : null;
+      $paymentmethod->save();
+
+      if ($profileOk === false)
+      {
+        // don't want to do anything more with the payment method, but
+        // since the payment method was created, we should return it for
+        // the caller to handle
+        return $paymentmethod;
+      }
+
     }
-    if ( $this->exists() and $add_profile and $paymentmethod->add($this->id, $params) !== false ) return $paymentmethod;
-    else return false;
+    else
+    {
+      return false;
+    }
+
+    // charge with amount 2
+    $ci->beanstream->clear();
+    $ci->beanstream->populate($params);
+    $ci->beanstream->orderNumber = $this->id . 'T' . ($orderNumber + 1);
+    $ci->beanstream->amount = $amount2;
+
+    $result = $ci->beanstream->chargeCard();
+    if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
+    {
+      // both avs_*_match fields must have been '1' to store as '1' in
+      // the payment method
+      $avs_addr_match = (!$avs_addr_match) ? false : (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
+      $avs_postal_match = (!$avs_postal_match) ? false : (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
+
+      $payment_method->avs_addr_match = ($avs_addr_match) ? 1 : 0;
+      $payment_method->avs_postal_match = ($avs_postal_match) ? 1 : 0;
+
+      // patch the payment method to preRatio status
+      $paymentmethod->status = PaymentMethod::$_STATUSES['inProgress'];
+      $paymentmethod->ratio_amt_2 = $amount2;
+      $paymentmethod->save();
+    }
+
+    // Update the users address
+    $this->auth_user->saveAddressFromPayment();
+
+    // Create a security question for the user
+    if( !$this->auth_user->securityQuestion()->exists() )
+    {
+      $this->load->model('securityquestion');
+      $this->securityquestion->question = $this->input->post('question');
+      $this->securityquestion->answer = md5( strtolower( $this->input->post('answer') ) );
+      $this->securityquestion->user_id = $this->auth_user->id;
+      $this->securityquestion->date = date('Y-m-d H:i:s');
+      $this->securityquestion->save();
+    }
+
+    // NOTE!  The second charge may NOT have succeeded.  Always check to
+    // see if ratio_amt_2 is not empty!
+    return $paymentmethod;
+  }
+
+  /**
+   * Return true if the user has unverified payment methods
+   */
+  public function hasUnverifiedPaymentMethods()
+  {
+    $ci = &get_instance();
+    $payment_method = $ci->load->model_temp('paymentmethod', true);
+
+    $results = $ci->db->where('user_id', $this->id)->get('payment_methods')->result();
+    foreach ($results as $row)
+    {
+      $payment_method->load($row);
+      if
+      (
+        ((!empty($payment_method->ratio_amt_1)) && ($payment_method->ratio_amt_1 > 0)) ||
+        ((!empty($payment_method->ratio_amt_2)) && ($payment_method->ratio_amt_2 > 0))
+      )
+      {
+        return true;
+      }
+
+    }
+
+    return false;
+  }
+
+  /**
+   * clear project_has_unverified_funds
+   */
+  public function clear_project_has_unverified_funds()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+    SystemProject::clear_project_has_unverified_funds($this->id);
   }
 
   /**
@@ -643,20 +935,6 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * hasEnoughMoney
-   *
-   * checks if the user has enough money on his HTW account to finance a given payment
-   *
-   * @param {float} $payment : a money amount this user should be able to pay
-   *
-   * @return {boolean}
-   */
-  public function hasEnoughMoney($payment)
-  {
-    return ($this->balance(null, 1, true) >= $payment);
-  }
-
-  /**
    * Saves the connect token ( facebook, twitter , etc ) for the user
    */
   public function saveToken($token, $type)
@@ -724,50 +1002,101 @@ class HTW_User extends BaseModel
    */
   function saveAddressFromPayment()
   {
-  if(!$this->exists())
-  {
-    return false;
-  }
-
-    $name = explode( ' ', $this->input->post('cardOwner'), 2 );
-    if( empty( $this->first_name ) )
-      $this->first_name = $name[0];
-    if( empty( $this->last_name ) and count( $name ) > 1 )
-      $this->last_name = $name[1];
-
-    $this->load->model('country');
-    if( $this->input->post('countryCode') )
+    if(!$this->exists())
     {
-      $this->country->readByCode( $this->input->post('countryCode') );
+      return false;
     }
 
-    if( empty( $this->address()->state ) )
-    {
-      $this->address()->state = $this->input->post('provinceCode');
-    }
-    if (empty( $this->address()->city ))
-    {
-      $this->address()->city = $this->input->post('city');
-    }
-    if (empty( $this->address()->zip_code ))
-    {
-      $this->address()->zip_code = $this->input->post('postalCode');
-    }
-    if (empty( $this->address()->phone_number))
-    {
-      $this->address()->phone_number = $this->input->post('phone');
-    }
+    $fname = $this->input->post('first_name');
+    $lname = $this->input->post('last_name');
+    $name = $this->input->post('cardOwner');
+    $country = $this->input->post('countryCode');
+    $state = $this->input->post('state');
+    $prov = $this->input->post('provinceCode');
+    $city = $this->input->post('city');
+    $postal = $this->input->post('postalCode');
+    $phone = $this->input->post('phone');
+    $address = $this->input->post('address1');
 
-    if (empty( $this->address()->street))
+    if($this->input->post('different_billing'))
     {
-      $this->address()->street = $this->input->post('address1') . ' ' . $this->input->post('address2');
-    }
+      $this->load->model('country');
 
-    if( !$this->address()->country()->exists() )
+      $country = $this->input->post('registration_countryCode');
+      $state = $this->input->post('registration_provinceCode');
+      $prov = $this->input->post('registration_provinceCode');
+      $phone = $this->input->post('registration_phone');
+
+      if(!empty($fname) && empty($this->first_name))
+      {
+        $this->first_name = $fname;
+      }
+      if(!empty($lname) && empty($this->last_name))
+      {
+        $this->last_name = $lname;
+      }
+      if(!empty($country) && !$this->address()->country()->exists())
+      {
+        $this->country->readByCode($country);
+        $this->address()->country_id = $this->country->id;
+      }
+      if(!empty($state) && empty( $this->address()->state))
+      {
+        $this->address()->state = $state;
+      }
+      if(!empty($prov) && empty( $this->address()->state))
+      {
+        $this->address()->state = $prov;
+      }
+      if(!empty($phone) && empty($this->address()->phone_number))
+      {
+        $this->address()->phone_number = $phone;
+      }
+    }
+    else
     {
-      $this->address()->country_id = $this->country->id;
-    }
+      $this->load->model('country');
 
+      if(!empty($name) && empty($this->first_name) && empty($this->last_name))
+      {
+        $name = explode( ' ', $name, 2 );
+        $this->first_name = $name[0];
+        if( count( $name ) > 1 )
+          $this->last_name = $name[1];
+      }
+      if(!empty($country) && !$this->address()->country()->exists())
+      {
+        $this->country->readByCode($country);
+        $this->address()->country_id = $this->country->id;
+      }
+      if(!empty($state) && empty( $this->address()->state))
+      {
+        $this->address()->state = $state;
+      }
+      if(!empty($prov) && empty( $this->address()->state))
+      {
+        $this->address()->state = $prov;
+      }
+      if(!empty($city) && empty( $this->address()->city))
+      {
+        $this->address()->city = $city;
+      }
+      if(!empty($postal) && empty( $this->address()->zip_code ))
+      {
+        $this->address()->zip_code = $postal;
+      }
+      if(!empty($phone) && empty($this->address()->phone_number))
+      {
+        $this->address()->phone_number = $phone;
+      }
+      if(!empty($address) && empty( $this->address()->street))
+      {
+        if($this->input->post('address2') != false)
+          $address .= ' ' . $this->input->post('address2');
+
+        $this->address()->street =  $address;
+      }
+    }
     $this->address()->date = date('Y-m-d H:i:s');
     $this->address()->user_id = $this->id;
 
@@ -1006,6 +1335,11 @@ class HTW_User extends BaseModel
    */
   public function withdrawable()
   {
+    // users may only withdraw verified amounts
+    $balance = $this->getVerifiedBalance();
+    return ($balance < 0) ? 0 : $balance;
+    // because we return here, the CODE BELOW IS NOT USED
+
       $end_date = date('Y-m-d H:i:s');
 
       //Get user balance where project_id is NULL (default account)
@@ -1153,8 +1487,10 @@ class HTW_User extends BaseModel
     {
       // Query the invoices that we have paid for
       $this->load->model_only('ledger');
-      $result = $this->db->where(array('secondary_user_id'=> $this->id, 'status'=>Ledger::$_STATUS['external']))
+      $this->load->model_only('invoice');
+      $result = $this->db->where(array('secondary_user_id' => $this->id, 'status' => Ledger::$_STATUS['external']))
                ->select('SUM(amt_freelancer) as spent')
+               ->where('(action & ' . Invoice::$_ACTION['flag_fail'] . ') = 0')
                ->get('invoices');
 
       if( $result->num_rows() <= 0 )
@@ -1196,6 +1532,18 @@ class HTW_User extends BaseModel
       }
     }
     return $this->$index;
+  }
+
+  /*
+  * Returns the total money earned from freelance jobs
+  *
+  * @return float
+  */
+  public function totalEarnedFreelance()
+  {
+    return (float)$this->db->query('SELECT IFNULL(SUM(amt_freelancer), 0) AS total_paid FROM invoices
+            WHERE secondary_user_id = '.$this->id.' AND
+            (invoices.action & 0xFF000000) = 0x02000000')->row()->total_paid;
   }
 
   /**
@@ -1425,7 +1773,7 @@ class HTW_User extends BaseModel
       $index = '_relationship_'.$this->auth_user->id.'_'.$this->id.'_'.$role;
       if( !isset($this->_custom_vars[$index]) )
       {
-        $this->load->model('candidate', 'candidate', true);
+        $this->load->model('contract', 'candidate', true);
         if ($role == 'provider')
         {
           $owner_id = $this->auth_user->id;
@@ -1449,12 +1797,12 @@ class HTW_User extends BaseModel
           ->join('fr_jobs', 'fr_jobs.id=fr_assignments.job_id')
           ->where('reason_id IS null')->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_assignments.provider_id'=>$provider_id))
           ->join('fr_candidates', 'fr_candidates.job_id=fr_assignments.job_id AND fr_candidates.provider_id=fr_assignments.provider_id')
-          ->where('fr_candidates.status != '.candidate::$_STATUS['invited'])
+          ->where('fr_candidates.status != '.contract::$_STATUS['invited'])
           ->order_by('fr_assignments.start_date', 'desc')->group_by('fr_jobs.id')->get('fr_assignments')->result();
 
         $relationship['invited'] = $this->db->select('fr_jobs.title, fr_jobs.id as job_id, fr_candidates.provider_id, fr_jobs.owner_id')
           ->join('fr_jobs', 'fr_jobs.id=fr_candidates.job_id')
-          ->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_candidates.provider_id'=>$provider_id, 'fr_candidates.status'=>candidate::$_STATUS['invited']))
+          ->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_candidates.provider_id'=>$provider_id, 'fr_candidates.status'=>contract::$_STATUS['invited']))
           ->order_by('fr_candidates.activity_date', 'desc')->get('fr_candidates')->result();
 
         $this->$index = $relationship;
@@ -1509,7 +1857,7 @@ class HTW_User extends BaseModel
         ->join('skills', 'skills.id=users_skills.skill_id', 'left')
         ->join('users_badges', 'users_badges.user_id=users.id', 'left')
         ->where('(users_badges.badge_id IS null OR users_badges.badge_id = 1)')
-        ->where('users.private', 0)
+        ->where(array('users.private' => 0, 'users.banned' => 0 ))
         ->group_by('users.id')
         ->order_by('users_badges.badge_id', 'desc')
         ->order_by('users.rating_weight_provider', 'desc')
@@ -1594,7 +1942,7 @@ class HTW_User extends BaseModel
     $index = '_get_featured_skills_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
+      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->order_by('level desc, skills_and_subcategories.name')->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
     }
     return $this->_custom_vars[$index];
   }
@@ -1783,6 +2131,7 @@ class HTW_User extends BaseModel
   {
     $username = preg_replace('/\s+/', '-', $username);
 
+    $conditions['banned'] = 0;
     $conditions['user_name'] = $username;
     $conditions['password'] = md5($password);
 
@@ -1807,6 +2156,28 @@ class HTW_User extends BaseModel
     }
 
     return false;
+  }
+
+  /**
+   * API function.
+   * Checks if the password matches the database record for the current user.
+   *
+   * @param  [type] $password : md5-encrypted password
+   *
+   * @return {boolean}
+   */
+  public function checkPassword($password)
+  {
+    if( !$this->exists() ) return false;
+
+    $cnt = $this->db->select('count(*) cnt')
+      ->where(array('password' => md5($password), 'id' => $this->id))
+      ->get($this->_table)->row()->cnt;
+
+    if( $cnt == 1)
+      return true;
+    else
+      return false;
   }
 
   /**
@@ -2335,13 +2706,18 @@ class HTW_User extends BaseModel
       $system_msgs[] = SystemMessage::$_TYPES['email'];
     }
 
-    if( !$this->hasVerifiedPaymentMethod() )
+    if( !$this->hasVerifiedPaymentMethod() && count( $this->paymentMethods( 'inProgress' ) ) == 0 )
     {
       if( $this->childModel('fr_user')->numberOfJobs('active') > 0 )
       {
         // add payment method sticky
         $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
       }
+    }
+    elseif( count( $this->paymentMethods( 'inProgress' ) ) > 0 )
+    {
+      // add payment method needs verification sticky
+        $system_msgs[] = SystemMessage::$_TYPES['verify_payment_method'];
     }
 
     if( !$this->minProfileCompleteness() and $this->mustSee('complete_profile') and $this->isProvider() )
@@ -2581,7 +2957,7 @@ class HTW_User extends BaseModel
    * If $object is 'Payment', its type has to be 'assignment' or 'design contest fee' or it will return 'false'.
    * Otherwise, return 'false'. If $strict is set to true then only returns true if user actually is the owner, not an admin.
    *
-   * @param mixed object $object : 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Candidate'
+   * @param mixed object $object : 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Contract'
    * @param bool $strict : if set to true then function only returns true if user is actually the owner, not an admin
    *
    * @return boolean
@@ -2626,7 +3002,7 @@ class HTW_User extends BaseModel
     case 'Invoice':
       return ($object->user_id == $this->id) or ( !$strict && $this->isModerator() );
       break;
-    case 'Candidate':
+    case 'Contract':
       return ( $object->provider_id == $this->id );
       break;
     case 'VT_Contest':
@@ -2713,31 +3089,80 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns '1' if the user has the HTW approval badge. Returns '0' otherwise.
-   * @return integer
-   */
-  function htwApproved()
-  {
-    return $this->getBadge(1); // id #1 is the approval badge
-  }
-
-  /**
-   * Returns the badge object if the user has it. Returns null if user does not have badge.
+   * Returns the badge object if the user has it. Returns null if user
+   * does not have badge.
+   *
+   * See Badge::getBadgeId for documentation on the $badge_id parameter.
+   *
    * @param integer $badge_id
    * @return badge object
    */
   function getBadge($badge_id)
   {
-    if (count( $this->db->select('users_badges.badge_id')->from('users_badges')->where(array('user_id'=>$this->id, 'badge_id'=>$badge_id))->limit(1)->get()->row() ))
+    $ci = &get_instance();
+    $ci->load->model_only('Badge');
+
+    return Badge::getBadge($this->id, $badge_id);
+  }
+
+  /**
+   * sets a badge
+   *
+   * Return false if the badge already exists.  See Badge::setBadge for
+   * documentation on the $badge_id parameter.
+   *
+   * @param integer|string
+   * @return bool
+   */
+  function setBadge($badge_id)
+  {
+    if ($this->getBadge($badge_id))
     {
-      $this->load->model('badge', 'badge', true);
-      $this->badge->read($badge_id);
-      return $this->badge;
+      return false;
+    }
+
+    return Badge::setBadge($this->id, $badge_id);
+  }
+
+  /**
+   * unsets a badge
+   *
+   * Return false if the badge doesn't exist.  See Badge::unsetBadge for
+   * documentation on the $badge_id parameter.
+   *
+   * @param integer|string
+   * @return bool
+   */
+  function unsetBadge($badge_id)
+  {
+    if (!$this->getBadge($badge_id))
+    {
+      return false;
+    }
+
+    return Badge::unsetBadge($this->id, $badge_id);
+  }
+
+  /**
+   * update the verified payment badge
+   *
+   * Sets or unsets the verified payment badge according to if the user
+   * has an active default payment method.
+   */
+  function updateVerifiedPaymentBadge()
+  {
+    $ci = &get_instance();
+    $paymentMethod = $ci->load->model_temp('paymentmethod', 'paymentMethod', true);
+
+    if ($paymentMethod->readPrimary($this->id) && ($paymentMethod->status == PaymentMethod::$_STATUSES['active']))
+    {
+      $this->setBadge('verified-payment');
     }
     else
     {
-      return null;
+      $this->unsetBadge('verified-payment');
     }
+
   }
 
   /**
@@ -2904,6 +3329,25 @@ class HTW_User extends BaseModel
     return $this->_custom_vars[$index];
   }
 
+  public function numberOfJobsStarted($conditions)
+  {
+    if( !$this->exists() ) return 0;
+
+    if( isset($conditions['status']) )
+        $this->db->where('status in ('.$conditions['status'].')');
+
+    if( isset($conditions['not_status']) )
+        $this->db->where('status not in ('.$conditions['not_status'].')');
+
+    $this->db->where('owner_id = '.$this->id);
+    return $this->db->select('COUNT(*) cnt')->get('fr_jobs')->row()->cnt;
+  }
+
+  public function numberOfJobs($conditions)
+  {
+    numberOfJobsStarted($conditions);
+  }
+
   /**
    * newsletterSubscription
    *
@@ -2981,6 +3425,7 @@ class HTW_User extends BaseModel
       // Creating a new user, use input data
       if( $input !== false ) $this->populate($input);
       $this->email_address = $emailAddr;
+      $this->id = null;
 
       // Remember registration and last activity dates
       $this->registration_date = date('Y-m-d');
@@ -2996,6 +3441,15 @@ class HTW_User extends BaseModel
       $nameGenerated = false;
       if( !isset($this->user_name) )
       {
+        $name = $this->input->post('cardOwner');
+        if(empty($this->first_name) && empty($this->last_name) && !empty($name))
+        {
+          $name = explode( ' ', $name, 2 );
+          $this->first_name = $name[0];
+          if( count( $name ) > 1 )
+            $this->last_name = $name[1];
+        }
+
         $this->user_name = $this->generateUsername();
         $nameGenerated = true;
       }
@@ -3013,6 +3467,7 @@ class HTW_User extends BaseModel
 
       if( !empty($this->fb_id) and is_numeric($this->fb_id) )
         $this->confirmed = 1;
+
 
       // Save the user
       if( $this->save() )
@@ -3055,25 +3510,11 @@ class HTW_User extends BaseModel
 
         $ci->load->helper('user_helper');
         register_user_to_campaign($this);
-
         $this->updateProfileCompleteness();
 
         // If there is a job or a contest floating in the session, assign it to the new user
         $this->load->helper('session');
         assignFloatingProjects();
-
-        //When the user is registered, add a subscription for "job will expire" emails
-        $ci->load->model('subscription', 'subscription', true);
-        $ci->load->model_only('systemlog');
-        $ci->load->model('job', 'job', true);
-        $ci->load->model_only('project');
-        $job_class = get_class($ci->job);
-        $this->subscription->add($this->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
-
-        //When the user is registered, add a subscription for "Contest extended" emails
-        $ci->load->model('project', 'project', true);
-        $project_class = get_class($ci->project);
-        $this->subscription->add($this->id, $project_class, SystemLog::getMessageOffset($project_class, project::$_LOG_TYPES['paid_extension']));
 
         return $this;
       }
@@ -3130,7 +3571,7 @@ class HTW_User extends BaseModel
     // Make sure we have max one row per user
     if ( $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows == 0 )
       $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$source_id, 'description'=>$description ) );
-  }
+      }
 
   /**
    * gets all the user filters for the currently logged in user
@@ -3350,18 +3791,23 @@ class HTW_User extends BaseModel
     // Try first name if there is no last name
     if( $this->first_name ) $baseUsername[] = substr( $this->first_name, 0, 20 );
     // Use a word 'user' otherwise
-    $baseUsername[] = 'htw-user';
+    if(count( $baseUsername ) == 0)
+      $baseUsername[] = 'htw-user';
 
     // Add a number to the user name. Keep trying different numbers until the name becomes unique
-    $i = 1;
-    for( $i = 0 ; $i < count( $baseUsername ); $i++ )
+    $x = 0;
+    while(true)
     {
-      $username = $baseUsername[$i];
-      $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
-      $username = array_slice($username, 0, 2);
-      $username = implode('-', $username);
-      if( !$this->checkUsernameExists($username) )
-        return strtolower( $username );
+      for( $i = 0 ; $i < count( $baseUsername ); $i++ )
+      {
+        $username = $baseUsername[$i].($x == 0 ? '' : $x);
+        $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
+        $username = array_slice($username, 0, 2);
+        $username = implode('-', $username);
+        if( !$this->checkUsernameExists($username) )
+          return strtolower( $username );
+      }
+      $x++;
     }
   }
 
@@ -3382,6 +3828,113 @@ class HTW_User extends BaseModel
       $this->_custom_vars[$index] = $sq;
     }
     return $this->_custom_vars[$index];
+  }
+
+  /*
+  * myFreelancers
+  * Returns a list of users for the myFreelancers tab, filtered by the specified filter
+  */
+  public function myFreelancers($filter = 'name', $deleted = false, $limit = 10, $offset=0)
+  {
+    $this->db->order_by('active_projects', 'desc');
+
+    if($deleted)
+      $this->db->where('users_my_freelancers.deleted', 1);
+    else
+      $this->db->where('users_my_freelancers.deleted', 0);
+
+    switch ($filter) {
+      case 'earned':
+        $this->db->order_by('total_earned','desc');
+        break;
+      case 'projects':
+        $this->db->order_by('projects_completed','desc');
+        break;
+      case 'contests':
+        $this->db->order_by('contests_won','desc');
+        break;
+      default:
+        $this->db->order_by('users.user_name');
+        break;
+    }
+
+    return $this->db->select('users.user_name, users_my_freelancers.freelancer_id, SUM(i.summ) AS total_earned,
+                              SUM(IF(a.end_date IS NULL, 0, 1)) AS projects_completed, COUNT(dt_entries.id) AS contests_won,
+                              (SELECT IF(COUNT(*)>0, 1, 0) FROM fr_assignments JOIN fr_jobs ON fr_assignments.job_id = fr_jobs.id WHERE fr_assignments.provider_id = users_my_freelancers.freelancer_id AND fr_jobs.owner_id = users_my_freelancers.employer_id and fr_assignments.end_date IS NULL) AS active_projects', false)
+                    ->join('users', 'users.id = users_my_freelancers.freelancer_id')
+                    ->join('(SELECT secondary_user_id, project_id, SUM(invoices.amt_freelancer) summ FROM invoices WHERE origin_user_id = '.$this->id.' AND ((invoices.action & 0x7F008002) = 0x02000002 OR (invoices.action & 0x7F488000) = 0x01480000) AND STATUS = 1  GROUP BY secondary_user_id, project_id) i', 'users_my_freelancers.freelancer_id = i.secondary_user_id', 'left')
+                    ->join('projects','i.project_id = projects.project_id', 'left')
+                    ->join('fr_assignments AS a','projects.project_job_id = a.id AND a.start_date IS NOT NULL AND a.reason_id = 1', 'left')
+                    ->join('dt_projects_winners','projects.project_job_id = dt_projects_winners.project_id', 'left')
+                    ->join('dt_entries','dt_projects_winners.entry_id = dt_entries.id AND dt_entries.designer_id = users_my_freelancers.freelancer_id', 'left')
+                    ->where('users_my_freelancers.employer_id', $this->id)
+                    ->group_by('users_my_freelancers.freelancer_id')
+                    ->limit($limit, $offset)
+                    ->get('users_my_freelancers')->result();
+
+  }
+
+  /*
+  * countMyFreelancers
+  * Returns the number of users for the myFreelancers tab, filtered by the specified filter
+  */
+  public function countMyFreelancers($deleted = false)
+  {
+    $index = '_count_my_freelancers_'.($deleted ? 'deleted' : '').$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = $this->db
+        ->select('count(*) as count')
+        ->where(array('employer_id' => $this->id, 'users_my_freelancers.deleted' => ($deleted ? 1 : 0)))
+        ->get('users_my_freelancers')->row()->count;
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+  * addMyfreelancer
+  * Adds a freelancer to users my freelancer list
+  *
+  * @param {mixed} $user : a freelancer or a user id to add
+  */
+  public function addMyFreelancer($user)
+  {
+    if( !$this->exists() ) return false;
+
+    $user_id = self::checkId($user);
+    if( !$user_id ) return false;
+
+    $conditions = array('employer_id' => $this->id, 'freelancer_id' => $user_id);
+    if( !$this->db->select('count(*) as cnt')->where($conditions)->get('users_my_freelancers')->row()->cnt )
+    {
+      $this->db->insert('users_my_freelancers', $conditions);
+    }
+    else
+    {
+      $this->db->where($conditions)->update('users_my_freelancers', array('deleted' => 0));
+    }
+
+    return true;
+  }
+
+  /*
+  * removeMyfreelancer
+  * remove a freelancer to users my freelancer list
+  */
+  public function removeMyFreelancer($user)
+  {
+    if( !$this->exists() ) return false;
+
+    $user_id = self::checkId($user);
+    if( !$user_id ) return false;
+
+    $conditions = array('employer_id' => $this->id, 'freelancer_id' => $user_id);
+    if( $this->db->select('count(*) as cnt')->where($conditions)->get('users_my_freelancers')->row()->cnt )
+    {
+      $this->db->where($conditions)->update('users_my_freelancers', array('deleted' => 1));
+    }
+
+    return true;
   }
 
   /********************************************************************
@@ -3615,5 +4168,64 @@ class HTW_User extends BaseModel
       $valid = false;
     }
     return $valid;
+  }
+
+  /*
+  * getNiches
+  * returns an array of all the niches for a user
+  *
+  * @return array of niche ids
+  */
+  public function getNiches()
+  {
+    $niches = $this->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 3))->get('mkt_metadata_all_niches')->result();
+    if(empty($niches))
+      return array('0');
+    $niche_array = array();
+    foreach ($niches as $row) {
+      $niche_array[] = $row->mkt_metadata_niche_id;
+    }
+    return $niche_array;
+  }
+
+  /*
+  * getMiniProfile
+  * returns the html for the mini profile for this user
+  *
+  * @return string of html
+  */
+  public function getMiniProfile()
+  {
+    $country = $this->address()->country();
+    $skills = '';
+    $badge = $this->getBadge('htw-approved');
+    foreach ($this->getFeaturedSkills() as $skill)
+    {
+      $skills.='<a href="'.site_url('scalable_content/createSEOPage/skill/'.$skill->id).'" class="action yellow small">'.$skill->name.'</a> ';
+    }
+    return '<div class="mini-profile frame grey">
+            <a href="'.site_url('profile').$this->user_name.'" itemprop="url">
+              <div class="avatar">
+                <img src="'.$this->avatar(80).'" alt="'.$this->user_name.'" class="left" itemprop="image">
+                '.($badge ? '<img src="'.$badge->url().'" class="badge">
+                  <div class="help-content hidden">'.$badge->_html->description.'</div>' : '').
+              '</div>
+              <div class="left">
+                <h3 itemprop="name">'.$this->user_name.'</h3>
+                <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
+                  <img src="'.site_url('application/images/flags').$country->flag().'" alt=".'.$country->name.'" class="flag">
+                  <span itemprop="addressCountry">'.$country->name.'</span>
+                  <p>Hourly Rate: '.money($this->hourly_rate).'&nbsp;|&nbsp;Total Earned: '.money($this->totalEarned()).'</p>
+                </span>
+                '.starRating(round($this->feedbackScore('provider'),0)).'
+              </div>
+              <p class="about left">'.substr($this->about, 0, 150).(strlen($this->about) > 150 ? '...' : '').'</p>
+              <hr>
+              <h4>'.(strlen($skills) >0 ? 'Featured Skills' : '<br/>' ).'</h4>
+            </a>
+            <div class="skills">'.
+            $skills
+            .'</div>
+          </div>';
   }
 }

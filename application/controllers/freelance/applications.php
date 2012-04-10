@@ -5,7 +5,7 @@
  * Manages job applications. Use this controller's list function for contractor list pages
  *
  * @package Freelance
- * @subpackage Contract
+ * @subpackage Posting
  */
 class Applications extends CI_Controller
 {
@@ -17,7 +17,7 @@ class Applications extends CI_Controller
     $this->load->library('form_validation');
     $this->load->library('operation');
     $this->load->model('job', 'job', true);
-    $this->load->model('candidate', 'application', true);
+    $this->load->model('contract', 'application', true);
     $this->load->model('fr_user', 'fr_user', true);
     $this->load->model('UserFilter', 'UserFilter', true);
   }
@@ -173,7 +173,8 @@ class Applications extends CI_Controller
       if( !$this->application->status
         or $this->application->is('withdrawn')
         or $this->application->is('draft')
-        or $this->application->is('invited') )
+        or $this->application->is('invited')
+        or $this->application->is('applied') )
       {
         $this->load->model('contract_terms');
         $this->load->model('file');
@@ -199,18 +200,13 @@ class Applications extends CI_Controller
         $data['view'] = 'applications/form';
         $data['page'] = 'form';
 
-        // If we're on production use the secure connection
-        if( ENVIRONMENT == 'production' )
-          $data['captcha'] = $this->recaptcha->get_html('en', true);
-        else
-          $data['captcha'] = $this->recaptcha->get_html('en', false);
-
+        $data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
         $this->load->view('includes/main', $data);
       }
       else
       {
         $this->session->set_usermsg(3, 'You\'ve already applied to this project!');
-        redirect('freelance/jobs/view/'.$jobID);
+        redirect('freelance/applications/view/'.$jobID);
       }
     }
   }
@@ -335,6 +331,32 @@ class Applications extends CI_Controller
 
     if( $ret['success'] )
     {
+      //if this is the users first application set up email incase they don't get hired
+      if($this->fr_user->numberOfJobsApplied('all')==1)
+      {
+        $this->load->model(array('Subscription','SystemLog'));
+        $this->Subscription->add($this->application->provider_id, 'Contract', SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['first_application']), $this->application->id, 1, true, Subscription::generateTrigger(2));
+        $this->application->logClassMessage(Contract::$_LOG_TYPES['first_application']);
+      }
+
+      //If this is the first applicant of the users first job, send an email
+      if($this->job->numberOfCandidates()==0 && $this->job->owner()->numberOfJobs()==1)
+      {
+        $this->load->model('notification', 'notification', true);
+        $this->load->helper('email');
+        $data['user'] = $this->job->owner();
+        $data['subject'] = 'You’ve Received Your First Applicant!';
+        $data['view'] = 'emails/job-first-applicant';
+        $data['from'] = notification::$_CUSTOM_EMAIL;
+        $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+        $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+        $data['exclude_footer'] = true;
+        $data['exclude_header'] = true;
+        $data['job'] = $this->job;
+        sendEmail($data, false);
+      }
+
+
       // If there were no errors, release the application
       $this->application->apply();
       $this->session->set_usermsg(2, 'Success! You have submitted your application.');
@@ -366,6 +388,52 @@ class Applications extends CI_Controller
     else
     {
       $this->session->set_usermsg(9, 'Please log in as a freelancer before withdrawing your application for this project.');
+      redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
+  public function deleteDraft($job_id)
+  {
+    $this->job->read($job_id);
+    $application = $this->job->candidate( $this->auth_user->id );
+    if( $this->auth_user->owns($application) )
+    {
+      if( $application->allowWithdraw() )
+      {
+        $application->delete();
+        $this->session->set_usermsg(2, 'You application draft was deleted.');
+      }
+      else
+        $this->session->set_usermsg(9, 'You can\'t delete this application draft.');
+
+      redirect();
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as a freelancer before deleten your draft application.');
+      redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
+  public function declineInvitation($job_id)
+  {
+    $this->job->read($job_id);
+    $application = $this->job->candidate( $this->auth_user->id );
+    if( $this->auth_user->owns($application) )
+    {
+      if( $application->allowWithdraw() )
+      {
+        $application->declineInvitation();
+        $this->session->set_usermsg(2, 'You have declined the invitation.');
+      }
+      else
+        $this->session->set_usermsg(9, 'You can\'t decline this invitation.');
+
+      redirect();
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as a freelancer before declining an invitation for this project.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -410,7 +478,7 @@ class Applications extends CI_Controller
       $this->notification->ApplicationRestore($this->application, $this->auth_user);
 
       $this->session->set_usermsg(2, 'You have successfully restored the freelancer\'s application.');
-      redirect('freelance/jobs/lists/'.$this->job->id.'/archive');
+      redirect('freelance/jobs/applicants/' . $this->job->id);
     }
     else
     {
@@ -432,6 +500,7 @@ class Applications extends CI_Controller
     if( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) )
     {
       $success = true;
+      $has_files = false;
 
       $this->comment->populate( $this->input );
       $this->comment->user_id = $this->auth_user->id;
@@ -440,6 +509,7 @@ class Applications extends CI_Controller
 
       if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
+        $has_files = true;
         $this->load->model('file');
         if(is_array($_FILES['attachment']['name']))
           $ret = file::bulkUpload('attachment', $this->comment, 'cf');
@@ -458,7 +528,16 @@ class Applications extends CI_Controller
             $file_list=$file_list.' '.$ret['file']['name'][$key];
           }
         }
-        $success=$is_success;
+        $success = $is_success;
+      }
+
+      if( $success and $has_files )
+      {
+        $this->application->logClassMessage(Contract::$_LOG_TYPES['file_uploaded'], 
+          json_encode(array(
+            'job_id'        => $this->application->job_id,
+            'assignment_id' => $this->application->assignment()->id
+            )));
       }
 
       if( $success )
@@ -512,7 +591,7 @@ class Applications extends CI_Controller
   public function contractCommentSubmit($id)
   {
     //if array, trim array
-    if(is_array($_FILES['attachment']['name']))
+    if( is_array($_FILES['attachment']['name']) )
     {
       foreach ($_FILES['attachment'] as $key => $value) {
         foreach ($value as $key2 => $value2) {
@@ -522,10 +601,11 @@ class Applications extends CI_Controller
           }
         }
       }
-      $empty_files=!empty($_FILES['attachment']['name']);
+      $empty_files = !empty($_FILES['attachment']['name']);
     }
-    else{
-      $empty_files= trim($_FILES['attachment']['name']) != '';
+    else 
+    {
+      $empty_files = trim($_FILES['attachment']['name']) != '';
     }
 
     if( trim($this->input->post('body')) != '' or $empty_files)
@@ -645,19 +725,31 @@ class Applications extends CI_Controller
   public function hireSubmit()
   {
     $job_id = $this->input->post('job_id');
-    $this->job->read($job_id);
-    $this->application->read($this->input->post('application_id'));
+    $application_id = $this->input->post('application_id');
+    if ((!$this->job->read($job_id)) || (!$this->application->read($application_id)))
+    {
+      // invalid job or application
+      $this->session->set_usermsg(4, 'This job does not exist.');
+      redirect();
+      return;
+    }
+
     if($this->input->post('contract_terms_id') != $this->application->terms_id)
     {
       $this->session->set_usermsg(9, 'The freelancer has changed the terms of their application. Please review the new terms before hiring them.');
     }
     else if( $this->auth_user->owns($this->job) )
     {
-      // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
-      // of the job budget on his account
       $this->load->model_only('Ledger');
-      if( $this->auth_user->hasVerifiedPaymentMethod()
-          or Ledger::userBalance($this->auth_user->id) >= round(0.1*$this->application->terms()->bid, 2) )
+
+      // Allow the client to hire freelancers if he has a enough
+      // verified funds for the initial escrow deposit OR has a payment
+      // method at least in progress.
+      $upfrontPayment = floatval($this->application->terms()->upfront_payment);
+      $upfrontPayment += $upfrontPayment * $this->application->terms()->feeRate() * $this->application->terms()->taxRate();
+      $paymentMethod = $this->auth_user->primaryPaymentMethod();
+
+      if ((Ledger::ge(Ledger::userBalance($this->job->owner_id), $upfrontPayment)) || ($this->job->owner()->canVerifyBalance($upfrontPayment)))
       {
         $title = $this->input->post('provider_title');
 
@@ -674,9 +766,8 @@ class Applications extends CI_Controller
       }
       else
       {
-        $a = '<a href="' . site_url('/financials/payments/'). '">';
-        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the freelancer.');
-        redirect('freelance/jobs/applicants/'.$job_id);
+        $a = '<a href="' . site_url('/financials/payments/') . '">';
+        $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
       }
 
     }
@@ -749,6 +840,8 @@ class Applications extends CI_Controller
         if( $hire_ok )
         {
           $this->application->acceptJobOffer();
+          //add to job owners my freelancers page
+          $this->job->owner()->addMyFreelancer($this->application->provider_id);
 
           $this->load->model('notification', 'notification', true);
           $this->notification->assignmentStarted($this->application->assignment());
@@ -777,6 +870,19 @@ class Applications extends CI_Controller
             $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
             $this->invoice->setStatus($status);
             $this->invoice->save();
+
+            // Check to see if there are enough available funds in the
+            // contract.  Flag the contract if there are not enough
+            // funds.
+            $systemProject = $this->application->assignment()->systemProject();
+            if ($this->application->assignment()->client()->hasUnverifiedPaymentMethods() || (!$this->application->assignment()->client()->canVerifyBalance($amounts->total, $systemProject->project_id)))
+            {
+              $systemProject->project_has_unverified_funds = $this->application->assignment()->client()->id;
+
+              // calling save_project directly to manually set the
+              // project_has_unverified_funds flag
+              $systemProject->save_project();
+            }
 
             $this->session->set_usermsg(2, 'Escrow has been successfully funded with ' . money($amounts->raw));
 

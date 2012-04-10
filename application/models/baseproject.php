@@ -46,6 +46,8 @@ abstract class BaseProject extends BaseModel
   /** @var integer */
   protected $_project_job_id;
   /** @var integer */
+  protected $_project_owner_id;
+  /** @var integer */
   protected $_project_status;
   /** @var string */
   protected $_project_name;
@@ -61,6 +63,8 @@ abstract class BaseProject extends BaseModel
   protected $_project_entries;
   /** @var integer */
   protected $_project_fr_workload;
+  /** @var integer */
+  protected $_project_has_unverified_funds;
 
   // Any NON-DB Attribute MUST start with _
 
@@ -71,6 +75,8 @@ abstract class BaseProject extends BaseModel
   protected $_project_type; // must be set by subclass, or provided by project_get_type
   /** @var string */
   protected $_project_field_job_id = 'id';
+  /** @var string */
+  protected $_project_field_owner_id = 'owner_id';
   /** @var string */
   protected $_project_field_status = 'status';
   /** @var string */
@@ -205,6 +211,8 @@ abstract class BaseProject extends BaseModel
       $this->_project_job_id = $this->{$this->_project_field_job_id};
     }
 
+    $this->_project_owner_id = $this->project_get_owner_id();
+
     if ($this->_project_field_status !== '')
     {
       $this->_project_status = $this->{$this->_project_field_status};
@@ -223,6 +231,20 @@ abstract class BaseProject extends BaseModel
 
     // job-specific fields
     $this->_project_fr_workload = $this->project_get_fr_workload();
+  }
+
+  /**
+   * load the associated system project
+   *
+   * @return object|false
+   */
+  public function systemProject()
+  {
+    $ci = & get_instance();
+    $systemProject = $ci->load->model_temp('SystemProject', true);
+
+    $systemProject->read_job($this->project_get_type(), $this->project_get_job_id());
+    return ($systemProject->exists()) ? $systemProject : false;
   }
 
   /**
@@ -245,11 +267,8 @@ abstract class BaseProject extends BaseModel
       return $this->_project_id;
     }
 
-    $ci = & get_instance();
-    $systemProject = $ci->load->model_temp('SystemProject', true);
-
-    $systemProject->read_job($this->project_get_type(), $this->project_get_job_id());
-    if ($systemProject->exists())
+    $systemProject = $this->systemProject();
+    if ($systemProject)
     {
       $this->_project_id = $systemProject->project_id;
     }
@@ -411,6 +430,16 @@ abstract class BaseProject extends BaseModel
   public function project_get_job_id()
   {
     return ($this->_project_field_job_id !== '') ? $this->{$this->_project_field_job_id} : 0;
+  }
+
+  /**
+   * return owner id
+   *
+   * @return int
+   */
+  public function project_get_owner_id()
+  {
+    return ($this->_project_field_owner_id !== '') ? $this->{$this->_project_field_owner_id} : 0;
   }
 
   /**

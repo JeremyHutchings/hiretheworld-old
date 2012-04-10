@@ -53,10 +53,11 @@
         $rejected = $application->is('rejected');
         if ($hired) $interview_height = 'full';
         elseif( $withdrawn or $rejected ) $interview_height = 'tall';
+        elseif( $bidChange and !$message ) $interview_height = 'tall';
         else
         {
-          if ($message) $interview_height .= ' message';
-          if ($bidChange)
+          if( $message ) $interview_height .= ' message';
+          if( $bidChange )
           {
             if ($job->isFixed()) $interview_height .= ' bid fixed';
             else $interview_height .= ' bid';
@@ -84,8 +85,8 @@
               echo '<b>There has been no messages sent</b>';
         ?>
 
-        <? if ($application->is(array('hired', 'completed', 'finalized'))): ?>
-          <? if ($this->auth_user->id == $application->provider_id): ?>
+        <? if( $application->is(array('hired', 'completed', 'finalized')) ): ?>
+          <? if( $this->auth_user->id == $application->provider_id ): ?>
             <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">workroom</a></b>
           <? elseif ($this->auth_user->isAdministrator()): ?>
             <b><a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
@@ -98,7 +99,7 @@
         </div>
       </div>
 
-      <? if ($message || $bidChange): ?>
+      <? if( $message ): ?>
       <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">
         <?= form_hidden('job_id', $job->id) ?>
         <?= form_hidden('application_id', $application->id) ?>
@@ -149,21 +150,28 @@
             </div>
             <? endif ?>
           </div>
-          <div class = "span-2 last right"><a class="btn-submit action small" href="#" >Send</a></div>
+          <div class = "span-2 last right"><a class="btn-submit action multi-click small" href="#" >Send</a></div>
         </div>
       </form>
+
+      <? elseif( $bidChange ): ?>
+      <div class="span-12 bg-dark-grey message-box short align-center ">
+        <h3 id = "red"><?= $application->lastActivity() ?></h3>
+        <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="btn-reaply action small right">Edit Application</a>
+      </div>
 
       <? elseif( $withdrawn ): ?>
       <div class="span-12 bg-dark-grey message-box short align-center ">
         <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
-        <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="btn-reaply action small right">Re-apply</a>
+        <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="btn-reaply action multi-click small right">Re-apply</a>
       </div>
+
       <? elseif ($rejected): ?>
         <div class="span-12 bg-dark-grey message-box short align-center ">
         <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
       </div>
       <? endif ?>
     </div>
-      <?= $this->load->view('jobs/discussion-board') ?>
   </div>
+  <?= $this->load->view('jobs/discussion-board') ?>
 </div>

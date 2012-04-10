@@ -229,7 +229,11 @@
             <? else: ?>
             <tr>
             <? endif ?>
-              <? $link = site_url('freelance/jobs/applicants/'.$job->id); ?>
+              <? if($this->job->is('draft') && !empty($this->job->hire_me_user_to_invite)): ?>
+                <? $link = site_url('profile/'.$this->job->hire_me_user_to_invite.'/'.$this->job->id).'#hire-me'; ?>
+              <? else: ?>
+                <? $link = site_url('freelance/jobs/applicants/'.$job->id); ?>
+              <? endif ?>
               <td>
                 <? $short_name = $job->_html->title ?>
                   <? if (strlen($short_name) > 25): ?>
@@ -270,13 +274,15 @@
               <tr class="contract">
                 <td colspan="2">
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Workroom">
-                    <img src="<?= $person->avatar(40) ?>" class="contract avatar" alt="" />
+                    <div style="position:relative;">
+                      <img src="<?= $person->avatar(40) ?>" class="contract avatar" alt="" />
 
-                    <? $badge = $person->htwApproved(); ?>
-                    <? if( $badge ): ?>
-                      <img src="<?= $badge->small_url(); ?>" class="badge">
-                      <div class="help-content hidden"><?= $badge->_html->description ?></div>
-                    <? endif ?>
+                      <? $badge = $person->getBadge('htw-approved'); ?>
+                      <? if( $badge ): ?>
+                        <img src="<?= $badge->small_url(); ?>" class="badge">
+                        <div class="help-content hidden"><?= $badge->_html->description ?></div>
+                      <? endif ?>
+                    </div>
                   </a>
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Workroom" class="username">
                     <?= $person->_html->displayName(false) ?>
@@ -557,7 +563,7 @@
                 <br/><a class="action yellow tiny" href="<?= site_url('freelance/applications/view/'.$job->id)?>">view offer</a>
               <? elseif( $candidate->is('invited') ): ?>
                 <br/><a class="action yellow tiny" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">accept</a>
-                <a class="action yellow tiny" href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>">decline</a>
+                <a class="action yellow tiny" href="<?= site_url('freelance/applications/declineInvitation/'.$job->id) ?>">decline</a>
               <? endif ?>
               </td>
               <td><span class="<?= $candidate->job()->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->job()->status() ?></span></td>
@@ -586,7 +592,7 @@
      else:
       <? $this->load->view('announcements/dashboard-welcome');
      endif */
-	  if( $this->auth_user->isClient() )
+    if( $this->auth_user->isClient() )
     {
       $this->load->view('announcements/escrow');
     }

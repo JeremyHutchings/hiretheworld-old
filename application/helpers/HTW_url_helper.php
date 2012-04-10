@@ -104,6 +104,27 @@ function url_cleanup($url)
 }
 
 /**
+ * deletes any query included in the url 
+ *  anything after "?" and "#" is removed
+ * @param  string $url
+ * @return string
+ */
+function canonicalize_url($url)
+{
+  if( strpos($url, '?') !== false )
+  {
+    $url = substr($url, 0, strpos($url, '?'));
+  }
+
+  if( strpos($url, '#') !== false )
+  {
+    $url = substr($url, 0, strpos($url, '#'));
+  }
+
+  return $url;
+}
+
+/**
  * Corrects (mainly user-submitted) URLs.
  * Disallows mailto: and javascript URL's
  *
@@ -191,7 +212,7 @@ function entry_urls($comment, $entries)
   $CI =& get_instance();
   $entryObject = $CI->load->model_temp('entry', true);
 
-  foreach ($entries as $entry)
+  foreach( $entries as $entry )
   {
     $entry = $entryObject->load($entry);
     $rel = $entry->file()->thumb();
@@ -199,7 +220,7 @@ function entry_urls($comment, $entries)
 
     if($CI->auth_user->canView($entry))
     {
-      $comment = preg_replace("/#".$entry->number."/", "<a class='tooltip-comment' href=".site_url('designtourney/entries/view/'.$entry->id).">#".$entry->number."</a> <div class='hidden'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment, 1);
+      $comment = preg_replace("/#".$entry->number."/", "<a class='tooltip-comment' href=".site_url('designtourney/entries/view/'.$entry->id).">#".$entry->number."</a> <div class='hidden'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment);
     }
   }
 

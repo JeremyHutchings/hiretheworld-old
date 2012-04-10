@@ -128,6 +128,7 @@ module PathToPaymentFormHelper
           countryCode.find_elements( :tag_name => 'option' ).find do |option|
             option.text == 'Canada'
           end.click
+		sleep 2
           province = $driver[:name => 'provinceCode']
           #click province
           province.find_elements( :tag_name => 'option').find do |option|
@@ -138,6 +139,7 @@ module PathToPaymentFormHelper
           countryCode.find_elements( :tag_name => 'option' ).find do |option|
             option.text == 'United States'
           end.click
+		sleep 2
           province = $driver[:name => 'provinceCode']
           #click province
           province.find_elements( :tag_name => 'option').find do |option|
@@ -146,8 +148,9 @@ module PathToPaymentFormHelper
         else
           #click countryCode
           countryCode.find_elements( :tag_name => 'option' ).find do |option|
-            option.text == 'Bermuda'
+            option.text == 'Iran'
           end.click
+		sleep 2
           $driver[:name => 'state'].clear
           sendKeys $driver[:name => 'state'], 'Bermudian State'
         end
@@ -168,6 +171,10 @@ module PathToPaymentFormHelper
 
       click $driver[:id => 'add-promo-code']
       sendKeys $driver[:name => 'promo_code'], 'cr001'
+
+      sendKeys $driver[:name => 'question'], 'What Question?'
+      sendKeys $driver[:name => 'answer'], '42'
+      $driver[:name => 'agree'].click
 
       if( $driver[:name => 'email_address'].displayed? )
         sendKeys $driver[:name => 'email_address'], 'han_solo_dude@mailinator.com'
@@ -191,6 +198,10 @@ module PathToPaymentFormHelper
       sendKeys $driver[:name => 'promo_code'], 'abc'
 
       sendKeys $driver[:name => 'email_address'], 'abc'
+
+      sendKeys $driver[:name => 'question'], 'What Question?'
+      sendKeys $driver[:name => 'answer'], '42'
+      $driver[:name => 'agree'].click
 
     elsif type.include? 'paypal'
       if !type.include? 'autofill'

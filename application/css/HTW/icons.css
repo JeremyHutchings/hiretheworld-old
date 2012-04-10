@@ -68,11 +68,17 @@
   display: inline-block;
   min-height: 20px;
 }
+.icon-complete {
+  background: url("/application/images/icon/toolbars-icons-complete.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
+}
 .icon-reply {
-	background: url("/application/images/icon/reply-icon.png") no-repeat left;
-	padding-left: 28px;
-	display: inline-block;
-	min-height: 20px;
+  background: url("/application/images/icon/reply-icon.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
 }
 .icon-edit {
   background: url("/application/images/icon/toolbars-icons-edit.png") no-repeat left;
@@ -183,7 +189,7 @@
 }
 
 .icon-invitation-declined {
-	background: url("/application/images/icon/invitation-icons-applied.png") no-repeat left;
+	background: url("/application/images/icon/invitation-icons-declined.png") no-repeat left;
 	padding-left: 32px;
 	display: inline-block;
 }
@@ -374,6 +380,13 @@
   background: url("/application/images/icon/pending-small.png") no-repeat left;
   padding-right: 0px;
   padding-left: 20px;
+}
+
+.icon-delete-small, .icon-close-small {
+  background: url("/application/images/icon/list-item-delete.png") no-repeat left;
+  padding-left: 14px;
+  display: inline-block;
+  min-height: 14px;
 }
 
 .icon-right {

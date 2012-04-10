@@ -70,7 +70,7 @@
                 <tbody>
                   <tr>
                     <td><?= $job->terms('short') ?></td>
-                    <td><?= $job->numberOfCandidates('active') ?></td>
+                    <td><?= $job->numberOfCandidates() ?></td>
                     <td class = "last-child"><?= $job->lastActivity() ?></td>
                   </tr>
                 </tbody>
@@ -81,7 +81,7 @@
               <?
                 $assignment = $assignmentObject->load($assignment);
                 $person = $assignment->provider();
-                $badge = $person->htwApproved();
+                $badge = $person->getBadge('htw-approved');
               ?>
               <div class="contract span-16 last">
                 <div class="avatar span-1">

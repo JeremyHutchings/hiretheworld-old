@@ -8,7 +8,7 @@ $(function()
   // the application handles fractions internally
   function round2(value)
   {
-    value = (typeof(value) === 'number') ? value : parseFloat(Number(value.replace(/,/g, '')));
+    value = (typeof(value) === 'number') ? value : parseFloat(Number(value.replace(/[\$,]/g, '')));
     if (isNaN(value))
     {
       return 0;
@@ -43,34 +43,67 @@ $(function()
 
   }
 
-  $('input[name="amount"]').keyup(function(ev) {
-    if ($(this).val() == $(this).data('lastAmt'))
-    {
-      return;
-    }
-    $(this).data('lastAmt', '');
+  // this handles both the make and approve payment forms
+  function updatePaymentFields()
+  {
+    var escrow_amount = $('#escrow-amount');
+    var in_make_payment = (escrow_amount.length == 0);
 
-    var amount = round2($(this).val());
+    var amount = 0;
+    if (in_make_payment)
+    {
+      var input_amount = $('input[name="amount"]');
+      if (input_amount.val() == input_amount.data('lastAmt'))
+      {
+        return;
+      }
+      input_amount.data('lastAmt', '');
+
+      amount = round2(input_amount.val());
+    }
+    else
+    {
+      amount = round2(escrow_amount.html());
+    }
+
+    var checked = $('#use-escrow').is(':checked');
+
+    var inescrow = $('input[name="inescrow"]').val();
+    inescrow = (inescrow < amount) ? inescrow : amount;
 
     var tax_rate = $('input[name="tax-rate"]').val();
     var fee_rate = $('input[name="fee-rate"]').val();
-    var fee = round2(fee_rate * amount);
-    var freelancer = round2(amount - fee);
+
+    var subtotal = (checked) ? amount - inescrow : amount;
+
+    var fee = round2(fee_rate * subtotal);
+    var freelancer = round2(subtotal - fee);
     var tax = round2(tax_rate * fee);
     var total_charge = round2(freelancer + fee + tax);
+
+    $('span#escrow-used').html('$' + (amount - subtotal).toFixed(2));
+    $('span#subtotal').html('$' + subtotal.toFixed(2));
 
     $('span#fee-amount').html('$' + fee.toFixed(2));
     $('span#tax-amount').html('$' + tax.toFixed(2));
     $('span#fee-tax-amount').html('$' + (fee + tax).toFixed(2));
-    $('span#total-amount').html('$' + total_charge.toFixed(2));
+    $('span#total-charge').html('$' + total_charge.toFixed(2));
 
-    var ctrl = $('input[name="freelancer"]');
-    ctrl.val(freelancer.toFixed(2));
-    ctrl.data('lastAmt', ctrl.val());
-    ctrl.data('previousValue', null).valid();
-    notsuck(ctrl);
+    if (in_make_payment)
+    {
+      var ctrl = $('input[name="freelancer"]');
+      ctrl.val(freelancer.toFixed(2));
+      ctrl.data('lastAmt', ctrl.val());
+      ctrl.data('previousValue', null).valid();
+      notsuck(ctrl);
 
-    warn_unpaid(amount);
+      warn_unpaid(amount);
+    }
+
+  }
+
+  $('input[name="amount"]').keyup(function(ev) {
+    updatePaymentFields();
   });
 
   $('input[name="freelancer"]').keyup(function(ev) {
@@ -92,7 +125,7 @@ $(function()
     $('span#fee-amount').html('$' + fee.toFixed(2));
     $('span#tax-amount').html('$' + tax.toFixed(2));
     $('span#fee-tax-amount').html('$' + (fee + tax).toFixed(2));
-    $('span#total-amount').html('$' + total_charge.toFixed(2));
+    $('span#total-charge').html('$' + total_charge.toFixed(2));
 
     var ctrl = $('input[name="amount"]');
     ctrl.val(amount.toFixed(2));
@@ -147,6 +180,12 @@ $(function()
     }
   });
 
+  // handler for manage escrow button
+  $('#manage-escrow').click(function() {
+    $(this).hide();
+    $('.withdraw-escrow-container').show();
+  });
+
   // show unpaid warning if it is available (only happens on approval pages)
   if ($('.unpaid-warning:visible').length)
   {
@@ -176,9 +215,19 @@ $(function()
     $(this).closest('form').submit();
   });
 
-  // prevent default for href=#
-  $('a.action.disabled[href="#"]').click(function() {
-    return false;
+  // handle 'use escrow' checkbox
+  $('#use-escrow').click(function(ev) {
+    var checked = $(this).is(':checked');
+    if (checked)
+    {
+      $('.escrow-inuse').show();
+    }
+    else
+    {
+      $('.escrow-inuse').hide();
+    }
+
+    updatePaymentFields();
   });
 
 });

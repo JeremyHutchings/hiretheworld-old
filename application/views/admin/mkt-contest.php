@@ -79,19 +79,19 @@
           </td>
           <td>
             <?= form_open('admin/updateMktMaterial') ?>
-            <?= form_dropdown('niches',$niches) ?>
+            <?= form_multiselect('niches[]',$niches, ($selected == 'selected' ? $project->getNiches() : array('0'))) ?>
           </td>
           <td>
             <?= form_hidden('contest-id', $project->id) ?>
-            <?= form_hidden('pageNum', $pageNum) ?>
+            <?= form_hidden('url', $url.'/'.$nicheFilter) ?>
             <? if($selected == 'waiting'): ?>
               <?= form_submit('Yes', 'Yes') ?>
               <?= form_submit('No', 'No') ?>
             <? elseif($selected == 'rejected'): ?>
               <?= form_submit('Yes', 'Yes') ?>
             <? else: ?>
-              <?= form_submit('Yes', 'Update') ?>
-              <?= form_submit('No', 'Remove') ?>
+              <?= form_submit('Update', 'Update') ?>
+              <?= form_submit('Remove', 'Remove') ?>
             <? endif ?>
             <?= form_close() ?>
             </form>
@@ -101,7 +101,11 @@
               <td>
                 <?= form_open('admin/create_contest_thumb') ?>
                 <?= form_hidden('contest_id', $project->id) ?>
-                <?= form_submit('Create_Thumb', 'Create Thumb') ?>
+                <? if($thumbs[$project->id]): ?>
+                  <?= form_submit('Create_Thumb', 'Update Thumb') ?>
+                <? else: ?>
+                  <?= form_submit('Create_Thumb', 'Create Thumb') ?>
+                <? endif ?>
                 <?= form_close() ?>
               </td>
             <? endif ?>

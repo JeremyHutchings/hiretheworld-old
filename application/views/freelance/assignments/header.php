@@ -3,7 +3,11 @@
     <div class="notification-message-content">
       <strong>Your contract is completed!</strong>
       <? if ($final_payment > 0): ?>
-        The final payment of <?= money($final_payment) ?> will be transferred to your account after giving the employer <a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>">feedback</a>.
+        <? if ($assignment->client()->canVerifyBalance($final_total, $assignment->project_get_project_id())): ?>
+          The final payment of <?= money($final_payment) ?> will be transferred to your account after giving the employer <a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>">feedback</a>.
+        <? else: ?>
+          The final payment for this contract is <?= money($final_payment) ?>, but your employer does NOT have enough verified funds.  You will NOT receive the final payment until your employer has enough verified funds.
+        <? endif ?>
       <? else: ?>
         Please give <a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>">feedback</a> to your employer.
       <? endif ?>
@@ -20,7 +24,7 @@
     <a href="<?= site_url('profile/'.$user->_uri->user_name.'/') ?>" class="font-blue">
       <img src="<?= $user->avatar(60) ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>
     </a>
-    <? $badge = $user->htwApproved(); ?>
+    <? $badge = $user->getBadge('htw-approved'); ?>
     <? if ($badge): ?>
       <img src="<?= $badge->url(); ?>" class="badge">
       <div class="help-content hidden"><?= $badge->_html->description ?></div>
@@ -43,13 +47,14 @@
       <a href="<?= site_url('profile/'.$user->_uri->user_name.'/') ?>">View Profile</a>
 
       <? if ($this->auth_user->owns($job)): ?>
-      <span class="divider">&nbsp;</span>
-      <a href = "<?= site_url('profile/'.$user->_uri->user_name).'#portfolio' ?>">View Portfolio</a>
+        <span class="divider">&nbsp;</span>
+        <a href = "<?= site_url('profile/'.$user->_uri->user_name).'#portfolio' ?>">View Portfolio</a>
         <? if ($application->invited): ?>
           <span class="divider">&nbsp;</span>
           <span class = "icon-invitation-applied">Invited Freelancer</span>
         <? endif ?>
       <? endif ?>
+
     </div>
   </div>
 
@@ -57,7 +62,7 @@
     // Toolbar
 
     // in escrow amount
-    $in_escrow = $ledger->summary->raw + $ledger->pending->raw;
+    $in_escrow = Invoice::getRawEscrowAmount($assignment->project_get_project_id());
   ?>
   <ul class="links">
     <li><a href="<?= site_url('freelance/assignments/discussion/' . $assignment->id) ?>" class="icon-messages">Send a Message</a></li>
@@ -65,17 +70,17 @@
     <? if ($this->auth_user->owns($job)): ?>
       <? if ($assignment->isActive()): ?>
         <? if ($in_escrow > 0): ?>
-          <li><a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="icon-payments">Release Escrow</a></li>
+          <li><a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="icon-payments">Make Payment</a></li>
         <? else: ?>
           <li><a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="icon-payments">Fund Escrow</a></li>
         <? endif ?>
         <li>
           <? if (isset($ledger->pending_escrow) && ($ledger->pending_escrow->total > 0)): ?>
             Pending Escrow Deposit
-            <?= zenhelp('ending', 'A contract may not end while an escrow deposit is pending.') ?>
+            <?= zenhelp('ending', 'A contract may not end while a payment or an escrow deposit is pending.') ?>
           <? else: ?>
-            <a href="<?= site_url('freelance/assignments/ending/' . $assignment->id) ?>" class="icon-delete">End Contract</a>
-            <?= zenhelp('ending', 'Ending the contract allows you to make a final payment and end the project. You will also be asked to provide feedback on your freelancer\'s performance.') ?>
+            <a href="<?= site_url('freelance/assignments/ending/' . $assignment->id) ?>" class="icon-complete">Complete Project</a>
+            <?= zenhelp('ending', 'Completing the project allows you to make a final payment and end the project. You will also be asked to provide feedback on your freelancer\'s performance.') ?>
           <? endif ?>
         </li>
       <? endif ?>
@@ -83,7 +88,7 @@
       <? if ($assignment->isActive()): ?>
         <li><a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="icon-payments">Request Escrow</a></li>
         <? if ($in_escrow > 0): ?>
-          <li><a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="icon-payments">Request Release</a></li>
+          <li><a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="icon-payments">Request Payment</a></li>
         <? endif ?>
       <? elseif ($application->is('completed')): ?>
         <li><a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>" class="icon-colleagues">Provide Feedback</a></li>

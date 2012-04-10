@@ -41,6 +41,18 @@
   <meta itemprop="endDate"   content="<?= date_format(date_add(date_create($project->start_date), date_interval_create_from_date_string($project->length.' days')), 'Y-m-d H:i:s') ?>"/>
   <meta itemprop="duration"  content="<?= $project->length?>"/>
 
+  <? if (($project->status('Moderation')) && $project->systemProject()->project_has_unverified_funds): ?>
+    <div id="notification-messages" class="span-24">
+      <div class="notification-message-container notification-class-warn">
+        <div class="notification-message-content">
+          Your contest is currently being held for payment verification. We may contact you at the <a href="<?= site_url('users/settings') ?> ">phone number you supplied with your contact information</a> to confirm your payment.  Please make sure that the phone number is correct.
+          <br /><br />
+          Or, you may <a href="<?= site_url('/financials/payments/') ?>">complete verification for your payment methods</a> to immediately activate your contest.
+        </div>
+      </div>
+    </div>
+  <? endif ?>
+
   <? // TITLE ?>
   <div id="page-title" class="container span-24">
     <!-- <a href="<?= $_SERVER['HTTP_REFERER'] ?>">&lt;&nbsp;Back</a> -->
@@ -55,7 +67,6 @@
     <a href="#" class="icon-facebook span-3">Share on Facebook</a>
     <a href="#" class="icon-twitter">Share On Twitter</a> -->
   </div>
-
   <? // Show project status bar and toolbar only for contest owners, contest winners and for open projects ?>
   <? // For other users on closed projects show marketing banner ?>
   <? if( $project->winnersSelected() and !$this->auth_user->owns($project) and !$this->auth_user->wins($project) ): ?>
@@ -163,6 +174,26 @@
     </table>
   </div>
   <? endif ?>
+
+  <?
+    if( !$project->has('see') and !$project->has('nda') )
+    {
+      // Individual entry page
+      if( !empty($page) and $page == 'entries' )
+      {
+        $data['assets']['share_ref'] = 'single-entry';
+        $data['assets']['share_link'] = share_url( $entry );
+        $this->session->set_userdata('social_ref', 'single-entry');
+      }
+      else
+      {
+        $data['assets']['share_ref'] = 'contest-gallery';
+        $data['assets']['share_link'] = share_url( $project );
+        $this->session->set_userdata('social_ref', 'contest-gallery');
+      }
+      $this->load->view('includes/social-widgets/social-widget-vert', $data);
+    }
+  ?>
 
   <div id="statsContainer" class = "hidden"></div>
   <? if ($this->session->userdata('canVote'.$project->id) and ($this->project->owner()->id != $this->auth_user->id) and $page == 'entries'): ?>

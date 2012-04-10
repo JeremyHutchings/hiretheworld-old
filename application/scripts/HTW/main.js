@@ -3,8 +3,11 @@ var unreadNotifications = 0;
 var checkTimeout = 60000;
 var emailValidator;
 
+//make firefox reload on back
+$(window).unload(function() {});
+
 function checkUserMsgs() {
-  $.getJSON('/users/pollMsgs/', function(data) {
+  $.getJSON('/ajax/pollMsgs/', function(data) {
     if (data.loggedIn !== false) {
       unreadMessages = parseInt(data.newMessages, 10);
       unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;
@@ -232,32 +235,6 @@ function displayNotificationMessage() {
   }
 }
 
-/* TODO These functions are not used. If not used by April 2012 then let's remove them!
-function queueNotificationMessage(type, msg) {
-  var global_message_class;
-  switch (type) {
-    case 1 : global_message_class = "general"; break;
-    case 2 : global_message_class = "success"; break;
-    case 3 : global_message_class = "warn"; break;
-    case 4 : global_message_class = "error"; break;
-    default : global_message_class = "general";
-  }
-
-  var global_message_container = $('#global-message');
-  if (global_message_container.length === 0) {
-    global_message_container = $('<div id="global-message" class="hidden"><div class="hidden"></div></div>');
-    $('body').append(global_message_container);
-  } else {
-    $('#global-message').append($('<div class="hidden"></div>'));
-  }
-}
-
-function setNotificationMessage(type, msg) {
-  queueNotificationMessage(type, msg);
-  displayNotificationMessage();
-}
-*/
-
 function confirmDelete() {
   return confirm('Are you sure you want to delete this?');
 }
@@ -320,6 +297,7 @@ function replaceDummyButtons()
   }
 }
 
+
 /*
  * Here lies the on-document-ready function.  Abandon hope all ye who enter here
  */
@@ -328,6 +306,7 @@ $(function() {
   displaySystemMessage();
   displayFallr();
   closeWindow();
+  replaceDummyButtons();
 
   $('a#confirm-email').live('click', function(ev) {
     ev.preventDefault();
@@ -472,7 +451,7 @@ $(function() {
   $('.fb-login').click(function(ev) {
     ev.preventDefault();
     var url = $(this).attr('href');
-    var size = "width=200, height=300, scrollbars=yes";
+    var size = "width=800, height=600, scrollbars=yes";
 
     var popup = window.open(url, 'Facebook Login', size);
     setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
@@ -512,24 +491,26 @@ $(function() {
 
   });
 
-  //disable clicking buttons multiple times.
-  // $('a.action').click(function(ev){
-  //   if(!$(this).hasClass('multi-click'))
-  //   {
-  //     var dummyButton = $('<a href="#" class="'+$(this).attr('class')+' current dummy-button"></a>');
-  //     dummyButton.html($(this).html());
-  //     $(this).before(dummyButton);
-  //     $(this).hide();
-  //     $(this).addClass('replaced-by-dummy');
-  //   }
-  // });
+  // prevent default for href=#
+  $('a.action.disabled[href="#"]').click(function(ev) {
+    ev.preventDefault();
+    return false;
+  });
 
-  // $('.dummy-button').live("click", function(ev){
-  //     ev.preventDefault();
-  // });
+  //disable clicking buttons multiple times.
+  $('a.action:not(.multi-click, .disabled)').click(function(ev){
+    var dummyButton = $('<a href="#" class="'+$(this).attr('class')+' current dummy-button"></a>');
+    dummyButton.html($(this).html());
+    $(this).before(dummyButton);
+    $(this).hide();
+    $(this).addClass('replaced-by-dummy');
+  });
+
+  $('.dummy-button').live("click", function(ev){
+      ev.preventDefault();
+  });
 
 });
-
 
 $(window).load(function() {
   // this adds an ID to the "Copyright" spiel at the bottom of the page to

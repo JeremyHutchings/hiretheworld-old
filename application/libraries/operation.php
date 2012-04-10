@@ -28,6 +28,31 @@ class Operation
   }
 
   /**
+   * handle the project_has_unverified_funds field for contests
+   *
+   * $contest is a fully populated and existing project.  $amount should
+   * be an invoice amt_total.
+   *
+   * @param object
+   * @param float
+   */
+  protected function flagDCUnverifiedFunds($contest, $amount)
+  {
+    // Check to see if there are enough available funds to start the
+    // contest.  Flag the contest if there are not enough funds.
+    if ($contest->owner()->hasUnverifiedPaymentMethods() || (!$contest->owner()->canVerifyBalance($amount)))
+    {
+      $systemProject = $contest->systemProject();
+
+      $systemProject->project_has_unverified_funds = $contest->owner()->id;
+
+      // calling save_project directly to manually set the
+      // project_has_unverified_funds flag
+      $systemProject->save_project();
+    }
+  }
+
+  /**
    * startNewDC
    *
    * This function takes in a project object and start
@@ -67,6 +92,8 @@ class Operation
     $invoice->setCreated();
     $invoice->status = Ledger::$_STATUS['pending'];
     $invoice->save();
+
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
 
     // Transfer the admin fee from the project account to HTW
     if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $contest->adminFee(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['fees'], null, 'Listing fee for '.$contest->name, $invoice->id ) ) === false )
@@ -189,7 +216,6 @@ class Operation
 
     $global_project_id = $contest->project_get_project_id();
 
-
     // There is going to be an invoice for this operation, so lets
     // create that invoice
     $invoice->setModified();
@@ -203,6 +229,8 @@ class Operation
     $invoice->setCreated();
     $invoice->status = Ledger::$_STATUS['pending'];
     $invoice->save();
+
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
 
     // Transfer the extension fee from the project account to HTW
     if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $contest->extensionFee(true), $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, 'Extension fee for '.$contest->name, $invoice->id ) ) === false )
@@ -261,7 +289,6 @@ class Operation
 
     $global_project_id = $contest->project_get_project_id();
 
-
     // There is going to be an invoice for this operation, so lets
     // create that invoice
     $invoice->setModified();
@@ -291,6 +318,8 @@ class Operation
     $invoice->amt_total = $amount + $tax;
     $invoice->amt_tax = $tax;
     $invoice->amt_htw = $amount;
+
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
 
     // Transfer the features tax from the project account to HTW
     if( $tax > 0 )
@@ -375,7 +404,9 @@ class Operation
     $invoice->amt_htw = $com;
     $invoice->amt_freelancer = $invoice->amt_total - $invoice->amt_tax - $invoice->amt_htw;
 
-  // Transfer the commision from the project to HTW
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
+
+    // Transfer the commision from the project to HTW
     if( $com > 0 )
     {
       if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $com, $contest->owner_id, $global_project_id, Ledger::$_TYPE['commission'], null, 'Commission for '.$contest->name, $invoice->id ) ) === false )
@@ -459,6 +490,7 @@ class Operation
       if( !empty( $projectWinner->confirmed ) )
         $invoice->created = $projectWinner->confirmed;
       $invoice->setCreated();
+      $invoice->origin_user_id = $owner_id;
       $invoice->secondary_user_id = $designer_id;
       $invoice->project_id = $global_project_id;
       $invoice->amt_total = $prize;
@@ -639,6 +671,7 @@ class Operation
     $invoice = $this->ci->load->model_temp('invoice');
     $budgetType = $this->ci->load->model_temp('budget_types');
     $systemproject = $this->ci->load->model_temp('systemproject');
+    $contract_terms = $this->ci->load->model_temp('contract_terms');
 
     $paymentMethod->clear();
     $systemproject->clear();
@@ -650,19 +683,31 @@ class Operation
     // Record things in ledger, if this isnt a free posting
     if( $budgetType->amount( $job->owner() ) > 0 )
     {
+      // update user profile if there is no address
+      if ((!$job->owner()->address()->exists()) && (!$job->owner()->saveAddressFromPayment()))
+      {
+        return array('status' => false,'confidence' => false);
+      }
+
       $tax = $job->tax();
 
-      // iF there is going to be an invoice for this operation
+      // if there is going to be an invoice for this operation
       if( $budgetType->fee > 0 )
       {
+        // calculate the the tax portion of the deposit
+        // - the tax portion undoes what $job->tax does
+        $deposit = $job->deposit();
+
+        $deposit_tax = $deposit * $contract_terms->feeRate() * $job->taxRate();
+
         $invoice->setModified();
         $invoice->user_id = $job->owner_id;
         $invoice->project_id = $global_project_id;
         $invoice->note = 'Fee for posting Freelance Job "'.$job->title.'"';
         $invoice->action = Invoice::$_ACTION['fr_posting_payment'];
-        $invoice->amt_total = $job->adminFee() + $tax;
-        $invoice->amt_tax = $tax;
         $invoice->amt_htw = $job->adminFee();
+        $invoice->amt_tax = $tax - $deposit_tax;
+        $invoice->amt_total = $invoice->amt_htw + $invoice->amt_tax;
         if( !empty( $job->publish_date ) )
           $invoice->created = $job->publish_date;
         $invoice->setCreated();
@@ -677,22 +722,26 @@ class Operation
         }
 
         // Transfer the tax from the project account to HTW
-        if( $tax > 0 )
+        if ($invoice->amt_tax > 0)
         {
-          if( ledger::pushTransactions( $transaction_ids, self::transferToHTW( $tax, $job->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$job->title, $invoice->id ) ) === false )
+          if (ledger::pushTransactions($transaction_ids, self::transferToHTW($invoice->amt_tax, $job->owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$job->title, $invoice->id)) === false)
           {
             $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
             return array('status' => false,'confidence' => false);
           }
+
         }
 
         // Transfer each paid feature from the project account to HTW
         foreach( $job->features('paid') as $feature )
+        {
           if( ledger::pushTransactions( $transaction_ids, self::transferToHTW( $feature['price'], $job->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, $feature['name'].' for '.$job->title, $invoice->id ) ) === false )
           {
             $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
             return array('status' => false,'confidence' => false);
           }
+
+        }
 
         // Now fund the project account with the total amount payable
         // If the job's budget type requires a deposit,
@@ -705,22 +754,23 @@ class Operation
           return array('status' => false,'confidence' => false);
         }
 
-        if( ($amount - $budgetType->fee) == $budgetType->deposit )
+        if ($deposit > 0)
         {
-          if( ledger::pushTransactions( $transaction_ids, ledger::withdrawProject($budgetType->deposit, $job->owner_id, $global_project_id, null, 'Deposit for payment method verification', $invoice->id) ) === false )
+          if (ledger::pushTransactions($transaction_ids, ledger::withdrawProject($deposit + $deposit_tax, $job->owner_id, $global_project_id, null, 'Deposit for payment method verification', $invoice->id)) === false)
           {
-            self::externalToDefault( $job->owner_id, $global_project_id );
+            self::externalToDefault($job->owner_id, $global_project_id);
             $invoice->setActionFlag(Invoice::$_ACTION['flag_fail'], true);
             return array('status' => false,'confidence' => false);
           }
+
         }
 
         $invoice->status = Ledger::$_STATUS['completed'];
         $invoice->save();
       }
-      else
+      elseif ($budgetType->deposit > 0)
       {
-        if( Ledger::pushTransactions($transaction_ids, Ledger::fundUser($budgetType->deposit, $job->owner_id, $payment_info, null, 'Deposit for payment method verification')) === false )
+        if( Ledger::pushTransactions($transaction_ids, Ledger::fundUser($budgetType->deposit + $tax, $job->owner_id, $payment_info, null, 'Deposit for payment method verification')) === false )
           return array('status' => false,'confidence' => false);
       }
 
@@ -831,6 +881,7 @@ class Operation
     // create that invoice
     $invoice->setModified();
     $invoice->user_id = $owner_id;
+    $invoice->origin_user_id = $owner_id;
     $invoice->secondary_user_id = $assignment->provider_id;
     $invoice->project_id = $global_project_id;
     $invoice->note = 'Credit transfer for "'.$title.'"';
@@ -1061,7 +1112,7 @@ class Operation
    * @param float
    * @return object
    */
-  public function rawFRAmountParts($assignment, $raw_amount)
+  public static function rawFRAmountParts($assignment, $raw_amount)
   {
     // split raw amount into:
     // - amount for htw
@@ -1112,13 +1163,13 @@ class Operation
    * @param float
    * @return object
    */
-  public function totalFRAmountParts($assignment, $total_amount)
+  public static function totalFRAmountParts($assignment, $total_amount)
   {
     $htw_percentage = $assignment->feeRateNow();
     $tax_rate = $assignment->taxRateNow();
 
     $raw_amount = $total_amount / (1 + ($tax_rate * $htw_percentage));
-    $parts = $this->rawFRAmountParts($assignment, $raw_amount);
+    $parts = self::rawFRAmountParts($assignment, $raw_amount);
 
     // make sure that $total_amount matches $parts->total
     $total_amount = Ledger::roundExternal($total_amount);
@@ -1149,6 +1200,69 @@ class Operation
     }
 
     return $parts;
+  }
+
+  /**
+   * get the diff of two amount parts objects
+   *
+   * Returns an object compatible with amountParts.
+   *
+   * @param object
+   * @param object
+   * @return object
+   */
+  public static function diffAmountParts($a, $b)
+  {
+    // build return object
+    return
+      (object)array(
+        'htw' => Ledger::roundExternal($a->htw - $b->htw),
+        'freelancer' => Ledger::roundExternal($a->freelancer - $b->freelancer),
+        'tax' => Ledger::roundExternal($a->tax - $b->tax),
+        'total' => Ledger::roundExternal($a->total - $b->total),
+        'raw' => Ledger::roundExternal($a->raw - $b->raw),
+      );
+  }
+
+  /**
+   * get the sum of two amount parts objects
+   *
+   * Returns an object compatible with amountParts.
+   *
+   * @param object
+   * @param object
+   * @return object
+   */
+  public static function sumAmountParts($a, $b)
+  {
+    // build return object
+    return
+      (object)array(
+        'htw' => Ledger::roundExternal($a->htw + $b->htw),
+        'freelancer' => Ledger::roundExternal($a->freelancer + $b->freelancer),
+        'tax' => Ledger::roundExternal($a->tax + $b->tax),
+        'total' => Ledger::roundExternal($a->total + $b->total),
+        'raw' => Ledger::roundExternal($a->raw + $b->raw),
+      );
+  }
+
+  /**
+   * create the zero amount parts object
+   *
+   * Returns an object compatible with amountParts.
+   *
+   * @return object
+   */
+  public static function zeroAmountParts()
+  {
+    return
+      (object)array(
+        'htw' => 0,
+        'freelancer' => 0,
+        'tax' => 0,
+        'total' => 0,
+        'raw' => 0,
+      );
   }
 
   /**
@@ -1342,7 +1456,12 @@ class Operation
    * false).  If we return false, then escrow is not fully funded and
    * $escrow_ok is false.
    *
-   * @parm bool (by reference)
+   * If $use_escrow is not true, attempt to fully fund the invoice
+   * amount from the payment method.  Fail if the full amount can not be
+   * immediately funded.
+   *
+   * @param bool (by reference)
+   * @param bool
    * @param object
    * @param object
    * @param double
@@ -1350,7 +1469,7 @@ class Operation
    * @param integer
    * @return array|false
    */
-  public function handleFRPayment(&$escrow_ok, $assignment, $invoice, $note = null, $parent_id = null)
+  public function handleFRPayment(&$escrow_ok, $use_escrow, $assignment, $invoice, $note = null, $parent_id = null)
   {
     $transaction_ids = array();
 
@@ -1358,8 +1477,11 @@ class Operation
     $freelancer_id = $assignment->provider_id;
     $project_id = $assignment->project_get_project_id();
 
-    $balance = Ledger::balance($employer_id, $project_id);
     $invoice_id = $invoice->id;
+
+    // if we're not using escrow funds, attempt to fund the project
+    // account with the full invoice amount
+    $balance = ($use_escrow) ? Ledger::balance($employer_id, $project_id) : 0;
 
     $escrow_ok = true;
     if (Ledger::ge($balance, $invoice->amt_total))
@@ -1472,6 +1594,26 @@ class Operation
 
     }
 
+    // update the prj_* fields if we're using escrow funds
+    if ($use_escrow)
+    {
+      // The project balance that we got earlier is how much was
+      // originally in the project account.  If the project balance was
+      // greater than the invoice total, then log the invoice total
+      // amount, else log all of the project balance as what we used.
+      if (Ledger::ge($balance, $invoice->amt_total))
+      {
+        $invoice->prj_subtotal = $invoice->amt_freelancer + $invoice->amt_htw;
+        $invoice->prj_total = $invoice->amt_total;
+      }
+      else
+      {
+        $invoice->prj_subtotal = Invoice::getRawEscrowAmount($invoice->project_id);
+        $invoice->prj_total = $balance;
+      }
+
+    }
+
     $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
     $invoice->setStatus($status);
     $invoice->action |= ( !$this->ci->auth_user->exists() || $this->ci->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
@@ -1509,15 +1651,22 @@ class Operation
     $invoice_id = $invoice->id;
     $parent_id = null;
 
+    // how much of the amount currently in escrow should we transfer?
+    // - don't need to consider pending escrow here because if the
+    //   invoice amount is less than the escrow amount, there will not
+    //   be any pending escrow.
+    $invoice_amounts = $invoice->amountParts();
+    $escrow_transfer = ($invoice_amounts->total <= $amounts->total) ? $invoice_amounts : $amounts;
+
     // directly transfer any funds currently in escrow
-    if (Ledger::gt($amounts->raw, 0))
+    if (Ledger::gt($escrow_transfer->total, 0))
     {
-      if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id)) === false)
+      if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $escrow_transfer, $note, $invoice_id, $parent_id)) === false)
       {
         return false;
       }
 
-      if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($amounts->freelancer, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id)) === false)
+      if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($escrow_transfer->freelancer, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id)) === false)
       {
         return false;
       }
@@ -1528,11 +1677,16 @@ class Operation
     // - these ONLY cover pending escrow funding, and NOT pending
     //   payments (because pending payments are already transferred
     //   to the freelancer when batch processing runs)
-    $pending_escrow = Ledger::summary($employer_id, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
-    $pending_escrow = $this->totalFRAmountParts($assignment, $pending_escrow->credit);
+    // - pending escrow is only generated if we needed extra funding at
+    //   endAssignment.  Whatever pending escrow is generated should be
+    //   transferred to the freelancer.
+    // - get the exact amount of pending escrow we need to put through
+    //   by assuming that whatever wasn't already in escrow is being
+    //   made up in pending_escrow
+    $pending_escrow = $this->diffAmountParts($invoice->amountParts(), $amounts);
 
     $escrow_ok = true;
-    if (Ledger::gt($pending_escrow->raw, 0))
+    if (Ledger::gt($pending_escrow->total, 0))
     {
       // cancel out pending escrow deposits first
       $tx_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['pending'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
@@ -1601,7 +1755,9 @@ class Operation
 
     if( $xdebit_balance > 0 )
     {
-      $invoice = $this->ci->load->model_temp('invoice', true);
+      $ci = &get_instance();
+
+      $invoice = $ci->load->model_temp('invoice', true);
       $invoice->setModified();
       $invoice->secondary_user_id = $user_id;
       $invoice->amt_total = $xdebit_balance;

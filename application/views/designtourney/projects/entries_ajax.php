@@ -56,7 +56,11 @@
                   <? if (isset($project) && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn): ?>
                   <div class="not-interested">
                     <? if ( !$project->status('Complete') and $project->ended() and !$entry->isWinner() ): ?>
-                      [ <a href="#" class="winner-btn">winner</a> ]
+                      <? if ($project->systemProject()->project_has_unverified_funds): ?>
+                        [ <a href="#" class="winner-btn unverified">winner</a> ]
+                      <? else: ?>
+                        [ <a href="#" class="winner-btn">winner</a> ]
+                      <? endif ?>
                     <? elseif ( $project->ended() and $entry->isWinner() ): ?>
                       Winner # <?= $entry->winner_rank ?>
                     <? endif ?>
@@ -121,7 +125,11 @@
                   <? if (isset($project) && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn): ?>
                     <div class="not-interested">
                       <? if ( !$project->status('Complete') and $project->ended() and !$entry->isWinner() ): ?>
-                        [ <a href="#" class="winner-btn">winner</a> ]
+                        <? if ($project->systemProject()->project_has_unverified_funds): ?>
+                          [ <a href="#" class="winner-btn unverified">winner</a> ]
+                        <? else: ?>
+                          [ <a href="#" class="winner-btn">winner</a> ]
+                        <? endif ?>
                       <? endif ?>
                       <?= form_hidden('entry_id', $entry->id) ?>
                     </div>
@@ -149,128 +157,143 @@
       <? if ( $this->auth_user->canView($project) or $this->session->userdata('canVote'.$project->id) ): ?>
         <? foreach ( $entries as $entry ): $c++;?>
           <? $entry = $entryObject->load($entry) ?>
+          <? // FoR BLIND CONTESTS, ONLY SHOW THE IMAGE TO THE CONTEST OWNER AND THE ENTRY OWNER ?>
+          <? if( !$project->has('ps') || $this->auth_user->owns( $entry ) || $this->auth_user->owns($project) ): ?>
 
-          <? $deleted_class = ($isAdmin && $entry->deleted) ? 'deleted' : ''; ?>
-          <? $runner_up_class = ( $order == 'mkt' && !$entry->isWinner() && $c < 5 && $project->winnersSelected() && $page_number == 1) ? 'runner-up' : ''; ?>
-          <? $container = $this->config->item('container_bucket') ?>
-          <? $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png') : $entry->file()->thumb() ?>
-          <? $href = ((!$isAdmin) && ($entry->deleted || $entry->withdrawn)) ? '#' : site_url('designtourney/entries/view/'.$entry->id) ?>
+            <? $deleted_class = ($isAdmin && $entry->deleted) ? 'deleted' : ''; ?>
+            <? $runner_up_class = ( $order == 'mkt' && !$entry->isWinner() && $c < 5 && $project->winnersSelected() && $page_number == 1) ? 'runner-up' : ''; ?>
+            <? $container = $this->config->item('container_bucket') ?>
+            <? $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png', false) : $entry->file()->thumb() ?>
+            <? $href = ((!$isAdmin) && ($entry->deleted || $entry->withdrawn)) ? '#' : site_url('designtourney/entries/view/'.$entry->id) ?>
 
-          <li class="entries-block <?= $deleted_class ?> <?= $entry->isWinner() ? 'winner' : '' ?> <?= $runner_up_class ?>" itemscope="itemscope" itemType="http://schema.org/CreativeWork">
-          <div class="<?= $entry->isWinner() ? 'winner-ribbon' : '' ?> <?= $runner_up_class == 'runner-up' ? 'runner-up-ribbon' : '' ?>" ></div>
-            <div class="hd <?= $project->winnersSelected() ? 'closed-contests-hd' : 'open-contests-hd' ?>">
-              <ul class="list-items">
-                <? if ( $isAdmin && $entry->deleted ) : ?>
-                  <li class="deleted"><?= $deleted_class ?></li>
-                <? endif ?>
-                <? if ( $canViewRatings || $this->auth_user->id == $entry->designer_id ): ?>
-                  <meta itemprop="interactionCount" content="UserLikes:<?= $entry->numberOfVotes() ?>" />
-                  <li class="rating">
-                    <? if ( $entry->isWinner() ): ?>
-                      <div class="font-dark last">Winner <?= $entry->winner_rank; ?></div>
-                    <? elseif ($entry->rating > -1 && !$entry->deleted && !$entry->withdrawn): ?>
-                      <? for ( $k = 1; $k <= 5; $k++ ): ?>
-                        <?= form_radio('rating_'.$entry->id, $k, $entry->rating == $k, 'class="star"') ?>
-                      <? endfor ?>
-                    <? endif ?>
-                  </li>
-                  <? if ( isset($project) ): ?>
-                    <li class="thumb">
-                      <? if ( $this->session->userdata('canVote'.$project->id) && !$this->session->userdata('voted_for_' . $entry->id) ): ?>
-                        <a href="#" title="I Like This" id="<?= $entry->id ?>" class="thumb-up"><img src="<?= site_url('application/images/projects/thumbs-up.png') ?>" alt="Friend Voting" /></a>
-                      <? else: ?>
-                        <img src="<?= site_url('application/images/projects/thumbs-up.png') ?>" alt="Friend Voting" />
+            <li class="entries-block <?= $deleted_class ?> <?= $entry->isWinner() ? 'winner' : '' ?> <?= $runner_up_class ?>" itemscope="itemscope" itemType="http://schema.org/CreativeWork">
+            <div class="<?= $entry->isWinner() ? 'winner-ribbon' : '' ?> <?= $runner_up_class == 'runner-up' ? 'runner-up-ribbon' : '' ?>" ></div>
+              <div class="hd <?= $project->winnersSelected() ? 'closed-contests-hd' : 'open-contests-hd' ?>">
+                <ul class="list-items">
+                  <? if ( $isAdmin && $entry->deleted ) : ?>
+                    <li class="deleted"><?= $deleted_class ?></li>
+                  <? endif ?>
+                  <? if ( $canViewRatings || $this->auth_user->id == $entry->designer_id ): ?>
+                    <meta itemprop="interactionCount" content="UserLikes:<?= $entry->numberOfVotes() ?>" />
+                    <li class="rating">
+                      <? if ( $entry->isWinner() ): ?>
+                        <div class="font-dark last">Winner <?= $entry->winner_rank; ?></div>
+                      <? elseif ($entry->rating > -1 && !$entry->deleted && !$entry->withdrawn): ?>
+                        <? for ( $k = 1; $k <= 5; $k++ ): ?>
+                          <?= form_radio('rating_'.$entry->id, $k, $entry->rating == $k, 'class="star"') ?>
+                        <? endfor ?>
                       <? endif ?>
                     </li>
+                    <? if ( isset($project) ): ?>
+                      <li class="thumb">
+                        <? if ( $this->session->userdata('canVote'.$project->id) && !$this->session->userdata('voted_for_' . $entry->id) ): ?>
+                          <a href="#" title="I Like This" id="<?= $entry->id ?>" class="thumb-up"><img src="<?= site_url('application/images/projects/thumbs-up.png') ?>" alt="Friend Voting" /></a>
+                        <? else: ?>
+                          <img src="<?= site_url('application/images/projects/thumbs-up.png') ?>" alt="Friend Voting" />
+                        <? endif ?>
+                      </li>
+                    <? endif ?>
+                    <? if ( isset( $project ) and $this->auth_user->owns($project) ): ?>
+                      <li class="total">
+                        <a class="owner" href="#<?= $entry->id ?>_voters" rel="#<?= $entry->id ?>_voters"><?= $entry->numberOfVotes() ?></a>
+                      </li>
+                      <div id="<?= $entry->id ?>_voters" class="white_tooltip votes_tooltip">
+                        <h3><?= $entry->numberOfVotes() ?> votes from:</h3>
+                        <p><?= $entry->voters() ?></p>
+                      </div>
+                    <? elseif ( isset($project) ): ?>
+                      <li class="total" title="<?= $entry->numberOfVotes() ?> friends like this">
+                        <?= $entry->numberOfVotes() ?>
+                      </li>
+                    <? endif ?>
                   <? endif ?>
-                  <? if ( isset( $project ) and $this->auth_user->owns($project) ): ?>
-                    <li class="total">
-                      <a class="owner" href="#<?= $entry->id ?>_voters" rel="#<?= $entry->id ?>_voters"><?= $entry->numberOfVotes() ?></a>
-                    </li>
-                    <div id="<?= $entry->id ?>_voters" class="white_tooltip votes_tooltip">
-                      <h3><?= $entry->numberOfVotes() ?> votes from:</h3>
-                      <p><?= $entry->voters() ?></p>
-                    </div>
-                  <? elseif ( isset($project) ): ?>
-                    <li class="total" title="<?= $entry->numberOfVotes() ?> friends like this">
-                      <?= $entry->numberOfVotes() ?>
-                    </li>
-                  <? endif ?>
+                </ul>
+              </div>
+              <div class="bd">
+                <? $name = strtolower($project->projectType()->_html->name) ?>
+                <? if( $entry->isWinner() ): ?>
+                  <? $ratingDescription = 'Best '.$name.' design' ?>
+                <? elseif( $entry->rating == 5 ): ?>
+                  <? $ratingDescription = 'Amazing '.$name.' design' ?>
+                <? elseif( $entry->rating == 4 ): ?>
+                  <? $ratingDescription = 'Great '.$name.' design' ?>
+                <? elseif( $entry->rating == 3 ): ?>
+                  <? $ratingDescription = 'Good '.$name.' design' ?>
+                <? else: ?>
+                  <? $ratingDescription = $project->projectType()->_html->name.' design' ?>
                 <? endif ?>
-              </ul>
-            </div>
-            <div class="bd">
-              <? $name = strtolower($project->projectType()->_html->name) ?>
-              <? if( $entry->isWinner() ): ?>
-                <? $ratingDescription = 'Best '.$name.' design' ?>
-              <? elseif( $entry->rating == 5 ): ?>
-                <? $ratingDescription = 'Amazing '.$name.' design' ?>
-              <? elseif( $entry->rating == 4 ): ?>
-                <? $ratingDescription = 'Great '.$name.' design' ?>
-              <? elseif( $entry->rating == 3 ): ?>
-                <? $ratingDescription = 'Good '.$name.' design' ?>
-              <? else: ?>
-                <? $ratingDescription = $project->projectType()->_html->name.' design' ?>
-              <? endif ?>
-              <a href="<?= $href ?>" rel="<?= $rel ?>" class="preview" >
-                <img class="image_preview" width="174" src="<?= $rel ?>" alt="<?= $project->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name.($entry->designer()->address()->country()->_html->name ? ' from '.$entry->designer()->address()->country()->_html->name : '') : '#'.$entry->number ?>" />
-              </a>
-              <div class="image-tip">
-                <img src="<?= $rel ?>" width="300" alt="#<?= $entry->number ?>" />
-                <? if( $isAdmin or (!$entry->withdrawn and !$entry->deleted) ): ?>
-                <div class="text-left font-white word-wrap">
-                  <?= $entry->description . '<br />'; ?>
-                  <? if(strlen($entry->disclaimer) > 0) : ?>
-                    <hr /> <?= nl2br($entry->disclaimer) ?>
+                <a href="<?= $href ?>" rel="<?= $rel ?>" class="preview" >
+                  <img class="image_preview" width="174" src="<?= $rel ?>" alt="<?= $project->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name.($entry->designer()->address()->country()->_html->name ? ' from '.$entry->designer()->address()->country()->_html->name : '') : '#'.$entry->number ?>" />
+                </a>
+                <div class="image-tip">
+                  <img src="<?= $rel ?>" width="300" alt="#<?= $entry->number ?>" />
+                  <? if( $isAdmin or (!$entry->withdrawn and !$entry->deleted) ): ?>
+                  <div class="text-left font-white word-wrap">
+                    <?= $entry->description . '<br />'; ?>
+                    <? if(strlen($entry->disclaimer) > 0) : ?>
+                      <hr /> <?= nl2br($entry->disclaimer) ?>
+                    <? endif ?>
+                  </div>
                   <? endif ?>
                 </div>
-                <? endif ?>
               </div>
-            </div>
-            <div class="ft">
-              <ul>
-                <li class="num">
-                  <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" title="<?= $entry->description ?>">
-                    <meta itemprop="description" content="<?= $entry->description ?>" />
-                    <? // in closed contests pages: if the contest type and "Design" is too wide for the entry box, display only the contest type ?>
-                    <? $contestType = $project->projectType()->_html->name.' Design' ?>
-                    <span itemprop="name"><?= $contestType ?> #<?= $entry->number ?></span>
-                  </a>
-                </li>
-                <li class="name <?= $project->winnersSelected() ? 'closed-contest' : '' ?>">
-                  <a rel="author" href="<?= site_url('profile/'.$entry->designer()->_uri->user_name) ?>" title="view <?= $entry->designer()->_html->user_name ?>'s profile" class="<?= $entry->isWinner() ? 'action small narrow' : '' ?>">
-                    <span itemprop="author"><?=  $entry->designer()->_html->user_name ?></span>
-                  </a>
-                </li>
-                <? if ( $entry->designer()->address()->country()->_html->name != '' ): ?>
-                  <li class="country" title="<?= $entry->designer()->address()->country()->_html->name ?>">
-                    <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->_uri->flag()) ?>" alt="Flag of <?= $entry->designer()->address()->country()->_html->name ?>" />
+              <div class="ft">
+                <ul>
+                  <li class="num">
+                    <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" title="<?= $entry->description ?>">
+                      <meta itemprop="description" content="<?= $entry->description ?>" />
+                      <? // in closed contests pages: if the contest type and "Design" is too wide for the entry box, display only the contest type ?>
+                      <? $contestType = $project->projectType()->_html->name.' Design' ?>
+                      <span itemprop="name"><?= $contestType ?> #<?= $entry->number ?></span>
+                    </a>
                   </li>
-                <? endif ?>
-
-                <? if (isset($project) && !$project->winnersSelected() && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
-                  <? if ( ($project->ended() and !$project->status('Complete') ) || ( $project->refunded && $this->auth_user->isAdministrator() )  ): ?>
-                    <li class="winner-select">
-                      <div class="not-interested">
-                        [ <a href="#" class="winner-btn">winner</a> ]
-                        <?= form_hidden('entry_id', $entry->id) ?>
-                      </div>
+                  <li class="name <?= $project->winnersSelected() ? 'closed-contest' : '' ?>">
+                    <a rel="author" href="<?= site_url('profile/'.$entry->designer()->_uri->user_name) ?>" title="view <?= $entry->designer()->_html->user_name ?>'s profile" class="<?= $entry->isWinner() ? 'action small narrow' : '' ?>">
+                      <span itemprop="author"><?=  $entry->designer()->_html->user_name ?></span>
+                    </a>
+                  </li>
+                  <? if ( $entry->designer()->address()->country()->_html->name != '' ): ?>
+                    <li class="country" title="<?= $entry->designer()->address()->country()->_html->name ?>">
+                      <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->_uri->flag()) ?>" alt="Flag of <?= $entry->designer()->address()->country()->_html->name ?>" />
                     </li>
                   <? endif ?>
-                <? endif ?>
-              	<?
-                  $diff = diff('now', $this->entry->date);
-                  $action = (($diff->days > 0) || ($diff->hours > 0)) ? 'withdraw' : 'delete';
-                ?>
-                <li class="delete" onClick ="return confirm('Are you sure you wish to <?= $action ?> this entry?')">
-                  <? if ($this->auth_user->owns($entry) && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
-                    [ <a href="<?= site_url('designtourney/entries/delete/'.$entry->id) ?>" title="<?= $action ?>"> <?= $action ?> </a> ]
-                  <? endif ?>
-                </li>
 
-              </ul>
-            </div>
-          </li>
+                  <? if (isset($project) && !$project->winnersSelected() && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
+                    <? if ( ($project->ended() and !$project->status('Complete') ) || ( $project->refunded && $this->auth_user->isAdministrator() )  ): ?>
+                      <li class="winner-select">
+                        <div class="not-interested">
+                          <? if ($project->systemProject()->project_has_unverified_funds): ?>
+                            [ <a href="#" class="winner-btn unverified">winner</a> ]
+                          <? else: ?>
+                            [ <a href="#" class="winner-btn">winner</a> ]
+                          <? endif ?>
+                          <?= form_hidden('entry_id', $entry->id) ?>
+                        </div>
+                      </li>
+                    <? endif ?>
+                  <? endif ?>
+                  <?
+                    $diff = diff('now', $this->entry->date);
+                    $action = (($diff->days > 0) || ($diff->hours > 0)) ? 'withdraw' : 'delete';
+                  ?>
+                  <li class="delete" onClick ="return confirm('Are you sure you wish to <?= $action ?> this entry?')">
+                    <? if ($this->auth_user->owns($entry) && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
+                      [ <a href="<?= site_url('designtourney/entries/delete/'.$entry->id) ?>" title="<?= $action ?>"> <?= $action ?> </a> ]
+                    <? endif ?>
+                  </li>
+
+                </ul>
+              </div>
+            <?
+              if( !$project->has('see') and !$project->has('nda') )
+              {
+                $data['assets']['share_ref'] = 'contest-gallery';
+                $data['assets']['share_link'] = share_url( $entry );
+                $this->load->view('includes/social-widgets/social-widget-gallery', $data);
+              }
+            ?>
+            </li>
+          <? endif ?>
         <? endforeach ?>
       <? endif ?>
     </ul>

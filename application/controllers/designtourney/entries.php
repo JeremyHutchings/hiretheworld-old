@@ -102,10 +102,7 @@ class Entries extends CI_Controller {
     $data['view'] = 'projects/view';
 
     // If we're on production use the secure connection
-    if( ENVIRONMENT == 'production' )
-      $data['captcha'] = $this->recaptcha->get_html('en', true);
-    else
-      $data['captcha'] = $this->recaptcha->get_html('en', false);
+    $data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
 
     $this->load->view('includes/main', $data);
   }
@@ -132,33 +129,13 @@ class Entries extends CI_Controller {
     // Saving user's contact info if necessary
     if( $this->input->post('save_user_info') )
     {
-      $this->load->model('country');
-
-      if( !$this->auth_user->loggedIn() )
-        $ret = $this->auth_user->createNew($this->input->post('email'), $this->input);
-
-      if( $ret === false )
+      $this->load->helper('user_helper');
+      if( !processUserInfo() )
       {
         $this->session->set_usermsg(4, 'This user name or email address is already in use!');
         redirect('designtourney/entries/add/'.$this->project->id);
         return;
       }
-
-      $this->auth_user->first_name = $this->input->post('first_name');
-      $this->auth_user->last_name = $this->input->post('last_name');
-      $this->auth_user->save();
-
-      if( $this->input->post('countryCode') )
-      {
-        $this->country->readByCode( $this->input->post('countryCode') );
-        $this->auth_user->address()->state = $this->input->post('state');
-      }
-
-      $this->auth_user->address()->user_id = $this->auth_user->id;
-      $this->auth_user->address()->phone_number = $this->input->post('phone');
-      $this->auth_user->address()->country_id = $this->country->id;
-      $this->auth_user->address()->date = date('Y-m-d H:i:s');
-      $this->auth_user->address()->save();
     }
 
     if( !$this->auth_user->hasAgreedCodeOfConduct('designtourney') )
@@ -198,7 +175,9 @@ class Entries extends CI_Controller {
     $this->dt_user->addInterest();
     $this->auth_user->addType('Provider');
 
-    // Save entry
+    if( !empty( $_FILES ) and !empty($_FILES['upload']['name']) )
+    {
+      // Save entry
       $this->entry->populate( $this->input );
       $this->entry->designer_id = $this->auth_user->id;
 
@@ -211,17 +190,15 @@ class Entries extends CI_Controller {
       $this->entry->disclaimer = $disclaimer;
       $this->entry->save();
 
-    // Upload file
-    $this->load->model('file', 'file', true);
-
-    if( !empty( $_FILES ) and !empty($_FILES['upload']['name']) )
-      {
+      // Upload file
+      $this->load->model('file', 'file', true);
       $ret = $this->file->upload('upload', $this->entry, 'dce', 'jpg|jpeg|png|gif', false);
-      }
+    }
     else
     {
       $this->session->set_usermsg(4, 'No file selected to upload.');
       redirect('designtourney/entries/add/'.$this->project->id);
+      exit;
     }
 
     if($ret['success'])
@@ -240,17 +217,26 @@ class Entries extends CI_Controller {
 
         $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
         $this->history->push('designtourney/project/'.url_title($this->project->name).'/'.$this->entry->project_id);
+
+		//send email if the after 15 entries the contest owner has given no feedback
+        if($this->project->numberOfEntries()==15)
+        {
+          $this->load->model(array('Subscription','SystemLog'));
+          $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['feedback_reminder']), $this->project->id, 1, true, Subscription::generateTrigger(1));
+          $this->project->logClassMessage(Project::$_LOG_TYPES['feedback_reminder']);
+        }
       }
       else
       {
-		$this->entry->delete();
+        $this->entry->delete();
         $this->session->set_usermsg(4, 'The file you attempted to upload is not an image. Please upload an image file.');
         $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
-    }
+      }
       $this->file->release();
     }
     else
     {
+      $this->entry->delete();
       $this->session->set_usermsg(4, $this->upload->display_errors());
       $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
     }
@@ -309,10 +295,13 @@ class Entries extends CI_Controller {
       $data['entry_discussion'] = $this->load->view('projects/entry_discussion', $data, true);
       $data['page'] = 'entries';
       $data['mktBanner'] = false;
+
+      $data['canonical'] = current_url();
       $data['assets'] = get_assets('entries/view');
       $data['view'] = 'entries/view';
       $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design No. '. $this->entry->number .' by '.$this->entry->designer()->_html->user_name;
       $data['page_description'] = 'Original submission of design entry #'.$this->entry->number.' by '.$this->entry->designer()->_html->user_name.' for &quot;'.$this->entry->project()->_html->name.'&quot; listed under '.$this->entry->project()->projectType()->category()->_html->name.' - '.$this->entry->project()->projectType()->_html->name.'.';
+      set_OG_data( $this->entry, $data );
       $this->load->view('includes/main', $data);
     }
   }
@@ -373,6 +362,13 @@ class Entries extends CI_Controller {
       redirect('users/login');
       exit;
     }
+    elseif ($this->entry->project()->systemProject()->project_has_unverified_funds)
+    {
+      $a = '<a href="' . site_url('/financials/payments/') . '">';
+      $this->session->set_usermsg(3, 'This contest was funded with unverified funds.  Please verify your '.$a.'payment methods</a> before selecting a winner.');
+      redirect('designtourney/projects/wrap-up/'.$this->entry->project()->id);
+      exit;
+    }
     else
     {
       $this->project->read( $this->entry->project_id );
@@ -424,10 +420,14 @@ class Entries extends CI_Controller {
 
       $this->file->uploadFromServer($file_data, $this->entry->id, 'design_contest_contracts');
 
+      //add to contest owners my freelancers page
+      $this->project->owner()->addMyFreelancer($this->entry->designer_id);
+
       $this->load->model('notification', 'notification', true);
       $this->notification->winner($this->entry, $this->entry->designer());
       $this->notification->pickWinner($this->entry);
       $this->session->set_usermsg(2, 'Congratulations! The contest winner has now been notified via email.');
+
       if( $this->project->winnersSelected() )
         redirect('designtourney/projects/wrap-up/'.$this->project->id);
       else
