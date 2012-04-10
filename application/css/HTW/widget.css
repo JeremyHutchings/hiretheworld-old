@@ -280,7 +280,9 @@
   -khtml-border-radius: 0;
   -moz-border-radius: 0;
   border-radius: 0;
-  width: 169px;
+  width: 188px;
+  background: #fff;
+  border: 1px solid #0978BE;
 }
 .widget.announcement h4 {
   background-color: #0978BE;
@@ -302,14 +304,7 @@
   margin-bottom: 10px;
   vertical-align: top;
 }
-.widget.announcement.escrow
-{
-  background: #fff;
-  width: 167px;
-  border: 1px solid #0978BE;
-}
-
-#escrow-announcement h2
+.widget.announcement h2
 {
   font-weight: bold;
   background: #fff;
@@ -320,8 +315,7 @@
   margin: 14px 0 17px 17px;
 }
 
-#dashboard #escrow-announcement h3,
-#escrow-announcement h3
+.widget.announcement h3
 {
   font-weight: bold;
   background: #fff;
@@ -423,4 +417,11 @@
 {
   margin-bottom: 14px;
   margin-left: 5px;
+}
+.widget.announcement#withdrawal a.action {
+  width: 100px;
+  margin-left: 23px;
+  margin-bottom: 10px;
+  padding-left: 20px;
+  font-size:140%;
 }
