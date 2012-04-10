@@ -19,7 +19,7 @@
           <td><strong>Total HTW Users</strong></td>
           <? $period->set($start_date) ?>
           <? foreach( $period as $key=>$name ) : ?>
-            <td><?= ( isset($total_users_key[$key]) ) ? $total_users_key[$key] : '0' ?></td>
+            <td><?= ( isset($total_users_key[$key]) ) ? $total_users_key[$key] : ' ' ?></td>
           <? endforeach ?>
         </tr>   
 
@@ -47,7 +47,7 @@
           <td><strong>Total Employers</strong></td>
           <? $period->set($start_date) ?>
           <? foreach( $period as $key=>$name ) : ?>
-            <td><?= ( isset($total_employers_key[$key]) ) ? $total_employers_key[$key] : '0' ?></td>
+            <td><?= ( isset($total_employers_key[$key]) ) ? $total_employers_key[$key] : ' ' ?></td>
           <? endforeach ?>
         </tr>   
 
@@ -63,6 +63,7 @@
         <? // ACTIVE EMPLOYERS // ?>
         <tr>
           <td><strong>&nbsp;&nbsp;Active</strong></td>
+          <? $active_employers_key = array(); ?>
           <? $period->set($start_date) ?>
           <? do { ?>
             <? $num = 0 ?>
@@ -74,7 +75,10 @@
               <? endif ?>
             <? endforeach ?>
             <td>
+              <strong>
+              <? $active_employers_key[$period->key()] = $num; ?>
               <?= $num ?>
+              </strong>
             </td>
           <? } while( $period->next() ) ; ?>
         </tr>
@@ -116,41 +120,70 @@
             </td>
           <? } while( $period->next() ) ; ?>
         </tr>
+
+        <? // PROJECTS POSTED THIS MONTH // ?>
+        <tr>
+          <td class="top-line"><strong>Projects Posted</strong></td>
+          <? $period->set($start_date) ?>
+          <? foreach( $period as $key=>$name ) : ?>
+            <td class="top-line">
+              <?= $total_published_projects_key[$key] ?>
+            </td>
+          <? endforeach ?>
+        </tr>
+
+        <? // CONTESTS STARTED THIS MONTH // ?>
+        <tr>
+          <td><strong>Contests Started</strong></td>
+          <? $period->set($start_date) ?>
+          <? foreach( $period as $key => $name ) : ?>
+            <td>
+              <?= $total_published_contests_key[$key] ?>
+            </td>
+          <? endforeach ?>
+        </tr>
+
+        <? // MONEY SPENT BY EMPLOYERS THIS MONTH // ?>
+        <tr>
+          <td><strong>Employers Spend</strong></td>
+          <? $period->set($start_date) ?>
+          <? foreach( $period as $key=>$name ) : ?>
+            <td><?= ( isset($total_spend_key[$key]['total']) ) ? money($total_spend_key[$key]['total']) : ' ' ?></td>
+          <? endforeach ?>
+        </tr>   
+
+        <? // MONEY MADE BY HTW THIS MONTH // ?>
+        <tr>
+          <td><strong>HTW Revenue</strong></td>
+          <? $period->set($start_date) ?>
+          <? foreach( $period as $key=>$name ) : ?>
+            <td><?= ( isset($total_spend_key[$key]['htw']) ) ? money($total_spend_key[$key]['htw']) : ' ' ?></td>
+          <? endforeach ?>
+        </tr>   
       </tbody>
 
       <tfoot>
-        <? // AVERAGE PROJECT PER EMPLOYER // ?>
-        <tr>
-          <td><strong>Average Projects/Employer</strong></td>
-          <? $period->set($start_date) ?>
-          <? foreach( $period as $key=>$name ) : ?>
-            <td>
-              <?= round($total_published_projects_key[$key] / $total_employers_key[$key], 3) ?>
-            </td>
-          <? endforeach ?>
-        </tr>
+      <? // AVERAGE MONEY SPENT BY EMPLOYERS THIS MONTH (PER ACTIVE EMPLOYER) // ?>
+      <tr>
+        <td><strong>Average Spend</strong></td>
+        <? $period->set($start_date) ?>
+        <? foreach( $period as $key => $name ) : ?>
+          <td>
+            <?= money(round($total_spend_key[$key]['total'] / $active_employers_key[$key], 2)) ?>
+          </td>
+        <? endforeach ?>
+      </tr>
 
-        <? // AVERAGE PROJECT PER EMPLOYER // ?>
-        <tr>
-          <td><strong>Average Contests/Employer</strong></td>
-          <? $period->set($start_date) ?>
-          <? foreach( $period as $key => $name ) : ?>
-            <td>
-              <?= round($total_published_contests_key[$key] / $total_employers_key[$key], 3) ?>
-            </td>
-          <? endforeach ?>
-        </tr>
-
-        <? // AVERAGE MONEY SPENT BY EMPLOYERS // ?>
-        <tr>
-          <td><strong>Average Employer Spent</strong></td>
-          <? $period->set($start_date) ?>
-          <? foreach( $period as $key => $name ) : ?>
-            <td>
-              <?= money(round($total_spent_key[$key] / $total_employers_key[$key], 2)) ?>
-            </td>
-          <? endforeach ?>
-        </tr>
+      <? // AVERAGE MONEY MADE BY HTW THIS MONTH (PER ACTIVE EMPLOYER) // ?>
+      <tr>
+        <td><strong>Average HTW Revenue</strong></td>
+        <? $period->set($start_date) ?>
+        <? foreach( $period as $key => $name ) : ?>
+          <td>
+            <?= money(round($total_spend_key[$key]['htw'] / $active_employers_key[$key], 2)) ?>
+          </td>
+        <? endforeach ?>
+      </tr>
       </tfoot>
     </table>
 
