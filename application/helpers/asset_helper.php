@@ -693,7 +693,7 @@ function get_assets($path)
       break;
     case 'users/invite-your-friends':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/frames.css', 'HTW/widget.css', 'users/invite-your-friends.css'));
-      $assets['scripts'] = array();
+      $assets['scripts'] = array('users/invite-your-friends.js');
       break;
     case 'users/profile':
       $assets['style_sheets'] = array('HTW/frames.css', 'HTW/chosen.css', 'HTW/qtip.css', 'HTW/icons.css', 'HTW/headers.css', 'HTW/button-tabs.css','HTW/modal.css', 'HTW/portal.css', 'HTW/tooltip.css', 'users/profile.css', 'users/relationship.css', 'users/profile-approval.css', 'HTW/pagination.css', 'path-to-x.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'forms/login.css');

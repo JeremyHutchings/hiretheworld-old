@@ -117,14 +117,87 @@
 
 #invite-friends .share .bottom .right-side {
   background:#fff;
-  padding-left:10px;
+  padding: 0 0 10px 10px;
+  height:620px;
 }
 
 #invite-friends .share .bottom .right-side textarea{
   height:100px;
 }
 
-#invite-friends .share .bottom .right-side select{
-  height:200px;
+#invite-friends .share .bottom .right-side .email-list {
+  width:367px;
+  height:300px;
+  overflow: auto;
+  border: 2px solid #8a8a8a;
+  -webkit-border-radius: 2px;
+  -moz-border-radius: 2px;
+  border-radius: 2px;
+}
+
+#invite-friends .share .bottom .right-side .email-list table{
+  width:350px;
+}
+
+#invite-friends .your-friends .widget-header {
+  padding:0  0 10px 10px;
+  font-size:120%;
+  background: #F5F7F6;
+  border-bottom: 1px solid #dedede;
+}
+
+#invite-friends .your-friends .foot {
+  float:left;
+  padding:0;
+  margin:0;
+}
+
+#invite-friends .your-friends .foot table{
+  padding:0;
+  margin:0;
+}
+
+#invite-friends .your-friends .foot tbody tr,
+#invite-friends .your-friends .foot tbody tr td{
+  line-height:25px;
+  padding:0 10px 10px 10px;
+  margin:0;
+}
+
+#invite-friends .your-friends .foot tbody tr th {
+  line-height:25px;
+  padding:10 10px 0 10px;
+  margin:0;
+}
+
+#invite-friends .your-friends .foot tbody tr td{
   width:300px;
+  background: transparent;
+  font-size:230%;
+}
+
+#invite-friends .your-friends .foot tbody tr td em{
+  width:300px;
+  background: transparent;
+  font-size:50%;
+}
+
+#invite-friends .your-friends .foot th{
+  width:300px;
+  background: transparent;
+  font-size:120%;
+}
+
+#invite-friends .your-friends .foot .employer-action {
+  background: #CEE4F2;
+}
+
+#invite-friends .your-friends .foot .freelance-action {
+  background: #FFF2CD;
+  border-right: 1px solid #dedede;
+  border-left: 1px solid #dedede;
+}
+
+#invite-friends .your-friends .foot .registrations {
+  border-right: 1px solid #dedede;
 }

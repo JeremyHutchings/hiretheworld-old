@@ -37,11 +37,11 @@
   </div>
   <hr class="space" />
   <div class="span-24 share">
-    <div class="span-5 btn-back current"><a href="#" class="action silver share-btn multi-click span-4"><img src="<?= site_url('application/images').'social-email.png' ?>" alt=""/>Mail it</a></div>
-    <div class="span-5 btn-back"><a href="#" class="action silver share-btn multi-click span-4"><img src="<?= site_url('application/images').'social-facebook.png' ?>" alt=""/>Share it on Facebook</a></div>
-    <div class="span-5 btn-back"><a href="#" class="action silver share-btn multi-click span-4"><img src="<?= site_url('application/images').'social-twitter.png' ?>" alt=""/>Tweet it</a></div>
+    <div class="span-5 btn-back current"><a href="#" class="action silver share-btn mail multi-click span-4"><img src="<?= site_url('application/images').'social-email.png' ?>" alt=""/>Mail it</a></div>
+    <div class="span-5 btn-back"><a href="#" class="action silver share-btn facebook multi-click span-4"><img src="<?= site_url('application/images').'social-facebook.png' ?>" alt=""/>Share it on Facebook</a></div>
+    <div class="span-5 btn-back"><a href="#" class="action silver share-btn tweet multi-click span-4"><img src="<?= site_url('application/images').'social-twitter.png' ?>" alt=""/>Tweet it</a></div>
     <div class="span-24 bottom">
-      <div class="span-6 side-table">
+      <div class="span-6 side-table email">
         <table>
           <tr><td>Gmail</td></tr>
           <tr><td>Yahoo</td></tr>
@@ -51,7 +51,19 @@
           <tr class="last"><td><p>Enter emails manually</p></td></tr>
         </table>
       </div>
-      <div class="span-18 right-side last hidden">
+      <div class="span-6 side-table facebook hidden">
+        <table>
+          <tr><td><p>Facebook</p></td></tr>
+          <tr class="last"><td><p>Options</p></td></tr>
+        </table>
+      </div>
+      <div class="span-6 side-table tweet hidden">
+        <table>
+          <tr><td><p>Twitter</p></td></tr>
+          <tr class="last"><td><p>Options</p></td></tr>
+        </table>
+      </div>
+      <div class="span-18 right-side email last">
         <hr class="space" />
         <?= form_open('#') ?>
         <?= form_label('Your email:', 'email') ?><br/>
@@ -60,16 +72,31 @@
         <?= form_label('Password:', 'password') ?><br/>
         <?= form_password('password', '', 'id="password"') ?>
         <hr class="space" />
-        <a href="#" class="action align-right">Find Contacts</a>
+        <a href="#" class="action multi-click align-right">Find Contacts</a>
         <?= form_close() ?>
       </div>
-      <div class="span-18 right-side last">
+      <div class="span-18 right-side email-select last hidden">
         <hr class="space" />
         <?= form_open('#') ?>
         <b>1. Select Contacts</b><br/>
         Choose the people you would like to invite to use HiretheWorld
         <hr class="space" />
-        <?= form_multiselect('contacts', array('Select All', 'arash@gmail.com', 'terry@hotmail.com', 'anthony@aol.com', 'duncan@msn.com', 'samson@live.ca','doug@yahoo.com', 'evan@gmail.com', 'sasan@aol.com', 'jordon@hotmail.com', 'kevin@msn.com')) ?>
+        <div class="email-list">
+          <table>
+            <? $emails = array('Select All', 'arash@gmail.com', 'terry@hotmail.com', 'anthony@aol.com', 'duncan@msn.com', 'samson@live.ca','doug@yahoo.com', 'evan@gmail.com', 'sasan@aol.com', 'jordon@hotmail.com', 'kevin@msn.com') ?>
+            <? foreach ($emails as $email): ?>
+              <tr>
+                <td>
+                  <?= form_checkbox('email[]', $email, TRUE, 'id="'.$email.'"') ?>
+                  <?= form_label($email, $email) ?>
+                </td>
+                <td class="align-right">
+                  <em>Already registered</em>
+                </td>
+              </tr>
+            <? endforeach ?>
+          </table>
+        </div>
         <hr class="space" />
         <b>2. Write a Personal Message</b><br/>
         <em>Optional</em>
@@ -79,17 +106,41 @@
         <a href="#" class="action align-right">Send Invites!</a>
         <?= form_close() ?>
       </div>
+      <div class="span-18 right-side facebook last hidden">
+        <hr class="space" />
+        <?= form_open('#') ?>
+        <?= form_label('Facebook Login:', 'facebook') ?><br/>
+        <?= form_input('facebook', '', 'id="facebook"') ?>
+        <hr class="space" />
+        <?= form_label('Password:', 'password') ?><br/>
+        <?= form_password('password', '', 'id="password"') ?>
+        <hr class="space" />
+        <a href="#" class="action align-right">Invite Friends</a>
+        <?= form_close() ?>
+      </div>
+      <div class="span-18 right-side tweet last hidden">
+        <hr class="space" />
+        <?= form_open('#') ?>
+        <?= form_label('Twitter Login:', 'twitter') ?><br/>
+        <?= form_input('twitter', '', 'id="twitter"') ?>
+        <hr class="space" />
+        <?= form_label('Password:', 'password') ?><br/>
+        <?= form_password('password', '', 'id="password"') ?>
+        <hr class="space" />
+        <a href="#" class="action align-right">Tweet</a>
+        <?= form_close() ?>
+      </div>
     </div>
   </div>
   <hr class="space" />
-  <div class="span-24 widget">
+  <div class="span-24 widget your-friends">
     <div class="widget-header">
       <h4>Your Invited Friends</h4>
     </div>
     <div class="foot">
-      <table>
-        <tr><td>Email Invites</td><td>Registrations</td><td colspan="2">Employer Actions</td><td>Freelancer Actions</td><td>Total Earned</td></tr>
-        <tr><td>216</td><td>14</td><td>$60</td><td>$49</td><td>$12.13</td><td>$121.13</td></tr>
+      <table cellpadding="0" cellspacing="0">
+        <tr><th>Email Invites</th><th class="registrations">Registrations</th><th colspan="2" class="employer-action">Employer Actions</th><th class="freelance-action">Freelancer Actions</th><th>Total Earned</th></tr>
+        <tr><td><br/>216</td><td class="registrations"><br/>14</td><td class="employer-action"><em>Contests</em><br/>$60</td><td class="employer-action"><em>Projects Posted</em><br/>$49</td><td class="freelance-action"><br/>$12.13</td><td><br/>$121.13</td></tr>
       </table>
     </div>
   </div>
