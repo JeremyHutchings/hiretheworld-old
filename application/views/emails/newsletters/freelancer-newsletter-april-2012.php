@@ -176,16 +176,16 @@
                                 </h4>
                                 <p style="margin: 0;">earned</p>
                                 <h5 style="font-weight: bold; font-size: 260%; margin: 0;">
-                                  <a href="http://www.hiretheworld.com/graphic-design/projects/website-redesign/view/252?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
-                                    $800
+                                  <a href="http://www.hiretheworld.com/websites-it-and-software/projects/mapping-and-convert-into-html5/view/740?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
+                                    $250
                                   </a>
                                 </h5>
                               </td>
                             </tr>
                             <tr>
                               <td colspan="2">
-                                <a href="http://www.hiretheworld.com/graphic-design/projects/website-redesign/view/252?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
-                                  Unlocking Secrets for Women: New Website Design
+                                <a href="http://www.hiretheworld.com/websites-it-and-software/projects/mapping-and-convert-into-html5/view/740?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
+                                  Mapping and Convert into html5
                                 </a>
                               </td>
                             </tr>
@@ -219,7 +219,7 @@
                                 </h4>
                                 <p style="margin: 0;">earned</p>
                                 <h5 style="font-weight: bold; font-size: 260%; margin: 0;">
-                                  <a href="https://www.hiretheworld.com/writing-and-research/projects/writing-a-forensic-entomology-paper/view/678?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
+                                  <a href="https://www.hiretheworld.com/websites-it-and-software/projects/shortstack-facebook-app-customization/view/1693?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
                                     $200
                                   </a>
                                 </h5>
@@ -227,8 +227,8 @@
                             </tr>
                             <tr>
                               <td colspan="2">
-                                <a href="https://www.hiretheworld.com/writing-and-research/projects/writing-a-forensic-entomology-paper/view/678?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
-                                  Forensic Entymology Paper
+                                <a href="https://www.hiretheworld.com/websites-it-and-software/projects/shortstack-facebook-app-customization/view/1693?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
+                                  Shortstack Facebook app customization
                                 </a>
                               </td>
                             </tr>
