@@ -7,5 +7,5 @@
     <li>If you live in the United States, you can request to have a cheque mailed to you.</li>
     <li>Both options make it easier and cheaper to withdraw your earnings!</li>
   </ul>
-  <a href="<?= site_url('forum/discussion/56/more-ways-better-ways-to-cash-out') ?>" class="action medium">View Details</a>
+  <a href="<?= site_url('forum/discussion/56/more-ways-better-ways-to-cash-out') ?>" class="action">View Details</a>
 </div>
