@@ -2128,11 +2128,12 @@ class Projects extends CI_Controller {
 
       if($target == 'freelancer') {
         $data['jobs'] = $this->project->newsletterJobs(4);
-        $data['view'] = 'emails/newsletter';
+        $data['view'] = 'emails/newsletters/freelancer-newsletter-april-2012';
+        $data['exclude_header'] = true;
       } else {
         // returns the latest 4 open jobs
         $data['jobs'] = $this->job->get(array('status' => 'open', 'private' => 0), null, 4);
-        $data['view'] = 'emails/employer-newsletter-march-2012';
+        $data['view'] = 'emails/newsletters/employer-newsletter-march-2012';
         $data['exclude_header'] = true;
       }
 
