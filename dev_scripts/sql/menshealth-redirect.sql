@@ -1,1 +1,0 @@
-INSERT INTO `routes`(`id`,`uri`,`uri_length`,`priority`,`subsystem`,`mode`,`key`,`target`,`access_count`,`access_time`,`auto`) VALUES ( NULL,'menshealth','10','0','0','301',NULL,'','0',NULL,'0');
