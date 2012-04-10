@@ -676,9 +676,10 @@ class Tasks extends CI_Controller {
 
     $this->load->model('assignment');
 
-    $assignments = $this->assignment->get(array(
-      'end_date IS NULL'=>NULL
-    ));
+    $assignments = $this->db->where('end_date IS NULL')
+                            ->order_by('start_date DESC')
+                            ->group_by('id')
+                            ->get('fr_assignments')->result();
 
     echo $this->db->last_query();
 
@@ -690,7 +691,7 @@ class Tasks extends CI_Controller {
       $this->assignment->load($assignment);
       $bill_amount = $this->assignment->amountBillable($period);
 
-      echo $assignment->id . ' :: ' . $bill_amount . '<br />';
+      echo '<br />' . $assignment->id . ' :: ' . $bill_amount;
       // @TODO charge the employer but hold the funds
 
     }

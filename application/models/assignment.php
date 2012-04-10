@@ -940,17 +940,35 @@ class Assignment extends BaseProject
     );
 
     $updates = $this->workdiary->get($conditions, array('timestamp' => 'desc'));
-    //echo $this->db->last_query();
+    $terms = $this->application()->terms();
 
     $total = 0;
     foreach( $updates as $update )
     {
       $this->workdiary->load($update);
 
-      // @TODO this check depends on contract terms
-      // rewrite when contract-negotiation is merged
-      if( $this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0
-          && strtotime($this->workdiary->end_timestamp) > strtotime($this->workdiary->start_timestamp))
+      $should_include = false;
+      switch ( $terms->project_timeline )
+      {
+        // None
+        case 0 :
+          $should_include = false;
+          break;
+        // Random
+        case 1:
+          $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+          break;
+        // Controlled     
+        case 2 :
+          $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+          break;
+        // Text Update
+        case 3 :
+          $should_include = (isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+        break;
+      }
+
+      if( $should_include && strtotime($this->workdiary->end_timestamp) > strtotime($this->workdiary->start_timestamp) )
       {
         $total += strtotime($this->workdiary->end_timestamp) - strtotime($this->workdiary->start_timestamp);
       }
