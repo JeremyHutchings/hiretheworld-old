@@ -163,6 +163,28 @@
       </tbody>
 
       <tfoot>
+      <? // AVERAGE PROJECTS PER ACTIVE EMPLOYER THIS MONTH // ?>
+      <tr>
+        <td><strong>Projects/Employer</strong></td>
+        <? $period->set($start_date) ?>
+        <? foreach( $period as $key => $name ) : ?>
+          <td>
+            <?= round($total_published_projects_key[$key] / $active_employers_key[$key], 2) ?>
+          </td>
+        <? endforeach ?>
+      </tr>
+
+      <? // AVERAGE CONTESTS PER ACTIVE EMPLOYER THIS MONTH // ?>
+      <tr>
+        <td><strong>Contests/Employer</strong></td>
+        <? $period->set($start_date) ?>
+        <? foreach( $period as $key => $name ) : ?>
+          <td>
+            <?= round($total_published_contests_key[$key] / $active_employers_key[$key], 2) ?>
+          </td>
+        <? endforeach ?>
+      </tr>
+
       <? // AVERAGE MONEY SPENT BY EMPLOYERS THIS MONTH (PER ACTIVE EMPLOYER) // ?>
       <tr>
         <td><strong>Average Spend</strong></td>
