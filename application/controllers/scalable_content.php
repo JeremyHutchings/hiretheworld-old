@@ -13,7 +13,7 @@ class Scalable_content extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
-    $this->load->helper( array('form','s3_auth') );
+    $this->load->helper(array('form', 's3_auth'));
     $this->load->library('form_validation');
   }
 
@@ -23,7 +23,6 @@ class Scalable_content extends CI_Controller {
   }
 
   /**
-  * skills
   * Displays a list of all skills with a category
   */
   public function skills()
@@ -34,27 +33,33 @@ class Scalable_content extends CI_Controller {
     foreach ($categories as $category) {
       $skills[$category->name] = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name, (select count(*) from users_skills where skill_id = skills_and_subcategories.id) as skill_weight')->where('category_id', $category->id)->group_by('skills_and_subcategories.id')->order_by('skills_and_subcategories.display_order, skills_and_subcategories.name')->get('skills_and_subcategories')->result();
     }
+    $data['current'] = 'freelance';
     $data['skills'] = $skills;
     $data['view'] = 'scalable-content/skills';
     $data['assets'] = get_assets('scalable-content/skills');
-    $data['page_title'] = 'Skills';
-    $data['page_description'] = 'Skills';
+    $data['page_title'] = 'Browse Freelance Projects by Skill';
+    $data['page_description'] = 'Browse Freelance Projects from over 250 categories, including Logo Design, Website Design, Blog Writing, Data Entry - and many more.';
     $data['skillsPerRow'] = 7;
     $this->load->view('includes/main', $data);
   }
 
+
   /**
-  * createPage
-  * creates an landing page for a skill or keyword
-  * @param string $type the type of page(keyword/skill)
-  * @param int $id the id of the object the page is being generated for
+  * Outputs a Landing Page for a Skill or SEO keywords
+  *
+  * @param  string $type The page type: skill|keyword
+  * @param  string $name The name of the Skill or Keyword
   */
   public function createPage($type = 'keyword', $name = null)
   {
-    if($type == null)
+    if($type == null) {
+      redirect('skills');
       return;
-    if($name == null)
+    }
+    if($name == null) {
+      redirect('skills');
       return;
+    }
 
     $this->load->model('htw_user', 'user', true);
     $this->load->model('job', 'job', true);
@@ -66,29 +71,23 @@ class Scalable_content extends CI_Controller {
     elseif($type=='skill')
       $id = $this->db->select('id')->where('skill_url', $name)->get('skills_and_subcategories')->row();
 
-    if(empty($id))
-    {
+    if(empty($id)) {
       redirect('skills');
       return;
-    }
-    else
-    {
+    } else {
       $id = $id->id;
     }
 
     $jobWhere = 'status NOT IN (1,3) AND deleted = 0 AND private = 0 AND fr_jobs.id NOT IN(SELECT source_id FROM projects_features WHERE site = 3 AND feature_id = 18)';
     $jobOrder = 'status desc, publish_date desc';
 
-    if($type == 'skill')
-    {
+    if($type == 'skill') {
       $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->where('fr_jobs.id IN (SELECT job_id FROM fr_jobs_skills WHERE skill_id = '.$id.')')->where($jobWhere)->order_by($jobOrder)->get('fr_jobs')->result();
-    }
-    else
-    {
+    } else {
       $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->join('fr_jobs', 'parent_id = fr_jobs.id')->where(array('parent_type' => 3, 'keyword_id' => $id))->where($jobWhere)->order_by($jobOrder)->get('seo_parents')->result();
     }
 
-    //if the previous query did not get 10 or more jobs try to get more, first try: same subcategory, second try: same category, third try: any
+    // if the previous query did not get 10 or more jobs try to get more, first try: same subcategory, second try: same category, third try: any
     $try = 0;
     while(count($jobs) < 10)
     {
@@ -97,7 +96,7 @@ class Scalable_content extends CI_Controller {
 
       switch ($try) {
         case 0:
-          //do not include jobs from before
+          // do not include jobs from before
           if(!empty($jobs))
           {
             foreach ($jobs as $job) {
@@ -139,7 +138,7 @@ class Scalable_content extends CI_Controller {
       $jobList[]=$job->id;
     }
 
-    //get users who have this skill(if it is a skill page), if there is less than 9 users, get the users who applied for the jobs on this page.
+    // get users who have this skill(if it is a skill page), if there is less than 9 users, get the users who applied for the jobs on this page.
     $users = array();
     if($type == 'skill')
     {
@@ -147,11 +146,11 @@ class Scalable_content extends CI_Controller {
       ->join('users_skills', 'users_skills.user_id = users.id AND skill_id = '.$id)
       ->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('users.rating_provider desc, users_skills.featured desc, users_skills.level desc, users.profile_completeness desc')->limit(9)->get('users')->result();
 
-      //if there isn't enough users with that skill, get more with skills in the same category
+      // if there isn't enough users with that skill, get more with skills in the same category
       if(count($users) <9)
       {
         $category_id = $this->db->select('category_id')->where('id', $id)->get('skills_and_subcategories')->row()->category_id;
-        //dont get users we already have
+        // dont get users we already have
         if(!empty($users))
         {
           foreach ($users as $user) {
@@ -162,7 +161,7 @@ class Scalable_content extends CI_Controller {
         $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users_skills', 'user_id = users.id')->join('skills_and_subcategories', 'users_skills.skill_id = skills_and_subcategories.id AND skills_and_subcategories.category_id = '.$category_id)->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('users.rating_provider desc, users.profile_completeness desc')->limit(9-count($users))->get('users')->result());
       }
     }
-    //get users from the jobs displayed, order by those who got hired first
+    // get users from the jobs displayed, order by those who got hired first
     if(count($users) <9)
     {
       if(!empty($users))
@@ -175,7 +174,7 @@ class Scalable_content extends CI_Controller {
       $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'users.id = provider_id')->where_in('job_id',$jobList)->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('fr_candidates.status desc, users.rating_provider desc, profile_completeness desc')->limit(9-count($users))->get('fr_candidates')->result());
     }
 
-    //get keywords related to the keyword for this page(if it is a keyword page), if there is less than 12, get keywords from the jobs
+    // get keywords related to the keyword for this page(if it is a keyword page), if there is less than 12, get keywords from the jobs
     $keywords = array();
     if($type=='keyword')
     {
@@ -214,13 +213,16 @@ class Scalable_content extends CI_Controller {
       $keyword = $this->db->where('id', $id)->get('seo_keywords')->row();
     }
 
-    //if there is a custom title or description, use those
-    $data['title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Hire the World\'s Best<br/> '.(isset($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Freelancers') );
+    // If there is a custom title or description, use those
+    $freelancer_title = (!empty($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Freelancers');
+
+    $data['current'] = 'freelance';
+    $data['title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Hire the World\'s Best<br/> '.$freelancer_title);
     $data['content'] = (isset($keyword->custom_content) ? $keyword->custom_content : '');
     $data['assets'] = get_assets('scalable-content/createPage');
 
-    $data['page_title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Hire the World\'s Best '.(isset($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Freelancers') );
-    $data['page_description'] = $data['page_title'];
+    $data['page_title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Hire the World\'s Best '.$freelancer_title);
+    $data['page_description'] = 'Hire the World\'s Best '.$freelancer_title.', or find '.$keyword->text.' work on HiretheWorld.com.';
 
     $data['jobObject'] = $this->job;
     $data['userObject'] = $this->user;

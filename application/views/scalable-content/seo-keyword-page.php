@@ -12,8 +12,8 @@
           <li>Payments are only released when results are approved</li>
         </ul>
         <? if(!empty($content)): ?>
-          <div class="span-10 info-box frame grey">
-            <p><?= substr($content, 0, 200) ?><span class="elip">...</span><span class="more hidden"><?= substr($content, 200) ?><br/><br/></span></p>
+          <div class="span-12 info-box frame grey">
+            <p><?= substr($content, 0, 250) ?><span class="elip">...</span><span class="more hidden"><?= substr($content, 250) ?><br/><br/></span></p>
             <img src="<?= site_url('application/images/icon').'expand.png'?>" class="more-toggler" alt="" />
           </div>
         <? endif ?>

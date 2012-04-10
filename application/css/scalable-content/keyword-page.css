@@ -54,11 +54,12 @@
   background-image: url('/application/images/info.png');
   background-repeat: no-repeat;
   background-position: 10px 17px;
+  padding-bottom: 2em;
 }
 
 #seo-page .info-box p {
-  margin:0 0 0 50px;
-  font-size:11px;
+  margin: 0 0 0 50px;
+  font-size: 11px;
 }
 
 #seo-page .info-box .more-toggler {

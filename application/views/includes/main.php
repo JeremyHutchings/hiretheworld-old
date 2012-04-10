@@ -21,7 +21,7 @@
     <meta name="description" content="<?= $page_description ?>" />
 
     <meta name="author" content="Hire The World Enterprizes Inc." />
-    <meta name="copyright" content="&copy; HiretheWorld 2009 - 2011" />
+    <meta name="copyright" content="&copy; HiretheWorld 2009 - 2012" />
 
     <meta http-equiv="imagetoolbar" content="no" />
     <? if( !empty( $og_img ) and !is_array($og_img) ): ?>

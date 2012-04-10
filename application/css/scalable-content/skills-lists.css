@@ -3,7 +3,7 @@ ul.tagcloud {
 }
 ul.tagcloud li {
     display: inline;
-    font-size: 105%;
+    font-size: 100%;
     margin-right: 1em;
     line-height: 1.2;
 }

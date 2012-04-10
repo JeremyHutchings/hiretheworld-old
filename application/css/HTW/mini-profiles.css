@@ -128,7 +128,7 @@ div.mini-profile {
   padding: 0 0.5em;
 }
 
-.mini-profile .hire-me{
+.mini-profile .hire-me {
   position:absolute;
   top:-6px;
   right:-6px;
@@ -139,7 +139,7 @@ div.mini-profile {
   height:72px;
 }
 
-.mini-profile:hover .hire-me{
+.mini-profile:hover .hire-me {
   background-image: url('/application/images/hire-me-highlight.png');
   -moz-transition: background linear 0.2s;
   -webkit-transition: background linear 0.2s;

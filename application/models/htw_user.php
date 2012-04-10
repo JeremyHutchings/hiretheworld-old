@@ -4194,25 +4194,33 @@ class HTW_User extends BaseModel
     return $niche_array;
   }
 
-  /*
-  * getMiniProfile
-  * returns the html for the mini profile for this user
-  *
-  * @param boolean $scalable_content if true, skills will link to scalable content pages, if false they link to freelancer search by skill
-  * @return string of html
-  */
+
+  /**
+   * Returns an HTML fragment containing the mini-profile for this user.
+   *
+   * @param  boolean $scalable_content If true, featured skills will link to scalable content pages, if not, they link to freelancer search by skill
+   * @param  boolean $earned           Do you want to display the Total Earned?
+   * @return string                    HTML fragment containing the mini-profile
+   */
   public function getMiniProfile($scalable_content = false, $earned =  true)
   {
+
+    $this->load->helper('text');
+
     $country = $this->address()->country();
     $skills = '';
     $badge = $this->getBadge('htw-approved');
     $featuredSkills = $this->getFeaturedSkills();
     $skillsCount = count($featuredSkills);
+
+    $miniDescription = (!empty($this->keyword_description) ? $this->keyword_description : $this->about);
+    $miniDescription = character_limiter($miniDescription, 128);
+
     foreach ($featuredSkills as $index => $skill)
     {
       $skills.='<a href="'.($scalable_content ? site_url('skill/'.$skill->skill_url) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
     }
-    return '<div class="mini-profile frame grey">
+    return '<div class="mini-profile frame grey" itemscope itemtype="http://schema.org/Person">
             <a href="'.site_url('profile').$this->user_name.'/#hire-me" itemprop="url">
               <div class="hire-me"></div>
               <div class="avatar span-3">
@@ -4223,13 +4231,13 @@ class HTW_User extends BaseModel
               <div class="left">
                 <h3 itemprop="name">'.$this->displayName(false).'</h3><br class="clear"/>
                 <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
-                  <img src="'.site_url('application/images/flags').$country->flag().'" alt=".'.$country->name.'" class="flag">
+                  <img src="'.site_url('application/images/flags').$country->flag().'" alt="" class="flag">
                   <span itemprop="addressCountry">'.$country->name.'</span>
                   <p>Hourly Rate: '.money($this->hourly_rate).'&nbsp;'.($earned ? '|&nbsp;Total Earned: '.money($this->totalEarned()) : '').'</p>
                 </span>
                 '.starRating(round($this->feedbackScore('provider'),0)).'
               </div>
-              <p class="about left">'.substr($this->about, 0, 128).(strlen($this->about) > 128 ? '...' : '').'</p>
+              <p class="about left">'.$miniDescription.'</p>
               <hr>
             </a>
             <div class="skills">'.
