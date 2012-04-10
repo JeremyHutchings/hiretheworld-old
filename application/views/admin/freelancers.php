@@ -17,6 +17,34 @@
       </thead>
       <tbody>
 
+        <? // TOTAL USERS // ?>
+        <tr>
+          <td><strong>Total HTW Users</strong></td>
+          <? $period->set($start_date) ?>
+          <? foreach( $period as $key=>$name ) : ?>
+            <td><?= ( isset($total_users_key[$key]) ) ? $total_users_key[$key] : ' ' ?></td>
+          <? endforeach ?>
+        </tr>   
+
+        <? // NEW INACTIVE FREELANCERS // ?>
+        <tr>
+          <td><strong>New Prospective Freelancers</strong></td>
+          <? $period->set($start_date) ?>
+          <? do { ?>
+            <? $num = 0 ?>
+            <? foreach ( $new_inactive_freelancers as $index=>$cur ) : ?>
+              <? if( $cur->array_key == $period->key() ) : ?>
+                <? $num = $cur->cnt ?>
+                <? unset($new_inactive_freelancers[$index]) ?>
+                <? break ?>
+              <? endif ?>
+            <? endforeach ?>
+            <td>
+              <?= $num ?>
+            </td>
+          <? } while( $period->next() ) ; ?>
+        </tr>
+
         <? // TOTAL FREELANCERS // ?>
         <tr>
           <td><strong>Total Freelancers</strong></td>
