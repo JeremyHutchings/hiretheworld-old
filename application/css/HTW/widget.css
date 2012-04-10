@@ -281,6 +281,8 @@
   -moz-border-radius: 0;
   border-radius: 0;
   width: 188px;
+  background: #fff;
+  border: 1px solid #0978BE;
 }
 .widget.announcement h4 {
   background-color: #0978BE;
@@ -322,12 +324,6 @@
   text-align: left;
   margin: 0 0 0 19px;
 }
-.widget.announcement
-{
-  background: #fff;
-  border: 1px solid #0978BE;
-}
-
 #escrow-announcement p
 {
   padding: 0;
@@ -391,10 +387,6 @@
 {
   margin-bottom: 14px;
   margin-left: 5px;
-}
-
-.widget.announcement#withdrawal {
-  background-color: #ffffff;
 }
 .widget.announcement#withdrawal a.action {
   width: 100px;
