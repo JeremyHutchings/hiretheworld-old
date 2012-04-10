@@ -350,11 +350,6 @@ img.badge {
   height: 1px;
 }
 
-.workroom .withdraw-escrow-container
-{
-  display: none;
-}
-
 .workroom #manage-escrow {
   display: block;
   margin-top: -4px;
