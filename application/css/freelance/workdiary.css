@@ -167,7 +167,7 @@
 	background-image: linear-gradient(top, #fee232 0%, #fdbc04 100%);
 	background-image: -moz-linear-gradient(top, #fee232 0%, #fdbc04 100%);
 	background-image: -webkit-linear-gradient(top, #fee232 0%, #fdbc04 100%);
-	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#b0acac), color-stop(100%,#fdbc04)); /* Chrome,Safari4+ */
+	background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#fee232), color-stop(100%,#fdbc04)); /* Chrome,Safari4+ */
 	background-image: -o-linear-gradient(top, #fee232 0%,#fdbc04 100%); /* Opera 11.10+ */
 	background-image: -ms-linear-gradient(top, #fee232 0%,#fdbc04 100%); /* IE10+ */
 }

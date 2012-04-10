@@ -401,8 +401,7 @@ class Assignments extends CI_Controller
     $year = date('Y', $date);
     $start_time = date('Y-m-d 00:00:00', strtotime($year . '-' . $month.'-01 00:00:00'));
     $end_time = date('Y-m-d 23:59:59', strtotime('-1 second',strtotime('+1 month',strtotime($year . '-' . $month.'-01 00:00:00'))));
-
-    $ret =  array('start' => $start_time, 'end' => $end_time);
+    return array('start' => $start_time, 'end' => $end_time);
   }
 
   public function workdiary_ajax($id, $start_date, $time_scale, $page)
@@ -1268,7 +1267,7 @@ class Assignments extends CI_Controller
   {
     $this->assignment->read($id);
 
-    if ($this->auth_user->owns($this->assignment->job()))
+    if ($this->assignment->involves($this->auth_user))
     {
       $this->payments_data($data, $this->assignment);
 
@@ -1281,8 +1280,8 @@ class Assignments extends CI_Controller
       $data['section'] = 'payments';
       $data['page'] = 'dispute_escrow';
       $data['view'] = 'assignments/view';
-      $data['tab_header'] = 'Withdraw Escrow';
-      $data['page_title'] = 'Withdraw Escrow';
+      $data['tab_header'] = ($this->auth_user->owns( $this->assignment->job())) ? 'Withdraw Escrow' : 'Dispute Escrow';
+      $data['page_title'] = ($this->auth_user->owns( $this->assignment->job())) ? 'Withdraw Escrow' : 'Dispute Escrow';
       $data['page_description'] = '';
 
       $this->load->view('includes/main', $data);
@@ -2067,16 +2066,17 @@ class Assignments extends CI_Controller
   {
     $this->assignment->read($source_id);
 
-    if ($this->auth_user->owns($this->assignment->job()))
+    if ($this->assignment->involves($this->auth_user))
     {
       $note = $this->input->post('note');
       $note = strip_tags($note);
+      $by = ($this->auth_user->owns($this->assignment->job())) ? 'employer' : 'freelancer';
 
       $this->load->helper('email');
       $user = new stdClass();
       $user->email_address = (ENVIRONMENT == 'production') ? 'support@hiretheworld.com' : 'htw-support@mailinator.com';
       $data['user'] = $user;
-      $data['subject'] = 'Dispute for escrow amount in assignment: ' . $this->assignment->application()->_html->title();
+      $data['subject'] = "Dispute (by $by) for escrow amount in assignment: " . $this->assignment->application()->_html->title();
       $data['message'] = _htmltransform($note);
 
       $data['freelancer_username'] = $this->assignment->provider()->user_name;
