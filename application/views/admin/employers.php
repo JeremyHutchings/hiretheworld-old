@@ -14,6 +14,15 @@
       </thead>
       <tbody>
 
+        <? // TOTAL USERS // ?>
+        <tr>
+          <td><strong>Total HTW Users</strong></td>
+          <? $period->set($start_date) ?>
+          <? foreach( $period as $key=>$name ) : ?>
+            <td><?= ( isset($total_users_key[$key]) ) ? $total_users_key[$key] : '0' ?></td>
+          <? endforeach ?>
+        </tr>   
+
         <? // NEW INACTIVE EMPLOYERS // ?>
         <tr>
           <td><strong>New Prospective Employers</strong></td>
@@ -38,13 +47,7 @@
           <td><strong>Total Employers</strong></td>
           <? $period->set($start_date) ?>
           <? foreach( $period as $key=>$name ) : ?>
-            <td>
-              <? if( isset($total_employers_key[$key]) ) : ?>
-                <?= $total_employers_key[$key] ?>
-              <? else : ?>
-                0
-              <? endif ?>
-            </td>
+            <td><?= ( isset($total_employers_key[$key]) ) ? $total_employers_key[$key] : '0' ?></td>
           <? endforeach ?>
         </tr>   
 
@@ -53,9 +56,7 @@
           <td><strong>Percent of Users</strong></td>
           <? $period->set($start_date) ?>
           <? foreach( $period as $key=>$name ) : ?>
-            <td>
-              <?= round(($total_employers_key[$key] / $total_users_key[$key] ) * 100, 0) . '%' ?>
-            </td>
+            <td><?= round(($total_employers_key[$key] / $total_users_key[$key] ) * 100, 0) . '%' ?></td>
           <? endforeach ?>
         </tr>
 
@@ -116,6 +117,7 @@
           <? } while( $period->next() ) ; ?>
         </tr>
       </tbody>
+
       <tfoot>
         <? // AVERAGE PROJECT PER EMPLOYER // ?>
         <tr>
@@ -139,13 +141,13 @@
           <? endforeach ?>
         </tr>
 
-        <? // AVERAGE LIFE-TIME VALUE OF AN EMPLOYER // ?>
+        <? // AVERAGE MONEY SPENT BY EMPLOYERS // ?>
         <tr>
-          <td><strong>Average Employer LTV</strong></td>
+          <td><strong>Average Employer Spent</strong></td>
           <? $period->set($start_date) ?>
           <? foreach( $period as $key => $name ) : ?>
             <td>
-              <?= money(round($total_ltv_key[$key] / $total_employers_key[$key], 2)) ?>
+              <?= money(round($total_spent_key[$key] / $total_employers_key[$key], 2)) ?>
             </td>
           <? endforeach ?>
         </tr>
