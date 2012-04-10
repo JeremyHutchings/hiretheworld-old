@@ -112,19 +112,16 @@ class Ajax extends CI_Controller {
     $listID = htw_user::$_MAILING_LIST_ID['htw'];
     $email_address = $this->input->post('MERGE0');
 
-    $this->mcapi->listSubscribe( $listID, $email_address, array( 'SOURCELOC' => $this->input->post('SOURCELOC') ), true);
+    $success = $this->mcapi->listSubscribe( $listID, $email_address, array( 'SOURCELOC' => $this->input->post('SOURCELOC') ), true);
 
-    if ( $this->mcapi->errorCode )
-      $data['response'] = false;
-     else
-      $data['response'] = true;
-     $data['data'] = json_encode($data);
+    $data['response'] = (!$this->mcapi->errorCode);
+    $data['data'] = json_encode($data);
 
-     $this->output->set_header('Access-Control-Allow-Origin: *');
-     $this->output->set_header('Access-Control-Allow-Methods: POST');
-     $this->output->set_header('Access-Control-Allow-Headers: X-Requested-With');
+    $this->output->set_header('Access-Control-Allow-Origin: *');
+    $this->output->set_header('Access-Control-Allow-Methods: POST');
+    $this->output->set_header('Access-Control-Allow-Headers: X-Requested-With');
 
-     $this->load->view('ajax-response', $data);
+    $this->load->view('ajax-response', $data);
   }
 
   /**
