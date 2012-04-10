@@ -1,7 +1,5 @@
 <div id="skills" class="container">
   <h1>Skills</h1>
-  <br/>
-  <br/>
   <? foreach ($skills as $category => $skill_list): ?>
     <h2><?=$category ?></h2>
     <table>

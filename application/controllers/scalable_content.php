@@ -32,7 +32,7 @@ class Scalable_content extends CI_Controller {
     $categories = $this->category->all(category::$_TYPES['category'], true);
 
     foreach ($categories as $category) {
-      $skills[$category->name] = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name')->where('category_id', $category->id)->group_by('skills_and_subcategories.id')->get('skills_and_subcategories')->result();
+      $skills[$category->name] = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name')->where('category_id', $category->id)->group_by('skills_and_subcategories.id')->order_by('skills_and_subcategories.name')->get('skills_and_subcategories')->result();
     }
     $data['skills'] = $skills;
     $data['view'] = 'scalable-content/skills';
@@ -62,14 +62,21 @@ class Scalable_content extends CI_Controller {
     $this->load->model('category', 'category', true);
 
     if($type=='keyword')
-      $id = $this->db->select('id')->where('text', $name)->get('seo_keywords')->row()->id;
+      $id = $this->db->select('id')->where('text', $name)->get('seo_keywords')->row();
     elseif($type=='skill')
-      $id = $this->db->select('id')->where('skill_url', $name)->get('skills_and_subcategories')->row()->id;
+      $id = $this->db->select('id')->where('skill_url', $name)->get('skills_and_subcategories')->row();
 
     if(empty($id))
+    {
+      redirect('skills');
       return;
+    }
+    else
+    {
+      $id = $id->id;
+    }
 
-    $jobWhere = 'status NOT IN (1,3) AND deleted = 0 AND private = 0';
+    $jobWhere = 'status NOT IN (1,3) AND deleted = 0 AND private = 0 AND fr_jobs.id NOT IN(SELECT source_id FROM projects_features WHERE site = 3 AND feature_id = 18)';
     $jobOrder = 'status desc, publish_date desc';
 
     if($type == 'skill')
@@ -90,6 +97,7 @@ class Scalable_content extends CI_Controller {
 
       switch ($try) {
         case 0:
+          //do not include jobs from before
           if(!empty($jobs))
           {
             foreach ($jobs as $job) {
@@ -131,25 +139,7 @@ class Scalable_content extends CI_Controller {
       $jobList[]=$job->id;
     }
 
-    //get keywords related to the keyword for this page(if it is a keyword page), if there is less than 12, get keywords from the jobs
-    $keywords = array();
-    if($type=='keyword')
-    {
-      $keywords = $this->db->select('DISTINCT seo_keywords.id, seo_keywords.text', false)->join('seo_keywords', 'seo_keywords.id = seo_parents.keyword_id')->where('parent_id IN (SELECT parent_id FROM seo_parents WHERE keyword_id = '.$id.')')->limit(12)->get('seo_parents')->result();
-    }
-    if(count($keywords) <12)
-    {
-      if(!empty($keywords))
-      {
-        foreach ($keywords as $word) {
-          $keywordList[]=$word->id;
-        }
-        $this->db->where_in('seo_keywords.id NOT', $keywordList);
-      }
-      $keywords = array_merge($keywords, $this->db->select('DISTINCT seo_keywords.id, seo_keywords.text', false)->join('seo_keywords', 'seo_keywords.id = seo_parents.keyword_id')->where_in('parent_id',$jobList)->order_by('fetch_count desc, competition asc, monthly_search desc')->limit(12-count($keywords))->get('seo_parents')->result());
-    }
-
-    //get users who have this skill(if it is a skill page), if there is less than 6 users, get the users who applied for the jobs on this page.
+    //get users who have this skill(if it is a skill page), if there is less than 9 users, get the users who applied for the jobs on this page.
     $users = array();
     if($type == 'skill')
     {
@@ -161,6 +151,7 @@ class Scalable_content extends CI_Controller {
       if(count($users) <9)
       {
         $category_id = $this->db->select('category_id')->where('id', $id)->get('skills_and_subcategories')->row()->category_id;
+        //dont get users we already have
         if(!empty($users))
         {
           foreach ($users as $user) {
@@ -171,7 +162,7 @@ class Scalable_content extends CI_Controller {
         $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users_skills', 'user_id = users.id')->join('skills_and_subcategories', 'users_skills.skill_id = skills_and_subcategories.id AND skills_and_subcategories.category_id = '.$category_id)->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('users.rating_provider desc, users.profile_completeness desc')->limit(9-count($users))->get('users')->result());
       }
     }
-    //get users from the jobs displayed, order by those wo got hired first
+    //get users from the jobs displayed, order by those who got hired first
     if(count($users) <9)
     {
       if(!empty($users))
@@ -182,6 +173,26 @@ class Scalable_content extends CI_Controller {
         $this->db->where_in('users.id NOT', $user_ids);
       }
       $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'users.id = provider_id')->where_in('job_id',$jobList)->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('fr_candidates.status desc, users.rating_provider desc, profile_completeness desc')->limit(9-count($users))->get('fr_candidates')->result());
+    }
+
+    //get keywords related to the keyword for this page(if it is a keyword page), if there is less than 12, get keywords from the jobs
+    $keywords = array();
+    if($type=='keyword')
+    {
+      $keywords = $this->db->select('DISTINCT seo_keywords.id, seo_keywords.text', false)->join('seo_keywords', 'seo_keywords.id = seo_parents.keyword_id')->where('parent_id IN (SELECT parent_id FROM seo_parents WHERE keyword_id = '.$id.')')->limit(12)->get('seo_parents')->result();
+    }
+
+
+    if(count($keywords) <12)
+    {
+      if(!empty($keywords))
+      {
+        foreach ($keywords as $word) {
+          $keywordList[]=$word->id;
+        }
+        $this->db->where_in('seo_keywords.id NOT', $keywordList);
+      }
+      $keywords = array_merge($keywords, $this->db->select('DISTINCT seo_keywords.id, seo_keywords.text', false)->join('seo_keywords', 'seo_keywords.id = seo_parents.keyword_id')->where_in('parent_id',$jobList)->order_by('fetch_count desc, competition asc, monthly_search desc')->limit(12-count($keywords))->get('seo_parents')->result());
     }
 
 
@@ -204,15 +215,15 @@ class Scalable_content extends CI_Controller {
     }
 
     //if there is a custom title or description, use those
-    $data['page_title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Get '.$keyword->text.' projects done online!');
-    $data['page_description'] = (isset($keyword->custom_desc) ? $keyword->custom_desc : 'Get '.ucwords($keyword->text).' projects done online!');
     $data['title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Hire the World\'s Best<br/> '.(isset($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Freelancers') );
     $data['content'] = (isset($keyword->custom_content) ? $keyword->custom_content : '');
     $data['assets'] = get_assets('scalable-content/createPage');
 
+    $data['page_title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Hire the World\'s Best '.(isset($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Freelancers') );
+    $data['page_description'] = $data['page_title'];
+
     $data['jobObject'] = $this->job;
     $data['userObject'] = $this->user;
-    $data['categories'] = $this->categories();
     $data['keyword'] = $keyword->text;
     $data['type'] = $type;
     $data['userCount'] = $this->db->select('count(*) as count')->get('users')->row()->count;
@@ -220,19 +231,6 @@ class Scalable_content extends CI_Controller {
 
     $this->load->view('includes/main', $data);
 
-  }
-
-  /*****************************************************************
-   * PRIVATE FUNCTIONS
-   *****************************************************************/
-  private function categories()
-  {
-    $this->load->model('category', 'category', true);
-    $categories = $this->category->all(category::$_TYPES['category'], true);
-    $return = array(''=>'Select One');
-    foreach($categories as $category)
-      $return[$category->id] = $category->name;
-    return $return;
   }
 }
 ?>

@@ -1981,11 +1981,9 @@ class HTW_User extends BaseModel
    */
   public function saveSkill($skill, $data)
   {
-    $skill = str_replace("_", " ", $skill);
     $CI = &get_instance();
     $index = '_skill_'.$this->id;
     $name = $index.'_model';
-    $CI = &get_instance();
     $CI->load->model('skill', $name, true);
     $existingSkill = $this->db->where('skill_url', Skill::generateURL($skill))->get('skills_and_subcategories')->row();
 
@@ -4218,7 +4216,7 @@ class HTW_User extends BaseModel
             <a href="'.site_url('profile').$this->user_name.'/#hire-me" itemprop="url">
               <div class="hire-me"></div>
               <div class="avatar span-3">
-                <img src="'.$this->avatar(70).'" alt="'.$this->displayName(false).'" class="left" itemprop="image">
+                <img src="'.$this->avatar(70).'" alt="" class="left" itemprop="image">
                 '.($badge ? '<img src="'.$badge->url().'" class="badge">
                   <div class="help-content hidden">'.$badge->_html->description.'</div>' : '').
               '</div>

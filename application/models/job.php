@@ -473,7 +473,7 @@ class Job extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = $this->db
-        ->from('skills')
+        ->from('skills_and_subcategories AS skills')
         ->join('fr_jobs_skills', 'fr_jobs_skills.skill_id = skills.id')
         ->where(array('fr_jobs_skills.job_id' => $this->id))
         ->get()->result();
@@ -1227,7 +1227,6 @@ class Job extends BaseProject
       foreach( $skills as $skill )
       {
         $skill = trim($skill);
-        $skill = str_replace('_', ' ', $skill);
 
         if( $skill != '' && !in_array($skill, $addedSkills))
         {
@@ -1897,6 +1896,7 @@ class Job extends BaseProject
 
   /**
    * Returns the html for a project posting for this job
+   * Todo: load view instead of outputting html
    *
    * @return  html string
    */
