@@ -141,4 +141,7 @@ div.mini-profile {
 
 .mini-profile:hover .hire-me{
   background-image: url('/application/images/hire-me-highlight.png');
+  -moz-transition: background linear 0.2s;
+  -webkit-transition: background linear 0.2s;
+  transition: background 0.2s linear;
 }

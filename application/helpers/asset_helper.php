@@ -847,7 +847,7 @@ function get_assets($path)
       $assets['scripts'] = array('HTW/project-posting.js','scalable-content/keyword-page.js');
       break;
     case 'scalable-content/skills':
-      $assets['style_sheets'] = array_merge($viewCSS, array());
+      $assets['style_sheets'] = array_merge($viewCSS, array('scalable-content/mkt.css', 'scalable-content/skills-lists.css'));
       $assets['scripts'] = array();
       break;
     }

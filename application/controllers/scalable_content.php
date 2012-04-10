@@ -32,7 +32,7 @@ class Scalable_content extends CI_Controller {
     $categories = $this->category->all(category::$_TYPES['category'], true);
 
     foreach ($categories as $category) {
-      $skills[$category->name] = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name')->where('category_id', $category->id)->group_by('skills_and_subcategories.id')->order_by('skills_and_subcategories.name')->get('skills_and_subcategories')->result();
+      $skills[$category->name] = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name, (select count(*) from users_skills where skill_id = skills_and_subcategories.id) as skill_weight')->where('category_id', $category->id)->group_by('skills_and_subcategories.id')->order_by('skills_and_subcategories.display_order, skills_and_subcategories.name')->get('skills_and_subcategories')->result();
     }
     $data['skills'] = $skills;
     $data['view'] = 'scalable-content/skills';
