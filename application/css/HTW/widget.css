@@ -280,7 +280,7 @@
   -khtml-border-radius: 0;
   -moz-border-radius: 0;
   border-radius: 0;
-  width: 169px;
+  width: 188px;
 }
 .widget.announcement h4 {
   background-color: #0978BE;
@@ -302,14 +302,7 @@
   margin-bottom: 10px;
   vertical-align: top;
 }
-.widget.announcement.escrow
-{
-  background: #fff;
-  width: 167px;
-  border: 1px solid #0978BE;
-}
-
-#escrow-announcement h2
+.widget.announcement h2
 {
   font-weight: bold;
   background: #fff;
@@ -319,9 +312,7 @@
   text-align: left;
   margin: 14px 0 17px 17px;
 }
-
-#dashboard #escrow-announcement h3,
-#escrow-announcement h3
+.widget.announcement h3
 {
   font-weight: bold;
   background: #fff;
@@ -331,11 +322,15 @@
   text-align: left;
   margin: 0 0 0 19px;
 }
+.widget.announcement
+{
+  background: #fff;
+  border: 1px solid #0978BE;
+}
 
 #escrow-announcement p
 {
   padding: 0;
-  width: 100px;
   text-align: left;
   margin: 5px 0 23px 55px;
 }
@@ -371,33 +366,6 @@
   font-style: italic;
   margin: 12px 10px 25px 15px;
 }
-.widget.announcement.menshealth {
-  background-image: url('/application/images/sidebar/mens-health-sidebar-bg.png');
-  background-position: 0% 100%;
-  background-repeat: no-repeat;
-  height:500px;
-}
-
-.widget.announcement.menshealth a.action {
-  padding: 10px 20px 10px 20px;
-  position: relative;
-  top: 150px;
-}
-
-.widget.announcement.menshealth h5{
-  padding-top:10px;
-  margin-bottom:10px;
-  font-weight: bolder;
-  font-size:180%;
-  text-align:center;
-  color:#0978BE;
-}
-
-.widget.announcement.menshealth p{
-  font-size:120%;
-  color:#0978BE;
-  line-height: 25px;
-}
 
 .widget#heard-about-us-message
 {
@@ -423,4 +391,14 @@
 {
   margin-bottom: 14px;
   margin-left: 5px;
+}
+
+.widget.announcement#withdrawal {
+  background-color: #ffffff;
+}
+.widget.announcement#withdrawal a.action {
+  width: 100px;
+  margin-left: 23px;
+  margin-bottom: 10px;
+  padding-left: 10px;
 }

@@ -410,7 +410,6 @@
       <a class="action wrap span-3" href="<?= site_url("freelance/jobs/create") ?>">Post Your<br>Project Now</a>
       <div class="span-4 prepend-top">
         <? $this->load->view('announcements/escrow'); ?>
-      <? $this->load->view('announcements/menshealth'); ?>
       </div>
     </div>
   <? endif ?>
