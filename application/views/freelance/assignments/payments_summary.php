@@ -116,7 +116,7 @@
     <? if ($show_escrow_buttons): ?>
       <? if ($this->auth_user->owns($job)): ?>
         <a href="#" id="manage-escrow">Manage Escrow</a>
-        <div class="withdraw-escrow-container">
+        <div class="withdraw-escrow-container hidden">
           <a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="action tiny">Fund Escrow</a>
           <? if ($in_escrow): ?>
             <a href="<?= site_url("freelance/assignments/dispute_escrow/{$assignment->id}") ?>" class="action tiny silver">Withdraw Escrow</a>
@@ -127,6 +127,14 @@
       <? elseif (!$assignment->client()->canVerifyBalance($ledger->summary->total, $assignment->project_get_project_id())): ?>
         Escrow Deposit Unverified! <?= zenhelp(false, 'The escrow deposit for this project is currently unverified and may not be withdrawn.  Please remind your employer to verify his or her funds.') ?>
       <? endif ?>
+    <? elseif ($assignment->isEnded() && ($in_escrow)): ?>
+      <div class="withdraw-escrow-container">
+        <? if ($this->auth_user->owns($job)): ?>
+          <a href="<?= site_url("freelance/assignments/dispute_escrow/{$assignment->id}") ?>" class="action tiny silver">Withdraw Escrow</a>
+        <? else: ?>
+          <a href="<?= site_url("freelance/assignments/dispute_escrow/{$assignment->id}") ?>" class="action tiny silver">Dispute Escrow</a>
+        <? endif ?>
+      </div>
     <? endif ?>
   </div>
   <? if ($show_escrow_buttons): ?>
@@ -142,6 +150,8 @@
         <a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Request Escrow</a>
       <? endif ?>
     </div>
+  <? elseif ($assignment->isEnded() && ($in_escrow)): ?>
+    <? // don't need to do anything here: condition exists for consistency with previous escrow button container condition block ?>
   <? else: ?>
     <hr />
   <? endif ?>

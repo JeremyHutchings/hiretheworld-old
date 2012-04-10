@@ -27,6 +27,21 @@
           <? endif ?>
           <?= round($total_minutes,0)?> mins
         </div>
+        <div class="span-9">
+          <? $total_billable = $assignment->timeBillable() ?>
+          <? $hours = (int)($total_billable / 3600) ?>
+          <? $minutes = ((($total_billable / 3600) - $hours) * 60)?>
+          <strong>Total Time Billable:</strong> 
+          <? if( $hours > 0 ) : ?>
+            <?= $hours ?> hours and 
+          <? endif ?>
+          <?= round($minutes,0)?> mins
+        </div>
+
+        <div class="span-9">
+          <? $total_billable = $assignment->amountBillable() ?>
+          <strong>Total Amount Billable:</strong> <?= money(round($total_billable, 2)) ?>
+        </div>
       </div>
       <hr />
     </div>

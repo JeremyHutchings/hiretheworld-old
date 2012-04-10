@@ -257,24 +257,6 @@ class WorkDiary extends BaseModel
     }
   }
 
-  public function approve()
-  {
-    if( $this->exists() )
-    {
-      $this->status = self::$_STATUS['approved'];
-      $this->save();
-    }
-  }
-
-  public function reject()
-  {
-    if( $this->exists() && $this->is('pending') )
-    {
-      $this->status = self::$_STATUS['rejected'];
-      $this->save();
-    }
-  }
-
   /**
    * Delete the update
    */
@@ -295,11 +277,7 @@ class WorkDiary extends BaseModel
     // Can only submit delayed records
     if( $this->exists() && $this->is('delayed') )
     {
-      if( $this->isType('manual') )
-        $this->status = self::$_STATUS['pending'];
-      elseif( $this->isType('auto') )
-        $this->status = self::$_STATUS['approved'];
-
+      $this->status = self::$_STATUS['approved'];
       $this->save();
     }
   }
@@ -349,7 +327,6 @@ class WorkDiary extends BaseModel
     }
   }
 
-
   /**
    * Returns an array with hours and minutes logged for this update
    * @return array ["hours" , "mins"]
@@ -361,7 +338,6 @@ class WorkDiary extends BaseModel
     {
       $interval = (strtotime($this->end_timestamp) - strtotime($this->start_timestamp));
 
-      
       // interval is seconds
       $hours = (int)($interval / 3600);
       $mins = round(((($interval / 3600) - $hours) * 60), 1);

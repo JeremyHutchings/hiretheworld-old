@@ -679,33 +679,6 @@ class Assignments extends CI_Controller
     }
   }
 
-  public function approveUpdate($id)
-  {
-    $this->assignment->read($id);
-    if( ( $this->auth_user->owns($this->assignment->job()) && $this->auth_user->inContract($id) ) or $this->auth_user->isAdministrator() )
-    {
-      $application = $this->assignment->application();
-
-      if( $application->is('pending') )
-      {
-        redirect('freelance/jobs/view/' . $this->job->id);
-        return;
-      }
-
-      $this->load->model('workdiary');
-      $this->workdiary->read($this->input->post('update_id'));
-      $this->workdiary->approve();
-
-      $this->session->set_usermsg(2, 'You have successfully approved a work update.');
-      redirect('freelance/assignments/workdiary/' . $this->assignment->id);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
-      redirect('users/login');
-    }
-  }
-
   public function editUpdate($id, $isAjax = false)
   {
     $this->assignment->read($id);
@@ -763,33 +736,6 @@ class Assignments extends CI_Controller
         $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
         redirect('users/login');
       }
-    }
-  }
-
-  public function rejectUpdate($id)
-  {
-    $this->assignment->read($id);
-    if( ( $this->auth_user->owns($this->assignment->job()) && $this->auth_user->inContract($id) ) or $this->auth_user->isAdministrator() )
-    {
-      $application = $this->assignment->application();
-
-      if( $application->is('pending') )
-      {
-        redirect('freelance/jobs/view/' . $this->job->id);
-        return;
-      }
-
-      $this->load->model('workdiary');
-      $this->workdiary->read($this->input->post('update_id'));
-      $this->workdiary->reject();
-
-      $this->session->set_usermsg(2, 'You have successfully rejected a work update.');
-      redirect('freelance/assignments/workdiary/' . $this->assignment->id);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
-      redirect('users/login');
     }
   }
 
@@ -1268,7 +1214,7 @@ class Assignments extends CI_Controller
   {
     $this->assignment->read($id);
 
-    if ($this->auth_user->owns($this->assignment->job()))
+    if ($this->assignment->involves($this->auth_user))
     {
       $this->payments_data($data, $this->assignment);
 
@@ -1281,8 +1227,8 @@ class Assignments extends CI_Controller
       $data['section'] = 'payments';
       $data['page'] = 'dispute_escrow';
       $data['view'] = 'assignments/view';
-      $data['tab_header'] = 'Withdraw Escrow';
-      $data['page_title'] = 'Withdraw Escrow';
+      $data['tab_header'] = ($this->auth_user->owns( $this->assignment->job())) ? 'Withdraw Escrow' : 'Dispute Escrow';
+      $data['page_title'] = ($this->auth_user->owns( $this->assignment->job())) ? 'Withdraw Escrow' : 'Dispute Escrow';
       $data['page_description'] = '';
 
       $this->load->view('includes/main', $data);
@@ -2067,16 +2013,17 @@ class Assignments extends CI_Controller
   {
     $this->assignment->read($source_id);
 
-    if ($this->auth_user->owns($this->assignment->job()))
+    if ($this->assignment->involves($this->auth_user))
     {
       $note = $this->input->post('note');
       $note = strip_tags($note);
+      $by = ($this->auth_user->owns($this->assignment->job())) ? 'employer' : 'freelancer';
 
       $this->load->helper('email');
       $user = new stdClass();
       $user->email_address = (ENVIRONMENT == 'production') ? 'support@hiretheworld.com' : 'htw-support@mailinator.com';
       $data['user'] = $user;
-      $data['subject'] = 'Dispute for escrow amount in assignment: ' . $this->assignment->application()->_html->title();
+      $data['subject'] = "Dispute (by $by) for escrow amount in assignment: " . $this->assignment->application()->_html->title();
       $data['message'] = _htmltransform($note);
 
       $data['freelancer_username'] = $this->assignment->provider()->user_name;

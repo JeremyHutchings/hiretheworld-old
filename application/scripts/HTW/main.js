@@ -7,7 +7,7 @@ var emailValidator;
 $(window).unload(function() {});
 
 function checkUserMsgs() {
-  $.getJSON('/users/pollMsgs/', function(data) {
+  $.getJSON('/ajax/pollMsgs/', function(data) {
     if (data.loggedIn !== false) {
       unreadMessages = parseInt(data.newMessages, 10);
       unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;
