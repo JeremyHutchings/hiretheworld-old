@@ -38,8 +38,8 @@
   <hr class="space" />
   <div class="span-24 share">
     <div class="span-5 btn-back current"><a href="#" class="action silver share-btn mail multi-click span-4"><img src="<?= site_url('application/images').'social-email.png' ?>" alt=""/>Mail it</a></div>
-    <div class="span-5 btn-back"><a href="#" class="action silver share-btn facebook multi-click span-4"><img src="<?= site_url('application/images').'social-facebook.png' ?>" alt=""/>Share it on Facebook</a></div>
-    <div class="span-5 btn-back"><a href="#" class="action silver share-btn tweet multi-click span-4"><img src="<?= site_url('application/images').'social-twitter.png' ?>" alt=""/>Tweet it</a></div>
+    <div class="span-5 btn-back white"><a href="#" class="action silver share-btn facebook multi-click span-4"><img src="<?= site_url('application/images').'social-facebook.png' ?>" alt=""/>Share it on Facebook</a></div>
+    <div class="span-5 btn-back white"><a href="#" class="action silver share-btn tweet multi-click span-4"><img src="<?= site_url('application/images').'social-twitter.png' ?>" alt=""/>Tweet it</a></div>
     <div class="span-24 bottom">
       <div class="span-6 side-table email">
         <table>
@@ -51,17 +51,7 @@
           <tr class="last"><td><p>Enter emails manually</p></td></tr>
         </table>
       </div>
-      <div class="span-6 side-table facebook hidden">
-        <table>
-          <tr><td><p>Facebook</p></td></tr>
-          <tr class="last"><td><p>Options</p></td></tr>
-        </table>
-      </div>
-      <div class="span-6 side-table tweet hidden">
-        <table>
-          <tr><td><p>Twitter</p></td></tr>
-          <tr class="last"><td><p>Options</p></td></tr>
-        </table>
+      <div class="span-6 side-table empty hidden">
       </div>
       <div class="span-18 right-side email last">
         <hr class="space" />

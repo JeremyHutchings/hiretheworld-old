@@ -79,10 +79,19 @@
   z-index: 1;
 }
 
+#invite-friends .share .btn-back.white.current {
+  background:#fff;
+}
+
 #invite-friends .share .side-table {
   float:left;
   height:100%;
   margin-right:0;
+}
+
+#invite-friends .share .side-table.empty{
+  background:#fff;
+  height:630px;
 }
 
 #invite-friends .share .bottom {
