@@ -886,7 +886,7 @@ class Assignments extends CI_Controller
 
     if ($this->auth_user->owns($this->assignment->job()))
     {
-      if ((!$this->assignment->isActive()) && (!$this->auth_user->isHacked()))
+      if ((!$this->assignment->isActive()) && (!$this->auth_user->hasAdmin()))
       {
         $this->session->set_usermsg(4, 'This project has already ended.');
 
@@ -894,12 +894,16 @@ class Assignments extends CI_Controller
         return;
       }
 
-      // attempt to accept any outstanding escrow requests first
-      $transaction_id = $this->getEarliestPaymentRequestTransactionId($this->assignment);
-      if ($transaction_id)
+      if (!$this->auth_user->hasAdmin())
       {
-        $this->approveEscrowRequest($id, $transaction_id);
-        return;
+        // attempt to accept any outstanding escrow requests first
+        $transaction_id = $this->getEarliestPaymentRequestTransactionId($this->assignment);
+        if ($transaction_id)
+        {
+          $this->approveEscrowRequest($id, $transaction_id);
+          return;
+        }
+
       }
 
       if ($this->assignment->client()->canVerifyBalance(0.01, $this->assignment->project_get_project_id()))
@@ -956,12 +960,16 @@ class Assignments extends CI_Controller
         return;
       }
 
-      // attempt to accept any outstanding escrow requests first
-      $transaction_id = $this->getEarliestFundEscrowTransactionId($this->assignment);
-      if ($transaction_id)
+      if (!$this->auth_user->hasAdmin())
       {
-        $this->approveEscrowRequest($id, $transaction_id);
-        return;
+        // attempt to accept any outstanding escrow requests first
+        $transaction_id = $this->getEarliestFundEscrowTransactionId($this->assignment);
+        if ($transaction_id)
+        {
+          $this->approveEscrowRequest($id, $transaction_id);
+          return;
+        }
+
       }
 
       if ($this->assignment->client()->canVerifyBalance(0.01))
@@ -1268,7 +1276,7 @@ class Assignments extends CI_Controller
   {
     $this->assignment->read($id);
 
-    if ($this->assignment->involves($this->auth_user))
+    if ($this->assignment->involves($this->auth_user) || $this->auth_user->hasAdmin())
     {
       $this->payments_data($data, $this->assignment);
 
@@ -1383,7 +1391,7 @@ class Assignments extends CI_Controller
           $this->invoice->action = Invoice::$_ACTION['fr_e_payment'];
           $this->invoice->note = $note;
           $this->invoice->status = Ledger::$_STATUS['pending'];
-          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+          $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
 
           $this->operation->handleFRPayment($escrow_ok, $use_escrow, $this->assignment, $this->invoice, $note);
@@ -1479,7 +1487,7 @@ class Assignments extends CI_Controller
           $this->invoice->action = Invoice::$_ACTION['fr_e_escrow'];
           $this->invoice->note = $note;
           $this->invoice->status = Ledger::$_STATUS['pending'];
-          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+          $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
 
           $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $this->invoice->amountParts(), $note, $this->invoice->id, null, false);
@@ -1554,7 +1562,7 @@ class Assignments extends CI_Controller
         $this->invoice->action = Invoice::$_ACTION['fr_f_payment'];
         $this->invoice->note = $note;
         $this->invoice->status = Ledger::$_STATUS['proposed'];
-        $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+        $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
         $this->invoice->save();
 
         $employer_id = $this->assignment->client()->id;
@@ -1605,7 +1613,7 @@ class Assignments extends CI_Controller
         $this->invoice->action = Invoice::$_ACTION['fr_f_escrow'];
         $this->invoice->note = $note;
         $this->invoice->status = Ledger::$_STATUS['proposed'];
-        $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+        $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
         $this->invoice->save();
 
         $employer_id = $this->assignment->client()->id;
@@ -1640,7 +1648,7 @@ class Assignments extends CI_Controller
   public function cancelEscrowRequest($source_id, $transaction_id)
   {
     $this->assignment->read($source_id);
-    if (($this->auth_user->id == $this->assignment->provider_id) || $this->auth_user->owns($this->assignment->job()) || $this->auth_user->isAdministrator())
+    if (($this->auth_user->id == $this->assignment->provider_id) || $this->auth_user->owns($this->assignment->job()) || $this->auth_user->hasAdmin())
     {
       $ledger = $this->load->model_temp('ledger');
       $ledger->readTransaction($transaction_id);
@@ -1665,7 +1673,7 @@ class Assignments extends CI_Controller
               ($this->auth_user->id == $this->assignment->provider_id) ||
               ($summary->balance < $this->invoice->amt_total) ||
               $this->invoice->isAction('fr_escrow') ||
-              $this->auth_user->isAdministrator()
+              $this->auth_user->hasAdmin()
             )
           {
             $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
@@ -1675,7 +1683,7 @@ class Assignments extends CI_Controller
               $this->invoice->action |= Invoice::$_ACTION['rel_employer'];
             }
 
-            $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+            $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
             $this->invoice->save();
 
             Ledger::rejectTransfer($transaction_id);
@@ -1795,7 +1803,7 @@ class Assignments extends CI_Controller
           $this->invoice->action = Invoice::$_ACTION['fr_f_escrow'];
           $this->invoice->note = $note;
           $this->invoice->status = Ledger::$_STATUS['pending'];
-          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+          $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
         }
 
@@ -1811,7 +1819,7 @@ class Assignments extends CI_Controller
           // escrow funding completed
           $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
           $this->invoice->setStatus($status);
-          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+          $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
 
           Ledger::markTransferCompleted($transaction_id);
@@ -1881,7 +1889,7 @@ class Assignments extends CI_Controller
 
             $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
             $this->invoice->setStatus($status);
-            $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+            $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
             $this->invoice->save();
 
             Ledger::markTransferCompleted($transaction_id);
@@ -1934,7 +1942,7 @@ class Assignments extends CI_Controller
       if ((!is_null($invoice_id)) && $this->invoice->read($invoice_id))
       {
         $this->invoice->action |= Invoice::$_ACTION['flag_disputed'];
-        $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+        $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
         $this->invoice->save();
       }
 
@@ -2008,7 +2016,7 @@ class Assignments extends CI_Controller
 
       // mark invoice as disputed
       $this->invoice->action |= Invoice::$_ACTION['flag_disputed'];
-      $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+      $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
       $this->invoice->save();
 
       $note = $this->input->post('note');
@@ -2154,7 +2162,7 @@ class Assignments extends CI_Controller
           $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
           $this->invoice->note = $note;
           $this->invoice->status = Ledger::$_STATUS['pending'];
-          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+          $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
 
           $this->invoice->save();
 
