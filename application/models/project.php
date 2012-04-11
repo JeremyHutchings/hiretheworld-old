@@ -1318,7 +1318,8 @@ class Project extends BaseProject
       return 0;
     }
 
-    return $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->where('date IS NOT NULL')->get()->row(0)->num;
+    //return $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->where('date IS NOT NULL')->get()->row(0)->num;
+    return $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
 
