@@ -934,7 +934,7 @@ class Assignment extends BaseProject
     $conditions = array(
       'assignment_id' => $this->id,
       'deleted'       => 0,
-      'type'          => WorkDiary::$_TYPES['auto'],
+      'type'          => array(WorkDiary::$_TYPES['auto'],WorkDiary::$_TYPES['manual'],WorkDiary::$_TYPES['time']),
       'status'        => WorkDiary::$_STATUS['approved'],
       'pay_period'    => $period
     );
@@ -947,7 +947,7 @@ class Assignment extends BaseProject
     {
       foreach( $updates as $update1 )
       {
-        if($update1->type == 6)
+        if( $update1->type == workdiary::$_TYPES['time'] )
         {
           foreach( $updates as $update2 )
           {
@@ -971,7 +971,7 @@ class Assignment extends BaseProject
               $total += strtotime($update1->end_timestamp) - strtotime($update1->start_timestamp);
               continue 2;
             }
-          }
+          } 
         }
       }
     }
@@ -982,7 +982,7 @@ class Assignment extends BaseProject
         $this->workdiary->load($update);
         $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
 
-        if( $should_include && strtotime($this->workdiary->end_timestamp) > strtotime($this->workdiary->start_timestamp) )
+        if( $should_include && $this->workdiary->isType('auto') && strtotime($this->workdiary->end_timestamp) > strtotime($this->workdiary->start_timestamp) )
         {
           $total += strtotime($this->workdiary->end_timestamp) - strtotime($this->workdiary->start_timestamp);
         }
