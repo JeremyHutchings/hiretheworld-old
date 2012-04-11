@@ -11,7 +11,7 @@
 
       <div class="span-18 last">
         <div class="span-15 prepend-2 last prepend-top">
-          Please enter the two amounts charged to this payment method (<?= $paymentMethod->cardType() ?> ending in <?= $paymentMethod->_html->identifier ?>).
+          When you added your payment method HiretheWorld made two charges to your credit card (<?= $paymentMethod->cardType() ?> ending in <?= $paymentMethod->_html->identifier ?>). Find these charges on your credit card statement or by calling your issuing institution and enter them into the fields below (in any order).
         </div>
       </div>
       <div class="span-18 last">
