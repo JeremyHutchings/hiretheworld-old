@@ -2001,7 +2001,7 @@ class Users extends CI_Controller {
         if( $paymentMethod->is('active') )
           $this->session->set_usermsg(2, 'Your payment method was saved and verified succesfully.');
         elseif( $paymentMethod->is('inProgress') )
-          $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please visit your <a href="' . site_url('financials/payments') . '">financials</a> page and verifiy your payment method.');
+          $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please verifiy your payment method.');
 
         // Let moderation know there is a new paymentmethod
         if( ENVIRONMENT == 'production' )

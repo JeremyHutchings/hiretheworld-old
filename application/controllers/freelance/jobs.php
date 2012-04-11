@@ -670,7 +670,7 @@ class Jobs extends CI_Controller {
           $moderation = ($this->job->postJob() == job::$_STATUS['pending']);
           $this->job->save();
 
-	      //send email if the users job has applicants and they have not communicated or hired anyone
+          //send email if the users job has applicants and they have not communicated or hired anyone
           $this->load->model(array('Subscription','SystemLog'));
           $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['new_job']), $this->job->id, 1, true, Subscription::generateTrigger(2));
           $this->job->logClassMessage(Job::$_LOG_TYPES['new_job']);
@@ -678,7 +678,8 @@ class Jobs extends CI_Controller {
 
           if( $payment_confidence == false )
           {
-            $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please visit your <a href="' . site_url('financials/payments') . '">financials</a> page and verifiy your payment method.');
+            $unverified_payment_method = true;
+            $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please verifiy your payment method.  Click <a href="' . site_url('freelance/jobs/view/' . $this->job->id) . '">here</a> to return to your job.');
           }
 
           if($moderation)
@@ -738,15 +739,20 @@ class Jobs extends CI_Controller {
       $data['sucess'] = true;
       $data['rejected'] = false;
 
-      if($ajax)
+      if ($ajax)
       {
         $data['data'] = json_encode($data);
         $this->load->view('ajax-response', $data);
       }
+      elseif (isset($unverified_payment_method) && $unverified_payment_method)
+      {
+        redirect('users/verifyPaymentMethod/' . $this->paymentMethod->id);
+      }
       else
       {
-      redirect('freelance/jobs/view/'.$this->job->id);
+        redirect('freelance/jobs/view/' . $this->job->id);
       }
+
     }
     else
     {
