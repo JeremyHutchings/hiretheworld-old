@@ -33,11 +33,9 @@ setPermissions "application" "tmp"
 # sitemap generation
 setPermissions "." "sitemaps"
 
-# marketing  images
-setPermissions "mkt" "images"
-
-# marketing static
-setPermissions "mkt" "static"
+# marketing images
+# marketing credibility numbers & semi-scalable landing pages
+setPermissions "mkt" "images static"
 
 # landing page config files
 setPermissions "dev_scripts/mkt" "landing-pages"
