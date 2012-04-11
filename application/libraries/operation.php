@@ -1343,6 +1343,42 @@ class Operation
   }
 
   /**
+   * refund to employer
+   *
+   * Refunds the amount in $invoice.  Returns a list of transaction ids
+   * or false.  May modify the invoice amount if the difference between
+   * the project balance and the invoice amount is less than or equal to
+   * $0.01.
+   *
+   * @param object
+   * @param object
+   * @param integer
+   * @return array|false
+   */
+  public function refundFREscrowFunds($assignment, $invoice, $parent_id = null)
+  {
+    // get ids
+    $employer_id = $assignment->job()->owner_id;
+    $freelancer_id = $assignment->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    $balance = Ledger::balance($employer_id, $project_id);
+    $diff_total = $balance - $invoice->amt_total;
+    if (Ledger::le($diff_total, 0.01) && (!Ledger::eq($diff_total, 0)))
+    {
+      $invoice->setTotalAmount($assignment, $balance);
+    }
+
+    $transaction_ids = array();
+    if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($invoice->amt_total, $employer_id, $project_id, null, $invoice->note, $invoice->id, $parent_id)) === false)
+    {
+      return false;
+    }
+
+    return $transaction_ids;
+  }
+
+  /**
    * handle payment process
    *
    * $amount is a raw amount (total before taxes).  Updates the status

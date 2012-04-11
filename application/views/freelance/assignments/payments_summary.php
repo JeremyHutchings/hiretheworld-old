@@ -148,6 +148,8 @@
     <div class="escrow-button-container">
       <? if (!$this->auth_user->owns($job)): ?>
         <a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Request Escrow</a>
+      <? elseif ($this->auth_user->hasAdmin()): ?>
+        <a href="<?= site_url('freelance/assignments/refundEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Refund Escrow</a>
       <? endif ?>
     </div>
   <? elseif ($assignment->isEnded() && ($in_escrow)): ?>

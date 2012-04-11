@@ -1007,6 +1007,44 @@ class Assignments extends CI_Controller
     }
   }
 
+  public function refundEscrow($id)
+  {
+    $this->assignment->read($id);
+    if (!$this->assignment->exists())
+    {
+      $this->session->set_usermsg(4, 'This project does not exist.');
+
+      redirect('home/dashboard');
+      return;
+    }
+
+    if (!$this->auth_user->hasAdmin())
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+
+      redirect('users/login');
+      return;
+    }
+
+    // refund escrow amount to employer
+    $this->payments_data($data, $this->assignment);
+
+    $data['assignment'] = $this->assignment;
+    $data['job'] = $this->assignment->job();
+    $data['candidate'] = $this->assignment->provider();
+    $data['application'] = $this->assignment->application();
+
+    $data['assets'] = get_assets('freelance/assignments/fund-escrow');
+    $data['section'] = 'payments';
+    $data['page'] = 'refund-escrow';
+    $data['view'] = 'assignments/view';
+    $data['tab_header'] = 'Refund Escrow Account';
+    $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+    $data['page_description'] = '';
+
+    $this->load->view('includes/main', $data);
+  }
+
   public function requestPayment($id)
   {
     $this->assignment->read($id);
@@ -1534,6 +1572,90 @@ class Assignments extends CI_Controller
     {
       $this->session->set_usermsg(4, 'You may not fund escrow account for this project.');
     }
+
+    redirect('freelance/assignments/payments/' . $this->assignment->id);
+  }
+
+  /**
+   * Taxes are calculated when escrow is funded, but is NOT paid out
+   * until a funds transfer occurs.
+   */
+  public function processRefund()
+  {
+    $this->assignment->read($this->input->post('source_id'));
+    if (!$this->assignment->exists())
+    {
+      $this->session->set_usermsg(4, 'This project does not exist.');
+
+      redirect('home/dashboard');
+      return;
+    }
+
+    if (!$this->auth_user->hasAdmin())
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+
+      redirect('users/login');
+      return;
+    }
+
+    // sanitize payment amount
+    $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]|clamp_range[0.01,50000]');
+    if (!$this->form_validation->run())
+    {
+      // shouldn't get to here
+      $this->session->set_usermsg(4, 'You have supplied an invalid amount.');
+
+      redirect('freelance/assignments/refundEscrow/' . $this->assignment->id);
+      return;
+    }
+
+    $employer_id = $this->assignment->client()->id;
+    $project_id = $this->assignment->project_get_project_id();
+    $freelancer_id = $this->assignment->application()->provider_id;
+
+    $balance = Ledger::balance($employer_id, $project_id);
+
+    // get post values
+    $amount = $this->input->post('amount');
+    $note = $this->input->post('note');
+    $note = strip_tags($note);
+    $note = 'system refunded escrow amount: ' . $note;
+
+    $this->invoice->clear();
+    $this->invoice->setRawAmount($this->assignment, $amount);
+    $this->invoice->secondary_user_id = $employer_id;
+    $this->invoice->action = Invoice::$_ACTION['subsystem_system'] | Invoice::$_ACTION['sys_refund'] | Invoice::$_ACTION['rel_system'];
+    $this->invoice->note = $note;
+    $this->invoice->status = Ledger::$_STATUS['pending'];
+    $this->invoice->save();
+
+    // withdraw invoice amount to employer
+    if ($this->operation->refundFREscrowFunds($this->assignment, $this->invoice) === false)
+    {
+      // withdrawal failed
+      $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
+      $this->invoice->action |= Invoice::$_ACTION['flag_fail'];
+      $this->invoice->save();
+
+      $this->session->set_usermsg(4, 'Escrow refund failed');
+
+      redirect('freelance/assignments/refundEscrow/' . $this->assignment->id);
+      return;
+    }
+
+    // escrow funding completed
+    $this->invoice->prj_subtotal = $this->invoice->amt_freelancer + $this->invoice->amt_htw;
+    $this->invoice->prj_total = $this->invoice->amt_total;
+
+    $this->invoice->amt_freelancer += $this->invoice->amt_htw + $this->invoice->amt_tax;
+    $this->invoice->amt_htw = 0;
+    $this->invoice->amt_tax = 0;
+
+    $this->invoice->setStatus(Ledger::$_STATUS['completed']);
+    $this->invoice->save();
+
+    $this->session->set_usermsg(2, 'You have successfully refunded ' . money($this->invoice->amt_total));
 
     redirect('freelance/assignments/payments/' . $this->assignment->id);
   }
