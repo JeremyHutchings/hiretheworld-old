@@ -1309,7 +1309,7 @@ class Projects extends CI_Controller {
         $paymentMethod = $this->project->firstPaymentMethod();
         if ($paymentMethod && ($paymentMethod->status == PaymentMethod::$_STATUSES['inProgress']))
         {
-          $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please verifiy your payment method. Click <a href="' . site_url('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id) . '">here</a> to return to your contest.');
+          $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please verify your payment method. Click <a href="' . site_url('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id) . '">here</a> to return to your contest.');
           redirect('users/verifyPaymentMethod/' . $paymentMethod->id);
         }
         else

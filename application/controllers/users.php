@@ -2022,7 +2022,7 @@ class Users extends CI_Controller {
         }
         elseif ($paymentMethod->is('inProgress'))
         {
-          $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please verifiy your payment method.');
+          $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please verify your payment method.');
           redirect('users/verifyPaymentMethod/' . $paymentMethod->id);
         }
 
