@@ -69,6 +69,7 @@ class Scripts extends CI_Controller {
       $workdiary->clear();
 
       $workdiary->assignment_id = $assignment_id;
+
       $comment_start = mt_rand(0, $lorem_len-140);
       $comment_length = mt_rand(0, 100);
 
