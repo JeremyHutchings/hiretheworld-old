@@ -1998,10 +1998,6 @@ class Users extends CI_Controller {
       {
         $this->load->model('notification', 'notification', true);
         $this->notification->newPaymentMethod($paymentMethod);
-        if( $paymentMethod->is('active') )
-          $this->session->set_usermsg(2, 'Your payment method was saved and verified succesfully.');
-        elseif( $paymentMethod->is('inProgress') )
-          $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please verifiy your payment method.');
 
         // Let moderation know there is a new paymentmethod
         if( ENVIRONMENT == 'production' )
@@ -2018,7 +2014,18 @@ class Users extends CI_Controller {
           $data['view'] = 'emails/admin/new-payment-method';
           sendEmail($data, false);
         }
-        redirect('financials/payments');
+
+        if ($paymentMethod->is('active'))
+        {
+          $this->session->set_usermsg(2, 'Your payment method was saved and verified succesfully.');
+          redirect('financials/payments');
+        }
+        elseif ($paymentMethod->is('inProgress'))
+        {
+          $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please verifiy your payment method.');
+          redirect('users/verifyPaymentMethod/' . $paymentMethod->id);
+        }
+
       }
       else
       {
