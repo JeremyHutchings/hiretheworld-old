@@ -33,14 +33,12 @@ setPermissions "application" "tmp"
 # sitemap generation
 setPermissions "." "sitemaps"
 
-# marketing home images
-setPermissions "mkt/images" "home4"
+# marketing images
+# marketing credibility numbers & semi-scalable landing pages
+setPermissions "mkt" "images static"
 
-# marketing cropped images
-setPermissions "mkt/images" "featured-marketing-cropped"
-
-# marketing credibility numbers
-setPermissions "mkt/static/includes" "credibility_numbers"
+# landing page config files
+setPermissions "dev_scripts/mkt" "landing-pages"
 
 # blog
 setPermissions "mkt/blog/wp-content/" "uploads"

@@ -21,19 +21,21 @@ $('document').ready(function() {
 
   $('input:checkbox').change(function() {
     var values ='';
+    // Reset the page if we're changing categories
+    page = 1;
     if($(this).attr('name')=='all'){
       if($(this).is(':checked')){
         values='all/';
         $.each($("input[name='designs[]']:checked"), function() {
             $(this).prop("checked", false);
         });
-      }else{
+      } else {
         values='logo-webpage-stationery-other/';
         $.each($("input[name='designs[]']"), function() {
             $(this).prop("checked", true);
         });
       }
-    }else{
+    } else {
       $("input[name='all']:checked").prop("checked", false);
       $.each($("input[name='designs[]']:checked"), function() {
           values+=$(this).val()+'-';

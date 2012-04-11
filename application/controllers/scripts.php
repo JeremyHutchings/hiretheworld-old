@@ -69,7 +69,6 @@ class Scripts extends CI_Controller {
       $workdiary->clear();
 
       $workdiary->assignment_id = $assignment_id;
-
       $comment_start = mt_rand(0, $lorem_len-140);
       $comment_length = mt_rand(0, 100);
 
@@ -288,20 +287,5 @@ class Scripts extends CI_Controller {
     $this->db->query('UPDATE fr_jobs SET subcategory_id = NULL WHERE subcategory_id NOT IN (SELECT id FROM skills_and_subcategories)');
     echo "done";
     exit;
-  }
-
-  function test()
-  {
-    $this->load->model('ledger');
-    $this->load->model('invoice');
-
-    $invoice_pay_period = 201215;
-    $invoice = $this->db->where(array(
-      'status'  => Ledger::$_STATUS['proposed'],
-      '(action & 0x7F490008) = 0x02490008' => NULL, // pending
-      'DATE_FORMAT(created, \'%Y%u\') = ' . $invoice_pay_period => NULL
-    ))->get('invoices')->row();
-    
-    echo $this->db->last_query();
   }
 }

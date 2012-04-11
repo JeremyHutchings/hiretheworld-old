@@ -71,7 +71,7 @@ echo '        <div class="span-10 last center prepend-top">' >> ${LANDING_PAGE}
 echo '          <div>add four thumbnails here</div>' >> ${LANDING_PAGE}
 echo '          <div class="quiet prepend-top">' >> ${LANDING_PAGE}
 echo '            <p class="small">As featured in:<br/>' >> ${LANDING_PAGE}
-echo '            <img src="/mkt/images/generic/as-featured-in.png"/>' >> ${LANDING_PAGE}
+echo '            <img src="<?=$img_path?>/generic/as-featured-in.png"/>' >> ${LANDING_PAGE}
 echo '            </p>' >> ${LANDING_PAGE}
 echo '          </div>' >> ${LANDING_PAGE}
 echo '        </div>' >> ${LANDING_PAGE}
