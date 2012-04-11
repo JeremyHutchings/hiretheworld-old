@@ -929,14 +929,6 @@ class Assignment extends BaseProject
     if( $period === null )
       $period = date('YW');
 
-
-    /*
-    select a.start_timestamp, a.end_timestamp
-     from work_diary a, work_diary b
-    where a.type = 6
-     and b.type = 1 and b.timestamp >= a.start_timestamp and b.timestamp <= a.end_timestamp
-    group by (unix_timestamp(a.end_timestamp) - unix_timestamp(a.start_timestamp));
-  */
     $this->load->model('workdiary');
 
     $conditions = array(
@@ -953,14 +945,13 @@ class Assignment extends BaseProject
 
     if( $terms->project_timeline == 2 )
     {
-      $working = false;
       foreach( $updates as $update1 )
       {
         if($update1->type == 6)
         {
           foreach( $updates as $update2 )
           {
-            if( $update2->type == 1 
+            if( $should_include && $update2->type == 1 
                 && strtotime($update2->timestamp) >= strtotime($update1->start_timestamp)
                 && strtotime($update2->timestamp) <= strtotime($update1->end_timestamp) )
             {
@@ -986,10 +977,6 @@ class Assignment extends BaseProject
             break;
           // Random
           case 1:
-            $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
-            break;
-          // Controlled     
-          case 2 :
             $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
             break;
           // Text Update
@@ -1021,6 +1008,7 @@ class Assignment extends BaseProject
     $total_time = $this->timeBillable($period);
     $hours = $total_time / 3600;
 
+	//@TODO 
     $amount = $this->application()->bid() * $hours;
     return $amount;
   }

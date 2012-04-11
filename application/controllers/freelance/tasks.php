@@ -692,6 +692,11 @@ class Tasks extends CI_Controller {
     {
       $this->assignment->clear();
       $this->assignment->load($assignment);
+
+      // @TODO uncomment when contract negotiation is merged
+      // if( $this->assignment->application()->terms()->job_type != 'h' )
+      //  continue;
+
       $bill_amount = $this->assignment->amountBillable($period);
 
       if( $bill_amount > 0 )
@@ -709,8 +714,6 @@ class Tasks extends CI_Controller {
         $this->invoice->status = Ledger::$_STATUS['proposed'];
         $this->invoice->save();
 
-        // Attach the invoice to work_diary updates
-        // 
         $employer_id = $this->assignment->client()->id;
         $project_id = $this->assignment->project_get_project_id();
         $freelancer_id = $this->assignment->application()->provider_id;

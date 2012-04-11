@@ -115,7 +115,8 @@ class WorkDiary extends BaseModel
           $this->status = self::$_STATUS['delayed'];
 
       elseif( $this->type == self::$_TYPES['start'] 
-              or $this->type == self::$_TYPES['stop'] )
+              or $this->type == self::$_TYPES['stop'] 
+              or $this->type == self::$_TYPES['time'] )
         $this->status = self::$_STATUS['approved'];
 
       $this->save();
@@ -258,12 +259,29 @@ class WorkDiary extends BaseModel
     }
   }
 
+  public function approve()
+  {
+    if( $this->exists() )
+    {
+      $this->status = self::$_STATUS['approved'];
+      $this->save();
+    }
+  }
+
+  public function reject()
+  {
+    if( $this->exists() && $this->is('pending') )
+    {
+      $this->status = self::$_STATUS['rejected'];
+      $this->save();
+    }
+  }
   /**
    * Delete the update
    */
   public function delete()
   {
-    if( $this->exists() )
+    if( $this->exists() && !$this->is('locked') )
     {
       $this->deleted = 1;
       $this->save();

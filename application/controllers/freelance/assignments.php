@@ -502,31 +502,12 @@ class Assignments extends CI_Controller
       $grouped_updates = array();
 
       // We will add the last end record to working_hours at the end of this for each
-      $end_record;
+      $end_record = null;
 
       foreach( $messages  as $key => $message)
       {
-        if( $message->type == workdiary::$_TYPES['time'] )
-        {
-          //create stop/start records
-        /*  $start = (object)array(
-              'status'    => 3,
-              'type'      => workdiary::$_TYPES['start'],
-              'timestamp' => $last_start_timestamp);
-          $stop = (object)array(
-              'status'    => 3,
-              'type'      => workdiary::$_TYPES['stop'],
-              'timestamp' => $message->end_timestamp);
-
-          // add the records to both working_hours and grouped_updates
-          // grouped_updates : descending
-          $grouped_updates[] = $start;
-          $grouped_updates[] = $stop;
-        */
-        }
-
         // if this is the first record add the end time
-        if(count($grouped_updates) == 0)
+        if( count($grouped_updates) == 0 && isset($message->end_timestamp) )
         {
           //create stop record
           $stop = (object)array(
@@ -595,8 +576,10 @@ class Assignments extends CI_Controller
           $grouped_updates[] = $message;
         }
 
-        $last_message = (isset($message->comment)) ? $message->comment : '';
-        $last_start_timestamp = $message->start_timestamp;
+        $last_message = ( isset($message->comment) ) ? $message->comment : '';
+
+        if( isset($message->start_timestamp) )
+          $last_start_timestamp = $message->start_timestamp;
 
         // this is the last message assume that the start time is now
         if( $message == end($messages) )
