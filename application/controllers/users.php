@@ -1890,21 +1890,31 @@ class Users extends CI_Controller {
       $this->load->model('province', 'province', true);
       $data['orderNumber'] = date('YmdHis');
       $data['paymentMethodObject'] = $this->paymentMethod;
-      $data['methods'] = $this->auth_user->paymentMethods();
 
-      $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-
-      // #3333 reverted
-      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
-      $data['years'] = array();
+      $paymentMethods = $this->auth_user->paymentMethods();
+      $data['methods'] = $paymentMethods;
 
       if($this->session->userdata('payment_method_add_failed') || $action == 'add')
       {
         $data['showForm'] = true;
         $this->session->unset_userdata('payment_method_add_failed');
       }
+      elseif ((count($paymentMethods) == 1) && ($paymentMethods[0]->status == PaymentMethod::$_STATUSES['inProgress']) && ($paymentMethods[0]->tried < 3) && (!$paymentMethods[0]->external) && (!$paymentMethods[0]->deleted) && ($paymentMethods[0]->expired > date('Y-m-d')))
+      {
+        // redirect to the verification page if there is only one
+        // payment method, and the payment method is unverified
+        redirect('users/verifyPaymentMethod/' . $paymentMethods[0]->id);
+        return;
+      }
       else
+      {
         $data['showForm'] = false;
+      }
+
+      // #3333 reverted
+      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+      $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
+      $data['years'] = array();
 
       for( $i = 0; $i <= 10; $i++ )
       {
@@ -2042,6 +2052,8 @@ class Users extends CI_Controller {
         if ($this->paymentMethod->tried < 3)
         {
           $data['paymentMethod'] = $this->paymentMethod;
+          $data['showCancel'] = (count($this->auth_user->paymentMethods()) > 1);
+          $data['action'] = 'verify';
 
           $data['page_title'] = 'Financials &raquo; Verify Payment Method';
           $data['page_description'] = '';

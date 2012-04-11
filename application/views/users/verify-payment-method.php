@@ -42,7 +42,9 @@
       </div>
 
       <div class="span-17 prepend-top append-bottom align-right last submit portalButtons" >
-        <a class="btn-cancel action silver" href="<?= site_url('financials/payments/') ?>">Cancel</a>
+        <? if ($showCancel): ?>
+          <a class="btn-cancel action silver" href="<?= site_url('financials/payments/') ?>">Cancel</a>
+        <? endif ?>
         <a id="saveButton" class="btn-submit action" href="#">Submit</a>
       </div>
 

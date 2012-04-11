@@ -14,11 +14,11 @@
         <? endif ?>
       </div>
 
-      <? if( $total > 0 ): ?>
+      <? if (($total > 0) || (count( $this->auth_user->paymentMethods('active') ) === 0 )): ?>
         <hr />
         <?= $this->load->view('forms/payment_methods') ?>
           <div class="span-16">
-            <? if( $total  > 0 ): ?>
+            <? if( $total > 0 ): ?>
               <h2 class="span-5 last total">Total: <?= money( $total ) ?> <a href="#" id="price-help" class="zenhelp" title='
               <div>
                 <? if( $budgetType->fee > 0 ): ?>
