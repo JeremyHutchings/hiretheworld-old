@@ -1648,9 +1648,8 @@ class Assignments extends CI_Controller
     $this->invoice->prj_subtotal = $this->invoice->amt_freelancer + $this->invoice->amt_htw;
     $this->invoice->prj_total = $this->invoice->amt_total;
 
-    $this->invoice->amt_freelancer += $this->invoice->amt_htw + $this->invoice->amt_tax;
+    $this->invoice->amt_freelancer += $this->invoice->amt_htw;
     $this->invoice->amt_htw = 0;
-    $this->invoice->amt_tax = 0;
 
     $this->invoice->setStatus(Ledger::$_STATUS['completed']);
     $this->invoice->save();
