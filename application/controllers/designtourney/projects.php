@@ -1152,6 +1152,7 @@ class Projects extends CI_Controller {
                 // do not tweet this contest: check for !isset
                 $noTweet = true;
               }
+
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/20646268-running-a-design-contest-step-by-step-guide" target="_blank">best practices</a>!');
             }
           }
@@ -1303,8 +1304,19 @@ class Projects extends CI_Controller {
           $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
         }
 
-        redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
-        exit;
+        // redirect to verification page if the payment method for this
+        // project is in progress
+        $paymentMethod = $this->project->firstPaymentMethod();
+        if ($paymentMethod && ($paymentMethod->status == PaymentMethod::$_STATUSES['inProgress']))
+        {
+          $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please verifiy your payment method. Click <a href="' . site_url('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id) . '">here</a> to return to your contest.');
+          redirect('users/verifyPaymentMethod/' . $paymentMethod->id);
+        }
+        else
+        {
+          redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
+        }
+
       }
       else
       {
@@ -1328,8 +1340,10 @@ class Projects extends CI_Controller {
             redirect('designtourney/projects/add-ons/'.$this->project->id);
             break;
         }
-        exit;
+
       }
+
+      exit;
     }
   }
 
