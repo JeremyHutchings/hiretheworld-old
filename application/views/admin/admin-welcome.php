@@ -28,6 +28,7 @@
     <li><a href="<?= site_url('admin/simulation') ?>">Email Simulation</a></li>
     <li><a href="<?= site_url('admin/mkt/contest/waiting/1') ?>">Marketing</a></li>
     <li><a href="<?= site_url('admin/heard_about_us') ?>">Heard About Us</a></li>
+    <li><a href="<?= site_url('admin/landing_pages') ?>">Landing Pages</a></li>
   </ul>
 
   <p class="hint">* Warning: May not contain actual Magic</p>

@@ -43,7 +43,7 @@ class Admin extends CI_Controller {
 
   /**
    * If start/end is not set returns beginning of this year until today
-   * 
+   *
    * @param  {string} $start_date
    * @param  {string} $end_date
    * @return {object}
@@ -83,7 +83,7 @@ class Admin extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
     {
       $dates = $this->prepareDates($start_date, $end_date, true);
-      
+
       $this->load->library('reports');
       $this->load->library('HTW_Debug');
 
@@ -92,15 +92,15 @@ class Admin extends CI_Controller {
 
 
       $active_employers = $this->db->query("
-        select  date_format(z.date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt 
+        select  date_format(z.date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt
          from reports_employers z
-        WHERE date(z.date) >= '{$dates->start_date}' 
+        WHERE date(z.date) >= '{$dates->start_date}'
          and date(z.date) <= '{$dates->end_date}'
         GROUP BY date_format(z.date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
       $new_employers = $this->db->query("
-        select date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt 
+        select date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt
           from (select z1.user_id, min(z1.date) as date from reports_employers z1 group by z1.user_id) z
          WHERE date(z.date) >= '{$dates->start_date}'
           and date(z.date) <= '{$dates->end_date}'
@@ -112,17 +112,17 @@ class Admin extends CI_Controller {
           from reports_employers e1, reports_employers e2
          WHERE e1.user_id = e2.user_id
            and date(e1.date) >= '{$dates->start_date}' and date(e1.date) <= '{$dates->end_date}'
-           and ( 
+           and (
             ( MONTH(date(e2.date)) < MONTH(date(e1.date)) AND YEAR(date(e2.date)) = YEAR(date(e1.date)) )
-            OR YEAR(date(e2.date)) < YEAR(date(e1.date)) 
+            OR YEAR(date(e2.date)) < YEAR(date(e1.date))
            )
          GROUP BY date_format(e1.date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
       $new_inactive_employers = $this->db->query("
-        SELECT date_format(date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
+        SELECT date_format(date, '{$period->SQLkeyFormat}') array_key, count(*) cnt
          FROM users_system_messages u
-        WHERE date(date) >= '{$dates->start_date}' 
+        WHERE date(date) >= '{$dates->start_date}'
          and date(date) <= '{$dates->end_date}'
          and message_id = 10
          and action_id = 1
@@ -138,10 +138,10 @@ class Admin extends CI_Controller {
       ")->row()->cnt;
 
       $total_employers = $this->db->query("
-        select  date_format(u.registration_date, '{$period->SQLkeyFormat}') array_key, count(distinct user_id) cnt 
+        select  date_format(u.registration_date, '{$period->SQLkeyFormat}') array_key, count(distinct user_id) cnt
          from employers e
          JOIN users u ON u.id = e.user_id
-        WHERE date(u.registration_date) >= '{$dates->start_date}' 
+        WHERE date(u.registration_date) >= '{$dates->start_date}'
          and date(u.registration_date) <= '{$dates->end_date}'
         GROUP BY date_format(u.registration_date, '{$period->SQLkeyFormat}') ASC
       ")->result();
@@ -166,7 +166,7 @@ class Admin extends CI_Controller {
         GROUP BY date_format(registration_date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
-      $total_users_key = array(); 
+      $total_users_key = array();
       $prev_val = $start_user_count;
       foreach( $new_users_per_month as $cur )
       {
@@ -175,7 +175,7 @@ class Admin extends CI_Controller {
       }
 
       $total_published_projects = $this->db->query("
-        SELECT date_format(publish_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
+        SELECT date_format(publish_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt
          FROM fr_jobs
         WHERE date(publish_date) >= '{$dates->start_date}'  and publish_date > '0000-00-00 00:00:00'
          and date(publish_date) <= '{$dates->end_date}'
@@ -183,44 +183,44 @@ class Admin extends CI_Controller {
         GROUP BY date_format(publish_date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
-      $total_published_projects_key = array(); 
+      $total_published_projects_key = array();
       foreach( $total_published_projects as $cur )
       {
         $total_published_projects_key[$cur->array_key] = $cur->cnt;
       }
 
       $total_published_contests = $this->db->query("
-        SELECT date_format(start_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
+        SELECT date_format(start_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt
          FROM dt_projects
-        WHERE date(start_date) >= '{$dates->start_date}' 
+        WHERE date(start_date) >= '{$dates->start_date}'
          and date(start_date) <= '{$dates->end_date}'
          and status IN (2,3,4)
         GROUP BY date_format(start_date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
-      $total_published_contests_key = array(); 
+      $total_published_contests_key = array();
       foreach( $total_published_contests as $cur )
       {
         $total_published_contests_key[$cur->array_key] = $cur->cnt;
       }
 
       $total_spend = $this->db->query("
-        select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, 
+        select date_format(l.modified, '{$period->SQLkeyFormat}') array_key,
                sum(if(type in (1024, 1040, 1056), l.debit, 0)) htw, sum(l.debit) total
           from ledger l, projects p
          where l.project_id IS NOT NULL
-           and l.credit = 0 
+           and l.credit = 0
            and l.status = 1
-           and p.project_id = l.project_id 
+           and p.project_id = l.project_id
            and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
              or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
            and (attr & 32768 = 0)
-           and date(l.modified) >= '{$dates->start_date}' 
+           and date(l.modified) >= '{$dates->start_date}'
            and date(l.modified) <= '{$dates->end_date}'
         GROUP BY date_format(l.modified, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
-      $total_spend_key = array(); 
+      $total_spend_key = array();
       foreach( $total_spend as $cur )
       {
         $total_spend_key[$cur->array_key] = array(
@@ -241,7 +241,7 @@ class Admin extends CI_Controller {
 
       $projects = array();
       foreach( $projectKeys as $cur ) $projects[$cur] = array();
-      
+
       $period->set($dates->start_date);
       do
       {
@@ -249,7 +249,7 @@ class Admin extends CI_Controller {
 
         $resultSet = $this->db->query("
          select z.stage, count(distinct id) cnt
-           from reports_fr_projects_funnel z 
+           from reports_fr_projects_funnel z
           where date(z.date) <= '$lastDate'
           group by z.stage
         ")->result();
@@ -261,7 +261,7 @@ class Admin extends CI_Controller {
             'value'         => 0
           );
         }
-      } 
+      }
       while ($period->next());
 
 
@@ -284,7 +284,7 @@ class Admin extends CI_Controller {
       $data['projectKeys'] = $projectKeys;
 
       $data['period'] = $period;
-      
+
       $data['start_date'] = $dates->start_date;
       $data['end_date'] = $dates->end_date;
       $data['allow_no_dates'] = false;
@@ -318,7 +318,7 @@ class Admin extends CI_Controller {
       $period = new reportPeriod($dates->start_date, $dates->end_date);
       $period->setType('month');
 
-      // Total number of freelancers 
+      // Total number of freelancers
       $start_freelancer_count = $this->db->query("
         SELECT count(distinct user_id) cnt FROM contractors c
         JOIN users u ON u.id = c.user_id
@@ -333,9 +333,9 @@ class Admin extends CI_Controller {
         ")->result();
 
       $new_inactive_freelancers = $this->db->query("
-        SELECT date_format(date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
+        SELECT date_format(date, '{$period->SQLkeyFormat}') array_key, count(*) cnt
          FROM users_system_messages u
-        WHERE date(date) >= '{$dates->start_date}' 
+        WHERE date(date) >= '{$dates->start_date}'
          and date(date) <= '{$dates->end_date}'
          and message_id = 10
          and action_id = 2
@@ -350,20 +350,20 @@ class Admin extends CI_Controller {
         ")->result();
 
       $new_freelancers = $this->db->query("
-        select  date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt 
+        select  date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt
         from (select z1.user_id, min(z1.date) as date from reports_freelancers z1 group by z1.user_id) z
         WHERE date(z.date) >= '{$dates->start_date}' and date(z.date) <= '{$dates->end_date}'
         GROUP BY date_format(z.date, '{$period->SQLkeyFormat}') ASC
         ")->result();
-      
+
       $repeat_freelancers = $this->db->query("
         select  date_format(f1.date, '{$period->SQLkeyFormat}') array_key, count(distinct f1.user_id) cnt
           from reports_freelancers f1, reports_freelancers f2
          WHERE f1.user_id = f2.user_id
            and date(f1.date) >= '{$dates->start_date}' and date(f1.date) <= '{$dates->end_date}'
-           and ( 
+           and (
             ( MONTH(date(f2.date)) < MONTH(date(f1.date)) AND YEAR(date(f2.date)) = YEAR(date(f1.date)) )
-            OR YEAR(date(f2.date)) < YEAR(date(f1.date)) 
+            OR YEAR(date(f2.date)) < YEAR(date(f1.date))
            )
          GROUP BY date_format(f1.date, '{$period->SQLkeyFormat}') ASC
       ")->result();
@@ -387,7 +387,7 @@ class Admin extends CI_Controller {
         $prev_val += $cur->cnt;
       }
 
-      $total_users_key = array(); 
+      $total_users_key = array();
       $prev_val = $start_user_count;
       foreach( $new_users_per_month as $cur )
       {
@@ -409,7 +409,7 @@ class Admin extends CI_Controller {
       $data['total_users_key'] = $total_users_key;
 
       $data['period'] = $period;
-      
+
       $data['start_date'] = $dates->start_date;
       $data['end_date'] = $dates->end_date;
       $data['allow_no_dates'] = false;
@@ -1142,7 +1142,7 @@ class Admin extends CI_Controller {
     {
       $this->load->library('reports');
       $this->load->library('HTW_Debug');
-     
+
       $this->load->model('ledger');
       $this->load->model('invoice');
       $this->load->model('systemproject');
@@ -1174,9 +1174,9 @@ class Admin extends CI_Controller {
         select p.project_type, p.project_subcategory_id, l.type, sum(l.debit+l.credit) amount, l.attr, count(distinct l.project_id) proj_cnt
           from ledger l, projects p
          where l.project_id IS NOT NULL
-            and l.credit = 0 
+            and l.credit = 0
             and l.status = 1
-            and p.project_id = l.project_id 
+            and p.project_id = l.project_id
             and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
               or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
             and (attr & 32768 = 0)
@@ -1184,13 +1184,13 @@ class Admin extends CI_Controller {
             and date(l.modified) <= '{$end_date}'
          group by p.project_type, p.project_subcategory_id, l.attr, l.type with rollup
         ")->result();
-     
+
       $breakdown = array();
       $summary = array();
       $proj_list = array();
       foreach( $result as $cur )
       {
-        $key = '';  
+        $key = '';
         switch($cur->project_type)
         {
           case 3:   $key = 'freelance'; break;
@@ -1215,7 +1215,7 @@ class Admin extends CI_Controller {
 
         if( !isset($summary['total'][$cur->type]) )
           $summary['total'][$cur->type] = 0;
-         
+
         //subtract discounts
         $val = ($cur->attr == 4) ? -1 * $cur->amount : $cur->amount;
 
@@ -1236,7 +1236,7 @@ class Admin extends CI_Controller {
           ledger::$_TYPE['fees'],
           ledger::$_TYPE['commission'],
           ledger::$_TYPE['options']))
-        . ')'; 
+        . ')';
       }
 
       $period = new reportPeriod($start_date, $end_date);
@@ -1244,10 +1244,10 @@ class Admin extends CI_Controller {
         select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, p.project_type, sum(l.debit+l.credit) amount, l.attr
           from ledger l, projects p
          where l.project_id IS NOT NULL
-            and l.credit = 0 
+            and l.credit = 0
             and l.status = 1
             {$types}
-            and p.project_id = l.project_id 
+            and p.project_id = l.project_id
             and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
               or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
             and (attr & 32768 = 0)
@@ -1284,7 +1284,7 @@ class Admin extends CI_Controller {
 
                 $aRes[$key]['total'] = $aRes[$key]['freelance'] + $aRes[$key]['contests'];
 
-                
+
                 break;
               }
               case 4:
@@ -1312,12 +1312,12 @@ class Admin extends CI_Controller {
           switch( $cur->project_type )
           {
             case 3:
-            case 101:  
-              $prevFreelanceValue += $cur->amount;  
+            case 101:
+              $prevFreelanceValue += $cur->amount;
               break;
             case 4:
-            case 2:    
-              $prevContestValue += $cur->amount;    
+            case 2:
+              $prevContestValue += $cur->amount;
               break;
           }
         }
@@ -4248,7 +4248,7 @@ class Admin extends CI_Controller {
       $data['view_page'] = 'admin/landing_pages';
       $data['page'] = 'landing_pages';
       $data['assets'] = get_assets('admin/landing_pages');
-      $data['page_title'] = 'Administrator Panel &raquo; Landing Page Generation';
+      $data['page_title'] = 'Landing Page Generation';
       $data['page_description'] = 'Create and Edit Landing Pages';
 
       // Default admin panel view information
