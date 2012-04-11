@@ -584,17 +584,20 @@ class Assignments extends CI_Controller
         // this is the last message assume that the start time is now
         if( $message == end($messages) )
         {
-          $start = (object)array(
-              'interval'  => 0,
-              'status'    => 3,
-              'comment'   => null,
-              'type'      => workdiary::$_TYPES['start'],
-              'timestamp' => $message->start_timestamp);
+          if( isset($message->start_timestamp) )
+          {
+            $start = (object)array(
+                'interval'  => 0,
+                'status'    => 3,
+                'comment'   => null,
+                'type'      => workdiary::$_TYPES['start'],
+                'timestamp' => $message->start_timestamp);
 
-          $grouped_updates[] = $start;
+            $grouped_updates[] = $start;
 
-          $last_end = end($timeTotals);
-          $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+            $last_end = end($timeTotals);
+            $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+          }
         }
       }
 

@@ -627,46 +627,35 @@ class Tasks extends CI_Controller {
     sendEmail($data, false);
   }
 
-  public function lockTimelineUpdates($verification = null)
-  {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
+  /**********************************************************************
+   *                  HOW AUTO BILLING WORKS
+   * 
+   *       7 DAYS             4 DAYS           6 DAYS
+   * /--------------------------------------------------------\
+   * |    WORK PERIOD    | REVIEW PEROID |    SECURITY PERIOD |
+   * \--------------------------------------------------------/
+   *                     |               |                    |
+   *          Create   <-/               |                    |
+   *          invoice                    |                    |
+   *          for last week              |                    |
+   *           (autoBillAssigments)      |                    |
+   *                                     |                    |
+   *                    Lock Updates   <-/                    |
+   *                    AND charge the                        |
+   *                    employer                              |
+   *                      (processAutoBillInvoices)           |
+   *                                                          |
+   *                                        Transfer Funds  <-/
+   *                                        to freelancer's
+   *                                        account
+   *                                         (releaseAutobillFunds)
+   *                                         
+   **********************************************************************/
 
-    // 1 week
-    $LOCK_DELAY = 1;
-    
-    $current_pay_period = date('YW');
-
-    $this->load->model('workdiary');
-    $updates = $this->workdiary->get(array(
-      'status != ' => workdiary::$_STATUS['locked'],
-      'type'   => array(workdiary::$_TYPES['auto'], workdiary::$_TYPES['manual'])
-    ));
-
-    $num_processed = 0;
-    foreach($updates as $update)
-    {
-      if( $update->pay_period <= ($current_pay_period - $LOCK_DELAY) )
-      {
-        $this->workdiary->clear();
-        $this->workdiary->load($update);
-        $this->workdiary->status = workdiary::$_STATUS['locked'];
-        $this->workdiary->save();
-      }
-
-      $num_processed++;
-    }
-
-    $data['processed_objects'] = $num_processed;
-    $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Timeline Update Lock Cron Complete';
-    sendEmail($data, false);
-  }
 
   /**
-   * 
+   * Runs at the BEGINNING of Security period
+   *  creates invoices with billable amounts
    */
   public function autoBillAssignments($verification = null)
   {
@@ -684,9 +673,9 @@ class Tasks extends CI_Controller {
                             ->group_by('id')
                             ->get('fr_assignments')->result();
 
-    echo $this->db->last_query();
-
     $period = date('YW') - 1;
+
+    $processed_objects = 0;
 
     foreach( $assignments as $assignment )
     {
@@ -720,15 +709,28 @@ class Tasks extends CI_Controller {
 
         Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $this->invoice->id);
       }
+
+      $processed_objects++;
     }
+
+    sendCronEmail(__FUNCTION__, $processed_objects);
   }
 
+  /**
+   * Runs at the END of Review period
+   *  Charnges employers and locks updates
+   */
   public function processAutoBillInvoices($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
 
+    ///////////////////////////////////////////////
+    //
+    // CHARGE EMPLOYERS FOR PREVIOUS WEEK's WORK
+    // 
+    ///////////////////////////////////////////////
     $this->load->model('invoice');
     $this->load->model('ledger');
     $this->load->model('systemproject');
@@ -740,6 +742,7 @@ class Tasks extends CI_Controller {
                          ->get('invoices')->result();
 
     $failed_invoices = array();
+    $processed_objects = 0;
 
     foreach( $invoices as $invoice )
     {
@@ -780,11 +783,56 @@ class Tasks extends CI_Controller {
       }
       else
       {
-        
+        $failed_invoices[] = $this->invoice->id;
+      }
+
+      $processed_objects++;
+    }
+
+    ///////////////////////////////////////////////
+    //
+    // LOCK ALL THE UPDATES FROM PREVIOUS WEEK
+    // 
+    ///////////////////////////////////////////////
+    $LOCK_DELAY = 1;
+    
+    $current_pay_period = date('YW');
+
+    $this->load->model('workdiary');
+    $updates = $this->workdiary->get(array(
+      'status != ' => workdiary::$_STATUS['locked'],
+      'type'   => array(workdiary::$_TYPES['auto'], workdiary::$_TYPES['manual'], workdiary::$_TYPES['time'])
+    ));
+
+    foreach($updates as $update)
+    {
+      if( $update->pay_period <= ($current_pay_period - $LOCK_DELAY) )
+      {
+        $this->workdiary->clear();
+        $this->workdiary->load($update);
+        $this->workdiary->status = workdiary::$_STATUS['locked'];
+        $this->workdiary->save();
       }
     }
+
+    // Failed
+    if( count($failed_invoices) )
+    {
+      $this->load->helper('email');
+      $data['user']->email_address = 'admin@hiretheworld.com';
+      $data['subject'] = 'Ledger Autobill Fund Failed';
+      $data['invoices'] = $failed_invoices;
+      $data['view'] = 'emails/admin/auto-bill-fail';
+      sendEmail($data);
+    }
+
+    sendCronEmail(__FUNCTION__, $processed_objects);
   }
 
+  /**
+   * Runs at the END of Security period
+   *  transfers all funds to the freelancers
+   */
   public function releaseAutobillFunds($verification = null)
   {
     // UPC code of crystal light.
@@ -802,7 +850,7 @@ class Tasks extends CI_Controller {
                          ->get('invoices')->result();
     
     $failed_invoices = array();
-
+    $processed_objects = 0;
     foreach( $invoices as $invoice )
     {
       $this->invoice->load($invoice);
@@ -822,8 +870,22 @@ class Tasks extends CI_Controller {
 
       $this->invoice->action = Invoice::$_ACTION['fr_autobill_released'];
       $this->invoice->save();
+
+      $processed_objects++;
     }
 
+    // Failed
+    if( count($failed_invoices) )
+    {
+      $this->load->helper('email');
+      $data['user']->email_address = 'admin@hiretheworld.com';
+      $data['subject'] = 'Ledger Autobill Fund Transfer Failed';
+      $data['invoices'] = $failed_invoices;
+      $data['view'] = 'emails/admin/auto-bill-fail';
+      sendEmail($data);
+    }
+
+    sendCronEmail(__FUNCTION__, $processed_objects);
   }
 }
 ?>

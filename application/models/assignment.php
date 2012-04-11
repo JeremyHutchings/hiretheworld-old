@@ -943,7 +943,7 @@ class Assignment extends BaseProject
     $terms = $this->application()->terms();
     $total = 0;
 
-    if( $terms->project_timeline == 2 )
+    if( $terms->project_timeline == 2 || $terms->project_timeline == 3 )
     {
       foreach( $updates as $update1 )
       {
@@ -951,6 +951,19 @@ class Assignment extends BaseProject
         {
           foreach( $updates as $update2 )
           {
+            $this->workdiary->load($update2);
+
+            $should_include = false;
+            switch( $terms->project_timeline )
+            {
+              case 2:
+                $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+                break;
+              case 3:
+                $should_include = (isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+                break;
+            }
+
             if( $should_include && $update2->type == 1 
                 && strtotime($update2->timestamp) >= strtotime($update1->start_timestamp)
                 && strtotime($update2->timestamp) <= strtotime($update1->end_timestamp) )
@@ -962,28 +975,12 @@ class Assignment extends BaseProject
         }
       }
     }
-    else
+    else if ($terms->project_timeline == 1)
     {
       foreach( $updates as $update )
       {
         $this->workdiary->load($update);
-
-        $should_include = false;
-        switch ( $terms->project_timeline )
-        {
-          // None
-          case 0 :
-            $should_include = false;
-            break;
-          // Random
-          case 1:
-            $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
-            break;
-          // Text Update
-          case 3 :
-            $should_include = (isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
-          break;
-        }
+        $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
 
         if( $should_include && strtotime($this->workdiary->end_timestamp) > strtotime($this->workdiary->start_timestamp) )
         {
