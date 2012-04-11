@@ -151,18 +151,13 @@ $(function()
       $.get(url, function(data)
       {
         // CONFIG_INFO
-        $('select[name="niche"]').val(data.CONFIG_INFO.niche);
-        $('select[name="niche"]').change();
-        $('select[name="layout_type"]').val(data.CONFIG_INFO.layout_type);
-        $('select[name="layout_type"]').change();
+        $('select[name="niche"]').val(data.CONFIG_INFO.niche).change();
+        $('select[name="layout_type"]').val(data.CONFIG_INFO.layout_type).change();
 
         // HEADER
-        $('select[name="HEADER[header_style]"]').val(data.HEADER.header_style);
-        $('input[name="HEADER[first_header]"]').val(data.HEADER.first_header);
-        $('input[name="HEADER[second_header]"]').val(data.HEADER.second_header);
-        $('select[name="HEADER[header_style]"]').change();
-        $('input[name="HEADER[first_header]"]').change();
-        $('input[name="HEADER[second_header]"]').change();
+        $('select[name="HEADER[header_style]"]').val(data.HEADER.header_style).change();
+        $('input[name="HEADER[first_header]"]').val(data.HEADER.first_header).change();
+        $('input[name="HEADER[second_header]"]').val(data.HEADER.second_header).change();
 
         // CONTENT
         setInput(data.CONTENT, 'CONTENT');

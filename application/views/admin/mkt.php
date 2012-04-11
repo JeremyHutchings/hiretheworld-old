@@ -1,6 +1,6 @@
 <? if(count($niches_for_landing_page) > 0): ?>
 <div id="niches_for_landing_page" class="prepend-top append-bottom">
-  <?= form_label('Niches with samples but no landing page: ', 'niches_for_landing_page') ?>
+  <?= form_label('Niches with 6 or more samples but no landing page: ', 'niches_for_landing_page') ?>
   <?= form_dropdown('niches_for_landing_page', prepare_for_dropdown($niches_for_landing_page)) ?>
 </div>
 <? endif ?>

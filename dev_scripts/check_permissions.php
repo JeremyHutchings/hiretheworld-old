@@ -132,10 +132,13 @@
   $failed = array_merge($failed, checkPermissions(".", "sitemaps"));
 
   # marketing images
-  $failed = array_merge($failed, checkPermissions("mkt/images", "home4 featured-marketing-cropped"));
+  $failed = array_merge($failed, checkPermissions("mkt", "images"));
 
   # marketing credibility numbers
-  $failed = array_merge($failed, checkPermissions("mkt/static/includes", "credibility_numbers"));
+  $failed = array_merge($failed, checkPermissions("mkt", "static"));
+
+  # marketing credibility numbers
+  $failed = array_merge($failed, checkPermissions("dev_scripts/mkt", "landing-pages"));
 
   # blog
   $failed = array_merge($failed, checkPermissions("mkt/blog/wp-content/", "uploads"));
