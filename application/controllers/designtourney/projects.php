@@ -1295,7 +1295,7 @@ class Projects extends CI_Controller {
           }
         }
 
-    //send email if users first contest is about to expire
+        //send email if users first contest is about to expire
         if($this->auth_user->numberOfActivities(array('type' => 2))==0)
         {
           $this->load->model(array('Subscription','SystemLog'));
