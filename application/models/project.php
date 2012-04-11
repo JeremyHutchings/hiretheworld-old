@@ -1318,9 +1318,16 @@ class Project extends BaseProject
       return 0;
     }
 
-    return $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->where('date IS NOT NULL')->get()->row(0)->num;
-  }
+    $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id);
+    if (!$this->status('Draft'))
+    {
+      // necessary to make sure that we display the correct prize amount
+      // for contests that have started
+      $this->db->where('date IS NOT NULL');
+    }
 
+    return $this->db->get()->row(0)->num;
+  }
 
   /**
    * Returns the extension fee of the project. Returns 0 if there is no extension on this project.
