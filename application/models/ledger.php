@@ -970,6 +970,7 @@ class Ledger extends BaseModel
    */
   public static function listTransactionIds($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
   {
+
     $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $parent_id, $exclude_attr);
     $results = $db->distinct()->select('transaction_id')->get()->result();
 

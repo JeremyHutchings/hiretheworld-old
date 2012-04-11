@@ -40,7 +40,8 @@ class WorkDiary extends BaseModel
     'auto'      => 2,   // Update submitted by the client automaticaly
     'system'    => 3,   // System generated update
     'start'     => 4,   // When the client started recording
-    'stop'      => 5    // When the client stoped recording
+    'stop'      => 5,   // When the client stoped recording
+    'time'      => 6    // Empty records to keep track of working time
   );
 
   public static $_STATUS = array(
@@ -275,10 +276,28 @@ class WorkDiary extends BaseModel
       $invoice_pay_period = $this->pay_period + 1;
       $invoice = $this->db->where(array(
         'status'  => Ledger::$_STATUS['proposed'],
-        '(action & 0x7F490008) = 0x02490008', // pending
-        'DATE_FORMAT(date, \'%Y%u\') = ' . $invoice_pay_period
-      ))->get('invoices')->row();
+        '(action & 0x7F490008) = 0x02490008' => NULL, 
+        'DATE_FORMAT(created, \'%Y%u\') = ' . $invoice_pay_period => NULL
+      ))
+      ->limit(1)
+      ->get('invoices')->row();
       
+      $this->invoice->load($invoice);
+
+      //reverse transactions for the previous bill
+      Ledger::reverseTransactions(false, false, false, false, false, false, $this->invoice->id , false, null);
+
+      $assignment = $this->assignment();
+      $new_bill_amount = $assignment->amountBillable($this->pay_period);
+
+      $this->invoice->setRawAmount($assignment, $new_bill_amount);
+      $this->invoice->save();
+
+      $employer_id = $assignment->client()->id;
+      $project_id = $assignment->project_get_project_id();
+      $freelancer_id = $assignment->application()->provider_id;
+
+      Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $this->invoice->note, $this->invoice->id);
     }
   }
 

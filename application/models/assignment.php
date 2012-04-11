@@ -926,9 +926,17 @@ class Assignment extends BaseProject
     if( !$this->exists() )
       return 0;
 
-    if( $period == null )
+    if( $period === null )
       $period = date('YW');
 
+
+    /*
+    select a.start_timestamp, a.end_timestamp
+     from work_diary a, work_diary b
+    where a.type = 6
+     and b.type = 1 and b.timestamp >= a.start_timestamp and b.timestamp <= a.end_timestamp
+    group by (unix_timestamp(a.end_timestamp) - unix_timestamp(a.start_timestamp));
+  */
     $this->load->model('workdiary');
 
     $conditions = array(
@@ -941,36 +949,59 @@ class Assignment extends BaseProject
 
     $updates = $this->workdiary->get($conditions, array('timestamp' => 'desc'));
     $terms = $this->application()->terms();
-
     $total = 0;
-    foreach( $updates as $update )
+
+    if( $terms->project_timeline == 2 )
     {
-      $this->workdiary->load($update);
-
-      $should_include = false;
-      switch ( $terms->project_timeline )
+      $working = false;
+      foreach( $updates as $update1 )
       {
-        // None
-        case 0 :
-          $should_include = false;
-          break;
-        // Random
-        case 1:
-          $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
-          break;
-        // Controlled     
-        case 2 :
-          $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
-          break;
-        // Text Update
-        case 3 :
-          $should_include = (isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
-        break;
+        if($update1->type == 6)
+        {
+          foreach( $updates as $update2 )
+          {
+            if( $update2->type == 1 
+                && strtotime($update2->timestamp) >= strtotime($update1->start_timestamp)
+                && strtotime($update2->timestamp) <= strtotime($update1->end_timestamp) )
+            {
+              $total += strtotime($update1->end_timestamp) - strtotime($update1->start_timestamp);
+              continue 2;
+            }
+          }
+        }
       }
-
-      if( $should_include && strtotime($this->workdiary->end_timestamp) > strtotime($this->workdiary->start_timestamp) )
+    }
+    else
+    {
+      foreach( $updates as $update )
       {
-        $total += strtotime($this->workdiary->end_timestamp) - strtotime($this->workdiary->start_timestamp);
+        $this->workdiary->load($update);
+
+        $should_include = false;
+        switch ( $terms->project_timeline )
+        {
+          // None
+          case 0 :
+            $should_include = false;
+            break;
+          // Random
+          case 1:
+            $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+            break;
+          // Controlled     
+          case 2 :
+            $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+            break;
+          // Text Update
+          case 3 :
+            $should_include = (isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+          break;
+        }
+
+        if( $should_include && strtotime($this->workdiary->end_timestamp) > strtotime($this->workdiary->start_timestamp) )
+        {
+          $total += strtotime($this->workdiary->end_timestamp) - strtotime($this->workdiary->start_timestamp);
+        }
       }
     }
 

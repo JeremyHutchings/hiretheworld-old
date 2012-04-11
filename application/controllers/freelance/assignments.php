@@ -506,6 +506,25 @@ class Assignments extends CI_Controller
 
       foreach( $messages  as $key => $message)
       {
+        if( $message->type == workdiary::$_TYPES['time'] )
+        {
+          //create stop/start records
+        /*  $start = (object)array(
+              'status'    => 3,
+              'type'      => workdiary::$_TYPES['start'],
+              'timestamp' => $last_start_timestamp);
+          $stop = (object)array(
+              'status'    => 3,
+              'type'      => workdiary::$_TYPES['stop'],
+              'timestamp' => $message->end_timestamp);
+
+          // add the records to both working_hours and grouped_updates
+          // grouped_updates : descending
+          $grouped_updates[] = $start;
+          $grouped_updates[] = $stop;
+        */
+        }
+
         // if this is the first record add the end time
         if(count($grouped_updates) == 0)
         {
