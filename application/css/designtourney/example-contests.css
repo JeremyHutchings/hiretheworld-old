@@ -1,10 +1,10 @@
-#thumbnail {
+#example-contest-page #thumbnail {
   display: inline-block;
   position: relative;
   padding: 5px 5px 5px 5px;
 }
 
-#thumbnail .image_preview img {
+#example-contest-page #thumbnail .image_preview img {
   width:170px;
   height:170px;
   border-style:solid;
@@ -13,7 +13,7 @@
 }
 
 /* Add ribbon for winner and runner up tag for runners up */
-.winner {
+#example-contest-page .winner {
   content: " ";
   position: absolute;
   top: -8px;
@@ -23,7 +23,7 @@
   background: url('/mkt/images/how-it-works/ribbon-winner.png') no-repeat 100%;
   z-index: 1;
 }
-.runner-up {
+#example-contest-page .runner-up {
   content: " ";
   position: absolute;
   top: -1px;
@@ -34,7 +34,7 @@
   z-index: 1;
 }
 
-.info-box {
+#example-contest-page .info-box {
   padding-top:5px;
   height:165px;
   width:195px;
@@ -44,12 +44,12 @@
   font-size: 130%;
 }
 
-.info-box .action {
+#example-contest-page .info-box .action {
   position: absolute;
   bottom:5px;
 }
 
-label {
+#example-contest-page label {
   padding-right:100px;
 }
 #ajax-loader {
@@ -57,19 +57,19 @@ label {
   left:50%;
   top:30%;
 }
-#page-header {
+#example-contest-page #page-header {
   margin-top: 30px;
 }
 
-.ui-tooltip-content {
+#example-contest-page .ui-tooltip-content {
   width:350px;
 }
 
-#start-button {
+#example-contest-page #start-button {
   margin-top: 2px;
 }
 
-#page-header h1 {
+#example-contest-page #page-header h1 {
   font-size:26px;
   font-weight:bold;
   margin:3px 0 3px 5px;
