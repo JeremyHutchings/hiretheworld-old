@@ -236,4 +236,15 @@ class Api extends CI_Controller
       return;
     echo $this->user->getMiniProfile();
   }
+
+  function get_project_posting($job_id)
+  {
+    if(empty($job_id))
+      return;
+    $this->load->model( 'job', 'job', true );
+    $this->job->read($job_id);
+    if(empty($this->job->title))
+      return;
+    echo $this->job->getPosting();
+  }
 }
