@@ -19,7 +19,10 @@ function updateView( data ) {
 }
 
 // Set getTotalCreditCardCharge to true since we handle the update in updateView
-getTotalCreditCardCharge = true;
+function getTotalCreditCardCharge()
+{
+  saveJob();
+}
 
 // This function saves the job posting
 // if we are past the first step or
@@ -100,7 +103,7 @@ function saveJob( params ) {
       url : url,
       dataType: 'json',
       success: function( data ){
-        if( data.success === true ) {
+        if( data.response === true ) {
           updateView( data );
           $('input[type="file"]').each( function() {
             $(this).wrap('<div id="file_input_container"></div>');

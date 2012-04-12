@@ -190,6 +190,8 @@ class Ledger extends BaseModel
     'htwcredit'   => 2,     // htw credit
     'htwdiscount' => 4,     // htw discount
 
+    'noescrow'    => 1024,  // if set, do not use project funds to resolve the transaction
+
     'external'    => 4096,  // set if this is an external transation that should not normally be reversed
     'cancelled'   => 8192,  // set if a proposed transaction was cancelled
     'completed'   => 16384, // set if a pending transaction has been completed
@@ -2304,12 +2306,16 @@ class Ledger extends BaseModel
    * cover the pendingTransfer, reverse any transactions and return
    * false.
    *
+   * If $noescrow is false, use escrow funds to resolve outstanding
+   * balances.  If $noescrow is true, don't use funds already in the
+   * project account, but always charge the payment method instead.
+   *
    * Type 3 transfers cannot use credits and cannot be autofunded.
    *
    * See method transferHelper for documentation on parameters and
    * return value.
    */
-  public static function pendingTransfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null, $use_credits = true, $autofund = true, $force_pending = false)
+  public static function pendingTransfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null, $use_credits = true, $autofund = true, $force_pending = false, $noescrow = false)
   {
     $transaction_id = self::transferHelperPrimitive($amount, $source_user_id, $source_project_id, $source_type, self::$_ATTR['default'], $target_user_id, $target_project_id, $target_type, null, $currency, $note, $invoice_id, $parent_id);
     if ($transaction_id === false)
@@ -2330,8 +2336,27 @@ class Ledger extends BaseModel
       $source->save();
     }
 
-    // patch status to proposed
+    // set the no-escrow flag
     $ci = &get_instance();
+    if
+      (
+        $noescrow &&
+        ($source_user_id != $target_user_id) &&
+        ($source_project_id == $target_project_id) &&
+        (!is_null($source_project_id))
+      )
+    {
+      // patch no-escrow flag
+      $status = $ci->db->set('attr', '(attr | ' . self::$_ATTR['noescrow'] . ')', false)->where('transaction_id', $transaction_id)->update($source->_table);
+
+      if (!$status)
+      {
+        return false;
+      }
+
+    }
+
+    // patch status to proposed
     $status = $ci->db->set('status', self::$_STATUS['pending'])->where('transaction_id', $transaction_id)->update($source->_table);
 
     if (!$status)
@@ -3139,7 +3164,7 @@ class Ledger extends BaseModel
     {
       $ci->db->where('src.user_id', $src_user_id);
     }
-    
+
     if (is_array($src_project_id))
     {
       $ci->db->where_in('src.project_id', $src_project_id);

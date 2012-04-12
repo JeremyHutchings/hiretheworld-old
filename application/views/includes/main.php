@@ -21,7 +21,7 @@
     <meta name="description" content="<?= $page_description ?>" />
 
     <meta name="author" content="Hire The World Enterprizes Inc." />
-    <meta name="copyright" content="&copy; HiretheWorld 2009 - 2011" />
+    <meta name="copyright" content="&copy; HiretheWorld 2009 - 2012" />
 
     <meta http-equiv="imagetoolbar" content="no" />
     <? if( !empty( $og_img ) and !is_array($og_img) ): ?>
@@ -42,17 +42,17 @@
     <meta property="og:description" content="<?= !empty($og_description)? $og_description : $page_description ?>" />
     <? $fb_config = config_item('facebook'); ?>
     <meta property="fb:app_id" content="<?= $fb_config['appId'] ?>" />
-
     <? if ( !empty( $canonical ) ) : ?>
       <link rel="canonical" href="<?= canonicalize_url($canonical) ?>" />
     <? endif ?>
-
     <? if ( !empty( $rel_prev ) ) : ?>
       <link rel="prev" href="<?= $rel_prev ?>" />
     <? endif ?>
-
     <? if ( !empty( $rel_next ) ) : ?>
       <link rel="next" href="<?= $rel_next ?>" />
+    <? endif ?>
+    <? if ( !empty( $robots ) ) : ?>
+      <meta name="robots" content="<?=$robots?>">
     <? endif ?>
 
     <!--[if IE 6]>

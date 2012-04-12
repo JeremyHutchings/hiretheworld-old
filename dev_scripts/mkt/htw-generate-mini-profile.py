@@ -156,8 +156,7 @@ for c_user in r_users:
             total_earned = '&nbsp;&#124;&nbsp;Total Earned: %s' % (locale.currency(c_user['total_earned'], grouping=True))
 
         s = ''
-        # s += '<div class="span-%d%s" itemscope itemtype="http://schema.org/Person">\n' % (span, last_class)
-        s += '  <div class="mini-profile frame grey">\n'
+        s += '  <div class="mini-profile frame grey" itemscope itemtype="http://schema.org/Person">\n'
         s += '    <a href="%s" itemprop="url">\n' % (profile_url + c_user['user_name'])
         s += '      <div class="avatar">\n'
         s += '        <img src="%s%s.png" alt="" class="left" itemprop="image" />\n' % (avatar_url, c_user['lcase_user_name'])
@@ -186,7 +185,6 @@ for c_user in r_users:
         s += '      </div>\n'
         s += '     </a>\n'
         s += '  </div>\n'
-        # s += '</div>\n'
 
         profile_file = open('%s%s.html' % (profile_path, c_user['lcase_user_name']), "w")
         profile_file.write(s)
