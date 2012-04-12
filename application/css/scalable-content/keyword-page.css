@@ -12,6 +12,9 @@
 #seo-page div#why-box h3 {
   font-size:13px;
 }
+#seo-page h1 {
+  margin: 0.1em 0 0.1em 0;
+}
 #seo-page h2 {
   text-align:left;
 }
