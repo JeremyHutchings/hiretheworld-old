@@ -100,7 +100,7 @@ function saveJob( params ) {
       url : url,
       dataType: 'json',
       success: function( data ){
-        if( data.success === true ) {
+        if( data.response === true ) {
           updateView( data );
           $('input[type="file"]').each( function() {
             $(this).wrap('<div id="file_input_container"></div>');
