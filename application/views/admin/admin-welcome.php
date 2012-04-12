@@ -20,7 +20,7 @@
 
   <h2>Reports</h2>
   <ul>
-    <li><a href="<?= site_url('admin/revenue') ?>">Revenue</a></li>
+    <li><a href="<?= site_url('admin/funnel') ?>">Projects Stats</a></li>
     <li><a href="<?= site_url('admin/employers') ?>">Employers</a></li>
     <li><a href="<?= site_url('admin/freelancers') ?>">Freelancers</a></li>
     <li><a href="<?= site_url('admin/withdrawals') ?>">Withdrawals</a></li>

@@ -134,8 +134,21 @@ class reportPeriod implements Iterator
     return date( 'Y-m-d', $this->lastDate );
   }
 
+  public function startDate()
+  {
+    return date( 'Y-m-d', $this->startDate );
+  }
+
+  public function endDate()
+  {
+    return date( 'Y-m-d', $this->endDate );
+  }
+
   // Iteration
-  public function rewind() {}
+  public function rewind() 
+  {
+    $this->set($this->startDate());
+  }
 
   public function current()
   {
@@ -150,63 +163,8 @@ class reportPeriod implements Iterator
 
 class reports {
   /**********************************************
-   * SUPPORT
-   **********************************************/
-  /**
-   * prepareDates
-   *
-   * format start and end dates
-   *
-   * @param {date} $start_date : a start date of the report
-   * @param {date} $end_date : a end date of the report
-   */
-  protected function prepareDates(&$start_date, &$end_date)
-  {
-    // Check start date and set it to 'today' if it is not set yet
-    if ( !$start_date ) $start_date = date('Y-m-d');
-    else $start_date = date('Y-m-d', strtotime($start_date));
-
-    // Check end date and set it to 'today' if it is not set yet
-    if ( !$end_date ) $end_date = date('Y-m-d');
-    else $end_date = date('Y-m-d', strtotime($end_date));
-  }
-
-  /**********************************************
    * USER ACCOUNTS STATISTICS
    **********************************************/
-  /**
-   * countUsers
-   *
-   * Counts users' accounts that were created before the end date (total_users)
-   * and between the start and end dates (new_users)
-   *
-   * @param {date} $start_date : a start date of the report
-   * @param {date} $end_date : a end date of the report
-   *
-   * @return {object} : ->total_users, ->new_users
-   */
-  function countUsers($start_date = null, $end_date = null)
-  {
-    $this->prepareDates($start_date, $end_date);
-    $ci = &get_instance();
-
-    $query = "
-       select count(distinct u.id) total_users,
-              count(distinct a.user_id) as total_active_users,
-              count(distinct if(date(a.date) >= '$start_date' and date(a.date) <= '$end_date', u.id, null)) as active_users,
-              count(distinct if(date(u.registration_date) >= '$start_date' and date(u.registration_date) <= '$end_date', u.id, null)) new_users,
-              count(distinct
-                if(date(a.date) >= '$start_date' and date(a.date) <= '$end_date', u.id, null),
-                if(date(u.registration_date) >= '$start_date' and date(u.registration_date) <= '$end_date', u.id, null)
-              ) new_active_users
-         from users u
-         left join user_activity_history a on a.user_id=u.id";
-
-    $res = $ci->db->query($query)->result();
-
-    return $res[0];
-  } // countUsers
-
   /**
    * countUsersHistory
    *
@@ -220,10 +178,17 @@ class reports {
    *
    * @return {array:object} : ->period_name, ->total_users, ->new_users
    */
-  function countUsersHistory($start_date = null, $end_date = null)
+  public function countUsersHistory($start_date = null, $end_date = null)
   {
-    $this->prepareDates($start_date, $end_date);
     $ci = &get_instance();
+
+    // Check start date and set it to 'today' if it is not set yet
+    if ( !$start_date ) $start_date = date('Y-m-d');
+    else $start_date = date('Y-m-d', strtotime($start_date));
+
+    // Check end date and set it to 'today' if it is not set yet
+    if ( !$end_date ) $end_date = date('Y-m-d');
+    else $end_date = date('Y-m-d', strtotime($end_date));
 
     // Calculate number of users as of the start date
     $query = "
@@ -284,45 +249,6 @@ class reports {
   } // countUsersHistory
 
   /**
-   * countUsersCategories
-   *
-   * Counts users by categories of expertise.
-   * Users that were registered before the end date are counted as total_users
-   * users that were registered between the start and end dates - as new_users
-   *
-   * @param {date} $start_date : a start date of the report
-   * @param {date} $end_date : a end date of the report
-   *
-   * @return {array:object} : ->category, ->total_users, ->new_users
-   */
-  function countUsersCategories($start_date = null, $end_date = null)
-  {
-    $this->prepareDates($start_date, $end_date);
-
-    $query = "
-       select c.name category, c.id category_id,
-              count(distinct us.user_id) total_users,
-              count(distinct a.user_id) as total_active_users,
-              count(distinct u.id) new_users,
-              count(distinct if(date(a.date) >= '$start_date' and date(a.date) <= '$end_date', us.user_id, null)) as active_users,
-              count(distinct
-                if(date(a.date) >= '$start_date' and date(a.date) <= '$end_date', us.user_id, null),
-                if(date(u.registration_date) >= '$start_date' and date(u.registration_date) <= '$end_date', us.user_id, null)
-              ) new_active_users
-         from categories c
-         join subcategories s on s.category_id=c.id
-         join users_subcategories us on s.id = us.subcategory_id
-         left join (select * from users where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date') u on u.id=us.user_id
-         left join user_activity_history a on a.user_id=us.user_id
-        where c.type=1
-        group by c.name asc";
-
-    $ci = &get_instance();
-    $res = $ci->db->query($query)->result();
-    return $res;
-  } // countUsersCategories
-
-  /**
    * summaryCampaigns
    *
    * Produces a summary report for campaigns.
@@ -332,7 +258,7 @@ class reports {
    *
    * @return {array:object} : ->campaign, ->total_users, ->new_users
    */
-  function summaryCampaigns($all = false, $startDate = null, $endDate = null)
+  public function summaryCampaigns($all = false, $startDate = null, $endDate = null)
   {
     if ( !$all )
     {
@@ -413,7 +339,7 @@ class reports {
    *
    * @return {array:object} : ->event_id, ->event_name, ->total_users, ->subscribed_users, ->sharing_users
    */
-  function notifications()
+  public function notifications()
   {
     $ci = &get_instance();
     $ci->load->model('notification');
@@ -439,4 +365,76 @@ class reports {
 
     return $res;
   } // notifications
+
+  /**********************************************
+   * PROJECTS STATS
+   **********************************************/
+  public function freelanceFunnel($period)
+  {
+    $ci = &get_instance();
+
+    $period->rewind();
+    do
+    {
+      $lastDate = $period->lastDate();
+
+      $resultSet = $ci->db->query("
+       select z.stage, count(distinct id) cnt
+         from reports_fr_projects_funnel z
+        where date(z.date) <= '$lastDate'
+        group by z.stage
+      ")->result();
+
+      foreach( $resultSet as $cur )
+      {
+        $projects[$cur->stage][$period->key()] = array(
+          'running_total' => $cur->cnt,
+          'value'         => 0
+        );
+      }
+    }
+    while ($period->next());
+
+    return $projects;
+  }
+
+  /**********************************************
+   * REVENUE AND OTHER MONEY REPORTS
+   **********************************************/
+  public function revenueHistory($amounts, $period)
+  {
+    $query = "
+      select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, l.type,
+             if(p.project_type = 3 or p.project_type = 101, 'freelance', 'contests') project_type_key,
+             l.type, sum(if(l.attr = 4, -1, 1)*l.debit) amount
+        from ledger l, projects p
+       where l.project_id IS NOT NULL
+         and l.credit = 0
+         and l.status = 1
+         and p.project_id = l.project_id
+         and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
+           or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
+         and (attr & 32768 = 0)
+         and date(l.modified) >= '{$period->startDate()}'
+         and date(l.modified) <= '{$period->endDate()}'
+       group by date_format(l.modified, '{$period->SQLkeyFormat}') asc, project_type_key, l.type
+    ";
+
+    $ci = &get_instance();
+    $result = $ci->db->query($query)->result();
+
+    $aRes = array();
+    foreach( $result as $cur )
+    {
+      $amountType = isset($amounts[$cur->type]) ? $amounts[$cur->type] : 'other';
+      $aRes[$cur->array_key][$amountType][$cur->project_type_key] = $cur->amount;
+      
+      // Totals
+      $aRes[$cur->array_key][$amountType]['total'] = (isset($aRes[$cur->array_key][$amountType]['total']) ? $aRes[$cur->array_key][$amountType]['total'] : 0) + $cur->amount;
+      $aRes[$cur->array_key]['total'][$cur->project_type_key] = (isset($aRes[$cur->array_key]['total'][$cur->project_type_key]) ? $aRes[$cur->array_key]['total'][$cur->project_type_key] : 0) + $cur->amount;
+      $aRes[$cur->array_key]['total']['total'] = (isset($aRes[$cur->array_key]['total']['total']) ? $aRes[$cur->array_key]['total']['total'] : 0) + $cur->amount;
+    }
+
+    return $aRes;
+  }
 }

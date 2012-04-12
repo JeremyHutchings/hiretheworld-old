@@ -96,7 +96,7 @@
     <select id="chart-type-select">
       <option value="revenue" <?= $chart_type=='Revenue' ? 'selected' : ''?>>Revenue</option>
       <option value="taxes" <?= $chart_type=='Taxes' ? 'selected' : ''?>>Taxes</option>
-      <option value="income" <?= $chart_type=='Income' ? 'selected' : ''?>>HTW Income</option>
+      <option value="value" <?= $chart_type=='Value' ? 'selected' : ''?>>Project Value</option>
     </select>
     <div id="revenue_chart"></div>
   </div>
@@ -114,7 +114,7 @@
       <? endforeach ?>
       <?
         $interval = $chartInterval;
-        $rows = count($gchart_total);
+        $rows = count($gchart['total']);
       ?>
       <? foreach ($data as $d): ?>
         <?="data" . $d?>.addColumn('string', <?="'".$interval."'"?>);
@@ -128,14 +128,13 @@
         }?>
         <?="data".$d?>.addRows(<?=$rows?>);
     <? endforeach ?>
-    <? for($i=0; $i<$rows; $i++): ?>
-        <? foreach ($data as $d): ?>
-           <?="data".$d?>.setValue(<?=$i?>, 0, '<?=$gchart_xname[$i]?>');
+    <? for( $i = 0; $i < $rows; $i ++ ): ?>
+        <? foreach( $data as $d ): ?>
+           <?="data".$d?>.setValue(<?=$i?>, 0, '<?= $gchart_xname[$i] ?>');
         <? endforeach ?>
-        data1.setValue(<?=$i?>, 1,<?=$gchart_freelance[$i]?>);
-        data1.setValue(<?=$i?>, 2,<?=$gchart_contests[$i]?>);
-        data1.setValue(<?=$i?>, 3,<?=$gchart_total[$i]?>);
-
+        data1.setValue(<?=$i?>, 1, <?= $gchart['freelance'][$i] ?>);
+        data1.setValue(<?=$i?>, 2, <?= $gchart['contests'][$i] ?>);
+        data1.setValue(<?=$i?>, 3, <?= $gchart['total'][$i] ?>);
     <? endfor ?>
 
     var chart1 = new google.visualization.LineChart(document.getElementById("revenue_chart"));

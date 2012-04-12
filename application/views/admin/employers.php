@@ -208,34 +208,5 @@
       </tr>
       </tfoot>
     </table>
-
-    <br/>
-    <h2>Freelance Projects Funnel</h2>
-    <h2 class="hint">(percent of projects passed a certain workflow stage by the end of each month)</h2>
-    <br/>
-    <table>
-      <thead>
-        <tr>
-          <th class="span-5" rowspan="2">Title</th>
-          <? $period->set($start_date) ?>
-          <? foreach( $period as $key => $name ) : ?>
-            <th><?= $name ?></th>
-          <? endforeach ?>
-        </tr>
-      </thead>
-
-      <tbody>
-        <? foreach( $projectKeys as $stageName => $stage ) : ?>
-        <tr>
-          <td><strong><?= ($stage == 1) ? 'Posted (100%)' : $stageName ?></strong></td>
-
-          <? $period->set($start_date) ?>
-          <? foreach( $period as $key => $name ) : ?>
-            <td><?= ($stage == 1) ? $projects[$stage][$key]['running_total'] : round($projects[$stage][$key]['running_total'] * 100 / $projects[1][$key]['running_total'], 0).'%' ?></td>
-          <? endforeach ?>
-        </tr>
-        <? endforeach ?>
-      </tbody>
-    </table>
   </div>
 </div>
