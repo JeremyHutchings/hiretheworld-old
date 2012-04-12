@@ -86,7 +86,6 @@ function payForProjectAJAX(id)
     url: url,
     success: function(data)
     {
-      $.modal.close();
       if( data.response === true  && data.rejected === false)
       {
         inviteContractorAJAX(id);
@@ -101,6 +100,10 @@ function payForProjectAJAX(id)
           buttons : { 'close' : { text : 'Close' } }
         });
       }
+      else
+      {
+        $.modal.close();
+      }
     },
     error: function()
     {
@@ -113,15 +116,11 @@ function inviteContractorAJAX(id)
 {
   var candidate_id = $('input[name="user_id"]').val();
   var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + id;
-  $.getJSON(url, function(data)
-  {
-      if( data === true )
-      {
-        window.location = $('#base_url').val()+'freelance/jobs/applicants/'+id;
-      }
-      $.modal.close();
+  $.getJSON(url, function(data) {
+    if( data === true ) {
+      window.location = $('#base_url').val()+'freelance/jobs/applicants/'+id;
     }
-  );
+  });
 }
 
 $(function()
