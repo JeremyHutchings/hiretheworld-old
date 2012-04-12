@@ -298,6 +298,7 @@ class Entries extends CI_Controller {
 
       $data['canonical'] = current_url();
       $data['assets'] = get_assets('entries/view');
+      // $data['robots'] = 'noindex';
       $data['view'] = 'entries/view';
       $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design No. '. $this->entry->number .' by '.$this->entry->designer()->_html->user_name;
       $data['page_description'] = 'Original submission of design entry #'.$this->entry->number.' by '.$this->entry->designer()->_html->user_name.' for &quot;'.$this->entry->project()->_html->name.'&quot; listed under '.$this->entry->project()->projectType()->category()->_html->name.' - '.$this->entry->project()->projectType()->_html->name.'.';

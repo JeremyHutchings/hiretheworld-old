@@ -84,10 +84,6 @@ class Ledger_TP extends Ledger
     // process charges on payment methods
     self::completeTransferProcessCharges($pending);
 
-    // patch the charge amounts with the additions from the noescrow
-    // flag
-    self::completeTransferProcessNoEscrow($pending);
-
     // process overages
     self::completeTransferProcessOverages($pending, $balances);
 
@@ -300,6 +296,37 @@ class Ledger_TP extends Ledger
   }
 
   /**
+   * almost exactly like completeTransferProcessTransfer except that
+   * diff1 is subtracted instead of added
+   */
+  private static function completeTransferProcessTransfer2(&$source, &$target, &$diff1, &$diff2)
+  {
+    self::roundToTolerance($source);
+    self::roundToTolerance($target);
+    if (($source > 0) && ($target > 0))
+    {
+      if ($source < $target)
+      {
+        $diff1 -= $source;
+        $diff2 += $source;
+
+        $target -= $source;
+        $source = 0;
+      }
+      else
+      {
+        $diff1 -= $target;
+        $diff2 += $target;
+
+        $source -= $target;
+        $target = 0;
+      }
+
+    }
+
+  }
+
+  /**
    * process project balances
    *
    * Helper method for completeTransferByCurrency.  Only process
@@ -364,6 +391,13 @@ class Ledger_TP extends Ledger
               self::completeTransferProcessTransfer($project_balance->credits, $amount, $transaction_balance->project_credits, $payment_balance->project_credits);
               self::completeTransferProcessTransfer($project_balance->discount, $amount, $transaction_balance->project_discount, $payment_balance->project_discount);
               self::completeTransferProcessTransfer($project_balance->default, $amount, $transaction_balance->project_default, $payment_balance->project_default);
+
+              // for this payment method, offset the noescrow amount
+              // - this happens in reverse order from above because we
+              //   want to un-use credits last
+              self::completeTransferProcessTransfer2($payment_balance->project_default, $payment_balance->noescrow, $transaction_balance->project_default, $amount);
+              self::completeTransferProcessTransfer2($payment_balance->project_discount, $payment_balance->noescrow, $transaction_balance->project_discount, $amount);
+              self::completeTransferProcessTransfer2($payment_balance->project_credits, $payment_balance->noescrow, $transaction_balance->project_credits, $amount);
             }
 
           }
@@ -560,60 +594,6 @@ class Ledger_TP extends Ledger
         }
 
         $amount = self::roundExternal($original_charges[$user_id][$payment_method_id] - $amount);
-      }
-
-    }
-
-  }
-
-  /**
-   * process the no-escrow flag
-   *
-   * Add the amounts used from the no-escrow balance.  If the project
-   * amounts used is greater than the no-escrow amount, then add only
-   * the no-escrow amount.  This amount will be used later again to
-   * transfer funds from global default to project default.
-   *
-   * Note that this has the side effect of converting credits and
-   * discounts to default, and this is correct behaviour.
-   *
-   * @param object
-   * @return void
-   */
-  private static function completeTransferProcessNoEscrow(&$pending)
-  {
-    $xroute = &$pending->route;
-    $charges = &$pending->charges;
-
-    if (is_null($xroute))
-    {
-      return;
-    }
-
-    foreach ($xroute as $source_user_id => &$source_projects)
-    {
-      foreach ($source_projects as $source_project_id => &$target_users)
-      {
-        foreach ($target_users as $target_user_id => &$target_projects)
-        {
-          foreach ($target_projects as $target_project_id => &$payment_methods)
-          {
-            // look at each payment method to find the noescrow value
-            $payments = $payment_methods['payments'];
-            foreach ($payments as $payment_method_id => $payment_data)
-            {
-              $project_total = $payment_data->project_credits + $payment_data->project_discount + $payment_data->project_default;
-              $no_escrow = $payment_data->noescrow;
-
-              $extra_charge = min($project_total, $no_escrow);
-
-              $charges[$source_user_id][$payment_method_id] += $extra_charge;
-            }
-
-          }
-
-        }
-
       }
 
     }
@@ -915,14 +895,6 @@ class Ledger_TP extends Ledger
       $target_attr = ($isType1) ? self::$_ATTR[$attr] : self::$_ATTR['default'];
 
       self::pushTransactions($transaction_ids, self::transferHelper($temp_amount, $source_user_id, null, $source->type, self::$_ATTR[$attr], $target_user_id, $target_project_id, $target->type, $target_attr, $currency, $source->note, $source->invoice_id, $source->id, $transaction_id));
-
-      // make up transfer from global to project accounts if the
-      // noescrow flag is set
-      $extra_charge = $source->debit - $temp_amount;
-      if (($source->attr & self::$_ATTR['noescrow']) && ($extra_charge > 0))
-      {
-        self::pushTransactions($transaction_ids, self::transferHelper($extra_charge, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency, $source->note, $source->invoice_id, $source->id, $transaction_id));
-      }
 
       $target_user_id_str = (is_null($target_user_id)) ? 'NULL' : $target_user_id;
       $target_project_id_str = (is_null($target_project_id)) ? 'NULL' : $target_project_id;
