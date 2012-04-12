@@ -46,7 +46,13 @@
             <div class="span-8 last">
               <? // CURRENT JOB TITLE: use a 'div' tag to keep the table CSS background colour ?>
               <div class="title <?= $job->getTypeIcon() ?>">
-                <a class="name" href="<?= site_url('freelance/jobs/view/'.$job->id) ?>"><?= $job->_html->title ?></a>
+                <? if($this->job->is('draft') && !empty($this->job->hire_me_user_to_invite)): ?>
+                  <? $link = site_url('profile/'.$this->job->hire_me_user_to_invite.'/'.$this->job->id).'#hire-me'; ?>
+                <? else: ?>
+                  <? $link = site_url('freelance/jobs/view/'.$job->id); ?>
+                <? endif ?>
+
+                <a class="name" href="<?=$link?>"><?= $job->_html->title ?></a>
                 <span class="category">
                   <?= $job->subcategory()->category()->_html->name ?>s&nbsp;&raquo;&nbsp;<?= $job->subcategory()->_html->name ?>
                 </span>
