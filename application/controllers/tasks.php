@@ -263,7 +263,7 @@ class Tasks extends CI_Controller {
         if( $row->status == 2)
         {
           $changefreq = 'monthly';
-          $priority = '0.3';
+          $priority = '0.5';
         }
         else
         {

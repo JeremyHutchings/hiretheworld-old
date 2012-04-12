@@ -329,7 +329,6 @@
 #escrow-announcement p
 {
   padding: 0;
-  width: 100px;
   text-align: left;
   margin: 5px 0 23px 55px;
 }
@@ -364,33 +363,6 @@
   width: 120px;
   font-style: italic;
   margin: 12px 10px 25px 15px;
-}
-.widget.announcement.menshealth {
-  background-image: url('/application/images/sidebar/mens-health-sidebar-bg.png');
-  background-position: 0% 100%;
-  background-repeat: no-repeat;
-  height:500px;
-}
-
-.widget.announcement.menshealth a.action {
-  padding: 10px 20px 10px 20px;
-  position: relative;
-  top: 150px;
-}
-
-.widget.announcement.menshealth h5{
-  padding-top:10px;
-  margin-bottom:10px;
-  font-weight: bolder;
-  font-size:180%;
-  text-align:center;
-  color:#0978BE;
-}
-
-.widget.announcement.menshealth p{
-  font-size:120%;
-  color:#0978BE;
-  line-height: 25px;
 }
 
 .widget#heard-about-us-message
