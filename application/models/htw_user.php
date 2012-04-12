@@ -94,7 +94,7 @@ class HTW_User extends BaseModel
    */
   public $current_assignment;
   /**
-   * @var {integer} timeline updates delaying flag: 
+   * @var {integer} timeline updates delaying flag:
    *                  1 - don't delay user's timeline updates
    *                  0 - applay the delay as usual
    * @access public
@@ -135,9 +135,9 @@ class HTW_User extends BaseModel
   /** @var static array */
   static $_STATUS = array(
     'none'                => 0,  // Invisible?
-    'offline'             => 1, 
-    'online'              => 2, 
-    'away'                => 3, 
+    'offline'             => 1,
+    'online'              => 2,
+    'away'                => 3,
     'working'             => 4
   );
 
@@ -386,10 +386,10 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * updates user's current work status. 
+   * updates user's current work status.
    * For now is being used only for iNUTS.
-   * 
-   * @param  {mixed}  $newStatus   : id or alias of the user's status 
+   *
+   * @param  {mixed}  $newStatus   : id or alias of the user's status
    * @param  integer $assignmentId : id of the assignment this user is currently working on (optional)
    * @return {void}
    */
@@ -397,13 +397,13 @@ class HTW_User extends BaseModel
   {
     if( !$this->exists() ) return;
 
-    if( isset(self::$_STATUS[$newStatus]) ) 
+    if( isset(self::$_STATUS[$newStatus]) )
       $newStatus = self::$_STATUS[$newStatus];
-    
-    if( is_numeric($newStatus) ) 
+
+    if( is_numeric($newStatus) )
       $this->work_status = $newStatus;
 
-    if( is_numeric($assignmentId) ) 
+    if( is_numeric($assignmentId) )
       $this->current_assignment = $assignmentId;
 
     $this->last_checkin = date('Y-m-d H:i:s');
@@ -2161,9 +2161,9 @@ class HTW_User extends BaseModel
   /**
    * API function.
    * Checks if the password matches the database record for the current user.
-   * 
-   * @param  [type] $password : md5-encrypted password 
-   * 
+   *
+   * @param  [type] $password : md5-encrypted password
+   *
    * @return {boolean}
    */
   public function checkPassword($password)
@@ -3862,7 +3862,7 @@ class HTW_User extends BaseModel
                               SUM(IF(a.end_date IS NULL, 0, 1)) AS projects_completed, COUNT(dt_entries.id) AS contests_won,
                               (SELECT IF(COUNT(*)>0, 1, 0) FROM fr_assignments JOIN fr_jobs ON fr_assignments.job_id = fr_jobs.id WHERE fr_assignments.provider_id = users_my_freelancers.freelancer_id AND fr_jobs.owner_id = users_my_freelancers.employer_id and fr_assignments.end_date IS NULL) AS active_projects', false)
                     ->join('users', 'users.id = users_my_freelancers.freelancer_id')
-                    ->join('(SELECT secondary_user_id, project_id, SUM(invoices.amt_freelancer) summ FROM invoices WHERE origin_user_id = '.$this->id.'  GROUP BY secondary_user_id, project_id) i', 'users_my_freelancers.freelancer_id = i.secondary_user_id', 'left')
+                    ->join('(SELECT secondary_user_id, project_id, SUM(invoices.amt_freelancer) summ FROM invoices WHERE origin_user_id = '.$this->id.' AND ((invoices.action & 0x7F008002) = 0x02000002 OR (invoices.action & 0x7F488000) = 0x01480000) AND STATUS = 1  GROUP BY secondary_user_id, project_id) i', 'users_my_freelancers.freelancer_id = i.secondary_user_id', 'left')
                     ->join('projects','i.project_id = projects.project_id', 'left')
                     ->join('fr_assignments AS a','projects.project_job_id = a.id AND a.start_date IS NOT NULL AND a.reason_id = 1', 'left')
                     ->join('dt_projects_winners','projects.project_job_id = dt_projects_winners.project_id', 'left')

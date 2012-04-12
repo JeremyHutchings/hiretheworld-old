@@ -11,6 +11,7 @@ import sys, pymysql, boto, os
 
 # find out where script is called from and prepend to path to images
 image_path = sys.path[0] + '/../../mkt/images/how-it-works/contests/samples/'
+s3_image_path = '/images/how-it-works/contests/samples/'
 
 # get calling paramters
 if len(sys.argv) != 2:
@@ -47,10 +48,10 @@ for r_winner in r_winners:
 
     s3 = boto.connect_s3()
     filetype = 'png'
-    key = s3.get_bucket('htw').get_key('%s/%d.%s' % (c_winner_bucket, c_winner_id, filetype))
+    key = s3.get_bucket('htw').get_key('dt-contest-entries/%d.%s' % (c_winner_id, filetype))
     if not key:
         filetype = 'jpg'
-        key = s3.get_bucket('htw').get_key('%s/%d.%s' % (c_winner_bucket, c_winner_id, filetype))
+        key = s3.get_bucket('htw').get_key('dt-contest-entries/%d.%s' % (c_winner_id, filetype))
 
     if key:
         key.get_contents_to_filename('%s%s.%s' % (image_path, c_id, filetype))
@@ -59,7 +60,16 @@ for r_winner in r_winners:
         
         # Resize and add 'view contest' flash
         os.system('convert -resize 60 "%s%s.png" "%scontest_%s_thumb.png"' % (image_path, c_id, image_path, c_id))
-        # todo: Upload back to Amazon
+
+        os.remove("%s%s.png" % (image_path, c_id))
+
+        # Upload back to Amazon
+        from boto.s3.key import Key
+        b = s3.get_bucket('htw-mkt')
+        k = Key(b)
+        k.key = '%scontest_%s_thumb.png' % (s3_image_path, c_id)
+        k.set_contents_from_filename('%scontest_%s_thumb.png' % (image_path, c_id))
+        k.set_acl('public-read')
     else:
         print 'Missing image %d.png|.jpg for contests %d' % (c_winner_id, c_id)
 

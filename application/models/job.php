@@ -894,8 +894,9 @@ class Job extends BaseProject
    */
   public function tax($item=null, $state = null)
   {
+    $fee_tax = 0;
+    $deposit_tax = 0;
     $feature_tax = 0;
-    $job_tax = 0;
 
     if( $this->published() )
       $date = $this->publish_date;
@@ -909,12 +910,15 @@ class Job extends BaseProject
     {
       if( is_null($item) )
       {
-        $job_tax = ( $this->adminFee() + $this->adjustment() ) * $this->taxRate( $state );
+        $ci = &get_instance();
+        $ct = $ci->load->model_temp('contract_terms');
+        $fee_tax = ( $this->adminFee() + $this->adjustment() ) * $this->taxRate( $state  );
+        $deposit_tax = $this->deposit() * $ct->feeRate() *  $this->taxRate( $state );
         $feature_tax = $this->featuresFee() * $this->taxRate( $state );
       }
     }
 
-    return $job_tax + $feature_tax;
+    return $fee_tax + $deposit_tax + $feature_tax;
   }
 
   /**

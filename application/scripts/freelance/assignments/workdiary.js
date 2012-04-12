@@ -13,7 +13,7 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
 		return;
 
 	current_page++;
-	var url = base_url + 'freelance/assignments/workdiary_ajax';
+	var url = base_url + 'freelance/assignments/timeline_ajax';
 	loading = true;
 
 	$('#update-loading').show();
@@ -28,6 +28,7 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
 			if( clear )
 			{
 				$('#updates').html(data['workdiary']);
+				$('#updates').resetScroll();
 			}
 			else
 			{
@@ -56,7 +57,7 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
 		}
 		$('.date-picker').val(current_date);
 
-		window.history.replaceState({state: 'new_date'}, null, '/freelance/assignments/workdiary/' + id + '/' + current_date + '/' + current_scale);
+		window.history.replaceState({state: 'new_date'}, null, '/freelance/assignments/timeline/' + id + '/' + current_date + '/' + current_scale);
 		// call the callback
 		// This is used to make sure we update the scrollbar AFTER the new records are appended
 		if( typeof callback == 'function' )
@@ -285,6 +286,15 @@ $(function()
 			{
 				if(data.status == 'success')
 				{
+					var next = update.next('.update');
+					var prev = update.prev('.update');
+
+					if( next.hasClass('start') && prev.hasClass('stop') )
+					{
+						next.hide();
+						prev.hide();
+					}
+
 					update.fadeOut('fast', function()
 					{
 						//update the scrollbar
@@ -308,6 +318,7 @@ $(function()
 			$(this).children('img').attr('src', '/application/images/icon/profile-icons-blue-edit.png');
 
 			update.addClass('edit');
+			update.removeClass('narrow');
 			comment_text.hide();
 			percent_complete.hide();
 			edit_form.show();
@@ -482,6 +493,8 @@ $(function()
 			update_div.find('.start-time').hide();
 			update_div.find('.update-time').show();
 
+			// It is expanded don't update the whole batch
+			update_div.find('input[name="batch_update"]').val('0');
 		}
 		else
 		{
@@ -494,6 +507,8 @@ $(function()
 			update_div.find('.start-time').show();
 			update_div.find('.update-time').hide();
 
+			// In collapse mode update the whole batch
+			update_div.find('input[name="batch_update"]').val('1');
 		}
 		$(this).parents('.update').siblings('.collapse').fadeToggle('fast', function()
 		{
@@ -531,8 +546,8 @@ $(function()
 					updates_div.update();
 				}
 			});
-			
-			div_scrollTop = $(this).scrollTop();
 		}
+
+		div_scrollTop = $(this).scrollTop();
 	});
 });

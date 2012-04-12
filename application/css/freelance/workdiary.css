@@ -428,6 +428,11 @@
 #work-diary a.collapse
 {
 	background: url('/application/images/collapsePitch.png') top right no-repeat;
+
+}
+#work-diary .update 
+{
+	height: 100px;
 }
 #work-diary .update .lock
 {

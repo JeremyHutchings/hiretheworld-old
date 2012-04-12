@@ -2099,7 +2099,8 @@ class Users extends CI_Controller {
           $this->paymentMethod->verifyRatioSuccess();
 
           $this->session->set_usermsg(2, 'This payment method has been verified.');
-          $this->history->pop();
+          redirect('financials/payments');
+          return;
         }
         else
         {

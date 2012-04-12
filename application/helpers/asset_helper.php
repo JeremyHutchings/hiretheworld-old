@@ -634,6 +634,10 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/pagination.css', 'admin/admin-header.css');
       $assets['scripts'] = array();
       break;
+    case 'admin/landing_pages':
+      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css', 'admin/landing_pages.css', 'HTW/modal.css');
+      $assets['scripts'] = array('admin/landing_pages.js', 'jquery/form.js', 'jquery/modal.js');
+      break;
 
       /* assets for home controller */
     case 'home/howItWorks':
@@ -816,7 +820,7 @@ function get_assets($path)
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css', 'freelance/files.css', 'freelance/message-box.css'));
       $assets['scripts'] = array('HTW/zenhelp.js','freelance/assignments/message-box.js','freelance/assignments/files.js');
       break;
-    case 'freelance/assignments/workdiary':
+    case 'freelance/assignments/timeline':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css', 'freelance/workdiary.css', 'HTW/slider.css'));
       $assets['scripts'] = array('jquery/modal.js', 'HTW/zenhelp.js', 'freelance/assignments/workdiary.js', 'jquery/jquery.htwscroll.js');
       break;

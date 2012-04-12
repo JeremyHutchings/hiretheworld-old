@@ -42,7 +42,7 @@
             </li>
           </ul>
           <?= form_input( array('class'=>'action dark-grey date-picker small', 'name'=>'start_date', 'value'=>$start_date, 'readonly'=>'readonly' ) ) ?>
-          <a class="action small today-btn multi-click" href="#">Today</a>
+          <a class="action small today-btn multi-click" href="#">Latest</a>
         </div>
         <div id="time-scale">
           <ul id="tabs" class="buttons dark-grey small">

@@ -1,8 +1,12 @@
 <? $number = 0 ?>
 <? $thumbs = array(); ?>
 <? $total_mins = 0; ?>
+<? $update_ids = array(); ?>
 <? foreach( $updates as $update ) :
     $updateObject->load($update);
+
+    $update_ids[] = $updateObject->id;
+
     if( $updateObject->file()->exists() )
     {
       $thumbs[] = $updateObject->file()->thumb();
@@ -27,12 +31,12 @@
     ?>
     <? $narrow_class = (!$updateObject->file()->exists() ||  ($updateObject->is('delayed') && $this->auth_user->owns($assignment))) ? 'narrow' : ''; ?>
     <? $red_text = ( $updateObject->is('overtime') || $updateObject->is('pending') || $updateObject->is('delayed') ) ? 'urgent' : '' ?>
-    <div class="update <?= $background ?> parent">
+    <div class="update <?= $background ?> <?= $narrow_class ?> parent">
       <div class="lock">
         <? if( $updateObject->is('locked') ) : ?>
           <img src="/application/images/icon/profile-icons-grey-lock.png" />
         <? elseif( !$this->auth_user->owns($assignment) ) : ?>
-          <form action="<?= site_url('freelance/assignments/workdiary/' . $assignment->id) ?>" class="action-form" method="post">
+          <form action="<?= site_url('freelance/assignments/timeline/' . $assignment->id) ?>" class="action-form" method="post">
             <?= form_hidden('update_id', $updateObject->id) ?>
           </form>
           <a href="#" class="delete-btn"><img src="/application/images/icon/toolbars-icons-close.png" alt="delete" /></a>
@@ -54,22 +58,24 @@
           <div class="update-count">(<?=count($updates)?> screenshots)</div>
         </div>
       <? endif ?>
-      <div class="update-comment span-10">
+      <div class="update-comment span-11">
         <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) ) ) : ?>
           <? if( isset($updateObject->comment) ) : ?>
-            <div class="comment-text span-10">
+            <div class="comment-text span-10 last">
               <?= $updateObject->_html->comment ?>
             </div>
             <? if( !$updateObject->is('locked') && $assignment->provider_id == $this->auth_user->id ) : ?>
               <form id="edit-form" class="hidden" action="<?= site_url('freelance/assignments/editUpdate/' . $assignment->id) ?>" method="post">
                 <textarea id="edit-comment" name="comment"><?= $updateObject->comment ?></textarea>
+                <?= form_hidden('batch_update', true) ?>
+                <?= form_hidden('update_ids', json_encode($update_ids)) ?>
                 <?= form_hidden('update_id', $updateObject->id) ?>
                 <span>Percent Completed: </span>
                 <div class="percent-complete value-slider" maxval="100" value="<?= ($updateObject->percent_complete) ? $updateObject->percent_complete : 0 ?>"></div>
                 <span class="percent-complete-value"><?= ($updateObject->percent_complete) ? $updateObject->percent_complete : 0 ?>%</span>
                 <?= form_hidden('percent_complete', $updateObject->percent_complete) ?>
 
-                <input type="submit" class="action small edit-submit-btn" value="Submit" />
+                <input type="submit" class="action right last small edit-submit-btn" value="Submit" />
               </form>
             <? endif ?>
           <? endif ?>
@@ -87,7 +93,7 @@
           </div>
         <? endif ?>
       </div>
-      <div class="update-info">
+      <div class="update-info span-5">
         <? if( $updateObject->isType('auto') ) : ?>
           <div class="update-interval">
             <? $hours = (int)($total_mins / 3600); ?>
