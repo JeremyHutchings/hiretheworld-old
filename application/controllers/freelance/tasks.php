@@ -392,9 +392,9 @@ class Tasks extends CI_Controller {
     foreach($subscriptions as $subscription)
     {
       $this->Subscription->load($subscription);
-      $this->candidate->read($this->Subscription->object_key);
+      $this->contract->read($this->Subscription->object_key);
 
-      if($this->candidate->status < Contract::$_STATUS['hired'])
+      if($this->contract->status < Contract::$_STATUS['hired'])
       {
         $this->HTW_User->read($this->Subscription->user_id);
 
@@ -409,7 +409,7 @@ class Tasks extends CI_Controller {
         $data['signature'] = notification::$_CUSTOM_SIGNATURE;
         $data['exclude_footer'] = true;
         $data['exclude_header'] = true;
-        $data['job'] = $this->candidate->job();
+        $data['job'] = $this->contract->job();
         $data['user'] = $this->HTW_User;
 
         sendMassEmail('emails/how-to-get-hired', $data);

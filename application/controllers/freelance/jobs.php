@@ -400,7 +400,7 @@ class Jobs extends CI_Controller {
     $this->form_validation->run();
 
     // Success is true by default
-    $data['success'] = true;
+    $data['response'] = true;
 
     // Read from the cookie, if there is one
     if( $this->input->post('id') )
@@ -452,11 +452,11 @@ class Jobs extends CI_Controller {
     if( $this->job->save() )
     {
 
-    //sends email if the user doesn't do anything with their first draft
+      //sends email if the user doesn't do anything with their first draft
       if($this->job->status == Job::$_STATUS['draft'])
       {
         $this->load->model('notification');
-        if($this->auth_user->numberOfJobs()==1)
+        if( $this->auth_user->numberOfJobs() == 1 )
           $this->notification->savedJobDraft($this->job);
       }
 
@@ -580,7 +580,7 @@ class Jobs extends CI_Controller {
     }
     else
     {
-      $data['success'] = false;
+      $data['response'] = false;
     }
 
     // Return the data to the view
@@ -692,7 +692,7 @@ class Jobs extends CI_Controller {
         {
           if($ajax)
           {
-            $data['sucess'] = false;
+            $data['response'] = false;
             $data['rejected'] = true;
             $data['data'] = json_encode($data);
             $this->load->view('ajax-response', $data);
@@ -735,7 +735,7 @@ class Jobs extends CI_Controller {
         sendEmail($data, false);
       }
 
-      $data['sucess'] = true;
+      $data['response'] = true;
       $data['rejected'] = false;
 
       if($ajax)
@@ -936,7 +936,7 @@ class Jobs extends CI_Controller {
   public function invite($candidate_id, $job_id)
   {
     $this->job->read($job_id);
-    if($this->auth_user->owns($this->job))
+    if( $this->auth_user->owns($this->job) )
     {
       $this->load->model('contract', 'application', true);
       $message = $this->input->get('msg');
