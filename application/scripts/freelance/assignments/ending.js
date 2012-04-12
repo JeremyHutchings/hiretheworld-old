@@ -15,10 +15,6 @@ $(function(){
     ignore: "",
     rules:
     {
-      'answer':
-      {
-        remote: $('#base_url').val()+'validate/securityAnswer/'
-      },
       'amount':
       {
         required: true,
@@ -30,10 +26,6 @@ $(function(){
     },
     messages:
     {
-      'answer':
-      {
-        remote: 'Wrong answer'
-      },
       'amount':
       {
         min: 'Amount paid must be at least $0',

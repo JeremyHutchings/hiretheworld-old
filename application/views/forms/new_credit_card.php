@@ -140,24 +140,24 @@
     </div>
     <?= form_hidden('phone', '') ?>
   </div>
-  <? if( $this->auth_user->needsSecurityQuestion() ): ?>
+  <? if( $this->auth_user->needsPassword() ): ?>
     <div class="span-13 append-bottom">
       <div class="span-4 left first">
-        <?= form_label('Security Question', 'question') ?>
+        <?= form_label('Select a password for your account: ', 'password_field') ?>
       </div>
       <div class="span-8 left last">
-        <?= form_input('question',set_value('question'),'class="required" maxlength=500') ?>
+        <?= form_password('password','','class="required" maxlength="500" id="password_field"') ?>
       </div>
       <div class="span-1 last">
-        <?= zenhelp(false, 'The answer to this question will be used to secure all of your account\'s payment activities') ?>
+        <?= zenhelp(false, 'Since you registered using facebook, we need a password for your account. This password will be used to secure all of your account\'s payment activities') ?>
       </div>
     </div>
     <div class="span-12 append-bottom">
       <div class="span-4 left first">
-        <?= form_label('Answer', 'answer') ?>
+        <?= form_label('Confirm your password', 'confirm_password') ?>
       </div>
       <div class="span-8 left last">
-        <?= form_input('answer',set_value('answer'),'class="required" maxlength=500') ?>
+        <?= form_password('confirm_password','','class="required" id="confirm_password" maxlength="500" equalTo="#password_field"') ?>
       </div>
     </div>
   <? endif ?>

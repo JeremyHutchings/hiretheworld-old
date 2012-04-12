@@ -22,7 +22,7 @@ class Validate extends CI_Controller {
 
   function securityAnswer()
   {
-    if( $this->auth_user->needsSecurityQuestion() )
+    if( $this->auth_user->needsPassword() && $this->auth_user->securityQuestion()->exists() )
     {
       if( md5($this->input->get('answer')) == $this->auth_user->securityQuestion()->answer )
         $data['data'] = true;

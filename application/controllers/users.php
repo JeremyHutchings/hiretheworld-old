@@ -1933,6 +1933,13 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
+      if( $this->auth_user->needsPassword() )
+      {
+        $this->auth_user->changePassword( $this->input->post('password') );
+        $this->load->model('notification', 'notification', true);
+        $this->notification->passwordChange($this->auth_user, $this->input->post('password'));
+      }
+
       $params = array();
       foreach( $_POST as $key => $value) $params[$key] = $this->input->post($key);
 
@@ -2237,14 +2244,11 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      if( $this->auth_user->needsSecurityQuestion() )
+      if( $this->auth_user->needsPassword() )
       {
-        $this->load->model('securityquestion');
-        $this->securityquestion->question = $this->input->post('question');
-        $this->securityquestion->answer = md5( strtolower( $this->input->post('answer') ) );
-        $this->securityquestion->user_id = $this->auth_user->id;
-        $this->securityquestion->date = date('Y-m-d H:i:s');
-        $this->securityquestion->save();
+        $this->auth_user->changePassword( $this->input->post('password') );
+        $this->load->model('notification', 'notification', true);
+        $this->notification->passwordChange($this->auth_user, $this->input->post('password'));
       }
 
       $this->load->model('withdrawalmethod', 'withdrawalMethod', true);

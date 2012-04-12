@@ -809,17 +809,6 @@ class HTW_User extends BaseModel
     // Update the users address
     $this->auth_user->saveAddressFromPayment();
 
-    // Create a security question for the user
-    if( $this->auth_user->needsSecurityQuestion() )
-    {
-      $this->load->model('securityquestion');
-      $this->securityquestion->question = $this->input->post('question');
-      $this->securityquestion->answer = md5( strtolower( $this->input->post('answer') ) );
-      $this->securityquestion->user_id = $this->auth_user->id;
-      $this->securityquestion->date = date('Y-m-d H:i:s');
-      $this->securityquestion->save();
-    }
-
     // NOTE!  The second charge may NOT have succeeded.  Always check to
     // see if ratio_amt_2 is not empty!
     return $paymentmethod;
@@ -3837,13 +3826,13 @@ class HTW_User extends BaseModel
   }
 
   /**
-  * needsSecurityQuestion
-  * Returns true if there needs to be a security
-  * question recorded or displayed for this user
+  * needsPassword
+  * Returns true if the user has not
+  * set a password for their account
   */
-  public function needsSecurityQuestion()
+  public function needsPassword()
   {
-    return !empty( $this->fb_id ) && !$this->security->exists();
+    return !empty( $this->fb_id ) && $this->reset_password == 1;
   }
 
   /**
@@ -3854,10 +3843,10 @@ class HTW_User extends BaseModel
   */
   public function question()
   {
-    if( $this->needsSecurityQuestion() )
+    if( $this->needsPassword() && $this->securityQuestion()->exists() )
       return $this->securityQuestion()->question;
     else
-      return 'What is your password?';
+      return 'What is your password dude?';
   }
 
   /*
