@@ -16,6 +16,8 @@
 
 #invite-friends .header-box .top .right-side {
   text-align:center;
+  background: url('/application/images/invite-your-friends/money-guy.png') no-repeat;
+  height:282px;
 }
 
 #invite-friends .header-box .top .right-side .action {
@@ -122,6 +124,11 @@
   margin:10px 0;
   font-size:140%;
   font-weight:bold;
+  text-align:center;
+}
+
+#invite-friends .share .bottom .side-table tr img{
+  padding:5px 0 5px 0;
 }
 
 #invite-friends .share .bottom .right-side {

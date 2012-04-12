@@ -43,10 +43,10 @@
     <div class="span-24 bottom">
       <div class="span-6 side-table email">
         <table>
-          <tr><td>Gmail</td></tr>
-          <tr><td>Yahoo</td></tr>
-          <tr><td>Hotmail</td></tr>
-          <tr><td>Aol</td></tr>
+          <tr><td><img src="<?= site_url('application/images/invite-your-friends').'gmail.png' ?>" alt="Gmail" class="center" /></td></tr>
+          <tr><td><img src="<?= site_url('application/images/invite-your-friends').'yahoo.png' ?>" alt="Yahoo" class="center" /></td></tr>
+          <tr><td><img src="<?= site_url('application/images/invite-your-friends').'hotmail.png' ?>" alt="Hotmail" class="center" /></td></tr>
+          <tr><td><img src="<?= site_url('application/images/invite-your-friends').'aol.png' ?>" alt="Aol" class="center" /></td></tr>
           <tr><td><p>Other email service</p></td></tr>
           <tr class="last"><td><p>Enter emails manually</p></td></tr>
         </table>
