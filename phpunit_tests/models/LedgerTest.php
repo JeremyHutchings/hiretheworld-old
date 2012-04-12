@@ -38,7 +38,7 @@ class LedgerTest extends CIUnit_TestCase
     parent::__construct('Ledger model');
 
     // flag to run tests that have already been validated
-    $this->testAll = true;
+    $this->testAll = false;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger', 'Ledger', true);
@@ -4698,11 +4698,39 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
+   * test completeTransfer
+   *
+   * test real transfers (03)
+   */
+  public function testCompleteTransfer_real_03()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger_real_03',
+    ));
+
+$this->CI->db->where('id >= 7 and id <= 14')->delete('ledger');
+
+    //Ledger::transfer(2.00, null, null, Ledger::$_TYPE['default'], null, 1, null);
+    //Ledger::transfer(3.00, null, null, Ledger::$_TYPE['default'], null, 1, 99);
+
+    Ledger::completeTransfer();
+
+    $this->assertFloatEquals(0.00, Ledger::balance(1, null));
+    $this->assertFloatEquals(5.06, Ledger::balance(1, 99));
+    $this->assertFloatEquals(4.50, Ledger::balance(2, null));
+    $this->assertFloatEquals(0.00, Ledger::balance(2, 99));
+  }
+
+  /**
    * test completeTransfer with the ignoreEscrow bit
    */
   public function testCompleteTransferIgnoreEscrow()
   {
-    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
@@ -4711,7 +4739,6 @@ class LedgerTest extends CIUnit_TestCase
     ));
 
     $transaction_ids = array();
-
 
     // add funds to default and project accounts
     $transaction_ids += Ledger::transfer(2.00, null, null, Ledger::$_TYPE['default'], null, 1, null);
