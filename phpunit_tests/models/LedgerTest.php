@@ -1300,7 +1300,7 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = Ledger::fundUser($amount, 1, true);
     $this->assertTrue(is_array($transaction_ids), "expected transaction ids");
 
-    $invoice->read(1003);
+    $invoice->read(1004);
     $this->assertEquals(null, $invoice->user_id, "user_id should be in secondary_user_id field");
     $this->assertEquals(1, $invoice->secondary_user_id, "user_id should be in secondary_user_id field");
     $this->assertTrue($invoice->isAction('subsystem_payment'), "payment subsystem");
@@ -1374,8 +1374,8 @@ class LedgerTest extends CIUnit_TestCase
     $expected = array(
       1001 => array(Ledger::$_STATUS['completed'], 11),
       1002 => array(Ledger::$_STATUS['completed'], 15),
-      1003 => array(Ledger::$_STATUS['external'], 11),
-      1004 => array(Ledger::$_STATUS['external'], 15),
+      1004 => array(Ledger::$_STATUS['external'], 11),
+      1005 => array(Ledger::$_STATUS['external'], 15),
     );
 
     foreach ($expected as $invoice_id => $data)
@@ -1425,8 +1425,8 @@ class LedgerTest extends CIUnit_TestCase
     $expected = array(
       1001 => array(Ledger::$_STATUS['completed'], 11),
       1002 => array(Ledger::$_STATUS['completed'], 11),
-      1003 => array(Ledger::$_STATUS['external'], 11),
-      1004 => array(Ledger::$_STATUS['external'], 15),
+      1004 => array(Ledger::$_STATUS['external'], 11),
+      1005 => array(Ledger::$_STATUS['external'], 15),
     );
 
     foreach ($expected as $invoice_id => $data)
@@ -1525,7 +1525,7 @@ class LedgerTest extends CIUnit_TestCase
     $expected = array(
       1001 => array(Ledger::$_STATUS['completed'], null),
       1002 => array(Ledger::$_STATUS['completed'], 13),
-      1003 => array(Ledger::$_STATUS['external'], 13),
+      1004 => array(Ledger::$_STATUS['external'], 13),
     );
 
     foreach ($expected as $invoice_id => $data)
@@ -4672,6 +4672,66 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertFloatEquals(0, Ledger::balance(1, null));
     $this->assertFloatEquals(90.90, Ledger::balance(2, null));
     $this->assertFloatEquals(11.31, Ledger::balance(null, null)); // 10 + 1.20 + 0.10 + 0.01(2)
+  }
+
+  /**
+   * test completeTransfer
+   *
+   * test real transfers (02)
+   */
+  public function testCompleteTransfer_real_02()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger_real_02',
+    ));
+
+    Ledger::completeTransfer();
+
+    $this->assertFloatEquals(0.00, Ledger::balance(1, null));
+    $this->assertFloatEquals(5.06, Ledger::balance(1, 99));
+    $this->assertFloatEquals(4.50, Ledger::balance(2, null));
+    $this->assertFloatEquals(0.00, Ledger::balance(2, 99));
+  }
+
+  /**
+   * test completeTransfer with the ignoreEscrow bit
+   */
+  public function testCompleteTransferIgnoreEscrow()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    $transaction_ids = array();
+
+
+    // add funds to default and project accounts
+    $transaction_ids += Ledger::transfer(2.00, null, null, Ledger::$_TYPE['default'], null, 1, null);
+    $transaction_ids += Ledger::transfer(3.00, null, null, Ledger::$_TYPE['default'], null, 1, 99);
+
+    // queued transaction with ignore escrow flag
+    $transaction_ids += Ledger::pendingTransfer(10.00, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, 1001, null, true, true, true, true);
+    $transaction_ids += Ledger::pendingTransfer(20.00, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, 1002, null, true, true, true, true);
+    $transaction_ids += Ledger::pendingTransfer(10.00, 2, 99, Ledger::$_TYPE['default'], 2, null, null, null, null, 1003);
+
+    Ledger::completeTransfer();
+
+    $this->assertFloatEquals( 0.00, Ledger::balance(1, null));
+    $this->assertFloatEquals( 3.00, Ledger::balance(1, 99));
+    $this->assertFloatEquals(10.00, Ledger::balance(2, null));
+    $this->assertFloatEquals(20.00, Ledger::balance(2, 99));
+
+    // charges to payment method
+    $this->assertFloatEquals(-28, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
+    $this->assertFloatEquals( 28, Ledger::balance(1, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
   }
 
   /**

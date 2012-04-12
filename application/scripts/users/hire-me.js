@@ -51,11 +51,13 @@ function saveProjectAJAX()
     return;
   }
 
+  $('form#job-form').append($('<input type="hidden" name="jscheck" />').val('something'));
   $('#job-form').ajaxSubmit(
   {
     dataType: 'json',
     success: function(data)
     {
+      $('input[name="jscheck"]').remove();
       if( data.response === true )
       {
         payForProjectAJAX(data.id);
@@ -68,6 +70,7 @@ function saveProjectAJAX()
     error: function()
     {
       $.modal.close();
+      $('input[name="jscheck"]').remove();
     }
   });
 }
@@ -83,7 +86,7 @@ function payForProjectAJAX(id)
     url: url,
     success: function(data)
     {
-      if( data.sucess === true  && data.rejected === false)
+      if( data.response === true  && data.rejected === false)
       {
         inviteContractorAJAX(id);
       }
@@ -113,15 +116,11 @@ function inviteContractorAJAX(id)
 {
   var candidate_id = $('input[name="user_id"]').val();
   var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + id;
-  $.getJSON(url, function(data)
-  {
-      if( data === true )
-      {
-        window.location = $('#base_url').val()+'freelance/jobs/view/'+id+'/invited/#applicants';
-      }
-      $.modal.close();
+  $.getJSON(url, function(data) {
+    if( data === true ) {
+      window.location = $('#base_url').val()+'freelance/jobs/applicants/'+id;
     }
-  );
+  });
 }
 
 $(function()
