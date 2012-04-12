@@ -59,7 +59,7 @@ WHERE user_id = 7099
 ;
 
 SELECT * FROM skills
-WHERE id = 1992;
+WHERE id = 1983;
 
 -- New skills
 SELECT * FROM skills
@@ -73,21 +73,28 @@ AND category_id IS NULL
 
 *****************************************************/
 
--- Orphan skills, with no matching records in user_skills or fr_jobs_skills (before: 195, after: 37)
+-- Orphan skills, with no matching records in user_skills or fr_jobs_skills - and no category
 SELECT * FROM skills WHERE 
 id NOT IN (SELECT skill_id FROM users_skills)
 AND
 id NOT IN (SELECT skill_id FROM fr_jobs_skills)
+AND category_id is NULL
 ;
--- Orphan user_skills, with no matching skills record (before: 588, after: 25)
+-- Orphan user_skills, with no matching skills record
 SELECT * FROM users_skills WHERE 
 skill_id NOT IN (SELECT id FROM skills)
 ;
--- Orphan fr_jobs_skills, with no matching skills record (before: 0, after: 0)
+-- Orphan user_skills summary
+SELECT skill_id, count(*) FROM users_skills WHERE 
+skill_id NOT IN (SELECT id FROM skills)
+group by skill_id
+order by count(*) desc
+;
+-- Orphan fr_jobs_skills, with no matching skills record
 SELECT * FROM fr_jobs_skills WHERE 
 skill_id NOT IN (SELECT id FROM skills)
 ;
--- Orphan user_skills, with no matching users record (before: 6, after: 0)
+-- Orphan user_skills, with no matching users record
 SELECT * FROM users_skills WHERE 
 user_id NOT IN (SELECT id FROM users)
 ;

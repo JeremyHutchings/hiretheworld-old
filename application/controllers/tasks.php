@@ -242,7 +242,7 @@ class Tasks extends CI_Controller {
 
     echo 'Generating Jobs XML'.$newLine;
 
-    $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL');
+    $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL AND subcategory_id IN (SELECT id FROM skills_and_subcategories)');
     $this->db->from('fr_jobs');
     $count = $this->db->count_all_results();
 
@@ -250,7 +250,7 @@ class Tasks extends CI_Controller {
 
     for($i = 0; $i < ceil($count/$perFile); $i++)
     {
-      $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL');
+      $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL AND subcategory_id IN (SELECT id FROM skills_and_subcategories)');
       $this->db->limit($perFile, $i*$perFile);
       $result = $this->db->get('fr_jobs');
 
@@ -375,49 +375,51 @@ class Tasks extends CI_Controller {
         xml_add_child($url, 'changefreq', $changefreq);
         xml_add_child($url, 'priority', $priority);
 
-        echo 'Generating sitemap for Contest Entries'.$newLine;
-        $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
-        $this->db->from('dt_entries');
-        $this->db->join('users', 'dt_entries.designer_id = users.id');
-        $this->db->select('dt_entries.id, users.user_name, dt_entries.date');
-        $result2 = $this->db->get();
-        foreach ($result2->result() as $row2)
-        {
-          $url_entry = xml_add_child($urlset_entry, 'url');
-          xml_add_child(
-            $url_entry,
-            'loc', site_url(
-                pre_ci_run_db_routing_helper_url_segment($project_types[$row->project_type_id].' Design').'/'.
-                'contests/'.
-                pre_ci_run_db_routing_helper_url_segment($row->name).'/'.
-                pre_ci_run_db_routing_helper_url_segment($row2->user_name).'/'.
-                'entry/'.
-                $row2->id.'/'
-              )
-          );
-          xml_add_child($url_entry, 'lastmod', substr($row2->date, 0, 10));
-          xml_add_child($url_entry, 'changefreq', 'monthly');
-          xml_add_child($url_entry, 'priority', '0.5');
+        // Temporarily (?) removing Individual Entry pages from the sitemaps and search egines, to minimise thin skinny pages, post Panda
+        //
+        // echo 'Generating sitemap for Contest Entries'.$newLine;
+        // $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
+        // $this->db->from('dt_entries');
+        // $this->db->join('users', 'dt_entries.designer_id = users.id');
+        // $this->db->select('dt_entries.id, users.user_name, dt_entries.date');
+        // $result2 = $this->db->get();
+        // foreach ($result2->result() as $row2)
+        // {
+        //   $url_entry = xml_add_child($urlset_entry, 'url');
+        //   xml_add_child(
+        //     $url_entry,
+        //     'loc', site_url(
+        //         pre_ci_run_db_routing_helper_url_segment($project_types[$row->project_type_id].' Design').'/'.
+        //         'contests/'.
+        //         pre_ci_run_db_routing_helper_url_segment($row->name).'/'.
+        //         pre_ci_run_db_routing_helper_url_segment($row2->user_name).'/'.
+        //         'entry/'.
+        //         $row2->id.'/'
+        //       )
+        //   );
+        //   xml_add_child($url_entry, 'lastmod', substr($row2->date, 0, 10));
+        //   xml_add_child($url_entry, 'changefreq', 'monthly');
+        //   xml_add_child($url_entry, 'priority', '0.5');
 
-          $entry_count++;
-          if($entry_count == $perFile)
-          {
-            $data_entry = xml_print($xml_entry, true, false);
-            $file = gzopen($base_location.'design_contests_entries-'.$entry_files.'.xml.gz', 'w9');
-            gzwrite($file, $data_entry);
-            gzclose($file);
-            echo 'Contests Entries File-'.$entry_files.' Written!'.$newLine;
-            $sitemap = xml_add_child($sitemapindex, 'sitemap');
-            xml_add_child($sitemap, 'loc', $base_url.'design_contests_entries-'.$entry_files.'.xml.gz');
-            xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
+        //   $entry_count++;
+        //   if($entry_count == $perFile)
+        //   {
+        //     $data_entry = xml_print($xml_entry, true, false);
+        //     $file = gzopen($base_location.'design_contests_entries-'.$entry_files.'.xml.gz', 'w9');
+        //     gzwrite($file, $data_entry);
+        //     gzclose($file);
+        //     echo 'Contests Entries File-'.$entry_files.' Written!'.$newLine;
+        //     $sitemap = xml_add_child($sitemapindex, 'sitemap');
+        //     xml_add_child($sitemap, 'loc', $base_url.'design_contests_entries-'.$entry_files.'.xml.gz');
+        //     xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
 
-            $xml_entry = xml_dom('UTF-8');
-            $urlset_entry = xml_add_child($xml_entry, 'urlset');
-            xml_add_attribute($urlset_entry, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
-            $entry_files++;
-            $entry_count = 0;
-          }
-        }
+        //     $xml_entry = xml_dom('UTF-8');
+        //     $urlset_entry = xml_add_child($xml_entry, 'urlset');
+        //     xml_add_attribute($urlset_entry, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+        //     $entry_files++;
+        //     $entry_count = 0;
+        //   }
+        // }
       }
       $data = xml_print($xml, true, false);
 
@@ -430,14 +432,16 @@ class Tasks extends CI_Controller {
       xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
     }
 
-    $data_entry = xml_print($xml_entry, true, false);
-    $file = gzopen($base_location.'design_contests_entries-'.$entry_files.'.xml.gz', 'w9');
-    gzwrite($file, $data_entry);
-    gzclose($file);
-    echo 'Contests Entries File-'.$entry_files.' Written!'.$newLine;
-    $sitemap = xml_add_child($sitemapindex, 'sitemap');
-    xml_add_child($sitemap, 'loc', $base_url.'design_contests_entries-'.$entry_files.'.xml.gz');
-    xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
+    // Temporarily (?) removing Individual Entry pages from the sitemaps and search egines, to minimise thin skinny pages, post Panda
+    //
+    // $data_entry = xml_print($xml_entry, true, false);
+    // $file = gzopen($base_location.'design_contests_entries-'.$entry_files.'.xml.gz', 'w9');
+    // gzwrite($file, $data_entry);
+    // gzclose($file);
+    // echo 'Contests Entries File-'.$entry_files.' Written!'.$newLine;
+    // $sitemap = xml_add_child($sitemapindex, 'sitemap');
+    // xml_add_child($sitemap, 'loc', $base_url.'design_contests_entries-'.$entry_files.'.xml.gz');
+    // xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
     echo 'Finished Generating Contests XML!'.$newLine;
 
     echo 'Generating Profiles XML'.$newLine;

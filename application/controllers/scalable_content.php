@@ -37,7 +37,7 @@ class Scalable_content extends CI_Controller {
     $data['skills'] = $skills;
     $data['view'] = 'scalable-content/skills';
     $data['assets'] = get_assets('scalable-content/skills');
-    $data['page_title'] = 'Browse Freelance Projects by Skill';
+    $data['page_title'] = 'Browse Freelancers &amp; Projects by Skill';
     $data['page_description'] = 'Browse Freelance Projects from over 250 categories, including Logo Design, Website Design, Blog Writing, Data Entry - and many more.';
     $data['skillsPerRow'] = 7;
     $this->load->view('includes/main', $data);
