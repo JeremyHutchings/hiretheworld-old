@@ -810,7 +810,7 @@ class HTW_User extends BaseModel
     $this->auth_user->saveAddressFromPayment();
 
     // Create a security question for the user
-    if( !$this->auth_user->securityQuestion()->exists() )
+    if( $this->auth_user->needsSecurityQuestion() )
     {
       $this->load->model('securityquestion');
       $this->securityquestion->question = $this->input->post('question');
@@ -3834,6 +3834,30 @@ class HTW_User extends BaseModel
       $this->_custom_vars[$index] = $sq;
     }
     return $this->_custom_vars[$index];
+  }
+
+  /**
+  * needsSecurityQuestion
+  * Returns true if there needs to be a security
+  * question recorded or displayed for this user
+  */
+  public function needsSecurityQuestion()
+  {
+    return !empty( $this->fb_id ) && !$this->security->exists();
+  }
+
+  /**
+  * question()
+  * Returns a question, either a default question
+  * or a user set question, based on wether they
+  * need a security question or not
+  */
+  public function question()
+  {
+    if( $this->needsSecurityQuestion() )
+      return $this->securityQuestion()->question;
+    else
+      return 'What is your password?';
   }
 
   /*

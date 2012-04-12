@@ -401,11 +401,6 @@ class Settings extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->auth_user->changePassword( $this->input->post('new_password') );
-      if( $this->auth_user->securityQuestion()->system_generated )
-      {
-        $this->auth_user->securityQuestion()->answer = $this->auth_user->password;
-        $this->auth_user->securityQuestion()->save();
-      }
       $this->session->set_usermsg(2, 'Success! You have changed your password.');
       $this->load->model('notification', 'notification', true);
       $this->notification->passwordChange($this->auth_user, $this->input->post('new_password'));

@@ -19,7 +19,7 @@
           </div>
         </div>
         <div id="credentials" class="span-18 credentials"></div>
-        <? if( !$this->auth_user->securityQuestion()->exists() ): ?>
+        <? if( !$this->auth_user->needsSecurityQuestion() ): ?>
           <div class="span-18 append-bottom">
             <div class="span-9 align-right header-lg">
             <?= form_label('Type in a security question:', 'question') ?>

@@ -2237,7 +2237,7 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      if( !$this->auth_user->securityQuestion()->exists() )
+      if( $this->auth_user->needsSecurityQuestion() )
       {
         $this->load->model('securityquestion');
         $this->securityquestion->question = $this->input->post('question');
@@ -2387,11 +2387,6 @@ class Users extends CI_Controller {
       $this->user->read( $user->id );
       $this->user->_password = rand(100, 1000);
       $this->user->password = md5($this->user->_password);
-      if( $this->user->securityquestion()->system_generated )
-      {
-        $this->user->securityquestion()->answer = $this->user->password;
-        $this->user->securityquestion()->save();
-      }
       $this->user->confirmed = 1;
       $this->user->save();
       $this->load->model('notification', 'notification', true);

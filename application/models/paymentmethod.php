@@ -918,7 +918,7 @@ class PaymentMethod extends BaseModel
   */
   public function create()
   {
-    if( $this->external == 0 and !$this->owner()->securityQuestion()->exists() )
+    if( $this->external == 0 and $this->owner()->needsSecurityQuestion() )
     {
       $ci = & get_instance();
       $sq = $ci->load->model_temp('securityquestion');

@@ -140,7 +140,7 @@
     </div>
     <?= form_hidden('phone', '') ?>
   </div>
-  <? if( !$this->auth_user->securityQuestion()->exists() ): ?>
+  <? if( $this->auth_user->needsSecurityQuestion() ): ?>
     <div class="span-13 append-bottom">
       <div class="span-4 left first">
         <?= form_label('Security Question', 'question') ?>
