@@ -1,4 +1,4 @@
-<table bgcolor="#dfdfdf" border="0" cellspacing="0" cellpadding="19" style="padding-right:10px; padding-left:10px">
+<table bgcolor="#dfdfdf" border="0" cellspacing="0" cellpadding="22" width="756" style="padding-right:10px; padding-left:10px">
   <tr>
     <td align="center">
       <?= (isset($type) && $type=='blog' ? '' : '<a href="http://www.hiretheworld.com/designtourney/projects/sendNewsletter/employer?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; font-size:11px; text-decoration:none; color:#686868">Having trouble viewing this email? <b>View it in your web-browser</b></a>' ) ?>
