@@ -5,12 +5,12 @@
         <h1>Invite Your Friends and Earn Money</h1>
         <p>We will pay you $30 cash when your friends start a contest and 50% of all project fees taken from users you invite using the tools below!</p>
         <? if( !$this->auth_user->loggedIn() ): ?>
-          <p><a href="#">Sign in</a> or <a href="#">create your free account</a> to start earning a passive income today.</p>
+          <p><a href="<?= site_url('users/login') ?>">Sign in</a> or <a href="<?= site_url('users/signup') ?>">create your free account</a> to start earning a passive income today.</p>
         <? endif ?>
       </div>
       <div class="span-13 right-side last">
         <? if( !$this->auth_user->loggedIn() ): ?>
-          <a href="#" class="action medium">Create Your Free Account</a>
+          <a href="<?= site_url('users/signup') ?>" class="action medium">Create Your Free Account</a>
         <? endif ?>
       </div>
       <hr class="span-23"/>

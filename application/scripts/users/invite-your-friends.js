@@ -1,6 +1,6 @@
 $(function()
 {
-  $('.btn-back a').click(function(ev){
+  $('.share .btn-back a').click(function(ev){
     ev.preventDefault();
     if(!$(this).parent().hasClass('current'))
     {
@@ -9,31 +9,31 @@ $(function()
       current.removeClass('current');
       if($(this).hasClass('mail'))
       {
-        $('.side-table').hide();
-        $('.side-table.email').show();
-        $('.right-side').hide();
-        $('.right-side.email').show();
+        $('.share .side-table').hide();
+        $('.share .side-table.email').show();
+        $('.share .right-side').hide();
+        $('.share .right-side.email').show();
       }
       else if($(this).hasClass('facebook'))
       {
-        $('.side-table').hide();
-        $('.side-table.empty').show();
-        $('.right-side').hide();
-        $('.right-side.facebook').show();
+        $('.share .side-table').hide();
+        $('.share .side-table.empty').show();
+        $('.share .right-side').hide();
+        $('.share .right-side.facebook').show();
       }
       else if($(this).hasClass('tweet'))
       {
-        $('.side-table').hide();
-        $('.side-table.empty').show();
-        $('.right-side').hide();
-        $('.right-side.tweet').show();
+        $('.share .side-table').hide();
+        $('.share .side-table.empty').show();
+        $('.share .right-side').hide();
+        $('.share .right-side.tweet').show();
       }
     }
   });
 
-  $('.right-side.email a.action').click(function(ev){
+  $('.share .right-side.email a.action').click(function(ev){
     ev.preventDefault();
-    $('.right-side.email').hide();
-    $('.right-side.email-select').show();
+    $('.share .right-side.email').hide();
+    $('.share .right-side.email-select').show();
   });
 });
