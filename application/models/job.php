@@ -1279,10 +1279,10 @@ class Job extends BaseProject
         foreach ($invites as $invite)
         {
           $ci->job->read($invite['job_id']);
-          $ci->candidate->read($invite['id']);
-          $ci->candidate->status = Contract::$_STATUS['invited'];
-          $ci->candidate->save();
-          $ci->notification->jobInvitation($ci->job, $ci->candidate);
+          $ci->contract->read($invite['id']);
+          $ci->contract->status = Contract::$_STATUS['invited'];
+          $ci->contract->save();
+          $ci->notification->jobInvitation($ci->job, $ci->contract);
         }
 
         // Set owner subscription for job activity

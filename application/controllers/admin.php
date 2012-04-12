@@ -32,13 +32,20 @@ class Admin extends CI_Controller {
    */
   function index()
   {
-    // $this->listUsers();
-    $data['assets'] = get_assets('admin/welcome');
+    if( $this->auth_user->isAdministrator() )
+    {
+      $data['assets'] = get_assets('admin/welcome');
 
-    $data['page_description'] = 'Welcome to Magical Customer Service Land! Population: You';
-    $data['page_title'] = 'Welcome to Magical* Customer Service Land!';
-    $data['view'] = 'admin/admin-welcome';
-    $this->load->view('includes/main', $data);
+      $data['page_description'] = 'Welcome to Magical Customer Service Land! Population: You';
+      $data['page_title'] = 'Welcome to Magical* Customer Service Land!';
+      $data['view'] = 'admin/admin-welcome';
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
   }
 
   /**

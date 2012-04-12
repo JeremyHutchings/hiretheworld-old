@@ -213,7 +213,6 @@
 		},
 
 		destroy: function() {
-			console.log('asd');
 			this.unbind();
 			this.el.removeData('AutoResizer');
 			this.clone.remove();

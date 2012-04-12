@@ -51,11 +51,13 @@ function saveProjectAJAX()
     return;
   }
 
+  $('form#job-form').append($('<input type="hidden" name="jscheck" />').val('something'));
   $('#job-form').ajaxSubmit(
   {
     dataType: 'json',
     success: function(data)
     {
+      $('input[name="jscheck"]').remove();
       if( data.response === true )
       {
         payForProjectAJAX(data.id);
@@ -68,6 +70,7 @@ function saveProjectAJAX()
     error: function()
     {
       $.modal.close();
+      $('input[name="jscheck"]').remove();
     }
   });
 }
@@ -83,7 +86,8 @@ function payForProjectAJAX(id)
     url: url,
     success: function(data)
     {
-      if( data.sucess === true  && data.rejected === false)
+      $.modal.close();
+      if( data.response === true  && data.rejected === false)
       {
         inviteContractorAJAX(id);
       }
@@ -96,10 +100,6 @@ function payForProjectAJAX(id)
           content : 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).',
           buttons : { 'close' : { text : 'Close' } }
         });
-      }
-      else
-      {
-        $.modal.close();
       }
     },
     error: function()
@@ -117,7 +117,7 @@ function inviteContractorAJAX(id)
   {
       if( data === true )
       {
-        window.location = $('#base_url').val()+'freelance/jobs/view/'+id+'/invited/#applicants';
+        window.location = $('#base_url').val()+'freelance/jobs/applicants/'+id;
       }
       $.modal.close();
     }
