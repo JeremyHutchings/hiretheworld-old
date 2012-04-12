@@ -387,10 +387,7 @@ class reports {
 
       foreach( $resultSet as $cur )
       {
-        $projects[$cur->stage][$period->key()] = array(
-          'running_total' => $cur->cnt,
-          'value'         => 0
-        );
+        $projects[$cur->stage][$period->key()] = $cur->cnt;
       }
     }
     while ($period->next());
@@ -401,11 +398,12 @@ class reports {
   /**********************************************
    * REVENUE AND OTHER MONEY REPORTS
    **********************************************/
-  public function revenueHistory($amounts, $period)
+  public function revenueHistory($period)
   {
     $query = "
       select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, l.type,
              if(p.project_type = 3 or p.project_type = 101, 'freelance', 'contests') project_type_key,
+             p.project_subcategory_id subcategory, 
              l.type, sum(if(l.attr = 4, -1, 1)*l.debit) amount
         from ledger l, projects p
        where l.project_id IS NOT NULL
@@ -417,18 +415,38 @@ class reports {
          and (attr & 32768 = 0)
          and date(l.modified) >= '{$period->startDate()}'
          and date(l.modified) <= '{$period->endDate()}'
-       group by date_format(l.modified, '{$period->SQLkeyFormat}') asc, project_type_key, l.type
+       group by date_format(l.modified, '{$period->SQLkeyFormat}') asc, project_type_key, l.type,
+                p.project_subcategory_id
     ";
 
     $ci = &get_instance();
     $result = $ci->db->query($query)->result();
+
+    $ci->load->model_only('ledger');
+    $amounts = array(
+      ledger::$_TYPE['taxes']       => 'taxes',
+      ledger::$_TYPE['fees']        => 'fees',
+      ledger::$_TYPE['commission']  => 'commission',
+      ledger::$_TYPE['options']     => 'options'
+    );
+
+    $HTWrevenue = array(
+      'fees', 'commission', 'options'
+    );
 
     $aRes = array();
     foreach( $result as $cur )
     {
       $amountType = isset($amounts[$cur->type]) ? $amounts[$cur->type] : 'other';
       $aRes[$cur->array_key][$amountType][$cur->project_type_key] = $cur->amount;
-      
+
+      // HTW Revenue
+      if( in_array($amountType, $HTWrevenue) )
+      {
+        $aRes[$cur->array_key]['revenue'][$cur->project_type_key] = (isset($aRes[$cur->array_key]['revenue'][$cur->project_type_key]) ? $aRes[$cur->array_key]['revenue'][$cur->project_type_key] : 0) + $cur->amount;
+        $aRes[$cur->array_key]['revenue']['total'] = (isset($aRes[$cur->array_key]['revenue']['total']) ? $aRes[$cur->array_key]['revenue']['total'] : 0) + $cur->amount;
+      }
+
       // Totals
       $aRes[$cur->array_key][$amountType]['total'] = (isset($aRes[$cur->array_key][$amountType]['total']) ? $aRes[$cur->array_key][$amountType]['total'] : 0) + $cur->amount;
       $aRes[$cur->array_key]['total'][$cur->project_type_key] = (isset($aRes[$cur->array_key]['total'][$cur->project_type_key]) ? $aRes[$cur->array_key]['total'][$cur->project_type_key] : 0) + $cur->amount;

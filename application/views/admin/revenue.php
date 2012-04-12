@@ -1,98 +1,52 @@
 <? $this->load->view('admin/date-filter') ?>
-<div id="revenue">
-  <div id="content">
-    <div class="container">
-      <div class="span-24 prepend-top last">
-        <div id="report" class="span-20">
-          <table class="span-20">
-            <thead>
-              <tr>
-                <th rowspan="2" class="first">Product</th>
-                <th rowspan="2" class="span-2"># Projects</th>
-                <th colspan="2">Project Value</th>
-                <th colspan="2">HTW Revenue</th>
-                <th rowspan="2" class="span-3 last">Taxes</th>
-              </tr>
-              <tr>
-                <th class="span-3">Total</th>
-                <th class="span-3">Average</th>
-                <th class="span-3">Total</th>
-                <th class="span-3">Average</th>
-              </tr>
-            </thead>
-            <tbody>
-            <? // Design Contests  // ?>
-            <? if( isset($breakdown['contests']) && is_array($breakdown['contests']) ) : ?>
-              <? $amounts = admin_revenue_parts($summary['contests']) ?>
-              <tr class="clickable subtotal details-contests">
-                <td><strong><?= wordwrap('Design Contests') ?></strong></td>
-                <td><strong><?= $summary['contests']['proj_cnt'] ?></strong></td>
-                <td><strong><?= wordwrap(money($amounts['revenue']), 15, "<br>", true) ?></strong></td>
-                <td><strong><?= wordwrap(money($amounts['revenue'] / $summary['contests']['proj_cnt'] ), 15, "<br>", true) ?></strong></td>
-                <td><strong><?= wordwrap(money($amounts['income']), 15, "<br>", true) ?></strong></td>
-                <td><strong><?= wordwrap(money($amounts['income'] / $summary['contests']['proj_cnt'] ), 15, "<br>", true) ?></strong></td>
-                <td><strong><?= wordwrap(money($amounts['taxes']), 15, "<br>", true) ?></strong></td>
-              </tr>
+<div id="content">
+  <div id="report" class="span-24 prepend-top last">
+    <h2>Revenue</h2>
+    <table>
+      <thead>
+        <tr>
+          <th class="span-5" rowspan="2">Item</th>
+          <? $period->set($start_date) ?>
+          <? foreach( $period as $key => $name ) : ?>
+            <th><?= $name ?></th>
+          <? endforeach ?>
+        </tr>
+      </thead>
 
-              <? foreach($breakdown['contests'] as $project_type=>$data): ?>
-                <? $amounts = admin_revenue_parts($data) ?>
-                <tr class="hidden breakdown details-contests">
-                  <td><?= $contest_types[$project_type] ?></td>
-                  <td><?= $data['proj_cnt'] ?></td>
-                  <td><?= wordwrap(money($amounts['revenue']), 15, "<br>", true) ?></td>
-                  <td><?= wordwrap(money($amounts['revenue'] / $data['proj_cnt']) , 15, "<br>", true) ?></td>
-                  <td><?= wordwrap(money($amounts['income']), 15, "<br>", true) ?></td>
-                  <td><?= wordwrap(money($amounts['income'] / $data['proj_cnt']), 15, "<br>", true) ?></td>
-                  <td><?= wordwrap(money($amounts['taxes']), 15, "<br>", true) ?></td>
-                </tr>
-              <? endforeach ?>
-            <? endif ?>
+      <tbody>
+        <? $sections = array(
+          'contests'  => 'Design Contests', 
+          'freelance' => 'Freelance Projects', 
+          'total'     => 'TOTAL'); ?>
+        <? foreach( $sections as $section => $caption ): ?>
 
-            <? if( isset($breakdown['freelance']) && is_array($breakdown['freelance']) ) : ?>
-              <? $amounts = admin_revenue_parts($summary['freelance']) ?>
-              <tr class="clickable subtotal details-freelance" >
-                <td><strong>Freelance</strong></td>
-                <td><strong><?= $summary['freelance']['proj_cnt'] ?></strong></td>
-                <td><strong><?= wordwrap(money($amounts['revenue']), 15, "<br>", true) ?></strong></td>
-                <td><strong><?= wordwrap(money($amounts['revenue'] / $summary['freelance']['proj_cnt'] ), 15, "<br>", true) ?></strong></td>
-                <td><strong><?= wordwrap(money($amounts['income']), 15, "<br>", true) ?></strong></td>
-                <td><strong><?= wordwrap(money($amounts['income'] / $summary['freelance']['proj_cnt'] ), 15, "<br>", true) ?></strong></td>
-                <td><strong><?= wordwrap(money($amounts['taxes']), 15, "<br>", true) ?></strong></td>
-              </tr>
+        <? if( $section == 'total' ): ?>
+          </tbody>
+          <tfoot>
+        <? endif ?>
 
-              <? foreach($breakdown['freelance'] as $project_type=>$data): ?>
-                <? $amounts = admin_revenue_parts($data) ?>
-                <tr class="hidden breakdown details-freelance">
-                  <td><?= wordwrap($job_types[$project_type]) ?></td>
-                  <td><?= $data['proj_cnt'] ?></td>
-                  <td><?= wordwrap(money($amounts['revenue']), 15, "<br>", true) ?></td>
-                  <td><?= wordwrap(money($amounts['revenue'] / $data['proj_cnt'] ), 15, "<br>", true) ?></td>
-                  <td><?= wordwrap(money($amounts['income']), 15, "<br>", true) ?></td>
-                  <td><?= wordwrap(money($amounts['income'] / $data['proj_cnt'] ), 15, "<br>", true) ?></td>
-                  <td><?= wordwrap(money($amounts['taxes']), 15, "<br>", true) ?></td>
-                </tr>
-              <? endforeach ?>
-            <? endif ?>
-            </tbody>
-            <tfoot>
-              <? $amounts = admin_revenue_parts($summary['total']) ?>
-              <? $num_contests = isset($summary['contests']['proj_cnt']) ?  $summary['contests']['proj_cnt'] : 0 ?>
-              <? $num_freelance = isset($summary['freelance']['proj_cnt']) ?  $summary['freelance']['proj_cnt'] : 0 ?>
-              <? $total_projects = $num_contests + $num_freelance; ?>
-              <tr class="total">
-                <td><strong>Total</strong></td>
-                <td><strong><?= $total_projects ?></strong></td>
-                <td><strong><?= wordwrap(money($amounts['revenue']), 15, "<br>", true) ?></strong></td>
-                <td><strong><?= wordwrap(money($amounts['revenue'] / $total_projects), 15, "<br>", true) ?></strong></td>
-                <td><strong><?= wordwrap(money($amounts['income']), 15, "<br>", true) ?></strong></td>
-                <td><strong><?= wordwrap(money($amounts['income'] / $total_projects), 15, "<br>", true) ?></strong></td>
-                <td><strong><?= wordwrap(money($amounts['taxes']), 15, "<br>", true) ?></strong></td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </div>
-    </div>
+        <tr>
+          <td>
+            <strong><?= $caption ?></strong>
+            <br/>..... HTW Revenue
+            <br/>..... Taxes
+          </td>
+
+          <? $period->rewind() ?>
+          <? foreach( $period as $key => $name ) : ?>
+            <td>
+              <strong><?= money($revenue[$key]['total'][$section]) ?></strong>
+              <br/><?= money($revenue[$key]['revenue'][$section]) ?>
+              <br/><?= money($revenue[$key]['taxes'][$section]) ?>
+            </td>
+          <? endforeach ?>
+        </tr>
+
+        <? endforeach ?>
+      </tfoot>
+    </table>
+
+    <br/>
     <select id="chart-type-select">
       <option value="revenue" <?= $chart_type=='Revenue' ? 'selected' : ''?>>Revenue</option>
       <option value="taxes" <?= $chart_type=='Taxes' ? 'selected' : ''?>>Taxes</option>

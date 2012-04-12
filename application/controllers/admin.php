@@ -331,49 +331,6 @@ class Admin extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  public function funnel($start_date = null, $end_date = null)
-  {
-    $this->checkAccess();
-
-    $dates = $this->prepareDates($start_date, $end_date, true);
-
-    $this->load->library('reports');
-    $this->load->library('HTW_Debug');
-
-    $period = new reportPeriod($dates->start_date, $dates->end_date);
-    $period->setType('month');
-
-    $stages = array(
-      'Posted'          => '1',
-      'With Applicants' => '2',
-      'With Interviews' => '3',
-      'Started'         => '4',
-      'With Payments'   => '5',
-      'Ended'           => '6'
-    );
-
-    $projects = $this->reports->freelanceFunnel($period);
-
-    $data['projects'] = $projects;
-    $data['stages'] = $stages;
-
-    $data['period'] = $period;
-
-    $data['start_date'] = $dates->start_date;
-    $data['end_date'] = $dates->end_date;
-    $data['allow_no_dates'] = false;
-
-    $data['assets'] = get_assets('admin/employers');
-
-    $data['page'] = 'funnel';
-    $data['page_description'] = '';
-    $data['page_title'] = 'Projects Funnel';
-    $data['view'] = 'admin/wrapper';
-    $data['view_page'] = 'admin/funnel';
-
-    $this->load->view('includes/main', $data);
-  }
-
   public function freelancers($start_date = null, $end_date = null)
   {
     $this->checkAccess();
@@ -493,6 +450,146 @@ class Admin extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  public function funnel($start_date = null, $end_date = null)
+  {
+    $this->checkAccess();
+
+    $dates = $this->prepareDates($start_date, $end_date, true);
+
+    $this->load->library('reports');
+    $this->load->library('HTW_Debug');
+
+    $period = new reportPeriod($dates->start_date, $dates->end_date);
+    $period->setType('month');
+
+
+    //----------- Freelance projects funnel
+    $stages = array(
+      'Posted'          => '1',
+      'With Applicants' => '2',
+      'With Interviews' => '3',
+      'Started'         => '4',
+      'With Payments'   => '5',
+      'Ended'           => '6'
+    );
+
+    $funnel = $this->reports->freelanceFunnel($period);
+
+    $data['funnel'] = $funnel;
+    $data['stages'] = $stages;
+
+    $data['period'] = $period;
+
+    $data['start_date'] = $dates->start_date;
+    $data['end_date'] = $dates->end_date;
+    $data['allow_no_dates'] = false;
+
+    $data['assets'] = get_assets('admin/employers');
+
+    $data['page'] = 'funnel';
+    $data['page_description'] = '';
+    $data['page_title'] = 'Projects Funnel';
+    $data['view'] = 'admin/wrapper';
+    $data['view_page'] = 'admin/funnel';
+
+    $this->load->view('includes/main', $data);
+  }
+
+  public function revenue($start_date = null, $end_date = null, $chart_type = 'revenue', $export = false)
+  {
+    $this->checkAccess();
+
+    $this->load->library('reports');
+    $this->load->library('HTW_Debug');
+
+    //----------- Groups: Design contest types and Freelance categories
+    $this->load->model('projectType');
+    $types = $this->projectType->get( array('minimum_price IS NOT null'=>null) );
+    $contest_types = array();
+    foreach($types as $type)
+    {
+      $contest_types[$type->id] = $type->name;
+    }
+
+    $this->load->model('subcategory', 'subcategory', true);
+    $subcategories = $this->subcategory->get();
+    $job_types = array();
+    foreach($subcategories as $subcategory)
+    {
+      $job_types[$subcategory->id] = $subcategory->name;
+    }
+
+    $data['contest_types'] = $contest_types;
+    $data['job_types'] = $job_types;
+
+
+    //----------- Revenue history
+    $dates = $this->prepareDates($start_date, $end_date, true);
+    $period2 = new reportPeriod($dates->start_date, $dates->end_date);
+    $period2->setType('month');
+
+    $revenue = $this->reports->revenueHistory($period2);
+
+    $data['period'] = $period2;
+    $data['revenue'] = $revenue;
+    
+    $data['breakdown'] = $breakdown;
+    $data['summary'] = $summary;
+
+
+    //----------- Revenue Graph
+    $period = new reportPeriod($dates->start_date, $dates->end_date);
+    $types = array(
+      'freelance',
+      'contests',
+      'total'
+    );       
+
+    $aRes = $this->reports->revenueHistory($period);
+
+
+    $period->set($dates->start_date);
+    do 
+    {
+      $gchart_xname[] = $period->name();
+      foreach( $types as $curType )
+      {
+        if( $chart_type == 'revenue'|| $chart_type == 'taxes' )
+          $gchart[$curType][] = 0 + $aRes[$period->key()][$chart_type][$curType];
+        else
+          $gchart[$curType][] = 0 + $aRes[$period->key()]['total'][$curType];
+      }
+    } 
+    while( $period->next() );
+
+
+    $data['gchart_xname'] = $gchart_xname;
+    $data['gchart'] = $gchart;
+    $data['chart_type'] = ucfirst($chart_type);
+    $data['chartInterval'] = ucfirst($period->getType());
+
+    $data['start_date'] = $start_date;
+    $data['end_date'] = $end_date;
+    $data['allow_no_dates'] = false;
+
+    $data['assets'] = get_assets('admin/revenue');
+
+    $data['page'] = 'revenue';
+    $data['page_description'] = '';
+    $data['page_title'] = 'Revenue Report';
+
+    if( $export )
+    {
+      $this->load->view('admin/revenue-export', $data);
+    }
+    else
+    {
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/revenue';
+      $this->load->view('includes/main', $data);
+    }
+  }
+
   /**
    * usersList
    *
@@ -500,87 +597,81 @@ class Admin extends CI_Controller {
    *
    * @param {srting} $method : loads different views for ajax, non-ajax and export calls of this function
    */
-  function listUsers($method = 'view')
+  public function listUsers($method = 'view')
   {
-    if( $this->auth_user->isAdministrator() )
+    $this->checkAccess();
+
+    $this->load->library('reports');
+    $this->load->model('htw_user', 'user', true);
+    $this->load->model('campaign', 'campaign', true);
+    $this->load->model('category', 'category', true);
+    $this->load->model('promoCode', 'promoCode', true);
+
+    if ( !$this->input->post() )
+      $filter = $this->input->get();
+    else
+      $filter = $this->input->post();
+
+    $data['filter'] = $filter;
+    if ( isset($filter['campaign_id']) and empty($filter['campaign_id']) ) unset($filter['campaign_id']);
+    if ( isset($filter['category_id']) and empty($filter['category_id']) ) unset($filter['category_id']);
+    if ( isset($filter['promo_code_id']) and empty($filter['promo_code_id']) ) unset($filter['promo_code_id']);
+
+    // Sorting order
+    $data['sort_by'] = 'user_name';
+    $data['sort_order'] = 'ASC';
+    $sortBy = self::prepareSortOrder($filter, $data);
+
+    // Pagination
+    if( isset($filter['page_number']) )
     {
-      $this->load->library('reports');
-      $this->load->model('htw_user', 'user', true);
-      $this->load->model('campaign', 'campaign', true);
-      $this->load->model('category', 'category', true);
-      $this->load->model('promoCode', 'promoCode', true);
-
-      if ( !$this->input->post() )
-        $filter = $this->input->get();
-      else
-        $filter = $this->input->post();
-
-      $data['filter'] = $filter;
-      if ( isset($filter['campaign_id']) and empty($filter['campaign_id']) ) unset($filter['campaign_id']);
-      if ( isset($filter['category_id']) and empty($filter['category_id']) ) unset($filter['category_id']);
-      if ( isset($filter['promo_code_id']) and empty($filter['promo_code_id']) ) unset($filter['promo_code_id']);
-
-      // Sorting order
-      $data['sort_by'] = 'user_name';
-      $data['sort_order'] = 'ASC';
-      $sortBy = self::prepareSortOrder($filter, $data);
-
-      // Pagination
-      if( isset($filter['page_number']) )
-      {
-        $data['page_number'] = $filter['page_number'];
-        unset( $filter['page_number'] );
-      }
-      $data['total_pages'] = $this->user->count($filter)/20;
-      self::preparePagination($data);
-
-      $filterText = '';
-
-      $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
-      $data['categories'] = prepare_for_dropdown($this->category->all(1), 'name', 'id');
-
-      // Get the list of used promo_codes
-      $listUsed = $this->promoCode->getUsed();
-      $listAll = $this->promoCode->all();
-
-      foreach( $listAll as $cur )
-        if( isset($listUsed[$cur->id]) )
-          $promoCodes[] = (object)array('id' => $cur->id, 'name' => $cur->code);
-
-      $data['promo_codes'] = prepare_for_dropdown($promoCodes, 'name', 'id');
-
-      $data['page_title'] = 'Users: '.$filterText;
-      $data['page_description'] = '';
-      $data['userObject'] = $this->user;
-      $data['assets'] = get_assets('admin/users-list');
-      $data['page'] = 'listUsers';
-
-      $data['users'] = $this->user->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
-
-      foreach( $data['users'] as $key => $value )
-      {
-        $data['notifications'][$key] = $this->db->query("select sum(if(wants_email = 1, 1, 0)) subscribed, count(*) total from users_settings where user_id=".$value->id)->row(0);
-      }
-
-      //if( $method === 'export' )
-      //{
-        //$this->load->helper('csv');
-        //query_to_csv($this->db->query($this->db->last_query()), true, 'users.csv');
-      //}
-      //else
-      if( $method === 'ajax' )
-        $this->load->view('admin/users-list', $data);
-      else
-      {
-        $data['view'] = 'admin/wrapper';
-        $data['view_page'] = 'admin/users-filter';
-        $this->load->view('includes/main', $data);
-      }
+      $data['page_number'] = $filter['page_number'];
+      unset( $filter['page_number'] );
     }
+    $data['total_pages'] = $this->user->count($filter)/20;
+    self::preparePagination($data);
+
+    $filterText = '';
+
+    $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
+    $data['categories'] = prepare_for_dropdown($this->category->all(1), 'name', 'id');
+
+    // Get the list of used promo_codes
+    $listUsed = $this->promoCode->getUsed();
+    $listAll = $this->promoCode->all();
+
+    foreach( $listAll as $cur )
+      if( isset($listUsed[$cur->id]) )
+        $promoCodes[] = (object)array('id' => $cur->id, 'name' => $cur->code);
+
+    $data['promo_codes'] = prepare_for_dropdown($promoCodes, 'name', 'id');
+
+    $data['page_title'] = 'Users: '.$filterText;
+    $data['page_description'] = '';
+    $data['userObject'] = $this->user;
+    $data['assets'] = get_assets('admin/users-list');
+    $data['page'] = 'listUsers';
+
+    $data['users'] = $this->user->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
+
+    foreach( $data['users'] as $key => $value )
+    {
+      $data['notifications'][$key] = $this->db->query("select sum(if(wants_email = 1, 1, 0)) subscribed, count(*) total from users_settings where user_id=".$value->id)->row(0);
+    }
+
+    //if( $method === 'export' )
+    //{
+      //$this->load->helper('csv');
+      //query_to_csv($this->db->query($this->db->last_query()), true, 'users.csv');
+    //}
+    //else
+    if( $method === 'ajax' )
+      $this->load->view('admin/users-list', $data);
     else
     {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/users-filter';
+      $this->load->view('includes/main', $data);
     }
   } // listUsers
 
@@ -591,77 +682,71 @@ class Admin extends CI_Controller {
    *
    * @param {srting} $method : loads different views for ajax, non-ajax and export calls of this function
    */
-  function listPaymentMethods($method = 'view')
+  public function listPaymentMethods($method = 'view')
   {
-    if( $this->auth_user->isAdministrator() )
+    $this->checkAccess();
+
+    $this->load->library('reports');
+    $this->load->model('paymentmethod', 'paymentmethod', true);
+    $this->load->model('htw_user', 'user', true);
+
+    if ( !$this->input->post() )
+      $filter = $this->input->get();
+    else
+      $filter = $this->input->post();
+
+    $data['filter'] = $filter;
+
+    // If there is a user name in filters, search for the users first
+    if( is_array($filter['user_name']) and !empty($filter['user_name']['like']) )
     {
-      $this->load->library('reports');
-      $this->load->model('paymentmethod', 'paymentmethod', true);
-      $this->load->model('htw_user', 'user', true);
+      $usersFilter = array( 'user_name' => $filter['user_name'] );
+      unset($filter['user_name']);
 
-      if ( !$this->input->post() )
-        $filter = $this->input->get();
-      else
-        $filter = $this->input->post();
-
-      $data['filter'] = $filter;
-
-      // If there is a user name in filters, search for the users first
-      if( is_array($filter['user_name']) and !empty($filter['user_name']['like']) )
-      {
-        $usersFilter = array( 'user_name' => $filter['user_name'] );
-        unset($filter['user_name']);
-
-        $users = $this->htw_user->get($usersFilter);
-        $filter['user_id'] = array();
-        foreach( $users as $user ) $filter['user_id'][] = $user->id;
-      }
-
-      // For status filters we need only keys
-      if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
-
-      // Sorting order
-      $data['sort_by'] = 'id';
-      $data['sort_order'] = 'DESC';
-      $sortBy = self::prepareSortOrder($filter, $data);
-
-      // Pagination
-      if( isset($filter['page_number']) )
-      {
-        $data['page_number'] = $filter['page_number'];
-        unset( $filter['page_number'] );
-      }
-      $data['total_pages'] = $this->paymentmethod->count($filter)/20;
-      self::preparePagination($data);
-
-      // Get the list
-      $data['page_title'] = 'Payment Methods';
-      $data['page_description'] = '';
-      $data['recordObject'] = $this->paymentmethod;
-      $data['assets'] = get_assets('admin/users-list');
-      $data['page'] = 'listPaymentMethods';
-
-      $data['records'] = $this->paymentmethod->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
-
-      //if( $method === 'export' )
-      //{
-        //$this->load->helper('csv');
-        //query_to_csv($this->db->query($this->db->last_query()), true, 'users.csv');
-      //}
-      //else
-      if( $method === 'ajax' )
-        $this->load->view('admin/paymentmethod-list', $data);
-      else
-      {
-        $data['view'] = 'admin/wrapper';
-        $data['view_page'] = 'admin/paymentmethod-filter';
-        $this->load->view('includes/main', $data);
-      }
+      $users = $this->htw_user->get($usersFilter);
+      $filter['user_id'] = array();
+      foreach( $users as $user ) $filter['user_id'][] = $user->id;
     }
+
+    // For status filters we need only keys
+    if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
+
+    // Sorting order
+    $data['sort_by'] = 'id';
+    $data['sort_order'] = 'DESC';
+    $sortBy = self::prepareSortOrder($filter, $data);
+
+    // Pagination
+    if( isset($filter['page_number']) )
+    {
+      $data['page_number'] = $filter['page_number'];
+      unset( $filter['page_number'] );
+    }
+    $data['total_pages'] = $this->paymentmethod->count($filter)/20;
+    self::preparePagination($data);
+
+    // Get the list
+    $data['page_title'] = 'Payment Methods';
+    $data['page_description'] = '';
+    $data['recordObject'] = $this->paymentmethod;
+    $data['assets'] = get_assets('admin/users-list');
+    $data['page'] = 'listPaymentMethods';
+
+    $data['records'] = $this->paymentmethod->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
+
+    //if( $method === 'export' )
+    //{
+      //$this->load->helper('csv');
+      //query_to_csv($this->db->query($this->db->last_query()), true, 'users.csv');
+    //}
+    //else
+    if( $method === 'ajax' )
+      $this->load->view('admin/paymentmethod-list', $data);
     else
     {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/paymentmethod-filter';
+      $this->load->view('includes/main', $data);
     }
   } // listPaymentMethods
 
@@ -670,69 +755,63 @@ class Admin extends CI_Controller {
    *
    * Genrates a list of all jobs. Accepts filters and sort orders via $_GET parameters
    */
-  function jobs()
+  public function jobs()
   {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('job', 'job', true);
-      $this->load->model('campaign', 'campaign', true);
+    $this->checkAccess();
 
-      if ( !$this->input->post() )
-        $filter = $this->input->get();
-      else
-        $filter = $this->input->post();
+    $this->load->model('job', 'job', true);
+    $this->load->model('campaign', 'campaign', true);
 
-      // Save filters to the view data variable before we make any changes
-      $data['filter'] = $filter;
-      if ( isset($filter['campaign_id']) and empty($filter['campaign_id']) ) unset($filter['campaign_id']);
-
-      // Parse 'deleted and/or live' filter
-      $deleted = '';
-      if( isset($filter['deleted']) and !isset($filter['live']) ) $deleted = 1;
-      elseif( !isset($filter['deleted']) and isset($filter['live']) ) $deleted = 0;
-
-      unset($filter['deleted']);
-      unset($filter['live']);
-
-      if( is_numeric($deleted) ) $filter['deleted'] = $deleted;
-
-      // For status filters we need only keys
-      if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
-
-      // Sorting order
-      $data['sort_by'] = 'publish_date';
-      $data['sort_order'] = 'DESC';
-      $sortBy = self::prepareSortOrder($filter, $data);
-
-      // Pagination
-      if( isset($filter['page_number']) )
-      {
-        $data['page_number'] = $filter['page_number'];
-        unset( $filter['page_number'] );
-      }
-      $data['total_pages'] = $this->job->count($filter)/20;
-      self::preparePagination($data);
-
-      // Get the list
-      $data['jobs'] = $this->job->get($filter, $sortBy, 20, ($data['page_number']-1)*20);
-      $data['jobObject'] = $this->job;
-
-      $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
-
-      $data['assets'] = get_assets('admin/jobs');
-      $data['view'] = 'admin/wrapper';
-      $data['view_page'] = 'admin/jobs-filter';
-      $data['page'] = 'jobs';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Jobs';
-
-      $this->load->view('includes/main', $data);
-    }
+    if ( !$this->input->post() )
+      $filter = $this->input->get();
     else
+      $filter = $this->input->post();
+
+    // Save filters to the view data variable before we make any changes
+    $data['filter'] = $filter;
+    if ( isset($filter['campaign_id']) and empty($filter['campaign_id']) ) unset($filter['campaign_id']);
+
+    // Parse 'deleted and/or live' filter
+    $deleted = '';
+    if( isset($filter['deleted']) and !isset($filter['live']) ) $deleted = 1;
+    elseif( !isset($filter['deleted']) and isset($filter['live']) ) $deleted = 0;
+
+    unset($filter['deleted']);
+    unset($filter['live']);
+
+    if( is_numeric($deleted) ) $filter['deleted'] = $deleted;
+
+    // For status filters we need only keys
+    if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
+
+    // Sorting order
+    $data['sort_by'] = 'publish_date';
+    $data['sort_order'] = 'DESC';
+    $sortBy = self::prepareSortOrder($filter, $data);
+
+    // Pagination
+    if( isset($filter['page_number']) )
     {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
+      $data['page_number'] = $filter['page_number'];
+      unset( $filter['page_number'] );
     }
+    $data['total_pages'] = $this->job->count($filter)/20;
+    self::preparePagination($data);
+
+    // Get the list
+    $data['jobs'] = $this->job->get($filter, $sortBy, 20, ($data['page_number']-1)*20);
+    $data['jobObject'] = $this->job;
+
+    $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
+
+    $data['assets'] = get_assets('admin/jobs');
+    $data['view'] = 'admin/wrapper';
+    $data['view_page'] = 'admin/jobs-filter';
+    $data['page'] = 'jobs';
+    $data['page_description'] = '';
+    $data['page_title'] = 'Jobs';
+
+    $this->load->view('includes/main', $data);
   } // jobs
 
   /**
@@ -740,77 +819,71 @@ class Admin extends CI_Controller {
    *
    * Genrates a list of all design contests. Accepts filters and sort orders via $_GET parameters
    */
-  function designContests($excel = false)
+  public function designContests($excel = false)
   {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('project', 'project', true);
-      $this->load->model('campaign', 'campaign', true);
+    $this->checkAccess();
 
-      if ( !$this->input->post() )
-        $filter = $this->input->get();
-      else
-        $filter = $this->input->post();
+    $this->load->model('project', 'project', true);
+    $this->load->model('campaign', 'campaign', true);
 
-      // Save filters to the view data variable before we make any changes
-      $data['filter'] = $filter;
-      if ( isset($filter['campaign_id']) and empty($filter['campaign_id']) ) unset($filter['campaign_id']);
-
-      // Parse 'deleted and/or live' filter
-      $deleted = '';
-      if( isset($filter['deleted']) and !isset($filter['live']) ) $deleted = 1;
-      elseif( !isset($filter['deleted']) and isset($filter['live']) ) $deleted = 0;
-
-      unset($filter['deleted']);
-      unset($filter['live']);
-
-      if( is_numeric($deleted) ) $filter['deleted'] = $deleted;
-
-      // For status filters we need only keys
-      if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
-
-      // Sorting order
-      $data['sort_by'] = 'start_date';
-      $data['sort_order'] = 'DESC';
-      $sortBy = self::prepareSortOrder($filter, $data);
-
-      // Pagination
-      if( isset($filter['page_number']) )
-      {
-        $data['page_number'] = $filter['page_number'];
-        unset( $filter['page_number'] );
-      }
-      $data['total_pages'] = $this->project->count($filter)/20;
-      self::preparePagination($data);
-
-      // Get the list
-      $data['projects'] = $this->project->get($filter, $sortBy, 20, ($data['page_number']-1)*20);
-      $data['projectObject'] = $this->project;
-
-      $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
-
-      $data['assets'] = get_assets('admin/jobs');
-      $data['view'] = 'admin/wrapper';
-      $data['view_page'] = 'admin/design-contests-filter';
-      $data['page'] = 'design-contests';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Design Contests';
-
-      // if( $excel )
-      // {
-      //   header("Content-type: application/x-msdownload");
-      //   header("Content-Disposition: attachment; filename=projects-unpaid.xls");
-      //   $data['data'] = $this->load->view('admin/unpaid-data', $data, true);
-      //   $this->load->view('ajax-response', $data);
-      // }
-      // else
-      $this->load->view('includes/main', $data);
-    }
+    if ( !$this->input->post() )
+      $filter = $this->input->get();
     else
+      $filter = $this->input->post();
+
+    // Save filters to the view data variable before we make any changes
+    $data['filter'] = $filter;
+    if ( isset($filter['campaign_id']) and empty($filter['campaign_id']) ) unset($filter['campaign_id']);
+
+    // Parse 'deleted and/or live' filter
+    $deleted = '';
+    if( isset($filter['deleted']) and !isset($filter['live']) ) $deleted = 1;
+    elseif( !isset($filter['deleted']) and isset($filter['live']) ) $deleted = 0;
+
+    unset($filter['deleted']);
+    unset($filter['live']);
+
+    if( is_numeric($deleted) ) $filter['deleted'] = $deleted;
+
+    // For status filters we need only keys
+    if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
+
+    // Sorting order
+    $data['sort_by'] = 'start_date';
+    $data['sort_order'] = 'DESC';
+    $sortBy = self::prepareSortOrder($filter, $data);
+
+    // Pagination
+    if( isset($filter['page_number']) )
     {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
+      $data['page_number'] = $filter['page_number'];
+      unset( $filter['page_number'] );
     }
+    $data['total_pages'] = $this->project->count($filter)/20;
+    self::preparePagination($data);
+
+    // Get the list
+    $data['projects'] = $this->project->get($filter, $sortBy, 20, ($data['page_number']-1)*20);
+    $data['projectObject'] = $this->project;
+
+    $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
+
+    $data['assets'] = get_assets('admin/jobs');
+    $data['view'] = 'admin/wrapper';
+    $data['view_page'] = 'admin/design-contests-filter';
+    $data['page'] = 'design-contests';
+    $data['page_description'] = '';
+    $data['page_title'] = 'Design Contests';
+
+    // if( $excel )
+    // {
+    //   header("Content-type: application/x-msdownload");
+    //   header("Content-Disposition: attachment; filename=projects-unpaid.xls");
+    //   $data['data'] = $this->load->view('admin/unpaid-data', $data, true);
+    //   $this->load->view('ajax-response', $data);
+    // }
+    // else
+    $this->load->view('includes/main', $data);
   } // designContests
 
   /**
@@ -818,36 +891,30 @@ class Admin extends CI_Controller {
    *
    * campaigns management page: campaigns summary report with options to add/edit/expire campaigns
    */
-  function campaigns($startDate = null, $endDate = null, $all = false)
+  public function campaigns($startDate = null, $endDate = null, $all = false)
   {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->history->push('admin/campaigns');
+    $this->checkAccess();
 
-      $this->load->helper('form');
-      $this->load->library('reports');
+    $this->history->push('admin/campaigns');
 
-      // Get data for the given time period
-      $data['campaigns'] = $this->reports->summaryCampaigns($all, $startDate, $endDate);
+    $this->load->helper('form');
+    $this->load->library('reports');
 
-      $data['start_date'] = $startDate;
-      $data['end_date'] = $endDate;
-      $data['allow_no_dates'] = true;
+    // Get data for the given time period
+    $data['campaigns'] = $this->reports->summaryCampaigns($all, $startDate, $endDate);
 
-      $data['assets'] = get_assets('admin/campaigns');
-      $data['view'] = 'admin/wrapper';
-      $data['view_page'] = 'admin/campaigns';
-      $data['page'] = 'campaigns';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Campaigns';
+    $data['start_date'] = $startDate;
+    $data['end_date'] = $endDate;
+    $data['allow_no_dates'] = true;
 
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
+    $data['assets'] = get_assets('admin/campaigns');
+    $data['view'] = 'admin/wrapper';
+    $data['view_page'] = 'admin/campaigns';
+    $data['page'] = 'campaigns';
+    $data['page_description'] = '';
+    $data['page_title'] = 'Campaigns';
+
+    $this->load->view('includes/main', $data);
   } // campaigns
 
   /**
@@ -855,30 +922,24 @@ class Admin extends CI_Controller {
    *
    * email subscription for system notifications statistics page
    */
-  function notifications()
+  public function notifications()
   {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->helper('form');
-      $this->load->library('reports');
+    $this->checkAccess();
 
-      // Get data for the given time period
-      $data['notifications'] = $this->reports->notifications();
+    $this->load->helper('form');
+    $this->load->library('reports');
 
-      $data['assets'] = get_assets('admin/notifications');
-      $data['view'] = 'admin/wrapper';
-      $data['view_page'] = 'admin/notifications';
-      $data['page'] = 'notifications';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Notifications';
+    // Get data for the given time period
+    $data['notifications'] = $this->reports->notifications();
 
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
+    $data['assets'] = get_assets('admin/notifications');
+    $data['view'] = 'admin/wrapper';
+    $data['view_page'] = 'admin/notifications';
+    $data['page'] = 'notifications';
+    $data['page_description'] = '';
+    $data['page_title'] = 'Notifications';
+
+    $this->load->view('includes/main', $data);
   } // notifications
 
   /**
@@ -886,60 +947,47 @@ class Admin extends CI_Controller {
    *
    * Displays a list of all valid promo codes
    */
-  function promoCodes()
+  public function promoCodes()
   {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->history->push('admin/promoCodes');
-      $this->load->model('promocode', 'promoCode', true);
+    $this->checkAccess();
 
-      $now = date('Y-m-d H:i:s');
-      $data['promo_codes'] = $this->promoCode->get( array('expiry >='=>$now) );
-      $data['used_codes'] = $this->promoCode->getUsed();
-      $data['expired_codes'] = $this->promoCode->get( array('expiry < '=>$now) );
+    $this->history->push('admin/promoCodes');
+    $this->load->model('promocode', 'promoCode', true);
 
-      $data['codeObject'] = $this->promoCode;
-      $data['assets'] = get_assets('admin/promoCodes');
-      $data['view'] = 'admin/wrapper';
-      $data['view_page'] = 'admin/promo-codes';
-      $data['page'] = 'promoCodes';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Promo Codes';
+    $now = date('Y-m-d H:i:s');
+    $data['promo_codes'] = $this->promoCode->get( array('expiry >='=>$now) );
+    $data['used_codes'] = $this->promoCode->getUsed();
+    $data['expired_codes'] = $this->promoCode->get( array('expiry < '=>$now) );
 
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
+    $data['codeObject'] = $this->promoCode;
+    $data['assets'] = get_assets('admin/promoCodes');
+    $data['view'] = 'admin/wrapper';
+    $data['view_page'] = 'admin/promo-codes';
+    $data['page'] = 'promoCodes';
+    $data['page_description'] = '';
+    $data['page_title'] = 'Promo Codes';
+
+    $this->load->view('includes/main', $data);
   } // promoCodes
 
   /**
    * Adds a new promo code to the database
    *
    */
-  function addPromo()
+  public function addPromo()
   {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('promocode', 'promoCode', true);
-      $this->promoCode->populate( $this->input );
-      if( $this->promoCode->save() )
-      {
-        $this->session->set_usermsg(2, 'Promo code "'.$this->promoCode->code.'" is now active!');
-      }
-      redirect('admin/promoCodes');
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
+    $this->checkAccess();
 
+    $this->load->model('promocode', 'promoCode', true);
+    $this->promoCode->populate( $this->input );
+    if( $this->promoCode->save() )
+    {
+      $this->session->set_usermsg(2, 'Promo code "'.$this->promoCode->code.'" is now active!');
+    }
+    redirect('admin/promoCodes');
   }
 
-  function uniqueCode($objectType)
+  public function uniqueCode($objectType)
   {
     $data['data'] = ( $this->db->where('code', $this->input->get('code'))->get( $objectType )->num_rows() == 0 );
     $data['data'] = json_encode($data['data']);
@@ -958,103 +1006,79 @@ class Admin extends CI_Controller {
    * @param {string} $objectType : a name of the model to be edited
    * @param {integer} $objectId
    */
-  function edit($listPage, $objectType, $objectId = null)
+  public function edit($listPage, $objectType, $objectId = null)
   {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model($objectType, $objectType, true);
-      if ($objectId) $this->$objectType->read( $objectId );
-      $data[$objectType] = $this->$objectType;
-      $data['curObject'] = $this->$objectType;
+    $this->checkAccess();
 
-      $data['assets'] = get_assets('admin/edit');
-      $data['view'] = 'admin/wrapper';
-      $data['view_page'] = 'admin/'.$objectType.'-form';
-      $data['page'] = $listPage;
-      $data['page_title'] = 'Edit '.ucfirst($objectType);
-      if ( $objectId )
-        $data['page_description'] = $this->$objectType->name();
-      else
-        $data['page_description'] = 'New';
+    $this->load->model($objectType, $objectType, true);
+    if ($objectId) $this->$objectType->read( $objectId );
+    $data[$objectType] = $this->$objectType;
+    $data['curObject'] = $this->$objectType;
 
-      $this->load->view('includes/main', $data);
-    }
+    $data['assets'] = get_assets('admin/edit');
+    $data['view'] = 'admin/wrapper';
+    $data['view_page'] = 'admin/'.$objectType.'-form';
+    $data['page'] = $listPage;
+    $data['page_title'] = 'Edit '.ucfirst($objectType);
+    if ( $objectId )
+      $data['page_description'] = $this->$objectType->name();
     else
-    {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
+      $data['page_description'] = 'New';
+
+    $this->load->view('includes/main', $data);
   } // edit
 
   /**
    * process
    */
-  function process($objectType)
+  public function process($objectType)
   {
-    if( $this->auth_user->isAdministrator() )
+    $this->checkAccess();
+
+    $this->load->model($objectType, $objectType, true);
+    $this->$objectType->populate( $this->input );
+    if( $this->$objectType->save() )
     {
-      $this->load->model($objectType, $objectType, true);
-      $this->$objectType->populate( $this->input );
-      if( $this->$objectType->save() )
-      {
-        if ( $this->input->post('id') )
-          $this->session->set_usermsg(2, ucfirst($objectType).' '.$this->$objectType->code.' was successfully saved!');
-        else
-          $this->session->set_usermsg(2, ucfirst($objectType).' '.$this->$objectType->code.' is now active!');
-      }
-      redirect();
+      if ( $this->input->post('id') )
+        $this->session->set_usermsg(2, ucfirst($objectType).' '.$this->$objectType->code.' was successfully saved!');
+      else
+        $this->session->set_usermsg(2, ucfirst($objectType).' '.$this->$objectType->code.' is now active!');
     }
-    else
-    {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
+    redirect();
   } // process
 
   /**
    * delete
    */
-  function delete($objectType, $objectId = null)
+  public function delete($objectType, $objectId = null)
   {
-    if( $this->auth_user->isAdministrator() )
+    $this->checkAccess();
+
+    $this->load->model($objectType, $objectType, true);
+    $this->$objectType->read( $objectId );
+    if( $this->$objectType->exists() )
     {
-      $this->load->model($objectType, $objectType, true);
-      $this->$objectType->read( $objectId );
-      if( $this->$objectType->exists() )
-      {
-        $msg = $this->$objectType->delete();
-        $this->session->set_usermsg(2, $msg);
-        redirect();
-      }
-      else
-      {
-        $this->session->set_usermsg(4, $this->$objectType->msgDoesntExist());
-        redirect();
-      }
+      $msg = $this->$objectType->delete();
+      $this->session->set_usermsg(2, $msg);
+      redirect();
     }
     else
     {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
+      $this->session->set_usermsg(4, $this->$objectType->msgDoesntExist());
+      redirect();
     }
   } // delete
 
-  function loginAs($id)
+  public function loginAs($id)
   {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->session->set_userdata('auth_user_id', $id);
-      $this->session->set_userdata('admin_id', $this->auth_user->id);
-      redirect('home');
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
+    $this->checkAccess();
+
+    $this->session->set_userdata('auth_user_id', $id);
+    $this->session->set_userdata('admin_id', $this->auth_user->id);
+    redirect('home');
   }
 
-  function withdrawals($all=false)
+  public function withdrawals($all=false)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -1142,219 +1166,6 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
 
-  }
-
-  function revenue($start_date = null, $end_date = null, $chart_type = 'revenue', $export = false)
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->library('reports');
-      $this->load->library('HTW_Debug');
-
-      $this->load->model('ledger');
-      $this->load->model('invoice');
-      $this->load->model('systemproject');
-
-      if( is_null($start_date) )
-      {
-        $last_month = date('m', strtotime('last month'));
-        $last_year = date('Y', strtotime('last month'));
-        $start_date = mktime(0, 0, 0, $last_month, 1, $last_year);
-      }
-      else
-      {
-        $start_date = strtotime($start_date);
-      }
-      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
-
-      if( is_null($end_date) )
-      {
-        $end_date = strtotime('23:59:59');
-      }
-      else
-      {
-        $end_date = strtotime($end_date);
-      }
-      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
-
-      // TABLE //
-      $result = $this->db->query("
-        select if(p.project_type = 3 or p.project_type = 101, 'freelance', 'contests') project_type_key,
-               p.project_subcategory_id, 
-               l.type, 
-               sum(if(l.attr = 4, -1, 1)*l.debit) amount,                
-               count(distinct l.project_id) proj_cnt
-          from ledger l, projects p
-         where l.project_id IS NOT NULL
-           and l.credit = 0
-           and l.status = 1
-           and p.project_id = l.project_id
-           and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
-             or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
-           and (attr & 32768 = 0)
-           and date(l.modified) >= '{$start_date}'
-           and date(l.modified) <= '{$end_date}'
-         group by project_type_key, p.project_subcategory_id, l.type with rollup
-        ")->result();
-
-      $breakdown = array();
-      $summary = array();
-      $proj_list = array();
-      foreach( $result as $cur )
-      {
-        $key = $cur->project_type_key;
-        if($cur->type === null && $cur->attr === null)
-        {
-          if($cur->project_subcategory_id === null)
-            $summary[$key]['proj_cnt'] = ( isset($summary[$key]['proj_cnt']) ) ? $summary[$key]['proj_cnt'] + $cur->proj_cnt : $cur->proj_cnt;
-          else
-            $breakdown[$key][$cur->project_subcategory_id]['proj_cnt'] = $cur->proj_cnt;
-
-          continue;
-        }
-
-        if( !isset($summary[$key][$cur->type]) )
-          $summary[$key][$cur->type] = 0;
-
-        if( !isset($summary['total'][$cur->type]) )
-          $summary['total'][$cur->type] = 0;
-
-        $summary[$key][$cur->type] += $cur->amount;
-        $summary['total'][$cur->type] += $cur->amount;
-        $breakdown[$key][$cur->project_subcategory_id][$cur->type] = $cur->amount;
-      }
-
-      // GRAPH //
-      $amounts = array(
-        ledger::$_TYPE['taxes']       => 'taxes',
-        ledger::$_TYPE['fees']        => 'fees',
-        ledger::$_TYPE['commission']  => 'commission',
-        ledger::$_TYPE['options']     => 'options'
-      );
-
-      $types = array(
-        'freelance',
-        'contests',
-        'total'
-      );       
-     
-      $dates = $this->prepareDates($start_date, $end_date, true);
-      $period = new reportPeriod($dates->start_date, $dates->end_date);
-//      $period->setType('month');
-
-      $aRes = $this->reports->revenueHistory($amounts, $period);
-
-      $data['chartInterval'] = ucfirst($period->getType());
-
-      $period->set($dates->start_date);
-      do 
-      {
-        $gchart_xname[] = $period->name();
-        foreach( $types as $curType )
-        {
-          if( $chart_type == 'revenue' )
-            $gchart[$curType][] = 0 + $aRes[$period->key()]['fees'][$curType] + $aRes[$period->key()]['commission'][$curType] + $aRes[$period->key()]['options'][$curType];
-          elseif( $chart_type == 'taxes' )
-            $gchart[$curType][] = 0 + $aRes[$period->key()]['taxes'][$curType];
-          else
-            $gchart[$curType][] = 0 + $aRes[$period->key()]['total'][$curType];
-        }
-      } 
-      while( $period->next() );
-
-      $data['gchart_xname'] = $gchart_xname;
-      $data['gchart'] = $gchart;
-      $data['chart_type'] = ucfirst($chart_type);
-
-      $data['breakdown'] = $breakdown;
-      $data['summary'] = $summary;
-      $data['revenue_data'] = $aRes;
-
-      $this->load->model('projectType');
-      $types = $this->projectType->get( array('minimum_price IS NOT null'=>null) );
-      $contest_types = array();
-      foreach($types as $type)
-      {
-        $contest_types[$type->id] = $type->name;
-      }
-
-      $this->load->model('subcategory', 'subcategory', true);
-      $subcategories = $this->subcategory->get();
-      $job_types = array();
-      foreach($subcategories as $subcategory)
-      {
-        $job_types[$subcategory->id] = $subcategory->name;
-
-      }
-
-      $data['contest_types'] = $contest_types;
-      $data['job_types'] = $job_types;
-
-      $data['start_date'] = $start_date;
-      $data['end_date'] = $end_date;
-      $data['allow_no_dates'] = false;
-
-      $data['assets'] = get_assets('admin/revenue');
-
-
-      $data['page'] = 'revenue';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Revenue Report';
-
-      if( $export )
-      {
-        $this->load->view('admin/revenue-export', $data);
-
-      }
-      else
-      {
-        $data['view'] = 'admin/wrapper';
-        $data['view_page'] = 'admin/revenue';
-        $this->load->view('includes/main', $data);
-      }
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
-  }
-
-
-  function saveExpenses($category_id, $amount, $date)
-  {
-    $this->load->model('expense', 'expense', true);
-    $date = last_second_of_month(strtotime($date));
-    $date = date('Y-m-d H:i:s', $date);
-    $this->expense->category_id = $category_id;
-    $this->expense->amount = $amount;
-    $this->expense->date = $date;
-    $this->expense->save();
-
-    $result = array('result'=>true);
-    $data['data'] = json_encode($result);
-    $this->load->view('ajax-response', $data);
-  }
-
-  /**
-   * adds expense category
-   */
-  function addCategory($name, $type)
-  {
-    $this->load->model('category', 'category', true);
-
-    $this->category->type = category::$_TYPES[$type];
-    if( $this->category->db->where( array('name'=>$name, 'type'=>category::$_TYPES[$type]) )->get('categories')->num_rows() == 0 )
-    {
-      $this->category->name = ucfirst($name);
-      $this->category->save();
-
-      $result = array('result'=>true, 'id'=>$this->category->id, 'name'=>$this->category->name);
-    }
-    else
-      $result = array('result'=>false);
-    $data['data'] = json_encode($result);
-    $this->load->view('ajax-response', $data);
   }
 
   /**
