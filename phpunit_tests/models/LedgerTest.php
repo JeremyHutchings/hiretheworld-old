@@ -38,7 +38,7 @@ class LedgerTest extends CIUnit_TestCase
     parent::__construct('Ledger model');
 
     // flag to run tests that have already been validated
-    $this->testAll = false;
+    $this->testAll = true;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger', 'Ledger', true);
@@ -4712,25 +4712,25 @@ class LedgerTest extends CIUnit_TestCase
       'ledger' => __CLASS__ . '/ledger_real_03',
     ));
 
-$this->CI->db->where('id >= 7 and id <= 14')->delete('ledger');
-
-    //Ledger::transfer(2.00, null, null, Ledger::$_TYPE['default'], null, 1, null);
-    //Ledger::transfer(3.00, null, null, Ledger::$_TYPE['default'], null, 1, 99);
-
     Ledger::completeTransfer();
 
-    $this->assertFloatEquals(0.00, Ledger::balance(1, null));
-    $this->assertFloatEquals(5.06, Ledger::balance(1, 99));
-    $this->assertFloatEquals(4.50, Ledger::balance(2, null));
-    $this->assertFloatEquals(0.00, Ledger::balance(2, 99));
+    $this->assertFloatEquals( 0.00, Ledger::balance(1, null));
+    $this->assertFloatEquals(10.12, Ledger::balance(1, 99));
+    $this->assertFloatEquals( 6.30, Ledger::balance(2, null));
+    $this->assertFloatEquals( 0.00, Ledger::balance(2, 99));
+
+    // charges to payment method (10.12 + 7.08)
+    $this->assertFloatEquals(-17.20, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
+    $this->assertFloatEquals( 17.20, Ledger::balance(1, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
   }
 
   /**
    * test completeTransfer with the ignoreEscrow bit
+   * - existing amounts are less than pending amounts
    */
-  public function testCompleteTransferIgnoreEscrow()
+  public function testCompleteTransferIgnoreEscrow_01()
   {
-    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
@@ -4759,6 +4759,155 @@ $this->CI->db->where('id >= 7 and id <= 14')->delete('ledger');
     // charges to payment method
     $this->assertFloatEquals(-28, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
     $this->assertFloatEquals( 28, Ledger::balance(1, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
+  }
+
+  /**
+   * test completeTransfer with the ignoreEscrow bit
+   * - existing default amount is greater than pending amounts
+   */
+  public function testCompleteTransferIgnoreEscrow_02()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    $transaction_ids = array();
+
+    // add funds to default and project accounts
+    $transaction_ids += Ledger::transfer(40.00, null, null, Ledger::$_TYPE['default'], null, 1, null);
+    $transaction_ids += Ledger::transfer( 3.00, null, null, Ledger::$_TYPE['default'], null, 1, 99);
+
+    // queued transaction with ignore escrow flag
+    $transaction_ids += Ledger::pendingTransfer(10.00, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, 1001, null, true, true, true, true);
+    $transaction_ids += Ledger::pendingTransfer(20.00, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, 1002, null, true, true, true, true);
+    $transaction_ids += Ledger::pendingTransfer(10.00, 2, 99, Ledger::$_TYPE['default'], 2, null, null, null, null, 1003);
+
+    Ledger::completeTransfer();
+
+    $this->assertFloatEquals(10.00, Ledger::balance(1, null));
+    $this->assertFloatEquals( 3.00, Ledger::balance(1, 99));
+    $this->assertFloatEquals(10.00, Ledger::balance(2, null));
+    $this->assertFloatEquals(20.00, Ledger::balance(2, 99));
+
+    // charges to payment method
+    $this->assertFloatEquals(  0, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
+    $this->assertFloatEquals(  0, Ledger::balance(1, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
+  }
+
+  /**
+   * test completeTransfer with the ignoreEscrow bit
+   * - existing project amount is greater than pending amounts
+   */
+  public function testCompleteTransferIgnoreEscrow_03()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    $transaction_ids = array();
+
+    // add funds to default and project accounts
+    $transaction_ids += Ledger::transfer( 2.00, null, null, Ledger::$_TYPE['default'], null, 1, null);
+    $transaction_ids += Ledger::transfer(35.00, null, null, Ledger::$_TYPE['default'], null, 1, 99);
+
+    // queued transaction with ignore escrow flag
+    $transaction_ids += Ledger::pendingTransfer(10.00, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, 1001, null, true, true, true, true);
+    $transaction_ids += Ledger::pendingTransfer(20.00, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, 1002, null, true, true, true, true);
+    $transaction_ids += Ledger::pendingTransfer(10.00, 2, 99, Ledger::$_TYPE['default'], 2, null, null, null, null, 1003);
+
+    Ledger::completeTransfer();
+
+    $this->assertFloatEquals( 0.00, Ledger::balance(1, null));
+    $this->assertFloatEquals(35.00, Ledger::balance(1, 99));
+    $this->assertFloatEquals(10.00, Ledger::balance(2, null));
+    $this->assertFloatEquals(20.00, Ledger::balance(2, 99));
+
+    // charges to payment method
+    $this->assertFloatEquals(-28, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
+    $this->assertFloatEquals( 28, Ledger::balance(1, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
+  }
+
+  /**
+   * test completeTransfer with the ignoreEscrow bit
+   * - existing default and project amounts are greater than pending
+   *   amounts
+   */
+  public function testCompleteTransferIgnoreEscrow_04()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    $transaction_ids = array();
+
+    // add funds to default and project accounts
+    $transaction_ids += Ledger::transfer(40.00, null, null, Ledger::$_TYPE['default'], null, 1, null);
+    $transaction_ids += Ledger::transfer(35.00, null, null, Ledger::$_TYPE['default'], null, 1, 99);
+
+    // queued transaction with ignore escrow flag
+    $transaction_ids += Ledger::pendingTransfer(10.00, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, 1001, null, true, true, true, true);
+    $transaction_ids += Ledger::pendingTransfer(20.00, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, 1002, null, true, true, true, true);
+    $transaction_ids += Ledger::pendingTransfer(10.00, 2, 99, Ledger::$_TYPE['default'], 2, null, null, null, null, 1003);
+
+    Ledger::completeTransfer();
+
+    $this->assertFloatEquals(10.00, Ledger::balance(1, null));
+    $this->assertFloatEquals(35.00, Ledger::balance(1, 99));
+    $this->assertFloatEquals(10.00, Ledger::balance(2, null));
+    $this->assertFloatEquals(20.00, Ledger::balance(2, 99));
+
+    // charges to payment method
+    $this->assertFloatEquals(  0, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
+    $this->assertFloatEquals(  0, Ledger::balance(1, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
+  }
+
+  /**
+   * test completeTransfer with the ignoreEscrow bit
+   * - existing default and project amounts are equal to pending amounts
+   */
+  public function testCompleteTransferIgnoreEscrow_05()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    $transaction_ids = array();
+
+    // add funds to default and project accounts
+    $transaction_ids += Ledger::transfer(30.00, null, null, Ledger::$_TYPE['default'], null, 1, null);
+    $transaction_ids += Ledger::transfer(30.00, null, null, Ledger::$_TYPE['default'], null, 1, 99);
+
+    // queued transaction with ignore escrow flag
+    $transaction_ids += Ledger::pendingTransfer(10.00, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, 1001, null, true, true, true, true);
+    $transaction_ids += Ledger::pendingTransfer(20.00, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, 1002, null, true, true, true, true);
+    $transaction_ids += Ledger::pendingTransfer(10.00, 2, 99, Ledger::$_TYPE['default'], 2, null, null, null, null, 1003);
+
+    Ledger::completeTransfer();
+
+    $this->assertFloatEquals( 0.00, Ledger::balance(1, null));
+    $this->assertFloatEquals(30.00, Ledger::balance(1, 99));
+    $this->assertFloatEquals(10.00, Ledger::balance(2, null));
+    $this->assertFloatEquals(20.00, Ledger::balance(2, 99));
+
+    // charges to payment method
+    $this->assertFloatEquals(  0, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
+    $this->assertFloatEquals(  0, Ledger::balance(1, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
   }
 
   /**
