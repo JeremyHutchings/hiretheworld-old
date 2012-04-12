@@ -1488,13 +1488,7 @@ class Operation
         $amounts_diff = $this->totalFRAmountParts($assignment, $amount_diff);
 
         $this->addFREscrowFunds($escrow_ok, $assignment, $amounts_diff, $note . ' (funding)', $invoice_id, $parent_id, true);
-        if (!$use_escrow)
-        {
-          // if we're not using escrow, queue up a transfer into the
-          // employer's escrow account
-          $this->addFREscrowFunds($escrow_ok, $assignment, $amounts_diff, $note . ' (funding escrow)', $invoice_id, $parent_id);
-        }
-        elseif ($escrow_ok)
+        if ($escrow_ok)
         {
           // project account is fully funded: do a direct transfer
           if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($invoice->amt_freelancer, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id)) === false)
@@ -1506,7 +1500,13 @@ class Operation
         }
         else
         {
-          if (Ledger::gt($balance, 0))
+          if (!$use_escrow)
+          {
+            // if we're not using escrow, queue up a transfer into the
+            // employer's escrow account
+            $this->addFREscrowFunds($escrow_ok, $assignment, $amounts_diff, $note . ' (funding escrow)', $invoice_id, $parent_id);
+          }
+          elseif (Ledger::gt($balance, 0))
           {
             // project account has a pending amount: queue up the rest
             // and transfer the balance.
