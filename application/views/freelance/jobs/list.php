@@ -48,6 +48,8 @@
               <div class="title <?= $job->getTypeIcon() ?>">
                 <? if($this->job->is('draft') && !empty($this->job->hire_me_user_to_invite)): ?>
                   <? $link = site_url('profile/'.$this->job->hire_me_user_to_invite.'/'.$this->job->id).'#hire-me'; ?>
+                <? elseif($this->job->is('draft')): ?>
+                  <? $link = site_url('freelance/jobs/create/'.$job->id); ?>
                 <? else: ?>
                   <? $link = site_url('freelance/jobs/view/'.$job->id); ?>
                 <? endif ?>
