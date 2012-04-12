@@ -3,14 +3,14 @@
   -moz-box-sizing: border-box;
 }
 
-#seo-page p{
-  font-size:12px;
+#seo-page p {
+  font-size: 110%;
 }
 #seo-page div#why-box {
-  margin-top:30px;
+  margin-top: 30px;
 }
 #seo-page div#why-box h3 {
-  font-size:13px;
+  font-size: 140%;
 }
 #seo-page h1 {
   margin: 0.1em 0 0.1em 0;
@@ -19,13 +19,13 @@
   text-align:left;
 }
 #seo-page h4 {
-  font-size:16px;
+  font-size: 140%;
 }
 
 #seo-page .free,
 #seo-page .secure,
 #seo-page .support {
-  padding-left:80px;
+  padding-left: 80px;
 }
 
 #seo-page .free
@@ -50,6 +50,7 @@
   margin-top: 5px;
   background: url('/mkt/images/home3/blue-ok.png') left top no-repeat;
   line-height: 28px;
+  font-size: 120%;
 }
 
 #seo-page .info-box {
@@ -62,7 +63,7 @@
 
 #seo-page .info-box p {
   margin: 0 0 0 50px;
-  font-size: 11px;
+  font-size: 105%;
 }
 
 #seo-page .info-box .more-toggler {
