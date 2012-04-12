@@ -473,7 +473,7 @@ class Job extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = $this->db
-        ->from('skills')
+        ->from('skills_and_subcategories AS skills')
         ->join('fr_jobs_skills', 'fr_jobs_skills.skill_id = skills.id')
         ->where(array('fr_jobs_skills.job_id' => $this->id))
         ->get()->result();
@@ -1231,18 +1231,29 @@ class Job extends BaseProject
       foreach( $skills as $skill )
       {
         $skill = trim($skill);
+
         if( $skill != '' && !in_array($skill, $addedSkills))
         {
           $CI->skill->clear();
+          $existingSkill = $this->db->where('skill_url', Skill::generateURL($skill))->get('skills_and_subcategories')->row();
+
+          if(!empty($existingSkill->name))
+            $skill = $existingSkill->name;
+
           $CI->skill->readByName( $skill );
           if( !$CI->skill->exists() )
           {
             $CI->skill->name = ucfirst( $skill );
+            $CI->skill->setSkillURL();
             $CI->skill->save();
           }
-          $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
+          $existingSkill = $this->db->select('skill_id')->where(array('skill_id' => $CI->skill->id, 'job_id' => $this->id))->get('fr_jobs_skills')->row();
+          if(empty($existingSkill->skill_id))
+          {
+            $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
 
-          $addedSkills[] = $skill;
+            $addedSkills[] = $skill;
+          }
         }
       }
 
@@ -1666,6 +1677,8 @@ class Job extends BaseProject
   */
   public function project_get_display()
   {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
     if( $this->has('hl') )
       return systemproject::$_DISPLAY_OPTIONS['highlight'];
     else
@@ -1844,5 +1857,104 @@ class Job extends BaseProject
       $niche_array[] = $row->mkt_metadata_niche_id;
     }
     return $niche_array;
+  }
+
+  /**
+   * generateKeywords
+   * Generate adwords keywords for this job
+   *
+   * @param  int $number
+   * @return array of keywords
+   */
+  public function generateKeywords($number = 10)
+  {
+    $this->load->library('keyword_generator');
+
+
+    $keywords = $this->keyword_generator->generateKeywordsFromFile($this->id, $number);
+
+    //$other_keywords = $this->description;
+    // foreach ($this->skills() as $skill) {
+    //   $other_keywords.= ' '.$skill->name;
+    // }
+
+    //if(empty($keywords))
+      //$keywords = $this->keyword_generator->generateKeywordsForPage($this->title, $other_keywords, $number, $job->subcategory()->name);
+
+    return $keywords;
+  }
+
+  /**
+  * getKeywords
+  * returns the list of keywords from the database for this job
+  *
+  * @param int $limit the number of keywords to return
+  * @return array of keywords
+  */
+  public function getKeywords($limit = 12)
+  {
+    return $this->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where('seo_parents.parent_id', $this->id)->limit($limit)->get('seo_parents')->result();
+  }
+
+  /**
+   * Returns the html for a project posting for this job
+   * Todo: load view instead of outputting html
+   *
+   * @return  html string
+   */
+  public function getPosting()
+  {
+    $subcategory = $this->subcategory();
+    $category = $subcategory->category();
+    if($this->type == self::$_FIXED_BUDGET_TYPE)
+      $this_type = '<img src="'.site_url('application/images').'icon-jobs-fixed.png" alt="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Fixed Freelance Project" title="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Fixed Freelance Project" class="project-icon">';
+    elseif($this->type == self::$_HOURLY_TYPE)
+      $this_type = '<img src="'.site_url('application/images').'icon-jobs-hourly.png" alt="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Hourly Freelance Project" title="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Hourly Freelance Project" class="project-icon">';
+    else
+      $this_type = '<img src="'.site_url('application/images').'icon-jobs-perunit.png" alt="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Per Unit Freelance Project" title="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Per Unit Freelance Project" class="project-icon">';
+
+    return
+    '<div class="project-posting '.($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ).($this->project_get_display() ? ' highlight' : '' ).'">
+            <div class="title-box">'
+              .$this_type.
+              '<a href="'.site_url('freelance/jobs/view/'.$this->id).'" class="large">'.$this->title.'</a>
+              <div class="small">
+                <a href="'.site_url('browse/Freelance-Jobs~(FREELANCE)').'">Projects</a> &raquo; <a href="'.site_url('browse/'.url_title($category->name).'~(F'.$category->id.')').'">'.$category->name.'</a> &raquo; <a href="'.site_url('browse/'.url_title($subcategory->name).'~(f'.$subcategory->id.')').'">'.$subcategory->name.'</a>
+              </div>
+            </div>
+            <div class="prepend-top">
+              <div class="span-3 v-divider">
+                <div class="small">
+                  <img src="'.site_url('application/images').'browse-icons-prize.png'.'" alt="">Budget
+                </div>
+                <div class="giant">
+                  '.money($this->budget, true).'
+                </div>
+              </div>
+              <div class="span-4 v-divider">
+                <div class="small">
+                  <img src="'.site_url('application/images').'browse-icons-time.png'.'" alt="">Publish Date
+                </div>
+                <div class="giant">'.date('M j, Y', strtotime($this->publish_date)).'</div>
+              </div>
+              <div class="span-2">
+                <div class="small">
+                  <img src="'.site_url('application/images').'browse-icons-entries.png'.'" alt="">Applicants
+                </div>
+                <div class="giant">'.$this->numberOfCandidates('all').' </div>
+              </div>
+              <div class="span-2 last">
+                '.($this->status == self::$_STATUS['open'] ? '
+                  <a href="'.site_url('freelance/applications/create').$this->id.'" class="small action align-right span-1">Apply</a>
+                ' : '').'
+              </div>
+              <div class="prepend-top span-11 last"></div>
+              <div class="prepend-top span-11 last hidden public-description" style="display: none; ">
+                '.nl2br($this->description).'
+                <br/><br/>
+              </div>
+              <img src="'.site_url('application/images/icon').'expand.png'.'" class="description-toggler" alt="">
+            </div>
+          </div>';
   }
 }

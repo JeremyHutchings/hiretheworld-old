@@ -149,6 +149,10 @@ $route['viral-contests/brief/(:any)/(:num)'] = "viral-contests/contests/brief/$2
 $route['users/notify/all'] = "users/notifyAll";
 $route['users/notify/all/(:num)'] = "users/notifyAll/$1";
 
+$route['skill/(:any)'] = "scalable_content/createPage/skill/$1";
+$route['freelance/related/(:any)'] = "scalable_content/createPage/keyword/$1";
+$route['skills'] = "scalable_content";
+
 // insert extra routes
 global $EXTRA_ROUTES;
 if (isset($EXTRA_ROUTES))
