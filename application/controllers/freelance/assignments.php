@@ -1620,7 +1620,7 @@ class Assignments extends CI_Controller
     $amount = $this->input->post('amount');
     $note = $this->input->post('note');
     $note = strip_tags($note);
-    $note = 'system refunded escrow amount: ' . $note;
+    $note = (empty($note)) ? 'refunded escrow amount for: ' . $this->assignment->application()->title() : $note;
 
     $this->invoice->clear();
     $this->invoice->setRawAmount($this->assignment, $amount);
