@@ -1300,7 +1300,7 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = Ledger::fundUser($amount, 1, true);
     $this->assertTrue(is_array($transaction_ids), "expected transaction ids");
 
-    $invoice->read(1003);
+    $invoice->read(1004);
     $this->assertEquals(null, $invoice->user_id, "user_id should be in secondary_user_id field");
     $this->assertEquals(1, $invoice->secondary_user_id, "user_id should be in secondary_user_id field");
     $this->assertTrue($invoice->isAction('subsystem_payment'), "payment subsystem");
@@ -1374,8 +1374,8 @@ class LedgerTest extends CIUnit_TestCase
     $expected = array(
       1001 => array(Ledger::$_STATUS['completed'], 11),
       1002 => array(Ledger::$_STATUS['completed'], 15),
-      1003 => array(Ledger::$_STATUS['external'], 11),
-      1004 => array(Ledger::$_STATUS['external'], 15),
+      1004 => array(Ledger::$_STATUS['external'], 11),
+      1005 => array(Ledger::$_STATUS['external'], 15),
     );
 
     foreach ($expected as $invoice_id => $data)
@@ -1425,8 +1425,8 @@ class LedgerTest extends CIUnit_TestCase
     $expected = array(
       1001 => array(Ledger::$_STATUS['completed'], 11),
       1002 => array(Ledger::$_STATUS['completed'], 11),
-      1003 => array(Ledger::$_STATUS['external'], 11),
-      1004 => array(Ledger::$_STATUS['external'], 15),
+      1004 => array(Ledger::$_STATUS['external'], 11),
+      1005 => array(Ledger::$_STATUS['external'], 15),
     );
 
     foreach ($expected as $invoice_id => $data)
@@ -1525,7 +1525,7 @@ class LedgerTest extends CIUnit_TestCase
     $expected = array(
       1001 => array(Ledger::$_STATUS['completed'], null),
       1002 => array(Ledger::$_STATUS['completed'], 13),
-      1003 => array(Ledger::$_STATUS['external'], 13),
+      1004 => array(Ledger::$_STATUS['external'], 13),
     );
 
     foreach ($expected as $invoice_id => $data)
