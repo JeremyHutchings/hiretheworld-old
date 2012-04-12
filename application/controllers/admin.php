@@ -4305,5 +4305,132 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
+
+/**
+ * Takes an updated version of the client software, uploads it to S3 and starts sending it to clients
+ */
+
+  public function client_software_updates()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+
+      if( !empty( $_FILES ) and !empty($_FILES['main']['name']) )
+      {
+        $updater = 0;
+        $reinstall = 0;
+
+        // Check for updater updates
+        if(!empty($_FILES['updater']['name']))
+          $updater = 1;
+
+        // Check for reinstall
+        if($this->input->post('reinstall'))
+          $reinstall = 1;
+
+        // Check for signature files
+        if(empty($_FILES['mainSig']['name']))
+        {
+          $this->session->set_usermsg('1', 'No signature file found for the main jar');
+          redirect('admin/client_software_updates');
+          exit();
+        }
+
+        if($updater && empty($_FILES['updaterSig']['name']))
+        {
+          $this->session->set_usermsg('1', 'No signature file found for the updater jar');
+          redirect('admin/client_software_updates');
+          exit();
+        }
+
+        // Get Version
+        $version = $this->input->post('version');
+        if(empty($version))
+        {
+          $this->session->set_usermsg('1', 'No version specified');
+          redirect('admin/client_software_updates');
+          exit();
+        }
+
+        // Create entry in DB
+        $this->db->set('client_software', 'virtualoffice');
+        $this->db->set('version', $version);
+        $this->db->set('updater_change', $updater);
+        $this->db->set('force_reinstall', $reinstall);
+        $this->db->insert('client_software_versions');
+
+        $id = $this->db->insert_id();
+
+        // Upload Main Files
+        $this->load->model('file');
+        $ret = $this->file->upload('main', $id, 'client-software');
+        if( !$ret['success'] )
+        {
+          $error = true;
+          $this->session->set_usermsg('1', 'Upload Error - Main Jar: '.$ret['message']);
+        }
+
+        $ret = $this->file->upload('mainSig', $id, 'client-software');
+        if( !$ret['success'] )
+        {
+          $error = true;
+          $this->session->set_usermsg('1', 'Upload Error - Main Jar Signature: '.$ret['message']);
+        }
+
+        if($updater)
+        {
+          $ret = $this->file->upload('updater', $id, 'client-updater');
+          if( !$ret['success'] )
+          {
+            $error = true;
+            $this->session->set_usermsg('1', 'Upload Error - Updater Jar: '.$ret['message']);
+          }
+
+          $ret = $this->file->upload('updaterSig', $id, 'client-updater');
+          if( !$ret['success'] )
+          {
+            $error = true;
+            $this->session->set_usermsg('1', 'Upload Error - Updater Jar Signature: '.$ret['message']);
+          }
+        }
+
+        if($error)
+          $this->db->delete('client_software_versions', array('id' => $id));
+        else
+          $this->session->set_usermsg('1', 'Version '.$version.' uploaded successfully.');
+
+        redirect('admin/client_software_updates');
+        exit();
+      }
+
+      // Get Latest Version From DB
+      $this->db->order_by('version', 'DESC')->limit(1);
+      $query = $this->db->get('client_software_versions');
+      $query = $query->result();
+      if(count($query) > 0)
+        $data['version'] = $query[0]->version;
+      else
+        $data['version'] = 'No version in DB';
+
+      // Load the form helper for the view
+      $this->load->helper('form');
+
+      // Information about this view
+      $data['view_page'] = 'admin/client-software-updates';
+      $data['page'] = 'client-software-updates';
+      $data['assets'] = get_assets('admin/client-software-updates');
+      $data['page_title'] = 'Client Software Update Uploader';
+      $data['page_description'] = 'Upload updates for client software';
+
+      // Default admin panel view information
+      $data['view'] = 'admin/wrapper';
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Picard can see this page.');
+      redirect('users/login');
+    }
+  }
 }
 ?>

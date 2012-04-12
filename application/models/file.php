@@ -163,7 +163,28 @@ class File extends BaseModel
       'thumb_bucket'        => 'work-diary/thumbs',
       'convert'             => true,
       's3_acl'              => 'authenticated-read'
-    )
+    ),
+    array(
+      'id'                  => 17,
+      'purpose'             => 'client-software',
+      'code'                => 'client-software',
+      'bucket'              => 'client-software',
+      's3_acl'              => 'authenticated-read'
+      ),
+    array(
+      'id'                  => 18,
+      'purpose'             => 'client-updater',
+      'code'                => 'client-updater',
+      'bucket'              => 'client-updater',
+      's3_acl'              => 'authenticated-read'
+      ),
+    array(
+      'id'                  => 19,
+      'purpose'             => 'client-installer',
+      'code'                => 'client-installer',
+      'bucket'              => 'client-installer',
+      's3_acl'              => 'authenticated-read'
+      )
  );
 
   static $_HTW_FILES = array(
