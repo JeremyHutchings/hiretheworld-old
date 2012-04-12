@@ -19,7 +19,10 @@ function updateView( data ) {
 }
 
 // Set getTotalCreditCardCharge to true since we handle the update in updateView
-getTotalCreditCardCharge = true;
+function getTotalCreditCardCharge()
+{
+  saveJob();
+}
 
 // This function saves the job posting
 // if we are past the first step or
