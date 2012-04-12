@@ -894,8 +894,9 @@ class Job extends BaseProject
    */
   public function tax($item=null, $state = null)
   {
+    $fee_tax = 0;
+    $deposit_tax = 0;
     $feature_tax = 0;
-    $job_tax = 0;
 
     if( $this->published() )
       $date = $this->publish_date;
@@ -909,12 +910,15 @@ class Job extends BaseProject
     {
       if( is_null($item) )
       {
-        $job_tax = ( $this->adminFee() + $this->adjustment() ) * $this->taxRate( $state );
+        $ci = &get_instance();
+        $ct = $ci->load->model_temp('contract_terms');
+        $fee_tax = ( $this->adminFee() + $this->adjustment() ) * $this->taxRate( $state  );
+        $deposit_tax = $this->deposit() * $ct->feeRate() *  $this->taxRate( $state );
         $feature_tax = $this->featuresFee() * $this->taxRate( $state );
       }
     }
 
-    return $job_tax + $feature_tax;
+    return $fee_tax + $deposit_tax + $feature_tax;
   }
 
   /**
@@ -1275,10 +1279,10 @@ class Job extends BaseProject
         foreach ($invites as $invite)
         {
           $ci->job->read($invite['job_id']);
-          $ci->candidate->read($invite['id']);
-          $ci->candidate->status = Contract::$_STATUS['invited'];
-          $ci->candidate->save();
-          $ci->notification->jobInvitation($ci->job, $ci->candidate);
+          $ci->contract->read($invite['id']);
+          $ci->contract->status = Contract::$_STATUS['invited'];
+          $ci->contract->save();
+          $ci->notification->jobInvitation($ci->job, $ci->contract);
         }
 
         // Set owner subscription for job activity

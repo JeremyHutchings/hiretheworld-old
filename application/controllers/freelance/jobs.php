@@ -400,7 +400,7 @@ class Jobs extends CI_Controller {
     $this->form_validation->run();
 
     // Success is true by default
-    $data['success'] = true;
+    $data['response'] = true;
 
     // Read from the cookie, if there is one
     if( $this->input->post('id') )
@@ -452,11 +452,11 @@ class Jobs extends CI_Controller {
     if( $this->job->save() )
     {
 
-    //sends email if the user doesn't do anything with their first draft
+      //sends email if the user doesn't do anything with their first draft
       if($this->job->status == Job::$_STATUS['draft'])
       {
         $this->load->model('notification');
-        if($this->auth_user->numberOfJobs()==1)
+        if( $this->auth_user->numberOfJobs() == 1 )
           $this->notification->savedJobDraft($this->job);
       }
 
@@ -580,7 +580,7 @@ class Jobs extends CI_Controller {
     }
     else
     {
-      $data['success'] = false;
+      $data['response'] = false;
     }
 
     // Return the data to the view
@@ -670,7 +670,7 @@ class Jobs extends CI_Controller {
           $moderation = ($this->job->postJob() == job::$_STATUS['pending']);
           $this->job->save();
 
-	      //send email if the users job has applicants and they have not communicated or hired anyone
+          //send email if the users job has applicants and they have not communicated or hired anyone
           $this->load->model(array('Subscription','SystemLog'));
           $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['new_job']), $this->job->id, 1, true, Subscription::generateTrigger(2));
           $this->job->logClassMessage(Job::$_LOG_TYPES['new_job']);
@@ -692,7 +692,7 @@ class Jobs extends CI_Controller {
         {
           if($ajax)
           {
-            $data['sucess'] = false;
+            $data['response'] = false;
             $data['rejected'] = true;
             $data['data'] = json_encode($data);
             $this->load->view('ajax-response', $data);
@@ -720,22 +720,22 @@ class Jobs extends CI_Controller {
       if( ENVIRONMENT == 'production' )
       {
         $this->load->helper('email');
-        $data['user']->email_address = 'moderation@hiretheworld.com';
-        $data['job'] = $this->job;
+        $email_data['user']->email_address = 'moderation@hiretheworld.com';
+        $email_data['job'] = $this->job;
         // If a payment method with a confidence level lower than 1 is used
         // then include that in the email
         if( !$payment_confidence )
-          $data['subject'] = 'URGENT: New Project Posted + Unverified payment method';
+          $email_data['subject'] = 'URGENT: New Project Posted + Unverified payment method';
         else
-          $data['subject'] = 'New Project Posted';
-        $data['paymentMethod'] = $this->paymentMethod;
-        $data['paymentConfident'] = $payment_confidence;
-        $data['view'] = 'emails/admin/new-job-posted';
+          $email_data['subject'] = 'New Project Posted';
+        $email_data['paymentMethod'] = $this->paymentMethod;
+        $email_data['paymentConfident'] = $payment_confidence;
+        $email_data['view'] = 'emails/admin/new-job-posted';
         $this->job->logClassMessage($this->job->status, 'No payment method');
-        sendEmail($data, false);
+        sendEmail($email_data, false);
       }
 
-      $data['sucess'] = true;
+      $data['response'] = true;
       $data['rejected'] = false;
 
       if($ajax)
@@ -936,7 +936,7 @@ class Jobs extends CI_Controller {
   public function invite($candidate_id, $job_id)
   {
     $this->job->read($job_id);
-    if($this->auth_user->owns($this->job))
+    if( $this->auth_user->owns($this->job) )
     {
       $this->load->model('contract', 'application', true);
       $message = $this->input->get('msg');
