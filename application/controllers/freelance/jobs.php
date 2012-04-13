@@ -680,8 +680,7 @@ class Jobs extends CI_Controller {
 
           if( $payment_confidence == false )
           {
-            $unverified_payment_method = true;
-            $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please verify your payment method.  Click <a href="' . site_url('freelance/jobs/view/' . $this->job->id) . '">here</a> to return to your job.');
+            $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please visit your <a href="' . site_url('financials/payments') . '">financials</a> page and verifiy your payment method.');
           }
 
           if($moderation)
@@ -745,10 +744,6 @@ class Jobs extends CI_Controller {
       {
         $data['data'] = json_encode($data);
         $this->load->view('ajax-response', $data);
-      }
-      elseif (isset($unverified_payment_method) && $unverified_payment_method)
-      {
-        redirect('users/verifyPaymentMethod/' . $this->paymentMethod->id);
       }
       else
       {

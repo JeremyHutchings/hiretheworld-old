@@ -1312,19 +1312,8 @@ class Projects extends CI_Controller {
           $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
         }
 
-        // redirect to verification page if the payment method for this
-        // project is in progress
-        $paymentMethod = $this->project->firstPaymentMethod();
-        if ($paymentMethod && ($paymentMethod->status == PaymentMethod::$_STATUSES['inProgress']))
-        {
-          $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please verify your payment method. Click <a href="' . site_url('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id) . '">here</a> to return to your contest.');
-          redirect('users/verifyPaymentMethod/' . $paymentMethod->id);
-        }
-        else
-        {
-          redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
-        }
-
+        redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
+        exit;
       }
       else
       {
