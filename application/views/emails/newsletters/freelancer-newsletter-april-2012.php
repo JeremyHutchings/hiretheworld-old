@@ -109,7 +109,8 @@
                   </ul>
                 </td>
                 <td align="center" style="font-family: Arial, sans-serif">
-                  <a href="http://www.hiretheworld.com/blog/company/announcements/lets-go-with-escrow?c=<?=$campaignCode?>" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/escrow.png" alt="Escrow keeps your money safe!" style="width:200px; height:150px"/></a>
+                  <a href="http://www.hiretheworld.com/blog/company/announcements/social-buttons-share-away-with-pride?c=<?=$campaignCode?>" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/social.png" alt="Social Buttons" style="width:200px; height:150px"/></a>
+                  <a href="http://www.hiretheworld.com/blog/company/announcements/the-hire-me-button-streamlining-the-hiring-process?c=<?=$campaignCode?>" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/hireme.png" alt="Social Buttons" style="width:200px; height:75px"/></a>
                 </td>
               </tr>
               <tr>
@@ -124,7 +125,7 @@
                   <p>Employers want to hire people (not empty boxes), so it makes sense that the majority of our freelancers who are establishing working relationships have pictures of them in their profiles.</p>
                 </td>
                 <td align="center" style="font-family: Arial, sans-serif">
-                  <a href="http://www.youtube.com/watch?feature=player_embedded&v=vg6DhWhk9LM" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/terrystalk.png" alt="Listen to Terry's Talk" style="width:200px; height:150px"/></a>
+                  <a href="https://www.hiretheworld.com/settings/?c=<?=$campaignCode?>" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/miniminiprofiles.png" alt="Profiles" style="width:200px; height:150px"/></a>
                 </td>
               </tr>
             </table>
