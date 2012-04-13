@@ -1,46 +1,97 @@
-<? $this->load->view('admin/date-filter') ?>
 <div id="content">
+  <? $this->load->view('admin/date-filter') ?>
   <div id="report" class="span-24 prepend-top last">
     <h2>Revenue</h2>
+
+    <strong>Display: </strong>
+    <input type="checkbox" name="total" <?= ( isset($filter['total']) )?'checked=true':''; ?> >
+    <label for="total">Total</label>
+    <input type="checkbox" name="revenue" <?= ( isset($filter['revenue']) )?'checked=true':''; ?> >
+    <label for="revenue">HTW Revenue</label>
+    <input type="checkbox" name="taxes" <?= ( isset($filter['taxes']) )?'checked=true':''; ?> >
+    <label for="taxes">Taxes</label>
+
     <table>
       <thead>
         <tr>
           <th class="span-5" rowspan="2">Item</th>
           <? $period->set($start_date) ?>
-          <? foreach( $period as $key => $name ) : ?>
+          <? foreach( $period as $name ) : ?>
             <th><?= $name ?></th>
           <? endforeach ?>
         </tr>
       </thead>
 
       <tbody>
-        <? $sections = array(
-          'contests'  => 'Design Contests', 
-          'freelance' => 'Freelance Projects', 
-          'total'     => 'TOTAL'); ?>
-        <? foreach( $sections as $section => $caption ): ?>
+        <? 
+        $filterKeys = array_keys($filter);
+        $structure = array(
+          'contests'  => array( 
+            'caption' => 'Design Contests', 
+            'key'     => 'contests'),
+          'contests_breakdown'  => array( 
+            'key'     => 'contests', 
+            'content' => $contest_types),
+          'freelance' => array( 
+            'caption' => 'Freelance Projects', 
+            'key'     => 'freelance'), 
+          'freelance_breakdown'  => array( 
+            'key'     => 'freelance', 
+            'content' => $job_types),
+          'total'     => array( 
+            'caption' => 'TOTAL', 
+            'key'     => 'total')
+        );
+        ?>
+        <? foreach( $structure as $section ): ?>
+          <? $key = $section['key']; ?>
+          <? if( $key == 'total' ): ?>
+            <? $breakdown = array('all' => $section['caption']); ?>
+            <? $tr = '<tr>'; ?>
+            </tbody>
+            <tfoot>
+          <? elseif( !isset($section['caption']) ): ?>
+            <? $breakdown = $section['content']; ?>
+            <? $tr = '<tr class="hidden breakdown details-' .$key .'">'; ?>
+          <? elseif( !isset($section['content']) ): ?>
+            <? $breakdown = array('all' => $section['caption']); ?>
+            <? $tr = '<tr class="clickable subtotal details-' .$key .'">'; ?>
+          <? endif ?>
 
-        <? if( $section == 'total' ): ?>
-          </tbody>
-          <tfoot>
-        <? endif ?>
+          <? foreach( $breakdown as $subcategory => $caption): ?>
+            <? if( !empty($revenue['total'][$key][$subcategory]['total']) ): ?>
+              <?= $tr ?>
+              <td>
+                <? if( $key == 'total' || count($filterKeys) > 1 ) echo '<strong>'; ?>
 
-        <tr>
-          <td>
-            <strong><?= $caption ?></strong>
-            <br/>..... HTW Revenue
-            <br/>..... Taxes
-          </td>
+                <? foreach( $filterKeys as $n => $fk ): ?>
+                  <? if( $n > 0 ) echo '<br/>'; ?>
+                  <? 
+                    if( $fk == 'total' || $n == 0 ) echo $caption; 
+                    elseif( $fk == 'revenue' ) echo '..... HTW Revenue'; 
+                    elseif( $fk == 'taxes' ) echo '..... Taxes'; 
+                  ?>
+                  <? if( $key == 'total' || $n == 0 && count($filterKeys) > 1 ) echo '</strong>'; ?>
+                <? endforeach ?>
+              </td>
+              
+              <? $period->rewind() ?>
+              <? foreach( $period as $periodKey => $name ) : ?>
+                <td>
+                <? if( $key == 'total' || count($filterKeys) > 1 ) echo '<strong>'; ?>
 
-          <? $period->rewind() ?>
-          <? foreach( $period as $key => $name ) : ?>
-            <td>
-              <strong><?= money($revenue[$key]['total'][$section]) ?></strong>
-              <br/><?= money($revenue[$key]['revenue'][$section]) ?>
-              <br/><?= money($revenue[$key]['taxes'][$section]) ?>
-            </td>
+                <? foreach( $filterKeys as $n => $fk ): ?>
+                  <? if( $n > 0 ) echo '<br/>'; ?>
+                  <?= money($revenue[$periodKey][$key][$subcategory][$fk]); ?>
+                  <? if( $key == 'total' || $n == 0 && count($filterKeys) > 1 ) echo '</strong>'; ?>
+                <? endforeach ?>
+
+
+                </td>
+              <? endforeach ?>
+              </tr>
+            <? endif ?>
           <? endforeach ?>
-        </tr>
 
         <? endforeach ?>
       </tfoot>

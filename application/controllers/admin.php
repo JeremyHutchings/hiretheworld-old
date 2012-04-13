@@ -502,6 +502,14 @@ class Admin extends CI_Controller {
     $this->load->library('reports');
     $this->load->library('HTW_Debug');
 
+    //----------- Filters
+    if ( !$this->input->post() )
+      $filter = $this->input->get();
+    else
+      $filter = $this->input->post();
+
+    $data['filter'] = $filter;
+
     //----------- Groups: Design contest types and Freelance categories
     $this->load->model('projectType');
     $types = $this->projectType->get( array('minimum_price IS NOT null'=>null) );
@@ -532,9 +540,6 @@ class Admin extends CI_Controller {
 
     $data['period'] = $period2;
     $data['revenue'] = $revenue;
-    
-    $data['breakdown'] = $breakdown;
-    $data['summary'] = $summary;
 
 
     //----------- Revenue Graph
@@ -555,9 +560,9 @@ class Admin extends CI_Controller {
       foreach( $types as $curType )
       {
         if( $chart_type == 'revenue'|| $chart_type == 'taxes' )
-          $gchart[$curType][] = 0 + $aRes[$period->key()][$chart_type][$curType];
+          $gchart[$curType][] = 0 + $aRes[$period->key()][$curType]['all'][$chart_type];
         else
-          $gchart[$curType][] = 0 + $aRes[$period->key()]['total'][$curType];
+          $gchart[$curType][] = 0 + $aRes[$period->key()][$curType]['all']['total'];
       }
     } 
     while( $period->next() );
