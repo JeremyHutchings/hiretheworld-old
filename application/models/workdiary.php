@@ -292,30 +292,30 @@ class WorkDiary extends BaseModel
       $this->load->model('invoice');
        
       $invoice_pay_period = $this->pay_period + 1;
-      $invoice = $this->db->where(array(
-        'status'  => Ledger::$_STATUS['proposed'],
-        '(action & 0x7F490008) = 0x02490008' => NULL, 
-        'DATE_FORMAT(created, \'%Y%u\') = ' . $invoice_pay_period => NULL
-      ))
-      ->limit(1)
-      ->get('invoices')->row();
-      
-      $this->invoice->load($invoice);
+      $invoice = $this->db->where('status', Ledger::$_STATUS['proposed'])
+                          ->where('(action & 0x7F400018) = 0x02400018')
+                          ->where('DATE_FORMAT(created, \'%Y%u\') = ' . $invoice_pay_period)
+                          ->limit(1)->get('invoices')->row();
 
-      //reverse transactions for the previous bill
-      Ledger::reverseTransactions(false, false, false, false, false, false, $this->invoice->id , false, null);
+      if( $invoice )
+      {
+        $this->invoice->load($invoice);
 
-      $assignment = $this->assignment();
-      $new_bill_amount = $assignment->amountBillable($this->pay_period);
+        //reverse transactions for the previous bill
+        Ledger::reverseTransactions(false, false, false, false, false, false, $this->invoice->id , false, null);
 
-      $this->invoice->setRawAmount($assignment, $new_bill_amount);
-      $this->invoice->save();
+        $assignment = $this->assignment();
+        $new_bill_amount = $assignment->amountBillable($this->pay_period);
 
-      $employer_id = $assignment->client()->id;
-      $project_id = $assignment->project_get_project_id();
-      $freelancer_id = $assignment->application()->provider_id;
+        $this->invoice->setRawAmount($assignment, $new_bill_amount);
+        $this->invoice->save();
 
-      Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $this->invoice->note, $this->invoice->id);
+        $employer_id = $assignment->client()->id;
+        $project_id = $assignment->project_get_project_id();
+        $freelancer_id = $assignment->application()->provider_id;
+
+        Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $this->invoice->note, $this->invoice->id);
+      }
     }
   }
 

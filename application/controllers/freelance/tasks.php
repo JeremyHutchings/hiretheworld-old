@@ -628,28 +628,29 @@ class Tasks extends CI_Controller {
   }
 
   /**********************************************************************
-   *                  HOW AUTO BILLING WORKS
-   * 
-   *       7 DAYS             4 DAYS           6 DAYS
-   * /--------------------------------------------------------\
-   * |    WORK PERIOD    | REVIEW PEROID |    SECURITY PERIOD |
-   * \--------------------------------------------------------/
-   *                     |               |                    |
-   *          Create   <-/               |                    |
-   *          invoice                    |                    |
-   *          for last week              |                    |
-   *           (autoBillAssigments)      |                    |
-   *                                     |                    |
-   *                    Lock Updates   <-/                    |
-   *                    AND charge the                        |
-   *                    employer                              |
-   *                      (processAutoBillInvoices)           |
-   *                                                          |
-   *                                        Transfer Funds  <-/
-   *                                        to freelancer's
-   *                                        account
-   *                                         (releaseAutobillFunds)
-   *                                         
+   *                  HOW AUTO BILLING WORKS                            *
+   *                                                                    *
+   * |<---   7 DAYS  --->|<--- 4 DAYS--->|<---   6 DAYS   --->|         *
+   * |                   |               |                    |         *
+   * /-------------------+---------------+--------------------\         *
+   * |    WORK PERIOD    | REVIEW PEROID |    SECURITY PERIOD |         *
+   * \-------------------+---------------+--------------------/         *
+   *                     |               |                    |         *
+   *          Create   <-/               |                    |         *
+   *          invoice                    |                    |         *
+   *          for last week              |                    |         *
+   *           (autoBillAssigments)      |                    |         *
+   *                                     |                    |         *
+   *                    Lock Updates   <-/                    |         *
+   *                    AND charge the                        |         *
+   *                    employer                              |         *
+   *                      (processAutoBillInvoices)           |         *
+   *                                                          |         *
+   *                                        Transfer Funds  <-/         *
+   *                                        to freelancer's             *
+   *                                        account                     *
+   *                                         (releaseAutobillFunds)     *
+   *                                                                    *
    **********************************************************************/
 
 
@@ -674,7 +675,6 @@ class Tasks extends CI_Controller {
                             ->get('fr_assignments')->result();
 
     $period = date('YW') - 1;
-
     $processed_objects = 0;
 
     foreach( $assignments as $assignment )
@@ -697,10 +697,11 @@ class Tasks extends CI_Controller {
         $this->invoice->clear();
         $this->invoice->setRawAmount($this->assignment, $bill_amount);
         $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
-        $this->invoice->secondary_user_id = $this->assignment->provider_id;
-        $this->invoice->action = Invoice::$_ACTION['fr_autobill_pending'];
+        $this->invoice->secondary_user_id = null;
+        $this->invoice->action = Invoice::$_ACTION['fr_autobill_in_review'];
         $this->invoice->note = $note;
         $this->invoice->status = Ledger::$_STATUS['proposed'];
+        $this->invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+' . Invoice::$_REVIEW_PERIOD_LENGTH . ' days'));
         $this->invoice->save();
 
         $employer_id = $this->assignment->client()->id;
@@ -737,8 +738,9 @@ class Tasks extends CI_Controller {
     $this->load->library('operation');
 
     // Getting auto bill pending invoices
-    $invoices = $this->db->where('(action & 0x7F490008) = 0x02490008')
-                         ->where('status = ' . Ledger::$_STATUS['proposed'])
+    $invoices = $this->db->where('(action & 0x7F400018) = 0x02400018')
+                         ->where('status', Ledger::$_STATUS['proposed'])
+                         ->where('trigger_date <=', date('Y-m-d H:i:s'))
                          ->get('invoices')->result();
 
     $failed_invoices = array();
@@ -750,6 +752,12 @@ class Tasks extends CI_Controller {
       $this->invoice->load($invoice);
       $this->systemproject->project_factory($invoice->project_id, 'assignment');
       
+      // Don't process disputed invoices
+      if( $this->invoice->isAction('flag_disputed') )
+      {
+        continue;
+      }
+       
       // Allow the client to pay only if he has a verified payment method or has enough money on his account
       if( $this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $invoice->project_id) )
       {
@@ -777,8 +785,16 @@ class Tasks extends CI_Controller {
 
         Ledger::markTransferCompleted($this->invoice->proposedTransactionId());
 
-        $status = Ledger::$_STATUS['completed'];
-        $this->invoice->setStatus($status);
+        $this->invoice->status = Ledger::$_STATUS['completed'];
+        $this->invoice->save();
+
+        $this->invoice->id = '(null)';
+        $this->invoice->user_id = '(null)';
+        $this->invoice->secondary_user_id = $this->assignment->provider_id;
+        $this->invoice->action = Invoice::$_ACTION['fr_autobill_paid'];
+        $this->invoice->status = Ledger::$_STATUS['proposed'];
+        $this->invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+' . Invoice::$_SECURITY_PERIOD_LENGTH . ' days'));
+
         $this->invoice->save();
       }
       else
@@ -845,10 +861,11 @@ class Tasks extends CI_Controller {
     $this->load->library('operation');
 
     // Getting auto bill pending invoices that are charged
-    $invoices = $this->db->where('(action & 0x7F490008) = 0x02490008')
-                         ->where('status = ' . Ledger::$_STATUS['completed'])
+    $invoices = $this->db->where('(action & 0x7F400028) = 0x02400028')
+                         ->where('status', Ledger::$_STATUS['proposed'])
+                         ->where('trigger_date <=', date('Y-m-d H:i:s'))
                          ->get('invoices')->result();
-    
+
     $failed_invoices = array();
     $processed_objects = 0;
     foreach( $invoices as $invoice )
@@ -868,7 +885,7 @@ class Tasks extends CI_Controller {
         continue;
       }
 
-      $this->invoice->action = Invoice::$_ACTION['fr_autobill_released'];
+      $this->invoice->status = Ledger::$_STATUS['completed'];
       $this->invoice->save();
 
       $processed_objects++;

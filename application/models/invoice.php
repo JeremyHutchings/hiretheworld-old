@@ -48,6 +48,8 @@ class Invoice extends BaseModel
   var $payment_transaction_id;
   /** @var integer id of corresponding payment record */
   var $payment_id;
+  /** @var datetime when to process if it is a delayed invoice */
+  var $trigger_date;
 
   // Any NON-DB Attribute MUST start with _
   var $_table;
@@ -107,14 +109,15 @@ class Invoice extends BaseModel
     'flag_resolved'           => 0x00020000,  // dispute resolved
     'flag_final'              => 0x00040000,  // final payment
     'flag_final_released'     => 0x00080000,  // final payment released
-    'flag_autobill_pending'   => 0x00090000,  // auto bill invoice in review period
-    'flag_autobill_released'  => 0x000a0000,  // auto bill paid to the freelancer
 
+    
     // freelance separated constants
     'fr_escrow'               => 0x00000001,  // escrow
     'fr_payment'              => 0x00000002,  // payment
     'fr_posting'              => 0x00000004,  // job posting
     'fr_autobill'             => 0x00000008,  // autobill
+    'fr_autobill_review'      => 0x00000010,  // auto bill invoice in review period
+    'fr_autobill_locked'      => 0x00000020,  // auto bill paid to the freelancer
 
     // freelance combined constants
     'fr_f_escrow'             => 0x02100001,  // freelancer created escrow request
@@ -124,8 +127,8 @@ class Invoice extends BaseModel
     'fr_final_payment'        => 0x02240002,  // final payment
     'fr_final_released'       => 0x02280002,
     'fr_posting_payment'      => 0x02200004,
-    'fr_autobill_pending'     => 0x02490008,  // system autobill pending
-    'fr_autobill_released'    => 0x024a0008,  // system autobill released
+    'fr_autobill_in_review'   => 0x02400018,  // system autobill pending
+    'fr_autobill_paid'        => 0x02400028,  // system autobill released
 
     // design contest constants
     'dc_payment'              => 0x00000001,
@@ -146,6 +149,9 @@ class Invoice extends BaseModel
     // Charge PM but failed to start project
     'pay_resume'              => 0X7e440001,
   );
+
+  static $_REVIEW_PERIOD_LENGTH   = 4;
+  static $_SECURITY_PERIOD_LENGTH = 6;
 
   /**
    * standard constructor
@@ -525,7 +531,7 @@ class Invoice extends BaseModel
 
     if ($order_by_date)
     {
-      $ci->db->order_by('modified DESC, created DESC');
+      $ci->db->order_by('modified DESC, created DESC, id DESC');
     }
 
     return $ci->db->get($self->_table)->result();
