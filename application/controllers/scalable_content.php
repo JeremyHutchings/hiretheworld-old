@@ -66,9 +66,9 @@ class Scalable_content extends CI_Controller {
     $this->load->model('subcategory', 'subcategory', true);
     $this->load->model('category', 'category', true);
 
-    if($type=='keyword')
+    if($type === 'keyword')
       $id = $this->db->select('id')->where('text', $name)->get('seo_keywords')->row();
-    elseif($type=='skill')
+    elseif($type === 'skill')
       $id = $this->db->select('id')->where('skill_url', $name)->get('skills_and_subcategories')->row();
 
     if(empty($id)) {
@@ -81,7 +81,7 @@ class Scalable_content extends CI_Controller {
     $jobWhere = 'status NOT IN (1,3) AND deleted = 0 AND private = 0 AND fr_jobs.id NOT IN(SELECT source_id FROM projects_features WHERE site = 3 AND feature_id = 18)';
     $jobOrder = 'status desc, publish_date desc';
 
-    if($type == 'skill') {
+    if($type === 'skill') {
       $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->where('fr_jobs.id IN (SELECT job_id FROM fr_jobs_skills WHERE skill_id = '.$id.')')->where($jobWhere)->order_by($jobOrder)->get('fr_jobs')->result();
     } else {
       $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->join('fr_jobs', 'parent_id = fr_jobs.id')->where(array('parent_type' => 3, 'keyword_id' => $id))->where($jobWhere)->order_by($jobOrder)->get('seo_parents')->result();
@@ -158,7 +158,9 @@ class Scalable_content extends CI_Controller {
           }
           $this->db->where_in('users.id NOT', $user_ids);
         }
-        $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users_skills', 'user_id = users.id')->join('skills_and_subcategories', 'users_skills.skill_id = skills_and_subcategories.id AND skills_and_subcategories.category_id = '.$category_id)->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('users.rating_provider desc, users.profile_completeness desc')->limit(9-count($users))->get('users')->result());
+        if (!empty($category_id)) {
+          $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users_skills', 'user_id = users.id')->join('skills_and_subcategories', 'users_skills.skill_id = skills_and_subcategories.id AND skills_and_subcategories.category_id = '.$category_id)->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('users.rating_provider desc, users.profile_completeness desc')->limit(9-count($users))->get('users')->result());
+        }
       }
     }
     // get users from the jobs displayed, order by those who got hired first
