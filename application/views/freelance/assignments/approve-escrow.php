@@ -47,7 +47,7 @@
 
     <? if( !$this->auth_user->hasAdmin() ): ?>
       <div class="span-15 prepend-top last">
-        <?= form_label($this->auth_user->securityQuestion()->question, 'answer', array('class'=>'span-4 last align-right required')) ?>
+        <?= form_label($this->auth_user->question(), 'answer', array('class'=>'span-4 last align-right required')) ?>
         <span class="required-spacer">*</span>
         <?= form_password('answer','', 'class="forget required"') ?>
       </div>
