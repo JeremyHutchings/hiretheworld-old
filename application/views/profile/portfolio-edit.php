@@ -68,17 +68,18 @@
         <?= form_label('Description:','url') ?>
       </div>
       <div class="span-11 last">
-        <?= form_textarea(array('name' => 'description', 'value' => $portfolio->description, 'class' => 'span-11')) ?>
+        <?= form_textarea(array('name' => 'description', 'value' => $portfolio->description, 'maxlength'=> 500, 'class' => 'char-limit span-11')) ?>
+        <label for="description" class="left chars"><span class="char-count">500</span> characters remaining</label>
       </div>
     </div>
     <?= form_hidden('id',$portfolio->id) ?>
     <?= form_hidden('user_id',$this->auth_user->id) ?>
     <div class="span-14 align-right prepend-top">
-      <a href="#" class="action cancel cancel-portfolio small">Cancel</a>
+      <a href="#" class="action multi-click cancel cancel-portfolio small">Cancel</a>
       <? if($portfolio->id): ?>
-        <a href="#" class="action delete-portfolio small">Delete</a>
+        <a href="#" class="action multi-click delete-portfolio small">Delete</a>
       <? endif ?>
-      <a class="btn-submit-portfolio action small" href="#">Save</a>
+      <a class="btn-submit-portfolio action multi-click small" href="#">Save</a>
     </div>
   </form>
 </div>

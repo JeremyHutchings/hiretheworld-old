@@ -386,7 +386,7 @@
    *
    * Mode 0 works like 'null' except that it does not set $EXTRA_ROUTES.
    *
-   * Handle modes: 301, 302, 403, 404
+   * Handle modes: 301, 302, 303, 307, 403, 404
    *
    * In http mode, if key is not null, it is a regex.  If the key
    * doesn't match, return false.
@@ -424,6 +424,7 @@
     else
     {
       // http status code mode
+      $protocol = (isset($_SERVER['SERVER_PROTOCOL'])) ? $_SERVER['SERVER_PROTOCOL'] : 'HTTP/1.0';
 
       // support target modules
       $target = pre_ci_run_db_routing_helper_modules($row->mode, $key, $target, $request_uri);
@@ -436,21 +437,60 @@
       {
         case 301 :
         case 302 :
+        case 303 :
+        case 307 :
         {
-          // force a trailing slash onto all target urls
-          $target = preg_replace('/([^\/])$/', '$1/', $target);
+          // rewrite (303, 307) to 302 if HTTP/1.0
+          if ($protocol == 'HTTP/1.0')
+          {
+            switch($row->mode)
+            {
+              case 303 :
+              case 307 :
+                $row->mode = 302;
+                break;
+            }
+
+          }
+
+          // check to see if $target has a '?'
+          $joiner = (strpos($target, '?') === false) ? '?' : '&';
+
+          // if $target does not start with http:// or https://:
+          if (!preg_match('/^https?:\/\//', $target))
+          {
+            // force a trailing slash onto all target urls (unless
+            // $target contains a '?'.  If it does, remove the trailing
+            // slash
+            $target = ($joiner !== '?') ? preg_replace('/\/+$/', '', $target) : preg_replace('/([^\/])$/', '$1/', $target);
+
+            // remove trailing slash from target urls that contain a '?'
+            if (preg_match('/^([^\?]+?[^\/])\?(.+)$/', $target, $matches))
+            {
+              $target = $matches[1] . '/?' . $matches[2];
+            }
+
+            // prepend with '/' to start at the server root
+            $target = '/' . $target;
+          }
 
           // run in QSA mode
-          $target = (empty($request_qs)) ? $target : "$target?$request_qs";
+          if (!empty($request_qs))
+          {
+            // if $joiner is not '?' (must be '&'), remove trailing
+            // slash (because that is invalid)
+            $target = ($joiner === '?') ? $target : preg_replace('/\/+$/', '', $target);
+            $target .= $joiner . $request_qs;
+          }
 
           pre_ci_run_db_routing_helper_update_stats($link, $row->id);
-          header("Location: /$target", true, $row->mode);
+          header("Location: $target", true, $row->mode);
           exit;
         }; break;
         case 403 :
         {
           pre_ci_run_db_routing_helper_update_stats($link, $row->id);
-          header('HTTP/1.1 403 Forbidden');
+          header("$protocol 403 Forbidden");
           exit;
         }; break;
         case 404 :
@@ -465,6 +505,12 @@
           // handle error in the main app subsystem (0)
           return 0;
         }; break;
+        case 410 :
+        {
+          pre_ci_run_db_routing_helper_update_stats($link, $row->id);
+          header("$protocol 410 Gone");
+          exit;
+        }
 
       }
 
@@ -539,7 +585,6 @@
         if (function_exists($function))
         {
           $target = $function($mode, pre_ci_run_db_routing_helper_regex_create_key($key), $target, $request_uri);
-          $target = (is_string($target)) ? preg_replace('/([^\/])$/', '$1/', $target) : $target;
         }
 
       }

@@ -1,5 +1,11 @@
 <div class = "left">
-  <? if ( $project->numberOfEntries() > 0 and !( $rating == 'yes' or $rating == 1 )  and ( $this->auth_user->owns($project) or $project->winnersSelected() ) ): ?>
+  <? if ( ($project->numberOfEntries() > 0 and !( $rating == 'yes' or $rating == 1 ) )
+      and (
+        $this->auth_user->owns($project)
+        or
+        ($project->winnersSelected() and $this->auth_user->wins($project))
+      )
+    ): ?>
     <?= form_label('Sort by:', 'ordering') ?>
     <?= form_dropdown('ordering', array('rating'=>'Rating', 'number'=>'Submission #', 'newest'=>'Newest', 'feedback'=>'Feedback'), $order) ?>
   <? endif ?>
@@ -12,7 +18,7 @@
   <? if ( isset( $designer ) ): ?>
     <input type="hidden" name="designer_id" value="<?= $designer->id ?>" />
   <? endif ?>
-  <? if ( $this->auth_user->owns($project) and $project->ended() and !$project->winnersSelected() ): ?>
+  <? if ( $this->auth_user->owns($project) and $project->ended() and !$project->winnersSelected() and !$project->refunded ): ?>
     <?
       $end_date = strtotime($project->end_date().' + 7 days');
       $end_date = date('Y-m-d H:i:s',$end_date);
@@ -23,8 +29,8 @@
     </div>
     <div class="important prepend-top append-bottom span-24">
       <h1>Pick a Winner</h1>
-      <p>Select your winning entries and award the appropriate prize(s). A notification will then be sent to the winning contractor(s) asking them to upload the files you requested in your brief.</p>
-      <? if ($project->fileUploaded()): ?>
+      <p>Select your winning entries and award the appropriate prize(s). A notification will then be sent to the winning designer(s) asking them to upload the files you requested in your brief.</p>
+      <? if ((!$project->systemProject()->project_has_unverified_funds) && $project->fileUploaded()): ?>
         <p>A winner has uploaded files. You can check them out on the <a href= <?= site_url('designtourney/projects/wrapup/'.$this->project->id) ?>>wrap-up</a> page</p>
       <? endif ?>
       <? if ( $date ): ?>
@@ -33,6 +39,17 @@
         </div>
       <? endif ?>
     </div>
+
+    <? if ($project->systemProject()->project_has_unverified_funds): ?>
+      <div id="notification-messages" class="span-24">
+        <div class="notification-message-container notification-class-warn">
+          <div class="notification-message-content">
+            This contest has been funded with unverified funds.  You may not select a winner or access the winning files until you complete verification on your payment methods.  Please <a href="<?= site_url('/financials/payments/') ?>">complete verification for your payment methods</a> to proceed.
+          </div>
+        </div>
+      </div>
+    <? endif ?>
+
   <? endif ?>
 </div>
 <div id="entries" class="span-24 pad-imagesDivider"></div>

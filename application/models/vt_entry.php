@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 class VT_Entry extends BaseModel
 {
   var $id;
@@ -116,6 +116,8 @@ class VT_Entry extends BaseModel
     array('id'=>9, 'source'=>'email', 'action'=>'saveClickThru', 'parents'=>array(), 'view_multiplier'=>0, 'hasURL'=>false),
     array('id'=>10, 'source'=>'votes', 'action'=>null, 'parents'=>array('feedback'), 'view_multiplier'=>0, 'hasURL'=>false)
   );
+
+  static $_SHARE_URL = 'share-video/(:video-title)/(:contest-id)/(:share-type)/(:video-identifier)';
 
   function __construct()
   {
@@ -476,11 +478,21 @@ class VT_Entry extends BaseModel
         if ( $type->action == 'toYoutube' )
           $url = 'http://www.youtube.com/watch?v='.$this->identifier;
         else
-          $url = site_url('viral-contests/contests/entries/'.$this->contest_id.'/?share='.$type->source.'&video='.$this->identifier, true);
-        $short_url = shorten( $url );
-        $this->db->insert('vt_entries_urls', array('entry_id'=>$this->id, 'url'=>$url, 'short_url'=>$short_url, 'type'=>$type->id));
+          $url = $this->buildUrl( $type->source );
+        $short_url = shorten( $url, true );
+        $this->db->insert('vt_entries_urls', array('entry_id' => $this->id, 'url' => $url, 'short_url'=>$short_url, 'type'=>$type->id));
       }
     }
+  }
+
+  public function buildUrl( $type )
+  {
+    $url = self::$_SHARE_URL;
+    $url = str_replace('(:video-title)', url_title($this->title), $url);
+    $url = str_replace('(:contest-id)', $this->contest_id, $url);
+    $url = str_replace('(:share-type)', $type, $url);
+    $url = str_replace('(:video-identifier)', $this->identifier, $url);
+    return site_url( $url, true );
   }
 
   /**
@@ -489,14 +501,14 @@ class VT_Entry extends BaseModel
    */
   public function getLastAvailableViewsDate()
   {
-    $result =  $this->db->select('date')->order_by('date','desc')->where(array('entry_id'=>$this->id))->limit(1)->get('vt_entries_views');
+    $result =  $this->db->select('date')->order_by('date', 'desc')->where(array('entry_id' => $this->id))->limit(1)->get('vt_entries_views');
     if($result->num_rows() > 0)
     {
      return $result->row()->date;
     }
     else
     {
-      return date('Y-m-d' ,strtotime('-30 days'));
+      return date('Y-m-d', strtotime('-30 days'));
     }
   }
 
@@ -506,14 +518,14 @@ class VT_Entry extends BaseModel
    */
   public function getLastAvailableReferrersDate()
   {
-    $result =  $this->db->select('date')->order_by('date','desc')->where(array('entry_id'=>$this->id))->limit(1)->get('vt_entries_referrers');
+    $result =  $this->db->select('date')->order_by('date', 'desc')->where(array('entry_id'=>$this->id))->limit(1)->get('vt_entries_referrers');
     if($result->num_rows() > 0)
     {
      return $result->row()->date;
     }
     else
     {
-      return date('Y-m-d' ,strtotime('-30 days'));
+      return date('Y-m-d', strtotime('-30 days'));
     }
   }
 
@@ -524,14 +536,14 @@ class VT_Entry extends BaseModel
    */
   public function getLastAvailableViewTypesDate()
   {
-    $result =  $this->db->select('date')->order_by('date','desc')->where(array('entry_id'=>$this->id))->limit(1)->get('vt_entries_view_types');
+    $result =  $this->db->select('date')->order_by('date', 'desc')->where(array('entry_id'=>$this->id))->limit(1)->get('vt_entries_view_types');
     if($result->num_rows() > 0)
     {
      return $result->row()->date;
     }
     else
     {
-      return date('Y-m-d' ,strtotime('-30 days'));
+      return date('Y-m-d', strtotime('-30 days'));
     }
   }
 
@@ -805,12 +817,15 @@ class VT_Entry extends BaseModel
 
   public function saveClickThru($type, $url)
   {
-    $today = date('Y-m-d H:i:s', strtotime('Today Midnight'));
-    $todays_count = $this->db->where( array('type'=>$type->id, 'url_id'=>$url->id, 'date'=>$today))->get('vt_entry_url_shares')->row();
-    if ($todays_count)
-      $this->db->where( array('id'=>$todays_count->id) )->update('vt_entry_url_shares', array('count'=>($todays_count->count+1)));
-    else
-      $this->db->insert('vt_entry_url_shares', array('url_id'=>$url->id, 'count'=>1, 'type'=>$type->id, 'date'=>$today));
+    if( count( $url ) > 0 )
+    {
+      $today = date('Y-m-d H:i:s', strtotime('Today Midnight'));
+      $todays_count = $this->db->where( array('type'=>$type->id, 'url_id'=>$url->id, 'date'=>$today))->get('vt_entry_url_shares')->row();
+      if ($todays_count)
+        $this->db->where( array('id'=>$todays_count->id) )->update('vt_entry_url_shares', array('count'=>($todays_count->count+1)));
+      else
+        $this->db->insert('vt_entry_url_shares', array('url_id'=>$url->id, 'count'=>1, 'type'=>$type->id, 'date'=>$today));
+    }
     return site_url('viral-contests/contests/entries/'.$this->contest_id.'/#'.$this->identifier, true);
   }
 

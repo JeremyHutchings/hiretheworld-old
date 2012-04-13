@@ -35,7 +35,7 @@ class DB_Routing_Tasks extends CI_Controller {
    */
   protected function update_contractor_browse_by_category()
   {
-    $generator_id = 1;
+    $route = $this->load->model_temp('routes', true);
 
     // SELECT s.id, c.name AS cname, s.name AS sname FROM subcategories AS s INNER JOIN categories AS c ON s.category_id=c.id
     $this->db->select('s.id, c.name AS cname, s.name AS sname')->from('subcategories AS s')->join('categories AS c', 's.category_id=c.id');
@@ -53,18 +53,8 @@ class DB_Routing_Tasks extends CI_Controller {
       $count = $this->db->select('uri')->from('routes')->where('uri', $uri)->where('mode', null)->count_all_results();
       if ($count === 0)
       {
-        $data = array(
-          'uri' => $uri,
-          'uri_length' => strlen($uri),
-          'priority' => 0,
-          'subsystem' => 0,
-          'mode' => null,
-          'key' => null,
-          'target' => "users/browse/subcategories/$id",
-          'auto' => $generator_id
-        );
-
-        $this->db->insert('routes', $data);
+        $route->init_contractor_browse($uri, $id);
+        $route->save();
       }
 
     }

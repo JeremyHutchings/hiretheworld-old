@@ -1,0 +1,76 @@
+div.add-credit-card-form p
+{
+  margin: 0.5em 0;
+}
+
+div.add-credit-card-form label
+{
+  float: left;
+  width: 150px;
+  text-align: right;
+  padding-right: 10px;
+  margin-top: 5px;
+}
+
+div.add-credit-card-form input
+{
+  width: 266px;
+}
+
+
+div.add-credit-card-form .country-code
+{
+  width: 43px;
+}
+
+div.add-credit-card-form .area-code
+{
+  width: 43px;
+}
+
+div.add-credit-card-form .local-number
+{
+  width: 118px;
+}
+
+div.add-credit-card-form div.country-code,
+div.add-credit-card-form div.area-code,
+div.add-credit-card-form div.local-number
+{
+  font-size: 9px;
+  margin: 1px 5px 1px 30px;
+  float: left;
+}
+
+div.add-credit-card-form div.country-code.hint
+{
+  margin-left: 0;
+}
+
+div.add-credit-card-form select
+{
+  width: 185px;
+}
+
+div.add-credit-card-form select#expMonth,
+div.add-credit-card-form select#expYear
+{
+  width: 122px;
+  display: inline;
+}
+
+div.add-credit-card-form div.checkbox label
+{
+  float:none;
+  padding:0;
+  margin:0;
+  width: 440px;
+}
+
+#profile div.add-credit-card-form div.checkbox input[type=checkbox],
+div.add-credit-card-form div.checkbox input[type=checkbox]
+{
+  width:auto;
+  padding:0;
+  margin:0;
+}

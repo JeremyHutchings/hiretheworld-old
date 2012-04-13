@@ -25,7 +25,7 @@ function updateSection(section, name, id) {
 
     addAutoResize();
     $('input.dateISO').datepicker({dateFormat: 'yy-mm-dd'});
-    addAutocomplete(section.find('input[name="skill"]'), 0, false);
+    section.find('#skill').chosen({add_new_options: true});
 
     if( $('input[name="present"]').is(':checked') )
       $('select[name="end_month"],select[name="end_year"]').parent().hide();
@@ -211,12 +211,8 @@ function submitAvatar() {
       $.modal.close();
       $('div#overlay').hide();
       $.fallr('hide');
-      var time = new Date();
-      time = time.getTime().toString();
       if(data.avatarlink != "")
-        $('#avatar-container a img').attr("src", data.avatarlink + "?" + time);
-      else
-        $('#avatar-container a img').attr("src", $('#avatar-container img').attr("src") + "?" + time);
+        $('#avatar-container a img').attr("src", data.avatarlink);
     },
     error:function (xhr, textStatus, thrownError){
       $.modal.close();
@@ -404,14 +400,6 @@ $(function(){
   // Setup character counting
   $('.char-limit').live('keyup', countChars);
   $.ajaxSetup({ cache: false }); // Fix IE Bug
-
-  $('ul#tabs li').live('click', function(ev){
-    var name = $(this).attr('id');
-    if(name == "portfolio")
-      $('#sidebar .portfolio-upload').show();
-    else
-      $('#sidebar .portfolio-upload').hide();
-  });
 
   $('input[name="present"]').live('click', function(ev)
   {
@@ -726,11 +714,21 @@ $(function(){
     updateSection(section, 'portfolio', id);
   });
 
-  $('ul#tabs li').live('click', function(ev){
-    submitForm('force');
-  });
-
   $('a.portfolio-detail').live('click', function(ev){
     closeOther();
   });
+
+  // Page Change
+  $(window).bind('statechange',
+    function()
+    {
+      submitForm('force');
+      var name = History.getState().data.state;
+
+      if(name == "portfolio")
+        $('#sidebar .portfolio-upload').show();
+      else
+        $('#sidebar .portfolio-upload').hide();
+    }
+  );
 })

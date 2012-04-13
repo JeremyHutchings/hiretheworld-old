@@ -1,6 +1,6 @@
 <div class="span-15 append-bottom">
   <div class="left append-small prepend-top1">Show</div>
-  <?= form_dropdown('entry_filter',array("all"=>"All","c"=>"All Contests","d"=>"Design Contests","i"=>"Idea Contests", "cc"=>"Closed Contests", "j"=>"All Jobs", "cj"=>"Closed Jobs"), null, 'class = "span-4"') ?>
+  <?= form_dropdown('entry_filter',array("all"=>"All","c"=>"All Contests","d"=>"Design Contests","i"=>"Idea Contests", "cc"=>"Closed Contests", "j"=>"All Projects", "cj"=>"Closed Projects"), null, 'class = "span-4"') ?>
   <div class="left append-small prepend-top1">By</div>
   <?= form_dropdown('entry_sorter',array("desc"=>"Newest First","asc"=>"Oldest First"), null, 'class = "span-4 last"') ?>
   <div class="prepend-third prepend-top1 span-5 align-right last">
@@ -17,7 +17,7 @@
     switch($filter_type)
     {
       case 'all':
-        echo 'not done any jobs or entered any contests.'; break;
+        echo 'not done any projects or entered any contests.'; break;
       case 'c':
         echo 'not entered any contests.'; break;
       case 'd':
@@ -27,13 +27,13 @@
       case 'cc':
         echo 'no closed contests entries.'; break;
       case 'j':
-        echo 'not done any jobs.'; break;
+        echo 'not done any projects.'; break;
       case 'cj':
-        echo 'no closed job assignments.'; break;
+        echo 'no closed project assignments.'; break;
     }
 
     if($user->id == $this->auth_user->id)
-      echo '<br /><br />To earn employer feedback, use the "Earn Money" menu to apply to jobs and enter contests.';
+      echo '<br /><br />To earn employer feedback, use the "Earn Money" menu to apply to projects and enter contests.';
   ?>
   </div>
 <? endif ?>
@@ -64,9 +64,7 @@
     if($project->project_get_type() == 2 and $activity->user_type == 'pr')
     {
       $entry = $entryObj->read($activity->object_id);
-      $bucket = $entry->project()->thumbsBucket();
-      $container = $this->config->item('container_bucket');
-      $link = get_link($container, $bucket.'/'.$entry->name());
+      $link = $entry->file()->thumb();
     }
   ?>
   <hr class="span-14 activity-separator"/>
@@ -78,7 +76,7 @@
       <? endif ?>
       <div class="span-15">
         <div class = "left">
-          <?= $project->name()?>
+          <?= $project->typeFull()?>
         </div>
         <div class = "left divider"></div>
         <div class = "left" itemprop="dtstart"><?= dateShort($activity->date)?></div>
@@ -98,7 +96,7 @@
                 <meta itemprop="reviewCount" content="<?= round($cur->rating_count) ?>" />
               <? endforeach ?>
             </div>
-            <div class = "detail-star-rating"><?= starRating($stars/5)?><img src="/application/images/icon/help.png" alt="Details"/></div>
+            <div class = "detail-star-rating"><?= starRating($stars/5)?></div>
           </div>
         <? endif ?>
       </div>
@@ -111,7 +109,7 @@
           if($project->project_get_type() == 2 and $activity->status == 4)
             echo '<strong>Winner:</strong> '. $rating->user_name;
           else if($project->project_get_type() == 3 or $project->project_get_type() == 101)
-              echo '<strong>Contractor:</strong> '. $rating->user_name;
+              echo '<strong>Freelancer:</strong> '. $rating->user_name;
       ?>
       <? if(!empty($rating->score)): ?>
         <div id="feedback-comment">

@@ -1,20 +1,3 @@
-#profile #invite-box {
-  background-color: #FEF99C;
-  border: 1px solid #FCDF3A;
-  padding: 20px;
-}
-
-#profile #invited-x-text {
-  position: relative;
-  float: right;
-  font-family: sans-serif;
-  font-weight: bolder;
-  padding: 1px 4px 1px 5px;
-  text-decoration: none;
-  color: #40B740;
-  font-size: 10.5px;
-}
-
 #profile .page-container {
   min-height: 200px;
 }
@@ -256,6 +239,12 @@ div .divider {
 {
   float: none;
   height: 80px;
+}
+
+#profile .skills-section .chzn-container
+{
+  float: left;
+  margin-right: 20px;
 }
 
 #profile .highlight.append-bottom{
@@ -840,4 +829,52 @@ a.button.yellow
 #profile img.default-image {
   max-width:175px;
   max-height:175px;
+}
+
+#profile #post-a-job hr
+{
+  margin-bottom: 17px;
+}
+
+#profile hr.dark
+{
+  background: #000;
+  color: #000;
+}
+
+#profile #post-a-job h2
+{
+  font-weight: bold;
+  font-size: 25px;
+}
+
+.prepend-25px
+{
+  padding-left: 25px;
+}
+
+#profile #post-a-job .span-12
+{
+  width: 470px;
+}
+
+#profile #post-a-job .span-13
+{
+  width: 510px;
+}
+
+#profile #hire-me #invite-box select.span-8
+{
+  margin-right: 0px;
+  width: 325px;
+}
+
+#profile #hire-me #invite-box textarea
+{
+  padding-right: 20px;
+}
+
+#profile h2
+{
+  margin-top: 0;
 }

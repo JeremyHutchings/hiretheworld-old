@@ -1,13 +1,13 @@
 <?php
 /**
- * Contests 
- * 
+ * Contests
+ *
  * @uses CI_Controller
  * @package Viral-Contests
  */
 class Contests extends CI_Controller
 {
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->config->setSite('viral_contests');
@@ -15,10 +15,10 @@ class Contests extends CI_Controller
     $this->load->model('vt_prize', 'prize', true);
     $this->load->model('country', 'country', true);
     $this->load->helper(array('form'));
-    $this->_fb_img = 'https://s3.amazonaws.com/htw/static/mens-health.jpg';
+    $this->_og_img = 'https://s3.amazonaws.com/htw/static/mens-health.jpg';
   }
-  
-  function index()
+
+  public function index()
   {
     $data['view'] = 'contests/list';
     $data['assets'] = get_assets('contests/index');
@@ -27,11 +27,11 @@ class Contests extends CI_Controller
     $status = $this->contest->status('available');
     $data['contests'] = $this->contest->get( array('status'=>$status, 'start_date <='=>date('Y-m-d')) );
     $data['contestObj'] = $this->contest;
-    $data['fb_img'] = $this->_fb_img;
+    $data['og_img'] = $this->_og_img;
     $this->load->view('includes/main', $data);
   }
 
-  function validateIdentifier()
+  public function validateIdentifier()
   {
     if ( $this->contest->validIdentifier($this->input->post('identifier'), $this->input->post('contest_id')) )
       $data['response'] = true;
@@ -40,8 +40,8 @@ class Contests extends CI_Controller
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
   }
-  
-  function newContest()
+
+  public function newContest()
   {
     if ( $this->auth_user->loggedIn() )
     {
@@ -49,7 +49,7 @@ class Contests extends CI_Controller
       $data['assets'] = get_assets('contests/new');
       $data['page_title'] = 'Start a New Contest';
       $data['page_description'] = '';
-      $data['fb_img'] = $this->_fb_img;
+      $data['og_img'] = $this->_og_img;
       $this->load->view('includes/main', $data);
     }
     else
@@ -59,7 +59,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function create($type)
+  public function create($type)
   {
     if ( $this->auth_user->loggedIn() )
     {
@@ -106,8 +106,9 @@ class Contests extends CI_Controller
       $this->load->model('file');
       $data['contestObj'] = $this->contest;
       $data['fileObj'] = $this->file;
+      // #3333 reverted
       $data['countries'] = prepare_for_dropdown($this->country->all(), 'name', 'id');
-      $data['fb_img'] = $this->_fb_img;
+      $data['og_img'] = $this->_og_img;
       $this->load->view('includes/main', $data);
     }
     else
@@ -117,7 +118,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function add()
+  public function add()
   {
     $config['upload_path'] = './application/tmp/';
     $config['max_size'] = '102400';
@@ -165,7 +166,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function preview($id)
+  public function preview($id)
   {
     $this->contest->read( $id );
     if( $this->auth_user->owns( $this->contest ) )
@@ -177,7 +178,7 @@ class Contests extends CI_Controller
       $data['page_title'] = 'Brief Preview';
       $data['page_description'] = '';
       $data['assets'] = get_assets('contests/brief-preview');
-      $data['fb_img'] = $this->_fb_img;
+      $data['og_img'] = $this->_og_img;
       $this->load->view('includes/main', $data);
     }
     else
@@ -187,7 +188,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function removeFile($file_id)
+  public function removeFile($file_id)
   {
     if ( $this->auth_user->loggedIn() )
     {
@@ -223,7 +224,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function payment($id)
+  public function payment($id)
   {
     $this->contest->read( $id );
     if ( $this->auth_user->owns( $this->contest ) )
@@ -231,6 +232,7 @@ class Contests extends CI_Controller
       $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->load->model('payment');
       $this->load->model('country');
+      $this->load->model('province');
       $data['paypal_form'] = $this->setupPayPal('initial');
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['years'] = array();
@@ -243,13 +245,13 @@ class Contests extends CI_Controller
       $data['paymentMethodObject'] = $this->paymentMethod;
       $data['paymentObject'] = $this->payment;
 
-      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+      $data['countries'] = $this->country->countryDropDownList();
       $data['contest'] = $this->contest;
       $data['view'] = 'contests/payment';
       $data['page_title'] = 'Contest Payment';
       $data['page_description'] = '';
       $data['assets'] = get_assets('contests/payment');
-      $data['fb_img'] = $this->_fb_img;
+      $data['og_img'] = $this->_og_img;
       $this->load->view('includes/main', $data);
     }
     else
@@ -259,7 +261,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function pay($id, $type = "credit card", $purpose = 'publish')
+  public function pay($id, $type = "credit card", $purpose = 'publish')
   {
     $this->contest->read($id);
     if( $this->auth_user->owns($this->contest) or $type == "paypal" )
@@ -393,7 +395,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function brief($id)
+  public function brief($id)
   {
     if ( is_numeric($id) )
     {
@@ -411,22 +413,20 @@ class Contests extends CI_Controller
               $this->session->set_userdata('voted_for_vc_'.$this->contest->id.'_'.$this->user->id, '1');
               $this->contest->saveSharingPoints( $this->user );
             }
-            redirect('viral-contests/contests/brief/'.$this->contest->id);
           }
-          else
-          {
-            $this->load->model('file');
-            $this->load->model('vt_user', 'user', true);
-            $data['contest'] = $this->contest;
-            $data['fileObj'] = $this->file;
-            $data['page'] = 'brief';
-            $data['assets'] = get_assets('contests/brief');
-            $data['page_title'] = 'Brief for '.$this->contest->name;
-            $data['page_description'] = '';
-            $data['view'] = 'contests/brief';
-            $data['fb_img'] = $this->_fb_img;
-            $this->load->view('includes/main', $data);
-          }
+          $this->load->model('file');
+          $this->load->model('vt_user', 'user', true);
+          $data['contest'] = $this->contest;
+          $data['fileObj'] = $this->file;
+          $data['page'] = 'brief';
+          $data['assets'] = get_assets('contests/brief');
+          
+          // strip_tags because menshealth has a <br /> in its title
+          $data['page_title'] = 'Brief for ' . strip_tags($this->contest->name);
+          $data['page_description'] = '';
+          $data['view'] = 'contests/brief';
+          $data['og_img'] = $this->_og_img;
+          $this->load->view('includes/main', $data);
         }
         else
         {
@@ -447,7 +447,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function rankAnalytics()
+  public function rankAnalytics()
   {
     $this->contest->read( $this->input->get('id') );
     $start_date = $this->contest->date('ul', 'Y-m-d');
@@ -471,10 +471,10 @@ class Contests extends CI_Controller
 
   /**
    * Gives the share statistics for the logged in user
-   * @return ajax 
+   * @return ajax
    */
-  function shareAnalytics()
-  {  
+  public function shareAnalytics()
+  {
     $this->contest->read( $this->input->get('id') );
 
     // if not logged in just send an empty array
@@ -493,13 +493,13 @@ class Contests extends CI_Controller
         while( $time <= date("Y-m-d", strtotime($this->input->get('end'))) )
         {
           $formatted_date = date('M j, Y', strtotime($time));
-          $values['total'] = $this->contest->shares( $this->auth_user->id , $time, 'total' ) + $prev_total;
+          $values['total'] = $this->contest->shares( $this->auth_user->id, $time, 'total' ) + $prev_total;
           $values['fb'] = $this->contest->shares( $this->auth_user->id, $time, 'facebook.com' );
           $values['tw'] = $this->contest->shares( $this->auth_user->id, $time, 'twitter.com' );
           $values['lin'] = $this->contest->shares( $this->auth_user->id, $time, 'linkedin.com' );
           $values['rank'] = $this->auth_user->getSharingRank($this->contest, $time);
           $values['max_rank'] = count($this->contest->sharesByDate($time, true));
-          
+
           $stats[$formatted_date] = $values;
           $time = date("Y-m-d", strtotime($time.'+1 day'));
           $prev_total = $values['total'];
@@ -510,12 +510,12 @@ class Contests extends CI_Controller
     }
   }
 
-  function videoAnalytics()
+  public function videoAnalytics()
   {
     $this->contest->read( $this->input->get('id') );
     if($this->contest->exists())
     {
-      $this->load->model('vt_entry' , 'entry', true);
+      $this->load->model('vt_entry', 'entry', true);
       $entries = $this->auth_user->videos($this->contest);
       $result = array();
 
@@ -527,7 +527,7 @@ class Contests extends CI_Controller
           $time = date("Y-m-d", strtotime($this->input->get('start')));
           $start_date = $this->entry->date;
           $stats = array();
-          
+
           while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
           {
             $formatted_date = date('M j, Y', strtotime($time));
@@ -546,7 +546,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function viewAnalytics()
+  public function viewAnalytics()
   {
     $this->contest->read( $this->input->get('id') );
     $time = date("Y-m-d", strtotime($this->input->get('start')));
@@ -570,7 +570,7 @@ class Contests extends CI_Controller
     $this->load->view('ajax-response', $data);
   }
 
-  function entries($id, $page = 1, $bad_identifier = false)
+  public function entries($id, $page = 1, $bad_identifier = false)
   {
     if ( $bad_identifier )
     {
@@ -595,43 +595,43 @@ class Contests extends CI_Controller
               $this->session->set_userdata( 'voted_for_vc_'.$this->contest->id.'_'.$this->user->id, 1);
               $this->contest->saveSharingPoints( $this->user );
             }
-            redirect('viral-contests/contests/entries/'.$this->contest->id);
           }
           if ( $this->input->get('share') and $this->input->get('video') )
           {
             $this->entry->readByIdentifier( $this->input->get('video') );
-            $source = vt_entry::sourceType( $this->input->get('share') );
-            $url = rtrim(base_url(), '/').$_SERVER['REQUEST_URI'];
-            $url = $this->db->where( 'url', $url )->get('vt_entries_urls')->row();
-            if ( isset( $source->action ) )
+            if( $this->entry->exists() )
             {
-              $redirect = call_user_func_array( array($this->entry, $source->action), array($source, $url) );
-              redirect($redirect);
+              $source = vt_entry::sourceType( $this->input->get('share') );
+              $url = $this->entry->buildUrl( $this->input->get('share') );
+              $url = $this->db->where( 'url', $url )->get('vt_entries_urls')->row();
+              if ( isset( $source->action ) )
+                call_user_func_array( array($this->entry, $source->action), array($source, $url) );
+            }
+            else
+            {
+              redirect('viral-contests/contests/entries/'.$id.'/no');
               exit;
             }
           }
-          else
-          {
-            $this->load->library('pagination');
-            $config['base_url'] = site_url('viral-contests/contests/getEntryList/'.$this->contest->id);
-            $config['total_rows'] = ceil( $this->contest->numberOfVideos('approved') / 10 );
-            $config['per_page'] = 1;
-            $config['num_links'] = 1;
-            $this->pagination->initialize($config);
-            $this->load->model('vt_user', 'user', true);
-            $this->load->model('vt_sort', 'sort', true);
-            $data['contest'] = $this->contest;
-            $data['entries'] = $this->contest->videos('approved', 0, 10);
-            $data['entryObject'] = $this->entry;
-            $data['sortObject'] = $this->sort;
-            $data['page'] = 'entries';
-            $data['assets'] = get_assets('contests/entries');
-            $data['page_title'] = 'Video Entries for '.$this->contest->name;
-            $data['page_description'] = '';
-            $data['view'] = 'contests/entries';
-            $data['fb_img'] = $this->_fb_img;
-            $this->load->view('includes/main', $data);
-          }
+          $this->load->library('pagination');
+          $config['base_url'] = site_url('viral-contests/contests/getEntryList/'.$this->contest->id);
+          $config['total_rows'] = ceil( $this->contest->numberOfVideos('approved') / 10 );
+          $config['per_page'] = 1;
+          $config['num_links'] = 1;
+          $this->pagination->initialize($config);
+          $this->load->model('vt_user', 'user', true);
+          $this->load->model('vt_sort', 'sort', true);
+          $data['contest'] = $this->contest;
+          $data['entries'] = $this->contest->videos('approved', 0, 10);
+          $data['entryObject'] = $this->entry;
+          $data['sortObject'] = $this->sort;
+          $data['page'] = 'entries';
+          $data['assets'] = get_assets('contests/entries');
+          $data['page_title'] = 'Video Entries for '.$this->contest->name;
+          $data['page_description'] = '';
+          $data['view'] = 'contests/entries';
+          $data['og_img'] = $this->_og_img;
+          $this->load->view('includes/main', $data);
         }
         else
         {
@@ -652,7 +652,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function getEntryList($id, $page)
+  public function getEntryList($id, $page)
   {
     $this->contest->read($id);
     if ( $this->contest->is('available') )
@@ -673,7 +673,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function join($id)
+  public function join($id)
   {
     if ( $this->auth_user->loggedIn() )
     {
@@ -706,7 +706,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function submitPitch($id)
+  public function submitPitch($id)
   {
     if ( !$this->auth_user->loggedIn() )
     {
@@ -740,7 +740,7 @@ class Contests extends CI_Controller
       $data['page_title'] = 'Submit a Pitch for '.$this->contest->name;
       $data['page_description'] = '';
       $data['view'] = 'contests/pitch-form';
-      $data['fb_img'] = $this->_fb_img;
+      $data['og_img'] = $this->_og_img;
       $this->load->view('includes/main', $data);
     }
     else
@@ -756,14 +756,14 @@ class Contests extends CI_Controller
         redirect('home');
       }
       else
-      { 
+      {
         $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
         redirect('viral-contests/contests/brief/'.$id.'/');
       }
     }
   }
 
-  function uploadEntry($id)
+  public function uploadEntry($id)
   {
     if ( !$this->auth_user->loggedIn() )
     {
@@ -804,7 +804,7 @@ class Contests extends CI_Controller
       $data['page_title'] = 'Upload a Video for '.$this->contest->name;
       $data['page_description'] = '';
       $data['view'] = 'contests/video-form';
-      $data['fb_img'] = $this->_fb_img;
+      $data['og_img'] = $this->_og_img;
       $this->load->view('includes/main', $data);
     }
     else
@@ -821,35 +821,35 @@ class Contests extends CI_Controller
         redirect('home');
       }
       else
-      { 
+      {
         $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
         redirect('viral-contests/contests/brief/'.$id);
       }
     }
   }
 
-  function processPitch()
+  public function processPitch()
   {
     $this->contest->read($this->input->post('contest_id'));
     if ( $this->auth_user->hasJoined($this->contest) )
-		{
-			$config['upload_path'] = './application/tmp/';
-			$config['allowed_types'] = '*';
-			$config['max_size'] = '4096';
-			$config['encrypt_name'] = true;
+    {
+      $config['upload_path'] = './application/tmp/';
+      $config['allowed_types'] = '*';
+      $config['max_size'] = '4096';
+      $config['encrypt_name'] = true;
 
-			$this->load->library('upload');
-			$this->upload->initialize($config) ;
-			$upload_errors = false;
-			$file_data = array();
-      
-			$this->load->model('pitch', 'pitch', true);
+      $this->load->library('upload');
+      $this->upload->initialize($config) ;
+      $upload_errors = false;
+      $file_data = array();
+
+      $this->load->model('pitch', 'pitch', true);
       $this->load->model('file');
-			$this->pitch->populate($this->input);
-			$this->pitch->status = $this->pitch->statusId('queued');
-			$this->pitch->submit_date = date('Y-m-d H:i:s', strtotime('now'));
+      $this->pitch->populate($this->input);
+      $this->pitch->status = $this->pitch->statusId('queued');
+      $this->pitch->submit_date = date('Y-m-d H:i:s', strtotime('now'));
       $this->pitch->user_id = $this->auth_user->id;
-			$this->pitch->save();
+      $this->pitch->save();
       $this->load->model('notification', 'notification', true);
       $this->notification->pitchSubmitted($this->pitch);
 
@@ -861,18 +861,18 @@ class Contests extends CI_Controller
       }
       $ret = $this->file->upload('file', $this->pitch, 'vcpf');
       $this->pitch->saveSpecs($video_specs);
-      
+
       $this->session->set_usermsg(2, 'Your pitch was successfully submitted!');
-			redirect('viral-contests/contests/entries/'.$this->contest->id);
-		}
-		else
-		{
-			$this->session->set_usermsg(9, 'Please log in before uploading your pitch.');
-			redirect('users/login/');
-		}
+      redirect('viral-contests/contests/entries/'.$this->contest->id);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before uploading your pitch.');
+      redirect('users/login/');
+    }
   }
 
-	function approvePitches($id)
+	public function approvePitches($id)
 	{
 		$this->contest->read($id);
 		if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')))
@@ -886,7 +886,7 @@ class Contests extends CI_Controller
 			$data['page_title'] = 'Queued Pitches for '.$this->contest->name;
 			$data['page_description'] = '';
 			$data['view'] = 'contests/approve-pitches';
-      $data['fb_img'] = $this->_fb_img;
+            $data['og_img'] = $this->_og_img;
 			$this->load->view('includes/main', $data);
 		}
 		elseif ( !$this->auth_user->loggedIn() )
@@ -900,30 +900,30 @@ class Contests extends CI_Controller
 			redirect('settings');
 		}
 	}
-	
-	function processReply()
-	{
-		$this->load->model('pitch', 'pitch', true);
-		$this->pitch->read( $this->input->post('id') );
-		if ($this->auth_user->owns($this->pitch->contest()))
-		{
-			$this->pitch->populate($this->input);
-			$this->pitch->status = $this->pitch->statusId('processed');
-			$this->pitch->save();
-			$this->load->model('notification', 'notification', true);
-			$this->notification->pitchReplied($this->pitch);
-			$data['response'] = true;
-			$data['data'] = json_encode($data);
-			$this->load->view('ajax-response', $data);
-		}
-		else
-		{
-			$this->session->set_usermsg(9, 'Please log in before replying to the pitch.');
-			redirect('users/login/');
-		}
-	}
 
-  function approveVideos($id)
+  public function processReply()
+  {
+    $this->load->model('pitch', 'pitch', true);
+    $this->pitch->read( $this->input->post('id') );
+    if ($this->auth_user->owns($this->pitch->contest()))
+    {
+      $this->pitch->populate($this->input);
+      $this->pitch->status = $this->pitch->statusId('processed');
+      $this->pitch->save();
+      $this->load->model('notification', 'notification', true);
+      $this->notification->pitchReplied($this->pitch);
+      $data['response'] = true;
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before replying to the pitch.');
+      redirect('users/login/');
+    }
+  }
+
+  public function approveVideos($id)
   {
     $this->contest->read($id);
     if ( $this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')) )
@@ -937,7 +937,7 @@ class Contests extends CI_Controller
       $data['page_title'] = 'Queued Videos for '.$this->contest->name;
       $data['page_description'] = '';
       $data['view'] = 'contests/approve-videos';
-      $data['fb_img'] = $this->_fb_img;
+      $data['og_img'] = $this->_og_img;
       $this->load->view('includes/main', $data);
     }
     elseif ( !$this->auth_user->loggedIn() )
@@ -952,7 +952,7 @@ class Contests extends CI_Controller
     }
   }
 
-  function leaderboards($id)
+  public function leaderboards($id)
   {
     $this->contest->read($id);
     if ( !$this->contest->is('available') )
@@ -963,7 +963,7 @@ class Contests extends CI_Controller
     $data['page'] = 'leaderboards';
     $this->load->model('vt_user', 'user', true);
     $this->load->model('vt_prize', 'prize', true);
-    $this->load->model('vt_entry' , 'entry', true);
+    $this->load->model('vt_entry', 'entry', true);
     $data['contest'] = $this->contest;
     $data['contestShares'] = $this->contest->sharesByDate(date('Y-m-d'), true);
     $data['min_share_date'] = $this->contest->getMinimumShareDate();
@@ -983,11 +983,11 @@ class Contests extends CI_Controller
     $data['page_title'] = 'Leaderboards for '.$this->contest->name;
     $data['page_description'] = '';
     $data['view'] = 'contests/leaderboards';
-    $data['fb_img'] = $this->_fb_img;
+    $data['og_img'] = $this->_og_img;
     $this->load->view('includes/main', $data);
   }
 
-  function myPitches($id)
+  public function myPitches($id)
   {
     $this->contest->read($id);
     if ( !$this->contest->is('available') )
@@ -1018,7 +1018,7 @@ class Contests extends CI_Controller
       $data['page_title'] = 'My Entries for '.$this->contest->name;
       $data['page_description'] = '';
       $data['view'] = 'contests/my-pitches-page';
-      $data['fb_img'] = $this->_fb_img;
+      $data['og_img'] = $this->_og_img;
       $this->load->view('includes/main', $data);
     }
     else
@@ -1027,7 +1027,8 @@ class Contests extends CI_Controller
       redirect('users/login/');
     }
   }
-  function withdrawPitch()
+
+  public function withdrawPitch()
   {
     $this->load->model('pitch', 'pitch', true);
     $this->pitch->read( $this->input->post('id') );
@@ -1044,7 +1045,8 @@ class Contests extends CI_Controller
       redirect('users/login/');
     }
   }
-  function withdrawEntry()
+
+  public function withdrawEntry()
   {
     $this->load->model('vt_entry', 'entry', true);
     $this->entry->read( $this->input->post('id') );
@@ -1061,7 +1063,8 @@ class Contests extends CI_Controller
       redirect('users/login/');
     }
   }
-  function clientAnalytics($id)
+
+  public function clientAnalytics($id)
   {
     $this->contest->read($id);
     if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')))
@@ -1076,7 +1079,7 @@ class Contests extends CI_Controller
       $data['page_description'] = '';
       $data['view'] = 'contests/client-analytics';
       $data['today'] = date('Y-m-d H:i:s', strtotime('Today Midnight'));
-      $data['fb_img'] = $this->_fb_img;
+      $data['og_img'] = $this->_og_img;
       $this->load->view('includes/main', $data);
     }
     elseif ( !$this->auth_user->loggedIn() )

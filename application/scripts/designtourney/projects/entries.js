@@ -1,6 +1,6 @@
 function voteUp (element) {
   var total = parseInt($(element).parent().next().text()) + 1;
-  var up_image = $('#base_url').val()+'application/images/projects/thumb_up.jpg';
+  var up_image = $('#base_url').val()+'application/images/projects/thumbs-up.png';
   $(element).parent().next().text(total);
   $(element).parent().prepend('<img src='+up_image+' />');
   $(element).parent().fadeIn('slow');
@@ -28,7 +28,18 @@ $(document).ready(function() {
   }
   if ( $('select[name="ordering"]').length ) {
     $('select[name="ordering"]').live('change', function(ev) {
-      window.location.href = decodeURIComponent($('#current_url').val()) + '?order=' + $('select[name="ordering"]').val();
+      var url_split = $('#current_url').val().split('%2F');
+      var page = url_split[url_split.length - 2];
+
+      var digits = /\d+/;
+      if(digits.test(page) && url_split[url_split.length - 3] == 'all')
+      {
+        window.location.href = decodeURIComponent($('#current_url').val()).slice(0, -(page.length+1)) + '1/' + '?order=' + $('select[name="ordering"]').val();
+      }
+      else
+      {
+        window.location.href = decodeURIComponent($('#current_url').val()) + '?order=' + $('select[name="ordering"]').val();
+      }
     });
     $('.pagination a').live('click', function(ev) {
       ev.preventDefault();
@@ -52,6 +63,22 @@ $(document).ready(function() {
   {
     $.modal.close();
     $('div#entries').append(data);
+
+    // Do we have any entries ?
+    if( $('ul.entry').length <= 0 && is_rating == 'no')
+    {
+      $('div#entries').append(
+          '<h2>Our global network of designers have their creativity caps on and will be submitting entries soon!</h2><br />'
+          + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'designtourney/projects/new/">Click here</a> to get started. <br />'
+          + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry. <br /></p>');
+    }
+    // Is this a blind contest and I see no images?
+    else if( $('li.entries-block', 'ul.entry').length <= 0 && is_rating == 'no' ) {
+      $('div#entries').append(
+          '<h2>This is a blind contest, meaning only the contest holder is able to view the entries while the contest is running. The entries will be publicly visible once a winner has been selected.</h2><br />'
+          + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'designtourney/projects/new/">Click here</a> to get started. <br />'
+          + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry. <br /></p>');
+    }
     $('a[href="#"]','div.bd').css('cursor','default');
     $('input.star').rating(
     {
@@ -111,12 +138,24 @@ $(document).ready(function() {
         }
       }
     });
-    $('a.winner').click(function(ev)
+    $('a.winner-btn').click(function(ev)
     {
       ev.preventDefault();
-      if( $(this).hasClass('non-guaranteed') )
+      if ($(this).hasClass('non-guaranteed'))
       {
-        alert('You must guarantee the prizes before you can select winners');
+        $.fallr('show', {
+          content: 'You must guarantee the prizes before you can select winners',
+          position: 'center',
+          icon: 'error'
+        });
+      }
+      else if ($(this).hasClass('unverified'))
+      {
+        $.fallr('show', {
+          content: 'You must complete verification for your payment methods before you can select winners. Please <a href="' + $('#base_url').val() + 'financials/payments/">complete verification on your payment methods</a> to proceed.',
+          position: 'center',
+          icon: 'error'
+        });
       }
       else
       {
@@ -143,7 +182,24 @@ $(document).ready(function() {
         });
       }
     });
-    $('a.owner').tooltip().dynamic();
+    $('a.owner').each(function()
+    {
+      $(this).qtip({
+        content: $(this).parent().siblings('.white_tooltip'),
+        position: {
+          my: 'top center',
+          at: 'bottom center',
+          adjust: {
+            method: "flip flip"
+          },
+          viewport: $(window)
+        },
+       style: {
+          classes: 'ui-tooltip-light'
+       }
+      });
+    });
+
     $('a.owner').click(function(ev)
     {
       ev.preventDefault();
@@ -154,11 +210,32 @@ $(document).ready(function() {
     });
     url = $('#base_url').val()+'/application/scripts/designtourney/entries/rate.js';
     $.getScript(url+='?'+token);
+    setupSocialHandlers();
   });
-  if( $('.tooltip-left').length >= 1 ) {
-    $('.tooltip-left').tooltip({
-      position: 'center left',
-      offset: [-25,-20]
-    }).dynamic();
-  }
+
+  $('.design-contests .desc').hide();
+  $('.design-contests table tr').hover(function() {
+    $(this).find('.desc').show();
+  }, function() {
+    $('.design-contests .desc').hide();
+  })
+
+  $('.design-contests table tr').find('.thumb').each(function()
+  {
+    $(this).qtip({
+      content: $(this).children('.tooltip').html(),
+      position: {
+        my: 'left bottom',
+        at: 'right top',
+        adjust: {
+          method: "flip flip"
+        },
+        viewport: $(window)
+      },
+      style: {
+        classes: 'ui-tooltip-light ui-tooltip-rounded entry-thumb',
+      }
+    });
+  });
+
 });

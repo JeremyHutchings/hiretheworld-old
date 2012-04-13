@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the address model
  *
@@ -63,12 +63,25 @@ class Address extends BaseModel
     {
       if( is_null($date) ) $date = date('Y-m-d H:i:s');
 
-      $res = $this->db->where( array('user_id'=>$userId, 'date <='=>$date) )->order_by('change_date', 'desc')->limit(1)->get('addresses');//
+      $res = $this->db->where( array('user_id'=>$userId, 'date <='=>$date) )->order_by('change_date', 'desc')->limit(1)->get('addresses');
       if ($res->num_rows()>0)
       {
         $this->load($res->row());
         return true;
       }
+      else
+      {
+        // try to load an address anyway if we have one: the address
+        // that is closest to the date given
+        $res = $this->db->where( array('user_id'=>$userId, 'date >='=>$date) )->order_by('change_date', 'asc')->limit(1)->get('addresses');
+        if ($res->num_rows()>0)
+        {
+          $this->load($res->row());
+          return true;
+        }
+
+      }
+
     }
 
     $this->clear();

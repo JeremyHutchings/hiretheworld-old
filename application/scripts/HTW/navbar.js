@@ -13,4 +13,12 @@ $(function(){
   $(document).click(function(){
     $('.dropdown').removeClass('hover');
   });
+
+  $('.dashboard-link').each(function() {
+    $(this).qtip({
+        content: { text: "Dashboard" },
+        position: { my: 'top center', at: 'bottom center' },
+        style: { classes: 'ui-tooltip-dark ui-tooltip-rounded' }
+    });
+  });
 });

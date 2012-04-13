@@ -27,14 +27,10 @@
           $minimum_prize = $project->minimumPrize() * $budgetType['prize_multiplier'];
         ?>
         <? if( ( $project->prize( $winner->prize_rank )->amount >=  $minimum_prize ) and ( $this->auth_user->owns($project) or $this->auth_user->owns($projectWinner->entry()) ) ): ?>
-          <?
-            $bucket = $project->thumbsBucket('small');
-            $container = $this->config->item('container_bucket');
-          ?>
           <div class="span-24 append-bottom" id="prize-<?= $winner->prize_rank ?>">
             <div class="section span-24">
               <div class="section-header">
-                  <img src=<?= get_link($container,$bucket.'/'.$projectWinner->entry()->name()) ?> alt="Winning entry" />
+                  <img src=<?= $projectWinner->entry()->file()->thumb('small_thumb_bucket') ?> alt="Winning entry" />
                   <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount, true) ?></strong></h1>
                   <p>Winner: <a href="<?= site_url('profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
               </div>
@@ -109,7 +105,10 @@
                         </div>
                       </form>
                     <? elseif( $this->auth_user->owns($project) ): ?>
-                      <p>Contractor has not uploaded any files yet.<a href="#" id="upload-help" class="zenhelp" title='When the designer uploads your winning design files, they will appear here.'></a></p>
+                      <p>
+                        Designer has not uploaded any files yet.
+                        <?= zenhelp('upload', 'When the designer uploads your winning design files, they will appear here.') ?>
+                      </p>
                     <? elseif( $this->auth_user->owns($projectWinner->entry()) ): ?>
                       <div class="span-11">
                         <form class="upload-form" method="post" action="<?= site_url('designtourney/projects/processUpload') ?>" enctype="multipart/form-data">
@@ -122,7 +121,7 @@
                               <?= form_checkbox(array('name'=>'accept','id'=>'accept','value'=>'1','checked'=>false,'class'=>'required')) ?>
                             </div>
                             <div class="span-10 last">
-                              <?= form_label('Accept the transfer of rights <a href="'.get_link($this->config->item('container_bucket'),project::$_CONTRACTS_BUCKET.'/design-contest-contract-'.$projectWinner->entry_id.'.pdf').'">contract</a>','accept') ?>
+                              <?= form_label('Accept the transfer of rights <a href="'.$projectWinner->entry()->contract()->link().'">contract</a>','accept') ?>
                             </div>
                           </div>
                           <div class="span-11 align-right prepend-top">
@@ -150,7 +149,7 @@
                       <div class="span-22 last">
                         <div class="span-22 last">
                           <div class="span-22 last">
-                            <?= form_label('How would you rate the contractor?') ?>
+                            <?= form_label('How would you rate the designer?') ?>
                           </div>
                           <div class="span-14 prepend-8 last">
                             <? foreach( $provider_ratings as $rating ): ?>
@@ -169,7 +168,7 @@
                         </div>
                         <div class="span-22 prepend-top last">
                           <div class="span-8">
-                            <?= form_label('Do you have any comments on the contractor?') ?>
+                            <?= form_label('Do you have any comments on the designer?') ?>
                           </div>
                           <div class="span-14 last">
                             <?= form_textarea('comments_for_provider','','class="span-9 last"') ?>
@@ -221,7 +220,7 @@
                       </ol>
                     </div>
                     <div class="span-22 last">
-                      <a href="<?= get_link($this->config->item('container_bucket'),project::$_CONTRACTS_BUCKET.'/design-contest-contract-'.$projectWinner->entry_id.'.pdf')?>">Download Contract</a>
+                      <a href="<?= $projectWinner->entry()->contract()->link() ?>">Download Contract</a>
                     </div>
                     <div class="span-22 align-right prepend-top last">
                       <a href="<?= site_url('designtourney/projects/new') ?>" class="action">
@@ -306,7 +305,15 @@
                     <div class="span-22 last">
                       <?= form_textarea('body','','class="span-21 box required"') ?>
                     </div>
-                    <div class="span-21 prepend-small align-right prepend-top last">
+                    <div class="span-18 prepend-top">
+                      <? if( $this->auth_user->owns($project)): ?>
+                        Did you know that HiretheWorld makes it easy to hire your designers for ongoing work? Our hiring tools, like our escrow system, are 100% free to use.
+                        <?= zenhelp(false, 'No fees for employers, ever. HiretheWorld makes money by charging our community of freelancers a small fee for using our site and having access to our job board. If you\'d like to learn more about hiring individual workers, click <a target="_blank" href="' . site_url('how-it-works/projects-employers') . '">here</a>.') ?>
+                      <? else: ?>
+                        Remember, any payment for ongoing or maintenance work should be handled through HiretheWorld. Using our escrow service will help keep you secure and help us find more clients for you. It's also an important part of our <a target='_blank' href='<?= site_url('https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct') ?>' rel='guidelines'>user guidelines</a>.
+                      <? endif ?>
+                    </div>
+                    <div class="span-3 prepend-small align-right prepend-top last">
                       <a href="#" class="action submit-comment">Submit</a>
                     </div>
                     <?= form_hidden('entry_id',$projectWinner->entry()->id) ?>
@@ -319,7 +326,7 @@
                     <div class="comment clear">
                       <div class="comment-avatar">
                         <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author(35)->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
-                        <? $badge = $comment->author()->htwApproved(); ?>
+                        <? $badge = $comment->author()->getBadge('htw-approved'); ?>
                         <? if( $badge ): ?>
                           <img src="<?= $badge->small_url(); ?>" class="badge">
                           <div class="help-content hidden"><?= $badge->_html->description ?></div>

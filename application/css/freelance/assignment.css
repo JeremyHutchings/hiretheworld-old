@@ -22,6 +22,10 @@
   content: ' ';
 }
 
+.workroom input[type="password"], .workroom input[type="text"] {
+  margin-left: 0px;
+}
+
 #status-bar {
   height: 65px;
 }
@@ -43,6 +47,10 @@
 
 .workroom a:hover {
   text-decoration: underline !important;
+}
+
+.workroom a.action:hover {
+  text-decoration: none !important;
 }
 
 img.badge {
@@ -127,25 +135,240 @@ img.badge {
 
 /*----------------------------------------
  *
+ * Payment Summary layout
+ *
+ ----------------------------------------*/
+.workroom .bar-container
+{
+  height: 18px;
+  padding: 0px 4px 1px 1px;
+
+  border: 1px solid #E5E6E6;
+  border-bottom: 1px solid #4B4B4B;
+
+  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+     -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+
+  -webkit-border-radius: 5px;
+     -moz-border-radius: 5px;
+          border-radius: 5px;
+
+  text-shadow: 1px 1px 2px white;
+}
+
+.workroom .bar-container .bar-segment
+{
+  display: block;
+  float: right;
+  margin-right: -3px;
+
+  border: 1px solid #ffffff;
+  border-width: 0px 1px 0px 0px;
+
+  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+     -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
+}
+
+.workroom .bar-summary-container
+{
+  display: block;
+  float: left;
+  font-size: 75%;
+  margin-right: 10px;
+  padding-top: 2px;
+}
+
+.workroom .bar-segment-container
+{
+  display: inline-block;
+  padding: 1px;
+  margin-right: 1px;
+  margin-bottom: -1px;
+
+  border: 1px solid #E5E6E6;
+  border-bottom: 1px solid #4B4B4B;
+
+  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+     -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+
+  -webkit-border-radius: 3px;
+     -moz-border-radius: 3px;
+          border-radius: 3px;
+
+  text-shadow: 1px 1px 2px white;
+}
+
+.workroom .bar-segment-container .bar-segment
+{
+  width: 8px;
+  height: 8px;
+
+  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+     -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+
+  -webkit-border-radius: 2px;
+     -moz-border-radius: 2px;
+          border-radius: 2px;
+}
+
+/* flat colors for bar-segments for now, until someone puts the gradients in */
+
+.workroom .bar-segment.todate
+{
+  background-color: #46a612;
+  background-image: linear-gradient(bottom, rgb(70,166,18) 0%, rgb(94,188,43) 100%);
+  background-image: -o-linear-gradient(bottom, rgb(70,166,18) 0%, rgb(94,188,43) 100%);
+  background-image: -moz-linear-gradient(bottom, rgb(70,166,18) 0%, rgb(94,188,43) 100%);
+  background-image: -webkit-linear-gradient(bottom, rgb(70,166,18) 0%, rgb(94,188,43) 100%);
+  background-image: -ms-linear-gradient(bottom, rgb(70,166,18) 0%, rgb(94,188,43) 100%);
+}
+
+.workroom .bar-segment.escrow
+{
+  background-color: #0978be;
+  background-image: linear-gradient(bottom, rgb(9,121,190) 0%, rgb(0,175,239) 100%);
+  background-image: -o-linear-gradient(bottom, rgb(9,121,190) 0%, rgb(0,175,239) 100%);
+  background-image: -moz-linear-gradient(bottom, rgb(9,121,190) 0%, rgb(0,175,239) 100%);
+  background-image: -webkit-linear-gradient(bottom, rgb(9,121,190) 0%, rgb(0,175,239) 100%);
+  background-image: -ms-linear-gradient(bottom, rgb(9,121,190) 0%, rgb(0,175,239) 100%);
+}
+
+.workroom .bar-segment.pending
+{
+  background-color: #fdbc04;
+  background-image: linear-gradient(bottom, rgb(253,187,4) 0%, rgb(255,221,0) 100%);
+  background-image: -o-linear-gradient(bottom, rgb(253,187,4) 0%, rgb(255,221,0) 100%);
+  background-image: -moz-linear-gradient(bottom, rgb(253,187,4) 0%, rgb(255,221,0) 100%);
+  background-image: -webkit-linear-gradient(bottom, rgb(253,187,4) 0%, rgb(255,221,0) 100%);
+  background-image: -ms-linear-gradient(bottom, rgb(253,187,4) 0%, rgb(255,221,0) 100%);
+}
+
+.workroom .bar-segment.eproposed
+{
+  background-color: #225577;
+  background-image: linear-gradient(bottom, rgb(37,124,156) 100%, rgb(34,85,119) 0%);
+  background-image: -o-linear-gradient(bottom, rgb(37,124,156) 100%, rgb(34,85,119) 0%);
+  background-image: -moz-linear-gradient(bottom, rgb(37,124,156) 100%, rgb(34,85,119) 0%);
+  background-image: -webkit-linear-gradient(bottom, rgb(37,124,156) 100%, rgb(34,85,119) 0%);
+  background-image: -ms-linear-gradient(bottom, rgb(37,124,156) 100%, rgb(34,85,119) 0%);
+}
+
+.workroom .bar-segment.nproposed
+{
+  background-color: #3a3130;
+  background-image: linear-gradient(bottom, rgb(58,49,48) 0%, rgb(73,73,73) 100%);
+  background-image: -o-linear-gradient(bottom, rgb(58,49,48) 0%, rgb(73,73,73) 100%);
+  background-image: -moz-linear-gradient(bottom, rgb(58,49,48) 0%, rgb(73,73,73) 100%);
+  background-image: -webkit-linear-gradient(bottom, rgb(58,49,48) 0%, rgb(73,73,73) 100%);
+  background-image: -ms-linear-gradient(bottom, rgb(58,49,48) 0%, rgb(73,73,73) 100%);
+}
+
+.workroom .bar-segment.remaining
+{
+  background-color: #dee0e0;
+  background-image: linear-gradient(bottom, rgb(222,224,224) 0%, rgb(251,251,251) 100%);
+  background-image: -o-linear-gradient(bottom, rgb(222,224,224) 0%, rgb(251,251,251) 100%);
+  background-image: -moz-linear-gradient(bottom, rgb(222,224,224) 0%, rgb(251,251,251) 100%);
+  background-image: -webkit-linear-gradient(bottom, rgb(222,224,224) 0%, rgb(251,251,251) 100%);
+  background-image: -ms-linear-gradient(bottom, rgb(222,224,224) 0%, rgb(251,251,251) 100%);
+}
+
+.workroom .bar-label-container
+{
+  padding-top: 4px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.workroom .bar-label-container .summary-value
+{
+  font-weight: bold;
+}
+
+.workroom .summary.container.internal
+{
+  padding-left: 15px;
+  border-left: 1px solid #E6E7E7;
+}
+
+.workroom .summary-title, .qtip .summary-title {
+  font-weight: bold;
+  text-align: right;
+}
+
+.workroom .summary.title, .qtip .summary.title {
+  display: inline-block;
+  float: left;
+  font-weight: bold;
+}
+
+.workroom .summary.funds, .qtip .summary.funds {
+  text-align: right;
+}
+
+.workroom .summary.hr, .qtip .summary.hr {
+  margin-top: 2px;
+  margin-bottom: -12px;
+}
+
+.workroom .escrow-amount-container
+{
+  display: inline-block;
+  float: left;
+  padding: 0.2em 1.5em 0 0;
+}
+
+.workroom .escrow-amount-container .escrow-amount
+{
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.workroom .escrow-amount-container .withdraw-escrow-container
+{
+  margin-top: -4px;
+}
+
+.workroom .escrow-button-container
+{
+  display: inline-block;
+  float: right;
+  margin-bottom: 8px;
+  margin-left: 8px;
+}
+
+.workroom .summary-footer {
+  clear: left;
+  height: 1px;
+}
+
+.workroom #manage-escrow {
+  display: block;
+  margin-top: -4px;
+}
+
+/*----------------------------------------
+ *
  * Payments history layout
  *
  ----------------------------------------*/
-.workroom .top-box,
-.workroom .top-box div {
-  display: block;
-  float: left;
-  width: 250px;
+.workroom .description-action {
+  font-weight: bold;
 }
 
-.workroom .top-box.first {
-  border-right: 1px solid #d5d5d5;
-  padding-right: 25px;
-  margin-right: 25px;
-}
+.workroom .description-note {
+  font-style: italic;
 
-.workroom .top-box .action {
-  width: 120px;
-  margin-top: 10px;
+  max-height: 38px; /* firefox doesn't show scrollbars for < 38px */
+  overflow-y: auto;
 }
 
 .workroom #new-card label,
@@ -187,7 +410,7 @@ img.badge {
   margin-left: 0px;
 }
 
-.workroom #payment-form .agree {
+.workroom #payment-form .agree, .workroom #escrow-form .agree {
   margin-top: 10px;
   margin-left: 170px;
 }
@@ -219,20 +442,25 @@ img.badge {
   cursor: pointer;
 }
 
+#contract-terms .tax {
+  font-size: 13px;
+  font-weight: normal;
+}
+
 /*----------------------------------------
  *
  * Tables
  *
  ----------------------------------------*/
 .workroom table {
-  width: 700px;
+  width: 710px;
 }
 
 .workroom tbody {
   display: block;
   height: 320px;
-  width: 700px;
-  overflow: auto;
+  width: 710px;
+  overflow-y: scroll;
 }
 
 .workroom thead tr,
@@ -240,12 +468,28 @@ img.badge {
   display: block;
 }
 
-.workroom thead th {
+.workroom thead th,
+.workroom tfoot th {
   background-color: #CEF;
-  border-bottom: 1px solid #aaa;
   font-size: 12px;
   font-weight: normal;
   font-style: normal;
+}
+
+.workroom thead th {
+  border-bottom: 1px solid #aaa;
+}
+
+.workroom tfoot tr.top th {
+  border-top: 1px solid #aaa;
+}
+
+.workroom tfoot tr.totals th.t-action {
+  text-align: right;
+}
+
+.workroom tfoot tr.totals th.t-money {
+  font-weight: bold;
 }
 
 .workroom tbody td {
@@ -268,14 +512,23 @@ img.badge {
 }
 
 .workroom .t-date {
-  width: 120px;
+  width: 80px;
+  max-width: 80px;
 }
+
 .workroom .t-date.date {
   font-size: 11px;
 }
 
 .workroom .t-description {
-  width: 250px;
+  width: 210px;
+  max-width: 210px;
+}
+
+.workroom .t-action
+{
+  width: 165px;
+  max-width: 165px;
 }
 
 .workroom .t-description-long {
@@ -283,7 +536,10 @@ img.badge {
 }
 
 .workroom .t-money {
-  min-width: 70px;
+  text-align: right;
+
+  width: 70px;
+  max-width: 70px;
 }
 
 .workroom .t-user {
@@ -292,4 +548,74 @@ img.badge {
 
 .workroom .t-file {
   width: 305px;
+}
+
+.workroom .t-expand {
+  width: 10px;
+  max-width: 10px;
+}
+
+.workroom .t-expand img {
+  width: 10px;
+}
+
+.workroom .t-filler {
+  margin: 0px;
+  padding: 0px;
+
+  width: 15px;
+}
+
+/* sub-description */
+.detail-hr
+{
+  margin: 4px 0px 4px 0px;
+
+  height: 1px;
+  border: 1px solid #dddddd;
+  border-width: 1px 0px 0px 0px;
+}
+
+.detail-description {
+}
+
+.detail-amount {
+  float: right;
+}
+
+/*----------------------------------------
+ *
+ * escrow pages layout
+ *
+ ----------------------------------------*/
+.workroom span.required {
+  color: red;
+}
+
+.workroom span.required-spacer, .workroom span.required-spacer-dollar-sign {
+  color: red;
+  display: inline-block;
+  float: left;
+  width: 23px;
+}
+
+.workroom span.required-spacer-dollar-sign {
+  width: 10px;
+}
+
+.workroom .unpaid-warning span {
+  background-color: #ffff00;
+}
+
+.workroom .unpaid-warning-amount {
+  font-weight: bold
+}
+
+.workroom #fee-tax-detail {
+  text-decoration: none;
+}
+
+.workroom .payment-memo {
+  width: 170px;
+  height: 48px;
 }

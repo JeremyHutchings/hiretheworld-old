@@ -8,11 +8,13 @@
    */
   function db_routing_handler_brief(&$mode, $key, $target, $request_uri)
   {
-    // only handle 301 and 302 redirects
+    // filter for valid modes
     switch ($mode)
     {
       case 301 :
       case 302 :
+      case 303 :
+      case 307 :
         break;
       default :
         return null;
@@ -36,12 +38,23 @@
           $type_name = pre_ci_run_db_routing_helper_url_segment($type_name);
 
           $url = "$type_name/contests/$contest_name/$project_id";
+
+          // handle pagination link
+          if (isset($matches[3]))
+          {
+            $filter = $matches[2];
+            $page = (int)$matches[3];
+            $url .= "/$filter/$page";
+          }
+
           return $url;
         }
 
       }
 
-      $mode = 302;
+      // rewrite mode to 307 (which will be re-written to 302 for
+      // HTTP/1.0 clients
+      $mode = 307;
       return 'browse/Design-Contests~(DESIGN)';
     }
 
@@ -49,15 +62,17 @@
   }
 
   /**
-   * design contest entries
+   * design contest individual entries
    */
   function db_routing_handler_entries(&$mode, $key, $target, $request_uri)
   {
-    // only handle 301 and 302 redirects
+    // filter for valid modes
     switch ($mode)
     {
       case 301 :
       case 302 :
+      case 303 :
+      case 307 :
         break;
       default :
         return null;
@@ -88,7 +103,9 @@
 
       }
 
-      $mode = 302;
+      // rewrite mode to 307 (which will be re-written to 302 for
+      // HTTP/1.0 clients
+      $mode = 307;
       return 'browse/Design-Contests~(DESIGN)';
     }
 

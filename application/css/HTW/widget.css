@@ -41,6 +41,17 @@
   height: 25px;
 }
 
+/* properties of X for closing */
+.widget .close-x {
+  float: right;
+  font-family: sans-serif;
+  font-weight: 900;
+  padding: 3px 5px 1px 5px;
+  text-decoration: none;
+  color: #777;
+  cursor: default;
+}
+
 /* Blue Text */
 .widget .bluetext{
   display: inline;
@@ -269,7 +280,9 @@
   -khtml-border-radius: 0;
   -moz-border-radius: 0;
   border-radius: 0;
-  width: 169px;
+  width: 188px;
+  background: #fff;
+  border: 1px solid #0978BE;
 }
 .widget.announcement h4 {
   background-color: #0978BE;
@@ -291,31 +304,96 @@
   margin-bottom: 10px;
   vertical-align: top;
 }
-
-.widget.announcement.menshealth {
-  background-image: url('/application/images/sidebar/mens-health-sidebar-bg.png');
-  background-position: 0% 100%;
-  background-repeat: no-repeat;
-  height:500px;
+.widget.announcement h2
+{
+  font-weight: bold;
+  background: #fff;
+  color: #000;
+  font-size: 145%;
+  margin: 0;
+  text-align: left;
+  margin: 14px 0 17px 17px;
 }
 
-.widget.announcement.menshealth a.action {
-  padding: 10px 20px 10px 20px;
-  position: relative;
-  top: 150px;
+.widget.announcement h3
+{
+  font-weight: bold;
+  background: #fff;
+  color: #000;
+  font-size: 110%;
+  margin: 0;
+  text-align: left;
+  margin: 0 0 0 19px;
 }
 
-.widget.announcement.menshealth h5{
-  padding-top:10px;
-  margin-bottom:10px;
-  font-weight: bolder;
-  font-size:180%;
-  text-align:center;
-  color:#0978BE;
+#escrow-announcement p
+{
+  padding: 0;
+  text-align: left;
+  margin: 5px 0 23px 55px;
 }
 
-.widget.announcement.menshealth p{;
-  font-size:120%;
-  color:#0978BE;
-  line-height: 25px;
+#escrow-announcement .free,
+#escrow-announcement .secure,
+#escrow-announcement .support
+{
+  text-align: right;
+  margin:  1px 0 0 0;
+  width: 100%;
+}
+
+#escrow-announcement .free
+{
+  background: url('/application/images/widget/free.png') 18px 0px no-repeat;
+}
+
+#escrow-announcement .secure
+{
+  background: url('/application/images/widget/secure.png') 22px 1px no-repeat;
+}
+
+#escrow-announcement .support
+{
+  background: url('/application/images/widget/support.png') 18px 0px no-repeat;
+}
+
+#escrow-announcement .design-contest-note
+{
+  font-size: 103%;
+  width: 120px;
+  font-style: italic;
+  margin: 12px 10px 25px 15px;
+}
+
+.widget#heard-about-us-message
+{
+  border-color: #fdbc04;
+}
+
+.widget#heard-about-us-message .widget-header
+{
+  background-color: #fdbc04;
+}
+
+.widget#heard-about-us-message .widget-dropdown div
+{
+  padding:10px 5px 10px 5px;
+}
+
+.widget#heard-about-us-message .widget-dropdown input
+{
+  margin-bottom: 0;
+}
+
+.widget#heard-about-us-message .widget-dropdown select
+{
+  margin-bottom: 14px;
+  margin-left: 5px;
+}
+.widget.announcement#withdrawal a.action {
+  width: 100px;
+  margin-left: 23px;
+  margin-bottom: 10px;
+  padding-left: 20px;
+  font-size:140%;
 }

@@ -1,0 +1,53 @@
+#thumbnail {
+  display: inline-block;
+  position: relative;
+  padding: 5px 5px 5px 5px;
+}
+
+#thumbnail .image_preview img {
+  width:82px;
+  height:82px;
+  border-style:solid;
+  border-width:thin;
+  border-color:gray;
+}
+
+/* Add ribbon for winner and runner up tag for runners up */
+.winner img{
+  border-style: none!important;
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  width:35px!important;
+  height:50px!important;
+  z-index: 1;
+}
+
+.runner-up img{
+  border-style: none!important;
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width:50px!important;
+  height:50px!important;
+  z-index: 1;
+}
+
+.niche-box {
+  float:right;
+  width:200px;
+}
+
+.niche-box a{
+  margin: 10px;
+}
+
+.niche-input {
+  border: 1px solid #eec;
+  background-color:#FFd;
+  padding:10px;
+}
+
+.selected-box {
+  display:inline-block;
+}

@@ -10,7 +10,7 @@
   {
     $this->SystemLog->load($entry->data, true, true);
     $proj = $this->SystemLog->_logged_object;
-    
+
     $buf .= "\"<a href=\"".site_url( 'freelance/jobs/view'.$proj->id)."\">".$proj->_html->title."</a>\"";
 
     $plural = count($logEntries) > 1;
@@ -27,7 +27,7 @@
   <p>Hello <?= $user->user_name ?></p>
 <? endif ?>
 <p>
-  Thanks again for posting your job<? if($plural): ?>s<? endif ?> with us at HiretheWorld. I just wanted to remind you that our job postings expire after one month and that your job<? if($plural): ?>s<? endif ?> titled <?= $buf ?> <? if($pending): ?><? if($plural): ?>are<? else: ?>is<? endif ?> set to expire in the next few days<? else: ?><? if($plural): ?>have<? else: ?>has<? endif ?> recently expired<? endif ?>. If you'd like to keep <? if($plural): ?>these jobs<? else: ?>this job<? endif ?> active, or if there's anything else I can help you with, please feel free to contact me.
+  Thanks again for posting your project<? if($plural): ?>s<? endif ?> with us at HiretheWorld. I just wanted to remind you that our project postings expire after one month and that your project<? if($plural): ?>s<? endif ?> titled <?= $buf ?> <? if($pending): ?><? if($plural): ?>are<? else: ?>is<? endif ?> set to expire in the next few days<? else: ?><? if($plural): ?>have<? else: ?>has<? endif ?> recently expired<? endif ?>. If you'd like to keep <? if($plural): ?>these projects<? else: ?>this project<? endif ?> active, or if there's anything else I can help you with, please feel free to contact me.
 </p>
 <p>
   Thanks very much,

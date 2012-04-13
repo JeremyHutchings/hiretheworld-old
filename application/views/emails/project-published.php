@@ -1,4 +1,5 @@
 <h3>Contest Started</h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   Congratulations, your contest has officially started! Submissions are currently being generated from over 100 countries from around the world.

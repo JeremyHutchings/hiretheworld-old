@@ -4,7 +4,7 @@
     <div class="span-18 last ribbon-img blue">
       <span class="ribbon-img-left"></span>
       <h1> You are creating <?=_htmltransform($project_type->name)?> Design Contest <?= $project_type->name == 'Web Page' ? "(Uncoded) " : ""; ?></h1>
-      <p>Not what what you want? <a href="<?= site_url('designtourney/projects/new/?step=1', true) ?>" id="go-back">Go back and choose a different design contest.</a></p>
+      <p>Not what you want? <a href="<?= site_url('designtourney/projects/new/?step=1', true) ?>" id="go-back">Go back and choose a different design contest.</a></p>
       <span class="ribbon-img-right"></span>
     </div>
     <div class="boxContent">
@@ -87,43 +87,43 @@
               </td>
             </tr>
             <tr>
-              <td class="feature"><span>Legal Contract <a href="#" id="contract-help" class="zenhelp" title="Unlike traditional design firms, purchasing a design through us grants you exclusive ownership rights. We take care of all that paperwork for you."></a></span></td>
+              <td class="feature"><span>Legal Contract <?= zenhelp('contract', 'Unlike traditional design firms, purchasing a design through us grants you exclusive ownership rights. We take care of all that paperwork for you.') ?></span></td>
               <td class="inc feature-col first"><img src="/application/images/checkmark.png" alt="Included" /></td>
               <td class="inc feature-col popular"><img src="/application/images/checkmark.png" alt="Included" /></td>
               <td class="inc feature-col last"><img src="/application/images/checkmark.png" alt="Included" /></td>
             </tr>
             <tr>
-              <td class="feature"><span>Promotion to Top Designers <a href="#" id="promotion-help" class="zenhelp" title="Your contest is featured in a private message we send to contestants."></a></span></td>
+              <td class="feature"><span>Promotion to Top Designers <?= zenhelp('promotion', 'Your contest is featured in a private message we send to contestants.') ?></span></td>
               <td class="opt feature-col first">Optional</td>
               <td class="inc feature-col popular"><img src="/application/images/checkmark.png" alt="Included" /></td>
               <td class="inc feature-col"><img src="/application/images/checkmark.png" alt="Included" /></td>
             </tr>
             <tr>
-              <td class="feature"><span>Dedicated Support <a href="#" id="support-help" class="zenhelp" title="A dedicated account manager will monitor your contest for the best result possible."></a></span></td>
+              <td class="feature"><span>Dedicated Support <?= zenhelp('support', 'A dedicated account manager will monitor your contest for the best result possible.') ?></span></td>
               <td class="opt feature-col first">Basic support</td>
               <td class="inc feature-col popular"><img src="/application/images/checkmark.png" alt="Included" /></td>
               <td class="inc feature-col"><img src="/application/images/checkmark.png" alt="Included" /></td>
             </tr>
             <tr>
-              <td class="feature"><span>Flexible Timeline <a href="#" id="timeline-help" class="zenhelp" title="A longer contest will generally yield more designs, but a shorter contest can be useful if you are facing a looming deadline."></a></span></td>
+              <td class="feature"><span>Flexible Timeline <?= zenhelp('timeline', 'A longer contest will generally yield more designs, but a shorter contest can be useful if you are facing a looming deadline.') ?></span></td>
               <td class="opt feature-col first">Optional</td>
               <td class="inc feature-col popular">Optional</td>
               <td class="inc feature-col"><img src="/application/images/checkmark.png" alt="Included" /></td>
             </tr>
             <tr>
-              <td class="feature"><span>Quality of Designers <a href="#" id="quality-help" class="zenhelp" title="All of our designers are incredibly talented but our elite designers are in such demand that they have to prioritize contests with the largest prizes."></a></span></td>
+              <td class="feature"><span>Quality of Designers <?= zenhelp('quality', 'All of our designers are incredibly talented but our elite designers are in such demand that they have to prioritize contests with the largest prizes.') ?></span></td>
               <td class="opt feature-col first">Good</td>
               <td class="inc feature-col popular">Great</td>
               <td class="inc feature-col">Best</td>
             </tr>
             <tr>
-              <td class="feature"><span>Average Number of Designs  <a href="#" id="designs-help" class="zenhelp" title="A bigger prize attracts more designers and more designs."></a></span></td>
+              <td class="feature"><span>Average Number of Designs <?= zenhelp('designs', 'A bigger prize attracts more designers and more designs.') ?></span></td>
               <td class="opt feature-col first">70+ designs</td>
               <td class="inc feature-col popular">100+ designs</td>
               <td class="inc feature-col">Lots</td>
             </tr>
             <tr>
-              <td class="feature"><span>Promotion Priority <a href="#" id="promotion-help" class="zenhelp" title="Our communications to designers prioritize contests with larger prizes."></a></span></td>
+              <td class="feature"><span>Promotion Priority <?= zenhelp('promotion', 'Our communications to designers prioritize contests with larger prizes.') ?></span></td>
               <td class="opt feature-col first">Third</td>
               <td class="inc feature-col popular">Second</td>
               <td class="inc feature-col">First</td>
@@ -196,7 +196,7 @@
         </div>
         <div class="span-22 append-bottom last">
           <?= form_label('Stealth Mode ('.( $project->inBudgetType('nda')? 'Included' : money($nda->price, true) ).')', $nda->code); ?>
-          <a href="#" id="stealth-help" class="zenhelp" title='Stealth mode requires every designer to sign a Non Disclosure Agreement prior to accessing your contest. Your contest is also excluded from search engines like Google and Bing.'></a>
+          <?= zenhelp('stealth', 'Stealth mode requires every designer to sign a Non Disclosure Agreement prior to accessing your contest. Your contest is also excluded from search engines like Google and Bing.') ?>
         </div>
 
         <div class="span-1">
@@ -205,7 +205,7 @@
         </div>
         <div class="span-22 last append-bottom">
           <?= form_label('Search Engine Exclusion ('.( $project->inBudgetType('see')? 'Included' : 'Included in Stealth Mode or available separately for ' . money($see->price, true) ).')', $see->code) ?>
-          <a href="#" id="search-help" class="zenhelp" title='Want to keep your contest out of Google and Bing searches? This gadget can do that.'></a>
+          <?= zenhelp('search', 'Want to keep your contest out of Google and Bing searches? This gadget can do that.') ?>
         </div>
 
         <hr class="space" />
@@ -218,7 +218,7 @@
         <div class="span-22 append-bottom last">
           <? $ps = $project->feature('ps', true) ?>
           <?= form_label('Blind Contest ('.( $project->inBudgetType('ps')? 'Included' : money($ps->price, true) ).')', $ps->code); ?>
-          <a href="#" id="blind-help" class="zenhelp" title='A blind contest prevents contestants from viewing each others’ entries. This ensures that each of your designs are completely unique, but requires you to provide regular feedback so that designers will understand when they’re on the right track. All entries will be made public at the end of the contest.'></a>
+          <?= zenhelp('blind', 'A blind contest prevents contestants from viewing each others\' entries. This ensures that each of your designs are completely unique, but requires you to provide regular feedback so that designers will understand when they\'re on the right track. All entries will be made public at the end of the contest.') ?>
         </div>
 
         <h3>Promotion Options</h3>
@@ -229,12 +229,12 @@
           <?= form_checkbox( array( 'name' => 'feature['.$ptd->id.']', 'id' => $ptd->code, 'value' => $ptd->id, 'checked' => $project->has('ptd') ) ); ?>
         </div>
         <div class="span-22 append-bottom last">
-            <?= form_label('Email notification to our top designers ('.( $project->inBudgetType('ptd')? 'Included' : money($ptd->price, true) ).')', $ptd->code); ?>
-            <a href="#" id="email-help" class="zenhelp" title='Generates more awareness of your contest, maximizing the quantity and quality of your entries.'></a>
+          <?= form_label('Email notification to our top designers ('.( $project->inBudgetType('ptd')? 'Included' : money($ptd->price, true) ).')', $ptd->code); ?>
+          <?= zenhelp('email', 'Generates more awareness of your contest, maximizing the quantity and quality of your entries.') ?>
         </div>
 
          <? $tl = $project->feature('tl', true); ?>
-        <h3>Contest Timeline <a href="#" id="timeline-help" class="zenhelp" title='In a Standard Contest, the contest length is 7 days. However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (<?= ( $project->inBudgetType('tl')? 'Included' : money($tl->price, true) ) ?>)'></a></h3>
+        <h3>Contest Timeline <?= zenhelp('timeline', 'In a Standard Contest, the contest length is 7 days. However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (' . ($project->inBudgetType('tl')) ? 'Included' : money($tl->price, true) . ')') ?></h3>
         <br/><br/>
           <div class="span-11 value-slider-container last">
             <div id="length" class="value-slider"></div>
@@ -248,7 +248,7 @@
         <?= form_hidden ('length', $project->length ) ?>
 
         <hr class="space" />
-        <h3>Prize Options<a href="#" id="prize-help" class="zenhelp" title='Larger prizes will attract a higher quality and quantity of designers. You can increase the 1st place prize or award additional prizes of any size to encourage participation.'></a></h3>
+        <h3>Prize Options <?= zenhelp('prize', 'Larger prizes will attract a higher quality and quantity of designers. You can increase the 1st place prize or award additional prizes of any size to encourage participation.') ?></h3>
         <?
           $budgetType = $project->budgetType();
           $min_prize = round( $budgetType['prize_multiplier'] * $project->minimumPrize() );
@@ -260,15 +260,17 @@
         <p id="prize-note">Ownership: For your <?= $budgetType['name'].' '.( $project_type->name == 'Web Page' ? $number_of_pages.' page ' : '' ).$project_type->name ?> Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than <?= money( $min_prize, true ) ?></p>
 
         <div class="span-11 prizes prepend-1">
-          <? if( count( $project->prizes() ) == 0 ): ?>
-            <?= form_label('1st Place Prize $' . form_input(array('name'=>'prize[1]', 'id'=>'prize_1', 'value'=>'', 'class'=>'number')) . '<br />', 'prize_1'); ?>
-          <? else: ?>
-            <? $count = 1; ?>
-            <? foreach ($project->prizes() as $prize): ?>
-              <?= form_label(ordinal($count) . ' Place Prize $' . form_input(array('name'=>'prize['.$count.']', 'id'=>'prize_'.$count, 'value'=>$prize->amount, 'class'=>'number')) . '<br />', 'prize_'.$count); ?>
-              <? $count++; ?>
-            <? endforeach ?>
-          <? endif ?>
+          <div id="prizeList">
+            <? if( count( $project->prizes() ) == 0 ): ?>
+              <?= form_label('1st Place Prize $' . form_input(array('name'=>'prize[1]', 'id'=>'prize_1', 'value'=>'', 'class'=>'number')) . '<br />', 'prize_1'); ?>
+            <? else: ?>
+              <? $count = 1; ?>
+              <? foreach ($project->prizes() as $prize): ?>
+                <?= form_label(ordinal($count) . ' Place Prize $' . form_input(array('name'=>'prize['.$count.']', 'id'=>'prize_'.$count, 'value'=>$prize->amount, 'class'=>'number')) . '<br />', 'prize_'.$count); ?>
+                <? $count++; ?>
+              <? endforeach ?>
+            <? endif ?>
+            </div>
           <a id="add-prizes" href="#">Add more prizes</a>
         </div>
         <div class="span-5">
@@ -279,7 +281,7 @@
         </div> -->
       </div>
       <div class="span-24 align-left prepend-top append-bottom contest-additional-features">
-        <a href="#" class="action save silver cancel">Save for Later</a>
+        <a href="#" class="action multi-click save silver cancel">Save for Later</a>
         <a href="#" id="from-contest-details" class="action confirm last">Continue</a>
       </div>
     </div>

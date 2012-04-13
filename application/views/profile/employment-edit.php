@@ -28,14 +28,15 @@
     </div>
     <?= form_label('Description','description', array('class'=>'span-16 prepend-top')) ?>
     <div class="span-16 append-bottom last">
-      <?= form_textarea('description',$employment->description,'class="span-16" id="description"') ?>
+      <?= form_textarea('description',$employment->description,'class="span-16 char-limit" maxlength=500 id="description"') ?>
+      <label for="description" class="left chars"><span class="char-count">500</span> characters remaining</label>
     </div>
   </div>
   <div class="span-16 align-right">
-    <a href="#" class="action cancel cancel-employment small">Cancel</a>
+    <a href="#" class="action multi-click cancel cancel-employment small">Cancel</a>
     <? if(!empty($employment->id)): ?>
-    <a href="#" class="action delete-employment small">Delete</a>
+    <a href="#" class="action multi-click delete-employment small">Delete</a>
     <? endif ?>
-    <a class="btn-submit-employment action small" href="#">Save</a>
+    <a class="btn-submit-employment action multi-click small" href="#">Save</a>
   </div>
 </form>

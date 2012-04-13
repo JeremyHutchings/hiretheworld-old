@@ -1,9 +1,12 @@
 <div class="span-18">
-  <div id="addNewDiv" class="portalBlock hide sectionEdit span-18">
+  <div id="addNewDiv" class="portalBlock <?= $showForm ? '' : 'hide' ?> sectionEdit span-18">
     <div id="addNewHeader" class="portalHeaderEdit span-18">
       <div class="span-10 prepend-1 last">Add Payment Method</div>
     </div>
     <div class="span-18 last">
+      <div class="span-15 prepend-2 last prepend-top">
+        To verify your payment method, your card will be charged two amounts totalling $10 plus applicable taxes. This amount acts as a deposit toward your first project and speeds up the approval process. Click <a href="https://hiretheworld.zendesk.com/entries/21134383-payment-method-verification">here</a> to learn more about verification.
+      </div>
       <div class="span-18 last prepend-top">
         <div class="span-8 align-right header-lg">
           <label for="cardImages">Accepted Cards</label>
@@ -14,132 +17,9 @@
         </div>
       </div>
       <form id="payment-form" method="post" action="<?= site_url('users/savePaymentMethod') ?>">
-        <div class="span-18 last prepend-top">
-          <div class="span-8 align-right header-lg">
-            <?= form_label('Card Owner','cardOwner') ?>
-            <strong class="red">*</strong>
-          </div>
-          <div class="span-7 last">
-            <?= form_input('cardOwner','','class="required"') ?>
-            <a href="#" class="zenhelp" title='Enter the name that appears on your card'></a>
-          </div>
+        <div class="prepend-1 span-18 last prepend-top">
+          <?= $this->load->view('forms/new_credit_card') ?>
         </div>
-        <div class="span-18 last prepend-top">
-          <div class="span-8 align-right header-lg">
-            <?= form_label('Card Number','cardNumber') ?>
-            <strong class="red">*</strong>
-          </div>
-          <div class="span-7 last">
-            <?= form_input('cardNumber','','class="required digits forget"') ?>
-            <a href="#" class="zenhelp" title='Enter the card number without spaces'></a>
-          </div>
-        </div>
-        <div class="span-18 last prepend-top">
-          <div class="span-8 align-right header-lg">
-            <?= form_label('Expiry','expMonth') ?>
-            <strong class="red">*</strong>
-          </div>
-          <div class="span-7 last">
-            <?= form_dropdown('expMonth',$months,'','class="required span-4"') ?>
-            <?= form_dropdown('expYear',$years,'','class="required span-2"') ?>
-            <a href="#" class="zenhelp" title='Please enter the expiry date as it appears on your card'></a>
-          </div>
-        </div>
-        <div class="span-18 last prepend-top">
-          <div class="span-8 align-right header-lg">
-            <?= form_label('CVD / CVV','CVDNumber') ?>
-            <strong class="red">*</strong>
-          </div>
-          <div class="span-7 last">
-            <?= form_input('CVDNumber','','class="required digits forget span-2"') ?>
-            <a href="#" class="zenhelp" title='The CVD/CVV is a 3 digit number that appears on the back of your card'></a>
-          </div>
-        </div>
-        <div class="span-18 last prepend-top">
-          <div class="span-8 align-right header-lg">
-            <?= form_label('Country','countryCode') ?>
-            <strong class="red">*</strong>
-          </div>
-          <div class="span-7 last">
-            <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->code,'class="required popup"') ?>
-          </div>
-        </div>
-        <div class="span-18 last prepend-top">
-          <div class="span-8 align-right header-lg">
-            <?= form_label('Address 1','address1') ?>
-            <strong class="red">*</strong>
-          </div>
-          <div class="span-7 last">
-            <?= form_input('address1','','class="required"') ?>
-            <a href="#" class="zenhelp" title='Please enter the address you used to apply for your card'></a>
-          </div>
-        </div>
-        <div class="span-18 last prepend-top">
-          <div class="span-8 align-right header-lg">
-            <?= form_label('Address 2','address2') ?>
-          </div>
-          <div class="span-7 last">
-            <?= form_input('address2','') ?>
-          </div>
-        </div>
-        <div class="span-18 last prepend-top">
-          <div class="span-8 align-right header-lg">
-            <?= form_label('City','city') ?>
-            <strong class="red">*</strong>
-          </div>
-          <div class="span-7 last">
-            <?= form_input('city','','class="required"') ?>
-          </div>
-        </div>
-        <div id="province" class="hidden span-18 last prepend-top">
-          <div class="span-8 align-right header-lg">
-            <?= form_label('State / Province','provinceCode') ?>
-            <strong class="red">*</strong>
-          </div>
-          <div class="span-7 last">
-            <select name="provinceCode" class="popup required"></select>
-          </div>
-        </div>
-        <div class="span-18 last prepend-top">
-          <div class="span-8 align-right header-lg">
-            <?= form_label('Zip / Postal Code','postalCode') ?>
-            <strong class="red">*</strong>
-          </div>
-          <div class="span-7 last">
-            <?= form_input('postalCode','','class="required popup"') ?>
-          </div>
-        </div>
-        <div class="span-18 last append-bottom prepend-top">
-          <div class="span-8 align-right header-lg">
-            <?= form_label('Phone','phone') ?>
-            <strong class="red">*</strong>
-          </div>
-          <div class="span-7 last">
-            <?= form_input('phone','','class="required digits"') ?>
-            <a href="#" class="zenhelp" title='Please enter only digits'></a>
-          </div>
-        </div>
-        <? if( !$this->auth_user->securityQuestion()->exists() ): ?>
-          <div class="span-18 append-bottom">
-            <div class="span-8 align-right header-lg">
-            <?= form_label('Type in a security question', 'question') ?>
-            <strong class="red">*</strong>
-            </div>
-            <div class="span-7 last">
-            <?= form_input('question','','class="required" maxlength=500') ?>
-            <a href="#" class="zenhelp" title="The answer to this question will be used to secure all of your account's payment activities"></a>
-            </div>
-          </div>
-          <div class="span-18 append-bottom">
-            <div class="span-8 align-right header-lg">
-            <?= form_label('Type in your answer', 'answer') ?>
-            <strong class="red">*</strong>
-            </div>
-            <div class="span-7 last">
-            <?= form_input('answer','','class="required" maxlength=500') ?>
-            </div>
-          </div>
-        <? endif ?>
         <?= form_hidden('email',$this->auth_user->email_address) ?>
         <?= form_hidden('orderNumber',$orderNumber) ?>
       </form>
@@ -157,9 +37,9 @@
     <thead class="header">
       <tr>
         <th class="span-6">Method</th>
-        <th class="span-7">Status</th>
-        <th class="span-5">Last Modified</th>
-        <th class="span-1">&nbsp;</th>
+        <th class="span-5">Status</th>
+        <th class="span-4">Last Modified</th>
+        <th class="span-4">&nbsp;</th>
       </tr>
     </thead>
     <tbody>
@@ -169,25 +49,26 @@
           <?= $paymentMethod->cardType() ?> ending in <?= $paymentMethod->_html->identifier ?>
         </td>
         <td>
-        <? if ($paymentMethod->is('unverified')): ?>
-          <strong class="red"><?= $paymentMethod->status() ?></strong>
-          <a class="start_verification" href="<?= site_url('users/sendVerificationAmounts/'.$paymentMethod->id) ?>" title="Start verification process">[start verification]</a>
-        <? elseif( $paymentMethod->is('inProgress') ): ?>
+        <? if( $paymentMethod->is('inProgress') ): ?>
           <strong class="blue"><?= $paymentMethod->status() ?></strong>
           <br />
-          <a href="#" class="verify" title="Complete verification">Why must my card be verified?</a>
-          <?= form_hidden('id',$paymentMethod->id) ?>
-          <?= form_hidden('tries',3 - $paymentMethod->tried) ?>
+          <a href="#" class="verify" title="Why verify">Why must my card be verified?</a>
         <? elseif( $paymentMethod->is('active') ): ?>
           <strong><?= $paymentMethod->status() ?></strong>
           <? if( !$paymentMethod->primary ): ?>
           <a href="<?= site_url('users/choosePrimaryPaymentMethod/'.$paymentMethod->id) ?>" title="make this payment method primary">[make primary]</a>
           <? endif ?>
+        <? elseif ($paymentMethod->is('expired')): ?>
+          <strong><?= $paymentMethod->status() ?></strong>
         <? endif ?>
         </td>
         <td><?= format($paymentMethod->date) ?></td>
         <td>
-          <a href="<?= site_url('users/deletePaymentMethod/'.$paymentMethod->id.'/'.$orderNumber) ?>" title="delete" class="delete">delete</a>
+          <? if ($paymentMethod->canDelete()): ?>
+            <a href="<?= site_url('users/deletePaymentMethod/'.$paymentMethod->id.'/'.$orderNumber) ?>" title="delete" class="delete">delete</a>
+          <? else: ?>
+            <a href="<?= site_url('users/verifyPaymentMethod/' . $paymentMethod->id) ?>" class="verify-complete" title="Complete verification">Complete Verification</a>
+          <? endif ?>
         </td>
       </tr>
     <? endforeach ?>

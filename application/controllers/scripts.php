@@ -16,66 +16,69 @@ class Scripts extends CI_Controller {
     // ini_set('memory_limit', '64M');
   }
 
-  function createEntryThumb($entryId)
+  function createEntryThumb($entryId, $pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('entry');
     $this->load->library('s3');
     $this->load->helper('s3_auth');
 
     $this->entry->read($entryId);
-
-    $bucket = $this->entry->project()->bucket();
-    $container = $this->config->item('container_bucket');
-
-    $image = $this->s3->getObject($this->entry->name(), $bucket);
-    $link = './application/tmp/'.$this->entry->name();
-    file_put_contents($link, $image);
-
-    $this->entry->createThumb($link);
-    unlink($link);
+    $this->entry->file()->createThumb(350, './application/files/entry.png');
+    $this->entry->file()->createThumb(100, './application/files/entry-small.png', 'small_thumb_bucket');
   }
 
-  function saveJob($jobId)
+  function saveJob($jobId, $pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('job');
     $this->job->read($jobId);
     $this->job->save();
   }
 
-  function saveContest($contestId)
+  function saveContest($contestId, $pass = null)
   {
+    if( $pass !== '6810006839' )
+      return;
     $this->load->model('project');
     $this->project->read($contestId);
     $this->project->save();
+    if( $this->project->status == project::$_STATUS['Complete']
+     or $this->project->status == project::$_STATUS['Wrap Up'] )
+      $this->project->updateEntriesRanks();
   }
 
-  function createSecurityQuestions()
+  function generateWorkDiary($assignment_id, $entries, $pass=null)
   {
-    $this->load->model('htw_user', 'user');
-    $this->load->model('securityquestion', 'sq');
-    $users = $this->user->db->order_by('id')->get('users')->result();
-    $i = 0;
-    foreach ($users as $user) 
+    if( $pass !== '6810006839' )
+      return;
+
+    $workdiary = $this->load->model_temp('workdiary');
+    $lorem = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus molestie lacinia libero. Aenean sit amet erat et nulla elementum lobortis. Aliquam viverra porta egestas. Maecenas ullamcorper, libero eu molestie porta, urna erat ultrices turpis, id faucibus metus magna ac sapien. Curabitur commodo magna sapien, egestas consequat erat. Quisque dapibus urna vitae est vehicula tincidunt. Sed facilisis ullamcorper consectetur. Ut vehicula ullamcorper lectus, vitae tempor odio tempus ac. Suspendisse fermentum vulputate urna non dignissim. Aliquam adipiscing sem vel neque dignissim cursus. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris a dolor non turpis porttitor mollis.';
+    $lorem_len = strlen($lorem);
+
+    $next_type = -1;
+
+    for($i=0;$i<$entries;$i++)
     {
-      $i++;
-      $this->user->load( $user );
-      
-      if( 
-          !$this->user->securityQuestion()->exists() and 
-          ( count( $this->user->withdrawalMethods() ) > 0 or 
-            count( $this->user->paymentMethods() ) > 0 
-          )
-        )
-      {
-        $this->sq->question = 'What is your password';
-        $this->sq->answer = $this->user->password;
-        $this->sq->user_id = $this->user->id;
-        $this->sq->date = date('Y-m-d H:i:s');
-        $this->sq->deleted = 0;
-        $this->sq->save();
-        $this->sq->clear();
-      }
+      $workdiary->clear();
+
+      $workdiary->assignment_id = $assignment_id;
+      $workdiary->type = ($next_type != -1) ? $next_type : rand(1, 5);
+      $next_type = ($workdiary->type == 4) ? 5 : -1;
+      if($workdiary->type == 3)
+        continue;
+      $workdiary->status = rand(0, 5);
+      $start = mt_rand(0, $lorem_len-140);
+      $workdiary->comment = substr($lorem, $start, $start+140);
+      $rand_date = mt_rand(strtotime('2012-03-01 00:00:00'),strtotime('2012-03-30 23:59:59'));
+      $workdiary->timestamp = date('Y-m-d H:i:s', $rand_date);
+      $workdiary->start_timestamp = date('Y-m-d H:i:s', $rand_date);
+      $workdiary->end_timestamp = date('Y-m-d H:i:s', $rand_date);
+
+      $workdiary->save();
     }
-    echo 'processed '.$i.' users';
   }
 }

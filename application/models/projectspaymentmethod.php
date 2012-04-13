@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the projects payment method model
  *
@@ -126,7 +126,6 @@ class ProjectsPaymentMethod extends BaseModel
       if ($confidence > $paymentMethod->confidence)
       {
         $paymentMethod->confidence = $confidence;
-        $paymentMethod->status = paymentmethod::$_STATUSES['active'];
         $status = $paymentMethod->save();
 
         return ($status) ? true : false;
