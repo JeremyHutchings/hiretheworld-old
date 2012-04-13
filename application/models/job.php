@@ -67,6 +67,11 @@ class Job extends BaseProject
   public $close_date;
   /** @var integer */
   public $hire_me_user_to_invite;
+  /** @var integer */
+  public $project_timeline;
+  /** @var ingeger */
+  public $interval;
+
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */

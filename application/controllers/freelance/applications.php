@@ -245,6 +245,9 @@ class Applications extends CI_Controller
         $terms['delivery'] = $this->input->post('delivery');
       $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
 
+      $terms['project_timeline'] = $this->job->project_timeline;
+      $terms['interval'] = $this->job->interval;
+
       // Save draft application. If the file upload fails, the application will remain draft
       $this->application->saveDraft( $this->job->id, $this->auth_user->id, $coverLetter, $terms );
 

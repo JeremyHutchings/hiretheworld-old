@@ -310,6 +310,18 @@ $(function() {
     // TODO add triangle, animate
   });
 
+  $('input[name="autobill"]').change(function()
+  {
+    if( $(this).is(':checked') )
+    {
+      $('#autobilling-settings').show();
+    }
+    else
+    {
+      $('#autobilling-settings').hide(); 
+    }
+  });
+
   // attach datepicker
   $('input.dateISO').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
   // attach start date box to radio button, attach start date validator

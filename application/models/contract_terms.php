@@ -72,6 +72,7 @@ class contract_terms extends BaseModel
     'bid', 
     'upfront_payment', 
     'delivery',
+    'interval',
     'project_timeline'
   );
 

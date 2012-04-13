@@ -84,6 +84,7 @@ class Jobs extends CI_Controller {
       $this->load->model('file');
       $this->load->model('comment', 'comment', true);
       $this->load->model('comment', 'parent', true);
+      $this->load->helper('string_helper');
 
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
@@ -442,6 +443,19 @@ class Jobs extends CI_Controller {
     if ( $this->input->post('unit_name') == '')
     {
       $this->job->unit_name = '(null)';
+    }
+
+    // If auto bill is not selected disable it
+    if ( $this->input->post('project_timeline') )
+    {
+      if( $this->input->post('autobill') != 1)
+        $this->job->project_timeline = 0;
+    }
+
+    // Change minutes to miliseconds
+    if( $this->input->post('interval') )
+    {
+      $this->job->interval = $this->job->interval * 60000;  
     }
 
     // If the job doesn't exist yet, set the budget type

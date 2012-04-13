@@ -149,6 +149,35 @@
   }
 
   /**
+   * Converts miliseconds into hours/minutes
+   *   and constructs a string to view
+   *   
+   * @param  integer $m time in miliseconds
+   * @return object [hours,mins,string]
+   */
+  function milisecondsToString( $m, $long_mins = false)
+  {
+    if( !is_numeric($m) )
+      return null;
+
+    //interval is miliseconds
+    $hours = (int)($m / 3600000);
+    $mins = round((($m % 3600000) / 60000), 1);
+ 
+    $str = '';
+    if ( $hours > 0 )
+      $str = ($hours == 1) ? $hours . ' hour' : $hours . ' hours';
+
+    if( $hours > 0 && $mins > 0 )
+      $str .= ' and ';
+
+    if( $mins > 0 )
+      $str .= ($long_mins) ? $mins . ' minutes' : $mins . ' mins';
+
+    return (object)array('hours' => $hours, 'mins'=> $mins, 'string' => $str);
+  }
+
+  /**
    * randomString
    *
    * generates a random string of small lating characters and/or numbers
