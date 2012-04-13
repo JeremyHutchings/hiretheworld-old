@@ -501,12 +501,12 @@ class Assignments extends CI_Controller
       $grouped_updates = array();
 
       // We will add the last end record to working_hours at the end of this for each
-      $end_record;
+      $end_record = null;
 
       foreach( $messages  as $key => $message)
       {
         // if this is the first record add the end time
-        if(count($grouped_updates) == 0)
+        if( count($grouped_updates) == 0 && isset($message->end_timestamp) )
         {
           //create stop record
           $stop = (object)array(
@@ -575,23 +575,28 @@ class Assignments extends CI_Controller
           $grouped_updates[] = $message;
         }
 
-        $last_message = (isset($message->comment)) ? $message->comment : '';
-        $last_start_timestamp = $message->start_timestamp;
+        $last_message = ( isset($message->comment) ) ? $message->comment : '';
+
+        if( isset($message->start_timestamp) )
+          $last_start_timestamp = $message->start_timestamp;
 
         // this is the last message assume that the start time is now
         if( $message == end($messages) )
         {
-          $start = (object)array(
-              'interval'  => 0,
-              'status'    => 3,
-              'comment'   => null,
-              'type'      => workdiary::$_TYPES['start'],
-              'timestamp' => $message->start_timestamp);
+          if( isset($message->start_timestamp) )
+          {
+            $start = (object)array(
+                'interval'  => 0,
+                'status'    => 3,
+                'comment'   => null,
+                'type'      => workdiary::$_TYPES['start'],
+                'timestamp' => $message->start_timestamp);
 
-          $grouped_updates[] = $start;
+            $grouped_updates[] = $start;
 
-          $last_end = end($timeTotals);
-          $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+            $last_end = end($timeTotals);
+            $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+          }
         }
       }
 
@@ -678,33 +683,6 @@ class Assignments extends CI_Controller
     }
   }
 
-  public function approveUpdate($id)
-  {
-    $this->assignment->read($id);
-    if( ( $this->auth_user->owns($this->assignment->job()) && $this->auth_user->inContract($id) ) or $this->auth_user->isAdministrator() )
-    {
-      $application = $this->assignment->application();
-
-      if( $application->is('pending') )
-      {
-        redirect('freelance/jobs/view/' . $this->job->id);
-        return;
-      }
-
-      $this->load->model('workdiary');
-      $this->workdiary->read($this->input->post('update_id'));
-      $this->workdiary->approve();
-
-      $this->session->set_usermsg(2, 'You have successfully approved a work update.');
-      redirect('freelance/assignments/timeline/' . $this->assignment->id);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
-      redirect('users/login');
-    }
-  }
-
   public function editUpdate($assignment_id, $isAjax = false)
   {
     $this->assignment->read($assignment_id);
@@ -781,33 +759,6 @@ class Assignments extends CI_Controller
         $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
         redirect('users/login');
       }
-    }
-  }
-
-  public function rejectUpdate($id)
-  {
-    $this->assignment->read($id);
-    if( ( $this->auth_user->owns($this->assignment->job()) && $this->auth_user->inContract($id) ) or $this->auth_user->isAdministrator() )
-    {
-      $application = $this->assignment->application();
-
-      if( $application->is('pending') )
-      {
-        redirect('freelance/jobs/view/' . $this->job->id);
-        return;
-      }
-
-      $this->load->model('workdiary');
-      $this->workdiary->read($this->input->post('update_id'));
-      $this->workdiary->reject();
-
-      $this->session->set_usermsg(2, 'You have successfully rejected a work update.');
-      redirect('freelance/assignments/timeline/' . $this->assignment->id);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
-      redirect('users/login');
     }
   }
 

@@ -30,7 +30,7 @@
           </div>
         </div>
         <? $end_time_number++; ?>
-      <? else : ?>
+      <? elseif ( !$updateObject->isType('time') ): ?>
         <? if( isset($updateObject->type) && $updateObject->type !=  WorkDiary::$_TYPES['system'] ) : ?>
           <? $last_message = $updateObject->comment; ?>
           <?= $this->load->view('assignments/update', array('collapsed' => false)) ?>

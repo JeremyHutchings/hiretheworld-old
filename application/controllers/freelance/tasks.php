@@ -18,7 +18,7 @@ class Tasks extends CI_Controller {
   /**
    * Run through all jobs and put log entries in for all jobs that will expire within the next 3 days
    */
-  function processUpcomingJobExpiry($verification = null)
+  public function processUpcomingJobExpiry($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
@@ -47,7 +47,7 @@ class Tasks extends CI_Controller {
   /**
    * Run through all jobs and put log entries in for all jobs that have expired, and expire them
    */
-  function processJobsExpired($verification = null)
+ public function processJobsExpired($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
@@ -91,7 +91,7 @@ class Tasks extends CI_Controller {
    * @param  int $verification
    * @param  int $user_id
    */
-  function processJobActivity($verification = null)
+ public function processJobActivity($verification = null)
   {
     if($verification != '6810006839')
       return;
@@ -185,7 +185,7 @@ class Tasks extends CI_Controller {
    * @param  int $verification
    * @param  int $user_id
    */
-  function processDirectReply($verification = null)
+ public function processDirectReply($verification = null)
   {
     if($verification != '6810006839')
       return;
@@ -279,7 +279,7 @@ class Tasks extends CI_Controller {
    * @param  int $verification
    * @param  int $user_id
    */
-  function processFirstComment($verification = null)
+ public function processFirstComment($verification = null)
   {
     if($verification != '6810006839')
       return;
@@ -333,7 +333,7 @@ class Tasks extends CI_Controller {
    *
    * @param  int $verification
    */
-  function processDraftJobs($verification = null)
+ public function processDraftJobs($verification = null)
   {
     if($verification != '6810006839')
       return;
@@ -378,7 +378,7 @@ class Tasks extends CI_Controller {
    *
    * @param  int $verification
    */
-  function processFirstApplication($verification = null)
+ public function processFirstApplication($verification = null)
   {
     if($verification != '6810006839')
       return;
@@ -425,7 +425,7 @@ class Tasks extends CI_Controller {
    *
    * @param  int $verification
    */
-  function processApplicationReminder($verification = null)
+ public function processApplicationReminder($verification = null)
   {
     if($verification != '6810006839')
       return;
@@ -503,7 +503,7 @@ class Tasks extends CI_Controller {
    *
    * @param  int $verification
    */
-  function processExpiryReminder($verification = null)
+ public function processExpiryReminder($verification = null)
   {
     if($verification != '6810006839')
       return;
@@ -547,7 +547,7 @@ class Tasks extends CI_Controller {
    *
    * @param  int $verification
    */
-  function processExpiredReminder($verification = null)
+ public function processExpiredReminder($verification = null)
   {
     if($verification != '6810006839')
       return;
@@ -591,7 +591,7 @@ class Tasks extends CI_Controller {
    * Goes through all the processes that are delayed 
    * Puts them in to pending if 2 hours has passed
    */
-  function processTimelineUpdates($verification = null)
+  public function processTimelineUpdates($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
@@ -627,13 +627,189 @@ class Tasks extends CI_Controller {
     sendEmail($data, false);
   }
 
-  function lockTimelineUpdates($verification = null)
+  /**********************************************************************
+   *                  HOW AUTO BILLING WORKS                            *
+   *                                                                    *
+   * |<---   7 DAYS  --->|<--- 4 DAYS--->|<---   6 DAYS   --->|         *
+   * |                   |               |                    |         *
+   * /-------------------+---------------+--------------------\         *
+   * |    WORK PERIOD    | REVIEW PEROID |    SECURITY PERIOD |         *
+   * \-------------------+---------------+--------------------/         *
+   *                     |               |                    |         *
+   *          Create   <-/               |                    |         *
+   *          invoice                    |                    |         *
+   *          for last week              |                    |         *
+   *           (autoBillAssigments)      |                    |         *
+   *                                     |                    |         *
+   *                    Lock Updates   <-/                    |         *
+   *                    AND charge the                        |         *
+   *                    employer                              |         *
+   *                      (processAutoBillInvoices)           |         *
+   *                                                          |         *
+   *                                        Transfer Funds  <-/         *
+   *                                        to freelancer's             *
+   *                                        account                     *
+   *                                         (releaseAutobillFunds)     *
+   *                                                                    *
+   **********************************************************************/
+
+
+  /**
+   * Runs at the BEGINNING of Security period
+   *  creates invoices with billable amounts
+   */
+  public function autoBillAssignments($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
 
-    // 1 week
+    $this->load->model('assignment');
+    $this->load->model('invoice');
+    $this->load->model('ledger');
+    $this->load->library('operation');
+
+    $assignments = $this->db->where('end_date IS NULL')
+                            ->order_by('start_date DESC')
+                            ->group_by('id')
+                            ->get('fr_assignments')->result();
+
+    $period = date('YW') - 1;
+    $processed_objects = 0;
+
+    foreach( $assignments as $assignment )
+    {
+      $this->assignment->clear();
+      $this->assignment->load($assignment);
+
+      // @TODO uncomment when contract negotiation is merged
+      // if( $this->assignment->application()->terms()->job_type != 'h' )
+      //  continue;
+
+      $bill_amount = $this->assignment->amountBillable($period);
+
+      if( $bill_amount > 0 )
+      {
+        echo '<br />' . $assignment->id . ' :: ' . $bill_amount;
+
+        $note = 'Auto Bill';
+
+        $this->invoice->clear();
+        $this->invoice->setRawAmount($this->assignment, $bill_amount);
+        $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
+        $this->invoice->secondary_user_id = null;
+        $this->invoice->action = Invoice::$_ACTION['fr_autobill_in_review'];
+        $this->invoice->note = $note;
+        $this->invoice->status = Ledger::$_STATUS['proposed'];
+        $this->invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+' . Invoice::$_REVIEW_PERIOD_LENGTH . ' days'));
+        $this->invoice->save();
+
+        $employer_id = $this->assignment->client()->id;
+        $project_id = $this->assignment->project_get_project_id();
+        $freelancer_id = $this->assignment->application()->provider_id;
+
+        Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $this->invoice->id);
+      }
+
+      $processed_objects++;
+    }
+
+    sendCronEmail(__FUNCTION__, $processed_objects);
+  }
+
+  /**
+   * Runs at the END of Review period
+   *  Charnges employers and locks updates
+   */
+  public function processAutoBillInvoices($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    ///////////////////////////////////////////////
+    //
+    // CHARGE EMPLOYERS FOR PREVIOUS WEEK's WORK
+    // 
+    ///////////////////////////////////////////////
+    $this->load->model('invoice');
+    $this->load->model('ledger');
+    $this->load->model('systemproject');
+    $this->load->library('operation');
+
+    // Getting auto bill pending invoices
+    $invoices = $this->db->where('(action & 0x7F400018) = 0x02400018')
+                         ->where('status', Ledger::$_STATUS['proposed'])
+                         ->where('trigger_date <=', date('Y-m-d H:i:s'))
+                         ->get('invoices')->result();
+
+    $failed_invoices = array();
+    $processed_objects = 0;
+
+    foreach( $invoices as $invoice )
+    {
+      // load the invoice and assignment
+      $this->invoice->load($invoice);
+      $this->systemproject->project_factory($invoice->project_id, 'assignment');
+      
+      // Don't process disputed invoices
+      if( $this->invoice->isAction('flag_disputed') )
+      {
+        continue;
+      }
+       
+      // Allow the client to pay only if he has a verified payment method or has enough money on his account
+      if( $this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $invoice->project_id) )
+      {
+        $transaction_ids = array();
+
+        $employer_id = $this->assignment->job()->owner_id;
+        $freelancer_id = $this->assignment->provider_id;
+        $project_id = $this->assignment->project_get_project_id();
+
+        // direct funding failed, so attempt to charge payment method if
+        // $invoice->rawTotal > min_immediate
+        if (Ledger::pushTransactions($transaction_ids, Ledger::fundProject($this->invoice->amt_total, $employer_id, $project_id, null, $this->invoice->note, $this->invoice->id, null, true, true)) === false)
+        {
+          // Charge Failed
+          $failed_invoices[] = $this->invoice->id; 
+          continue;
+        }
+
+        // enough funds in escrow: do a direct transfer
+        if (Ledger::pushTransactions($transaction_ids, $this->operation->transferFREscrowFunds($this->assignment, $this->invoice->amountParts(), $this->invoice->note, $this->invoice->id, null)) === false)
+        {
+          $failed_invoices[] = $this->invoice->id; 
+          continue;
+        }
+
+        Ledger::markTransferCompleted($this->invoice->proposedTransactionId());
+
+        $this->invoice->status = Ledger::$_STATUS['completed'];
+        $this->invoice->save();
+
+        $this->invoice->id = '(null)';
+        $this->invoice->user_id = '(null)';
+        $this->invoice->secondary_user_id = $this->assignment->provider_id;
+        $this->invoice->action = Invoice::$_ACTION['fr_autobill_paid'];
+        $this->invoice->status = Ledger::$_STATUS['proposed'];
+        $this->invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+' . Invoice::$_SECURITY_PERIOD_LENGTH . ' days'));
+
+        $this->invoice->save();
+      }
+      else
+      {
+        $failed_invoices[] = $this->invoice->id;
+      }
+
+      $processed_objects++;
+    }
+
+    ///////////////////////////////////////////////
+    //
+    // LOCK ALL THE UPDATES FROM PREVIOUS WEEK
+    // 
+    ///////////////////////////////////////////////
     $LOCK_DELAY = 1;
     
     $current_pay_period = date('YW');
@@ -641,10 +817,9 @@ class Tasks extends CI_Controller {
     $this->load->model('workdiary');
     $updates = $this->workdiary->get(array(
       'status != ' => workdiary::$_STATUS['locked'],
-      'type'   => array(workdiary::$_TYPES['auto'], workdiary::$_TYPES['manual'])
+      'type'   => array(workdiary::$_TYPES['auto'], workdiary::$_TYPES['manual'], workdiary::$_TYPES['time'])
     ));
 
-    $num_processed = 0;
     foreach($updates as $update)
     {
       if( $update->pay_period <= ($current_pay_period - $LOCK_DELAY) )
@@ -654,15 +829,80 @@ class Tasks extends CI_Controller {
         $this->workdiary->status = workdiary::$_STATUS['locked'];
         $this->workdiary->save();
       }
-
-      $num_processed++;
     }
 
-    $data['processed_objects'] = $num_processed;
-    $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Timeline Update Lock Cron Complete';
-    sendEmail($data, false);
+    // Failed
+    if( count($failed_invoices) )
+    {
+      $this->load->helper('email');
+      $data['user']->email_address = 'admin@hiretheworld.com';
+      $data['subject'] = 'Ledger Autobill Fund Failed';
+      $data['invoices'] = $failed_invoices;
+      $data['view'] = 'emails/admin/auto-bill-fail';
+      sendEmail($data);
+    }
+
+    sendCronEmail(__FUNCTION__, $processed_objects);
+  }
+
+  /**
+   * Runs at the END of Security period
+   *  transfers all funds to the freelancers
+   */
+  public function releaseAutobillFunds($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->model('invoice');
+    $this->load->model('ledger');
+    $this->load->model('systemproject');
+    $this->load->library('operation');
+
+    // Getting auto bill pending invoices that are charged
+    $invoices = $this->db->where('(action & 0x7F400028) = 0x02400028')
+                         ->where('status', Ledger::$_STATUS['proposed'])
+                         ->where('trigger_date <=', date('Y-m-d H:i:s'))
+                         ->get('invoices')->result();
+
+    $failed_invoices = array();
+    $processed_objects = 0;
+    foreach( $invoices as $invoice )
+    {
+      $this->invoice->load($invoice);
+      $this->systemproject->project_factory($invoice->project_id, 'assignment');
+
+      $transaction_ids = array();
+
+      $employer_id = $this->assignment->job()->owner_id;
+      $freelancer_id = $this->assignment->provider_id;
+      $project_id = $this->assignment->project_get_project_id();
+
+      if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($this->invoice->amt_freelancer, $freelancer_id, $project_id, null, $this->invoice->note, $this->invoice->id, null)) === false)
+      {
+        $failed_invoices[] = $this->invoice->id;
+        continue;
+      }
+
+      $this->invoice->status = Ledger::$_STATUS['completed'];
+      $this->invoice->save();
+
+      $processed_objects++;
+    }
+
+    // Failed
+    if( count($failed_invoices) )
+    {
+      $this->load->helper('email');
+      $data['user']->email_address = 'admin@hiretheworld.com';
+      $data['subject'] = 'Ledger Autobill Fund Transfer Failed';
+      $data['invoices'] = $failed_invoices;
+      $data['view'] = 'emails/admin/auto-bill-fail';
+      sendEmail($data);
+    }
+
+    sendCronEmail(__FUNCTION__, $processed_objects);
   }
   /**
    * Generates adwords keywords for a list of jobs and inserts them into the database

@@ -35,6 +35,11 @@
     <li><a href="<?= site_url('admin/promoCodes') ?>">Promo Codes</a></li>
   </ul>
 
+  <h2>Virtual Office</h2>
+  <ul>
+    <li><a href="<?= site_url('admin/client_software_updates') ?>">Upload Updates</a></li>
+  </ul>
+
   <p class="hint">* Warning: May not contain actual Magic</p>
 </div>
 
