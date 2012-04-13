@@ -401,11 +401,10 @@ class Assignments extends CI_Controller
     $year = date('Y', $date);
     $start_time = date('Y-m-d 00:00:00', strtotime($year . '-' . $month.'-01 00:00:00'));
     $end_time = date('Y-m-d 23:59:59', strtotime('-1 second',strtotime('+1 month',strtotime($year . '-' . $month.'-01 00:00:00'))));
-
-    $ret =  array('start' => $start_time, 'end' => $end_time);
+    return array('start' => $start_time, 'end' => $end_time);
   }
 
-  public function workdiary_ajax($id, $start_date, $time_scale, $page)
+  public function timeline_ajax($id, $start_date, $time_scale, $page)
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
     {
@@ -614,8 +613,8 @@ class Assignments extends CI_Controller
       $data['page'] = $page;
 
 
-      $output['workdiary'] = $this->load->view('freelance/assignments/workdiary_ajax', $data, true);
-      $output['graph'] = $this->load->view('freelance/assignments/workdiary_graph', $data, true);
+      $output['workdiary'] = $this->load->view('freelance/assignments/timeline_ajax', $data, true);
+      $output['graph'] = $this->load->view('freelance/assignments/timeline_graph', $data, true);
 
       $view_data['data'] = json_encode($output);
       $this->load->view('ajax-response', $view_data);
@@ -643,7 +642,7 @@ class Assignments extends CI_Controller
 
   }
 
-  public function workdiary($id, $date = null, $scale = 'day')
+  public function timeline($id, $date = null, $scale = 'day')
   {
 
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
@@ -668,9 +667,9 @@ class Assignments extends CI_Controller
       $data['scale'] = $scale;
       $data['start_date'] = ($date == null) ? date('F d,Y') : $date;
 
-      $data['assets'] = get_assets('freelance/assignments/workdiary');
-      $data['section'] = 'workdiary';
-      $data['page'] = 'workdiary';
+      $data['assets'] = get_assets('freelance/assignments/timeline');
+      $data['section'] = 'timeline';
+      $data['page'] = 'timeline';
       $data['view'] = 'assignments/view';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
@@ -684,10 +683,10 @@ class Assignments extends CI_Controller
     }
   }
 
-  public function editUpdate($id, $isAjax = false)
+  public function editUpdate($assignment_id, $isAjax = false)
   {
-    $this->assignment->read($id);
-    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    $this->assignment->read($assignment_id);
+    if( $this->auth_user->inContract($assignment_id) or $this->auth_user->isAdministrator() )
     {
       $application = $this->assignment->application();
 
@@ -698,11 +697,30 @@ class Assignments extends CI_Controller
       }
 
       $this->load->model('workdiary');
-      $this->workdiary->read($this->input->post('update_id'));
+      $update_id = $this->input->post('update_id');
+      $isBatch = $this->input->post('batch_update');
+
+      if( $isBatch )
+      {
+        $ids = json_decode($this->input->post('update_ids'));
+        $update_id = $ids[0];
+
+        foreach($ids as $id)
+        {
+          $this->workdiary->clear();
+          $this->workdiary->read($id);
+          $this->workdiary->comment = $this->input->post('comment');
+          $this->workdiary->save();
+        }  
+      }
+
+      $this->workdiary->clear();
+      $this->workdiary->read($update_id);
       $this->workdiary->comment = $this->input->post('comment');
       $this->workdiary->percent_complete = $this->input->post('percent_complete');
+      $this->workdiary->save();
 
-      $next_update = $this->workdiary->findNextUpdate($id, $this->workdiary->end_timestamp);
+      $next_update = $this->workdiary->findNextUpdate($assignment_id, $this->workdiary->end_timestamp);
 
       // This must be latest update
       if( $next_update == null )
@@ -711,7 +729,7 @@ class Assignments extends CI_Controller
         $this->assignment->save();
       }
 
-      $this->workdiary->save();
+      
 
       if( $isAjax )
       {
@@ -726,7 +744,7 @@ class Assignments extends CI_Controller
       else
       {
         $this->session->set_usermsg(2, 'You have successfully editted your work update.');
-        redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+        redirect('freelance/assignments/timeline/' . $this->assignment->id);
       }
     }
     else
@@ -770,7 +788,7 @@ class Assignments extends CI_Controller
       else
       {
         $this->session->set_usermsg(2, 'You have successfully deleted a work update.');
-        redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+        redirect('freelance/assignments/timeline/' . $this->assignment->id);
       }
     }
     else
@@ -813,7 +831,7 @@ class Assignments extends CI_Controller
       else
       {
         $this->session->set_usermsg(2, 'You have successfully sent a work update to the employer.');
-        redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+        redirect('freelance/assignments/timeline/' . $this->assignment->id);
       }
     }
     else

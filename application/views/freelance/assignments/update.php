@@ -17,7 +17,7 @@
     <? if( $updateObject->is('locked') ) : ?>
       <img src="/application/images/icon/profile-icons-grey-lock.png" />
     <? elseif( !$this->auth_user->owns($assignment) ) : ?>
-      <form action="<?= site_url('freelance/assignments/workdiary/' . $assignment->id) ?>" class="action-form" method="post">
+      <form action="<?= site_url('freelance/assignments/timeline/' . $assignment->id) ?>" class="action-form" method="post">
         <?= form_hidden('update_id', $updateObject->id) ?>
       </form>
       <a href="#" class="delete-btn"><img src="/application/images/icon/toolbars-icons-close.png" alt="delete" /></a>
@@ -49,8 +49,7 @@
             <div class="percent-complete value-slider" maxval="100" value="<?= ($updateObject->percent_complete) ? $updateObject->percent_complete : 0 ?>"></div>
             <span class="percent-complete-value"><?= ($updateObject->percent_complete) ? $updateObject->percent_complete : 0 ?>%</span>
             <?= form_hidden('percent_complete', $updateObject->percent_complete) ?>
-
-            <input type="submit" class="action small edit-submit-btn" value="Submit" />
+            <input type="submit" class="action right last small edit-submit-btn" value="Submit" />
           </form>
         <? endif ?>
       <? endif ?>
@@ -68,15 +67,20 @@
       </div>
     <? endif ?>
   </div>
-  <div class="update-info">
+  <div class="update-info span-5">
     <? if( $updateObject->isType('auto') ) : ?>
       <div class="update-interval">
         <img src="/application/images/icon/timeline-clock-segments.png" />
         <? $time =  $updateObject->getTimeLogged() ?> 
         <? if( $time['hours'] > 0 ) : ?>
-          <?= $time['hours'] ?> hours and 
+          <?= $time['hours'] ?> <?= ($time['hours'] == 1) ? 'hour' : 'hour' ?>
         <? endif ?>
-        <?= $time['mins'] ?> mins
+
+        <?= ( $time['hours'] > 0 && $time['mins'] > 1 ) ? ' and ' : '' ?>
+        
+        <? if( $time['mins'] > 1) : ?>
+          <?= $time['mins'] ?> mins
+        <? endif ?>
       </div>
     <? endif ?>
     <div class="update-date">
