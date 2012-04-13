@@ -127,23 +127,12 @@ user_id NOT IN (SELECT id FROM users)
   and jobs use each skill, etc...
 
   NB: Running it without a where clause takes a while,
-  but it's worth it ;) If someone wants to rewrite this
-  using joins rather than subqueries, be my guest.
+  but it's worth it ;)
 
 *****************************************************/
-SELECT
-skills.id AS skill_id,
-skills.name AS skill_name,
-skills.category_id,
-skills.is_subcategory,
-(SELECT COUNT(*) FROM users_skills WHERE users_skills.skill_id = skills.id) AS total_users,
-(SELECT user_id FROM users_skills WHERE users_skills.skill_id = skills.id LIMIT 1) AS first_or_only_user_id,
-(SELECT COUNT(*) FROM fr_jobs_skills WHERE fr_jobs_skills.skill_id = skills.id) AS total_jobs,
-(SELECT job_id FROM fr_jobs_skills WHERE fr_jobs_skills.skill_id = skills.id LIMIT 1) AS first_or_only_job_id,
-fr_ready
-FROM skills_and_subcategories AS skills
+SELECT * FROM skills_overview
 WHERE 
-name LIKE '%now%'
+skill_name LIKE '%final%'
 -- or name like '%virt%'
 -- name like '%spanish%'
 -- name like '%maya%'
@@ -171,10 +160,10 @@ description LIKE '%arab%'
 
 *****************************************************/
 SELECT
+users.id,
 users.user_name,
-users_skills.*,
-skills.name AS skill_name
+skills_overview.*
 FROM users_skills
-INNER JOIN skills_and_subcategories AS skills ON skills.id = users_skills.skill_id
+INNER JOIN skills_overview ON skills_overview.skill_id = users_skills.skill_id
 JOIN users ON users.id = user_id
-WHERE user_id = 4922;
+WHERE user_id = 7629;
