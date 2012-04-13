@@ -145,7 +145,7 @@ class Projects extends CI_Controller {
       setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
     }
 
-    if( $this->project->exists() )
+    if ($this->project->exists() && $this->project->status('Draft'))
     {
       $old_name = '';
       if( $this->input->post('old_organization_name') )
