@@ -115,8 +115,8 @@ $(function(){
           if( $('select[name="job_id"] option').size() == 1 )
           {
             $('#jobSelector').slideUp();
-            $('#post-a-job').slideDown();
           }
+          $('#post-a-job').slideDown();
         }
         $.modal.close();
       }

@@ -1105,6 +1105,20 @@ class Invoice extends BaseModel
 
     }
 
+    // subtract out escrow amount
+    $results = $ci->db->where('project_id', $project_id)->where('status', $status)->where('(action & ' . self::$_ACTION['enumeration_mask'] . ') = ' . self::$_ACTION['subsystem_system'])->where('(action & ' . self::$_ACTION['flag_fail'] . ') = 0')->get($invoice->_table)->result();
+
+    foreach ($results as $row)
+    {
+      $invoice->load($row);
+
+      if ($invoice->isAction('sys_refund'))
+      {
+        $acc -= $invoice->prj_subtotal;
+      }
+
+    }
+
     $cache[$index] = $acc;
     return $cache[$index];
   }
