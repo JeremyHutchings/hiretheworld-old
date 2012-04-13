@@ -87,24 +87,23 @@ class Contract extends BaseModel
 
   /** @var {array} all the possible application statuses */
   static $_STATUS = array(
-    'draft'          => 1,  // A draft application visible only for the contractor
-                            // (i.e. the user doesn't confirm his email address)
+    'draft'          => 1,  // A draft application visible only for the freelancer
     'queued'         => 2,  // The user has been invited to a job in moderation
     'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
     'rejected'       => 4,  // Declined by the employer
-    'invited'        => 5,  // Contractor was invited by the job owner, but hasn't replied yet
-    'applied'        => 6,  // An application was submitted or an invitation was accepted by the contractor
+    'invited'        => 5,  // Freelancer was invited by the job owner, but hasn't replied yet
+    'applied'        => 6,  // An application was submitted or an invitation was accepted by the freelancer
     'interviewing'   => 7,  // An interview process has started.
     'pending'        => 8,  // Job offer was made by the employer (usually after a successful interview)
     'hired'          => 9,  // Job offer was accepted, contract started
-    'completed'      => 10, // The contract is completed. A contractor needs to provide feedback
+    'completed'      => 10, // The contract is completed. A freelancer needs to provide feedback
     'finalized'      => 11,  // Feedback is provided by both sides
     'invitation_declined' => 12 // Freelancer declined the invitation
   );
 
   static $_LOG_TYPES = array(
     'invitation_accepted'     => 120,   //An invitation has been accepted. Check message text for job id
-    'first_application'       => 125,   //This is the contractor's first applicaton
+    'first_application'       => 125,   //This is the freelancer's first applicaton
     'new_candidate'           => 130,   //A new candidate has arrived. Check message text for job id.
     'chat_message'            => 140,   //A chat message has been sent. Check message text for job id and sender user name.
     'job_bid_changed'         => 141,   //A candidate has changed their bid. Check message text for job id.
@@ -121,7 +120,8 @@ class Contract extends BaseModel
     'fr_candidates.id'              => 'id',
     'fr_candidates.provider_title'  => 'name',
     'fr_candidates.terms_id'        => 'terms_id',
-    'fr_contract_terms.interval'    => 'update_interval'
+    'fr_contract_terms.interval'    => 'update_interval',
+    'fr_contract_terms.project_timeline'    => 'project_timeline'
   );
 
   /**
@@ -144,11 +144,13 @@ class Contract extends BaseModel
   {
     if( $status == 'archive' )
       return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected']);
+    elseif( $status == 'application' )
+      return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected'], self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['pending'], self::$_STATUS['hired'], self::$_STATUS['completed'], self::$_STATUS['finalized']);
     elseif( $status == 'active' )
       return array(self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['pending'], self::$_STATUS['hired'], self::$_STATUS['completed'], self::$_STATUS['finalized']);
     elseif( $status == 'open' )
       return array(self::$_STATUS['invited'], self::$_STATUS['applied'], self::$_STATUS['interviewing']);
-    elseif( $status == 'application' )
+    elseif( $status == 'candidate' )
       return array( self::$_STATUS['applied'], self::$_STATUS['interviewing']);
     elseif( isset( $status ) and ($status != 'all') )
     {

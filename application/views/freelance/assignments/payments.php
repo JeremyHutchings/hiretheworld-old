@@ -1,25 +1,28 @@
 <? $this->load->view('freelance/assignments/payments_summary'); ?>
 <div id="payments-history" class="span-17 prepend-top prepend-1 append-1">
   <table>
-    <? $header = '
+    <thead>
       <tr>
         <th class="t-date">Date</th>
         <th class="t-description">Description</th>
         <th class="t-action">Action</th>
-        <th class="t-money">Deposited</th>
-        <th class="t-money">Released</th>
+        <th class="t-money">Escrow</th>
+        <th class="t-money">Payment</th>
         <th class="t-expand">&nbsp;</th>
         <th class="t-filler">&nbsp;</th>
-      </tr>';
-    ?>
-    <thead><?= $header ?></thead>
+      </tr>
+    </thead>
     <tbody>
       <?
+        $total_escrow = 0;
+        $total_payment = 0;
+
         foreach ($invoices as $invoice_data)
         {
           $invoice->load($invoice_data);
 
-          if ($invoice->isAction('flag_fail'))
+          if ( $invoice->isAction('flag_fail') or ( $this->auth_user->owns($job) && $invoice->isAction('fr_autobill_locked') )
+          )
           {
             continue;
           }
@@ -37,6 +40,7 @@
 
           $escrow_amount = 0;
           $paid_amount = 0;
+          $project_amount = 0;
 
           $hide_expand = false;
 
@@ -52,12 +56,19 @@
           }
           elseif ($invoice->isAction('fr_payment'))
           {
-            $action_type = 'Release';
+            $action_type = 'Payment';
             $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
-            $action_approve = 'Release Escrow';
+            $action_approve = 'Make Payment';
             $action_cancel = 'Cancel';
-            $action_final = 'Release';
+            $action_final = 'Payment';
             $action_final .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
+          }
+          elseif ($invoice->isAction('fr_autobill'))
+          {
+            $action_type = 'Payment';
+            $action_approve = 'Make Payment';
+            $action_cancel = '';
+            $action_final = 'Payment';
           }
 
           $description_action = money($invoice->rawTotal()) . ' ' . $action_type;
@@ -77,7 +88,7 @@
                 $action_href = 'href="' . site_url("freelance/assignments/approveEscrowRequest/{$assignment->id}/{$transaction_id}") . '"';
                 $action_field = "<a $action_class $action_href>$action_approve</a>";
 
-                if ($invoice->isAction('fr_escrow') || ($invoice->amt_total > $ledger->summary->total))
+                if (($invoice->isAction('fr_escrow') || ($invoice->amt_total > $ledger->summary->total)) && !$invoice->isAction('fr_autobill'))
                 {
                   $action_field .= " <a $action_class $action_href_cancel>Decline</a>";
                 }
@@ -94,21 +105,39 @@
                   $action_href = 'href="' . site_url("freelance/assignments/dispute_payment_request/{$assignment->id}/{$transaction_id}") . '"';
                   $action_field .= " <a $action_class $action_href>Dispute</a>";
                 }
-
               }
               else
               {
-                $action_field = "<a $action_class $action_href_cancel>$action_cancel</a>";
+                if( $action_cancel )
+                {
+                  $action_field = "<a $action_class $action_href_cancel>$action_cancel</a>";
+                }
 
                 if ($invoice->isAction('flag_disputed'))
                 {
                   $action2_field = $action_field;
                   $action_field = '';
 
-                  $action = 'Disputed Raised';
+                  $action = 'Dispute Raised';
                   $action_icon = 'pending';
                 }
+                elseif ($invoice->isAction('fr_autobill_review'))
+                {
+                  $action2_field = $action_field;
+                  $action_field = '';
 
+                  $action = 'Payment being reviewed';
+                  $action_icon = 'pending';
+                }
+                elseif ($invoice->isAction('fr_autobill_locked'))
+                {
+                  $action2_field = $action_field;
+                  $action_field = '';
+
+                  $action = 'Payment Locked';
+                  $action2 = 'Relaese date: ' . date('m/d/Y', strtotime($invoice->trigger_date));
+                  $action_icon = 'pending';
+                }
               }
 
               break;
@@ -186,6 +215,29 @@
               elseif ($invoice->isAction('fr_payment'))
               {
                 $paid_amount = $invoice->rawTotal();
+                $project_amount = floatval($invoice->prj_subtotal);
+              }
+              elseif ($invoice->isAction('fr_autobill'))
+              {
+                if( $this->auth_user->owns($job) )
+                {
+                  $paid_amount = $invoice->rawTotal();
+                  $project_amount = floatval($invoice->prj_subtotal);
+                }
+                else
+                {
+                  if($invoice->isAction('fr_autobill_review'))
+                  {
+                    $action = "Auto Bill successful";
+                    $escrow_amount = $invoice->rawTotal(); 
+                  }
+                  elseif($invoice->isAction('fr_autobill_locked'))
+                  {
+                    $action = "Payment released";
+                    $paid_amount = $invoice->rawTotal();
+                    $project_amount = $invoice->rawTotal();
+                  }
+                }
               }
 
               if ($invoice->isAction('flag_final') && (!$invoice->isAction('flag_final_released')))
@@ -228,7 +280,22 @@
           }
 
           $escrow_amount_field = (empty($escrow_amount)) ? '&nbsp;' : money($escrow_amount);
+          $total_escrow += (is_numeric($escrow_amount)) ? $escrow_amount : 0;
+
           $paid_amount_field = (empty($paid_amount)) ? '&nbsp;' : money($paid_amount);
+          $total_payment += (is_numeric($paid_amount)) ? $paid_amount : 0;
+
+          if (!empty($project_amount))
+          {
+            if ((!$this->auth_user->owns($job)) && (!$invoice->isAction('flag_final')) && (!$invoice->isAction('fr_autobill')) && (!$invoice->isAction('flag_final_released')))
+            {
+              $action_class = "class = \"icon-pending-small\"";
+              $action_field .= "<strong $action_class>Escrow Released " . zenhelp(false, 'The employer has used escrow funds for this payment. Please ensure that you are comfortable with the amount remaining in escrow before continuing to work.') . "</strong>";
+            }
+
+            $escrow_amount_field = money(-1 * $project_amount);
+            $total_escrow -= $project_amount;
+          }
       ?>
         <tr>
           <td class="t-date"><?= date_format(new DateTime($modified), 'M d, Y, h:ia') ?></td>
@@ -272,11 +339,31 @@
           <td class="t-action"><?= $action_field ?></td>
           <td class="t-money"><?= $escrow_amount_field ?></td>
           <td class="t-money"><?= $paid_amount_field ?></td>
-          <td class="t-expand<?= ($hide_expand) ? ' hidden' : '' ?>"><img src="<?= site_url("application/images/icon/expand.png") ?>" class="expand-button"><img src="<?= site_url("application/images/icon/collapse.png") ?>" class="collapse-button hidden"></td>
+          <td class="t-expand"><img <?= ($hide_expand) ? 'class="hidden" ' : '' ?>src="<?= site_url("application/images/icon/expand.png") ?>" class="expand-button"><img src="<?= site_url("application/images/icon/collapse.png") ?>" class="collapse-button hidden"></td>
         </tr>
       <?
         } // foreach ($transaction_pairs)
       ?>
     </tbody>
+    <tfoot>
+      <tr class="top">
+        <th class="t-date">&nbsp;</th>
+        <th class="t-description">&nbsp;</th>
+        <th class="t-action">&nbsp;</th>
+        <th class="t-money">Escrow</th>
+        <th class="t-money">Payment</th>
+        <th class="t-expand">&nbsp;</th>
+        <th class="t-filler">&nbsp;</th>
+      </tr>
+      <tr class="totals">
+        <th class="t-date">&nbsp;</th>
+        <th class="t-description">&nbsp;</th>
+        <th class="t-action">Totals:</th>
+        <th class="t-money"><?= money($total_escrow) ?></th>
+        <th class="t-money"><?= money($total_payment) ?></th>
+        <th class="t-expand">&nbsp;</th>
+        <th class="t-filler">&nbsp;</th>
+      </tr>
+    </tfoot>
   </table>
 </div>

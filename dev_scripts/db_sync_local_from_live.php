@@ -133,15 +133,18 @@
   $LINKBASE = '';
   if (!empty($linkbase))
   {
-    $linkbase = (preg_match('/^https?:\/\//', $linkbase)) ? $linkbase : 'http://' . $linkbase;
-    $linkbase = preg_replace('/\/+$/', '/', $linkbase . '/');
-    $linkbase = preg_replace('/\//', '\\\/', $linkbase);
-    $LINKBASE = "perl -pe 's/https:\/\/www\.hiretheworld\.com\//$linkbase/g' | ";
+    $linkbaseS = (preg_match('/^https?:\/\//', $linkbase)) ? $linkbase : 'http://' . $linkbase;
+    $linkbaseS = preg_replace('/\/+$/', '/', $linkbaseS . '/');
+    $linkbaseS = preg_replace('/\//', '\\\/', $linkbaseS);
+
+    $linkbase = preg_replace('/^https/', 'http', $linkbaseS);
+
+    $LINKBASE = "perl -pe 's/https:\/\/www\.hiretheworld\.com\//$linkbaseS/g' | perl -pe 's/http:\/\/www\.hiretheworld\.com\//$linkbase/g' | ";
   }
 
   // synchronize local database with data from remote database
   system("$MYSQL $MYSQL_LOGIN -e \"DROP DATABASE $db_name_local; CREATE DATABASE $db_name_local;\"");
-  system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --create-options $db_name_remote | bzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
+  system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction --create-options $db_name_remote | nice -n19 pbzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
 
   if ($params['keepledger'])
   {

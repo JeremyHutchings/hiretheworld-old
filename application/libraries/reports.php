@@ -7,7 +7,8 @@
  * @package HTW
  * @subpackage admin_portal
  */
-class reportPeriod {
+class reportPeriod implements Iterator
+{
   public $keyFormat;
   public $SQLkeyFormat;
   public $NameFormat;
@@ -89,9 +90,16 @@ class reportPeriod {
 
   public function next()
   {
-    if ( strtotime( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type ) > $this->endDate ) return false;
-    $this->set( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type );
-    return true;
+    if ( strtotime( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type ) > $this->endDate )
+    { 
+      $this->lastDate = NULL;
+      return NULL;
+    }
+    else
+    {
+      $this->set( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type );
+      return $this->name();
+    }
   }
 
   public function countDays()
@@ -106,7 +114,14 @@ class reportPeriod {
 
   public function name()
   {
-    return date( $this->NameFormat, $this->lastDate );
+    if($this->lastDate !== null)
+    {
+      return date( $this->NameFormat, $this->lastDate );
+    }
+    else
+    {
+      return null;
+    }
   }
 
   public function firstDate()
@@ -117,6 +132,19 @@ class reportPeriod {
   public function lastDate()
   {
     return date( 'Y-m-d', $this->lastDate );
+  }
+
+  // Iteration
+  public function rewind() {}
+
+  public function current()
+  {
+    return $this->name();
+  }
+
+  public function valid()
+  {
+    return $this->name();
   }
 }
 

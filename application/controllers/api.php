@@ -36,7 +36,7 @@ class Api extends CI_Controller
     $action = strtolower($action);
 
     // Special case: a dummy function
-    if( $action == 'ping' ) 
+    if( $action == 'ping' )
       $ret = new response(array('success' => true));
     else
       $ret = $this->doAction($action);
@@ -93,7 +93,7 @@ class Api extends CI_Controller
     return $ret;
   }
 
-  protected function authenticate() 
+  protected function authenticate()
   {
     return new response(array(
       'success'   => true,
@@ -103,11 +103,11 @@ class Api extends CI_Controller
 
   /**
    * updates user's status and/or the assignment this user is currently working on
-   * 
+   *
    * @param  integer $userId       user's ID
    * @param  integer $newStatus    a new status ID
    * @param  integer $assignmentId currently active assignment ID
-   * 
+   *
    * @return JSON
    */
   protected function update_status()
@@ -118,6 +118,7 @@ class Api extends CI_Controller
 
     $newStatus = $this->input->post('status');
     $assignmentId = $this->input->post('assignment_id');
+    $this->api_user->auto_post = $this->input->post('auto_post');
     $this->api_user->updateStatus($newStatus, $assignmentId);
 
     return $ret;
@@ -125,7 +126,7 @@ class Api extends CI_Controller
 
   /**
    * calls the given API function on the specific model object
-   * 
+   *
    * @return JSON
    */
   protected function checkModelAPI($className, $actionName)
@@ -141,12 +142,12 @@ class Api extends CI_Controller
       $ret->message = 'Requested action is not supported';
     }
 
-    return $ret;    
+    return $ret;
   }
 
   /**
    * returns all records of a given type available to the current user
-   * 
+   *
    * @return JSON
    */
   protected function get_all()
@@ -161,12 +162,12 @@ class Api extends CI_Controller
       $ret->data = $list;
     }
 
-    return $ret;    
+    return $ret;
   }
 
   /**
    * returns one record of a given type
-   * 
+   *
    * @return JSON
    */
   protected function get()
@@ -193,62 +194,7 @@ class Api extends CI_Controller
     return $ret;
   }
 
-  /**
-   * returns list of IDs and names for the records of a given type
-   * 
-   * @return JSON
-   */
-/*  protected function get_list()
-  {
-    $className = $this->input->post('class');
-    $ret = $this->checkModelAPI($className, 'apiGet');
 
-    if( $ret->success )
-    {
-      $records = $this->$className->apiGet($this->api_user);
-      $list = array();
-      foreach( $records as $record )
-      {
-        $this->$className->load($record);
-        $list[] = array(
-          'id'    => $this->$className->id, 
-          'name'  => $this->$className->name()
-        );
-      }
-
-      $ret->data_class = $className;
-      $ret->data = $list;
-    }
-
-    return $ret;    
-  }
-*/
-  /**
-   * returns the string representation of a given record
-   * 
-   * @return JSON
-   */
-/*  protected function get_name()
-  {
-    $className = $this->input->post('class');
-    $ret = $this->checkModelAPI($className, 'apiRead');
-
-    if( $ret->success )
-    {
-      $id = $this->input->post('id');
-      $res = $this->$className->apiRead($this->api_user, $id);
-      if( $res and method_exists($this->$className, 'name') )
-      {
-        $ret->data = $this->$className->name();
-        $ret->data_class = $className;
-      }
-      else
-        $ret->success = false;
-    }
-
-    return $ret;
-  }
-*/
   protected function post()
   {
     $className = $this->input->post('class');
@@ -262,7 +208,7 @@ class Api extends CI_Controller
       if( $res and !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
         $this->load->model('file');
-        // @todo : IMPORTANT! Here we have to handle any type of models. 
+        // @todo : IMPORTANT! Here we have to handle any type of models.
         // Currently the file type is hardcoded to 'wdf' - 'work_diary_files'
         $res = $this->file->upload('attachment', $this->$className, 'wdf', '*', false);
         if( $res['success'] and $this->file->isImage() )
@@ -280,6 +226,87 @@ class Api extends CI_Controller
     return $ret;
   }
 
+
+    $this->db->select('id')->where('updater_change > 0')->where('version > ', $client_version)->order_by('version', 'DESC')->limit(1);
+    $query = $this->db->get('client_software_versions');
+    $query = $query->result();
+    if(count($query) > 0)
+    {
+      $updateUpdater = true;
+      $updaterID = $query[0]->id;
+    }
+    else
+      $updateUpdater = false;
+
+    $this->db->select('id')->where('force_reinstall > 0')->where('version > ', $client_version)->order_by('version', 'DESC')->limit(1);
+    $query = $this->db->get('client_software_versions');
+    $query = $query->result();
+    if(count($query) > 0)
+      $forceReinstall = true;
+    else
+      $forceReinstall = false;
+
+    $this->db->order_by('version', 'DESC')->limit(1);
+    $query = $this->db->get('client_software_versions');
+    $query = $query->result();
+    if(count($query) > 0)
+    {
+      $version = $query[0]->version;
+      $id = $query[0]->id;
+
+      $this->load->model('file');
+      $programLink = $this->file->get( array('source_id' => $id, 'type' => $this->file->type('client-software')->id, 'mime_type' => 'application/zip') );
+      $programLink =  $this->file->load($programLink[0]);
+      $programLink = $programLink->link();
+
+      $programSigLink = $this->file->get( array('source_id' => $id, 'type' => $this->file->type('client-software')->id, 'mime_type' => 'text/plain') );
+      $programSigLink =  $this->file->load($programSigLink[0]);
+      $programSigLink = $programSigLink->link();
+
+      if($updateUpdater)
+      {
+        $updaterLink = $this->file->get( array('source_id' => $updaterID, 'type' => $this->file->type('client-updater')->id, 'mime_type' => 'application/zip') );
+        $updaterLink =  $this->file->load($updaterLink[0]);
+        $updaterLink = $updaterLink->link();
+
+        $updaterSigLink = $this->file->get( array('source_id' => $updaterID, 'type' => $this->file->type('client-updater')->id, 'mime_type' => 'text/plain') );
+        $updaterSigLink =  $this->file->load($updaterSigLink[0]);
+        $updaterSigLink = $updaterSigLink->link();
+      }
+      else
+      {
+        $updaterLink = '';
+        $updaterSigLink = '';
+      }
+
+      $ret = new response
+      (
+        array
+        (
+          'success' => true,
+          'version' => $version,
+          'updateUpdater' => $updateUpdater,
+          'forceReinstall' => $forceReinstall,
+          'link' => $programLink,
+          'signatureLink' => $programSigLink,
+          'updaterlink' => $updaterLink,
+          'updaterSignatureLink' => $updaterSigLink
+        )
+      );
+    }
+    else
+    {
+      $ret = new response
+      (
+        array
+        (
+          'success' => false,
+        )
+      );
+    }
+
+    $this->load->view('api/response-json', array('data' => $ret->toJSON()));
+  }
   function get_mini_profile($username = null)
   {
     if(empty($username))
@@ -289,5 +316,16 @@ class Api extends CI_Controller
     if(empty($this->user->user_name))
       return;
     echo $this->user->getMiniProfile();
+  }
+
+  function get_project_posting($job_id)
+  {
+    if(empty($job_id))
+      return;
+    $this->load->model( 'job', 'job', true );
+    $this->job->read($job_id);
+    if(empty($this->job->title))
+      return;
+    echo $this->job->getPosting();
   }
 }

@@ -102,13 +102,7 @@
       <tbody>
         <tr>
           <td><?= $job->terms() ?></td>
-          <td>
-            <? if( $this->auth_user->owns($job) ) : ?>
-              <?= $job->numberOfCandidates('all') ?>
-            <? else : ?>
-              <?= $job->numberOfCandidates() ?>
-            <? endif ?>
-          </td>
+          <td><?= $job->numberOfCandidates() ?></td>
           <td class = "last-child">
           <?= date('M d, Y', strtotime($job->publish_date)) ?>
           </td>
@@ -147,20 +141,19 @@
   <? // SUBNAVIGATION ?>
 <? if( $this->auth_user->owns($job) or ($this->auth_user->hasApplied($job) and !isset($this->applying)) ): ?>
   <ul id="tabs" class="buttons dark-grey">
+    <li class="first <?= ($page == 'description') ? 'current' : '' ?>">
+      <a href = "<?= site_url('freelance/jobs/'.$job->id) ?>">Project Details</a>
+    </li>
 
     <? if( $this->auth_user->hasApplied($job) ): ?>
-      <li class="first <?= ($page == 'application')? 'current' :'' ?>">
+      <li class="last <?= ($page == 'application')? 'current' :'' ?>">
         <a href = "<?= site_url('freelance/applications/view/'.$job->id) ?>">My Application</a>
       </li>
     <? else:?>
-      <? $cnt = ($job->numberOfCandidates('all')); ?>
-      <li class="first <?= ($page == 'applicants')? 'current' :'' ?>">
-        <a href = "<?= site_url('freelance/jobs/applicants/'.$job->id) ?>">Applicants<? if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
+      <li class="last <?= ($page == 'applicants')? 'current' :'' ?>">
+        <a href = "<?= site_url('freelance/jobs/applicants/'.$job->id) ?>">Applicants</a>
       </li>
     <? endif ?>
-    <li class="last <?= ($page == 'description') ? 'current' : '' ?>">
-      <a href = "<?= site_url('freelance/jobs/'.$job->id) ?>">Project Details</a>
-    </li>
   </ul>
 
   <? if( $this->auth_user->owns($job) ): ?>
@@ -174,7 +167,7 @@
 
 <? if( !isset($this->applying) and $job->candidate($this->auth_user)->allowWithdraw() ): ?>
   <? if( $this->auth_user->childModel('fr_user')->isInvitedTo($job) ): ?>
-    <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action multi-click link withdraw small span-5">Decline Invitation</a>
+    <a href="<?= site_url('freelance/applications/declineInvitation/'.$job->id) ?>" class="action multi-click link withdraw small span-5">Decline Invitation</a>
   <? else: ?>
     <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action multi-click link withdraw small span-5">Withdraw Application</a>
   <? endif ?>

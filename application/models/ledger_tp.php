@@ -84,6 +84,10 @@ class Ledger_TP extends Ledger
     // process charges on payment methods
     self::completeTransferProcessCharges($pending);
 
+    // patch the charge amounts with the additions from the noescrow
+    // flag
+    self::completeTransferProcessNoEscrow($pending);
+
     // process overages
     self::completeTransferProcessOverages($pending, $balances);
 
@@ -175,10 +179,18 @@ class Ledger_TP extends Ledger
         $obj->project_discount = 0;
         $obj->project_default = 0;
 
+        $obj->noescrow = 0;
+
         $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['payments'][$source->payment_method_id] = $obj;
       }
 
       $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id][$source->payment_method_id] += $source->debit;
+
+      // check for and track the no-escrow flag
+      if ($source->attr & self::$_ATTR['noescrow'])
+      {
+        $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['payments'][$source->payment_method_id]->noescrow += $source->debit;
+      }
 
       if (!isset($xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['balances']))
       {
@@ -547,7 +559,61 @@ class Ledger_TP extends Ledger
           continue;
         }
 
-        $amount = $original_charges[$user_id][$payment_method_id] - $amount;
+        $amount = self::roundExternal($original_charges[$user_id][$payment_method_id] - $amount);
+      }
+
+    }
+
+  }
+
+  /**
+   * process the no-escrow flag
+   *
+   * Add the amounts used from the no-escrow balance.  If the project
+   * amounts used is greater than the no-escrow amount, then add only
+   * the no-escrow amount.  This amount will be used later again to
+   * transfer funds from global default to project default.
+   *
+   * Note that this has the side effect of converting credits and
+   * discounts to default, and this is correct behaviour.
+   *
+   * @param object
+   * @return void
+   */
+  private static function completeTransferProcessNoEscrow(&$pending)
+  {
+    $xroute = &$pending->route;
+    $charges = &$pending->charges;
+
+    if (is_null($xroute))
+    {
+      return;
+    }
+
+    foreach ($xroute as $source_user_id => &$source_projects)
+    {
+      foreach ($source_projects as $source_project_id => &$target_users)
+      {
+        foreach ($target_users as $target_user_id => &$target_projects)
+        {
+          foreach ($target_projects as $target_project_id => &$payment_methods)
+          {
+            // look at each payment method to find the noescrow value
+            $payments = $payment_methods['payments'];
+            foreach ($payments as $payment_method_id => $payment_data)
+            {
+              $project_total = $payment_data->project_credits + $payment_data->project_discount + $payment_data->project_default;
+              $no_escrow = $payment_data->noescrow;
+
+              $extra_charge = min($project_total, $no_escrow);
+
+              $charges[$source_user_id][$payment_method_id] += $extra_charge;
+            }
+
+          }
+
+        }
+
       }
 
     }
@@ -622,6 +688,7 @@ class Ledger_TP extends Ledger
       foreach ($payment_methods as $payment_method_id => &$amount)
       {
         // don't try to run charges if there is nothing to run
+        self::roundExternal($amount);
         if ($amount <= 0)
         {
           continue;
@@ -849,6 +916,14 @@ class Ledger_TP extends Ledger
 
       self::pushTransactions($transaction_ids, self::transferHelper($temp_amount, $source_user_id, null, $source->type, self::$_ATTR[$attr], $target_user_id, $target_project_id, $target->type, $target_attr, $currency, $source->note, $source->invoice_id, $source->id, $transaction_id));
 
+      // make up transfer from global to project accounts if the
+      // noescrow flag is set
+      $extra_charge = $source->debit - $temp_amount;
+      if (($source->attr & self::$_ATTR['noescrow']) && ($extra_charge > 0))
+      {
+        self::pushTransactions($transaction_ids, self::transferHelper($extra_charge, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency, $source->note, $source->invoice_id, $source->id, $transaction_id));
+      }
+
       $target_user_id_str = (is_null($target_user_id)) ? 'NULL' : $target_user_id;
       $target_project_id_str = (is_null($target_project_id)) ? 'NULL' : $target_project_id;
 
@@ -1025,7 +1100,7 @@ class Ledger_TP extends Ledger
    * @param object
    * @return array
    */
-  private function completeTransferPendingRouteTransactionIds($pending)
+  private static function completeTransferPendingRouteTransactionIds($pending)
   {
     $failed = (property_exists($pending, 'failed')) ? $pending->failed : array();
 

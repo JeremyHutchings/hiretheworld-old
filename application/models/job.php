@@ -67,6 +67,11 @@ class Job extends BaseProject
   public $close_date;
   /** @var integer */
   public $hire_me_user_to_invite;
+  /** @var integer */
+  public $project_timeline;
+  /** @var ingeger */
+  public $interval;
+
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -141,7 +146,7 @@ class Job extends BaseProject
    * handles aliases for complex statuses by generating a list of associated IDs
    *
    * @param {mixed} $status : a status code, name or alias to translate into status codes
-   * 
+   *
    * @return {array} : a set of status codes representing the given alias
    */
   protected static function statusFilter( $status )
@@ -181,7 +186,7 @@ class Job extends BaseProject
     if ( !is_array($conditions) ) $conditions = array();
 
     $ci = &get_instance();
- 
+
     // Admin portal filters
     if ( isset($conditions['category_id']) )
     {
@@ -349,14 +354,14 @@ class Job extends BaseProject
   {
     $this->load->model_only('systemlog');
     $this->load->helper('array');
-    
+
     $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['pending_expiry_message']);
     $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
-    
+
     $pending_job_ids = extract_subelements_from_array($pending_job_expiry, 'object_key');
     if( !empty($pending_job_ids) )
       $this->db->where_not_in('id', $pending_job_ids);
-    
+
     return $this->db->where('expiry_date <=', date('Y-m-d H:i:s', strtotime("+3 day")))->where('expiry_date >=', date('Y-m-d H:i:s'))->where('close_date', null)->where('status', 4)->get($this->_table)->result();
   }
 
@@ -421,7 +426,7 @@ class Job extends BaseProject
    * @param {mixed} $user : user object or ID
    * @param {integer} $id : job ID
    *
-   * @return {boolean} 
+   * @return {boolean}
    */
   public function apiGet( $user, $id = 0 )
   {
@@ -468,12 +473,12 @@ class Job extends BaseProject
   public function skills()
   {
     if( !$this->exists() ) return array();
-    
+
     $index = '_skills_job_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = $this->db
-        ->from('skills')
+        ->from('skills_and_subcategories AS skills')
         ->join('fr_jobs_skills', 'fr_jobs_skills.skill_id = skills.id')
         ->where(array('fr_jobs_skills.job_id' => $this->id))
         ->get()->result();
@@ -484,15 +489,15 @@ class Job extends BaseProject
 
   /* FILES */
   /**
-   * returns files attached to the job posting 
-   * 
+   * returns files attached to the job posting
+   *
    * @return {array} an array of standard objects representing file model records
    */
   public function files()
   {
     // if this job is not a populated object return an empty array
     if( !$this->exists() ) return array();
-    
+
     $index = '_file_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -512,7 +517,7 @@ class Job extends BaseProject
    *
    * @param {integer} $status
    *
-   * @return {array} 
+   * @return {array}
    */
   public function candidates($status = null)
   {
@@ -535,7 +540,7 @@ class Job extends BaseProject
    *
    * @return integer
    */
-  public function numberOfCandidates($status = 'active')
+  public function numberOfCandidates($status = 'application')
   {
     if( !$this->exists() ) return 0;
 
@@ -656,7 +661,7 @@ class Job extends BaseProject
    *******************************************************************/
   /**
    * returns user friendly class name for this model
-   * 
+   *
    * @return {string}
    */
   public function typeFull()
@@ -666,7 +671,7 @@ class Job extends BaseProject
 
   /**
    * conventional function to get the object's name
-   * 
+   *
    * @return [type]
    */
   public function name()
@@ -726,10 +731,10 @@ class Job extends BaseProject
    */
   public function status()
   {
-    if( !$this->exists() ) 
+    if( !$this->exists() )
       return 'Draft';
-    
-    elseif( $this->deleted ) 
+
+    elseif( $this->deleted )
       return 'Deleted';
 
     elseif( $this->status == self::$_STATUS['draft'] )
@@ -744,7 +749,7 @@ class Job extends BaseProject
 
     elseif( $this->status == self::$_STATUS['closed'] )
       return 'Closed';
-    
+
     else
       return 'Undefined';
   }
@@ -756,10 +761,10 @@ class Job extends BaseProject
    */
   public function getStatusIcon()
   {
-    if( !$this->exists() ) 
+    if( !$this->exists() )
       return 'icon-status-white';
-    
-    elseif( $this->deleted ) 
+
+    elseif( $this->deleted )
       return 'icon-status-red';
 
     elseif( $this->status == self::$_STATUS['draft'] )
@@ -832,9 +837,9 @@ class Job extends BaseProject
    */
   public function workload()
   {
-    if( !$this->exists() or empty($this->workload) 
+    if( !$this->exists() or empty($this->workload)
      or !isset(self::$_WORK_LOADS[$this->workload]) ) return '';
-    
+
     return self::$_WORK_LOADS[$this->workload];
   }
 
@@ -846,7 +851,7 @@ class Job extends BaseProject
   public function startDate()
   {
     if( !$this->exists() ) return '';
-    
+
     elseif( $this->startsImmediately() )
       return 'Immediately after hiring';
 
@@ -859,7 +864,7 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns either the fixed price of the job or the hourly rate of the job, 
+   * Returns either the fixed price of the job or the hourly rate of the job,
    * depending on the job type.
    *
    * @return string
@@ -881,7 +886,7 @@ class Job extends BaseProject
 
   /**
    * synonym for terms()
-   * 
+   *
    * @return {string}
    */
   public function budget()
@@ -894,8 +899,9 @@ class Job extends BaseProject
    */
   public function tax($item=null, $state = null)
   {
+    $fee_tax = 0;
+    $deposit_tax = 0;
     $feature_tax = 0;
-    $job_tax = 0;
 
     if( $this->published() )
       $date = $this->publish_date;
@@ -909,12 +915,15 @@ class Job extends BaseProject
     {
       if( is_null($item) )
       {
-        $job_tax = ( $this->adminFee() + $this->adjustment() ) * $this->taxRate( $state );
+        $ci = &get_instance();
+        $ct = $ci->load->model_temp('contract_terms');
+        $fee_tax = ( $this->adminFee() + $this->adjustment() ) * $this->taxRate( $state  );
+        $deposit_tax = $this->deposit() * $ct->feeRate() *  $this->taxRate( $state );
         $feature_tax = $this->featuresFee() * $this->taxRate( $state );
       }
     }
 
-    return $job_tax + $feature_tax;
+    return $fee_tax + $deposit_tax + $feature_tax;
   }
 
   /**
@@ -994,7 +1003,7 @@ class Job extends BaseProject
     else $user_id = $user;
 
     return( ($user_id == $this->owner_id) or $this->candidate($user_id)->exists()
-          or (!$this->is('draft') and !$this->is('pending') 
+          or (!$this->is('draft') and !$this->is('pending')
             and !$this->private and !$this->deleted) );
   }
 
@@ -1069,7 +1078,7 @@ class Job extends BaseProject
   {
     if( !$this->acceptsApplications() ) return false;
 
-    // We always allow non-existing users to apply: 
+    // We always allow non-existing users to apply:
     // they will be prompted to register/login on the application page
     $user_id = self::checkId($user);
     if( !$user_id ) return true;
@@ -1227,18 +1236,29 @@ class Job extends BaseProject
       foreach( $skills as $skill )
       {
         $skill = trim($skill);
+
         if( $skill != '' && !in_array($skill, $addedSkills))
         {
           $CI->skill->clear();
+          $existingSkill = $this->db->where('skill_url', Skill::generateURL($skill))->get('skills_and_subcategories')->row();
+
+          if(!empty($existingSkill->name))
+            $skill = $existingSkill->name;
+
           $CI->skill->readByName( $skill );
           if( !$CI->skill->exists() )
           {
             $CI->skill->name = ucfirst( $skill );
+            $CI->skill->setSkillURL();
             $CI->skill->save();
           }
-          $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
+          $existingSkill = $this->db->select('skill_id')->where(array('skill_id' => $CI->skill->id, 'job_id' => $this->id))->get('fr_jobs_skills')->row();
+          if(empty($existingSkill->skill_id))
+          {
+            $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
 
-          $addedSkills[] = $skill;
+            $addedSkills[] = $skill;
+          }
         }
       }
 
@@ -1275,10 +1295,10 @@ class Job extends BaseProject
         foreach ($invites as $invite)
         {
           $ci->job->read($invite['job_id']);
-          $ci->candidate->read($invite['id']);
-          $ci->candidate->status = Contract::$_STATUS['invited'];
-          $ci->candidate->save();
-          $ci->notification->jobInvitation($ci->job, $ci->candidate);
+          $ci->contract->read($invite['id']);
+          $ci->contract->status = Contract::$_STATUS['invited'];
+          $ci->contract->save();
+          $ci->notification->jobInvitation($ci->job, $ci->contract);
         }
 
         // Set owner subscription for job activity
@@ -1525,7 +1545,7 @@ class Job extends BaseProject
   }
 
   /****************************************************************
-   * BaseProject FUNCTIONALITY 
+   * BaseProject FUNCTIONALITY
    ****************************************************************/
   /**
    * See superclass documentation.
@@ -1538,7 +1558,7 @@ class Job extends BaseProject
     if( !$this->exists() or $this->deleted or $this->private ) return 0;
 
     // Draft and pending jobs are also invisible
-    if( $this->status == self::$_STATUS['closed'] 
+    if( $this->status == self::$_STATUS['closed']
      or $this->status == self::$_STATUS['open'] )
       return 1;
     else
@@ -1662,6 +1682,8 @@ class Job extends BaseProject
   */
   public function project_get_display()
   {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
     if( $this->has('hl') )
       return systemproject::$_DISPLAY_OPTIONS['highlight'];
     else
@@ -1721,9 +1743,7 @@ class Job extends BaseProject
 
     if($this->budget_type_id == 7) // Free job
       $this->status = Job::$_STATUS['pending'];
-    else if(count($ci->auth_user->paymentMethods('active')) > 0)
-      $this->status = Job::$_STATUS['open'];
-    else if(count($ci->auth_user->paymentMethods('inProgress')) > 0 && $count == 0)
+    else if((count($ci->auth_user->paymentMethods('inProgress')) > 0 || count($ci->auth_user->paymentMethods('active')) > 0) && $count == 0)
       $this->status = Job::$_STATUS['open'];
     else
       $this->status = Job::$_STATUS['pending'];
@@ -1842,5 +1862,104 @@ class Job extends BaseProject
       $niche_array[] = $row->mkt_metadata_niche_id;
     }
     return $niche_array;
+  }
+
+  /**
+   * generateKeywords
+   * Generate adwords keywords for this job
+   *
+   * @param  int $number
+   * @return array of keywords
+   */
+  public function generateKeywords($number = 10)
+  {
+    $this->load->library('keyword_generator');
+
+
+    $keywords = $this->keyword_generator->generateKeywordsFromFile($this->id, $number);
+
+    //$other_keywords = $this->description;
+    // foreach ($this->skills() as $skill) {
+    //   $other_keywords.= ' '.$skill->name;
+    // }
+
+    //if(empty($keywords))
+      //$keywords = $this->keyword_generator->generateKeywordsForPage($this->title, $other_keywords, $number, $job->subcategory()->name);
+
+    return $keywords;
+  }
+
+  /**
+  * getKeywords
+  * returns the list of keywords from the database for this job
+  *
+  * @param int $limit the number of keywords to return
+  * @return array of keywords
+  */
+  public function getKeywords($limit = 12)
+  {
+    return $this->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where('seo_parents.parent_id', $this->id)->limit($limit)->get('seo_parents')->result();
+  }
+
+  /**
+   * Returns the html for a project posting for this job
+   * Todo: load view instead of outputting html
+   *
+   * @return  html string
+   */
+  public function getPosting()
+  {
+    $subcategory = $this->subcategory();
+    $category = $subcategory->category();
+    if($this->type == self::$_FIXED_BUDGET_TYPE)
+      $this_type = '<img src="'.site_url('application/images').'icon-jobs-fixed.png" alt="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Fixed Freelance Project" title="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Fixed Freelance Project" class="project-icon">';
+    elseif($this->type == self::$_HOURLY_TYPE)
+      $this_type = '<img src="'.site_url('application/images').'icon-jobs-hourly.png" alt="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Hourly Freelance Project" title="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Hourly Freelance Project" class="project-icon">';
+    else
+      $this_type = '<img src="'.site_url('application/images').'icon-jobs-perunit.png" alt="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Per Unit Freelance Project" title="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Per Unit Freelance Project" class="project-icon">';
+
+    return
+    '<div class="project-posting '.($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ).($this->project_get_display() ? ' highlight' : '' ).'">
+            <div class="title-box">'
+              .$this_type.
+              '<a href="'.site_url('freelance/jobs/view/'.$this->id).'" class="large">'.$this->title.'</a>
+              <div class="small">
+                <a href="'.site_url('browse/Freelance-Jobs~(FREELANCE)').'">Projects</a> &raquo; <a href="'.site_url('browse/'.url_title($category->name).'~(F'.$category->id.')').'">'.$category->name.'</a> &raquo; <a href="'.site_url('browse/'.url_title($subcategory->name).'~(f'.$subcategory->id.')').'">'.$subcategory->name.'</a>
+              </div>
+            </div>
+            <div class="prepend-top">
+              <div class="span-3 v-divider">
+                <div class="small">
+                  <img src="'.site_url('application/images').'browse-icons-prize.png'.'" alt="">Budget
+                </div>
+                <div class="giant">
+                  '.money($this->budget, true).'
+                </div>
+              </div>
+              <div class="span-4 v-divider">
+                <div class="small">
+                  <img src="'.site_url('application/images').'browse-icons-time.png'.'" alt="">Publish Date
+                </div>
+                <div class="giant">'.date('M j, Y', strtotime($this->publish_date)).'</div>
+              </div>
+              <div class="span-2">
+                <div class="small">
+                  <img src="'.site_url('application/images').'browse-icons-entries.png'.'" alt="">Applicants
+                </div>
+                <div class="giant">'.$this->numberOfCandidates('all').' </div>
+              </div>
+              <div class="span-2 last">
+                '.($this->status == self::$_STATUS['open'] ? '
+                  <a href="'.site_url('freelance/applications/create').$this->id.'" class="small action align-right span-1">Apply</a>
+                ' : '').'
+              </div>
+              <div class="prepend-top span-11 last"></div>
+              <div class="prepend-top span-11 last hidden public-description" style="display: none; ">
+                '.nl2br($this->description).'
+                <br/><br/>
+              </div>
+              <img src="'.site_url('application/images/icon').'expand.png'.'" class="description-toggler" alt="">
+            </div>
+          </div>';
   }
 }

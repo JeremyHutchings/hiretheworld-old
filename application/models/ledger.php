@@ -111,6 +111,10 @@ class Ledger extends BaseModel
   var $user_id;
   /** @var integer system project sub-account this transaction applies to */
   var $project_id;
+  /** @var integer partially joined user id: the user id of the other half of the transaction */
+  var $x_user_id;
+  /** @var integer partially joined project id: the project id of the other half of the transaction */
+  var $x_project_id;
   /** @var string two letter country code of currency */
   var $currency;
   /** @var float */
@@ -185,6 +189,8 @@ class Ledger extends BaseModel
     'default'     => 1,     // normal
     'htwcredit'   => 2,     // htw credit
     'htwdiscount' => 4,     // htw discount
+
+    'noescrow'    => 1024,  // if set, do not use project funds to resolve the transaction
 
     'external'    => 4096,  // set if this is an external transation that should not normally be reversed
     'cancelled'   => 8192,  // set if a proposed transaction was cancelled
@@ -271,7 +277,8 @@ class Ledger extends BaseModel
         }
 
         $row = $result[0];
-        if (($row->debit <= 0) || ($row->credit != 0))
+        if ((($row->debit <= 0) || ($row->credit != 0)) &&
+            (($row->debit != 0) || ($row->credit != 0) || (empty($row->note))))
         {
           return false;
         }
@@ -281,7 +288,8 @@ class Ledger extends BaseModel
         if ($first)
         {
           $row = $result[0];
-          if (($row->debit <= 0) || ($row->credit != 0))
+          if ((($row->debit <= 0) || ($row->credit != 0)) &&
+              (($row->debit != 0) || ($row->credit != 0) || (empty($row->note))))
           {
             return false;
           }
@@ -290,7 +298,8 @@ class Ledger extends BaseModel
         else
         {
           $row = $result[1];
-          if (($row->debit != 0) || ($row->credit <= 0))
+          if ((($row->debit != 0) || ($row->credit <= 0)) &&
+              (($row->debit != 0) || ($row->credit != 0) || (empty($row->note))))
           {
             return false;
           }
@@ -963,6 +972,7 @@ class Ledger extends BaseModel
    */
   public static function listTransactionIds($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
   {
+
     $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $parent_id, $exclude_attr);
     $results = $db->distinct()->select('transaction_id')->get()->result();
 
@@ -1174,11 +1184,15 @@ class Ledger extends BaseModel
       $source->modified = $self->modified;
       $source->save();
       $source->transaction_id = $source->id;
+      $source->x_user_id = $target->user_id;
+      $source->x_project_id = $target->project_id;
       $source->save();
 
       $target->id = null;
       $target->modified = $source->modified;
       $target->transaction_id = $source->transaction_id;
+      $target->x_user_id = $source->user_id;
+      $target->x_project_id = $source->project_id;
       $target->save();
 
       // store new transaction ids in list to update
@@ -2292,12 +2306,16 @@ class Ledger extends BaseModel
    * cover the pendingTransfer, reverse any transactions and return
    * false.
    *
+   * If $noescrow is false, use escrow funds to resolve outstanding
+   * balances.  If $noescrow is true, don't use funds already in the
+   * project account, but always charge the payment method instead.
+   *
    * Type 3 transfers cannot use credits and cannot be autofunded.
    *
    * See method transferHelper for documentation on parameters and
    * return value.
    */
-  public static function pendingTransfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null, $use_credits = true, $autofund = true, $force_pending = false)
+  public static function pendingTransfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null, $use_credits = true, $autofund = true, $force_pending = false, $noescrow = false)
   {
     $transaction_id = self::transferHelperPrimitive($amount, $source_user_id, $source_project_id, $source_type, self::$_ATTR['default'], $target_user_id, $target_project_id, $target_type, null, $currency, $note, $invoice_id, $parent_id);
     if ($transaction_id === false)
@@ -2318,8 +2336,27 @@ class Ledger extends BaseModel
       $source->save();
     }
 
-    // patch status to proposed
+    // set the no-escrow flag
     $ci = &get_instance();
+    if
+      (
+        $noescrow &&
+        ($source_user_id != $target_user_id) &&
+        ($source_project_id == $target_project_id) &&
+        (!is_null($source_project_id))
+      )
+    {
+      // patch no-escrow flag
+      $status = $ci->db->set('attr', '(attr | ' . self::$_ATTR['noescrow'] . ')', false)->where('transaction_id', $transaction_id)->update($source->_table);
+
+      if (!$status)
+      {
+        return false;
+      }
+
+    }
+
+    // patch status to proposed
     $status = $ci->db->set('status', self::$_STATUS['pending'])->where('transaction_id', $transaction_id)->update($source->_table);
 
     if (!$status)
@@ -3119,6 +3156,10 @@ class Ledger extends BaseModel
     {
       $ci->db->where_in('src.user_id', $src_user_id);
     }
+    elseif ($src_user_id === 'NOT NULL')
+    {
+      $ci->db->where('src.user_id IS NOT NULL');
+    }
     elseif ($src_user_id !== false)
     {
       $ci->db->where('src.user_id', $src_user_id);
@@ -3127,6 +3168,10 @@ class Ledger extends BaseModel
     if (is_array($src_project_id))
     {
       $ci->db->where_in('src.project_id', $src_project_id);
+    }
+    elseif ($src_project_id === 'NOT NULL')
+    {
+      $ci->db->where('src.project_id IS NOT NULL');
     }
     elseif ($src_project_id !== false)
     {
@@ -3137,6 +3182,10 @@ class Ledger extends BaseModel
     {
       $ci->db->where_in('dst.user_id', $dst_user_id);
     }
+    elseif ($dst_user_id === 'NOT NULL')
+    {
+      $ci->db->where('dst.user_id IS NOT NULL');
+    }
     elseif ($dst_user_id !== false)
     {
       $ci->db->where('dst.user_id', $dst_user_id);
@@ -3145,6 +3194,10 @@ class Ledger extends BaseModel
     if (is_array($dst_project_id))
     {
       $ci->db->where_in('dst.project_id', $dst_project_id);
+    }
+    elseif ($dst_project_id === 'NOT NULL')
+    {
+      $ci->db->where('dst.project_id IS NOT NULL');
     }
     elseif ($dst_project_id !== false)
     {
@@ -3632,6 +3685,9 @@ class Ledger extends BaseModel
     $source->note = $note;
     $source->invoice_id = $invoice_id;
 
+    $source->x_user_id = $target_user_id;
+    $source->x_project_id = $target_project_id;
+
     if (!$source->save())
     {
       return false;
@@ -3662,6 +3718,9 @@ class Ledger extends BaseModel
     $target->note = null;
     $target->invoice_id = $source->invoice_id;
     $target->parent_id = $source->parent_id;
+
+    $target->x_user_id = $source_user_id;
+    $target->x_project_id = $source_project_id;
 
     if (!$target->save())
     {
@@ -3753,6 +3812,8 @@ class Ledger extends BaseModel
     $source->payment_method_id = (is_null($payment_method_id)) ? $source->payment_method_id : $payment_method_id;
     $source->save();
     $source->transaction_id = $source->id;
+    $source->x_user_id = $target->user_id;
+    $source->x_project_id = $target->project_id;
     $source->save();
 
     $target->id = null;
@@ -3763,6 +3824,8 @@ class Ledger extends BaseModel
     $target->debit = 0;
     $target->credit = $amount;
     $target->transaction_id = $source->id;
+    $target->x_user_id = $source->user_id;
+    $target->x_project_id = $source->project_id;
     $target->save();
 
     self::pushTransactions($transaction_ids, $source->transaction_id);

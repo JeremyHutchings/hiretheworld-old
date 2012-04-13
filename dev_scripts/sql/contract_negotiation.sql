@@ -25,7 +25,7 @@ update fr_contract_terms
 update fr_contract_terms
 	set job_type = 
 	(
-		select fr_jobs.type from fr_contract_terms
+		select fr_jobs.type from fr_jobs
  			join fr_candidates on fr_candidates.id = fr_contract_terms.application_id
  			join fr_jobs on fr_jobs.id = fr_candidates.job_id
 		where fr_contract_terms.id = 2477

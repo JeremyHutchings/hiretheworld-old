@@ -269,9 +269,11 @@
             <div class="term-value"><?= date('M j, Y g:ia', strtotime($latest_terms->estimated_end_date)) ?></div>
             <?= $deadline_changed ? $change_text : '' ?>
           </div>
-          <div class="offer-row clearfix">
+          <? $timeline_changed = ($changed['project_timeline'] || $changed['interval']) ?>
+          <div class="offer-row <?= $timeline_changed ? $changed_by : '' ?> clearfix">
             <div class="term-title">Project Timeline Settings:</div>
-            <div class="term-value">Don't know</div>
+            <div class="term-value"><?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?> every <?= milisecondsToString($latest_terms->interval, true)->string ?></div>
+            <?= $timeline_changed ? $change_text : '' ?>
           </div>
         </div>
         
@@ -447,9 +449,9 @@
           <a href="<?= site_url('profile/'.$candidate->_uri->user_name.'/') ?>" class="font-blue">
             <img width = "40" src="<?= $candidate->avatar(40) ?>" />
           </a>
-          <? $badge = $candidate->htwApproved(); ?>
-          <? if ($badge): ?>
-            <img src="<?= $badge->small_url(); ?>" class="badge">
+          <? $badge = $candidate->getBadge('htw-approved'); ?>
+          <? if( $badge ): ?>
+            <img src="<?= $badge->url(); ?>" class="badge">
             <div class="help-content hidden"><?= $badge->_html->description ?></div>
           <? endif ?>
         </div>
@@ -489,7 +491,7 @@
             <a href="<?= site_url('profile/').$candidate->_uri->user_name ?>" class="font-blue">
               <img src="<?= $candidate->avatar(40) ?>" width ="40" id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
             </a>
-            <? $badge = $candidate->htwApproved(); ?>
+            <? $badge = $candidate->getBadge('htw-approved'); ?>
             <? if( $badge ): ?>
               <img src="<?= $badge->small_url(); ?>" class="badge">
               <div class="help-content hidden"><?= $badge->_html->description ?></div>

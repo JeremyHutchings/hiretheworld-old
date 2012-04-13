@@ -32,13 +32,16 @@ class WorkDiary extends BaseModel
   public $end_timestamp;
   /** @var interval */
   public $interval;
+  /** @var pay_period */
+  public $pay_period;
 
   public static $_TYPES = array(
     'manual'    => 1,   // Freelancer manualy sent this update
     'auto'      => 2,   // Update submitted by the client automaticaly
     'system'    => 3,   // System generated update
     'start'     => 4,   // When the client started recording
-    'stop'      => 5    // When the client stoped recording
+    'stop'      => 5,   // When the client stoped recording
+    'time'      => 6    // Empty records to keep track of working time
   );
 
   public static $_STATUS = array(
@@ -61,15 +64,20 @@ class WorkDiary extends BaseModel
   /**
    * updates a work diary record with data posted via API.
    *
-   * @param {mixed} $user : user object or ID
+   * @param {object} $user : freelancer, MUST be of an object type
    * @param {integer} $id : assignment ID
    *
    * @return {boolean} 
    */
   public function apiPost( $user, $postData )
   {
-    $userId = self::checkId($user);
-    if( !$userId ) return array();
+    // We are not doing self::checkId($user) here because 
+    // we expect the $user variable to be of a certain type
+    if( ! $user instanceof HTW_User ) return false;
+    if( ! $user->exists() ) return false;
+
+    $userId = $user->getPK();
+    if( !$userId ) return false;
       
     $id = isset($postData['id']) ? $postData['id'] : 0;
     
@@ -90,16 +98,30 @@ class WorkDiary extends BaseModel
       if( $this->interval == NULL)
         $this->interval = $assignment->application()->terms()->interval;
 
+      // What pay period this update belongs to
+      $this->pay_period = date('YW');
+
       // Generate proper status for the new records:
       if( $this->type == self::$_TYPES['auto'] )
-        $this->status = self::$_STATUS['delayed'];
+        if( $user->auto_post )
+          $this->status = self::$_STATUS['approved'];
+        else
+          $this->status = self::$_STATUS['delayed'];
+
       elseif( $this->type == self::$_TYPES['manual'] )
-        $this->status = self::$_STATUS['delayed'];
+        if( $user->auto_post )
+          $this->status = self::$_STATUS['pending'];
+        else
+          $this->status = self::$_STATUS['delayed'];
+
       elseif( $this->type == self::$_TYPES['start'] 
-              or $this->type == self::$_TYPES['stop'] )
+              or $this->type == self::$_TYPES['stop'] 
+              or $this->type == self::$_TYPES['time'] )
         $this->status = self::$_STATUS['approved'];
 
       $this->save();
+      
+      
 
       // Update assignment's current percent completed
       if( $assignment->percent_complete != $this->percent_complete )
@@ -254,33 +276,46 @@ class WorkDiary extends BaseModel
       $this->save();
     }
   }
-
   /**
    * Delete the update
    */
   public function delete()
   {
-    if( $this->exists() )
+    if( $this->exists() && !$this->is('locked') )
     {
       $this->deleted = 1;
       $this->save();
 
-      /********************************
-        @TODO REMOVE
-      // Create new start/end updates
-      $workdiary_model = $this->load->model_temp('workdiary', true);
+      // Need to recalculate the invoice if it exists
+      // What if there are more than one invoices pending
+      $this->load->model('ledger');
+      $this->load->model('invoice');
+       
+      $invoice_pay_period = $this->pay_period + 1;
+      $invoice = $this->db->where('status', Ledger::$_STATUS['proposed'])
+                          ->where('(action & 0x7F400018) = 0x02400018')
+                          ->where('DATE_FORMAT(created, \'%Y%u\') = ' . $invoice_pay_period)
+                          ->limit(1)->get('invoices')->row();
 
-      //Start
-      $workdiary_model->status = self::$_TYPES['start'];
-      $workdiary_model->timestamp = $this->start_timestamp;
-      $workdiary_model->save();
+      if( $invoice )
+      {
+        $this->invoice->load($invoice);
 
-      //End
-      $workdiary_model->clear();
-      $workdiary_model->status = self::$_TYPES['stop'];
-      $workdiary_model->timestamp = $this->end_timestamp;
-      $workdiary_model->save();
-      */
+        //reverse transactions for the previous bill
+        Ledger::reverseTransactions(false, false, false, false, false, false, $this->invoice->id , false, null);
+
+        $assignment = $this->assignment();
+        $new_bill_amount = $assignment->amountBillable($this->pay_period);
+
+        $this->invoice->setRawAmount($assignment, $new_bill_amount);
+        $this->invoice->save();
+
+        $employer_id = $assignment->client()->id;
+        $project_id = $assignment->project_get_project_id();
+        $freelancer_id = $assignment->application()->provider_id;
+
+        Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $this->invoice->note, $this->invoice->id);
+      }
     }
   }
 
@@ -292,11 +327,7 @@ class WorkDiary extends BaseModel
     // Can only submit delayed records
     if( $this->exists() && $this->is('delayed') )
     {
-      if( $this->isType('manual') )
-        $this->status = self::$_STATUS['pending'];
-      elseif( $this->isType('auto') )
-        $this->status = self::$_STATUS['approved'];
-
+      $this->status = self::$_STATUS['approved'];
       $this->save();
     }
   }
@@ -346,7 +377,6 @@ class WorkDiary extends BaseModel
     }
   }
 
-
   /**
    * Returns an array with hours and minutes logged for this update
    * @return array ["hours" , "mins"]
@@ -358,7 +388,6 @@ class WorkDiary extends BaseModel
     {
       $interval = (strtotime($this->end_timestamp) - strtotime($this->start_timestamp));
 
-      
       // interval is seconds
       $hours = (int)($interval / 3600);
       $mins = round(((($interval / 3600) - $hours) * 60), 1);

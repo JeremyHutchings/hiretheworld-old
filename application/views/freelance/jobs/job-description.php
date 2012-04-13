@@ -131,6 +131,9 @@
 
             <?= form_label('How many hours a week?', 'workload', array('class'=>'lite')) ?>
             <?= form_dropdown('workload', $workload_types, ($job->isHourly() ? $job->workload : ''), 'id="workload" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
+            
+            <?= form_label('Do you want to activate Auto billing ?', 'autobill', array('class'=>'lite')) ?>
+            <?= form_checkbox('autobill', 1, ($job->project_timeline != 0)); ?>
           </div>
           <div class="per_unit job_type hidden">
             <?= form_label('Please provide a brief definition of your unit:', 'unit_name', array('class'=>'lite')) ?>
@@ -236,6 +239,24 @@
             </div>
           </div>
 
+          <div class="prepend-top span-12 append-10 <?= ($job->project_timeline == 0) ? 'hidden' : '' ?>"  id="autobilling-settings">
+            <h3>Auto-Billing</h3>
+            <div class="span-12 append-bottom">
+
+              <div class="clear">
+                <? foreach( contract_terms::$_TIMELINE_SETTINGS as $setting=>$title) : ?>
+                  <? if( $setting != 0 ) : ?>
+                    <? $checked = ( ($job->project_timeline == 0 && $setting == 1) || $job->project_timeline == $setting) ?>
+                    <?= form_radio( array('id' => 'timeline_' . $setting, 'name'=>'project_timeline', 'value'=>$setting, 'checked'=> $checked) ); ?>
+                    <?= form_label($title, 'timeline_' . $setting) ?>
+                  <? endif ?>
+                <? endforeach ?>
+              </div>
+              <?= form_label('Interval (minutes)', 'interval', array('class'=> 'lite')) ?>
+              <?= form_input('interval', '10') ?>
+              <?= zenhelp(false, 'Frequency of updates required.') ?>
+            </div>
+          </div>
         </div>
       </div>
       <hr class="hidden" />

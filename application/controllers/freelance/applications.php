@@ -245,11 +245,13 @@ class Applications extends CI_Controller
         $terms['delivery'] = $this->input->post('delivery');
       $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
 
-      $terms['expiry_date'] = ( $this->input->post('expiry_date') !== false ) ? $this->input->post('expiry_date') : date('Y-m-d H:i:s', strtotime('+7 days'));
-      $terms['job_type'] = ( $this->input->post('job_type') !== false ) ? $this->input->post('job_type') : $this->job->type;
-      $terms['workload'] = ( $this->input->post('workload') !== false ) ? $this->input->post('workload') : $this->job->workload;
-      $terms['project_timeline'] = ( $this->input->post('project_timeline') !== false ) ? $this->input->post('project_timeline') : 1;
+
+      $terms['expiry_date']        = ( $this->input->post('expiry_date') !== false )        ? $this->input->post('expiry_date')        : date('Y-m-d H:i:s', strtotime('+7 days'));
+      $terms['job_type']           = ( $this->input->post('job_type') !== false )           ? $this->input->post('job_type')           : $this->job->type;
+      $terms['workload']           = ( $this->input->post('workload') !== false )           ? $this->input->post('workload')           : $this->job->workload;
+      $terms['project_timeline']   = ( $this->input->post('project_timeline') !== false )   ? $this->input->post('project_timeline')   : $this->job->project_timeline;
       $terms['estimated_end_date'] = ( $this->input->post('estimated_end_date') !== false ) ? $this->input->post('estimated_end_date') : $this->job->estimated_end_date;
+	    $terms['interval']           = ( $this->input->post('interval') !== false )           ? $this->input->post('interval')           : $this->job->interval;
 
       // Save draft application. If the file upload fails, the application will remain draft
       $this->application->saveDraft( $this->job->id, $this->auth_user->id, $coverLetter, $terms );

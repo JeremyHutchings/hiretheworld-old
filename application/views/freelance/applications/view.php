@@ -194,7 +194,7 @@
     </div>
 
     <div class = "right-col">
-        <? $job_changed = ($changed['bid'] || $changed['job_type'] || $changed['interval'] || $changed['workload']) ?>
+        <? $job_changed = ($changed['bid'] || $changed['job_type'] || $changed['workload']) ?>
         <div class="offer-row clearfix <?= $job_changed ? $changed_by : '' ?>">
           <div class="job-icon <?= $latest_terms->getTypeIcon() ?>"></div>
           <? if( $latest_terms->job_type == 'h' ) : ?>
@@ -233,9 +233,11 @@
           <div class="term-value"><?= date('M j, Y g:ia', strtotime($latest_terms->estimated_end_date)) ?></div>
           <?= $changed['estimated_end_date'] ? $changed_text : '' ?>
         </div>
-        <div class="offer-row clearfix">
+        <? $timeline_changed = ($changed['project_timeline'] || $changed['interval']) ?>
+        <div class="offer-row <?= $timeline_changed ? $changed_by : '' ?> clearfix">
           <div class="term-title">Project Timeline Settings:</div>
-          <div class="term-value">Don't know</div>
+          <div class="term-value"><?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?> every <?= milisecondsToString($latest_terms->interval, true)->string ?></div>
+          <?= $timeline_changed ? $changed_text : '' ?>
         </div>
         <div class="contract-actions">
           <ul>

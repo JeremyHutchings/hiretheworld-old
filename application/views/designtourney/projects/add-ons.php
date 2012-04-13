@@ -24,7 +24,7 @@
                 <? endif ?>
               <? endforeach ?>
               <? foreach( $project->features('not-existing') as $feature ): ?>
-                <? if( !$project->has($feature) and !( $project->has('nda') and $feature['code'] == 'see' ) and $feature['can_edit'] ): ?>
+                <? if( !$project->has($feature) and !( $project->has('nda') and $feature['code'] == 'see' ) and ($feature['can_edit'] || $this->auth_user->isHacked()) ): ?>
                   <div class="span-12">
                     <div class="span-1">
                       <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>$feature['code'], 'value'=>$feature['id'], 'checked'=>false )) ?>

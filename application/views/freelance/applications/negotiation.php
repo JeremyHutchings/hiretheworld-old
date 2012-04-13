@@ -1,4 +1,35 @@
-<? $who = ( $this->auth_user->owns($job) ) ? 'freelancer' : 'employer'; ?>
+<? 
+	 $who = ( $this->auth_user->owns($job) ) ? 'freelancer' : 'employer';
+ 	 $employer = $job->owner();
+	 $now = new DateTime(date('Y-m-d H:i:s'));
+	 $expiry = new DateTime($latest_terms->expiry_date);
+	 $time_diff = $expiry->diff($now);
+	 $expired = ($time_diff->days < 0 && $time_diff->h < 0 && $time_diff->i < 0 ) or $time_diff->days  > 10 ;
+
+	 $changed = array();
+	 foreach( contract_terms::$_TERMS_FIELDS as $field )
+	 {
+	 		if( $prev_terms->$field !== null && $latest_terms->$field !== $prev_terms->$field )
+	 		{
+	 			$changed[$field] = true;
+	 		}
+	 		else
+	 		{
+	 			$changed[$field] = false;
+	 		}
+	 }
+
+  if( $latest_terms->user_id == $this->auth_user->id )
+  {
+    $changed_by = 'my-change';
+    $changed_text = '<div class="changed-by">Your change</div>';
+  }
+  else
+  {
+    $changed_by = 'their-change';
+    $changed_text = '<div class="changed-by">Their change</div>';      
+  }
+?>
 
 <div id="content" class="container negotiation">
   <h1 class="heading span-24">Contract Proposal</h1>
@@ -12,37 +43,6 @@
   		<? endif ?>
   	<? endif ?>
   </p>
-
-  <? $employer = $job->owner();
-		 $now = new DateTime(date('Y-m-d H:i:s'));
-		 $expiry = new DateTime($latest_terms->expiry_date);
-		 $time_diff = $expiry->diff($now);
-		 $expired = ($time_diff->days < 0 && $time_diff->h < 0 && $time_diff->i < 0 ) or $time_diff->days  > 10 ;
-
-		 $changed = array();
-		 foreach( contract_terms::$_TERMS_FIELDS as $field )
-		 {
-		 		if( $prev_terms->$field !== null && $latest_terms->$field !== $prev_terms->$field )
-		 		{
-		 			$changed[$field] = true;
-		 		}
-		 		else
-		 		{
-		 			$changed[$field] = false;
-		 		}
-		 }
-
-    if( $latest_terms->user_id == $this->auth_user->id )
-    {
-      $changed_by = 'my-change';
-      $changed_text = '<div class="changed-by">Your change</div>';
-    }
-    else
-    {
-      $changed_by = 'their-change';
-      $changed_text = '<div class="changed-by">Their change</div>';      
-    }
-	?>
   <div class="span-24">
   	<div id="contract" class="container span-17">
 			<div class = "span-17 last contract-header">
@@ -174,7 +174,7 @@
 					<div class="term-value">
 						<? if( $editting ) : ?>
 							<? foreach( contract_terms::$_TIMELINE_SETTINGS as $val=>$name ) : ?>
-								<input type="checkbox" value="<?= $val ?>" id="<?= $val?>" /><label for="<?= $val ?>"><?= $name ?></label><br />
+								<input type="radio" value="<?= $val ?>" id="<?= $val?>" name="project_timeline" /><label for="<?= $val ?>"><?= $name ?></label><br />
 							<? endforeach ?>
 						<? else : ?> 
 							<?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?>

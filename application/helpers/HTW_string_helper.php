@@ -140,8 +140,41 @@
     {
      return 'Fee for posting Freelance Job "<a href="' . site_url('freelance/jobs/' . $source->id) . '" title="go to job">' . $source->_html->title . '</a>"';
     }
+    else if( $financial->isAction('subsystem_fr') && $financial->isAction('fr_autobill') )
+    {
+      return 'Autobill credit transfer for assignment "<a href="' . site_url('freelance/assignments/view/' . $source->id) . '" title="go to assignment">'.$source->application()->_html->title().'</a>"'; 
+    }
 
     return '';
+  }
+
+  /**
+   * Converts miliseconds into hours/minutes
+   *   and constructs a string to view
+   *   
+   * @param  integer $m time in miliseconds
+   * @return object [hours,mins,string]
+   */
+  function milisecondsToString( $m, $long_mins = false)
+  {
+    if( !is_numeric($m) )
+      return null;
+
+    //interval is miliseconds
+    $hours = (int)($m / 3600000);
+    $mins = round((($m % 3600000) / 60000), 1);
+ 
+    $str = '';
+    if ( $hours > 0 )
+      $str = ($hours == 1) ? $hours . ' hour' : $hours . ' hours';
+
+    if( $hours > 0 && $mins > 0 )
+      $str .= ' and ';
+
+    if( $mins > 0 )
+      $str .= ($long_mins) ? $mins . ' minutes' : $mins . ' mins';
+
+    return (object)array('hours' => $hours, 'mins'=> $mins, 'string' => $str);
   }
 
   /**

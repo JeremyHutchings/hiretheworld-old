@@ -38,12 +38,18 @@ class Invoice extends BaseModel
   var $amt_tax;
   /** @var float amount to freelancer */
   var $amt_total;
+  /** @var float project transfer subtotal */
+  var $prj_subtotal;
+  /** @var float project transfer total */
+  var $prj_total;
   /** @var integer status of invoice (follows ledger transaction status) */
   var $status;
   /** @var integer id of associated ledger row containing payment */
   var $payment_transaction_id;
   /** @var integer id of corresponding payment record */
   var $payment_id;
+  /** @var datetime when to process if it is a delayed invoice */
+  var $trigger_date;
 
   // Any NON-DB Attribute MUST start with _
   var $_table;
@@ -80,63 +86,72 @@ class Invoice extends BaseModel
   //        - 7e: payments
   //        - 7f: withdrawals
   static $_ACTION = array(
-    'undefined'             => 0x00000000,  // unknown reason for the invoice
+    'undefined'               => 0x00000000,  // unknown reason for the invoice
 
-    'enumeration_mask'      => 0x7f000000,  // enumeration mask
+    'enumeration_mask'        => 0x7f000000,  // enumeration mask
 
     // subsystem constants
-    'subsystem_dc'          => 0x01000000,  // design contests
-    'subsystem_fr'          => 0x02000000,  // freelance
-    'subsystem_system'      => 0x7d000000,  // system transfers (includes manual transactions by admin)
-    'subsystem_payment'     => 0x7e000000,  // payments
-    'subsystem_withdrawal'  => 0x7f000000,  // withdrawals
+    'subsystem_dc'            => 0x01000000,  // design contests
+    'subsystem_fr'            => 0x02000000,  // freelance
+    'subsystem_system'        => 0x7d000000,  // system transfers (includes manual transactions by admin)
+    'subsystem_payment'       => 0x7e000000,  // payments
+    'subsystem_withdrawal'    => 0x7f000000,  // withdrawals
 
     // relationship constants
-    'rel_freelancer'        => 0x00100000,  // freelancer
-    'rel_employer'          => 0x00200000,  // employer
-    'rel_system'            => 0x00400000,  // system
+    'rel_freelancer'          => 0x00100000,  // freelancer
+    'rel_employer'            => 0x00200000,  // employer
+    'rel_system'              => 0x00400000,  // system
 
     // flags
-    'flag_direct_payment'   => 0x00004000,  // direct payment (vs. queued)
-    'flag_fail'             => 0x00008000,  // invoice failed
-    'flag_disputed'         => 0x00010000,  // disputed payment requests
-    'flag_resolved'         => 0x00020000,  // dispute resolved
-    'flag_final'            => 0x00040000,  // final payment
-    'flag_final_released'   => 0x00080000,  // final payment released
+    'flag_direct_payment'     => 0x00004000,  // direct payment (vs. queued)
+    'flag_fail'               => 0x00008000,  // invoice failed
+    'flag_disputed'           => 0x00010000,  // disputed payment requests
+    'flag_resolved'           => 0x00020000,  // dispute resolved
+    'flag_final'              => 0x00040000,  // final payment
+    'flag_final_released'     => 0x00080000,  // final payment released
 
+    
     // freelance separated constants
-    'fr_escrow'             => 0x00000001,  // escrow
-    'fr_payment'            => 0x00000002,  // payment
-    'fr_posting'            => 0x00000004,  // job posting
+    'fr_escrow'               => 0x00000001,  // escrow
+    'fr_payment'              => 0x00000002,  // payment
+    'fr_posting'              => 0x00000004,  // job posting
+    'fr_autobill'             => 0x00000008,  // autobill
+    'fr_autobill_review'      => 0x00000010,  // auto bill invoice in review period
+    'fr_autobill_locked'      => 0x00000020,  // auto bill paid to the freelancer
 
     // freelance combined constants
-    'fr_f_escrow'           => 0x02100001,  // freelancer created escrow request
-    'fr_f_payment'          => 0x02100002,  // freelancer created payment request
-    'fr_e_escrow'           => 0x02200001,  // employer initiated escrow funding
-    'fr_e_payment'          => 0x02200002,  // employer initiated payment
-    'fr_final_payment'      => 0x02240002,  // final payment
-    'fr_final_released'     => 0x02280002,
-    'fr_posting_payment'    => 0x02200004,
+    'fr_f_escrow'             => 0x02100001,  // freelancer created escrow request
+    'fr_f_payment'            => 0x02100002,  // freelancer created payment request
+    'fr_e_escrow'             => 0x02200001,  // employer initiated escrow funding
+    'fr_e_payment'            => 0x02200002,  // employer initiated payment
+    'fr_final_payment'        => 0x02240002,  // final payment
+    'fr_final_released'       => 0x02280002,
+    'fr_posting_payment'      => 0x02200004,
+    'fr_autobill_in_review'   => 0x02400018,  // system autobill pending
+    'fr_autobill_paid'        => 0x02400028,  // system autobill released
 
     // design contest constants
-    'dc_payment'            => 0x00000001,
-    'dc_e_payment'          => 0x01200001,
-    'dc_final_released'     => 0x01480000,
-    'dc_final_pending'      => 0x01440000,
+    'dc_payment'              => 0x00000001,
+    'dc_e_payment'            => 0x01200001,
+    'dc_final_released'       => 0x01480000,
+    'dc_final_pending'        => 0x01440000,
 
     // payment separated constants
-    'pay_parts'             => 0x00000001,  // payment parts used for ratio verification
-    'pay_temp'              => 0x00000002,  // temporary invoice generated during ratio verification
+    'pay_parts'               => 0x00000001,  // payment parts used for ratio verification
+    'pay_temp'                => 0x00000002,  // temporary invoice generated during ratio verification
 
     // system separated constants
-    'sys_default'           => 0x00000001,
-    'sys_htwcredit'         => 0x00000002,
-    'sys_htwdiscount'       => 0x00000004,
-    'sys_refund'            => 0x00000008,
+    'sys_default'             => 0x00000001,
+    'sys_htwcredit'           => 0x00000002,
+    'sys_htwdiscount'         => 0x00000004,
+    'sys_refund'              => 0x00000008,
 
     // Charge PM but failed to start project
-    'pay_resume'            => 0X7e440001,
+    'pay_resume'              => 0X7e440001,
   );
+
+  static $_REVIEW_PERIOD_LENGTH   = 4;
+  static $_SECURITY_PERIOD_LENGTH = 6;
 
   /**
    * standard constructor
@@ -516,7 +531,7 @@ class Invoice extends BaseModel
 
     if ($order_by_date)
     {
-      $ci->db->order_by('modified DESC, created DESC');
+      $ci->db->order_by('modified DESC, created DESC, id DESC');
     }
 
     return $ci->db->get($self->_table)->result();
@@ -894,7 +909,7 @@ class Invoice extends BaseModel
     $ci = &get_instance();
     $self = $ci->load->model_temp('Invoice', true);
 
-    $ci->db->where('project_id', $project_id)->where('(action & ' . self::$_ACTION['flag_final'] . ') > 0');
+    $ci->db->where('project_id', $project_id)->where('(action & ' . self::$_ACTION['flag_final'] . ') > 0')->where('(action & ' . self::$_ACTION['flag_fail'] . ') = 0');
 
     $result = $ci->db->get($self->_table)->result();
     if (count($result))
@@ -1040,25 +1055,6 @@ class Invoice extends BaseModel
   }
 
   /**
-   * get an invoice based on user id and project id
-   *
-   * @param  integer $user_id    [description]
-   * @param  integer $project_id [description]
-   * @return Invoice Model
-   */
-  public static function getInvoice($user_id, $project_id)
-  {
-    $self = new self;
-
-    $ci = &get_instance();
-    $invoice = $ci->db->where(array('project_id'=>$project_id, 'user_id'=>$user_id))->get('invoices')->result();
-
-    $self->load($invoice);
-
-    return $self;
-  }
-
-  /**
    * Gets all of invoices that are attached to a user_id
    * conditions:
    *   invoices.user_id           = user_id
@@ -1076,6 +1072,112 @@ class Invoice extends BaseModel
                   ->where_in('status', array(Ledger::$_STATUS['completed'], Ledger::$_STATUS['undefined'], Ledger::$_STATUS['external']))
                   ->order_by('created desc, id desc')
                   ->get('invoices')->result();
+  }
+
+  /**
+   * gets the escrow amount from the invoices of a project
+   *
+   * Return the raw (pre-tax) escrow value.
+   *
+   * @param integer
+   * @return float
+   */
+  public static function getRawEscrowAmount($project_id, $status = null)
+  {
+    static $cache = array();
+    $index = "_escrowamount_{$project_id}";
+    if (isset($cache[$index]))
+    {
+      return $cache[$index];
+    }
+
+    $invoice = new self;
+
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
+    $status = (is_null($status)) ? Ledger::$_STATUS['completed'] : $status;
+
+    $results = $ci->db->where('project_id', $project_id)->where('status', $status)->where('(action & ' . self::$_ACTION['enumeration_mask'] . ') = ' . self::$_ACTION['subsystem_fr'])->where('(action & ' . self::$_ACTION['flag_fail'] . ') = 0')->get($invoice->_table)->result();
+
+    $acc = 0;
+    foreach ($results as $row)
+    {
+      $invoice->load($row);
+
+      if ($invoice->isAction('fr_escrow'))
+      {
+        $acc += $invoice->amt_htw + $invoice->amt_freelancer;
+      }
+      elseif ($invoice->isAction('fr_payment'))
+      {
+        $acc -= $invoice->prj_subtotal;
+      }
+
+    }
+
+    $cache[$index] = $acc;
+    return $cache[$index];
+  }
+
+  /**
+   * gets the escrow amount from the invoices of a project
+   *
+   * Return an array in amountParts format
+   *
+   * @param integer
+   * @return object
+   */
+  public static function getPaidAmounts($project_id, $status = null)
+  {
+    static $cache = array();
+    $index = "_paidamount_{$project_id}";
+    if (isset($cache[$index]))
+    {
+      return $cache[$index];
+    }
+
+    $invoice = new self;
+
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
+    $status = (is_null($status)) ? Ledger::$_STATUS['completed'] : $status;
+
+    $results = $ci->db->where('project_id', $project_id)->where('status', $status)->where('(action & ' . self::$_ACTION['enumeration_mask'] . ') = ' . self::$_ACTION['subsystem_fr'])->where('(action & ' . self::$_ACTION['flag_fail'] . ') = 0')->get($invoice->_table)->result();
+
+    $amt_htw = 0;
+    $amt_freelancer = 0;
+    $amt_tax = 0;
+    $amt_total = 0;
+    $amt_raw = 0;
+
+    foreach ($results as $row)
+    {
+      $invoice->load($row);
+
+      if ($invoice->isAction('fr_payment'))
+      {
+        $amt_htw += $invoice->amt_htw;
+        $amt_freelancer += $invoice->amt_freelancer;
+        $amt_tax += $invoice->amt_tax;
+        $amt_total += $invoice->amt_htw + $invoice->amt_tax + $invoice->amt_freelancer;
+        $amt_raw += $invoice->amt_htw + $invoice->amt_freelancer;
+      }
+
+    }
+
+    // build return object
+    $cache[$index] =
+      (object)array(
+        'htw' => Ledger::roundExternal($amt_htw),
+        'freelancer' => Ledger::roundExternal($amt_freelancer),
+        'tax' => Ledger::roundExternal($amt_tax),
+        'total' => Ledger::roundExternal($amt_total),
+        'raw' => Ledger::roundExternal($amt_raw),
+      );
+
+    return $cache[$index];
   }
 
   /**

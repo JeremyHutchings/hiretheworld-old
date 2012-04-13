@@ -1,5 +1,4 @@
 <div id="content" class="container prepend-top">
-  <input type="hidden" id="base_url" value="<?= base_url() ?>" />
   <input type="hidden" id="page_num" value="<?= $page_num ?>"/>
   <input type="hidden" id="tab" value="<?= $tab ?>"/>
   <? // SIDEBAR ?>

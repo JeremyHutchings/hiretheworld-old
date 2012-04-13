@@ -172,7 +172,7 @@ a.action-right.silver:visited {
 
   color: #192029;
   border: 1px solid #fdbc04;
-  text-shadow: none;
+  text-shadow: 1px 1px 2px #FFDC63;
 }
 .action.yellow.current,
 .action.yellow.current:hover,

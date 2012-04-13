@@ -149,20 +149,20 @@ class contract_terms extends BaseModel
     4 => '3 to 6 months',
     5 => 'More than 6 months'
   );
+  
+  /** @var static array */
+  static $_TIMELINE_SETTINGS = array(
+    0 => 'None',
+    1 => 'Random Screen-shots',
+    2 => 'Controlled Screen-shots',
+    3 => 'Text Updates'
+  );
 
   /** @var static array */
   static $_WORK_LOADS = array(
     1 => '< 10',
     2 => '10 to 30 ',
     3 => '> 30'
-  );
-
-  /** @var static array */
-  static $_TIMELINE_SETTINGS = array(
-    0 => 'None',
-    1 => 'Standard',
-    2 => 'Custom',
-    3 => 'Don\'t Know'
   );
 
   /** @var array */

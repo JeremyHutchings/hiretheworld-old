@@ -41,6 +41,11 @@
         <p><?= $job->workload() ?></p>
         <hr/>
       <? endif ?>
+      <? if( $job->project_timeline != 0 ): ?>
+        <h3>Auto Billing Requirements</h3>
+        <p><?= contract_terms::$_TIMELINE_SETTINGS[$job->project_timeline] ?> every <?= milisecondsToString($job->interval, true)->string ?></p>
+        <hr/>
+      <? endif ?>
       <? if( count( $job->files() ) ): ?>
         <h3>Files</h3>
         <ol>
