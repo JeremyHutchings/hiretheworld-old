@@ -45,7 +45,14 @@
           $hide_expand = false;
 
           $action_type = 'undefined';
-          if ($invoice->isAction('fr_escrow'))
+          if ($invoice->isAction('subsystem_system') && $invoice->isAction('sys_refund'))
+          {
+            $action_type = 'Escrow refund';
+            $action_approve = '';
+            $action_cancel = '';
+            $action_final = 'Escrow refund';
+          }
+          elseif ($invoice->isAction('fr_escrow'))
           {
             $action_type = 'Escrow';
             $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : ' deposit';
@@ -208,7 +215,11 @@
               $action = ($invoice->isAction('rel_freelancer')) ? 'Employer Approved' : $action_final . ' successful';
               $action_icon = 'ok';
 
-              if ($invoice->isAction('fr_escrow'))
+              if ($invoice->isAction('subsystem_system') && $invoice->isAction('sys_refund'))
+              {
+                $project_amount = $invoice->prj_subtotal;
+              }
+              elseif ($invoice->isAction('fr_escrow'))
               {
                 $escrow_amount = $invoice->rawTotal();
               }

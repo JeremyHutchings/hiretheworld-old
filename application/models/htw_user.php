@@ -2904,6 +2904,17 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Return 'true' if the user is an administrator, or if an
+   * administrator is working on a user's account
+   *
+   * @return boolean
+   */
+  public function hasAdmin()
+  {
+    return ($this->isAdministrator() || $this->isHacked());
+  }
+
+  /**
    * Returns 'true' if the user id is set
    *
    * @return boolean
