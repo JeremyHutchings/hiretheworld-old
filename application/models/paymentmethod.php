@@ -323,10 +323,27 @@ class PaymentMethod extends BaseModel
    */
   public function status()
   {
-    if ( $this->deleted == 1 ) return 'Disabled';
-    if ( $this->primary == 1 && $this->status == 2 ) return 'Primary & Verified';
-    elseif ( $this->status == 4 ) return 'Verification in progress';
-    else return ucfirst(array_search($this->status, self::$_STATUSES));
+    if ($this->deleted == 1)
+    {
+      return 'Disabled';
+    }
+    elseif (($this->primary == 1) && ($this->status == 2))
+    {
+      return 'Primary & Verified';
+    }
+    elseif ($this->status == 4)
+    {
+      return 'Verification in progress';
+    }
+    elseif ($this->status == 2)
+    {
+      return 'Verified';
+    }
+    else
+    {
+      return ucfirst(array_search($this->status, self::$_STATUSES));
+    }
+
   } // status
 
   /**
