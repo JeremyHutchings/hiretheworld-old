@@ -1,9 +1,14 @@
 -- Broad numbers
 SELECT 
-(SELECT COUNT(*) FROM skills WHERE category_id IS NOT NULL) AS skills_in_categories,
-(SELECT COUNT(*) FROM skills WHERE category_id IS NULL) AS skills_not_categories,
-COUNT(*) AS total_number_of_skills
-FROM skills;
+COUNT(*) AS total_number_of_skills,
+(SELECT COUNT(*) FROM skills_and_subcategories WHERE category_id IS NOT NULL) AS skills_in_categories,
+(SELECT COUNT(*) FROM skills_and_subcategories WHERE category_id IS NULL) AS skills_not_in_categories,
+(select avg((select count(*) from users_skills where users_skills.skill_id = skills_and_subcategories.id)) from skills_and_subcategories) as avg_people_per_skill,
+(select avg((select count(*) from users_skills where users_skills.user_id = users.id)) from users) as avg_skills_per_person,
+(select count(*) from users where id in (select user_id from users_skills)) as people_with_skills,
+(select count(*) from users where id not in (select user_id from users_skills)) as people_without_skills,
+(((select count(*) from users where id in (select user_id from users_skills)) / (select count(*) from users where id not in (select user_id from users_skills))) * 100) as precent_people_with_skills
+FROM skills_and_subcategories;
 
 SELECT * FROM skills;
 
@@ -53,8 +58,8 @@ SELECT * FROM users_skills
 WHERE user_id = 7099
 ;
 
-SELECT * FROM skills
-WHERE id = 1992;
+SELECT * FROM skills_and_subcategories
+WHERE id = 1983;
 
 -- New skills
 SELECT * FROM skills
@@ -68,21 +73,28 @@ AND category_id IS NULL
 
 *****************************************************/
 
--- Orphan skills, with no matching records in user_skills or fr_jobs_skills (before: 195, after: 37)
-SELECT * FROM skills WHERE 
+-- Orphan skills, with no matching records in user_skills or fr_jobs_skills - and no category
+SELECT * FROM skills_and_subcategories WHERE 
 id NOT IN (SELECT skill_id FROM users_skills)
 AND
 id NOT IN (SELECT skill_id FROM fr_jobs_skills)
+AND category_id is NULL
 ;
--- Orphan user_skills, with no matching skills record (before: 588, after: 25)
+-- Orphan user_skills, with no matching skills record
 SELECT * FROM users_skills WHERE 
-skill_id NOT IN (SELECT id FROM skills)
+skill_id NOT IN (SELECT id FROM skills_and_subcategories)
 ;
--- Orphan fr_jobs_skills, with no matching skills record (before: 0, after: 0)
+-- Orphan user_skills summary
+SELECT skill_id, count(*) FROM users_skills WHERE 
+skill_id NOT IN (SELECT id FROM skills_and_subcategories)
+group by skill_id
+order by count(*) desc
+;
+-- Orphan fr_jobs_skills, with no matching skills record
 SELECT * FROM fr_jobs_skills WHERE 
-skill_id NOT IN (SELECT id FROM skills)
+skill_id NOT IN (SELECT id FROM skills_and_subcategories)
 ;
--- Orphan user_skills, with no matching users record (before: 6, after: 0)
+-- Orphan user_skills, with no matching users record
 SELECT * FROM users_skills WHERE 
 user_id NOT IN (SELECT id FROM users)
 ;
@@ -115,27 +127,18 @@ user_id NOT IN (SELECT id FROM users)
   and jobs use each skill, etc...
 
   NB: Running it without a where clause takes a while,
-  but it's worth it ;) If someone wants to rewrite this
-  using joins rather than subqueries, be my guest.
+  but it's worth it ;)
 
 *****************************************************/
-SELECT
-skills.id AS skill_id,
-skills.name AS skill_name,
-skills.category_id,
-skills.is_subcategory,
-(SELECT COUNT(*) FROM users_skills WHERE users_skills.skill_id = skills.id) AS total_users,
-(SELECT user_id FROM users_skills WHERE users_skills.skill_id = skills.id LIMIT 1) AS first_or_only_user_id,
-(SELECT COUNT(*) FROM fr_jobs_skills WHERE fr_jobs_skills.skill_id = skills.id) AS total_jobs,
-(SELECT job_id FROM fr_jobs_skills WHERE fr_jobs_skills.skill_id = skills.id LIMIT 1) AS first_or_only_job_id,
-fr_ready
-FROM skills_and_subcategories AS skills
+SELECT * FROM skills_overview
 WHERE 
-NAME LIKE '%excel%'
--- name like '%web%'
+skill_name LIKE '%final%'
+-- or name like '%virt%'
 -- name like '%spanish%'
--- or name like '%write%'
-ORDER BY total_users DESC
+-- name like '%maya%'
+-- or name like '%brush%'
+-- or name like '%max%'
+ORDER BY skill_name
 ;
 
 
@@ -157,73 +160,10 @@ description LIKE '%arab%'
 
 *****************************************************/
 SELECT
+users.id,
 users.user_name,
-users_skills.*,
-skills.name AS skill_name
+skills_overview.*
 FROM users_skills
-INNER JOIN skills_and_subcategories AS skills ON skills.id = users_skills.skill_id
+INNER JOIN skills_overview ON skills_overview.skill_id = users_skills.skill_id
 JOIN users ON users.id = user_id
-WHERE user_id = 7099;
-
-/*
-
-    Assign each selected project all the skills from all it's applicants
-    or
-    Assign each selected project all the skills from the person hired to do it
-
-
-*/
-
-DELIMITER $$
-
-DROP PROCEDURE IF EXISTS `assign_skills_to_projects` $$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `assign_skills_to_projects`()
-BEGIN
-
-    DECLARE v_project_id INT(11);
-
-    -- Select all jobs that we want to assign skills to
-    -- Currently this selects all freelance design projects
-    DECLARE cur_project CURSOR FOR
-      SELECT fr_jobs.id AS project_id
-      FROM fr_jobs
-      INNER JOIN subcategories ON fr_jobs.subcategory_id = subcategories.id
-      INNER JOIN categories ON subcategories.category_id = categories.id
-      WHERE category_id = 25
-      AND fr_jobs.status = 2
-      AND fr_jobs.private = 0
-      AND fr_jobs.deleted = 0
-      AND fr_jobs.publish_date IS NOT NULL
-      ;
-
-    projects: BEGIN
-        -- Loop through all the projects, fetch the applicants (or hired people) and get their (featured?) skills.
-        -- Assign these skills to the current job.
-
-        DECLARE no_more_projects BOOLEAN DEFAULT FALSE;
-
-        DECLARE CONTINUE HANDLER FOR NOT FOUND SET `no_more_projects` = TRUE;
-        OPEN cur_project;
-        projects_loop: LOOP
-            FETCH cur_project
-            INTO
-                v_project_id;
-
-            IF `no_more_projects` THEN LEAVE projects_loop; END IF;
-
-            -- Fetch the applicants (or hired people) and get their (featured?) skills.
-            -- Assign these skills to the current job.            
-            
-            /* INSERT IGNORE INTO fr_jobs_skills (job_id, skill_id)
-	    SELECT DISTINCT v_project_id, users_skills.skill_id FROM users_skills 
-	    JOIN skills_and_subcategories ON users_skills.skill_id = skills_and_subcategories.id AND skills_and_subcategories.category_id = 25
-	    WHERE user_id IN
-	   (SELECT provider_id FROM fr_candidates WHERE job_id = v_project_id); */
-
-        END LOOP projects_loop;
-        CLOSE cur_project;
-    END projects;
-END$$
-CALL assign_skills_to_projects(); $$
-DROP PROCEDURE IF EXISTS `assign_skills_to_projects` $$
-DELIMITER ;
+WHERE user_id = 7629;

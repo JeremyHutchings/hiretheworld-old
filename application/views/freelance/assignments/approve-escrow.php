@@ -45,20 +45,20 @@
       <span class="span-6"><?= $note ?></span>
     </div>
 
-    <? if( !$this->auth_user->isHacked() ): ?>
+    <? if( !$this->auth_user->hasAdmin() ): ?>
       <div class="span-15 prepend-top last">
         <?= form_label($this->auth_user->securityQuestion()->question, 'answer', array('class'=>'span-4 last align-right required')) ?>
         <span class="required-spacer">*</span>
         <?= form_password('answer','', 'class="forget required"') ?>
       </div>
-    <? endif ?>
 
-    <div class="span-15 last agree">
-      <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
-      <span class="required">*</span>
-      <?= form_label('I understand my account will be charged', 'agree') ?>
-      <?= zenhelp('contract', 'For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?>
-    </div>
+      <div class="span-15 last agree">
+        <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
+        <span class="required">*</span>
+        <?= form_label('I understand my account will be charged', 'agree') ?>
+        <?= zenhelp('contract', 'For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?>
+      </div>
+    <? endif ?>
 
     <div class="span-15 prepend-top append-bottom">
       <a class="action small last right" href="#" id="btn-submit">Fund Escrow</a>

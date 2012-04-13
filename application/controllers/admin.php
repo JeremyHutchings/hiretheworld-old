@@ -32,13 +32,20 @@ class Admin extends CI_Controller {
    */
   function index()
   {
-    // $this->listUsers();
-    $data['assets'] = get_assets('admin/welcome');
+    if( $this->auth_user->isAdministrator() )
+    {
+      $data['assets'] = get_assets('admin/welcome');
 
-    $data['page_description'] = 'Welcome to Magical Customer Service Land! Population: You';
-    $data['page_title'] = 'Welcome to Magical* Customer Service Land!';
-    $data['view'] = 'admin/admin-welcome';
-    $this->load->view('includes/main', $data);
+      $data['page_description'] = 'Welcome to Magical Customer Service Land! Population: You';
+      $data['page_title'] = 'Welcome to Magical* Customer Service Land!';
+      $data['view'] = 'admin/admin-welcome';
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
   }
 
   /**
@@ -2322,9 +2329,9 @@ class Admin extends CI_Controller {
       }
 
         $data['niches'] = array('None');
-        $niches = $this->db->query('SELECT niche_name FROM mkt_metadata_niches')->result();
+        $niches = $this->db->query('SELECT id, niche_name FROM mkt_metadata_niches')->result();
         foreach ($niches as $value) {
-          array_push($data['niches'], $value->niche_name);
+          $data['niches'][$value->id] = $value->niche_name;
         }
 
         $data['assets'] = get_assets('admin/mkt');

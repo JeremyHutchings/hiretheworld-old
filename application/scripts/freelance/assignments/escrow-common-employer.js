@@ -40,4 +40,22 @@ $(function()
     }
   });
 
+  $('form#refund-form').validate({
+    onkeyup: false,
+    rules: {
+      'amount':{
+        required: true,
+        number: true,
+        min: 0.01,
+        max: 50000
+      }
+    },
+    messages: {
+      'amount':{
+        min: 'Escrow amount request must be at least $0.01',
+        max: 'Escrow amount request must not exceed $50,000'
+      }
+    }
+  });
+
 });

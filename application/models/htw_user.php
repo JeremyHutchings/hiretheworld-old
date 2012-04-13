@@ -1942,7 +1942,7 @@ class HTW_User extends BaseModel
     $index = '_get_featured_skills_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->order_by('level desc, skills_and_subcategories.name')->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
+      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id, skill_url')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->order_by('level desc, skills_and_subcategories.name')->limit($this->numberOfFeaturedSkillAllowed())->get()->result();
     }
     return $this->_custom_vars[$index];
   }
@@ -1981,14 +1981,20 @@ class HTW_User extends BaseModel
    */
   public function saveSkill($skill, $data)
   {
+    $CI = &get_instance();
     $index = '_skill_'.$this->id;
     $name = $index.'_model';
-    $CI = &get_instance();
     $CI->load->model('skill', $name, true);
+    $existingSkill = $this->db->where('skill_url', Skill::generateURL($skill))->get('skills_and_subcategories')->row();
+
+    if(!empty($existingSkill->name))
+      $skill = $existingSkill->name;
+
     $CI->$name->readByName($skill);
     if( !$CI->$name->exists() )
     {
       $CI->$name->name = $skill;
+      $CI->$name->setSkillURL();
       $CI->$name->save();
     }
     $ret['new_skill'] = false;
@@ -2895,6 +2901,17 @@ class HTW_User extends BaseModel
   public function isModerator()
   {
     return ( $this->user_type_id== self::$_USER_TYPES['Moderator'] or $this->user_type_id== self::$_USER_TYPES['Administrator']);
+  }
+
+  /**
+   * Return 'true' if the user is an administrator, or if an
+   * administrator is working on a user's account
+   *
+   * @return boolean
+   */
+  public function hasAdmin()
+  {
+    return ($this->isAdministrator() || $this->isHacked());
   }
 
   /**
@@ -4188,40 +4205,51 @@ class HTW_User extends BaseModel
     return $niche_array;
   }
 
-  /*
-  * getMiniProfile
-  * returns the html for the mini profile for this user
-  *
-  * @return string of html
-  */
-  public function getMiniProfile()
+
+  /**
+   * Returns an HTML fragment containing the mini-profile for this user.
+   *
+   * @param  boolean $scalable_content If true, featured skills will link to scalable content pages, if not, they link to freelancer search by skill
+   * @param  boolean $earned           Do you want to display the Total Earned?
+   * @return string                    HTML fragment containing the mini-profile
+   */
+  public function getMiniProfile($scalable_content = false, $earned =  true)
   {
+
+    $this->load->helper('text');
+
     $country = $this->address()->country();
     $skills = '';
     $badge = $this->getBadge('htw-approved');
-    foreach ($this->getFeaturedSkills() as $skill)
+    $featuredSkills = $this->getFeaturedSkills();
+    $skillsCount = count($featuredSkills);
+
+    $miniDescription = (!empty($this->keyword_description) ? $this->keyword_description : $this->about);
+    $miniDescription = character_limiter($miniDescription, 128);
+
+    foreach ($featuredSkills as $index => $skill)
     {
-      $skills.='<a href="'.site_url('scalable_content/createSEOPage/skill/'.$skill->id).'" class="action yellow small">'.$skill->name.'</a> ';
+      $skills.='<a href="'.($scalable_content ? site_url('skill/'.$skill->skill_url) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
     }
-    return '<div class="mini-profile frame grey">
-            <a href="'.site_url('profile').$this->user_name.'" itemprop="url">
-              <div class="avatar">
-                <img src="'.$this->avatar(80).'" alt="'.$this->user_name.'" class="left" itemprop="image">
+    return '<div class="mini-profile frame grey" itemscope itemtype="http://schema.org/Person">
+            <a href="'.site_url('profile').$this->user_name.'/#hire-me" itemprop="url">
+              <div class="hire-me"></div>
+              <div class="avatar span-3">
+                <img src="'.$this->avatar(70).'" alt="" class="left" itemprop="image">
                 '.($badge ? '<img src="'.$badge->url().'" class="badge">
                   <div class="help-content hidden">'.$badge->_html->description.'</div>' : '').
               '</div>
               <div class="left">
-                <h3 itemprop="name">'.$this->user_name.'</h3>
+                <h3 itemprop="name">'.$this->displayName(false).'</h3><br class="clear"/>
                 <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
-                  <img src="'.site_url('application/images/flags').$country->flag().'" alt=".'.$country->name.'" class="flag">
+                  <img src="'.site_url('application/images/flags').$country->flag().'" alt="" class="flag">
                   <span itemprop="addressCountry">'.$country->name.'</span>
-                  <p>Hourly Rate: '.money($this->hourly_rate).'&nbsp;|&nbsp;Total Earned: '.money($this->totalEarned()).'</p>
+                  <p>Hourly Rate: '.money($this->hourly_rate).'&nbsp;'.($earned ? '|&nbsp;Total Earned: '.money($this->totalEarned()) : '').'</p>
                 </span>
                 '.starRating(round($this->feedbackScore('provider'),0)).'
               </div>
-              <p class="about left">'.substr($this->about, 0, 150).(strlen($this->about) > 150 ? '...' : '').'</p>
+              <p class="about left">'.$miniDescription.'</p>
               <hr>
-              <h4>'.(strlen($skills) >0 ? 'Featured Skills' : '<br/>' ).'</h4>
             </a>
             <div class="skills">'.
             $skills
