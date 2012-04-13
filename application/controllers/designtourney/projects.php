@@ -145,6 +145,7 @@ class Projects extends CI_Controller {
       setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
     }
 
+    // saveBrief should only work for draft contests
     if ($this->project->exists() && $this->project->status('Draft'))
     {
       $old_name = '';
@@ -265,6 +266,13 @@ class Projects extends CI_Controller {
         $data['step'] = 2;
       }
     }
+    elseif ($this->project->exists())
+    {
+      // this must be a stale draft, so include a redirect link to the
+      // live contest
+      $data['live_contest'] = site_url('designtourney/project/' . url_title($this->project->name) . '/' . $this->project->id);
+    }
+
     $data['data'] = json_encode ( $data );
     $this->load->view('ajax-response', $data);
   }
