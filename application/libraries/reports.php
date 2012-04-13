@@ -390,7 +390,26 @@ class reports {
         $projects[$cur->stage][$period->key()] = $cur->cnt;
       }
     }
-    while ($period->next());
+    while( $period->next() );
+
+    return $projects;
+  }
+
+  public function freelanceHistory($period)
+  {
+    $ci = &get_instance();
+
+    $resultSet = $ci->db->query("
+      select date_format(z.date, '{$period->SQLkeyFormat}') array_key, z.stage, count(distinct id) cnt
+        from reports_fr_projects_funnel z
+       where date(z.date) <= '{$period->endDate()}'
+      group by z.stage, array_key
+    ")->result();
+
+    foreach( $resultSet as $cur )
+    {
+      $projects[$cur->stage][$cur->array_key] = $cur->cnt;
+    }
 
     return $projects;
   }

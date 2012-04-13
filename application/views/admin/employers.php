@@ -1,7 +1,7 @@
 <? $this->load->view('admin/date-filter') ?>
 <div id="content">
   <div id="report" class="span-24 prepend-top last">
-    <h2>Employer Stats</h2>
+    <h2>Employers Stats</h2>
     <table>
       <thead>
         <tr>

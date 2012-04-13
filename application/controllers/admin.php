@@ -462,21 +462,14 @@ class Admin extends CI_Controller {
     $period = new reportPeriod($dates->start_date, $dates->end_date);
     $period->setType('month');
 
-
     //----------- Freelance projects funnel
-    $stages = array(
-      'Posted'          => '1',
-      'With Applicants' => '2',
-      'With Interviews' => '3',
-      'Started'         => '4',
-      'With Payments'   => '5',
-      'Ended'           => '6'
-    );
-
     $funnel = $this->reports->freelanceFunnel($period);
 
+    //----------- Freelance projects historycal count
+    $history = $this->reports->freelanceHistory($period);
+
     $data['funnel'] = $funnel;
-    $data['stages'] = $stages;
+    $data['history'] = $history;
 
     $data['period'] = $period;
 

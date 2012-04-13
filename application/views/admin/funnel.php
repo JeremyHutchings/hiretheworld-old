@@ -7,14 +7,24 @@
     <table>
       <thead>
         <tr>
-          <th class="span-5" rowspan="2">Title</th>
-          <? $period->set($start_date) ?>
+          <th class="span-5" rowspan="2">Workflow Stage</th>
+          <? $period->rewind() ?>
           <? foreach( $period as $key => $name ) : ?>
             <th><?= $name ?></th>
           <? endforeach ?>
         </tr>
       </thead>
 
+      <?  
+        $stages = array(
+          'Posted'          => '1',
+          'With Applicants' => '2',
+          'With Interviews' => '3',
+          'Started'         => '4',
+          'With Payments'   => '5',
+          'Ended'           => '6'
+        );
+      ?>
       <tbody>
         <? foreach( $stages as $stageName => $stage ) : ?>
         <tr>
@@ -28,5 +38,35 @@
         <? endforeach ?>
       </tbody>
     </table>
+
+    <br/>
+    <h2>Projects History</h2>
+    <h2 class="hint">(number of projects passed certain workflow stages during each month)</h2>
+    <br/>
+    <table>
+      <thead>
+        <tr>
+          <th class="span-5" rowspan="2">Workflow Stage</th>
+          <? $period->rewind() ?>
+          <? foreach( $period as $key => $name ) : ?>
+            <th><?= $name ?></th>
+          <? endforeach ?>
+        </tr>
+      </thead>
+
+      <tbody>
+        <? foreach( $stages as $stageName => $stage ) : ?>
+        <tr>
+          <td><strong><?= $stageName ?></strong></td>
+
+          <? $period->rewind() ?>
+          <? foreach( $period as $key => $name ) : ?>
+            <td><?= $history[$stage][$key] ?></td>
+          <? endforeach ?>
+        </tr>
+        <? endforeach ?>
+      </tbody>
+    </table>
+
   </div>
 </div>
