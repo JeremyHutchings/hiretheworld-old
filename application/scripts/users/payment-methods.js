@@ -12,14 +12,6 @@ $(function(){
   });
   validateNewCreditCardForm($('form#payment-form'));
 
-  $('a.verify').click(function(ev)
-  {
-    $.fallr('show', {
-      content: $('#verify-content').html(),
-      icon: 'help',
-      width: 500
-    });
-  });
   $('a.delete').click(function(ev){
     if( !confirmDelete() )
        ev.preventDefault();
