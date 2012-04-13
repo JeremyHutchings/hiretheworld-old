@@ -12,6 +12,12 @@
     <li><a href="<?= site_url('admin/designContests') ?>">Contests</a></li>
   </ul>
 
+  <h2>Communication</h2>
+  <ul>
+    <li><a href="<?= site_url('admin/notifications') ?>">Notifications</a></li>
+    <li><a href="<?= site_url('admin/simulation') ?>">Email Simulation</a></li>
+  </ul>
+
   <h2>Reports</h2>
   <ul>
     <li><a href="<?= site_url('admin/revenue') ?>">Revenue</a></li>
@@ -22,12 +28,11 @@
 
   <h2>Marketing</h2>
   <ul>
-    <li><a href="<?= site_url('admin/notifications') ?>">Notifications</a></li>
     <li><a href="<?= site_url('admin/campaigns') ?>">Campaigns</a></li>
-    <li><a href="<?= site_url('admin/promoCodes') ?>">Promo Codes</a></li>
-    <li><a href="<?= site_url('admin/simulation') ?>">Email Simulation</a></li>
-    <li><a href="<?= site_url('admin/mkt/contest/waiting/1') ?>">Marketing</a></li>
     <li><a href="<?= site_url('admin/heard_about_us') ?>">Heard About Us</a></li>
+    <li><a href="<?= site_url('admin/landing_pages') ?>">Landing Pages</a></li>
+    <li><a href="<?= site_url('admin/mkt/contest/waiting/1') ?>">Marketing Material</a></li>
+    <li><a href="<?= site_url('admin/promoCodes') ?>">Promo Codes</a></li>
   </ul>
 
   <p class="hint">* Warning: May not contain actual Magic</p>

@@ -20,4 +20,5 @@
 /index.php
 .gitignore
 .DS_Store
+*.log
 *.pyc

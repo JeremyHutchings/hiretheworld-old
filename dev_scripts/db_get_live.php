@@ -78,7 +78,7 @@
   echo "DROP DATABASE IF EXISTS `$db_name_local`;\nCREATE DATABASE `$db_name_local`;\n";
   echo "USE `$db_name_local`;\n";
 
-  $cmd = "ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --create-options $db_name_remote | bzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///'";
+  $cmd = "ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction --create-options $db_name_remote | nice -n19 pbzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///'";
   $buf = `$cmd`;
   $buf .= "\n";
   echo $buf;

@@ -144,7 +144,7 @@
 
   // synchronize local database with data from remote database
   system("$MYSQL $MYSQL_LOGIN -e \"DROP DATABASE $db_name_local; CREATE DATABASE $db_name_local;\"");
-  system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --create-options $db_name_remote | bzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
+  system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction --create-options $db_name_remote | nice -n19 pbzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
 
   if ($params['keepledger'])
   {

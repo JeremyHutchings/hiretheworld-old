@@ -91,9 +91,9 @@
   var in_viewport = null;
   function captureClicks(param, type) {
     if( param.state === 'on' )
-      var url = $('#base_url').val()+'ajax/saveClicks';
+      var url = '/ajax/saveClicks/';
     else
-      var url = $('#base_url').val()+'ajax/removeClicks';
+      var url = '/ajax/removeClicks/';
     $.get(url , { url : param.href, type : type} );
   }
 

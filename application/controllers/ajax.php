@@ -14,6 +14,33 @@ class Ajax extends CI_Controller {
     $this->config->setSite('hiretheworld');
   }
 
+  /**
+   * poll user messages
+   *
+   * Return a JSON encoded response with the following fields:
+   * - loggedIn (bool)
+   * - newMessages (int)
+   * - newNotifications (int)
+   */
+  public function pollMsgs()
+  {
+    $data->loggedIn = (bool)$this->auth_user->loggedIn();
+    if ($data->loggedIn)
+    {
+      $data->newMessages = (int)$this->auth_user->newMessages();
+      $data->newNotifications = (int)$this->auth_user->newNotifications();
+    }
+    else
+    {
+      // separated here to save some queries if we're not logged in
+      $data->newMessages = 0;
+      $data->newNotifications = 0;
+    }
+
+    // simple enough not to load a view
+    echo json_encode($data);
+  }
+
   function withdrawalFee($method_id = null)
   {
     if( isset($method_id) )
@@ -78,7 +105,7 @@ class Ajax extends CI_Controller {
       $this->load->view('ajax-response', $data);
     }
   }
-  
+
   function mailChimpSubscribe()
   {
     $this->load->library('MCAPI');
@@ -311,7 +338,6 @@ Email='.$this->auth_user->email_address;
     $data['ret'] = true;
     $type = $this->input->get('type');
     $url = $this->input->get('url');
-    $ref = $this->session->userdata('social_ref');
     $this->load->model('socialclick', 'sc');
     $this->sc->type = socialclick::getType($type)->id;
     $this->sc->clicker_id = $this->auth_user->id;

@@ -62,7 +62,7 @@
     // Toolbar
 
     // in escrow amount
-    $in_escrow = $ledger->summary->raw + $ledger->pending->raw;
+    $in_escrow = Invoice::getRawEscrowAmount($assignment->project_get_project_id());
   ?>
   <ul class="links">
     <li><a href="<?= site_url('freelance/assignments/discussion/' . $assignment->id) ?>" class="icon-messages">Send a Message</a></li>
@@ -70,17 +70,17 @@
     <? if ($this->auth_user->owns($job)): ?>
       <? if ($assignment->isActive()): ?>
         <? if ($in_escrow > 0): ?>
-          <li><a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="icon-payments">Release Escrow</a></li>
+          <li><a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="icon-payments">Make Payment</a></li>
         <? else: ?>
           <li><a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="icon-payments">Fund Escrow</a></li>
         <? endif ?>
         <li>
           <? if (isset($ledger->pending_escrow) && ($ledger->pending_escrow->total > 0)): ?>
             Pending Escrow Deposit
-            <?= zenhelp('ending', 'A contract may not end while an escrow deposit is pending.') ?>
+            <?= zenhelp('ending', 'A contract may not end while a payment or an escrow deposit is pending.') ?>
           <? else: ?>
-            <a href="<?= site_url('freelance/assignments/ending/' . $assignment->id) ?>" class="icon-delete">End Contract</a>
-            <?= zenhelp('ending', 'Ending the contract allows you to make a final payment and end the project. You will also be asked to provide feedback on your freelancer\'s performance.') ?>
+            <a href="<?= site_url('freelance/assignments/ending/' . $assignment->id) ?>" class="icon-complete">Complete Project</a>
+            <?= zenhelp('ending', 'Completing the project allows you to make a final payment and end the project. You will also be asked to provide feedback on your freelancer\'s performance.') ?>
           <? endif ?>
         </li>
       <? endif ?>
@@ -88,7 +88,7 @@
       <? if ($assignment->isActive()): ?>
         <li><a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="icon-payments">Request Escrow</a></li>
         <? if ($in_escrow > 0): ?>
-          <li><a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="icon-payments">Request Release</a></li>
+          <li><a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="icon-payments">Request Payment</a></li>
         <? endif ?>
       <? elseif ($application->is('completed')): ?>
         <li><a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>" class="icon-colleagues">Provide Feedback</a></li>

@@ -237,7 +237,7 @@ class FR_User extends HTW_User
     if( !isset($this->_custom_vars[$index]) )
     {
       if( $filter == 'completed' )
-        $this->db->where('fr_assignments.end_date IS NOT null');
+        $this->db->where('fr_assignments.end_date IS NOT null')->where('reason_id', 1);
       elseif( $filter == 'in-progress' )
         $this->db->where('fr_assignments.end_date IS null');
 
