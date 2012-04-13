@@ -172,8 +172,6 @@ module PathToPaymentFormHelper
       click $driver[:id => 'add-promo-code']
       sendKeys $driver[:name => 'promo_code'], 'cr001'
 
-      sendKeys $driver[:name => 'question'], 'What Question?'
-      sendKeys $driver[:name => 'answer'], '42'
       $driver[:name => 'agree'].click
 
       if( $driver[:name => 'email_address'].displayed? )
@@ -199,8 +197,6 @@ module PathToPaymentFormHelper
 
       sendKeys $driver[:name => 'email_address'], 'abc'
 
-      sendKeys $driver[:name => 'question'], 'What Question?'
-      sendKeys $driver[:name => 'answer'], '42'
       $driver[:name => 'agree'].click
 
     elsif type.include? 'paypal'
