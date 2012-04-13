@@ -222,6 +222,12 @@
         <hr class="span-23 prepend-top append-bottom"/>
         <fieldset class="span-23">
           <legend class="large">Contact Information</legend>
+          <p>
+            <a href="<?= site_url('users/fbLogin') ?>" class="fb-login">&nbsp;</a>
+          </p>
+          <p>
+            <strong>OR</strong>
+          </p>
           <?= form_label('Email:', 'email_address', 'class="forget nosave"') ?>
           <?= form_input('email_address', '', 'id="email_address" class="jesusbig required"') ?>
         </fieldset>

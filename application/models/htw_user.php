@@ -3832,7 +3832,7 @@ class HTW_User extends BaseModel
   */
   public function needsPassword()
   {
-    return !empty( $this->fb_id ) && $this->reset_password == 1;
+    return $this->exists() && !empty( $this->fb_id ) && $this->reset_password == 1;
   }
 
   /**
