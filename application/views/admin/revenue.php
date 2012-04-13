@@ -61,23 +61,34 @@
           <? foreach( $breakdown as $subcategory => $caption): ?>
             <? if( !empty($revenue['total'][$key][$subcategory]['total']) ): ?>
               <?= $tr ?>
-              <td>
-                <? if( $key == 'total' || count($filterKeys) > 1 ) echo '<strong>'; ?>
+              <? if( $subcategory == 'all' ): ?>
+                <td class="top-line">
+              <? else: ?>
+                <td>
+              <? endif ?>
 
-                <? foreach( $filterKeys as $n => $fk ): ?>
-                  <? if( $n > 0 ) echo '<br/>'; ?>
-                  <? 
-                    if( $fk == 'total' || $n == 0 ) echo $caption; 
-                    elseif( $fk == 'revenue' ) echo '..... HTW Revenue'; 
-                    elseif( $fk == 'taxes' ) echo '..... Taxes'; 
-                  ?>
-                  <? if( $key == 'total' || $n == 0 && count($filterKeys) > 1 ) echo '</strong>'; ?>
-                <? endforeach ?>
+              <? if( $key == 'total' || count($filterKeys) > 1 ) echo '<strong>'; ?>
+
+              <? foreach( $filterKeys as $n => $fk ): ?>
+                <? if( $n > 0 ) echo '<br/>'; ?>
+                <? 
+                  if( $fk == 'total' || $n == 0 ) echo $caption; 
+                  elseif( $fk == 'revenue' ) echo '..... HTW Revenue'; 
+                  elseif( $fk == 'taxes' ) echo '..... Taxes'; 
+                ?>
+                <? if( $key == 'total' || $n == 0 && count($filterKeys) > 1 ) echo '</strong>'; ?>
+              <? endforeach ?>
+
               </td>
               
               <? $period->rewind() ?>
               <? foreach( $period as $periodKey => $name ) : ?>
-                <td>
+                <? if( $subcategory == 'all' ): ?>
+                  <td class="top-line">
+                <? else: ?>
+                  <td>
+                <? endif ?>
+                
                 <? if( $key == 'total' || count($filterKeys) > 1 ) echo '<strong>'; ?>
 
                 <? foreach( $filterKeys as $n => $fk ): ?>
