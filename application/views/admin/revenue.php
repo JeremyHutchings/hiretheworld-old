@@ -60,12 +60,8 @@
 
           <? foreach( $breakdown as $subcategory => $caption): ?>
             <? if( !empty($revenue['total'][$key][$subcategory]['total']) ): ?>
-              <?= $tr ?>
-              <? if( $subcategory == 'all' ): ?>
-                <td class="top-line">
-              <? else: ?>
-                <td>
-              <? endif ?>
+            <?= $tr ?>
+              <td <?= ( $subcategory == 'all' ) ? 'class="top-line"' : '' ?>>
 
               <? if( $key == 'total' || count($filterKeys) > 1 ) echo '<strong>'; ?>
 
@@ -83,12 +79,8 @@
               
               <? $period->rewind() ?>
               <? foreach( $period as $periodKey => $name ) : ?>
-                <? if( $subcategory == 'all' ): ?>
-                  <td class="top-line">
-                <? else: ?>
-                  <td>
-                <? endif ?>
-                
+                <td <?= ( $subcategory == 'all' ) ? 'class="top-line"' : '' ?>>
+
                 <? if( $key == 'total' || count($filterKeys) > 1 ) echo '<strong>'; ?>
 
                 <? foreach( $filterKeys as $n => $fk ): ?>
@@ -97,10 +89,9 @@
                   <? if( $key == 'total' || $n == 0 && count($filterKeys) > 1 ) echo '</strong>'; ?>
                 <? endforeach ?>
 
-
                 </td>
               <? endforeach ?>
-              </tr>
+            </tr>
             <? endif ?>
           <? endforeach ?>
 

@@ -508,6 +508,8 @@ class Admin extends CI_Controller {
     else
       $filter = $this->input->post();
 
+    if( empty($filter) ) $filter['total'] = true;
+
     $data['filter'] = $filter;
 
     //----------- Groups: Design contest types and Freelance categories
@@ -573,8 +575,8 @@ class Admin extends CI_Controller {
     $data['chart_type'] = ucfirst($chart_type);
     $data['chartInterval'] = ucfirst($period->getType());
 
-    $data['start_date'] = $start_date;
-    $data['end_date'] = $end_date;
+    $data['start_date'] = $dates->start_date;
+    $data['end_date'] = $dates->end_date;
     $data['allow_no_dates'] = false;
 
     $data['assets'] = get_assets('admin/revenue');
