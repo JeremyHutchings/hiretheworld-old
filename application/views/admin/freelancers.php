@@ -41,7 +41,12 @@
               <? endif ?>
             <? endforeach ?>
             <td>
-              <?= $num ?>
+              <? 
+              $filter = array(
+                'prospective_freelancer[min]='.$period->firstDate(),
+                'prospective_freelancer[max]='.$period->lastDate());
+               ?>
+              <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
             </td>
           <? } while( $period->next() ) ; ?>
         </tr>
@@ -52,11 +57,18 @@
           <? $period->set($start_date) ?>
           <? do { ?>
             <td>
-              <? if( isset($total_freelancers_key[$period->key()]) ) : ?>
-                <?= $total_freelancers_key[$period->key()] ?>
-              <? else : ?>
-                0
-              <? endif ?>
+              <? if( isset($total_freelancers_key[$key]) ): ?>
+              <? 
+              $filter = array(
+                'activity[entries]=on',
+                'activity[applications]=on');
+               ?>
+              <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
+                <?= $total_freelancers_key[$key] ?>
+              </a>
+            <? else: ?>
+              &nbsp;
+            <? endif; ?>
             </td>
           <? } while( $period->next() ) ; ?>
         </tr>   
@@ -86,7 +98,12 @@
               <? endif ?>
             <? endforeach ?>
             <td>
-              <?= $num ?>
+              <? 
+              $filter = array(
+                'active_freelancer[min]='.$period->firstDate(),
+                'active_freelancer[max]='.$period->lastDate());
+               ?>
+              <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
             </td>
           <? } while( $period->next() ) ; ?>
         </tr>
@@ -105,7 +122,13 @@
               <? endif ?>
             <? endforeach ?>
             <td>
-              <?= $num ?>
+              <?
+              $filter = array(
+                'active_freelancer[min]='.$period->firstDate(),
+                'active_freelancer[max]='.$period->lastDate(),
+                'active_freelancer[new]=on');
+               ?>
+              <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
             </td>
           <? } while( $period->next() ) ; ?>
         </tr>
@@ -124,7 +147,13 @@
               <? endif ?>
             <? endforeach ?>
             <td>
-              <?= $num ?>
+              <?
+              $filter = array(
+                'active_freelancer[min]='.$period->firstDate(),
+                'active_freelancer[max]='.$period->lastDate(),
+                'active_freelancer[repeat]=on');
+               ?>
+              <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
             </td>
           <? } while( $period->next() ) ; ?>
         </tr>

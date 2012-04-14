@@ -156,6 +156,8 @@ class Admin extends CI_Controller {
     $this->load->library('reports');
     $this->load->library('HTW_Debug');
 
+    $this->load->model('htw_user');
+
     $period = new reportPeriod($dates->start_date, $dates->end_date);
     $period->setType('month');
 
@@ -191,11 +193,14 @@ class Admin extends CI_Controller {
     $new_inactive_employers = $this->db->query("
       SELECT date_format(date, '{$period->SQLkeyFormat}') array_key, count(*) cnt
        FROM users_system_messages u
-      WHERE date(date) >= '{$dates->start_date}'
-       and date(date) <= '{$dates->end_date}'
+      WHERE date(u.date) >= '{$dates->start_date}'
+       and date(u.date) <= '{$dates->end_date}'
        and message_id = 10
        and action_id = 1
-       and NOT EXISTS( select * from reports_employers e where e.user_id = u.user_id)
+       and NOT EXISTS( 
+        select * from reports_employers e where e.user_id = u.user_id
+           and date(e.date) >= '{$dates->start_date}'
+           and date(e.date) <= '{$dates->end_date}')
       GROUP BY date_format(date, '{$period->SQLkeyFormat}') ASC
     ")->result();
 
@@ -360,11 +365,14 @@ class Admin extends CI_Controller {
     $new_inactive_freelancers = $this->db->query("
       SELECT date_format(date, '{$period->SQLkeyFormat}') array_key, count(*) cnt
        FROM users_system_messages u
-      WHERE date(date) >= '{$dates->start_date}'
-       and date(date) <= '{$dates->end_date}'
+      WHERE date(u.date) >= '{$dates->start_date}'
+       and date(u.date) <= '{$dates->end_date}'
        and message_id = 10
        and action_id = 2
-       and NOT EXISTS( select * from reports_freelancers e where e.user_id = u.user_id)
+       and NOT EXISTS( 
+        select * from reports_freelancers e where e.user_id = u.user_id 
+           and date(e.date) >= '{$dates->start_date}'
+           and date(e.date) <= '{$dates->end_date}')
       GROUP BY date_format(date, '{$period->SQLkeyFormat}') ASC
     ")->result();
 

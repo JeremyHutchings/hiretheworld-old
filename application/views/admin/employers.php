@@ -37,7 +37,12 @@
               <? endif ?>
             <? endforeach ?>
             <td>
-              <?= $num ?>
+              <? 
+              $filter = array(
+                'prospective_employer[min]='.$period->firstDate(),
+                'prospective_employer[max]='.$period->lastDate());
+               ?>
+              <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
             </td>
           <? } while( $period->next() ) ; ?>
         </tr>
@@ -47,7 +52,20 @@
           <td><strong>Total Employers</strong></td>
           <? $period->set($start_date) ?>
           <? foreach( $period as $key=>$name ) : ?>
-            <td><?= ( isset($total_employers_key[$key]) ) ? $total_employers_key[$key] : ' ' ?></td>
+            <td>
+              <? if( isset($total_employers_key[$key]) ): ?>
+              <? 
+              $filter = array(
+                'activity[contests]=on',
+                'activity[jobs]=on');
+               ?>
+              <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
+                <?= $total_employers_key[$key] ?>
+              </a>
+            <? else: ?>
+              &nbsp;
+            <? endif; ?>
+            </td>
           <? endforeach ?>
         </tr>   
 
@@ -76,8 +94,13 @@
             <? endforeach ?>
             <td>
               <strong>
-              <? $active_employers_key[$period->key()] = $num; ?>
-              <?= $num ?>
+                <? $active_employers_key[$period->key()] = $num; ?>
+                <? 
+                $filter = array(
+                  'active_employer[min]='.$period->firstDate(),
+                  'active_employer[max]='.$period->lastDate());
+                 ?>
+                <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
               </strong>
             </td>
           <? } while( $period->next() ) ; ?>
@@ -97,7 +120,13 @@
               <? endif ?>
             <? endforeach ?>
             <td>
-              <?= $num ?>
+              <? 
+              $filter = array(
+                'active_employer[min]='.$period->firstDate(),
+                'active_employer[max]='.$period->lastDate(),
+                'active_employer[new]=on');
+               ?>
+              <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
             </td>
           <? } while( $period->next() ) ; ?>
         </tr>
@@ -116,7 +145,13 @@
               <? endif ?>
             <? endforeach ?>
             <td>
-              <?= $num ?>
+              <? 
+              $filter = array(
+                'active_employer[min]='.$period->firstDate(),
+                'active_employer[max]='.$period->lastDate(),
+                'active_employer[repeat]=on');
+               ?>
+              <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
             </td>
           <? } while( $period->next() ) ; ?>
         </tr>
@@ -127,7 +162,17 @@
           <? $period->set($start_date) ?>
           <? foreach( $period as $key=>$name ) : ?>
             <td class="top-line">
-              <?= $total_published_projects_key[$key] ?>
+              <? 
+              $filter = array(
+                'publish_date[min]='.$period->firstDate(),
+                'publish_date[max]='.$period->lastDate(),
+                'status[open]=on',
+                'status[closed]=on',
+                'live=on');
+               ?>
+              <a href="<?= site_url('admin/jobs').'?'.implode('&',$filter) ?>">
+                <?= $total_published_projects_key[$key] ?>
+              </a>
             </td>
           <? endforeach ?>
         </tr>
@@ -138,7 +183,15 @@
           <? $period->set($start_date) ?>
           <? foreach( $period as $key => $name ) : ?>
             <td>
-              <?= $total_published_contests_key[$key] ?>
+              <? 
+              $filter = array(
+                'start_date[min]='.$period->firstDate(),
+                'start_date[max]='.$period->lastDate(),
+                'live=on');
+               ?>
+              <a href="<?= site_url('admin/designContests').'?'.implode('&',$filter) ?>">
+                <?= $total_published_contests_key[$key] ?>
+              </a>
             </td>
           <? endforeach ?>
         </tr>
