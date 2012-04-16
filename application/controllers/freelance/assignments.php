@@ -1960,45 +1960,57 @@ class Assignments extends CI_Controller
 
       if ($this->invoice->read($transaction_pair[0]->invoice_id))
       {
-        $amount = $transaction_pair[0]->debit;
-        $note = $transaction_pair[0]->note;
-        $parent_id = $transaction_pair[0]->parent_id;
-
-        // Allow the client to pay only if he has a verified payment method or has enough money on his account
-        if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $this->assignment->project_get_project_id()))
+        if( $this->invoice->isAction('fr_autobill_review') )
         {
-          $this->operation->handleFRPayment($escrow_ok, $use_escrow, $this->assignment, $this->invoice, $note, $parent_id);
-          if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
+          if( $this->operation->transferFRAutobill($this->invoice) )
           {
-            // payment failed; leave pending
-            $this->session->set_usermsg(4, 'Payment failed');
+            $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($this->invoice->rawTotal()));
           }
           else
           {
-            // payment completed
-
-            $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
-            $this->invoice->setStatus($status);
-            $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
-            $this->invoice->save();
-
-            Ledger::markTransferCompleted($transaction_id);
-
-            $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($this->invoice->rawTotal()));
-
-            $this->load->model('notification', 'notification', true);
-            $this->notification->acceptPayment($this->assignment, $this->invoice->rawTotal());
+            $this->session->set_usermsg(4, 'Payment failed');
           }
-
         }
         else
         {
-          $a = '<a href="' . site_url('/financials/payments/') . '">';
-          $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
+          $amount = $transaction_pair[0]->debit;
+          $note = $transaction_pair[0]->note;
+          $parent_id = $transaction_pair[0]->parent_id;
+
+          // Allow the client to pay only if he has a verified payment method or has enough money on his account
+          if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $this->assignment->project_get_project_id()))
+          {
+            $this->operation->handleFRPayment($escrow_ok, $use_escrow, $this->assignment, $this->invoice, $note, $parent_id);
+            if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
+            {
+              // payment failed; leave pending
+              $this->session->set_usermsg(4, 'Payment failed');
+            }
+            else
+            {
+              // payment completed
+
+              $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
+              $this->invoice->setStatus($status);
+              $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
+              $this->invoice->save();
+
+              Ledger::markTransferCompleted($transaction_id);
+
+              $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($this->invoice->rawTotal()));
+
+              $this->load->model('notification', 'notification', true);
+              $this->notification->acceptPayment($this->assignment, $this->invoice->rawTotal());
+            }
+
+          }
+          else
+          {
+            $a = '<a href="' . site_url('/financials/payments/') . '">';
+            $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
+          }
         }
-
       }
-
     }
     else
     {

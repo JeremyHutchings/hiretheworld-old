@@ -690,25 +690,7 @@ class Tasks extends CI_Controller {
 
       if( $bill_amount > 0 )
       {
-        echo '<br />' . $assignment->id . ' :: ' . $bill_amount;
-
-        $note = 'Auto Bill';
-
-        $this->invoice->clear();
-        $this->invoice->setRawAmount($this->assignment, $bill_amount);
-        $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
-        $this->invoice->secondary_user_id = null;
-        $this->invoice->action = Invoice::$_ACTION['fr_autobill_in_review'];
-        $this->invoice->note = $note;
-        $this->invoice->status = Ledger::$_STATUS['proposed'];
-        $this->invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+' . Invoice::$_REVIEW_PERIOD_LENGTH . ' days'));
-        $this->invoice->save();
-
-        $employer_id = $this->assignment->client()->id;
-        $project_id = $this->assignment->project_get_project_id();
-        $freelancer_id = $this->assignment->application()->provider_id;
-
-        Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $this->invoice->id);
+        $this->operation->createFRAutobill($this->assignment, $bill_amount);
       }
 
       $processed_objects++;
@@ -748,61 +730,15 @@ class Tasks extends CI_Controller {
 
     foreach( $invoices as $invoice )
     {
-      // load the invoice and assignment
       $this->invoice->load($invoice);
-      $this->systemproject->project_factory($invoice->project_id, 'assignment');
-      
-      // Don't process disputed invoices
-      if( $this->invoice->isAction('flag_disputed') )
+      if( $this->operation->transferFRAutobill($this->invoice) )
       {
-        continue;
-      }
-       
-      // Allow the client to pay only if he has a verified payment method or has enough money on his account
-      if( $this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $invoice->project_id) )
-      {
-        $transaction_ids = array();
-
-        $employer_id = $this->assignment->job()->owner_id;
-        $freelancer_id = $this->assignment->provider_id;
-        $project_id = $this->assignment->project_get_project_id();
-
-        // direct funding failed, so attempt to charge payment method if
-        // $invoice->rawTotal > min_immediate
-        if (Ledger::pushTransactions($transaction_ids, Ledger::fundProject($this->invoice->amt_total, $employer_id, $project_id, null, $this->invoice->note, $this->invoice->id, null, true, true)) === false)
-        {
-          // Charge Failed
-          $failed_invoices[] = $this->invoice->id; 
-          continue;
-        }
-
-        // enough funds in escrow: do a direct transfer
-        if (Ledger::pushTransactions($transaction_ids, $this->operation->transferFREscrowFunds($this->assignment, $this->invoice->amountParts(), $this->invoice->note, $this->invoice->id, null)) === false)
-        {
-          $failed_invoices[] = $this->invoice->id; 
-          continue;
-        }
-
-        Ledger::markTransferCompleted($this->invoice->proposedTransactionId());
-
-        $this->invoice->status = Ledger::$_STATUS['completed'];
-        $this->invoice->save();
-
-        $this->invoice->id = '(null)';
-        $this->invoice->user_id = '(null)';
-        $this->invoice->secondary_user_id = $this->assignment->provider_id;
-        $this->invoice->action = Invoice::$_ACTION['fr_autobill_paid'];
-        $this->invoice->status = Ledger::$_STATUS['proposed'];
-        $this->invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+' . Invoice::$_SECURITY_PERIOD_LENGTH . ' days'));
-
-        $this->invoice->save();
+        $processed_objects++;
       }
       else
       {
         $failed_invoices[] = $this->invoice->id;
       }
-
-      $processed_objects++;
     }
 
     ///////////////////////////////////////////////
@@ -871,24 +807,15 @@ class Tasks extends CI_Controller {
     foreach( $invoices as $invoice )
     {
       $this->invoice->load($invoice);
-      $this->systemproject->project_factory($invoice->project_id, 'assignment');
-
-      $transaction_ids = array();
-
-      $employer_id = $this->assignment->job()->owner_id;
-      $freelancer_id = $this->assignment->provider_id;
-      $project_id = $this->assignment->project_get_project_id();
-
-      if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($this->invoice->amt_freelancer, $freelancer_id, $project_id, null, $this->invoice->note, $this->invoice->id, null)) === false)
+    
+      if($this->operation->completeFRAutobill($this->invoice))
+      {
+        $processed_objects++;
+      }
+      else
       {
         $failed_invoices[] = $this->invoice->id;
-        continue;
       }
-
-      $this->invoice->status = Ledger::$_STATUS['completed'];
-      $this->invoice->save();
-
-      $processed_objects++;
     }
 
     // Failed

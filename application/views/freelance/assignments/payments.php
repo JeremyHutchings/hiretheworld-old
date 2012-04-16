@@ -21,7 +21,9 @@
         {
           $invoice->load($invoice_data);
 
-          if ( $invoice->isAction('flag_fail') or ( $this->auth_user->owns($job) && $invoice->isAction('fr_autobill_locked') )
+          if ( $invoice->isAction('flag_fail') 
+            or ( $this->auth_user->owns($job) && $invoice->isAction('fr_autobill_locked') )
+            or ( !$this->auth_user->owns($job) && $invoice->isAction('fr_autobill_review') && $invoice->status == Ledger::$_STATUS['completed'] )
           )
           {
             continue;
@@ -141,6 +143,8 @@
                   $action2_field = $action_field;
                   $action_field = '';
 
+                  $escrow_amount = $invoice->rawTotal();
+
                   $action = 'Payment Locked';
                   $action2 = 'Relaese date: ' . date('m/d/Y', strtotime($invoice->trigger_date));
                   $action_icon = 'pending';
@@ -237,16 +241,10 @@
                 }
                 else
                 {
-                  if($invoice->isAction('fr_autobill_review'))
-                  {
-                    $action = "Auto Bill successful";
-                    $escrow_amount = $invoice->rawTotal(); 
-                  }
-                  elseif($invoice->isAction('fr_autobill_locked'))
+                  if($invoice->isAction('fr_autobill_locked'))
                   {
                     $action = "Payment released";
                     $paid_amount = $invoice->rawTotal();
-                    $project_amount = $invoice->rawTotal();
                   }
                 }
               }
