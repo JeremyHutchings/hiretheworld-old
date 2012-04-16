@@ -2514,6 +2514,29 @@ class Users extends CI_Controller {
       $this->load->view('includes/main', $data);
   }
 
+  public function invite($plugin = null)
+  {
+    ini_set('display_errors',1);
+    error_reporting(E_ALL);
+    echo '<b style="color:red">';
+
+    $this->load->library('Inviter');
+    $data['plugin'] = $plugin;
+
+    $username = $this->input->post('username')."@$plugin.com";
+    $password = $this->input->post('password');
+    if(!empty($username) && !empty($password))
+    {
+      $contacts = $this->inviter->grab_contacts($data['plugin'],$username,$password);
+      $data['emails'] = $contacts;
+    }
+
+    $data['page_title'] = 'Invite Your Friends';
+    $data['page_description'] = '';
+    echo '</b>';
+    $this->load->view('users/invite-your-friends-email', $data);
+  }
+
   /**********************************************************
     AJAX SUPPORT
    ***********************************************************/

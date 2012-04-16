@@ -43,60 +43,25 @@
     <div class="span-24 bottom">
       <div class="span-6 side-table email">
         <table>
-          <tr><td><img src="<?= site_url('application/images/invite-your-friends').'gmail.png' ?>" alt="Gmail" class="center" /></td></tr>
-          <tr><td><img src="<?= site_url('application/images/invite-your-friends').'yahoo.png' ?>" alt="Yahoo" class="center" /></td></tr>
-          <tr><td><img src="<?= site_url('application/images/invite-your-friends').'hotmail.png' ?>" alt="Hotmail" class="center" /></td></tr>
-          <tr><td><img src="<?= site_url('application/images/invite-your-friends').'aol.png' ?>" alt="Aol" class="center" /></td></tr>
+          <tr><td><a href="#" id="gmail" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'gmail.png' ?>" alt="Gmail" class="center" /></a></td></tr>
+          <tr><td><a href="#" id="yahoo" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'yahoo.png' ?>" alt="Yahoo" class="center" /></a></td></tr>
+          <tr><td><a href="#" id="hotmail" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'hotmail.png' ?>" alt="Hotmail" class="center" /></a></td></tr>
+          <tr><td><a href="#" id="aol" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'aol.png' ?>" alt="Aol" class="center" /></a></td></tr>
           <tr><td><p>Other email service</p></td></tr>
           <tr class="last"><td><p>Enter emails manually</p></td></tr>
         </table>
       </div>
       <div class="span-6 side-table empty hidden">
       </div>
-      <div class="span-18 right-side email last">
+      <div class="span-18 right-side last">
         <hr class="space" />
-        <?= form_open('#') ?>
-        <?= form_label('Your email:', 'email') ?><br/>
-        <?= form_input('email', '', 'id="email"') ?>
-        <hr class="space" />
-        <?= form_label('Password:', 'password') ?><br/>
-        <?= form_password('password', '', 'id="password"') ?>
-        <hr class="space" />
-        <a href="#" class="action multi-click align-right">Find Contacts</a>
-        <?= form_close() ?>
+        <h2>Select your email provider</h2>
       </div>
-      <div class="span-18 right-side email-select last hidden">
+      <div class="span-18 right-side-content email last hidden">
         <hr class="space" />
-        <?= form_open('#') ?>
-        <b>1. Select Contacts</b><br/>
-        Choose the people you would like to invite to use HiretheWorld
-        <hr class="space" />
-        <div class="email-list">
-          <table>
-            <? $emails = array('Select All', 'arash@gmail.com', 'terry@hotmail.com', 'anthony@aol.com', 'duncan@msn.com', 'samson@live.ca','doug@yahoo.com', 'evan@gmail.com', 'sasan@aol.com', 'jordon@hotmail.com', 'kevin@msn.com') ?>
-            <? foreach ($emails as $email): ?>
-              <tr>
-                <td>
-                  <?= form_checkbox('email[]', $email, TRUE, 'id="'.$email.'"') ?>
-                  <?= form_label($email, $email) ?>
-                </td>
-                <td class="align-right">
-                  <em>Already registered</em>
-                </td>
-              </tr>
-            <? endforeach ?>
-          </table>
-        </div>
-        <hr class="space" />
-        <b>2. Write a Personal Message</b><br/>
-        <em>Optional</em>
-        <hr class="space" />
-        <?= form_textarea('personal-message', '', 'id="personal-message"') ?>
-        <hr class="space" />
-        <a href="#" class="action align-right">Send Invites!</a>
-        <?= form_close() ?>
+        <h2>Select your email provider</h2>
       </div>
-      <div class="span-18 right-side facebook last hidden">
+      <div class="span-18 right-side-content facebook last hidden">
         <hr class="space" />
         <?= form_open('#') ?>
         <?= form_label('Facebook Login:', 'facebook') ?><br/>
@@ -108,7 +73,7 @@
         <a href="#" class="action align-right">Invite Friends</a>
         <?= form_close() ?>
       </div>
-      <div class="span-18 right-side tweet last hidden">
+      <div class="span-18 right-side-content tweet last hidden">
         <hr class="space" />
         <?= form_open('#') ?>
         <?= form_label('Twitter Login:', 'twitter') ?><br/>

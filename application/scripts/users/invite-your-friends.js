@@ -11,29 +11,37 @@ $(function()
       {
         $('.share .side-table').hide();
         $('.share .side-table.email').show();
-        $('.share .right-side').hide();
-        $('.share .right-side.email').show();
+        $('.share .right-side').html($('.share .right-side-content.email').html());
       }
       else if($(this).hasClass('facebook'))
       {
         $('.share .side-table').hide();
         $('.share .side-table.empty').show();
-        $('.share .right-side').hide();
-        $('.share .right-side.facebook').show();
+        $('.share .right-side').html($('.share .right-side-content.facebook').html());
       }
       else if($(this).hasClass('tweet'))
       {
         $('.share .side-table').hide();
         $('.share .side-table.empty').show();
-        $('.share .right-side').hide();
-        $('.share .right-side.tweet').show();
+        $('.share .right-side').html($('.share .right-side-content.tweet').html());
       }
     }
   });
 
-  $('.share .right-side.email a.action').click(function(ev){
+  $('.email-provider').click(function(ev){
     ev.preventDefault();
-    $('.share .right-side.email').hide();
-    $('.share .right-side.email-select').show();
+    $(".share .right-side").load($('#base_url').val()+'users/invite/'+$(this).attr('id'));
+  });
+
+  $('.email-login .find-contacts').live('click', function(ev){
+    ev.preventDefault();
+    var $form = $('#email-form'),
+          email = $form.find( 'input[name="username"]' ).val(),
+          password = $form.find( 'input[name="password"]' ).val(),
+          url = $form.attr( 'action' );
+    $.post( url, { username: email, password: password },
+      function( data ) {
+          $(".share .right-side").html(data);
+    });
   });
 });
