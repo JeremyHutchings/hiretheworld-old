@@ -2520,14 +2520,13 @@ class Users extends CI_Controller {
     error_reporting(E_ALL);
     echo '<b style="color:red">';
 
-    $this->load->library('Inviter');
     $data['plugin'] = $plugin;
 
     $username = $this->input->post('username')."@$plugin.com";
     $password = $this->input->post('password');
     if(!empty($username) && !empty($password))
     {
-      $contacts = $this->inviter->grab_contacts($data['plugin'],$username,$password);
+      $contacts = array();
       $data['emails'] = $contacts;
     }
 

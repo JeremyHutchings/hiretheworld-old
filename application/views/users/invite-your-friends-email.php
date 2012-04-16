@@ -1,6 +1,21 @@
 <?= form_hidden('plugin',$plugin) ?>
 <? if(empty($emails)): ?>
-  <div class="span-18 right-side email-login last">
+  <!-- Include these scripts to import address books with CloudSponge -->
+<script type="text/javascript" src="https://api.cloudsponge.com/address_books.js"></script>
+<script type="text/javascript" charset="utf-8">
+var csPageOptions = {
+  domain_key:"YLACBA5HJU24RHEE48T6",
+  textarea_id:"contact_list"
+};
+</script>
+
+<!-- Any link with a class="cs_import" will start the import process -->
+<a class="cs_import">Add from Address Book</a>
+
+<!-- This textarea will be populated with the contacts returned by CloudSponge -->
+<textarea id="contact_list" style="width:450px;height:82px"></textarea>
+
+  <div class="span-18 right-side email-login last hidden">
     <hr class="space" />
     <?= form_open(site_url('users/invite/'.$plugin),array('id'=>'email-form')) ?>
     <?= form_label('Your email:', 'username') ?><br/>
@@ -14,7 +29,7 @@
     <?= form_close() ?>
   </div>
 <? else: ?>
-  <div class="span-18 right-side email-select last">
+  <div class="span-18 right-side email-select last hidden">
     <hr class="space" />
     <?= form_open('#') ?>
     <b>1. Select Contacts</b><br/>
