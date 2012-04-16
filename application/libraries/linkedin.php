@@ -11,7 +11,7 @@ class LinkedIn
   var $last_api_call;
   var $callback;
 
-  function __construct($data = null) 
+  function __construct($data = null)
   {
     $this->initialize( $data );
   }
@@ -36,8 +36,8 @@ class LinkedIn
         $this->token = NULL;
     }
   }
-  
-  function get_request_token() 
+
+  function get_request_token()
   {
     $args = array();
     $request = OAuthRequest::from_consumer_and_token($this->consumer, $this->token, 'GET',"https://api.linkedin.com/uas/oauth/requestToken", $args);
@@ -48,8 +48,8 @@ class LinkedIn
     $this->token = new OAuthConsumer($token['oauth_token'],$token['oauth_token_secret'],$this->callback);
     return $token;
   }
-  
-  function get_access_token($oauth_verifier) 
+
+  function get_access_token($oauth_verifier)
   {
     $args = array();
     $request = OAuthRequest::from_consumer_and_token($this->consumer, $this->token, 'GET', "https://api.linkedin.com/uas/oauth/accessToken",$args);
@@ -62,7 +62,7 @@ class LinkedIn
       return $token;
   }
 
-  function parse_request($string) 
+  function parse_request($string)
   {
     $args = explode("&", $string);
     $args[] = explode("=", $args['0']);
@@ -72,7 +72,7 @@ class LinkedIn
     return $token;
   }
 
-  function parse_access($string) 
+  function parse_access($string)
   {
     $r = array();
     foreach(explode('&', $string) as $param)
@@ -89,7 +89,7 @@ class LinkedIn
       return "https://api.linkedin.com/uas/oauth/authorize?oauth_token=" . $token;
   }
 
-  function http($url, $post_data = null) 
+  function http($url, $post_data = null)
   {
     $ch = curl_init();
 
@@ -114,9 +114,9 @@ class LinkedIn
     return $response;
   }
 
-  function getProfile($access_token) 
+  function getProfile($access_token)
   {
-    $profile_url = "http://api.linkedin.com/v1/people/~:(id,public-profile-url,first-name,last-name,headline,industry,location,picture-url,site-public-profile-request,educations,specialties,positions,distance,num-recommenders,current-status,current-status-timestamp,num-connections,summary,interests,member-url-resources)";
+    $profile_url = "http://api.linkedin.com/v1/people/~:(id,headline,educations,specialties,positions,summary,interests,skills)";
     $request = OAuthRequest::from_consumer_and_token($this->consumer, $access_token, "GET", $profile_url);
     $request->sign_request($this->method, $this->consumer, $access_token);
     $auth_header = $request->to_header("https://api.linkedin.com");
@@ -124,7 +124,7 @@ class LinkedIn
     return $response;
   }
 
-  function httpRequest($url, $auth_header, $method, $body = NULL) 
+  function httpRequest($url, $auth_header, $method, $body = NULL)
   {
     if (!$method) {
         $method = "GET";

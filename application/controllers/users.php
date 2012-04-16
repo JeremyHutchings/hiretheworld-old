@@ -2522,8 +2522,6 @@ class Users extends CI_Controller {
 
   public function addLinkedIn()
   {
-    ;
-
     //$profileResponse = $this->linkedin->getProfile($this->linkedin->get_request_token());
     //
     if( !$this->input->get('oauth_token') )
@@ -2549,28 +2547,87 @@ class Users extends CI_Controller {
       //echo $this->input->get('oauth_token');exit;
       $profile = $this->linkedin->getProfile($this->linkedin->token);
       $results = $this->simplexml->xml_parse($profile);
-      var_dump($results['educations']['education']);
-      
+      //echo '<pre>';
+      //var_dump($results);exit;
       // get Education records
       if( isset( $results['educations'] ) and isset( $results['educations']['education'] ) and count( $results['educations']['education'] ) )
       {
         $this->load->model('education');
-        foreach ( $results['educations']['education'] as $education )
+
+        // If there is only one education then turn it into an array
+        if( array_key_exists('school-name', $results['educations']['education']) )
+          $educations[] = $results['educations']['education'];
+        else
+          $educations = $results['educations']['education'];
+        foreach ( $educations as $education )
         {
+          if( !empty($education['id']) )
+          {
+            $this->education->read( array('li_id'=>$education['id'], 'user_id'=>$this->auth_user->id) );
+            $this->education->li_id = $education['id'];
+          }
           $this->education->user_id = $this->auth_user->id;
-          $this->education->school = stripslashes( $education['school-name'] );
-          $this->education->area_of_study = stripslashes( $education['field-of-study'] );
-          $this->education->degree = stripslashes( $education['degree'] );
-          $this->education->start_date = stripslashes( $education['start-date']['year'].'-01-01' );
-          $this->education->end_date = stripslashes( $education['end-date']['year'].'-12-01' );
-          $this->education->description = stripslashes( $education['notes'].$education['activities'] );
+          if( !empty($education['school-name']) )
+            $this->education->school = stripslashes( $education['school-name'] );
+          if( !empty($education['field-of-study']) )
+            $this->education->area_of_study = stripslashes( $education['field-of-study'] );
+          if( !empty($education['degree']) )
+            $this->education->degree = stripslashes( $education['degree'] );
+          if( !empty($education['start-date']['year']) )
+            $this->education->start_date = stripslashes( $education['start-date']['year'].'-01-01' );
+          if( !empty($education['end-date']['year']) )
+            $this->education->end_date = stripslashes( $education['end-date']['year'].'-12-01' );
+          if( !empty($education['notes']) )
+            $this->education->description = stripslashes( $education['notes'].$education['activities'] );
           $this->education->save();
           $this->education->clear();
         }
       }
-      
+
+      // get Employment records
+      if( isset( $results['positions'] ) and isset( $results['positions']['position'] ) and count( $results['positions']['position'] ) )
+      {
+        $this->load->model('employment');
+
+        // If there is only one position then turn it into an array
+        if( array_key_exists('title', $results['positions']['position']) )
+          $positions[] = $results['positions']['position'];
+        else
+          $positions = $results['positions']['position'];
+        foreach ( $positions as $position )
+        {
+          if( !empty($position['id']) )
+          {
+            $this->employment->read( array('li_id'=>$position['id'], 'user_id'=>$this->auth_user->id) );
+            $this->employment->li_id = $position['id'];
+          }
+          $this->employment->user_id = $this->auth_user->id;
+          if( !empty($position['title']) )
+            $this->employment->position = stripslashes( $position['title'] );
+          if( !empty($position['summary']) )
+            $this->employment->description = stripslashes( $position['summary'] );;
+          if( !empty($position['start-date']['year']) )
+            $this->employment->start_date = stripslashes( $position['start-date']['year'].'-'.$position['start-date']['month'].'-01' );
+          if( !empty($position['end-date']['year']) )
+            $this->employment->end_date = stripslashes( $position['end-date']['year'].'-'.$position['end-date']['month'].'-01' );
+          if( !empty($position['company']) && !empty($position['company']['name']) )
+            $this->employment->company = stripslashes( $position['company']['name'] );
+          $this->employment->save();
+          $this->employment->clear();
+        }
+      }
+      // Update user's keywrod_descriptions list
+      if( !empty($results['headline']) && !empty( $results['specialties']) )
+        $this->auth_user->keyword_description = $results['headline'].' : '.$results['specialties'];
+      elseif( !empty($results['headline']) )
+        $this->auth_user->keyword_description = $results['headline'];
+      elseif( !empty($results['specialties']) )
+        $this->auth_user->keyword_description = $results['specialties'];
+
+      $this->auth_user->save();
+      $this->auth_user->updateProfileCompleteness();
     }
-    
+
     //var_dump($request_link);exit;
     //redirect($request_link);
   }

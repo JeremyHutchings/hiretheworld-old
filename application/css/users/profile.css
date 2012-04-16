@@ -673,6 +673,7 @@ a.button.yellow
 
 #profile #body #company, #profile #body #school, #profile #body #area-of-study
 {
+  height: 19px;
   line-height: 19px;
   font-size: 13px;
   font-weight: normal;
