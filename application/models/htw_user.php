@@ -1326,58 +1326,15 @@ class HTW_User extends BaseModel
   {
     // users may only withdraw verified amounts
     $balance = $this->getVerifiedBalance();
+
+    // specifically exclude credits and discounts
+    $this->load->model('ledger', 'ledger', true);
+    $credits =  Ledger::userBalance($this->id, null, null, Ledger::$_ATTR['htwcredit'], false, false, null);
+    $discounts =  Ledger::userBalance($this->id, null, null, Ledger::$_ATTR['htwdiscount'], false, false, null);
+
+    $balance -= ($credits + $discounts);
+
     return ($balance < 0) ? 0 : $balance;
-    // because we return here, the CODE BELOW IS NOT USED
-
-      $end_date = date('Y-m-d H:i:s');
-
-      //Get user balance where project_id is NULL (default account)
-      // and is type of default
-      $this->load->model('ledger', 'ledger', true);
-      $balance =  Ledger::userBalance($this->id, null, null, Ledger::$_TYPE['default'], false, false, null);
-
-      if( $balance < 0 )
-      {
-        return 0;
-      }
-      else
-      {
-        return $balance;
-      }
-
-
-      /***********
-      * OLD CODE *
-      ************/
-
-      // The equation for calculating how much you can withdraw:
-      // credits = ( earned_credits + withdrawal_debits )
-      // debits = ( promo_credits + spent_debits )
-      // withdrawable = credits + debits
-      //   where: if credits < 0; credits = 0
-      //          if debits < 0; debits = 0
-      //          if withdrawable < 0; withdrawable = 0
-      //
-      // * withdrawable_debits, spent_debits, debits are negative numbers
-      //$earned_credits = $this->totalCredits($this->registration_date, $end_date, true, true, false);
-      //$promo_credits = $this->promoCredits();
-
-      //$spent_debits = $this->totalDebits($this->registration_date, $end_date, null, false);
-      //$withdrawal_debits = $this->totalDebits($this->registration_date, $end_date, null, true) - $spent_debits;
-
-      //$max_withdrawable = $earned_credits + $withdrawal_debits;
-      //if ($max_withdrawable <= 0) $max_withdrawable = 0; // if max_withdrawable is negative, this means all the earned credits cannot cover the withdrawn debits
-
-      //$remaining_promo_credits = $promo_credits + $spent_debits;
-      //if ($remaining_promo_credits >= 0) $remaining_promo_credits = 0; // if remaining_promo_credits is positive, this means the promo credits cover all the spent debits
-
-      // If $remaining_promo_credits is negative, it represents the remaining debits that promo codes don't cover. Otherwise, it has been set to zero.
-      // If $withdrawable_balance is <= 0, then you can't withdraw anything and thus the balance is set to 0.
-
-      //$withdrawable_balance = round( ($max_withdrawable + $remaining_promo_credits), 2 );
-      //if ($withdrawable_balance <= 0) $withdrawable_balance = 0;
-
-      //return $withdrawable_balance;
   }
 
   /*************************************
