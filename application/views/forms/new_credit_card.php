@@ -171,8 +171,8 @@
     <div class="span-1 last">
         <?= zenhelp(false, 'Learn more about <a href="https://hiretheworld.zendesk.com/entries/21134383-payment-method-verification">verification</a>') ?>
     </div>
-    <div class="span-9 left prepend-2 align-right">
-      (This amount will be split across two payments, which you will need to input to verify your credit card.)
+    <div class="span-10 left prepend-1 align-right">
+      (This amount will appear as two charges on your credit card statement.  You will need to find and enter these two charges to finish verifying your payment method.)
     </div>
   </div>
   <? if ($this->auth_user->exists()): ?>
