@@ -151,12 +151,6 @@
         <div class="bg-dark-grey message-box">
           <div class = "span-12 last red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp</div>
 
-          <? if ($message): ?>
-            <div class = "span-10">
-              <?= form_textarea('body', set_value('body'), 'class="send-message body"') ?>
-            </div>
-          <? endif ?>
-
             <? if ($message): ?>
               <div class = "span-10">
                 <?= form_textarea('body', set_value('body'), 'class="send-message body"') ?>
@@ -241,7 +235,24 @@
         </div>
         <div class="contract-actions">
           <ul>
-            <li><a class="contract-action view-older-btn" href="#">View Older Offers</a></li>
+            <? $revisions = $application->getTermsRevisions(); ?>
+            <? if( count($revisions) > 1 ) : ?>
+              <li>
+                <a class="contract-action view-older-btn" href="#">View Older Offers</a>
+                <ul class="revision-list hidden">
+                  <? $count = 0; foreach( $revisions as $revision ) : $count++;?>
+                    <? // Since we are already showing the most current. skip the first revision ?>
+                    <? if ( $count == 1 ) continue ?>
+
+                    <? // Add to the revision list ?>
+                    <li class="<?= $count == 2 ? 'first' : ($count == count($revisions) ? 'last' : '') ?>" >
+                      <?= form_hidden('terms_id', $revision['id']) ?>
+                      <a href="#" class="load-revision"><?= $revision['side']?> - <?= date('M d', strtotime($revision['date'])) ?></a>
+                    </li>
+                  <? endforeach ?>
+                </ul>
+              </li>
+            <? endif ?>
 
             <? if( $this->auth_user->owns($job) ) : ?>
               <li><a class="contract-action not-interested-btn" href="<?= site_url('freelance/applications/reject/' . $application->id) ?>">Mark as Not Interested</a></li>

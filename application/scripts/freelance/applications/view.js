@@ -235,7 +235,8 @@ $(function(){
 
             var ts = new Date().getTime();
             $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, {NoCache: ts}, function(data){
-              msgs.find('div.interview-thread').html(data).change();
+              msgs.find('div.interview-thread').html(data);
+              msgs.find('.interview-thread').scrollToEnd();
               form.find('.body').val('');
             });
 
@@ -274,11 +275,8 @@ $(function(){
       $(this).hide();
     })
   
-  $('.interview-thread').htwScroll({height: '330px', width: '475px'});
-
-  $('div.interview').change(function(ev){
-    $(this).scrollTop($(this).find('div.interview-thread').height()+30);
-  }).change();
+  $('.interview-thread').htwScroll({height: '363px', width: '475px'});
+  $('.interview-thread').scrollToEnd();
 });
 
 function checkHeight(){

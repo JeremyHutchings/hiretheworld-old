@@ -282,8 +282,8 @@
 
         <div class="contract-actions">
           <ul class="action-list">
-            <? $revisions = $this->application->getTermsRevisions(); ?>
-            <? if( count($revisions) > 0 ) : ?>
+            <? $revisions = $application->getTermsRevisions(); ?>
+            <? if( count($revisions) > 1 ) : ?>
               <li>
                 <a class="contract-action view-older-btn" href="#">View Older Offers</a>
                 <ul class="revision-list hidden">

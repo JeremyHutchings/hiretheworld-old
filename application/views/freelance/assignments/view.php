@@ -27,7 +27,6 @@
       <hr />
     </div>
   <? endif ?>
-
     <? $this->load->view('freelance/assignments/'.$page); ?>
   </div>
 </div>
