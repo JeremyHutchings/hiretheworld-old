@@ -2624,6 +2624,10 @@ class Users extends CI_Controller {
       elseif( !empty($results['specialties']) )
         $this->auth_user->keyword_description = $results['specialties'];
 
+      // Update user's about
+      if( !empty($results['summary']) )
+        $this->auth_user->about = $results['summary'];
+
       $this->auth_user->save();
       $this->auth_user->updateProfileCompleteness();
     }
