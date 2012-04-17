@@ -8,10 +8,8 @@
 // Written by Graeme Rouse
 // graeme@cloudsponge.com
 
-require_once 'csconstants.php';
-
 /* Import Class */
-class CSImport implements iCSConstants {
+class CSImport {
   /* Constants */
   const URL_BASE = "https://api.cloudsponge.com/";
   const BEGIN_PATH = "begin_import/";
@@ -20,7 +18,7 @@ class CSImport implements iCSConstants {
   const APPLET_PATH = "desktop_applet/";
   const EVENTS_PATH = "events/";
   const CONTACTS_PATH = "contacts/";
-  
+
   // guesses the most appropriate invocation for begin_import_xxx()
   // returns an array of possible objects
   //  Array(
@@ -35,7 +33,7 @@ class CSImport implements iCSConstants {
     $id = NULL;
     $consent_url = NULL;
     $applet_tag = NULL;
-    
+
     // look at the given service and decide how which begin function to invoke.
     if (!empty($username)) {
       $resp = CSImport::begin_import_username_password($source_name, $username, $password, $tracking_string);
@@ -49,25 +47,25 @@ class CSImport implements iCSConstants {
       }
     }
     $id = $resp['id'];
-    
+
     return array('import_id' => $id, 'consent_url' => $consent_url, 'applet_tag' => $applet_tag);
   }
-  
+
   // invokes the begin import action for the user consent process.
   // returns the URL of the consent page that the user must use to sign in and grant consent
   // throws an exception if an invalid service is invoked.
   static function begin_import_consent($source_name, $tracking_string = NULL, $redirect_url = NULL) {
     // we need to pass in all params to the call
     $params = array('service' => $source_name, 'tracking_string' => $tracking_string, 'redirect_url' => $redirect_url);
-    
+
     // get and decode the response into an associated array
     // Throws an exception if there was a problem at the server
     $resp = CSImport::post_and_decode_response(CSImport::full_url(CSImport::CONSENT_PATH), $params);
-    
+
     // return the response array in case anyone wants to use the data
     return $resp;
   }
-  
+
   // invokes the begin import action for the desktop applet import process.
   // returns the URL of the applet that should be displayed to the user within the appropriate applet tag
   // throws an exception if an invalid service is invoked.
@@ -78,11 +76,11 @@ class CSImport implements iCSConstants {
     // get and decode the response into an associated array
     // Throws an exception if there was a problem at the server
     $resp = CSImport::post_and_decode_response(CSImport::full_url(CSImport::APPLET_PATH), $params);
-    
+
     // return the response array in case anyone wants to use the data
     return $resp;
   }
-  
+
   // invokes the begin import action for the desktop applet import process.
   // returns the URL of the applet that should be displayed to the user within the appropriate applet tag
   // throws an exception if an invalid service is invoked.
@@ -93,11 +91,11 @@ class CSImport implements iCSConstants {
     // get and decode the response into an associated array
     // Throws an exception if there was a problem at the server
     $resp = CSImport::post_and_decode_response(CSImport::full_url(CSImport::IMPORT_PATH), $params);
-    
+
     // return the response array in case anyone wants to use the data
     return $resp;
   }
-  
+
   // returns an associative array with any new event or NULL if no new events are available
   // Array(
   //    ['state'] => INITIALIZING | GATHERING | COMPLETE | ERROR,
@@ -107,31 +105,31 @@ class CSImport implements iCSConstants {
   static function get_events($import_id) {
     // call to CloudSponge.com for the latest event status and return it
     $events_array = NULL;
-    
+
     // create the appropriate url to fetch the contacts
     $full_url = CSImport::generate_poll_url(CSImport::EVENTS_PATH, $import_id);
-    
+
     // get the response from the server and decode it
     $resp = CSImport::get_and_decode_response($full_url);
-    
+
     // interpret the result
     if (array_key_exists('events', $resp))
       $events_array = $resp['events'];
-    
+
     // return the response object
     return $events_array;
   }
-  
+
   // call to CloudSponge.com for the contacts,
   // returns an error (not ready or fatal error)
   // or an array of CSContacts
   static function get_contacts($import_id) {
     $contacts = NULL;
     $contacts_owner = NULL;
-    
+
     // create the appropriate url to fetch the contacts
     $full_url = CSImport::generate_poll_url(CSImport::CONTACTS_PATH, $import_id);
-    
+
     // get the response from the server and decode it
     try {
       $resp = CSImport::get_and_decode_response($full_url);
@@ -141,21 +139,21 @@ class CSImport implements iCSConstants {
       else
         throw $e;
     }
-    
+
     // interpret the result
     if (array_key_exists('contacts', $resp) && isset($resp['contacts']))
       $contacts = CSContact::from_array($resp['contacts']);
-    
-    // It's possible that the contacts_owner value is null so 
+
+    // It's possible that the contacts_owner value is null so
     // we shouldn't attempt to create a contact if that is so
-    // Thanks to Marty Cortez, Lead Developer at GiveForward.com for brining up this condition, 
-    if (array_key_exists('contacts_owner', $resp) && isset($resp['contacts_owner'])) 
+    // Thanks to Marty Cortez, Lead Developer at GiveForward.com for brining up this condition,
+    if (array_key_exists('contacts_owner', $resp) && isset($resp['contacts_owner']))
       $contacts_owner = new CSContact($resp['contacts_owner']);
 
     // return the response object
     return Array('contacts' => $contacts, 'contacts_owner' => $contacts_owner);
   }
-  
+
   // forwards the auth token from WL, yahoo or gmail to CloudSponge.com
   // Returns the response object with an addtional paramter: 'redirect'
   //  'redirect' is set only if the response is a redirect response.
@@ -169,7 +167,7 @@ class CSImport implements iCSConstants {
     } else {
       $response = CSImport::get_url($url);
     }
-    
+
     if (preg_match("/Location: (.*)$/m", $response['header'], $matches) > 0) {
       $response['redirect'] = $matches[0];
     }
@@ -198,9 +196,9 @@ class CSImport implements iCSConstants {
   <param name="importId" value="$id"/>
   <param name="frameName" value="cs_container_frame"/>
   <!--<![endif]-->
-  <!-- MSIE (Microsoft Internet Explorer) will use inner object --> 
+  <!-- MSIE (Microsoft Internet Explorer) will use inner object -->
   <!-- the latest autodownload links for java found here: http://www.oracle.com/technetwork/java/javase/autodownload-140472.html -->
-  <object classid="clsid:8AD9C840-044E-11D1-B3E9-00805F499D93" codebase="http://java.sun.com/update/1.6.0/jinstall-6u24-windows-i586.cab" height="0" width="0"> 
+  <object classid="clsid:8AD9C840-044E-11D1-B3E9-00805F499D93" codebase="http://java.sun.com/update/1.6.0/jinstall-6u24-windows-i586.cab" height="0" width="0">
     <param name="code" value="ContactsApplet" />
     <param name="archive" value="$url" />
     <param name="importId" value="$id"/>
@@ -213,7 +211,7 @@ class CSImport implements iCSConstants {
         Get the latest Java Plug-in <a href="http://javadl.sun.com/webapps/download/AutoDL?BundleId=47376" onclick="startOver(); return true;">here</a>.
       </strong>
     </applet>
-  </object> 
+  </object>
 <!--[if !IE]> close outer object -->
 </object>
 <!--<![endif]-->
@@ -231,25 +229,25 @@ EOS;
   }
   static function post_and_decode_response($url, $params) {
     $params = CSImport::authenticated_params($params);
-    
+
     // post the response
     $response = CSImport::post_url($url, $params);
     // decode the response into an asscoiative array
     $resp = CSImport::decode_response($response, 'json');
-    
+
     if (array_key_exists('error', $resp) ) {
       throw new CSException($resp['error']['message'], $response['code']);
     }
-    
+
     return $resp;
   }
   static function get_and_decode_response($full_url) {
     // get the response
     $response = CSImport::get_url($full_url);
-    
+
     // decode the response into an asscoiative array
     $resp = CSImport::decode_response($response, 'json');
-    
+
     if (array_key_exists('error', $resp) ) {
       throw new CSException($resp['error']['message'], $response['code']);
     }
@@ -291,7 +289,7 @@ EOS;
       }
     }
 
-    //return the transfer as a string 
+    //return the transfer as a string
     if (!curl_setopt($agent, CURLOPT_RETURNTRANSFER, 1)) {
       return array('code' => 0, 'body' => curl_error($agent));
     }
@@ -301,7 +299,7 @@ EOS;
       return array('code' => 0, 'body' => curl_error($agent));
     }
 
-    // $output contains the output string 
+    // $output contains the output string
     if (($output = curl_exec($agent)) === false) {
       return array('code' => 0, 'body' => curl_error($agent));
     }
@@ -315,7 +313,7 @@ EOS;
       return array('code' => 0, 'body' => curl_error($agent));
     }
 
-    // close curl resource to free up system resources 
+    // close curl resource to free up system resources
     curl_close($agent);
 
     return array('code' => $code, 'body' => $body, 'header' => $head);
@@ -327,7 +325,7 @@ EOS;
     } catch (Exception $e) {
       // try to decode another way, manually (?)
     }
-    
+
     if (!isset($object)) {
       print_r($response);
       throw new CSException($response['body'], $response['code']);
@@ -339,15 +337,15 @@ EOS;
 class CSContact {
   static public function from_array($list) {
     $contacts = array();
-    
+
     foreach ($list as $contact_data) {
       $contact = new CSContact($contact_data);
       $contacts[] = $contact;
     }
-    
+
     return $contacts;
   }
-  
+
   function __construct($contact_data) {
     // $contact_data shouldn't be NULL in most cases, but it is possible to have a owner_contact that is null.
     // Thanks to Marty Cortez, of GiveForward.com for catching and resolving this.
@@ -375,13 +373,13 @@ class CSContact {
       }
     }
   }
-  
+
   /* Properties */
   var $first_name;
   var $last_name;
   var $emails = array();
   var $phones = array();
-  
+
   function name() {
     return $this->first_name . " " . $this->last_name;
   }
@@ -396,7 +394,7 @@ class CSContact {
   }
   function add_phone($value, $type) {
     $this->phones[] = array('value' => $value, 'type' => $type);
-  }  
+  }
 }
 
 class CSException extends Exception {}

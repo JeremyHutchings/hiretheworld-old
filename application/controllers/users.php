@@ -2516,24 +2516,29 @@ class Users extends CI_Controller {
 
   public function invite($plugin = null)
   {
-    ini_set('display_errors',1);
-    error_reporting(E_ALL);
-    echo '<b style="color:red">';
+    $this->load->library('cloudsponge');
 
-    $data['plugin'] = $plugin;
+    $url = $this->cloudsponge->login('gmail', 'testasaurus0192', 'qw12er34');
 
-    $username = $this->input->post('username')."@$plugin.com";
-    $password = $this->input->post('password');
-    if(!empty($username) && !empty($password))
-    {
-      $contacts = array();
-      $data['emails'] = $contacts;
-    }
+    echo '<script type="text/javascript">';
+    // ini_set('display_errors',1);
+    // error_reporting(E_ALL);
+    // echo '<b style="color:red">';
 
-    $data['page_title'] = 'Invite Your Friends';
-    $data['page_description'] = '';
-    echo '</b>';
-    $this->load->view('users/invite-your-friends-email', $data);
+    // $data['plugin'] = $plugin;
+
+    // $username = $this->input->post('username')."@$plugin.com";
+    // $password = $this->input->post('password');
+    // if(!empty($username) && !empty($password))
+    // {
+    //   $contacts = array();
+    //   $data['emails'] = $contacts;
+    // }
+
+    // $data['page_title'] = 'Invite Your Friends';
+    // $data['page_description'] = '';
+    // echo '</b>';
+    // $this->load->view('users/invite-your-friends-email', $data);
   }
 
   /**********************************************************
