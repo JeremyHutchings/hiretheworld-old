@@ -2518,9 +2518,11 @@ class Users extends CI_Controller {
   {
     $this->load->library('cloudsponge');
 
-    $url = $this->cloudsponge->login('gmail', 'testasaurus0192', 'qw12er34');
+    $output = $this->cloudsponge->login('gmail', null, null);
 
-    echo '<script type="text/javascript">';
+    echo $output['import'].'<br/><script type="text/javascript">window.open("'.$output['url'].'", "login",
+                                    windowSizeArray = [ "width=200,height=200",
+                                    "width=300,height=400,scrollbars=yes" ]);</script>';
     // ini_set('display_errors',1);
     // error_reporting(E_ALL);
     // echo '<b style="color:red">';
@@ -2539,6 +2541,23 @@ class Users extends CI_Controller {
     // $data['page_description'] = '';
     // echo '</b>';
     // $this->load->view('users/invite-your-friends-email', $data);
+  }
+
+  public function getContacts($import_id = null)
+  {
+    $this->load->library('cloudsponge');
+    $contactList = $this->cloudsponge->importContacts($import_id);
+    foreach ($contactList['contacts'] as $contact) {
+      echo '<br/>';
+      if(!empty($contact->first_name))
+        echo $contact->first_name.'<br/>';
+      else
+        echo 'No Name Found<br/>';
+      foreach($contact->emails as $email)
+      {
+        echo '&nbsp;&nbsp;'.$email['value'].'<br/><br/>';
+      }
+     }
   }
 
   /**********************************************************

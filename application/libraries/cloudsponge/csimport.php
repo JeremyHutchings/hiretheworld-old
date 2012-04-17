@@ -8,8 +8,10 @@
 // Written by Graeme Rouse
 // graeme@cloudsponge.com
 
+require_once 'csconstants.php';
+
 /* Import Class */
-class CSImport {
+class CSImport implements iCSConstants {
   /* Constants */
   const URL_BASE = "https://api.cloudsponge.com/";
   const BEGIN_PATH = "begin_import/";
@@ -266,6 +268,10 @@ EOS;
     // init the curl agent
     $agent = curl_init();
 
+    //WARNING: this would prevent curl from detecting a 'man in the middle' attack
+    curl_setopt ($agent, CURLOPT_SSL_VERIFYHOST, 0);
+    curl_setopt ($agent, CURLOPT_SSL_VERIFYPEER, 0);
+
     // get the url requested
     if (!curl_setopt($agent, CURLOPT_URL, $url)) {
       return array('code' => 0, 'body' => curl_error($agent));
@@ -320,6 +326,7 @@ EOS;
   }
   static function decode_response($response, $format = 'json'){
     $object = null;
+
     try {
       $object = json_decode($response['body'], true);
     } catch (Exception $e) {
@@ -351,8 +358,10 @@ class CSContact {
     // Thanks to Marty Cortez, of GiveForward.com for catching and resolving this.
     if (isset($contact_data)) {
       // get the basic data
-      $this->first_name = $contact_data['first_name'];
-      $this->last_name = $contact_data['last_name'];
+      if(!empty($this->first_name))
+        $this->first_name = $contact_data['first_name'];
+      if(!empty($this->last_name))
+        $this->last_name = $contact_data['last_name'];
       // get the phone numbers
       if (array_key_exists('phone', $contact_data) && !is_null($contact_data['phone'])) {
         foreach ($contact_data['phone'] as $phone) {
