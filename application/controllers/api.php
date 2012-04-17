@@ -316,7 +316,7 @@ class Api extends CI_Controller
   }
 
 
-  public function check_client_version()
+  public function post_error()
   {
     if($this->input->post('error'))
     {
