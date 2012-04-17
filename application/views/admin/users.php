@@ -4,9 +4,9 @@
     <table class="span-24">
       <thead>
         <tr>
-          <th class="first">Total users registered:</th>
+          <th class="first">Total users signed up:</th>
           <th><?=$total_users ?></th>
-          <th>New users registered since <?= format($start_date,'M j, Y') ?>:</th>
+          <th>New users signed up since <?= format($start_date,'M j, Y') ?>:</th>
           <th><?=$total_new_users ?></th>
         </tr>
       </thead>
@@ -18,7 +18,7 @@
       </tbody>
     </table>
   </div>
-  <h2>Expert Categories Breakdown</h2>(the numbers indicate how many contractors have chosen each category as their area of expertise)
+  <h2>Expert Categories Breakdown</h2>(the numbers indicate how many freelancers have chosen each category as their area of expertise)
   <div class="users-subcategories">
     <table class="span-24">
       <thead>
@@ -95,20 +95,20 @@
       <? foreach ($data as $d): ?>
         var <?="data".$d?> = new google.visualization.DataTable();
       <? endforeach ?>
-      <? 
+      <?
         $interval = $chartInterval;
         $rows = count($gchart_total);
-      ?> 
+      ?>
       <? foreach ($data as $d): ?>
         <?="data".$d?>.addColumn('string', <?="'".$interval."'"?>);
-        <? 
+        <?
         switch ($d){
          case "1":
           echo "data".$d.".addColumn('number', 'New Users');";
           break;
          case "3":
           echo "data".$d.".addColumn('number', 'Total Users');";
-          break; 
+          break;
         }?>
         <?="data".$d?>.addRows(<?=$rows?>);
     <? endforeach ?>

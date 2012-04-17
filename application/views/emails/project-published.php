@@ -1,4 +1,5 @@
 <h3>Contest Started</h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   Congratulations, your contest has officially started! Submissions are currently being generated from over 100 countries from around the world.
@@ -26,8 +27,8 @@
   </li>
 </ol>
 <p>
-  You can view the entries on your <a href="<?= site_url(contest_uri($project).'project/'.url_title($project->name).'/entries/'.$project->id) ?>">project page</a>:<br />
-  <a href="<?= site_url(contest_uri($project).'project/'.url_title($project->name).'/entries/'.$project->id) ?>"><?= site_url(contest_uri($project).'project/'.url_title($project->name).'/entries/'.$project->id) ?></a>
+  You can view the entries on your <a href="<?= site_url(contest_uri($project).'project/'.url_title($project->name).'/'.$project->id) ?>">project page</a>:<br />
+  <a href="<?= site_url(contest_uri($project).'project/'.url_title($project->name).'/'.$project->id) ?>"><?= site_url(contest_uri($project).'project/'.url_title($project->name).'/'.$project->id) ?></a>
 </p>
 <p>
   We hope this helps, and please feel free to contact us and provide feedback. We have integrated lots of Project Leader input into the design of the site since we launched.

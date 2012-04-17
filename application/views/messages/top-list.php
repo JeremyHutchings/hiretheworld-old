@@ -10,8 +10,8 @@
 <? foreach ($messages as $message): $auth_user->read($message->sender_id);?>
   <div class="mdd-message">
     <div class="mdd-message-avatar">
-      <img src="<?= $auth_user->avatar() ?>" />
-      <? $badge = $auth_user->htwApproved() ?>
+      <img src="<?= $auth_user->avatar(50) ?>" />
+      <? $badge = $auth_user->getBadge('htw-approved') ?>
       <? if ($badge): ?>
         <img src="<?= $badge->small_url(); ?>" class="approval_badge" id="top-list"/>
       <? endif ?>

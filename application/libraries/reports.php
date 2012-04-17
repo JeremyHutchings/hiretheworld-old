@@ -7,7 +7,8 @@
  * @package HTW
  * @subpackage admin_portal
  */
-class reportPeriod {
+class reportPeriod implements Iterator
+{
   public $keyFormat;
   public $SQLkeyFormat;
   public $NameFormat;
@@ -89,9 +90,16 @@ class reportPeriod {
 
   public function next()
   {
-    if ( strtotime( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type ) > $this->endDate ) return false;
-    $this->set( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type );
-    return true;
+    if ( strtotime( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type ) > $this->endDate )
+    { 
+      $this->lastDate = NULL;
+      return NULL;
+    }
+    else
+    {
+      $this->set( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type );
+      return $this->name();
+    }
   }
 
   public function countDays()
@@ -106,7 +114,14 @@ class reportPeriod {
 
   public function name()
   {
-    return date( $this->NameFormat, $this->lastDate );
+    if($this->lastDate !== null)
+    {
+      return date( $this->NameFormat, $this->lastDate );
+    }
+    else
+    {
+      return null;
+    }
   }
 
   public function firstDate()
@@ -117,6 +132,19 @@ class reportPeriod {
   public function lastDate()
   {
     return date( 'Y-m-d', $this->lastDate );
+  }
+
+  // Iteration
+  public function rewind() {}
+
+  public function current()
+  {
+    return $this->name();
+  }
+
+  public function valid()
+  {
+    return $this->name();
   }
 }
 
@@ -377,4 +405,38 @@ class reports {
 
     return $res;
   } // summaryCampaigns
+
+  /**
+   * notifications
+   *
+   * Generates users email notifications statistics
+   *
+   * @return {array:object} : ->event_id, ->event_name, ->total_users, ->subscribed_users, ->sharing_users
+   */
+  function notifications()
+  {
+    $ci = &get_instance();
+    $ci->load->model('notification');
+
+    $query = "
+       select event_id, '' event_name, count(*) total_users, sum(if(wants_email=1,1,0)) subscribed_users, sum(if(wants_sharing=1,1,0)) sharing_users from users_settings group by event_id";
+
+    $res = $ci->db->query($query)->result();
+    foreach( $res as $key => $value )
+    {
+      if(isset(notification::$_SUB_GROUPS[$value->event_id]['label']))
+        $value->event_name = notification::$_SUB_GROUPS[$value->event_id]['label'];
+
+      // event #26 (new jobs and contests) is a special case: we should not rely on
+      // the users_settings table because there is a number of ways to subscribe for
+      // this event outside the settings page
+      if( $value->event_id == 26 )
+      {
+        $query = "select count(*) cnt from subscriptions where message_type=50004";
+        $value->subscribed_users = $ci->db->query($query)->row(0)->cnt;
+      }
+    }
+
+    return $res;
+  } // notifications
 }

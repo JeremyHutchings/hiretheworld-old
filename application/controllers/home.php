@@ -44,7 +44,7 @@ class Home extends CI_Controller {
       }
 
       if( $this->auth_user->hasRole('provider')
-       and !$this->auth_user->hasRole('client') 
+       and !$this->auth_user->hasRole('client')
        and $this->auth_user->mustSee('complete_subscription') )
       {
         $this->showFreelanceSubscription();
@@ -62,17 +62,27 @@ class Home extends CI_Controller {
       $this->load->model('project', 'project', true);
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('projectWinner', 'projectWinner', true);
+      $this->load->model_only('Ledger');
 
       $data['jobs'] = array();
       $data['applications'] = array();
       $data['contests'] = array();
 
       $data['now'] = date('Y-m-d H:i:s', now());
+
+      // Contests
       $data['cl_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up', 'Moderation', 'Draft'), 'owner_id' => $this->auth_user->id, 'deleted' => 0), array('end_date' => 'DESC'), 5);
+
       $data['pr_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up'), 'provider_id' => $this->auth_user->id, 'dt_projects.deleted' => 0), array('end_date' => 'DESC'), 5);
-      $data['cl_jobs'] = array_merge($this->job->get(array('owner_id' => $this->auth_user->id, 'deleted' => 0, 'status' => 'active'), array( 'last_change_date' => 'DESC' ), 5), $this->job->get(array('owner_id' => $this->auth_user->id, 'deleted' => 0, 'status' => 'draft'), array( 'last_change_date' => 'DESC' ), 5));
+
+      // Jobs
+      $data['cl_jobs'] = array_merge(
+        $this->job->get(array('owner_id' => $this->auth_user->id, 'deleted' => 0, 'status' => 'active'), array( 'last_change_date' => 'DESC' ), 5),
+        $this->job->get(array('owner_id' => $this->auth_user->id, 'deleted' => 0, 'status' => 'draft'), array( 'last_change_date' => 'DESC' ), 5));
+
       $data['pr_jobs'] = $this->fr_user->jobsApplied( 'hired', 5 );
       $data['pr_applications'] = $this->fr_user->jobsApplied( 'open', 5 );
+
       $data['htw_user'] = $this->auth_user;
       $data['dt_user'] = $this->dt_user;
       $data['fr_user'] = $this->fr_user;
@@ -109,6 +119,8 @@ class Home extends CI_Controller {
   protected function showFreelanceSubscription()
   {
     $this->load->model('Category', 'Category', true);
+    $this->load->helper('date_helper');
+
     $data['job_categories'] = $this->Category->all(1, true);
     $data['frequency'] = array('Once a Day', 'Once a Week', 'Once a month');
     $data['view'] = 'users/home-freelance';
@@ -165,12 +177,9 @@ class Home extends CI_Controller {
     $data['assets'] = get_assets('home/contactUs');
     $data['page_title'] ='Contact Us';
     $data['page_description'] = 'Contact us through our community or our helpdesk';
-    
+
     // If we're on production use the secure connection
-    if( ENVIRONMENT == 'production' )
-      $data['captcha'] = $this->recaptcha->get_html('en', true);
-    else
-      $data['captcha'] = $this->recaptcha->get_html('en', false);
+    $data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
 
     $this->load->view('includes/main', $data);
   }
@@ -221,6 +230,16 @@ class Home extends CI_Controller {
     $data['page_title'] ='Start a creative contest';
     $data['page_description'] = '';
     $this->load->view('includes/main', $data);
+  }
+
+  function blank()
+  {
+    $data['blank'] = true;
+    $data['assets'] = get_assets('home/blank');
+    $data['page_description'] = '';
+    $data['page_title'] = '';
+    $this->load->view('includes/main', $data);
+    // This function is supposed to do what it says: produce a blank page
   }
 
 }

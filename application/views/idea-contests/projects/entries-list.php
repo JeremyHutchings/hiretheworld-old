@@ -13,7 +13,7 @@
       <div class="rate-freelancer">
         <div class="span-22 last">
           <div class="span-22 last">
-            <?= form_label('How would you rate the contractor?') ?>
+            <?= form_label('How would you rate the designer?') ?>
           </div>
           <div class="span-14 prepend-8 last">
             <? foreach( $provider_ratings as $rating ): ?>
@@ -32,7 +32,7 @@
         </div>
         <div class="span-22 prepend-top last">
           <div class="span-8">
-            <?= form_label('Do you have any comments on the contractor?') ?>
+            <?= form_label('Do you have any comments on the designer?') ?>
           </div>
           <div class="span-14 last">
             <?= form_textarea('comments_for_provider','','class="span-9 last"') ?>
@@ -172,7 +172,7 @@
           </div>
               <li class="entry-num"> <span> # <?= $entry->number ?> </span></li>
               <li class="entry-date"> <span> Submitted <?= date('M d, Y H:i a', strtotime($entry->date)) ?> by: </span></li>
-              <li class="entry-user"> <a href="<?= HTW.'freelancer-profile/'.$entryObject->designer()->_html->user_name.'/' ?>" title="view <?= $entryObject->designer()->_html->user_name ?>'s profile"><?= $entryObject->designer()->_html->user_name ?> </a> </li>
+              <li class="entry-user"> <a href="<?= site_url('profile/'.$entryObject->designer()->_html->user_name) ?>" title="view <?= $entryObject->designer()->_html->user_name ?>'s profile"><?= $entryObject->designer()->_html->user_name ?> </a> </li>
               <? if ($entryObject->designer()->address()->country()->_html->name != ''): ?>
               <li class="country-div" title="<?= $entryObject->designer()->address()->country()->_html->name ?>"> <img src="<?= site_url('application/images/flags/'.$entryObject->designer()->address()->country()->_uri->flag()) ?>" alt="Flag of <?= $entryObject->designer()->address()->country()->_html->flag() ?>" /></li>
               <? endif ?>

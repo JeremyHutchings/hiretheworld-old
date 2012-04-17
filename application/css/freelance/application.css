@@ -3,7 +3,7 @@
  * Freelance Job Application View
  *
  ----------------------------------------*/
-.application-form {  
+.application-form {
   border: 1px solid #E6E6E6;
 }
 
@@ -83,11 +83,16 @@
   margin-top:4px;
 }
 
-.message-box input[name = "upfront_payment"],
-.message-box input[name = "upfront_percent"] {
-  width: 52px;
+.message-box input[name = "upfront_percent"],
+.message-box input[name = "upfront_payment"] {
   margin-right: 2px;
   padding-right: 2px;
+}
+.message-box input[name = "upfront_percent"] {
+  width: 52px;
+}
+.message-box input[name = "upfront_payment"] {
+  width: 80px;
 }
 
 .message-box input[name = "bid"] {
@@ -97,6 +102,24 @@
 }
 
 .message-box select[name = "delivery"] {
-  width: 232px;
+  width: 225px;
   padding-right: 2px;
+}
+
+.reply-form {
+  display: none;
+  margin: 10px 0 0 0;
+}
+
+.reply-form .chat {
+  height: 100px !important;
+}
+
+#discussion-board {
+  float: left;
+  margin-top: 30px;
+}
+
+.board-title {
+  font-size: 200%;
 }

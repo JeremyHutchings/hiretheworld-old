@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the comment model
  *
@@ -14,6 +14,10 @@ class Comment extends BaseModel
   /** @var integer comment id */
   var $id;
   /** @var integer */
+  var $thread_id;
+  /** @var integer */
+  var $parent_id;
+  /** @var integer */
   var $user_id;
   /** @var string */
   var $body;
@@ -24,8 +28,6 @@ class Comment extends BaseModel
   /** @var integer */
   var $deleted;
 
-  /** @var array */
-  static $_FILE_BUCKET = 'comment-files';
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
@@ -33,11 +35,18 @@ class Comment extends BaseModel
   static $_LOG_TYPES = array (
     'comment_to_designer'         => 51,    //Comment made to designer. Project id and entry id in message text
     'comment_to_owner'            => 52,    //Comment made to contest owner. Project id and entry id in message text
+    'comment_reply'               => 53,    //Comment Reply. 
     'wrapup_comment_to_designer'  => 61,    //Comment made to winning designer during wrapup. Project id and entry id in message text
     'wrapup_comment_to_owner'     => 62,    //Comment made to owner during wrapup. Project id and entry id in message text
     'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
     'chat_message'                => 140,   //A chat message has been sent. Check message text for job id, application id and sender id.
     'assignment_comment'          => 170,   //A comment has been left on a contract. Job id, Assignment id and sender id in message text
+    );
+
+  static $_ANONYMOUS_COMMENT_STATUS = array(
+    'not_anonymous'     => 0,
+    'in_moderation'     => 1,
+    'approved'          => 2
   );
 
   /**
@@ -145,21 +154,39 @@ class Comment extends BaseModel
   }
 
   /**
-   * Returns the file corresponding to the job. @todo unverified
+   * Returns the file corresponding to the job.
+   * @param takes id of record in files table as parameter in order to delete a file, intially set to null @todo unverified
    *
    * @return $this->_custom_vars[$index] @todo unverified
    */
-  public function file()
+  public function files()
   {
+    // if this job is not a populated object
+    // return an empty array
+    if( !$this->exists() )
+      return array();
     $index = '_file_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = & get_instance();
       $file = $ci->load->model_temp('file');
-      $file->read( array('source_id' => $this->id, 'type' => $file->type('cf')->id) );
-      $this->_custom_vars[$index] = $file;
+      $files = $file->get( array('source_id' => $this->id, 'type' => $file->type('cf')->id) );
+      $this->_custom_vars[$index] = $files;
     }
     return $this->_custom_vars[$index];
+  }
+
+  /**
+   * returns an array with children comments
+   * @return array
+   */
+  public function getChildren($deleted)
+  {
+    if (empty($deleted) )
+    {
+      $this->db->where(array('comments.deleted'=> 0));
+    }
+    return $this->db->where( array('thread_id'=>$this->id) )->order_by('date','asc')->get('comments')->result();
   }
 
    /**
@@ -194,6 +221,33 @@ class Comment extends BaseModel
   {
     $this->save();
     $this->db->insert( 'dt_projects_comments', array('comment_id'=>$this->id, 'project_id'=>$project->id) );
+  }
+
+   /**
+   * adds a comment's data for a job posting into the fr_job_comments table
+   *
+   * @param object $project
+   */
+  public function toJob($job, $isAnonymous=false)
+  {
+    $this->save();
+    $values = array('comment_id'=>$this->id, 'job_id'=>$job->id);
+    if($isAnonymous === true)
+    {
+
+      $values['anonymous'] = self::$_ANONYMOUS_COMMENT_STATUS['in_moderation'];
+    }
+    else
+    {
+      $values['anonymous'] = self::$_ANONYMOUS_COMMENT_STATUS['not_anonymous']; 
+    }
+
+    $this->db->insert( 'fr_job_comments', $values );
+  }
+
+  public function approveJobComment($job)
+  {
+    $this->db->set(array('anonymous'=> self::$_ANONYMOUS_COMMENT_STATUS['approved']))->where(array('comment_id'=>$this->id, 'job_id'=> $job->id))->update('fr_job_comments');
   }
 
   /**
@@ -285,6 +339,7 @@ class Comment extends BaseModel
   {
     $this->db->select('DATE_FORMAT(comments.date, \'%M %e, %Y\') as formatted_date', false);
     $this->db->join('vt_entries_comments', 'vt_entries_comments.comment_id=comments.id');
+    $this->db->select('users.avatar_type, MD5(LOWER(users.email_address)) as gravatar_identifier, (users.user_type_id=3) as isAdmin');
     return $this->get( array('vt_entries_comments.entry_id'=>$entry->id, 'deleted'=>0), $order_by );
   }
 
@@ -296,7 +351,7 @@ class Comment extends BaseModel
   public function entry_numbers()
   {
     // the regular expression being searched evaulates to "# symbol + as many consecutive digits possible."
-    if ( preg_match_all("/#(\d+)/", $this->body, $matches) )
+    if ( preg_match_all("/#([0-9]+)/", $this->body, $matches) )
     {
       /* $matches is a multidimensional array, the first position contains whole strings which the number with its hashtag, the second position only contains the substring which is just the numbers, which is why that's returned */
       return $matches[1];
@@ -313,7 +368,7 @@ class Comment extends BaseModel
   public function usernames()
   {
     // the regular expression being searched evaluates to "@ symbol + as many characters possible before whitespace."
-    if ( preg_match_all("/@(\S+)/", $this->body, $matches) )
+    if ( preg_match_all("/@([a-zA-Z0-9_-]+)/", $this->body, $matches) )
     {
       /* $matches is a multidimensional array, the first position contains whole strings which the username with its @, the second position only contains the substring which is just the username, which is why that's returned. */
       return $matches[1];

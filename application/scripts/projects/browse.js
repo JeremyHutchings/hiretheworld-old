@@ -20,6 +20,16 @@ function qtips() {
   });
 }
 
+function does_save_form_show() {
+  if ($('div.filter-form').filter(":hidden").length == 0)
+    $('div#filters-sidebar').addClass('save-open');
+}
+
+function does_filter_exist() {
+  $('div.filter-form').show();
+  $('div#filters-sidebar').addClass('save-open');
+}
+
 function update(url) {
   $('#ajax-loader').modal({
     close: false,
@@ -35,8 +45,22 @@ function update(url) {
         // javascript doesn't support dots.  to catch all characters, we have to use a character class and its negation. DERP DERP DERP
         data = data.replace(/^[\s\S]*<!-- BEGIN CONTENT -->([\s\S]*)<!-- END CONTENT -->[\s\S]*$/, '$1');
         $('#list').html(data);
+        does_save_form_show();
         $('#postdata').val($('#post-data', $('#list')).html());
         $('#thispage').val($('#this-page', $('#list')).html());
+        // If we're searching, then don't display the save filter
+        // also make sure the title says we're searching
+        if( $('#search_term').val() == '' )
+        {
+          $('h1#header_title').html('Custom Filter');
+          does_filter_exist();
+        }
+        else
+        {
+          $('h1#header_title').html('Searching : '+$('#search_term').val());
+        }
+
+        $('.subscribe-button').hide();
         $.modal.close();
         browse_save_state_shim();
         qtips();
@@ -47,13 +71,14 @@ function update(url) {
   {
     $('#filter').ajaxSubmit({
       success: function(data){
-        // switch to custom filter tab
-        $('#sub-tabs li').removeClass('current');
-        $('#custom_filter_tab').addClass('current');
 
         $('#list').html(data);
+        does_save_form_show();
         $('#postdata').val($('#post-data', $('#list')).html());
         $('#thispage').val($('#this-page', $('#list')).html());
+        $('h1#header_title').html('Custom Filter');
+        does_filter_exist();
+        $('.subscribe-button').hide();
         $.modal.close();
         browse_save_state_shim();
         qtips();
@@ -64,9 +89,8 @@ function update(url) {
 
 function browse_save_state_shim()
 {
-  var loc = $(location);
-  var protocol_host = loc.attr('protocol') + '//' + loc.attr('host');
-  $('a:not([href^="#"],[href^="' + protocol_host + '/browse/"],[href^="' + protocol_host + '/projects/"])', $('#results')).click(function(ev) {
+  var protocol_host = $('#base_url').val();
+  $('a:not([href^="#"],[href^="' + protocol_host + 'browse/"],[href^="' + protocol_host + 'projects/"])', $('#results')).click(function(ev) {
     if(ev.button!=1) //Only run this if middle-click(button 1) wasn't used
     {
       var url = $(this).attr('href');
@@ -225,26 +249,22 @@ $(function(){
   $('.save-filter').click(function(ev){
     ev.preventDefault();
     var input = $('input[name="filter_name"]');
-    if ( input.hasClass('hidden') ) {
-      input.removeClass('hidden');
-      input.focus();
-      $(this).html('<br />Click here to save');
-    } else {
-      $('#filter').validate({
-        rules: {
-          filter_name: {
-            remote: $('#base_url').val() + 'validate/filterName'
-          }
-        },
-        messages: {
-          filter_name: {
-            remote: 'You already have a filter with that name.'
-          }
+    $('#filter').validate({
+      rules: {
+        filter_name: {
+          remote: $('#base_url').val() + 'validate/filterName'
         }
-      });
-      if ( $('#filter').valid() && ($.trim(input.val()) !== '') ) {
-        $('#filter').attr('action', $(this).attr('href')).submit();
+      },
+      messages: {
+        filter_name: {
+          remote: 'You already have a filter with that name.'
+        }
       }
+    });
+    if ( $('#filter').valid() && ($.trim(input.val()) !== '') ) {
+      $('div.filter-form').hide();
+      $('div#filters-sidebar').removeClass('save-open');
+      $('#filter').attr('action', $(this).attr('href')).submit();
     }
   });
 
@@ -285,6 +305,7 @@ $(function(){
     // track current page number
     var href = $(this).attr('href');
     $('#thispage').val(href.replace(/^[\s\S]*=(\d+)$/, '$1'));
+    href += '&search_term='+$('#search_term').val();
 
     update(href);
   });
@@ -312,6 +333,7 @@ $(function(){
     max: 5000,
     values: [$('#budget-range').attr('minval'), $('#budget-range').attr('maxval')],
     slide: function(event, ui) {
+      does_filter_exist();
       $(this).data('updateUi')();
     },
     change: update
@@ -343,6 +365,7 @@ $(function(){
     min: 1,
     max: 31, // 31 for ui leeway
     slide: function(event, ui) {
+      does_filter_exist();
       $(this).data('updateUi')();
     },
     change: update
@@ -374,6 +397,7 @@ $(function(){
     min: 1,
     max: 31, // 31 for ui leeway
     slide: function(event, ui) {
+      does_filter_exist();
       $(this).data('updateUi')();
     },
     change: update
@@ -385,6 +409,7 @@ $(function(){
     min: 10,
     max: 30,
     slide: function(event, ui) {
+      does_filter_exist();
       $('input[name="workload"]').val(ui.value);
       if ( ui.value === 10) {
         $('#workload-values').html('< ' + ui.value + ' hrs / week');
@@ -404,6 +429,7 @@ $(function(){
     max: 24,
     step: 0.1,
     slide: function(event, ui) {
+      does_filter_exist();
       $('input[name="duration"]').val(ui.value);
       if ( ui.value <= 1 ) {
         $('#duration-values').html('< 1 week');
@@ -422,6 +448,7 @@ $(function(){
 
   // david: "fairly convoluted way of checking and unchecking and showing and hiding subcats"
   $('#contest-categories input[type="checkbox"], #job-categories input[type="checkbox"]').click(function(ev){
+    does_filter_exist();
     var nest = $(this).attr('id').split('-');
     var root, siblings, parents, grandparents;
     if ( $(this).closest('label').hasClass('nested-1') ) {
@@ -466,7 +493,8 @@ $(function(){
     update();
   });
 
-  $('input[type="checkbox"]').not($('#contest-categories input[type="checkbox"], #job-categories input[type="checkbox"]')).click(function(ev){
+  $('input[type="checkbox"]').not($('#contest-categories input[type="checkbox"], #job-categories input[type="checkbox"], input[name="email"]')).click(function(ev){
+    does_filter_exist();
     update();
   });
 
@@ -555,4 +583,26 @@ $(function(){
       }
     });
   });
+
+  $('.subscribe-button').live('click', function(ev) {
+    ev.preventDefault();
+
+    var subscribe_link = $(this);
+
+    $.getJSON( url, function( data ) {
+      if( data.response === true ) {
+        subscribe_link.hide();
+      }
+    });
+  });
+
+  // On Enter, search Projects
+  $('#search_projects').live('keypress', function(ev) {
+    if( ev.keyCode == 13 ) {
+      var val = $(this).val().replace(/[#%&\*{}\\:<>\?\/'"]/gm, '');
+      window.location.href = $('#base_url').val() + 'browse/search-projects/'+encodeURIComponent(val);
+    }
+  });
+
+  does_save_form_show();
 });

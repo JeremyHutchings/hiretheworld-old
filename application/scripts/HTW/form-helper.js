@@ -8,17 +8,52 @@ function countChars(ev) {
   var name = $(this).attr('name');
   var span = $('.char-count', 'label[for="'+name+'"]');
   span.text(max_length - current_length);
-  
+
   if( length_remaining < 10 && !span.hasClass('error') )
-    $(this).val() = field.val().substring(0,maxlen);
+    span.addClass('error');
   else if( length_remaining > 10 )
     span.removeClass('error');
 }
 
-function fillCountryCode(oSel) {
+function fillCountryCode(oSel, input) {
   var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
-  $.getJSON(url, function(country){
-    $('input[name="country_code"]').val(country.country_code).change();
+
+  if(typeof input == 'undefined')
+    input = $('input[name="country_code"]');
+
+  $.getJSON(url, function(country)
+  {
+    var c = country.country_code.split('-');
+    $(input).val(c[0]).change();
+    if(c.length > 1)
+    {
+      $(input).siblings('input[name="area_code"]').val(c[1]).change();
+      $(input).siblings('input[name="registration_area_code"]').val(c[1]).change();
+    }
+
+  });
+}
+
+function setRequired() {
+  $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function() {
+    if(!/\*/i.test($(this).siblings('label').children('span').text()) && $(this).siblings('label').length > 0)
+    {
+      $(this).siblings('label').append('<span style="color: red;"> *</span>');
+    }
+    else if(!/\*/i.test($(this).parent().parent().find('label').children('span').text()))
+    {
+      $(this).parent().parent().find('label').append('<span style="color: red;"> *</span>');
+    }
+    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
+  });
+}
+
+function unsetRequired() {
+  $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function()
+  {
+    $('span', $(this).siblings('label')).remove();
+    $('span', $(this).parent().find('label')).remove();
+    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   });
 }
 
@@ -33,10 +68,14 @@ function changeCountry(ev) {
       }
       options += '</select><span style = "color: red;"> *</span>';
       state_div.html(options);
+      state_div.children('select').autoFill( { type : 'province' } );
+      state_div.children('select').focus();
     } else {
       var input = $('<input type="text" name="state" class="account-info cc-info" maxlength = "50" />');
       state_div.html('');
       $('#state-div').append(input);
+      input.autoFill( { type : 'province' } );
+      state_div.children('input').focus();
     }
   });
 }

@@ -4,45 +4,45 @@
  *
  ----------------------------------------*/
 .icon-design-contest {
-	background: url("/application/images/project-types/design-contest.png") no-repeat left;
-	padding-left: 56px !important;
-	display: inline-block;
-	min-height: 50px;
+  background: url("/application/images/project-types/design-contest.png") no-repeat left;
+  padding-left: 56px !important;
+  display: inline-block;
+  min-height: 50px;
 }
 
 .icon-idea-contest {
-	background: url("/application/images/project-types/idea-contest.png") no-repeat left;
-	padding-left: 56px !important;
-	display: inline-block;
-	min-height: 50px;
+  background: url("/application/images/project-types/idea-contest.png") no-repeat left;
+  padding-left: 56px !important;
+  display: inline-block;
+  min-height: 50px;
 }
 
 .icon-video-contest {
-	background: url("/application/images/project-types/video-contest.png") no-repeat left;
-	padding-left: 56px !important;
-	display: inline-block;
-	min-height: 50px;
+  background: url("/application/images/project-types/video-contest.png") no-repeat left;
+  padding-left: 56px !important;
+  display: inline-block;
+  min-height: 50px;
 }
 
 .icon-job-fixed {
-	background: url("/application/images/project-types/job-fixed.png") no-repeat left;
-	padding-left: 56px !important;
-	display: inline-block;
-	min-height: 50px;
+  background: url("/application/images/project-types/job-fixed.png") no-repeat left;
+  padding-left: 56px !important;
+  display: inline-block;
+  min-height: 50px;
 }
 
 .icon-job-hourly {
-	background: url("/application/images/project-types/job-hourly.png") no-repeat left;
-	padding-left: 56px !important;
-	display: inline-block;
-	min-height: 50px;
+  background: url("/application/images/project-types/job-hourly.png") no-repeat left;
+  padding-left: 56px !important;
+  display: inline-block;
+  min-height: 50px;
 }
 
 .icon-job-per-unit {
-	background: url("/application/images/project-types/job-per-unit.png") no-repeat left;
-	padding-left: 56px !important;
-	display: inline-block;
-	min-height: 50px;
+  background: url("/application/images/project-types/job-per-unit.png") no-repeat left;
+  padding-left: 56px !important;
+  display: inline-block;
+  min-height: 50px;
 }
 
 /*----------------------------------------
@@ -51,151 +51,171 @@
  *
  ----------------------------------------*/
 .icon-facebook {
-	background: url("/application/images/icon/toolbars-icons-facebook.png") no-repeat left;
-	padding-left: 28px;
-	display: inline-block;
-	min-height: 20px;
+  background: url("/application/images/icon/toolbars-icons-facebook.png") no-repeat left;
+  padding-left: 20px;
+  display: inline-block;
+  min-height: 20px;
 }
 .icon-twitter {
-	background: url("/application/images/icon/toolbars-icons-twitter.png") no-repeat left;
-	padding-left: 28px;
-	display: inline-block;
-	min-height: 20px;
+  background: url("/application/images/icon/toolbars-icons-twitter.png") no-repeat left;
+  padding-left: 20px;
+  display: inline-block;
+  min-height: 20px;
 }
 .icon-delete, .icon-close {
-	background: url("/application/images/icon/toolbars-icons-close.png") no-repeat left;
-	padding-left: 28px;
-	display: inline-block;
-	min-height: 20px;
+  background: url("/application/images/icon/toolbars-icons-close.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
+}
+.icon-complete {
+  background: url("/application/images/icon/toolbars-icons-complete.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
+}
+.icon-reply {
+  background: url("/application/images/icon/reply-icon.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
 }
 .icon-edit {
-	background: url("/application/images/icon/toolbars-icons-edit.png") no-repeat left;
-	padding-left: 28px;
-	display: inline-block;
-	min-height: 20px;
+  background: url("/application/images/icon/toolbars-icons-edit.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
 }
 .icon-payments {
-	background: url("/application/images/icon/toolbars-icons-payments.png") no-repeat left;
-	padding-left: 28px;
-	display: inline-block;
-	min-height: 20px;
+  background: url("/application/images/icon/toolbars-icons-payments.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
 }
 .icon-messages {
-	background: url("/application/images/icon/toolbars-icons-messages.png") no-repeat left;
-	padding-left: 28px;
-	display: inline-block;
-	min-height: 20px;
+  background: url("/application/images/icon/toolbars-icons-messages.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
 }
 .icon-lock {
-	background: url("/application/images/icon/toolbars-icons-locked.png") no-repeat left;
-	padding-left: 28px;
-	display: inline-block;
-	min-height: 20px;
+  background: url("/application/images/icon/toolbars-icons-locked.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
 }
 .icon-unlock {
-	background: url("/application/images/icon/toolbars-icons-unlocked.png") no-repeat left;
-	padding-left: 28px;
-	display: inline-block;
-	min-height: 20px;
+  background: url("/application/images/icon/toolbars-icons-unlocked.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
 }
+
 .icon-repost {
-	background: url("/application/images/icon/toolbars-icons-repost.png") no-repeat left;
-	padding-left: 28px;
-	display: inline-block;
-	min-height: 20px;
+  background: url("/application/images/icon/toolbars-icons-repost.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
 }
+
 .icon-statistics {
-	background: url("/application/images/icon/toolbars-icons-statistics.png") no-repeat left;
-	padding-left: 28px;
-	display: inline-block;
-	min-height: 20px;
+  background: url("/application/images/icon/toolbars-icons-statistics.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
 }
 .icon-colleagues {
-	background: url("/application/images/icon/toolbars-icons-colleagues.png") no-repeat left;
-	padding-left: 28px;
-	min-height: 20px;
-	display: inline-block;
+  background: url("/application/images/icon/toolbars-icons-colleagues.png") no-repeat left;
+  padding-left: 28px;
+  min-height: 20px;
+  display: inline-block;
 }
 .icon-prize {
-	background: url("/application/images/icon/toolbars-icons-prize.png") no-repeat left;
-	padding-left: 28px;
-	min-height: 20px;
-	display: inline-block;
+  background: url("/application/images/icon/toolbars-icons-prize.png") no-repeat left;
+  padding-left: 28px;
+  min-height: 20px;
+  display: inline-block;
 }
 .icon-entries {
-	background: url("/application/images/icon/toolbars-icons-entries.png") no-repeat left;
-	padding-left: 28px;
-	min-height: 20px;
-	display: inline-block;
+  background: url("/application/images/icon/toolbars-icons-entries.png") no-repeat left;
+  padding-left: 28px;
+  min-height: 20px;
+  display: inline-block;
 }
 .icon-time {
-	background: url("/application/images/icon/toolbars-icons-time.png") no-repeat left;
-	padding-left: 28px;
-	min-height: 20px;
-	display: inline-block;
+  background: url("/application/images/icon/toolbars-icons-time.png") no-repeat left;
+  padding-left: 28px;
+  min-height: 20px;
+  display: inline-block;
 }
 .icon-rated {
-	background: url("/application/images/icon/toolbars-icons-rated.png") no-repeat left;
-	padding-left: 28px;
-	min-height: 20px;
-	display: inline-block;
+  background: url("/application/images/icon/toolbars-icons-rated.png") no-repeat left;
+  padding-left: 28px;
+  min-height: 20px;
+  display: inline-block;
 }
 
 .icon-mail {
-	background: url("/application/images/icon/mail.png") no-repeat left;
-	padding-left: 35px;
-	min-height: 20px;
-	display: inline-block;
+  background: url("/application/images/icon/mail.png") no-repeat left;
+  padding-left: 35px;
+  min-height: 20px;
+  display: inline-block;
 }
 
 .icon-attachment {
-	background: url("/application/images/icon/icon-add-blue.png") no-repeat left;
-	padding-left: 16px;
-	display: inline-block;
-	color: #0987BE;
+  background: url("/application/images/icon/icon-add-blue.png") no-repeat left;
+  padding-left: 16px;
+  display: inline-block;
+  color: #0987BE;
 }
 
 .icon-download {
-	background: url("/application/images/icon/download-arrow.png") no-repeat left;
-	padding-left: 20px;
-	display: inline-block;
-	color: #0987BE;
+  background: url("/application/images/icon/download-arrow.png") no-repeat left;
+  padding-left: 20px;
+  display: inline-block;
+  color: #0987BE;
 }
 
 .icon-invitation {
-	background: url("/application/images/icon/invitation_icon.png") no-repeat left;
-	padding-left: 32px;
-	display: inline-block;
+  background: url("/application/images/icon/invitation_icon.png") no-repeat left;
+  padding-left: 32px;
+  display: inline-block;
 }
 
 .icon-invitation-applied {
-	background: url("/application/images/icon/invitation-icons-applied.png") no-repeat left;
+  background: url("/application/images/icon/invitation-icons-applied.png") no-repeat left;
+  padding-left: 32px;
+  display: inline-block;
+}
+
+.icon-invitation-declined {
+	background: url("/application/images/icon/invitation-icons-declined.png") no-repeat left;
 	padding-left: 32px;
 	display: inline-block;
 }
 
 .icon-collapse-left {
-	background: url("/application/images/icon/collapse.png") no-repeat left;
-	padding-left: 26px;
-	display: inline-block;	
+  background: url("/application/images/icon/collapse.png") no-repeat left;
+  padding-left: 26px;
+  display: inline-block;
 }
 
 .icon-expand-left {
-	background: url("/application/images/icon/expand.png") no-repeat left;
-	padding-left: 26px;
-	display: inline-block;	
+  background: url("/application/images/icon/expand.png") no-repeat left;
+  padding-left: 26px;
+  display: inline-block;
 }
 
 .icon-collapse-right {
-	background: url("/application/images/icon/collapse.png") no-repeat right;
-	padding-right: 26px;
-	display: inline-block;	
+  background: url("/application/images/icon/collapse.png") no-repeat right;
+  padding-right: 26px;
+  display: inline-block;
 }
 
 .icon-expand-right {
-	background: url("/application/images/icon/expand.png") no-repeat right;
-	padding-right: 26px;
-	display: inline-block;	
+  background: url("/application/images/icon/expand.png") no-repeat right;
+  padding-right: 26px;
+  display: inline-block;
 }
 
 /*----------------------------------------
@@ -204,75 +224,176 @@
  *
  ----------------------------------------*/
 .icon-prize-small {
-	background: url("/application/images/icon/browse-icons-prize.png") no-repeat left;
-	padding-left: 14px;
-	display: inline-block;
+  background: url("/application/images/icon/browse-icons-prize.png") no-repeat left;
+  padding-left: 14px;
+  display: inline-block;
 }
 .icon-entries-small {
-	background: url("/application/images/icon/browse-icons-entries.png") no-repeat left;
-	padding-left: 14px;
-	display: inline-block;
+  background: url("/application/images/icon/browse-icons-entries.png") no-repeat left;
+  padding-left: 14px;
+  display: inline-block;
 }
 .icon-time-small {
-	background: url("/application/images/icon/browse-icons-time.png") no-repeat left;
-	padding-left: 14px;
-	display: inline-block;
+  background: url("/application/images/icon/browse-icons-time.png") no-repeat left;
+  padding-left: 14px;
+  display: inline-block;
 }
 .icon-bid-small {
-	background: url("/application/images/icon/browse-icons-bid.png") no-repeat left;
-	padding-left: 16px;
-	display: inline-block;
+  background: url("/application/images/icon/browse-icons-bid.png") no-repeat left;
+  padding-left: 16px;
+  display: inline-block;
 }
 
 .icon-comments-small {
-	background: url("/application/images/icon/browse-icons-comments.png") no-repeat left;
-	padding-left: 14px;
-	display: inline-block;
+  background: url("/application/images/icon/browse-icons-comments.png") no-repeat left;
+  padding-left: 14px;
+  display: inline-block;
 }
 
+.icon-pencil {
+  background: url("/application/images/icon/toolbars-icons-edit.png") no-repeat left;
+  padding-left: 16px;
+  display: inline-block;
+}
+
+.icon-profile-edit.active {
+  background: url("/application/images/icon/profile-icons-blue-edit.png") no-repeat left;
+  padding-left: 16px;
+  display: inline-block;
+  font-weight: normal;
+  min-height: 16px;
+}
+
+.icon-profile-edit {
+  background: url("/application/images/icon/profile-icons-grey-edit.png") no-repeat left;
+  padding-left: 16px;
+  min-height: 16px;
+  display: inline-block;
+}
+
+.icon-profile-add {
+  background: url("/application/images/icon/profile-icons-grey-add.png") no-repeat left;
+  padding-left: 18px;
+  display: inline-block;
+  min-height: 16px;
+}
+
+.icon-profile-add.active {
+  background: url("/application/images/icon/profile-icons-blue-add.png") no-repeat left;
+  padding-left: 18px;
+  min-height: 16px;
+  display: inline-block;
+}
+
+.icon-profile-lock {
+  background: url("/application/images/icon/profile-icons-grey-lock.png") no-repeat left;
+  padding-left: 16px;
+  min-height: 16px;
+  display: inline-block;
+}
+
+.icon-profile-lock.active {
+  background: url("/application/images/icon/profile-icons-blue-lock.png") no-repeat left;
+  padding-left: 16px;
+  min-height: 16px;
+  display: inline-block;
+}
+
+.icon-move-up {
+  background: url("/application/images/icon/profile-icons-grey-up.png") no-repeat left;
+  padding-left: 16px;
+  display: inline-block;
+  min-height: 20px;
+}
+
+.icon-move-down {
+  background: url("/application/images/icon/profile-icons-grey-down.png") no-repeat left;
+  padding-left: 16px;
+  display: inline-block;
+  min-height: 20px;
+}
+
+.icon-move-up.active {
+  background: url("/application/images/icon/profile-icons-blue-up.png") no-repeat left;
+  padding-left: 16px;
+  display: inline-block;
+  min-height: 20px;
+}
+
+.icon-move-down.active {
+  background: url("/application/images/icon/profile-icons-blue-down.png") no-repeat left;
+  padding-left: 16px;
+  display: inline-block;
+  min-height: 20px;
+}
 /*----------------------------------------
  *
  * Small status icons
  *
  ----------------------------------------*/
 .icon-status-green {
-	background: url("/application/images/icon/status-green.png") no-repeat left;
-	padding-right: 0px;
-	padding-left: 16px;
+  background: url("/application/images/icon/status-green.png") no-repeat left;
+  padding-right: 0px;
+  padding-left: 16px;
 }
 .icon-status-red {
-	background: url("/application/images/icon/status-red.png") no-repeat left;
-	padding-right: 0px;
-	padding-left: 16px;
+  background: url("/application/images/icon/status-red.png") no-repeat left;
+  padding-right: 0px;
+  padding-left: 16px;
 }
 .icon-status-white {
-	background: url("/application/images/icon/status-white.png") no-repeat left;
-	padding-right: 0px;
-	padding-left: 16px;
+  background: url("/application/images/icon/status-white.png") no-repeat left;
+  padding-right: 0px;
+  padding-left: 16px;
 }
 .icon-status-yellow {
-	background: url("/application/images/icon/status-yellow.png") no-repeat left;
-	padding-right: 0px;
-	padding-left: 16px;
+  background: url("/application/images/icon/status-yellow.png") no-repeat left;
+  padding-right: 0px;
+  padding-left: 16px;
+}
+
+.icon-null-small {
+  /* place-holder for small icons */
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-ok-small {
-	background: url("/application/images/icon/ok-small.png") no-repeat left;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/icon/ok-small.png") no-repeat left;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-warning-small {
-	background: url("/application/images/icon/warning-small.png") no-repeat left;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/icon/warning-small.png") no-repeat left;
+  padding-right: 0px;
+  padding-left: 20px;
+}
+
+.icon-notok-small {
+  background: url("/application/images/icon/notok-small.png") no-repeat left;
+  padding-right: 0px;
+  padding-left: 20px;
+}
+
+.icon-pending-small {
+  background: url("/application/images/icon/pending-small.png") no-repeat left;
+  padding-right: 0px;
+  padding-left: 20px;
+}
+
+.icon-delete-small, .icon-close-small {
+  background: url("/application/images/icon/list-item-delete.png") no-repeat left;
+  padding-left: 14px;
+  display: inline-block;
+  min-height: 14px;
 }
 
 .icon-right {
-	padding-right: 16px;
-	padding-left: 0px;
-	background-position: right;
-	text-align: right;
+  padding-right: 16px;
+  padding-left: 0px;
+  background-position: right;
+  text-align: right;
 }
 
 /*----------------------------------------
@@ -281,99 +402,99 @@
  *
  ----------------------------------------*/
 .icon-file-generic {
-	background: url("/application/images/file-formats/file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-dreamweaver {
-	background: url("/application/images/file-formats/dreamweaver-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/dreamweaver-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-excel {
-	background: url("/application/images/file-formats/excel-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/excel-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-illustrator {
-	background: url("/application/images/file-formats/illustrator-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/illustrator-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-indesign {
-	background: url("/application/images/file-formats/indesign-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/indesign-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-mp3 {
-	background: url("/application/images/file-formats/mp3-music-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/mp3-music-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-word {
-	background: url("/application/images/file-formats/ms-word.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/ms-word.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-pdf {
-	background: url("/application/images/file-formats/pdf.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/pdf.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-photoshop {
-	background: url("/application/images/file-formats/photoshop-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/photoshop-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-quicktime {
-	background: url("/application/images/file-formats/quicktime-movie-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/quicktime-movie-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-text {
-	background: url("/application/images/file-formats/text-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/text-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-windows-media {
-	background: url("/application/images/file-formats/window-media-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/window-media-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-zip {
-	background: url("/application/images/file-formats/zip-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/zip-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-rar {
-	background: url("/application/images/file-formats/zip-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/zip-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }

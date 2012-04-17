@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the withdrawalmethod model
  *
@@ -29,6 +29,12 @@ class WithdrawalMethod extends BaseModel
   var $credential2;
   /** @var string */
   var $credential3;
+  /** @var string */
+  var $credential4;
+  /** @var string */
+  var $credential5;
+  /** @var string */
+  var $credential6;
   /** @var integer */
   var $ip_addr;
   /** @var double */
@@ -66,8 +72,26 @@ class WithdrawalMethod extends BaseModel
         array('field' => 'credential1', 'label' => 'Registered Full Name:'),
         array('field' => 'credential2', 'label' => 'Registered Country:', 'field_type'=>'dropdown', 'options'=>'countries')
       )
+    ),
+    4 => array(
+      'name'=>'Mailed Cheque - US Only', 'fee'=>1, 'type'=>4,
+      'credentials' => array(
+        array('field' => 'credential1', 'label' => 'First and Last Name:'),
+        array('field' => 'credential2', 'label' => 'Street Address:'),
+        array('field' => 'credential3', 'label' => 'City:'),
+        array('field' => 'credential4', 'label' => 'State:', 'field_type'=>'dropdown', 'options'=>'states'),
+        array('field' => 'credential5', 'label' => 'Zip Code:')
+      )
+    ),
+    5 => array(
+      'name'=>'Email Money Transfer - Canada Only', 'fee'=>1, 'type'=>5,
+      'credentials' => array(
+        array('field' => 'credential1', 'label' => 'Email Address:'),
+      )
     )
   );
+
+  static $_UNKNOWN_TYPE = 1001;
 
   static $_LOG_TYPES = array(
       'new_withdrawal_method'         => 110, //User has added a new withdrawal method. User id and method name in message text
@@ -90,6 +114,8 @@ class WithdrawalMethod extends BaseModel
   {
     if( array_key_exists($this->type, self::$_TYPES) )
       return self::$_TYPES[$this->type]['name'];
+    elseif( $this->type == self::$_UNKNOWN_TYPE )
+      return 'Unknown Method';
     else
       return '';
   }
@@ -101,7 +127,7 @@ class WithdrawalMethod extends BaseModel
    */
   public function credentials()
   {
-    if ( !$this->exists() )
+    if ( !$this->exists() or $this->type == self::$_UNKNOWN_TYPE)
     {
       return 'Unknown';
     }
@@ -125,6 +151,8 @@ class WithdrawalMethod extends BaseModel
         $ret .= $br.$cred;
         $br = ', ';
       }
+      if( empty( $ret ) )
+        $ret = self::$_TYPES[$this->type]['name'];
       return $ret;
     }
   }
@@ -150,6 +178,26 @@ class WithdrawalMethod extends BaseModel
   {
     return $this->getRelatedModel('htw_user', 'user_id');
   } // owner
+
+  /**
+  * Make an unknown withdrawal method
+  * for a user
+  */
+  public function makeUnknown($owner)
+  {
+    if ( is_object($owner) ) $owner_id = $owner->id;
+    else $owner_id = $owner;
+    $this->read( array('user_id'=>$owner_id, 'type'=>self::$_UNKNOWN_TYPE) );
+    if( !$this->exists() )
+    {
+      $this->type = self::$_UNKNOWN_TYPE;
+      $this->user_id = $owner_id;
+      $this->date = date('Y-m-d H:i:s');
+      $this->deleted = 0;
+      $this->save();
+    }
+    return $this;
+  }
 
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY

@@ -12,23 +12,36 @@
     <hr class="space">
     <hr class="space">
     <hr class="space" />
-    
+
+    <? 
+      if( $this->auth_user->mustSee('destiny_page') )
+      {
+        $employerURL = site_url('users/start/hiring');
+        $freelancerURL = site_url('users/start/working');
+      }
+      else
+      {
+        $employerURL = site_url('freelance/jobs/mine/active');
+        $freelancerURL = site_url('home/freelance');
+      }
+    ?>
+
     <div class="span-17 prepend-2 last">
      <div class="frame grey choose-role">
         <hr class="space" />
         <h3 class="bold">I'm an Employer</h3>
         <hr class="space" />
         <hr class="space" />
-        <a class="action" href="<?= site_url('freelance/jobs/mine/active') ?>" title="Get Work Done">Start Hiring</a>
+        <a class="action" href="<?= $employerURL ?>" title="Get Work Done">Start Hiring</a>
         <hr class="space" />
       </div>
 
       <div class="frame grey choose-role">
         <hr class="space" />
-        <h3 class="bold">I'm a Contractor</h3>
+        <h3 class="bold">I'm a Freelancer</h3>
         <hr class="space" />
         <hr class="space" />
-        <a class="action" href="<?= site_url('home/freelance') ?>" title="Start Working">Start Working</a>
+        <a class="action" href="<?= $freelancerURL ?>" title="Start Working">Start Working</a>
         <hr class="space" />
       </div>
     </div>

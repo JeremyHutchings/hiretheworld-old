@@ -20,6 +20,7 @@ if [ $# -ge 2 ]; then
 fi
 
 $SSHCMD "$REMOTE_BASEPATH/dev_scripts/update_config_version.pl";
+$SSHCMD "rm -f $REMOTE_BASEPATH/assets_cache/*.css; rm -f $REMOTE_BASEPATH/assets_cache/*.js";
 $SSHCMD "/usr/bin/php /home/htw/db_sync_stage_from_live.php"
 $SSHCMD "cd $REMOTE_BASEPATH; echo '-- SQL scripts available to run:'; ls dev_scripts/sql/*.sql;"
 

@@ -17,6 +17,10 @@
       else
         return ($number >= 0 )? '$'.format_number($number,0): '($'.format_number(abs($number),0).')';
     }
+    else
+    {
+      return $number;
+    }
   }
   
   function starRating($number)
@@ -24,10 +28,48 @@
     $number = round($number,0);
     return '<img src="/application/images/stars/stars-'.$number.'.png" alt="'.$number.' stars" />';
   }
+
+  function skillRating($number)
+  {
+    $number = round($number,0);
+    return '<img src="/application/images/bars/bars-'.$number.'.png" alt="'.$number.' bars" />';
+  }
   
   function to_number(&$money)
   {
     $money = str_replace(',', '', $money);
     $money = str_replace('$', '', $money);
     return floatval($money);
+  }
+
+  function pivotNumber($maxValue, $number, $value)
+  {
+    return ($number * $value > $maxValue) ? $maxValue : $number * $value;
+  }
+
+  function admin_revenue_parts($breakdown)
+  {
+    $result = array();
+    $result['revenue'] = 0;
+    $result['cogs'] = 0;
+    $result['taxes'] = 0;
+    $result['income'] = 0;
+
+    foreach($breakdown as $type=>$amount)
+    {
+      if( is_numeric($amount) && is_numeric($type) )
+      {
+        $result['revenue'] += $amount;
+
+        if($type == Ledger::$_TYPE['taxes'])
+          $result['taxes'] += $amount;
+
+        if($type == Ledger::$_TYPE['fees'] || $type == Ledger::$_TYPE['commission'] || $type == Ledger::$_TYPE['options'])
+          $result['income'] += $amount;
+      }
+    }
+
+    $result['cogs'] = $result['revenue'] - $result['taxes'] - $result['income'];
+
+    return $result;
   }

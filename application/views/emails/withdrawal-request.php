@@ -1,4 +1,5 @@
 <h3>Withdrawal Request Received</h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   A new withdrawal request was just received:

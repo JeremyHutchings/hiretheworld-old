@@ -41,6 +41,8 @@
 $route['default_controller'] = "home";
 $route['404_override'] = '';
 
+$route['users/register'] = 'users/signUp';
+
 $route['my-contests'] = "users/myContests";
 $route['contact-us'] = "home/contactUs";
 $route['users/login/process'] = "users/processLogin";
@@ -59,6 +61,7 @@ $route['atom/(:any)'] = "projects/feed/atom/$1";
 
 $route['financials'] = 'users/financials';
 $route['financials/payments'] = 'users/paymentMethods';
+$route['financials/payments/(:any)'] = 'users/paymentMethods/$1';
 $route['financials/withdrawals'] = 'users/withdrawalMethods';
 $route['invoice/(:num)'] = 'users/invoice/$1';
 $route['affiliate'] = "users/affiliate";
@@ -71,14 +74,9 @@ $route['users/contact-information/(:any)'] = 'settings';
 $route['profile'] = 'users/profile';
 $route['profile/(:any)/(:any)'] = 'users/profile/$1/$2';
 $route['profile/(:any)'] = 'users/profile/$1';
-$route['freelancer-profile/(:any)/(:any)'] = 'users/profile/$1/$2/Provider';
-$route['freelancer-profile/(:any)'] = 'users/profile/$1/overview/Provider';
-$route['freelancer-profile'] = 'users/profile//overview/Provider';
-$route['employer-profile/(:any)/(:any)'] = 'users/profile/$1/$2/Client';
-$route['employer-profile/(:any)'] = 'users/profile/$1/overview/Client';
 
 // FOR NOW WE ARE GOING TO SEND PEOPLE DIRECTLY TO THE BROWSE PAGE
-// WHERE THEY SEE A LIST OF PEOPLE. IF WE WANT TO GO BACK TO THE 
+// WHERE THEY SEE A LIST OF PEOPLE. IF WE WANT TO GO BACK TO THE
 // LSIT OF CATEGORIES AND SUBCATEGORIES, THEN WE NEED TO UNCOMMENT
 // /THE LINE BELOW
 //$route['contractors/browse-by-category'] = 'users/browseCategories';
@@ -117,9 +115,9 @@ $route['idea-contests/project/(:any)/preview/(:num)'] = "idea-contests/projects/
 
 $route['idea-contests/nightly/notify/designers'] = "idea-contests/nightly/notifyDesigners";
 
-$route['designtourney/(:num)'] = "designtourney/projects/viewEntries/$1";
-$route['designtourney/entries/rate/(:num)'] = "designtourney/projects/viewEntries/$1/all/1/1";
-$route['designtourney/entries/rate/(:num)/(:any)'] = "designtourney/projects/viewEntries/$1/$2/1/1";
+$route['designtourney/(:num)'] = "designtourney/projects/view/$1";
+$route['designtourney/entries/rate/(:num)'] = "designtourney/projects/view/$1/all/1/1";
+$route['designtourney/entries/rate/(:num)/(:any)'] = "designtourney/projects/view/$1/$2/1/1";
 $route['designtourney/entries/save/rating'] = "designtourney/entries/saveRating";
 $route['designtourney/code-of-conduct'] = "designtourney/entries/showCodeOfConduct";
 $route['designtourney/design/add/comment'] = "designtourney/projects/addCommentToDesign";
@@ -131,10 +129,8 @@ $route['designtourney/project/add/comment'] = "designtourney/projects/addComment
 $route['designtourney/project/add/winnerComment'] = "designtourney/projects/addWinnerComment";
 $route['designtourney/project/upload/winner/(:num)'] = "designtourney/projects/uploadZIP/$1";
 $route['designtourney/project/process/upload'] = "designtourney/projects/processUpload";
-$route['designtourney/project/(:any)/entries/(:num)'] = "designtourney/projects/viewEntries/$2";
-$route['designtourney/project/(:any)/entries/(:num)/(:any)'] = "designtourney/projects/viewEntries/$2/$3";
-$route['designtourney/project/(:any)/brief/(:num)'] = "designtourney/projects/viewBrief/$2";
-$route['designtourney/project/(:any)/preview/(:num)'] = "designtourney/projects/preview/$2";
+$route['designtourney/project/(:any)/(:num)/(:any)'] = "designtourney/projects/view/$2/$3";
+$route['designtourney/project/(:any)/(:num)'] = "designtourney/projects/view/$2";
 
 $route['designtourney/nightly/notify/designers'] = "designtourney/nightly/notifyDesigners";
 
@@ -142,6 +138,7 @@ $route['viral-contests/contests/upload-entry/(:num)'] = "viral-contests/contests
 $route['viral-contests/contests/approve-pitches/(:num)'] = "viral-contests/contests/approvePitches/$1";
 $route['viral-contests/contests/approve-videos/(:num)'] = "viral-contests/contests/approveVideos/$1";
 $route['viral-contests/contests/my-pitches/(:num)'] = "viral-contests/contests/myPitches/$1";
+$route['viral-contests/contests/leaderboards/(:num)'] = "viral-contests/contests/leaderboards/$1";
 $route['viral-contests/contests/client-analytics/(:num)'] = "viral-contests/contests/clientAnalytics/$1";
 $route['viral-contests/contests/submit-pitch/(:num)'] = "viral-contests/contests/submitPitch/$1";
 $route['viral-contests/contests/upload-entry/(:num)'] = "viral-contests/contests/uploadEntry/$1";
@@ -151,6 +148,10 @@ $route['viral-contests/brief/(:any)/(:num)'] = "viral-contests/contests/brief/$2
 
 $route['users/notify/all'] = "users/notifyAll";
 $route['users/notify/all/(:num)'] = "users/notifyAll/$1";
+
+$route['skill/(:any)'] = "scalable_content/createPage/skill/$1";
+$route['freelance/related/(:any)'] = "scalable_content/createPage/keyword/$1";
+$route['skills'] = "scalable_content";
 
 // insert extra routes
 global $EXTRA_ROUTES;

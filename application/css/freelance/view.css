@@ -1,0 +1,11 @@
+#facts {
+	line-height: 21px;
+}
+
+#facts a, #facts a:visited {
+	text-decoration: none;
+}
+
+#facts a:hover {
+	text-decoration: underline;
+}

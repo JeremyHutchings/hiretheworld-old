@@ -14,6 +14,7 @@
    * - dev
    * - stage
    * - prod
+   * - manual (* never run automatically)
    *
    * The default name is 'local'.  To use this script on other
    * environments, supply the name as the first argument: e.g.
@@ -91,7 +92,7 @@
   $MKDIR = 'mkdir';
 
   // bzip2 binary
-  $BZIP = 'bzip2';
+  $BZIP = 'nice -n19 bzip2';
 
   // extra setup
   define('BASEPATH', 'dummy');
@@ -137,7 +138,7 @@
     }
 
     $backup_file = "$backup_dir/" . date("Ymd_Hi") . "_{$db_database}.sql.bz2";
-    system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options $db_database | $BZIP > $backup_file");
+    system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options --single-transaction $db_database | $BZIP > $backup_file");
     echo "backed up database $db_database into $backup_file\n";
   }
 

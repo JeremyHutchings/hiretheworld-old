@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * September 16, 2011 - THIS MODEL IS NOT CURRENTLY USED
  *

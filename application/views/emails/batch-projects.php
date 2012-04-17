@@ -1,117 +1,128 @@
-<?
+<?php
   // buffer all list output because we want to show total dollar stats
   // before showing the list
   $buf = '';
-
-  // prize total
-  $prizeTotal = 0;
+  $categories = array();
+  $newContests = 0;
 
   // sort pending entries by log (because we don't have a better way
   // to sort for now TODO:)
   ksort($logEntries);
   foreach ($logEntries as $entry)
   {
+    foreach ($entry->identities as $filterName)
+    {
+      $userfilter->readUserFilter($user->user_name, $filterName);
+      $catList = json_decode($userfilter->subcategory_list_freelance, true);
+      foreach ($catList as $key => $value)
+      {
+        if($key==0)
+        {
+          foreach (array(1,4,5,6,8,25) as $cat)
+          {
+            $categoryObject->read($cat);
+            if(!isset($categories[$categoryObject->_html->name]['count']))
+            {
+              $categories[$categoryObject->_html->name]['count']=0;
+              $categories[$categoryObject->_html->name]['url']= site_url('browse').url_title($categoryObject->_html->name) . "~(F{$categoryObject->id})";
+              $categories[$categoryObject->_html->name]['jobs']=array();
+            }
+          }
+          break;
+        }
+        $categoryObject->read($key);
+        if(!isset($categories[$categoryObject->_html->name]['count']))
+        {
+          $categories[$categoryObject->_html->name]['count']=0;
+          $categories[$categoryObject->_html->name]['url']= site_url('browse').url_title($categoryObject->_html->name) . "~(F{$categoryObject->id})";
+          $categories[$categoryObject->_html->name]['jobs']=array();
+        }
+      }
+    }
+
     $this->SystemLog->load($entry->data, true, true);
     $proj = $this->SystemLog->_logged_object;
     $proj->obj = $proj->project_factory();
 
     $breadcrumbs = UserFilter::subcategoryBreadcrumbs($proj->project_type, $proj->project_subcategory_id);
-    $breadcrumbStr = '';
-    foreach ($breadcrumbs as $idx => $breadcrumb)
+
+    if ($proj->project_type == $this->config->item('sites')->freelance)
     {
-      // don't care about the top level breadcrumb
-      if ($idx == 0)
-      {
-        continue;
-      }
+      $perHourLabel = '';
 
-      $url = site_url('browse/' . $breadcrumb->auto);
-
-      $breadcrumbStr .= ($breadcrumbStr != '') ? ' &raquo; ' : '';
-      $breadcrumbStr.= "<a href=\"$url\">{$breadcrumb->text}</a>";
-    }
-
-    $perHourLabel = '';
-
-    if ($proj->project_type != $this->config->item('sites')->freelance)
-    {
-      // contests
-      $proj_type_string = $proj->obj->getContestTypeString();
-      switch ($proj_type_string)
-      {
-        case 'Design Contest' :
-          $proj_url = site_url('designtourney/project/' . url_title($proj->project_name) . '/entries/' . $proj->obj->id);
-          break;
-        case 'Idea Contest' :
-          $proj_url = site_url('idea-contests/project/' . url_title($proj->project_name) . '/brief/' . $proj->obj->id);
-          break;
-        case 'Video Contest' :
-          $proj_url = site_url('viral-contests/entries/' . url_title($proj->project_name) . '/' . $proj->obj->id);
-          break;
-      }
-
-      $proj_end_date = date('M j, Y', strtotime($proj->obj->end_date()));
-      $budgetLabel = 'Prize Amount';
-    }
-    else
-    {
-      // freelance
       if ($proj->obj->isHourly())
       {
-        $proj_type_string = 'Hourly Freelance Job';
+        $proj_type_string = '/hour';
         $perHourLabel = ' / hr';
-
-        // don't count hourly jobs in prize total
-        $prizeTotal -= $proj->project_total;
       }
       elseif ($proj->obj->isFixed())
       {
-        $proj_type_string = 'Fixed Freelance Job';
+        $proj_type_string = ' - fixed';
       }
       elseif( $proj->obj->isPerUnit() )
       {
-        $proj_type_string = 'Per Unit Freelance Job';
+        $proj_type_string = '/'.(empty($proj->obj->unit_name) ? 'unit' : $proj->obj->unit_name);
         $perHourLabel = ' / '.(empty($proj->obj->unit_name) ? 'unit' : $proj->obj->unit_name);
-
-        // don't count per-unit jobs in prize total
-        $prizeTotal -= $proj->project_total;
       }
 
-      $proj_url = site_url('freelance/applications/create/'.$proj->obj->id);
+      $proj_url = site_url(url_title($breadcrumbs[1]->text)."/projects/".url_title($proj->_html->project_name)."/view/".$proj->obj->id);
       $proj_end_date = '';
       $budgetLabel = 'Budget';
+
+      $money = money($proj->project_total, true);
+
+      $categories[$breadcrumbs[1]->text]['count']+=1;
+
+      if($proj->obj->project_get_featured())
+      {
+        $categories[$breadcrumbs[1]->text]['jobs'] = array_merge(array(
+        "<table><tr><td style=\"font-family: Arial, sans-serif\"><b><a href=\"$proj_url\" style=\"font-family: Arial, sans-serif\">{$proj->_html->project_name}</a> ($money{$proj_type_string}) </b></td><td bgcolor=\"#ffff00\" style=\"font-family: Arial, sans-serif\"><b>FEATURED</b></td></tr></table>
+        ".substr($proj->obj->description,0,150).(strlen($proj->obj->description)>150 ? '...' : '')." <a href=\"$proj_url\">(details)</a><br/><br/>
+        "), $categories[$breadcrumbs[1]->text]['jobs']);
+      }
+      else
+      {
+        $categories[$breadcrumbs[1]->text]['jobs'][]=
+        "<table><tr><td style=\"font-family: Arial, sans-serif\"><b><a href=\"$proj_url\" style=\"font-family: Arial, sans-serif\">{$proj->_html->project_name}</a> ($money{$proj_type_string}) </b></td></tr></table>
+        ".substr($proj->obj->description,0,150).(strlen($proj->obj->description)>150 ? '...' : '')." <a href=\"$proj_url\">(details)</a><br/><br/>
+        ";
+      }
     }
-
-    $prizeTotal += $proj->project_total;
-    $money = money($proj->project_total, true);
-
-    $buf .=
-"
-<p><a href=\"$proj_url\">$proj_type_string: {$proj->_html->project_name}</a> (posted in $breadcrumbStr)</p>
-<p>$budgetLabel: $money$perHourLabel</p>
-";
-    if (!empty($proj_end_date))
+    else
     {
-      $buf .= "<p>End Date: $proj_end_date</p>";
+      $newContests++;
     }
-
-    $buf .= "<p>Posting generated by: " . implode('; ', $entry->identities) . "<p>";
-    $buf .= "<hr />";
   } // foreach ($logEntries)
 ?>
-<? if( $prizeTotal >= 200 ): ?>
-  <h3>There's <?= money( round($prizeTotal, -2),true ) ?> of jobs waiting for you!</h3>
-<? else: ?>
-  <h3>There are some jobs waiting for you!</h3>
-<? endif ?>
 
 <? if( !empty( $user->first_name ) ): ?>
-  <p>Hello <?= $user->first_name ?>,</p>
+  <p>Hi <?= $user->first_name ?>,</p>
 <? else: ?>
-  <p>Hello <?= $user->user_name ?></p>
+  <p>Hi <?= $user->user_name ?></p>
 <? endif ?>
 <p>
-  Here are some new jobs posted recently that we thought you would be perfect for!
+  Here are the newest projects posted to HiretheWorld. <b>(that match your notification preferences)</b>
 </p>
-<hr />
-<?= $buf ?>
+<a href="<?= site_url('settings/notifications') ?>">Click here to customize your notifications preferences</a>
+
+<? if($contestCount): ?>
+  <p>
+    <b><a href="<?= site_url('browse/Design-Contests~(DESIGN)') ?>">Design Contests:</a></b> <?= money( round($prizeTotal, -2),true ) ?> available across <?= $contestCount ?> contests <?=($newContests!=0 ? "(".$newContests." new)" : "") ?>
+  </p>
+<? endif ?>
+<? if(count($categories)): ?>
+  <b><a href="<?= site_url('browse/Freelance-Jobs~(FREELANCE)') ?>">Open Projects:</a></b>
+  <? foreach ($categories as $name => $category): ?>
+    <?='<a href="'.$category['url'].'">'.$name.' ('.$category['count'].')</a>'.($name == end(array_keys($categories)) ? '<br/><br/>' : ' |') ?>
+  <? endforeach ?>
+
+  <? foreach ($categories as $name => $category): ?>
+    <? if(count($category['jobs'])): ?>
+      <?='<br/><table width = "750" height="30" bgcolor="#dfdfdf" style="font-size:120%"><tr><td><b><a href="'.$category['url'].'" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif">'.$name.'</a></b></td></tr></table><br/>' ?>
+      <? foreach ($category['jobs'] as $job): ?>
+        <?= $job ?>
+      <? endforeach ?>
+    <? endif ?>
+  <? endforeach ?>
+<? endif ?>
+<br/>

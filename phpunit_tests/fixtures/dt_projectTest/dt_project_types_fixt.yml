@@ -44,7 +44,7 @@
   category_id: 19
   name: Book Cover
   hash_tag: |
-    #BookCoverDesign
+    #BookCoverDesign #BookCover
   description: Design for your book cover
   minimum_price: 400
 - id: 17
@@ -56,7 +56,7 @@
   minimum_price: 300
 - id: 18
   category_id: 21
-  name: Package Graphics
+  name: Packaging
   hash_tag: |
     #PackagingDesign
   description: Graphics to be printed on existing packaging
@@ -64,19 +64,19 @@
 - id: 29
   category_id: 32
   name: Company Naming
-  hash_tag: 
+  hash_tag: aa
   description: Find a new unique name for your company
   minimum_price: 150
 - id: 30
   category_id: 32
   name: Product Naming
-  hash_tag: 
+  hash_tag: ss
   description: Find a new unique name for your product
   minimum_price: 150
 - id: 32
   category_id: 32
   name: Taglines
-  hash_tag: 
+  hash_tag: dd
   description: Short tagline for your company, product, service - or anything else
   minimum_price: 150
 - id: 33

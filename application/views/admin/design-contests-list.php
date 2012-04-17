@@ -21,23 +21,25 @@
     <? foreach( $projects as $project ): $project = $projectObject->load($project) ?>
       <tr>
         <td class="first">
-          <a href="<?= site_url('designtourney/projects/viewBrief/'.$project->id) ?>" title="View Contest"><?= $project->_html->id ?></a>
+          <a href="<?= site_url('designtourney/projects/view/'.$project->id) ?>" title="View Contest"><?= $project->_html->id ?></a>
         </td>
         <td>
-          <a href="<?= site_url('designtourney/projects/viewBrief/'.$project->id) ?>" title="View Contest"><?= $project->_html->name ?></a><br />
+          <a href="<?= site_url('designtourney/projects/view/'.$project->id) ?>" title="View Contest"><?= $project->_html->name ?></a><br />
           Type: <?= $project->projectType()->_html->name ?>
         </td>
         <td>
           <? if( $project->deleted ): ?>
           <strong class="red">deleted</strong>
-          <? else: ?>
+          <? elseif( $project->refunded ): ?>
+          <strong class="red">refunded</strong>
+          <? else : ?>
           <?= $project->status() ?>
           <? endif ?>
         </td>
         <td><? if( $project->saved ) echo format($project->saved, 'm/d/y g:ia') ?></td>
         <td><?= money($project->combinedPrizeAmounts()) ?></td>
         <td>
-          <a href="<?= site_url('designtourney/projects/viewEntries/'.$project->id) ?>" title="View Entries"><?= $project->numberOfEntries() ?></a>
+          <a href="<?= site_url('designtourney/projects/view/'.$project->id) ?>" title="View Contest"><?= $project->numberOfEntries() ?></a>
         </td>
         <td><? if( $project->start_date ) echo format($project->start_date, 'm/d/y g:ia'); ?></td>
         <td><? if( $project->end_date() ) echo format($project->end_date(), 'm/d/y g:ia'); ?></td>
@@ -66,6 +68,11 @@
             <? elseif ($project->status('Complete')): ?>
               <a href="<?= site_url('designtourney/projects/adminWrapUp/'.$project->id) ?>" title="set the contest status to Wrap Up">[Wrap Up]</a>
             <? endif ?>
+            <br />
+            <? if ( !$project->refunded and !$project->status('Complete') ): ?>
+              <a href="<?= site_url('designtourney/projects/adminRefund/'.$project->id) ?>" class="refund">[ Refund ]</a>
+            <? endif ?>
+            <br />
             <a href="<?= site_url('designtourney/projects/adminDelete/'.$project->id) ?>" class="delete">[Delete]</a>
           <? endif ?>
          </td>

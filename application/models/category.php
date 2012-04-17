@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the category model
  *
@@ -71,7 +71,7 @@ class Category extends BaseModel
 		}
 		return $this->_skills;
 	}
-  
+
   /** Loads the category object based on the name field.
    * @param string $name
    */
@@ -79,7 +79,7 @@ class Category extends BaseModel
   {
     $this->load( $this->db->where( array('name'=>$name) )->get($this->_table)->row() );
   }
-  
+
 	/**
 	 * returns an array (of objects by default) of categories with a specified type
 	 *
@@ -89,12 +89,13 @@ class Category extends BaseModel
 	public function all($type, $freelanceReadyOnly = false)
 	{
 		$condition = array('type'=>$type);
+    $order_by = array('display_order' => 'ASC');
 		if ($freelanceReadyOnly)
 		{
 			$condition['fr_ready'] = 1;
 		}
 
-		return parent::get($condition);
+		return parent::get($condition, $order_by);
 	}
 
 	/**
@@ -125,62 +126,13 @@ class Category extends BaseModel
 	}
 
 	/**
-	 * returns jobs of a category 
+	 * returns jobs of a category
 	 *
 	 * @return array: stdObject
 	 */
 	public function jobs()
 	{
     return $this->queryJobs('get');
-	}
-
-	/**
-	 * returns the number of contractors
-	 *
-	 * @return integer
-	 */
-	public function numberOfContractors()
-	{
-		$index = '_number_of_contractors_'.$this->id;
-		if( !isset($this->_custom_vars[$index]) )
-		{
-      $this->$index = $this->db->select('count(distinct users.id) as numrows', false)
-      ->join('users_subcategories', 'users_subcategories.user_id=users.id')
-      ->join('subcategories', 'users_subcategories.subcategory_id = subcategories.id')
-      ->join('categories', 'categories.id = subcategories.category_id')
-      ->join('users_types', 'users_types.user_id = users.id')
-      ->where('users_types.type ='.htw_user::$_USER_TYPES['Provider'].' AND categories.id = '.$this->id.' AND users.search_accept = 1')
-      ->get('users')
-      ->row()->numrows;
-
-			$this->_custom_vars[$index] = true;
-		}
-		return $this->$index;
-	}
-
-	/**
-	 * returns contractors of a category or subcategory
-	 *
-	 * @return array: stdObject
-	 */
-	public function contractors()
-	{
-		$index = '_contractors_'.$this->id;
-		if( !isset($this->_custom_vars[$index]) )
-		{
-      $this->$index =
-        $this->db->select('users.*')
-        ->join('users_subcategories', 'users_subcategories.user_id=users.id')
-        ->join('subcategories', 'users_subcategories.subcategory_id = subcategories.id')
-        ->join('categories', 'categories.id = subcategories.category_id')
-        ->join('users_types', 'users_types.user_id = users.id')
-        ->where('users_types.type ='.htw_user::$_USER_TYPES['Provider'].' AND categories.id = '.$this->id)
-        ->group_by('users.id')->get('users')
-        ->result();
-
-			$this->_custom_vars[$index] = true;
-		}
-		return $this->$index;
 	}
 
 	/**
@@ -221,7 +173,7 @@ class Category extends BaseModel
   /**
    * returns a string representation of this object
    */
-  function description()
+  function name()
   {
     return $this->name;
   }

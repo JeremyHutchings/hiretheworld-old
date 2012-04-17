@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the fr_user model
  *
@@ -203,6 +203,28 @@ class FR_User extends HTW_User
   }
 
   /**
+   * returns the list of assignments for a contractor
+   *
+   * @param string $filter null (by default), 'completed', or 'in progress'
+   *
+   * @return {array}
+   */
+  public function assignments($filter = null)
+  {
+    $index = '_assignments_'.$this->id.'_'.$filter;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      if( $filter == 'completed' )
+        $this->db->where('fr_assignments.end_date IS NOT null');
+      elseif( $filter == 'in-progress' )
+        $this->db->where('fr_assignments.end_date IS null');
+
+      $this->_custom_vars[$index] = $this->db->where('provider_id = '.$this->id.' AND start_date IS NOT null')->order_by('end_date desc, start_date desc')->get('fr_assignments')->result();
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
    * returns the number of completed or in-progress assignments for a contractor
    *
    * @param string $filter null (by default), 'completed', or 'in progress'
@@ -215,8 +237,8 @@ class FR_User extends HTW_User
     if( !isset($this->_custom_vars[$index]) )
     {
       if( $filter == 'completed' )
-        $this->db->where('fr_assignments.end_date IS NOT null');
-      elseif( $filter == 'in progress' )
+        $this->db->where('fr_assignments.end_date IS NOT null')->where('reason_id', 1);
+      elseif( $filter == 'in-progress' )
         $this->db->where('fr_assignments.end_date IS null');
 
       $this->_custom_vars[$index] = $this->db->where('provider_id = '.$this->id.' AND start_date IS NOT null')->count_all_results('fr_assignments');
@@ -236,7 +258,7 @@ class FR_User extends HTW_User
     {
       if( $filter == 'completed' )
         $this->db->where('fr_assignments.end_date IS NOT null');
-      elseif( $filter == 'in progress' )
+      elseif( $filter == 'in-progress' )
         $this->db->where('fr_assignments.end_date IS null');
 
       $this->_custom_vars[$index] = $this->db->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.start_date IS NOT null')->count_all_results('fr_assignments');
@@ -262,22 +284,8 @@ class FR_User extends HTW_User
   }
 
   /**
-   * checks if an assignment or job is taken by a user
-   *
-   * @param object $object
-   * @return boolean true if the assignment or job is taken by the provider, othrwise false
-   */
-  public function isAssignedTo($object)
-  {
-    if( get_class($object) == 'Assignment' )
-      return ($this->db->where('fr_assignments.id = '.$object->id.' AND fr_assignments.provider_id = '.$this->id)->get('fr_assignments')->num_rows == 1);
-    else
-      return ($this->db->where('fr_assignments.job_id = '.$object->id.' AND fr_assignments.provider_id = '.$this->id)->get('fr_assignments')->num_rows == 1);
-  }
-
-  /**
    * checks if this user is invited to apply for a job
-   * 
+   *
    * @param {mixed} $job
    *
    * @return {boolean}
@@ -291,7 +299,7 @@ class FR_User extends HTW_User
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
-      $ci->load->model('candidate', 'application', true);
+      $ci->load->model('contract', 'application', true);
       $cnt = $ci->application->count( array('job_id' => $jobId, 'provider_id' => $this->id, 'status' => 'invited') );
       $this->_custom_vars[$index] = ($cnt > 0);
     }
@@ -315,7 +323,7 @@ class FR_User extends HTW_User
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
-      $ci->load->model('candidate', 'application', true);
+      $ci->load->model('contract', 'application', true);
       $cnt = $ci->application->count( array('job_id' => $jobId, 'provider_id' => $this->id, 'status != ' => 5) );
       $this->_custom_vars[$index] = ($cnt > 0);
     }
@@ -390,7 +398,7 @@ class FR_User extends HTW_User
    */
   public function numberOfJobsApplied($status = null)
   {
-    if( !$this->exists() ) return array();
+    if( !$this->exists() ) return 0;
 
     $index = '_cnt_job_applied_'.$this->id.'_'.$status;
 
@@ -408,9 +416,9 @@ class FR_User extends HTW_User
       elseif( $status == 'all' )
         $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user) );
       elseif( $status == 'open' )
-        $this->_custom_vars[$index] = $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending') ) + $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('open', 'draft')) );
+        $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending') ) + $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('open', 'draft')) );
       elseif( $status == 'application' )
-        $this->_custom_vars[$index] = $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending') ) + $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('application', 'draft')) );
+        $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending') ) + $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('application', 'draft')) );
       else
         $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => $status) );
     }
@@ -449,11 +457,11 @@ class FR_User extends HTW_User
       {
         case 'categories':
           $ci->load->model('category');
-          return $ci->db->order_by('name', 'asc')->where( array('type'=>category::$_TYPES['category'], 'fr_ready'=>1) )->get('categories')->result_array();
+          return $ci->db->order_by('display_order','ASC')->where( array('type'=>category::$_TYPES['category'], 'fr_ready'=>1) )->get('categories')->result_array();
         break;
         case 'subcategories':
           if( isset($params) )
-            return $ci->db->where_in('category_id', $params)->where( array('fr_ready'=>1) )->get('subcategories')->result_array();
+            return $ci->db->order_by('display_order','ASC')->where_in('category_id', $params)->where( array('fr_ready'=>1) )->get('subcategories')->result_array();
           else
             return array();
         break;

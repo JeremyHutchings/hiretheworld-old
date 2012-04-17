@@ -6,6 +6,10 @@
 
 # if first or second parameter is '.', do a git pull only (for that parameter)
 
+# change to proper working directory
+WD="$(cd "${0%/*}" 2>/dev/null; echo "$PWD"/"${0##*/}")"
+cd `dirname $WD`'/..'
+
 APP_BR="development"
 MKT_BR="master"
 
@@ -38,7 +42,16 @@ fi
 
 REMOTE_CMD="cd $REMOTE_BASEPATH; $REMOTE_CMD_APP cd mkt; $REMOTE_CMD_MKT cd ..; /usr/bin/php list_app_paths.php > app_paths.php;"
 
+# check for git conflicts before continuing
+GITCONFLICTS=`find | egrep -i "(\/crons|\.(css|js|php|pl|py|rb|sh|sql|txt|xml))$" | xargs egrep "^(<{7}|={7}|>{7})(\s|$)"`
+if [ "$GITCONFLICTS" != "" ]; then  
+  echo "FOUND GIT CONFLICT MARKERS!" 
+  echo "$GITCONFLICTS"
+  exit
+fi
+
 $SSHCMD $REMOTE_CMD
 $SSHCMD "$REMOTE_BASEPATH/dev_scripts/update_config_version.pl"
+$SSHCMD "rm -f $REMOTE_BASEPATH/assets_cache/*.css; rm -f $REMOTE_BASEPATH/assets_cache/*.js";
 $SSHCMD "cd $REMOTE_BASEPATH; echo '-- SQL scripts available to run:'; ls dev_scripts/sql/*.sql;"
 
