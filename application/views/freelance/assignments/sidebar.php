@@ -8,7 +8,9 @@
         <a href="<?= site_url('freelance/assignments/payments/').$assignment->id ?>">Payments</a>
       </h5>
       <h5 <?= ($section == 'discussion')? 'class="current"' : '' ?>>
-        <a href="<?= site_url('freelance/assignments/discussion/').$assignment->id ?>">Messages</a>
+        <a href="<?= site_url('freelance/assignments/discussion/').$assignment->id ?>">Messages 
+          <? $numMessages = $assignment->application()->newMessages($this->auth_user->id) ?>
+          <?= ( $numMessages > 0) ? '<span class="messageCount yellow">' . $numMessages . '</span>' : '' ?></a>
       </h5>
       <h5 <?= ($section == 'files')? 'class="current"' : '' ?>>
         <a href="<?= site_url('freelance/assignments/files/').$assignment->id ?>">Files</a>

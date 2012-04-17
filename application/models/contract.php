@@ -602,6 +602,18 @@ class Contract extends BaseModel
       return false;
   }
 
+  public function newMessages($user_id)
+  {
+    $index = '_application_new_messages_' . $this->id . '_' . $user_id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $comment = $this->load->model_temp('comment');
+      $this->_custom_vars[$index] = $comment->newApplicationMessages($this, $user_id);
+    }
+
+    return $this->_custom_vars[$index];
+  }
+
   /**
    * returns job posting brief files
    */

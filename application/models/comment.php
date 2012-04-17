@@ -117,6 +117,27 @@ class Comment extends BaseModel
     return $this->get( array('fr_candidates_comments.job_id'=>$candidate->job_id, 'fr_candidates_comments.provider_id'=>$candidate->provider_id, 'deleted'=>0), $order_by );
   }
 
+  public function newApplicationMessages($candidate, $user_id)
+  {
+    return $this->db->select('count(*) cnt')
+             ->where(array('fr_candidates_comments.job_id' => $candidate->job_id,
+                           'fr_candidates_comments.provider_id' => $candidate->provider_id,
+                           'deleted'=>0,
+                           'fr_candidates_comments.seen'=> 0,
+                           'comments.user_id !=' => $user_id))
+             ->join('fr_candidates_comments', 'comment_id = comments.id')
+             ->get('comments')->row()->cnt;
+  }
+
+  public function setSeen($candidate, $user_id)
+  {
+    $this->db->where(array('fr_candidates_comments.job_id' => $candidate->job_id,
+                           'fr_candidates_comments.provider_id' => $candidate->provider_id,
+                           'fr_candidates_comments.seen'=> 0))
+             ->set('seen',1)
+             ->update('fr_candidates_comments');
+  }
+
   /**
    * returns an array of comment objects for a design contest winner in a specified order of dates
    *
