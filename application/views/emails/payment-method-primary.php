@@ -1,4 +1,5 @@
 <h3>Primary Payment Method Changed</h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   Your primary payment method was successfully set to:

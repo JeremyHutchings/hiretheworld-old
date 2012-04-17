@@ -1,9 +1,7 @@
-/* tipTip override styles */
-body #tiptip_content {
-  font-size: 115%;
+.budget-level
+{
+  margin-top: 36px;
 }
-
-
 
 .budget-level table {
   border-collapse: collapse;
@@ -29,7 +27,6 @@ body #tiptip_content {
   vertical-align: middle;
 }
 
-
 .budget-level th.popular,
 .budget-level td.popular {
   border-left: 1px solid #79706f;
@@ -45,15 +42,15 @@ body #tiptip_content {
 }
 
 .budget-level th .budget-level-bottom {
-  background: #c8e9ff url('/mkt/images/budget-level/new-pointy-bit.png') no-repeat 50% -4px;
-  padding: 40px 0 1em 0;
+  background: #91d4fe url('/application/images/projects/pointy-bit.png') no-repeat 50% -14px;
+  padding: 40px 0 2px 0;
 }
 .budget-level th.popular .budget-level-bottom {
-  background: #c8e9ff url('/mkt/images/budget-level/new-pointy-bit-popular.png') no-repeat 50% -5px;
+  background: #91d4fe url('/application/images/projects/pointy-bit.png') no-repeat 50% -4px;
 }
 
 .budget-level th .budget-level-bottom.popular {
-  background-color: #91d4fe;
+  background-color: #c8e9ff;
 }
 .budget-level th .price {
   font-size: 310%;
@@ -72,6 +69,11 @@ body #tiptip_content {
 .budget-level td {
   padding: 1em;
 }
+.budget-level tbody td.feature {
+  padding-left: 0px;
+  padding-right: 24px;
+  text-align: right;
+}
 .budget-level td.feature span {
   font-size: 150%;
   font-weight: bold;
@@ -89,7 +91,7 @@ body #tiptip_content {
 .budget-level tfoot td.feature-col.popular {
   height: 10px;
   padding: 0;
-  background: #91d4fe;
+  background: #c8e9ff;
   border-bottom: 1px solid #79706f;
 }
 
@@ -97,26 +99,208 @@ body #tiptip_content {
 
 /* Reset blueprint default stripes to odd: grey, even: white */
 .budget-level tbody tr:nth-child(even) td, tbody tr.even td {
-  background: #fff;
+  background-color: #eae6e5;
 }
 .budget-level tbody tr:nth-child(odd) td, tbody tr.odd td {
-  background: #eae6e5;
+  background-color: #fff;
 }
 /* Add blue stripes for feature columns */
 .budget-level tbody tr:nth-child(odd) td.feature-col, tbody tr.odd td.feature-col {
-  background: #b7e1fb;
+  background: #91d4fe;
 }
 .budget-level tbody tr:nth-child(even) td.feature-col, tbody tr.even td.feature-col {
-  background: #c8e9ff;
+  background: #87c4eb;
 }
 /* Add blue stripes for popular column */
 .budget-level tbody tr:nth-child(odd) td.feature-col.popular, tbody tr.odd td.feature-col.popular {
-  background: #87c4eb;
+  background: #c8e9ff;
 }
 .budget-level tbody tr:nth-child(even) td.feature-col.popular, tbody tr.even td.feature-col.popular {
+  background: #b7e1fb;
+}
+
+/* budget level trailer area */
+.budget-level tbody tr.trailer td {
+  background: #fff;
+}
+.budget-level tbody tr.trailer td.feature-col {
   background: #91d4fe;
+}
+.budget-level tbody tr.trailer td.feature-col.popular {
+  background: #c8e9ff;
+}
+
+.budget-level tbody tr.trailer td.feature {
+  cursor: auto;
 }
 
 .budget-level .bottom-box p {
   font-size: 130%;
+}
+
+/* misc */
+.express-pay-or-custom-feature-set
+{
+  display: none;
+}
+
+.express-pay-or-custom-feature-set h5
+{
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
+.express-pay-or-custom-feature-set span
+{
+  font-size: 200%;
+}
+
+.budget-level .satisfaction-guarantee-ribbon
+{
+  cursor: help;
+  margin-top: 44px;
+}
+
+.budget-level .action-tab
+{
+  line-height: 125%;
+}
+.budget-level .larger
+{
+  font-size: 140%;
+  font-weight: bold;
+}
+
+.budget-level .add-feature
+{
+  display: inline-block;
+  padding: 0px 20px 0px 20px;
+  text-decoration: none;
+}
+
+.contest-feature-set
+{
+  display: none;
+}
+
+.contest-additional-features
+{
+  display: none;
+}
+
+#contest-budget-type-label
+{
+  text-transform: capitalize;
+}
+
+.contest-additional-features .value-slider-container
+{
+  float: left;
+}
+
+.contest-timeline-label
+{
+  float: left;
+  font-size: 150%;
+  margin-left: 60px
+}
+
+.contest-timeline-length
+{
+  font-weight: bold;
+}
+
+.ui-tooltip-budget-level.ui-tooltip,
+.ui-tooltip-budget-level.qtip
+{
+  max-width: 590px;
+}
+
+.ui-tooltip-budget-level .ui-tooltip-content
+{
+  font-size: 16px;
+  line-height: 125%;
+  max-height: 40px;
+}
+
+.ui-tooltip-satisfaction.ui-tooltip,
+.ui-tooltip-satisfaction.qtip
+{
+  max-width: 590px;
+}
+
+.ui-tooltip-satisfaction .ui-tooltip-content
+{
+  font-size: 16px;
+  line-height: 125%;
+}
+
+#logo-help
+{
+  left:-270px;
+}
+
+#web-help
+{
+  left:250px;
+  top:-21px;
+}
+
+#stationery-help
+{
+  left:-215px;
+  top:48px;
+}
+
+#print-help
+{
+  left:195px;
+  top:27px;
+}
+
+#packaging-help
+{
+  left:-200px;
+  top:96px;
+}
+
+#banner-help
+{
+  left:270px;
+  top:75px;
+}
+
+#twitter-help
+{
+  left:-170px;
+  top:144px;
+}
+
+#clothing-help
+{
+  left:250px;
+  top:123px;
+}
+
+#button-help
+{
+  left:-150px;
+  top:192px;
+}
+
+#book-help
+{
+  left:270px;
+  top:171px;
+}
+
+#custom-help
+{
+  left:110px;
+  top:258px;
+}
+#design-categories p {
+  margin: 0 0 1.5em;
+  font-size: 13px;
+  line-height: 18px;
 }

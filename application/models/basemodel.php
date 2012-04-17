@@ -1,11 +1,10 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the base model
  *
  * This class is the parent class from which classes that manage tables are derived.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
  * @todo verification of documentation
  */
 class BaseModel extends CI_Model
@@ -22,11 +21,10 @@ class BaseModel extends CI_Model
    */
   //var $_raw;
   //var $_html;
+  //var $_xml;
   //var $_uri;
   //var $_js;
 
-  /** @var array */
-  static $_FILTERS = array();
   /** @var array */
   var $_custom_vars = array();
   /** @var array */
@@ -38,6 +36,7 @@ class BaseModel extends CI_Model
   // string - most tables have 'id' as the primary key
   /** @var string */
   var $_pk = 'id';
+  protected $_table;
 
   /**
    * calls parent constructor and initializes encoding helpers
@@ -63,6 +62,10 @@ class BaseModel extends CI_Model
         $this->load->helper('encoding');
         $this->$name = new Readonly_htmlentities($this, null, true, ENT_QUOTES, $this->config->item('charset'));
         break;
+      case '_xml' :
+        $this->load->helper('encoding');
+        $this->$name = new Readonly_xmlentities($this, null, true);
+        break;
       case '_uri' :
         $this->load->helper('encoding');
         $this->$name = new Readonly_uri($this);
@@ -86,6 +89,31 @@ class BaseModel extends CI_Model
   }
 
   /**
+   * checks if a given object exists and returns it's id.
+   * If the parameter is not an instance of baseModel or any of it's descendants
+   * it is concedered as a PK of some object and the function simply returns parameter's value.
+   * Otherwise function returns 0
+   *
+   * @param {mixed} $object: a PK of the object to be checked or the object itself
+   *
+   * @return {number}
+   */
+  protected static function checkId( $object )
+  {
+    if( $object instanceof BaseModel )
+    {
+      if( $object->exists() )
+        return $object->getPK();
+      else
+        return 0;
+    }
+    elseif( !empty($object) )
+      return (int)$object;
+    else
+      return 0;
+  }
+
+  /**
    * returns an active record's PK value (id)
    *
    * @return {integer}
@@ -93,6 +121,21 @@ class BaseModel extends CI_Model
   public function getPK()
   {
     return $this->{$this->_pk};
+  }
+
+  /**
+   * returns a child (usually product-specific) model for the current object
+   *
+   * @return {object}
+   */
+  public function childModel($className)
+  {
+    $ci = &get_instance();
+    $ret = $ci->load->model_temp($className, true);
+
+    if( $this->exists() ) $ret->read($this->getPK());
+
+    return $ret;
   }
 
   /**
@@ -156,13 +199,13 @@ class BaseModel extends CI_Model
    *
    * @return object if object is created, otherwise false
    */
-  protected function readFirstRow( $conditions )
+  public function readFirstRow( $conditions, $force = false )
   {
     $this->clear();
 
     $filters = $this->prepareFilters( $conditions );
-    $query = $this->db->where( $filters['filter'] )->get( $this->_table );
-    if( $query and $query->num_rows() === 1)
+    $query = $this->db->where( $filters['filter'] )->order_by($this->_pk, 'asc')->get( $this->_table );
+    if( $force or $query and $query->num_rows() === 1)
     {
       $this->populate( $query->row_array() );
       return $this;
@@ -194,7 +237,7 @@ class BaseModel extends CI_Model
    */
   protected function prepareFilters( $conditions )
   {
-    if ( !isset($conditions) or !is_array($conditions) ) 
+    if ( !isset($conditions) or !is_array($conditions) )
       return array( 'filter' => array(), 'key' => '' );
 
     $key = '';
@@ -230,6 +273,16 @@ class BaseModel extends CI_Model
             {
               $where[$field.' like '] = '%'.$val.'%';
               $key .= ':like'.$val;
+            }
+            elseif( $filterKey === 'neq' )
+            {
+              $where[$field.' <> '] = $val;
+              $key .= ':neq'.$val;
+            }
+            elseif( $filterKey === 'sql' )
+            {
+              $where[$val] = null;
+              $key .= ':sql'.$filterKey;
             }
             else
             {
@@ -276,7 +329,7 @@ class BaseModel extends CI_Model
         ->select( 'COUNT(DISTINCT '.$this->_table.'.'.$field.') cnt' )
         ->get( $this->_table )->row()->cnt;
     }
-    // Descendant classes could've set some extra joins and/or where conditions 
+    // Descendant classes could've set some extra joins and/or where conditions
     // before caling this function, so we need to remove them if we don't perform
     // the actual database request
     else $this->db->_reset_select();
@@ -289,13 +342,14 @@ class BaseModel extends CI_Model
    * result object (or the query result as an array) in an optionally
    * specified order
    *
-   * @param {array} $conditions : filters
-   * @param {array} $order_by ascending order of id's by default
-   * @param {string} $return_type 'object' (by default) or 'array'
+   * @param {array} $conditions    : filters
+   * @param {array} $order_by      : ascending order of id's by default
+   * @param {string} $return_type  : 'object' (by default) or 'array'
+   * @param {string|array} $fields : model fields to be included in the result set
    *
    * @return {array}: query result object or pure array depending on $return_type
    */
-  public function get( $conditions = null, $order_by = null, $return_type = 'object' )
+  public function get( $conditions = null, $order_by = null, $return_type = 'object', $fields = null )
   {
     $order_by = (is_null($order_by)) ? array($this->_pk => 'ASC') : $order_by;
 
@@ -303,25 +357,44 @@ class BaseModel extends CI_Model
     $index = 'list'.$filter['key'];
     if ( !isset($this->_custom_vars[$index]) )
     {
+      // Generate 'order by' clause
       foreach( $order_by as $key => $value )
       {
         if( strlen($key) > 1 ) $this->db->order_by( $key, $value );
         else $this->db->order_by( $key );
       }
+
+      // Generate 'where' clause
       foreach ( $filter['filter'] as $name => $value )
       {
         if ( is_array($value) ) $this->db->where_in($name, $value);
         else $this->db->where($name, $value);
       }
 
-      $query = $this->_custom_vars[$index] = $this->db->select( $this->_table.'.*' )->get( $this->_table );
+      // Generate comma-separated list of fields
+      if( empty($fields) ) 
+        $fields = $this->_table.'.*';
+      elseif( is_array($fields) )
+      {
+        $str = '';
+        $separator = '';
+        foreach( $fields as $name => $alias )
+        {
+          $str .= $separator .$name .' ' .$alias;
+          $separator = ',';
+        }
+        $fields = $str;
+      }
+
+      // Execure database query
+      $query = $this->_custom_vars[$index] = $this->db->select( $fields )->get( $this->_table );
 
       if( $return_type == 'array' )
         $this->_custom_vars[$index] = $query->result_array();
       else
         $this->_custom_vars[$index] = $query->result();
     }
-    // Descendant classes could've set some extra joins and/or where conditions 
+    // Descendant classes could've set some extra joins and/or where conditions
     // before caling this function, so we need to remove them if we don't perform
     // the actual database request
     else $this->db->_reset_select();
@@ -375,11 +448,21 @@ class BaseModel extends CI_Model
    */
   protected function getRelatedModel($modelClass, $propertyName)
   {
-    $CI= & get_instance();
-    $index = '_'.$modelClass.'_'.$propertyName;
-    $CI->load->model($modelClass, $index, true);
-    $CI->{$index}->read( $this->$propertyName );
-    return $CI->$index;
+    $className = get_class($this);
+    $CI = & get_instance();
+
+    // Generate a unique name for this model so that it could coexist with other models of the same class within CI scope
+    $modelName = '_'.$className.'_'.$modelClass.'_'.$this->$propertyName;
+
+    // Check if this model has been already loaded
+    if ( ! property_exists($CI, $modelName) )
+      $CI->load->model($modelClass, $modelName);
+
+    // Read the mo,del object if it is not read or if it's id has been changed
+    if( !$CI->$modelName->exists() or $CI->$modelName->getPK() !== $this->$propertyName )
+      $CI->$modelName->read( $this->$propertyName );
+
+    return $CI->$modelName;
   }
 
   /**
@@ -450,7 +533,7 @@ class BaseModel extends CI_Model
    */
   public function exists()
   {
-    return is_numeric($this->{$this->_pk});
+    return (is_numeric($this->{$this->_pk}) and !empty($this->{$this->_pk}));
   }
 
   /**
@@ -623,7 +706,7 @@ class BaseModel extends CI_Model
    *
    * @return array (ci db results from SystemLog)
    */
-  public function logMessageList($messageType, $lastProcessed = null)
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
   {
     $objType = SystemLog::getObjectType(get_class($this));
     return SystemLog::getMatchingObjectMessages($objType, $messageType, $lastProcessed);
@@ -657,7 +740,7 @@ class BaseModel extends CI_Model
    * @param string
    * @param bool
    * @param bool
-   * @return bool - result of SystemLog::log
+   * @return mixed - result of SystemLog::log
    */
   public function logMessage($type, $text = null, $textOnly = false, $customType = false)
   {
@@ -686,6 +769,93 @@ class BaseModel extends CI_Model
     $CI->load->model_only('SystemLog');
 
     return SystemLog::log($globalClass, $globalKey, $objClass, $this->{$this->_pk}, $type, $text, $textOnly, $customType);
+  }
+
+  /**
+   * set successor for a custom message type to the activity log
+   *
+   * This is the same as setSuccessor except that it calls
+   * SystemLog::getMessageOffset on $type.
+   *
+   * See documentation for function setSuccessor
+   */
+  public function logSetClassSuccessor($successor, $type, $exclude = false)
+  {
+    return $this->logSetSuccessor($successor, $type, $exclude, true);
+  }
+
+  /**
+   * set successor
+   *
+   * $successor should be a valid system log id (this is currently not
+   * enforced).
+   *
+   * $type and $customType are the same as in logMessageEx
+   *
+   * @param int
+   * @param int
+   * @param bool
+   * @param bool
+   * @return mixed - result of SystemLog::setSuccessor
+   */
+  public function logSetSuccessor($successor, $type, $exclude = false, $customType = false)
+  {
+    // don't log empty objects
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    // the class of the object calling the function
+    // - should not be 'BaseModel'
+    $objClass = get_class($this);
+
+    // need the activity log class only (not a model)
+    $CI = & get_instance();
+    $CI->load->model_only('SystemLog');
+
+    return SystemLog::setSuccessor($successor, $objClass, $this->{$this->_pk}, $type, $exclude, $customType);
+  }
+
+  /**
+   * get last log entry for a custom message type
+   *
+   * This is the same as logLastClassMessage except that it calls
+   * SystemLog::getMessageOffset on $type.
+   *
+   * See documentation for function logGetMessage
+   */
+  public function logLastClassMessage($type)
+  {
+    return $this->logLastMessage($type, true);
+  }
+
+  /**
+   * get last log entry for a message type
+   *
+   * $type and $customType are the same as in logMessageEx
+   *
+   * @param int
+   * @param bool
+   * @return mixed - result of SystemLog::getLastMessage
+   */
+  public function logLastMessage($type, $customType = false)
+  {
+    // can't handle empty objects
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    // the class of the object calling the function
+    // - should not be 'BaseModel'
+    $objClass = get_class($this);
+
+    // need the activity log class only (not a model)
+    $CI = & get_instance();
+    $CI->load->model_only('SystemLog');
+
+    return SystemLog::getLastMessage($objClass, $this->{$this->_pk}, $type, $customType);
   }
 
   /**
@@ -850,6 +1020,56 @@ class BaseModel extends CI_Model
     }
 
     return false;
+  }
+
+  /**
+   * get debug stack
+   *
+   * Get limited debug stack without the call arguments.
+   *
+   * $limit: number for frames to return
+   * $fields: fields to extract
+   * $compactFields: collapse fields into a comma separated list
+   * $compactTrace: collapse trace into a semicolon separated list
+   *
+   * @param integer
+   * @param array|string
+   * @param bool
+   * @param bool
+   * @return array|string
+   */
+  protected static function stackTrace($limit = 0, $fields = null, $compactFields = true, $compactTrace = true)
+  {
+    $fields = (is_null($fields)) ? array('file', 'line', 'function') : $fields;
+    $fields = (is_string($fields)) ? preg_split('/[\s,]+/', $fields, null, PREG_SPLIT_NO_EMPTY) : $fields;
+
+    $compactFields = ($compactFields === true) ? ', ' : $compactFields;
+    $compactTrace = ($compactTrace === true) ? '; ' : $compactTrace;
+
+    $debug = debug_backtrace();
+    $trace = array();
+    foreach ($debug as $level => $frame)
+    {
+      $temp = array();
+      foreach ($fields as $field)
+      {
+        if (isset($frame[$field]))
+        {
+          $temp[$field] = $frame[$field];
+        }
+
+      }
+
+      $trace[] = ($compactFields) ? join($compactFields, $temp) : $temp;
+
+      if ($level >= $limit)
+      {
+        break;
+      }
+
+    }
+
+    return ($compactTrace) ? join($compactTrace, $trace) : $trace;
   }
 
 }

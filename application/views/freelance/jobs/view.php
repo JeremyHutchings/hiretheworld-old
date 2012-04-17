@@ -1,74 +1,85 @@
-<div id="content" class="container prepend-top" itemscope="itemscope" itemtype="http://schema.org/Event">
+<div id="content" class="container">
+  <? $this->load->view('jobs/header') ?>
 
-  <? // PAGE HEADER ?>
-  <div id="page-header">
-    <? // TITLE ?>
-    <div id="page-title">
-      <!--  <a href="">< Back to wherever we came from</a> -->
-      <h1 itemprop="name"><?= $job->_html->title ?></h1>  
-      Posted by 
-      <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
-        <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$job->owner()->_html->user_name) ?>">
-          <span itemprop="name"><?= $job->owner()->_html->displayName(false) ?></span>
-        </a>
-      </span>
-       in 
-        <?= $job->subcategory()->category()->_html->name ?>&nbsp;&raquo;&nbsp;<?= $job->subcategory()->_html->name ?>
-      <? if( !$this->auth_user->loggedIn() ): ?>
-      <div class="span-24">
-        <a href="<?= site_url('designtourney/projects/new') ?>" class="action-right right">Start Your Contest Now!</a>
-      </div>
+  <div id="brief" class="span-24 last">
+    <? // LEFT SECTION ?>
+    <div id="facts" class="span-6 frame grey last">
+      <? if( $job->startDate() != '' ): ?>
+        <h3>Start Date</h3>
+        <p><?= $job->startDate() ?></p>
+        <hr/>
       <? endif ?>
+      <? if( $job->duration() != '' ): ?>
+        <h3>Job Duration</h3>
+        <p><?= $job->duration() ?></p>
+        <hr/>
+      <? endif ?>
+      <? if( $job->workload() != '' ): ?>
+        <h3>Workload</h3>
+        <p><?= $job->workload() ?></p>
+        <hr/>
+      <? endif ?>
+      <? if( count( $job->files() ) ): ?>
+        <h3>Files</h3>
+        <ol>
+          <? foreach( $job->files() as $file ): $file = $fileObj->load( $file ) ?>
+              <li><a href="<?= $file->link() ?>" title="Download <?= $file->name ?>"><?= $file->_html->name ?></a></li>
+          <? endforeach ?>
+        </ol>
+        <hr/>
+      <? endif ?>
+
+      <h3>Employer Facts</h3>
+      <div class="span-6 last prepend-top">
+        <? $country = $job->owner()->address()->country(); ?>
+        <div class="span-2">Location:</div>
+        <div class="span-4 header-sm last">
+          <img src="<?= site_url('application/images/flags/'.$country->_uri->flag()) ?>" alt="" title="<?= $country->_html->name ?>" />
+          <?= $country->_html->name ?>
+        </div>
+        <div class="span-2">Rating:</div>
+        <div class="span-4 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
+        <div class = "span-6">
+          <div class="span-2">Spent:</div>
+          <div class="span-4 last"><strong>&nbsp;<?= money($job->owner()->totalSpent()) ?></strong></div>
+        </div>
+        <div class="span-2">Projects:</div>
+        <div class="span-4 last"><strong>&nbsp;<?= $job->owner()->childModel('fr_user')->numberOfJobs('active', true) + $job->owner()->childModel('dt_user')->numberOfContests() ?></strong></div>
+        <div class="span-6 last">
+          <strong>
+          <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
+            <span class="green">Verified payment method</span>
+          <? elseif( $job->owner()->primaryPaymentMethod()->is('inProgress') ): ?>
+            <span class="blue">Payment method verification in progress</span>
+          <? else: ?>
+            <span class="red">No payment method</span>
+          <? endif ?>
+          </strong>
+        </div>
+        <div class="span-6 last prepend-top">
+          <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>" title="View Full Profile">View Full Profile</a>
+        </div>
+      </div>
     </div>
 
-    <? // STATUS BAR AND ACTIONS ?>
-    <div id="status-bar" class="container">
-      <div class="frame grey span-24 append-bottom">
-        <? // ACTION LINKS ?>
-        <ul>
-          <li><a href="#" id="showStats" class="icon-statistics statistics">Show Statistics</a></li>
-          <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="update icon-edit">Edit Description</a></li>
-          <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" title="delete project" class="delete icon-delete">Delete Draft</a></li>
-        </ul>
-        
-        <? // JOB SUMMARY ?>
-        <table>
-        <thead>
-          <tr>
-            <th><span class="icon-prize">budget</span></th>
-            <th><span class="icon-entries">applicants</span></th>
-            <th><span class="icon-time">application deadline</span></th>
-          </tr>
-        </thead>    
-        <tbody>
-          <tr>
-            <td class="large"><?= $job->terms('short') ?></td>
-            <td class="large"><?= $job->numberOfCandidates() ?></td>
-            <td class="large"><?= dateShort($job->expiry_date) ?></td>
-          </tr>
-        </tbody>
-        </table>
-      </div>
+    <? // RIGHT SECTION ?>
+    <div class="span-17 last prepend-quarter">
+      <h3>Project Description</h3>
+      <p><?= nl2br($job->_html->description) ?></p>
+      <h3>Deliverables</h3>
+      <p><?= nl2br($job->_html->deliverables) ?></p>
+      <h3>Skills Required</h3>
+      <p>
+        <? $skills = $job->skills() ?>
+        <? foreach ($skills as $index => $skill): ?>
+          <a href="<?= site_url('skill/'.$skill->skill_url) ?>"><?=$skill->name?></a><?=($index != count($skills)-1 ? ', ' : '') ?>
+        <? endforeach ?>
+      </p>
     </div>
-    
-    <? // SUB-NAVIGATION ?>
-    <ul id="subnavigation" class="button-tabs">
-      <? // TABS AVAILABLE FOR EVERYBODY ?>
-      <li <?= ($page == "description") ? 'class="current"' : '' ?>>
-        <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/description') ?>">Job Description</a>
-      </li>
-      
-      <? // JOB OWNER ONLY ?>
-      <? if( $this->auth_user->owns($job) ): ?>
-        <li <?= ($page == "candidates")? 'class="current"' : '' ?>>
-          <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/candidates') ?>">Applicants</a>
-        </li>
-      <? endif ?>
-    </ul>
   </div>
 
-  <? // PAGE CONTENT ?>
-  <div id="page-content" class="container">  
-    <? $this->load->view($content_file) ?>
-  </div>
+  <?= $this->load->view('jobs/discussion-board') ?>
+  <br/>
+  <? $this->load->view('scalable-content/keyword-list') ?>
+
 </div>

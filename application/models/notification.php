@@ -1,4 +1,4 @@
-<?
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 class Notification extends BaseModel
 {
   // db attributes;
@@ -25,19 +25,35 @@ class Notification extends BaseModel
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+
+  /** @var string email address to use for the sender field */
+  static $_CUSTOM_EMAIL = 'evan@hiretheworld.com';
+  /** @var string email address to use for the sender field */
+  static $_CUSTOM_EMAIL_NAME = 'Evan Duxbury';
+
+  /** @var string signature to add at the bottom of custom emails */
+  static $_CUSTOM_SIGNATURE ='<p>--</p>
+  <p>Evan Duxbury, Marketing & Community Engagement Officer<br />
+  <a href="http://hiretheworld.com/?sig=hiretheworld">HiretheWorld.com</a> | Phone 888.771.9675</p>
+  <p>Friend Us: <a href="facebook.com/Hiretheworld">facebook.com/Hiretheworld</a><br />
+  Follow Us: <a href="twitter.com/hiretheworld">twitter.com/hiretheworld</a><br />
+  Read our Small Business <a href="http://hiretheworld.com/blog/?sig=blog1">Blog</a></p>
+  <p><a href="https://www.hiretheworld.com/how-it-works/?sig=DesignContest">Design Contest</a> | <a href="https://www.hiretheworld.com/how-it-works/freelance/?sig=Freelance">Hire a  Designer</a> | <a href="https://www.hiretheworld.com/how-it-works/freelance/?sig=Freelance">Hire a Programmer</a> | <a href="http://hiretheworld.com/blog/?sig=blog2">Blog</a></p>';
+
   /** @var static array Notifications groupings */
   static $_GROUPS = array(
-    's' => 'My Account',
-    'm' => 'Private Messages',
-    'f' => 'Financials',
-    'j' => 'Freelance Jobs and Applications',
-    'c' => 'Freelance Contracts',
-    'd' => 'Design Contests',
-    't' => 'Tips and Tricks',
-    'v' => 'Video Contests',
-    'p' => 'New Jobs and Contests',
-    'n' => 'Newsletters'
+    '1' => 'My Account',
+    '8' => 'New Projects and Contests',
+    '2' => 'Projects I have applied to',
+    '3' => 'Projects I am managing',
+    '4' => 'Contests I am competing in',
+    '5' => 'Contests I am managing',
+    '7' => 'Newsletters',
+    '9' => 'Viral Contests'
   );
+    //'6' => 'Forum',
+    //'v' => 'Video Contests',
+
   /** @var static array */
   static $_PROVIDER_NOTIFICATIONS = array(
       'hiretheworld'=>array('private_message', 'financials', 'account_status', 'tips'),
@@ -50,427 +66,729 @@ class Notification extends BaseModel
       'freelance'=>array('new_candidates', 'interviews'),
       'designtourney'=>array('contest_ends', 'comments_for_client'),
       );
+  /** @var static array */
+  static $_SUB_GROUPS = array (
+      '1' => array(
+        'label'        => 'Private messages',
+        'group'         => '1',
+        'user'         => 'p|c',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'Another user sends you a message'
+
+      ),
+      '2' => array(
+        'label'        => 'Payments',
+        'group'         => '1',
+        'user'         => 'p|c',
+        'default'      => true,
+        'display'      => true,
+        'email_forced' => true,
+        'tip'          => 'You send or receive payments, or make changes to my payment & withdrawal methods <br/><em>This option is mandatory.</em>'
+      ),
+      '3' => array(
+        'label'        => 'Project Offer',
+        'group'         => '2',
+        'user'         => 'p',
+        'default'      => true,
+        'email_forced' => true
+      ),
+      '4' => array(
+        'label'        => 'Project Invitation',
+        'group'         => '2',
+        'user'         => 'p',
+        'default'      => true,
+        'email_forced' => true
+      ),
+      '5' => array(
+        'label'        => 'Project Description Change',
+        'group'         => '2',
+        'user'         => 'p',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'A posting you have applied to has been modified by the employer'
+
+      ),
+      '6' => array(
+        'label'        => 'Application Status Change',
+        'group'         => '2',
+        'user'         => 'p',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'Your application has been declined or restored'
+
+      ),
+      '7' => array(
+        'label'        => 'New Message',
+        'group'         => '2',
+        'user'         => 'p',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'The employer has commented on your application'
+
+      ),
+      '8' => array(
+        'label'        => 'Project Started',
+        'group'         => '2',
+        'user'         => 'p',
+        'default'      => true,
+        'display'      => true,
+        'shareable'    => 'I got hired for a project',
+        'tip'          => 'You have accepted a project offer'
+      ),
+      '9' => array(
+        'label'        => 'Project Ended',
+        'group'        => '2',
+        'user'         => 'p',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'The employer has ended the project you were working on.',
+        'email_forced' => 'true'
+
+      ),
+      '10' => array(
+        'label'        => 'Applicants Updates',
+        'group'         => '3',
+        'user'         => 'c',
+        'default'      => true,
+        'display'      => true,
+        'email_forced' => true,
+        'tip'          => 'You have new applicants for your project. This will be sent only once a day.<br/><em>This option is mandatory.</em>'
+      ),
+      '11' => array(
+        'label'        => 'Project Invitation Accepted',
+        'group'         => '3',
+        'user'         => 'c',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'Your invited freelancer has applied to your project'
+
+      ),
+      '12' => array(
+        'label'        => 'New Message',
+        'group'         => '3',
+        'user'         => 'c',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'Your freelancer has commented on your project'
+
+      ),
+      '13' => array(
+        'label'        => 'Project Offer Declined',
+        'group'         => '3',
+        'user'         => 'c',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'One of your invited freelancer has declined your project offer'
+
+      ),
+      '14' => array(
+        'label'        => 'Project Offer Accepted',
+        'group'         => '3',
+        'user'         => 'c',
+        'default'      => true,
+        'shareable'    => 'I hired somebody',
+        'email_forced' => true
+      ),
+      '15' => array(
+        'label'        => 'Comment on your Entries',
+        'group'         => '4',
+        'user'         => 'p',
+        'default'      => true,
+        'display'      => true,
+        'email_forced' => true,
+        'tip'          => 'The employer has commented on one of your entries.<br/><em>This option is mandatory.</em>'
+      ),
+      '16' => array(
+        'label'        => 'Files Confirmed',
+        'group'         => '4',
+        'user'         => 'p',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'The employer has approved your final files and you need to provide feedback.'
+
+      ),
+      '17' => array(
+        'label'        => 'Winner!',
+        'group'         => '4',
+        'user'         => 'p',
+        'default'      => true,
+        'shareable'    => 'My entry won a contest',
+        'email_forced' => true
+      ),
+      '18' => array(
+        'label'        => 'Comments on Entries',
+        'group'         => '5',
+        'user'         => 'c',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'Your contest has received a comment.'
+
+      ),
+      '19' => array(
+        'label'        => 'Contest Ends',
+        'group'         => '5',
+        'user'         => 'c',
+        'default'      => true,
+        'email_forced' => true
+      ),
+      '20' => array(
+        'label'        => 'Files Uploaded',
+        'group'         => '5',
+        'user'         => 'c',
+        'default'      => true,
+        'display'      => true,
+        'email_forced' => true,
+        'tip'          => 'Your winning designer has uploaded the final files for your contest.<br/><em>This option is mandatory.</em>'
+      ),
+      '21' => array(
+        'label'        => 'Files Confirmed',
+        'group'         => '5',
+        'user'         => 'c',
+        'default'      => true,
+
+        'email_forced' => true
+      ),
+      // '22' => array(
+      //   'label'        => 'New Topics',
+      //   'group'         => '6',
+      //   'default'      => true,
+      //   'display'      => true
+
+      // ),
+      // '23' => array(
+      //   'label'        => 'My Topics',
+      //   'group'        => '6',
+      //   'default'      => true,
+      //   'display'      => true
+
+      // ),
+      '24' => array(
+        'label'        => 'Employer Newsletter',
+        'group'        => '7',
+        'user'         => 'c',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'HireTheWorld sends out your monthly newsletter.'
+
+      ),
+      '25' => array(
+        'label'        => 'Admin',
+        'user'        => 'p|c',
+        'default'     => true,
+
+        'email_forced'=> true
+      ),
+      // New Jobs and Contests digest subscription.
+    // It's forced so the system will always check for subscription days even if the settings page sets event #26 to false
+      '26' => array(
+        'email_forced'  => true,
+        'label'         => 'New projects and contests',
+      //   'group'         => '8',
+      //   'user'          => 'c',
+         'default'       => true
+      //   'display'       => true,
+      ),
+      '28' => array(
+        'label'         => 'New message on wrap up',
+        'group'         => '4',
+        'user'          => 'p',
+        'default'       => true,
+        'email_forced'  => true
+      ),
+      '29' => array(
+        'label'         => 'New message on wrap up',
+        'group'         => '5',
+        'user'          => 'c',
+        'default'       => true,
+        'email_forced'  => true
+      ),
+      '30' => array(
+        'label'         => 'I picked a winner for my contest',
+        'user'          => 'c',
+        'default'       => true,
+        'shareable'     => 'I picked a winner for my contest'
+      ),
+      // This one is for all VC notifications. We're forcing all VC related notifications for now
+      '31' => array(
+        'email_forced'  => true,
+        'default'      => true
+    ),
+      '32' => array(
+        'label'         => 'New Project Question',
+        'user'          => 'c',
+        'group'         => '3',
+        'default'       => true,
+        'display'       => true,
+        'email_forced'  => true,
+        'tip'          => 'A question is posted in the clarification board.'
+      ),
+      '33' => array(
+        'label'        => 'Project Clarifiction Posted',
+        'group'         => '2',
+        'user'         => 'p',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'A question is posted in the clarification board.'
+      ),
+      '34' => array(
+        'label'        => 'Question Reply or Answer',
+        'group'        => '2',
+        'user'         => 'p',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'A question receives a response.'
+      ),
+      '35' => array(
+        'label' => 'Password Notifications',
+        'email_forced'  => true,
+        'default'      => true
+      ),
+      '36' => array(
+        'label'        => 'Project Started',
+        'group'         => '3',
+        'user'         => 'c',
+        'default'      => true,
+        'display'      => true,
+        'shareable'    => 'I posted a project',
+        'email_forced' => true,
+        'tip'          => 'A freelancer accepts your project offer.'
+      ),
+      '37' => array(
+        'label'        => 'New Entries',
+        'group'         => '5',
+        'user'         => 'c',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'Receive an email with the number of new entries for your contest'
+      ),
+      '38' => array(
+        'label'        => 'Project Ended',
+        'group'         => '3',
+        'user'         => 'c',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'You have ended one of your projects.'
+      ),
+      '39' => array(
+        'label'        => 'Forced Subscriptions',
+        'default'      => true,
+        'email_forces' => true
+      ),
+      '40' => array(
+        'label'        => 'Project Reminders',
+        'group'         => '3',
+        'user'         => 'c',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'Your project requires your attention after a period of inactivity'
+      )
+
+    );
   /** @var static array Notification events description */
   static $_NOTIFICATIONS = array(
     '1' => array(
-      'label' => 'Private Message',
-      'code'  => 'm',
+      'parent'  => '1',
       'email' => 'emails/private-message',
       'link'  => 'messages',
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Received Private Message'
     ),
     '2' => array(
-      'label' => 'New Candidates',
-      'code'  => 'j',
+      'parent'  => '10',
       'email' => 'emails/new-candidate',
-      'user'  => 'c',
-      'default' => true
+      'label' => 'New Candidate'
     ),
     '3' => array(
-      'label' => 'Payment Method Added',
-      'code'  => 'f',
+      'parent'  => '2',
       'email' => 'emails/payment-method-added',
       'link'  => 'financials/payments',
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Payment Method Added'
     ),
     '4' => array(
-      'label' => 'Payment Method Missing',
-      'code'  => 'f',
+      'parent'  => '2',
       'link'  => 'financials',
       'email' => 'emails/no-payment-method',
-      'email_forced' => true,
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Payment Method Missing'
     ),
     '5' => array(
-      'label' => 'Payment Method Removed',
-      'code'  => 'f',
+      'parent'  => '2',
       'email' => 'emails/payment-method-deleted',
       'link'  => 'financials/payments',
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Payment Method Removed'
     ),
     '6' => array(
-      'label' => 'Payment Method Verified',
-      'code'  => 'f',
+      'parent'  => '2',
       'email' => 'emails/payment-method-verified',
       'link'  => 'financials/payments',
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Payment Method Verified'
     ),
-    '7' => array(
-      'label' => 'Credit Sent',
-      'code'  => 'f',
-      'email' => 'emails/credit-sent',
-      'link'  => 'financials',
-      'user'  => 'c',
-      'default' => true
-    ),
-    '8' => array(
-      'label' => 'Credit Received',
-      'code'  => 'f',
-      'email' => 'emails/credit-received',
-      'link'  => 'financials',
-      'user'  => 'p',
-      'default' => true
-    ),
+    '7' => array(),
+    '8' => array(),
     '9' => array(
-      'label' => 'Payment Received',
-      'code'  => 'f',
+      'parent'  => '2',
       'link'  => 'financials',
       'email' => 'emails/payment-received',
-      'email_forced' => true,
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Payment Received'
     ),
     '10' => array(
-      'label' => 'Withdrawal Method Added',
-      'code'  => 'f',
+      'parent'  => '2',
       'email' => 'emails/withdrawal-saved',
       'link'  => 'financials/withdrawals',
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Withdrawal Method Added'
     ),
     '11' => array(
-      'label' => 'Withdrawal Method Removed',
-      'code'  => 'f',
+      'parent'  => '2',
       'email' => 'emails/withdrawal-deleted',
       'link'  => 'financials/withdrawals',
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Withdrawal Method Deleted'
     ),
     '12' => array(
-      'label' => 'Withdrawal Requested',
-      'code'  => 'f',
+      'parent'  => '2',
       'email' => 'emails/withdrawal-request',
       'link'  => 'financials',
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Withdrawal Requested'
     ),
     '13' => array(
-      'label' => 'Assignment Started',
-      'code'  => 'c',
+      'parent'  => '8',
       'email' => 'emails/assignment-started',
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Project Started'
     ),
     '14' => array(
-      'label' => 'Assignment Ended',
-      'code'  => 'c',
+      'parent'  => '9',
       'email' => 'emails/assignment-end',
-      'user'  => 'p',
-      'default' => true
+      'label' => 'Project Ended'
     ),
     '15' => array(
-      'label' => 'Contest Ends',
-      'code'  => 'd',
+      'parent'  => '19',
       'email' => 'emails/contest-complete',
-      'user'  => 'c',
-      'default' => true
+      'label' => 'Contest Completed'
     ),
     '16' => array(
-      'label' => 'New Entries',
-      'code'  => 'd'/*,
-      'email' => 'emails/new-entries'*/,
-      'user'  => 'c',
-      'default' => true
+      'parent'  => '36',
+      'email' => 'emails/assignment-started',
+      'label' => 'Project Started - Owner'
     ),
     '17' => array(
-      'label' => 'Interviews',
-      'code'  => 'j',
+      'parent'  => '7',
       'email' => 'emails/message-received',
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Project Message Received'
     ),
     '18' => array(
-      'label' => 'Application Rejected',
-      'code'  => 'j',
+      'parent'  => '6',
       'email' => 'emails/application-rejected',
-      'user'  => 'p',
-      'default' => true
+      'label' => 'Application Rejected'
     ),
     '19' => array(
-      'label' => 'Comment on Contract',
-      'code'  => 'c',
+      'parent'  => '7',
       'email' => 'emails/comment-on-contract',
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Comment for Job'
     ),
     '20' => array(
-      'label' => 'Job Invitation',
-      'code'  => 'j',
+      'parent'  => '4',
       'email' => 'emails/job-invitation',
-      'user'  => 'p',
-      'default' => true
+      'label' => 'Job Invitation'
     ),
     '21' => array(
-      'label' => 'Payment Failed',
-      'code'  => 'f',
+      'parent'  => '2',
       'link'  => 'financials',
       'email' => 'emails/payment-failed',
-      'email_forced' => true,
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Payment Failed'
     ),
-    '22' => array(
-      'label' => 'Verification Sent',
-      'code'  => 'f',
-      'email' => 'emails/verification-sent',
-      'link'  => 'financials/payments',
-      'user'  => 'p|c',
-      'default' => true
-    ),
+    '22' => array(),
     '23' => array(
-      'label' => 'Files Confirmed',
-      'code'  => 'd',
+      'parent'  => '16',
       'email' => 'emails/files-confirmed-designer',
-      'user'  => 'p',
-      'default' => true
+      'label' => 'Files Confirmed - Designer'
     ),
     '24' => array(
-      'label' => 'Files Confirmed - Final Contract Attached',
-      'code'  => 'd',
+      'parent'  => '21',
       'email' => 'emails/files-confirmed-owner',
-      'user'  => 'c',
-      'default' => true
+      'label' => 'Files Confirmed - Owner'
     ),
     '25' => array(
-      'label' => 'Files uploaded by designer',
-      'code'  => 'd',
+      'parent'  => '20',
       'email' => 'emails/files-uploaded',
-      'user'  => 'c',
-      'default' => true
+      'label' => 'Contest Final Files Uploaded'
     ),
     '26' => array(
-      'label' => 'Comment on your Contest',
-      'code'  => 'd',
+      'parent'  => '18',
       'email' => 'emails/wrapup-comment-for-owner',
-      'user'  => 'c',
-      'default' => true
+      'label' => 'Message From Winning Designer'
     ),
     '27' => array(
-      'label' => 'Comment on your Winning Entry',
-      'code'  => 'd',
+      'parent'  => '15',
       'email' => 'emails/wrapup-comment-for-designer',
-      'user'  => 'p',
-      'default' => true
+      'label' => 'Comment on Your Winning Entry'
     ),
     '28' => array(
-      'label' => 'Contest Started',
-      'code'  => 'd',
-      'email' => 'emails/project-published',
-      'email_forced' => true,
-      'user'  => 'c',
-      'default' => true
+      'parent'  => '2',
+      'email' => 'emails/contest-published',
+      'label' => 'Contest Published'
     ),
     '29' => array(
-      'label' => 'A Contest Won',
-      'code'  => 'd',
+      'parent'  => '17',
       'email' => 'emails/designer-wins',
-      'user'  => 'p',
-      'default' => true
+      'label' => 'Designer Chosen As Winner'
     ),
     '30' => array(
-      'label' => 'Password Change',
-      'code'  => 's',
+      'parent'  => '35',
       'email' => 'emails/password-change',
       'link'  => '/profile',
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Password Change'
     ),
     '31' => array(
-      'label' => 'Password Reset',
-      'code'  => 's',
+      'parent'  => '35',
       'email' => 'emails/password-reset',
-      'email_forced' => true,
       'link'  => '/profile',
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Password Reset'
     ),
     '32' => array(
-      'label' => 'Primary Payment Method Changed',
-      'code'  => 'f',
+      'parent'  => '2',
       'email' => 'emails/payment-method-primary',
       'link'  => 'financials/payments',
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Payment Method Change'
     ),
     '33' => array(
-      'label' => 'Job Invitation Accepted',
-      'code'  => 'j',
+      'parent'  => '11',
       'email' => 'emails/job-invitation-accepted',
-      'user'  => 'c',
-      'default' => true
+      'label' => 'Project Invitation Accepted'
+    ),
+    '34' => array(
+      'parent'  => '12',
+      'email'   => 'emails/message-received',
     ),
     '35' => array(
-      'label' => 'Comments on my entries',
-      'code'  => 'd',
+      'parent'  => '15',
       'email' => 'emails/comment-for-designer',
-      'user'  => 'p',
-      'default' => true
+      'label' => 'Comment on Your Entry'
     ),
     '36' => array(
-      'label' => 'Comments on my contests',
-      'code'  => 'd',
+      'parent'  => '18',
       'email' => 'emails/comment-for-owner',
-      'user'  => 'c',
-      'default' => true
+      'label' => 'Comment on Your Contest'
     ),
     '37' => array(
-      'label' => 'New Jobs and Contest',
-      'code'  => 'p',
+      'parent'  => '27',
       'email' => 'emails/batch-projects',
-      'days'  => true,
-      'user'  => 'p',
-      'default' => true
+      'label' => 'Batch Projects',
+      'days'  => true
     ),
     '38' => array(
-      'label' => 'Tips and Tricks',
-      'code'  => 't',
-      'email' => 'emails/tips',
-      'user'  => 'p|c',
-      'default' => true
+      'parent'  => '12',
+      'email' => 'emails/comment-on-contract',
     ),
     '39' => array(
-      'label' => 'Assignment Ended',
-      'code'  => 'c',
-      'user'  => 'p',
-      'default' => true
+      'parent'  => '38',
+      'email' => 'emails/assignment-end'
     ),
     '40' => array(
-      'label' => 'Job Offer',
-      'code'  => 'j',
+      'parent'  => '3',
       'email' => 'emails/job-offer',
-      'user'  => 'p',
-      'default' => true
+      'label' => 'Project Offer'
     ),
     '41' => array(
-      'label' => 'Job Offer Rejected',
-      'code'  => 'j',
+      'parent'  => '13',
       'email' => 'emails/job-offer-rejected',
-      'user'  => 'c',
-      'default' => true
+      'label' => 'Project Offer Rejected'
     ),
     '42' => array(
-      'label' => 'Pitch Submitted',
-      'code'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-pitch-new',
-      'user'  => 'c',
-      'default' => true
+      'label' => 'vt-pitch-new'
     ),
     '43' => array(
-      'label' => 'Video Submitted',
-      'code'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-entry-new',
-      'user'  => 'c',
-      'default' => true
+      'label' => 'vt-entry-new'
     ),
     '44' => array(
-      'label' => 'Pitch Approval / Rejection',
-      'code'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-pitch-replied',
-      'user'  => 'p',
-      'default' => true
+      'label' => 'vt-pitch-replied'
     ),
     '45' => array(
-      'label' => 'Video Approval',
-      'code'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-entry-approved',
-      'user'  => 'p',
-      'default' => true
+      'label' => 'vt-entry-approved'
     ),
     '46' => array(
-      'label' => 'Video Rejected',
-      'code'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-entry-declined',
-      'user'  => 'p',
-      'default' => true
+      'label' => 'vt-entry-declined'
     ),
     '47' => array(
-      'label' => 'Weekly View Bonus',
-      'code'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
-      'user'  => 'p',
-      'default' => true
+      'label' => 'vt-weekly-bonus'
     ),
     '48' => array(
-      'label' => 'Weekly Social Bonus',
-      'code'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
-      'user'  => 'p',
-      'default' => true
+      'label' => 'vt-weekly-bonus'
     ),
     '49' => array(
-      'label' => 'Weekly Feedback Bonus',
-      'code'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
-      'user'  => 'p',
-      'default' => true
+      'label' => 'vt-weekly-bonus'
     ),
     '50' => array(
-      'label' => 'Job Criteria Change',
-      'code'  => 'j',
+      'parent'  => '5',
       'email' => 'emails/job-criteria-change',
-      'user'  => 'p',
-      'default' => true
+      'label' => 'Modified Job Description'
     ),
     '51' => array(
       'label' => 'Contest Draft Saved',
-      'code'  => 'd',
+      'parent'  => '0',
       'email' => 'emails/draft-reminder',
       'user'  => 'c',
       'default' => true
     ),
     '52' => array(
-      'label' => 'Job Posting Deleted',
-      'code'  => 'f',
+      'parent'  => '25',
       'email' => 'emails/admin-delete-job',
-      'email_forced' => true,
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Admin Delete Job - Owner'
     ),
     '53' => array(
-      'label' => 'Contest Ended Early',
-      'code'  => 'd',
+      'parent'  => '19',
       'email' => 'emails/contest-complete-early',
-      'user'  => 'p',
-      'default' => true
+      'label' => 'Contest Closed Early'
     ),
     '54' => array(
-      'label' => 'Applied Job Posting Deleted',
-      'code'  => 'f',
+      'parent'  => '25',
       'email' => 'emails/admin-delete-job-freelance',
-      'email_forced' => true,
-      'user'  => 'p|c',
-      'default' => true
+      'label' => 'Admin Delete Job - Freelancer'
     ),
     '55' => array(
-      'label' => 'Employer Newsletter',
-      'code'  => 'n',
+      'parent'  => '24',
       'email' => 'emails/newsletter',
-      'user'  => 'c',
-      'default' => false
+      'label' => 'Newsletter'
     ),
-    '56' => array(
-      'label' => 'Payment Method Now Primary Verified',
-      'code'  => 'f',
-      'email' => 'emails/payment-method-auto',
-      'email_forced' => true,
-      'link'  => 'financials/payments',
-      'user'  => 'c',
-      'default' => true
-    ),
+    '56' => array(),
     '57' => array(
       'label' => 'Entry Upload Failed',
-      'code'  => 'v',
+      'parent'  => 'v',
       'email' => 'emails/vt-entry-upload-failed',
       'user'  => 'p',
       'default' => true
+    ),
+    '58' => array(
+      'parent' => '10',
+      'email' => 'emails/job-bid-changed',
+      'label' => 'New Job Bid'
+    ),
+    '59' => array(
+      'parent' => '6',
+      'email' => 'emails/application-restored',
+      'label' => 'Application Restored'
+    ),
+    '60' => array(
+      'parent' => '30'
+    ),
+    '61' => array(),
+    '62' => array(
+      'label' => 'Escrow Requested',
+      'parent'  => '2',
+      'email'  => 'emails/escrow-requested'
+    ),
+    '63' => array(
+      'label' => 'Escrow Release Requested',
+      'parent'  => '2',
+      'email'  => 'emails/payment-requested'
+    ),
+    '64' => array(
+      'label' => 'Escrow Fund Request Accepted',
+      'parent'  => '2',
+      'email'  => 'emails/escrow-request-accepted'
+    ),
+    '65' => array(
+      'label' => 'Escrow Release Request Accepted',
+      'parent'  => '2',
+      'email'  => 'emails/payment-request-accepted'
+    ),
+    '66' => array(
+      'label' => 'Escrow Funded',
+      'parent'  => '2',
+      'email'  => 'emails/escrow-funded'
+    ),
+    '67' => array(
+      'label' => 'Escrow Funds Released',
+      'parent'  => '2',
+      'email'  => 'emails/payment-released'
+    ),
+    '68' => array(
+      'parent'  => '32',
+      //'email'   => 'emails/question-posted'
+    ),
+    '69' => array(
+      'parent'  => '33',
+      //'email' => 'emails/job-clarification-posted',
+    ),
+    '70' => array(
+      'parent' => '34',
+      //'email' => 'emails/answered-question'
+    ),
+    '71' => array(
+      'label' => 'Welcome',
+      'parent'  => '',
+      'email'  => 'emails/welcome'
+    ),
+    '72' => array(
+      'label' => 'Contest Feedback Reminder',
+      'parent'  => '20',
+      'email'  => 'emails/contest-needs-feedback'
+    ),
+    '73' => array(
+      'label' => 'Extension Reminder',
+      'parent'  => '',
+      'email'  => 'emails/contest-near-complete'
+    ),
+    '74' => array(
+      'label' => 'Reminder to confirm Files',
+      'parent'  => '',
+      'email'  => 'emails/contest-upload-reminder'
+    ),
+    '75' => array(
+      'label' => 'Draft Job Reminder',
+      'parent'  => '',
+      'email'  => 'emails/job-draft-saved'
+    ),
+    '76' => array(
+      'label' => 'First Applicant',
+      'parent'  => '',
+      'email'  => 'emails/job-first-applicant'
+    ),
+    '77' => array(
+      'label' => 'Reminder you have X applicants',
+      'parent'  => '40',
+      'email'  => 'emails/job-applicant-reminder'
+    ),
+    '78' => array(
+      'label' => 'Tips for finding the right candidate',
+      'parent'  => '',
+      'email'  => 'emails/candidate-tips'
+    ),
+    '79' => array(
+      'label' => 'Expiry Reminder',
+      'parent'  => '40',
+      'email'  => 'emails/job-expiry-reminder'
+    ),
+    '80' => array(
+      'label' => 'Your job as expired',
+      'parent'  => '40',
+      'email'  => 'emails/job-expiry-reminder'
+    ),
+    '81' => array(
+      'label' => 'How to get Hired',
+      'parent'  => '',
+      'email'  => 'emails/how-to-get-hired'
+    ),
+    '82' => array(
+      'label' => 'You got paid',
+      'parent'  => '',
+      'email'  => 'emails/first-time-paid'
     )
-
   );
+
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4, 'viral_contests'=>5);
 
@@ -482,43 +800,41 @@ class Notification extends BaseModel
   }
 
   /**
-   * Gets codes of all the notifications assigned to the given group
-   *
-   * @param string $groupCode - 1 character group code
-   */
-  function allInGroup($groupCode = null, $user = null, $default = null)
+  * Create a default setting
+  * We want everything but new job and contests to be default
+  */
+  function createDefaultSetting($user_id)
   {
-    $ret = "";
-    foreach (self::$_NOTIFICATIONS as $id => $cur)
-    {
-      if (is_null($groupCode) or $cur['code'] == $groupCode)
-      {
-        if( isset($user) and strpos($cur['user'], $user) === false )
-          continue;
-        if( array_key_exists('days', $cur) and $cur['days'] )
-        {
-          $ci = &get_instance();
-          $ci->load->model('htw_user', 'htw_user');
-          foreach( htw_user::$_DAYS_OF_WEEK as $day_text=>$day_value )
-          {
-             if( ($default === true and $cur['default'] === true) or is_null($default) )
-              $ret .= $id.'_'.$day_value.'|';
-          }
-        }
-        elseif( ($default === true and $cur['default'] === true) or is_null($default) )
-          $ret .= $id.'|';
-      }
-    }
-    return $ret;
+    foreach (self::$_SUB_GROUPS as $id => $val)
+      $this->db->insert('users_settings', array( 'user_id'=>$user_id, 'event_id'=>$id, 'wants_email'=>array_key_exists('default', $val), 'wants_sharing'=>'0' ));
   }
 
   /**
-  *
-  *
+  * update the users_setting table wants_email field
+  * @param {array}  $notification: the new notifications
   */
-  function defaultFor($groupCode = null, $user = null)
+  function updateEmailSetting($user_id, $notifications)
   {
-    return $this->allInGroup($groupCode, $user, true);
+    $notifications = (is_array($notifications)) ? $notifications : array();
+    foreach( self::$_SUB_GROUPS as $id => $val )
+    {
+      if( array_key_exists('email_forced', $val) ) continue;
+      $this->db->update('users_settings', array('wants_email'=>in_array($id, $notifications)?1:0), array('user_id'=>$user_id, 'event_id'=>$id));
+    }
+  }
+
+  /**
+  * update the users_setting table wants_email field
+  * @param {array}  $notification: the new notifications
+  */
+  function updateSharingSetting($user_id, $sharings)
+  {
+
+    foreach( self::$_SUB_GROUPS as $id => $val )
+    {
+      if( !array_key_exists('shareable', $val) ) continue;
+      $this->db->update('users_settings', array('wants_sharing'=>in_array($id, $sharings)?1:0), array('user_id'=>$user_id, 'event_id'=>$id));
+    }
   }
 
   /**
@@ -526,23 +842,25 @@ class Notification extends BaseModel
    *
    * @param user object $user
    * @param integer $limit : If set, limits the number of results returned. Default null.
+   * @param boolean $unreadOnly : if set, the funcion returns only unread notifications
    *
    * @return array : stdClass (notification)
    */
-  function forUser($user, $limit=null)
+  function forUser($user, $limit=null, $unreadOnly = false)
   {
     $ci = & get_instance();
 
-    if( isset($limit) )
-      $this->db->limit($limit);
-
     $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 0 ');
+
+    if( isset($limit) ) $this->db->limit($limit);
+    if( $unreadOnly ) $this->db->where( 'read = 0' );
+
     $result = $this->db->order_by('read ASC, date DESC')->get($this->_table)->result();
 
     // If we're not accessing the user's account through
     // the admin panel, mark the notification as read
-    if ( !isset($limit) and !$ci->auth_user->isHacked())
-      $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 0')->update($this->_table, array ('read' => 1) );
+    if ( !isset($limit) and !$ci->auth_user->isHacked() )
+      $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 0')->update($this->_table, array('read' => 1) );
 
     return $result;
   }
@@ -578,40 +896,40 @@ class Notification extends BaseModel
   }
 
   /**
-   * Returns 'true' if the user wants to be notified about the event by e-mail
+   * Returns 'true' if the user wants to be notified about the event by email
    *
    * @param user object $user
-   * @param string $preference : The event code referencing to the array $_NOTIFICATIONS
+   * @param string $preference : The event code referencing to the array $_SUB_GROUPS
    *
    * @return boolean
    */
-  public function userWantsEmail($user, $preference)
+  public function userWantsEmail($user_id, $preference)
   {
     $preferenceCode = explode('_', $preference);
     $preferenceCode = $preferenceCode[0];
 
-    if (!isset(self::$_NOTIFICATIONS[$preferenceCode]) || !array_key_exists('email', self::$_NOTIFICATIONS[$preferenceCode])) return false;
-    if (array_key_exists('email_forced', self::$_NOTIFICATIONS[$preferenceCode]) && self::$_NOTIFICATIONS[$preferenceCode]['email_forced']) return true;
+    if ( !isset(self::$_SUB_GROUPS[$preferenceCode]) ) return false;
+    if ( array_key_exists('email_forced', self::$_SUB_GROUPS[$preferenceCode]) ) return true;
 
-    $return = false;
+    $res = $this->db->where(array('user_id'=>$user_id, 'event_id'=>$preferenceCode))->get('users_settings')->result();
 
-    if (is_object($user)) $notifications = $user->notifications;
+    if( count($res) > 0 and $res[0]->wants_email == 1 )
+      return true;
     else
-    {
-      $name = '_htw_user_'.$user;
-      $ci = &get_instance();
-      $ci->load->model('htw_user', $name);
-      $ci->$name->clear();
-      $ci->$name->read($user);
-      $notifications = $ci->$name->notifications;
-    }
+      return false;
+  }
 
-    $notifications = explode('|', $notifications);
-    $return = in_array($preference, $notifications);
+  public function userWantsShare($user_id, $preferenceCode)
+  {
+    // if the code does not exist in the array or the item is not shareable, return false
+    if ( !isset(self::$_SUB_GROUPS[$preferenceCode]) or !array_key_exists('shareable', self::$_SUB_GROUPS[$preferenceCode]) ) return false;
 
-    if ($return !== false) $return = true;
+    $res = $this->db->where(array('user_id'=>$user_id, 'event_id'=>$preferenceCode))->get('users_settings')->result();
 
-    return $return;
+    if( count($res) > 0 and $res[0]->wants_sharing == 1 )
+      return true;
+    else
+      return false;
   }
 
   /**
@@ -627,26 +945,65 @@ class Notification extends BaseModel
    */
   function event($type, $site, $data, $reuseId = false)
   {
-    $this->clear();
-    $this->type = $type;
-    $this->read = 0;
-    $this->deleted = 0;
-    $this->site = config_item('sites')->$site;
-    $this->date = date('Y-m-d H:i:s');
-    if (array_key_exists('source_id', $data)) $this->source_id = $data['source_id'];
-    $this->user_id = $data['user']->id;
-    $this->body = $data['body'];
-    if ($reuseId)
+    $userId = $data['user']->id;
+
+    // Generate notification message if the body was defined
+    if( isset($data['body']) and !empty($data['body']) )
     {
-      $result = $this->db->where( array('user_id'=>$this->user_id, 'type'=>$this->type, 'site'=>$this->site) )->get($this->_table);
-      if( $result->num_rows() > 0 ) $this->id = $result->row()->id;
+      $this->clear();
+      $this->type = $type;
+      $this->read = 0;
+      $this->deleted = 0;
+      $this->site = config_item('sites')->$site;
+      $this->date = date('Y-m-d H:i:s');
+      if( isset($data['source_id']) ) $this->source_id = $data['source_id'];
+
+      $this->user_id = $userId;
+      $this->body = $data['body'];
+
+      if( $reuseId )
+      {
+        $result = $this->db->where( array('user_id'=>$userId, 'type'=>$this->type, 'site'=>$this->site) )->get($this->_table);
+        if( $result->num_rows() > 0 ) $this->id = $result->row()->id;
+      }
+
+      $this->save();
     }
-    $this->save();
+
+    $parent = self::$_NOTIFICATIONS[$type]['parent'];
+
+    // @todo: need to store the messages somewhere
+    // Post a news on the user facebook or/and twitter if the user wants to share this event
+    if( array_key_exists('shareable', self::$_SUB_GROUPS[$parent]) and $this->userWantsShare($userId, $parent) )
+    {
+      $this->load->library( array('facebook', 'tweet') );
+
+      if($data['user']->isConnected('twitter'))
+      {
+        $this->tweet->set_tokens( array('oauth_token' => $data['user']->token('twitter_oauth'), 'oauth_token_secret' => $data['user']->token('twitter_secret')) );
+        $this->tweet->call('post', 'statuses/update', array('status' => $this->postSharing($parent, $data)) );
+        $this->tweet->logout();
+      }
+
+      if($data['user']->isConnected('facebook'))
+      {
+        $attachment = array
+        (
+          'message' => $this->postSharing($parent, $data),
+          'access_token' => $data['user']->token('facebook')
+        );
+        $result = $this->facebook->postNewsFeed('/me/feed/', 'post', $attachment);
+
+      // @todo: do something if $result is false
+      }
+    }
 
     // Sending an email to the user if hf is wants to get email notifications about this event
-    if ($this->userWantsEmail($data['user'], $type))
+    if (array_key_exists('email', self::$_NOTIFICATIONS[$type]) and $this->userWantsEmail($userId, $parent) )
     {
       if (!array_key_exists('view', $data)) $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
+      $this->load->model('SystemLog', 'systemlog', true);
+      $this->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
       $this->loadEmailHelper();
       sendEmail($data);
     }
@@ -689,10 +1046,13 @@ class Notification extends BaseModel
     // Special cases
     switch($this->type)
     {
+      case '70': //question reply
+      case '68': //question posted
       case '2':
         return site_url('freelance/jobs/view/'.$this->source_id);
       break;
-      case '17':  // Interview process
+      case '34': // Interview process
+      case '17':
         $index = '_link_interview_job';
         $name = $index.'_model';
         $comment = $this->db->select('job_id, provider_id')->where( array('comment_id'=>$this->source_id) )->get('fr_candidates_comments')->row();
@@ -700,9 +1060,9 @@ class Notification extends BaseModel
         $ci->load->model('job', $name, true);
         $ci->$name->read($comment->job_id);
         if( $this->user()->owns( $ci->$name ) )
-          return site_url('freelance/applications/view/'.$comment->job_id.'/'.$comment->provider_id.'/#interview-thread', true);
+          return site_url('freelance/jobs/applicants/'.$comment->job_id, true);
         else
-          return site_url('freelance/jobs/view/'.$comment->job_id.'/#interview-thread', true);
+          return site_url('freelance/applications/view/'.$comment->job_id.'/#interview-thread', true);
       break;
       case '20':  // Job Invitation
         return site_url('freelance/jobs/view/'.$this->source_id);
@@ -710,21 +1070,23 @@ class Notification extends BaseModel
       case '33':  // Invitation Accepted
         $name = '_candidate_'.$this->source_id;
         $ci = &get_instance();
-        $ci->load->model('candidate', $name, true);
+        $ci->load->model('contract', $name, true);
         $ci->$name->read( $this->source_id );
-        return site_url('freelance/applications/view/'.$ci->$name->job_id.'/'.$ci->$name->provider_id.'/');
+        return site_url('freelance/jobs/applicants/'.$ci->$name->job_id);
       break;
-      case '13':  // Assignment Started
+      case '13':
+      case '16':  // Assignment Started
         return site_url('freelance/assignments/view/'.$this->source_id);
       break;
       case '14':  // Assignment Ended and feedback wanted
         return site_url('freelance/assignments/feedback/'.$this->source_id);
       break;
-      case '18':  // Application Rejected
+      case '18':  // Application Declined
+      case '59':  // Application Restored
         return site_url('freelance/applications/view/'.$this->source_id);
       break;
-      case '19':  // Comments on Contract
-        return site_url('freelance/assignments/view/'.$this->source_id.'/#interview-thread', true);
+      case '19': // Comments on Contract
+        return site_url('freelance/assignments/discussion/'.$this->source_id, true);
       break;
       //source id here is a project id
       case '15':
@@ -748,7 +1110,10 @@ class Notification extends BaseModel
         $CI = &get_instance();
         $CI->load->model('project', 'project', true);
         $CI->project->read($this->source_id);
-        return site_url( contest_uri( $CI->project ) . 'projects/wrap-up/' . $this->source_id );
+        if( !$CI->project->refunded )
+          return site_url( contest_uri( $CI->project ) . 'projects/wrap-up/' . $this->source_id );
+        else
+          return site_url('financials');
       break;
       // source_id here is an entry id
       case '27':
@@ -772,20 +1137,20 @@ class Notification extends BaseModel
       case '39': // Assignment Ended for employer
         return site_url('freelance/assignments/view/'.$this->source_id);
       break;
+      case '69': // Job Clarification posted
       case '50': // Job Criteria Changed
       case '40': // Job Offer
         return site_url('freelance/jobs/view/'.$this->source_id);
       break;
-      case '41': // Job Offer Rejected
+      case '41': // Job Offer Declined
         return site_url('freelance/jobs/view/'.$this->source_id.'/archive');
       break;
       //source_id here is a project id
       case '28':
-      case '16':
         $CI = &get_instance();
         $CI->load->model('project', 'project', true);
         $CI->project->read($this->source_id);
-        return site_url( contest_uri( $CI->project ) .  'project/' . url_title($CI->project->name) . '/entries/' . $this->source_id );
+        return site_url( contest_uri( $CI->project ) .  'project/' . url_title($CI->project->name) . '/' . $this->source_id );
       break;
       case '42':
         return site_url('viral-contests/contests/approve-pitches/'.$this->source_id);
@@ -817,7 +1182,7 @@ class Notification extends BaseModel
         $ci = &get_instance();
         $ci->load->model('project', 'project', true);
         $ci->project->read($contest->id);
-        return site_url( contest_uri($ci->project).'project/'.url_title($contest->name).'/entries/'.$contest->id );
+        return site_url( contest_uri($ci->project).'project/'.url_title($contest->name).'/'.$contest->id );
         break;
       case '52':
         return 'http://hiretheworld.zendesk.com/entries/20249796-job-posting-rules';
@@ -825,36 +1190,51 @@ class Notification extends BaseModel
       case '54':
         return site_url('freelance/jobs/browse-by-category/');
         break;
+      case '58':
+        $ci = &get_instance();
+        $ci->load->model('contract', 'application', true);
+        $ci->application->read($this->source_id);
+        return site_url('freelance/jobs/view/'. $ci->application->job()->id, true);
+      break;
+
     }
   }
 
 //**************************************************
 // Event handlers
 //**************************************************
-  function passwordChange($user, $new_password)
+  public function passwordChange($user, $new_password)
   {
     $data['user'] = $user;
     $data['body'] = 'You have changed your password';
     $data['new_password'] = $new_password;
     $data['subject'] = 'HiretheWorld Password Change';
+    $user->logClassMessage(HTW_User::$_LOG_TYPES['password_changed']);
     $this->event('30', 'hiretheworld', $data);
   }
 
-  function passwordReset($user)
+  public function passwordReset($user)
   {
     $data['user'] = $user;
     $data['body'] = 'Your password was reset';
     $data['subject'] = 'HiretheWorld Password Reset';
+    $user->logClassMessage(HTW_User::$_LOG_TYPES['password_reset']);
     $this->event('31', 'hiretheworld', $data);
   }
 
-  function privateMessage($message)
+  public function privateMessage($message)
   {
-    $data['user'] = $message->receiver();
-    $data['sender'] = $message->sender();
+    // Extra security check to prevent spam
+    $receiver = $message->receiver();
+    $sender = $message->sender();
+    if( !$receiver->exists() or !$sender->exists() ) return;
+
+    $data['user'] = $receiver;
+    $data['sender'] = $sender;
     $data['message'] = $message;
     $data['body'] = 'You have '.$data['user']->newMessages().' new messages';
     $data['subject'] = 'You Have Received a New Private Message';
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['new_private_message'], json_encode(array('sender_id' => $data['sender']->id)));
     $this->event('1', 'hiretheworld', $data, true);
   }
 
@@ -868,40 +1248,32 @@ class Notification extends BaseModel
    * @param string $site: The site that initiated the notification
    */
 
-  function newPaymentMethod($paymentMethod, $site = 'hiretheworld')
+  public function newPaymentMethod($paymentMethod, $site = 'hiretheworld')
   {
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
     $data['source_id'] = $paymentMethod->id;
-    if( $site == 'hiretheworld' )
+    if( $site == 'hiretheworld' and !$paymentMethod->is('active') )
       $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' requires verification';
     else
       $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been added to your account';
     $data['subject'] = 'Payment Method Added';
+    $paymentMethod->logClassMessage(PaymentMethod::$_LOG_TYPES['new_payment_method'], json_encode(array('user_id' => $data['user']->id, 'card_type' => $paymentMethod->cardType() )));
     $this->event('3', $site, $data);
   }
 
-  function paymentMethodRemoved($paymentMethod)
+  public function paymentMethodRemoved($paymentMethod)
   {
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
     $data['source_id'] = $paymentMethod->id;
     $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been removed';
     $data['subject'] = 'Payment Method Removed';
+    $paymentMethod->logClassMessage(PaymentMethod::$_LOG_TYPES['payment_method_deleted'], json_encode(array('user_id' => $data['user']->id, 'card_type' => $paymentMethod->cardType() )));
     $this->event('5', 'hiretheworld', $data);
   }
 
-  function verificationSent($paymentMethod)
-  {
-    $data['user'] = $paymentMethod->owner();
-    $data['paymentMethod'] = $paymentMethod;
-    $data['source_id'] = $paymentMethod->id;
-    $data['body'] = 'A verification request has been sent for '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier;
-    $data['subject'] = 'How to Verify Your Payment Method';
-    $this->event('22', 'hiretheworld', $data);
-  }
-
-  function paymentMethodVerified($paymentMethod, $auto=false)
+  public function paymentMethodVerified($paymentMethod, $auto=false)
   {
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
@@ -912,115 +1284,91 @@ class Notification extends BaseModel
       $data['auto'] = false;
     $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been verified';
     $data['subject'] = 'Payment Method Verified';
+    $paymentMethod->logClassMessage(PaymentMethod::$_LOG_TYPES['payment_method_verified'], json_encode(array('user_id' => $data['user']->id, 'card_type' => $paymentMethod->cardType() )));
     $this->event('6', 'hiretheworld', $data);
   }
 
-  function paymentMethodAuto($paymentMethod)
+  public function paymentMethodAuto($paymentMethod)
   {
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
     $data['source_id'] = $paymentMethod->id;
     $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been made primary and verified';
     $data['subject'] = 'Payment Method now Primary and Verified';
+    $paymentMethod->logClassMessage(PaymentMethod::$_LOG_TYPES['payment_method_auto'], json_encode(array('user_id' => $data['user']->id, 'card_type' => $paymentMethod->cardType() )));
     $this->event('56', 'hiretheworld', $data);
   }
 
-  function paymentMethodPrimary($paymentMethod)
+  public function paymentMethodPrimary($paymentMethod)
   {
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
     $data['source_id'] = $paymentMethod->id;
     $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been made primary';
     $data['subject'] = 'Primary Payment Method Changed';
+    $paymentMethod->logClassMessage(PaymentMethod::$_LOG_TYPES['payment_method_changed'], json_encode(array('user_id' => $data['user']->id, 'card_type' => $paymentMethod->cardType() )));
     $this->event('32', 'hiretheworld', $data);
   }
 
-  function withdrawalMethodAdded($withdrawalMethod)
+  public function withdrawalMethodAdded($withdrawalMethod)
   {
     $data['user'] = $withdrawalMethod->owner();
     $data['withdrawalMethod'] = $withdrawalMethod;
     $data['source_id'] = $withdrawalMethod->id;
     $data['body'] = 'You added a '.$withdrawalMethod->name().' withdrawal method to your account';
     $data['subject'] = 'Withdrawal Method Added';
+    $withdrawalMethod->logClassMessage(WithdrawalMethod::$_LOG_TYPES['new_withdrawal_method'], json_encode(array('user_id' => $data['user']->id, 'method_name' => $withdrawalMethod->name() )));
     $this->event('10', 'hiretheworld', $data);
   }
 
-  function withdrawalMethodRemoved($withdrawalMethod)
+  public function withdrawalMethodRemoved($withdrawalMethod)
   {
     $data['user'] = $withdrawalMethod->owner();
     $data['withdrawalMethod'] = $withdrawalMethod;
     $data['source_id'] = $withdrawalMethod->id;
-    $data['body'] = 'You remove a '.$withdrawalMethod->name().' withdrawal method from your account';
-    $data['subject'] = 'Withdrawal Method Deleted';
+    $data['body'] = 'You have removed a '.$withdrawalMethod->name().' withdrawal method from your account';
+    $data['subject'] = 'Withdrawal Method Removed';
+    $withdrawalMethod->logClassMessage(WithdrawalMethod::$_LOG_TYPES['withdrawal_method_deleted'], json_encode(array('user_id' => $data['user']->id, 'method_name' => $withdrawalMethod->name() )));
     $this->event('11', 'hiretheworld', $data);
   }
 
-  function withdrawRequested($withdrawal)
+  public function withdrawRequested($withdrawal)
   {
     $data['user'] = $withdrawal->owner();
     $data['withdrawal'] = $withdrawal;
     $data['source_id'] = $withdrawal->id;
     $data['body'] = 'You requested a withdrawal of '.money($withdrawal->amount).' using '.$withdrawal->method()->name();
     $data['subject'] = 'Withdrawal Request Received';
+    $withdrawal->logClassMessage(Withdrawal::$_LOG_TYPES['withdraw_request'], json_encode(array('user_id' => $data['user']->id, 'method_name' => $withdrawal->method()->name(), 'amount' => money($withdrawal->amount) )));
     $this->event('12', 'hiretheworld', $data);
   }
 
-  function creditSent($payment)
-  {
-    if( $payment->is('assignment') or $payment->is('freelance final payment') )
-      $data['user'] = $payment->source()->client();
-    else
-      $data['user'] = $payment->source()->provider();
-    $data['payment'] = $payment;
-    $data['source_id'] = $payment->id;
-    if( $payment->is('refund') )
-      $data['body'] = 'You refunded '.money( $payment->amount($payment->source()->provider()) ).' to '.$payment->source()->client()->displayName();
-    else
-      $data['body'] = 'You sent a credit of '.money( $payment->amount($payment->source()->client()) ).' to '.$payment->source()->provider()->displayName();
-    $data['subject'] = 'Credit Transfer Sent';
-    $this->event('7', 'hiretheworld', $data);
-  }
-
-  function creditReceived($payment)
-  {
-    if( $payment->is('assignment') or $payment->is('freelance final payment') )
-      $data['user'] = $payment->source()->provider();
-    else
-      $data['user'] = $payment->source()->client();
-    $data['payment'] = $payment;
-    $data['source_id'] = $payment->id;
-    if( $payment->is('refund') )
-      $data['body'] = $payment->source()->provider()->displayName().' refunded '.money( $payment->amount($payment->source()->client()) ).' to you';
-    else
-      $data['body'] = 'You received a credit of '.money( $payment->amount($payment->source()->provider()) ).' from '.$payment->source()->client()->displayName();
-    $data['subject'] = 'Credit Transfer Received';
-    $this->event('8', 'hiretheworld', $data);
-  }
-
-  function jobInvitation($job, $application)
+  public function jobInvitation($job, $application)
   {
     $data['user'] = $application->provider();
     $data['job'] = $job;
     $data['sender'] = $job->owner();
     $data['source_id'] = $job->id;
     $data['body'] = 'You have been invited to apply for '.$job->title;
-    $data['subject'] = 'Job Invitation';
+    $data['subject'] = 'Project Invitation';
     $data['msg'] = $application->inviteMsg();
+    $data['job']->logClassMessage(Job::$_LOG_TYPES['new_invitee'], json_encode(array('invitee_id' => $data['user']->id)));
     $this->event('20', 'freelance', $data);
   }
 
-  function invitationAccepted($application)
+  public function invitationAccepted($application)
   {
     $data['user'] = $application->job()->owner();
     $data['job'] = $application->job();
-    $data['sender'] = $application;
+    $data['sender'] = $application->provider();
     $data['source_id'] = $application->id;
     $data['body'] = $application->provider()->displayName().' has accepted your invitation for '.$application->job()->title;
-    $data['subject'] = 'Job Invitation Accepted';
+    $data['subject'] = 'Project Invitation Accepted';
+    $application->logClassMessage(Contract::$_LOG_TYPES['invitation_accepted'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('33', 'freelance', $data);
   }
 
-  function newCandidate($application)
+  public function newCandidate($application)
   {
     $job = $application->job();
     $data['user'] = $job->owner();
@@ -1029,20 +1377,22 @@ class Notification extends BaseModel
     $data['source_id'] = $job->id;
     $data['body'] = 'You have '.$job->numberOfCandidates().' candidates for "'.$job->title.'"';
     $data['subject'] = 'New Candidate for "'.$job->title.'"';
+    $application->logClassMessage(Contract::$_LOG_TYPES['new_candidate'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('2', 'freelance', $data, true);
   }
 
-  function rejectApplication($application, $author)
+  public function rejectApplication($application, $author)
   {
     $data['user'] = $application->provider();
     $data['job'] = $application->job();
-    $data['source_id'] = $application->id;
+    $data['source_id'] = $application->job()->id;
     $data['body'] = $author->displayName().' has rejected your application for '.$application->job()->title;
-    $data['subject'] = 'Application for "'.$application->job()->title.'" was Rejected';
+    $data['subject'] = 'Application for "'.$application->job()->title.'" was Declined';
+    $application->logClassMessage(Contract::$_LOG_TYPES['application_declined'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('18', 'freelance', $data, true);
   }
 
-  function interview($comment, $application)
+  public function interview($comment, $application)
   {
     $job = $application->job();
     $author = $comment->author();
@@ -1051,33 +1401,23 @@ class Notification extends BaseModel
     $data['sender'] = $author;
     $data['source_id'] = $comment->id;
     $data['subject'] = 'New Message in "'.$job->title.'"';
+    $data['body'] = $author->displayName().' has commented on the project application for '.$job->title;
 
     if( $author->owns($job) )
     {
       $data['user'] = $application->provider();
-      $data['body'] = $author->displayName().' has asked you an interview question for '.$job->title;
+      $data['redirect_link'] = 'freelance/applications/view/'.$job->id.'/#interview-thread';
     }
     else
     {
       $data['user'] = $job->owner();
-      $data['body'] = $author->displayName().' has responded to your interview question for '.$job->title;
+      $data['redirect_link'] = 'freelance/jobs/applicants/'.$job->id;
     }
-
-    $redirect_link = '';
-    if( $application->is('hired') )
-      $redirect_link = 'freelance/assignments/view/'.$application->assignment()->id.'/#interview-thread';
-    elseif($author->owns($job))
-      $redirect_link = 'freelance/jobs/view/'.$job->id.'/#interview-thread';
-    else
-      $redirect_link = 'freelance/applications/view/'.$job->id.'/'.$application->provider_id.'/#interview-thread';
-
-    $data['redirect_link'] = $redirect_link;
+    $comment->logClassMessage(Comment::$_LOG_TYPES['chat_message'], json_encode(array('job_id' => $data['job']->project_get_project_id(), 'application_id' => $application->id, 'sender_id' => $data['sender']->id)));
     $this->event('17', 'freelance', $data);
-
-    return $redirect_link;
   }
 
-  function jobCriteriaChange($job, $application)
+  public function jobCriteriaChange($job, $application)
   {
     $data['user'] = $application->provider();
     $data['job'] = $job;
@@ -1085,45 +1425,60 @@ class Notification extends BaseModel
     $data['source_id'] = $job->id;
     $data['body'] = 'The job criteria for job '.$job->title.' has been changed';
     $data['subject'] = 'Job Criteria Change';
+
+    //Pre-event log in controller, as this message is sent to every user who has applied and the
+    //log should only happen once per edit
+
     $this->event('50', 'freelance', $data);
   }
 
-  function jobOffer($job, $application)
+  public function jobOffer($job, $application)
   {
     $data['user'] = $application->provider();
     $data['job'] = $job;
     $data['sender'] = $application->job()->owner();
     $data['source_id'] = $job->id;
     $data['body'] = 'You have been offered the job '.$job->title;
-    $data['subject'] = 'Job Offer';
+    $data['subject'] = 'Project Offer';
+    $application->logClassMessage(Contract::$_LOG_TYPES['job_offer_sent'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('40', 'freelance', $data);
   }
 
-  function declineJobOffer($application, $author)
+  public function declineJobOffer($application, $author)
   {
     $data['user'] = $application->job()->owner();
     $data['job'] = $application->job();
     $data['sender'] = $author;
     $data['source_id'] = $application->job()->id;
-    $data['body'] = $author->displayName().' has rejected your job offer for '.$application->job()->title;
-    $data['subject'] = 'Offer for "'.$application->job()->title.'" was Rejected';
+    $data['body'] = $author->displayName().' has rejected your project offer for '.$application->job()->title;
+    $data['subject'] = 'Offer for "'.$application->job()->title.'" was Declined';
+    $application->logClassMessage(Contract::$_LOG_TYPES['job_offer_declined'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('41', 'freelance', $data);
   }
 
-  function assignmentStarted($assignment)
+  public function assignmentStarted($assignment)
   {
-    $data['user'] = $assignment->client();
+    $data['user'] = $assignment->provider();
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
-    $data['body'] = 'Assignment '.$assignment->application()->provider_title.' has started';
-    $data['subject'] = 'Assigment Started';
-    $this->event('13', 'freelance', $data);
-
-    $data['user'] = $assignment->provider();
+    $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
+    $data['subject'] = 'Project Started';
+    $assignment->logClassMessage(Assignment::$_LOG_TYPES['job_offer_accepted'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
     $this->event('13', 'freelance', $data);
   }
 
-  function assignmentEnded($assignment, $commentText)
+  // notify the job owner the assignment has started
+  public function assignmentStartedOwner($assignment)
+  {
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = 'Project '.$assignment->application()->provider_title.' has started';
+    $data['subject'] = 'Contract Started';
+    $data['user'] = $assignment->client();
+    $this->event('16', 'freelance', $data);
+  }
+
+  public function assignmentEnded($assignment, $commentText)
   {
     $provider_title = $assignment->application()->provider_title;
 
@@ -1131,18 +1486,19 @@ class Notification extends BaseModel
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['reason'] = $assignment->reason();
-    $data['body'] = 'Assignment '.$provider_title.' has ended';
-    $data['subject'] = 'Assignment "'.$provider_title.'" Ended';
+    $data['body'] = 'Contract '.$provider_title.' has ended';
+    $data['subject'] = 'Contract "'.$provider_title.'" Ended';
+    $assignment->logClassMessage(Assignment::$_LOG_TYPES['assignment_ended'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
     $this->event('39', 'freelance', $data);
 
     $data['user'] = $assignment->provider();
     $data['ratings'] = $assignment->feedbackRatings('provider');
     $data['comment'] = $commentText;
-    $data['body'] = 'Assignment '.$provider_title.' has ended. Please provide feedback to receive your final payment.';
+    $data['body'] = 'Contract '.$provider_title.' has ended. Please provide feedback to receive your final payment.';
     $this->event('14', 'freelance', $data);
   }
 
-  function commentOnContract($comment, $assignment)
+  public function commentOnContract($comment, $assignment)
   {
     $author = $comment->author();
     if( $author->owns($assignment->job()) )
@@ -1154,31 +1510,28 @@ class Notification extends BaseModel
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['body'] = $author->displayName().' has commented on the contract for '.$assignment->job()->title;
-    $data['subject'] = 'New Comment for "'.$assignment->job()->title.'"';
+    $data['subject'] = 'New Message for "'.$assignment->job()->title.'"';
+    $comment->logClassMessage(Comment::$_LOG_TYPES['assignment_comment'], json_encode(array('job_id' => $assignment->job()->project_get_project_id(), 'assignment_id' => $assignment->id, 'sender_id' => $author->id)));
     $this->event('19', 'freelance', $data);
   }
 
-  function contestEnded($project)
+  public function contestEnded($project)
   {
     $data['user'] = $project->owner();
     $data['project'] = $project;
     $data['source_id'] = $project->id;
     $data['body'] = 'Contest "'.$project->name.'" has ended';
-    $data['subject'] = 'Your Contest Has Ended';
+    $data['subject'] = 'Your Contest is Complete!';
+    $data['from'] = notification::$_CUSTOM_EMAIL;
+    $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+    $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+    $data['exclude_footer'] = true;
+    $data['exclude_header'] = true;
+    $project->logClassMessage(Project::$_LOG_TYPES['contest_closed']);
     $this->event('15', $project->site(), $data);
   }
 
-  function newEntries($project)
-  {
-    $data['user'] = $project->owner();
-    $data['project'] = $project;
-    $data['source_id'] = $project->id;
-    $data['body'] = 'Contest "'.$project->name.'" has received '.count( $project->entriesSinceLastRated( $project->owner() ) ).' entries since your last rating';
-    $data['subject'] = 'New Entries on Your Contest';
-    $this->event('16', $project->site(), $data, true);
-  }
-
-  function winner($entry, $designer)
+  public function winner($entry, $designer)
   {
     $data['user'] = $designer;
     $data['entry'] = $entry;
@@ -1189,77 +1542,148 @@ class Notification extends BaseModel
     $data['source_id'] = $entry->project()->id;
     $data['body'] = 'You Won the "' . $entry->project()->name .'" Contest';
     $data['subject'] = 'You Won the "' . $entry->project()->name .'" Contest';
+    $entry->winner()->logClassMessage(ProjectWinner::$_LOG_TYPES['winner_selected'], json_encode(array('contest_id' => $data['project']->id)));
     $this->event('29', $entry->project()->site(), $data);
   }
 
-  function published($project)
+  public function published($project, $attach = true)
   {
     $data['user'] = $project->owner();
     $data['project'] = $project;
     $data['source_id'] = $project->id;
     $data['body'] = 'Contest Started';
     $data['subject'] = 'Contest Started';
+    $data['contest_name'] = $project->name;
+    $data['from'] = notification::$_CUSTOM_EMAIL;
+    $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+    $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+    $data['exclude_footer'] = true;
+    $data['exclude_header'] = true;
+    if($attach)
+      $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
+    //Pre-event log already handled as 50004
+
     $this->event('28', $project->site(), $data);
   }
 
-  function wrapupCommentForDesigner($entry)
+  public function wrapupCommentForDesigner($entry, $comment)
   {
     $data['user'] = $entry->designer();
     $data['entry'] = $entry;
+    $data['comment'] = $comment;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
     $data['body'] = 'Comment on your Winning Entry';
     $data['subject'] = 'Comment on Your Winning Entry';
+    $comment->logClassMessage(Comment::$_LOG_TYPES['wrapup_comment_to_designer'], json_encode(array('contest_id' => $data['project']->id, 'entry_id' => $entry->id)));
     $this->event('27', $entry->project()->site(), $data);
   }
 
-  function wrapupCommentForOwner($entry)
+  public function wrapupCommentForOwner($entry, $comment)
   {
     $data['user'] = $entry->project()->owner();
     $data['designer'] = $entry->designer();
     $data['entry'] = $entry;
+    $data['comment'] = $comment;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
-    $data['body'] = 'Comment on your Contest';
-    $data['subject'] = 'Comment on Your Contest';
+    $data['body'] = 'Message from Winning Designer';
+    $data['subject'] = 'Message from Winning Designer';
+    $comment->logClassMessage(Comment::$_LOG_TYPES['wrapup_comment_to_owner'], json_encode(array('contest_id' => $data['project']->id, 'entry_id' => $entry->id)));
     $this->event('26', $entry->project()->site(), $data);
   }
 
-  function commentForDesigner($entry)
+  public function commentForDesigner($entry, $comment)
   {
     $data['user'] = $entry->designer();
     $data['entry'] = $entry;
+    $data['comment'] = $comment;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
     $data['body'] = 'Comment on your entry for "' .$entry->project()->name. '" Contest';
     $data['subject'] = 'Comment on your entry for "' .$entry->project()->name. '" Contest';
+    $comment->logClassMessage(Comment::$_LOG_TYPES['comment_to_designer'], json_encode(array('contest_id' => $data['project']->id, 'entry_id' => $entry->id)));
     $this->event('35', $entry->project()->site(), $data);
   }
 
-  function commentForOwner($entry)
+  public function commentForOwner($entry, $comment)
   {
     $data['user'] = $entry->project()->owner();
     $data['designer'] = $entry->designer();
     $data['entry'] = $entry;
+    $data['comment'] = $comment;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
     $data['body'] = 'Entry comment for your "' .$entry->project()->name. '" Contest';
     $data['subject'] = 'Entry comment for your "' .$entry->project()->name. '" Contest';
+    $comment->logClassMessage(Comment::$_LOG_TYPES['comment_to_owner'], json_encode(array('contest_id' => $data['project']->id, 'entry_id' => $entry->id)));
     $this->event('36', $entry->project()->site(), $data);
   }
 
-  function filesUploaded($entry)
+  public function questionForEmployer($job, $comment, $isAnonymous)
   {
+    $data['user'] = $job->owner();
+    $data['job'] = $job;
+    $data['comment'] = $comment;
+    $data['sender'] = $comment->author();
+    $num_questions = $job->numberOfQuestions();
+    $data['body'] = $num_questions . ' question(s) for your "' . $job->title . '" Project';
+    $data['subject'] = $num_questions . ' question(s) for your "' . $job->title . '" Project';
+    $data['isAnonymous'] = $isAnonymous;
+    $data['source_id'] = $job->id;
+    $job->logClassMessage(Job::$_LOG_TYPES['job_clarification_activity'], json_encode( array('job_id' => $data['job']->id, 'sender_id' => $comment->author()->id, 'comment_id'=> $comment->id, 'is_anonymous'=> $isAnonymous) ) );
+
+    //Log the first comment
+    if($num_questions == 1)
+    {
+      $job->logClassMessage(Job::$_LOG_TYPES['job_first_comment'], json_encode( array('job_id' => $data['job']->id, 'sender_id' => $comment->author()->id, 'comment_id'=> $comment->id, 'is_anonymous'=> $isAnonymous) ) );
+    }
+
+    $this->event('68', 'freelance', $data, true);
+  }
+
+  public function jobClarificationPosted($job, $application)
+  {
+    $data['user'] = $application->provider();
+    $data['job'] = $job;
+    $data['sender'] = $job->owner();
+    $data['source_id'] = $job->id;
+    $data['body'] = 'A new clarification for project '.$job->title.' has been posted';
+    $data['subject'] = 'Project Clarification';
+    //Log is done outside, before the call, to prevent logs per number of candidates
+    $this->event('69', 'freelance', $data);
+  }
+
+
+  public function jobCommentReply($comment, $parent_comment, $job)
+  {
+    $data['user'] = $parent_comment->author();
+    $data['sender'] = $comment->author();
+    $data['comment'] = $comment;
+    $data['parent_comment'] = $parent_comment;
+    $data['job'] = $job;
+    $data['source_id'] = $job->id;
+    $data['body'] =  $comment->author()->_html->user_name . ' has replied to your question on project "' . $job->title . '"';
+    $data['subject'] = $comment->author()->_html->user_name . ' has replied to your question on project "' . $job->title . '"';
+
+    $comment->logClassMessage(Comment::$_LOG_TYPES['comment_reply'], json_encode( array('job_id'=>$job->id, 'parent_id' => $parent_comment->id, 'comment_id' => $comment->id, 'sender_id'=> $comment->author()->id, 'comment_class' => 'job', 'link'=> site_url('freelance/jobs/view/' . $job->id) )) );
+    $this->event('70', 'freelance', $data, true);
+  }
+
+  public function filesUploaded($file)
+  {
+    $entry = $file->source()->entry();
     $data['user'] = $entry->project()->owner();
     $data['prize_rank'] = $entry->rank();
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->project()->id;
     $data['body'] = 'Files uploaded by designer for your "' .$entry->project()->name. '" Contest';
     $data['subject'] = 'Files uploaded by designer for your "' .$entry->project()->name. '" Contest';
+    $file->logClassMessage(File::$_LOG_TYPES['wrapup_files_uploaded'], json_encode(array('contest_id' => $data['project']->id)));
     $this->event('25', $entry->project()->site(), $data);
   }
 
-  function filesConfirmDesigner($projectWinner)
+  public function filesConfirmDesigner($projectWinner)
   {
     $ci = &get_instance();
     $data['user'] = $projectWinner->entry()->designer();
@@ -1271,15 +1695,16 @@ class Notification extends BaseModel
     $data['body'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest';
     $data['subject'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest';
     $ci->load->library('s3');
-    $contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf', project::$_CONTRACTS_BUCKET);
+    $contract = $ci->s3->getObject($projectWinner->entry()->contract()->hashed_name, $projectWinner->entry()->contract()->type()->bucket);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
     file_put_contents('./application/tmp/'.$contract_name, $contract);
     $data['attachment'] = './application/tmp/'.$contract_name;
+    $projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_files_confirmed'], json_encode(array('contest_id' => $data['project']->id, 'entry_id' => $data['entry']->id)));
     $this->event('23', $projectWinner->project()->site(), $data);
     unlink('./application/tmp/'.$contract_name);
   }
 
-  function filesConfirmOwner($projectWinner)
+  public function filesConfirmOwner($projectWinner)
   {
     $ci = &get_instance();
     $data['user'] = $projectWinner->project()->owner();
@@ -1289,16 +1714,24 @@ class Notification extends BaseModel
     $data['source_id'] = $projectWinner->id;
     $data['body'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest - Final Contract Attached';
     $data['subject'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest - Final Contract Attached';
+    $data['from'] = notification::$_CUSTOM_EMAIL;
+    $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+    $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+    $data['exclude_footer'] = true;
+    $data['exclude_header'] = true;
     $ci->load->library('s3');
-    $contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf', project::$_CONTRACTS_BUCKET);
+    $contract = $ci->s3->getObject($projectWinner->entry()->contract()->hashed_name, $projectWinner->entry()->contract()->type()->bucket);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
     file_put_contents('./application/tmp/'.$contract_name, $contract);
     $data['attachment'] = './application/tmp/'.$contract_name;
+
+    //Pre-event log is handled in controller, as there are two events which can trigger this
+
     $this->event('24', $projectWinner->project()->site(), $data);
     unlink('./application/tmp/'.$contract_name);
   }
 
-  function pitchSubmitted($pitch)
+  public function pitchSubmitted($pitch)
   {
     $data['user'] = $pitch->contest()->owner();
     $data['subject'] = 'A New Pitch Has been Submitted to Your Viral Contest';
@@ -1310,7 +1743,7 @@ class Notification extends BaseModel
     $this->event('42', 'viral_contests', $data, true);
   }
 
-  function entrySubmitted($entry)
+  public function entrySubmitted($entry)
   {
     $data['user'] = $entry->contest()->owner();
     $data['subject'] = 'There\'s a New Video Ready for You to Approve!';
@@ -1322,7 +1755,7 @@ class Notification extends BaseModel
     $this->event('43', 'viral_contests', $data, true);
   }
 
-  function entryFailed($entry)
+  public function entryFailed($entry)
   {
     $data['user'] = $entry->user();
     $data['subject'] = 'Your recent video entry failed to upload';
@@ -1332,7 +1765,7 @@ class Notification extends BaseModel
     $this->event('57', 'viral_contests', $data, true);
   }
 
-  function pitchReplied($pitch)
+  public function pitchReplied($pitch)
   {
     $data['user'] = $pitch->user();
     $data['subject'] = 'You have received new feedback for your pitch: '.$pitch->title;
@@ -1342,7 +1775,7 @@ class Notification extends BaseModel
     $this->event('44', 'viral_contests', $data, true);
   }
 
-  function entryApproved($entry)
+  public function entryApproved($entry)
   {
     $data['user'] = $entry->user();
     $data['subject'] = 'Congratulations, your video '.$entry->title.' has been approved!';
@@ -1352,7 +1785,7 @@ class Notification extends BaseModel
     $this->event('45', 'viral_contests', $data, true);
   }
 
-  function entryDeclined($entry)
+  public function entryDeclined($entry)
   {
     $data['user'] = $entry->user();
     $data['subject'] = 'Status of Your Video Entry';
@@ -1362,7 +1795,7 @@ class Notification extends BaseModel
     $this->event('46', 'viral_contests', $data, true);
   }
 
-  function weeklyViewBonus($entry, $bonus, $points)
+  public function weeklyViewBonus($entry, $bonus, $points)
   {
     $data['user'] = $entry->user();
     $data['subject'] = 'Congratulations! You\'ve Won the Weekly View Bonus!';
@@ -1375,7 +1808,7 @@ class Notification extends BaseModel
     $this->event('47', 'viral_contests', $data, true);
   }
 
-  function weeklySocialBonus($entry, $bonus, $points)
+  public function weeklySocialBonus($entry, $bonus, $points)
   {
     $data['user'] = $entry->user();
     $data['subject'] = 'Congratulations! You\'ve Won the Weekly Social Bonus!';
@@ -1388,7 +1821,7 @@ class Notification extends BaseModel
     $this->event('48', 'viral_contests', $data, true);
   }
 
-  function weeklyFeedbackBonus($entry, $bonus, $points)
+  public function weeklyFeedbackBonus($entry, $bonus, $points)
   {
     $data['user'] = $entry->user();
     $data['subject'] = 'Congratulations! You\'ve Won the Weekly Feedback Bonus!';
@@ -1401,70 +1834,233 @@ class Notification extends BaseModel
     $this->event('49', 'viral_contests', $data, true);
   }
 
-  function paymentReceived($payment)
+  public function paymentReceived($payment)
   {
     $data['user'] = $payment->source()->owner();
     $data['subject'] = 'Payment Received. Thank you!';
     $data['balance'] = $payment->amount;
     $data['paymentMethod'] = $payment->source();
     $data['body'] = 'Payment of '.money($payment->amount).' was received. Thank you!';
+    $payment->logClassMessage(Payment::$_LOG_TYPES['payment_success'], json_encode(array('user_id' => $data['user']->id, 'payment_method_id' => $data['paymentMethod']->id)));
     $this->event('9', 'hiretheworld', $data);
   }
 
-  function paymentFailed($paymentMethod, $balance)
+  public function paymentFailed($paymentMethod, $balance)
   {
     $data['user'] = $paymentMethod->owner();
-    $data['subject'] = 'Payment Failed.';
+    $data['subject'] = 'Payment Failed';
     $data['balance'] = $balance;
     $data['paymentMethod'] = $paymentMethod;
     $data['body'] = 'Payment of '.money($balance).' failed!';
+    $paymentMethod->logClassMessage(PaymentMethod::$_LOG_TYPES['payment_failure'], json_encode(array('user_id' => $data['user']->id, 'balance' => $balance)));
     $this->event('21', 'hiretheworld', $data);
   }
 
-  function paymentMethodMissing($user)
+  public function paymentMethodMissing($user)
   {
     $data['user'] = $user;
-    $data['subject'] = 'Payment method missing.';
-    $data['balance'] = $user->balance(null, 1);
+    $data['subject'] = 'Payment Method Missing.';
+    $this->load->model('ledger');
+    $data['balance'] = Ledger::userBalance($user->id);
     $data['body'] = 'Please set up your payment method.';
+    $user->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_missing']);
     $this->event('4', 'hiretheworld', $data);
   }
 
-  function savedContestDraft($project)
+  public function savedContestDraft($project)
   {
     $data['user'] = $project->owner();
     $data['project'] = $project;
     $data['source_id'] = $project->id;
-    $data['subject'] = 'Saved contest draft';
+    $data['subject'] = 'Saved Contest Draft';
     $data['body'] = 'You have saved '.$project->name.' as a draft.';
+    $data['from'] = notification::$_CUSTOM_EMAIL;
+    $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+    $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+    $data['exclude_footer'] = true;
+    $data['exclude_header'] = true;
+    $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
+    $project->logClassMessage(Project::$_STATUS['Draft']);
     $this->event('51', $project->site(), $data );
   }
 
-  function adminDelete($job, $user, $toOwner = true)
+  public function savedJobDraft($job)
+  {
+    if(!empty($job->owner_id) && $this->auth_user->exists())
+    {
+      $this->load->model(array('Subscription', 'SystemLog'));
+      $this->Subscription->add($job->owner_id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['first_draft_job']), $job->id, 1, true, Subscription::generateTrigger(1));
+      $job->logClassMessage(Job::$_LOG_TYPES['first_draft_job']);
+    }
+  }
+
+  public function adminDelete($job, $user, $toOwner = true)
   {
     $data['user'] = $user;
     $data['job'] = $job;
-    $data['subject'] = 'Job posting deleted';
+    $data['subject'] = 'Project Posting Deleted';
+    $job->logClassMessage(Job::$_LOG_TYPES['admin_delete']);
     if( $toOwner )
     {
-      $data['body'] = 'Your job posting '.$job->title.' violated our guidelines and has been closed.';
+      $data['body'] = 'Your project posting '.$job->title.' violated our guidelines and has been closed.';
       $this->event('52', 'hiretheworld', $data);
     }
     else
     {
-      $data['body'] = 'Sorry, a job you applied for: '.$job->title.' has been closed due to violations.';
+      $data['body'] = 'Sorry, a project you applied for: '.$job->title.' has been closed due to violations.';
       $this->event('54', 'hiretheworld', $data);
     }
   }
 
-  function contestEndedEarly($project, $user)
+  public function contestEndedEarly($project, $user)
   {
     $data['user'] = $user;
     $data['project'] = $project;
     $data['source_id'] = $project->id;
     $data['body'] = $project->name.' Has Ended Early';
     $data['subject'] = 'Contest Ended Early';
+
+    //Pre-email log occurs in projects controller as this runs in a loop
+
     $this->event('53', $project->site(), $data);
+  }
+
+  public function jobBidChange($job, $application, $comment)
+  {
+    $data['user'] = $job->owner();
+    $data['job'] = $job;
+    $data['comment'] = $comment;
+    $data['sender'] = $application->provider();
+    $data['source_id'] = $application->id;
+    $data['body'] = $application->provider()->displayName() . '\'s bid for project '.$job->title.' has been changed';
+    $data['subject'] = 'Project Bid Change';
+    $application->logClassMessage(Contract::$_LOG_TYPES['job_bid_changed'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
+    $this->event('58', 'freelance', $data);
+  }
+
+  public function applicationRestore($application, $author)
+  {
+    $data['user'] = $application->provider();
+    $data['job'] = $application->job();
+    $data['sender'] = $author;
+    $data['source_id'] = $application->job()->id;
+    $data['body'] = $author->displayName() . ' has restored your application for project ' . $application->job->title;
+    $data['subject'] = 'Application Restored';
+    $application->logClassMessage(Contract::$_LOG_TYPES['application_restored'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
+    $this->event('59', 'freelance', $data);
+  }
+
+  // this function is only for sharing
+  public function pickWinner($entry)
+  {
+    $data['project'] = $entry->project();
+    $data['user'] = $entry->project()->owner();
+    $data['source_id'] = $entry->project->id;
+    $this->event('60', $entry->project()->site(), $data);
+  }
+
+  public function requestEscrow($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = "Freelancer has requested an escrow deposit of $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Escrow Requested for ' . $assignment->application()->provider_title;
+    $data['user'] = $assignment->client();
+    $this->event('62', 'freelance', $data);
+  }
+
+  public function requestPayment($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = "Freelancer has requested a payment of $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Release Funds Requested for ' . $assignment->application()->provider_title;
+    $data['user'] = $assignment->client();
+    $this->event('63', 'freelance', $data);
+  }
+
+  public function acceptEscrow($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = "Employer has approved an escrow request of $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Escrow Funded for ' . $assignment->application()->provider_title;
+    $data['user'] = $assignment->provider();
+    $this->event('64', 'freelance', $data);
+  }
+
+  public function acceptPayment($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['amount'] = $amount;
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = "Employer has approved a payment request of $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Funds released for ' . $assignment->application()->provider_title;
+    $data['user'] = $assignment->provider();
+    $this->event('65', 'freelance', $data);
+  }
+
+  public function fundEscrow($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = "Employer has funded the escrow account with $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Escrow Funded for ' . $assignment->application()->provider_title;
+    $data['user'] = $assignment->provider();
+    $this->event('66', 'freelance', $data);
+  }
+
+  public function fundPayment($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['amount'] = $amount;
+    $data['body'] = "Employer has made a payment of $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Funds released for ' . $assignment->application()->provider_title;
+    $data['user'] = $assignment->provider();
+    $this->event('67', 'freelance', $data);
+  }
+
+  public function newEntries($project)
+  {
+    $project->logClassMessage(Project::$_LOG_TYPES['new_entries']);
+    if($project->numberOfEntries() == 1)
+      $project->logClassMessage(Project::$_LOG_TYPES['first_entry']);
+  }
+
+  private function postSharing($parent, $data)
+  {
+    $this->load->library('bitly');
+    $message = '';
+    switch($parent)
+    {
+      case '8':
+      case '14':
+        if( !$data['user']->owns($data['assignment']->job()) )
+          $message = 'I just got hired for "'.$data['assignment']->job()->_html->title.'" @HiretheWorld. Check out my profile: '.$this->bitly->shorten(site_url('profile/'.$data['user']->_html->user_name));
+        else
+          $message = 'I just hired a freelancer on @HiretheWorld. Take a look at their profile:'.shorten(site_url('profile/'.$data['assignment']->provider()->_html->user_name));
+        break;
+      case '17':
+        $message = 'I just won a design contest @HiretheWorld. Check out my winning design: '.shorten(site_url('designtourney/project/'.url_title($data['project']->name).'/'.$data['project']->id));
+        break;
+      case '30':
+        $message = 'I just picked a winner for my design contest @HiretheWorld; take a look and let me know what you think! '.shorten(site_url('designtourney/project/'.url_title($data['project']->name).'/'.$data['project']->id));
+        break;
+    }
+    return $message;
   }
 
   public function validateChild()

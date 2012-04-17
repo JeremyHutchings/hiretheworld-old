@@ -25,4 +25,11 @@ $(function()
   $('a.pagination').live('click',paging);
   
   $('input.dateISO').datepicker({dateFormat: 'yy-mm-dd'});
+
+  $("input").keypress(function(ev) {
+    if ( ev.which == 13 ) {
+       ev.preventDefault();
+       submit();
+     }
+  });
 });

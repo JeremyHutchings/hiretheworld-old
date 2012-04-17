@@ -28,18 +28,18 @@ $(function() {
     ev.preventDefault();
     var new_prize = $('.prize:last').clone();
     var number_of_prizes = parseInt($('.prize').length + 1);
-    $('span.prize-label',new_prize).html('Prize '+number_of_prizes+' ( <em>optional</em> )');
-    $('input[type="text"]',new_prize).attr('name','prize['+number_of_prizes+']').attr('min',0);
-    $('label.error',new_prize).attr('for','prize['+number_of_prizes+']');
+    $('span.prize-label', new_prize).html('Prize '+number_of_prizes+' ( <em>optional</em> )');
+    $('input[type="text"]', new_prize).attr('name', 'prize['+number_of_prizes+']').attr('min', 0);
+    $('label.notok', new_prize).attr('for', 'prize['+number_of_prizes+']');
     $('input.help,textarea.help,a.help', new_prize).tooltip().dynamic();
     $('.prize:last').after(new_prize);
-    $('input[type="text"]','div.prize').keyup();
+    $('input[type="text"]', 'div.prize').keyup();
 
     showRemovePrize();
   });
 
   $('input[type="text"]','div.prize').keyup();
-		
+
 	$('a.save').click(function(ev)
 	{
 		ev.preventDefault();
@@ -50,7 +50,7 @@ $(function() {
     if( $.trim( $('input[name="name"]').val() ) == '' )
     {
       alert('Please select a name for your contest first');
-      $('input[name="name"]').focus().focus(); 
+      $('input[name="name"]').focus().focus();
     }
     else
     {
@@ -60,21 +60,15 @@ $(function() {
 	});
 	$('form#brief-form').validate(
   {
-    invalidHandler: function(form) 
+    invalidHandler: function(form)
     {
       setTimeout(function()
       {
-        var top = $(':input.error:first').closest('div.section').offset().top;
-        $(document).scrollTop(top); 
+        var top = $(':input.notok:first').closest('div.section').offset().top;
+        $('html,body').animate( { scrollTop: top } );
       }, 0);
-    },
-    errorPlacement: function(error,element)
-    {
-      if( element.nextAll('div.tooltip').length == 1 )
-        element.nextAll('div.tooltip').after(error);   
-      else
-        element.after(error);
     }
+
   });
 
 	$('a.confirm').click(function(ev)
@@ -91,7 +85,7 @@ $(function() {
   $('a#more-info-link').click(function(ev)
   {
     ev.preventDefault();
-    $('#more-info').toggle(); 
+    $('#more-info').toggle();
   })
 
   $('input,textarea','#more-info').each(function(index,element)
@@ -107,15 +101,15 @@ $(function() {
     $.getJSON(url,function(data)
     {
       if( data == true )
-        parent_div.remove();  
+        parent_div.remove();
       else
         alert('Unable to remove file. You may try again');
-    }) 
+    })
   })
 
   $('input.char-count , textarea.char-count','form#brief-form').keyup(function(ev)
   {
-    var current_length = $(this).val().length; 
+    var current_length = $(this).val().length;
     var max_length = $(this).attr('maxlength');
     var length_remaining = max_length - current_length;
     var name = $(this).attr('name');

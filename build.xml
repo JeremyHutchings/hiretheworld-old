@@ -139,6 +139,6 @@
     </exec>
   </target>
 
-  <target name="ant-build" depends="clean,parallelTasks,phpunit,phpcb,touch"/>
+  <target name="ant-build" depends="clean,parallelTasks,phpcb,touch"/>
 </project>
 

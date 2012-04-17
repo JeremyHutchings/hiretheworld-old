@@ -1,0 +1,27 @@
+#fallr form#change-email-form label {
+  font-weight: bold;
+}
+#fallr form#change-email-form input#email_addres
+{
+  width: 300px;
+}
+#fallr-wrapper #fallr-buttons {
+  text-align: center;
+}
+
+#fallr form#change-email-form input {
+  width: 325px;
+}
+
+#fallr form#change-email-form p {
+  text-align: center;
+  width: 310px;
+}
+
+#fallr form#change-email-form .error {
+  width: 300px;
+  background: #fbe3e4;
+  color: #8a1f11;
+  border-color: #fbc2c4;
+  display: inline-block;
+}

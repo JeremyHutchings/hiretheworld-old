@@ -1,144 +1,32 @@
-#project-header .notice
-{
-  padding-left: 0;
-  padding-right: 0;
+#status-bar #more-prizes,
+#status-bar #add-prize,
+#status-bar #contest-extension {
+  font-size: 11px;
 }
-#project-header .big-text {
-  color: #666666;
-  font-family:  Arial, Helvetica, sans-serif;
-  font-size: 32.5px;
+
+.more-prize p {
+  line-height: 15px;
+  margin: 10px 0;
 }
-#project-header .small-font {
-  color: #666666;
-  font-family: Arial, Helvetica, sans-serif;
+
+.reminder p {
   font-size: 12px;
-  line-height: 10px;
+  line-height: 12px;
+  margin: 1px 0;
   padding: 0;
-  margin: 0;
-}
-#project-header #header-yellow ul.project-info {
-  list-style: none;
-  margin: -15px 0px 10px 0px;
-}
-#project-header #header-yellow ul.project-info li {
-  margin-right: 25px;
-  color: #362e2d;
-  display: inline;
-}
-#project-header #header-yellow ul.project-info li a {
-  color: #362e2d;
-  font-weight: bold;
-}
-#project-header #header-yellow div.links {
-  display: inline;
-  display: inline-block;
-  width: 200px;
-  overflow: visible;
-}
-#project-header #header-yellow ul.links {
-  list-style: none;
-  padding: 10px 0;
-  float: left;
-  font-size: 100%;
-  width: 500px;
-}
-#project-header #header-yellow ul.links li {
-  margin: 0 10px 5px 0;
-  padding: 0;
-  float: left;
-  width: auto;
-  font-size: inherit;
-}
-#project-header #header-yellow ul.links li a {
-  padding-left: 35px;
-  text-decoration: none;
-  color: #3a3130;
-  font-weight: bold;
-}
-#project-header #header-yellow ul.links li a.mail {
-  background: url("/application/images/icon/mail.png") no-repeat;
-}
-#project-header #header-yellow ul.links li a.close {
-  padding-left: 25px;
-  background: url("/application/images/icon/black-x.png") no-repeat;
-}
-#project-header #header-yellow ul.links li a.question {
-  background: url("/application/images/icon/question.png") no-repeat;
-}
-#project-header #header-yellow ul.links li a.update {
-  background: url("/application/images/icon/pencil.png") no-repeat;
-}
-#project-header #header-yellow ul.links li a.pdf {
-  background: url("/application/images/icon/pdf.png") no-repeat;
-}
-#project-header #header-yellow ul.links li a.statistics {
-  background: url("/application/images/icon/statistics.png") left center no-repeat;
-	padding-left: 25px;
-}
-#project-header .tooltip a {
-	word-wrap: break-word;
-}
-
-/*----------------------------------------
- *
- * Basic Frame Styles
- *
- ----------------------------------------*/
-.frame {
-  padding: 1.2em 1.2em 0 1.2em;
-  border: 1px solid #dee0e0;
-  background-color: #f2f5f4;
-
-  -webkit-border-radius: 5px;
-  -moz-border-radius: 5px;
-  border-radius: 5px;
-}
-.frame hr {
-  background-color: #cecece;
-  border-bottom: 1px solid #fff;
-}
-
-
-/*----------------------------------------
- *
- * Frame typography
- *
- ----------------------------------------*/
-.frame h3 {
-  color: #12181f;
-  font-weight: bold;
-  margin-bottom: 0.2em;
-}
-.frame p {
-  color: #434343;
-}
-h3 {
-  color: #12181f;
-  font-weight: bold;
-  margin-bottom: 0.2em;
-}
-/*----------------------------------------
- *
- * Frame Color variants
- *
- ----------------------------------------*/
-.frame.grey {
-  border: 1px solid #dee0e0;
-  background-color: #f2f5f4;
 }
 
 /*-----------------------------
- * 
+ *
  * Winning Closed contest gallery box
- * 
+ *
 -------------------------- */
-
 #win-frame {
   position: relative;
   text-align: center;
 }
 #winning-entry {
-  border: 1px solid grey;
+  border: 1px solid #808080;
 }
 #win-ribbon {
   position: absolute;
@@ -158,4 +46,7 @@ h3 {
 #question {
   font-size: 27px;
   font-weight: bold;
+}
+#page-header {
+  margin-bottom: 0px;
 }

@@ -1,11 +1,6 @@
-<h3>Job Criteria Change</h3>
+<h3>Project Criteria Change</h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  The job criteria for <?= $job->_html->title ?>, created by <?= $job->owner()->_html->displayName() ?>, has been changed!<br>
-  Please be sure to check the new criteria to ensure your satisfaction with the job.
-</p>
-<p>
-  Please click <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">here</a> to review the job:
-  <br />
-  <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>"><?= site_url('freelance/jobs/view/'.$job->id) ?></a>
+<?= $job->owner()->_html->displayName() ?> has modified the details of their project titled "<?= $job->_html->title ?>". Click <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">here</a> to view the new project description.
 </p>

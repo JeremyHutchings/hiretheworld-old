@@ -1,7 +1,7 @@
 <div class="span-24 append-bottom">
   <? if( !$this->auth_user->owns($project) and !$project->ended() ): ?>
     <div class="span-24 align-right last append-bottom">
-      <a href="<?= HTW.'idea-contests/entries/add/'.$project->id ?>" class="action">Submit Entry</a>
+      <a href="<?= HTW.'idea-contests/entries/add/'.$project->id ?>" class="action">Submit an Entry</a>
     </div>
   <? endif ?>
   <div class="span-23 box">
@@ -42,13 +42,19 @@
           </div>
         <? endif?>
       <? endforeach?>
-    <? if( $project->file() ): ?>
+    <? if( $project->ideaFiles() ): ?>
       <div class="span-6 box last">
         <div class="span-6 font-dark">
           <strong class="font-dark">Files</strong>
         </div>
         <div class="span-6 font-dark append-bottom last">
-          <a href="<?= get_link($this->config->item('container_bucket'),'dt-projects-files/'.$project->file()->file) ?>" title="file"><?= $project->file()->file ?></a>
+          <ol>
+            <? foreach ( $project->ideaFiles() as $file ): $file = $fileObj->load( $file ) ?>
+              <li>
+                <a href="<?= $file->link() ?>" title="file"><?= $file->name ?></a>
+              </li>  
+            <? endforeach ?>  
+          </ol>
         </div>
       </div>
     <? endif ?>
@@ -89,7 +95,7 @@
     </div>
  <? if( !$this->auth_user->owns($project) and !$project->ended() ): ?>
     <div class="span-24 align-right last">
-      <a href="<?= HTW.'idea-contests/entries/add/'.$project->id ?>" class="action">Submit Entry</a>
+      <a href="<?= HTW.'idea-contests/entries/add/'.$project->id ?>" class="action">Submit an Entry</a>
     </div>
   <? endif ?>
 </div>

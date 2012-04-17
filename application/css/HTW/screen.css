@@ -36,12 +36,12 @@ h5 {font-size:1em;font-weight:bold;margin-bottom:1.5em;}
 h6 {font-size:1em;font-weight:bold;}
 h1 img, h2 img, h3 img, h4 img, h5 img, h6 img {margin:0;}
 p {margin:0 0 1.5em; font-size: 13px; line-height: 18px;}
+.ui-tooltip-content p {margin:0 0 0.2em;}
 .left {float:left !important;}
 p .left {margin:1.5em 1.5em 1.5em 0;padding:0;}
 .right {float:right !important;}
 p .right {margin:1.5em 0 1.5em 1.5em;padding:0;}
-a {color:#06c;text-decoration:underline;}
-a:visited {color:#0987be;text-decoration:underline;}
+a, a:visited {color:#06c;text-decoration:underline;}
 a:hover {color:#0987be;text-decoration:underline;}
 blockquote {margin:1.5em;color:#666;font-style:italic;}
 strong, dfn {font-weight:bold;}
@@ -54,12 +54,14 @@ pre {margin:1.5em 0;white-space:pre;}
 pre, code, tt {font:1em 'andale mono', 'lucida console', monospace;line-height:1.5;}
 li ul, li ol {margin:0;}
 ul, ol {margin:0 1.5em 1.5em 0;padding-left:1.5em;}
+.ui-tooltip-content ul, ol {margin:0 1.5em 0.2em 0;}
 ul {list-style-type:disc;}
 ol {list-style-type:decimal;}
 dl {margin:0 0 1.5em 0;}
 dl dt {font-weight:bold;}
 dd {margin-left:1.5em;}
 table {margin-bottom:1.4em;width:100%;}
+.ui-tooltip-content table {margin-bottom:0.2em;}
 th {font-weight:bold;}
 thead th {background:#c3d9ff;}
 th, td, caption {padding:4px 10px 4px 5px;}
@@ -104,15 +106,19 @@ form.inline p {margin-bottom:0;}
 
 /* grid.css */
 .container {width:950px;margin:0 auto;}
-.column, .span-1, .span-2, .span-3, .span-3-5, .span-4, .span-5, .span-6, .span-7, .span-8, .span-9, .span-10, .span-11, .span-12, .span-13, .span-14, .span-15, .span-16, .span-17, .span-18, .span-19, .span-20, .span-21, .span-22, .span-23, .span-24 {float:left;margin-right:10px;}
+.column, .span-1, .span-2, .span-2-5, .span-3, .span-3-5, .span-4, .span-4-5, .span-5, .span-5-5, .span-6, .span-6-5, .span-7, .span-8, .span-9, .span-10, .span-11, .span-12, .span-13, .span-14, .span-15, .span-16, .span-17, .span-18, .span-19, .span-20, .span-21, .span-22, .span-23, .span-24 {float:left;margin-right:10px;}
 .last {margin-right:0 !important;}
 .span-1 {width:30px;}
 .span-2 {width:70px;}
+.span-2-5 {width:90px;}
 .span-3 {width:110px;}
 .span-3-5 {width:130px;}
 .span-4 {width:150px;}
+.span-4-5 {width:170px;}
 .span-5 {width:190px;}
+.span-5-5 {width:210px;}
 .span-6 {width:230px;}
+.span-6-5 {width:250px;}
 .span-7 {width:270px;}
 .span-8 {width:310px;}
 .span-9 {width:350px;}
@@ -157,6 +163,8 @@ input.span-22, textarea.span-22 {width:858px;}
 input.span-23, textarea.span-23 {width:898px;}
 input.span-24, textarea.span-24 {width:938px;}
 .append-small {padding-right:5px !important;}
+.append-quarter {padding-right:10px !important;}
+.append-half {padding-right:20px !important;}
 .append-1 {padding-right:40px;}
 .append-2 {padding-right:80px;}
 .append-3 {padding-right:120px;}
@@ -181,7 +189,6 @@ input.span-24, textarea.span-24 {width:938px;}
 .append-22 {padding-right:880px;}
 .append-23 {padding-right:920px;}
 .prepend-small {padding-left:5px !important;}
-.prepend-small2 {padding-left:10px !important;}
 .prepend-quarter {padding-left:10px !important;}
 .prepend-half {padding-left:20px !important;}
 .prepend-third {padding-left:30px !important;}
@@ -210,6 +217,7 @@ input.span-24, textarea.span-24 {width:938px;}
 .prepend-23 {padding-left:920px;}
 .border {padding-right:4px;margin-right:5px;border-right:1px solid #ddd;}
 .colborder {padding-right:24px;margin-right:25px;border-right:1px solid #ddd;}
+.pull-border {margin-left:-2px;}
 .pull-1 {margin-left:-40px;}
 .pull-2 {margin-left:-80px;}
 .pull-3 {margin-left:-120px;}
@@ -261,6 +269,7 @@ input.span-24, textarea.span-24 {width:938px;}
 .push-24 {margin:0 -960px 1.5em 960px;}
 .push-1, .push-2, .push-3, .push-4, .push-5, .push-6, .push-7, .push-8, .push-9, .push-10, .push-11, .push-12, .push-13, .push-14, .push-15, .push-16, .push-17, .push-18, .push-19, .push-20, .push-21, .push-22, .push-23, .push-24 {float:left;position:relative;}
 div.prepend-top, .prepend-top {margin-top:1.5em;}
+div.prepnd-top-small, .prepend-top-small{margin-top: 1em;}
 div.append-bottom, .append-bottom {margin-bottom:1.5em;}
 div#feedback-form.prepend-top {height:350px;}
 hr {background:#ddd;color:#ddd;clear:both;float:none;width:100%;height:1px;margin:0 0 1.45em;border:none;}

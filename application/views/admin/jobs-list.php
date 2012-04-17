@@ -3,62 +3,70 @@
   <table>
     <thead>
       <tr>
-        <th class="first span-1">Id</th>
-        <th class="span-5">Job</th>
-        <th class="span-2">Visibility</th>
-        <th class="span-2"><a href="#" class="sort" id="status">Job Status</a></th>
-        <th class="span-1">Appli cants</th>
-        <th class="span-1"><a href="#" class="sort" id="type">Payment Type</a></th>
-        <th class="span-1"><a href="#" class="sort" id="publish_date">Publish Date</a></th>
-        <th class="span-4">Posted By</th>
-        <th class="span-1">Last Active</th>
-        <th class="span-2">Actions</th>
+        <th class="first span-1" rowspan=2><a href="#" class="sort" id="id">Id</a></th>
+        <th class="span-5" rowspan=2><a href="#" class="sort" id="title">Job</a></th>
+        <th class="span-2" rowspan=2><a href="#" class="sort" id="status">Posting Status</a></th>
+        <th class="span-1" rowspan=2><a href="#" class="sort" id="publish_date">Publish Date</a></th>
+        <th class="span-1" rowspan=2>Appli cants</th>
+        <th class="span-2" colspan=2>Assignments</th>
+        <th class="span-1" rowspan=2><a href="#" class="sort" id="type">Payment</a></th>
+        <th class="span-4" rowspan=2>Posted By</th>
+        <th class="span-1" rowspan=2>Last Active</th>
+        <th class="span-2" rowspan=2>Actions</th>
+      </tr>
+      <tr>
+        <th class="span-1">Hired</th>
+        <th class="span-1">Done</th>
       </tr>
     </thead>
     <tbody>
     <? foreach( $jobs as $job ): $job = $jobObject->load($job) ?>
       <tr>
         <td class="first">
-          <a href="<?= HTW.'/freelance/jobs/view/'.$job->id ?>" title="View Job"><?= $job->_html->id ?></a>
+          <a href="<?= site_url('/freelance/jobs/'.$job->id) ?>" title="View Job"><?= $job->_html->id ?></a>
         </td>
         <td>
-          <a href="<?= HTW.'/freelance/jobs/view/'.$job->id ?>" title="View Job"><?= $job->_html->title ?></a><br />
+          <a href="<?= site_url('/freelance/jobs/'.$job->id) ?>" title="View Job"><?= $job->_html->title ?></a><br />
           Category: <?= $job->subcategory()->category()->_html->name ?> &raquo; <?= $job->subcategory()->_html->name ?><br />
         </td>
         <td>
-          <?= $job->visibility() ?>
+          <? if( $job->deleted ): ?>
+          <strong class="red">deleted</strong>
+          <? else: ?>
+          <?= $job->status() ?>
+          <? endif ?>
+        </td>
+        <td><? if( $job->publish_date ) echo format($job->publish_date, 'm/d/y g:ia'); ?></td>
+        <td>
+          <a href="<?= site_url('freelance/jobs/applicants/'.$job->id) ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></a>
         </td>
         <td>
-          <? if ($job->deleted): ?><strong class="red">[deleted]</strong><br /><? endif ?>
-          <?= $job->status('short') ?>
-        </td>      
+          <a href="<?= site_url('freelance/jobs/applicants/'.$job->id) ?>" title="View Assignments"><?= $job->numberOfAssignments() ?></a>
+        </td>
         <td>
-          <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></a>
+          <a href="<?= site_url('freelance/jobs/applicants/'.$job->id) ?>" title="View Assignments"><?= $job->numberOfAssignments('completed') ?></a>
         </td>
         <td>
           <?= $job->type() ?><br />
-          <? if ($job->type() == 'Fixed Budget'): ?>
-            <nobr>( <?=money($job->budget) ?> )</nobr>
-          <? endif ?>
-        </td>      
-        <td><? if ($job->publish_date) echo format($job->publish_date,'m/d/y g:ia'); ?></td>
+          <nobr>( <?=money($job->budget) ?> )</nobr>
+        </td>
         <td>
-          <a href="<?= HTW.'admin/loginAs/'.$job->owner_id.'/' ?>" target="_blank" title="Login as User">
+          <a href="<?= site_url('admin/loginAs/'.$job->owner_id.'/') ?>" target="_blank" title="Login as User">
             <?= $job->owner()->_html->user_name ?>
           </a><br />
           <?= $job->owner()->_html->first_name.' '.$job->owner()->_html->last_name ?><br />
           <?= $job->owner()->_html->email_address ?><br />
           <?= $job->owner()->address()->phone_number ?><br />
         </td>
-        <td><? if ($job->owner()->_html->last_active) echo format($job->owner()->_html->last_active,'m/d/y g:ia') ?></td>
+        <td><? if ($job->owner()->_html->last_active) echo format($job->owner()->_html->last_active, 'm/d/y g:ia') ?></td>
         <td>
           <? if ($job->deleted): ?>
-          <a href="<?= HTW.'/freelance/jobs/adminRestore/'.$job->id ?>" class="delete">[Restore]</a>
+          <a href="<?= site_url('/freelance/jobs/adminRestore/'.$job->id) ?>" class="delete">[Restore]</a>
           <? else: ?>
           <? if ($job->is('pending')): ?>
-          <a href="<?= HTW.'freelance/jobs/adminApprove/'.$job->id?>">[Approve]</a>
+          <a href="<?= site_url('freelance/jobs/adminApprove/'.$job->id) ?>">[Approve]</a>
           <? endif ?>
-          <a href="<?= HTW.'/freelance/jobs/adminDelete/'.$job->id ?>" class="delete">[Delete]</a>
+          <a href="<?= site_url('/freelance/jobs/adminDelete/'.$job->id) ?>" class="delete">[Delete]</a>
           <? endif ?>
         </td>
       </tr>

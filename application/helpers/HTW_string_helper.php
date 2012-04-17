@@ -1,6 +1,6 @@
 <?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
-  function commaDelimit($array,$property=NULL)
+  function commaDelimit($array, $property = null)
   {
     $comma = '';
     $return = '';
@@ -27,6 +27,38 @@
   {
     return url_title(strtolower($var));
   }
+
+  /********* THIS PART IS FOR PROFILE KEYWORD DESCRIPTION *****/
+  function add_html_tag($string, $open_tag, $close_tag)
+  {
+    $string = str_replace('[[', $open_tag, $string);
+    $string = str_replace(']]', $close_tag, $string);
+    return $string;
+  }
+
+  function add_symbol($string, $array)
+  {
+    if(!is_array($array)) return $string;
+    foreach($array as $val)
+    {
+      if(!empty($val))
+        $string = preg_replace("/(?<!\[\[)($val)(?!\]\])/", '[[$1]]', $string);
+    }
+    return $string;
+  }
+
+  function remove_symbol($string)
+  {
+    return str_replace(array('[[', ']]'), '', $string);
+  }
+
+  function get_keywords($string)
+  {
+    preg_match_all('/\[\[([^\[\]]+)\]\]/', $string, $matches);
+    return join('|', $matches[1]).'|';
+  }
+
+  /********* PROFILE KEYWORD DESCRIPTION ENDS *********/
 
   function excerpt($var,$length=200)
   {
@@ -85,52 +117,84 @@
       return is_null($var) or (is_string($var) and strtoupper($var) == '(NULL)');
   }
 
-  function financial_description( $financial, $user )
+  /**
+   * Invoice Description based on the subsystem and flags
+   *
+   * @param  [type] $financial [description]
+   * @param  [type] $source    [description]
+   * @return [type]
+   */
+  function financial_description( $financial, $source )
   {
-    if( $user->getsDebitedFor( $financial ) )
+    // Payment initiated by the employer
+    if( $financial->isAction('subsystem_fr') && $financial->isAction('rel_employer') && $financial->isAction('fr_payment') )
     {
-      if( $financial->is( 'assignment' ) or $financial->is('freelance final payment') )
-        return 'Credit transfer to '.$financial->source()->provider()->displayName().' for <a href="'.HTW.'freelance/assignments/view/'.$financial->source()->id.'" title="go to assignment">'.$financial->source()->application()->provider_title.'</a>';
-      elseif( $financial->is('design contest fee') or $financial->is('idea contest fee') )
-        return 'Creative Contest fee for <a href="' . site_url(contest_uri( $financial->source() ) . 'project/'.url_title($financial->source()->name).'/brief/'.$financial->source()->id.'/') .'" title="view design contest">'. $financial->source()->name .'</a>';
-      elseif( $financial->is('viral contest fee') )
-        return 'Viral Contest fee for <a href="' . site_url('viral-contests/brief/'.url_title($financial->source()->name).'/'.$financial->source()->id.'/') .'" title="view viral contest">'. $financial->source()->name .'</a>';
-      elseif( $financial->is('withdrawal') )
-        return $financial->source()->method()->name() .' withdrawal to '. $financial->source()->method()->credentials();
-      elseif( $financial->is('payment method') )
-        return ($financial->note)?$financial->note:'Credit card payment';
+      return 'Credit transfer for assignment "<a href="' . site_url('freelance/assignments/view/' . $source->id) . '" title="go to assignment">'.$source->application()->_html->title().'</a>"';
     }
-    else
+    // Releasing payment requested by the freelancer
+    else if( $financial->isAction('subsystem_fr') && $financial->isAction('rel_freelancer') && $financial->isAction('fr_payment') )
     {
-      if( $financial->is( 'assignment' ) )
-        return 'Credit transfer from '.$financial->source()->job()->owner()->displayName().' for <a href="'.HTW.'freelance/assignments/view/'.$financial->source()->id.'" title="go to assignment">'.$financial->source()->application()->provider_title.'</a>';
-      elseif( $financial->is('design contest') or $financial->is('idea contest'))
-        return 'Credit transfer from '. $financial->source()->project()->owner()->displayName() .' for <a href="' . site_url(contest_uri( $financial->source()->project() ) . 'project/'.url_title($financial->source()->project()->name).'/entries/'.$financial->source()->project()->id.'/') .'" title="go to project">'. $financial->source()->project()->name .'</a>';
-      elseif( $financial->is('withdrawal') )
-        return $financial->source()->method()->name() .' withdrawal to '. $financial->source()->method()->credentials();
-      elseif( $financial->is('payment method') )
-        return ($financial->note)?$financial->note:'Credit card payment';
-      elseif( $financial->is('promo code credit') )
-        return 'Promotional credits';
+      return 'Credit transfer for assignment "<a href="' . site_url('freelance/assignments/view/' . $source->id) . '" title="go to assignment">'.$source->application()->_html->title().'</a>"';
     }
+    else if( $financial->isAction('subsystem_fr') && $financial->isAction('fr_posting') )
+    {
+     return 'Fee for posting Freelance Job "<a href="' . site_url('freelance/jobs/' . $source->id) . '" title="go to job">' . $source->_html->title . '</a>"';
+    }
+
+    return '';
   }
-  
+
   /**
    * randomString
-   * 
+   *
    * generates a random string of small lating characters and/or numbers
    *
    * @param {integer} $length the lenght of the result. 5 characters by default
    *
    * @return {string}
    */
-  function randomString($length = 5)
+   // randomString
+   function randomString($length = 5)
   {
-    $characters = '0123456789abcdefghijklmnopqrstuvwxyz';
-    $res = '';
-    for ($i = 0; $i < $length; $i++)
-      $res .= $characters[mt_rand(0, strlen($characters))];
 
-    return $res;
-  } // randomString
+    // start with a blank password
+    $password = "";
+
+    // define possible characters - any character in this string can be
+    // picked for use in the password, so if you want to put vowels back in
+    // or add special characters such as exclamation marks, this is where
+    // you should do it
+    $possible = "2346789bcdfghjkmnpqrtvwxyzBCDFGHJKLMNPQRTVWXYZ";
+
+    // we refer to the length of $possible a few times, so let's grab it now
+    $maxlength = strlen($possible);
+
+    // check for length overflow and truncate if necessary
+    if ($length > $maxlength) {
+      $length = $maxlength;
+    }
+
+    // set up a counter for how many characters are in the password so far
+    $i = 0;
+
+    // add random characters to $password until $length is reached
+    while ($i < $length) {
+
+      // pick a random character from the possible ones
+      $char = substr($possible, mt_rand(0, $maxlength-1), 1);
+
+      // have we already used this character in $password?
+      if (!strstr($password, $char)) {
+        // no, so it's OK to add it onto the end of whatever we've already got...
+        $password .= $char;
+        // ... and increase the counter by one
+        $i++;
+      }
+
+    }
+
+    // done!
+    return $password;
+
+  }
 ?>

@@ -5,10 +5,10 @@
 use \Mockery as m;
 
 /**
- * Notificationtest_
+ * PaymentMethodTest
  *
  * @uses CIUnit_test_Case
- * @package Modelstest_s
+ * @package Modelstests
  * @version $id$
  * @copyright 2009-2011 HireTheWorld
  * @author <samson@hiretheworld.com>
@@ -32,7 +32,6 @@ class PaymentMethodTest extends CIUnit_TestCase
     $this->CI->load->model('PaymentMethod');
   }
 
-
   /**
    * setUp is run before every test
    *
@@ -48,7 +47,6 @@ class PaymentMethodTest extends CIUnit_TestCase
 
     // Do not mock the class under test
     $paymentMethod = $this->CI->PaymentMethod;
-
   }
 
   /**
@@ -98,7 +96,7 @@ class PaymentMethodTest extends CIUnit_TestCase
 
   public function testGet()
   {
-    $this->dbfixt(array('payment_methods' => 'PaymentMethodTest/payment_methods'));
+    $this->dbfixt(array('payment_methods' => __CLASS__ . '/payment_methods'));
     global $paymentMethod;
     $paymentMethod->id = 1;
     $this->assertEquals(1, count($paymentMethod->get( 2, 1, 'deleted')));
@@ -108,7 +106,7 @@ class PaymentMethodTest extends CIUnit_TestCase
 
   public function testReadPrimary()
   {
-    $this->dbfixt(array('payment_methods' => 'PaymentMethodTest/payment_methods'));
+    $this->dbfixt(array('payment_methods' => __CLASS__ . '/payment_methods'));
 
     global $paymentMethod;
 
@@ -121,7 +119,7 @@ class PaymentMethodTest extends CIUnit_TestCase
 
   public function testMakeExternal()
   { // TODO: Do not really know how to test this...
-    $this->dbfixt(array('payment_methods' => 'PaymentMethodTest/payment_methods'));
+    $this->dbfixt(array('payment_methods' => __CLASS__ . '/payment_methods'));
     $condition = array();
     global $paymentMethod;
 
@@ -248,7 +246,7 @@ class PaymentMethodTest extends CIUnit_TestCase
 
   public function testMarkPrimary()
   {
-    $this->dbfixt(array('payment_methods' => 'PaymentMethodTest/payment_methods'));
+    $this->dbfixt(array('payment_methods' => __CLASS__ . '/payment_methods'));
     global $paymentMethod;
     $this->CI->load->model('PaymentMethod','PM',true);
     $paymentMethod->id = 1;
@@ -296,6 +294,48 @@ class PaymentMethodTest extends CIUnit_TestCase
   {
   }
 
+  public function testSetIpValidationIfNull()
+  {
+    $this->dbfixt(array('addresses' => __CLASS__ . '/addresses'));
+    $this->dbfixt(array('users' => __CLASS__ . '/users'));
+
+    global $paymentMethod;
+
+    // set dummy values
+    $paymentMethod->clear();
+    $paymentMethod->id = 1;
+    $paymentMethod->user_id = 1;
+
+    $status = $paymentMethod->setIpValidationIfNull();
+
+    $this->assertEquals(0, $paymentMethod->ip_addr, "no ip address should be available");
+    $this->assertEquals(0, $paymentMethod->confidence, "confidence should be 0 because no ip address is available");
+
+    // geo lat and long should be vancouver
+    $lat = 49.25;
+    $long = -123.13;
+
+    $this->assertGreaterThanOrEqual($lat - 0.5, $paymentMethod->geo_lat, "latitude within 0.5 degrees");
+    $this->assertLessThanOrEqual($lat + 0.5, $paymentMethod->geo_lat, "latitude within 0.5 degrees for");
+    $this->assertGreaterThanOrEqual($long - 0.5, $paymentMethod->geo_long, "longitude within 0.5 degrees");
+    $this->assertLessThanOrEqual($long + 0.5, $paymentMethod->geo_long, "longitude within 0.5 degrees for");
+
+    // try calculating confidence with an ip address
+    $status = $paymentMethod->setIpValidationIfNull('24.84.201.210');
+
+    $this->assertEquals(1, $paymentMethod->confidence, "confidence should be 1 because ip and geo coordinates match");
+
+    // set payment method to verified; confidence should be 1.0
+    $paymentMethod->clear();
+    $paymentMethod->id = 1;
+    $paymentMethod->user_id = 1;
+    $paymentMethod->status = PaymentMethod::$_STATUSES['active'];
+
+    $status = $paymentMethod->setIpValidationIfNull();
+
+    $this->assertEquals(1, $paymentMethod->confidence, "confidence should be 1 because no payment method is verified");
+  }
+
   public function testClose()
   {
   }
@@ -330,7 +370,7 @@ class PaymentMethodTest extends CIUnit_TestCase
     $this->assertTrue( $returnsTrue );
     $paymentMethod->tried = 3;
     $this->assertFalse( $paymentMethod->verify(21312));
-
   }
+
 }
 

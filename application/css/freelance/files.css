@@ -1,0 +1,18 @@
+div#files {
+  margin-top:18px;
+}
+
+a.btn-upload {
+  position:relative;
+  right: 50px;
+}
+
+div#ajax-loader-local {
+  position: absolute;
+  left:50%;
+  top:60%;
+}
+
+.message-box textarea {
+  width: 590px;
+}

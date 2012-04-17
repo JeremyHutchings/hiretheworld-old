@@ -1,0 +1,147 @@
+/***********************************
+*
+* Mini Profile Styles
+*
+***********************************/
+
+
+div.mini-profile {
+  margin-bottom: 10px;
+  padding:13px;
+  position: relative;
+}
+
+.mini-profile h2 {
+  color: #000;
+  font-size: 18px;
+}
+
+
+.mini-profile a,
+.mini-profile a:hover {
+  text-decoration: none;
+  color: #000;
+}
+
+.mini-profile h3 {
+  font-size: 18px;
+  font-weight: bold;
+  margin: 0;
+  color: black;
+}
+
+.mini-profile hr {
+  margin: 7px 0;
+}
+
+.mini-profile h4 {
+  font-size: 13px;
+  font-weight: bold;
+  margin: 2px 0 3px;
+  color: black;
+}
+
+/* Avatar Box */
+.mini-profile div.avatar {
+  display: block;
+  position: relative;
+  width: 70px;
+  height: 70px;
+  float: left;
+}
+.mini-profile div.avatar img{
+  width: 70px;
+  height: 70px;
+}
+.mini-profile div.avatar img.badge {
+  position: absolute;
+  z-index: 10;
+  width: 27px;
+  height: 27px;
+  right: -10px;
+  bottom: -10px;
+}
+
+/* Stuff to the left of the avatar */
+.span-8 .mini-profile div.left {
+  margin-left: 14px;
+  width: 65%;
+  height:100px;
+}
+
+.span-10 .mini-profile div.left,
+.span-12 .mini-profile div.left {
+  margin-left: 14px;
+  width: 73%;
+}
+
+.mini-profile div.left p {
+  margin: 0;
+  line-height: auto;
+}
+
+
+.mini-profile p {
+  line-height: 18px;
+  font-size: 12px;
+}
+.mini-profile p.about {
+  clear: both;
+  height: 11ex;
+  width: 100%;
+  margin:0;
+}
+.span-8 .mini-profile p.about {
+  height: 9ex;
+  overflow: hidden;
+}
+
+.span-10 .mini-profile p.about {
+  height: 5.8ex;
+  overflow: hidden;
+}
+.span-12 .mini-profile p.about {
+  height: 6ex;
+  overflow: hidden;
+}
+
+.mini-profile img.stars {
+  display: block;
+  margin-top: 3px;
+}
+
+/* Skills section */
+.span-8 .mini-profile div.skills {
+  height: 8ex;
+}
+
+.span-10 .mini-profile div.skills {
+  height: 5ex;
+}
+.span-12 .mini-profile div.skills {
+  height: 5ex;
+}
+.mini-profile a.action.yellow {
+  font-size: 10px;
+  margin-right: 2px;
+  margin-bottom: 4px;
+  padding: 0 0.5em;
+}
+
+.mini-profile .hire-me {
+  position:absolute;
+  top:-6px;
+  right:-6px;
+  background-image: url('/application/images/hire-me.png');
+  background-repeat:no-repeat;
+  background-position: top right;
+  width:73px;
+  height:72px;
+}
+
+.mini-profile:hover .hire-me {
+  background-image: url('/application/images/hire-me-highlight.png');
+  -moz-transition: background linear 0.2s;
+  -webkit-transition: background linear 0.2s;
+  transition: background 0.2s linear;
+}

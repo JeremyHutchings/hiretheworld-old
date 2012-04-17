@@ -1,4 +1,4 @@
-<?
+<?php
 /**
  * the AJAX controller
  *
@@ -8,18 +8,46 @@
  */
 class Ajax extends CI_Controller {
 
-	function __construct()
-	{
-		parent::__construct();	
-    $this->config->setSite('hiretheworld');
-	}
-  
-  function withdrawalFee($type = null)
+  function __construct()
   {
-    if( isset($type) )
+    parent::__construct();
+    $this->config->setSite('hiretheworld');
+  }
+
+  /**
+   * poll user messages
+   *
+   * Return a JSON encoded response with the following fields:
+   * - loggedIn (bool)
+   * - newMessages (int)
+   * - newNotifications (int)
+   */
+  public function pollMsgs()
+  {
+    $data->loggedIn = (bool)$this->auth_user->loggedIn();
+    if ($data->loggedIn)
     {
-      $this->load->model('withdrawal', 'withdrawal', true);
-      $data['data'] = $this->withdrawal->fee($type); 
+      $data->newMessages = (int)$this->auth_user->newMessages();
+      $data->newNotifications = (int)$this->auth_user->newNotifications();
+    }
+    else
+    {
+      // separated here to save some queries if we're not logged in
+      $data->newMessages = 0;
+      $data->newNotifications = 0;
+    }
+
+    // simple enough not to load a view
+    echo json_encode($data);
+  }
+
+  function withdrawalFee($method_id = null)
+  {
+    if( isset($method_id) )
+    {
+      $this->load->model('withdrawalmethod', 'withdrawalmethod', true);
+      $this->withdrawalmethod->read( $method_id );
+      $data['data'] = $this->withdrawalmethod->fee();
     }
     else
       $data['data'] = json_encode(false);
@@ -55,21 +83,19 @@ class Ajax extends CI_Controller {
   }
 
   function featuredEntries($start, $end, $ajax = true)
-	{
+  {
     $this->load->model('entry', 'entry', true);
     $this->load->helper('s3_auth');
-		if( $ajax )
+    if( $ajax )
     {
-			$container = $this->config->item('container_bucket');
       $entries = $this->entry->featured($start, $end);
       $featured_entries = array();
       foreach($entries as $entry)
       {
         $this->entry = $this->entry->load($entry);
-        $bucket = $this->entry->project()->thumbsBucket();
-				$rel = get_link($container, $bucket.'/'.$this->entry->name());
-        $featured_entry = new stdClass(); 
-        $featured_entry->link = HTW.'designtourney/project/'.url_title($this->entry->project()->name).'/entries/'.$this->entry->project()->id;
+        $rel = $this->entry->file()->thumb();
+        $featured_entry = new stdClass();
+        $featured_entry->link = HTW.'designtourney/project/'.url_title($this->entry->project()->name).'/'.$this->entry->project()->id;
         $featured_entry->image = $rel;
         $featured_entry->num_entries = $this->entry->project()->numberOfEntries();
         $featured_entry->project_name = $this->entry->project()->name;
@@ -78,21 +104,22 @@ class Ajax extends CI_Controller {
       $data['data'] = json_encode($featured_entries);
       $this->load->view('ajax-response', $data);
     }
-	}
+  }
+
   function mailChimpSubscribe()
   {
     $this->load->library('MCAPI');
     $listID = htw_user::$_MAILING_LIST_ID['htw'];
     $email_address = $this->input->post('MERGE0');
-    
+
     $this->mcapi->listSubscribe( $listID, $email_address, array( 'SOURCELOC' => $this->input->post('SOURCELOC') ), true);
-    
+
     if ( $this->mcapi->errorCode )
       $data['response'] = false;
      else
       $data['response'] = true;
      $data['data'] = json_encode($data);
-     
+
      $this->output->set_header('Access-Control-Allow-Origin: *');
      $this->output->set_header('Access-Control-Allow-Methods: POST');
      $this->output->set_header('Access-Control-Allow-Headers: X-Requested-With');
@@ -100,79 +127,81 @@ class Ajax extends CI_Controller {
      $this->load->view('ajax-response', $data);
   }
 
-  public function autoRegister( $source = 'credit-card' )
+  /**
+   *
+   * Creates a new user account based on the form input
+   *
+   * @param captchaBypass Pass 'A Boy Falls From the Sky' to bypass captacha validation
+   *
+   * */
+  public function autoRegisterCaptcha($captchaBypass = false)
   {
     if( !$this->auth_user->loggedIn() )
     {
       $this->load->library('form_validation');
-      
-      if( $this->form_validation->email( $this->input->post('email') ) )
-      {
-        // If there is a project_id in the session and the auth_user is not logged in, 
-        // that means there is a user who hasn't logged in that's starting the contest.
-        if( $this->session->userdata('project_id') and !$this->auth_user->loggedIn() )
-        {
-          if( $source == 'credit-card' )
-          {
-            $name = explode( ' ', $this->input->post('cardOwner'), 2 );
-            $this->auth_user->first_name = $name[0];
-            $this->auth_user->last_name = $name[1];
-          }
-          $this->auth_user->email_address = $this->input->post('email');
-          $this->auth_user->company_name = $this->input->post('organization_name');
 
-          $this->auth_user = $this->auth_user->createNew( $this->input->post('email'), $this->input );
+      // Captcha check for logged out users
+      if($captchaBypass != 'A Boy Falls From the Sky')
+      {
+        $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|check_captcha');
+        if( $this->form_validation->run('check_captcha') == false )
+        {
+          $data['message'] = 'reCaptcha entered incorrectly, please try again.';
         }
       }
+
+      if( $this->input->post('email') )
+        $email = $this->input->post('email');
+      else
+        $email = $this->input->post('email_address');
+
+      if( $this->form_validation->email( $email ) && empty($data['message']))
+      {
+        if( $this->db->where( "email_address = '".$email."'" )->from('users')->get()->num_rows() == 0 )
+        {
+          $this->auth_user->email_address = $email;
+          if( $this->input->post('organization_name') )
+            $this->auth_user->company_name = $this->input->post('organization_name');
+
+          $this->auth_user->createNew( $email, $this->input );
+        }
+        else
+          $data['message'] = 'This email address is in use. If you own this address, please <a href="'.site_url('users/login/').'"><strong>log in</strong></a> to continue';
+      }
+      else if (empty($data['message']))
+        $data['message'] = 'Invalid email address. Make sure the spelling is correct';
     }
 
-    // If the user has not completed their contact information, 
+    // If the user has not completed his contact information,
     // but they've submitted a credit card, let's get that info
     // from their credit card and fill the database with it
     if( $this->auth_user->loggedIn() )
     {
-      if( !$this->auth_user->hasCompleted('company') and $source == 'credit-card' )
-      {
-        $this->load->model('address');
-        $this->load->model('country');
-        $this->country->readByCode( $this->input->post('countryCode') );
-        $phone_number = substr_replace( $this->input->post('phone'), '-', 3, 0 );
-        $phone_number = substr_replace( $phone_number, '-', 7, 0 );
-        $this->address->phone_number = $phone_number;
-        $this->address->state = $this->input->post('provinceCode');
-        $this->address->country_id = $this->country->id;
-        $this->address->date = date('Y-m-d H:i:s');
-        $this->address->user_id = $this->auth_user->id;
-        $this->address->save();
-      } 
-      elseif( !$this->auth_user->hasCompleted('company') and $source == 'paypal' )
-      {
-        $this->load->model('address');
-        $this->load->model('country');
-        $this->country->readByCode( $this->input->post('countryCode') );
-        $this->address->country_id = $this->country->id;
-        $this->address->state = $this->input->post('provinceCode');
-        $this->address->date = date('Y-m-d H:i:s');
-        $this->address->user_id = $this->auth_user->id;
-        $this->address->save();
-      }
+      $this->load->helper('user_helper');
+      processUserInfo();
     }
-    
-    $data['response'] = $this->auth_user->exists();
 
+    $data['response'] = $this->auth_user->exists();
+    $data['email'] = $this->auth_user->email_address;
     $data['data'] = json_encode( $data );
     $this->load->view('ajax-response', $data);
+  }
+
+  public function autoRegister()
+  {
+    $this->autoRegisterCaptcha('A Boy Falls From the Sky');
   }
 
   public function paypalForm()
   {
     $this->load->library('paypal_lib');
     $this->load->model('project');
+    $this->load->model_only('ledger');
     $this->project->read( $this->input->get('id') );
     if( $this->auth_user->loggedIn() )
     {
-      $balance_credit = $this->auth_user->balance(null, null, true);
-      if ( $balance_credit <= 0 ) 
+      $balance_credit = Ledger::userBalance($this->auth_user->id);
+      if ( $balance_credit <= 0 )
         $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
     }
     else
@@ -182,7 +211,7 @@ class Ajax extends CI_Controller {
       $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
-    $this->paypal_lib->add_field('return', HTW.'designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+    $this->paypal_lib->add_field('return', HTW.'designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
     $this->paypal_lib->add_field('cancel_return', HTW.'designtourney/projects/new/'.$this->project->id);
     $this->paypal_lib->add_field('notify_url', HTW.'designtourney/projects/pay/'.$this->project->id.'/paypal/publish'); // <-- IPN url
 
@@ -195,10 +224,246 @@ class Ajax extends CI_Controller {
     $this->paypal_lib->add_field('nonote', '1');
 
     $data['response'] = true;
-    $data['paypal_form'] = $this->paypal_lib->paypal_form(); 
+    $data['paypal_form'] = $this->paypal_lib->paypal_form();
     $data['data'] = json_encode( $data );
     $this->load->view('ajax-response', $data);
 
   }
-}	
+
+  public function form()
+  {
+    $this->load->helper('form');
+    $formName = $this->input->get('form_name');
+    if( empty($formName) ) $formName = $this->input->post('form_name');
+    $this->load->view($formName);
+  }
+
+  // Remove the file from the files table
+  public function removeFile ( $file_id )
+  {
+    // only allow ajax removal of file
+    if ( isset($_SERVER['HTTP_X_REQUESTED_WITH']) and $_SERVER['HTTP_X_REQUESTED_WITH'] == 'XMLHttpRequest' )
+    {
+      $this->load->model('file');
+      $this->file->read( $file_id );
+      $this->file->delete();
+      $data['response'] = true;
+    }
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
+  // Returns the country code for a country and feeds it to javascript
+  public function countryCode($code)
+  {
+    $this->load->model('country');
+    $this->country->readByCode($code);
+    $this->country->country_code = preg_replace( "/[^\d-]/", "", $this->country->country_code );
+    $data['data'] = json_encode($this->country);
+    $this->load->view('ajax-response', $data);
+  }
+
+/* DO NOT REFORMAT text output of this function
+refer to: http://vanillaforums.org/page/ProxyConnect_SSO */
+  public function vanillaSSO()
+  {
+    if( $this->auth_user->loggedIn() ) {
+    $data['data'] = 'UniqueID='.$this->auth_user->id.'
+Name='.$this->auth_user->user_name.'
+Email='.$this->auth_user->email_address;
+    }
+    else {
+      $data['data'] = '';
+    }
+    $this->load->view('ajax-response', $data);
+  }
+
+  /**
+   * Sets a user message into session data.
+   */
+  public function set_usermsg($code, $msg)
+  {
+    $code = intval($code);
+    $msg = urldecode($msg);
+    $this->session->set_usermsg($code, $msg);
+  }
+
+  public function get_link($folder, $file)
+  {
+    $this->load->helper('s3_auth');
+    echo get_link($this->config->item('container_bucket'), $folder.'/'.$file);
+  }
+
+  public function saveHeardAboutUs()
+  {
+    if(!isset($this->auth_user->id))
+      return;
+
+    $heardID = $this->input->post('heard_id');
+    $custom = $this->input->post('custom_response');
+    if( !empty($heardID) )
+      $this->auth_user->saveHeardSource($heardID, $custom);
+
+  }
+
+  // Returns a json object of current location
+  // based on the current iplocation of the suer
+  public function getLocationByIP()
+  {
+    $this->load->library('ip_validation');
+    if( ENVIRONMENT == 'production' )
+      $this->ip_validation->ip_geolocate( $this->session->userdata('ip_address') );
+    else
+      $this->ip_validation->ip_geolocate('24.84.201.210');
+    $ip_geo = $this->ip_validation->data_ipgeo();
+
+    $info = array('country_code'=>$ip_geo->country, 'province'=>$ip_geo->region, 'city'=>$ip_geo->city);
+
+    if( $this->input->get('use_id') )
+    {
+      $this->load->model('country');
+      $this->country->readByCode( $ip_geo->country );
+      if( $this->country->exists() )
+        $info['country_id'] = $this->country->id;
+      else
+        $info['country_id'] = '';
+    }
+    $data['data'] = json_encode( $info );
+    $this->load->view('ajax-response', $data );
+  }
+
+  // Save a social click into the database
+  public function saveClicks()
+  {
+    $data['ret'] = true;
+    $type = $this->input->get('type');
+    $url = $this->input->get('url');
+    $this->load->model('socialclick', 'sc');
+    $this->sc->type = socialclick::getType($type)->id;
+    $this->sc->clicker_id = $this->auth_user->id;
+    if( ($page = socialclick::getPageByUrl( $url )) !== false )
+      $this->sc->page = $page->id;
+    else
+    {
+      $data['ret'] = false;
+      $data['reason'] = 'Failed on getting page';
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
+    }
+    if( ($receiver = socialclick::getReceiver( $url, $this->sc->page )) !== false )
+      $this->sc->receiver_id = $receiver->id;
+    else
+    {
+      $data['ret'] = false;
+      $data['reason'] = 'Failed on getting receiver';
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
+    }
+    $this->sc->ref = $this->session->userdata('social_ref');
+    $this->sc->link = $url;
+    $this->sc->save();
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
+  // Remove a social click from the database
+  public function removeClicks()
+  {
+    $data['ret'] = true;
+    $type = $this->input->get('type');
+    $url = $this->input->get('url');
+    $this->load->model('socialclick', 'sc');
+    $conds['type'] = socialclick::getType($type)->id;
+    if( ($page = socialclick::getPageByUrl( $url )) !== false )
+      $conds['page'] = $page->id;
+    else
+    {
+      $data['ret'] = false;
+      $data['reason'] = 'Failed on getting receiver';
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
+    }
+    if( ($receiver = socialclick::getReceiver( $url, $page->id )) !== false )
+      $conds['receiver_id'] = $receiver->id;
+    else
+    {
+      $data['ret'] = false;
+      $data['reason'] = 'Failed on getting receiver';
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
+    }
+    $conds['link'] = $url;
+    $conds['deleted'] = '0';
+    $this->sc->readFirstRow( $conds, true );
+    if( $this->sc->exists() )
+      $this->sc->delete();
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
+  // Estimate the tax that will be charged based on the entered address
+  public function estimateTax($fee = 0, $prize = 10, $state = null)
+  {
+    if($this->input->post('different_billing') && $this->input->post('registration_countryCode') && $this->input->post('registration_countryCode') != 'CA')
+    {
+      $state = '--';
+    }
+    else if($this->input->post('countryCode') && $this->input->post('countryCode') != 'CA')
+    {
+      $state = '--';
+    }
+    else if(is_null($state))
+    {
+      if($this->input->post('provinceCode'))
+      {
+        $state = $this->input->post('provinceCode');
+      }
+
+      if($this->input->post('different_billing') && $this->input->post('registration_provinceCode'))
+      {
+        $state = $this->input->post('registration_provinceCode');
+      }
+
+      if($this->auth_user->loggedIn())
+      {
+        $this->load->model('address');
+        $this->address->readForUser($this->auth_user->id);
+        if(!empty($this->address->state))
+          $state = $this->address->state;
+      }
+    }
+
+    if(empty($state))
+    {
+      $data['success'] = false;
+    }
+    else
+    {
+      if($state == '--')
+      {
+        $tax = 0;
+      }
+      else
+      {
+        $this->load->model('contract_terms');
+        $tax = $prize * $this->contract_terms->feeRate() * $this->contract_terms->taxRate(null, $state) + $fee * $this->contract_terms->taxRate(null, $state);
+      }
+
+      $data['tax'] = money($tax);
+      $data['total'] = money($fee + $prize + $tax);
+      $data['success'] = true;
+    }
+
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
+  // Deletes the specified cookie
+  public function deleteCookie($name)
+  {
+    $this->load->helper('cookie');
+    delete_cookie($name);
+  }
+
+}
 ?>

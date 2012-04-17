@@ -50,7 +50,7 @@ class HTW_Config extends CI_Config {
       $return_url =$this->slash_item('base_url').$this->slash_item('index_page').trim($uri, '/');
       $suffix = '';
       if( !is_file(trim($uri,'/')) )
-			  $suffix = ($this->item('url_suffix') == FALSE or $has_anchor == TRUE) ? '' : $this->item('url_suffix');
+			  $suffix = ($this->item('url_suffix') == false or $has_anchor == true) ? '' : $this->item('url_suffix');
 			return $return_url.$suffix; 
 		}
 	}

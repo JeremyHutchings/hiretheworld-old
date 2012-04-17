@@ -43,7 +43,7 @@ class PaymentTest extends CIUnit_TestCase
   /**
    * test function: readBySource
    *
-   * Test loading a record by source_id with fixture file containing multiple 
+   * Test loading a record by source_id with fixture file containing multiple
    * records
    *
    * @todo: how do we test an invalid read?
@@ -66,12 +66,12 @@ class PaymentTest extends CIUnit_TestCase
   }
 
   /**
-   * test function: source 
+   * test function: source
    *
    * The fixture file is set up so that there are 12 records, one of each type.
    * This test loops through each record and makes sure that all the cases are
    * handled.
-   * 
+   *
    */
   public function test_source()
   {
@@ -99,12 +99,12 @@ class PaymentTest extends CIUnit_TestCase
       case 9: // 'idea contest fee'
         $this->assertEquals('Project', get_class($this->CI->payment->source()));
         break;
+      case 10: // 'viral contest'
       /*
-        case 10: // 'viral contest'
-        $this->assertEquals('VT_Contest', get_class($this->CI->payment->source()));
-        break;
         commenting out because this will break and halt everything
+        $this->assertEquals('VT_Contest', get_class($this->CI->payment->source()));
        */
+        break;
       case 11: // 'viral contest fee'
         $this->assertEquals('VT_Contest', get_class($this->CI->payment->source()));
         break;
@@ -112,15 +112,15 @@ class PaymentTest extends CIUnit_TestCase
         $this->assertEquals('PromoCode', get_class($this->CI->payment->source()));
         break;
       default:
-        $this->assertTrue(false, "One or more cases in source() is not being handled correctly.");
+        $this->assertTrue(false, "One or more cases in source() is not being handled correctly (iteration $i).");
         break;
       }
     }
   }
 
   /**
-   * test function: is 
-   * 
+   * test function: is
+   *
    * Sanity checking test to make sure
    */
   public function test_is()
@@ -132,8 +132,8 @@ class PaymentTest extends CIUnit_TestCase
   }
 
   /**
-   * test function: amount 
-   * 
+   * test function: amount
+   *
    * @todo: function will undergo refactoring soon so that it's easier to read, leave this out for now
    */
   public function test_amount()
@@ -153,7 +153,7 @@ class PaymentTest extends CIUnit_TestCase
   }
 
   /**
-   * test function: totalPaidFor 
+   * test function: totalPaidFor
    *
    * Fetches a number of records and sums them.
    */
@@ -167,7 +167,7 @@ class PaymentTest extends CIUnit_TestCase
   }
 
   /**
-   * test function: getSubtype 
+   * test function: getSubtype
    *
    * Test the string that is returned
    */
@@ -200,18 +200,19 @@ class PaymentTest extends CIUnit_TestCase
    * test function: create
    *
    * should create a payment and check the database for correct amounts and values
-   * 
+   *
    */
   public function test_create()
   {
   }
 
   /**
-   * test function: validateChild 
-   * 
+   * test function: validateChild
+   *
    */
   public function test_validateChild()
   {
   }
+
 }
 

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+      xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
+            http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+
+<url>
+  <loc>https://www.hiretheworld.com/</loc>
+  <changefreq>monthly</changefreq>
+  <priority>1.00</priority>
+</url>
+<url>
+  <loc>https://www.hiretheworld.com/users/register/</loc>
+  <changefreq>monthly</changefreq>
+  <priority>0.50</priority>
+</url>
+<url>
+  <loc>https://www.hiretheworld.com/browse/OPEN/</loc>
+  <changefreq>always</changefreq>
+  <priority>0.90</priority>
+</url>
+<url>
+  <loc>https://www.hiretheworld.com/browse/Freelance-Jobs:(FREELANCE)/</loc>
+  <changefreq>always</changefreq>
+  <priority>0.90</priority>
+</url>
+<url>
+  <loc>https://www.hiretheworld.com/contractors/browse-by-category/</loc>
+  <changefreq>always</changefreq>
+  <priority>0.90</priority>
+</url>
+<url>
+  <loc>https://www.hiretheworld.com/blog/</loc>
+  <changefreq>daily</changefreq>
+  <priority>0.60</priority>
+</url>
+
+<url>
+  <loc>https://www.hiretheworld.com/skills/</loc>
+  <changefreq>monthly</changefreq>
+  <priority>0.60</priority>
+</url>
+
+<url>
+  <loc>https://www.hiretheworld.com/how-it-works/hire-a-freelance-contractor/</loc>
+  <changefreq>monthly</changefreq>
+  <priority>0.50</priority>
+</url>
+<url>
+  <loc>https://www.hiretheworld.com/logo-design/</loc>
+  <changefreq>monthly</changefreq>
+  <priority>0.50</priority>
+</url>
+<url>
+  <loc>https://www.hiretheworld.com/website-design/</loc>
+  <changefreq>monthly</changefreq>
+  <priority>0.50</priority>
+</url>
+<url>
+  <loc>https://www.hiretheworld.com/print-design</loc>
+  <changefreq>monthly</changefreq>
+  <priority>0.50</priority>
+</url>
+<url>
+  <loc>https://www.hiretheworld.com/stationery-design</loc>
+  <changefreq>monthly</changefreq>
+  <priority>0.50</priority>
+</url>
+<url>
+  <loc>https://www.hiretheworld.com/book-cover-design</loc>
+  <changefreq>monthly</changefreq>
+  <priority>0.50</priority>
+</url>
+<url>
+  <loc>https://www.hiretheworld.com/nanaimo-logo-contest/</loc>
+  <changefreq>monthly</changefreq>
+  <priority>0.50</priority>
+</url>
+<url>
+  <loc>https://www.hiretheworld.com/nanaimo-logo-design-contest/</loc>
+  <changefreq>monthly</changefreq>
+  <priority>0.50</priority>
+</url>
+<url>
+  <loc>https://www.hiretheworld.com/real-estate-agent/realtors-outsource-lead-generation-projects-to-increase-sales/</loc>
+  <changefreq>monthly</changefreq>
+  <priority>0.50</priority>
+</url>
+
+<url>
+  <loc>https://www.hiretheworld.com/graphic-design/examples/all/</loc>
+  <changefreq>weekly</changefreq>
+  <priority>0.8</priority>
+</url>
+
+<url>
+  <loc>https://www.hiretheworld.com/forum/</loc>
+  <changefreq>daily</changefreq>
+  <priority>0.70</priority>
+</url>
+</urlset>

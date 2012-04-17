@@ -8,6 +8,7 @@
 }
 
 .contract .avatar {
+	position: relative;
 	width: 40px;
 	height: 40px;
 }
@@ -25,4 +26,22 @@
 
 .contract .contract-title a:hover {
 	text-decoration: underline;
+}
+
+.contract .badge {
+  position: absolute;
+  left: 27px;
+  top: 23px;
+}
+
+#fallr-wrapper #fallr-buttons #fallr-button-button1{
+	position: relative;
+	left: -230px;
+	top: -50px;
+	margin: 0px;
+	padding: 6px 15px;
+}
+
+#page-header #tabs {
+	font-size: 85%;
 }

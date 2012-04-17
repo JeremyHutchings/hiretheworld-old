@@ -1,159 +1,189 @@
-<? $this->load->view('freelance/jobs/summary-header') ?>
 <div id="content" class="container">
-  <div class="span-23 prepend-top last">
-    <?= nl2br(excerpt($job->_html->description,300)) ?> ...
-    <a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>">( view job posting )</a>
-  </div>
-  <div class="span-24 prepend-top append-bottom last"><hr /></div>
-  <div class="white-background span-24 last" id="view_applications">
-    <div id="profileTop" class="span-24">
-      <? // CONTRACTOR REJECTED THE OFFER ?>
-      <? // CONTRACTOR IS OFFERED A JOB BUT NOT HIRED YET ?>
-      <? if( $application->is('pending') ): ?>
-        <div class="span-23 hired-notice append-bottom">
-          <div class="span-22 header-lg">
-            <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> has not replied to your offer for <strong><? echo $job->_html->title ?></strong>.
+  <? $this->load->view('jobs/header') ?>
+
+  <div class="span-24 application-form" >
+    <div class="left-col">
+      <div class="span-12 last" id = "application-header">
+        <div class="span-12 last">
+          <div class="header-xsm span-5 last">Estimated End Date:</div>
+          <div class="header-xsm span-3 last">Bid:</div>
+        </div>
+
+        <div class="span-12 last">
+          <div class="header span-5 last" id="view-delivery"><?= $application->delivery() ?></div>
+          <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(empty($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
+          <div class="header span-3 last" id="view-bid"><?= money($application->bid(), false).$increment ?></div>
+          <div id="job-type" class="hidden"><?= $job->type ?></div>
+          <?= form_hidden('initial_bid', $application->terms()->bid()) ?>
+          <?= form_hidden('bid-increment', $increment); ?>
+          <?= form_hidden('view-upfront-percent', $application->upfrontPaymentPercent()) ?>
+          <?= form_hidden('view-bid', $application->terms()->bid()) ?>
+          <?= form_hidden('view-upfront-payment', $application->terms()->upfront_payment) ?>
+          <? if (false): ?>
+            <div class="warning span-11">
+              <span class="span-5 last">Note: this is after the employer's estimated end date.</span>
+            </div>
+          <? endif ?>
+        </div>
+
+        <div class="span-12 prepend-top last">
+          <div class="header-xsm span-5 last">&nbsp;</div>
+          <div class="header-xsm span-7 last">
+            Initial Escrow Deposit:
+            <?= zenhelp('escrow', 'This escrow deposit will be funded immediately upon being hired. <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">More about escrow</a>.') ?>
           </div>
         </div>
-      <? // CONTRACTOR IS HIRED ?>
-      <? elseif( $application->is('hired') ): ?>
-        <div class="span-23 hired-notice append-bottom">
-          <div class="span-22 header-lg">
-            <a href="<?= site_url('freelancer-profile/'.$candidate->_html->user_name) ?>"><strong><? echo $candidate->_html->displayName(); ?></strong></a> accepted your offer for <strong><? echo $job->_html->title ?></strong>.
-            <a href="<?= site_url('freelance/assignments/view/'.$application->assignment()->id) ?>">Click here to view the contract</a>.
-          </div>
+
+        <div class="span-12 last">
+          <div class="header span-5 last">&nbsp;</div>
+          <div class="header span-7 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
         </div>
-      <? endif ?>
-    
-      <div class="span-3 comment-profile-box">
-        <img src="<?= $candidate->avatar() ?>" alt="<?= $candidate->_html->displayName() ?>" />
-        <? $badge = $candidate->htwApproved(); ?>
-        <? if ($badge): ?>
-          <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-          <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+
+        <div class="span-11">
+        <? if (count($application->files())): ?>
+          <div class="span-11 last header-lg prepend-top">Files:</div>
+          <? foreach ($application->files() as $file): $file = $fileObj->load( $file ) ?>
+            <a href="<?= $file->link() ?>" id = "application-attachment" class="span-11"><?= $file->name ?></a>
+          <? endforeach ?>
         <? endif ?>
+        </div>
+
+        <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
       </div>
-      <div class="span-21">
-        <div class="span-13 profileNameTitle">
-          <span class="profileName"><?= $candidate->_html->displayName() ?>,&nbsp;</span>
-          <span class="profileTitle"><?= $candidate->_html->title ?></span>
-        </div>
-        <div class="span-8 profileLocation last align-right">
-          <b class="header-lg">Location:</b>&nbsp;
-          <span class="header-lg"><?= $candidate->address()->country()->_html->name ?></span>
-          <img src="<?= site_url('application/images/flags/'.$candidate->address()->country()->_html->flag()) ?>" alt="flag of <?= $candidate->address()->country()->_html->name ?>" title="<?= $candidate->address()->country()->_html->name ?>" />
-        </div>
-        <div class="span-8 profileLocation last align-right">
-          <span class="header-lg"><?= $application->status() ?></span>
-        </div>
-        <div class="span-21 last prepend-top">
-          <b class="header-lg">About:</b>&nbsp;
-          <span class="header-sm"><?= $candidate->_html->description ?></span>
-        </div>
-        <div class="span-24 prepend-top append-bottom last">
-          <div class="span-5">
-            <span class="header-lg">Primary Role:</span><br/>
-            <span><?= $candidate->role()->_html->name ?></span>
-          </div>
-          <div class="span-6">
-            <span class="header-lg">Availability:</span><br/>
-            <span><?= format_number($candidate->availability,2) ?> hrs / week</span>
-          </div>
-          <div class="span-6">
-            <b class="header-lg">Preferred Hourly Rate:</b><br/>
-            <span>$<?= format_number($candidate->hourly_rate,2) ?> USD</span>
-          </div>
-          <div class="span-6 last">
-            <b class="header-lg">English Proficiency:</b><br/>
-            <span><?= "" ?></span>
-          </div>
-        </div>
-      </div>
+      <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= auto_link(nl2br($application->_html->cover_letter),'url',true) ?></div>
+
+      <a href = "#" id = "read-more" class="span-11 hidden">Read More</a>
     </div>
 
-    <? // LEFT SECTION ?>
-    <div id="profileLeft" class="span-7 container">
-      <div class="span-5 prepend-top prepend-1 append-1">
-        <a href="<?= HTW.'freelancer-profile/'.$candidate->_html->user_name ?>" class="action" title="View Entire Profile">View Entire Profile</a>
-      </div>
-      <? $this->feedback_score = $candidate->feedbackScore('provider'); ?>
-      <? $this->feedback = $candidate->feedbackFull('provider'); ?>
-      <? $this->load->view("users/profile-provider-ratings"); ?>
-      <? // ACTIVITY SUMMARY ?>
-      <div id="activitySummary" class="span-7 append-bottom">
-        <div class="span-4 last">Member Since</div>
-        <div class="span-3 last">&nbsp;<?= dateShort($candidate->registration_date) ?></div>
-        <div class="span-4 last">Last Worked</div>
-        <div class="span-3 last">&nbsp;<?= dateShort($candidate->last_active) ?></div>
-        <div class="span-4 last">Contest Participated In</div>
-        <div class="span-3 last">&nbsp;<?= $dt_user->numberOfTourneysParticipated() ?></div>
-        <div class="span-4 last">Contests Won</div>
-        <div class="span-3 last">&nbsp;<?= $dt_user->numberOfTourneysWon() ?></div>
-        <div class="span-4 last">Completed Assignments</div>
-        <div class="span-3 last">&nbsp;<?= $candidate->numberOfAssignments('completed') ?></div>
-        <div class="span-4 last">Active Assignments</div>
-        <div class="span-3 last">&nbsp;<?= $candidate->numberOfAssignments('in progress') ?></div>
-        <div class="span-4 last">Total Earned</div>
-        <div class="span-3 last">&nbsp;<?= money($candidate->totalEarned()) ?></div>
-        <div class="span-4 last">Hours Paid</div>
-        <div class="span-3 last">&nbsp;<?= format_number($candidate->hours(),2) ?></div>
-      </div>
-    </div>
-    <? // RIGHT SECTION ?>
-    <div id="profileRight" class="span-16 box last prepend-1">
-      <? if( $application->is('invited') ): ?>
-        <p>This candidate has not yet accepted your invitation.</p>
-      <? elseif( $application->is('withdrawn') ): ?>
-        <p>This application has been withdrawn.</p>
-      <? else: ?>
-        <div class="span-16 last header-lg">Cover Letter:</div>
-        <div class="span-16 last header-sm"><?= nl2br($application->_html->cover_letter) ?></div>
-        <? if( !isNull($application->file) ): ?>
-          <div class="span-16 last header-sm">
-            <a href="<?= get_link($this->config->item('container_bucket'),candidate::$_FILE_BUCKET.'/'.$application->file) ?>" title="file">
-              <?= $application->file ?>
-            </a>
-          </div>
+    <div class="right-col">
+      <?
+        $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized'));
+        $message = ($application->allowMessage($this->auth_user) && !$hired);
+        $bidChange = $application->allowBidChange();
+        $interview_height = '';
+        $withdrawn = $application->is('withdrawn');
+        $rejected = $application->is('rejected');
+        if ($hired) $interview_height = 'full';
+        elseif( $withdrawn or $rejected ) $interview_height = 'tall';
+        elseif( $bidChange and !$message ) $interview_height = 'tall';
+        else
+        {
+          if( $message ) $interview_height .= ' message';
+          if( $bidChange )
+          {
+            if ($job->isFixed()) $interview_height .= ' bid fixed';
+            else $interview_height .= ' bid';
+          }
+        }
+      ?>
+      <div class="span-12 last interview <?= $interview_height ?>">
+        <div class="interview-thread">
+        <?
+          $comments = $this->comment->application( $application );
+
+          if (count($comments) != 0)
+            $this->load->view('chat/comment-thread');
+
+          elseif (!$message)
+            if ($this->auth_user->id == $application->provider_id)
+              echo '<b>If the Employer decides to initiate contact, their message will show here.</b>';
+            elseif ($this->auth_user->isAdministrator())
+              echo '<b>The freelancer\'s application status has been changed, and they cannot currently send messages</b>';
+
+          elseif (!$application->is(array('hired', 'completed', 'finalized')))
+            if ($this->auth_user->id == $application->provider_id)
+              echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+            elseif ($this->auth_user->isAdministrator())
+              echo '<b>There has been no messages sent</b>';
+        ?>
+
+        <? if( $application->is(array('hired', 'completed', 'finalized')) ): ?>
+          <? if( $this->auth_user->id == $application->provider_id ): ?>
+            <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">workroom</a></b>
+          <? elseif ($this->auth_user->isAdministrator()): ?>
+            <b><a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
+          <? endif ?>
         <? endif ?>
-        <div class="span-15 last note prepend-top">
-          <div class="span-15 prepend-top">
-            <div class="span-6 header-lg"><strong>Estimated Delivery:</strong></div>
-            <? if( $job->isFixed() ): ?>
-              <div class="span-4 header-lg"><strong>Their Bid:</strong></div>
-              <div class="span-4 header-lg"><strong>Upfront Payment:</strong></div>
-            <? else: ?>
-              <div class="span-8 header-lg"><strong>Their Bid:</strong></div>
+        </div>
+
+        <div id="ajax-loader-local" class="noprint hidden">
+          <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
+        </div>
+      </div>
+
+      <? if( $message ): ?>
+      <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">
+        <?= form_hidden('job_id', $job->id) ?>
+        <?= form_hidden('application_id', $application->id) ?>
+        <?= form_hidden('htw-fee-percent', $assignment->feeRateNow()) ?>
+        <div class="bg-dark-grey message-box">
+          <div class="span-12 last red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp</div>
+
+          <? if ($message): ?>
+            <div class="span-10">
+              <?= form_textarea('body', set_value('body'), 'class="send-message body"') ?>
+            </div>
+          <? endif ?>
+
+          <? if ($bidChange): ?>
+            <div class="span-12 last">
+              <?= form_label('Change your bid? (optional)' . zenhelp('bid', 'Enter a new bid and press the “Send” button to change your bid for this project.'), 'bid', array('class' => 'span-6 last prepend-small')) ?>
+              <?= form_input('bid', $application->bid(), 'class="number span-4"') ?>
+            </div>
+
+            <div class="span-12 last">
+              <?= form_label('Change escrow deposit? (optional)' . zenhelp('escrow-change', 'An escrow deposit protects you by ensuring the employer is willing and able to pay for the project before you do any work. <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">More about escrow</a>.'), 'upfront_payment', array('class' => 'span-6 last prepend-small')) ?>
+              <? if ($job->isFixed()): ?>
+                <?= form_input('upfront_percent', $application->upfrontPaymentPercent(), 'class="digits flipIt"') ?>
+                <span class="signs">% or $</span>
+              <? else: ?>
+                <?= form_hidden('upfront_percent', 0) ?>
+              <? endif ?>
+              <?= form_input('upfront_payment', $application->terms()->upfront_payment, 'class="number"') ?>
+            </div>
+
+            <div class="span-12 last">
+              <?= form_label('Change delivery date? (optional)' . zenhelp('delivery', 'Enter a new delivery date and press the “Send” button to change your delivery date for this project.'), 'delivery', array('class' => 'span-6 last prepend-small')) ?>
+              <?= form_dropdown('delivery', $deliveries, $application->terms()->delivery, 'class="span-4"') ?>
+            </div>
+          <? endif ?>
+
+          <div class="span-10 last fileinputs">
+            <input name="attachment" type="file" class="file <?= $message?'':'hidden'?>" />
+            <? if ($message): ?>
+            <div class="fakefile span-10 last">
+              <span class="freelancer-attachment icon-attachment span-3 last">
+                <span class="bold">Attachment</span> <span class="hint">(Max 50MB)</span>
+              </span>
+              <span class="span-1 last hidden" id = "delete-file-icon">
+                <img src="<?= site_url('application/images/icon/list-item-delete.png') ?>">
+              </span>
+              <span class="span-5 last" id = "upload-file-name"></span>
+            </div>
             <? endif ?>
           </div>
-          <div class="span-15 append-bottom">
-            <div class="span-6 header-xlg"><?= $application->delivery() ?></div>
-            <? if( $job->isFixed() ): ?>
-              <div class="span-4 header-xlg"><?= $application->bid('short') ?></div>
-              <div class="span-4 big-text header-xlg"><?= $application->upfrontPayment() ?></div>
-            <? else: ?>
-              <div class="span-8 header-xlg"><?= $application->bid('short') ?></div>
-            <? endif ?>
-          </div>
+          <div class="span-2 last right"><a class="btn-submit action multi-click small" href="#" >Send</a></div>
         </div>
+      </form>
+
+      <? elseif( $bidChange ): ?>
+      <div class="span-12 bg-dark-grey message-box short align-center ">
+        <h3 id = "red"><?= $application->lastActivity() ?></h3>
+        <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="btn-reaply action small right">Edit Application</a>
+      </div>
+
+      <? elseif( $withdrawn ): ?>
+      <div class="span-12 bg-dark-grey message-box short align-center ">
+        <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
+        <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="btn-reaply action multi-click small right">Re-apply</a>
+      </div>
+
+      <? elseif ($rejected): ?>
+        <div class="span-12 bg-dark-grey message-box short align-center ">
+        <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
+      </div>
       <? endif ?>
-      <? if( !$application->is('withdrawn') ): ?>
-        <? if( $page == 'candidate' and ! $application->is('invited') ): ?>
-        <div class="span-16 last prepend-top right" id="actions-right">
-        <? if( !$application->is('rejected') ): ?>
-          <a href="<?= HTW.'freelance/applications/reject/'.$application->id ?>" title="Decline Application" class="action reject">Reject</a>
-        <? endif ?>
-        <? if( !$application->is('hired') and !$application->is('pending') and !$application->is('rejected') ): ?>
-          <a href="<?= site_url('freelance/applications/hire/'.$job->id.'/'.$candidate->id).'/#hire-form-div' ?>" class="action" id="hire-link" title="Hire Candidate">Hire</a>
-        <? endif ?>
-          <a href="#" title="Interview Candidate" class="interview action">Send Message</a>          
-        </div>
-        <?= form_hidden('candidate_name', $candidate->displayName()) ?>
-        <?= form_hidden('candidate_id', $application->id) ?>
-        <? endif ?>
-      <? endif ?>
-    </div>
-    <div id="interview-box">
-      <? $this->load->view('freelance/jobs/interview-thread.php') ?>
     </div>
   </div>
+  <?= $this->load->view('jobs/discussion-board') ?>
 </div>

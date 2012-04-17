@@ -4,15 +4,15 @@
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
 
-  <div class="span-19 last">  
+  <div id="page-content" class="span-18 last">
     <? $cnt = $this->auth_user->numberOfContests($user_type, 'all'); ?>
     <? if( $cnt > 0 ): ?>
 
     <? // PAGE HEADER ?>
     <div id="page-header">
       <? // SUBNAVIGATION ?>
-      <ul id="subnavigation" class="button-tabs">
-        <li class="<?= ($filter_tab == 'all') ? 'current' : '' ?>">
+      <ul id="tabs" class="buttons dark-grey dark-grey">
+        <li class="first <?= ($filter_tab == 'all') ? 'current' : '' ?>">
           <a href="<?= site_url('designtourney/projects/mine/'.$user_type.'/all') ?>" title="All Contests">
             All Contests<? if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
           </a>
@@ -22,13 +22,13 @@
             Open<? $cnt = $this->auth_user->numberOfContests($user_type, 'active'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
-        <li class="<?= ($filter_tab == 'archive') ? 'current' : '' ?>">
+        <li class="<?= ( $user_type != 'client' ) ? 'last' : '' ?> <?= ($filter_tab == 'archive') ? 'current' : '' ?>">
           <a href="<?= site_url('designtourney/projects/mine/'.$user_type.'/archive') ?>" title="Closed Contests">
             Closed<? $cnt = $this->auth_user->numberOfContests($user_type, 'archive'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
         <? if( $user_type == 'client' ): ?>
-        <li class="<?= ($filter_tab == 'draft') ? 'current' : '' ?>">
+        <li class="last <?= ($filter_tab == 'draft') ? 'current' : '' ?>">
           <a href="<?= site_url('designtourney/projects/mine/'.$user_type.'/draft') ?>" title="Draft Contests">
             Drafts<? $cnt = $this->auth_user->numberOfContests($user_type, 'draft'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
           </a>
@@ -36,9 +36,9 @@
         <? endif ?>
       </ul>
       <? if($user_type == 'client'): ?>
-        <a href="/designtourney/projects/new" class="action-tab">Start a Contest</a>
+        <a href="/designtourney/projects/new" class="action-tab right">Start a Contest</a>
       <? else: ?>
-        <a class="action-tab" href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" title="Browse Contests">Browse Contests</a>
+        <a class="action-tab right" href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" title="Browse Contests">Browse Contests</a>
       <? endif ?>
 
     </div>
@@ -48,28 +48,30 @@
       <tbody>
         <? foreach($projects as $project): ?>
         <?
+          if($user_type == 'provider')
+            $winner = $project->project_winner_id;
           $project = $projectObject->load($project);
+          $project->initializeProject( $project->project_type_id, $project->budget_type_id);
           $remaining = $project->remainingTime();
-          
           if( $project->status('Draft') )
             if( $project->isType('dt_project') )
               $link = site_url('designtourney/projects/new/'.$this->project->id);
             else
               $link = site_url( contest_uri( $project ) . 'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id );
-        
-          elseif( ($project->status('Wrap Up') and $project->winnersSelected()) or $project->status('Complete') )
+
+          elseif( $project->status('Wrap Up') and $project->winnersSelected() and $this->auth_user->mustCompleteWrapUp($project) )
             $link = site_url( contest_uri( $project ) . 'projects/wrap-up/'.$project->id );
 
           elseif( $user_type == 'client' and  $project->status('Wrap Up'))
           {
               $link = site_url( contest_uri( $project ) . 'entries/rate/'.$project->id );
           }
-          
+
           else
-            $link = site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id );
+            $link = site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/'.$project->id );
         ?>
         <tr>
-          <td class="span-10">
+          <td class="span-7">
             <? // CURRENT CONTEST TITLE: use a 'div' tag to keep the table CSS background colour ?>
             <div class="title <?= $project->getTypeIcon() ?>">
               <a class="name" href="<?= $link ?>"><?= $project->_html->name ?></a>
@@ -78,9 +80,14 @@
               </span>
             </div>
           </td>
-          <td class="span-14">
+          <td class="span-11">
             <? // CURRENT CONTEST STATUS BAR ?>
-            <span class="<?= $project->getStatusIcon() ?> icon-right status"><?= $project->status() ?></span>
+            <span class="<?= $project->getStatusIcon() ?> icon-right status">
+            <?= $project->status() ?>
+            <? if( $project->status('Draft') ) : ?>
+            <a href="<?= site_url('designtourney/projects/delete/'.$project->id) ?>">[delete]</a>
+            <? endif ?>
+            </span>
             <table class="statusbar small">
             <thead>
               <tr>
@@ -94,7 +101,7 @@
               <tr>
                 <td><?= money($project->combinedPrizeAmounts()) ?></td>
                 <td>
-                  <?= $project->numberOfEntries() ?>
+                  <?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?>
                 </td>
                 <td><?= ( !$project->published() ) ? '-' : format($project->start_date,'M j, Y') ?></td>
                 <td class = "last-child">
@@ -103,47 +110,48 @@
               </tr>
 
               <tr>
-                <td class = "action" colspan = '3'> </td>
-                <td class = "action last-child">
-                  <?
-                    $ret = '';
-                    if($user_type == 'client')
-                    {
-                      
-                      if($project->status('Open') and $project->numberOfEntries() > 0)
-                      {
-                        $ret = 'rate your entries!';
-                      }
-                      elseif ($project->status('Wrap Up'))
-                      {
-                        if(!$project->winnersSelected() and $project->numberOfEntries() > 0)
-                        {
-                          $ret = 'pick a winner!';
-                        }
-                        elseif ($project->winnersSelected() and !$this->auth_user->rated($project) and $project->requiresRating())
-                          $ret = 'provide feeback!';
-                      }
-                    }
-                    else
-                    {
-                      if($this->auth_user->wins($project))
-                        if(!$project->fileUploaded())
-                        {
-                          $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'upload files!' : 'click here!';
-                        }
-                        elseif( !$this->auth_user->rated($project) and $project->requiresRating())
-                        {
-                          $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'provide feedback!' : 'click here!';
-                        }
-                    }
-                    ?>
+                <td class = "action-td last-child" colspan = '3'> </td>
+                <td class = "action-td last-child">
+                <?
+                  $ret = '';
+                  if($user_type == 'client')
+                  {
 
-                    <? if (!empty($ret)) : ?>
-                      <a class="action yellow tiny" href="<?= $link ?>"><?= $ret ?></a>
-                    <? endif ?>
-                  </td>
+                    if($project->status('Open') and $project->numberOfEntries() > 0)
+                    {
+                      $ret = 'rate your entries!';
+                    }
+                    elseif ($project->status('Wrap Up'))
+                    {
+                      if(!$project->winnersSelected() and $project->numberOfEntries() > 0)
+                      {
+                        $ret = 'pick a winner!';
+                      }
+                      elseif ($project->winnersSelected() and !$this->auth_user->rated($project) and $project->requiresRating())
+                        $ret = 'provide feeback!';
+                    }
+                  }
+                  else
+                  {
+                    if($project->status('Wrap Up') and $this->auth_user->mustCompleteWrapUp($project))
+                    {
+                      $winnerObject->read( $winner );
+                      if( !$winnerObject->fileUploaded() )
+                      {
+                        $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'upload files!' : 'click here!';
+                      }
+                      elseif( !$this->auth_user->rated($project) and $project->requiresRating())
+                      {
+                        $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'provide feedback!' : 'click here!';
+                      }
+                    }
+                  }
+                ?>
+                <? if( !empty($ret) ): ?>
+                  <a class="action yellow tiny" href="<?= $link ?>"><?= $ret ?></a>
+                <? endif ?>
+                </td>
               </tr>
-
             </tbody>
             </table>
           </td>
@@ -154,21 +162,9 @@
 
     <? else: ?>
       <? if( $user_type == 'client' ): ?>
-        <h4 class="span-10">Run a creative contest and get hundreds of contractors working for you on demand, but only pay for the one finished product you love.</h4>
-        <div class="span-8">
-          <a href="/designtourney/projects/new" class="action medium">Start a Contest</a>
-        </div>
+        <? $this->load->view('users/employer-roadmap') ?>
       <? else: ?>
-        <h3 class="prepend-1 span-17 last append-bottom">HiretheWorld allows you to work <strong>when</strong> you want,<br/><strong>where</strong> you want and <strong>how</strong> you want. Here's how:</h3>
-        <div class="prepend-2 span-6">
-          <img src="<?= site_url('/application/images/activate-contractor-images-1.png') ?>" />
-        </div>
-        <div class="prepend-2 span-7">
-          <img src="<?= site_url('/application/images/activate-contractor-images-2.png') ?>" />
-        </div>
-        <div class="span-12 prepend-top">
-          <a class="action-tab" href="<?= site_url('/browse/OPEN') ?>" title="Browse Jobs and Contests">Browse Jobs and Contests</a>
-        </div>
+        <? $this->load->view('users/freelancer-roadmap') ?>
       <? endif ?>
     <? endif ?>
   </div>

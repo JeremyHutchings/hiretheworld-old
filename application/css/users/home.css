@@ -8,15 +8,12 @@
 #dashboard .part {
   position: relative;
   margin-bottom: 15px;
+  overflow: auto;
 }
 #dashboard .part .action {
   position: absolute;
   bottom: 0;
   right: 0;
-}
-#dashboard .portalFoot {
-  padding: 10px 25px 10px 15px;
-  height: inherit;
 }
 #dashboard .divider {
   padding: 0 10px;
@@ -25,40 +22,59 @@
 #dashboard .avatar {
   height: 40px;
   width: 40px;
-}
-#dashboard .profile {
   position: relative;
-  display: block;
-}
-#dashboard .badge {
-  position: absolute;
-  right: 5px;
-  bottom: 0;
 }
 #dashboard ul {
   list-style-type: none;
 }
-
-
-.contract {
+#dashboard h3 {
+  font-weight: normal;
+}
+#dashboard .frame.choose-role {
+  float: left;
   display: block;
-  padding-left: 30px;
-  clear: both;
-  margin: 0px;
-  font-size: 0.9em;
+  width: 250px;
+  margin-right: 20px;
+}
+#dashboard .frame.choose-role .action {
+  width: 150px;
+  font-size: 140%;
+  padding-top: 5px;
+  padding-bottom: 5px;
 }
 
-.contract-title {
-  padding-left: 0px;
-  padding-top: 0px;
-  padding-right: 5px;
+#dashboard .contract .avatar {
+  padding-left: 20px;
+  padding-right: 10px;
+  margin-bottom: 10px;
+  vertical-align: top;
 }
 
-.contract a {
+#dashboard .contract a.username {
+  font-weight: bold;
   text-decoration: none;
   font-size: 1em;
+  float: none;
 }
 
-.contract .contract-title a:hover {
+#dashboard .contract a {
+  display: block;
+  float: left;
+  text-decoration: none;
+}
+
+#dashboard .contract a.username:hover {
   text-decoration: underline;
+}
+
+#dashboard .contract .badge {
+  position: relative;
+  left: -25px;
+  top: 25px;
+  z-index: 998;
+}
+
+#dashboard .contract .action-container {
+  height: 20px;
+  margin-top: 2px;
 }

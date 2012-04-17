@@ -1,28 +1,28 @@
 /*
 
-    Served to IE < 8
+    This file is served to IE < 8
 
 */
 #sub-tabs ul li a
 {
-	display:block;
+  display: block;
 }
 
 .login {
-	width: 90px;
-	}
-	
+  width: 90px;
+}
+  
 .CTA-box {
-	margin: 350px 0 0 -180px;
-	}
-	
-	.CTA-box-freelance {
-	margin: 312px 0 0 -120px;
-	}
-	
+  margin: 350px 0 0 -180px;
+}
+  
+.CTA-box-freelance {
+  margin: 312px 0 0 -120px;
+}
+  
 .tabs li a { 
-	color: #fff;
-	}
+  color: #fff;
+}
 
 
 #need-help-banner {
@@ -30,16 +30,16 @@
 }
 
 .menu li a {
-	background: #000;
+  background: #000;
 }
 
 .menu li.current a {
-	background: #fff;
+  background: #fff;
 }
 
 .menu li a:hover {
-	color: #000 !important;
-	background: #fff !important;
+  color: #000 !important;
+  background: #fff !important;
 }
 
 .guarantee {

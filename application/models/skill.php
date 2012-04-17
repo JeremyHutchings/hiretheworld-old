@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the skill model
  *
@@ -17,13 +17,9 @@ class Skill extends BaseModel
   /** @var integer */
   var $level;
   /** @var integer */
-  var $experience;
-  /** @var integer */
   var $category_id;
   /** @var string */
-  var $description;
-  /** @var string */
-  var $last_used;
+  var $skill_url;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -35,7 +31,7 @@ class Skill extends BaseModel
   function __construct()
   {
     parent::__construct();
-    $this->_table = 'skills';
+    $this->_table = 'skills_and_subcategories';
   }
 
   /**
@@ -80,7 +76,7 @@ class Skill extends BaseModel
   {
     return $this->db->where('category_id IS NOT null')->group_by('name')->get($this->_table)->result();
   }
-  
+
   public function categorySkills($category_id)
   {
     return $this->db->where('category_id IS NOT null')
@@ -125,49 +121,6 @@ class Skill extends BaseModel
     return $this->$index;
   }
 
-  /**
-   * Returns the number of contractors with this skill.
-   *
-   * @return integer
-   */
-  public function numberOfContractors()
-  {
-    $index = '_number_of_contractors_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->_contractors =
-        $this->db->join('users_skills', 'users_skills.user_id=users.id')
-        ->join('users_types', 'users_types.user_id=users.id')
-        ->where('users_types.type = '.htw_user::$_USER_TYPES['Provider'].' AND users_skills.skill_id = '.$this->id.' AND users.search_accept = 1')
-        ->group_by('users.id')
-        ->count_all_results('users');
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
-  }
-
-  /**
-   * Returns contractors with this skill.
-   *
-   * @return array : stdClass (users)
-   */
-  public function contractors()
-  {
-    $index = '_contractors_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->_contractors =
-        $this->db->select('users.*')
-        ->join('users_types', 'users_types.user_id=users.id')
-        ->join('users_skills', 'users_skills.user_id=users.id')
-        ->where('users_types.type = '.htw_user::$_USER_TYPES['Provider'].' AND users_skills.skill_id = '.$this->id)
-        ->group_by('users.id')->get('users')
-        ->result();
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
-  }
-
 	public function validateChild()
 	{
     $valid = true;
@@ -193,4 +146,19 @@ class Skill extends BaseModel
     }
     return $valid;
 	}
+
+  public function setSkillURL()
+  {
+    $this->skill_url = self::generateURL($this->name);
+  }
+
+  public static function generateURL($skillName = null)
+  {
+    if(empty($skillName))
+      return '';
+    $skill_url = str_replace(array('，','&','#'), array(',','and','-sharp'), $skillName);
+    $skill_url = str_replace(array(' etc...', ' etc..', ' etc', '....', '...', '..', ':'), '', $skill_url);
+    $skill_url = str_replace(array(',', ' ', '\'', '/', '--', '--', '!', '(', ')', '--'), '-', $skill_url);
+    return $skill_url;
+  }
 }

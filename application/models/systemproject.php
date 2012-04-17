@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the system project model
  *
@@ -26,6 +26,12 @@ class SystemProject extends BaseModel
   /** @var integer */
   var $project_deleted;
   /** @var integer */
+  var $project_featured;
+  /** @var integer */
+  var $project_rank;
+  /** @var integer */
+  var $project_display;
+  /** @var integer */
   var $project_global_status;
   /** @var date */
   var $project_modified;
@@ -37,6 +43,8 @@ class SystemProject extends BaseModel
   var $project_subtype;
   /** @var integer */
   var $project_job_id;
+  /** @var integer */
+  var $project_owner_id;
   /** @var integer */
   var $project_status;
   /** @var string */
@@ -53,6 +61,8 @@ class SystemProject extends BaseModel
   var $project_entries;
   /** @var integer */
   var $project_fr_workload;
+  /** @var integer */
+  var $project_has_unverified_funds;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -64,13 +74,23 @@ class SystemProject extends BaseModel
   //  'freelance'       => 3,
   //  'idea_contests'   => 4,
   //  'viral_contests'  => 5,
+  //  'assignment'      => 101,
   static $_PROJECT_MODEL =
     array
     (
-      2 => 'project',
-      3 => 'job',
-      4 => 'project',
-      5 => 'vt_contest'
+      2   => 'project',
+      3   => 'job',
+      4   => 'project',
+      5   => 'vt_contest',
+      101 => 'assignment',
+    );
+
+  // display bitfield values
+  static $_DISPLAY_OPTIONS =
+    array
+    (
+      'unset'     => 0,  // undefined / unset - display normally
+      'highlight' => 1,  // highlight entry
     );
 
   // global project status states (goes in project_global_status)
@@ -202,7 +222,9 @@ class SystemProject extends BaseModel
         switch ((int)$this->project_global_status)
         {
           case self::$_GLOBAL_STATUS['open'] :
-            $this->logClassMessage($this->project_global_status);
+            // succeed any 'open' message after posting a new message
+            $logObj = $this->logClassMessage($this->project_global_status);
+            $this->logSetClassSuccessor($logObj->id, $this->project_global_status);
             break;
         }
 
@@ -450,7 +472,7 @@ class SystemProject extends BaseModel
    * @param object filter object
    * @return void
    */
-  public function createJobFilterQuery($filter)
+  public function createJobFilterQuery($filter, $search_term = null)
   {
     // Need to load subcategory lists first because they interfere with
     // $this->db.
@@ -548,6 +570,10 @@ class SystemProject extends BaseModel
     {
       $this->db->where('project_entries <=', $filter->entries_high);
     }
+    if( !empty( $search_term ) )
+    {
+      $this->db->like('project_name', $search_term);
+    }
 
     return $this->db;
   }
@@ -558,20 +584,15 @@ class SystemProject extends BaseModel
    * @param object filter object
    * @return array - code igniter db result array
    */
-  public function loadJobsByFilter($filter, $limit_count = null, $limit_offset = null)
+  public function loadJobsByFilter($filter, $limit_count = null, $limit_offset = null, $search_term = null)
   {
-    $this->createJobFilterQuery($filter);
+    $this->createJobFilterQuery($filter, $search_term);
 
     // process order
-    // TODO: may not want to "order by" if we combine filters?
     $sort_order = $filter->getSQLOrder();
     if ($sort_order)
     {
-      // The only reason we're ordering by project_type
-      // is because for now, we want design contests to show up
-      // on top of the list ( they have a project_type of 2 and jobs have a
-      // project type of 3)
-      $sort_order = 'project_global_status,' . $sort_order;
+      $sort_order = 'project_global_status,project_featured DESC,project_rank DESC,' . $sort_order;
       $this->db->order_by($sort_order);
 
       // if we order-by, we also want to calculate ts_diff
@@ -579,7 +600,7 @@ class SystemProject extends BaseModel
     }
     else
     {
-      $this->db->order_by('project_global_status');
+      $this->db->order_by('project_global_status,project_featured DESC,project_rank DESC');
     }
 
     // pass limits directly into query
@@ -600,9 +621,9 @@ class SystemProject extends BaseModel
    * @param object filter object
    * @return int
    */
-  public function countJobsByFilter($filter)
+  public function countJobsByFilter($filter, $search_term = null)
   {
-    $this->createJobFilterQuery($filter);
+    $this->createJobFilterQuery($filter, $search_term);
 
     $this->db->select('COUNT(*) AS num_rows, ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) AS project_tsdiff');
 
@@ -611,18 +632,95 @@ class SystemProject extends BaseModel
 
   /**
   * Saves a new record into the projects_payment_methods table.
+  *
   * The table is used to keep track of the payment method that's used
-  * to pay for a project ( contest or freelance job )
+  * to pay for a project ( contest or freelance job ).
+  *
+  * Log the ip address of the client.  If the ip address is the same as
+  * the ip address stored in the payment method table (with the same
+  * payment method id), we have probably just created the payment method
+  * so we don't need to do another ip geolocation.  If the ip addresses
+  * are different, do an ip geolocation and log the results into the
+  * projects_payment_methods table.
+  *
+  * Return the confidence of the payment.  This is the confidence of the
+  * payment method multiplied by the confidence of this transaction.
+  *
+  * ********************************************************************
+  * If paymentMethod does not have an ip_addr, populate the ip_addr
+  * field for the paymentMethod and save the payment method.  This will
+  * happen for old payment methods that were created before the ip
+  * validation code was introduced.
+  * ********************************************************************
   *
   * @access public
-  * @param paymentMethod $paymentMethod
-  * @return void
+  * @param object paymentMethod model
+  * @return float
   */
-
-  public function savePaymentMethod( $paymentMethod )
+  public function savePaymentMethod($paymentMethod)
   {
-    if( $this->db->where('project_id', $this->{$this->_pk})->where('payment_method_id', $paymentMethod->id)->get('projects_payment_methods')->num_rows() == 0 )
-      $this->db->insert( 'projects_payment_methods', array( 'project_id'=>$this->{$this->_pk}, 'payment_method_id'=>$paymentMethod->id ) );
+    $paymentMethod->setIpValidationIfNull();
+
+    $ci = & get_instance();
+    $projectsPaymentMethod = $ci->load->model_temp('ProjectsPaymentMethod', true);
+
+    $projectsPaymentMethod->loadByIds($this->{$this->_pk}, $paymentMethod->id);
+    if (!$projectsPaymentMethod->exists())
+    {
+      $projectsPaymentMethod->project_id = $this->{$this->_pk};
+      $projectsPaymentMethod->payment_method_id = $paymentMethod->id;
+
+      $projectsPaymentMethod->calculateConfidence($paymentMethod);
+
+      if (!$projectsPaymentMethod->save())
+      {
+        return 0;
+      }
+
+    }
+
+    return $paymentMethod->confidence * $projectsPaymentMethod->confidence;
+  }
+
+  /**
+   * Returns payment confidence based on transaction ids and project
+   *
+   * @param  integer $project_id
+   * @param  integer $project_type
+   * @param  array[integer] $transaction_ids
+   * @return double
+   */
+  public function paymentConfidenceFromLedger($project_id, $transaction_ids)
+  {
+    $ci = & get_instance();
+    $query = $ci->db->where_in('transaction_id', $transaction_ids)
+                  ->where('payment_method_id IS NOT NULL', null)
+                  ->limit(1)
+                  ->get('ledger');
+
+    if( $query->num_rows() == 1 )
+    {
+      $paymentmethod = $ci->load->model_temp('paymentmethod');
+      $paymentmethod->read($query->row()->payment_method_id);
+
+      if( $paymentmethod->exists() and $paymentmethod->type()->code != 'PP' )
+      {
+        // Read the systemProject based on the child id and the project type
+        // In order to understand this bit, you need to know how the project
+        // hierarchy works ( or talk to Samson, because he's awesome ).
+        $paymentConfidence = $this->read($project_id)->savePaymentMethod($paymentmethod);
+        return ($paymentConfidence > 0.80);
+      }
+      // If paypal then the payment is confident
+      else
+      {
+        return true;
+      }
+    }
+    else
+    {
+      return false;
+    }
   }
 
   /**
@@ -632,11 +730,10 @@ class SystemProject extends BaseModel
   * @param string $type
   * @return paymentmethod $paymentMethod
   */
-
   public function paymentMethod( $type, $include_external = true )
   {
     $ci = & get_instance();
-    $temp_paymentmethod = $ci->load->model_temp('paymentmethod');
+    $temp_paymentmethod = $ci->load->model_temp('paymentmethod', true);
 
     switch( $type )
     {
@@ -659,7 +756,32 @@ class SystemProject extends BaseModel
         $temp_paymentmethod->load( $result );
       break;
     }
+
     return $temp_paymentmethod;
+  }
+
+  /**
+   * clear project_has_unverified_funds field
+   *
+   * The project_has_unverified_funds fields holds the id of the owner
+   * of the project.  Once a user has verified all his payment methods,
+   * this method should be called to clear the flag for all affected
+   * projects so that the unverified funds warning doesn't show up for
+   * that project anymore.
+   *
+   * @param integer
+   * @return bool
+   */
+  public static function clear_project_has_unverified_funds($owner_id)
+  {
+    $ci = &get_instance();
+    return $ci->db->where('project_has_unverified_funds', $owner_id)->set('project_has_unverified_funds', 0)->update('projects');
+  }
+
+  public function getContestTotals()
+  {
+    return $this->db->query('SELECT SUM(project_total) AS prize_total, COUNT(*) AS project_count FROM projects
+      WHERE project_type = 2 AND project_global_status = 4 AND project_visible = 1 AND project_deleted = 0 AND project_date IS NOT NULL')->row();
   }
 
 }

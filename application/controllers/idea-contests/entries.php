@@ -1,8 +1,8 @@
 <? if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
 /**
- * Entries 
- * 
+ * Entries
+ *
  * @uses CI_Controller
  * @package Idea-Contests
  */
@@ -21,12 +21,12 @@ class Entries extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      if ( $this->auth_user->hasCompleted('registration') )
+      if ( ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')) )
       {
         $this->load->model('project', 'project', true);
         $this->project->read( $project_id );
 
-        if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
+        if( $this->project->has('nda') and !$this->auth_user->signedNDA($this->project) )
         {
           $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
           redirect('idea-contests/projects/nda/'.$this->project->id);
@@ -149,6 +149,7 @@ class Entries extends CI_Controller {
         $data['years'][$year] = date('Y') + $i;
       }
       $this->load->model('country', 'country', true);
+      // #3333 reverted
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['comments'] = $this->comment->designs( $this->entry->designer() );
       $data['author'] = $this->author;

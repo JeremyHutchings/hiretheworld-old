@@ -3,9 +3,12 @@
  * Basic Page Header Styles
  *
  ----------------------------------------*/
+#page-content {
+	margin-left: 10px;
+}
+
 #page-title {
 	margin-bottom: 5px;
-	margin-top: 5px;
 }
 
 #page-title h1 {
@@ -30,9 +33,23 @@
 }
 
 h3 {
-  font: 19pt Arial, Helvetica, sans-serif;
-  font-weight: normal;
-  margin: 0 0 5px 0;
-  display: inline;
-  text-align: center;
+  font-size: 150%;
+  font-weight: bold;
+  line-height: 1.2;
+  color: #3a3130;
+}
+
+abbr.timeago {
+	border-bottom: 0px;
+}
+
+
+#page-header .toolbar li {
+	margin-bottom: 0px;
+}
+
+.header-25 {
+	font-size: 25px;
+	font-weight: bold;
+	color: #383838;
 }

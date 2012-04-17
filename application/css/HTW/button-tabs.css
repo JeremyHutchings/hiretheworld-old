@@ -3,92 +3,220 @@
  * Button Tab Styles
  *
  ----------------------------------------*/
-.button-tabs {
+#tabs.buttons {
   list-style-type: none;
   padding: 0;
   margin: 0;
   float: left;
   display: block;
+  font-size: 100%;
+  margin-right: 15px;
 }
-
-.button-tabs li {
+#tabs.buttons li {
   float: left;
+  vertical-align: middle;
+  height: 41px;
 }
 
-.button-tabs a {
+#tabs.buttons li a {
   display: block;
-  background: #0978BE url('/application/images/cta-blue-button-bg.png') repeat-x 50% 0;
+  min-width: 100px;
+  text-align: center;
   color: #fff;
+  font-size: 130%;
   font-weight: bold;
-  padding: 0.75em;
+  line-height: 41px;
+  padding: 0 0.75em;
   text-decoration: none;
-  font-size: 115%;
-  text-shadow:1px 1px 2px #333333;
+  text-shadow: 1px 1px 2px #333;
+
+     -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+}
+#tabs.buttons li a:hover {
+  color: #fff;
+}
+
+#tabs.buttons li.first a {
+  -webkit-border-top-left-radius: 5px;
+  -webkit-border-bottom-left-radius: 5px;
+  -moz-border-radius-topleft: 5px;
+  -moz-border-radius-bottomleft: 5px;
+  border-top-left-radius: 5px;
+  border-bottom-left-radius: 5px;
+}
+
+#tabs.buttons li.last a {
+  -webkit-border-top-right-radius: 5px;
+  -webkit-border-bottom-right-radius: 5px;
+  -moz-border-radius-topright: 5px;
+  -moz-border-radius-bottomright: 5px;
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 5px;
+}
+
+
+/*----------------------------------------
+ *
+ * Colour Variants
+ *
+ ----------------------------------------*/
+
+/* Dark Grey */
+#tabs.buttons.dark-grey li a {
+  background: #3C3A3A url('/application/images/buttons/tabbutton-darkgrey-bg.png') repeat-x 50% 0; /* Old browsers */
+  background: -moz-linear-gradient(top, #b3b2b2 0%, #7a7a7a 3%, #5c5c5c 5%, #3c3a3a 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#b3b2b2), color-stop(3%,#7a7a7a), color-stop(5%,#5c5c5c), color-stop(100%,#3c3a3a)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #b3b2b2 0%,#7a7a7a 3%,#5c5c5c 5%,#3c3a3a 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #b3b2b2 0%,#7a7a7a 3%,#5c5c5c 5%,#3c3a3a 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #b3b2b2 0%,#7a7a7a 3%,#5c5c5c 5%,#3c3a3a 100%); /* IE10+ */
+  background: linear-gradient(top, #b3b2b2 0%,#7a7a7a 3%,#5c5c5c 5%,#3c3a3a 100%); /* W3C */
+
+  text-shadow: 1px 1px 2px #000;
+
+  border: 1px solid #3A3130;
+  border-bottom: 1px solid #4B4B4B;
+}
+#tabs.buttons.dark-grey li.current a,
+#tabs.buttons.dark-grey li.current a:hover {
+  background: #3C3C3C url('/application/images/buttons/tabbutton-darkgrey-bg-active.png') repeat-x 50% 0; /* Old browsers */
+  background: -moz-linear-gradient(top, #171312 0%, #1f1918 3%, #221c1c 5%, #393838 84%, #3c3c3c 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#171312), color-stop(3%,#1f1918), color-stop(5%,#221c1c), color-stop(84%,#393838), color-stop(100%,#3c3c3c)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #171312 0%,#1f1918 3%,#221c1c 5%,#393838 84%,#3c3c3c 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #171312 0%,#1f1918 3%,#221c1c 5%,#393838 84%,#3c3c3c 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #171312 0%,#1f1918 3%,#221c1c 5%,#393838 84%,#3c3c3c 100%); /* IE10+ */
+  background: linear-gradient(top, #171312 0%,#1f1918 3%,#221c1c 5%,#393838 84%,#3c3c3c 100%); /* W3C */
+}
+#tabs.buttons.dark-grey li a:hover {
+  background: #1A1A1A url('/application/images/buttons/tabbutton-darkgrey-bg-hover.png') repeat-x 50% 0; /* Old browsers */
+  background: -moz-linear-gradient(top, #a8a8a8 0%, #686767 3%, #474646 5%, #3d3c3c 30%, #242323 76%, #1a1a1a 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#a8a8a8), color-stop(3%,#686767), color-stop(5%,#474646), color-stop(30%,#3d3c3c), color-stop(76%,#242323), color-stop(100%,#1a1a1a)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #a8a8a8 0%,#686767 3%,#474646 5%,#3d3c3c 30%,#242323 76%,#1a1a1a 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #a8a8a8 0%,#686767 3%,#474646 5%,#3d3c3c 30%,#242323 76%,#1a1a1a 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #a8a8a8 0%,#686767 3%,#474646 5%,#3d3c3c 30%,#242323 76%,#1a1a1a 100%); /* IE10+ */
+  background: linear-gradient(top, #a8a8a8 0%,#686767 3%,#474646 5%,#3d3c3c 30%,#242323 76%,#1a1a1a 100%); /* W3C */
+}
+
+
+/*----------------------------------------
+ *
+ * Tab Button style Action Buttons
+ *
+ ----------------------------------------*/
+a.action-tab,
+a.action-tab:visited {
+  background: #0978BE url('/application/images/buttons/cta-blue-button-bg.png') repeat-x 50% 0; /* Old browsers */
+  background: -moz-linear-gradient(top, #86d8f7 0%, #2dbbf1 3%, #00aced 5%, #02a2e4 26%, #0784c9 74%, #0978be 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#86d8f7), color-stop(3%,#2dbbf1), color-stop(5%,#00aced), color-stop(26%,#02a2e4), color-stop(74%,#0784c9), color-stop(100%,#0978be)); /* Chrome,Safari4+ */_
+  background: -webkit-linear-gradient(top, #86d8f7 0%,#2dbbf1 3%,#00aced 5%,#02a2e4 26_%,#0784c9 74%,#0978be 100%); /* Chrome10+,Safari5.1+ */_
+  background: -o-linear-gradient(top, #86d8f7 0%,#2dbbf1 3%,#00aced 5%,#02a2e4 26%,#0784c9 74%,#0978be 100%); /* Opera 11.10+ */_
+  background: -ms-linear-gradient(top, #86d8f7 0%,#2dbbf1 3%,#00aced 5%,#02a2e4 26%,#0784c9 74%,#0978be 100%); /* IE10+ */
+  background: linear-gradient(top, #86d8f7 0%,#2dbbf1 3%,#00aced 5%,#02a2e4 26%,#0784c9 74%,#0978be 100%); /* W3C */
+
   border: 1px solid #0978BE;
   border-bottom: 1px solid #4B4B4B;
-  box-shadow: 0px 2px 4px #C3C3C3;
-  min-width: 100px;
-  text-align: center;
-}
 
-.button-tabs li:first-child a {
-  -webkit-border-top-left-radius: 5px;
-  -webkit-border-bottom-left-radius: 5px;
-  -moz-border-radius-topleft: 5px;
-  -moz-border-radius-bottomleft: 5px;
-  border-top-left-radius: 5px;
-  border-bottom-left-radius: 5px;
-}
+  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+     -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
 
-.button-tabs li:last-child a {
-  -webkit-border-top-right-radius: 5px;
-  -webkit-border-bottom-right-radius: 5px;
-  -moz-border-radius-topright: 5px;
-  -moz-border-radius-bottomright: 5px;
-  border-top-right-radius: 5px;
-  border-bottom-right-radius: 5px;
-}
+  -webkit-border-radius: 5px;
+     -moz-border-radius: 5px;
+          border-radius: 5px;
 
-.button-tabs li.current a{
-  background: #0978BE url('/application/images/cta-blue-button-bg-flipped.png') repeat-x 50% 0;
-}
-
-a.action-tab {
   display: block;
-  float: right;
-  background: #fff url('/application/images/cta-yellow-button-bg.png') repeat-x 50% 0;
-  color: #000;
+  float: left;
+  margin-right: 10px;
+
+  color: #FFF;
+  font-size: 130%;
   font-weight: bold;
-  padding: 0.75em;
+  padding: 0 0.75em;
   text-decoration: none;
-  font-size: 115%;
-  text-shadow: 0px 1px #FFFF00;
-  border: 1px solid #FFCC00;
-  border-bottom: 1px solid #BB9900;
-  box-shadow: 0px 2px 4px #C3C3C3;
-  -webkit-border-top-left-radius: 5px;
-  -webkit-border-bottom-left-radius: 5px;
-  -moz-border-radius-topleft: 5px;
-  -moz-border-radius-bottomleft: 5px;
-  border-top-left-radius: 5px;
-  border-bottom-left-radius: 5px;
-  -webkit-border-top-right-radius: 5px;
-  -webkit-border-bottom-right-radius: 5px;
-  -moz-border-radius-topright: 5px;
-  -moz-border-radius-bottomright: 5px;
-  border-top-right-radius: 5px;
-  border-bottom-right-radius: 5px;
-  min-width: 100px;
+  text-shadow: 1px 1px 2px #333;
   text-align: center;
+
+  line-height: 41px;
+  height: 41px;
+  min-width: 150px;
 }
+
+a.action-tab:active,
+a.action-tab.current,
+a.action-tab.current:hover {
+  background: #009CD6 url('/application/images/buttons/cta-blue-button-bg-active.png') repeat-x 50% 0; /* Old browsers */
+  background: -moz-linear-gradient(top, #06304b 0%, #0b5583 3%, #0c68a0 5%, #0b6fa7 21%, #0293ce 79%, #009cd6 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#06304b), color-stop(3%,#0b5583), color-stop(5%,#0c68a0), color-stop(21%,#0b6fa7), color-stop(79%,#0293ce), color-stop(100%,#009cd6)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #06304b 0%,#0b5583 3%,#0c68a0 5%,#0b6fa7 21%,#0293ce 79%,#009cd6 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #06304b 0%,#0b5583 3%,#0c68a0 5%,#0b6fa7 21%,#0293ce 79%,#009cd6 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #06304b 0%,#0b5583 3%,#0c68a0 5%,#0b6fa7 21%,#0293ce 79%,#009cd6 100%); /* IE10+ */
+  background: linear-gradient(top, #06304b 0%,#0b5583 3%,#0c68a0 5%,#0b6fa7 21%,#0293ce 79%,#009cd6 100%); /* W3C */
+}
+
+a.action-tab:hover {
+  background: #0D679F url('/application/images/buttons/cta-blue-button-bg-hover.png') repeat-x 50% 0; /* Old browsers */
+  background: -moz-linear-gradient(top, #86d0ec 0%, #2daddd 3%, #019bd5 5%, #038fc9 29%, #0b6fa7 79%, #0d679f 97%, #0978be 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#86d0ec), color-stop(3%,#2daddd), color-stop(5%,#019bd5), color-stop(29%,#038fc9), color-stop(79%,#0b6fa7), color-stop(97%,#0d679f), color-stop(100%,#0978be)); /* Chrome,Safari4+ */_
+  background: -webkit-linear-gradient(top, #86d0ec 0%,#2daddd 3%,#019bd5 5%,#038fc9 29%,#0b6fa7 79%,#0d679f 97%_,#0978be 100%); /* Chrome10+,Safari5.1+_ */
+  background: -o-linear-gradient(top, #86d0ec 0%,#2daddd 3%,#019bd5 5%,#038fc9 29%,#0b6fa7 79%,#0d679f 97%,#0978be 100%); /* Opera 11.10+ */_
+  background: -ms-linear-gradient(top, #86d0ec 0%,#2daddd 3%,#019bd5 5%,#038fc9 29%,#0b6fa7 79%,#0d679f 97%,#0978be 100%); /* IE10+ */
+  background: linear-gradient(top, #86d0ec 0%,#2daddd 3%,#019bd5 5%,#038fc9 29%,#0b6fa7 79%,#0d679f 97%,#0978be 100%); /* W3C */
+
+  color: #fff;
+}
+
+
+/* Disabled button styles */
+a.action-tab.disabled {
+  background: #7f7f7f;
+  color: #bfbfbf;
+  border: none;
+}
+a.action-tab.disabled:hover {
+  cursor: default;
+  text-decoration: none;
+}
+
+/* Margin variants */
+a.action-tab.standalone {
+  margin-left: 0px;
+}
+a.action-tab.first {
+  margin-left: 0;
+  margin-right: 35px;
+}
+a.action-tab.right {
+  margin-right: 0;
+}
+
+/*----------------------------------------
+ *
+ * Size variants
+ *
+ ----------------------------------------*/
+#tabs.buttons.compact li a {
+  font-size: 90%;
+  min-width: 10px;
+  padding: 0 0.2em 0 0.2em;
+  line-height: 2.8em;
+}
+
+#tabs.buttons.small li a {
+  padding: 0.3em 0.5em;
+  min-width: inherit;
+  line-height: inherit;
+  font-size: 105%;
+}
+
 
 /* Tab pane content styles */
-.button-tabs .tabContent {
+#tabs.buttons .tabContent {
   margin-top: 1.5em;
   padding: 1em;
   border: 1px solid #000;
 
   -webkit-border-radius: 5px;
-  -moz-border-radius: 5px;
-  border-radius: 5px;
+     -moz-border-radius: 5px;
+          border-radius: 5px;
 }

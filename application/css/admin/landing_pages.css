@@ -1,0 +1,34 @@
+#content .frame div div
+{
+  float: none;
+  display: inline-block;
+  text-align: left;
+}
+
+#content .frame div div.first
+{
+  text-align: right;
+}
+
+#content .frame textarea
+{
+  height:150px;
+}
+
+#content .frame input
+{
+  float: none;
+  text-align: left;
+}
+
+.contest_winner
+{
+  position: relative;
+}
+
+.contest_selection_checkbox
+{
+  position: absolute;
+  left: 180px;
+  top: 2px;
+}

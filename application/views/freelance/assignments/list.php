@@ -1,51 +1,91 @@
-<? // THE POST A JOB BUTTON ON THE TOP ?>
-<div class="span-24">
-  <div class="prepend-21 span-3 right last">
-    <a href="<?= HTW.'freelance/jobs/create/' ?>" class="action">Post a Job</a>
+<div id="content" class="container prepend-top">
+  <? // SIDEBAR ?>
+  <div class="span-5">
+    <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
-</div>
 
-<div class="portalBlock span-24 prepend-top">
-  <div class="portalHeader span-24">
-    <h3><?= $page_title ?></h3>
-  </div>
-  <div class="portalContent span-24">
-    <table class="span-23 last">
-      <thead>
-        <tr>
-          <th class="span-1">ID</th>
-          <th class="span-8">
-            <? if ($user->isProvider()): ?>
-            Employer
-            <? else: ?>
-            Contractor
-            <? endif ?>
-            &nbsp;/&nbsp;Job
-          </th>
-          <th class="span-4">Status</th>
-          <th class="span-11">Terms</th>
-        </tr>
-      </thead>
+  <div id="page-content" class="span-18 last">
+    <? $cnt = $this->auth_user->numberOfJobsApplied('all'); ?>
+    <? if( $cnt > 0 ): ?>
+
+    <? // PAGE HEADER ?>
+    <div id="page-header">
+      <? // SUBNAVIGATION ?>
+      <ul id="tabs" class="buttons dark-grey">
+        <li class="first <?= ($filter_tab == 'in-progress') ? 'current' : '' ?>">
+          <a href="<?= site_url('freelance/assignments/mine/in-progress') ?>" title="Work In Progress">
+            In Progress<? $cnt = $this->auth_user->numberOfAssignments('in-progress'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          </a>
+        </li>
+        <li class="last <?= ($filter_tab == 'completed') ? 'current' : '' ?>">
+          <a href="<?= site_url('freelance/assignments/mine/completed') ?>" title="Archived Projects and Project Applications">
+            Archive<? $cnt = $this->auth_user->numberOfAssignments('completed'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          </a>
+        </li>
+      </ul>
+
+      <a class="action-tab right" href="<?= site_url('/browse/Freelance-Jobs:(FREELANCE)/') ?>" title="Browse Projects">Browse Projects</a>
+    </div>
+
+    <? // LIST CONTENT ?>
+    <table class="records-list">
       <tbody>
-      <? foreach($assignments as $assignment):
-          $assignmentObject->load($assignment);
-          $jobObject->read($assignment->job_id);
-      ?>
+      <? foreach($assignments as $assignment): ?>
+      <? $assignment = $assignmentObject->load($assignment); ?>
+      <? $job = $assignment->job(); ?>
+      <? $application = $assignment->application(); ?>
         <tr>
-          <td><?= $assignmentObject->id ?></td>
-          <td>
-          <? if ( $user->isProvider() and !$user->owns($jobObject) ) : ?>
-          <?  echo $assignmentObject->client()->_html->displayName(); ?>
-          <? elseif ( $user->isClient() and $user->owns($jobObject) ): ?>
-          <?  echo $assignmentObject->provider()->_html->displayName(); ?>
-          <? endif ?>
-            <br/><b><a href="<?= HTW. 'freelance/assignments/view/'.$assignment->id ?>" title="View Contract Summary"><?= $jobObject->_html->title ?></a></b>
+          <td class="span-8">
+            <? // CURRENT APPLICATION TITLE: use a 'div' tag to keep the table CSS background colour ?>
+            <div class="title <?= $job->getTypeIcon() ?>">
+              <? if( $application->is('hired') or $application->is('finalized') ): ?>
+                <a class="name" href="<?= site_url('freelance/assignments/view/'.$application->assignment()->id) ?>"><?= $job->_html->title ?></a>
+              <? else: ?>
+                <a class="name" href="<?= site_url('freelance/applications/view/'.$job->id) ?>"><?= $job->_html->title ?></a>
+              <? endif ?>
+              <span class="category">
+                <?= $job->subcategory()->category()->_html->name ?>s&nbsp;&raquo;&nbsp;<?= $job->subcategory()->_html->name ?>
+              </span>
+            </div>
           </td>
-          <td><?= $assignmentObject->status() ?></td>
-          <td><?= $assignmentObject->terms($this->auth_user,'full') ?></td>
+          <td class="span-10">
+            <? // CURRENT APPLICATION STATUS BAR ?>
+            <span class="<?= $job->getStatusIcon() ?> icon-right status">Project Posting is <?= $job->status() ?></span>
+            <table class="statusbar small">
+            <thead>
+              <tr>
+                <th class="span-4"><span class="icon-bid-small">your bid</span></th>
+                <th class="span-9 last-child"><span class="icon-time-small">status</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><?= $application->bid('short') ?></td>
+                <td class = "last-child"><?= $application->lastActivity() ?></td>
+              </tr>
+              <tr>
+                <td class = "action-td last-child"> </td>
+                <td class = "action-td last-child">
+                  <? if( $application->is('pending') ): ?>
+                    <a class="action yellow tiny" href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">accept offer!</a>
+                  <? elseif( $application->is('completed') ): ?>
+                    <a class="action yellow tiny" href="<?= site_url('freelance/assignments/feedback/'.$application->assignment()->id) ?>">provide feedback!</a>
+                  <? elseif( $application->is('invited') and $application->job()->is('open') ): ?>
+                    <a class="action yellow tiny" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">accept</a>
+                    <a class="action yellow tiny" href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>">decline</a>
+                  <? endif ?>
+                </td>
+              </tr>
+            </tbody>
+            </table>
+          </td>
         </tr>
       <? endforeach ?>
       </tbody>
     </table>
+
+    <? else: ?>
+    <? $this->load->view('users/freelancer-roadmap') ?>
+    <? endif ?>
   </div>
 </div>

@@ -48,6 +48,7 @@ for r_type in r_types:
     print '  <div class="span-21 last">'
 
     project_types_sql = """SELECT DISTINCT
+        dt_pt.id as id,
         dt_pt.name AS project_type,
         dt_pt.description,
         CAST(dt_pt.minimum_price + budget.fee AS UNSIGNED INTEGER) AS minimum_price,
@@ -66,10 +67,11 @@ for r_type in r_types:
     r_project_types = cursor.fetchall()
 
     for r_pt in r_project_types:
-        name = escape(r_pt[0])
+        pt_id = int(str(r_pt[0]))
+        name = escape(r_pt[1])
         name_l = name.lower()
-        description = escape(r_pt[1])
-        min_price = int(str(r_pt[2]))
+        description = escape(r_pt[2])
+        min_price = int(str(r_pt[3]))
 
         if name_l[0] in "aeiou":
             a_an = 'an'
@@ -79,7 +81,12 @@ for r_type in r_types:
         print '  <div class="price-item">'
         print '    <h4>%s</h4>' % name
         print '    <p>%s, starting at $%d.</p>' % (description, min_price)
-        print '    <a href="/designtourney/projects/new/" class="action small go-right">start %s %s contest</a>' % (a_an, name_l)
+        if current_type == 8:
+            # idea contests
+            print '    <a href="/idea-contests/projects/new/" class="action small go-right">start %s %s contest</a>' % (a_an, name_l)
+        else:
+            # design contests
+            print '    <a href="/designtourney/projects/new/?pti=%d&amp;step=2" class="action small go-right">start %s %s contest</a>' % (pt_id, a_an, name_l)
         print '  </div>'
 
     print '  </div>'

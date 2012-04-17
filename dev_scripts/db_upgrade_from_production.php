@@ -14,10 +14,14 @@
    * - dev
    * - stage
    * - prod
+   * - manual (* never run automatically)
    *
    * The default name is 'local'.  To use this script on other
    * environments, supply the name as the first argument: e.g.
    *   db_upgrade_from_production.php dev
+   *
+   * If a second argument is provided, that will be used as the suffix
+   * to the database name.
    *
    * The files in the sql subdirectory are moved to the 'sql/done'
    * subdirectory after they are run - only on the 'prod' environment.
@@ -61,7 +65,14 @@
       $environment = 'local';
   }
 
-  echo "using environment $environment\n";
+  $alt = '';
+  if (isset($argv[2]))
+  {
+    $alt = ':' . $argv[2];
+    define('DEV_DB_SUFFIX', $argv[2]);
+  }
+
+  echo "using environment $environment$alt\n";
 
   // sql directory
   $sql_dir = 'sql';
@@ -81,7 +92,7 @@
   $MKDIR = 'mkdir';
 
   // bzip2 binary
-  $BZIP = 'bzip2';
+  $BZIP = 'nice -n19 bzip2';
 
   // extra setup
   define('BASEPATH', 'dummy');
@@ -127,7 +138,7 @@
     }
 
     $backup_file = "$backup_dir/" . date("Ymd_Hi") . "_{$db_database}.sql.bz2";
-    system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options $db_database | $BZIP > $backup_file");
+    system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options --single-transaction $db_database | $BZIP > $backup_file");
     echo "backed up database $db_database into $backup_file\n";
   }
 

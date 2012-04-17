@@ -169,7 +169,7 @@ class SettingsController extends Gdn_Controller {
       $this->Permission('Vanilla.Spam.Manage');
       
       // Display options
-      $this->Title(T('Spam'));
+      $this->Title(T('Flood Control'));
       $this->AddSideMenu('vanilla/settings/floodcontrol');
       
       // Load up config options we'll be setting
@@ -240,8 +240,10 @@ class SettingsController extends Gdn_Controller {
       $PermissionModel = Gdn::PermissionModel();
       $this->Form->SetModel($this->CategoryModel);
       
-      // Load all roles with editable permissions
+      // Load all roles with editable permissions.
       $this->RoleArray = $RoleModel->GetArray();
+      
+      $this->FireEvent('AddEditCategory');
       
       if ($this->Form->AuthenticatedPostBack() == FALSE) {
 			$this->Form->AddHidden('CodeIsDefined', '0');
@@ -342,7 +344,7 @@ class SettingsController extends Gdn_Controller {
                try {
                   $this->CategoryModel->Delete($this->Category, $this->Form->GetValue('ReplacementCategoryID'));
                } catch (Exception $ex) {
-                  $this->Form->AddError($ex->getMessage());
+                  $this->Form->AddError($ex);
                }
                if ($this->Form->ErrorCount() == 0) {
                   $this->RedirectUrl = Url('vanilla/settings/managecategories');
@@ -390,6 +392,8 @@ class SettingsController extends Gdn_Controller {
       
       // Load all roles with editable permissions
       $this->RoleArray = $RoleModel->GetArray();
+      
+      $this->FireEvent('AddEditCategory');
       
       if ($this->Form->AuthenticatedPostBack() === FALSE) {
          $this->Form->SetData($this->Category);

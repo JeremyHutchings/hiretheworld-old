@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the system log model
  *
@@ -34,6 +34,8 @@ class SystemLog extends BaseModel
   /** @var date */
   public $processed;
   /** @var integer */
+  public $successor;
+  /** @var integer */
   public $global_type;
   /** @var integer */
   public $global_key;
@@ -58,17 +60,32 @@ class SystemLog extends BaseModel
 
   /** @var array - mapping table to give each base model object an id */
   protected static $_OBJECT_TYPES = array(
-    'Project'       => 2,   // contests (both design and idea contests)
-    'Job'           => 3,   // freelance jobs
-    'VT_Contest'    => 5,   // video contests
-    'SystemProject' => 50,  // system projects
-    'UserFilter'    => 100, // custom user filters
+    'Project'           => 2,   // contests (both design and idea contests)
+    'Job'               => 3,   // freelance jobs
+    'VT_Contest'        => 5,   // video contests
+    'HTW_User'          => 10,  // General Users
+    'DT_User'           => 11,  // Designtourney Specific user
+    'FR_User'           => 12,  // Freelance jobs user
+    'Entry'             => 20,  // Contest entry
+    'ProjectWinner'     => 21,  // Winning contest entry
+    'File'              => 25,  // Uploaded File
+    'Contract'          => 30,  // Freelance contract
+    'Assignment'        => 31,  // Freelance Assignment
+    'SystemProject'     => 50,  // system projects
+    'PaymentMethod'     => 60,  // Payment Methods
+    'Payment'           => 61,  // Payments
+    'WithdrawalMethod'  => 62,  // Withdrawal Methods
+    'Withdrawal'        => 63,  // Withdrawals
+    'Comment'           => 70,  // Comments
+    'UserFilter'        => 100, // custom user filters
+    'SystemLog'         => 999, // allow the system log to log itself (for unit testing only)
   );
 
   /** @var array - mapping table to give each global model object an id */
   protected static $_GLOBAL_TYPES = array(
     'BaseModel'     => 0,  // base model
     'BaseProject'   => 1,  // jobs (contests, freelance, video)
+    'CI_Email'      => 10, // Emails
   );
 
   /** @var array - predefined message types (belongs to base model) */
@@ -215,7 +232,7 @@ class SystemLog extends BaseModel
    * type        - client-defined message type
    * text        - client-supplied message text
    *
-   * Returns if the save (insert) was successful or not.
+   * Returns log object if the save (insert) was successful, else false.
    *
    * @param string
    * @param int
@@ -223,7 +240,9 @@ class SystemLog extends BaseModel
    * @param int
    * @param int
    * @param string
-   * @return bool
+   * @param bool
+   * @param bool
+   * @return mixed object|bool
    */
   public static function log($globalClass, $globalKey, $objectClass, $objectKey, $type, $text = null, $textOnly = false, $customType = false)
   {
@@ -233,6 +252,7 @@ class SystemLog extends BaseModel
 
     $obj->modified = date('Y-m-d H:i:s');
     $obj->processed = null;
+    $obj->successor = null;
     $obj->global_type = self::getGlobalType($globalClass);
     $obj->global_key = $globalKey;
     $obj->object_type = self::getObjectType($objectClass);
@@ -241,14 +261,70 @@ class SystemLog extends BaseModel
     $obj->message_text = $text;
     $obj->message_text_only = $textOnly;
 
-    return $obj->save();
+    if ($obj->save())
+    {
+      return $obj;
+    }
+
+    return false;
+  }
+
+  /**
+   * set the successor field to a new system log id
+   *
+   * $exclude is a list of log id's to exclude.  The $successor id is
+   * always excluded.  Pass in false or an empty array to not exclude
+   * anything else.
+   *
+   * Match $objectClass, $objectKey, and $type to load system log
+   * records (there may be more than one matching record).  If a
+   * successor has already been set, do not match that log entry.  See
+   * method log for definitions of objectClass, objectKey, and type.
+   *
+   * Do NOT update the modified time because the log entry should only
+   * record the time it was created at.
+   *
+   * $successor must be a valid system log id.  Currently this is not
+   * enforced, but may be enforced in the future.
+   *
+   * Returns if the update was successful.
+   *
+   * @param mixed object|int
+   * @param string
+   * @param int
+   * @param int
+   * @param mixed int|array
+   * @param bool
+   * @return mixed object|bool
+   */
+  public static function setSuccessor($successor, $objectClass, $objectKey, $type, $exclude = false, $customType = false)
+  {
+    $obj = new self();
+    $table = $obj->_table;
+
+    $type = ($customType) ? self::getMessageOffset($objectClass, $type) : $type;
+    $objectType = self::getObjectType($objectClass);
+
+    $successor = (is_object($successor) and is_a($successor, "SystemLog")) ? $successor->id : $successor;
+
+    $exclude = (is_array($exclude)) ? $exclude : array();
+    $exclude[] = $successor;
+
+    $ci = &get_instance();
+    $status = $ci->db->where(array('object_type' => $objectType, 'object_key' => $objectKey, 'message_type' => $type))
+      ->where('successor', null)
+      ->where_not_in('id', $exclude)
+      ->update($table, array('successor' => $successor));
+
+    return $status;
   }
 
   /**
    * get matching object and message types
    *
    * Given objectType and messageType, return all matching entries from
-   * the system_log table.
+   * the system_log table.  Only match entries where the successor field
+   * is null.
    *
    * @return array
    */
@@ -257,6 +333,8 @@ class SystemLog extends BaseModel
     $obj = new self();
     $table = $obj->_table;
 
+
+    $conditions['successor'] = null;
     $conditions['object_type'] = $objectType;
     $conditions['message_type'] = $messageType;
     if (!is_null($lastProcessed))
@@ -266,6 +344,41 @@ class SystemLog extends BaseModel
 
     $ci = &get_instance();
     return $ci->db->where($conditions)->get($table)->result();
+  }
+
+  /**
+   * get last matching objectClass, objectType, messageType where
+   * successor is not null
+   *
+   * See method log for definitions of objectClass, objectKey, and type.
+   * Ignore objectKey if it is null.
+   *
+   * @param string
+   * @param int
+   * @param int
+   * @param bool
+   * @return mixed object|false
+   */
+  public static function getLastMessage($objectClass, $objectKey, $type, $customType = false)
+  {
+    $obj = new self();
+    $table = $obj->_table;
+
+    $type = ($customType) ? self::getMessageOffset($objectClass, $type) : $type;
+    $objectType = self::getObjectType($objectClass);
+
+    $conditions['successor'] = null;
+    $conditions['object_type'] = $objectType;
+    $conditions['message_type'] = $type;
+
+    if ((!empty($objectKey)) && ($objectKey !== 0))
+    {
+      $conditions['object_key'] = $objectKey;
+    }
+
+    $ci = &get_instance();
+    $result = $ci->db->where($conditions)->order_by('modified', 'desc')->get($table, 1);
+    return ($result->num_rows() > 0) ? $result->row() : false;
   }
 
   /**

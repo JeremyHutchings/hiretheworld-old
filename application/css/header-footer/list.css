@@ -1,0 +1,257 @@
+/*----------------------------------------
+ *
+ * Navigation Bar List, major components
+ *
+ ----------------------------------------*/
+
+/* Dropdown list */
+.navbar ul.list {
+  display: none;
+  position: absolute;
+  top: 27px;
+  padding: 0px;
+  margin: 0px;
+}
+
+/* CSS-driven dropdown menus */
+.navbar .menu:hover ul.list,
+.navbar .icon:hover ul.list,
+.navbar .menu.hover ul.list,
+.navbar .icon.hover ul.list {
+  display: block;
+}
+
+/* Sets up elements for dropdown lists. Financials works mostly like text menu items */
+.navbar .list li,
+.navbar .icon#financials .list li {
+  background: none;
+  color: #fff;
+  font-weight: normal;
+  float: none;
+  height: auto;
+  margin: 0px;
+  list-style-type: none;
+  min-width: 160px;
+  width: auto;
+}
+
+/* Username dropdown list needs to always be bigger than username */
+/* Only affects username dropdown because that is the only right-side menu right now */
+.navbar .right .menu ul.list {
+  min-width: 120px;
+  width: 110%;
+}
+
+/* Username dropdown list can be thinner than most */
+.navbar .right .menu .list li {
+  min-width: 120px;
+  width: auto;
+}
+
+/* Dropdown location properties */
+.navbar .icon ul.list,
+.navbar .right .menu ul {
+  right: 0;
+}
+
+/* Sets icon list position */
+.navbar .icon ul.list {
+  top: 42px;
+}
+/* Financials-specific position for list */
+.navbar .icon#financials ul.list {
+  top: 33px;
+}
+
+/* Messages and Notifications dropdowns need to be wide */
+.navbar .icon .list li {
+  min-width: 300px;
+  width: auto;
+}
+
+/* Dropdown list link properties */
+.navbar .menu .list a,
+.navbar .menu:hover .list a,
+.navbar .menu.hover .list a,
+.navbar .icon#financials .list a,
+.navbar .icon#financials:hover .list a,
+.navbar .icon#financials.hover .list a {
+  background: #494848;
+  color: #FFFFFF;
+  margin: 0;
+  display: block;
+  width: auto;
+  border-radius: 0;
+  -moz-border-radius: 0;
+  -webkit-border-radius: 0;
+  padding: 10px 13px 10px 11px;
+  border: 1px solid #3a3130;
+  border-bottom: 1px solid #282727;
+  border-top: 1px solid #626161;
+  text-decoration: none;
+}
+
+/* Overrides for icon list link elements, since the colours and background are different from menu list */
+.navbar .icon .list a,
+.navbar .icon:hover .list a,
+.navbar .icon.hover .list a {
+  border: 1px solid #c5c5c5;
+  border-top: 0;
+  border-radius: 0;
+  -moz-border-radius: 0;
+  -webkit-border-radius: 0;
+  background: #fcfcfc;
+  color: #0987be;
+}
+
+/* Explicit overrides for hover states. CSS-driven menus that make the dropdown look hovered when children are hovered require parent hover states, which necessitates these overrides */
+.navbar .menu .list a:hover,
+.navbar .icon .list a:hover,
+.navbar .icon#financials .list a:hover {
+  background: #efefef;
+  color: #494848;
+  border-radius: 0;
+  -moz-border-radius: 0;
+  -webkit-border-radius: 0;
+  padding: 10px 13px 10px 11px;
+}
+
+/* Set top-right corner radius for first element in a list */
+.navbar .menu .list .first-element a,
+.navbar .menu .list .first-element a:hover{
+  border-top-right-radius: 5px;
+  -moz-border-radius: 0 5px 0 0;
+  -webkit-border-top-right-radius: 5px;
+}
+
+/* Set top-left corner radius for first element in a list on the right */
+.navbar .right .menu .list .first-element a,
+.navbar .icon .list .first-element a,
+.navbar .icon#financials .list .first-element a,
+.navbar .right .menu .list .first-element a:hover,
+.navbar .icon .list .first-element a:hover,
+.navbar .icon#financials .first-element a:hover {
+  border-top-right-radius: 0;
+  -webkit-border-top-right-radius: 0;
+  border-top-left-radius: 5px;
+  -webkit-border-top-left-radius: 5px;
+  -moz-border-radius: 5px 0 0 0;
+}
+
+/* Set bottom corner radii for last element in a list */
+.navbar .menu .list .last-element a,
+.navbar .icon .list .last-element a,
+.navbar .icon#financials .list .last-element a,
+.navbar .menu .list .last-element a:hover,
+.navbar .icon .list .last-element a:hover,
+.navbar .icon#financials .list .last-element a:hover  {
+  border-bottom-left-radius: 5px;
+  -webkit-border-bottom-left-radius: 5px;
+  border-bottom-right-radius: 5px;
+  -webkit-border-bottom-right-radius: 5px;
+  -moz-border-radius: 0 0 5px 5px;
+}
+
+/* FF3 can't handle border radius specification by corner, so this is a specific override for single-element lists */
+.navbar .menu .list .first-element.last-element a,
+.navbar .icon .list .first-element.last-element a,
+.navbar .icon#financials .list .first-element.last-element a,
+.navbar .menu .list .first-element.last-element a:hover,
+.navbar .icon .list .first-element.last-element a:hover,
+.navbar .icon#financials .list .first-element.last-element a:hover{
+  -moz-border-radius: 0 5px 5px 5px;
+}
+
+/*----------------------------------------
+ *
+ * Navigation Bar List, Help search bar
+ *
+ ----------------------------------------*/
+
+ /* Content container */
+.navbar .list div {
+  vertical-align: middle;
+  height: 20px;
+  padding: 10px 0px 10px 0px;
+}
+
+/* Rounded input */
+.navbar .list .rounded {
+  width: 120px;
+  height: 12px;
+  padding-left: 15px;
+  /* todo: not working in FF3 */
+  -moz-border-radius: 15px;
+  border-radius: 15px;
+}
+
+/* Search input link */
+.navbar .list a.search {
+  position: absolute;
+  top: 115px;
+  left: 136px;
+  padding: 0px;
+  width: auto;
+}
+
+/* Search input link image button */
+.navbar .list a img {
+  padding: 0px;
+}
+
+/* Temp message fixes */
+
+.navbar .icon .mdd {
+  background: #fcfcfc;
+  text-align: left;
+  border-color: #c5c5c5;
+  border-top-left-radius: 5px;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 5px;
+  border-bottom-left-radius: 5px;
+  -moz-border-radius: 5px 0 5px 5px;
+  -webkit-border-top-left-radius: 5px;
+  -webkit-border-top-right-radius: 0;
+  -webkit-border-bottom-right-radius: 5px;
+  -webkit-border-bottom-left-radius: 5px;
+}
+
+.navbar .icon .mdd-message td.mdd-message-body {
+  background: #fcfcfc;
+}
+
+.navbar .icon a.mdd-top,
+.navbar .icon:hover a.mdd-top,
+.navbar .icon.hover a.mdd-top {
+  border: 0;
+  border-bottom: 1px solid black;
+  border-radius: 0;
+  -moz-border-radius: 0;
+  -webkit-border-radius: 0;
+  margin-top: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.navbar .icon a.mdd-top:hover {
+  color: #21A8CF;
+}
+
+.navbar .icon .mdd-message-body a,
+.navbar .icon:hover .mdd-message-body a,
+.navbar .icon.hover .mdd-message-body a {
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  -moz-border-radius: 0;
+  -webkit-border-radius: 0;
+  padding: 0;
+  margin: 0;
+  color: #06C;
+}
+
+.navbar .icon div#messagesDropdown,
+.navbar .icon div#notificationsDropdown {
+  top: 42px;
+  right: 0;
+}

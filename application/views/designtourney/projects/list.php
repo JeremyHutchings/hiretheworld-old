@@ -13,7 +13,7 @@
           </div>
         <? endif ?>
         <div class="span-14 last">
-          <a href="<?= HTW.'browse/Design-Contests:(DESIGN)' ?>" class="font-white">Show All Open and Closed Design Contests</a>
+          <a href="<?= HTW.'browse/Design-Contests~(DESIGN)' ?>" class="font-white">Show All Open and Closed Design Contests</a>
         </div>
       <? else: ?>
         <? if( $projectTypeObject->exists() ): ?>
@@ -22,7 +22,7 @@
           </div>
         <? endif ?>
         <div class="span-14 last">
-          <a href="<?= HTW.'browse/Design-Contests:(DESIGN)' ?>" class="font-white">Show All Open Design Contests</a>
+          <a href="<?= HTW.'browse/Design-Contests~(DESIGN)' ?>" class="font-white">Show All Open Design Contests</a>
         </div>
       <? endif ?>
       <? if( !$this->auth_user->loggedIn() ): ?>
@@ -59,7 +59,7 @@
     <div id="sub-tabs" class="span-24 last">
       <ul>
         <li class="current"><a href="#">Design Contests</a></li>
-        <li><a href="<?= site_url("browse/Idea-Contests:(IDEA)")?>">Idea Contests</a></li>
+        <li><a href="<?= site_url("browse/Idea-Contests~(IDEA)")?>">Idea Contests</a></li>
         <? if ( false ): ?>
           <li><a href="<?= site_url('viral-contests/contests') ?>">Viral Contests</a></li>
         <? endif ?>
@@ -86,7 +86,7 @@
         <? foreach($projects as $project): $project = $projectObject->load($project) ?>
           <tr>
             <td class="span-9">
-                <strong><a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ) ?>" class="font-dark"><?= $project->_html->name ?></a></strong>
+                <strong><a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/'.$project->id ) ?>" class="font-dark"><?= $project->_html->name ?></a></strong>
                 <br />
                 <?= $project->_html->public_description ?>
               <?

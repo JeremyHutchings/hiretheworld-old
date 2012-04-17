@@ -2,6 +2,14 @@
 <?
   // synchronize local database from live
   // - should be run from local
+  //
+  // options:
+  // - nobackup: don't create local backup
+  // - nosanitize: don't run sanitizing queries so that the local database is an exact copy of remote
+  //   - keepledger: if this option is given, it will override nosanitize and keep financials, but clear authorizations and emails
+  // - dumpnew: immediately dump a copy of the new database
+  // - linkbase=xxx: if specified, replace https://www.hiretheworld.com with xxx
+  // - localdb=xxx: if specified, use an alternate local database name
 
   // restrict access to cli invocation only
   // - when we are on a server, we have a REQUEST_URI
@@ -28,6 +36,59 @@
   $BZIP = 'bzip2';
 
   //////////////////////////////////////////////////////////////////////
+
+  function dumpLocalDb($name)
+  {
+    global $backup_dir;
+    global $db_name_local;
+    global $MYSQLDUMP;
+    global $MYSQL_LOGIN;
+    global $BZIP;
+
+    $HOME = getenv("HOME");
+    if ($HOME)
+    {
+      $local_backup_dir = "$HOME/$backup_dir";
+      if (!is_dir($local_backup_dir))
+      {
+        mkdir($local_backup_dir);
+      }
+
+      $backup_file = "$local_backup_dir/" . date("Ymd_Hi") . "_{$name}.sql.bz2";
+      system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options $db_name_local | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $BZIP > $backup_file");
+    }
+
+  }
+
+  // process parameters
+  $linkbase = '';
+  $localdb = '';
+  $params = array(
+    'nobackup' => false,
+    'nosanitize' => false,
+    'keepledger' => false,
+    'dumpnew' => false,
+  );
+  foreach ($argv as $index => $value)
+  {
+    if ($index)
+    {
+      if (array_key_exists($value, $params))
+      {
+        $params[$value] = true;
+      }
+      elseif (preg_match('/linkbase=(.+)/', $value, $matches))
+      {
+        $linkbase = $matches[1];
+      }
+      elseif (preg_match('/localdb=(.+)/', $value, $matches))
+      {
+        $localdb = $matches[1];
+      }
+
+    }
+
+  }
 
   // get configuration values for both local and remote groups
   define('ENVIRONMENT', 'dummy');
@@ -57,26 +118,51 @@
     $MYSQL_LOGIN .= " -p'$password_local'";
   }
 
-  // backup before sync
-  $HOME = getenv("HOME");
-  if ($HOME)
+  // overrides
+  if (!empty($localdb))
   {
-    $backup_dir = "$HOME/$backup_dir";
-    if (!is_dir($backup_dir))
-    {
-      mkdir($backup_dir);
-    }
+    $db_name_local = $localdb;
+  }
 
-    $backup_file = "$backup_dir/" . date("Ymd_Hi") . "_{$db_name_local}.sql.bz2";
-    system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options $db_name_local | $BZIP > $backup_file");
+  // backup before sync
+  if (!$params['nobackup'])
+  {
+    dumpLocalDb($db_name_local);
+  }
+
+  $LINKBASE = '';
+  if (!empty($linkbase))
+  {
+    $linkbaseS = (preg_match('/^https?:\/\//', $linkbase)) ? $linkbase : 'http://' . $linkbase;
+    $linkbaseS = preg_replace('/\/+$/', '/', $linkbaseS . '/');
+    $linkbaseS = preg_replace('/\//', '\\\/', $linkbaseS);
+
+    $linkbase = preg_replace('/^https/', 'http', $linkbaseS);
+
+    $LINKBASE = "perl -pe 's/https:\/\/www\.hiretheworld\.com\//$linkbaseS/g' | perl -pe 's/http:\/\/www\.hiretheworld\.com\//$linkbase/g' | ";
   }
 
   // synchronize local database with data from remote database
   system("$MYSQL $MYSQL_LOGIN -e \"DROP DATABASE $db_name_local; CREATE DATABASE $db_name_local;\"");
-  system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --create-options $db_name_remote | bzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $MYSQL $MYSQL_LOGIN $db_name_local");
-  system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET email_address=CONCAT(LEFT(MD5(user_name), 4),'@mailinator.com')\"");
-  system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('1234')\"");
-  system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"TRUNCATE TABLE payment_methods; TRUNCATE TABLE payments;\"");
+  system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction --create-options $db_name_remote | nice -n19 pbzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
+
+  if ($params['keepledger'])
+  {
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET email_address=CONCAT(LEFT(MD5(user_name), 4),'@mailinator.com')\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('1234'); UPDATE security_questions SET answer=MD5('1234')\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE payment_methods SET identifier='0000', code='4A51FF19DE3240e797959FFEAD38361a'\"");
+  }
+  elseif (!$params['nosanitize'])
+  {
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET email_address=CONCAT(LEFT(MD5(user_name), 4),'@mailinator.com')\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('1234'); UPDATE security_questions SET answer=MD5('1234')\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"TRUNCATE TABLE payment_methods; TRUNCATE TABLE payments; TRUNCATE TABLE ledger; TRUNCATE TABLE invoices;\"");
+  }
 
   system("$MYSQL $MYSQL_LOGIN -e \"ALTER DATABASE $db_name_local CHARACTER SET utf8;\"");
+
+  if ($params['dumpnew'])
+  {
+    dumpLocalDb($db_name_remote);
+  }
 ?>

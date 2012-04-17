@@ -15,10 +15,10 @@
   <tbody>
 	<? foreach($project_funds as $fund): ?>
 		<tr>
-			<td class="span-10"><a href="<?= site_url('designtourney/project/'.url_title($fund->project_name).'/brief/'.$fund->project_id) ?>"><?= _htmltransform($fund->project_name) ?></a></td>
-			<td class="span-4">$<?= number_format($fund->amount,2) ?></td>	
-			<td class="span-5"><?= format($fund->date,'M j, Y') ?></td>	
-	    <? 
+			<td class="span-10"><a href="<?= site_url('designtourney/project/'.url_title($fund->project_name).'/'.$fund->project_id) ?>"><?= _htmltransform($fund->project_name) ?></a></td>
+			<td class="span-4">$<?= number_format($fund->amount,2) ?></td>
+			<td class="span-5"><?= format($fund->date,'M j, Y') ?></td>
+	    <?
         if( $fund->status == user::$_FUND_REQUEST_CHAR )
           $status = 'Requested';
         elseif( $fund->status == user::$_FUND_PAID_CHAR )
@@ -33,13 +33,13 @@
 			<? else: ?>
 				&nbsp;
 			<? endif ?>
-			</td>	
+			</td>
     </tr>
 	<? endforeach ?>
   </tbody>
   </table>
   <? endif ?>
-  
+
   <? if( count($affiliate_funds) > 0): ?>
 	<h3 class="span-23 prepend-1 prepend-top">
 		Affiliate Program
@@ -58,11 +58,11 @@
   <tbody>
 	<? foreach($affiliate_funds as $fund): ?>
 		<tr>
-			<td class="span-10"><a href="<?= site_url('designtourney/project/'.url_title($fund->project_name).'/brief/'.$fund->project_id) ?>"><?= _htmltransform($fund->project_name) ?></a></td>
-			<td class="span-4">$<?= number_format($fund->amount,2) ?></td>	
+			<td class="span-10"><a href="<?= site_url('designtourney/project/'.url_title($fund->project_name).'/'.$fund->project_id) ?>"><?= _htmltransform($fund->project_name) ?></a></td>
+			<td class="span-4">$<?= number_format($fund->amount,2) ?></td>
 			<td class="span-2"><a href="<?= site_url('affiliate') ?>"><?= _htmltransform($fund->code) ?></a></td>
 			<td class="span-4"><?= format($fund->date,'M j, Y') ?></td>
-      <? 
+      <?
         if( $fund->status == user::$_FUND_REQUEST_CHAR )
           $status = 'Requested';
         elseif( $fund->status == user::$_FUND_PAID_CHAR )
@@ -83,7 +83,7 @@
   </tbody>
   </table>
   <? endif ?>
-  
+
   <? if( count($referral_funds) > 0): ?>
   <h3 class="span-23 prepend-1 prepend-top">
 		Referral Program
@@ -101,10 +101,10 @@
   <tbody>
 	<? foreach($referral_funds as $fund): ?>
 		<tr>
-			<td class="span-10"><a href="<?= site_url('designtourney/project/'.url_title($fund->project_name).'/brief/'.$fund->project_id) ?>"><?= _htmltransform($fund->project_name) ?></a></td>
-			<td class="span-4">$<?= number_format($fund->amount,2) ?></td>	
+			<td class="span-10"><a href="<?= site_url('designtourney/project/'.url_title($fund->project_name).'/'.$fund->project_id) ?>"><?= _htmltransform($fund->project_name) ?></a></td>
+			<td class="span-4">$<?= number_format($fund->amount,2) ?></td>
 			<td class="span-5"><?= format($fund->date,'M j, Y') ?></td>
-      <? 
+      <?
         if( $fund->status == user::$_FUND_REQUEST_CHAR )
           $status = 'Requested';
         elseif( $fund->status == user::$_FUND_PAID_CHAR )

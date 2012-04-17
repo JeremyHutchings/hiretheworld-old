@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the subcategory model
  *
@@ -35,13 +35,13 @@ class SubCategory extends BaseModel
 	 * @param {mixed} $category : parent category object or ID
 	 * @param {mixed} $freelanceReadyOnly : a freelance readiness flag
 	 *
-	 * @return {array} : a list of subcategories satisfying giving filters
+	 * @return {array} : a list of subcategories satisfying given filters
 	 */
 	public function get($category = null, $freelanceReadyOnly = false)
 	{
 		$conditions = array('category_id' => $category);
 		if ( $freelanceReadyOnly ) $conditions['fr_ready'] = 1;
-    return parent::get($conditions, array('name' => 'asc'));
+    return parent::get($conditions, array('display_order' => 'asc', 'name' => 'asc'));
 	}
 
   /**
@@ -90,50 +90,6 @@ class SubCategory extends BaseModel
 	{
     return $this->queryJobs('get');
 	}
-
-  /**
-   * Returns the number of contractors and grouped in this subcategory.
-   *
-   * @return integer
-   */
-  public function numberOfContractors()
-  {
-    $index = '_number_of_contractors'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->$index =
-        $this->db->select('count(distinct users.id) as numrows', false)
-        ->join('users_subcategories', 'users_subcategories.user_id=users.id')
-        ->join('users_types', 'users_types.user_id=users.id')
-        ->where('users_types.type = '.htw_user::$_USER_TYPES['Provider'].' AND users_subcategories.subcategory_id = '.$this->id.' AND users.search_accept = 1')
-        ->get('users')
-        ->row()->numrows;
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
-  }
-
-  /**
-   * Returns contractors and grouped in this subcategory.
-   *
-   * @return array : stdClass (users)
-   */
-  public function contractors()
-  {
-    $index = '_contractors'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->$index =
-        $this->db->select('users.*')
-        ->join('users_subcategories', 'users_subcategories.user_id=users.id')
-        ->join('users_types', 'users_types.user_id=users.id')
-        ->where('users_types.type = '.htw_user::$_USER_TYPES['Provider'].' AND users_subcategories.subcategory_id = '.$this->id)
-        ->group_by('users.id')->get('users')
-        ->result();
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
-  }
 
 	public function validateChild()
 	{

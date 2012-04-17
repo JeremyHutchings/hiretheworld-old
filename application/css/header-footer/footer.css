@@ -1,0 +1,196 @@
+/****************************************
+*
+* Footer Styles
+*
+****************************************/
+
+/* Container */
+.nav-footer {
+  display: block;
+  color: #fff;
+}
+
+/* Sets link styles for footer */
+.nav-footer a,
+.nav-footer b {
+  color: inherit;
+  font: 14px Arial, Helvetica, sans-serif;
+  text-decoration: none;
+}
+
+/* Overrides for hover and visited states */
+.nav-footer a:visited {
+  text-decoration: none;
+  color: #fff;
+}
+.nav-footer a:hover {
+  text-decoration: none;
+  color: #00aeef;
+}
+
+/* Container for top section */
+.nav-footer .footer-top-bg {
+  height: 50px;
+  padding-left: 12px;
+  position: relative;
+  margin-bottom: -13px;
+  background: transparent url('/mkt/images/nav-bg.png') top repeat-x;
+  padding-right: 20px;
+  vertical-align: middle;
+  z-index: 5;
+}
+
+/* Container for bottom section */
+.nav-footer .footer-bottom-bg {
+  padding: 0 12px 1em 20px;
+  background: #494949;
+}
+
+/* Positioning for logo. Needs to use negative margins so it can bleed over without messing up position of bottom half */
+.nav-footer .footer-top a.logo {
+  padding: 0;
+}
+.nav-footer .footer-top img.logo {
+  position: relative;
+  margin-bottom: -12px;
+  z-index: 7;
+  top: -10px;
+  left: 13px;
+}
+
+/* Shitt top half to match mockup */
+.nav-footer .footer-top {
+  margin-left: 8px;
+}
+
+/* Shift top-half links to vertically center */
+.nav-footer .footer-top a,
+.nav-footer .footer-top b  {
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: bold;
+}
+
+/* Override ul padding */
+.nav-footer ul {
+  padding-left: 0;
+  margin-bottom: 4px;
+}
+
+/* Make top-half li elements render in a row */
+.nav-footer .footer-top li {
+  display: inline;
+}
+
+/* Text shadows for relevant links */
+.nav-footer .footer-mid-top a,
+.nav-footer .footer-top b {
+  -moz-text-shadow: 2px 1px 1px #000;
+  -webkit-text-shadow: 2px 1px 1px #000;
+  text-shadow: 2px 1px 1px #000;
+}
+
+/* Sizing for bottom links and copyright statement */
+.nav-footer .footer-mid-bottom,
+.nav-footer .footer-mid-htwinfo {
+  font-size: 10px;
+}
+.nav-footer .footer-mid-bottom a,
+.nav-footer .footer-mid-htwinfo a {
+  font-size: 10px;
+  display: inline-block;
+  width: 100%;
+}
+
+/* Set bottom link section margins and line spacing */
+.nav-footer .footer-mid-bottom {
+  margin: 10px 0 0 0;
+  line-height: 22px;
+}
+
+/* Bottom section top half margins and line height */
+.nav-footer .footer-mid-top {
+  margin-top: 12px;
+}
+.nav-footer .footer-mid-top a {
+  line-height: 24px;
+  display: inline-block;
+  width: 100%;
+}
+
+/* Margins under lowest element to avoid falling under mkt-text */
+.nav-footer .footer-mid-htwinfo {
+  margin-bottom: 1.5em;
+}
+
+/* Overrides for footer li elements */
+.nav-footer li {
+  background: none;
+  color: #fff;
+  font-weight: bold;
+  list-style-type: none;
+}
+
+/* Container for marketing text on left side */
+.nav-footer .mkt-text {
+  background-color: #fff;
+  border: 1px #976535 solid;
+  border-top: 0;
+  margin-bottom: 2em;
+  position: relative;
+  top: -5px;
+  width: 249px;
+  margin-right: 29px;
+  border-radius: 0 0 5px 5px;
+  -moz-border-radius: 0 0 5px 5px;
+  -webkit-border-radius: 0 0 5px 5px;
+  -moz-box-shadow: 3px 3px 3px #333;
+  -webkit-box-shadow: 3px 3px 3px #333;
+  box-shadow: 3px 3px 3px #333;
+}
+
+/* Style for text inside marketing text container */
+.nav-footer p,
+.nav-footer .mkt-text a {
+  color: #757575;
+  font: 10px Arial, Helvetica, sans-serif;
+  line-height: 14px;
+  margin: 2em;
+}
+.nav-footer .mkt-text a {
+  margin: 0;
+  text-decoration: underline;
+}
+.nav-footer .mkt-text a:hover {
+  color: #000;
+}
+
+/* Style for section breaks */
+.nav-footer hr {
+  display: inline-block;
+  width: 600px;
+  background: #5c5c5c;
+  height: 1px;
+  margin: 0px;
+}
+
+/* sharing icons */
+.nav-footer .footer-mid-top .sharing a {
+  padding-left: 24px;
+}
+
+.nav-footer #twitter {
+  background: #494949 url('/mkt/images/twitter-icon.png') no-repeat left;
+}
+.nav-footer #facebook {
+  background: #494949 url('/mkt/images/facebook-icon.png') no-repeat left;
+}
+.nav-footer #googleplus {
+  background: #494949 url('/mkt/images/google-plus-icon.png') no-repeat left;
+}
+.nav-footer #youtube {
+  background: #494949 url('/mkt/images/youtube-icon.png') no-repeat left;
+}
+.nav-footer #linkedin {
+  background: #494949 url('/mkt/images/linkedin-icon.png') no-repeat left;
+}

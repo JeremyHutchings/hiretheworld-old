@@ -1,0 +1,67 @@
+#need-help {
+  background: url("/application/images/need-help.png");
+  height: 28px;
+  margin: -10px 0 0 780px;
+  padding: 0 0 0 40px;
+  position: absolute;
+  color: #fff;
+  font: 12px Arial, Helvetica, sans-serif;
+  overflow: hidden;
+  width: 318px;
+}
+#need-help a {
+  color: #ffffff;
+  text-decoration: underline;
+}
+#need-help-banner {
+  background: url("/application/images/need-help.png");
+  width: 200px;
+  height: 28px;
+  font: 12px Arial, Helvetica, sans-serif;
+  color: #fff;
+  position: relative;
+  top: -10px;
+  left: 710px;
+  padding: 0 0 0 40px;
+}
+#need-help-banner a {
+  color: #fff;
+  text-decoration: underline;
+}
+#need-help-text {
+  width: 70px;
+  height: 20px;
+  position: relative;
+  top: 2px;
+  left: -5px;
+}
+#need-help-FAQ {
+  background: url("/application/images/icon-FAQ.png") no-repeat 0 2px;
+  width: 45px;
+  height: 20px;
+  line-height: 22px;
+  text-align: right;
+  position: relative;
+  top: -18px;
+  left: 70px;
+}
+#need-help-phone {
+  background: url("/application/images/icon-phone.png") no-repeat 0 2px;
+  width: 118px;
+  height: 20px;
+  line-height: 14px;
+  text-align: right;
+  position: relative;
+  top: -19px;
+  left: 78px;
+}
+#need-help-phone-hours {
+  font: 9px Arial, Helvetica, sans-serif;
+  color: #dddddd;
+  width: 100px;
+  height: 20px;
+  position: relative;
+  left: 103px;
+  top: -25px;
+  white-space: nowrap;
+}

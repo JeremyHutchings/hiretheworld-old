@@ -63,12 +63,14 @@ class DashboardHooks implements Gdn_IPlugin {
       $MessageCache = Gdn::Config('Garden.Messages.Cache', array());
       $Location = $Sender->Application.'/'.substr($Sender->ControllerName, 0, -10).'/'.$Sender->RequestMethod;
 		$Exceptions = array('[Base]');
-		if ($Sender->MasterView == 'admin')
-			$Exceptions[] = '[Admin]';
-		else if (in_array($Sender->MasterView, array('', 'default')))
+// 2011-09-09 - mosullivan - No longer allowing messages in dashboard
+//		if ($Sender->MasterView == 'admin')
+//			$Exceptions[] = '[Admin]';
+//		else if (in_array($Sender->MasterView, array('', 'default')))
+		if (in_array($Sender->MasterView, array('', 'default')))
 			$Exceptions[] = '[NonAdmin]';
 			
-      if (GetValue('MessagesLoaded', $Sender) != '1' && $Sender->MasterView != 'empty' && ArrayInArray($Exceptions, $MessageCache, FALSE) || InArrayI($Location, $MessageCache)) {
+		if ($Sender->MasterView != 'admin' && (GetValue('MessagesLoaded', $Sender) != '1' && $Sender->MasterView != 'empty' && ArrayInArray($Exceptions, $MessageCache, FALSE) || InArrayI($Location, $MessageCache))) {
          $MessageModel = new MessageModel();
          $MessageData = $MessageModel->GetMessagesForLocation($Location, $Exceptions);
          foreach ($MessageData as $Message) {
@@ -90,7 +92,8 @@ class DashboardHooks implements Gdn_IPlugin {
       }
 		
 		// Allow forum embedding
-		$Sender->AddJsFile('js/embed_local.js');
+		if (C('Garden.Embed.Allow'))
+			$Sender->AddJsFile('js/embed_local.js');
    }
    
    public function Base_GetAppSettingsMenuItems_Handler(&$Sender) {
@@ -124,6 +127,7 @@ class DashboardHooks implements Gdn_IPlugin {
 
       $Menu->AddItem('Moderation', T('Moderation'), FALSE, array('class' => 'Moderation'));
       $Menu->AddLink('Moderation', T('Manage Spam').' <span class="Popin" rel="/dashboard/log/count/spam"></span>', 'dashboard/log/spam', 'Garden.Moderation.Manage');
+      $Menu->AddLink('Moderation', T('Moderation Queue').' <span class="Popin" rel="/dashboard/log/count/moderate"></span>', 'dashboard/log/moderation', 'Garden.Moderation.Manage');
       $Menu->AddLink('Moderation', T('Edit/Delete Log'), 'dashboard/log/edits', 'Garden.Moderation.Manage');
       $Menu->AddLink('Moderation', T('Ban List'), 'dashboard/settings/bans', 'Garden.Moderation.Manage');
 		

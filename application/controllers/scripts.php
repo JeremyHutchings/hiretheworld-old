@@ -16,81 +16,69 @@ class Scripts extends CI_Controller {
     // ini_set('memory_limit', '64M');
   }
 
-  function createFilters()
+  function createEntryThumb($entryId, $pass = null)
   {
-    set_time_limit( 300 );
-    ini_set('memory_limit', '128M');
-    $this->load->model('htw_user', 'user');
-    $this->load->model('userfilter', 'filter');
+    if( $pass !== '6810006839' )
+      return;
+    $this->load->model('entry');
+    $this->load->library('s3');
+    $this->load->helper('s3_auth');
 
-    // Get a list of all contractors
-    $dt_users = $this->db->select('users.*')
-      ->from('users')
-      ->join('dt_entries', 'dt_entries.designer_id = users.id')
-      ->where('dt_entries.extension IS NOT NULL', null)
-      ->group_by('users.id')
-      ->get()
-      ->result();
+    $this->entry->read($entryId);
+    $this->entry->file()->createThumb(350, './application/files/entry.png');
+    $this->entry->file()->createThumb(100, './application/files/entry-small.png', 'small_thumb_bucket');
+  }
 
-    // Loop through the contractors and create a filter for them
-    foreach( $dt_users as $user )
+  function saveJob($jobId, $pass = null)
+  {
+    if( $pass !== '6810006839' )
+      return;
+    $this->load->model('job');
+    $this->job->read($jobId);
+    $this->job->save();
+  }
+
+  function saveContest($contestId, $pass = null)
+  {
+    if( $pass !== '6810006839' )
+      return;
+    $this->load->model('project');
+    $this->project->read($contestId);
+    $this->project->save();
+    if( $this->project->status == project::$_STATUS['Complete']
+     or $this->project->status == project::$_STATUS['Wrap Up'] )
+      $this->project->updateEntriesRanks();
+  }
+
+  function generateWorkDiary($assignment_id, $entries, $pass=null)
+  {
+    if( $pass !== '6810006839' )
+      return;
+
+    $workdiary = $this->load->model_temp('workdiary');
+    $lorem = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus molestie lacinia libero. Aenean sit amet erat et nulla elementum lobortis. Aliquam viverra porta egestas. Maecenas ullamcorper, libero eu molestie porta, urna erat ultrices turpis, id faucibus metus magna ac sapien. Curabitur commodo magna sapien, egestas consequat erat. Quisque dapibus urna vitae est vehicula tincidunt. Sed facilisis ullamcorper consectetur. Ut vehicula ullamcorper lectus, vitae tempor odio tempus ac. Suspendisse fermentum vulputate urna non dignissim. Aliquam adipiscing sem vel neque dignissim cursus. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris a dolor non turpis porttitor mollis.';
+    $lorem_len = strlen($lorem);
+
+    $next_type = -1;
+
+    for($i=0;$i<$entries;$i++)
     {
-      $this->user->load( $user ); 
-      $this->user->addDefaultSubscription('DESIGN', 'Open Design Contests'); 
-    }
+      $workdiary->clear();
 
-    $fr_users = $this->db->select('users.*')
-      ->from('users')
-      ->join('fr_candidates', 'fr_candidates.provider_id = users.id')
-      ->group_by('users.id')
-      ->get()
-      ->result();
+      $workdiary->assignment_id = $assignment_id;
+      $workdiary->type = ($next_type != -1) ? $next_type : rand(1, 5);
+      $next_type = ($workdiary->type == 4) ? 5 : -1;
+      if($workdiary->type == 3)
+        continue;
+      $workdiary->status = rand(0, 5);
+      $start = mt_rand(0, $lorem_len-140);
+      $workdiary->comment = substr($lorem, $start, $start+140);
+      $rand_date = mt_rand(strtotime('2012-03-01 00:00:00'),strtotime('2012-03-30 23:59:59'));
+      $workdiary->timestamp = date('Y-m-d H:i:s', $rand_date);
+      $workdiary->start_timestamp = date('Y-m-d H:i:s', $rand_date);
+      $workdiary->end_timestamp = date('Y-m-d H:i:s', $rand_date);
 
-    foreach( $fr_users as $user )
-    {
-      $this->user->load( $user );
-      $this->user->addDefaultSubscription('FREELANCE', 'Open Freelance Jobs'); 
-    }
-    
-    $it_users = $this->db->select('users.*')
-      ->from('users')
-      ->join('dt_entries', 'dt_entries.designer_id = users.id')
-      ->where('dt_entries.extension IS NULL', null)
-      ->group_by('users.id')
-      ->get()
-      ->result();
-
-    foreach( $it_users as $user )
-    {
-      $this->user->load( $user );
-      $this->user->addDefaultSubscription('IDEA', 'Open Idea Contests'); 
+      $workdiary->save();
     }
   }
-  
-  /*function sendMail()
-  {
-    $this->load->helper('email');
-    $this->load->model('htw_user', 'user', true);
-    $users = $this->user->db->query('
-      select users.*
-      from users
-      join users_types on users_types.user_id = users.id
-      where users_types.type = 2
-      group by users.id')->result();
-    $data['recipients'] = '';
-    $data['from']['email_address'] = 'sam@hiretheworld.com';
-    $data['from']['name'] = 'Sam Chan';
-    $data['reply_to']['email_address'] = 'sam@hiretheworld.com';
-    $data['reply_to']['name'] = 'Sam Chan';
-    $data['subject'] = 'A New Way to Find Work!';
-    $data['exclude_footer'] = true;
-    $br = '';
-    foreach( $users as $user )
-    {
-      $data['recipients'] .= $br . $user->email_address;
-      $br = ',';
-    }
-    sendMassEmail('emails/tips', $data);
-  }*/
-
 }

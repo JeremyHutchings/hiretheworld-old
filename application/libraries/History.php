@@ -9,7 +9,7 @@
 * @copyright Copyright 2007 Peter Goodman, all rights reserved.
 */
   class History {
-    private $exclude = FALSE;
+    private $exclude = false;
     private $session;
     private $history = array();
     
@@ -96,7 +96,7 @@
      */
     public function exclude()
     {
-      $this->exclude = TRUE;
+      $this->exclude = true;
     }
     
     /**

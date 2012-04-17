@@ -1,0 +1,44 @@
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+/**
+ * MY_Validation Class
+ *
+ * Extends Validation library
+ *
+ * Adds one validation rule, "unique" and accepts a
+ * parameter, the name of the table and column that
+ * you are checking, specified in the forum table.column
+ */
+class htw_debug
+{
+	protected $_debugging;
+
+	public function __construct()
+	{
+		$this->_debugging = true;
+	}
+
+	public function dump($v, $t='')
+	{
+		if( $this->_debugging )
+		{
+			echo $t . '<pre>';
+			print_r($v);
+			echo '</pre>';
+		}
+	}
+
+	public function profile()
+	{
+		if( $this->_debugging )
+		{
+			$ci = &get_instance();
+			$ci->output->enable_profiler(TRUE);
+		}
+	}
+
+
+	public function off()
+	{
+		$this->_debugging = false;
+	}
+}

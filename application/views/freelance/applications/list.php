@@ -4,53 +4,52 @@
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
 
-  <div class="span-19 last">  
-    <? $cnt = $this->auth_user->numberOfApplications('all'); ?>
+  <div id="page-content" class="span-18 last">
+    <? $cnt = $this->auth_user->numberOfJobsApplied('all'); ?>
     <? if( $cnt > 0 ): ?>
 
     <? // PAGE HEADER ?>
     <div id="page-header">
       <? // SUBNAVIGATION ?>
-      <ul id="subnavigation" class="button-tabs">
-        <li class="<?= ($filter_tab == 'hired') ? 'current' : '' ?>">
-          <a href="<?= HTW.'freelance/applications/mine/hired' ?>" title="Work In Progress">
-            My Work<? $cnt = $this->auth_user->numberOfApplications('hired'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+      <ul id="tabs" class="buttons dark-grey">
+        <li class="first <?= ($filter_tab == 'open') ? 'current' : '' ?>">
+          <a href="<?= site_url('freelance/applications/mine/open') ?>" title="Project Applications">
+            Applied<? $cnt = $this->auth_user->numberOfJobsApplied('open'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
-        <li class="<?= ($filter_tab == 'open') ? 'current' : '' ?>">
-          <a href="<?= HTW.'freelance/applications/mine/open' ?>" title="Job Applications">
-            Job Applications<? $cnt = $this->auth_user->numberOfApplications('open'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
-          </a>
-        </li>
-        <li class="<?= ($filter_tab == 'archive') ? 'current' : '' ?>">
-          <a href="<?= HTW.'freelance/applications/mine/archive' ?>" title="Archived Jobs and Job Applications">
-            Archive<? $cnt = $this->auth_user->numberOfApplications('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+        <li class="last <?= ($filter_tab == 'archive') ? 'current' : '' ?>">
+          <a href="<?= site_url('freelance/applications/mine/archive') ?>" title="Archived Projects and Project Applications">
+            Archive<? $cnt = $this->auth_user->numberOfJobsApplied('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
       </ul>
 
-      <a class="action-tab" href="<?= site_url('/browse/Freelance-Jobs:(FREELANCE)/') ?>" title="Browse Jobs">Browse Jobs</a>
+      <a class="action-tab right" href="<?= site_url('/browse/Freelance-Jobs:(FREELANCE)/') ?>" title="Browse Jobs">Browse Projects</a>
     </div>
 
     <? // LIST CONTENT ?>
     <table class="records-list">
       <tbody>
-      <? foreach($applications as $application): ?>
-      <? $application = $applicationObject->load($application); ?>
-      <? $job = $application->job(); ?>
+      <? foreach($jobs as $job): ?>
+      <? $job = $jobObject->load($job); ?>
+      <? $application = $job->candidate($this->auth_user); ?>
         <tr>
-          <td class="span-11">
+          <td class="span-8">
             <? // CURRENT APPLICATION TITLE: use a 'div' tag to keep the table CSS background colour ?>
             <div class="title <?= $job->getTypeIcon() ?>">
-              <a class="name" href="<?= site_url('freelance/jobs/view/'.$job->id) ?>"><?= $job->_html->title ?></a>
+              <? if( $application->is('hired') or $application->is('finalized') ): ?>
+                <a class="name" href="<?= site_url('freelance/assignments/view/'.$application->assignment()->id) ?>"><?= $job->_html->title ?></a>
+              <? else: ?>
+                <a class="name" href="<?= site_url('freelance/applications/view/'.$job->id) ?>"><?= $job->_html->title ?></a>
+              <? endif ?>
               <span class="category">
                 <?= $job->subcategory()->category()->_html->name ?>s&nbsp;&raquo;&nbsp;<?= $job->subcategory()->_html->name ?>
-              </span> 
+              </span>
             </div>
           </td>
-          <td class="span-13">
+          <td class="span-10">
             <? // CURRENT APPLICATION STATUS BAR ?>
-            <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status('posting') ?></span>
+            <span class="<?= $job->getStatusIcon() ?> icon-right status">Project Posting is <?= $job->status() ?></span>
             <table class="statusbar small">
             <thead>
               <tr>
@@ -60,8 +59,21 @@
             </thead>
             <tbody>
               <tr>
-                <td><?= $application->bidDescription('short') ?></td>
+                <td><?= $application->bid('short') ?></td>
                 <td class = "last-child"><?= $application->lastActivity() ?></td>
+              </tr>
+              <tr>
+                <td class = "action-td last-child"> </td>
+                <td class = "action-td last-child">
+                  <? if( $application->is('pending') ): ?>
+                    <a class="action yellow tiny" href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">accept offer!</a>
+                  <? elseif($application->is('finalized') ): ?>
+                    <a class="action yellow tiny" href="<?= site_url('freelance/assignments/feedback/'.$application->assignment()->id) ?>">provide feedback!</a>
+                  <? elseif( $application->is('invited') and $application->job()->is('open') ): ?>
+                    <a class="action yellow tiny" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">accept</a>
+                    <a class="action yellow tiny" href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>">decline</a>
+                  <? endif ?>
+                </td>
               </tr>
             </tbody>
             </table>
@@ -72,17 +84,7 @@
     </table>
 
     <? else: ?>
-    
-      <h3 class="prepend-1 span-17 last append-bottom">HiretheWorld allows you to work <strong>when</strong> you want,<br/><strong>where</strong> you want and <strong>how</strong> you want. Here's how:</h3>
-      <div class="prepend-2 span-6">
-        <img src="<?= site_url('/application/images/activate-contractor-images-1.png') ?>" />
-      </div>
-      <div class="prepend-2 span-7">
-        <img src="<?= site_url('/application/images/activate-contractor-images-2.png') ?>" />
-      </div>
-      <div class="span-12 prepend-top">
-        <a class="action-tab" href="<?= site_url('/browse/OPEN') ?>" title="Browse Jobs and Contests">Browse Jobs and Contests</a>
-      </div>
+    <? $this->load->view('users/freelancer-roadmap') ?>
     <? endif ?>
   </div>
 </div>

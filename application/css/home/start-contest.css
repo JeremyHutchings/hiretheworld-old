@@ -48,6 +48,10 @@
   margin-top: 20px;
   margin-right: 45px;
 }
+#start-contest #design a, #start-contest #idea a {
+  text-decoration: none;
+}
+
 #start-contest #design h2 {
   font-size: 17px;
   margin-top: 10px;
