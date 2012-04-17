@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the country model
  *
@@ -55,6 +55,15 @@ class Country extends BaseModel
     $this->load( $this->db->get($this->_table)->row() );
   }
 
+  /**
+   * Overwriting the all function to exclude the unkown country
+   */
+  public function all($return_type = 'object', $order_by = null)
+  {
+    $this->db->where(array('code !=' => 'ZZ'));
+    return parent::all($return_type, $order_by);
+  }
+
   public function validateChild()
   {
     $valid = true;
@@ -84,5 +93,19 @@ class Country extends BaseModel
       $valid = false;
     }
     return $valid;
+  }
+
+  public function countryDropDownList()
+  {
+    $countries = $this->all('object', array('name'=>'ASC'));
+    $temp[''] = 'Select One ...';
+    /*$temp['0233'] = 'United States';
+    $temp['039'] = 'Canada';
+    $temp['0247'] = 'United Kingdom';
+    $temp['-'] = '&mdash;';*/
+    foreach($countries as $country)
+      $temp[$country->id] = $country->name;
+
+    return $temp;
   }
 }

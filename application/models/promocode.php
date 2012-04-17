@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the promo-code model
  *
@@ -70,7 +70,7 @@ class PromoCode extends BaseModel
   /**
    * returns a string representation of this object
    */
-  public function description()
+  public function name()
   {
     return $this->description;
   }

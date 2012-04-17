@@ -2,13 +2,13 @@
 <div class="container prepend-top" id="approve-pitches">
   <div class="span-24 listFilter">
     <div class="span-3 append-1">
-      <a href="<?= HTW.'idea-contests/contests/approve-videos/'.$contest->id ?>">Video Queue</a>
+      <a href="<?= site_url('idea-contests/contests/approve-videos/'.$contest->id) ?>">Video Queue</a>
       <span class="remaining-count">
         <?= $contest->numberOfVideos() ?>
       </span>
     </div>
     <div class="span-3 append-1">
-      <a href="<?= HTW.'idea-contests/contests/approve-pitches/'.$contest->id ?>" class="current">Pitch Queue</a>
+      <a href="<?= site_url('idea-contests/contests/approve-pitches/'.$contest->id) ?>" class="current">Pitch Queue</a>
       <span class="remaining-count">
         <?= $contest->numberOfPitches() ?>
       </span>
@@ -44,8 +44,7 @@
           <div class="portalContent">
             <div class="span-7 pitch_left">
               <strong>Posted by: </strong>
-              <? $profile = ($pitch->user()->owns($contest)) ? 'employer-profile' : 'freelancer-profile' ?>
-              <a href= <?= site_url($profile.'/'.$pitch->user()->_uri->user_name ?>/">
+              <a href="<?= site_url('profile/'.$pitch->user()->_uri->user_name ) ?>" />
                 <?= $pitch->user()->_html->user_name; ?></a><!-- Don't put the ending a tag on newline else username link has an extra space-->
               <br/>
               <strong>Submitted on:&nbsp;</strong>

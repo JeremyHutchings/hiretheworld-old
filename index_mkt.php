@@ -249,8 +249,8 @@
     $full_mkt_path_app = $root_path . '/' . $mkt_path_app;
     $full_mkt_path_static = $root_path . '/' . $mkt_path_static;
 
-	// Get user data from session
-	$user_data = index_mkt_session_data();
+  // Get user data from session
+  $user_data = index_mkt_session_data();
 
     ////////////////////////////////////////////////////////
     // handle statics                                     //
@@ -429,46 +429,51 @@
 
   }
 
+  // need to handle db routing here because we might need to redirect
+  // a path that is already handled in $appdirs
+  // - $db_routing_subsystem === 0 means that we should be doing db
+  //   routing inside the APP side.
+  // - $db_routing_subsystem < 0 means that we should handle the
+  //   request on the marketing side regardless of what $app_dirs
+  //   contains.
+  $db_routing_subsystem = index_mkt_run_db_routing($request_uri);
+
   if ( ($request_uri !== '') &&
-       ( ! isset($appdirs[$request_dir]) )
+       (($db_routing_subsystem < 0) || (!isset($appdirs[$request_dir]))) &&
+       ($db_routing_subsystem !== 0)
      )
   {
+    $db_routing_subsystem = (is_numeric($db_routing_subsystem)) ? abs($db_routing_subsystem) : $db_routing_subsystem;
+
     // if we get into here, we are not in the normal set of paths for
     // the application side
 
-    // do db routing check here for better performance
-    // - $db_routing_subsystem === 0 means that we should be doing db
-    //   routing inside the APP side.
-    $db_routing_subsystem = index_mkt_run_db_routing($request_uri);
-    if ($db_routing_subsystem !== 0)
-    {
-      // divert to marketing if it is not an application directory
-      $root_path = dirname(realpath(__FILE__));
+    // divert to marketing if it is not an application directory
+    $root_path = dirname(realpath(__FILE__));
 
-      index_mkt_handle_static($root_path, $request_uri);
+    index_mkt_handle_static($root_path, $request_uri);
 
-      ////////////////////////////////////////////////////////
-      // handle dynamics                                    //
-      // - the require_once BASEPATH... must NOT be in a    //
-      //   function scope                                   //
-      ////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////
+    // handle dynamics                                    //
+    // - the require_once BASEPATH... must NOT be in a    //
+    //   function scope                                   //
+    ////////////////////////////////////////////////////////
 
-      // change application path to marketing/aplication
-      $mkt_path_app = $root_path . '/' . $mkt_path_app;
-      define('APPPATH', $mkt_path_app . '/');
+    // change application path to marketing/aplication
+    $mkt_path_app = $root_path . '/' . $mkt_path_app;
+    define('APPPATH', $mkt_path_app . '/');
 
-      // this needs to be defined as well for compatibility
-      define('APPNAME', 'HTW');
+    // this needs to be defined as well for compatibility
+    define('APPNAME', 'HTW');
 
-      // Done after we go to marketing.  Do NOT fall through to the
-      // application because we have already run a code igniter loop.
-      require_once BASEPATH . 'core/CodeIgniter' . EXT;
-      exit();
-    }
-
-    // don't need to know about $db_routing_subsystem anymore
-    unset($db_routing_subsystem);
+    // Done after we go to marketing.  Do NOT fall through to the
+    // application because we have already run a code igniter loop.
+    require_once BASEPATH . 'core/CodeIgniter' . EXT;
+    exit();
   }
+
+  // don't need to know about $db_routing_subsystem anymore
+  unset($db_routing_subsystem);
 
   // Fall through to the application because we should NOT divert to
   // marketing.  This is the end of the current file.

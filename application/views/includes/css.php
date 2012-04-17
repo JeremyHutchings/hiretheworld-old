@@ -14,9 +14,11 @@
         'HTW/buttons.css',
         'HTW/fallr.css',
         'HTW/qtip.css',
-        'HTW/inputs.css'
+        'HTW/inputs.css',
+        'HTW/message-counter.css',
+        'HTW/social-widgets.css'
       );
-      if( ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
+      if( ENVIRONMENT == 'testing' || ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
       {
         $style_sheets = array_merge($assets['style_sheets'],$base_styles);
         foreach( $style_sheets as $sheet )

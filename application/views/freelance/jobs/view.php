@@ -28,7 +28,7 @@
         </ol>
         <hr/>
       <? endif ?>
-      
+
       <h3>Employer Facts</h3>
       <div class="span-6 last prepend-top">
         <? $country = $job->owner()->address()->country(); ?>
@@ -37,7 +37,7 @@
           <img src="<?= site_url('application/images/flags/'.$country->_uri->flag()) ?>" alt="" title="<?= $country->_html->name ?>" />
           <?= $country->_html->name ?>
         </div>
-        <div class="span-2">Feedback:</div>
+        <div class="span-2">Rating:</div>
         <div class="span-4 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
         <div class = "span-6">
           <div class="span-2">Spent:</div>
@@ -57,19 +57,29 @@
           </strong>
         </div>
         <div class="span-6 last prepend-top">
-          <a href="<?= site_url('employer-profile/'.$job->owner()->_uri->user_name) ?>" title="View Full Profile">View Full Profile</a>
+          <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>" title="View Full Profile">View Full Profile</a>
         </div>
       </div>
     </div>
 
     <? // RIGHT SECTION ?>
     <div class="span-17 last prepend-quarter">
-      <h3>Job Description</h3>
+      <h3>Project Description</h3>
       <p><?= nl2br($job->_html->description) ?></p>
       <h3>Deliverables</h3>
       <p><?= nl2br($job->_html->deliverables) ?></p>
       <h3>Skills Required</h3>
-      <p><?= commaDelimit( $job->skills(),'name' ) ?></p>
+      <p>
+        <? $skills = $job->skills() ?>
+        <? foreach ($skills as $index => $skill): ?>
+          <a href="<?= site_url('skill/'.$skill->skill_url) ?>"><?=$skill->name?></a><?=($index != count($skills)-1 ? ', ' : '') ?>
+        <? endforeach ?>
+      </p>
     </div>
   </div>
+
+  <?= $this->load->view('jobs/discussion-board') ?>
+  <br/>
+  <? $this->load->view('scalable-content/keyword-list') ?>
+
 </div>

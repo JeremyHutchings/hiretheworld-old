@@ -4,16 +4,16 @@
       <div class="span-18">
         <div class="register-header span-19">
           <h1>Sign Up for a Free Account in Seconds!</h1>
-          <h2>Get ready to change the way you work.</h2>  
+          <h2>Get ready to change the way you work.</h2>
         </div>
-         
+
         <div class="register-box">
           <fieldset>
             <ul>
               <li class="fieldrow">
                 <?= form_label('Username:', 'user_name', array('class'=>'font-dark')) ?>
                 <?= form_input(array('name'=>'user_name', 'value'=>set_value('user_name',$user_name), 'class'=>'register-input jesusbig required', 'id'=>'user_name', 'maxlength'=>20, 'placeholder'=>"Create a username")) ?>
-              </li>  
+              </li>
               <li class="fieldrow">
                 <?= form_label('Email:','email_address', array('class'=>'font-dark')) ?>
                 <?= form_input(array('name'=>'email_address', 'value'=>set_value('email_address',$email_address), 'class'=>'register-input jesusbig required email', 'id'=>'email_address', 'placeholder'=>"Enter your email")) ?>
@@ -27,7 +27,7 @@
                 <?= form_password(array('name'=>'confirm_password', 'value'=>'', 'class'=>'register-input jesusbig required', 'id'=>'confirm_password', 'placeholder'=>"Reenter the password")) ?>
               </li>
             </ul>
-          </fieldset>  
+          </fieldset>
           <div class="span-10 prepend-7 margin-bottom-small">
             <div class="span-1">
               <?= form_checkbox(array('name'=>'newsletter', 'id'=>'newsletter', 'checked'=>'checked', 'value'=>'1')); ?>
@@ -36,7 +36,7 @@
               <label for="newsletter">Send me the HiretheWorld newsletter!</label>
             </div>
           </div>
-          
+
           <div class="span-10 prepend-7 append-bottom">
             <div class="span-1">
               <?= form_checkbox(array('name'=>'user_agreement', 'id'=>'user_agreement', 'value'=>0, 'class'=>'required')); ?>
@@ -66,16 +66,16 @@
               <p class="connect">
                 Connected as <?= $this->tweet->user()->name  ?><img src="<?= $this->tweet->user()->profile_image_url_https ?>" alt="avatar" />
                 <br />
-                <a href="<?= site_url('users/register?twitter_logout=1') ?>">Disconnect from Twitter</a>
+                <a href="<?= site_url('users/signup?twitter_logout=1') ?>">Disconnect from Twitter</a>
               </p>
             <? endif ?>
           </div>
           <div class="span-15 last">
-            <a class="btn-submit action-right medium right" href="#">Register</a>
+            <a class="btn-submit action align-right medium right" href="#">Sign Up</a>
           </div>
           <div class="login-link span-15 text-align-right">
             <p>Already have an account? <a href="<?= site_url('users/login') ?>">Login here</a></p>
-          </div>  
+          </div>
         </div>
         <?= form_hidden('confirmed','0') ?>
         <?= form_hidden('selected_product',$selected_product) ?>

@@ -19,21 +19,31 @@
       );
     $ci = &get_instance();
     $ci->load->library('email');
-    $ci->email->clear();
+    $ci->email->clear(true);
     $ci->email->initialize($config);
-    if( array_key_exists('from', $data) )
+
+    if( array_key_exists('from', $data) && array_key_exists('from_name', $data) )
+      $ci->email->from($data['from'], $data['from_name']);
+    else if( array_key_exists('from', $data) )
       $ci->email->from($data['from']);
     else
       $ci->email->from('support@hiretheworld.com','HiretheWorld Team');
+
     if( $bcc === TRUE )
       $ci->email->bcc('noreply@hiretheworld.com');
     elseif( $bcc )
       $ci->email->bcc( $bcc );
+
+    if( array_key_exists('email_address', $data) )
+      $ci->email->to($data['email_address']);
+    else
     $ci->email->to($data['user']->email_address);
+
     if( array_key_exists('reply_to', $data) )
       $ci->email->reply_to = $data['reply_to'];
     else
       $ci->email->reply_to('support@hiretheworld.com','HiretheWorld Team');
+
     $ci->email->subject($data['subject']);
     $ci->email->message( $ci->load->view('emails/email',$data,true) );
     if (array_key_exists('attachment', $data)) $ci->email->attach($data['attachment']);
@@ -100,5 +110,14 @@
     }
 
     $ci->db->insert_batch('email_queue', $emails);
+  }
+
+  function sendCronEmail($subject = '', $processed_subscriptions = 1)
+  {
+    $data['processed_objects'] = $processed_subscriptions;
+    $data['user']->email_address = (ENVIRONMENT == 'production' ? 'crons@hiretheworld.com' : 'htwcrons@mailinator.com');
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = $subject.' Cron Completed';
+    sendEmail($data, false);
   }
 ?>

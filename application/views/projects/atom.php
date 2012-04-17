@@ -36,17 +36,17 @@
       <updated><?= format_GMT($proj->obj->publish_date, 'Y-m-d\TH:i:sP') ?></updated>
       <summary type="xhtml" xml:lang="en">
         <div class="article" xmlns="http://www.w3.org/1999/xhtml">
-          <strong>Job Terms</strong>: <?= $proj->obj->_xml->terms() ?><br />
-          <strong>Job Category</strong>: <?= $proj->obj->subcategory()->category()->_xml->name ?><br />
-          <strong>Job Subcategory</strong>: <?= $proj->obj->subcategory()->_xml->name ?><br />
-          <strong>Job Description</strong>: <?= nl2br($proj->obj->_xml->description) ?><br /><br />
+          <strong>Project Terms</strong>: <?= $proj->obj->_xml->terms() ?><br />
+          <strong>Project Category</strong>: <?= $proj->obj->subcategory()->category()->_xml->name ?><br />
+          <strong>Project Subcategory</strong>: <?= $proj->obj->subcategory()->_xml->name ?><br />
+          <strong>Project Description</strong>: <?= nl2br($proj->obj->_xml->description) ?><br /><br />
           <?= $breadcrumbStr ?>
         </div>
       </summary>
     <? else: ?>
       <title><?= $proj->obj->_xml->name ?></title>
-      <link href="<?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/brief/' . $proj->obj->id) ?>" />
-      <id><?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/brief/' . $proj->obj->id) ?></id>
+      <link href="<?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/' . $proj->obj->id) ?>" />
+      <id><?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/' . $proj->obj->id) ?></id>
       <updated><?= format_GMT($proj->obj->start_date, 'Y-m-d\TH:i:sP') ?></updated>
       <summary type="xhtml" xml:lang="en">
         <div class="article" xmlns="http://www.w3.org/1999/xhtml">

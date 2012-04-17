@@ -7,13 +7,37 @@
 <?= form_hidden('expand-img', site_url('application/images/icon/expand.png')) ?>
 <?= form_hidden('collapse-img', site_url('application/images/icon/collapse.png')) ?>
 <!-- BEGIN CONTENT -->
+<?
+  // redirect to the 'real' page if this is a page fragment 'landing'
+  // page
+  $per_page = $this->input->get('per_page');
+  $per_page = ($per_page) ? '?per_page=' . $per_page : '';
+  $action = site_url('browse') . $per_page;
+?>
+<? if (empty($filter) && empty($username)): ?>
+<form class="hidden" id="re-render-form" action="<?= $action ?>" method="post">
+  <?= form_hidden('json_data', $postdata) ?>
+</form>
+<? endif ?>
+<script>
+  if (document.getElementById('ie7-compat-dummy') == null)
+  {
+    <? if (!empty($filter)): ?>
+      location.replace("<?= site_url('browse/' . $username . '/' . $filter . $per_page) ?>");
+    <? elseif (!empty($username)): ?>
+      location.replace("<?= site_url('browse/' . $username . $per_page) ?>");
+    <? else: ?>
+      document.getElementById('re-render-form').submit();
+    <? endif ?>
+  }
+</script>
 <div id="post-data" class="hidden"><?= $postdata ?></div>
 <div id="this-page" class="hidden"><?= $thispage ?></div>
 <div class="span-14 append-bottom" id="results">
   <? if (!empty($projects)): ?>
     <div class="expand-buttons last">
-      <a href="#" class="action small expand-all">Expand All</a>
-      <a href="#" class="action small last collapse-all">Collapse All</a>
+      <a href="#" class="action multi-click small expand-all">Expand All</a>
+      <a href="#" class="action multi-click small last collapse-all">Collapse All</a>
       <? if ($resultCount == 1): ?>
         <span class="results"><?= $resultCount ?> Result</span>
       <? else: ?>
@@ -24,8 +48,27 @@
       <div class="pagination right"><?= $links ?></div>
     </div>
   <? else: ?>
-    <div>
-      <span>Sorry, returned 0 results</span>
+    <?
+      $subscribe_link = '';
+      if( !$this->auth_user->hasSubscribed( $user_filter, 50004 ) )
+      {
+        $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email.png').'" alt="subscribed" title="You are receiving email notifications for this filter." class="sub-icon" />';
+
+        $subscribe_link = '<a href="'. site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id) .'" class="subscribe-button">'. $sub_icon .' Email me when something shows up</a>';
+      }
+    ?>
+    <div id="no-results">
+      <span>Sorry, we currently don't have any projects or contests that match this filter.</span>
+      <? if ($this->auth_user->exists()): ?>
+        <span>If you give it a name and save it for later, we can email you when something shows up.</span>
+      <? endif ?>
+      <? if( empty($search_term) ): ?>
+        <div id="sub-link">
+          <?= form_open('sub-push-form') ?>
+            <?= $subscribe_link ?>
+          <?= form_close() ?>
+      <? endif ?>
+      </div>
     </div>
   <? endif ?>
   <? foreach ( $projects as $proj ): ?>
@@ -52,7 +95,7 @@
           case 'Design Contest' :
             $icon_src = site_url('application/images/icon-contests-design.png');
             $icon_alt = $contest_type_string;
-            $proj_url = site_url('designtourney/project/' . url_title($proj->project_name) . '/entries/' . $proj->obj->id);
+            $proj_url = site_url('designtourney/project/' . url_title($proj->project_name) . '/' . $proj->obj->id);
             $submit_url = site_url('designtourney/entries/add/' . $proj->obj->id);
             break;
           case 'Idea Contest' :
@@ -76,17 +119,17 @@
         if ($proj->obj->isHourly())
         {
           $icon_src = site_url('application/images/icon-jobs-hourly.png');
-          $icon_alt = 'Hourly Freelance Job';
+          $icon_alt = 'Hourly Freelance Project';
         }
         elseif ($proj->obj->isFixed())
         {
           $icon_src = site_url('application/images/icon-jobs-fixed.png');
-          $icon_alt = 'Fixed Freelance Job';
+          $icon_alt = 'Fixed Freelance Project';
         }
         elseif ($proj->obj->isPerUnit())
         {
           $icon_src = site_url('application/images/icon-jobs-perunit.png');
-          $icon_alt = 'Per Unit Freelance Job';
+          $icon_alt = 'Per Unit Freelance Project';
         }
 
       }
@@ -99,12 +142,12 @@
 
       $resultClasses[] = 'result';
       $resultClasses[] = $isOpen ? 'open' : 'closed';
-      if ($proj->project_featured)  {
+      if ($proj->project_featured and $isOpen)  {
         $featuredOverlay = '<div class="overlay">Featured</div>';
         $resultClasses[] = 'featured';
       }
 
-      if ($proj->project_display & SystemProject::$_DISPLAY_OPTIONS['highlight'])
+      if ($proj->project_display & SystemProject::$_DISPLAY_OPTIONS['highlight'] and $isOpen)
       {
         $resultClasses[] = 'highlight';
       }
@@ -176,7 +219,7 @@
           </div>
           <? if( !$this->auth_user->owns($proj->obj) ): ?>
           <div class="span-2 last">
-            <a href="<?= $submit_url ?>" class="small action-right span-2"><?= $isOpen ? 'Submit Entry' : 'View Contest' ?></a>
+            <a href="<?= $isOpen ? $submit_url : $proj_url ?>" class="small action align-right span-2"><?= $isOpen ? 'Submit Entry' : 'View Contest' ?></a>
           </div>
           <? endif ?>
           <div class="prepend-top span-13 last hidden public-description">
@@ -224,10 +267,10 @@
               <? if( $this->auth_user->childModel('fr_user')->hasApplied($proj->obj) ): ?>
                 <a href="<?= site_url('freelance/applications/view') . '/'.$proj->obj->id ?>" class="span-2 action link small prepend-half"><img src = "<?= site_url('/application/images/check.png') ?>" />Applied</a>
               <? else: ?>
-                <a href="<?= site_url('freelance/applications/create') . '/'.$proj->obj->id ?>" class="small action-right span-2">Apply</a>
+                <a href="<?= site_url('freelance/applications/create') . '/'.$proj->obj->id ?>" class="small action align-right span-2">Apply</a>
               <? endif ?>
             <? else: ?>
-              <a href="<?= site_url('freelance/jobs/view') . '/'.$proj->obj->id ?>" class="small action-right span-2">View Job</a>
+              <a href="<?= site_url('freelance/jobs/view') . '/'.$proj->obj->id ?>" class="small action-right span-2">View Project</a>
             <? endif ?>
           <? endif ?>
           </div>
@@ -243,80 +286,132 @@
     <div class="pagination right"><?= $links ?></div>
   </div>
 </div>
-<? if ($this->auth_user->exists()): ?>
-  <?= form_open('edit-filter-form') ?>
-    <div class="span-4 last" id="user-filters">
-      <h4 class="span-4 last"><b>Saved Custom Filters</b></h4>
-      <?
-        if (empty($filters))
-        {
-          echo 'Your custom filters will go here!';
-        }
-
-        foreach ($filters as $f)
-        {
-          $user_filter->load( $f );
-          // If the user has subscribed to get emails for this filter ( 50004 is the message type for the transition to open ):
-          if( $this->auth_user->hasSubscribed( $user_filter, 50004 ) )
+<div id="filters-sidebar" class="span-4 last">
+  <input id="search_term" value="<?= $search_term ?>" class="hidden" />
+  <div class="span-4 last">
+    <?= form_input( array('name'=>'search_projects', 'id'=>'search_projects', 'placeholder'=>'Search Projects', 'class'=>'span-4') ) ?>
+  </div>
+  <? if ($this->auth_user->exists()): ?>
+    <?= form_open('edit-filter-form') ?>
+      <div class="span-4 last prepend-top" id="default-filters">
+        <h4 class="span-4 last"><b>Default Filters</b></h4>
+            <?
+        // <div class="hidden qtip-content-ALL">
+        //   <div class="user-filter-tooltip">
+              // $user_filter->defaultFilter("ALL");
+              // if( $this->auth_user->hasSubscribed( $user_filter, 50004 ) )
+              // {
+              //   $current_action = site_url('subscriptions/removeAdded/UserFilter/50004/0/');
+              //   $next_action = site_url('subscriptions/add/UserFilter/50004/');
+              //   $current_email_text = 'Turn Email Off';
+              //   $next_email_text = 'Turn Email On';
+              //   $next_email_src = site_url('application/images/icon/list-item-email-off.png');
+              //   $current_email_class = 'email-on';
+              //   $next_email_class = 'email-off';
+              //   $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email.png').'" alt="subscribed" title="You are receiving email notifications for this filter." class="sub-icon" next_src="'.$next_email_src.'" />';
+              // }
+              // else
+              // {
+              //   $current_action = site_url('subscriptions/add/UserFilter/50004/');
+              //   $next_action = site_url('subscriptions/removeAdded/UserFilter/50004/0/');
+              //   $current_email_text = 'Turn Email On';
+              //   $next_email_text = 'Turn Email Off';
+              //   $next_email_src = site_url('application/images/icon/list-item-email.png');
+              //   $current_email_class = 'email-off';
+              //   $next_email_class = 'email-on';
+              //   $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email-off.png').'" alt="not subscribed" title="You\'re not receiving email notifications for this filter." class="sub-icon" next_src="'.$next_email_src.'" />';
+              // }
+        //   </div>
+        // </div>
+            ?>
+        <span class="span-4 last"><a href="<?= site_url('browse/OPEN') ?>" id="OPEN">All</a></span>
+        <span class="span-4 last"><a href="<?= site_url('browse/DESIGN') ?>" id="DESIGN">Design Contests</a></span>
+        <span class="span-4 last"><a href="<?= site_url('browse/FREELANCE') ?>" id="FREELANCE">Projects</a></span>
+      </div>
+      <div class="span-4 last" id="user-filters">
+        <h4 class="span-4 last"><b>Custom Filters</b></h4>
+        <?
+          if (empty($filters))
           {
-            $current_action = site_url('subscriptions/removeAdded/UserFilter/50004/'.$user_filter->id);
-            $next_action = site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id);
-            $current_email_text = 'Turn Email Off';
-            $next_email_text = 'Turn Email On';
-            $next_email_src = site_url('application/images/icon/list-item-email-off.png');
-            $current_email_class = 'email-on';
-            $next_email_class = 'email-off';
-            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email.png').'" alt="subscribed" title="You are receiving email notifications for this filter." class="sub-icon" next_src="'.$next_email_src.'" />';
+            echo 'Your custom filters will go here!';
           }
-          else
+
+          foreach ($filters as $f)
           {
-            $current_action = site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id);
-            $next_action = site_url('subscriptions/removeAdded/UserFilter/50004/'.$user_filter->id);
-            $current_email_text = 'Turn Email On';
-            $next_email_text = 'Turn Email Off';
-            $next_email_src = site_url('application/images/icon/list-item-email.png');
-            $current_email_class = 'email-off';
-            $next_email_class = 'email-on';
-            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email-off.png').'" alt="not subscribed" title="You\'re not receiving email notifications for this filter." class="sub-icon" next_src="'.$next_email_src.'" />';
+            $user_filter->load( $f );
+            // If the user has subscribed to get emails for this filter ( 50004 is the message type for the transition to open ):
+            if( $this->auth_user->hasSubscribed( $user_filter, 50004 ) )
+            {
+              $current_action = site_url('subscriptions/removeAdded/UserFilter/50004/'.$user_filter->id);
+              $next_action = site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id);
+              $current_email_text = 'Turn Email Off';
+              $next_email_text = 'Turn Email On';
+              $next_email_src = site_url('application/images/icon/list-item-email-off.png');
+              $current_email_class = 'email-on';
+              $next_email_class = 'email-off';
+              $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email.png').'" alt="subscribed" title="You are receiving email notifications for this filter." class="sub-icon" next_src="'.$next_email_src.'" />';
+            }
+            else
+            {
+              $current_action = site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id);
+              $next_action = site_url('subscriptions/removeAdded/UserFilter/50004/'.$user_filter->id);
+              $current_email_text = 'Turn Email On';
+              $next_email_text = 'Turn Email Off';
+              $next_email_src = site_url('application/images/icon/list-item-email.png');
+              $current_email_class = 'email-off';
+              $next_email_class = 'email-on';
+              $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email-off.png').'" alt="not subscribed" title="You\'re not receiving email notifications for this filter." class="sub-icon" next_src="'.$next_email_src.'" />';
+            }
+
+            // This is the content of the qTip
+            echo '
+              <div class="hidden qtip-content-' . $user_filter->id . '">
+                <div class="user-filter-tooltip">
+                  <a class="subscribe-link" href="' . $current_action . '" next_url="' . $next_action . '" next_text="' . $next_email_text . '" filter_id = "' . $user_filter->id . '" title="Subscribe to this filter">
+                    <span class="user-filter-email-icon-placeholder email-text ' . $current_email_class . '" current_email_class="' . $current_email_class . '" next_email_class="' . $next_email_class . '" title="Subscribe to this filter">' . $current_email_text . '</span>
+                  </a>
+                  <span class="user-filter-icon-divider">|</span>
+                  <a class="delete-filter" href="' . $user_filter->id . '">
+                    <span class="user-filter-delete-icon-placeholder" title="Delete this filter"></span>
+                  </a>
+                  <span class="user-filter-icon-divider">|</span>
+                  <a class="rename-filter" href="' . $user_filter->id . '">
+                    <span class="user-filter-pencil-icon-placeholder" title="Edit this filter"></span>
+                  </a>
+                </div>
+              </div>';
+
+            echo '<span class="span-4 last">' . $sub_icon . '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_uri->name) . '" id="' . $user_filter->_html->id . '" current_action="' . $current_action . '" next_action="' . $next_action . '">' . $user_filter->_html->name . '</a></span>';
           }
-
-          // This is the content of the qTip
-          echo '
-            <div class="hidden qtip-content-' . $user_filter->id . '">
-              <div class="user-filter-tooltip">
-                <a class="subscribe-link" href="' . $current_action . '" next_url="' . $next_action . '" next_text="' . $next_email_text . '" filter_id = "' . $user_filter->id . '" title="Subscribe to this filter">
-                  <span class="user-filter-email-icon-placeholder email-text ' . $current_email_class . '" current_email_class="' . $current_email_class . '" next_email_class="' . $next_email_class . '" title="Subscribe to this filter">' . $current_email_text . '</span>
-                </a>
-                <span class="user-filter-icon-divider">|</span>
-                <a class="delete-filter" href="' . $user_filter->id . '">
-                  <span class="user-filter-delete-icon-placeholder" title="Delete this filter"></span>
-                </a>
-                <span class="user-filter-icon-divider">|</span>
-                <a class="rename-filter" href="' . $user_filter->id . '">
-                  <span class="user-filter-pencil-icon-placeholder" title="Edit this filter"></span>
-                </a>
-              </div>
-            </div>';
-
-          echo '<span class="span-4 last">' . $sub_icon . '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_uri->name) . '" id="' . $user_filter->_html->id . '" current_action="' . $current_action . '" next_action="' . $next_action . '">' . $user_filter->_html->name . '</a></span>';
-        }
-      ?>
+        ?>
+      </div>
+      <div class="span-4 prepend-top">
+        <? $this->load->view('announcements/escrow'); ?>
+      </div>
+      <div id="user-filters-rename" class="span-4 last hidden">
+        <?= form_input('filter_name', '', 'class="span-4" maxlength="60"') ?>
+        <div class="span-4">
+          <a href="#" class="action small narrow new-name-filter">Save</a>
+          <a href="#" class="action small narrow new-name-cancel">Cancel</a>
+        </div>
+      </div>
+    <?= form_close() ?>
+  <? else: ?>
+    <div class="logged-out-spacer"></div>
+    <div class="span-4 append-bottom last" id="default-filters">
+      <h4 class="span-4 last"><b>Default Filters</b></h4>
+      <span class="span-4 last"><a href="<?= site_url('browse/OPEN') ?>" id="OPEN">All</a></span>
+      <span class="span-4 last"><a href="<?= site_url('browse/DESIGN') ?>" id="DESIGN">Design Contests</a></span>
+      <span class="span-4 last"><a href="<?= site_url('browse/FREELANCE') ?>" id="FREELANCE">Projects</a></span>
     </div>
-    <div id="user-filters-rename" class="span-4 last hidden">
-      <?= form_input('filter_name', '', 'class="span-4" maxlength="60"') ?>
-      <div class="span-4">
-        <a href="#" class="action small narrow new-name-filter">Save</a>
-        <a href="#" class="action small narrow new-name-cancel">Cancel</a>
+    <div class="span-4 prepend-top last" id="user-filters">
+      <a class="action wrap span-3" href="<?= site_url("freelance/jobs/create") ?>">Post Your<br>Project Now</a>
+      <div class="span-4 prepend-top">
+        <? $this->load->view('announcements/escrow'); ?>
       </div>
     </div>
-  <?= form_close() ?>
-<? else: ?>
-  <div class="span-4 last" id="user-filters">
-    <div class="logged-out-spacer"></div>
-    <a class="action wrap span-3" href="<?= site_url("designtourney/projects/new") ?>">Start Your<br>Contest Now</a>
-    <a class="action wrap span-3" href="<?= site_url("freelance/jobs/create") ?>">Post Your<br>Job Now</a>
-  </div>
-<? endif ?>
+  <? endif ?>
+</div>
 <!-- END CONTENT -->
 <? if (!isset($embedded)): ?>
 </body>

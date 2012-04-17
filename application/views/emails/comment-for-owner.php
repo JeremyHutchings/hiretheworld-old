@@ -1,16 +1,14 @@
 <h3>Comment on Your Contest</h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  There has been a comment by <?= $designer->_html->displayName() ?> on your project. This is a private comment and is only viewable by yourself and <?= $designer->_html->displayName() ?>, the designer:
+  <?= $designer->_html->displayName() ?> has commented on your project. This is a private comment and is only viewable by yourself and <?= $designer->_html->displayName() ?>, the designer:
 </p>
 <p>
   <?= nl2br( $comment->body ) ?>
 </p>
 <p>
-  <strong>Please do no reply to this email</strong>. You can view the <a href="<?= site_url(contest_uri($entry->project()).'entries/view/'.$entry->id) ?>">comments</a> here:
+  <strong>Please do not reply to this email</strong>. You can view the <a href="<?= site_url(contest_uri($entry->project()).'entries/view/'.$entry->id) ?>">comments</a> here:
   <br />
   <a href="<?= site_url(contest_uri($entry->project()).'entries/view/'.$entry->id) ?>"><?= site_url(contest_uri($entry->project()).'entries/view/'.$entry->id) ?></a>
-</p>
-<p>
-  Remember, the quicker you respond to the designer, the more likely you are to build a relationship with them. Nothing improves the chances of perfecting your final design than having an open discussion with the designer.
 </p>

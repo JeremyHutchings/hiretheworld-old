@@ -22,6 +22,10 @@ $(function()
       },
       area_code: {
         maxlength: 6
+      },
+      user_name: {
+        required: true,
+        remote: $('#base_url').val()+'validate/username/true'
       }
     },
     messages: {
@@ -39,12 +43,10 @@ $(function()
         maxlength: 'This phone number is too long'
       },
       first_name: {
-        minlength: "Please type in your real name. We won't show it to anyone unless you ask us to",
-        remote: 'Please use only letters'
+        minlength: "Please type in your real name. You can always hide it."
       },
       last_name: {
-        minlength: "Please type in your real name. We won't show it to anyone unless you ask us to",
-        remote: 'Please use only letters'
+        minlength: "Please type in your real name. You can always hide it."
       }
     },
     errorPlacement: function(error, element) {
@@ -73,6 +75,11 @@ $(function()
     $('input[name="private"]').click();
   });
 
+  $("#show-name").click(function(ev){
+    ev.preventDefault();
+    $('input[name="show_name"]').click();
+  });
+
   $('a#btn-setting-save').click(function(ev){
     ev.preventDefault();
     if($('input[name="email_addr"]').length == 1 && $('input[name="email_addr"]').val().replace(/ /g, '') != '')
@@ -83,9 +90,13 @@ $(function()
   });
 
   $('select[name="country_id"]').change(changeCountry);
+
   $('select[name="country_id"]').change(function(ev) {
     fillCountryCode($(this).val());
   });
+  if( $('select[name="country_id"]').val() == '' ) {
+    $('select[name="country_id"]').autoFill( {callChange : true, useID : true } );
+  }
 
   $('input[name="country_code"],input[name="area_code"],input[name="number"]').change(function(ev) {
     var phone = $('input[name="country_code"]').val()+'-'+$('input[name="area_code"]').val()+'-'+$('input[name="number"]').val();

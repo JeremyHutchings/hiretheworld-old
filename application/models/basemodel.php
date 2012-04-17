@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the base model
  *
@@ -37,7 +37,7 @@ class BaseModel extends CI_Model
   /** @var string */
   var $_pk = 'id';
   protected $_table;
- 
+
   /**
    * calls parent constructor and initializes encoding helpers
    */
@@ -87,10 +87,10 @@ class BaseModel extends CI_Model
       return $ci->$name;
     }
   }
-  
+
   /**
    * checks if a given object exists and returns it's id.
-   * If the parameter is not an instance of baseModel or any of it's descendants 
+   * If the parameter is not an instance of baseModel or any of it's descendants
    * it is concedered as a PK of some object and the function simply returns parameter's value.
    * Otherwise function returns 0
    *
@@ -132,9 +132,9 @@ class BaseModel extends CI_Model
   {
     $ci = &get_instance();
     $ret = $ci->load->model_temp($className, true);
-    
+
     if( $this->exists() ) $ret->read($this->getPK());
-    
+
     return $ret;
   }
 
@@ -199,13 +199,13 @@ class BaseModel extends CI_Model
    *
    * @return object if object is created, otherwise false
    */
-  protected function readFirstRow( $conditions )
+  public function readFirstRow( $conditions, $force = false )
   {
     $this->clear();
 
     $filters = $this->prepareFilters( $conditions );
-    $query = $this->db->where( $filters['filter'] )->get( $this->_table );
-    if( $query and $query->num_rows() === 1)
+    $query = $this->db->where( $filters['filter'] )->order_by($this->_pk, 'asc')->get( $this->_table );
+    if( $force or $query and $query->num_rows() === 1)
     {
       $this->populate( $query->row_array() );
       return $this;
@@ -274,6 +274,11 @@ class BaseModel extends CI_Model
               $where[$field.' like '] = '%'.$val.'%';
               $key .= ':like'.$val;
             }
+            elseif( $filterKey === 'neq' )
+            {
+              $where[$field.' <> '] = $val;
+              $key .= ':neq'.$val;
+            }
             elseif( $filterKey === 'sql' )
             {
               $where[$val] = null;
@@ -337,13 +342,14 @@ class BaseModel extends CI_Model
    * result object (or the query result as an array) in an optionally
    * specified order
    *
-   * @param {array} $conditions : filters
-   * @param {array} $order_by ascending order of id's by default
-   * @param {string} $return_type 'object' (by default) or 'array'
+   * @param {array} $conditions    : filters
+   * @param {array} $order_by      : ascending order of id's by default
+   * @param {string} $return_type  : 'object' (by default) or 'array'
+   * @param {string|array} $fields : model fields to be included in the result set
    *
    * @return {array}: query result object or pure array depending on $return_type
    */
-  public function get( $conditions = null, $order_by = null, $return_type = 'object' )
+  public function get( $conditions = null, $order_by = null, $return_type = 'object', $fields = null )
   {
     $order_by = (is_null($order_by)) ? array($this->_pk => 'ASC') : $order_by;
 
@@ -351,18 +357,37 @@ class BaseModel extends CI_Model
     $index = 'list'.$filter['key'];
     if ( !isset($this->_custom_vars[$index]) )
     {
+      // Generate 'order by' clause
       foreach( $order_by as $key => $value )
       {
         if( strlen($key) > 1 ) $this->db->order_by( $key, $value );
         else $this->db->order_by( $key );
       }
+
+      // Generate 'where' clause
       foreach ( $filter['filter'] as $name => $value )
       {
         if ( is_array($value) ) $this->db->where_in($name, $value);
         else $this->db->where($name, $value);
       }
 
-      $query = $this->_custom_vars[$index] = $this->db->select( $this->_table.'.*' )->get( $this->_table );
+      // Generate comma-separated list of fields
+      if( empty($fields) ) 
+        $fields = $this->_table.'.*';
+      elseif( is_array($fields) )
+      {
+        $str = '';
+        $separator = '';
+        foreach( $fields as $name => $alias )
+        {
+          $str .= $separator .$name .' ' .$alias;
+          $separator = ',';
+        }
+        $fields = $str;
+      }
+
+      // Execure database query
+      $query = $this->_custom_vars[$index] = $this->db->select( $fields )->get( $this->_table );
 
       if( $return_type == 'array' )
         $this->_custom_vars[$index] = $query->result_array();
@@ -681,7 +706,7 @@ class BaseModel extends CI_Model
    *
    * @return array (ci db results from SystemLog)
    */
-  public function logMessageList($messageType, $lastProcessed = null)
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
   {
     $objType = SystemLog::getObjectType(get_class($this));
     return SystemLog::getMatchingObjectMessages($objType, $messageType, $lastProcessed);
@@ -995,6 +1020,56 @@ class BaseModel extends CI_Model
     }
 
     return false;
+  }
+
+  /**
+   * get debug stack
+   *
+   * Get limited debug stack without the call arguments.
+   *
+   * $limit: number for frames to return
+   * $fields: fields to extract
+   * $compactFields: collapse fields into a comma separated list
+   * $compactTrace: collapse trace into a semicolon separated list
+   *
+   * @param integer
+   * @param array|string
+   * @param bool
+   * @param bool
+   * @return array|string
+   */
+  protected static function stackTrace($limit = 0, $fields = null, $compactFields = true, $compactTrace = true)
+  {
+    $fields = (is_null($fields)) ? array('file', 'line', 'function') : $fields;
+    $fields = (is_string($fields)) ? preg_split('/[\s,]+/', $fields, null, PREG_SPLIT_NO_EMPTY) : $fields;
+
+    $compactFields = ($compactFields === true) ? ', ' : $compactFields;
+    $compactTrace = ($compactTrace === true) ? '; ' : $compactTrace;
+
+    $debug = debug_backtrace();
+    $trace = array();
+    foreach ($debug as $level => $frame)
+    {
+      $temp = array();
+      foreach ($fields as $field)
+      {
+        if (isset($frame[$field]))
+        {
+          $temp[$field] = $frame[$field];
+        }
+
+      }
+
+      $trace[] = ($compactFields) ? join($compactFields, $temp) : $temp;
+
+      if ($level >= $limit)
+      {
+        break;
+      }
+
+    }
+
+    return ($compactTrace) ? join($compactTrace, $trace) : $trace;
   }
 
 }

@@ -16,27 +16,6 @@ function ordinal(n) {
   return str;
 }
 
-function setRequired() {
-  $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function() {
-    $(this).prev('label').append('<span style="color: red;"> *</span>');
-    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
-  });
-}
-
-function unsetRequired() {
-  $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function() {
-    $('span', $(this).prev('label')).remove();
-    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
-  });
-}
-
-function fillCountryCode(oSel)
-{
-  var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
-  $.getJSON(url, function(country){
-	$('#country_code').val(country.country_code);
-  });
-}
 
 function registerUser( new_location ) {
   if( $.trim( $('input[name="email_address"]').val() ) != '' ) {
@@ -86,13 +65,36 @@ function saveBrief( onsuccess ) {
   if( save_brief === false && $('input[name="save-brief"]').length > 1 )
     $('input[name="save-brief"]').remove();
 
+  // save disabled attribute
+  ($(':input[disabled]')).each(function() {
+    $(this).data('old-disabled', $(this).attr('disabled'));
+  });
+
   $('#brief-form').ajaxSubmit({
     dataType: 'json',
     success: function(data) {
+      // escape out of draft if contest is live
+      if (data.live_contest)
+      {
+        window.location.replace(data.live_contest);
+        return;
+      }
+
       updateViews( data );
       if( onsuccess != null ) {
         eval( onsuccess );
       }
+
+      // restore disabled
+      ($(':input')).each(function() {
+        var old_disabled = $(this).data('old-disabled');
+        if (old_disabled)
+        {
+          $(this).attr('disabled', old_disabled);
+        }
+
+      });
+
     }
   });
 }
@@ -111,6 +113,7 @@ function updateViews( data ) {
     $('.subtotal-amount').text( data.project.subtotal );
     $('#paypal-form input[name="amount"]').val( data.project.total );
     $('.total-amount').text( data.project.total );
+    $('label[for="agree"] span.total').text(data.project.total);
     $('.tax-amount').text( data.project.tax );
     $('.promo-amount').text( data.project.adjustment );
     $('.contest-name').html( data.project.name );
@@ -131,6 +134,9 @@ function updateViews( data ) {
   }
 
 }
+
+// Set getTotalCreditCardCharge to true since we handle the update in updateViews
+var getTotalCreditCardCharge = true;
 
 function setup()
 {
@@ -165,57 +171,7 @@ function setup()
     });
   }
 
-  validator = $('#brief-form').validate({
-    rules: {
-     number: {
-        minlength: 4,
-        maxlength: 15
-      },
-      country_code: {
-        maxlength: 6
-      },
-      area_code: {
-        maxlength: 6
-      }
-   } ,
-    messages: {
-      country_code: {
-        required: 'Please enter a country code',
-        maxlength: 'Please enter a valid country code'
-      },
-      area_code: {
-        required: 'Please enter an area code',
-        maxlength: 'Please enter a valid area code'
-      },
-      number: {
-        required: 'Please enter a local number',
-        minlength: 'This is not a valid phone number',
-        maxlength: 'This phone number is too long'
-      }
-    },
-    errorPlacement: function(error, element) {
-      // custom error placement only for phone number fields
-      switch (element.attr('name'))
-      {
-        case 'country_code' :
-        case 'area_code' :
-        case 'number' :
-          feedbackPlacement(error, $('input[name=number]'));
-        break;
-        default :
-          feedbackPlacement(error, element);
-      }
-    },
-    invalidHandler: function(form)
-    {
-      // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
-      setTimeout(function()
-      {
-        var top = $(':input.notok:first').offset().top;
-        $('html,body').animate({scrollTop:top-20}, 'fast');
-      }, 0);
-    }
-  });
+  validator = validateNewCreditCardForm($('#brief-form'));
 
   if( $('input[name="step"]').val() == 2 ) {
 
@@ -249,16 +205,37 @@ function setup()
       });
     }
   }
-
-  else if( $('input[name="step"]').val() == 4 ) {
+  else if ($('input[name="step"]').val() == 4)
+  {
     $('#tab4').closest('li').removeClass('hidden');
-    if( $('select[name="countryCode"]').length ) {
-      $('select[name="countryCode"]').change();
+
+    if( $('input[type="text"][name="email_address"]').length > 0)
+    {
+      $('input[type="text"][name="email_address"]').rules('add', {
+        required : true,
+        email: true,
+        remote: $('#base_url').val()+'validate/unique/email_address',
+        messages : {
+          remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue'
+        }
+      });
     }
-    var i, collection = $('input, select, radio', '.payment-details');
+
+    // show new card info if there are no existing payment methods
+    $(':radio[id^=payment_method_id]').each(function() {
+      var element = $(this);
+      if (element.attr('id').match(/^payment_method_id\d+/) && element.attr('checked'))
+      {
+        $('#new-card').hide();
+      }
+
+    });
+
+    // Not required any more?
+    /*var i, collection = $('input, select, radio', '.payment-details');
     if( collection.length > 0 ) {
       for( i = 0; i < collection.length; i++ ) {
-        if( $(collection[i]).attr('name') != 'address2' ) {
+        if( $(collection[i]).attr('name') != 'address2' && $(collection[i]).attr('name') != 'state') {
           $(collection[i]).rules('add', {
             required : function(element) {
               return $(element).is(':visible');
@@ -266,24 +243,10 @@ function setup()
           });
         }
       }
-      if( $('input[type="text"][name="email_address"]').length > 0) {
-        $('input[type="text"][name="email_address"]').rules('add', {
-          required : true,
-          email: true,
-          remote: $('#base_url').val()+'validate/unique/email_address',
-          messages : {
-            remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue'
-          }
-        });
-      }
-      if( $('#payment_method_id1').length > 0 ) {
-        $('#payment_method_id1').attr('checked','checked');
-        $('#new-card').hide();
-      }
-    }
+    }*/
   }
-  else if( $('input[name="step"]').val() == 3 ) {
-
+  else if( $('input[name="step"]').val() == 3 )
+  {
     setTimeout( function() {
       $('#length').slider({
         min: 3,
@@ -326,9 +289,9 @@ function setup()
 /* Setup Prize warnings on any additional prizes on the page */
 function setupPrizes()
 {
-  
-  var prize_count = $('input[type="text"]','.prizes').length + 1;  
-    
+
+  var prize_count = $('input[type="text"]','.prizes').length + 1;
+
   //Loop through all the prize boxes except the first one.
   for(var i=2; i<prize_count;i++)
   {
@@ -346,7 +309,7 @@ function addMinPrizeWarning(elemName)
   {
     var my_val = parseFloat($(this).val());
     var prize_amount = parseFloat($('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val());
-  
+
     if(my_val < prize_amount && my_val > 0 && my_val != '' )
     {
       if(typeof $(this).data('qtip') == 'undefined')
@@ -472,7 +435,7 @@ $(function()
     saveBrief();
   });
 
- $('input[name="file_1"], input[name="promo_code"], input[name="name"], textarea[name="public_description"]').live('change', function(ev) {
+ $('input[name="attachment"], input[name="promo_code"], input[name="name"], textarea[name="public_description"]').live('change', function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     saveBrief( "$.modal.close();" );
 
@@ -556,15 +519,15 @@ $(function()
           new_element = $(collection[i]).clone(true, true);
           registration_form.append(new_element);
         }
-        // Make sure the phone number for passing to payment is all digits only
-        $('input[name="phone"]', payment_form).val( $('input[name="phone"]', payment_form ).val().replace('-','') );
+        registration_form.append($('<input name="registration_countryCode" />'));
+        registration_form.append($('<input name="registration_provinceCode" />'));
         $('select[name="countryCode"]', payment_form).val ( $('select[name="countryCode"]', 'div.payment-details').val() );
         $('select[name="provinceCode"]', payment_form).val ( $('select[name="provinceCode"]', 'div.payment-details').val() );
         $('select[name="expMonth"]', payment_form).val ( $('select[name="expMonth"]', 'div.payment-details').val() );
         $('select[name="expYear"]', payment_form).val ( $('select[name="expYear"]', 'div.payment-details').val() );
 
-        $('select[name="countryCode"]', registration_form ).val ( $('select[name="countryCode"]', 'div.payment-details').val() );
-        $('select[name="provinceCode"]', registration_form ).val ( $('select[name="provinceCode"]', 'div.payment-details').val() );
+        $('input[name="registration_countryCode"]', registration_form ).val ( $('select[name="countryCode"]', 'div.payment-details').val() );
+        $('input[name="registration_provinceCode"]', registration_form ).val ( $('select[name="provinceCode"]', 'div.payment-details').val() );
 
         email_address = $('input[name="email_address"]').clone(true);
         email_address.attr('name', 'email');
@@ -629,8 +592,8 @@ $(function()
   $('#add-prizes').live('click', function(ev){
     ev.preventDefault();
     var prize_count = $('input[type="text"]','.prizes').length + 1;
-    $('label[for^=prize_]:last', '.prizes').after('<label for="prize_' + prize_count + '"> ' + ordinal( prize_count ) + ' Place Prize $<input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="number"><br />');
-     
+    $('#prizeList').append('<label for="prize_' + prize_count + '"> ' + ordinal( prize_count ) + ' Place Prize $<input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="number"><br />');
+
     addMinPrizeWarning('#prize_' + prize_count);
 
   });
@@ -697,48 +660,12 @@ $(function()
     }
   });
 
-
   // Event handler for getting province / state details
-  // if the country is canada or US
-  $('select[name="countryCode"], select[name="paypal-country"]').change(function(ev) {
-    $('select[name="countryCode"], select[name="paypal-country"]').val( $(this).val() );
-    var i, url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
-    $('.province').html('');
-    $.getJSON(url,function(data) {
-      var options = '<option value="">Select One ...</option>';
-      if ( data.length > 0 ) {
-        for ( i = 0; i < data.length; i++ ) {
-          options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
-        }
-        var label = '<label for="provinceCode">State / Province</label>';
-        var select = $('<select name="provinceCode" class="required cc-info account-info"></select>');
-        var select_paypal = $('<select name="paypal-province" class="required account-info"></select>');
-        select.append(options);
-        select_paypal.append(options);
-        $('.province').append(label);
-        $('.province').find('label').append('<span style="color: red;"> *</span>');
-        $('.province', '#cc-section').append(select);
-        $('.province', '#paypal-section').append(select_paypal);
-        $('.province').show();
-      } else {
-        var label = '<label for="state">State / Province</label>';
-        var input = $('<input type="text" name="state" class="account-info" />');
-        // If the country is not CA or US, then we need to add a provinceCode
-        // With the value of -- for beanstream
-        var provinceCode = $('<input type="hidden" name="provinceCode" value="--" class="cc-info" />');
-        $('.province').append(label);
-        $('.province').append(input);
-        $('.province').append(provinceCode);
-      }
-      $('.province').show();
-    });
-  });
-
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     saveBrief( "$.modal.close();" );
-    $('select[name="provinceCode"], select[name="paypal-province"]').val( $(this).val() );
   });
+
   $('#pay-with-paypal').live('click',function(ev)
   {
     $('#cc-section').hide().find('input, select').qtip('destroy');
@@ -839,24 +766,6 @@ $(function()
 
   }
 
-  // initialize qtip
-  $('span.tip[title]').qtip({
-    style: {
-      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-budget-level'
-    },
-    position: {
-      my: 'bottom left',
-      at: 'right top',
-      adjust: {
-        x: 12,
-        y: 18
-      }
-    },
-    hide: {
-      fixed: true,
-      delay: 100
-    }
-  });
 
   $('#countryCode').change(function(ev) {
     ev.preventDefault();

@@ -5,7 +5,6 @@
  * Manages freelance job postings. List functions in this controller are used for employer views
  *
  * @package Freelance
- * @subpackage jobs
  * @subpackage Posting
  */
 class Jobs extends CI_Controller {
@@ -41,11 +40,11 @@ class Jobs extends CI_Controller {
       $data['view'] = 'jobs/list';
       $data['filter_tab'] = $tab;
 
-      $data['page_title'] = 'My Job Postings';
+      $data['page_title'] = 'My Project Postings';
       $data['page_description'] = '';
-      $data['sidebar'] = '';
       $data['assets'] = get_assets('freelance/list');
-      $data['assets']['category'] = 'my jobs';
+      $data['assets']['category'] = 'my projects';
+      $data['sidebar'] = '';
 
       $this->load->view('includes/main', $data);
     }
@@ -62,40 +61,50 @@ class Jobs extends CI_Controller {
 
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
     {
-      $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
+      $this->session->set_usermsg(9, 'The project posting you are trying to access has been deleted.');
       redirect();
+    }
+    // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
+    elseif( $this->auth_user->owns($this->job) and $this->job->is('draft') )
+    {
+      redirect('freelance/jobs/create/'.$this->job->id.'?step=1', true);
+      return;
     }
     elseif( $this->auth_user->isAdministrator() or $this->job->isVisible() )
     {
       if( $this->job->has('sej') and !$this->auth_user->loggedIn() )
       {
-        $this->session->set_usermsg(3, 'Please login to view this job posting.');
+        $this->session->set_usermsg(3, 'Please login to view this project posting.');
         redirect('users/login');
         exit;
       }
-      // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
-      if( $this->auth_user->owns($this->job) and $this->job->is('draft') )
-      {
-        redirect('freelance/jobs/create/'.$this->job->id.'?step=1', true);
-        return;
-      }
+
+      $data['keywords'] = $this->job->getKeywords();
 
       $this->load->model('file');
       $this->load->model('comment', 'comment', true);
+      $this->load->model('comment', 'parent', true);
+
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
 
+      $data['canonical'] = current_url();
       $data['assets'] = get_assets('freelance/jobs/view');
+
+      $data['job_comments'] = $this->job->comments($this->auth_user->isModerator());
+      $data['job_commentObject'] = $this->comment;
+      $data['job_parentObject'] = $this->parent;
       $data['view'] = 'jobs/view';
       $data['page'] = 'description';
       $data['page_title'] = $this->job->title;
       $data['page_description'] = '';
+      set_OG_data($this->job, $data);
 
       $this->load->view('includes/main', $data);
     }
     else
     {
-      $this->session->set_usermsg(4, 'Sorry, you don\'t have permission to access this job posting.');
+      $this->session->set_usermsg(4, 'Sorry, you don\'t have permission to access this project posting.');
       redirect();
     }
   }
@@ -106,7 +115,7 @@ class Jobs extends CI_Controller {
 
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
     {
-      $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
+      $this->session->set_usermsg(9, 'The project posting you are trying to access has been deleted.');
       redirect();
     }
     elseif( $this->auth_user->isAdministrator() or $this->auth_user->owns($this->job) )
@@ -120,14 +129,15 @@ class Jobs extends CI_Controller {
 
       $this->load->model('file');
       $this->load->model('comment', 'comment', true);
-      $this->load->model('candidate', 'application', true);
+      $this->load->model('contract', 'application', true);
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
       $data['commentObject'] = $this->comment;
       $data['application'] = $this->application;
       $data['deliveries'] = $this->durations();
       $data['candidates'] = $this->job->candidates('active');
-
+      $data['invited_candidates'] = $this->job->candidates(array('queued', 'invited', 'invitation_declined'));
+      $data['rejected_candidates'] = $this->job->candidates(array('rejected', 'withdrawn'));
       // View fileneme, assets and titles
       $data['assets'] = get_assets('freelance/jobs/applicants');
       $data['view'] = 'jobs/applicants';
@@ -139,7 +149,7 @@ class Jobs extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before viewing it.');
+      $this->session->set_usermsg(4, 'Please log in as this project\'s employer before viewing it.');
       $this->view($id);
     }
   }
@@ -151,7 +161,7 @@ class Jobs extends CI_Controller {
 
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
     {
-      $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
+      $this->session->set_usermsg(9, 'The project posting you are trying to access has been deleted.');
       redirect();
     }
     elseif( $this->auth_user->isAdministrator() or $this->auth_user->owns($this->job) )
@@ -163,7 +173,7 @@ class Jobs extends CI_Controller {
         return;
       }
 
-      $this->load->model('candidate', 'application', true);
+      $this->load->model('contract', 'application', true);
       $data['job'] = $this->job;
       $data['application'] = $this->application;
       if( $tab == 'invited')
@@ -182,7 +192,7 @@ class Jobs extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before viewing it.');
+      $this->session->set_usermsg(4, 'Please log in as this project\'s employer before viewing it.');
       $this->view($id);
     }
   }
@@ -192,18 +202,19 @@ class Jobs extends CI_Controller {
    *
    * opens a new job posting form
    */
-  function create( $id = null, $category_id = null)
+  public function create( $id = null, $category_id = null)
   {
     $step = $this->input->get('step');
     $clear_cookie = $this->input->get('clear_old_job');
 
     // If the id is numeric, then we're ediding
-    if( is_numeric( $id ) )
+    // If current user is undefined, then we are posting a new project
+    if( $this->auth_user->exists() and is_numeric( $id ) )
     {
       $this->job->read( $id );
       if( !$this->auth_user->owns($this->job) )
       {
-        $this->session->set_usermsg(4, 'Please log in as this job\'s employer before editing it.');
+        $this->session->set_usermsg(4, 'Please log in as this project\'s employer before editing it.');
         redirect('freelance/jobs/'.$this->job->id, true);
         return;
       }
@@ -221,9 +232,16 @@ class Jobs extends CI_Controller {
       // If there actually is a job that corresponds to their cookies, then display a message ...
       if( $this->job->exists() and !$step and !$clear_cookie )
       {
-        $message = 'We have found a saved draft job for you. Would you like to continue editing it? <a href="'.site_url('freelance/jobs/create/?step='.$cookie_job->step, true).'" class="action" >Yes</a>';
-        $message .= '<a href="'.site_url('freelance/jobs/create/?clear_old_job=1', true).'" class="action silver">No</a>';
-        $this->session->set_usermsg(5, $message);
+        $message = "<strong>We've saved the last project description you were working on. Would you like to continue editing it?</strong>";
+        $buttons = json_encode
+        (
+          array
+          (
+            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('freelance/jobs/create/?clear_old_job=1', true).'"'),
+            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.site_url('freelance/jobs/create/?step='.$cookie_job->step, true).'"')
+          )
+        );
+        $this->session->set_fallr('info', $message, $buttons);
       }
     }
 
@@ -251,7 +269,8 @@ class Jobs extends CI_Controller {
     // Calculate the user's existing credits, if user is logged in
     if( $this->auth_user->loggedIn() )
     {
-      $balance_credit = $this->auth_user->balance(null, true, true);
+      $this->load->model_only('ledger');
+      $balance_credit = Ledger::userBalance($this->auth_user->id);
       if ( $balance_credit <= 0 )
         $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
     }
@@ -260,7 +279,7 @@ class Jobs extends CI_Controller {
 
     $total = $this->job->amount() - $balance_credit;
 
-    // If we have to also charge for the deopsit, then add it
+    // If we have to also charge for the deposit, then add it
     // to the amount
     $this->load->model('budget_types', 'budgetType', true);
     $this->budgetType->read( $this->job->budget_type_id );
@@ -303,8 +322,10 @@ class Jobs extends CI_Controller {
       $data['years'][$year] = date('Y') + $i;
     }
 
-    $this->load->model_only('candidate');
+    $this->load->model_only('contract');
     $this->load->model('country');
+    $this->load->model('province');
+    // #3333 reverted
     $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
 
     $data['duration_types'] = $this->durations();
@@ -312,13 +333,19 @@ class Jobs extends CI_Controller {
     $data['view'] = 'jobs/form';
 
     $data['assets'] = get_assets('freelance/jobs/create');
-    $data['page_title'] ='Post a New Job' ;
+    $data['page_title'] ='Post a New Project' ;
     $data['page_description'] = '';
+
+    $this->load->library('recaptcha');
+    $this->lang->load('recaptcha');
+
+    // If we're on production use the secure connection
+    //$data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
 
     // If we are on step 1, then put the
     // google conversion code in
     if( $step == 1 )
-      $data['assets']['head_code'] .= self::getConversionCode('home-to-post-a-job');
+      $data['assets']['head_top_code'] .= self::getConversionCode('home-to-post-a-job');
     $this->load->view('includes/main', $data);
   }
 
@@ -329,7 +356,7 @@ class Jobs extends CI_Controller {
       redirect('freelance/jobs/create/'.$this->job->id.'?step=1', true);
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before editing it.');
+      $this->session->set_usermsg(4, 'Please log in as this project\'s employer before editing it.');
       $this->view($id);
     }
   }
@@ -343,7 +370,7 @@ class Jobs extends CI_Controller {
    * @access public
    * @return void
    */
-  function duplicate($id)
+  public function duplicate($id)
   {
     $this->job->read($id);
     if( $this->auth_user->owns($this->job) )
@@ -355,18 +382,26 @@ class Jobs extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before reposting it.');
+      $this->session->set_usermsg(4, 'Please log in as this project\'s employer before reposting it.');
       $this->view($id);
     }
   }
 
-  function save()
+  public function save()
   {
+    /*
+     * jscheck is generated by javascript on submit, and it's a copy of the project title
+     * this check prevents people from submitting the project form, without actually
+     * interacting with the form ( clicking on the submit button ).
+     */
+    if ( $this->input->post('jscheck') !== 'something' )
+      return;
+
     // Running validation in order to strip ,'s and $'s from budget input
-    $this->form_validation->set_rules('budget', 'Fixed Budget', 'parseMoney|clamp_range[5, 1000000]|abs');
+    $this->form_validation->set_rules('budget', 'Fixed Budget', 'parseMoney|clamp_range[5, 50000]|abs');
     $this->form_validation->run();
 
-    // Response is true by default
+    // Success is true by default
     $data['response'] = true;
 
     // Read from the cookie, if there is one
@@ -374,7 +409,13 @@ class Jobs extends CI_Controller {
       $this->job->read($this->input->post('id'));
     else
     {
-      $cookie = $this->input->cookie('htw_freelance_job');
+      $cookie_name = 'htw_freelance_job';
+
+      if($this->input->post('cookie_name'))
+        $cookie_name = $this->input->post('cookie_name');
+
+      $cookie = $this->input->cookie($cookie_name);
+
       if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
         $this->job->read( $cookie_job->id );
     }
@@ -406,12 +447,21 @@ class Jobs extends CI_Controller {
     // If the job doesn't exist yet, set the budget type
     // to basic
 
-    if( !$this->job->exists() )
+    if( !$this->job->exists() && empty($this->job->budget_type_id))
       $this->job->budget_type_id = $this->job->budgetType('basic')->id;
 
     // If we successfully save, then set the cookie
     if( $this->job->save() )
     {
+
+      //sends email if the user doesn't do anything with their first draft
+      if($this->job->status == Job::$_STATUS['draft'])
+      {
+        $this->load->model('notification');
+        if( $this->auth_user->numberOfJobs() == 1 )
+          $this->notification->savedJobDraft($this->job);
+      }
+
 
       // If there are any skills in the post
       // then save them
@@ -436,7 +486,7 @@ class Jobs extends CI_Controller {
 
       // If we're past step 1, then
       // add sej, if it's already been selected
-      if( $this->input->post('step') > 1 )
+      if( $this->input->post('step') > 1  || !$this->input->post('step'))
       {
         if( $this->job->has('sej') )
           $free_features[] = $this->job->feature('sej', true)->id;
@@ -463,10 +513,10 @@ class Jobs extends CI_Controller {
         $this->job->saveFeatures( $paid_features, $free_features );
 
       // Upload the file, if there is one, set the limit to 50MB
-      if( !empty( $_FILES ) and !empty($_FILES['file_1']['name']) )
+      if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
         $this->load->model('file');
-        $ret = $this->file->upload('file_1', $this->job, 'fjpf');
+        $ret = $this->file->upload('attachment', $this->job, 'fjpf');
         if( $ret['success'] ) $data['file'] = $ret['file'];
         else $data['file_error'] = $ret['message'];
       }
@@ -476,6 +526,9 @@ class Jobs extends CI_Controller {
       if( !$this->job->published() )
       {
         $job_cookie_name = 'htw_freelance_job';
+        if($this->input->post('cookie_name'))
+          $job_cookie_name = $this->input->post('cookie_name');
+
         $job_cookie_expire = 5 * 365 * 24 * 60 * 60;
         $cookie_object->id = $this->job->id;
         $cookie_object->step = 1;
@@ -489,6 +542,7 @@ class Jobs extends CI_Controller {
         $this->session->set_userdata('job_id', $this->job->id);
 
       $data['response'] = true;
+      $data['id'] = $this->job->id;
 
       // return the tax and the total for the job posting
       $tax = 0;
@@ -500,15 +554,20 @@ class Jobs extends CI_Controller {
 
       if( $this->auth_user->loggedIn() )
       {
-        $balance_credit = $this->auth_user->balance(null, true, true);
+        $this->load->model_only('ledger');
+        $balance_credit = Ledger::userBalance($this->auth_user->id);
+
+        // if balance_credit is over 0, that means there are credits to be applied.
         if ( $balance_credit <= 0 )
-          $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+          $balance_credit = 0;
       }
       else
         $balance_credit = 0;
 
       $total = $this->job->adminFee() + $tax - $balance_credit;
-      // Add teh deposit to the total, if we need to
+      if( $total < 0 )
+        $total = 0;
+      // Add the deposit to the total, if we need to
       $this->load->model('budget_types', 'budgetType', true);
       $this->budgetType->read( $this->job->budget_type_id );
       if( $this->budgetType->amount() > $this->job->adminFee() )
@@ -521,7 +580,10 @@ class Jobs extends CI_Controller {
       $data['job']['tax'] = money( $tax );
       $data['user']['existing_credits'] = money( - $balance_credit );
     }
-
+    else
+    {
+      $data['response'] = false;
+    }
 
     // Return the data to the view
     $data['data'] = json_encode($data);
@@ -533,10 +595,13 @@ class Jobs extends CI_Controller {
    * If there is a fee for posting the job
    * it must go through CC validation and payment
    *
-  */
-  function pay( $id )
+   * @param  [type] $id [description]
+   * @return [type]
+   */
+  public function pay($id, $ajax = false)
   {
     $this->job->read( $id );
+
     // If an auth_user exists, then make sure to save the owner for that
     // project. Then clear the proejct_id in the session and also the cookie.
     if( $this->auth_user->loggedIn() )
@@ -545,44 +610,29 @@ class Jobs extends CI_Controller {
         $this->job->owner_id = $this->auth_user->id;
       $this->job->save();
       $this->session->unset_userdata('job_id');
+
       $job_cookie_name = 'htw_freelance_job';
+      if($this->input->post('cookie_name'))
+        $job_cookie_name = $this->input->post('cookie_name');
+
       $job_cookie_expire = 0;
       $cookie_object->id = 0;
       $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
       $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
     }
 
-
+    // deposit amount is used to determine how much to transfer into
+    // the employer's default account
+    $deposit_amount = 0;
     if( $this->auth_user->owns( $this->job ) )
     {
       $this->load->model( 'paymentmethod', 'paymentMethod', true );
-      $this->load->model('budget_types','budgetType', true);
-      $this->budgetType->read( $this->job->budget_type_id );
+      $this->load->model('budget_types', 'budgetType', true);
+      $this->load->library('operation');
+
       $paymentReceived = false;
-      $balance_credit = $this->auth_user->balance(null, true, true);
 
-      // Only calculate the job amount
-      // if the job has not been published yet
-      if( !$this->job->published() )
-      {
-        if ( $balance_credit <= 0 )
-          $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
-
-        $amount = $this->job->amount() - $balance_credit;
-
-        // If we have to also charge for the deopsit, then add it
-        // to the amount
-        if( $this->budgetType->amount() > $this->job->adminFee() )
-          $amount += $this->budgetType->deposit;
-
-        // We're not editing a job posting
-        $editing = false;
-      }
-      else
-      {
-        $amount = 0;
-        $editing = true;
-      }
+      $editing = $this->job->published();
 
       // If there exists a payment_method_id in the post,
       // let's try to read that payment method and use it
@@ -592,104 +642,77 @@ class Jobs extends CI_Controller {
         $this->paymentMethod->read( $this->input->post('payment_method_id') );
       }
 
-      // If it's a free job posting, or there is enough credits to cover it
-      // then we won't have to do anything for paymentmethods
-      if( $amount > 0 )
+      // Payment method exists or do we need to create a new one
+      if( !$this->paymentMethod->exists() and $this->input->post('cardNumber') )
       {
-        if( $this->paymentMethod->exists() and $this->paymentMethod->chargeProfile( $amount ) )
-          $paymentReceived = true;
+        $payment_info = $this->input->post();
+      }
+      elseif( $this->paymentMethod->exists() )
+      {
+        $payment_info = $this->paymentMethod->id;
+      }
+      else
+      {
+        $payment_info = false;
+      }
 
-        elseif( !$this->paymentMethod = $this->auth_user->addPaymentMethod( $this->input->post(), $amount ) )
+      $payment_confidence = false;
+
+      $date = date('Y-m-d H:i:s');
+
+      if( !$this->job->published() )
+      {
+        // Post the new job
+        $result = $this->operation->postNewJob($this->job, $payment_info);
+        $payment_confidence = $result['confidence'];
+
+        if( $result['status'] == true )
         {
-          $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-          redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
-          exit;
+          $this->job->publish_date = date('Y-m-d H:i:s');
+          $moderation = ($this->job->postJob() == job::$_STATUS['pending']);
+          $this->job->save();
+
+          //send email if the users job has applicants and they have not communicated or hired anyone
+          $this->load->model(array('Subscription','SystemLog'));
+          $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['new_job']), $this->job->id, 1, true, Subscription::generateTrigger(2));
+          $this->job->logClassMessage(Job::$_LOG_TYPES['new_job']);
+
+
+          if( $payment_confidence == false )
+          {
+            $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please visit your <a href="' . site_url('financials/payments') . '">financials</a> page and verifiy your payment method.');
+          }
+
+          if($moderation)
+            $this->session->set_usermsg(2, 'Congratulations on posting your new job! We will be reviewing your project over the next little while to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once it is approved, it will be broadcast to thousands of potential candidates! In the meantime, be sure to confirm your email address and add a payment method to show candidates you\'re ready to start hiring!');
+          else
+            $this->session->set_usermsg(2, 'Congratulations on posting a new project!');
+
+          $this->session->add_event('Post Project', array('Category' => $this->job->subcategory()->category()->name, 'Subcategory' => $this->job->subcategory()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
         }
         else
         {
-          $paymentMethodAdded = true;
-          $paymentReceived = true;
-          $this->load->model('notification', 'notification', true);
-          // send out a notification about the new payment method that was added
-          $this->notification->newPaymentMethod($this->paymentMethod, 'hiretheworld');
+          if($ajax)
+          {
+            $data['response'] = false;
+            $data['rejected'] = true;
+            $data['data'] = json_encode($data);
+            $this->load->view('ajax-response', $data);
+            exit;
+          }
+          else
+          {
+            $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+            redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
+            exit;
+          }
         }
       }
       else
-        $paymentReceived = true;
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'You must be the owner of this job to edit it');
-      redirect( 'home', true);
-    }
-    if( $paymentReceived )
-    {
-      $this->load->model('payment', 'payment', true);
-      $this->load->model('notification', 'notification', true);
-
-      $date = date('Y-m-d H:i:s');
-      // Charging the account for the job, if the adminFee is > 0
-      // and we're not editing an existing job
-      if( $this->job->adminFee() > 0 and !$editing )
       {
-        $this->payment->source_id = $this->job->id;
-        $this->payment->site = config_item('sites')->freelance;
-        $this->payment->amount = $this->job->amount(); // when creating the fee, we don't subtract the credits; this is the cost of the job posting
-        $this->payment->date = $date;
-        $this->payment->type = payment::$_TYPES['freelance posting fee'];
-        $this->payment->note = 'Credit transfer to HiretheWorld for job "'.$this->job->title.'"';
-        $this->funded = 1;
-        $this->payment->save();
-        $date = $this->payment->date;
-        $this->payment->clear();
-      }
-      // If we actually charged a CC
-      if( $amount > 0 )
-      {
-        // Payment for paying for the job
-        $this->payment->source_id = $this->paymentMethod->id;
-        $this->payment->site = config_item('sites')->freelance;
-        $this->payment->amount = $amount; // when paying it off, we pay what our existing credits can't pay off
-        $this->payment->date = $date;
-        $this->payment->type = payment::$_TYPES['payment method'];
-        $this->payment->funded = 1;
-        $this->payment->note = 'Credit card payment';
-        $this->payment->save();
-      }
-
-      // If there is a paymentMethod that the user paid with
-      // - log paymentmethod before the payment object is updated
-      //   because we get the payment confidence from here
-      if($this->paymentMethod->exists())
-      {
-        // Read the systemProject based on the child id and the project type
-        // In order to understand this bit, you need to know how the project
-        // hierarchy works ( or talk to Samson, because he's awesome ).
-        $this->load->model('systemproject', 'systemProject');
-        $paymentConfidence = $this->systemProject->read_job(config_item('sites')->freelance, $this->job->id)->savePaymentMethod($this->paymentMethod);
-
-        // confident in the payment if greater than threshold
-        $paymentConfident = ($paymentConfidence > 0.80);
-      }
-      else
-        $paymentConfident = true;
-
-      // If we're publishing a new job
-      if( !$this->job->published() )
-      {
-        $this->job->publish_date = $date;
-        $this->job->status = job::$_STATUS['pending'];
-        $this->job->save();
-        if( ( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 ) 
-        or !$paymentConfident )
-          $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
-
-        $this->session->set_usermsg(2, 'Congratulations on posting a new job! Your job posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your job has been approved, it will appear on the <a href="'. site_url('browse/OPEN').'" target="_blank">Find Work</a> page. Should your job require any changes before being approved, we will contact you.');
-      }
-      else
-      {
+        $payment_confidence = true;
         $this->jobChangeNotification($this->job->id);
-        $this->session->set_usermsg(2, 'Your changes have been applied to the job posting');
+        $this->session->set_usermsg(2, 'Your changes have been applied to the project posting');
       }
 
       // Save the date for the features
@@ -699,21 +722,39 @@ class Jobs extends CI_Controller {
       if( ENVIRONMENT == 'production' )
       {
         $this->load->helper('email');
-        $data['user']->email_address = 'moderation@hiretheworld.com';
-        $data['job'] = $this->job;
+        $email_data['user']->email_address = 'moderation@hiretheworld.com';
+        $email_data['job'] = $this->job;
         // If a payment method with a confidence level lower than 1 is used
         // then include that in the email
-        if( ( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 ) or !$paymentConfident)
-          $data['subject'] = 'URGENT: New Job Posted + Unverified payment method';
+        if( !$payment_confidence )
+          $email_data['subject'] = 'URGENT: New Project Posted + Unverified payment method';
         else
-          $data['subject'] = 'New Job Posted';
-        $data['paymentMethod'] = $this->paymentMethod;
-        $data['paymentConfident'] = $paymentConfident;
-        $data['view'] = 'emails/admin/new-job-posted';
+          $email_data['subject'] = 'New Project Posted';
+        $email_data['paymentMethod'] = $this->paymentMethod;
+        $email_data['paymentConfident'] = $payment_confidence;
+        $email_data['view'] = 'emails/admin/new-job-posted';
         $this->job->logClassMessage($this->job->status, 'No payment method');
-        sendEmail($data, false);
+        sendEmail($email_data, false);
       }
-      redirect('freelance/jobs/view/'.$this->job->id);
+
+      $data['response'] = true;
+      $data['rejected'] = false;
+
+      if ($ajax)
+      {
+        $data['data'] = json_encode($data);
+        $this->load->view('ajax-response', $data);
+      }
+      else
+      {
+        redirect('freelance/jobs/view/' . $this->job->id);
+      }
+
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'You must be the owner of this project to edit it');
+      redirect( 'home', true);
     }
   }
 
@@ -730,7 +771,7 @@ class Jobs extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before deleting files.');
+      $this->session->set_usermsg(4, 'Please log in as this project\'s employer before deleting files.');
       $this->view($id);
     }
   }
@@ -745,15 +786,15 @@ class Jobs extends CI_Controller {
       $this->job->save();
 
       if( $this->job->is('pending') )
-        $this->session->set_usermsg(2, 'A moderator will look over your job posting and change the visibility for you shortly. Thank you for your patience.');
+        $this->session->set_usermsg(2, 'A moderator will look over your project posting and change the visibility for you shortly. Thank you for your patience.');
       else
-        $this->session->set_usermsg(2, 'You have successfully changed the visibility of your job posting.');
+        $this->session->set_usermsg(2, 'You have successfully changed the visibility of your project posting.');
 
       redirect('freelance/jobs/'.$this->job->id);
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before changing the visibility.');
+      $this->session->set_usermsg(4, 'Please log in as this project\'s employer before changing the visibility.');
       $this->view($id);
     }
   }
@@ -765,12 +806,12 @@ class Jobs extends CI_Controller {
     if( $this->auth_user->owns($this->job) )
     {
       $this->job->openPosting();
-      $this->session->set_usermsg(2, 'Your have successfully reposted your job.');
+      $this->session->set_usermsg(2, 'Your have successfully reposted your project.');
       redirect();
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before reposting it.');
+      $this->session->set_usermsg(9, 'Please log in as this project\'s employer before reposting it.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -782,12 +823,12 @@ class Jobs extends CI_Controller {
     if( $this->auth_user->owns($this->job) )
     {
       $this->job->closePosting();
-      $this->session->set_usermsg(2, 'Job posting has been closed.');
+      $this->session->set_usermsg(2, 'Project posting has been closed.');
       redirect();
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before reposting it.');
+      $this->session->set_usermsg(9, 'Please log in as this project\'s employer before reposting it.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -801,15 +842,15 @@ class Jobs extends CI_Controller {
       if( $this->job->is('draft') )
       {
         $this->job->delete();
-        $this->session->set_usermsg(2, 'You have successfully deleted your job posting.');
+        $this->session->set_usermsg(2, 'You have successfully deleted your project posting.');
       }
       else
-        $this->session->set_usermsg(9, 'Posted job can not be deleted!');
+        $this->session->set_usermsg(9, 'Posted project can not be deleted!');
       redirect('freelance/jobs/mine/all');
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before deleting it!');
+      $this->session->set_usermsg(9, 'Please log in as this project\'s employer before deleting it!');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -826,11 +867,11 @@ class Jobs extends CI_Controller {
 
         if($this->job->isFixed())
         {
-          $message = '#jobs ' . money($this->job->budget, true) . ' ' . $this->job->title .' '. $this->bitly->shorten(site_url('freelance/jobs/view/'.$this->job->id)) .' '. '#' . preg_replace('/[^a-z0-9]/i','',$this->job->subcategory()->name);
+          $message = '#jobs ' . money($this->job->budget, true) . ' ' . $this->job->title .' '. $this->bitly->shorten(site_url('freelance/jobs/view/'.$this->job->id)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->subcategory()->name);
         }
         else
         {
-          $message = '#jobs ' . $this->job->terms() . ' ' . $this->job->title .' '. $this->bitly->shorten(site_url('freelance/jobs/view/'.$this->job->id)) .' '. '#' . preg_replace('/[^a-z0-9]/i','',$this->job->subcategory()->name);
+          $message = '#jobs ' . $this->job->terms() . ' ' . $this->job->title .' '. $this->bitly->shorten(site_url('freelance/jobs/view/'.$this->job->id)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->subcategory()->name);
         }
 
         tweet('projects', $message);
@@ -853,7 +894,13 @@ class Jobs extends CI_Controller {
     $this->job->read($id);
     if( $this->auth_user->isAdministrator())
     {
+      //Remove all the subscriptions to this job
+      $this->load->model(array('Subscription', 'SystemLog', 'job'));
+      $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']), $this->job->id);
+      $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_first_comment']), $this->job->id);
+
       $this->job->delete();
+
       $this->session->set_usermsg(2, "You have successfully deleted ".$this->job->title.".");
       $this->load->model('notification', 'notification', true);
       $this->notification->adminDelete($this->job, $this->job->owner());
@@ -892,10 +939,12 @@ class Jobs extends CI_Controller {
   public function invite($candidate_id, $job_id)
   {
     $this->job->read($job_id);
-    if( $this->job->is('open') )
+    if( $this->auth_user->owns($this->job) )
     {
-      $this->load->model('candidate', 'application', true);
-      $this->application->invite($job_id, $candidate_id, $this->input->get('msg'));
+      $this->load->model('contract', 'application', true);
+      $message = $this->input->get('msg');
+
+      $this->application->invite($job_id, $candidate_id, $message );
 
       $this->load->model('notification', 'notification', true);
       $this->load->model('fr_user', 'fr_user', true);
@@ -905,7 +954,9 @@ class Jobs extends CI_Controller {
 
       $this->fr_user->addInterest(); // Adds user to the fr_users table if not there
 
-      $this->notification->jobInvitation($this->job, $this->application);
+      if( $this->job->is('open'))
+        $this->notification->jobInvitation($this->job, $this->application);
+
       $data['data'] = true;
     }
     else
@@ -975,21 +1026,21 @@ class Jobs extends CI_Controller {
    */
   private function jobChangeNotification($id)
   {
-    $this->load->model('candidate', 'candidate', true);
+    $this->load->model('contract', 'application', true);
     $this->load->model('notification', 'notification', true);
 
     // read the job
     $this->job->read($id);
 
-    $candidates = $this->candidate->get( array('job_id' => $this->job, 'status' => 'active') );
+    $candidates = $this->job->candidates('active');
 
     //Log should be here and not in notification model, so that it is only processed once per job edit
     $this->job->logClassMessage(Job::$_LOG_TYPES['job_criteria_changed']);
 
     foreach( $candidates as $candidate )
     {
-      $this->candidate->load($candidate);
-      $this->notification->jobCriteriaChange($this->job, $this->candidate);
+      $this->application->load($candidate);
+      $this->notification->jobCriteriaChange($this->job, $this->application);
     }
   }
 
@@ -998,19 +1049,18 @@ class Jobs extends CI_Controller {
     switch( $type )
     {
       case 'home-to-post-a-job':
+        // Homepage v3 vs Homepage v4
         return "
-        <!-- Google Website Optimizer Tracking Script -->
         <script type=\"text/javascript\">
-          var _gaq = _gaq || [];
-          _gaq.push(['gwo._setAccount', 'UA-16971460-1']);
-          _gaq.push(['gwo._trackPageview', '/3919712099/goal']);
-          (function() {
-            var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
-            ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
-            var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
-          })();
-        </script>
-        <!-- End of Google Website Optimizer Tracking Script -->";
+            var _gaq = _gaq || [];
+            _gaq.push(['gwo._setAccount', 'UA-16971460-1']);
+            _gaq.push(['gwo._trackPageview', '/2324835550/goal']);
+            (function() {
+              var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+              ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+              var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+            })();
+          </script>";
       break;
       default:
         return '';

@@ -108,13 +108,13 @@
 
   // synchronize local database with data from remote database
   system("$MYSQL $MYSQL_LOGIN -e \"DROP DATABASE IF EXISTS $db_name_local; CREATE DATABASE $db_name_local;\"");
-  system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --create-options $db_name_remote | bzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $MYSQL $MYSQL_LOGIN $db_name_local");
+  system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction --create-options $db_name_remote | nice -n19 pbzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $MYSQL $MYSQL_LOGIN $db_name_local");
 
   if (!$params['nosanitize'])
   {
     system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET email_address=CONCAT(LEFT(MD5(user_name), 4),'@mailinator.com')\"");
-    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('1234')\"");
-    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"TRUNCATE TABLE payment_methods; TRUNCATE TABLE payments;\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('1234'); UPDATE security_questions SET answer=MD5('1234')\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"TRUNCATE TABLE payment_methods; TRUNCATE TABLE payments; TRUNCATE TABLE ledger; TRUNCATE TABLE invoices;\"");
   }
 
   system("$MYSQL $MYSQL_LOGIN -e \"ALTER DATABASE $db_name_local CHARACTER SET utf8;\"");

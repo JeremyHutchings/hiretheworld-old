@@ -249,12 +249,13 @@
 #post-a-job #job-desc #consider-contest p {
   font-size: 20px;
   margin-top: 10px;
+  margin-bottom: 0.8em
 }
 #post-a-job #job-desc #consider-contest ul.ticks {
   list-style-type: none;
   list-style-position: inside;
   font-size: 20px;
-  margin: 0;
+  margin: 0 0 1em 0;
   padding: 0;
   list-style-image: url('/mkt/images/check-box.png');
 }
@@ -266,6 +267,7 @@
 #post-a-job #job-desc #consider-contest img {
   position: absolute;
   right: -12px;
+  top: -20px
 }
 #post-a-job #job-desc #close {
   margin-right: 20px;
@@ -317,45 +319,32 @@
 }
 
 /**
- * tiptip p override
- */
-#tiptip_content p {
-  line-height: 1em;
-}
-
-/**
  *
  * Freelance Job Posting Page (path-to-hired only)
  *
  */
-#post-a-job h3,
-#post-a-job label {
+#post-a-job h3 {
   display: block;
 }
 
 #post-a-job input.description_field {
   width: 320px;
+  display: block;
 }
 
 #post-a-job select{
   width: 210px;
+  display: block;
 }
 
-#start-contest #new-card select,
 #start-contest #paypal-section select {
   width: 185px;
 }
 
 #post-a-job select.description_field {
-  width: 222px;
+  width: 365px;
 }
 
-#post-a-job select#expMonth,
-#post-a-job select#expYear,
-#start-contest select#expMonth,
-#start-contest select#expYear {
-  width: 122px;
-}
 #post-a-job textarea {
   height: 120px;
 }
@@ -367,11 +356,9 @@
 #post-a-job div#job_types input,
 #post-a-job div#advanced_options input {
   width: auto;
-  float: left;
 }
 
-#post-a-job div#job_types label,
-#post-a-job div#advanced_options label {
+#post-a-job div#job_types label{
   margin-left: 30px;
 }
 
@@ -390,14 +377,17 @@
 #post-a-job div#job_types label.lite {
   margin: 12px 0 0 0;
   font-weight: normal;
+  display: block;
 }
 
 #post-a-job div#job_types span.dollar,
-#post-a-job label#no_search,
 #post-a-job input#unit_name {
   float: left;
 }
 
+#post-a-job label#no_search{
+  padding-left:30px;
+}
 #post-a-job div#job_types input.price {
   width: 50px;
   margin-left: 5px;
@@ -408,72 +398,10 @@
   display: inline;
 }
 
-/**
- *
- * Freelance Account Information (path-to-hired only)
- *
- */
-#post-a-job div#account-info p {
-  margin: 0.5em 0;
+#post-a-job #chosen_start_date {
+  display: block;
 }
 
-#post-a-job div#account-info label,
-#start-contest #new-card label,
-#start-contest #paypal-section label {
-  float: left;
-  width: 150px;
-  text-align: right;
-  padding-right: 10px;
-  margin-top: 5px;
-}
-
-#post-a-job div#account-info div.pmi label {
-  width: 300px;
-}
-#post-a-job div#account-info div.pmi input {
-  width: 20px;
-}
-
-#post-a-job div#account-info input,
-#new-card input {
-  width: 266px;
-}
-
-#post-a-job div#account-info .country-code,
-#new-card .country-code {
-  width: 43px;
-}
-#post-a-job div#account-info .area-code,
-#new-card .area-code {
-  width: 43px;
-}
-#post-a-job div#account-info .local-number,
-#new-card .local-number {
-  width: 118px;
-}
-
-#post-a-job div#account-info div.country-code,
-#post-a-job div#account-info div.area-code,
-#post-a-job div#account-info div.local-number,
-#new-card div.country-code,
-#new-card div.area-code,
-#new-card div.local-number {
-  font-size: 9px;
-  margin: 1px 5px 1px 30px;
-  float: left;
-}
-
-#post-a-job div#account-info div.country-code,
-#post-a-job div#account-info p.hint,
-#new-card div.country-code,
-#new-card p.hint {
-  margin: 0 5px 10px 160px;
-}
-
-#post-a-job div#account-info #address2,
-#new-card #address2 {
-  margin-left: 160px;
-}
 /**
  *
  * Design Project Type Page (path-to-payment only)
@@ -551,12 +479,13 @@
 #start-a-contest #create-brief a.file,
 #post-a-job #job-desc a.file,
 #application a.file {
+  display: block;
   width: 300px;
   float: left;
   margin-right: 10px;
-  display: block;
-
+  margin-bottom: 5px;
 }
+
 #start-a-contest #create-brief .files hr,
 #post-a-job #job-desc .files hr,
 #application .files hr {
@@ -590,4 +519,8 @@
   font-size: 18px;
   margin-left: 20px;
 
+}
+
+#post-a-job #choose_job_type {
+  display: inline-block;
 }

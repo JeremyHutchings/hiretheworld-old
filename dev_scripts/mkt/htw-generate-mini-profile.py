@@ -16,8 +16,7 @@ import boto
 import gravatar
 
 image_path = sys.path[0] + '/../../mkt/images/avatars/'
-s3_image_path = '/htw/avatars/'
-s3_folder = 'avatars'
+s3_folder = 'avatars/thumbs'
 profile_path = sys.path[0] + '/../../mkt/static/includes/mini-profiles/'
 
 avatar_url = '<?=$img_path?>/avatars/'
@@ -33,18 +32,13 @@ def smart_truncate(content='', length=100, suffix='...'):
 
 # Get calling paramters
 if len(sys.argv) < 2:
-    print 'Usage: %s "\'user_name\',\'user_name\',\'user_name\',..."' % sys.argv[0]
+    print 'Usage: %s "\'user_name\',\'user_name\',\'user_name\',..." [description length]' % sys.argv[0]
     sys.exit(1)
 
 user_names = sys.argv[1]
 
 if len(sys.argv) > 2:
-    span = int(sys.argv[2])
-else:
-    span = 8
-
-if len(sys.argv) > 3:
-    description_length = int(sys.argv[3])
+    description_length = int(sys.argv[2])
 else:
     description_length = 150
 
@@ -55,21 +49,22 @@ skills_cursor = conn.cursor(pymysql.cursors.DictCursor)
 # Get user_id's for user_names passed in
 users_sql = """select distinct
     users.id,
-    lcase(user_name) as user_name,
-    first_name,
-    last_name,
-    show_name,
-    (select count(*) from users_badges where user_id = users.id and badge_id = 1) as `htw_approved`,
-    coalesce(description, '') as description,
-    email_address,
-    title,
-    private,
-    avatar_type,
+    user_name,
+    lcase(users.user_name) as lcase_user_name,
+    users.first_name,
+    users.last_name,
+    users.show_name,
+    (select count(*) from users_badges where users_badges.user_id = users.id and users_badges.badge_id = 1) as `htw_approved`,
+    coalesce(nullif(users.keyword_description, ''), nullif(users.about, ''), '') as description,
+    users.email_address,
+    users.title,
+    users.private,
+    users.avatar_type,
     countries.name as country_name,
     lcase(countries.code) as country_code,
-    greatest(rating_client, rating_provider) as rating,
-    hourly_rate,
-    total_earned
+    greatest(users.rating_client, users.rating_provider) as rating,
+    users.hourly_rate,
+    user_financial_activity.total_earned
 from
     users
     inner join addresses on addresses.user_id = users.id
@@ -91,20 +86,20 @@ for c_user in r_users:
     user_count += 1
 
     # Fetch and save the users avatar, if we don't already have it
-    if not os.path.exists('%s%s.png' % (image_path, c_user['user_name'])):
+    if not os.path.exists('%s%s.png' % (image_path, c_user['lcase_user_name'])):
         if c_user['avatar_type'] == 1:
             # Fetch from Gravatar
             mime, bytes = gravatar.get_image(c_user['email_address'])
             if mime == 'image/png':
-                avatar_file = open('%s%s.png' % (image_path, c_user['user_name']), "wb")
+                avatar_file = open('%s%s.png' % (image_path, c_user['lcase_user_name']), "wb")
                 avatar_file.write(bytes)
                 avatar_file.close()
             else:
-                avatar_file = open('%s%s.tmp' % (image_path, c_user['user_name']), "wb")
+                avatar_file = open('%s%s.tmp' % (image_path, c_user['lcase_user_name']), "wb")
                 avatar_file.write(bytes)
                 avatar_file.close()
-                os.system('convert "%s%s.tmp" "%s%s.png"' % (image_path, c_user['user_name'], image_path, c_user['user_name']))
-                os.remove("%s%s.tmp" % (image_path, c_user['user_name']))
+                os.system('convert "%s%s.tmp" "%s%s.png"' % (image_path, c_user['lcase_user_name'], image_path, c_user['lcase_user_name']))
+                os.remove("%s%s.tmp" % (image_path, c_user['lcase_user_name']))
 
         elif c_user['avatar_type'] == 2:
             # Fetch from s3
@@ -120,7 +115,7 @@ for c_user in r_users:
                 # Output avatar image to appropriate place
                 key.get_contents_to_filename('%s%s.tmp' % (image_path, c_user['id']))
                 # Make sure it's a .png file - quite a lot of them aren't, even through they're .png files.
-                os.system('convert "%s%d.tmp" "%s%s.png"' % (image_path, c_user['id'], image_path, c_user['user_name']))
+                os.system('convert "%s%d.tmp" "%s%s.png"' % (image_path, c_user['id'], image_path, c_user['lcase_user_name']))
                 os.remove("%s%d.tmp" % (image_path, c_user['id']))
             else:
                 print 'Missing image for user %d' % (c_user['id'])
@@ -130,7 +125,7 @@ for c_user in r_users:
             print "Sorry, unknown avatar type for user %d" % (c_user['id'])
 
     # Output the users mini-profile, if we don't already have it
-    if not os.path.exists('%s%s.html' % (profile_path, c_user['user_name'])):
+    if not os.path.exists('%s%s.html' % (profile_path, c_user['lcase_user_name'])):
         if c_user['show_name']:
             output_name = c_user['first_name'] + ' ' + c_user['last_name']
         else:
@@ -144,7 +139,8 @@ for c_user in r_users:
             users_skills
             inner join skills on skill_id = skills.id
             where user_id = %d
-            order by level, experience
+            and featured = 1
+            order by level
             limit 5
             ;""" % (c_user['id'])
 
@@ -160,11 +156,10 @@ for c_user in r_users:
             total_earned = '&nbsp;&#124;&nbsp;Total Earned: %s' % (locale.currency(c_user['total_earned'], grouping=True))
 
         s = ''
-        # s += '<div class="span-%d%s" itemscope itemtype="http://schema.org/Person">\n' % (span, last_class)
-        s += '  <div class="mini-profile frame grey">\n'
+        s += '  <div class="mini-profile frame grey" itemscope itemtype="http://schema.org/Person">\n'
         s += '    <a href="%s" itemprop="url">\n' % (profile_url + c_user['user_name'])
         s += '      <div class="avatar">\n'
-        s += '        <img src="%s%s.png" alt="" class="left" itemprop="image" />\n' % (avatar_url, c_user['user_name'])
+        s += '        <img src="%s%s.png" alt="" class="left" itemprop="image" />\n' % (avatar_url, c_user['lcase_user_name'])
 
         if c_user['htw_approved']:
             s += '        <img class="approved" src="/application/images/badges/htw-approved.png" title="HiretheWorld Approved Freelancer" />\n'
@@ -190,9 +185,8 @@ for c_user in r_users:
         s += '      </div>\n'
         s += '     </a>\n'
         s += '  </div>\n'
-        # s += '</div>\n'
 
-        profile_file = open('%s%s.html' % (profile_path, c_user['user_name']), "w")
+        profile_file = open('%s%s.html' % (profile_path, c_user['lcase_user_name']), "w")
         profile_file.write(s)
         profile_file.close()
 

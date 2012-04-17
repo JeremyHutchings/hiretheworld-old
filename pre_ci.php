@@ -311,6 +311,15 @@
    */
   function pre_ci_run_db_routing($dbconfig, $request_uri)
   {
+    // don't handle GET parameters for now, so remove them
+    $qs_pos = strpos($request_uri, '?');
+    $request_qs = '';
+    if ($qs_pos !== false)
+    {
+      $request_qs = trim(substr($request_uri, $qs_pos + 1));
+      $request_uri = substr($request_uri, 0, $qs_pos);
+    }
+
     // split uri into segments
     $temp = preg_split('/\//', $request_uri, 0, PREG_SPLIT_NO_EMPTY);
     if (empty($temp))
@@ -342,14 +351,14 @@
       }
 
       $uri_list = join(', ', $segments);
-      $sql = "SELECT * FROM routes WHERE uri IN ($uri_list) ORDER BY uri_length DESC, priority DESC, id ASC";
+      $sql = "SELECT * FROM routes WHERE (uri IN ($uri_list)) OR (uri='' AND uri_length=0) ORDER BY uri_length DESC, priority DESC, id ASC";
 
       $result = mysql_query($sql);
       if ($result)
       {
         while ($row = mysql_fetch_assoc($result, MYSQL_ASSOC))
         {
-          $status = pre_ci_run_db_routing_helper($link, $row, $request_uri);
+          $status = pre_ci_run_db_routing_helper($link, $row, $request_uri, $request_qs);
           if ($status !== false)
           {
             $subsystem = $status;
@@ -375,14 +384,19 @@
    * match, return false.  Else return the subsystem code and populate
    * $EXTRA_ROUTES.
    *
-   * Handle modes: 301, 302, 403, 404
+   * Mode 0 works like 'null' except that it does not set $EXTRA_ROUTES.
+   *
+   * Handle modes: 301, 302, 303, 307, 403, 404
+   *
+   * In http mode, if key is not null, it is a regex.  If the key
+   * doesn't match, return false.
    *
    * @access  private
    * @param   resource
    * @param   array
    * @return  mixed integer|false
    */
-  function pre_ci_run_db_routing_helper($link, $row, $request_uri)
+  function pre_ci_run_db_routing_helper($link, $row, $request_uri, $request_qs = null)
   {
     $row = (object)$row;
     $request_uri = preg_replace('/^\/?(.+?)\/?$/', '$1', $request_uri);
@@ -394,32 +408,89 @@
       return false;
     }
 
-    if (is_null($row->mode) && (!empty($target)))
+    if (empty($row->mode) && (!empty($target)))
     {
       pre_ci_run_db_routing_helper_update_stats($link, $row->id);
 
       // internal rerouting mode
-      global $EXTRA_ROUTES;
-      $EXTRA_ROUTES = array($request_uri => $target);
+      if (is_null($row->mode))
+      {
+        global $EXTRA_ROUTES;
+        $EXTRA_ROUTES = array($request_uri => $target);
+      }
 
       return (int)$row->subsystem;
     }
     else
     {
       // http status code mode
+      $protocol = (isset($_SERVER['SERVER_PROTOCOL'])) ? $_SERVER['SERVER_PROTOCOL'] : 'HTTP/1.0';
+
+      // support target modules
+      $target = pre_ci_run_db_routing_helper_modules($row->mode, $key, $target, $request_uri);
+      if ($target === false)
+      {
+        return false;
+      }
+
       switch ($row->mode)
       {
         case 301 :
         case 302 :
+        case 303 :
+        case 307 :
         {
+          // rewrite (303, 307) to 302 if HTTP/1.0
+          if ($protocol == 'HTTP/1.0')
+          {
+            switch($row->mode)
+            {
+              case 303 :
+              case 307 :
+                $row->mode = 302;
+                break;
+            }
+
+          }
+
+          // check to see if $target has a '?'
+          $joiner = (strpos($target, '?') === false) ? '?' : '&';
+
+          // if $target does not start with http:// or https://:
+          if (!preg_match('/^https?:\/\//', $target))
+          {
+            // force a trailing slash onto all target urls (unless
+            // $target contains a '?'.  If it does, remove the trailing
+            // slash
+            $target = ($joiner !== '?') ? preg_replace('/\/+$/', '', $target) : preg_replace('/([^\/])$/', '$1/', $target);
+
+            // remove trailing slash from target urls that contain a '?'
+            if (preg_match('/^([^\?]+?[^\/])\?(.+)$/', $target, $matches))
+            {
+              $target = $matches[1] . '/?' . $matches[2];
+            }
+
+            // prepend with '/' to start at the server root
+            $target = '/' . $target;
+          }
+
+          // run in QSA mode
+          if (!empty($request_qs))
+          {
+            // if $joiner is not '?' (must be '&'), remove trailing
+            // slash (because that is invalid)
+            $target = ($joiner === '?') ? $target : preg_replace('/\/+$/', '', $target);
+            $target .= $joiner . $request_qs;
+          }
+
           pre_ci_run_db_routing_helper_update_stats($link, $row->id);
-          header("Location: /$target", true, $row->mode);
+          header("Location: $target", true, $row->mode);
           exit;
         }; break;
         case 403 :
         {
           pre_ci_run_db_routing_helper_update_stats($link, $row->id);
-          header('HTTP/1.1 403 Forbidden');
+          header("$protocol 403 Forbidden");
           exit;
         }; break;
         case 404 :
@@ -434,6 +505,12 @@
           // handle error in the main app subsystem (0)
           return 0;
         }; break;
+        case 410 :
+        {
+          pre_ci_run_db_routing_helper_update_stats($link, $row->id);
+          header("$protocol 410 Gone");
+          exit;
+        }
 
       }
 
@@ -449,7 +526,9 @@
    * $request_uri as the subject.  Expand to $target if successful and
    * return the result.  Return false if not matched.
    *
-   * If $key is null, return $target.
+   * - if $key is null, return $target.
+   * - if $key matches, return true if $target is true, else return the
+   *   substituion as described above.
    *
    * @access  private
    * @param   string
@@ -464,10 +543,71 @@
       return $target;
     }
 
+    $key = pre_ci_run_db_routing_helper_regex_create_key($key);
+    if (preg_match($key, $request_uri))
+    {
+      return ($target === true) ? true : preg_replace($key, $target, $request_uri);
+    }
+
+    return false;
+  }
+
+  /**
+   * if $target has the form :\w+:\w+, load a module to help with
+   * rewriting
+   *
+   * The first \w+ is the filename to load, and the second \w+ is the
+   * function to call.  Every function will be called with all the
+   * parameters this function is called with.  The file is expected to
+   * be in the 'db_routing' directory.  Every function is expected to
+   * be prefixed with the string 'db_routing_handler_'.
+   *
+   * $key is transformed with the ...create_key function.
+   *
+   * Return a new $target string, or pass through the $target parameter.
+   *
+   * @access  private
+   * @param   integer
+   * @param   string
+   * @param   string
+   * @param   string
+   */
+  function pre_ci_run_db_routing_helper_modules(&$mode, $key, $target, $request_uri)
+  {
+    if (preg_match('/^:(\w+):(\w+)/', $target, $matches))
+    {
+      $filename = "db_routing/{$matches[1]}.php";
+      $function = "db_routing_handler_{$matches[2]}";
+
+      if (file_exists($filename))
+      {
+        require_once($filename);
+        if (function_exists($function))
+        {
+          $target = $function($mode, pre_ci_run_db_routing_helper_regex_create_key($key), $target, $request_uri);
+        }
+
+      }
+
+    }
+
+    return $target;
+  }
+
+  /**
+   * create regex key pattern suitable for using with preg_* functions
+   *
+   * - escape $key if not already in regex mode
+   * - expand (:any) and (:num)
+   * - include ^ and $ anchors (even) if in regex mode
+   *
+   * @access  private
+   * @param   string
+   * @return  string
+   */
+  function pre_ci_run_db_routing_helper_regex_create_key($key)
+  {
     // create regex pattern
-    // - escape $key if not already in regex mode
-    // - expand (:any) and (:num)
-    // - include ^ and $ anchors (even) if in regex mode
     if (preg_match('/^\/(.+)\/$/', $key, $matches))
     {
       $key = $matches[1];
@@ -489,7 +629,31 @@
 
     $key = '/^' . $key . '$/';
 
-    return (preg_match($key, $request_uri)) ? preg_replace($key, $target, $request_uri) : false;
+    return $key;
+  }
+
+  /**
+   * create url-friendly link segment
+   *
+   * - replace ' & ' with 'and'
+   * - replace all \W+ with '-'
+   * - trim \W charactres
+   * - optionally convert to lowercase
+   *
+   * @access  private
+   * @param   string
+   * @param   boolean
+   * @return  string
+   */
+  function pre_ci_run_db_routing_helper_url_segment($str, $convert_lc = true)
+  {
+    $str = preg_replace('/\s&\s/', ' and ', $str);
+    $str = preg_replace('/\W+/', '-', $str);
+    $str = preg_replace('/^\W/', '', $str);
+    $str = preg_replace('/\W$/', '', $str);
+    $str = ($convert_lc) ? strtolower($str) : $str;
+
+    return $str;
   }
 
   /**

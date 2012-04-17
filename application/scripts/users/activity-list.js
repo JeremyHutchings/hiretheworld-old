@@ -1,113 +1,98 @@
-function oldestFirst () {
-	$('.activity-instance').sortElements(function(a,b){
-		return $(a).attr('id') < $(b).attr('id') ? 1 : -1;
-	});
-}
-
-function newestFirst () {
-	$('.activity-instance').sortElements(function(a,b){
-		return $(a).attr('id') > $(b).attr('id') ? 1 : -1;
-	});
-}
-
 $(function()
-{			
-	$('#current_filter').val('all');
-	
-	$('select[name="entry_filter"]').change(function(ev)
+{
+  var update = function(url) {
+    $('#ajax-loader').modal({
+      close: false,
+      maxHeight: 70,
+      maxWidth: 120
+    });
+    $.get(url, function(data){
+      $('#list').html(data);
+      // javascript doesn't support dots.  to catch all characters, we have to use a character class and its negation. DERP DERP DERP
+      data = data.replace(/^[\s\S]*<!-- BEGIN CONTENT -->([\s\S]*)<!-- END CONTENT -->[\s\S]*$/, '$1');
+      $('#thispage').val($('#this-page', $('#list')).html());
+      var filter = $('input[name="current_filter"]').val();
+      var order = $('input[name="current_order"]').val();
+      $('select[name="entry_filter"]').val(filter);
+      $('select[name="entry_sorter"]').val(order);
+      $.modal.close();
+      showTooltip();
+    });
+  }
+
+  var showTooltip = function() {
+    $('div.instance-title.tooltip-hover').each(function(){
+      var link = $(this).next('input[name="img_link"]').val().replace(/&amp;/g, '&');
+      var self = $(this);
+      self.qtip({
+        content: 
+        {
+          // Set the text to an image HTML string with the correct src URL to the loading image you want to use
+          text: '<img class="throbber" src="'+link+'" alt= "loading..."/>',
+          title: {
+             text: 'Winning entry for '+$(this).text(), // Give the tooltip a title using each elements text
+          }
+         },
+        position: {
+          my: 'right center',
+          at: 'left center',
+          viewport: $(window),
+        },
+        style: {
+          classes: 'ui-tooltip-light',
+          width: 370
+        },
+        show: {
+          solo: true
+        }
+      });
+    });
+
+    $('.detail-star-rating').each(function(){
+      var self = $(this);
+      self.qtip({
+        content: self.prev('div.star-ratings'),
+        position: {
+            my: 'bottom center',
+            at: 'top center'
+          },
+        style: {
+          classes: 'ui-tooltip-light',
+            width: 240
+        }
+      });
+    })
+  }
+  showTooltip();
+
+	$('input[name="current_filter"]').val('all');
+  $('input[name="current_order"]').val('desc');
+
+  $('.pagination a').live('click', function(ev){
+    ev.preventDefault();
+
+    // track current page number
+    var href = $(this).attr('href');
+    $('input[name = "thispage"]').val(href.replace(/^[\s\S]*=(\d+)$/, '$1'));
+    update(href);
+  });
+
+	$('select[name="entry_filter"]').live('change', function(ev)
 	{
-		var filter = $(this).val(),
-			entries = $('#activity-list');
-		
-		switch( filter ) {
-      case 'all':
-        entries.find('.activity-instance').show();
-        entries.find('.no-activity-message').hide();
-        entries.find('.no-activities').show();
-        break;
-      case 'c':
-        entries.find('.no-activity-message').hide();
-        entries.find('.activity-instance').hide();
-        entries.find('.activity-instance[activity-type="design"]').show();
-        entries.find('.activity-instance[activity-type="idea"]').show();
-        if ( $('.activity-instance:visible').length == 0 )
-          entries.find('.no-contests').show();
-        break;
-      case 'd':
-        entries.find('.no-activity-message').hide();
-        entries.find('.activity-instance').hide();
-        entries.find('.activity-instance[activity-type="design"]').show();
-        if ( $('.activity-instance:visible').length == 0 )
-          entries.find('.no-design-contests').show();
-        break;
-        break;
-      case 'i':
-        entries.find('.no-activity-message').hide();
-        entries.find('.activity-instance').hide();
-        entries.find('.activity-instance[activity-type="idea"]').show();
-        if ( $('.activity-instance:visible').length == 0 )
-          entries.find('.no-idea-contests').show();
-        break;
-        break;
-      case 'oc':
-        entries.find('.no-activity-message').hide();
-        entries.find('.activity-instance').hide();
-        entries.find('.activity-instance[activity-type="design"]').show();
-        entries.find('.activity-instance[activity-type="idea"]').show();
-        entries.find('.activity-instance[status="Closed"]').hide();
-        if ( $('.activity-instance:visible').length == 0 )
-          entries.find('.no-open-contests').show();
-        break;
-        break;
-      case 'cc':
-        entries.find('.no-activity-message').hide();
-        entries.find('.activity-instance').hide();
-        entries.find('.activity-instance[activity-type="design"]').show();
-        entries.find('.activity-instance[activity-type="idea"]').show();
-        entries.find('.activity-instance[status="Open"]').hide();
-        if ( $('.activity-instance:visible').length == 0 )
-          entries.find('.no-closed-contests').show();
-        break;
-        break;
-      case 'j':
-        entries.find('.no-activity-message').hide();
-        entries.find('.activity-instance').hide();
-        entries.find('.activity-instance[activity-type="job"]').show();
-        if ( $('.activity-instance:visible').length == 0 )
-          entries.find('.no-jobs').show();
-        break;
-        break;
-      case 'oj':
-        entries.find('.no-activity-message').hide();
-        entries.find('.activity-instance').hide();
-        entries.find('.activity-instance[activity-type="job"]').show();
-        entries.find('.activity-instance[status="Closed"]').hide();
-        if ( $('.activity-instance:visible').length == 0 )
-          entries.find('.no-open-jobs').show();
-        break;
-        break;
-      case 'cj':
-        entries.find('.no-activity-message').hide();
-        entries.find('.activity-instance').hide();
-        entries.find('.activity-instance[activity-type="job"]').show();
-        entries.find('.activity-instance[status="Open"]').hide();
-        if ( $('.activity-instance:visible').length == 0 )
-          entries.find('.no-closed-jobs').show();
-        break;
-        break;
-    }
-		$('#current_filter').val(filter);
+		var filter = $(this).val();
+    var order = $('select[name="entry_sorter"]').val();
+		var url = $('#base_url').val()+'users/updateFeedback/'+$('input[name="username"]').val()+'/';
+		url += filter + '/' + order;
+    update(url);
+		$('input[name="current_filter"]').val(filter);
 	});	
 	
-	$('select[name="entry_sorter"]').change(function(ev){
-		var order = $(this).val();
-    switch (order) {
-      case "desc":
-        newestFirst();
-        break;
-      case "asc":
-        oldestFirst();
-        break;
-    }	
+	$('select[name="entry_sorter"]').live('change', function(ev){
+		var filter = $('select[name="entry_filter"]').val();
+    var order = $(this).val();
+    var url = $('#base_url').val()+'users/updateFeedback/'+$('input[name="username"]').val()+'/';
+    url += filter + '/' + order;
+    update(url);
+    $('input[name="current_order"]').val(order);
 	});
 });

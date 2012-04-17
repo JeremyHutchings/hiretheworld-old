@@ -13,15 +13,18 @@
     'jquery/dropdown.js',
     'jquery/fallr.js',
     'jquery/form.js',
-    'jquery/autoresize.js',
+    'jquery/jquery.autoresize.js',
+    'jquery/json2.js',
+    'jquery/viewport.js',
     'HTW/login-dropdown.js',
     'HTW/main.js',
     'HTW/navbar.js',
-    'HTW/validate.js'
+    'HTW/validate.js',
+    'HTW/analytics.js'
   );
 
   $scripts = array_merge($base_scripts, $assets['scripts']);
-  if(ENVIRONMENT == 'production' || ENVIRONMENT == 'development')
+  if( ENVIRONMENT == 'testing' || ENVIRONMENT == 'production' || ENVIRONMENT == 'development')
   {
     foreach($base_external_scripts as $script)
       echo '<script type="text/javascript" src="'.$script.'"></script>';

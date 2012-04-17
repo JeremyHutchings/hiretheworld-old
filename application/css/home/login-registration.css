@@ -132,6 +132,6 @@ input:-moz-placeholder {
   visibility: hidden !important;
 }
 
-
-
-
+#social-login {
+  margin-top: 90px;
+}

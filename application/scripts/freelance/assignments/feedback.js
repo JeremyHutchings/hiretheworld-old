@@ -27,15 +27,15 @@ $(function(){
     },
     invalidHandler: function(form) {
       setTimeout(function() {
-        var top = $('input.error:first').offset.top;
+        var top = $('input.error:first').offset().top;
         $(document).scrollTop(top - 20);
       }, 0);
     }
   });
- 
-  $('a.btn-submit').live('click',function(ev)
-  {
+
+  $('a#btn-submit').live('click',function(ev) {
     ev.preventDefault();
-    $('form#form').submit();
+    $(this).closest('form').submit();
   });
+
 });

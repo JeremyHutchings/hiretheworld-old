@@ -23,15 +23,113 @@
   vertical-align: middle;
   margin: 0;
 }
+
+/* title */
+#contest-header #header-info
+{
+  float: left;
+}
+#contest-header #page-title
+{
+  margin-top: 30px;
+}
+#contest-header #page-title h1
+{
+  font-size: 280%;
+  float: left;
+  margin-bottom: 5px;
+}
 /* social links */
+#contest-header .social-links
+{
+  float: left;
+  background: #FCFCFC;
+  width: 270px;
+  border: 1px solid lightgrey;
+  border-radius: 5px;
+  text-align: center;
+  padding: 10px;
+  margin: 40px 0 0 0;
+}
+#contest-header .social-links .share-btns
+{
+  clear: both;
+}
+#contest-header .social-links .giant
+{
+  font-size: 300%;
+}
+#contest-header .social-links .tiny a
+{
+  text-decoration: none;
+}
+
 #contest-header .social-links img
 {
+  width: 30px;
   cursor: pointer;
-  vertical-align: bottom;   
+  vertical-align: bottom;
+  margin-right: 5px;
+}
+#contest-header #share-btn
+{
+  width: 80px;
+  padding: .2em 0 .2em 0;
+  text-shadow: none;
+  margin-right: 0;
+}
+#contest-header #share-bubble
+{
+  display: none;
+  background: #fff;
+  border-radius: 5px;
+  border: 1px solid #000;
+  position: absolute;
+  margin: 0 0 0 20px;
+  z-index: 2;
+  padding: 10px 7px 7px 7px;
+  text-align: left;
+}
+#contest-header #share-bubble:before
+{
+  content: "";
+  width: 0;
+  height: 0;
+  border-width: 6px 6px 6px 6px;
+  border-style: solid;
+  border-color: transparent transparent #000 transparent;
+  position: absolute;
+  top: -12px;
+  left: 180px;
+}
+#contest-header #share-bubble:after
+{
+  content: "";
+  width: 0;
+  height: 0;
+  border-width: 6px 6px 6px 6px;
+  border-style: solid;
+  border-color: transparent transparent #fff transparent;
+  position: absolute;
+  top: -11px;
+  left: 180px;
+}
+#contest-header #share-bubble span
+{
+  display: block;
+  font-size: 80%;
+  padding-top: 3px;
+  text-align: left;
+}
+#contest-header #share-bubble input
+{
+  border-radius: 0;
+  border: 1px solid #C2C2C2;
+  width: 200px;
 }
 #contest-header .social-links img:hover
 {
-  opacity: 0.8; 
+  opacity: 0.8;
 }
 /* timeline */
 #contest-header .timeline
@@ -50,15 +148,14 @@
   cursor: pointer;
   height: 20px;
   font-size: 11px;
-  position: relative;
 }
 #contest-header .lengths div
 {
   background: black;
   color: white;
   display: none;
-	padding: 10px;
-	position: absolute;
+  padding: 10px;
+  position: absolute;
   z-index: 1;
 }
 #contest-header .lengths td:hover div
@@ -68,35 +165,36 @@
 #contest-header .contest-progress
 {
   position: relative;
-  height: 0;
+  height: 15px;
   width: inherit;
 }
 #contest-header .contest-progress .progress-bar
 {
-	background: #FCBD00 url("/application/images/header-yellow.jpg") repeat-x;
-	height: 2px;
-	position: absolute;
+  background: #FCBD00 url("/application/images/header-yellow.jpg") repeat-x;
+  height: 14px;
+  position: absolute;
   padding: 0;
-  margin: -1px 0 0 0;
 }
 #contest-header .contest-progress .prize
 {
-  background: black;
+  background: #000;
   width: 5px;
-  height: 7px;
+  height: 22px;
   position: absolute;
   padding: 0;
-  margin: -3px 0 0 0;
+  margin: -5px 0 0 0;
   border-radius: 5px;
   cursor: pointer;
+  box-shadow: 1px 1px 3px 1px #ccc;
+  border: 1px solid #ddd;
 }
 #contest-header .contest-progress .prize div
 {
   background: black;
   color: white;
   display: none;
-	padding: 10px;
-	position: absolute;
+  padding: 10px;
+  position: absolute;
   top: 20px;
   left: -50px;
   width: 100px;
@@ -133,7 +231,7 @@
 {
   background: url("/application/images/upload-arrow.png") no-repeat left center;
   display: block;
-  margin-left: 15px;
+  margin-left: 5px;
   padding-left: 35px;
 }
 

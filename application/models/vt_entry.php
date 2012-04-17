@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 class VT_Entry extends BaseModel
 {
   var $id;
@@ -116,6 +116,8 @@ class VT_Entry extends BaseModel
     array('id'=>9, 'source'=>'email', 'action'=>'saveClickThru', 'parents'=>array(), 'view_multiplier'=>0, 'hasURL'=>false),
     array('id'=>10, 'source'=>'votes', 'action'=>null, 'parents'=>array('feedback'), 'view_multiplier'=>0, 'hasURL'=>false)
   );
+
+  static $_SHARE_URL = 'share-video/(:video-title)/(:contest-id)/(:share-type)/(:video-identifier)';
 
   function __construct()
   {
@@ -276,7 +278,8 @@ class VT_Entry extends BaseModel
 
   public function numberOfComments()
   {
-    return count($this->db->where(array('entry_id'=>$this->id))->get('vt_entries_comments')->result());
+    $this->db->join('comments', 'vt_entries_comments.comment_id=comments.id');
+    return count($this->db->where(array('entry_id'=>$this->id,'deleted' => '0'))->get('vt_entries_comments')->result());
   }
 
   public function numberOfVotes()
@@ -298,16 +301,17 @@ class VT_Entry extends BaseModel
     if (is_string($type))
       $type = self::pointType($type);
     if (!is_null($source))
-      $type = self::sourceType($source);
-    $source = $type->id;
-    $index = '_viral_rank_'.$this->id.'_'.$date.'_'.$type->id.'_'.$source;
+      $source = self::sourceType($source);
+    else
+      $source = self::sourceType('other');
+    $index = '_viral_rank_'.$this->id.'_'.$date.'_'.$type->id.'_'.$source->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       if( is_null($date) )
         $this->db->where( '`date` IN ( SELECT MAX(`date`) FROM vt_entries_ranks WHERE entry_id = '.$this->id.')');
       else
         $this->db->where( array('date'=>$date) );
-      $this->$index = $this->db->where (array('entry_id'=>$this->id, 'type'=>$type->id) )->get('vt_entries_ranks')->row();
+      $this->$index = $this->db->where (array('entry_id'=>$this->id, 'type'=>$type->id, 'source'=>$source->id) )->get('vt_entries_ranks')->row();
       if ( !$this->$index )
         $this->$index = 0;
       else
@@ -474,10 +478,72 @@ class VT_Entry extends BaseModel
         if ( $type->action == 'toYoutube' )
           $url = 'http://www.youtube.com/watch?v='.$this->identifier;
         else
-          $url = site_url('viral-contests/contests/entries/'.$this->contest_id.'?share='.$type->source.'&video='.$this->identifier, true);
-        $short_url = shorten( $url );
-        $this->db->insert('vt_entries_urls', array('entry_id'=>$this->id, 'url'=>$url, 'short_url'=>$short_url, 'type'=>$type->id));
+          $url = $this->buildUrl( $type->source );
+        $short_url = shorten( $url, true );
+        $this->db->insert('vt_entries_urls', array('entry_id' => $this->id, 'url' => $url, 'short_url'=>$short_url, 'type'=>$type->id));
       }
+    }
+  }
+
+  public function buildUrl( $type )
+  {
+    $url = self::$_SHARE_URL;
+    $url = str_replace('(:video-title)', url_title($this->title), $url);
+    $url = str_replace('(:contest-id)', $this->contest_id, $url);
+    $url = str_replace('(:share-type)', $type, $url);
+    $url = str_replace('(:video-identifier)', $this->identifier, $url);
+    return site_url( $url, true );
+  }
+
+  /**
+   * Returns last available date in the database for this entry
+   * if no date exists returns 30 days in the past from today
+   */
+  public function getLastAvailableViewsDate()
+  {
+    $result =  $this->db->select('date')->order_by('date', 'desc')->where(array('entry_id' => $this->id))->limit(1)->get('vt_entries_views');
+    if($result->num_rows() > 0)
+    {
+     return $result->row()->date;
+    }
+    else
+    {
+      return date('Y-m-d', strtotime('-30 days'));
+    }
+  }
+
+  /**
+   * Returns last available date in the database for this entry
+   * if no date exists returns 30 days in the past from today
+   */
+  public function getLastAvailableReferrersDate()
+  {
+    $result =  $this->db->select('date')->order_by('date', 'desc')->where(array('entry_id'=>$this->id))->limit(1)->get('vt_entries_referrers');
+    if($result->num_rows() > 0)
+    {
+     return $result->row()->date;
+    }
+    else
+    {
+      return date('Y-m-d', strtotime('-30 days'));
+    }
+  }
+
+
+  /**
+   * Returns last available date in the database for this entry
+   * if no date exists returns 30 days in the past from today
+   */
+  public function getLastAvailableViewTypesDate()
+  {
+    $result =  $this->db->select('date')->order_by('date', 'desc')->where(array('entry_id'=>$this->id))->limit(1)->get('vt_entries_view_types');
+    if($result->num_rows() > 0)
+    {
+     return $result->row()->date;
+    }
+    else
+    {
+      return date('Y-m-d', strtotime('-30 days'));
     }
   }
 
@@ -491,11 +557,19 @@ class VT_Entry extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->model('country', 'country', true);
+    
+    $lastDate = $this->getLastAvailableViewsDate();
     foreach( $data as $row )
     {
-      if( $row['Views'] > 0 )
+
+      if( $row['Views'] > 0 && strtotime($row['Date']) > strtotime($lastDate) )
       {
+        
         $ci->country->readByCode( $row['Region'] );
+        if( !$ci->country->exists() )
+        {
+          $ci->country->readByCode('ZZ');
+        }
         $values = array('entry_id'=>$this->id, 'country_id'=>$ci->country->id, 'views'=>$row['Views'], 'unique_users'=>$row['Unique users'], 'comments'=>$row['Comments'], 'date'=>$row['Date']);
         $this->db->insert('vt_entries_views', $values);
       }
@@ -743,12 +817,15 @@ class VT_Entry extends BaseModel
 
   public function saveClickThru($type, $url)
   {
-    $today = date('Y-m-d H:i:s', strtotime('Today Midnight'));
-    $todays_count = $this->db->where( array('type'=>$type->id, 'url_id'=>$url->id, 'date'=>$today))->get('vt_entry_url_shares')->row();
-    if ($todays_count)
-      $this->db->where( array('id'=>$todays_count->id) )->update('vt_entry_url_shares', array('count'=>($todays_count->count+1)));
-    else
-      $this->db->insert('vt_entry_url_shares', array('url_id'=>$url->id, 'count'=>1, 'type'=>$type->id, 'date'=>$today));
+    if( count( $url ) > 0 )
+    {
+      $today = date('Y-m-d H:i:s', strtotime('Today Midnight'));
+      $todays_count = $this->db->where( array('type'=>$type->id, 'url_id'=>$url->id, 'date'=>$today))->get('vt_entry_url_shares')->row();
+      if ($todays_count)
+        $this->db->where( array('id'=>$todays_count->id) )->update('vt_entry_url_shares', array('count'=>($todays_count->count+1)));
+      else
+        $this->db->insert('vt_entry_url_shares', array('url_id'=>$url->id, 'count'=>1, 'type'=>$type->id, 'date'=>$today));
+    }
     return site_url('viral-contests/contests/entries/'.$this->contest_id.'/#'.$this->identifier, true);
   }
 
@@ -762,13 +839,19 @@ class VT_Entry extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->model('country', 'country', true);
+    $lastDate = $this->getLastAvailableReferrersDate();
+
     foreach( $data as $row )
     {
       $source = url_cleanup($row['Detail']);
       $referrer = self::referralType( $row['Source type'] );
-      if( $row['Referred views'] > 0 and isset( $referrer ) )
+      if( $row['Referred views'] > 0 and isset( $referrer ) && strtotime($row['Date']) > strtotime($lastDate) )
       {
         $ci->country->readByCode( $row['Region'] );
+        if( !$ci->country->exists() )
+        {
+          $ci->country->readByCode('ZZ');
+        }
         $values = array('entry_id'=>$this->id, 'country_id'=>$ci->country->id, 'type'=>$referrer->id, 'source'=>self::sourceType($source)->id, 'views'=>$row['Referred views'], 'date'=>$row['Date']);
         $this->db->insert('vt_entries_referrers', $values);
       }
@@ -785,11 +868,16 @@ class VT_Entry extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->model('country', 'country', true);
+    $lastDate = $this->getLastAvailableViewTypesDate();
     foreach( $data as $row )
     {
-      if( $row['Views'] > 0 )
+      if( $row['Views'] > 0  && strtotime($row['Date']) > strtotime($lastDate) )
       {
         $ci->country->readByCode( $row['Region'] );
+        if( !$ci->country->exists() )
+        {
+          $ci->country->readByCode('ZZ');
+        }
         $values = array('entry_id'=>$this->id, 'country_id'=>$ci->country->id, 'type'=>self::viewType($row['Player location'])->id, 'views'=>$row['Views'], 'date'=>$row['Date']);
         $this->db->insert('vt_entries_view_types', $values);
       }
@@ -897,6 +985,9 @@ class VT_Entry extends BaseModel
     }
     else
     {
+      // t.co is the twitter shortner
+      if( $source == 't.co' ) $source = 'twitter.com';
+
       $other_type = null;
       foreach( self::$_SOURCE_TYPES as $type )
       {

@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the vt_user model
  *
@@ -64,7 +64,37 @@ class VT_User extends HTW_User
 
   public function hasJoined($contest)
   {
-    return $this->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->get('vt_contests_participants')->num_rows == 1;
+    ( is_numeric($contest) )? $contest_id = $contest : $contest_id = $contest->id;
+    return $this->db->where( array('contest_id'=>$contest_id, 'user_id'=>$this->id) )->get('vt_contests_participants')->num_rows == 1;
+  }
+
+  public function hasShared($contest)
+  {
+    return $this->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->limit(1)->get('vt_contests_shares')->num_rows >= 1;
+  }
+
+  public function saveShareRank($contest_id, $rank, $date)
+  {
+    if($this->exists())
+    {
+      $this->db->insert('vt_contests_share_ranks', array('user_id'=>$this->id, 'contest_id'=>$contest_id, 'rank'=>$rank, 'date'=>$date));
+    }
+  }
+
+  public function getSharingRank($contest,$date)
+  {
+    if($this->exists())
+    {
+      $row = $this->db->where(array('contest_id'=>$contest->id,'user_id'=>$this->id,'date'=>$date))->limit(1)->get('vt_contests_share_ranks')->row();
+      if($row)
+      {
+        return $row->rank;
+      }
+      else
+      {
+        return 0;
+      }
+    }  
   }
 
   public function pitches($contest)

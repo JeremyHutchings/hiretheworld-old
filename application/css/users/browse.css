@@ -13,9 +13,12 @@
 {
   border-collapse:collapse !important;
 }
+#browse h1,
 #browse-contractor-header h1 a
 {
   text-decoration:none;
+  font-size: 24px;
+  font-weight: bold;
   color: #000;
 }
 #browse-contractor-header h1 a:hover
@@ -41,7 +44,6 @@
 }
 #filter .portalContent {
   text-align: left;
-  padding: 5px;
 }
 #content .invite-header
 {
@@ -75,16 +77,13 @@
 
 #content .provider-result-box-top-content
 {
-  padding: 1.5em;
+  padding: 1em;
   width: 100%;
 }
 
-/* adding margin-top to invite button (i.e. not using align-right in custom.css)
-   because button is too close to a long objective  */
-
-#content a.invitation
-{
-  margin-top: 10px; 
+#content .provider-result-box-top-content .header-lg a {
+  font-size: 24px;
+  text-decoration: none;
 }
 
 /* mini success feedback box when employer has invited freelancer to a job */
@@ -150,4 +149,58 @@
   z-index: 10;
   left: 65px;
   top: -25px;
+}
+
+#content .provider-result-box-top-content .facts span {
+  line-height: 11px;
+  color: #666;
+  display: block;
+  float: left;
+  margin-top: 5px;
+  margin-right: 6px;
+  padding-right: 6px;
+  border-right: 1px #666 solid;
+}
+
+#content .provider-result-box-top-content .facts span.star-rating {
+  margin-top: 4px;
+  border: none;
+  padding-right: 0;
+}
+#content .provider-result-box-top-content .facts span.portfolio-link {
+  font-weight: bold;
+  padding-right: 0;
+  border: none;
+}
+#content .provider-result-box-top-content a.more-link {
+  text-decoration: none;
+}
+#content .provider-result-box-top-content a.more-link:hover {
+  text-decoration: underline;
+}
+#content .provider-result-box-top-content #featured-skills-container strong {
+  float: left;
+  line-height: 25px;
+  padding-right: 10px;
+}
+#content #featured-skills-container {
+  margin-top: 10px;
+  clear: left;
+}
+#content .provider-result-box-top-content span.already-invited {
+  font-weight:bold;
+  font-size: 12px;
+  line-height: 36px;
+}
+#content .provider-result-box.related {
+  background-color: #E7EAFA;
+}
+
+#content .fb_edge_comment_widget {
+  display: none !important;
+}
+#browse-contractor-header input[type="checkbox"] + label, input[type="radio"] + label
+{
+  display:inline;
+  word-wrap: break-word;
 }

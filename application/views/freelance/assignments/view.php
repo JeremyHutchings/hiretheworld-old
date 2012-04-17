@@ -8,13 +8,25 @@
   </div>
 
   <div id= "workroom-content" class="span-19 last append-bottom">
-		<div id="tab-header" class="span-17 prepend-top prepend-1 append-1">
-		  <span class="header-xlg span-11"><?= $tab_header ?></span>
-		  <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">
-		    View original job posting and application
-		  </a>
-		  <hr />
-		</div>
+  <? if( $section != 'workdiary' ) : ?>
+    <div id="tab-header" class="span-18 prepend-top prepend-1 append-1">
+      <div class="header-xlg span-11"><?= $tab_header ?></div>
+      <div class="span-7 last">
+        <div class="span-7 last">
+          <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">
+            View original project posting and application
+          </a>
+        </div>
+        <? if (false && isset($account_balance)): // don't show account balance for now ?>
+          <div class="span-6 last">
+            <span class="span-4 last">Your Account Balance:</span>
+            <span class="span-2 last summary funds"><?= money($account_balance) ?></span>
+          </div>
+        <? endif ?>
+      </div>
+      <hr />
+    </div>
+  <? endif ?>
 
     <? $this->load->view('freelance/assignments/'.$page); ?>
   </div>

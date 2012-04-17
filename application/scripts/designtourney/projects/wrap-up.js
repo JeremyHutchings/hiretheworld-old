@@ -31,7 +31,6 @@ $(function()
     this_form.validate(
     {
       errorPlacement: function(error, element) {
-        console.log(error, element);
         // custom error placement for star rating fields
         if (element.hasClass('star-rating-applied'))
         {

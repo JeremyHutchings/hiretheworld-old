@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the projectwinner model
  *
@@ -72,17 +72,7 @@ class ProjectWinner extends BaseModel
    */
   public function entry()
   {
-    $index = '_entry_'.$this->entry_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('entry', $name, true);
-      $CI->$name->read($this->entry_id);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('entry', 'entry_id');
   }
 
   /**

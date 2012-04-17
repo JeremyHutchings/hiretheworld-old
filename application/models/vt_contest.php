@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 // project model depends on the BaseProject model
 $CI = & get_instance();
 $CI->load->model_only('BaseProject');
@@ -44,6 +44,7 @@ class VT_Contest extends BaseProject
   static $_SEXUAL_CONTENT = array(1=>'No Preference', 2=>'G', 3=>'PG-13', 4=>'Edgy, but not R-rated');
   static $_LANGUAGE = array(1=>'No Preference', 2=>'G', 3=>'PG-13', 4=>'Edgy, but not R-rated');
   static $_TONE_AND_MANNER = array(1=>'Family-oriented', 2=>'Edgy', 3=>'Funny', 4=>'Informative', 5=>'Professional', 6=>'Silly', 7=>'No Preference - Be Creative!');
+  static $_SHARE_URL = 'share-contest/(:contest-name)/(:contest-id)/(:user-id)';
   /** @var static array */
   static $_TAXES = array(
     array('state'=>'AB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
@@ -95,15 +96,15 @@ class VT_Contest extends BaseProject
       array(
         'id'=>2,
         'name'=>'ul_period',
-        'label'=>'Upload Period',
-        'timeline_label'=>'Upload',
+        'label'=>'Upload & Scoring Periodd',
+        'timeline_label'=>'Upload & Scoring Period',
         'description'=>'Videographers upload their videos and tracking begins.'
       ),
       array(
         'id'=>3,
         'name'=>'tracking_period',
-        'label'=>'Tracking Period',
-        'timeline_label'=>'Tracking',
+        'label'=>'Additional Scoring',
+        'timeline_label'=>'Additional Scoring',
         'description'=>'Contest is closed for new entries and data is collected for running videos.'
       ),
       array(
@@ -179,6 +180,16 @@ class VT_Contest extends BaseProject
         'max'=>200
       )
     );
+  static $_SOURCE_TYPES = array(
+    array('id'=>1, 'source'=>'other'),
+    array('id'=>2, 'source'=>'facebook.com'),
+    array('id'=>3, 'source'=>'twitter.com'),
+    array('id'=>4, 'source'=>'linkedin.com'),
+    array('id'=>5, 'source'=>'digg.com'),
+    array('id'=>6, 'source'=>'reddit.com'),
+    array('id'=>7, 'source'=>'stumbleupon.com'),
+    array('id'=>8, 'source'=>'email')
+  );
 
   function __construct()
   {
@@ -194,7 +205,7 @@ class VT_Contest extends BaseProject
     if ( $what == 'viral' or $what == 'video' )
       return $what == $this->contestType();
     if ( $what == 'available' )
-      return ( $this->status == array_search($what, self::$_STATUSES) and time_compare(date('Y-m-d'), '>=', $this->start_date));
+      return ( $this->status == array_search($what, self::$_STATUSES) );
     else
       return $this->status == array_search($what, self::$_STATUSES);
   }
@@ -335,23 +346,11 @@ class VT_Contest extends BaseProject
 
   public function logo()
   {
-    $index = '_logo_'.$this->id;
-    if ( !isset( $this->_custom_vars[$index] ) )
-    {
-      $name = $index.'_model';
-      $ci = &get_instance();
-      $ci->load->model('file', $name, true);
-      $ci->$name->read( $this->logo_id );
-      if ( $ci->$name->deleted )
-      {
-        $this->logo_id = '(null)';
-        $this->save();
-        $ci->$name->clear();
-      }
-      $this->$index = $ci->$name;
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
+    $ci = &get_instance();
+    $logo = $ci->load->model_temp('file');
+    $type = $logo->type('vcbl');
+    $logo->read( array('source_id'=>$this->id, 'type'=>$type->id, 'deleted'=>0) );
+    return $logo;
   }
 
   public function directorsPackage()
@@ -839,9 +838,97 @@ class VT_Contest extends BaseProject
     return $this->db->order_by('id', 'asc')->get_where('vt_prizes', array('contest_id'=>$this->id))->result();
   }
 
+  public function shares($user_id,$date=null, $referer = null)
+  {
+    if (!is_null($referer) && $referer != 'total')
+    {
+      $referer = self::sourceType($referer);
+      $this->db->where( array('referer_id'=> $referer->id) );
+    }
+
+    $result = $this->db->select('COUNT(*) as clicks, date', false)
+                       ->where( array('user_id'=>$user_id, 'contest_id'=>$this->id, 'date'=>$date) )
+                       ->not_like( 'user_agent', 'bot')
+                       ->not_like( 'user_agent', 'http')
+                       ->not_like( 'user_agent', '.com')
+                       ->not_like( 'user_agent', 'Python-urllib')
+                       ->not_like( 'user_agent', 'Java/')
+                       ->not_like( 'user_agent', 'NING')
+                       ->not_like( 'user_agent', 'API')
+                       ->not_like( 'user_agent', 'Fetcher')
+                       ->not_like( 'user_agent', 'RockMeltEmbedService')
+                       ->not_like( 'user_agent', 'MEF_expand')
+                       ->not_like( 'user_agent', 'HTMLParser')
+                       ->not_like( 'user_agent', 'PyCurl') 
+                       ->where('user_agent is not null', NULL)
+                       ->group_by('date')
+                       ->get('vt_contests_shares');
+    if($result->num_rows > 0)
+    {
+      return $result->row()->clicks;
+    }
+    else
+    {
+      return 0;
+    }
+  }
+
+  public function sharesByDate($date, $total=false)
+  {
+    if($total === true)
+    {
+      $this->db->where(array('date <='=>$date));
+    }
+    else
+    {
+      $this->db->where( array('date'=>$date) );
+    }
+    return $this->db->select('COUNT(*) as clicks, user_id, user_name', false)
+                    ->join('users', 'users.id = vt_contests_shares.user_id')
+                    ->where( array('contest_id'=>$this->id) )
+                    ->not_like( 'user_agent', 'bot')
+                    ->not_like( 'user_agent', 'http')
+                    ->not_like( 'user_agent', '.com')
+                    ->not_like( 'user_agent', 'Python-urllib')
+                    ->not_like( 'user_agent', 'Java/')
+                    ->not_like( 'user_agent', 'NING')
+                    ->not_like( 'user_agent', 'API')
+                    ->not_like( 'user_agent', 'Fetcher')
+                    ->not_like( 'user_agent', 'RockMeltEmbedService')
+                    ->not_like( 'user_agent', 'MEF_expand')
+                    ->not_like( 'user_agent', 'HTMLParser')
+                    ->not_like( 'user_agent', 'PyCurl')                    
+                    ->where('user_agent is not null', null)
+                    ->group_by('user_id')
+                    ->order_by('clicks', 'desc')
+                    ->get('vt_contests_shares')->result();
+    
+  }
+
+  /**
+   * Returns the minimum date that sharing data is available. default is start of the contest
+   * @return date string in the format 'F j, Y'
+   */
+  public function getMinimumShareDate()
+  {
+    $result = $this->db->select('DATE_FORMAT(MIN(date), \'%M %e, %Y\') as min_date', false)
+                    ->where(array('contest_id'=> $this->id))
+                    ->limit(1)
+                    ->get('vt_contests_shares')->row();
+
+    if(!empty($result->min_date))
+    {
+      return $result->min_date;
+    }
+    else
+    {
+      return $this->date('start');
+    }
+  }
+
   public function obtainablePrizes()
   {
-    $early_entry_prizes = $this->db->get_where('vt_prizes', array('type' => self::$_PRIZE_TYPES['early'], 'award_date >=' => date('Y-m-d')))->result();
+    $early_entry_prizes = $this->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type' => self::$_PRIZE_TYPES['early'], 'award_date >=' => date('Y-m-d')))->result();
     $prizes = array_merge($early_entry_prizes, $this->prizes('choice'), $this->prizes('viral'), $this->prizes('sharing'));
 
     return $prizes;
@@ -854,12 +941,44 @@ class VT_Contest extends BaseProject
     return $this->db->order_by('id', 'asc')->get_where('vt_prizes', array('contest_id'=>$this->id))->num_rows();
   }
 
+  public static function sourceType($source)
+  {
+    if (is_numeric($source))
+    {
+      foreach( self::$_SOURCE_TYPES as $type )
+      {
+        $type = (object)$type;
+        if( $type->id == $source )
+          return $type;
+      }
+    }
+    else
+    {
+      // t.co is the twitter shortner
+      if( $source == 't.co' ) $source = 'twitter.com';
+
+      $other_type = null;
+      foreach( self::$_SOURCE_TYPES as $type )
+      {
+        $type = (object)$type;
+        if( $type->source == $source )
+          return $type;
+        elseif( $type->source == 'other' )
+          $other_type = $type;
+      }
+      return $other_type;
+    }
+  }
+
   public function saveSharingPoints($user)
   {
     $ci = &get_instance();
     $ip = $ci->session->userdata('ip_address');
+    $referer = url_cleanup($_SERVER['HTTP_REFERER']);
+    $source_type = $this->sourceType($referer);
+    $referer_id = $source_type->id;
     $user_agent = $ci->session->userdata('user_agent');
-    $this->db->insert('vt_contests_shares', array('contest_id'=>$this->id, 'user_id'=>$user->id, 'ip'=>$ip, 'user_agent'=>$user_agent) );
+    $this->db->insert('vt_contests_shares', array('contest_id'=>$this->id, 'user_id'=>$user->id, 'ip'=>$ip, 'user_agent'=>$user_agent, 'referer_id'=>$referer_id, 'date'=>date('Y-m-d'), 'raw_referrer'=>$_SERVER['HTTP_REFERER']) );
   }
 
   public function clientBonuses()
@@ -1249,7 +1368,8 @@ class VT_Contest extends BaseProject
 
   public function allowPitches()
   {
-    return $this->enable_pitches;
+    $today_is_before_tracking_period = time_compare(date('Y-m-d'), '<', $this->date('tracking', 'Y-m-d'));
+    return $this->enable_pitches and $today_is_before_tracking_period;
   }
 
   public function adjustment()
@@ -1387,6 +1507,19 @@ class VT_Contest extends BaseProject
   public function project_get_entries()
   {
     return $this->numberOfVideos('approved');
+  }
+
+  /* 
+  * Returns the URL that gets shared
+  */
+  public function shareUrl( $user )
+  {
+    $url = self::$_SHARE_URL;
+    $url = str_replace('(:contest-name)', url_title($this->name), $url);
+    $url = str_replace('(:contest-id)', $this->id, $url);
+    if( !empty($user ) && $user->exists() )
+      $url = str_replace('(:user-id)', $user->id, $url);
+    return site_url( $url );
   }
 
   public function validateChild()

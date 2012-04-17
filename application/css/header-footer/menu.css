@@ -136,3 +136,19 @@ a#login {color: #fff;}
 .navbar .menu img.nav-arrow {
   padding-right: 11px;
 }
+
+/* Styles for the facebook login button */
+
+.fb-login {
+  display: block;
+  margin-top: 10px;
+  width: 150px;
+  height: 24px;
+  background: url('/application/images/fb-signin.png') no-repeat; 
+}
+.fb-login:hover {
+  background-position: 0 -24px; 
+}
+.fb-login:active {
+  background-position: 0 -48px; 
+}

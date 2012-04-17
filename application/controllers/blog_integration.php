@@ -10,7 +10,7 @@ class Blog_Integration extends CI_Controller {
   /**
    * get the common $data array used for the rest of the get* functions
    */
-  private function getData()
+  private function getData( $share_url = null, $share_ref = null, $og_title = null )
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -23,6 +23,11 @@ class Blog_Integration extends CI_Controller {
       $this->load->model('project', 'project', true);
 
       $this->load->model('job', 'job', true);
+
+      //set unread blog posts to zero when user visits the blog
+      $this->auth_user->unread_blog_posts = 0;
+      $this->auth_user->save();
+
       $data['jobs'] = $this->fr_user->recentJobs('active', true);
       $data['jobObject'] = $this->job;
 
@@ -43,21 +48,20 @@ class Blog_Integration extends CI_Controller {
     }
     else
     {
-      $this->load->model('dt_user', 'dt_user', true);
-      $this->dt_user->read($this->auth_user->id);
-      $data['dt_user'] = $this->dt_user;
-      $this->load->helper(array('url', 's3_auth'));
-      $this->load->model('project', 'project', true);
-      $this->load->model('entry', 'entry', true);
-      $data['projects'] = $this->project->featured();
-      $data['projectObject'] = $this->project;
-      $data['entryObject'] = $this->entry;
-      $data['entries'] = $this->entry->featured(0, 6);
       $data['view'] = 'getHeader';
       $data['assets'] = get_assets('blog');
       $data['page_title'] ='Logo Design, Website Design and Other Custom Designs';
       $data['page_description'] = '';
     }
+    $data['fb_config'] = config_item('facebook');
+    if( !empty( $share_ref ) && !empty( $share_url ) )
+    {
+      $this->session->set_userdata('social_ref', $share_ref);
+      $data['assets']['share_ref'] = $share_ref;
+      $data['assets']['share_link'] =  $share_url;
+    }
+    if( !empty( $og_title ) )
+      $data['og_title'] = $og_title;
 
     return $data;
   }
@@ -68,12 +72,15 @@ class Blog_Integration extends CI_Controller {
    */
   function getIntegrationData()
   {
-    $data = $this->getData();
+    $data = $this->getData( $this->input->get('share_url'), $this->input->get('share_ref'), $this->input->get('og_title') );
 
     $json->header = $this->load->view('includes/top', $data, true);
     $json->footer = $this->load->view('includes/bottom', $data, true);
     $json->css = $this->load->view('includes/css', $data, true);
     $json->js = $this->load->view('includes/basic_javascript', $data, true);
+    $json->social_js = $this->load->view('includes/social-widgets/init', $data, true);
+    $json->social_buttons_vert = $this->load->view('includes/social-widgets/social-widget-vert', $data, true);
+    $json->social_buttons_hor = $this->load->view('includes/social-widgets/social-widget-hor', $data, true);
 
     echo json_encode($json);
   }

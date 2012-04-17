@@ -7,7 +7,7 @@
  * the extent permitted by applicable law. You can redistribute it
  * and/or modify it under the terms of the Do What The Fuck You Want
  * To Public License, Version 2, as published by Sam Hocevar. See
- * http://sam.zoy.org/wtfpl/COPYING for more details. */ 
+ * http://sam.zoy.org/wtfpl/COPYING for more details. */
 
 (function($){
 
@@ -28,7 +28,7 @@
 		'lineHeight', 'textDecoration', 'letterSpacing',
 		'fontSize', 'fontFamily', 'fontStyle', 'fontWeight',
 		'textTransform', 'textAlign', 'direction', 'wordSpacing', 'fontSizeAdjust',
-		'padding', 'width'
+		'padding-right', 'padding-left', 'padding-top', 'padding-bottom', 'width'
 	];
 
 	autoResize.cloneCSSValues = {
@@ -39,7 +39,7 @@
 		overflow: 'hidden'
 	};
 
-	autoResize.resizableFilterSelector = 'textarea,input:not(input[type]),input[type=text],input[type=password]';
+	autoResize.resizableFilterSelector = 'textarea:not(.___autoresizeclone),input:not(input[type]),input[type=text],input[type=password]';
 
 	autoResize.AutoResizer = AutoResizer;
 
@@ -49,11 +49,12 @@
 		this.filter(autoResize.resizableFilterSelector).each(function(){
 			new AutoResizer( $(this), config );
 		});
+
 		return this;
 	}
 
 	function AutoResizer(el, config) {
-		
+
 		config = this.config = $.extend(autoResize.defaults, config);
 		this.el = el;
 
@@ -99,7 +100,7 @@
 				.bind('keyup.autoResize', check)
 				//.bind('keydown.autoResize', check)
 				.bind('change.autoResize', check);
-			
+
 			this.check(null, true);
 
 		},
@@ -123,6 +124,7 @@
 				.removeAttr('name')
 				.removeAttr('id')
 				.attr('tabIndex', -1)
+				.addClass('___autoresizeclone')
 				.css(autoResize.cloneCSSValues);
 
 			if (this.nodeName === 'textarea') {
@@ -176,18 +178,18 @@
 			}
 
 			// TEXTAREA
-			
+
 			clone.height(0).val(value).scrollTop(10000);
-			
+
 			var scrollTop = clone[0].scrollTop + config.extraSpace;
-				
+
 			// Don't do anything if scrollTop hasen't changed:
 			if (this.previousScrollTop === scrollTop) {
 				return;
 			}
 
 			this.previousScrollTop = scrollTop;
-			
+
 			if (scrollTop >= config.maxHeight) {
 				el.css('overflowY', '');
 				scrollTop = config.maxHeight;
@@ -200,14 +202,14 @@
 			}
 
 			config.onResize.call(el);
-			
+
 			// Either animate or directly apply height:
 			config.animate && !immediate ?
 				el.stop(1,1).animate({
 					height: scrollTop
 				}, config.animate)
 				: el.height(scrollTop);
-			
+
 		},
 
 		destroy: function() {
@@ -226,5 +228,5 @@
 		}
 
 	};
-	
+
 })(jQuery);

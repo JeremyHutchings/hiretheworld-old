@@ -41,3 +41,7 @@
 	margin: 0px;
 	padding: 6px 15px;
 }
+
+#page-header #tabs {
+	font-size: 85%;
+}
