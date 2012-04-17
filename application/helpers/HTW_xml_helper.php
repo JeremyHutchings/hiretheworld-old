@@ -1,109 +1,112 @@
 <?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
-/* 
-	**********************************************************
-	Usage
-	
-	$this->load->helper('xml');
+/*
+  **********************************************************
+  Usage
 
-	$dom = xml_dom();
-	$book = xml_add_child($dom, 'book');
-	
-	xml_add_child($book, 'title', 'Hyperion');
-	$author = xml_add_child($book, 'author', 'Dan Simmons');		
-	xml_add_attribute($author, 'birthdate', '1948-04-04');
+  $this->load->helper('xml');
 
-	xml_print($dom);
-	
-	**********************************************************
-	Result
+  $dom = xml_dom();
+  $book = xml_add_child($dom, 'book');
 
-	<?xml version="1.0"?>
-	<book>
-	  <title>Hyperion</title>
-	  <author birthdate="1948-04-04">Dan Simmons</author>
-	</book>
+  xml_add_child($book, 'title', 'Hyperion');
+  $author = xml_add_child($book, 'author', 'Dan Simmons');
+  xml_add_attribute($author, 'birthdate', '1948-04-04');
+
+  xml_print($dom);
+
+  **********************************************************
+  Result
+
+  <?xml version="1.0"?>
+  <book>
+    <title>Hyperion</title>
+    <author birthdate="1948-04-04">Dan Simmons</author>
+  </book>
 
  */
 
 
 if ( ! function_exists('xml_dom'))
 {
-	function xml_dom()
-	{
-		return new DOMDocument('1.0');
-	}
+  function xml_dom($encoding = null)
+  {
+    if(empty($encoding))
+      return new DOMDocument('1.0');
+    else
+      return new DOMDocument('1.0', $encoding);
+  }
 }
 
 
 if ( ! function_exists('xml_add_child'))
 {
-	function xml_add_child($parent, $name, $value = NULL, $cdata = FALSE)
-	{
-		if($parent->ownerDocument != "")
-		{
-			$dom = $parent->ownerDocument;			
-		}
-		else
-		{
-			$dom = $parent;
-		}
-		
-		$child = $dom->createElement($name);		
-		$parent->appendChild($child);
-		
-		if($value != NULL)
-		{
-			if ($cdata)
-			{
-				$child->appendChild($dom->createCdataSection($value));
-			}
-			else
-			{
-				$child->appendChild($dom->createTextNode($value));
-			}
-		}
-		
-		return $child;		
-	}
+  function xml_add_child($parent, $name, $value = null, $cdata = false)
+  {
+    if($parent->ownerDocument != "")
+    {
+      $dom = $parent->ownerDocument;
+    }
+    else
+    {
+      $dom = $parent;
+    }
+
+    $child = $dom->createElement($name);
+    $parent->appendChild($child);
+
+    if($value != null)
+    {
+      if ($cdata)
+      {
+        $child->appendChild($dom->createCdataSection($value));
+      }
+      else
+      {
+        $child->appendChild($dom->createTextNode($value));
+      }
+    }
+
+    return $child;
+  }
 }
 
 
 if ( ! function_exists('xml_add_attribute'))
 {
-	function xml_add_attribute($node, $name, $value = NULL)
-	{
-		$dom = $node->ownerDocument;			
-		
-		$attribute = $dom->createAttribute($name);
-		$node->appendChild($attribute);
-		
-		if($value != NULL)
-		{
-			$attribute_value = $dom->createTextNode($value);
-			$attribute->appendChild($attribute_value);
-		}
-		
-		return $node;
-	}
+  function xml_add_attribute($node, $name, $value = null)
+  {
+    $dom = $node->ownerDocument;
+
+    $attribute = $dom->createAttribute($name);
+    $node->appendChild($attribute);
+
+    if($value != null)
+    {
+      $attribute_value = $dom->createTextNode($value);
+      $attribute->appendChild($attribute_value);
+    }
+
+    return $node;
+  }
 }
 
 
 if ( ! function_exists('xml_print'))
 {
-	function xml_print($dom, $return = FALSE)
-	{
-		$dom->formatOutput = TRUE;
-		$xml = $dom->saveXML();
-		if ($return)
-		{
-			return $xml;
-		}
-		else
-		{
-			echo $xml;
-		}
-	}
+  function xml_print($dom, $return = false, $format = true)
+  {
+    $dom->formatOutput = $format;
+    $xml = $dom->saveXML();
+    if ($return)
+    {
+      return $xml;
+    }
+    else
+    {
+      echo $xml;
+    }
+  }
 }
 
 /* End of file xml_helper.php */

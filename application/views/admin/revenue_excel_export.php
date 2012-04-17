@@ -9,7 +9,7 @@ header("Expires: 0");
 	<head>Revenue Report</head>
 	<body>
 		<div id="revenue">
-          <div id="header-yellow">
+          <div>
             <div class="container">
               <div class="span-24">
                 <h1>Revenue Report</h1>
@@ -83,7 +83,7 @@ header("Expires: 0");
                     </div>
                     <div class="span-3 last">
                       <?= money($withdrawal_fees['total'] + $dt['income']) ?>
-                    </div> 
+                    </div>
                   </div>
                   <? if( $data_unavailable ): ?>
                     <div class="span-8 prepend-7">
@@ -94,7 +94,7 @@ header("Expires: 0");
                       <? foreach( $categories as $category ): ?>
                         <? if( $expenses[$category->id] > 0 ): ?>
                           <div class="span-5 prepend-7">
-                            <strong>- <?= _htmltransform($category->name) ?></strong>: 
+                            <strong>- <?= _htmltransform($category->name) ?></strong>:
                           </div>
                           <div class="span-3 last">
                             <?= money( $expenses[$category->id] ) ?>
@@ -164,7 +164,7 @@ header("Expires: 0");
                  		<td><?=$numDesignContests ?></td>
                  	</tr>
                  	<tr>
-                 		<td><strong>Contractors</strong></td>
+                 		<td><strong>Freelancers</strong></td>
                  		<td><?=0 ?></td>
                  	</tr>
                  </table>
@@ -297,7 +297,7 @@ header("Expires: 0");
                     </div>
                     <div class="span-3 last">
                       <?= money($withdrawal_fees['total'] + $dt['income']) ?>
-                    </div> 
+                    </div>
                   </div>
                   <? if( $data_unavailable ): ?>
                     <div class="span-8 prepend-7">
@@ -308,7 +308,7 @@ header("Expires: 0");
                       <? foreach( $categories as $category ): ?>
                         <? if( $expenses[$category->id] > 0 ): ?>
                           <div class="span-5 prepend-7">
-                            <strong>- <?= _htmltransform($category->name) ?></strong>: 
+                            <strong>- <?= _htmltransform($category->name) ?></strong>:
                           </div>
                           <div class="span-3 last">
                             <?= money( $expenses[$category->id] ) ?>
@@ -378,7 +378,7 @@ header("Expires: 0");
                  		<td><?=$numDesignContests ?></td>
                  	</tr>
                  	<tr>
-                 		<td><strong>Contractors</strong></td>
+                 		<td><strong>Freelancers</strong></td>
                  		<td><?=0 ?></td>
                  	</tr>
                  </table>

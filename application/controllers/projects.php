@@ -15,8 +15,9 @@ class Projects extends CI_Controller
     $this->config->setSite('hiretheworld');
     $this->load->model('htw_user', 'user', true);
     $this->load->model('SystemProject', 'SystemProject', true);
-    $this->load->model('UsersFilters', 'UsersFilters', true);
+    $this->load->model('UserFilter', 'UserFilter', true);
     $this->load->helper('form');
+    $this->load->helper('xml');
   }
 
   /**
@@ -31,11 +32,11 @@ class Projects extends CI_Controller
    * populate $data[] for function update
    *
    * Called by both functions browse and update.  Assumes that both the
-   * SystemProject and UsersFilters models are already loaded.
+   * SystemProject and UserFilter models are already loaded.
    *
    * @return array
    */
-  private function getUpdateData($page = null)
+  private function getUpdateData($page = null, $username, $filter, $search_term = null)
   {
     // apply filter to SystemProject list
 
@@ -59,23 +60,48 @@ class Projects extends CI_Controller
 
     $data['filters'] = $this->auth_user->filters();
 
-    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UsersFilters, 10, $begin_page * 10);
+    // load data by page, but reset to first page if there are no results
+    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter, 10, $begin_page * 10, $search_term);
+    if (empty($data['projects']) && ($begin_page > 0))
+    {
+      $per_page = 1;
+      $begin_page = 0;
+      $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter, 10, $begin_page * 10, $search_term);
+    }
+
     $data['system_project'] = $this->SystemProject;
-    $data['user_filter'] = $this->UsersFilters;
+    $data['user_filter'] = $this->UserFilter;
+    $data['resultCount'] = $this->SystemProject->countJobsByFilter($this->UserFilter, $search_term);
 
     $this->load->library('pagination');
-    $config['base_url'] = site_url('projects/update');
-    $config['total_rows'] = ceil( $this->SystemProject->countJobsByFilter($this->UsersFilters) / 10 );
+
+    if (!empty($filter))
+    {
+      $config['base_url'] = site_url('projects/update/' . $username . '/' . $filter);
+    }
+    elseif (!empty($username))
+    {
+      $config['base_url'] = site_url('projects/update/' . $username);
+    }
+    else
+    {
+      $config['base_url'] = site_url('projects/update');
+    }
+
+    $config['total_rows'] = ceil( $data['resultCount'] / 10 );
     $config['num_links'] = 3;
     $config['per_page'] = 1;
     $config['cur_page'] = $per_page;
     $config['page_query_string'] = true;
     $this->pagination->initialize($config);
     $data['links'] = $this->pagination->create_links();
-
+    $data['rel_links'] = $this->pagination->prev_next_links();
+    
     // keep track of the actual page number so that we can jump back to
     // the 'current' page after the 'back' button is clicked
     $data['thispage'] = $per_page;
+    $data['username'] = $username;
+    $data['filter'] = $filter;
 
     return $data;
   }
@@ -87,19 +113,41 @@ class Projects extends CI_Controller
    */
   public function browse($username = null, $filter = null)
   {
-    $this->UsersFilters->readUserFilter($username, $filter);
+    // If we are searching, then return search results
+    if( $username === 'search-projects' )
+    {
+      // Create an All Filter
+      $this->UserFilter->readUserFilter(null, null);
+      $search_term = $filter;
+    }
+    else
+    {
+      $this->UserFilter->readUserFilter($username, $filter);
+      $search_term = null;
+    }
 
     // might have to use the last saved user filter
     $postdata = '';
     $lastpage = null;
-    if ($this->session->userdata('current_filter_reload'))
+    if ($this->input->post('json_data'))
+    {
+      $this->UserFilter->populateFromJSON($this->input->post('json_data'));
+    }
+    elseif ($this->session->userdata('current_filter_reload'))
     {
       $this->session->unset_userdata('current_filter_reload');
 
       $postdata = $this->session->userdata('current_filter');
       $lastpage = $this->session->userdata('current_filter_page');
 
-      $this->UsersFilters->populateFromJSON($postdata);
+      $this->UserFilter->populateFromJSON($postdata);
+    }
+
+    if( $this->auth_user->loggedIn() )
+    {
+      //set new_projects to zero when viewing projects
+      $this->auth_user->new_projects = 0;
+      $this->auth_user->save();
     }
 
     $data['assets'] = get_assets('projects/browse');
@@ -109,20 +157,38 @@ class Projects extends CI_Controller
 
     $data['uri'] = $this->uri->uri_string;
 
-    $data['user_filter'] = $this->UsersFilters;
-    $data['contest_categories'] = $this->UsersFilters->getContestStates();
-    $data['job_categories'] = $this->UsersFilters->getFreelanceStates();
+    $data['user_filter'] = $this->UserFilter;
+    $data['contest_categories'] = $this->UserFilter->getContestStates();
+    $data['job_categories'] = $this->UserFilter->getFreelanceStates();
+    $data['header_title'] = 'Custom Filter';
+    if ($this->UserFilter->name == "ALL" || $this->UserFilter->name == "OPEN")
+      $data['header_title'] = 'Browse All';
+    elseif ($this->UserFilter->name == "DESIGN")
+      $data['header_title'] = 'Browse Design Contests';
+    elseif ($this->UserFilter->name == "FREELANCE")
+      $data['header_title'] = 'Browse Projects';
+    elseif( $username == 'search-projects')
+      $data['header_title'] = 'Searching : '.$search_term;
+    else
+      $data['header_title'] = 'Custom Filter: '.$this->UserFilter->name;
 
     // clear post data because we don't post to the browse page
     $this->session->set_userdata('current_filter', '');
 
-    // for mkt as indication the user is on the browse page
+    // for the top header as indication the user is on the browse page
     $data['current'] = 'browse';
 
     // data for function update
-    $data['update_data'] = $this->getUpdateData($lastpage);
+    $data['update_data'] = $this->getUpdateData($lastpage, $username, $filter, $search_term);
     $data['update_view'] = 'projects/update';
     $data['postdata'] = $postdata;
+    
+    $data['rel_next'] = $data['update_data']['rel_links']['next'];
+    $data['rel_prev'] = $data['update_data']['rel_links']['prev'];
+    $data['canonical'] = current_url();
+
+    // Are we searching?
+    $data['search_term'] = $search_term;
 
     $this->load->view('includes/main', $data);
   }
@@ -156,11 +222,15 @@ class Projects extends CI_Controller
       $postdata = $this->session->userdata('current_filter');
     }
 
-    $this->UsersFilters->readUserFilter($username, $filter);
-    $this->UsersFilters->populateFromJSON($postdata);
+    $this->UserFilter->readUserFilter($username, $filter);
+    $this->UserFilter->populateFromJSON($postdata);
 
-    $data = $this->getUpdateData();
+    // If there are no search terms, then set it to null
+    if( !$search_term = $this->input->get('search_term') )
+      $search_term = null;
+    $data = $this->getUpdateData(null, $username, $filter, $search_term);
     $data['postdata'] = $postdata;
+    $data['search_term'] = $search_term;
 
     $this->load->view('projects/update', $data);
   }
@@ -173,12 +243,16 @@ class Projects extends CI_Controller
    */
   public function saveFilter()
   {
-    $this->UsersFilters->defaultFilter();
-    $this->UsersFilters->populateFromJSON($this->input->post());
-    $this->UsersFilters->name = $this->input->post('filter_name');
-    $this->UsersFilters->user_id = $this->auth_user->id;
-    $this->UsersFilters->save();
-    redirect('projects/browse/'.$this->auth_user->user_name.'/'.$this->UsersFilters->name);
+    $this->UserFilter->defaultFilter();
+    $this->UserFilter->populateFromJSON($this->input->post());
+    $this->UserFilter->name = $this->input->post('filter_name');
+    $this->UserFilter->user_id = $this->auth_user->id;
+    $this->UserFilter->save();
+    if ($this->input->post('email') == "checked"){
+      $this->load->model('subscription', 'subscription', true);
+      $this->subscription->add($this->auth_user->id, 'UserFilter', 50004, $this->UserFilter->id);
+    }
+    redirect('projects/browse/'.$this->auth_user->user_name.'/'.$this->UserFilter->name);
   }
 
   /**
@@ -188,7 +262,7 @@ class Projects extends CI_Controller
    */
   public function deleteFilter()
   {
-    $data['data'] = json_encode($this->UsersFilters->delete($this->auth_user->id, $this->input->get('id')));
+    $data['data'] = json_encode($this->UserFilter->delete($this->auth_user->id, $this->input->get('id')));
     $this->load->view('ajax-response', $data);
   }
 
@@ -200,7 +274,7 @@ class Projects extends CI_Controller
    */
   public function renameFilter()
   {
-    $data['response'] = $this->UsersFilters->rename($this->auth_user->id, $this->input->get('id'), $this->input->get('name'));
+    $data['response'] = $this->UserFilter->rename($this->auth_user->id, $this->input->get('id'), $this->input->get('name'));
     if ($data['response'])
     {
       $data['new_url'] = site_url('projects/browse/'.$this->auth_user->user_name.'/'.$this->input->get('name'));
@@ -221,6 +295,91 @@ class Projects extends CI_Controller
   public function flagFilter()
   {
     $this->session->set_userdata('current_filter_reload', 1);
+  }
+
+  /**
+   * rss or atom feed
+   *
+   * Output rss/atom feeds for a filter
+   *
+   * @param string
+   * @param string
+   * @param string
+   */
+  public function feed($type = 'rss', $username = null, $filter = null)
+  {
+    // feeds need more memory, especially if we're trying to output all
+    // available records
+    $memory_limit = ini_get('memory_limit');
+    if (preg_match('/(\d+)M/u', $memory_limit, $matches))
+    {
+      $memory_limit = $matches[1] * 1024 * 1024;
+    }
+
+    ini_set('memory_limit', '128M');
+
+    // validate type and default to rss 2
+    // - rss is currenly an alias to rss 2
+    switch ($type)
+    {
+      case 'atom' :
+      case 'rss2' :
+      case 'indeed' :
+        break;
+      case 'rss' :
+      default :
+        $type = 'rss2';
+        break;
+    }
+
+    if(is_null($username) && is_null($filter))
+    {
+      $username = 'OPEN';
+    }
+    elseif(($username == 'freelance-jobs' || $username == 'jobs') && is_null($filter))
+    {
+      $username = 'Freelance-Jobs~(FREELANCE)';
+    }
+    elseif(($username == 'design-contests' || $username == 'contests') && is_null($filter))
+    {
+      $username = 'Design-Contests~(DESIGN)';
+    }
+
+    $this->UserFilter->readUserFilter($username, $filter);
+
+    $data['system_project'] = $this->SystemProject;
+    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter);
+
+    $feed_name = "HiretheWorld.com feed for $username";
+    $feed_name .= (empty($filter)) ? '' : "/$filter";
+
+    $data['feed_name'] = $feed_name;
+    // Set feed url here so it is the same as the url visited so the validator doesn't throw an error
+    $data['feed_url'] = current_url();
+    $data['site_url'] = site_url("projects/browse/$username/$filter");
+    $data['page_description'] = 'Active contests and freelance projects on HiretheWorld.com';
+    $data['page_language'] = 'en-ca';
+    $data['copyright'] = 'Copyright ' . gmdate("Y", time()) . ' HiretheWorld.com';
+    $data['creator_email'] = 'support@hiretheworld.com';
+
+    $view_data = $this->load->view("projects/$type", $data, true);
+    echo $this->cleanEmptyTags($view_data);
+
+    // restore memory limit
+    ini_set('memory_limit', $memory_limit);
+  }
+
+  /**
+   * clean up generated xml code to remove empty tags
+   *
+   * @param string
+   * @return string
+   */
+  private function cleanEmptyTags($str)
+  {
+    $str = preg_replace('/<!\[CDATA\[\s*\]\]>/', '', $str);
+    $str = preg_replace('/\s*<(\S+)>\s*<\/\1>\s*/', '', $str);
+    return $str;
   }
 
 }

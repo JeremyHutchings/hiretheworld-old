@@ -59,8 +59,8 @@
           </div>
         <? endif ?>
         <div class="span-24 prepend-top">
-          <a href="<?= site_url('viral-contests/contests/pay/'.$contest->id) ?>" id="pay-with-cc" class="action">Pay with Credit Card</a>
-          <a href="#" id="pay-with-paypal" class="action">Pay with Paypal</a>
+          <a href="<?= site_url('viral-contests/contests/pay/'.$contest->id) ?>" id="pay-with-cc" class="action multi-click">Pay with Credit Card</a>
+          <a href="#" id="pay-with-paypal" class="action multi-click">Pay with Paypal</a>
           <?= $paypal_form ?>
         </div>
         <div class="span-24 prepend-top">
@@ -82,7 +82,7 @@
                   <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is( paymentMethod:: $_STATUSES['active']),'class'=>'required')) ?>
                 </div>
                 <div class="span-22 last">
-                  <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->_html->identifier, 'payment_method_id'.$count) ?>
+                  <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
                 </div>
               </div>
             <? $count++ ?>
@@ -96,97 +96,7 @@
               </div>
             </div>
             <div id="new-card" class="hidden">
-              <div class="span-24 prepend-top">
-                <div class="span-4">
-                  <?= form_label('Card Owner','cardOwner') ?>
-                </div>
-                <div class="span-20 last">
-                  <?= form_input('cardOwner','') ?>
-                </div>
-              </div>
-              <div class="span-24 prepend-top">
-                <div class="span-4">
-                  <?= form_label('Card Number','cardNumber') ?>
-                </div>
-                <div class="span-20 last">
-                  <?= form_input('cardNumber','','class="digits forget"') ?>
-                </div>
-              </div>
-              <div class="span-24 prepend-top">
-                <div class="span-4">
-                  <?= form_label('Expiry','expMonth') ?>
-                </div>
-                <div class="span-20 last">
-                  <?= form_dropdown('expMonth',$months,'','class="span-3"') ?>
-                  <?= form_dropdown('expYear',$years,'','class="span-3"') ?>
-                </div>
-              </div>
-              <div class="span-24 prepend-top">
-                <div class="span-4">
-                  <?= form_label('CVD / CVV','CVDNumber') ?>
-                </div>
-                <div class="span-20 last">
-                  <?= form_input('CVDNumber','','class="digits forget"') ?>
-                </div>
-              </div>
-              <div class="span-24 prepend-top">
-                <div class="span-4">
-                  <?= form_label('Country','countryCode') ?>
-                </div>
-                <div class="span-20 last">
-                  <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->_html->code) ?>
-                </div>
-              </div>
-              <div class="span-24 prepend-top">
-                <div class="span-4">
-                  <?= form_label('Address 1','address1') ?>
-                </div>
-                <div class="span-20 last">
-                  <?= form_input('address1','') ?>
-                </div>
-              </div>
-              <div class="span-24 prepend-top">
-                <div class="span-4">
-                  <?= form_label('Address 2','address2') ?>
-                </div>
-                <div class="span-20 last">
-                  <?= form_input('address2','') ?>
-                </div>
-              </div>
-              <div class="span-24 prepend-top">
-                <div class="span-4">
-                  <?= form_label('City','city') ?>
-                </div>
-                <div class="span-20 last">
-                  <?= form_input('city','') ?>
-                </div>
-              </div>
-              <div class="span-24 prepend-top">
-                <div id="province" class="hidden">
-                  <div class="span-4">
-                    <?= form_label('State / Province','provinceCode') ?>
-                  </div>
-                  <div class="span-20 last">
-                    <select name="provinceCode"></select>
-                  </div>
-                </div>
-              </div>
-              <div class="span-24 prepend-top">
-                <div class="span-4">
-                  <?= form_label('Zip / Postal Code','postalCode') ?>
-                </div>
-                <div class="span-20 last">
-                  <?= form_input('postalCode','') ?>
-                </div>
-              </div>
-              <div class="span-24 prepend-top">
-                <div class="span-4">
-                  <?= form_label('Phone','phone') ?>
-                </div>
-                <div class="span-20 last">
-                  <?= form_input('phone','','class="digits"') ?>
-                </div>
-              </div>
+              <?= $this->load->view('forms/new_credit_card') ?>
             </div>
             <div class="span-24 prepend-top last">
               <a href="#" class="action" id="submit-payment">Submit Payment</a>

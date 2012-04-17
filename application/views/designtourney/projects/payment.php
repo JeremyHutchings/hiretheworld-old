@@ -1,9 +1,4 @@
 <div id="contest-preview">
-  <div id="header-yellow">
-    <div class="container">
-      <h1>Payment Details</h1>
-    </div>
-  </div>
   <div id="content">
     <div class="container">
       <? if( !$project->published() ): ?>
@@ -12,7 +7,7 @@
         </div>
         <div class="span-24 prepend-top">
           <div class="span-15">
-            <h3>Payment Details</h3>
+            <h1>Payment Details</h1>
           </div>
           <div class="span-9 align-right last">
             <a href="<?= HTW.'designtourney/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action">
@@ -20,9 +15,13 @@
             </a>
           </div>
         </div>
-        
+
         <div class="span-24">
           <table class="plain summary">
+          <div id="subtotalFee" class="hidden"><?= $subtotalFee ?></div>
+          <div id="prizeAmount" class="hidden"><?= $project->combinedPrizeAmounts() ?></div>
+          <div id="prizeFee" class="hidden"><?= $prizeFee ?></div>
+          <div id="existingCredit" class="hidden"><?= $balance_credit ?></div>
             <tbody>
               <tr>
                 <th class="span-7">Prize</th>
@@ -41,7 +40,7 @@
                 </tr>
               <? endforeach ?>
               <? foreach( $project->features('existing') as $feature ): ?>
-                <? if( $project->is($feature) ): ?>
+                <? if( $project->has($feature) ): ?>
                   <tr>
                     <th class="span-7"><?= $feature['name'] ?></th>
                     <td><em>Included</em></td>
@@ -66,7 +65,7 @@
               <? if (round($project->tax(),2) > 0): ?>
               <tr>
                 <th>Tax</th>
-                <td><?= money($project->tax()) ?></td>
+                <td><span class="tax"><?= money($project->tax()) ?></span></td>
               </tr>
               <? endif ?>
               <? if (round($balance_credit,2) > 0): ?>
@@ -77,8 +76,7 @@
               <? endif ?>
               <tr>
                 <th>Total</th>
-                <td><?= ( $project->amount() - $balance_credit ) > 0 ? money( $project->amount() - $balance_credit ) : money(0) ?>
-                </td>
+                <td><span class="total"><?= ( $project->amount() - $balance_credit ) > 0 ? money( $project->amount() - $balance_credit ) : money(0)  ?></span></td>
               </tr>
               <tr>
                 <td>
@@ -95,13 +93,13 @@
         </div>
         <? if ( $project->amount() > $balance_credit ): ?>
           <div class="span-24 prepend-top">
-            <a href="<?= HTW.'designtourney/projects/pay/'.$project->id ?>" id="pay-with-cc" class="action">Pay with Credit Card</a>
-            <a href="#" id="pay-with-paypal" class="action">Pay with Paypal</a>
+            <a href="<?= site_url('designtourney/projects/pay/'.$project->id) ?>" id="pay-with-cc" class="action multi-click">Pay with Credit Card</a>
+            <a href="#" id="pay-with-paypal" class="action multi-click">Pay with Paypal</a>
             <?= $paypal_form ?>
           </div>
           <div class="span-24">
             <div class="span-5 prepend-1" title="Pay using Visa or Master">
-              <img src="<?= HTW.'application/images/visa.png' ?>" alt="Visa" />
+              <img src="<?= site_url('application/images/visa.png') ?>" alt="Visa" />
               <img src="<?= HTW.'application/images/master.png' ?>" alt="Master" />
             </div>
             <div class="span-5 append-13 last" title="Pay using American Express or checkout through PayPal">
@@ -115,14 +113,14 @@
                 <?= form_hidden('orderNumber','Design-Contest-'.time()) ?>
                 <?= form_hidden('amount',$project->amount()) ?>
               </form>
-              
-              <a href="#" class="action" id="publish-contest">Publish Contest</a>          
+
+              <a href="#" class="action" id="publish-contest">Publish Contest</a>
         <? endif ?>
       <? else: ?>
         <div class="span-24 prepend-top">
           <div class="span-24">
             <div class="span-15">
-              <h3>Payment Details</h3>
+              <h1>Payment Details</h1>
             </div>
             <div class="span-9 align-right last">
               <a href="<?= HTW.'designtourney/projects/add-ons/'.$project->id ?>" class="action">
@@ -130,6 +128,10 @@
               </a>
             </div>
           </div>
+          <div id="subtotalFee" class="hidden"><?= $subtotalFee ?></div>
+          <div id="prizeAmount" class="hidden"><?= $newPrize ?></div>
+          <div id="prizeFee" class="hidden"><?= $prizeFee ?></div>
+          <div id="existingCredit" class="hidden"><?= $balance_credit ?></div>
           <? if( $newPrize > 0 ): ?>
             <div class="span-24">
               <div class="span-7">
@@ -178,7 +180,7 @@
               <?= form_label('Tax') ?>
             </div>
             <div class="span-17 last">
-              <?= money($tax) ?>
+              <span class="tax"><?= money($tax) ?></span>
             </div>
           </div>
           <? endif ?>
@@ -197,14 +199,14 @@
               <?= form_label('Total') ?>
             </div>
             <div class="span-17 last">
-              <?=  ( ($amount + $tax - $balance_credit) > 0 ) ? money($amount + $tax - $balance_credit) : money( 0 ) ?>
+              <span class="total"><?=  ( ($amount + $tax - $balance_credit) > 0 ) ? money($amount + $tax - $balance_credit) : money( 0 ) ?></span>
             </div>
           </div>
         </div>
         <? if ( ( $amount + $tax ) > $balance_credit ): ?>
           <div class="span-24 prepend-top">
-            <a href="<?= HTW.'designtourney/projects/pay/'.$project->id.'/credit card/features' ?>" id="pay-with-cc" class="action">Pay with Credit Card</a>
-            <a href="#" id="pay-with-paypal" class="action">Pay with Paypal</a>
+            <a href="<?= HTW.'designtourney/projects/pay/'.$project->id.'/credit card/features' ?>" id="pay-with-cc" class="action multi-click">Pay with Credit Card</a>
+            <a href="#" id="pay-with-paypal" class="action multi-click">Pay with Paypal</a>
             <?= $paypal_form ?>
           </div>
           <div class="span-24">
@@ -231,118 +233,55 @@
       <? endif ?>
       <div id="payment-box" class="span-24 hidden">
         <form id="payment-form" method="post" action="#">
-          <? $count = 1 ?>
+          <?
+            $count = 1;
+            $count_verified = 0;
+          ?>
           <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObject->load( $paymentMethod ) ?>
             <div class="span-24 last">
               <div class="span-2">
-                <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is(paymentMethod::$_STATUSES['active']),'class'=>'required')) ?>
+                <?
+                  $radio_properties = array(
+                    'name' => 'payment_method_id',
+                    'id' => 'payment_method_id'.$count,
+                    'value' => $paymentMethod->id,
+                  );
+
+                  if ($paymentMethod->is('active'))
+                  {
+                    $count_verified++;
+                    $radio_properties['class'] = 'required';
+                  }
+                  else
+                  {
+                    $radio_properties['disabled'] = 'disabled';
+                  }
+
+                  $radio_properties['checked'] = $paymentMethod->isVerified() && $paymentMethod->isPrimary();
+                  echo form_radio($radio_properties);
+                ?>
               </div>
               <div class="span-22 last">
-                <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->_html->identifier, 'payment_method_id'.$count) ?>
+                <? if (isset($radio_properties['disabled'])): ?>
+                  <?= form_label('Unverified '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
+                  <?= zenhelp(false, 'This payment method is unverified.  You need to <a href="' . site_url('financials/payments') . '">complete verification</a> in order to continue using this payment method') ?>
+                <? else: ?>
+                  <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
+                <? endif ?>
               </div>
             </div>
           <? $count++ ?>
           <? endforeach ?>
           <div class="span-24 last">
             <div class="span-2">
-              <?= form_radio(array('name'=>'payment_method_id','id'=>'add','value'=>'','checked'=>count( $this->auth_user->paymentMethods() ) == 0)) ?>
+              <?= form_radio(array('name' => 'payment_method_id', 'id' => 'payment_method_id_new', 'value' => '', 'checked' => ($count_verified == 0), 'class' => 'required')) ?>
             </div>
             <div class="span-22 last">
-              <?= form_label('Add a new Card', 'add')  ?>
+              <?= form_label('Add a new Visa or Master Card', 'payment_method_id_new') ?>
             </div>
           </div>
-          <div id="new-card" class="hidden">
-            <div class="span-24 prepend-top">
-              <div class="span-4">
-                <?= form_label('Card Owner','cardOwner') ?>
-              </div>
-              <div class="span-20 last">
-                <?= form_input('cardOwner','') ?>
-              </div>
-            </div>
-            <div class="span-24 prepend-top">
-              <div class="span-4">
-                <?= form_label('Card Number','cardNumber') ?>
-              </div>
-              <div class="span-20 last">
-                <?= form_input('cardNumber','','class="digits forget"') ?>
-              </div>
-            </div>
-            <div class="span-24 prepend-top">
-              <div class="span-4">
-                <?= form_label('Expiry','expMonth') ?>
-              </div>
-              <div class="span-20 last">
-                <?= form_dropdown('expMonth',$months,'','class="span-3"') ?>
-                <?= form_dropdown('expYear',$years,'','class="span-3"') ?>
-              </div>
-            </div>
-            <div class="span-24 prepend-top">
-              <div class="span-4">
-                <?= form_label('CVD / CVV','CVDNumber') ?>
-              </div>
-              <div class="span-20 last">
-                <?= form_input('CVDNumber','','class="digits forget"') ?>
-              </div>
-            </div>
-            <div class="span-24 prepend-top">
-              <div class="span-4">
-                <?= form_label('Country','countryCode') ?>
-              </div>
-              <div class="span-20 last">
-                <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->_html->code) ?>
-              </div>
-            </div>
-            <div class="span-24 prepend-top">
-              <div class="span-4">
-                <?= form_label('Address 1','address1') ?>
-              </div>
-              <div class="span-20 last">
-                <?= form_input('address1','') ?>
-              </div>
-            </div>
-            <div class="span-24 prepend-top">
-              <div class="span-4">
-                <?= form_label('Address 2','address2') ?>
-              </div>
-              <div class="span-20 last">
-                <?= form_input('address2','') ?>
-              </div>
-            </div>
-            <div class="span-24 prepend-top">
-              <div class="span-4">
-                <?= form_label('City','city') ?>
-              </div>
-              <div class="span-20 last">
-                <?= form_input('city','') ?>
-              </div>
-            </div>
-            <div class="span-24 prepend-top">
-              <div id="province" class="hidden">
-                <div class="span-4">
-                  <?= form_label('State / Province','provinceCode') ?>
-                </div>
-                <div class="span-20 last">
-                  <select name="provinceCode"></select>
-                </div>
-              </div>
-            </div>
-            <div class="span-24 prepend-top">
-              <div class="span-4">
-                <?= form_label('Zip / Postal Code','postalCode') ?>
-              </div>
-              <div class="span-20 last">
-                <?= form_input('postalCode','') ?>
-              </div>
-            </div>
-            <div class="span-24 prepend-top">
-              <div class="span-4">
-                <?= form_label('Phone','phone') ?>
-              </div>
-              <div class="span-20 last">
-                <?= form_input('phone','','class="digits"') ?>
-              </div>
-            </div>
+          <div id="new-card" class="hidden prepend-top">
+            <?= $this->load->view('forms/new_credit_card') ?>
           </div>
           <div class="span-24 prepend-top last">
             <a href="#" class="action" id="submit-payment">Submit Payment</a>

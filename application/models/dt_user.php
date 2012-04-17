@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the dt_user model
  *
@@ -40,28 +40,14 @@ class DT_User extends HTW_User {
     $last = $last - 1;
     $last = $preferred_days[$last];
     $time = date('H:i:s');
-    foreach( self::$_DAYS_OF_WEEK as $text_day=>$day )
+
+    $this->load->helper('date_helper');
+    foreach( weekDays() as $text_day => $day )
     {
       if( $day == $last )
         $last = strtotime('Last '.$text_day.' '.$time);
     }
     return date('Y-m-d H:i:s', $last);
-  }
-
-  /**
-   * reads row based on user id, and creates a dt users object from it
-   *
-   * @param integer $id
-   */
-  function read($id)
-  {
-    parent::read($id);
-    if( $this->exists() )
-    {
-      $htw_notifications = $this->notifications;
-      $this->populate( $this->db->where('user_id = '.$id)->get('dt_users')->row_array() );
-      $this->notifications = $htw_notifications;
-    }
   }
 
   /**
@@ -81,26 +67,12 @@ class DT_User extends HTW_User {
   }
 
   /**
-   * Returns default notifications settings for a new user interested in design contests
-   */
-  function defaultNotifications()
-  {
-    $CI = &get_instance();
-    $CI->load->model('notification', 'notification', true);
-    return $CI->notification->defaultFor('d');
-  }
-
-  /**
    * makes the user interested in design contests
    */
   public function addInterest()
   {
     if( !$this->db->where('dt_users.user_id = '.$this->id)->get('dt_users')->num_rows() )
-    {
       $this->db->insert('dt_users', array('user_id'=>$this->id));
-      $this->notifications = $this->notifications.$this->defaultNotifications();
-      $this->db->update('users', array('notifications'=>$this->notifications), array('id'=>$this->id));
-    }
   }
 
   /**
@@ -113,7 +85,7 @@ class DT_User extends HTW_User {
     $index = '_entries_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('dt_entries.*')->from('dt_entries')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id')->where('dt_entries.private = 0')->where('dt_entries.designer_id = '.$this->id)->get()->result();
+      $this->$index = $this->db->select('dt_entries.*')->from('dt_entries')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id')->where('dt_entries.private = 0')->where('dt_entries.designer_id = '.$this->id)->where('dt_projects.deleted', 0)->get()->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -129,7 +101,7 @@ class DT_User extends HTW_User {
     $index = '_number_of_entries_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->from('dt_entries')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id')->where('dt_entries.private = 0')->where('dt_entries.designer_id = '.$this->id)->count_all_results();
+      $this->$index = $this->db->from('dt_entries')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id')->where('dt_entries.private = 0')->where('dt_entries.designer_id = '.$this->id)->where('dt_projects.deleted', 0)->count_all_results();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -153,7 +125,7 @@ class DT_User extends HTW_User {
         JOIN dt_projects p ON p.id=e.project_id
         JOIN dt_prizes z ON z.project_id=e.project_id AND w.prize_rank=z.prize_rank
         JOIN dt_project_types t ON p.project_type_id=t.id
-       WHERE e.designer_id = '.$this->id;
+       WHERE e.designer_id = '.$this->id.' AND p.deleted = 0';
       $this->$index = $this->db->query($query)->result();
       $this->_custom_vars[$index] = true;
     }
@@ -170,10 +142,28 @@ class DT_User extends HTW_User {
     $index = '_tourneys_won_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('dt_projects.*')->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->join('dt_projects', 'dt_projects.id=dt_projects_winners.project_id')->where( array('dt_entries.designer_id'=>$this->id) )->group_by('dt_projects.id')->get()->result();
+      $this->$index = $this->db->select('dt_projects.*')->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->join('dt_projects', 'dt_projects.id=dt_projects_winners.project_id')->where( array('dt_entries.designer_id'=>$this->id, 'dt_projects.deleted'=>0) )->group_by('dt_projects.id')->get()->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
+  }
+
+  /**
+   * returns the number of a user's won design contest objects
+   *
+   * @return array: stdObject
+   */
+  public function countTourneysWon()
+  {
+    $index = '_tourneys_won_count_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->_custom_vars[$index] = $this->db
+        ->select('COUNT(*) as cnt')
+        ->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id AND dt_entries.designer_id = '.$this->id)
+        ->get('dt_projects_winners')->row()->cnt;
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -186,7 +176,7 @@ class DT_User extends HTW_User {
     $index = '_tourneys_participated_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('dt_projects.*')->from('dt_entries')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->where('dt_entries.designer_id = '.$this->id)->group_by('dt_projects.id')->get()->result();
+      $this->$index = $this->db->select('dt_projects.*')->from('dt_entries')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->where('dt_entries.designer_id = '.$this->id)->where('dt_projects.deleted', 0)->group_by('dt_projects.id')->get()->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -202,10 +192,82 @@ class DT_User extends HTW_User {
     $index = '_number_of_tourneys_participated_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('count(distinct dt_projects.id) as nom')->from('dt_entries')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->where('dt_entries.designer_id = '.$this->id)->get()->row()->nom;
+      $this->$index = $this->db->select('count(distinct dt_projects.id) as nom')->from('dt_entries')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->where('dt_entries.designer_id = '.$this->id)->where('dt_projects.deleted', 0)->get()->row()->nom;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
+  }
+
+  /**
+   * loads project model and prepares a filter to work with this user's contests
+   *
+   * @param string $status job status
+   * @access protected
+   * @return array
+   */
+  protected function contestFilter($user_type, $status)
+  {
+    $CI = &get_instance();
+    $CI->load->model('project', 'project', true);
+
+    $filter = array(
+      'status'    => $status,
+      'dt_projects.deleted'   => 0
+    );
+
+    if( strtolower($user_type) == 'client' )
+      $filter['owner_id'] = $this->id;
+    else
+      $filter['provider_id'] = $this->id;
+
+    return $filter;
+  }
+
+  /**
+   * Returns all contests owned by this user with optional contest status in parameter
+   *
+   * @param string $status job status
+   * @access public
+   * @return array
+   */
+  public function contests($user_type = 'client', $status = 'all', $order_by = null, $limit = null)
+  {
+    if( !$this->exists() ) return array();
+    $CI = &get_instance();
+    $filter = $this->contestFilter($user_type, $status);
+    return $CI->project->get($filter, $order_by, $limit);
+  }
+
+  /**
+   * Counts the number of contests owned by this user with optional contest status in parameter
+   *
+   * @param mixed $status
+   * @access public
+   * @return integer
+   */
+  public function numberOfContests($user_type = 'client', $status = 'all')
+  {
+    if( !$this->exists() ) return 0;
+    $CI = &get_instance();
+    $filter = $this->contestFilter($user_type, $status);
+    return $CI->project->count($filter);
+  }
+
+  /**
+   * returns an array of a user's five most recent project objects
+   *
+   * @return array: stdObject
+   */
+  public function recentProjects()
+  {
+    if( $this->hasRole('provider') )
+    {
+      return $this->db->select('dt_projects.*')->join('dt_entries', 'dt_entries.project_id=dt_projects.id')->where('dt_entries.designer_id = '.$this->id)->group_by('dt_projects.id')->limit(5)->order_by('dt_projects.start_date', 'DESC')->get('dt_projects')->result();
+    }
+    else
+    {
+      return $this->db->select('dt_projects.*')->where('dt_projects.owner_id = '.$this->id)->limit(5)->order_by('dt_projects.start_date', 'DESC')->get('dt_projects')->result();
+    }
   }
 
   /**
@@ -217,7 +279,7 @@ class DT_User extends HTW_User {
   {
     if( !isset($this->_custom_vars['_tourneysStarted']) )
     {
-      $result = $this->db->select('dt_projects.*')->from('dt_projects')->where( array('dt_projects.owner_id'=>$this->id, 'start_date !='=>'null') )->get();
+      $result = $this->db->select('dt_projects.*')->from('dt_projects')->where( array('dt_projects.owner_id'=>$this->id, 'start_date !='=>'null') )->where('dt_projects.deleted', 0)->get();
       $this->_custom_vars['_tourneysStarted'] = true;
       $this->_tourneysStarted = $result->result();
     }
@@ -270,22 +332,31 @@ class DT_User extends HTW_User {
    */
   public function canView($object)
   {
+
     // object is a project
     if( get_class($object) == 'Project' )
     {
-      if( !$object->is('see') and !$object->is('nda') )
-        return true;
-      elseif ( $this->auth_user->loggedIn() )
-        return true;
-      else
+      if( $object->has('nda') )
+      {
+
+        if( $this->signedNDA( $object ) )
+          return true;
+        else
+          return false;
+      }
+      elseif ( $object->has('see') and !$this->loggedIn() )
         return false;
+      else
+      {
+        return true;
+      }
     }
     // object is an entry
     elseif( get_class($object) == 'Entry' )
     {
       if( $this->owns($object->project()) )
         return true;
-      elseif( !$object->project()->is('ps') or $object->project()->ended() )
+      elseif( !$object->project()->has('ps') or $object->project()->ended() )
         return true;
       elseif( $object->designer_id == $this->id )
         return true;
@@ -461,26 +532,9 @@ class DT_User extends HTW_User {
     $this->db->delete('dt_projects_watchers', array('project_id'=>$project->id, 'designer_id'=>$this->id));
   }
 
-  /**
-   * returns an array of a user's five most recent project objects
-   *
-   * @return array: stdObject
-   */
-  public function recentProjects()
-  {
-    if( $this->isProvider() )
-    {
-      return $this->db->select('dt_projects.*')->join('dt_entries', 'dt_entries.project_id=dt_projects.id')->where('dt_entries.designer_id = '.$this->id)->group_by('dt_projects.id')->limit(5)->order_by('dt_projects.start_date', 'DESC')->get('dt_projects')->result();
-    }
-    else
-    {
-      return $this->db->select('dt_projects.*')->where('dt_projects.owner_id = '.$this->id)->limit(5)->order_by('dt_projects.start_date', 'DESC')->get('dt_projects')->result();
-    }
-  }
-  
   public function rated($object, $type = 'user', $site = 'designtourney')
   {
-    return parent::rated($object, $type, $site); 
+    return parent::rated($object, $type, $site);
   }
 
   /**
@@ -491,21 +545,20 @@ class DT_User extends HTW_User {
    * @params project object $project, bool $daily
    * @return int
    */
-  
   public function entriesPerProject($project, $daily = false)
   {
-    if ( $daily ) 
+    if ( $daily )
     {
-      $last_24_hours = date( 'Y-m-d H:i:s', strtotime('-24 hours') ); 
+      $last_24_hours = date( 'Y-m-d H:i:s', strtotime('-24 hours') );
       $this->db->where( array( 'date >=' => $last_24_hours ) );
     }
     $this->db->where( array(  'designer_id' => $this->id,
                               'project_id' => $project->id,
                               'deleted' => 0) );
-   
+
     return $this->db->count_all_results('dt_entries');
   }
-  
+
    /**
    * returns an array of design projects that the user must be notified about
    *
@@ -524,9 +577,54 @@ class DT_User extends HTW_User {
       ->where('dt_projects.start_date >=', $this->lastNotified())
       ->where('dt_projects.status', project::$_STATUS['Open'])
       ->where('ADDDATE(dt_projects.start_date, dt_projects.length) >', date('Y-m-d H:i:s'))
+      ->where('dt_projects.deleted', 0)
       ->order_by('end_date', 'desc')
       ->get('dt_projects')
       ->result();
+  }
+
+  /**
+   * returns the number of design contests which a user has won
+   *
+   * @return integer
+   */
+  public function numberOfTourneysWon()
+  {
+    $index = '_number_of_tourneys_won_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->$index = $this->db->select('count(distinct dt_projects.id) as nom')->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->join('dt_projects', 'dt_projects.id=dt_projects_winners.project_id')->where( array('dt_entries.designer_id'=>$this->id, 'dt_projects.deleted'=>0))->get()->row()->nom;
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  /**
+  * Returns true if this user has won a contest
+  * and is required to complete wrap up
+  *
+  */
+  public function mustCompleteWrapUp( $project )
+  {
+    if( $this->owns( $project ) )
+      return true;
+    elseif( !$this->wins( $project ) )
+      return false;
+    else
+    {
+      $budgetType = $project->budgetType();
+      $number_of_winners = count( $project->winners() );
+      // Return true if the user owns any of the winning entries, and the prize
+      // for the winner is bigger than the minimum
+      for( $i = 1; $i <= $number_of_winners; $i++ )
+      {
+        if( $this->owns( $project->winners($i)->entry() ) and $project->prize( $project->winners($i)->prize_rank )->amount >= $project->minimumPrize() * $budgetType['prize_multiplier'] )
+        {
+          return true;
+        }
+      }
+      return false;
+    }
   }
 
   public function validateChild()

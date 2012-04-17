@@ -41,7 +41,7 @@
               <div class="section-header">
                   <img src=<?= get_link($container,$bucket.'/'.$projectWinner->entry()->name()) ?> alt="Winning entry" />
                   <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount,true) ?></strong></h1>
-                  <p>Winner: <a href="<?= site_url('profile/'.$projectWinner->entry()->designer()->_html->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
+                  <p>Winner: <a href="<?= site_url('profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
               </div>
               <div class="span-24">
                 <div class="section-progress-bar">
@@ -321,14 +321,16 @@
                     <div class="span-21 box comment last">
                       <div class="span-5 comment-profile-box">
                         <div class="span-5">
-                          <a href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" ><?= $comment->author()->_html->user_name ?></a>
+                          <a href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" ><?= $comment->author()->_html->user_name ?></a>
                         </div>
                         <div class="span-5">
-                          <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->_html->displayName() ?>" />
-                          <? $badge = $comment->author()->htwApproved(); ?>
-                          <? if ($badge): ?>
-                            <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-                            <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+                          <a href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" >
+                            <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->_html->displayName() ?>" />
+                          </a>
+                          <? $badge = $comment->author()->getBadge('htw-approved'); ?>
+                          <? if( $badge ): ?>
+                            <img src="<?= $badge->small_url(); ?>" class="badge">
+                            <div class="help-content hidden"><?= $badge->_html->description ?></div>
                           <? endif ?>
                         </div>
                       </div>

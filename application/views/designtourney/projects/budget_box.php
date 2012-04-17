@@ -3,7 +3,7 @@
     <div class="span-8">
       &nbsp;
     </div>
-    <? foreach( project::$_BUDGET_TYPES as $budgetType): ?>
+    <? foreach( $project->_budget_types as $budgetType): ?>
       <div class="span-4 last text-center">
         <h4><?= $budgetType['name'] ?></h4>
       </div>
@@ -14,7 +14,7 @@
     <div class="span-8 feature">
       <strong>Listing Fee</strong>
     </div>
-    <? foreach( project::$_BUDGET_TYPES as $budgetType): ?>
+    <? foreach( $project->_budget_types as $budgetType): ?>
       <div class="span-4 last text-center <?= $budgetType['name'] ?>">
         <strong><?= money($budgetType['fee'],true) ?></strong>
       </div>
@@ -22,11 +22,11 @@
     <hr />
   </div>
   <div class="span-20 last">
-    <? foreach( project::$_FEATURES as $feature ): ?>
+    <? foreach( $project->_features as $feature ): ?>
       <div class="span-8 feature">
         <strong><?= $feature['name'] ?></strong> ( <a href="#" class="help" title="<?= $feature['description'] ?>">?</a> )
       </div>
-      <? foreach( project::$_BUDGET_TYPES as $budgetType ): ?>
+      <? foreach( $project->_budget_types as $budgetType ): ?>
         <div class="span-4 last text-center <?= $budgetType['name'] ?>">
           <? if( in_array($feature['id'],$budgetType['features']) ): ?> 
             <img src="<?= site_url('application/images/check.png') ?>" alt="checked" />
@@ -42,7 +42,7 @@
     <div class="span-8 feature">
       <strong>Minimum Award</strong>
     </div>
-    <? foreach( project::$_BUDGET_TYPES as $budgetType ): ?>
+    <? foreach( $project->_budget_types as $budgetType ): ?>
       <div class="span-4 last text-center min-award multiplier-<?= $budgetType['prize_multiplier'] ?> <?= $budgetType['name'] ?>"></div>
     <? endforeach ?>
     <hr />
@@ -51,7 +51,7 @@
     <div class="span-8 feature">
       <strong>Contest Length</strong>
     </div>
-    <? foreach( project::$_BUDGET_TYPES as $budgetType ): ?>
+    <? foreach( $project->_budget_types as $budgetType ): ?>
       <div class="span-4 last text-center <?= $budgetType['name'] ?>">
         <?= $budgetType['min_length'] ?> - <?= $budgetType['max_length'] ?> days
       </div>
@@ -62,7 +62,7 @@
     <div class="span-8">
       &nbsp;
     </div>
-    <? foreach( project::$_BUDGET_TYPES as $budgetType ): ?>
+    <? foreach( $project->_budget_types as $budgetType ): ?>
       <div class="span-4 link-<?= $budgetType['name'] ?> last text-center">
         <a href="" class="multiplier-<?= $budgetType['prize_multiplier'] ?>">Continue as <strong><?= $budgetType['name'] ?></strong></a>
       </div>

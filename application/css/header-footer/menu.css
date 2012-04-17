@@ -1,0 +1,154 @@
+/*----------------------------------------
+ *
+ * Navigation Bar Menu, major components
+ *
+ ----------------------------------------*/
+
+/* Container */
+.navbar .menu,
+.navbar .dropdown,
+.navbar .home {
+  color: #FFFFFF;
+  display: inline-block;
+  font: 14px Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+  left: 0;
+  width: auto;
+  position: relative;
+  font-weight: bold;
+}
+
+/* Sets padding and a dummy border for dropdowns */
+.navbar .dropdown b,
+.navbar .menu a {
+  color: inherit;
+  text-decoration: none;
+  padding: 8px 0 10px 14px;
+  border: 1px solid transparent;
+}
+
+/* Flips images next to dropdowns based on hover state of dropdown */
+.navbar img.arrow-normal,
+.navbar .menu:hover img.arrow-invert,
+.navbar .menu.hover img.arrow-invert {
+  display: inline;
+}
+.navbar img.arrow-invert,
+.navbar .menu:hover img.arrow-normal,
+.navbar .menu.hover img.arrow-normal {
+  display: none;
+}
+
+/* Avoid showing text hover cursor on non-link dropdown menus */
+.navbar .dropdown b:hover {
+  cursor: default;
+}
+
+.navbar .home a {
+  border: 1px solid transparent;
+  padding: 8px 0 10px 4px;
+}
+.navbar .home img.home {
+  padding: 7px 4px 8px 0;
+}
+
+/* Sets dropdown menu border and background for hover state. Hover state on parent element maintains hover state look for the navbar element while hovering in the dropdown list */
+.navbar .dropdown:hover b,
+.navbar .menu:hover a,
+.navbar .dropdown.hover b,
+.navbar .menu.hover a,
+.navbar .home:hover a  {
+  background: #494848;
+  color: #FFFFFF;
+  border: 1px solid #3a3130;
+  border-bottom: 1px solid #282727;
+  border-top: 1px solid #626161;
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+  -moz-border-radius: 5px 5px 0 0;
+  -webkit-border-top-left-radius: 5px;
+  -webkit-border-top-right-radius: 5px;
+  -webkit-border-bottom-right-radius: 0;
+  -webkit-border-bottom-left-radius: 0;
+}
+.navbar .home:hover a {
+  border-radius: 5px;
+}
+
+
+/****************************
+*
+* Signed-out menu right side
+*
+****************************/
+
+/* Aligns right side of navbar */
+.navbar .signed-out div.menu {
+  padding: 16px 0 16px 0;
+}
+
+/* Sets up signed out menu formatting */
+.navbar .signed-out .menu a,
+.navbar .signed-out b {
+  padding: 12px 14px 12px 14px;
+  font-size: 12px;
+}
+
+/* Signup link text shadow */
+.navbar a#signup {
+  text-shadow: -1px 1px 2px #000;
+}
+
+/* Hover state for login dropdown menu and signup link */
+.navbar .dropdown:hover b#login,
+.navbar .dropdown.hover b#login,
+.navbar a#signup:hover {
+  background: #fcfcfc;
+  text-shadow: -1px 1px 2px #fff;
+  border-color: #c5c5c5;
+  border-radius: 5px;
+  -moz-border-radius: 5px;
+  -webkit-border-radius: 5px;
+  color: #000;
+}
+
+/* Gives login box a border to transition to box */
+.navbar .signed-out .dropdown:hover b#login,
+.navbar .signed-out .dropdown.hover b#login {
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+  -moz-border-radius: 5px 5px 0 0;
+  -webkit-border-top-left-radius: 5px;
+  -webkit-border-top-right-radius: 5px;
+  -webkit-border-bottom-right-radius: 0;
+  -webkit-border-bottom-left-radius: 0;
+  border-bottom: none;
+}
+
+/* Make sure the login text is white */
+a#login {color: #fff;}
+
+/* Specific properties on the profile menu arrow image */
+.navbar .menu img.nav-arrow {
+  padding-right: 11px;
+}
+
+/* Styles for the facebook login button */
+
+.fb-login {
+  display: block;
+  margin-top: 10px;
+  width: 150px;
+  height: 24px;
+  background: url('/application/images/fb-signin.png') no-repeat; 
+}
+.fb-login:hover {
+  background-position: 0 -24px; 
+}
+.fb-login:active {
+  background-position: 0 -48px; 
+}

@@ -1,7 +1,7 @@
 """Outputs the HTML required for the content of the sample contest list
 
 Intended to be run locally, on an up to date database
-to generate the HTML content, which is then inculded
+to generate the HTML content, which is then included
 in the actual page; not to be run on the live server.
 This is for auto-generating static content, not dynamic.
 
@@ -16,7 +16,7 @@ if len(sys.argv) != 2:
 
 contest_ids = sys.argv[1]
 
-conn = MySQLdb.connect (host = "localhost", user = "root", passwd = "", db = "htw_p2p")
+conn = MySQLdb.connect (host = "localhost", user = "root", passwd = "", db = "htw")
 cursor = conn.cursor ()
 
 # Get contests from id list passed in

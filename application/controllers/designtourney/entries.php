@@ -18,194 +18,246 @@ class Entries extends CI_Controller {
     $this->load->library(array('upload'));
     $this->load->model('entry', 'entry', true);
   }
-  
-  /**
-   * Displays the code of conduct page. Does not do any checking for whether it should.
-   */
-  function showCodeOfConduct()
+
+  protected function checkEntriesLimit()
   {
-    $data['view'] = 'designtourney/entries/codeofconduct';
-    $data['assets'] = get_assets('entries/codeofconduct');
-    $data['page_title'] = 'Code of Conduct';
-    $data['page_description'] = '';
-    
-    $this->load->view('includes/main',$data);
-  }
-  
-  /**
-   * Sets a code of conduct table entry for the active user for the designtourney site.
-   * Does not check whether it should.
-   */
-  function setCodeOfConduct()
-  {
-    $this->auth_user->isAgreeingCodeOfConduct('designtourney');
-    $this->session->set_usermsg(2, 'Thanks for agreeing to the code of conduct.');
-    redirect();
+    if( !$this->project->inLastDay() and !$this->project->extended )
+    {
+      if( $this->auth_user->entriesPerProject( $this->project, true ) >= 10 )
+      {
+        $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 10 entries per design contest per day. This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
+        redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id.'/');
+        exit;
+      }
+    }
   }
 
   function add($project_id)
   {
-    if ( $this->auth_user->loggedIn() )
+    $this->load->library('recaptcha');
+    $this->lang->load('recaptcha');
+    $this->load->model('project', 'project', true);
+    $this->project->read( $project_id );
+
+    $this->checkEntriesLimit();
+
+    if( $this->project->ended() )
     {
-      if ( $this->auth_user->hasCompleted('registration') )
-      {
-        $this->load->model('project', 'project', true);
-        $this->project->read( $project_id );
-
-        if( $this->auth_user->entriesPerProject( $this->project, true ) >= 5 )
-        {
-          $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 5 entries per design contest per day. This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
-          redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
-          exit;
-        }
-
-        if(!$this->auth_user->hasAgreedCodeOfConduct('designtourney'))
-        {
-          $this->history->push($this->uri->uri_string());
-          redirect('designtourney/code-of-conduct');
-        }
-        
-        if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
-        {
-          $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
-          redirect('designtourney/projects/nda/'.$this->project->id);
-        }
-        elseif( $this->project->ended() )
-        {
-          $this->session->set_usermsg(4, 'Sorry, you can no longer submit entries because this contest is now closed.');
-          redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
-        }
-        elseif( $this->auth_user->owns($this->project) )
-        {
-          $this->session->set_usermsg(4, 'Sorry, you can not submit entries to your own project.');
-          redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
-        }
-        $this->load->model('comment', 'comment', true);
-        $this->load->model('dt_user', 'designer', true);
-
-        $this->load->model('dt_user', 'author', true);
-        $this->comment->project_id = $this->project->id;
-
-        $data['comments'] = $this->project->comments();
-        $data['author'] = $this->author;
-        $data['entryObject'] = $this->entry;
-        $data['commentObject'] = $this->comment;
-        $data['project'] = $this->project;
-        $data['page'] = 'add';
-        $data['content_file'] = 'entries/form';
-        $data['error'] = $this->upload->display_errors();
-        $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
-        $data['assets'] = get_assets('entries/add');
-        $data['page_title'] = $this->entry->project()->name.' &raquo; Submit Design';
-        $data['page_description'] = '';
-        $data['view'] = 'projects/view';
-
-        $this->load->view('includes/main', $data);
-      }
-      else
-      {
-        $this->session->set_usermsg(9, 'Please complete registration before submiting an entry.');
-        redirect('home');
-      }
+      $this->session->set_usermsg(4, 'Sorry, you can no longer submit entries because this contest is now closed.');
+      redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id.'/');
+      return;
     }
-    else
+    elseif( !$this->auth_user->canView($this->project) )
     {
-      $this->session->set_usermsg(9, 'Please log in to submit an entry.');
-      redirect('users/login');
+      if( !$this->auth_user->loggedIn() )
+      {
+        $this->session->set_usermsg(3, 'This contest is Private. You must be logged in to submit an entry');
+        redirect('users/login');
+        return;
+      }
+      elseif( !$this->auth_user->signedNDA($this->project) )
+      {
+        $this->session->set_usermsg(3, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
+        redirect('designtourney/projects/nda/'.$this->project->id);
+        return;
+      }
+     // return;
     }
+    elseif( $this->auth_user->owns($this->project) )
+    {
+      $this->session->set_usermsg(4, 'Sorry, you can not submit entries to your own project.');
+      redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id.'/');
+      return;
+    }
+
+    $this->load->model('comment', 'comment', true);
+    $this->load->model('dt_user', 'designer', true);
+
+    $this->load->model('dt_user', 'author', true);
+    $this->comment->project_id = $this->project->id;
+
+    $this->load->model('country', 'country', true);
+    // #3333 reverted
+    $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+
+    if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
+    {
+      $this->load->model('province', 'province', true);
+      $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
+      $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
+    }
+
+    $data['comments'] = $this->project->comments();
+    $data['author'] = $this->author;
+    $data['entryObject'] = $this->entry;
+    $data['commentObject'] = $this->comment;
+    $data['project'] = $this->project;
+    $data['page'] = 'add';
+    $data['content_file'] = 'entries/form';
+    $data['error'] = $this->upload->display_errors();
+    $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
+    $data['assets'] = get_assets('entries/add');
+    $data['page_title'] = $this->entry->project()->name.' &raquo; Submit Design';
+    $data['page_description'] = '';
+    $data['view'] = 'projects/view';
+
+    // If we're on production use the secure connection
+    $data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
+
+    $this->load->view('includes/main', $data);
   }
 
   function process()
   {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->load->helper(array('path', 'file'));
-      $this->load->model('project', 'project', true);
-      $this->project->read($this->input->post('project_id'));
+    $this->load->model('project', 'project', true);
+    $this->project->read($this->input->post('project_id'));
 
-      if( $this->auth_user->entriesPerProject( $this->project, true ) >= 5 )
+    $this->load->library('form_validation');
+    if (!$this->auth_user->loggedIn())
+    {
+      $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|check_captcha');
+      $this->input->post();
+
+      if ($this->form_validation->run() == FALSE)
       {
-        $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 5 entries per design contest per day.  This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
-        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+        $this->session->set_usermsg(4, 'reCaptcha entered incorrectly, please try again.');
+        redirect('designtourney/entries/add/'.$this->project->id);
         exit;
       }
-      $this->entry->populate( $this->input );
+    }
 
-      $config['upload_path'] = './application/tmp/';
-      $config['allowed_types'] = 'gif|jpg|png';
-      $config['max_size'] = '4096';
-      $config['max_width'] = '1280';
-      $config['max_height'] = '1280';
-      $config['encrypt_name'] = true;
-
-      // Activate the freelancer and design contest account views
-      $this->load->model('dt_user', 'dt_user', true);
-      $this->dt_user->read($this->auth_user->id);
-      $this->dt_user->addInterest();
-      $this->auth_user->addType('Provider');
-
-      $this->upload->initialize($config) ;
-      if ( $this->upload->do_upload('upload') )
+    // Saving user's contact info if necessary
+    if( $this->input->post('save_user_info') )
+    {
+      $this->load->helper('user_helper');
+      if( !processUserInfo() )
       {
-        $data = $this->upload->data();
-        $designer_id = $this->auth_user->id;
+        $this->session->set_usermsg(4, 'This user name or email address is already in use!');
+        redirect('designtourney/entries/add/'.$this->project->id);
+        return;
+      }
+    }
 
-        unset($config);
-        $config['image_library'] = 'gd2';
-        $config['quality'] = 100;
-        $config['source_image'] = $data['full_path'];
-        $this->load->library('image_lib');
-        $this->image_lib->clear();
-        $this->image_lib->initialize($config);
-        $this->image_lib->convert('png');
-        $original = $data['file_path'].$data['raw_name'].'.png';
-        if( strtolower( $original )  != strtolower( $data['full_path'] ) )
-          unlink($data['full_path']);
+    if( !$this->auth_user->hasAgreedCodeOfConduct('designtourney') )
+      $this->auth_user->isAgreeingCodeOfConduct('designtourney');
 
-        $this->entry->extension = '.png';
-        $this->entry->number = $this->entry->number();
-        $this->entry->position = $this->project->numberOfEntries('unrated');
-        $this->entry->description = quotes_to_entities(strip_tags(trim($this->entry->description)));
-        $this->entry->disclaimer = $this->input->post('disclaimer');
+    $this->checkEntriesLimit();
 
-        $this->entry->date = date('Y-m-d H:i:s');
-        $this->entry->rating = 0;
-        $this->entry->save();
+    $disclaimer = '';
+    if( $this->input->post('originality') == 'clip-stock' and $this->input->post('url') )
+    {
+      $price = 0;
+      $disclaimer = 'I have used Clip Art and Stock images in my design.<br/>Source URLs are:<br/>';
+
+      $urls = $this->input->post('url');
+      $prices = $this->input->post('price');
+      $must_purchase = $this->input->post('must_purchase');
+
+      $br = '';
+      for( $i = 0; $i < count($urls); $i++ )
+      {
+        $disclaimer .= $br.trim($urls[$i]);
+        if( in_array($i, $must_purchase) )
+        {
+          $price = trim( $prices[$i] );
+          if( $price != '' )
+            $disclaimer .= ' ( Must be Purchased at $'.$price.' )';
+          else
+            $disclaimer .= ' ( Must be Purchased - Amount not specified )';
+        }
+        $br = '<br/>';
+      }
+    }
+
+    // Activate the freelancer and design contest account views
+    $this->load->model('dt_user', 'dt_user', true);
+    $this->dt_user->read($this->auth_user->id);
+    $this->dt_user->addInterest();
+    $this->auth_user->addType('Provider');
+
+    if( !empty( $_FILES ) and !empty($_FILES['upload']['name']) )
+    {
+      // Save entry
+      $this->entry->populate( $this->input );
+      $this->entry->designer_id = $this->auth_user->id;
+
+      $this->entry->extension = '.png';
+      $this->entry->number = $this->entry->number();
+      $this->entry->position = $this->project->numberOfEntries('unrated');
+      $this->entry->description = quotes_to_entities(strip_tags(trim($this->entry->description)));
+      $this->entry->date = date('Y-m-d H:i:s');
+      $this->entry->rating = 0;
+      $this->entry->disclaimer = $disclaimer;
+      $this->entry->save();
+
+      // Upload file
+      $this->load->model('file', 'file', true);
+      $ret = $this->file->upload('upload', $this->entry, 'dce', 'jpg|jpeg|png|gif', false);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'No file selected to upload.');
+      redirect('designtourney/entries/add/'.$this->project->id);
+      exit;
+    }
+
+    if($ret['success'])
+    {
+      $data = $this->upload->data();
+
+      if($this->entry->file()->isImage())
+      {
+        $this->entry->file()->createThumb(350, './application/files/entry.png');
+        $this->entry->file()->createThumb(100, './application/files/entry-small.png', 'small_thumb_bucket');
+
         $this->load->model('notification', 'notification', true);
         $this->notification->newEntries($this->entry->project());
 
         $this->auth_user->watch($this->project);
 
-        $this->entry->createThumb($original);
-        $this->load->library('image_lib');
-        $this->load->library('s3');
-        $contents = file_get_contents($original);
+        $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
+        $this->history->push('designtourney/project/'.url_title($this->project->name).'/'.$this->entry->project_id);
 
-        if( $this->s3->putObject($this->entry->name(), $contents, $this->project->bucket(), 'authenticated-read', get_mime_by_extension($original)) )
+		//send email if the after 15 entries the contest owner has given no feedback
+        if($this->project->numberOfEntries()==15)
         {
-          unlink($original);
-          $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
-          $this->history->push('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->entry->project_id);
+          $this->load->model(array('Subscription','SystemLog'));
+          $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['feedback_reminder']), $this->project->id, 1, true, Subscription::generateTrigger(1));
+          $this->project->logClassMessage(Project::$_LOG_TYPES['feedback_reminder']);
         }
       }
       else
       {
-        $this->session->set_usermsg(4, $this->upload->display_errors());
-        redirect('designtourney/entries/add/'.$this->input->post('project_id'));
+        $this->entry->delete();
+        $this->session->set_usermsg(4, 'The file you attempted to upload is not an image. Please upload an image file.');
+        $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
       }
-      redirect();
+      $this->file->release();
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in to submit an entry.');
-      redirect('users/login');
+      $this->entry->delete();
+      $this->session->set_usermsg(4, $this->upload->display_errors());
+      $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
     }
+    redirect();
   }
 
   function view($id)
   {
     $this->load->model('paymentmethod', 'paymentMethod', true);
     $this->entry->read($id);
+
+    // redirect to project if entry is deleted or withdrawn
+    if ((!$this->auth_user->isAdministrator()) && ($this->entry->deleted || $this->entry->withdrawn))
+    {
+      $this->load->model('project', 'project', true);
+      $this->project->read($this->entry->project_id);
+
+      redirect('designtourney/project/' . url_title($this->project->name) . '/' . $this->project->id . '/');
+      return;
+    }
+
     if( !$this->auth_user->canView($this->entry) )
     {
       $this->session->set_usermsg(9, 'Sorry, you do not have access to view this entry.');
@@ -228,8 +280,9 @@ class Entries extends CI_Controller {
         $data['years'][$year] = date('Y') + $i;
       }
       $this->load->model('country', 'country', true);
+      // #3333 reverted
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
-      $data['comments'] = $this->comment->designs( $this->entry->designer() );
+      $data['comments'] = $this->comment->designs( $this->entry->designer(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator() );
       $data['author'] = $this->author;
       $data['description'] = $this->entry->description;
       $data['disclaimer'] = $this->entry->disclaimer;
@@ -242,10 +295,14 @@ class Entries extends CI_Controller {
       $data['entry_discussion'] = $this->load->view('projects/entry_discussion', $data, true);
       $data['page'] = 'entries';
       $data['mktBanner'] = false;
+
+      $data['canonical'] = current_url();
       $data['assets'] = get_assets('entries/view');
+      // $data['robots'] = 'noindex';
       $data['view'] = 'entries/view';
-      $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design by '.$this->entry->designer()->_html->user_name;
+      $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design No. '. $this->entry->number .' by '.$this->entry->designer()->_html->user_name;
       $data['page_description'] = 'Original submission of design entry #'.$this->entry->number.' by '.$this->entry->designer()->_html->user_name.' for &quot;'.$this->entry->project()->_html->name.'&quot; listed under '.$this->entry->project()->projectType()->category()->_html->name.' - '.$this->entry->project()->projectType()->_html->name.'.';
+      set_OG_data( $this->entry, $data );
       $this->load->view('includes/main', $data);
     }
   }
@@ -287,41 +344,16 @@ class Entries extends CI_Controller {
     $this->entry->save();
     $this->entry->reposition();
 
-    if($initial_rating != '-1' && $this->entry->rating == '-1')
-    {
-      $this->load->model('entry', 'entryObject', true);
-      $entry = $this->entryObject->load($this->entry);
-      $this->entry->watermark('not-interested');
-      $bucket = $this->project->thumbsBucket();
-      $container = $this->config->item('container_bucket');
-      $data['data'] = htmlspecialchars_decode(get_link($container, $bucket.'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
-    }
-    elseif($initial_rating == '-1' && $this->entry->rating != '-1')
-    {
-
-      $this->load->model('entry', 'entryObject', true);
-      $entry = $this->entryObject->load($this->entry);
-      $this->load->library('s3');
-      $container = $this->config->item('container_bucket');
-      $bucket = $this->project->bucket();
-      $image = $this->s3->getObject($entry->name(), $bucket);
-      file_put_contents('./application/tmp/'.$entry->name(), $image);
-      $image = str_replace("\\", "/", realpath('./application/tmp/'.$entry->name()));
-      $entry->createThumb($image);
-      unlink($image);
-      $data['data'] = htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket().'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
-    }
-    else
-    {
       $data['data'] = true;
-    }
     $this->project->last_rated = date('Y-m-j H:i:s');
     $this->project->save();
     $this->load->view('ajax-response', $data);
   }
+
   public function winner()
   {
     $this->load->helper('file');
+    $this->load->library('operation');
     $this->history->exclude();
     $this->load->model('project', 'project', true);
     $this->entry->read( $this->input->post('id') );
@@ -329,33 +361,74 @@ class Entries extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before picking a contest winner.');
       redirect('users/login');
+      exit;
+    }
+    elseif ($this->entry->project()->systemProject()->project_has_unverified_funds)
+    {
+      $a = '<a href="' . site_url('/financials/payments/') . '">';
+      $this->session->set_usermsg(3, 'This contest was funded with unverified funds.  Please verify your '.$a.'payment methods</a> before selecting a winner.');
+      redirect('designtourney/projects/wrap-up/'.$this->entry->project()->id);
+      exit;
     }
     else
     {
       $this->project->read( $this->entry->project_id );
-      if( !$this->project->status('Wrap Up') )
+      if( !$this->project->status('Wrap Up') && !$this->project->refunded )
       {
-        $this->project->status = project::$_STATUS['Wrap Up'];
-        $this->project->save();
+        $this->project->changeStatus(project::$_STATUS['Wrap Up']);
       }
       $this->entry->setWinner($this->input->post('prize_rank'));
+      $this->project->updateEntriesRanks();
+
+      $ret = $this->operation->payDCWinner($this->entry->winner(), true);
+      if( $ret['status'] == false )
+      {
+        $this->session->set_usermsg(4, 'Unable to select this entry as the winner');
+        redirect('designtourney/projects/wrap-up/'.$this->project->id);
+        exit;
+      }
+      // If the prize is less than the required amount, or the contest is refunded
+      // just release the prize to the freelancer
       $budgetType = $this->project->budgetType();
+      $min_prize = $budgetType['prize_multiplier'] * $this->project->minimumPrize();
+      if( $this->project->prize($this->input->post('prize_rank'))->amount < $min_prize || $this->project->refunded )
+      {
+        $ret = $this->operation->payDCWinner($this->entry->winner(), false);
+        if( $ret['status'] == false )
+        {
+          $this->session->set_usermsg(4, 'Unable to select this entry as the winner');
+          redirect('designtourney/projects/wrap-up/'.$this->project->id);
+          exit;
+        }
+      }
+
       $data['project'] = $this->project;
-      $data['minimum_prize'] = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
+      $data['minimum_prize'] = $min_prize;
       $data['prize_rank'] = $this->input->post('prize_rank');
-      $data['file'] = get_link($this->config->item('container_bucket'), $this->project->thumbsBucket().'/'.$this->entry->name());
+      $data['file'] = $this->entry->file()->thumb();
 
       $html = $this->load->view('contracts/transfer-of-rights', $data, true);
       $this->load->helper('pdf');
       pdf_create($html, 'design-contest-contract-'.$this->entry->id);
       $original = "./application/tmp/design-contest-contract-".$this->entry->id.".pdf";
-      $this->load->library('s3');
-      if( $this->s3->putObject('design-contest-contract-'.$this->entry->id.'.pdf', file_get_contents($original), $this->project->contractsBucket(), 'authenticated-read', get_mime_by_extension($original)) )
-        unlink($original);
+
+      $this->load->model('file', 'file', true);
+
+      $file_data = array();
+      $file_data['orig_name'] = 'design-contest-contract-'.$this->entry->id.'.pdf';
+      $file_data['file_name'] = 'design-contest-contract-'.$this->entry->id.'.pdf';
+      $file_data['full_path'] = $original;
+
+      $this->file->uploadFromServer($file_data, $this->entry->id, 'design_contest_contracts');
+
+      //add to contest owners my freelancers page
+      $this->project->owner()->addMyFreelancer($this->entry->designer_id);
 
       $this->load->model('notification', 'notification', true);
       $this->notification->winner($this->entry, $this->entry->designer());
+      $this->notification->pickWinner($this->entry);
       $this->session->set_usermsg(2, 'Congratulations! The contest winner has now been notified via email.');
+
       if( $this->project->winnersSelected() )
         redirect('designtourney/projects/wrap-up/'.$this->project->id);
       else
@@ -366,7 +439,8 @@ class Entries extends CI_Controller {
   public function voteUp()
   {
     $this->entry->read( $this->input->post('id') );
-    $this->entry->registerVote( $this->input->post('name'), 1 );
+    $this->entry->registerVote( $this->input->post('name') );
+    $this->session->set_userdata('voted_for_' . $this->input->post('id'), '1');
   }
 
   public function delete($id)
@@ -379,12 +453,26 @@ class Entries extends CI_Controller {
     }
     else
     {
-      $this->entry->deleted = 1;
+      $diff = diff('now', $this->entry->date);
+      if (($diff->days > 0) || ($diff->hours > 0))
+      {
+        $this->entry->withdrawn = 1;
+        $action = 'withdrawn';
+
+        $this->entry->file()->watermark('withdrawn', 'thumb');
+      }
+      else
+      {
+        $this->entry->deleted = 1;
+        $action = 'deleted';
+      }
+
       $this->entry->save();
 
-      $this->session->set_usermsg(2, 'You have successfully withdrawn your entry.');
-      redirect('designtourney/project/'.url_title($this->entry->project()->name).'/entries/'.$this->entry->project_id);
+      $this->session->set_usermsg(2, "You have successfully $action your entry.");
+      redirect('designtourney/project/'.url_title($this->entry->project()->name).'/'.$this->entry->project_id);
     }
+
   }
 
   public function generatePDF()

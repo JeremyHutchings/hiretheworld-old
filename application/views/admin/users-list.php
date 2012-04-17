@@ -4,9 +4,10 @@
     <thead>
       <tr>
         <th rowspan=2 class="first span-5"><a href="#" class="sort" id="user_name">User</a></th>
-        <th rowspan=2 class="span-4">Email</th>
+        <th rowspan=2 class="span-4">Email / Phone number</th>
         <th rowspan=2 class="span-2"><a href="#" class="sort" id="profile_completeness">Profile</a></th>
         <th rowspan=2 class="span-3"><a href="#" class="sort" id="registration_date">Registration Date</a></th>
+        <th rowspan=2 class="span-2">Email notifi cations</th>
         <th colspan=8>Activity</th>
         <th rowspan=2 class="span-2">Actions</th>
       </tr>
@@ -22,15 +23,21 @@
       </tr>
     </thead>
     <tbody>
-    <? foreach( $users as $cur ): $userObject->read($cur->id); ?>
+    <? foreach( $users as $key => $cur ): $userObject->read($cur->id); ?>
       <tr>
         <td class="first">
-          <a href="<?= HTW.'admin/loginAs/'.$cur->id.'/' ?>" target="_blank" title="Login as User"><?= $cur->user_name ?></a><br/>
+          <a href="<?= site_url('admin/loginAs/'.$cur->id) ?>" target="_blank" title="Login as User"><?= $cur->user_name ?></a><br/>
           <?= $cur->first_name.' '.$cur->last_name ?>
         </td>
-        <td><?= $cur->email_address ?></td>
+        <td>
+          <?= $cur->email_address ?>
+          <? if( $userObject->address()->phone_number ): ?>
+          <br/><?= $userObject->address()->phone_number ?>
+          <? endif ?>
+        </td>
         <td><?= $cur->profile_completeness ?>%</td>
         <td><?= date('m/d/y, g:ia', strtotime($cur->registration_date)) ?></td>
+        <td><?= $notifications[$key]->subscribed ?>/<?= $notifications[$key]->total ?></td>
         <td><?= date('m/d/y, g:ia', strtotime($cur->last_active)) ?></td>
         <td><?= date('m/d/y, g:ia', strtotime($cur->last_record)) ?></td>
         <td><?= $cur->entries ?></td>
@@ -40,7 +47,8 @@
         <td><?= $cur->jobs ?></td>
         <td><?= money($cur->total_spent) ?></td>
         <td>
-          <a href="<?= site_url('users/profile/'.$cur->user_name) ?>" title="View User's Profile">[Profile]</a>
+          <a href="<?= site_url('profile/'.$cur->user_name) ?>" title="View User's Profile">[Profile]</a>
+          <a href="<?= site_url('admin/ledgerCredits/'.$cur->id) ?>" title="Add/Remove User Credits">[Credits]</a>
         </td>
       </tr>
       <tr>

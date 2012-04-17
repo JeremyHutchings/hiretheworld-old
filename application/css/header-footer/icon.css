@@ -1,0 +1,102 @@
+/*----------------------------------------
+ *
+ * Navigation Bar Icon, major components
+ *
+ ----------------------------------------*/
+
+/* Container */
+.navbar .icon {
+  display: inline-block;
+  font: 14px Arial, Helvetica, sans-serif;
+  position: relative;
+}
+
+/* Sets up icon navbar elements */
+.navbar .icon a {
+  display: block;
+  text-decoration: none;
+  border: 1px solid transparent;
+  padding: 0 6px 8px 6px;
+  margin-top: 6px;
+}
+.navbar div#messages{
+  display: none;
+}
+
+/* Changes image for icon navbar elements on hover */
+.navbar .icon img.nav-icon.normal,
+.navbar .icon:hover img.nav-icon.invert,
+.navbar .icon.hover img.nav-icon.invert {
+  display: inline-block;
+}
+.navbar .icon:hover img.nav-icon.normal,
+.navbar .icon.hover img.nav-icon.normal,
+.navbar .icon img.nav-icon.invert {
+  display: none;
+}
+
+/* Sets background for hovered icon navbar elements, and makes them look hovered when elements in their list are hovered */
+.navbar .icon:hover a,
+.navbar .icon.hover a {
+  background: #fcfcfc;
+  color: #000;
+  border: 1px solid #c5c5c5;
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+  -moz-border-radius: 5px 5px 0 0;
+  -webkit-border-top-left-radius: 5px;
+  -webkit-border-top-right-radius: 5px;
+  -webkit-border-bottom-right-radius: 0;
+  -webkit-border-bottom-left-radius: 0;
+}
+
+/* Financials specific padding and border styles */
+.navbar .icon#financials b {
+  padding: 8px 0 10px 7px;
+  border: 1px solid transparent;
+}
+.navbar .icon#financials:hover b,
+.navbar .icon#financials.hover b {
+  color: #FFFFFF;
+  background: #494949;
+  border: 1px solid #3a3130;
+  border-bottom: 1px solid #282727;
+  border-top: 1px solid #626161;
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+  -moz-border-radius: 5px 5px 0 0;
+  -webkit-border-top-left-radius: 5px;
+  -webkit-border-top-right-radius: 5px;
+  -webkit-border-bottom-right-radius: 0;
+  -webkit-border-bottom-left-radius: 0;
+}
+
+/* Normalise the images for the icons */
+.navbar .icon img.nav-icon {
+  min-height: 22px;
+  max-height: 22px;
+  padding: 6px 0px 4px 0px;
+}
+.navbar .icon#notifications img.nav-icon {
+  padding-top: 5px;
+}
+
+/* Finanaicals specific image padding for chrome */
+.navbar .icon#financials img.nav-icon {
+  padding-top: 4px;
+  padding-right: 7px;
+}
+
+/* Red notification number */
+.navbar .icon div.messageCount {
+  right: 0;
+}
+
+/* Makes whole notification div look like a link */
+.navbar .icon div.notification:hover {
+  cursor: pointer;
+}

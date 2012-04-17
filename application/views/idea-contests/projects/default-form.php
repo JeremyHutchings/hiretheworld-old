@@ -12,7 +12,7 @@
       </div>
       <form id="brief-form" action="<?= HTW.'idea-contests/projects/process' ?>" method="post" enctype="multipart/form-data">
         <div class="span-24 align-right prepend-top">
-          <a href="#" class="action save cancel">Save for later</a>
+          <a href="#" class="action multi-click save cancel">Save for later</a>
           <a href="#" class="action confirm last">Continue to next step</a>
         </div>
         <? if ($project->project_type_id == '1' ): ?>
@@ -39,7 +39,7 @@
                 </div>
                 <div class="span-22 last">
                   <div class="span-22 last">
-                    <?= form_label(_htmltransform($style->name),'style_id[]') ?>
+                    <?= form_label($style->name,'style_id[]') ?>
                   </div>
                   <div class="span-22 last">
                     <? eval("?>"._htmltransform($style->description)."<?"); ?>
@@ -181,10 +181,10 @@
               <div class="span-20 last">
                 <? foreach( $project->features('existing') as $feature ): ?>
                   <? $checkboxArray = array(
-                    'name'=>'features['.$feature['id'].']', 
+                    'name'=>'features['.$feature['id'].']',
                     'id'=>'features['.$feature['id'].']',
                     'value'=>$feature['id'],
-                    'checked'=>$project->is($feature)
+                    'checked'=>$project->has($feature)
                   );
                   if(!$feature['can_edit'])
                     $checkboxArray['disabled'] = 'disabled';
@@ -209,10 +209,10 @@
               <div class="span-20 last">
                 <? foreach( $project->features('not-existing') as $feature ): ?>
                   <? $checkboxArray = array(
-                    'name'=>'features['.$feature['id'].']', 
+                    'name'=>'features['.$feature['id'].']',
                     'id'=>'features['.$feature['id'].']',
                     'value'=>$feature['id'],
-                    'checked'=>$project->is($feature)
+                    'checked'=>$project->has($feature)
                   );
                   if(!$feature['can_edit'])
                     $checkboxArray['disabled'] = 'disabled';
@@ -249,9 +249,9 @@
             <div class="span-24 prepend-top">
               <div class="span-6 prepend-1">
               	<? if ($question->max_length):?>
-                	<?= form_label(_htmltransform($question->question_text) . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
+                	<?= form_label($question->question_text . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
                	<? else:?>
-                	<?= form_label(_htmltransform($question->question_text), 'question'.'_'.$question->id) ?>
+                	<?= form_label($question->question_text, 'question'.'_'.$question->id) ?>
                	<? endif ?>
               </div>
               <div class="span-17 last append-bottom">
@@ -275,15 +275,15 @@
               <div class="span-24">
                 <div class="span-6 prepend-1">
                 <? if (_htmltransform($question->question_name) == 'tagline'): ?>
-		                  <?= form_label(_htmltransform($question->question_text), 'question'.'_'.$question->id) ?>
+		                  <?= form_label($question->question_text, 'question'.'_'.$question->id) ?>
 		                </div>
 		                <div class="span-17 last append-bottom">
 		                  <?= form_input('question'.'_'.$question->id,$project->getAnswer($question->id),'class="span-8"') ?>
                 <? else: ?>
                     <? if ($question->max_length):?>
-	                	<?= form_label(_htmltransform($question->question_text) . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
+	                	<?= form_label($question->question_text . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
 	               	<? else:?>
-	                	<?= form_label(_htmltransform($question->question_text), 'question'.'_'.$question->id) ?>
+	                	<?= form_label($question->question_text, 'question'.'_'.$question->id) ?>
 	               	<? endif ?>
 		            </div>
 		            <div class="span-17 last append-bottom">
@@ -313,25 +313,31 @@
                 <?= form_label('Upload a file','') ?>
               </div>
               <div class="span-17 last append-bottom">
-                <?= form_upload('file_1','','class="help"') ?>
+                <?= form_upload('attachment','','class="help"') ?>
                 <div class="tooltip">
                   Here you can upload screen shots, logos or materials that you like or dislike or any files you'd like to share with our community.
                 </div>
               </div>
-              <? if( $project->file() ): ?>
+              <? if( $project->ideaFiles() ): ?>
                 <div class="span-6 prepend-1">
                   <?= form_label('Existing File') ?>
                 </div>
                 <div class="span-17 last">
-                  <a href="<?= get_link($this->config->item('container_bucket'),'dt-projects-files/'.$project->file()->file) ?>" title="file"><?= $project->file()->file ?></a>
-                  [ <a href="<?= HTW.'idea-contests/projects/removeFile/'.$project->id ?>" class="remove-file">remove</a> ]
+                  <ol>
+                    <? foreach ( $project->ideaFiles() as $file ): $file = $fileObj->load( $file ) ?>
+                      <li>
+                        <a href="<?= $file->link() ?>" title="file"><?= $file->name ?></a>
+                        [ <a href="<?= HTW.'idea-contests/projects/removeFile/'.$project->id.'/'.$file->id ?>" class="remove-file">remove</a> ]
+                      </li>
+                    <? endforeach ?>
+                  </ol>
                 </div>
               <? endif ?>
             </div>
           </div>
         </div>
         <div class="span-24 align-right prepend-top">
-          <a href="#" class="action save cancel">Save for later</a>
+          <a href="#" class="action multi-click save cancel">Save for later</a>
           <a href="#" class="action confirm last">Continue to next step</a>
         </div>
         <?= form_hidden('id',$project->id) ?>

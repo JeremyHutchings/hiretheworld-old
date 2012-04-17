@@ -1,4 +1,4 @@
-<? foreach( project::$_BUDGET_TYPES as $budgetType ): ?>
+<? foreach( $project->_budget_types as $budgetType ): ?>
   <input type="hidden" id="<?= $budgetType['name'] ?>-type-id" value="<?= $budgetType['id'] ?>" />
 <? endforeach ?>
 <div id="new-project">

@@ -1,0 +1,54 @@
+.highlight
+{
+	background: #FEFF88 !important;
+	font-weight: bold;
+}
+
+
+#sharing-table a {color: #000; text-decoration: none;}
+#sharing-board {float: left;}
+#virality-board {float: left;clear: left;}
+#virality-table img {width: 40px;height: 30px;}
+
+#sharing-chart-title {
+	display: none;
+}
+#virality-chart-title {
+	display: none;
+}
+#datepickers
+{
+	float: right;
+	display: none;
+	z-index: 5;
+	top: 20px;
+	position: relative;
+}
+#datepickers .datepicker
+{
+	border: 1px solid lightgrey;
+	padding: 5px;
+	width: 110px;
+}
+
+#leaderboards #share-link p
+{
+	margin: 35px 0 3px 0;
+	font-size: 120%;
+}
+
+#leaderboards #share-link input
+{
+	border: 1px solid lightgrey;
+	border-radius: 0;
+	margin: 0 0 20px 0;
+}
+
+#leaderboards .contest_info
+{
+	margin: 0 0 20px 0;
+}
+#leaderboards .sharing-chart
+{
+	
+}

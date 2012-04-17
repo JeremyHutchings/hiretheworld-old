@@ -174,12 +174,12 @@ class MediaModel extends VanillaModel {
 
    public static function Url($Media) {
 			$r = curl_init();
-			curl_setopt($r, CURLOPT_URL, 'http://'.$_SERVER['HTTP_HOST'].'/api/get_link/forum-files'.GetValue('Path', $Media));
+			curl_setopt($r, CURLOPT_URL, 'http://'.$_SERVER['HTTP_HOST'].'/files/get_link/forum-files'.GetValue('Path', $Media));
 			curl_setopt($r, CURLOPT_RETURNTRANSFER, 1);
 			curl_setopt($r, CURLOPT_CONNECTTIMEOUT, 5);
 			$Url = curl_exec($r);
 			curl_close($r);
-			//var_dump('http://'.$_SERVER['HTTP_HOST'].'/api/get_link/forum-files'.GetValue('Path', $Media));exit;
+			//var_dump('http://'.$_SERVER['HTTP_HOST'].'/files/get_link/forum-files'.GetValue('Path', $Media));exit;
 			//var_dump($Url);exit;
 			/*
       static $UseDownloadUrl = NULL;

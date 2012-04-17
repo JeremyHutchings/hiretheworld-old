@@ -1,0 +1,95 @@
+/*****************************************
+*
+* Navbar signed out login box
+*
+*****************************************/
+
+/* Sets up login box */
+.navbar .signed-out .dropdown div.login-box {
+  display: none;
+  position: absolute;
+  color: #000;
+  top: 28px;
+  width: 216px;
+  background: #fcfcfc;
+  right: 0;
+  padding: 8px 15px 12px 6px;
+  margin: 0px;
+  border: 1px solid #c5c5c5;
+  border-top: 0;
+  border-radius: 5px 0 5px 5px;
+  -moz-border-radius: 5px 0 5px 5px;
+  -webkit-border-radius: 5px 0 5px 5px;
+  z-index: 15010;
+}
+
+/* Shows login box when hovering over navbar element */
+.navbar .signed-out .dropdown:hover div.login-box,
+.navbar .signed-out .dropdown.hover div.login-box {
+  display: block;
+}
+
+/* Alignment and margins for internal divs */
+.navbar .signed-out .dropdown .login-box div {
+  float: right;
+  margin-top: 8px;
+}
+
+/* Makes input white inside and makes alignment consistent with elements in login box */
+.navbar .signed-out .dropdown .login-box input {
+  margin-right: 0;
+  background: #fff;
+  width: 98px;
+}
+
+/* Sets style for "Forgot Password?" area links */
+.navbar .signed-out .dropdown .login-box .nologin {
+  float: left;
+  margin-left: 8px;
+}
+.navbar .signed-out .dropdown .nologin a {
+  text-decoration: none;
+  font-weight: normal;
+  font-size: 10px;
+}
+.navbar .signed-out .dropdown .nologin a:hover {
+  text-decoration: underline;
+}
+
+/* Puts action button at right of box */
+.navbar .signed-out .dropdown a.small {
+  float: right;
+  margin-top: 8px;
+}
+
+/* Sets up form label to be to the left of the input box */
+.navbar .signed-out .dropdown .login-box label,
+.navbar .signed-out .dropdown .login-box label[for="user_name"],
+.navbar .signed-out .dropdown .login-box label[for="password"] {
+  float: left;
+  padding-top: 4px;
+  margin-right: 8px;
+  font-size: 1em;
+  width: auto;
+  display: inline;
+  font-weight: bold;
+  color: #000;
+}
+
+/* Formatting for login error */
+.navbar .signed-out .dropdown .login-box .error {
+  background: #FBE3E4 url('/application/images/validation-notok-sm.png') no-repeat left;
+  font-weight: normal;
+  width: auto;
+  padding: 8px 4px 8px 22px;
+  margin: 3px 0;
+  font-size: 12px;
+}
+
+.navbar .signed-out .dropdown .login-box .success {
+  background: #E6EFC2 url('/application/images/ajax.gif') no-repeat left;
+  width: 72%;
+  padding: 8px 4px 8px 42px;
+  margin: 3px 0;
+  font-size: 14px;
+}

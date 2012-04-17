@@ -1,260 +1,205 @@
+<? // POP-UP MESSAGE WINDOW ?>
 <div id="message-box" class="hidden">
   <form id="message-form" method="post" action="<?= site_url('messages/send') ?>" enctype="multipart/form-data">
-  <div class="span-3">
-    <?= form_label('Subject','subject') ?>
-  </div>
-  <div class="span-6 last">
-    <?= form_input('subject','','class="span-6 last required"') ?>
-  </div>
-  <div class="span-9 last">
-    <?= form_textarea('body','','class="span-9 last required"') ?>
-  </div>
-  <div class="span-3">
-    <?= form_label('Attachment') ?>
-  </div>
-  <div class="span-6 last">
-    <?= form_upload('attachment') ?>
-  </div>
-  <?= form_hidden('receiver_name',$project->owner()->_html->displayName()) ?>
-  <?= form_hidden('receiver_id',$project->owner()->id) ?>
-  <?= form_hidden('ajax','1') ?>
+    <div class="span-3">
+      <?= form_label('Subject', 'subject') ?>
+    </div>
+    <div class="span-6 last">
+      <?= form_input('subject', '', 'class="span-6 last required"') ?>
+    </div>
+    <div class="span-9 last">
+      <?= form_textarea('body', '', 'class="span-9 last required"') ?>
+    </div>
+    <div class="span-3">
+      <?= form_label('Attachment') ?>
+    </div>
+    <div class="span-6 last">
+      <?= form_upload('attachment') ?><br />
+      <span class="hint">File size should be less than 50 MB.</span>
+    </div>
+    <?= form_hidden('receiver_name', $project->owner()->displayName()) ?>
+    <?= form_hidden('receiver_id', $project->owner()->id) ?>
+    <?= form_hidden('ajax', '1') ?>
   </form>
 </div>
-<input type="hidden" id="page_number" value="<?= isset($page_number)? $page_number : '1'?>" />
-<input type="hidden" name="project_id" value="<?= $project->id ?>" />
-<div id="project-header">
-  <div id="header-yellow" itemscope="itemscope" itemtype="http://schema.org/Event">
-    <meta itemprop="startDate"    content="<?= $project->start_date ?>"/>
-    <meta itemprop="endDate"      content="<?= date_format(date_add(date_create($project->start_date), date_interval_create_from_date_string($project->length.' days')), 'Y-m-d H:i:s') ?>"/>
-    <meta itemprop="duration"     content="<?= $project->length?>"/>
-    <div class="container">
-      <div class="span-15">
-        <h1 class="word-wrap" itemprop="name"><?= $project->_html->name ?></h1>
-        <? if( !$project->published() and $this->auth_user->owns($project) ): ?>
-          <a href="<?= HTW.'designtourney/projects/delete/'.$project->id ?>" title="delete project" class="delete-project">
-            <img src="<?= site_url('application/images/delete.png') ?>" alt="delete" />
-          </a>
-        <? endif ?>
-        <ul class="project-info">
-          <li>Contest Holder: <span itemprop="performers" itemscope="itemscope
-          " itemType="http://schema.org/Person"><a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$project->owner()->_html->user_name) ?>"><span itemprop="name"><?= $project->owner()->_html->displayName() ?></span></a></span>
-            <? if( $this->auth_user->canMessage($project->owner()) ): ?>
-            ( <a href="#" id="send-message">Send Message</a> )
-            <? endif ?>
-          </li>
-          <li>
-            Contest Type:
-            <a href="<?= site_url('designtourney/projects/list/'.url_title(strtolower($project->projectType()->category()->name)).'/'.url_title(strtolower($project->projectType()->name)).'/'.$project->projectType()->id.'/1') ?>" title="view all projects in this category">
-              <?= $project->projectType()->_html->name ?> Design
-            </a>
-            <meta itemprop="description" content="<?= $project->projectType()->_html->name ?> Design Contest">
-          </li>
-        </ul>
-      </div>
-      <? if( !$this->auth_user->loggedIn() ): ?>
-        <div class="span-24">
-          <a href="<?= site_url('designtourney/projects/new') ?>" class="action-right right">Start Your Contest Now!</a>
+
+<? // PAGE HEADER ?>
+<div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
+
+  <? // HIDDEN FIELDS ?>
+  <input type="hidden" name="page_number" id="page_number" value="<?= isset($page_number)? $page_number : '1'?>" />
+  <input type="hidden" name="project_id" value="<?= $project->id ?>" />
+  <? if( $page == 'entries' ): ?>
+    <input type="hidden" id="uri" value="project/<?= url_title($project->name) .'/'. $project->id ?>" />
+  <? elseif( $page == 'rating' ): ?>
+    <input type="hidden" id="uri" value="entries/rate/<?= $project->id ?>" />
+    <?= form_hidden('rating', '1') ?>
+  <? endif ?>
+
+  <? // PROJECT MICRODATA  ?>
+  <meta itemprop="startDate" content="<?= $project->start_date ?>"/>
+  <meta itemprop="endDate"   content="<?= date_format(date_add(date_create($project->start_date), date_interval_create_from_date_string($project->length.' days')), 'Y-m-d H:i:s') ?>"/>
+  <meta itemprop="duration"  content="<?= $project->length?>"/>
+
+  <? if (($project->status('Moderation')) && $project->systemProject()->project_has_unverified_funds): ?>
+    <div id="notification-messages" class="span-24">
+      <div class="notification-message-container notification-class-warn">
+        <div class="notification-message-content">
+          Your contest is currently being held for payment verification. We may contact you at the <a href="<?= site_url('users/settings') ?> ">phone number you supplied with your contact information</a> to confirm your payment.  Please make sure that the phone number is correct.
+          <br /><br />
+          Or, you may <a href="<?= site_url('/financials/payments/') ?>">complete verification for your payment methods</a> to immediately activate your contest.
         </div>
-      <? endif ?>
-      <div class="links container">
-        <ul class="links">
-          <? if( $project->published() and $this->auth_user->owns($project) ): ?> <!--  and $project->is('gt') -->
-            <li><a href="#" id="vote" class="mail" rel="#ask_div">Ask your friends</a></li>
-            <div id="ask_div" class="tooltip">
-              Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
-              <br /><br />
-              <a href="<?= HTW.'designtourney/projects/vote/'.$project->id.'/'.$project->_html->code ?>">
-                <?= HTW.'designtourney/projects/vote/'.$project->id.'/'.$project->_html->code ?>
-              </a>
-            </div>
-            <? if( !$project->ended() ): ?>
-              <li><a href="#" class="close">End Contest</a></li>
-              <div id="close_div" class="tooltip">
-                Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
-                <br /><br />
-                <a href="<?= HTW.'designtourney/projects/closeContest/'.$project->id ?>" class="action right">
-                  End Contest
-                </a>
-              </div>
-            <?endif ?>
-          <? endif ?>
-          <? if( $this->auth_user->owns($project) and !$this->project->published() ): ?>
-            <li><a href="<?= site_url('designtourney/projects/new/'.$this->project->id) ?>" class="update">Update brief</a>
-          <? endif ?>
-          <? if( $project->published() ): ?>
-            <li><a href="#" id="showStats" class="statistics">Show Statistics</a></li>
-          <? endif ?>
-        </ul>
-      </div>
-      <div id="sub-tabs" class="span-24">
-        <ul>
-          <? if( $this->project->published() ): ?>
-            <li <?= ($page== "entries")? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/project/'.url_title($project->name).'/entries/'.$project->id) ?>">Entries</a></li>
-          <? endif ?>
-          <li <?= ($page== "brief")? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/project/'.url_title($project->name).'/brief/'.$project->id) ?>">Design Brief</a></li>
-          <? if( $this->auth_user->owns($project) ): ?>
-            <li <?= ($page == "rating")? 'class="current"' : '' ?>>
-              <? if( $project->published() and !$project->ended() ): ?>
-                <a href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Rate Entries</a>
-              <? elseif( $project->published() and !$project->winnersSelected() and !$project->status('Complete') ): ?>
-                <a href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Wrap Up</a>
-              <? endif ?>
-            </li>
-            <? if( $project->published() and !$project->status('Wrap Up') and !$project->status('Complete') ): ?>
-              <li <?= ($page == 'addons')? 'class="current"' : '' ?>>
-                <a href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Add-Ons</a>
-              </li>
-            <? endif ?>
-          <? elseif( $project->published() and !$this->auth_user->owns($project) and !$project->ended() ): ?>
-            <li <?= ($page == "add")? 'class="current"' : '' ?>>
-              <a href="<?= site_url('designtourney/entries/add/'.$project->id) ?>">Submit Entry</a>
-            </li>
-          <? endif ?>
-          <? if( $project->ended() and ( $this->auth_user->owns($project) and $project->winnersSelected() or $this->auth_user->wins($project) ) ): ?>
-            <li <?= ($page== "wrapup")? 'class="current"' : '' ?>>
-              <a href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Wrap Up</a>
-            </li>
-          <? endif ?>
-        </ul>
       </div>
     </div>
+  <? endif ?>
+
+  <? // TITLE ?>
+  <div id="page-title" class="container span-24">
+    <!-- <a href="<?= $_SERVER['HTTP_REFERER'] ?>">&lt;&nbsp;Back</a> -->
+    <h1 itemprop="name"><?= $project->_html->name ?></h1>
+    <div class = "span-16">Held by:
+    <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
+      <a itemprop="url" rel="author" href="<?= site_url('profile/'.$project->owner()->_uri->user_name) ?>">
+        <span itemprop="name"><?= $project->owner()->_html->displayName() ?></span></a>
+    </span>
+    </div>
+    <!--
+    <a href="#" class="icon-facebook span-3">Share on Facebook</a>
+    <a href="#" class="icon-twitter">Share On Twitter</a> -->
   </div>
-  <div class="container">
-    <? $winning_entry = $project->winners(1)->entry() ?>
-    <? if ( $project->winnersSelected() and !$this->auth_user->owns($project) and $this->auth_user->id !== $winning_entry->designer()->id ): ?>
-      <? if( $mktBanner ): ?>
-        <div class="span-24 append-bottom">
-          <? $name = strtolower($project->projectType()->_html->name) ?>
-          <h1 class="prepend-top append-bottom align-center" id="question">
-            <? if( $page == 'entries' ): ?>
-              Are you looking for the World's BEST <?= $name ?> designers?
-            <? elseif( $page == 'brief' ): ?>
-              Are you using the World's BEST <?= $project->projectType()->_html->name ?> Design Process?
-            <? endif ?>
-          </h1>
-          <div class="span-8" id="win-frame">
-            <img src="<?= site_url('application/images/contest-winner-ribbon.png') ?>" id="win-ribbon" alt="<?= $project->projectType()->_html->name ?> Design Contest winner" />
-            <img src="<?= get_link($this->config->item('container_bucket'), $project->bucket().'/'.$winning_entry->name()) ?>" class="span-8" id="winning-entry" alt="New <?= $name ?> by <?= $winning_entry->designer()->_html->user_name ?> for <?= $project->owner()->_html->user_name ?>" />
-            <div class="span-8 align-right append-bottom">
-              Winning <?= $name ?> design by <a href="<?= site_url('freelancer-profile/'.$winning_entry->designer()->_html->user_name) ?>" class="bold"><?= $winning_entry->designer()->_html->user_name ?></a>
-            </div>
-            <img src="<?= site_url('application/images/100percent-satisfaction-guarantee-ribbon.png') ?>" alt="100% satisfaction guaranteed in HiretheWorld's <?= $project->projectType()->_html->name ?> Design Contests" />
-          </div>
-          <div class="span-15 prepend-1 last">
-            <div class="append-bottom" id="stats">
-              <?= $project->owner()->_html->user_name ?> ran a successful contest for only <span>$<?= $project->combinedPrizeAmounts() ?></span>
-              and received <span><?= $project->numberOfEntries() ?> custom <?= $name ?> designs</span> from <span><?= $project->designersCount() ?> designers</span>
-              in <span><?= $project->length ?> days</span>!
-            </div>
-            <div class="append-bottom" id="blurp">
-              You, too, can get your <b>perfect <?= $name ?></b>! Set a budget, tell us what you want, and relax as you
-              <? if( $page == 'entries' ): ?>
-                watch <b>hundreds of <?= $name ?> design concepts</b> roll in.
-              <? else: ?>
-                <a href="<?= site_url('designtourney/project/'.url_title($project->name).'/entries/'.$project->id) ?>">watch <b>hundreds of <?= $name ?> design concepts</b> roll in</a>.
-              <? endif ?>
-              Entries arrive within hours, and our <b>money-back guarantee</b> ensures there is no risk.
-            </div>
-            <div class="align-center">
-              <a href="<?= site_url('designtourney/projects/new') ?>" class="action large">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
-              <br/>
-              <? if( ($name == 'stationery') or (substr($name,-1,1) == 's') ): ?>
-                <? $name_plural = $name; ?>
-              <? else: ?>
-                <? $name_plural = $name.'s'; ?>
-              <? endif ?>
-              <? if( $name == 'logo' ): ?>
-                <a href="<?= site_url('logo-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
-              <? else: ?>
-                <a href="<?= site_url('designtourney/projects/open/'.strtolower($project->projectType()->category()->name).'/'.url_title($name).'/'.$project->projectType()->id.'/1') ?>">see more <?= $name_plural ?> designed for happy customers</a>
-              <? endif ?>
-            </div>
-          </div>
-        </div>
-        <hr/>
-      <? endif ?>
-    <? else: ?>
-      <div class="span-24 prepend-top">
-        <div class="span-8">
-          <strong>Prize(s): </strong>
-        </div>
-        <div class="span-5">
-          <strong>Entries: </strong>
-        </div>
-        <div class="span-6">
-          <strong>Ends in: </strong>
-        </div>
-        <div class="span-5 last">
-          <a class="a2a_dd right" href="https://www.addtoany.com/share_save">
-            <img src="https://static.addtoany.com/buttons/share_save_171_16.png" width="171" height="16" alt="Share/Bookmark"/>
-          </a>
-        </div>
-      </div>
-      <div class="span-24">
-        <div class="span-8">
-          <? if( count( $project->prizes() ) > 1 ): ?>
-            <div class="span-4 big-text">
-              <div class="small-font">Total</div>
-              <?= money( $project->combinedPrizeAmounts(),true) ?>
-            </div>
-          <? endif ?>
-          <div class="span-4 last big-text">
-            <div class="small-font">1st Prize</div>
-            <?= money( $project->prize(1)->amount,true ) ?>
-            <? if( count( $project->prizes() ) > 1 ): ?>
-              <? $title = ''; $i = 1; ?>
-              <? foreach( $project->prizes() as $prize ): ?>
-                <? $title .= '<strong>Prize '.$i.'</strong>: '.money($prize->amount).'<br />'; $i++; ?>
-              <? endforeach ?>
-              <div class="span-3 append-1 small-font">
-                <a class="help" href="#" title="<?= $title ?>">+ <?= count( $project->prizes() ) - 1 ?> more prize<? if(count($project->prizes())>2): ?>s<? endif ?></a>
-              </div>
-            <? endif ?>
-          </div>
-        </div>
-        <div class="span-5 big-text margin-top">
-          <?= $project->numberOfEntries() ?>
-        </div>
-        <div class="span-7 big-text margin-top">
-          <? $date = diff($project->end_date()) ?>
-          <? if ($date): ?>
-            <?= $date->days.' d '.$date->hours.' h '.$date->minutes.' m' ?>
-          <? else: ?>
-            Ended
-          <? endif ?>
-        </div>
-        <div class="span-4 last margin-top">
-          <? if( $project->ended() ): ?>
-            <div class="span-4 last font-red">
-              Contest has ended
-            </div>
-          <? endif ?>
-          <?
-            if( is_null($project->last_rated) )
-              $last_rated = 'Not rated yet';
-            else
-            {
-              $last_rated = diff(date('Y-m-j H:i:s'),$project->last_rated);
-              $last_rated = 'Rated <abbr class="timeago" title="'.$project->last_rated.'">'.date('F j, Y, g:i a', strtotime($project->last_rated)).'</abbr>';
-            }
-          ?>
-          <div class="span-4 last">
-            <?= $last_rated ?>
-          </div>
-        </div>
-      </div>
+  <? // Show project status bar and toolbar only for contest owners, contest winners and for open projects ?>
+  <? // For other users on closed projects show marketing banner ?>
+  <? if( $project->winnersSelected() and !$this->auth_user->owns($project) and !$this->auth_user->wins($project) ): ?>
+  <?  $this->load->view('projects/mkt_banner') ?>
+  <? else: ?>
 
-      <div class="span-24 prepend-top last">
-        <hr />
-      </div>
+  <? // STATUS BAR AND ACTIONS ?>
+  <div id="status-bar"  class="frame toolbar grey span-23 append-bottom last">
+    <? // ACTION LINKS ?>
+    <ul>
+    <? if( $project->published() ): ?>
+      <li><a href="#" id="showStats" class="icon-statistics statistics">Show Statistics</a></li>
+    <? endif ?>
+    <? if( $this->auth_user->owns($project) ): ?>
+      <? if( $project->published() ): ?> <!--  and $project->has('gt') -->
+        <? if( !$project->refunded ): ?>
+          <li><a href="#" id="vote" class="mail icon-colleagues" rel="#ask_div">Ask Your Colleagues</a></li>
+          <div id="ask_div" class="hidden">
+          <h5> Ask Your Friends </h5>
+            Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
+            <br /><br />
+            <form action = ''>
+            <input type = 'text' readonly = 'true' id = 'page_link' value = '<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>'>
+            </form>
+            <a href="<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>">
 
-      <? if($page == 'entries'): ?>
-        <input type="hidden" id="uri" value="project/<?= url_title($project->name) ?>/entries/<?= $project->id ?>" />
-      <? elseif( $page == 'rating' ): ?>
-        <input type="hidden" id="uri" value="entries/rate/<?= $project->id ?>" />
-          <?= form_hidden('rating','1') ?>
+            </a>
+          </div>
+          <? if( !$project->ended() ): ?>
+          <li><a href="#" class="close icon-delete">Close Contest Early</a></li>
+          <div id="close_div" class="hidden">
+          <h5>End Contest</h5>
+            Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
+          </div>
+          <? endif ?>
+        <? endif ?>
+      <? else: ?>
+        <li><a href="<?= site_url('designtourney/projects/new/'.$this->project->id) ?>" class="update icon-EDIT">Update brief</a></li>
+        <li><a href="<?= site_url('designtourney/projects/delete/'.$project->id) ?>" title="delete project" class="delete-project icon-delete">Delete Draft</a></li>
       <? endif ?>
     <? endif ?>
-    <div id="statsContainer"></div>
+    </ul>
+
+    <table class="statusbar span-19 last">
+      <thead>
+        <tr>
+          <th><span class="icon-prize">prize</span></th>
+          <th><span class="icon-entries">entries</span></th>
+          <? if( $project->ended() ): ?>
+          <th><span class="icon-time">date ended</span></th>
+          <? else: ?>
+          <th><span class="icon-time">time remaining</span></th>
+          <? endif ?>
+          <th class="last-child"><span class="icon-rated">last rated</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <?= money( $project->combinedPrizeAmounts(), true) ?>
+          </td>
+          <td><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></td>
+          <? if( $project->ended() ): ?>
+          <td><?= dateShort($project->end_date()) ?></td>
+          <? else: ?>
+          <td><?= $project->remainingTime('short') ?></td>
+          <? endif ?>
+          <td class = "last-child">
+          <? if( is_null($project->last_rated) ): ?>
+            Not rated yet
+          <? else: ?>
+             <abbr class="timeago" title="<?=$project->last_rated ?>"></abbr>
+          <? endif?>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <? if ($project->numberOfPrizes() > 1): ?>
+              <a href="#" id="more-prizes">more prizes</a>
+              <div class="hidden large" id="more-prizes-content">
+                <? $num = 1; ?>
+                <? foreach ($project->prizes() as $prize): ?>
+                  <p><strong><?= ordinal($num) ?> prize: </strong><?= money($prize->amount) ?></p>
+                <? $num++; ?>
+                <? endforeach ?>
+              </div>
+            <? elseif ($this->auth_user->owns($project) && !$project->refunded): ?>
+              <a href="#" id="add-prize">no secondary prize</a>
+              <div class="hidden" id="add-prize-content">
+                <p><a href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrade your contest</a> and add more prizes to receive more and higher quality entries</a></p>
+              </div>
+            <? endif ?>
+          </td>
+          <td></td>
+          <td><? if( $project->extended ): ?>
+                <a href="#" id="contest-extension">Contest Extended!</a>
+                <div class="hidden" id="contest-extension-content">
+                <p>The contest holder has purchased a 5 days extension!</p>
+              </div>
+              <? endif ?>
+          </td>
+          <td class = "last-child"></td>
+        </tr>
+      </tbody>
+    </table>
   </div>
+  <? endif ?>
+
+  <?
+    if( !$project->has('see') and !$project->has('nda') )
+    {
+      // Individual entry page
+      if( !empty($page) and $page == 'entries' )
+      {
+        $data['assets']['share_ref'] = 'single-entry';
+        $data['assets']['share_link'] = share_url( $entry );
+        $this->session->set_userdata('social_ref', 'single-entry');
+      }
+      else
+      {
+        $data['assets']['share_ref'] = 'contest-gallery';
+        $data['assets']['share_link'] = share_url( $project );
+        $this->session->set_userdata('social_ref', 'contest-gallery');
+      }
+      $this->load->view('includes/social-widgets/social-widget-vert', $data);
+    }
+  ?>
+
+  <div id="statsContainer" class = "hidden"></div>
+  <? if ($this->session->userdata('canVote'.$project->id) and ($this->project->owner()->id != $this->auth_user->id) and $page == 'entries'): ?>
+    <div class="important span-24 prepend-top">
+      <p>Thanks for helping me choose a winner! Browse the entries below and tell me which ones you like by clicking on the green "thumbs up" icon. You can then leave your name so I know who likes what. Thanks again!</p>
+    </div>
+  <? endif ?>
+  <? $this->load->view('projects/default-brief'); ?>
 </div>

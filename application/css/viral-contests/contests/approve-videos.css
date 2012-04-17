@@ -173,6 +173,10 @@
   cursor: pointer;
   opacity: 1;
 }
+#approve-videos .listFilter a:hover
+{
+  text-decoration: none; 
+}
 #approve-videos .listFilter a.action
 {
   text-decoration: none; 
@@ -181,11 +185,10 @@
 {
   text-decoration: underline; 
 }
-#approve-videos .listFilter a:hover
-{
-  text-decoration: none; 
-}
 .add-padding-bottom
 {
   padding-bottom: 10px;
+}
+#approve-videos a.approve_button{
+  color: white;
 }

@@ -17,16 +17,15 @@
       <div class="span-23 last box comment <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">
       <div class="span-5 comment-profile-box" id="discussion">
         <div class="span-5">
-        <? $profile = ($comment->author()->owns($project)) ? 'employer-profile' : 'freelancer-profile' ?>
-        <a href="<?= site_url($profile.'/'.$comment->author()->_html->user_name.'/') ?>" class="font-blue font-small"><?= $comment->author()->_html->user_name?></a>
+        <a href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" class="font-blue font-small"><?= $comment->author()->_html->user_name?></a>
           <p><? print time_elapsed($comment->getUnixTime()->date) . ' ago' ?> </p>
         </div>
         <div class="span-5">
-        <a href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" class="font-blue"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
-        <? $badge = $comment->author()->htwApproved(); ?>
-        <? if ($badge): ?>
-          <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-          <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+        <a href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" class="font-blue"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
+        <? $badge = $comment->author()->getBadge('htw-approved'); ?>
+        <? if( $badge ): ?>
+          <img src="<?= $badge->small_url(); ?>" class="badge">
+          <div class="help-content hidden"><?= $badge->_html->description ?></div>
         <? endif ?>
         </div>
       </div>

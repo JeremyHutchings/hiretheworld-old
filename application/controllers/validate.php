@@ -7,9 +7,12 @@ class Validate extends CI_Controller {
     $this->config->setSite('hiretheworld');
   }
 
-  function password()
+  function password( $password = null )
   {
-    if( md5($this->input->get('password')) == $this->auth_user->password )
+    if( empty( $password ) )
+      $password = $this->input->get('password');
+
+    if( md5($password) == $this->auth_user->password )
       $data['data'] = true;
     else
       $data['data'] = false ;
@@ -17,21 +20,21 @@ class Validate extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  function canApply()
+  function securityAnswer()
   {
-    if( !$this->auth_user->isProvider() )
+    if( $this->auth_user->needsPassword() && $this->auth_user->securityQuestion()->exists() )
     {
-      $this->session->set_usermsg(4, 'Please log in or create an account as a contractor first.');
-      $data['data'] = site_url('users/login');
+      if( md5($this->input->get('answer')) == $this->auth_user->securityQuestion()->answer )
+        $data['data'] = true;
+      else
+        $data['data'] = false ;
+      $data['data'] = json_encode($data['data']);
+      $this->load->view('ajax-response', $data);
     }
-    elseif( $this->auth_user->hasCompleted('registration') )
-      $data['data'] = true;
+    // If the users's answer to security quesion is his
+    // password, then validate his password instead
     else
-    {
-      $this->session->set_usermsg(4, 'Please complete your personal information first.');
-      $data['data'] = site_url('users/contact-information');
-    }
-    $this->load->view('ajax-response', $data);
+      self::password( $this->input->get('answer') );
   }
 
   function loggedIn()
@@ -47,8 +50,11 @@ class Validate extends CI_Controller {
   function unique($type, $current_value = false)
   {
     $data['data'] = false;
-    if( $current_value )
-      $this->db->where( "id !=".$current_value);
+    if( is_numeric( $current_value ) )
+      $this->db->where( "id !=", $current_value);
+    elseif( $current_value == 'current_user' and $this->auth_user->loggedIn() )
+      $this->db->where('id !=', $this->auth_user->id );
+
     switch($type)
     {
       case 'user_name':
@@ -56,9 +62,15 @@ class Validate extends CI_Controller {
           $data['data'] = true;
       break;
       case 'email_address':
+        $this->load->library('form_validation');
+
         if( !$email = $this->input->get('email_address') )
           $email = $this->input->get('email');
-        if( $this->db->where( "email_address = '".$email."'" )->from('users')->get()->num_rows() == 0 )
+        if( !$this->db->where( "email_address = '".$email."' and id != ".(int)$this->auth_user->id )->from('users')->get()->num_rows() == 0 )
+          $data['data'] = 'This email address is in use. If you own this address, please <a href="'.site_url('users/login').'"><strong>log in</strong></a> to continue';
+        elseif( !$this->form_validation->email( $email ) )
+          $data['data'] = 'Invalid email address. Make sure the spelling is correct';
+        else
           $data['data'] = true;
       break;
       case 'promo_code':
@@ -70,18 +82,20 @@ class Validate extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  function username()
+  function username($current_user = false)
   {
     //preg_match("|^[a-z 0-9 \.\:\_\-]*[a-z0-9]+[a-z 0-9 \.\:\_\-]*$|i", $user_name);
     $user_name = $this->input->get('user_name');
     $permitted_chars = 'a-z0-9';
-    $extra_chars = ' ~.:_-';
+    $extra_chars = '._-';
     if ( preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]+$|i", $user_name) )
     {
       if ( !preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]*[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-'))."]+[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]*$|i", $user_name) )
         $data['data'] = 'Username must contain at least one letter or number';
       else
       {
+        if( $current_user == true and $this->auth_user->loggedIn() )
+          $this->db->where('users.id !=', $this->auth_user->id);
         if( $this->db->where( "user_name = '".$user_name."'" )->from('users')->get()->num_rows() == 0 )
           $data['data'] = true;
         else
@@ -89,7 +103,7 @@ class Validate extends CI_Controller {
       }
     }
     else
-      $data['data'] = 'Some of the characters in this field aren\'t allowed. You can use letters, numbers, spaces and these: '.$extra_chars;
+      $data['data'] = 'Please use letters, numbers, dots, dashes and underscores only.';
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response', $data);
   }

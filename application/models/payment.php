@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the payment model
  *
@@ -12,9 +12,9 @@ class Payment extends BaseModel
   // db attributes;
   /** @var integer payments id */
   var $id;
-  /** @var integer the source of the payment: could be a dt_projects or a fr_job */
+  /** @var integer the source of the payment: could be ( assignment | withdrawal | paymentmethod | projectwinner | project | promocode )*/
   var $source_id;
-  /** @var integer the site ID, from the _SITES static variable */
+  /** @var integer the site ID: could be ( hiretheworld | designtourney | freelance | idea_contests) */
   var $site;
   /** @var float */
   var $amount;
@@ -22,16 +22,17 @@ class Payment extends BaseModel
   var $date;
   /** @var integer the type ID, from the _TYPES static variable*/
   var $type;
-  /** @var boolean whether the payment has actually been paid.  Some payments 
-   * are logged to the account but not actually deducted from the user's 
+  /** @var boolean whether the payment has actually been paid.  Some payments
+   * are logged to the account but not actually deducted from the user's
    * payment method until a nightly job is run. */
   var $funded;
   /** @var tinyint the subtype, from the _SUBTYPES static variable*/
   var $subtype;
   /** @var string */
   var $note;
-  /* @var @todo this field is not in the db, why is this in the fields list */
-  var $project_id;
+
+  /** @var boolean */
+  var $in_ledger; // temporary column
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -49,7 +50,8 @@ class Payment extends BaseModel
     'idea contest fee'        => 9,
     'viral contest'           => 10,
     'viral contest fee'       => 11,
-    'promo code credit'       => 12
+    'promo code credit'       => 12,
+    'freelance posting fee'   => 13
   );
   /** @var static array */
   static $_SUBTYPES = array(
@@ -60,11 +62,22 @@ class Payment extends BaseModel
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4);
 
+  static $_LOG_TYPES = array(
+    'credit_transfer_sent'          => 200, //User sent a credit transfer. User id and amount in message text
+    'credit_refund_sent'            => 201, //User sent a credit refund. User id and amount in message text
+    'credit_transfer_received'      => 210, //User received a credit transfer. User id and amount in message text
+    'credit_refund_received'        => 211, //User received a credit refund. User id and amount in message text
+    'payment_success'               => 220, //A credit transfer was funded. User id and payment method id in message text
+  );
+
   /** @var payments constructor */
   function __construct()
   {
     parent::__construct();
     $this->_table = 'payments';
+
+    // temporary column in_ledger defaults to 0
+    $this->in_ledger = 0;
   }
 
   /**
@@ -90,27 +103,28 @@ class Payment extends BaseModel
     $index = '_source_'.$this->source_id.'_'.$this->type;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $name = $index.'_model';
       if (!in_array($this->type, self::$_TYPES)) return null;
 
       $CI = &get_instance();
       if( $this->type == self::$_TYPES['assignment'] or $this->type == self::$_TYPES['refund'] or $this->type == self::$_TYPES['freelance final payment'])
-        $CI->load->model('assignment', $name, true);
+        $obj = $CI->load->model_temp('assignment', true);
       elseif( $this->type == self::$_TYPES['withdrawal'] )
-        $CI->load->model('withdrawal', $name, true);
+        $obj = $CI->load->model_temp('withdrawal', true);
       elseif( $this->type == self::$_TYPES['payment method'] )
-        $CI->load->model('paymentmethod', $name, true);
+        $obj = $CI->load->model_temp('paymentmethod', true);
       elseif( $this->type == self::$_TYPES['design contest'] or $this->type == self::$_TYPES['idea contest'])
-        $CI->load->model('projectwinner', $name, true);
+        $obj = $CI->load->model_temp('projectwinner', true);
       elseif( $this->type == self::$_TYPES['design contest fee'] or $this->type == self::$_TYPES['idea contest fee'] )
-        $CI->load->model('project', $name, true);
+        $obj = $CI->load->model_temp('project', true);
       elseif( $this->type == self::$_TYPES['viral contest fee'] )
-        $CI->load->model('vt_contest', $name, true);
+        $obj = $CI->load->model_temp('vt_contest', true);
+      elseif( $this->type == self::$_TYPES['freelance posting fee'] )
+        $obj = $CI->load->model_temp('job', true);
       elseif( $this->type == self::$_TYPES['promo code credit'] )
-        $CI->load->model('promocode', $name, true);
+        $obj = $CI->load->model_temp('promocode', true);
 
-      $CI->$name->read($this->source_id);
-      $this->_custom_vars[$index] = $CI->$name;
+      $obj->read($this->source_id);
+      $this->_custom_vars[$index] = $obj;
     }
     return $this->_custom_vars[$index];
   }
@@ -145,7 +159,7 @@ class Payment extends BaseModel
         return - round(( $this->amount + $this->source()->tax( $this ) ), 2);
       elseif( $this->type == self::$_TYPES['withdrawal'] )
         return - round($this->amount, 2);
-      elseif( $this->type == self::$_TYPES['design contest fee'] or $this->type == self::$_TYPES['idea contest fee'] or $this->type == self::$_TYPES['viral contest fee'] )
+      elseif( $this->type == self::$_TYPES['design contest fee'] or $this->type == self::$_TYPES['idea contest fee'] or $this->type == self::$_TYPES['viral contest fee'] or $this->type == self::$_TYPES['freelance posting fee'] )
         return - round( $this->amount, 2);
     }
     else
@@ -181,50 +195,102 @@ class Payment extends BaseModel
     ->amount;
   }
 
-  /** Gets the caption to put on the invoice payment type
+  /**
+   * getSubtype : Gets the caption to put on the invoice payment type
    *
-   * @param $type : Defaults to 'freelance', indicating this is for the freelance invoices.
+   * @access public
+   * @return string
    */
-  public function getSubtype($type = 'freelance')
+  public function getSubtype()
   {
-    if ($this->subtype == self::$_SUBTYPES['milestone']['id'])
-    {
-      return self::$_SUBTYPES['milestone']['caption'];
-    }
-    elseif ($this->subtype == self::$_SUBTYPES['bonus']['id'])
-    {
-      return self::$_SUBTYPES['bonus']['caption'];
-    }
-    elseif ($this->subtype == self::$_SUBTYPES['expence']['id'])
-    {
-      return self::$_SUBTYPES['expence']['caption'];
-    }
-    else
+
+    $caption = '';
+
+    if (!isset($this->subtype) or empty($this->subtype))
     {
       // no subtype; assuming that these will be either upfront or final payments
-      if (isset($this->source()->end_date))
+      if (!empty($this->source()->end_date))
       {
         $close_id = $this->db->select_max('payments.id')->from('payments')->where('source_id = '.$this->source_id)->get()->row()->id;
         if ($close_id == $this->id)
         {
-          return 'Final Payment';
+          $caption = 'Final Payment';
         }
       }
-
-      return 'Upfront Payment';
+      else
+      {
+        $caption = 'Escrow Deposit';
+      }
     }
+    else
+    {
+      switch ($this->subtype)
+      {
+      case self::$_SUBTYPES['milestone']['id'] :
+        $caption = self::$_SUBTYPES['milestone']['caption'];
+        break;
+      case self::$_SUBTYPES['bonus']['id'] :
+        $caption = self::$_SUBTYPES['bonus']['caption'];
+        break;
+      case self::$_SUBTYPES['expence']['id'] :
+        $caption = self::$_SUBTYPES['expence']['caption'];
+        break;
+      }
+
+    }
+
+    return $caption;
   }
 
-  /** This loads the first row from payment_methods with the paypal identifier. @todo verify */
-  public function paypal()
+  /**
+   * getTypeString : Returns the type of payment as a string
+   * @access public
+   * @return string
+   */
+  public function getTypeString()
   {
-    $this->load( $this->db->where( array('identifier'=>'paypal') )->get('payment_methods')->row() );
-  }
-
-  /** This loads the first row from payment_methods with an unknown identifier. @todo verify */
-  public function unknown()
-  {
-    $this->load( $this->db->where( array('identifier'=>'unknown') )->get('payment_methods')->row() );
+      switch ($this->type)
+      {
+        case self::$_TYPES['assignment']:
+          return 'Assignment';
+          break;
+        case self::$_TYPES['refund']:
+          return 'Refund';
+          break;
+        case self::$_TYPES['payment method']:
+          return 'Payment Method';
+          break;
+        case self::$_TYPES['withdrawal']:
+          return 'Withdrawal';
+          break;
+        case self::$_TYPES['design contest']:
+          return 'Design Contest';
+          break;
+        case self::$_TYPES['design contest fee']:
+          return 'Design Contest Fee';
+          break;
+        case self::$_TYPES['freelance final payment']:
+          return 'Freelance Final Payment';
+          break;
+        case self::$_TYPES['idea contest']:
+          return 'Idea Contest';
+          break;
+        case self::$_TYPES['idea contest fee']:
+          return 'Idea Contest Fee';
+          break;
+        case self::$_TYPES['viral contest']:
+          return 'Viral Contest';
+          break;
+        case self::$_TYPES['viral contest fee']:
+          return 'Viral Contest Fee';
+          break;
+        case self::$_TYPES['promo code credit']:
+          return 'Promo Code Credit';
+          break;
+        case self::$_TYPES['freelance posting fee']:
+          return 'Freelance Posting Fee';
+          break;
+      }
   }
 
   /** @todo creates a payment entry using the payment type and account credits; unsure + elaboration needed */
@@ -413,11 +479,14 @@ class Payment extends BaseModel
       $this->session->set_validationmsg('Invalid subtype');
       $valid = false;
     }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->project_id ) )
-    {
-      $this->session->set_validationmsg('Invalid contest');
-      $valid = false;
-    }
     return $valid;
+  }
+
+  // Override base save method to allow us to create an event
+  public function save()
+  {
+    if($this->type != self::$_TYPES['payment method'])
+      $this->session->add_event('Payment', array('Type' => $this->getTypeString(), 'Subtype' => $this->getSubtype(), 'Amount' => $this->amount ) );
+    parent::save();
   }
 }

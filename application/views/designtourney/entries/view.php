@@ -1,26 +1,20 @@
-<? $this->load->view('projects/header') ?>
 <div id="content" itemscope="itemscope" itemType="http://schema.org/CreativeWork" >
-  <div class="container">
-    <h1 class="bold"><span itemprop="genre"><?= $entry->project()->projectType()->_html->name ?> Design </span> by <a rel="author" href="<?= site_url('freelancer-profile/'.$entry->designer()->_html->user_name) ?>"><span itemprop="author"><?= $entry->designer()->_html->user_name ?></span></a></h1>
-  
-    <? if( $this->auth_user->owns($entry->project()) ): ?>
-      <div class="span-6 append-1 append-bottom">
-        <a href="#" id="message-designer" class="action">Send designer a message</a>
-        <?= form_hidden('receiver_id',$entry->designer()->id) ?>
-        <?= form_hidden('receiver_name',$entry->designer()->displayName())  ?>
-      </div>
+  <div id="entry-page" class="container">
+    <? $this->load->view('projects/header') ?>
+    <? if( $this->auth_user->loggedIn() || empty( $og_title ) ): ?>
+      <h2>
+        <span itemprop="genre"><?= $entry->project()->projectType()->_html->name ?> Design </span> by
+        <a rel="author" href="<?= site_url('profile/'.$entry->designer()->_uri->user_name) ?>">
+          <span itemprop="author"><?= $entry->designer()->_html->user_name ?></span>
+        </a>
+        - Entry No. <?= $entry->number ?>
+      </h2>
+    <? elseif( !empty( $og_title ) ) : ?>
+      <h2 itemprop="title"><?= $og_title ?></h2>
     <? endif ?>
-    
-    <? if( $this->auth_user->owns($entry->project()) or $this->auth_user->id == $entry->designer_id ): ?>
-      <div class="span-5 append-11 last append-bottom">
-        <a href="#" id="comment" class="action">Leave a comment</a>
-      </div>
-    <? endif ?>
-
-    
 
     <? $name = strtolower($project->projectType()->_html->name) ?>
-    <? if( $entry->rank() ): ?>
+    <? if( $entry->isWinner() ): ?>
       <? $ratingDescription = 'Best '.$name.' design' ?>
     <? elseif( $entry->rating == 5 ): ?>
       <? $ratingDescription = 'Amazing '.$name.' design' ?>
@@ -31,15 +25,15 @@
     <? else: ?>
       <? $ratingDescription = $project->projectType()->_html->name.' design' ?>
     <? endif ?>
-    <?
-      $bucket = $entry->project()->bucket();
-      $container = $this->config->item('container_bucket');
-    ?>
-    <img src="<?= get_link($container,$bucket.'/'.$entry->name()) ?>" alt="<?= $entry->project()->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name : 'Entry' ?>" class="prepend-top append-bottom entry hidden" />
+    <div class = "span-24">
+      <img itemprop="image" src="<?= $entry->file()->link() ?>" alt="<?= $entry->project()->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name : 'Entry' ?>" class="prepend-top append-bottom entry hidden" />
+    </div>
 
-    <? if(!empty($entry->description)): ?>
+    <? if($this->auth_user->loggedIn() and !empty($entry->description) || empty($og_description)): ?>
       <h5><?= $entry->project()->projectType()->_html->name ?> Description:</h5>
-      <p><span itemprop="dsecription"><?= $entry->_html->description ?></span></p>
+      <p><span itemprop="description"><?= $entry->_html->description ?></span></p>
+    <? elseif( !empty( $og_description ) ) : ?>
+      <h5 itemprop="description"><?= $og_description ?></h5>
     <? endif ?>
 
     <? if(!empty($entry->disclaimer)): ?>
@@ -47,16 +41,14 @@
       <p><?= nl2br($entry->_html->disclaimer) ?></p>
     <? endif ?>
 
-    <? if( !$entry->project()->winnersSelected() ): ?>
+    <? if( !$entry->project()->winnersSelected() or $this->auth_user->isAdministrator() ): ?>
       <div class="discussion-div span-24 last">
         <?= $entry_discussion ?>
       </div>
-    <? endif ?>
-
-    <? if( $entry->project()->winnersSelected() ): ?>
+    <? else: ?>
       <h3 class="align-center center">Want a unique <?= $name ?> design like this one?</h3>
       <div class="span-18 prepend-2 center last">
-        <a class="action span-18 prepend-3 large" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now!</a>
+        <a class="action span-18 prepend-3 large" href="<?= site_url('designtourney/projects/new') . '?pti=' . $project->projectType()->id . '&amp;step=2' ?>">Get Your Perfect <?= ($name=='custom' ? ucwords($name).' Design' : ucwords($name) ) ?> Now!</a>
       </div>
     <? endif ?>
   </div>

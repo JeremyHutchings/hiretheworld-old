@@ -1,0 +1,125 @@
+/*----------------------------------------
+ *
+ * Freelance Job Application View
+ *
+ ----------------------------------------*/
+.application-form {
+  border: 1px solid #E6E6E6;
+}
+
+.application-form .header {
+  font-size: 18px;
+}
+
+.application-form .left-col {
+  min-height: 556px;
+  width: 445px;
+  padding: 10px;
+  float: left;
+  display: block;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-right: 1px solid #E6E6E6;;
+  background-color: #FAFAFA;
+}
+
+.application-form .right-col {
+  min-height: 576px;
+  float: left;
+  width: 480px;
+}
+
+.chat-box .interview.full {
+  height: 588px; /*+203*/
+}
+
+.chat-box .interview.tall,
+.application-form .interview.tall {
+  height: 532px;
+}
+
+.application-form .interview {
+  height: 400px; /*+95*/
+}
+
+.application-form .interview.full {
+  height: 576px;
+}
+
+.application-form .interview.message {
+  height: 419px;
+}
+
+.application-form .interview.bid {
+  height: 472px;
+}
+
+.application-form .interview.bid.fixed {
+  height: 445px;
+}
+
+.application-form .interview.message.bid {
+  height: 363px;
+}
+
+.application-form .interview.message.bid.fixed {
+  height: 336px;
+}
+
+.application-form .message-box {
+  display: block;
+  float: left;
+  padding: 10px 7px 10px 7px;
+}
+
+.message-box textarea {
+  width: 440px;
+  max-width: 440px;
+  height: 80px;
+  margin-bottom: 3px;
+}
+
+.message-box .btn-submit {
+  margin-top:4px;
+}
+
+.message-box input[name = "upfront_percent"],
+.message-box input[name = "upfront_payment"] {
+  margin-right: 2px;
+  padding-right: 2px;
+}
+.message-box input[name = "upfront_percent"] {
+  width: 52px;
+}
+.message-box input[name = "upfront_payment"] {
+  width: 80px;
+}
+
+.message-box input[name = "bid"] {
+  width: 222px;
+  padding-right: 2px;
+  margin-right: 0px;
+}
+
+.message-box select[name = "delivery"] {
+  width: 225px;
+  padding-right: 2px;
+}
+
+.reply-form {
+  display: none;
+  margin: 10px 0 0 0;
+}
+
+.reply-form .chat {
+  height: 100px !important;
+}
+
+#discussion-board {
+  float: left;
+  margin-top: 30px;
+}
+
+.board-title {
+  font-size: 200%;
+}

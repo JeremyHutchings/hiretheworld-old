@@ -1,27 +1,40 @@
-td, th
+#content td, th
 {
   border: 1px solid !important;
 }
-table th
+
+#content table th
 {
   background: #d6f0fb !important;
   color: #000000 !important;
   font-weight: bold !important;
 }
-table
+#content table
 {
   border-collapse:collapse !important;
 }
-h3 a
+#browse h1,
+#browse-contractor-header h1 a
+{
+  text-decoration:none;
+  font-size: 24px;
+  font-weight: bold;
+  color: #000;
+}
+#browse-contractor-header h1 a:hover
+{
+  text-decoration:underline;
+}
+#content h3 a
 {
   text-decoration:none !important;
   color: #000 !important;
 }
-h3 a:hover
+#content h3 a:hover
 {
   text-decoration:underline !important;
 }
-.tooltip
+#content .tooltip
 {
   display:none;
   background: #d6f0fb !important;
@@ -31,7 +44,6 @@ h3 a:hover
 }
 #filter .portalContent {
   text-align: left;
-  padding: 5px;
 }
 #content .invite-header
 {
@@ -58,28 +70,25 @@ h3 a:hover
   width: 668px;
 }
 
-input[name='search']
+#content input[name='search']
 {
   padding: 4px;
 }
 
-.provider-result-box-top-content
+#content .provider-result-box-top-content
 {
-  padding: 1.5em;
+  padding: 1em;
   width: 100%;
 }
 
-/* adding margin-top to invite button (i.e. not using align-right in custom.css)
-   because button is too close to a long objective  */
-
-a.invitation
-{
-  margin-top: 10px; 
+#content .provider-result-box-top-content .header-lg a {
+  font-size: 24px;
+  text-decoration: none;
 }
 
 /* mini success feedback box when employer has invited freelancer to a job */
 
-.invited-message-box
+#content .invited-message-box
 {
   background-color: #DBFFB5;
   border: 1px solid #40B740;
@@ -90,7 +99,7 @@ a.invitation
   left: -40px;
 }
 
-.invited-x
+#content .invited-x
 {
   position: relative;
   float: right;
@@ -100,7 +109,7 @@ a.invitation
   text-decoration: none;
 }
 
-.invited-x:hover
+#content .invited-x:hover
 {
   background-color: #FFFFFF;
   border: inherit;
@@ -114,7 +123,7 @@ a.invitation
   font-size: 10.5px;
 }
 
-.invTxt
+#content .invTxt
 {
   width: 260px;
   height: 160px;
@@ -122,14 +131,76 @@ a.invitation
   padding: 3px;
 }
 
-.charRemaining {
+#content .charRemaining {
   font: 11px Arial, Helvetica, sans-serif;
   color: #484848;
 }
 
-img.profile_avatar{
+#content img.profile_avatar{
   min-height: 80px;
   max-height: 80px;
   min-width: 80px;
   max-width: 80px;
+}
+
+.badge
+{
+  position: relative;
+  z-index: 10;
+  left: 65px;
+  top: -25px;
+}
+
+#content .provider-result-box-top-content .facts span {
+  line-height: 11px;
+  color: #666;
+  display: block;
+  float: left;
+  margin-top: 5px;
+  margin-right: 6px;
+  padding-right: 6px;
+  border-right: 1px #666 solid;
+}
+
+#content .provider-result-box-top-content .facts span.star-rating {
+  margin-top: 4px;
+  border: none;
+  padding-right: 0;
+}
+#content .provider-result-box-top-content .facts span.portfolio-link {
+  font-weight: bold;
+  padding-right: 0;
+  border: none;
+}
+#content .provider-result-box-top-content a.more-link {
+  text-decoration: none;
+}
+#content .provider-result-box-top-content a.more-link:hover {
+  text-decoration: underline;
+}
+#content .provider-result-box-top-content #featured-skills-container strong {
+  float: left;
+  line-height: 25px;
+  padding-right: 10px;
+}
+#content #featured-skills-container {
+  margin-top: 10px;
+  clear: left;
+}
+#content .provider-result-box-top-content span.already-invited {
+  font-weight:bold;
+  font-size: 12px;
+  line-height: 36px;
+}
+#content .provider-result-box.related {
+  background-color: #E7EAFA;
+}
+
+#content .fb_edge_comment_widget {
+  display: none !important;
+}
+#browse-contractor-header input[type="checkbox"] + label, input[type="radio"] + label
+{
+  display:inline;
+  word-wrap: break-word;
 }

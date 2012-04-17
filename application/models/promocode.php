@@ -1,11 +1,11 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
- * the campaign model
+ * the promo-code model
  *
- * This class manages the table of campaigns.
+ * This class manages the table of promo-codes.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
+ * @subpackage Financials
  * @todo verification of documentation
  */
 class PromoCode extends BaseModel
@@ -25,7 +25,6 @@ class PromoCode extends BaseModel
   var $type;
   /** @var string */
   var $domain;
-
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -71,7 +70,7 @@ class PromoCode extends BaseModel
   /**
    * returns a string representation of this object
    */
-  public function description()
+  public function name()
   {
     return $this->description;
   }
@@ -89,6 +88,7 @@ class PromoCode extends BaseModel
   
   /**
    * checks the users_promo_codes table for this user and promo code. Returns true if this user has already used this promo code.
+   *
    * @param object $user
    * @return boolean
    */
@@ -98,6 +98,77 @@ class PromoCode extends BaseModel
       return true;
     else 
       return false;
+  }
+  
+  /**
+   * generates an array of promo-codes that were used on the site. Indicates how many users used each promo-code.
+   * This method is used in admin reports
+   *
+   * @return {array}
+   */
+  public function getUsed()
+  {
+    $res = $this->db->select('promo_code_id, count(*) as cnt')->from('users_promo_codes')->group_by('promo_code_id')->get()->result();
+    foreach( $res as $cur ) $ret[$cur->promo_code_id] = $cur->cnt;
+
+    return $ret;
+  }
+ 
+  /**
+   * reads a promo-code assigned to the given project
+   *
+   * @param {mixed} $project
+   */
+  public function readByProject($project)
+  {
+    if( is_object($project) ) $project_id = $project->getPK();
+    else $project_id = $project;
+
+    $this->clear();
+    $res = $this->db->where('project_id', $project_id)->get('users_promo_codes')->row();
+    if( count($res) > 0 ) $this->read( $res->promo_code_id );
+  }
+ 
+  /**
+   * registers this promo-code as used by a given user for a given project
+   * 
+   * @param {mixed} $user 
+   * @param {integer} $site
+   * @param {mixed} $project
+   */
+  public function register($user, $site = 1, $project = null)
+  {
+    if( !$this->exists() or $this->expired() ) 
+    {
+      $ci = &get_instance();
+      $ci->session->set_usermsg(4, 'The promo code you entered is either invalid or expired');
+      return false;
+    }
+
+    if( is_object($user) ) $user_id = $user->getPK();
+    else $user_id = $user;
+
+    if( is_object($project) ) $project_id = $project->getPK();
+    else $project_id = $project;
+
+    if( !empty($project_id) ) $conditions = array('project_id' => $project_id, 'site_id' => $site);
+    else $conditions = array();
+
+    $conditions['promo_code_id'] = $this->id;
+
+    $current_promo_code = $this->db->from('users_promo_codes')->where($conditions)->get();
+    
+    if( $current_promo_code->num_rows == 0 ) 
+    {
+      $conditions['user_id'] = $user_id;
+      $this->db->insert('users_promo_codes', $conditions);
+    }
+    elseif( empty( $current_promo_code->row()->user_id ) and is_numeric( $user_id ) )
+    {
+      $this->db->update( 'users_promo_codes', array('user_id'=>$user_id), $conditions );
+    }
+
+    return true;
   }
   
   /**
@@ -128,7 +199,7 @@ class PromoCode extends BaseModel
    * expire
    * 
    * Expires this promo code
-   * Returns the success mesage that could be used on the front-end
+   * Returns the success message that could be used on the front-end
    *
    * @return {string}
    */
@@ -143,7 +214,7 @@ class PromoCode extends BaseModel
    * delete
    * 
    * Soft-deletes this promo code by expiring it.
-   * Returns the success mesage that could be used on the front-end
+   * Returns the success message that could be used on the front-end
    *
    * @return {string}
    */

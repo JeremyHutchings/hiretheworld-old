@@ -1,6 +1,6 @@
-import random, MySQLdb
+import random, pymysql
 
-conn = MySQLdb.connect (host = "localhost", user = "root", passwd = "", db = "htw_p2p")
+conn = pymysql.connect (host = "localhost", user = "root", passwd = "", db = "htw")
 cursor = conn.cursor ()
 
 contest_list_sql = """select

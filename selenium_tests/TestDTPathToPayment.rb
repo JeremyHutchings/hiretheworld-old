@@ -11,23 +11,15 @@ Dir[File.dirname(__FILE__) + '/helpers/*Helper.rb'].each {|file| require file }
 # ... include only the ones you will use.  Helper helper y'alls
 include SetupTeardownHelper
 include MainButtonHelper
-include PathToPaymentFormHelper 
-include FormFillHelper 
+include PathToPaymentFormHelper
+include FormFillHelper
 include DTP2PButtonHelper
 
 class TestDTPathToPayment < Test::Unit::TestCase
 
   # setup is run before every test
   def setup
-    `ruby #{File.dirname(__FILE__)}/helpers/DBCleanLocal.rb`
-
-    db = YAML.load(ERB.new(File.read(File.dirname(__FILE__) + "/config/database.yml")).result)
-    db_host     = db['local']['host']
-    db_username = db['local']['username']
-    db_password = db['local']['password']
-    db_database = db['local']['database']
-    $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database) if $dbh.nil?
-
+    prime_database
     make_browser
     $wait = Selenium::WebDriver::Wait.new(:timeout => 10) # if elem isn't ready in 10s, it's too slow and something's gone wrong
   end
@@ -52,6 +44,11 @@ class TestDTPathToPayment < Test::Unit::TestCase
     wait_for_page_load
   end
 
+  def browse_to_settings
+    $driver.navigate.to $site + "/users/contactInformation"
+    wait_for_page_load
+  end
+
   # teardown is run after every test
   def teardown
     time = Time.new
@@ -66,107 +63,84 @@ class TestDTPathToPayment < Test::Unit::TestCase
   # and checks to make sure the values that are being put in are saved
   # When the user comes back to this page
 
-  def test_save_for_later 
+  def test_save_for_later
     browse_to_new_project
 
     click_logo_design
     #assert_equal 'You are creating a: Logo Design Contest', $driver[:id => 'design-type'].text
 
-    form_fill_first_page 
+    form_fill_first_page
     click $driver[:class => 'save']
+    sleep 1.5
 
-    dialog = $driver.switch_to.alert
-    assert_equal 'Congratulations! Your contest has been saved.  Remember that without a username you can only retrieve your contest by using the same computer with the same cookies!', dialog.text
-    dialog.accept
+    assert_true $driver[:id => 'fallr'].displayed?
 
     browse_to_new_project
 
-    assert_true $driver[:class => 'notification-message-content'].displayed?
+    assert_true $driver[:id => 'fallr'].displayed?
 
-    click $driver[:link_text => 'Yes']
+    click $driver[:link_text => 'YES, that\'s awesome!']
 
     # These assertions make sure the stuff for the first page is still all there
     first_page_asserts
 
     # Lets go to the next page
     click $driver[:id => 'from-create-brief']
-    $wait.until { $driver[:id => 'standard'].displayed? }
-    
-    #play aroun with the budget type
-    change_budget_type 'budget'
+    wait_for_page_load
+
+    click $driver[:id => 'features-standard']
+    form_fill_second_page
 
     browse_to_new_project
     click_logo_design
     click $driver[:id => 'from-create-brief']
+    wait_for_page_load
 
-    $wait.until { $driver[:id => 'standard'].displayed? }
-    
-    #Is budget still checked?
-    assert_equal 'true', $driver[:id => 'budget'][:checked]
-
-    #change the prize, maybe even add another one. Oh also, change the budget type to standard
-    change_budget_type 'standard'
-
-    form_fill_second_page
-        
+    #Are the options still checked?
     second_page_asserts
-
-    #Sweet, now let's go back and start over and make sure the prizes are still there.
-    browse_to_new_project
-    click $driver[:link_text => 'Yes']
-    
-    #OK cool the prizes are there, let's go back a step and make sure the 
-    #previous fields are still there
-
-    click $driver[:id => 'tab2']
-
-    first_page_asserts
-
-    # Now click on the tab that takes you to the third page, 
-    # and check again that the asserts exist
-    click $driver[:id => 'tab3']
-
-    second_page_asserts
-
   end
 
-  def test_bad_inputs_first_page 
+  def test_bad_inputs_first_page
     browse_to_new_project
 
     click_logo_design
 
     # error displayed?
     click $driver[:id=> 'from-create-brief']
-    assert_true $driver[:class => 'error'].displayed?
+    assert_true $driver[:id => 'organization_name'].attribute('class').include? "notok"
+    assert_true $driver[:id => '38'].attribute('class').include? "notok"
+    assert_true $driver[:id => '39'].attribute('class').include? "notok"
 
     # make sure we can still fill in the form after there's been an error
-    form_fill_first_page 
+    form_fill_first_page
     first_page_asserts
 
     # Try to exceed limits on the fields
     form_fill_first_page 'long'
-    assert_false $driver[:class => 'error'].displayed?
+    assert_false $driver[:id => 'organization_name'].attribute('class').include? "notok"
+    assert_false $driver[:id => '38'].attribute('class').include? "notok"
+    assert_false $driver[:id => '39'].attribute('class').include? "notok"
   end
   def test_bad_inputs_second_page
     browse_to_new_project
 
     click_logo_design
 
-    form_fill_first_page 
+    form_fill_first_page
     first_page_asserts
     # Go to the next page
     click $driver[:id => 'from-create-brief']
-    sleep 1
-    $wait.until { $driver[:id => 'standard'].displayed? }
+    wait_for_page_load
 
+    click $driver[:id => 'features-standard']
     form_fill_second_page 'non_numeric'
-    assert_true $driver[:id => 'prize_1'].attribute('class').include? "error"
-    
-    # Ok now put some sane data in 
+    assert_true $driver[:id => 'prize_1'].attribute('class').include? "notok"
+
+    # Ok now put some sane data in
     form_fill_second_page
 
     form_fill_second_page 'below_minimum'
-    assert_true $driver[:id => 'prize_1'].attribute('class').include? "error"
+    assert_true $driver[:id => 'prize_1'].attribute('class').include? "notok"
   end
 
   def test_bad_inputs_third_page
@@ -174,56 +148,166 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     click_logo_design
 
-    form_fill_first_page 
+    form_fill_first_page
     first_page_asserts
 
     # Go to the next page
     click $driver[:id => 'from-create-brief']
-    $wait.until { $driver[:id => 'standard'].displayed? }
+    wait_for_page_load
+    click $driver[:id => 'features-standard']
     form_fill_second_page
     second_page_asserts
 
     # and go to the third page
     click $driver[:id => 'from-contest-details']
-    $wait.until { $driver[:name => 'cardOwner'].displayed? }
-    
+    wait_for_page_load
     # Blank info
     click $driver[:id => 'from-start-contest']
-    assert_true $driver[:class => 'error'].displayed?
-
-    #back home and start over ...
-    browse_to_new_project
-    click $driver[:link_text => 'Yes']
+    assert_true $driver[:name => 'cardOwner'].attribute('class').include? 'notok'
+    assert_true $driver[:name => 'cardNumber'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'CVDNumber'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'area_code'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'number'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'email_address'].attribute('class').include? "notok"
 
     form_fill_third_page 'bad_name'
     click $driver[:id => 'from-start-contest']
 
-    assert_true $driver[:name => 'name'].attribute('class').include? "error"
-    assert_true $driver[:name => 'public_description'].attribute('class').include? "error"
-    assert_true $driver[:name => 'cardNumber'].attribute('class').include? "error"
-    assert_true $driver[:name => 'CVDNumber'].attribute('class').include? "error"
-    assert_true $driver[:name => 'phone'].attribute('class').include? "error"
-    assert_true $driver[:name => 'promo_code'].attribute('class').include? "error"
-    assert_true $driver[:name => 'email'].attribute('class').include? "error"
+    assert_true $driver[:name => 'name'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'public_description'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'cardNumber'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'CVDNumber'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'area_code'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'number'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'promo_code'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'email_address'].attribute('class').include? "notok"
+  end
+
+  def test_delayed_save
+    browse_to_new_project
+
+    click_logo_design
+    sleep 15
+    form_fill_first_page
+    sleep 15
+    $res = $dbh.query("SELECT * FROM dt_projects")
+    assert_equal 1, $res.num_rows, 'records expected in dt_projects table but was'
+
+    $res = $dbh.query("SELECT * FROM projects")
+    assert_equal 1, $res.num_rows, 'records expected in projects table but was'
+
+    click $driver[:id => 'from-create-brief']
+    wait_for_page_load
+
+    click_standard
+    wait_for_page_load
+
+    form_fill_third_page
+    sleep 5
+    click $driver[:id => 'from-start-contest']
+
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+
+    profile_asserts
+
+    # add asserts here to check final output
+  end
+
+  def test_start_logo_mult_prize
+    browse_to_new_project
+
+    click_logo_design
+    form_fill_first_page
+
+    click $driver[:id => 'from-create-brief']
+
+    wait_for_page_load
+
+    click_add_additional
+
+    form_fill_mult_prize 'below_minimum'
+
+    #did we get a warning?
+    assert_true $driver[:xpath => "//div[contains(@class,'reminder')]/div/span/p"].displayed?
+
+    form_fill_mult_prize 'good'
+
+    # Make sure the warning is gone
+    begin
+        $driver[:xpath => "//div[contains(@class,'reminder')]/div/span/p"]
+        #No exceptions raised => warning still exists
+        assert_false true
+    rescue Selenium::WebDriver::Error::NoSuchElementError
+        # Could not find the element
+        # Reminder is gone
+        assert_true true
+    end
+
+    click $driver[:id => 'from-contest-details']
+    wait_for_page_load
+
+    form_fill_third_page
+    click $driver[:id => 'from-start-contest']
+
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? 'Congratulations'
+
+    browse_to_settings
+
+    profile_asserts
+
+    #more asserts?
   end
 
   def test_start_logo_default
     browse_to_new_project
 
     click_logo_design
-    form_fill_first_page 
+    form_fill_first_page
 
     click $driver[:id => 'from-create-brief']
-    $wait.until { $driver[:id => 'standard'].displayed? }
+    wait_for_page_load
 
-    $driver[:id => 'from-contest-details']
-    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+    click_standard
+    wait_for_page_load
 
     form_fill_third_page
     click $driver[:id => 'from-start-contest']
 
-    $wait.until { $driver[:id => "notification-message-container"].displayed? }
-    assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "Congratulations"
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+
+    profile_asserts
+
+    # add asserts here to check final output
+  end
+
+  def test_start_logo_autofill
+    browse_to_new_project
+
+    click_logo_design
+    form_fill_first_page
+
+    click $driver[:id => 'from-create-brief']
+    wait_for_page_load
+
+    click_standard
+    wait_for_page_load
+
+    form_fill_third_page 'good autofill'
+    click $driver[:id => 'from-start-contest']
+
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+
+    profile_asserts 'Canada'
 
     # add asserts here to check final output
   end
@@ -232,19 +316,24 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_new_project
 
     click_logo_design
-    form_fill_first_page 
-    
-    # Go back to the first page, this time pick packaging design 
+    form_fill_first_page
+    click $driver[:class => 'save']
+    sleep 1.5
+
+    # Go back to the first page, this time pick packaging design
     browse_to_new_project
     click_print_design
     form_fill_first_page 'print'
+    click $driver[:class => 'save']
+    sleep 1.5
 
     click $driver[:id => 'from-create-brief']
-    $wait.until { $driver[:id => 'standard'].displayed? }
-    assert_equal '525', $driver[:id => 'prize_1'].attribute('value')
+    wait_for_page_load
+    click $driver[:id => 'features-standard']
+    assert_equal '450', $driver[:id => 'prize_1'].attribute('value')
 
     # Now make sure that when you go back to the same page
-    # and click on the same project type, the prize doesn't 
+    # and click on the same project type, the prize doesn't
     # get reset
 
     browse_to_new_project
@@ -253,7 +342,8 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     # Go to the next page
     click $driver[:id => 'from-create-brief']
-    $wait.until { $driver[:id => 'standard'].displayed? }
+    wait_for_page_load
+    click $driver[:id => 'features-standard']
     form_fill_second_page
     second_page_asserts
 
@@ -262,8 +352,8 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click_logo_design
     # Go to the next page
     click $driver[:id => 'from-create-brief']
-    $wait.until { $driver[:id => 'standard'].displayed? }
-    assert_equal '500', $driver[:id => 'prize_1'].attribute('value') 
+    wait_for_page_load
+    assert_equal '500', $driver[:id => 'prize_1'].attribute('value')
 
   end
 
@@ -275,33 +365,38 @@ class TestDTPathToPayment < Test::Unit::TestCase
     sendKeys $driver[:name => 'email_address'], 'han_solo@mailinator.com'
     click $driver[:id => 'from-create-brief']
 
-    $wait.until { $driver[:id => 'standard'].displayed? }
-    click $driver[:id => 'from-contest-details']
+    wait_for_page_load
+
+    click_standard
     $wait.until { $driver[:name => 'cardOwner'].displayed? }
 
-    assert_false $driver[:name => 'email'].displayed?
-    
+    assert_false $driver[:name => 'email_address'].displayed?
+
   end
 
   def test_early_reg_default_logo
     browse_to_new_project
 
     click_logo_design
-    form_fill_first_page 
+    form_fill_first_page
 
     sendKeys $driver[:name => 'email_address'], 'han_solo@mailinator.com'
 
     click $driver[:id => 'from-create-brief']
-    $wait.until { $driver[:id => 'from-contest-details'].displayed? }
+    wait_for_page_load
 
-    click $driver[:id => 'from-contest-details']
+    click_standard
     $wait.until { $driver[:name => 'cardOwner'].displayed? }
 
-    form_fill_third_page
+    form_fill_third_page 'good Canada'
     click $driver[:id => 'from-start-contest']
 
-    $wait.until { $driver[:id => "notification-message-container"].displayed? }
-    assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "Congratulations"
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+
+    profile_asserts 'Canada'
   end
 
   def test_early_reg_bad_input
@@ -313,49 +408,55 @@ class TestDTPathToPayment < Test::Unit::TestCase
     sendKeys $driver[:name => 'email_address'], 'wtf@somedomainthatdoesntexist.com'
     click $driver[:id => 'copyright']
     sleep 1
-    assert_true $driver[:name => 'email_address'].attribute('class').include? "error"
+    assert_true $driver[:name => 'email_address'].attribute('class').include? "notok"
 
     $driver[:name => 'email_address'].clear
     sendKeys $driver[:name => 'email_address'], 'wtf'
-    assert_true $driver[:name => 'email_address'].attribute('class').include? "error"
-    
+    assert_true $driver[:name => 'email_address'].attribute('class').include? "notok"
+
     $driver[:name => 'email_address'].clear
     sendKeys $driver[:name => 'email_address'], 'han_solo@mailinator.com'
-    assert_false $driver[:name => 'email_address'].attribute('class').include? "error"
+    click $driver[:id => 'copyright']
+    sleep 1
+    assert_false $driver[:name => 'email_address'].attribute('class').include? "notok"
 
   end
 
-  def test_bad_email_last_step
+  def test_bad_email_address_last_step
     browse_to_new_project
 
     click_logo_design
-    form_fill_first_page 
+    form_fill_first_page
 
     click $driver[:id => 'from-create-brief']
-    $wait.until { $driver[:id => 'standard'].displayed? }
+    wait_for_page_load
 
-    click $driver[:id => 'from-contest-details']
-    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+    click_standard
+    wait_for_page_load
 
-    form_fill_third_page
-    $driver[:name => 'email'].clear
-    sendKeys $driver[:name => 'email'], 'wtf@somedomainthatdoesntexist.com'
+    form_fill_third_page 'good US'
+    $driver[:name => 'email_address'].clear
+    sendKeys $driver[:name => 'email_address'], 'wtf@somedomainthatdoesntexist.com'
     click $driver[:id => 'from-start-contest']
-    sleep 2 
-    assert_true $driver[:name => 'email'].attribute('class').include? "error"
+    sleep 2
+    assert_true $driver[:name => 'email_address'].attribute('class').include? "notok"
 
-    $driver[:name => 'email'].clear
-    sendKeys $driver[:name => 'email'], 'wtf'
+    $driver[:name => 'email_address'].clear
+    sendKeys $driver[:name => 'email_address'], 'wtf'
     click $driver[:id => 'from-start-contest']
     sleep 1
-    assert_true $driver[:name => 'email'].attribute('class').include? "error"
-    
-    $driver[:name => 'email'].clear
-    sendKeys $driver[:name => 'email'], 'han_solo@mailinator.com'
+    assert_true $driver[:name => 'email_address'].attribute('class').include? "notok"
+
+    $driver[:name => 'email_address'].clear
+    sendKeys $driver[:name => 'email_address'], 'han_solo@mailinator.com'
     click $driver[:id => 'from-start-contest']
 
-    $wait.until { $driver[:id => "notification-message-container"].displayed? }
-    assert_true $driver[:xpath => "//div[@id='notification-message-container']/div/div"].text.include? "Congratulations"
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+
+    profile_asserts 'US'
 
   end
 
@@ -363,34 +464,56 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_new_project
 
     click_logo_design
-    form_fill_first_page 
+    form_fill_first_page
 
     click $driver[:id => 'from-create-brief']
-    $wait.until { $driver[:id => 'standard'].displayed? }
+    wait_for_page_load
 
-    click $driver[:id => 'from-contest-details']
+    click_budget
     $wait.until { $driver[:name => 'cardOwner'].displayed? }
-    
+
     click $driver[:id => 'pay-with-paypal']
     form_fill_third_page 'paypal'
     click $driver[:id => 'from-start-contest']
 
     $wait.until { $driver[:id => "main"].displayed? }
-    assert_true $driver[:xpath => "//div[@id='main']/div/p[2]/strong/a"].text.include? "PayPal"  
+    assert_true $driver[:xpath => "//div[@id='main']/div/p[2]/strong/a"].text.include? "PayPal"
+  end
+
+  def test_logo_paypal_autofill
+    browse_to_new_project
+
+    click_logo_design
+    form_fill_first_page
+
+    click $driver[:id => 'from-create-brief']
+    wait_for_page_load
+
+    click_budget
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+
+    click $driver[:id => 'pay-with-paypal']
+    form_fill_third_page 'paypal autofill'
+    click $driver[:id => 'from-start-contest']
+
+    $wait.until { $driver[:id => "main"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='main']/div/p[2]/strong/a"].text.include? "PayPal"
   end
 
   def test_register_mid_way
     browse_to_new_project
     click_logo_design
     form_fill_first_page
+    click $driver[:class => 'save']
+    sleep 1
 
     browse_to_register
     register_form_fill_hansolo
     wait_for_page_load
-    assert_true $driver[:xpath => "//div[@id='dashboard']/div[1]/div[3]/div[2]/p[1]/a[1]"].text.include? "Logo Design"
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo"
 
     browse_to_new_project
-    click $driver[:link_text => 'Yes']
+    click $driver[:link_text => 'YES, that\'s awesome!']
 
     # These assertions make sure the stuff for the first page is still all there
     first_page_asserts
@@ -400,23 +523,37 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     browse_to_register
     register_form_fill_hansolo
-    assert_equal 'hansolo', $driver[:xpath => "//ul[@id='navRight']/li[4]/a"].text
+    assert_equal 'hansolo', $driver[:xpath => "//div[@id='header']/div[1]/div/div[2]/div[1]/a"].text
     browse_to_logout
-     
+
     browse_to_new_project
     click_logo_design
     form_fill_first_page
+    click $driver[:id => 'from-create-brief']
 
-    browse_to_login 
+    browse_to_login
     login_form_fill_hansolo
 
-    assert_true $driver[:xpath => "//div[@id='dashboard']/div[1]/div[3]/div[2]/p[1]/a[1]"].text.include? "Logo Design"
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo"
     browse_to_new_project
-    click $driver[:link_text => 'Yes']
+    click $driver[:link_text => 'YES, that\'s awesome!']
 
     # These assertions make sure the stuff for the first page is still all there
     first_page_asserts
 
+  end
+
+  def test_all_styles
+    browse_to_new_project
+    click_logo_design
+
+    form_fill_first_page 'good all-styles'
+    first_page_asserts 'all-styles'
+
+    browse_to_new_project
+    click $driver[:link_text => 'YES, that\'s awesome!']
+
+    assert_equal 'true', $driver[:id => 'no-pref'][:checked]
   end
   def wait_for_error
     return $wait.until { e = $driver[:class => 'error']; e if e.displayed? }
@@ -428,27 +565,64 @@ class TestDTPathToPayment < Test::Unit::TestCase
     }
   end
 
-  def first_page_asserts
+  def first_page_asserts type = 'regular'
     assert_equal 'Magic/More Magic', $driver[:name => 'organization_name'].attribute('value')
     assert_equal 'As mentioned above, we make magic and more magic.', $driver[:name => 'question_38'].attribute('value')
     assert_equal 'People who like magic and more magic, as opposed to less magic.', $driver[:name => 'question_39'].attribute('value')
     assert_equal 'Im putting shit into question 41', $driver[:name => 'question_41'].attribute('value')
-    assert_true $driver[:id => 'style_id_4'].displayed?
+    if !type.include? 'all-styles'
+      assert_true $driver[:id => 'style_id_4'].displayed?
+    end
   end
 
   def second_page_asserts
-    $wait.until { $driver[:id => 'standard'].displayed? }
-    assert_equal '500', $driver[:id => 'prize_1'].attribute('value') 
-    assert_equal '350', $driver[:id => 'prize_2'].attribute('value') 
-    assert_equal 'true', $driver[:id => 'standard'][:checked]
+    assert_equal '500', $driver[:id => 'prize_1'].attribute('value')
+    assert_equal '350', $driver[:id => 'prize_2'].attribute('value')
     assert_equal 'true', $driver[:id => 'nda'][:checked]
     assert_equal 'true', $driver[:id => 'see'][:checked]
     assert_equal 'true', $driver[:id => 'ps'][:checked]
     assert_equal 'true', $driver[:id => 'ptd'][:checked]
   end
 
-  def third_page_asserts
-    
+  def profile_asserts type = 'regular'
+    assert_equal 'Magic/More Magic', $driver[:name => 'company_name'].attribute('value')
+    assert_equal 'Han', $driver[:name => 'first_name'].attribute('value')
+    assert_equal 'Solo', $driver[:name => 'last_name'].attribute('value')
+    assert_equal '778', $driver[:name => 'area_code'].attribute('value')
+    assert_equal '1234567', $driver[:name => 'number'].attribute('value')
+    if type.include? 'regular'
+      assert_equal '98', $driver[:name => 'country_code'].attribute('value')
+      assert_equal 'Bermudian State', $driver[:name => 'state'].attribute('value')
+      $driver[:name => 'country_id'].find_elements( :tag_name => 'option' ).find do |option|
+        if option.attribute('checked') == 'true'
+          assert_equal 'Iran', option.text
+        end
+      end
+    elsif type.include? 'Canada'
+      assert_equal '1', $driver[:name => 'country_code'].attribute('value')
+      $driver[:name => 'country_id'].find_elements( :tag_name => 'option' ).find do |option|
+        if option.attribute('checked') == 'true'
+          assert_equal 'Canada', option.text
+        end
+      end
+      $driver[:name => 'state'].find_elements( :tag_name => 'option' ).find do |option|
+        if option.attribute('checked') == 'true'
+          assert_equal 'British Columbia', option.text
+        end
+      end
+    elsif type.include? 'US'
+      assert_equal '1', $driver[:name => 'country_code'].attribute('value')
+      $driver[:name => 'country_id'].find_elements( :tag_name => 'option' ).find do |option|
+        if option.attribute('checked') == 'true'
+          assert_equal 'United States', option.text
+        end
+      end
+      $driver[:name => 'state'].find_elements( :tag_name => 'option' ).find do |option|
+        if option.attribute('checked') == 'true'
+          assert_equal 'California', option.text
+        end
+      end
+    end
   end
 
 end

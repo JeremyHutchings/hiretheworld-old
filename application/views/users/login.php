@@ -1,46 +1,44 @@
-<? $this->load->view('users/login-register-filter') ?>
 <div id="content" class="container">
   <div class="span-24 prepend-top append-bottom last">
+    <div class="login-header span-12">
+      <h1>Welcome back to HiretheWorld!</h1>
+      <span>Think outside the office.</span>
+      <div id="businesspeople-image">
+        <img src="<?= site_url('application/images/line-of-businesspeople-small.png') ?>" alt="Business people" />
+      </div>
+    </div>
     <form id="login-form" action="<?= site_url('users/login/process') ?>" method="post">
-      <div class="login-box span-18">
-        <div class="span-7 append-bottom">
-          <?= form_label('User Name:','user_name', array('class'=>'font-dark')) ?>
+      <div class="login-box">
+        <fieldset>
+          <ul>
+            <li class="fieldrow">
+              <?= form_label('Username:','user_name', array('class'=>'font-dark')) ?>
+              <?= form_input('user_name', set_value('user_name'),'class="login-input jesusbig required"') ?>
+              <?= form_hidden('login_action', $login_action) ?>
+            </li>
+            <li class="fieldrow">
+              <?= form_label('Password:','password', array('class'=>'font-dark')) ?>
+              <?= form_password('password','','class="login-input jesusbig required"') ?>
+            </li>
+          </ul>
+        </fieldset>
+        <div class="login-submit span-10 prepend-third last">
+          <a class="btn-login action align-right medium right" href="#">Login</a>
         </div>
-        <div class="span-5 append-bottom last">
-          <? ( isset($error) and $error == htw_user::$_LOGIN_ERRORS['invalid username'] )? $class="error":$class="" ?>
-          <?= form_input('user_name', set_value('user_name'),'class="login-input required '.$class.'"') ?>
-          <? if( isset($error) and $error == htw_user::$_LOGIN_ERRORS['invalid username'] ): ?>
-            <label class="error" generated="true">Invalid user name</label>
-          <? endif ?>
-        </div>
-
-        <div class="span-7 append-bottom">
-          <?= form_label('Password:','password', array('class'=>'font-dark')) ?>
-        </div>
-        <div class="span-5 append-bottom last">
-          <? ( isset($error) and $error == htw_user::$_LOGIN_ERRORS['invalid password'] )? $class="error":$class="" ?>
-          <?= form_password('password','','class="login-input required '.$class.'"') ?>
-          <? if( isset($error) and $error == htw_user::$_LOGIN_ERRORS['invalid password'] ): ?>
-            <label class="error" generated="true">Invalid password</label>
-          <? endif ?>
+        <div class="login-submit span-10 prepend-third last">
+          <a href="<?= site_url('users/fbLogin') ?>" class="fb-login">&nbsp;</a><br />
         </div>
 
-        <div class="span-7 append-bottom">
+        <div class="span-10 prepend-third align-right">
           <a href="<?= site_url('users/forgot') ?>" class="font-blue">Forgot your password?</a>
         </div>
 
-        <div class="span-5 append-bottom last">
-          <a class="btn-login action-right right" href="#">Login</a>
+        <div class="span-10 prepend-third align-right">
+          <span>New to HiretheWorld? <a href="<?= site_url('users/signup') ?>">Sign Up here</a></span>
         </div>
+
       </div>
       <?= form_submit('submit_button','','class="hidden"') ?>
-
-      <div class="new-to-hiretheworld right">
-        <a href="<?= site_url('users/register') ?>">New to hiretheworld.com?</a>
-        <div class="new-register-CTA">
-          <a href="<?= site_url('users/register') ?>">Register now</a>
-        </div>
-      </div>
     </form>
   </div>
 </div>

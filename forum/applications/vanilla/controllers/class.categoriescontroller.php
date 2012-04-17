@@ -66,18 +66,15 @@ class CategoriesController extends VanillaController {
     * @param int $Offset Number of discussions to skip.
     */
    public function Index($CategoryIdentifier = '', $Page = '0') {
-      if (!is_numeric($CategoryIdentifier))
-         $Category = $this->CategoryModel->GetFullByUrlCode($CategoryIdentifier);
-      else
-         $Category = $this->CategoryModel->GetFull($CategoryIdentifier);
+      $Category = CategoryModel::Categories($CategoryIdentifier);
       
-      if ($Category === FALSE) {
+      if (empty($Category)) {
          if ($CategoryIdentifier)
             throw NotFoundException();
-         return $this->Discussions();
       }
+      $Category = (object)$Category;
 			
-		// Load the breadcrumbs
+		// Load the breadcrumbs.
       $this->SetData('Breadcrumbs', CategoryModel::GetAncestors(GetValue('CategoryID', $Category)));
       
       $this->SetData('Category', $Category, TRUE);
@@ -86,7 +83,7 @@ class CategoriesController extends VanillaController {
       $this->AddCssFile('vanilla.css');
       $this->Menu->HighlightRoute('/discussions');      
       if ($this->Head) {
-         $this->Head->Title($Category->Name);
+         $this->Title(GetValue('Name', $Category, ''));
          $this->AddJsFile('discussions.js');
          $this->AddJsFile('bookmark.js');
          $this->AddJsFile('options.js');
@@ -95,7 +92,7 @@ class CategoriesController extends VanillaController {
       }
       
       // Set CategoryID
-      $this->SetData('CategoryID', $this->Category->CategoryID, TRUE);
+      $this->SetData('CategoryID', GetValue('CategoryID', $Category), TRUE);
       
       // Add modules
       $this->AddModule('NewDiscussionModule');
@@ -107,7 +104,7 @@ class CategoriesController extends VanillaController {
       $Wheres = array('d.CategoryID' => $this->CategoryID);
       
       // Check permission
-      $this->Permission('Vanilla.Discussions.View', TRUE, 'Category', $Category->PermissionCategoryID);
+      $this->Permission('Vanilla.Discussions.View', TRUE, 'Category', GetValue('PermissionCategoryID', $Category));
       
       // Set discussion meta data.
       $this->EventArguments['PerPage'] = C('Vanilla.Discussions.PerPage', 30);
@@ -152,6 +149,8 @@ class CategoriesController extends VanillaController {
          $this->View = 'discussions';
       }
 
+      $this->CanonicalUrl(Url('/categories', TRUE));
+
       // Render default view
       $this->Render();
    }
@@ -183,6 +182,17 @@ class CategoriesController extends VanillaController {
       $this->AddModule('BookmarkedModule');
 		$this->AddModule($CategoryFollowToggleModule);
 
+      $this->CanonicalUrl(Url('/categories/all', TRUE));
+      
+      // Set a definition of the user's current timezone from the db. jQuery
+      // will pick this up, compare to the browser, and update the user's
+      // timezone if necessary.
+      $CurrentUser = Gdn::Session()->User;
+      if (is_object($CurrentUser)) {
+         $ClientHour = $CurrentUser->HourOffset + date('G', time());
+         $this->AddDefinition('SetClientHour', $ClientHour);
+      }
+
       $this->Render();
 	}
 
@@ -213,7 +223,7 @@ class CategoriesController extends VanillaController {
       $this->CategoryDiscussionData = array();
       foreach ($this->CategoryData->Result() as $Category) {
 			if ($Category->CategoryID > 0)
-				$this->CategoryDiscussionData[$Category->CategoryID] = $DiscussionModel->Get(0, $this->DiscussionsPerCategory, array('d.CategoryID' => $Category->CategoryID));
+				$this->CategoryDiscussionData[$Category->CategoryID] = $DiscussionModel->Get(0, $this->DiscussionsPerCategory, array('d.CategoryID' => $Category->CategoryID, 'Announce' => 'all'));
       }
       
       // Add modules
@@ -224,6 +234,9 @@ class CategoriesController extends VanillaController {
       
       // Set view and render
       $this->View = 'discussions';
+
+      $this->CanonicalUrl(Url('/categories', TRUE));
+      
       $this->Render();
    }
    

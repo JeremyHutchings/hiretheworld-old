@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the fr_user model
  *
@@ -61,24 +61,6 @@ class FR_User extends HTW_User
   }
 
   /**
-   * reads row based on user id, and creates a fr users object from it
-   *
-   * @param integer $id
-   */
-  function read($id)
-  {
-    $ret = parent::read($id);
-    if( $this->exists() )
-    {
-      $htw_notifications = $this->notifications;
-      $this->notifications = null;
-      $this->populate( $this->db->where('user_id', $this->id)->get('fr_users')->row_array() );
-      $this->notifications = $htw_notifications.'|'.$this->notifications;
-    }
-    return $ret;
-  }
-
-  /**
    * reads row based on username, and creates a fr users object from it
    *
    * @param string $username
@@ -92,19 +74,6 @@ class FR_User extends HTW_User
       return true;
     }
     return false;
-  }
-
-  /**
-   * returns the amount of hours the user has spent on a freelance assignment (and on a freelance job if s/he's not a provider)
-   *
-   * @return float
-   */
-  public function hours()
-  {
-    if( $this->isProvider() )
-      return $this->db->select_sum('fr_hours.amount')->join('fr_assignments', 'fr_assignments.id=fr_hours.assignment_id')->where('fr_assignments.provider_id = '.$this->id.' AND fr_assignments.start_date IS NOT null')->get('fr_hours')->row()->amount;
-    else
-      return $this->db->select_sum('fr_hours.amount')->join('fr_assignments', 'fr_assignments.id=fr_hours.assignment_id')->join('fr_jobs', 'fr_jobs.id=fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.start_date IS NOT null')->get('fr_hours')->row()->amount;
   }
 
   /**
@@ -124,33 +93,103 @@ class FR_User extends HTW_User
   }
 
   /**
+   * loads job model and prepares a filter to work with this user's jobs
+   *
+   * @param string $status job status
+   * @access protected
+   * @return array
+   */
+  protected function jobFilter($status, $includePrivate)
+  {
+    $CI = &get_instance();
+    $CI->load->model('job', 'job', true);
+    $filter = array(
+      'owner_id'  => $this->id,
+      'status'    => $status,
+      'deleted'   => 0
+    );
+    if ( !$includePrivate ) $filter['private'] = 0;
+    return $filter;
+  }
+
+  /**
+   * Returns all jobs owned by this user with optional job status in parameter
+   *
+   * @param string $status job status
+   * @access public
+   * @return array
+   */
+  public function jobs($status = 'all', $includePrivate = false, $order_by = null, $limit = null)
+  {
+    if( !$this->exists() ) return array();
+    $CI = &get_instance();
+    $filter = $this->jobFilter($status, $includePrivate);
+    return $CI->job->get($filter, $order_by, $limit);
+  }
+
+  /**
+   * Counts the number of jobs owned by this user with optional job status in parameter
+   *
+   * @param mixed $status
+   * @access public
+   * @return integer
+   */
+  public function numberOfJobs($status = 'all', $includePrivate = false)
+  {
+    if( !$this->exists() ) return 0;
+    $CI = &get_instance();
+    $filter = $this->jobFilter($status, $includePrivate);
+    $r = $CI->job->count($filter);
+    return $r;
+  }
+
+  /**
+   * Returns up to the last five jobs by this user with option job status
+   *
+   * @param int $status job status
+   * @access public
+   * @return array
+   */
+  public function recentJobs($status = 'all', $includePrivate = false)
+  {
+    $this->db->limit(5);
+    return $this->jobs($status, $includePrivate);
+  }
+
+  /**
    * returns an array of the five most recent assignment objects for a provider or user in a descending order of end dates
    *
    * @return array: stdObject
    */
   public function recentAssignments()
   {
-    if( $this->isProvider() )
+    if( $this->hasRole('provider') )
       return $this->db->select('fr_assignments.*')->where('provider_id = '.$this->id.' AND start_date IS NOT null')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
     else
       return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
   }
 
   /**
-   * returns an array of the five most recent "active" assignment objects in a descending order of end dates:
-   * for a provider, the assignments are active and closed-(but provider has not given final feedback yet)
-   * for an employer, the assignments are active
+   * checks if this user is (was) hired for a given job
    *
-   * @return array: stdObject
+   * @return boolean
    */
-  public function recentActiveAssignments()
+  public function isHired($job)
   {
-    if( $this->isProvider() )
-      return $this->db->select('fr_assignments.*, client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT null AND ((reason_id IS null) OR (reason_id <> 4 AND value IS null))')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
-    else
-      return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.reason_id IS null')->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
+    if( !$this->exists() ) return false;
+
+    if( is_object($job) ) $job_id = $job->id;
+    else $job_id = $job;
+
+    if( !$job_id ) return false;
+
+    $CI = &get_instance();
+    $CI->load->model('assignment', 'assignment', true);
+    $cnt = $CI->assignment->count( array('job_id' => $job_id, 'provider_id' => $this->id) );
+
+    return ( $cnt > 0 );
   }
-  
+
   /**
    * returns a provider's assignment object based on the job id:
    * the assignment is closed-(but provider has not given final feedback yet)
@@ -158,70 +197,109 @@ class FR_User extends HTW_User
    * @param integer $job_id
    * @return array: stdObject
    */
-  public function frFeedbackAssignments( $job_id )
+  public function frFeedbackAssignments($job_id)
   {
     return $this->db->select('fr_assignments.*, client_ratings.value')->join('client_ratings', 'fr_assignments.id = client_ratings.source_id', 'left')->where('provider_id = '.$this->id.' AND start_date IS NOT null AND (reason_id IS NOT null AND value IS null)')->where('job_id', $job_id)->get('fr_assignments')->row();
   }
 
   /**
-   * returns the number of completed or in-progress assignments for a user
+   * returns the list of assignments for a contractor
    *
    * @param string $filter null (by default), 'completed', or 'in progress'
-   * @return integer
+   *
+   * @return {array}
    */
-  public function numberOfAssignments($filter=null)
+  public function assignments($filter = null)
+  {
+    $index = '_assignments_'.$this->id.'_'.$filter;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      if( $filter == 'completed' )
+        $this->db->where('fr_assignments.end_date IS NOT null');
+      elseif( $filter == 'in-progress' )
+        $this->db->where('fr_assignments.end_date IS null');
+
+      $this->_custom_vars[$index] = $this->db->where('provider_id = '.$this->id.' AND start_date IS NOT null')->order_by('end_date desc, start_date desc')->get('fr_assignments')->result();
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * returns the number of completed or in-progress assignments for a contractor
+   *
+   * @param string $filter null (by default), 'completed', or 'in progress'
+   *
+   * @return {integer}
+   */
+  public function numberOfAssignments($filter = null)
   {
     $index = '_number_of_assignments_'.$this->id.'_'.$filter;
     if( !isset($this->_custom_vars[$index]) )
     {
       if( $filter == 'completed' )
-        $this->db->where('fr_assignments.end_date IS NOT null');
-      elseif( $filter == 'in progress' )
+        $this->db->where('fr_assignments.end_date IS NOT null')->where('reason_id', 1);
+      elseif( $filter == 'in-progress' )
         $this->db->where('fr_assignments.end_date IS null');
 
-      if( $this->isProvider() )
-        $this->$index = $this->db->where('provider_id = '.$this->id.' AND start_date IS NOT null')->count_all_results('fr_assignments');
-      elseif( $this->isClient() )
-        $this->$index = $this->db->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->count_all_results('fr_assignments');
-      else
-        $this->$index = 0;
-
-      $this->_custom_vars[$index] = true;
+      $this->_custom_vars[$index] = $this->db->where('provider_id = '.$this->id.' AND start_date IS NOT null')->count_all_results('fr_assignments');
     }
-    return $this->$index;
+    return $this->_custom_vars[$index];
   }
-  
+
   /**
-   * checks if an assignment or job is taken by a user
+   * returns the number of contracts done for this employer
    *
-   * @param object $object
-   * @return boolean true if the assignment or job is taken by the provider, othrwise false
+   * @return {integer}
    */
-  public function isAssignedTo($object)
+  public function numberOfContracts($filter = null)
   {
-    if( get_class($object) == 'Assignment' )
-      return ($this->db->where('fr_assignments.id = '.$object->id.' AND fr_assignments.provider_id = '.$this->id)->get('fr_assignments')->num_rows == 1);
-    else
-      return ($this->db->where('fr_assignments.job_id = '.$object->id.' AND fr_assignments.provider_id = '.$this->id)->get('fr_assignments')->num_rows == 1);
+    $index = '_number_of_contracts_'.$this->id.'_'.$filter;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      if( $filter == 'completed' )
+        $this->db->where('fr_assignments.end_date IS NOT null');
+      elseif( $filter == 'in-progress' )
+        $this->db->where('fr_assignments.end_date IS null');
+
+      $this->_custom_vars[$index] = $this->db->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.start_date IS NOT null')->count_all_results('fr_assignments');
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * returns the number of people doing/did contract work for this employer
+   *
+   * @return {integer}
+   */
+  public function numberOfContractors()
+  {
+    if( !$this->exists() ) return 0;
+
+    $index = '_number_of_contractors_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->_custom_vars[$index] = $this->db->select('count(distinct provider_id) cnt')->from('fr_assignments')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->get()->row()->cnt;
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**
    * checks if this user is invited to apply for a job
-   * @todo: join this function with the hasApplied functoin
+   *
    * @param {mixed} $job
-   * 
+   *
    * @return {boolean}
    */
   public function isInvitedTo($job)
   {
     if( is_object($job) ) $jobId = $job->id;
     else $jobId = $job;
-    
+
     $index = '_isInvitedTo_'.$this->id.'_'.$jobId;
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
-      $ci->load->model('candidate', 'application', true);
+      $ci->load->model('contract', 'application', true);
       $cnt = $ci->application->count( array('job_id' => $jobId, 'provider_id' => $this->id, 'status' => 'invited') );
       $this->_custom_vars[$index] = ($cnt > 0);
     }
@@ -232,98 +310,129 @@ class FR_User extends HTW_User
    * checks if this user has applied for a job
    *
    * @param {mixed} $job
-   * 
+   *
    * @return {boolean}
    */
   public function hasApplied($job)
   {
+    if( !$this->exists() ) return false;
     if( is_object($job) ) $jobId = $job->id;
     else $jobId = $job;
-    
+
     $index = '_hasApplied_'.$this->id.'_'.$jobId;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $name = $index.'_model';
       $ci = &get_instance();
-      $ci->load->model('candidate', $name, true);
-      $ci->$name->read( array('job_id' => $jobId, 'provider_id' => $this->id) );
-      $this->_custom_vars[$index] = $ci->$name->isApplied();
+      $ci->load->model('contract', 'application', true);
+      $cnt = $ci->application->count( array('job_id' => $jobId, 'provider_id' => $this->id, 'status != ' => 5) );
+      $this->_custom_vars[$index] = ($cnt > 0);
     }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * generates a list of all jobs this user applied for
+   *
+   * @param {mixed} $status: an optional status filter
+   * @param {integer} $limit: an optional size of the resulting array
+   *
+   * @return {array: stdObject}
+   */
+  public function jobsApplied($status = null, $limit = null)
+  {
+    if( !$this->exists() ) return array();
+
+    $index = '_job_applied_'.$this->id.'_'.$status;
+
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = &get_instance();
+      $name = 'model'.$index;
+      $ci->load->model('job', $name, true);
+
+      $sort = array( 'fr_candidates.status' => 'DESC', 'fr_candidates.activity_date' => 'DESC' );
+
+      if( $status == 'archive' )
+        $this->_custom_vars[$index] = array_merge(
+          $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 1), $sort ),
+          $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'status' => array(1, 2, 3), 'application_status' =>  array('draft', 'open')), $sort ),
+          $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'archive'), $sort )
+        );
+      elseif( $status == 'hired' )
+        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => array('hired', 'completed')), $sort, $limit );
+      elseif( $status == 'all' )
+        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user), $sort, $limit );
+      elseif( $status == 'open' )
+        $this->_custom_vars[$index] = array_merge(
+          $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending'), $sort ),
+          $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('draft', 'open')), $sort, $limit )
+        );
+      else
+        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => $status), $sort, $limit );
+    }
+
     return $this->_custom_vars[$index];
   }
 
   /**
    * generates a list of 5 most recent job applications created by the given user
    *
-   * @param {mixed} $user
+   * @param {mixed} $status: an optional status filter
+   *
    * @return {array: stdObject}
    */
   public function recentApplications($status = null)
   {
     $index = '_recent_applications_'.$this->id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )
-    {
-      $ci = &get_instance();
-      $ci->load->model('candidate', 'candidate', true);
-      $this->_custom_vars[$index] = $ci->candidate->get(array('provider_id' => $this->id, 'status' => $status), array('activity_date' => 'DESC'), 5);
-    }
+      $this->_custom_vars[$index] = $this->jobsApplied($status, 5);
     return $this->_custom_vars[$index];
   }
 
   /**
    * returns the number of applications a candidate has made with a specified filter
    *
-   * @param string $filter null by default
+   * @param {mixed} $status: an optional status filter
+   *
    * @return integer
    */
-  public function numberOfApplications($status = null)
+  public function numberOfJobsApplied($status = null)
   {
-    $index = '_number_of_applications_'.$this->id.'_'.$status;
+    if( !$this->exists() ) return 0;
+
+    $index = '_cnt_job_applied_'.$this->id.'_'.$status;
+
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
-      $ci->load->model('candidate', 'candidate', true);
-      $this->_custom_vars[$index] = $ci->candidate->count(array('provider_id' => $this->id, 'status' => $status));
+      $ci->load->model('job', 'job', true);
+      if( $status == 'archive' )
+        $this->_custom_vars[$index] =
+          $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 1) ) +
+          $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'status' => array(1, 2, 3), 'application_status' =>  array('draft', 'open')) ) +
+          $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'archive') );
+      elseif( $status == 'hired' )
+        $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => array('hired', 'completed')) );
+      elseif( $status == 'all' )
+        $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user) );
+      elseif( $status == 'open' )
+        $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending') ) + $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('open', 'draft')) );
+      elseif( $status == 'application' )
+        $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending') ) + $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('application', 'draft')) );
+      else
+        $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => $status) );
     }
+
     return $this->_custom_vars[$index];
-  }
-
-  /**
-   * Changes the user's 'incomplete' applications to 'applied' (used after
-   * user has completed his contact/info profile sections)
-   *
-   * @access public
-   * @return void
-   */
-  public function releaseIncompleteApplications()
-  {
-    $ci = & get_instance();
-    $ci->load->model('candidate');
-    $this->db->where('provider_id', $this->id)->where('status', candidate::$_STATUS['draft'])
-      ->update('fr_candidates', array( 'status' => candidate::$_STATUS['applied']));
-  }
-
-  /**
-   * Returns default notifications settings for a new user interested in freelance
-   */
-  function defaultNotifications()
-  {
-    $CI = &get_instance();
-    $CI->load->model('notification', 'notification', true);
-    return $CI->notification->defaultFor('j').$CI->notification->defaultFor('c');
   }
 
   /**
    * makes the user interested in freelance jobs
    */
   public function addInterest()
-  {      
+  {
     if( !$this->db->where('fr_users.user_id = '.$this->id)->get('fr_users')->num_rows() )
-    {
       $this->db->insert('fr_users', array('user_id'=>$this->id));
-      $this->notifications = $this->notifications.$this->defaultNotifications();
-      $this->db->update('users', array('notifications'=>$this->notifications), array('id'=>$this->id));
-    }
   }
 
   /**
@@ -348,11 +457,11 @@ class FR_User extends HTW_User
       {
         case 'categories':
           $ci->load->model('category');
-          return $ci->db->order_by('name', 'asc')->where( array('type'=>category::$_TYPES['category'], 'fr_ready'=>1) )->get('categories')->result_array();
+          return $ci->db->order_by('display_order','ASC')->where( array('type'=>category::$_TYPES['category'], 'fr_ready'=>1) )->get('categories')->result_array();
         break;
         case 'subcategories':
           if( isset($params) )
-            return $ci->db->where_in('category_id', $params)->where( array('fr_ready'=>1) )->get('subcategories')->result_array();
+            return $ci->db->order_by('display_order','ASC')->where_in('category_id', $params)->where( array('fr_ready'=>1) )->get('subcategories')->result_array();
           else
             return array();
         break;
@@ -386,9 +495,9 @@ class FR_User extends HTW_User
     return false;
   }
 
-  public function rated($object, $type = 'user', $site = null)
+  public function rated($object, $type = 'user')
   {
-    return parent::rated($object, $type, 'freelance'); 
+    return parent::rated($object, $type, 'freelance');
   }
 
   public function validateChild()

@@ -152,12 +152,6 @@
                   <div class="prepend-1 span-4">
                     Withdraw Entry
                   </div>
-                  <div class="prepend-12 span-3">
-                    <a href="#" class="current yes">Yes</a>
-                  </div>
-                  <div class="span-3 last">
-                    <a href="#" class="action no left">No</a>
-                  </div>
                 </div>
                 <p class="prepend-1 prepend-top">
                   Are you sure you want to withdraw your video entry? This action cannot be undone.
@@ -207,7 +201,7 @@
         <div class="portalContent">
           <div class="span-16 pitch_left">
             <strong>Posted by: </strong>
-              <a href="<?= HTW.'freelancer-profile/'.$pitch->user()->_html->user_name ?>" title="view profile">
+              <a href="<?= site_url('profile/'.$pitch->user()->_html->user_name) ?>" title="view profile">
                 <?= $pitch->user()->_html->user_name ?>
               </a>
             <strong class="prepend-2">Submitted on: </strong>
@@ -220,16 +214,20 @@
             </div>
           </div>
           <div class="span-7 last pitch_right">
-            <div>
-              <strong>File attached:</strong>
-              <br />
-              <a href="<?= $pitch->file() ?>"><?= $pitch->file; ?></a>
-            </div>
-            <div class="prepend-top">
-              <strong>Additional URLs:</strong>
-              <br />
-              <?= auto_link( nl2br($pitch->_html->additional_info) ); ?>
-            </div>
+            <? if( $pitch->file()->exists() ): ?>
+              <div>
+                <strong>File attached:</strong>
+                <br />
+                <a href="<?= $pitch->file()->link() ?>"><?= $pitch->file()->name; ?></a>
+              </div>
+            <? endif ?>
+            <? if( !empty( $pitch->additional_info ) ): ?>
+              <div class="prepend-top">
+                <strong>Additional URLs:</strong>
+                <br />
+                <?= auto_link( nl2br($pitch->_html->additional_info), 'url', true ); ?>
+              </div>
+            <? endif ?>
           </div>
           <? if ($pitch->statusName($pitch->status) == 'queued'): ?>
             <div class="span-23 listFilter last">
@@ -238,20 +236,10 @@
               </a>
             </div>
             <div class="span-24 listFilter last withdraw_panel hidden">
-              <form class="withdraw-entry" method="post" action="<?= HTW.'viral-contests/contests/withdrawPitch' ?>">
+              <form class="withdraw-entry" method="post" action="<?= site_url('viral-contests/contests/withdrawPitch') ?>">
                 <div class="portalHeaderEdit">
                   <div class="prepend-1 span-4">
                     Withdraw Pitch
-                  </div>
-                  <div class="prepend-12 span-3">
-                    <a href="#" class="current yes">
-                      Yes
-                    </a>
-                  </div>
-                  <div class="span-3 last">
-                    <a href="#" class="action no left">
-                      No
-                    </a>
                   </div>
                 </div>
                 <p class="prepend-1 prepend-top">

@@ -127,8 +127,11 @@ class MessagesController extends ConversationsController {
                $LastMessageID = $NewMessageID - 1;
             
             $Session = Gdn::Session();
-            $this->Conversation = $this->ConversationModel->GetID($ConversationID, $Session->UserID);   
-            $this->MessageData = $this->ConversationMessageModel->GetNew($ConversationID, $LastMessageID);
+            $Conversation = $this->ConversationModel->GetID($ConversationID, $Session->UserID);   
+            $MessageData = $this->ConversationMessageModel->GetNew($ConversationID, $LastMessageID);
+            $this->Conversation = $Conversation;
+            $this->MessageData = $MessageData;
+
             $this->View = 'messages';
          } else {
             // Handle ajax based errors...
@@ -162,8 +165,13 @@ class MessagesController extends ConversationsController {
          $Wheres['Bookmarked'] = '1';
 
       $UserID = $this->Request->Get('userid', Gdn::Session()->UserID);
-      if ($UserID != Gdn::Session()->UserID)
+      if ($UserID != Gdn::Session()->UserID) {
+         if (!C('Conversations.Moderation.Allow', FALSE)) {
+            Gdn::Dispatcher()->Dispatch('DefaultPermission');
+            exit();
+         }
          $this->Permission('Conversations.Moderation.Manage');
+      }
       
       // Fetch from model  
       $ConversationData = $this->ConversationModel->Get(
@@ -265,9 +273,15 @@ class MessagesController extends ConversationsController {
             break;
          }
       }
-      if (!$InConversation)
+      if (!$InConversation) {
+         // Conversation moderation must be enabled and they must have permission
+         if (!C('Conversations.Moderation.Allow', FALSE)) {
+            Gdn::Dispatcher()->Dispatch('DefaultPermission');
+            exit();
+         }
          $this->Permission('Conversations.Moderation.Manage');
-
+      }
+      
       $this->Conversation = $this->ConversationModel->GetID($ConversationID);
       $this->SetData('Conversation', $this->Conversation);
       
@@ -291,6 +305,10 @@ class MessagesController extends ConversationsController {
          
          // (((67 comments / 10 perpage) = 6.7) rounded down = 6) * 10 perpage = offset 60;
          $this->Offset = floor($CountReadMessages / $Limit) * $Limit;
+
+         // Send the hash link in.
+         if ($CountReadMessages > 1)
+            $this->AddDefinition('LocationHash', '#Item_'.$CountReadMessages);
       }
       
       // Fetch message data
@@ -307,17 +325,18 @@ class MessagesController extends ConversationsController {
       $Users = array();
       $InConversation = FALSE;
       foreach($this->RecipientData->Result() as $User) {
-         if($User->Deleted)
-            $CssClass = 'Deleted';
-         else
-            $CssClass = '';
-         
          $Count++;
          if($User->UserID == $Session->UserID) {
             $InConversation = TRUE;
             continue;
          }
-         $Users[] = UserAnchor($User, $CssClass);
+         if($User->Deleted) {
+            $Users[] = Wrap(UserAnchor($User), 'del', array('title' => sprintf(T('%s has left this conversation.'), htmlspecialchars($User->Name))));
+            $this->SetData('_HasDeletedUsers', TRUE);
+         } else
+            $Users[] = UserAnchor($User);
+
+         
       }
       if ($InConversation) {
          if(count($Users) == 0)

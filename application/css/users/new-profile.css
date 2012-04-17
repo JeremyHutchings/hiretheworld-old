@@ -1,27 +1,3 @@
-.information {
-  font-size: 15px;
-}
-.information th {
-  text-align: right;
-  width: 350px;
-}
-
-#phone-desc .country-code{
-  width: 65px;
-}
-#phone-desc td{
-  font-size: 9px;
-  display: inline-block;
-  margin: 0;
-  margin-left:5px;
-  margin-right:5px;
-  padding: 0;
-}
-
-#privacy td{
-  font-size: 12px;
-}
-
 .country-code {
   width: 60px;
 }
@@ -30,4 +6,24 @@
 }
 .local-number{
   width: 130px;
+}
+
+#contactInformation .optional {
+  font-weight: normal;
+}
+
+#contactInformation {
+  font-size: 15px;
+}
+
+#contactInformation div#tooltip{
+  font-size: 9px;
+}
+
+#contactInformation div#privacy{
+  font-size: 12px;
+}
+
+#contactInformation .portalContent .span-24 {
+  padding: 8px;
 }

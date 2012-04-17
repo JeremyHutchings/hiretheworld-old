@@ -1,0 +1,219 @@
+/*----------------------------------------
+ *
+ * Styles for both ul>li and freestyle forms
+ *
+ ----------------------------------------*/
+form fieldset label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  color: #3A3130;
+  margin: 15px 0 0 0;
+}
+
+form fieldset {
+  border: none;
+}
+
+input[type=text],
+input[type=password],
+textarea,
+select {
+  font-size: 13px;
+  border: 2px solid #8a8a8a;
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
+}
+
+input[disabled=disabled],
+textarea[disabled=disabled],
+select[disabled=disabled] {
+  background-color: #efefef;
+  border: 1px solid #B8B8B8;
+}
+label[disabled=disabled] {
+  color: #8a8a8a;
+  font-weight: normal;
+}
+
+input[type=text],
+input[type=password],
+textarea {
+  padding: 2px 20px 2px 4px;
+}
+
+select {
+  padding: 2px 4px 2px 4px;
+}
+
+input[type=checkbox]+label,
+input[type=radio]+label {
+  display: inline-block;
+}
+
+input[type=checkbox] {
+  margin: 3px 3px 3px 5px;
+}
+
+textarea {
+  display: block;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  padding-right: 20px;
+}
+
+
+/*----------------------------------------
+ *
+ * Everything needs to transition for awesome
+ *
+ ----------------------------------------*/
+input.ok, input.notok, input.focus
+label.ok, label.notok, label:focus
+select.ok, select.notok, select:focus {
+  -moz-transition: color linear 0.25s, border-color linear 0.25s;
+  -webkit-transition: color linear 0.25s, border-color linear 0.25s;
+  transition: color .25s linear, border-color linear 0.25s;
+}
+
+
+/*----------------------------------------
+ *
+ * Error messages
+ *
+ ----------------------------------------*/
+label.notok {
+  color: #ED1C24;
+}
+
+input[type=text].notok,
+input[type=password].notok,
+textarea.notok,
+select.notok {
+  border: 2px solid #ED1C24;
+}
+
+
+/*----------------------------------------
+ *
+ * OK messages
+ *
+ ----------------------------------------*/
+label.ok {
+  color: #46A612;
+}
+
+input[type=text].ok,
+input[type=password].ok,
+textarea.ok {
+  border: 2px solid #46A612;
+  background-image: url('/application/images/validation-ok-sm.png');
+  background-repeat: no-repeat;
+  background-position: top right;
+}
+
+select.ok {
+  border: 2px solid #46A612;
+}
+
+
+/*----------------------------------------
+ *
+ * Styles for jesusbig fields
+ *
+ ----------------------------------------*/
+input[type=text].jesusbig,
+input[type=password].jesusbig {
+  padding: 0.4em 1.9em 0.4em 0.4em;
+  font-size: 1.5em;
+}
+
+textarea.jesusbig {
+  padding: 0.4em 1.8em 0.4em 0.4em;
+}
+
+input[type=text].jesusbig.ok,
+input[type=password].jesusbig.ok,
+textarea.jesusbig.ok {
+  background-image: url('/application/images/validation-ok.png');
+}
+
+
+/*----------------------------------------
+ *
+ * Styles for a ul > li form (all lined up)
+ *
+ ----------------------------------------*/
+form fieldset ul {
+  list-style-type: none;
+  margin: 0;
+  overflow: auto;
+}
+form fieldset li.fieldrow {
+  margin: 0.6em 0;
+  position: relative;
+  float: left;
+  width: 100%;
+}
+form fieldset li.fieldrow.under {
+  margin-top: -8px;
+}
+form fieldset li.fieldrow label {
+  margin: 0.2em 1em 0 0;
+  float: left;
+  text-align: right;
+}
+form fieldset li.fieldrow button {
+  font-size: 15px;
+  padding: 0.3em 0.2em;
+}
+form fieldset li.fieldrow p.hint {
+  color: #ccc;
+  padding: 0.3em 0.2em;
+  margin: 0 0 0 165px;
+  font-size: 100%;
+  font-style: italic;
+  line-height: 1.1;
+}
+form fieldset li.fieldrow p.hint.active {
+  color: #444;
+  -moz-transition: color linear 0.25s;
+  -webkit-transition: color linear 0.25s;
+  transition: color .25s linear;
+}
+
+
+/*----------------------------------------
+ *
+ * Focus states: this section needs to go
+ * below ok and notok states to override
+ * them
+ *
+ ----------------------------------------*/
+label.focused {
+  color: #0978BE;
+}
+
+input[type=text]:focus,
+input[type=password]:focus,
+textarea:focus,
+select:focus {
+  border: 2px solid #0978BE;
+}
+
+/*----------------------------------------
+ *
+ * Hacks
+ *
+ ----------------------------------------*/
+.dollar-sign{
+  padding-top: 2px;
+  margin-right: 5px;
+  display: inline;
+  float: left;
+  font-size: 15px;
+  font-weight: bold;
+  width: 8px;
+}
+

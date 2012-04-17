@@ -1,3 +1,5 @@
 User-agent: *
 Allow: /
-Sitemap: https://www.hiretheworld.com/sitemap.xml
+Disallow: /designtourney/projects/saveBrief
+Disallow: /users/processLogin/true
+Sitemap: https://www.hiretheworld.com/sitemaps/sitemap.xml
