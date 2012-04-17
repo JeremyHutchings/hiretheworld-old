@@ -1,4 +1,4 @@
-CREATE  TABLE `htw`.`client_software_versions` (
+CREATE  TABLE `client_software_versions` (
   `id` INT NOT NULL AUTO_INCREMENT ,
   `client_software` VARCHAR(45) NULL ,
   `version` VARCHAR(45) NULL ,

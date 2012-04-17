@@ -316,6 +316,32 @@ class Api extends CI_Controller
   }
 
 
+  public function check_client_version()
+  {
+    if($this->input->post('error'))
+    {
+      $data = array
+      (
+        'user_id' => $this->input->post('user'),
+        'ip' => $_SERVER['REMOTE_ADDR'],
+        'error' => $this->input->post('error'),
+        'stacktrace' => $this->input->post('stacktrace'),
+        'time' => $this->input->post('time'),
+        'severity' => $this->input->post('severity'),
+        'system_information' => $this->input->post('system_information'),
+      );
+
+      $this->db->insert('mytable', $data);
+      $ret = new response( array('success' => true) );
+    }
+    else
+    {
+      $ret = new response( array('success' => false) );
+    }
+
+    $this->load->view('api/response-json', array('data' => $ret->toJSON()));
+  }
+
   function get_mini_profile($username = null)
   {
     if(empty($username))
