@@ -110,7 +110,7 @@
                 </td>
                 <td align="center" style="font-family: Arial, sans-serif">
                   <a href="http://www.hiretheworld.com/blog/company/announcements/social-buttons-share-away-with-pride?c=<?=$campaignCode?>" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/social.png" alt="Social Buttons" style="width:200px; height:150px"/></a>
-                  <a href="http://www.hiretheworld.com/blog/company/announcements/the-hire-me-button-streamlining-the-hiring-process?c=<?=$campaignCode?>" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/hireme.png" alt="Social Buttons" style="width:200px; height:75px"/></a>
+                  <a href="http://www.hiretheworld.com/blog/company/announcements/the-hire-me-button-streamlining-the-hiring-process?c=<?=$campaignCode?>" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/hireme.png" alt="Hire Me!" style="width:200px; height:42px"/></a>
                 </td>
               </tr>
               <tr>
@@ -148,16 +148,20 @@
                         </table>
                       </td>
                       <td width="350" align="right">
-                        <a href="https://www.hiretheworld.com/browse/FREELANCE?c=<?=$campaignCode?>"><img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/browse-projects.png"style="border:none" alt="Browse Projects" /></a>
+                        <a href="https://www.hiretheworld.com/browse/Freelance-Jobs~(FREELANCE)?c=<?=$campaignCode?>"><img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/browse-projects.png"style="border:none" alt="Browse Projects" /></a>
                       </td>
                     </tr>
                   </table>
                 </td>
               </tr>
-
               <tr>
                 <td>
                   <table>
+                    <tr >
+                      <td align="center" colspan="5">
+                        <img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/pro-pics.png" alt="" width="466" height="57" style="border: 0; vertical-align: top; padding-right:50px">
+                      </td>
+                    </tr>
                     <tr>
 
                       <td>
@@ -171,21 +175,21 @@
                               </td>
                               <td style="vertical-align: top;">
                                 <h4 style="margin: 0;">
-                                  <a href="https://www.hiretheworld.com/profile/Akilez?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
+                                  <a href="https://www.hiretheworld.com/profile/Akilez?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">
                                     Michael<br/>Christensen
                                   </a>
                                 </h4>
-                                <p style="margin: 0;">earned</p>
+                                <p style="font-family: Arial, sans-serif; margin: 0;">earned</p>
                                 <h5 style="font-weight: bold; font-size: 260%; margin: 0;">
-                                  <a href="http://www.hiretheworld.com/websites-it-and-software/projects/mapping-and-convert-into-html5/view/740?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
+                                  <a href="http://www.hiretheworld.com/websites-it-and-software/projects/mapping-and-convert-into-html5/view/740?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">
                                     $250
                                   </a>
                                 </h5>
                               </td>
                             </tr>
                             <tr>
-                              <td colspan="2">
-                                <a href="http://www.hiretheworld.com/websites-it-and-software/projects/mapping-and-convert-into-html5/view/740?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
+                              <td colspan="2" height="40">
+                                <a href="http://www.hiretheworld.com/websites-it-and-software/projects/mapping-and-convert-into-html5/view/740?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">
                                   Mapping and Convert into html5
                                 </a>
                               </td>
@@ -208,28 +212,28 @@
                           <tbody>
                             <tr>
                               <td style="vertical-align: top;">
-                                <a href="https://www.hiretheworld.com/profile/hammadsaleem?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
-                                  <img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/hammad.png" alt="" width="80" height="80" style="border: 0; vertical-align: top;">
+                                <a href="https://www.hiretheworld.com/profile/thedjphat?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
+                                  <img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/christopher.png" alt="" width="80" height="80" style="border: 0; vertical-align: top;">
                                 </a>
                               </td>
                               <td style="vertical-align: top;">
                                 <h4 style="margin: 0;">
-                                  <a href="https://www.hiretheworld.com/profile/hammadsaleem?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
-                                    Hammad<br/>Saleem
+                                  <a href="https://www.hiretheworld.com/profile/thedjphat?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">
+                                    Christopher<br/>Guest
                                   </a>
                                 </h4>
-                                <p style="margin: 0;">earned</p>
+                                <p style="font-family: Arial, sans-serif; margin: 0;">earned</p>
                                 <h5 style="font-weight: bold; font-size: 260%; margin: 0;">
-                                  <a href="https://www.hiretheworld.com/websites-it-and-software/projects/shortstack-facebook-app-customization/view/1693?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
-                                    $200
+                                  <a href="https://www.hiretheworld.com/websites-it-and-software/projects/transfer-of-website/view/589?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">
+                                    $150
                                   </a>
                                 </h5>
                               </td>
                             </tr>
                             <tr>
-                              <td colspan="2">
-                                <a href="https://www.hiretheworld.com/websites-it-and-software/projects/shortstack-facebook-app-customization/view/1693?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
-                                  Shortstack Facebook app customization
+                              <td colspan="2" height="40">
+                                <a href="https://www.hiretheworld.com/websites-it-and-software/projects/transfer-of-website/view/589?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">
+                                  Transfer of Website
                                 </a>
                               </td>
                             </tr>
@@ -257,21 +261,21 @@
                             </td>
                             <td style="vertical-align: top;">
                               <h4 style="margin: 0;">
-                                <a href="https://www.hiretheworld.com/profile/sharonmiki?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
+                                <a href="https://www.hiretheworld.com/profile/sharonmiki?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">
                                   Sharon<br/>Miki
                                 </a>
                               </h4>
-                              <p style="margin: 0;">earned</p>
+                              <p style="font-family: Arial, sans-serif; margin: 0;">earned</p>
                               <h5 style="font-weight: bold; font-size: 260%; margin: 0;">
-                                <a href="https://www.hiretheworld.com/writing-and-research/projects/femme-fashion-and-luxury-blogger/view/701?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
+                                <a href="https://www.hiretheworld.com/writing-and-research/projects/femme-fashion-and-luxury-blogger/view/701?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">
                                   $50
                                 </a>
                               </h5>
                             </td>
                           </tr>
                           <tr>
-                            <td colspan="2">
-                              <a href="https://www.hiretheworld.com/writing-and-research/projects/femme-fashion-and-luxury-blogger/view/701?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
+                            <td colspan="2" height="40">
+                              <a href="https://www.hiretheworld.com/writing-and-research/projects/femme-fashion-and-luxury-blogger/view/701?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">
                                 Femme Fashion &amp; Luxury Blogger
                               </a>
                             </td>
@@ -318,7 +322,7 @@
                         <table>
                           <tr>
                             <td colspan="2" align="center" height="42">
-                              <a href="https://www.hiretheworld.com/web-page-design/contests/logo-design-needed-for-mexican-handcrafts-website-viva-oaxaca-folk-art/1413?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif;  color:#000001; text-decoration:none">
+                              <a href="https://www.hiretheworld.com/web-page-design/contests/logo-design-needed-for-mexican-handcrafts-website-viva-oaxaca-folk-art/1413?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif;   color:#000001; text-decoration:none">
                                 <b>Viva Oxaca Logo Contest</b>
                               </a>
                             </td>
@@ -375,14 +379,14 @@
                         <table>
                             <tr>
                               <td colspan="2" align="center" height="42">
-                                <a href="https://www.hiretheworld.com/logo-design/contests/fun-logo-design-for-be-loved-aromatherapy/1312?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#000001; text-decoration:none">
+                                <a href="https://www.hiretheworld.com/logo-design/contests/unique-logo-design-wanted-for-dr-a-a-conradi/1409?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#000001; text-decoration:none">
                                   <b>Dr. A.A. Conradi Logo Contest</b>
                                 </a>
                               </td>
                             </tr>
                             <tr>
                               <td>
-                                <a href="https://www.hiretheworld.com/logo-design/contests/fun-logo-design-for-be-loved-aromatherapy/1312?c=<?=$campaignCode?>">
+                                <a href="https://www.hiretheworld.com/logo-design/contests/unique-logo-design-wanted-for-dr-a-a-conradi/1409?c=<?=$campaignCode?>">
                                   <img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/conradi1.png" alt="Winner!" style="border: 1px solid #ccc; width:200px; height:150px"/>
                                 </a>
                               </td>
@@ -390,14 +394,14 @@
                                 <table border="0" cellspacing="0" cellpadding="0">
                                   <tr>
                                     <td>
-                                      <a href="https://www.hiretheworld.com/logo-design/contests/fun-logo-design-for-be-loved-aromatherapy/1312?c=<?=$campaignCode?>">
+                                      <a href="https://www.hiretheworld.com/logo-design/contests/unique-logo-design-wanted-for-dr-a-a-conradi/1409?c=<?=$campaignCode?>">
                                         <img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/conradi2.png" alt="Runner-up" style="border: 1px solid #ccc; width:75px; height:75px"/>
                                       </a>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td>
-                                      <a href="https://www.hiretheworld.com/logo-design/contests/fun-logo-design-for-be-loved-aromatherapy/1312?c=<?=$campaignCode?>">
+                                      <a href="https://www.hiretheworld.com/logo-design/contests/unique-logo-design-wanted-for-dr-a-a-conradi/1409?c=<?=$campaignCode?>">
                                         <img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/conradi3.png" alt="Runner-up" style="border: 1px solid #ccc; width:75px; height:75px"/>
                                       </a>
                                     </td>
@@ -413,7 +417,7 @@
                                 Winner: <a href="https://www.hiretheworld.com/profile/arteo_design?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">arteo_design</a>
                             </td>
                             <td>
-                              <a href="https://www.hiretheworld.com/logo-design/contests/fun-logo-design-for-be-loved-aromatherapy/1312?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
+                              <a href="https://www.hiretheworld.com/logo-design/contests/unique-logo-design-wanted-for-dr-a-a-conradi/1409?c=<?=$campaignCode?>" style="color:#0978be; text-decoration:none">
                                 <img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/conradi4.png" alt="Runner-up" style="border: 1px solid #ccc; width:75px; height:75px"/>
                               </a>
                             </td>
