@@ -1160,6 +1160,7 @@ class Projects extends CI_Controller {
                 // do not tweet this contest: check for !isset
                 $noTweet = true;
               }
+
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/20646268-running-a-design-contest-step-by-step-guide" target="_blank">best practices</a>!');
             }
           }
@@ -1303,7 +1304,7 @@ class Projects extends CI_Controller {
           }
         }
 
-    //send email if users first contest is about to expire
+        //send email if users first contest is about to expire
         if($this->auth_user->numberOfActivities(array('type' => 2))==0)
         {
           $this->load->model(array('Subscription','SystemLog'));
@@ -1336,8 +1337,10 @@ class Projects extends CI_Controller {
             redirect('designtourney/projects/add-ons/'.$this->project->id);
             break;
         }
-        exit;
+
       }
+
+      exit;
     }
   }
 

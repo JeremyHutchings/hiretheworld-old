@@ -740,15 +740,16 @@ class Jobs extends CI_Controller {
       $data['response'] = true;
       $data['rejected'] = false;
 
-      if($ajax)
+      if ($ajax)
       {
         $data['data'] = json_encode($data);
         $this->load->view('ajax-response', $data);
       }
       else
       {
-      redirect('freelance/jobs/view/'.$this->job->id);
+        redirect('freelance/jobs/view/' . $this->job->id);
       }
+
     }
     else
     {
