@@ -54,7 +54,7 @@
             <table border="0" cellspacing="0" cellpadding="0">
               <tr>
                 <td width="400" align="right">
-                  <img src="http://htw.s3.amazonaws.com/static/March-2012-Emp-Newsletter/evan-sig.png" alt="Evan Duxbury: Community Engagement Officer" style="display:table-cell"/>
+                  <img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/dunc-sig.png" alt="Duncan Lock: Senior Developer" style="display:table-cell"/>
                 </td>
                 <td width="140" align="center">
                   <table bgcolor ="#dfdfdf" border="0" cellspacing="0" cellpadding="0" width="1" height="100">
