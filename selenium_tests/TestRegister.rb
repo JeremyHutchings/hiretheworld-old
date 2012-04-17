@@ -17,17 +17,9 @@ class TestRegister < Test::Unit::TestCase
 
   # setup is run before every test
   def setup
-    `php #{File.dirname(__FILE__)}/../dev_scripts/db_clean_local.php`
-
-    db = YAML.load(ERB.new(File.read(File.dirname(__FILE__) + "/config/database.yml")).result)
-    db_host     = db['local']['host']
-    db_username = db['local']['username']
-    db_password = db['local']['password']
-    db_database = db['local']['database']
-    $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database) if $dbh.nil?
-
+    prime_database
     make_browser
-    $wait = Selenium::WebDriver::Wait.new(:timeout => 5)
+    $wait = Selenium::WebDriver::Wait.new(:timeout => 3) # if elem isn't ready in 3s, it's too slow and something's gone wrong
 
     $res = $dbh.query("SELECT * FROM users")
     assert_equal 0, $res.num_rows, 'records expected in users table but was'
@@ -35,7 +27,6 @@ class TestRegister < Test::Unit::TestCase
 
   # teardown is run after every test
   def teardown
-    # take a screenshot using imagemagick's import command
     time = Time.new
     $driver.save_screenshot(File.dirname(__FILE__) + '/screenshots/' + @method_name + '_' + time.strftime('%Y%m%d_%H%M%S') + '.png');
 
@@ -48,7 +39,7 @@ class TestRegister < Test::Unit::TestCase
     click_register
 
     register_form_fill_hansolo
-    elem = $driver[:xpath => "//ul[@id='navRight']/li[4]/a"]
+    elem = $driver[:xpath => "//div[@class='right']/div[1]/a"]
     assert_equal 'hansolo', elem.text
 
     $res = $dbh.query("SELECT * FROM users WHERE user_name = 'hansolo'")
@@ -59,7 +50,7 @@ class TestRegister < Test::Unit::TestCase
     click_register
 
     register_form_fill_lando
-    elem = $driver[:xpath => "//ul[@id='navRight']/li[4]/a"]
+    elem = $driver[:xpath => "//div[@class='right']/div[1]/a"]
     assert_equal 'lando', elem.text
 
     $res = $dbh.query("SELECT * FROM users WHERE user_name = 'lando'")
@@ -77,10 +68,10 @@ class TestRegister < Test::Unit::TestCase
     click_register
     register_form_fill_lando
 
-    elem = $driver[:xpath => "//div[contains(@class,'register-box')]/div/label[@class='error']"]
-    assert_equal 'This email address is already registered.', elem.text
+    elem = $driver[:xpath => "//div[contains(@class,'qtip')]/div[2]/span[@for='email_address']"]
+    assert_equal 'This email address is in use. If you own this address, please log in to continue', elem.text
 
-    elem = $driver[:xpath => "//div[contains(@class,'register-box')]/div[4]/label[@class='error']"]
+    elem = $driver[:xpath => "//div[contains(@class,'qtip')]/div[2]/span[@for='user_name']"]
     assert_equal 'This username is already taken', elem.text
 
     $res = $dbh.query("SELECT * FROM users WHERE user_name = 'lando'")
@@ -97,7 +88,7 @@ class TestRegister < Test::Unit::TestCase
     #illegal_chars.each do |i|
     #  $driver[:name => 'email_address'].clear
     #  $driver[:name => 'email_address'].send_keys i + '@hiretheworld.com'
-    #  $driver[:name => 'user_name'].click
+    #  $driver[:xpath => "//form[@id='register-form']//input[@name='user_name']"].click
     #  error_elem = $driver[:xpath => "//div[contains(@class,'register-box')]/div/label[@class='error']"]
     #  assert_true error_elem.displayed?
     #end
@@ -105,20 +96,20 @@ class TestRegister < Test::Unit::TestCase
     # incomplete email
     $driver[:name => 'email_address'].clear
     $driver[:name => 'email_address'].send_keys 'incomplete'
-    $driver[:name => 'user_name'].click
+    $driver[:xpath => "//form[@id='register-form']//input[@name='user_name']"].click
     error_elem = wait_for_error
     assert_true error_elem.displayed?
 
     # another incomplete email
     $driver[:name => 'email_address'].clear
     $driver[:name => 'email_address'].send_keys 'incomplete@email'
-    $driver[:name => 'user_name'].click
+    $driver[:xpath => "//form[@id='register-form']//input[@name='user_name']"].click
     error_elem = wait_for_error
     assert_true error_elem.displayed?
 
     # blanking email after having typed something in it
     $driver[:name => 'email_address'].clear
-    $driver[:name => 'user_name'].click
+    $driver[:xpath => "//form[@id='register-form']//input[@name='user_name']"].click
     error_elem = wait_for_error
     assert_true error_elem.displayed?
 
@@ -127,24 +118,25 @@ class TestRegister < Test::Unit::TestCase
   def test_register_illegal_chars_in_username
     click_register
 
-    illegal_chars = Array[ '!', '@', '#', '$', '%', '^', '&', '*', '(', ')' ]
-    legal_chars   = Array[ '_', '-' ]
+    illegal_chars = Array[ '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '~', ':' ]
+    legal_chars   = Array[ '_', '-', '.' ]
 
     # test for illegal chars
 
     illegal_chars.each do |i|
-      $driver[:name => 'user_name'].clear
-      $driver[:name => 'user_name'].send_keys 'zoltan' + i + 'hermegemony'
-      $driver[:name => 'password'].click
+      $driver[:xpath => "//form[@id='register-form']//input[@name='user_name']"].clear
+      $driver[:xpath => "//form[@id='register-form']//input[@name='user_name']"].send_keys 'zoltan' + i + 'hermegemony'
+      sleep 0.5 # wait half a second for last validation call to complete
+      $driver[:xpath => "//form[@id='register-form']//input[@name='password']"].click
       error_elem = wait_for_error
       assert_true error_elem.displayed?
     end
 
     # these are proper characters and they should cause a timeout error because the error element will have disappeared
     legal_chars.each do |i|
-      $driver[:name => 'user_name'].clear
-      $driver[:name => 'user_name'].send_keys 'zoltan' + i + 'hermegemony'
-      $driver[:name => 'password'].click
+      $driver[:xpath => "//form[@id='register-form']//input[@name='user_name']"].clear
+      $driver[:xpath => "//form[@id='register-form']//input[@name='user_name']"].send_keys 'zoltan' + i + 'hermegemony'
+      $driver[:xpath => "//form[@id='register-form']//input[@name='password']"].click
       assert_raise(Selenium::WebDriver::Error::TimeOutError) {
         error_elem = wait_for_error
         assert_true error_elem.displayed?
@@ -154,6 +146,6 @@ class TestRegister < Test::Unit::TestCase
   end
 
   def wait_for_error
-    return $wait.until { e = $driver[:class => 'error']; e if e.displayed? }
+    return $wait.until { e = $driver[:class => 'error-message']; e if e.displayed? }
   end
 end

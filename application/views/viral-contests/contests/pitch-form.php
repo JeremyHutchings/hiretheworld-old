@@ -67,7 +67,7 @@
         <?= form_checkbox( array('name'=>'agree', 'id'=>'agree'), null, false, 'class="required"') ?>
         <?= form_label('I have read, understood and agree to the <a href="#dont-have-this-yet">terms of use, official rules, and submission agreement</a><span class="red">*</span>', 'agree') ?>
         <div class="prepend-top">
-          <a href="#" class="action large" id="submit-form">Submit Pitch</a>
+          <a href="#" class="action" id="submit-form">Submit Pitch</a>
         </div>
       </div>
     <div class="span-24 prepend-top append-bottom">

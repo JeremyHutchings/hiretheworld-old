@@ -1,138 +1,219 @@
 var unreadMessages = 0;
+var unreadNotifications = 0;
 var checkTimeout = 60000;
+var emailValidator;
 
-function checkUserMsgs()
-{
-  $.getJSON('/users/pollMsgs', function(data) {
-      if (data.loggedIn !== false)
-      {
-        unreadMessages = parseInt(data.newMessages);
-        unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;
-        if (unreadMessages !== 0) {
-          $('#countUnreadMessages').html(unreadMessages).show();
-          $('#navMessages').removeClass('nothingNew');
-        }
-        else {
-          $('#countUnreadMessages').html(unreadMessages).hide();
-          $('#navMessages').addClass('nothingNew');
-        }
+//make firefox reload on back
+$(window).unload(function() {});
 
-        unreadNotifications = parseInt(data.newNotifications);
-        unreadNotifications = isNaN(unreadNotifications) ? 0 : unreadNotifications;
-        if (unreadNotifications !== 0) {
-          $('#countUnreadNotifications').html(unreadNotifications).show();
-          $('#navNotifications').removeClass('nothingNew');
-        }
-        else {
-          $('#countUnreadNotifications').html(unreadNotifications).hide();
-          $('#navNotifications').addClass('nothingNew');
-        }
-
-        setTimeout(checkUserMsgs, checkTimeout);
+function checkUserMsgs() {
+  $.getJSON('/ajax/pollMsgs/', function(data) {
+    if (data.loggedIn !== false) {
+      unreadMessages = parseInt(data.newMessages, 10);
+      unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;
+      if (unreadMessages !== 0) {
+        // Due to the way that the css inheritance works for these, we can't just use .show(), otherwise we end up with a style="display: block"
+        // on the element which screws things up - so we need to explicitly set this.
+        // $('div#messages').show()
+        $('div#messages').css('display', 'inline-block');
+        $('#countUnreadMessages').html(unreadMessages).show();
+        // $('#navMessages').removeClass('nothingNew');
+      } else {
+        $('div#messages').hide()
+        $('#countUnreadMessages').html(unreadMessages).hide();
+        // $('#navMessages').addClass('nothingNew');
       }
 
-    });
-}
-
-function hideTopMessages(ev){
-  $('#messagesDropdown').unbind('hover').hide();
-}
-
-function getTopMessages(ev){
-  var dd = $('#messagesDropdown');
-    if (unreadMessages && dd.is(':hidden')) {
-      dd.load('/messages/showUnread')
-        .hover(function(){
-            dd.show();
-            }, hideTopMessages)
-      .show();
+      unreadNotifications = parseInt(data.newNotifications, 10);
+      unreadNotifications = isNaN(unreadNotifications) ? 0 : unreadNotifications;
+      if (unreadNotifications !== 0) {
+        $('#countUnreadNotifications').html(unreadNotifications).show();
+        // $('#navNotifications').removeClass('nothingNew');
+      } else {
+        $('#countUnreadNotifications').html(unreadNotifications).hide();
+        // $('#navNotifications').addClass('nothingNew');
+      }
+      setTimeout(checkUserMsgs, checkTimeout);
     }
+  });
 }
 
-function repositioning(ev){
-  if ($('#navNotifications').is('a'))
-  {
-    var left = $('#navNotifications').offset().left+$('#navNotifications').width()+5;
-    var countNotifications = $('#countUnreadNotifications');
-    countNotifications.offset({left: left});
-
-    left = $('#navMessages').offset().left+$('#navMessages').width()+5;
-    $('#countUnreadMessages').offset({left: left});
-
-    $('.messageCount').css('visibility', 'visible');
-
-    $('#messagesDropdown').offset({left: $('#navMessages').parent().width()-$('#messagesDropdown').width()+1});
-  }
+/* This function spits out the value of a query string parameter, given its name */
+function getParameterByName(name) {
+  var match = RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+  return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
 }
 
-function setNotificationMessage(type, msg)
-{
-  queueNotificationMessage(type, msg);
-  displayNotificationMessage();
-}
-
-function queueNotificationMessage(type, msg)
-{
-  var global_message_class;
-  switch (type)
-  {
-    case 1 : global_message_class = "general"; break;
-    case 2 : global_message_class = "success"; break;
-    case 3 : global_message_class = "warn"; break;
-    case 4 : global_message_class = "error"; break;
-    default : global_message_class = "general";
-  }
-
-  var global_message_container = $('#global-message');
-  if (global_message_container.length === 0)
-  {
-    global_message_container = $('<div id="global-message" class="hidden"><div class="hidden"></div></div>');
-    $('body').append(global_message_container);
+function checkLoginStatus( popup, p_window ) {
+  if( popup.closed ) {
+    p_window.location.reload();
   }
   else
-  {
-    $('#global-message').append($('<div class="hidden"></div>'));
-  }
-
-  var global_message_div = $('div:last', global_message_container);
-
-  global_message_div.html(msg);
-  global_message_div.attr('type', 'notification-class-' + global_message_class);
+    setTimeout(function(){ checkLoginStatus(popup, p_window); }, 500);
 }
 
-function displayNotificationMessage()
-{
-  var global_message_container = $('#global-message');
-  if (global_message_container.length === 1)
+function closeWindow() {
+ if( getParameterByName( 'fb_login' ) )
+   window.close();
+}
+
+/*
+ * Hide the top nav header messages dropdown
+ */
+function hideTopMessages(ev) {
+  $('#messagesDropdown').unbind('hover').hide();
+}
+/*
+ * Show the top nav header messages dropdown, if
+ * there are unread messages.
+ */
+function getTopMessages(ev) {
+  var dd = $('#messagesDropdown');
+  if (dd.is(':hidden')) {
+    dd.load('/messages/showUnread')
+      .hover(function() {
+        dd.show();
+      }, hideTopMessages)
+    .show();
+  }
+}
+
+function confirmEmail() {
+  $.get('/ajax/form', {
+      form_name: 'users/confirm-email'
+    }, function(data) {
+    $.fallr('show', {
+      icon    : 'info',
+      position: 'center',
+      width   : '470px',
+      content : data,
+      buttons : {
+        'email-resend' : { text : 'Resend', onclick : resendEmailConfirmation },
+        'email-cancel' : { text : 'Close' }
+      }
+    });
+  });
+}
+
+/*
+ * Hide the top nav header notifications dropdown
+ */
+function hideTopNotifications(ev) {
+  $('#notificationsDropdown').unbind('hover').hide();
+}
+/*
+ * Show the top nav header notifications dropdown, if
+ * there are unread notifications.
+ */
+function getTopNotifications(ev) {
+  var dd = $('#notificationsDropdown');
+  if (dd.is(':hidden')) {
+    dd.load('/notifications/showUnread')
+      .hover(function() {
+        dd.show();
+      }, hideTopNotifications)
+    .show();
+  }
+}
+
+/*
+ * Displays the system/sticky notifications at the top of the page
+ */
+function displaySystemMessage() {
+  // hide the grey border on the last-child
+  // this is done in JS because stuff doesn't work properly in IE8, as always
+  $('#system-messages .system-message-container:last-child').css({'border-bottom': 'none'});
+
+  // slide 'em down
+  $('.system-message-container').slideDown();
+
+  // add a close button for notstickies
+  $('.system-notsticky').prepend('<a href="#" class="system-notsticky-x" title="hide me forever"><span>close this sticky</span></a>');
+
+  // make the notstickies closable
+  $('a.system-notsticky-x').click(function(ev) {
+    ev.preventDefault();
+    $(this).parent().slideUp();
+    var id = $(this).parents('div.system-message-container').attr('id');
+    var url = $('#base_url').val()+'users/closeSystemMessage/';
+    $.post(url + id);
+  });
+}
+
+/*
+ * Displays any fallrs which have been set
+ */
+function displayFallr() {
+  var fallrInfo = JSON.parse($('#fallr-message').html());
+
+  if(!fallrInfo)
+    return;
+
+  if(!fallrInfo.buttons)
+    fallrInfo.buttons = {'cancel' : { text : 'Close' }};
+  else
+    fallrInfo.buttons = JSON.parse(fallrInfo.buttons);
+
+  for(button in fallrInfo.buttons)
   {
-    var notification_message_container = $('#notification-message-container');
-    if (notification_message_container.length === 1)
+    if(fallrInfo.buttons[button].onclick)
     {
+      fallrInfo.buttons[button].onclick = new Function(fallrInfo.buttons[button].onclick);
+    }
+  }
+
+  $.fallr('show', {
+    icon    : fallrInfo['icon'],
+    position: 'center',
+    width   : '350px',
+    content : fallrInfo['message'],
+    buttons : fallrInfo['buttons']
+  });
+}
+
+function displayNotificationMessage() {
+  var global_message_container = $('#global-message');
+  if (global_message_container.length === 1) {
+    var notification_message_container = $('#notification-message-container');
+    if (notification_message_container.length === 1) {
       // notifications already exist
       notification_message_container.html('');
-    }
-    else
-    {
+    } else {
       // no notifications exist yet
       var content_container;
 
       var header_yellow_container = $('#header-yellow');
-      if (header_yellow_container.length === 1)
-      {
+      if (header_yellow_container.length === 1) {
         content_container = $('<div class="container"></div>');
         header_yellow_container.after(content_container);
-      }
-      else
-      {
+      } else {
+        var dashboard_container = $('#dashboard');
         content_container = $('#content');
-        if (content_container.attr('class').split(/\s+/).indexOf('container') === -1)
-        {
-          content_container = $('.container', content_container).first();
+
+        // This is a hack just to make sure that the notifications show up
+        // Please clean up this file and get rid of this mess
+
+        if( typeof content_container.attr('class') === 'undefined' )
+          content_container.attr('class', '');
+
+        if (dashboard_container.length === 1) {
+          content_container = dashboard_container;
+        } else if (content_container.length === 1) {
+          if ($.inArray('container', content_container.attr('class').split(/\s+/)) === -1) {
+            content_container = $('.container', content_container).first();
+          }
+        } else {
+          $('.container').each(function() {
+            if ( $(this).attr('id') === 'header-nav' ) {
+              content_container = $(this);
+              return false;
+            }
+          });
         }
       }
 
-      $(content_container).prepend('<div id="notification-message-container" class="span-24"></div>');
-      notification_message_container = $('#notification-message-container');
+      content_container.prepend('<div id="notification-messages" class="span-24"></div>');
+      notification_message_container = $('#notification-messages');
     }
 
     $('div', global_message_container).each(function() {
@@ -143,11 +224,10 @@ function displayNotificationMessage()
       $('.notification-message-content', notification_message_div).html(global_message_div.html());
 
       var notification_message_x = $('<a href="#" class="notification-message-x">X</a>');
-      notification_message_x.click(function()
-        {
-          $(this).parent().css('display', 'none');
-          return false;
-        });
+      notification_message_x.click(function() {
+        $(this).parent().css('display', 'none');
+        return false;
+      });
       notification_message_div.prepend(notification_message_x);
 
       notification_message_container.prepend(notification_message_div);
@@ -155,147 +235,187 @@ function displayNotificationMessage()
   }
 }
 
-function hideDropdown()
+function confirmDelete() {
+  return confirm('Are you sure you want to delete this?');
+}
+
+/**
+ * resendEmailConfirmation
+ *
+ */
+function resendEmailConfirmation() {
+  var params = {
+    email_address: $('input[name="email_address"]').val()
+  };
+  var url = $('#base_url').val() + 'validate/unique/email_address/';
+  $.get(url, params, function(data){
+    if(data == 'true'){
+      var url = $('#base_url').val() + 'users/updateEmail';
+      $.post(url, params, function(data) {
+        $.fallr('hide');
+      });
+    } else {
+      var errorMessage = $('<div>This email address is in use</div>');
+      feedbackPlacement(errorMessage, $('input[name="email_address"]'));
+    }
+  });
+}
+
+/**
+ * moneyFormat
+ * @return money formatted string based on amount provided
+ *
+ * Reference: Daok from http://stackoverflow.com/questions/149055/how-can-i-format-numbers-as-money-in-javascript
+ */
+
+function moneyFormat(amount, currency)
 {
-  $('#help ul:first').css('visibility', 'hidden');
-  $('#comm ul:first').css('visibility', 'hidden');
+  //default to $
+  var currency = (typeof currency == 'undefined') ? '$' : currency;
+  var sign = (amount < 0) ? '-' : '';
+  var abs = Math.abs(amount).toFixed(2);
+  var amntString = parseInt(abs) + '';
+  var j = ((j = amntString.length) > 3) ? j % 3 : 0;
+
+  //construct the string
+  var money = sign
+              + currency
+              + (j ? amntString.substr(0, j) + ',' : '')
+              + amntString.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + ',')
+              + '.'
+              + Math.abs(abs - amntString).toFixed(2).slice(2);
+  return money;
 }
 
-function clickDropdown(ev) {
-  /* not sure why this is required, but ie7 js positioning does funny things without it */
-  var nowDate = new Date();
-  $('#ie7-compat-dummy').css('display', 'none').html(nowDate.getTime());
-
-  ev.stopPropagation();
-
-  $(this).addClass("click");
-  $(this).find("a:first").addClass("click");
-
-  var ulFirst = $('ul:first',this);
-
-  if (ulFirst.css('visibility') === 'visible')
-  {
-    // hide if visible
-    hideDropdown();
-  }
-  else
-  {
-    hideDropdown();
-
-    var btnAnchor = $('img', this).first();
-    var btnOffset = btnAnchor.offset();
-    var btnWidth = btnAnchor.outerWidth();
-    var btnHeight = btnAnchor.outerHeight();
-
-    // ie7 zIndex fix
-    ulFirst.parent().parent().css('zIndex', 20);
-
-    ulFirst.css('visibility', 'visible');
-    ulFirst.offset( { top: btnOffset.top + btnHeight, left: btnOffset.left + btnWidth - ulFirst.outerWidth() } );
+//restore disabled buttons
+function replaceDummyButtons()
+{
+  if ($('.dummy-button').length) {
+    $('.dummy-button').remove();
+    $('.replaced-by-dummy').show();
+    $('.replaced-by-dummy').removeClass('replaced-by-dummy');
   }
 }
 
+
+/*
+ * Here lies the on-document-ready function.  Abandon hope all ye who enter here
+ */
 $(function() {
   displayNotificationMessage();
+  displaySystemMessage();
+  displayFallr();
+  closeWindow();
+  replaceDummyButtons();
 
-  /* browser rendering bug requires delay */
+  $('a#confirm-email').live('click', function(ev) {
+    ev.preventDefault();
+    confirmEmail();
+  });
+
+  // browser rendering bug requires delay
   var hoverTimeoutObj = null;
-  $("ul.dropdown > li").hover(
-    function() {
-      if (hoverTimeoutObj)
-      {
-        clearTimeout(hoverTimeoutObj);
+  $("ul.dropdown > li").hover(function() {
+    if (hoverTimeoutObj) {
+      clearTimeout(hoverTimeoutObj);
+    }
+    var liContext = $(this);
+    hoverTimeoutObj = setTimeout(function() {
+      liContext.addClass("hover");
+      liContext.find("a:first").addClass("hover");
+
+      if( (!liContext.is('.nav-active') && !liContext.is('.emptyNav-active')) || (liContext.is('.nav-active')) || (liContext.is('.emptyNav-active')) ) {
+        liContext.find('img.invert').removeClass('hide');
+        liContext.find('img.normal').addClass('hide');
       }
-      var liContext = $(this);
-      hoverTimeoutObj = setTimeout(function() {
-        liContext.addClass("hover");
-        liContext.find("a:first").addClass("hover");
-        var activeOffset = 7;
-        if( (!liContext.is('.nav-active') && !liContext.is('.emptyNav-active')) || (liContext.is('.nav-active')) || (liContext.is('.emptyNav-active')) )
-        {
-          liContext.find('img.invert').removeClass('hide');
-          liContext.find('img.normal').addClass('hide');
-        }
 
-        var ulFirst = $('ul:first', liContext);
-        var tabObj = liContext;
-        var tabOffset = tabObj.offset();
+      // Get a reference to the dropdown menu (ulFirst) and the hovered element:
+      // tabObj: the hovered element itself; tabOffset: a reference to tabObj's position
+      var ulFirst = $('ul:first', liContext);
+      var tabObj = liContext;
+      var tabOffset = tabObj.offset();
 
-        ulFirst.css('visibility', 'visible');
-        ulFirst.offset( { top: tabOffset.top + tabObj.outerHeight() - activeOffset } );
-      }, 50);
-    },
-    function() {
-      if (hoverTimeoutObj)
-      {
-        clearTimeout(hoverTimeoutObj);
+      // Used to move the dropdown menu up by activeOffset pixels.
+      var activeOffset = 11;
+      if (tabObj.hasClass('nav-active') || tabObj.hasClass('emptyNav-active')) {
+        // If the hovered item has the arrow on the bottom, we need to move the menu up more, to compensate.
+        activeOffset = 19;
       }
-      $(this).removeClass("hover");
-      $(this).find("a:first").removeClass("hover");
 
-      $(this).find('img.invert').addClass('hide');
-      $(this).find('img.normal').removeClass('hide');
+      // Position the dropdown menu under the hovered element:
+      // to the right for menu items on the left, to the left for those on the right
+      if (tabObj.parent().attr('id') === 'navRight') {
+        ulFirst.offset( { top: tabOffset.top + tabObj.outerHeight() - activeOffset, left: tabOffset.left - (215 - tabObj.outerWidth()) } );
+      } else {
+        ulFirst.offset( { top: tabOffset.top + tabObj.outerHeight() - activeOffset, left: tabOffset.left } );
+      }
+      // Show the dropdown menu
+      ulFirst.css('visibility', 'visible');
+    }, 50);
+  },
+  function() {
+    if (hoverTimeoutObj) {
+      clearTimeout(hoverTimeoutObj);
+    }
+    $(this).removeClass("hover");
+    $(this).find("a:first").removeClass("hover");
 
-      $('ul:first',this).css('visibility', 'hidden');
-    });
+    $(this).find('img.invert').addClass('hide');
+    $(this).find('img.normal').removeClass('hide');
+
+    $('ul:first',this).css('visibility', 'hidden');
+  });
+
 
   $("ul.dropdown li ul li:has(ul)").find("a:first").append(" &raquo; ");
   $('input[type="password"],input.forget').attr('autocomplete','off');
+  // Hide or show the top nav header messages & notifications dropdown
   $('#navMessages').hover(getTopMessages, hideTopMessages);
+  $('#navNotifications').hover(getTopNotifications, hideTopNotifications);
 
-  $(window).resize(repositioning);
-  setTimeout(repositioning, 200); // wait for chrome to render
-  setTimeout(checkUserMsgs, checkTimeout/2);
+  setTimeout(checkUserMsgs, 0);
 
   $('#goBack').click(function(ev) {
-      ev.preventDefault();
-      window.history.back();
-    });
+    ev.preventDefault();
+    window.history.back();
+  });
 
-  if( $('#countUnreadMessages').html() !== '0' )
-  {
+  // Show the little red undread counter boxes, if required.
+  if( $('#countUnreadMessages').html() !== '0' ) {
+    $('div#messages').css('display', 'inline-block');
     $('#countUnreadMessages').show();
   }
-
-  if( $('#countUnreadNotifications').html() !== '0' )
-  {
+  if( $('#countUnreadNotifications').html() !== '0' ) {
     $('#countUnreadNotifications').show();
   }
 
-  $("#help").click(clickDropdown);
-  $("#comm").click(clickDropdown);
-
-  // global function to remove click dropdowns
-  $('body').click(function() {
-    hideDropdown();
-  });
-
+  // Anthony, 03/2012
+  // The following code used to deal with the topnav 'help search' feature.
+  // Since we are not using it any more, the code is commented out.
+  //
   // search stuff
-  $('#searchText').val("Search...").css("font-style", "italic");
+  // $('#searchText').val("Search...").css("font-style", "italic");
+  // $('#searchText').focus(function(ev) {
+  //   $(this).val("").css("font-style", "");
+  // });
+  // $('#searchText').click(function(ev) {
+  //   ev.stopPropagation();
+  // });
+  // $('#searchText').keypress(function(ev) {
+  //   if (ev.which === 13) {
+  //     $('#searchBtn').click();
+  //     ev.preventDefault();
+  //   }
+  // });
+  // $('#searchBtn').click(function(ev) {
+  //   ev.preventDefault();
 
-  $('#searchText').focus(function(ev) {
-    $(this).val("").css("font-style", "");
-  });
+  //   var searchTxtCtrl = $('#searchText');
+  //   var searchTxt = searchTxtCtrl.val();
+  //   searchTxtCtrl.val("Search...").css("font-style", "italic");
 
-  $('#searchText').click(function(ev) {
-    ev.stopPropagation();
-  });
-  $('#searchText').keypress(function(ev) {
-    if (ev.which === 13)
-    {
-      $('#searchBtn').click();
-      ev.preventDefault();
-    }
-  });
-  $('#searchBtn').click(function(ev) {
-    ev.preventDefault();
-
-    var searchTxtCtrl = $('#searchText');
-    var searchTxt = searchTxtCtrl.val();
-    searchTxtCtrl.val("Search...").css("font-style", "italic");
-
-    window.open("http://hiretheworld.zendesk.com/search?query=" + encodeURIComponent(searchTxt));
-  });
+  //   window.open("http://hiretheworld.zendesk.com/search?query=" + encodeURIComponent(searchTxt));
+  // });
 
   // toggle image in profile
   $("div.toggleBtn").hover(function() {
@@ -310,20 +430,109 @@ $(function() {
     $(this).find('img.invert').addClass('hide');
     $(this).find('img.normal').removeClass('hide');
   });
+
+  $("img.badge").each(function(){
+    $(this).qtip({
+      content: $(this).next('.help-content').html(),
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'left center',
+        at: 'right center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
+  });
+
+  // Event handler for clicking facebook-login buttons
+  // anywhere
+  $('.fb-login').click(function(ev) {
+    ev.preventDefault();
+    var url = $(this).attr('href');
+    var size = "width=800, height=600, scrollbars=yes";
+
+    var popup = window.open(url, 'Facebook Login', size);
+    setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
+  });
+
+  // Check links on click and add a target=_blank if they don't point to our site
+  $("a").live('click', function(){
+    var link = $(this).attr('href');
+    var target = $(this).attr('target');
+    var baseURL = $('#base_url').val();
+
+    if ((typeof(link) === 'undefined') || (typeof(baseURL) === 'undefined'))
+    {
+      // ignore if no link or base url defined
+      return;
+    }
+
+    var web_link = false;
+
+    if (link.search(/^https?:\/\//) != -1)
+    {
+      link = link.replace(/https?:\/\//, '');
+      web_link = true;
+    }
+
+    baseURL = baseURL.replace(/https?:\/\//, '');
+
+    if (web_link && (link.indexOf(baseURL) != 0) && (target != '_blank'))
+    {
+      $(this).attr('target', '_blank');
+    }
+
+    if ($(this).parents('div.ui-tooltip').length > 0)
+    {
+      $(this).parents('div.ui-tooltip').hide();
+    }
+
+  });
+
+  // prevent default for href=#
+  $('a.action.disabled[href="#"]').click(function(ev) {
+    ev.preventDefault();
+    return false;
+  });
+
+  //disable clicking buttons multiple times.
+  $('a.action:not(.multi-click, .disabled)').click(function(ev){
+    var dummyButton = $('<a href="#" class="'+$(this).attr('class')+' current dummy-button"></a>');
+    dummyButton.html($(this).html());
+    $(this).before(dummyButton);
+    $(this).hide();
+    $(this).addClass('replaced-by-dummy');
+  });
+
+  $('.dummy-button').live("click", function(ev){
+      ev.preventDefault();
+  });
+
 });
 
-function confirmDelete()
-{
-  return confirm('Are you sure you want to delete this?');
-}
-
-$('.approval_badge').hover(
-  function()
-  {
-    $(this).siblings('.approval_badge_tooltip').css('display','inline');
-  },
-  function()
-  {
-    $(this).siblings('.approval_badge_tooltip').css('display','none');
-  }
-);
+$(window).load(function() {
+  // this adds an ID to the "Copyright" spiel at the bottom of the page to
+  // signal to selenium scripts that the page is loaded
+  $('span:contains("Copyright")').attr('id','copyright');
+  $('p:contains("Copyright")').attr('id','copyright');
+});
+/*
+ * HALT!
+ *
+ * Want to add stuff to main.js?  Are you SURE?  This file is loaded on EVERY
+ * PAGE.  Please consider adding your code in a separate file and only load
+ * it when needed using asset_helper.
+ *
+ * Still sure?  No problem!  You have two options:
+ * 1) If you have full-fledged function, define it above the $(function() {,
+ *    because the on-document-ready and on-window-load functions should come
+ *    last in this file; or
+ * 2) if you're manipulating DOM objects, put your code INSIDE the
+ *    on-document-ready function: $(function() {.
+ *
+ * Happy coding!  Also remember, every time you comment a piece of code, an
+ * angel gets its wings.
+ *
+ */

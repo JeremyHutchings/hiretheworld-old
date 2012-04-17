@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the job model
  *
@@ -38,14 +38,6 @@ class ST_User extends HTW_User
   {
     if( !$this->db->where('st_users.user_id = '.$this->id)->get('st_users')->num_rows() )
       $this->db->insert('st_users', array('user_id'=>$this->id));
-  }
-
-  /**
-   * Returns default notifications settings for a new user interested in sound contests
-   */
-  function defaultNotifications()
-  {
-    return '';
   }
 
 	public function validateChild()

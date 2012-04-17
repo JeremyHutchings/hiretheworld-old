@@ -6,15 +6,15 @@
 <div id="brief" class="container prepend-top">
   <img src="<?= site_url('application/images/brief-progressbar-step2.png'); ?>" />
   <div class="span-24 prepend-top note">
-    <div class="span-17">
+    <div class="span-16">
       <div class="prepend-quarter small">
         Below is a preview of how your contest brief will look like to videographers.
         <br>Note: the director's package, upload entry, and submit pitch buttons are disabled until the contest is published.
       </div>
     </div>
-    <div class="span-7 last">
-      <a href="<?= site_url('viral-contests/contests/create/'.$contest->contestType()) ?>" class="action large edit">Edit</a>
-      <a href="<?= HTW.'viral-contests/contests/payment/'.$contest->id ?>" class="action large confirm">Confirm and pay</a>
+    <div class="span-8 last">
+      <a href="<?= site_url('viral-contests/contests/create/'.$contest->contestType()) ?>" class="action edit">Edit</a>
+      <a href="<?= HTW.'viral-contests/contests/payment/'.$contest->id ?>" class="action confirm">Confirm and pay</a>
     </div>
   </div>
     <? if ( $contest->is('viral') ): ?>
@@ -101,7 +101,7 @@
   <h2 id="details" class="align-left">Contest Details</h2>
   <div class="span-24 prepend-top">
     <div class="span-8">
-      <a href="<?= $contest->directorsPackage() ?>" class="action last package append-bottom">
+      <a href="<?= $contest->directorsPackage() ?>" class="action multi-click last package append-bottom">
         <span class="download align-left">
           <span class="small">download the</span><br/>
           <span class="giant">director's package</span>
@@ -424,7 +424,7 @@
                   </div>
                   <div class="social-points hidden prepend-top">
                     "Social Points" are awarded to you when you and your network share your video.
-                    After registering at HiretheWorld.com, you receive a unique HiretheWorld URL.
+                    After signing up at HiretheWorld.com, you receive a unique HiretheWorld URL.
                     This allows us to track how much sharing of your link is happening on sites like Facebook, LinkedIn, and Twitter.
                     These points are not dependent on how many people click your links to view your video.
                     Simply sharing your link will earn you points, though getting views from your links will obvious yield more points.
@@ -566,7 +566,7 @@
                   <a href="#" class="action sharing-action" name="sharing-points">Click for more details</a>
                 </div>
                 <div class="sharing-points hidden prepend-top">
-                  When you register for HiretheWorld.com you are given a unique code in your URL.
+                  When you sign up for HiretheWorld.com you are given a unique code in your URL.
                   While you are logged in you can use the share buttons for Facebook, Twitter, etc. to automatically post your unique URL to your profiles in those social media sites.
                   Alternatively, you could copy and paste the URL from your logged in HiretheWorld page.
                   A videographer would simultaneously gain "Sharing Points" as well as "Social Points" for sharing the link and receiving a click-through.

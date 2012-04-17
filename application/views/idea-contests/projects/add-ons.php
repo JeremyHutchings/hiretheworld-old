@@ -12,7 +12,7 @@
             </div>
             <div class="span-12 prepend-top">
               <? foreach( $project->features('existing') as $feature ): ?>
-                <? if( !$project->is($feature) ): ?>
+                <? if( !$project->has($feature) ): ?>
                   <div class="span-12">
                     <div class="span-1">
                       <?= form_checkbox(array('name'=>'features['.$feature['id'].']','id'=>'features['.$feature['id'].']','value'=>$feature['id'],'checked'=>false)) ?>
@@ -24,7 +24,7 @@
                 <? endif ?>
               <? endforeach ?>
               <? foreach( $project->features('not-existing') as $feature ): ?>
-                <? if( !$project->is($feature) ): ?>
+                <? if( !$project->has($feature) ): ?>
                   <div class="span-12">
                     <div class="span-1">
                       <?= form_checkbox(array('name'=>'features['.$feature['id'].']','id'=>'features['.$feature['id'].']','value'=>$feature['id'],'checked'=>false)) ?>
@@ -73,7 +73,7 @@
           </div>
           <div class="span-24 align-right prepend-top append-bottom">
             <?= form_hidden('feature_selected','') ?>
-            <a href="#" class="action large" id="continue">Continue</a>
+            <a href="#" class="action" id="continue">Continue</a>
           </div>
           <?= form_hidden('previous_prize',$project->combinedPrizeAmounts()) ?>
         </form>

@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the projectwinner model
  *
@@ -28,6 +28,15 @@ class ProjectWinner extends BaseModel
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+
+  static $_LOG_TYPES = array(
+    'winner_selected'             => 210,   //A winning entry has been selected. Project id in message text
+    'wrapup_files_uploaded'       => 220,   //Wrapup files have been uploaded. Project id in message text
+    'wrapup_files_confirmed'      => 221,   //Employer has confirmed wrapup files. Project id in message text
+    'wrapup_complete_client'      => 230,   //Wrapup is complete for the contest owner. Project id in message text (handled in projects controller)
+    'wrapup_complete_provider'    => 231,   //Wrapup is complete for the contest winner. Project id in message text (handled in projects controller)
+    'wrapup_complete_no_feedback' => 235    //Wrapup complete, prize below minimum, feedback not needed. Project id in message text (handled in projects controller)
+  );
 
   /** dt_projects_winners constructor */
   function __construct()
@@ -63,21 +72,11 @@ class ProjectWinner extends BaseModel
    */
   public function entry()
   {
-    $index = '_entry_'.$this->entry_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('entry', $name, true);
-      $CI->$name->read($this->entry_id);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('entry', 'entry_id');
   }
 
   /**
-   * Returns 'true' if the project requires a rating.
+   * Returns 'true' if the project winner requires a rating.
    *
    * @return boolean
    */
@@ -87,16 +86,21 @@ class ProjectWinner extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $budgetType = $this->project()->budgetType();
-      if( $this->project()->prize($this->prize_rank)->amount < $budgetType['prize_multiplier'] * $this->project()->projectType()->minimum_price )
+      if( $this->project()->prize($this->prize_rank)->amount < $budgetType['prize_multiplier'] * $this->project()->minimumPrize() )
       {
         $this->$index = false;
       }
       elseif ( $this->project()->projectType()->category()->is('dt_project') )
       {
-        $this->db->select('`dt_projects_winners`.`confirmed`, IF (`dt_projects_winners`.`confirmed` IS null, "2", "1") as isConfirmed', false);
-        $this->db->order_by('isConfirmed DESC, confirmed DESC');
-        $this->db->where('`dt_entries`.`designer_id` IN ( SELECT `designer_id` FROM `dt_entries` WHERE `id` = '.$this->entry_id.')');
-        $this->$index = $this->db->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->where( array('dt_projects_winners.project_id'=>$this->project_id) )->get()->row();
+        $designer_id = $this->entry()->designer_id;
+        $this->db
+          ->select('`dt_projects_winners`.`confirmed`, IF (`dt_projects_winners`.`confirmed` IS null, "2", "1") as isConfirmed', false)
+          ->from('dt_projects_winners')
+          ->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')
+          ->where( array('dt_projects_winners.project_id'=>$this->project_id, 'dt_entries.designer_id' => $designer_id) )
+          ->order_by('isConfirmed DESC, confirmed DESC');
+
+        $this->$index = $this->db->get()->row();
         $this->$index = ( $this->$index->isConfirmed == 1 and $this->$index->confirmed == $this->confirmed );
       }
       else
@@ -177,7 +181,16 @@ class ProjectWinner extends BaseModel
     {
       $this->$index = '';
       $res = $this->db->select('id')->from('dt_projects_winners')->where( array('entry_id'=>$this->id, 'project_id'=>$this->project_id) )->get()->row();
-      if (is_object($res)) $winner_code = $res->id; else $winner_code = 0;
+
+      if (is_object($res))
+      {
+        $winner_code = $res->id;
+      }
+      else
+      {
+        $winner_code = 0;
+      }
+
       if ($winner_code)
       {
         $res = $this->db
@@ -244,6 +257,24 @@ class ProjectWinner extends BaseModel
 
     }
     return $this->$index;
+  }
+
+  /**
+   * Returns 'true' if this contest winner has uploaded any file
+   *
+   * @return boolean
+   */
+  public function fileUploaded()
+  {
+    if( !$this->exists() ) return false;
+
+    if( !isset($this->_custom_vars['_fileUploaded']) )
+    {
+      $result = $this->db->select('COUNT(*) cnt')->from('files')->where( array('files.type' => 6, 'files.source_id' => $this->id) )->get()->row()->cnt;
+      $this->_custom_vars['_fileUploaded'] = true;
+      $this->_fileUploaded = $result > 0;
+    }
+    return $this->_fileUploaded;
   }
 
 	public function validateChild()

@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the style model
  *
@@ -16,6 +16,8 @@ class Style extends BaseModel
   var $name;
   /** @var string */
   var $description;
+  /** @var string */
+  var $image_name;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */

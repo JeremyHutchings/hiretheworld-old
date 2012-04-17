@@ -12,7 +12,7 @@
       </div>
       <? $i++; ?>
 		<? endforeach ?>
-    <?= form_hidden('minimum_prize',$project->projectType()->minimum_price) ?>
+    <?= form_hidden('minimum_prize',$project->minimumPrize()) ?>
   </form>
   <div class="span-10 last">
   	<a href="#" id="add_prize">Add prize</a>
@@ -30,10 +30,10 @@
   </div>
   <div class="span-7 last" id="total"></div>
   <div class="span-5 prepend-top">
-  	<a href="<?= HTW.'designtourney/projects/pay/'.$project->id.'/credit card/increasePrize' ?>" class="action large" id="pay-button">Pay with Credit Card</a>
+  	<a href="<?= HTW.'designtourney/projects/pay/'.$project->id.'/credit card/increasePrize' ?>" class="action multi-click" id="pay-button">Pay with Credit Card</a>
   </div>
   <div class="span-5 prepend-top last">
-  	<a href="#" class="action large" id="paypal-button">Pay with Paypal</a>
+  	<a href="#" class="action multi-click" id="paypal-button">Pay with Paypal</a>
   </div>
 	<?= $paypal_form ?>
   <?= form_hidden('admin-fee',project::$_ADMIN_FEE) ?>

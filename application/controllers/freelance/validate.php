@@ -24,24 +24,6 @@ class Validate extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  function canApply()
-  {
-    $this->history->exclude();
-    if( !$this->auth_user->isProvider() )
-    {
-      $this->session->set_usermsg(4, 'Please log in or create an account as a contractor first.');
-      $data['data'] = site_url('users/login');
-    }
-    elseif( $this->auth_user->hasCompleted('registration') )
-      $data['data'] = true;
-    else
-    {
-      $this->session->set_usermsg(4, 'Please complete your contact information first.');
-      $data['data'] = site_url('users/contact-information');
-    }
-    $this->load->view('ajax-response', $data); 
-  }
-
   function loggedIn()
   {
     if( !$this->auth_user->loggedIn() )
@@ -74,7 +56,7 @@ class Validate extends CI_Controller {
   }
 
   function username()
-	{
+  {
     $this->history->exclude();
     $user_name = $this->input->get('user_name');
 		$permitted_chars = 'a-z 0-9~.:_-';

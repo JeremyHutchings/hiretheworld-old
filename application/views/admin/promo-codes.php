@@ -5,52 +5,68 @@
       <th>Code</th>
       <th>Discount</th>
       <th>Expires</th>
+      <th>Users</th>
       <th>Domain</th>
       <th>Actions</th>
     <? foreach( $promo_codes as $code): $code = $codeObject->load($code) ?>
       <tr>
         <td><?= $code->id ?></td>
         <td><?= $code->code ?></td>
-        <td><? if ( $code->type == $code::$_TYPES['percentage'] ) echo $code->amount.'%';
-               elseif ( $code->type == $code::$_TYPES['credit'] ) echo money($code->amount); ?>
+        <td>
+          <? if ( $code->type == $code::$_TYPES['percentage'] ) echo $code->amount.'%';
+             elseif ( $code->type == $code::$_TYPES['credit'] ) echo money($code->amount); ?>
         </td>
         <td><?= format($code->expiry) ?></td>
+        <td>
+          <? $filter = array('promo_code_id='.$code->id) ?>
+          <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
+            <?= ( isset($used_codes[$code->id]) ) ? $used_codes[$code->id] : '' ?>
+          </a>
+        </td>
         <td><?= $code->domain ?></td>
         <td>
-          <a href="<?= HTW.'admin/edit/promoCodes/promocode/'.$code->id ?>">Edit</a>&nbsp;&nbsp;&nbsp;
+          <a href="<?= site_url('admin/edit/promoCodes/promocode/').$code->id ?>">Edit</a>&nbsp;&nbsp;&nbsp;
           <? if( !$code->expired() ): ?>
-            <a href="<?= HTW.'admin/delete/promocode/'.$code->id ?>">Expire</a>
+            <a href="<?= site_url('admin/delete/promocode/').$code->id ?>">Expire</a>
           <? endif ?>
         </td>
       </tr>
     <? endforeach ?>
   </table>
   <br />
-    <a href="#" class="toggle_expired">Show Expired Promo Codes</a>
-    <table id="expired_codes" class="hidden">
+  <a href="#" class="toggle_expired">Show Expired Promo Codes</a>
+  <table id="expired_codes" class="hidden">
+    <tr>
+      <th>Id</th>
+      <th>Code</th>
+      <th>Discount</th>
+      <th>Date Expired</th>
+      <th>Users</th>
+      <th>Domain</th>
+      <th>Actions</th>
+    <? foreach( $expired_codes as $code): $code = $codeObject->load($code) ?>
       <tr>
-        <th>Id</th>
-        <th>Code</th>
-        <th>Discount</th>
-        <th>Date Expired</th>
-        <th>Domain</th>
-        <th>Actions</th>
-      <? foreach( $expired_codes as $code): $code = $codeObject->load($code) ?>
-        <tr>
-          <td><?= $code->id ?></td>
-          <td><?= $code->code ?></td>
-          <td><? if ( $code->type == $code::$_TYPES['percentage'] ) echo $code->amount.'%';
-                 elseif ( $code->type == $code::$_TYPES['credit'] ) echo money($code->amount); ?>
-          </td>
-          <td><?= format($code->expiry) ?></td>
-          <td><?= $code->domain ?></td>
-          <td><a href="<?= HTW.'admin/edit/promoCodes/promocode/'.$code->id ?>">Edit</a></td>
-        </tr>
-      <? endforeach ?>
-    </table>
+        <td><?= $code->id ?></td>
+        <td><?= $code->code ?></td>
+        <td>
+          <? if ( $code->type == $code::$_TYPES['percentage'] ) echo $code->amount.'%';
+             elseif ( $code->type == $code::$_TYPES['credit'] ) echo money($code->amount); ?>
+        </td>
+        <td><?= format($code->expiry) ?></td>
+        <td>
+          <? $filter = array('promo_code_id='.$code->id) ?>
+          <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
+            <?= ( isset($used_codes[$code->id]) ) ? $used_codes[$code->id] : '' ?>
+          </a>
+        </td>
+        <td><?= $code->domain ?></td>
+        <td><a href="<?= site_url('admin/edit/promoCodes/promocode/').$code->id ?>">Edit</a></td>
+      </tr>
+    <? endforeach ?>
+  </table>
   <hr />
   <h3>Add a new Promo Code</h3>
-  <form id="promo-form" method="post" action="<?= HTW.'admin/addPromo' ?>">  
+  <form id="promo-form" method="post" action="<?= site_url('admin/addPromo') ?>">  
     <?= form_label('Code', 'code') ?>
     <?= form_input('code', '', 'class="required" maxlength=10') ?> 
     <br />
@@ -71,7 +87,7 @@
     <?= form_label('Email Domain','domain') ?>
     <?= form_input('domain','','class="help"') ?>
     <div class="tooltip">
-      <p>If you want this promo code to be auto-applied to certain users who register with a specific email, then enter the domain of the email here. Domain of the email is everything after @. For example, the domain of support@hiretheworld.com is hiretheworld.com</p>
+      <p>If you want this promo code to be auto-applied to certain users who signed up with a specific email, then enter the domain of the email here. Domain of the email is everything after @. For example, the domain of support@hiretheworld.com is hiretheworld.com</p>
     </div>
     <br />
     <a href="#" class="action">Submit</a>

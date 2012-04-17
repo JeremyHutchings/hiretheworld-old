@@ -1,4 +1,190 @@
 var i;
+var baseURL = $('#base_url').val();
+
+/**
+ * functions for the default validator callbacks.  See the style guide for
+ * more detailed comments on how to use/when they're fired.
+ */
+function makeZen(element) {
+  $(element).removeClass('ok notok').prev('label').removeClass('ok notok');
+}
+function suck(element) {
+  makeZen(element);
+  var elem = $(element);
+  if( elem.is('input:text, input:password, input:checkbox, select, textarea') ) {
+    elem.addClass('notok').prev('label').addClass('notok');
+  }
+  replaceDummyButtons(); //replaces the buttons that were disabled on click
+}
+function notsuck(element) {
+  makeZen(element);
+  var elem = $(element);
+
+  // only destroy if the htmlfor matches the field name
+  if (typeof(elem.data('qtip')) == 'object')
+  {
+    var qtip_contents = elem.qtip().elements.content;
+    if (qtip_contents)
+    {
+      var qtip_htmlfor = $('[htmlfor]', qtip_contents).attr('htmlfor');
+      var element_name = elem.attr('name');
+
+      // destroy qtip if the current element created it
+      if ((typeof(qtip_htmlfor) == 'undefined') ||
+          (typeof(element_name) == 'undefined') ||
+          (qtip_htmlfor == element_name))
+      {
+        error_delete_qtip(qtip_htmlfor, element);
+      }
+
+    }
+
+  }
+
+  // only show checkmark if the field has stuff in it
+  if( elem.is('input:text, input:password, select, textarea') && elem.val() != '' ) {
+    elem.addClass('ok').prev('label').addClass('ok');
+  }
+}
+
+/**
+ * create a feedback error in element, or delete the error if the error
+ * is empty
+ *
+ * An element may hold errors from more than one 'htmlfor' source.  In
+ * that case, look for an error entry for that source.  The error object
+ * that is passed in must have an 'htmlfor' property.
+ */
+function feedbackPlacement(error, element, style) {
+  // if invalid or blank error message, delete it, else populate a qtip
+  // with the error
+  var error_htmlfor = error.attr('htmlfor');
+
+  // Make it red... the classic error colour!
+  style = (typeof style == "undefined") ? 'ui-tooltip-red' : style;
+
+  if (error.is(':empty'))
+  {
+    error_delete_qtip(error_htmlfor, element);
+    return;
+  }
+
+  var elem = $(element);
+
+  // Try to use the label for a checkbox
+  if(elem.is(':checkbox'))
+  {
+    if(elem.next('label[for="'+elem.attr('name')+'"]').length == 1)
+    {
+        elem = elem.next('label[for="'+elem.attr('name')+'"]').length == 1
+    }
+    else if(elem.siblings().length == 0 && elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]').length == 1)
+    {
+        elem = elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]');
+    }
+  }
+
+  // Check for error_placment override
+  if(elem.next('.error_placement').length == 1)
+  {
+    elem = elem.next('.error_placement');
+  }
+  else if(elem.siblings().length == 0 && elem.parent().siblings().find('.error_placement').length == 1)
+  {
+    elem = elem.parent().siblings().find('.error_placement');
+  }
+
+  var error_buffer = (typeof(elem.data('error_buffer')) == 'undefined') ? {} : elem.data('error_buffer');
+
+  // buffer this error, and remove it in the 'else' part of this 'if'
+  error_buffer[error_htmlfor] = error;
+
+  corners = ['right center', 'left center'],
+  flipIt = elem.is('.flipIt');
+
+  elem.qtip({
+    overwrite: false,
+    content: error,
+    position: {
+      my: corners[ flipIt ? 0 : 1 ],
+      at: corners[ flipIt ? 1 : 0 ],
+      viewport: $(window),
+      container: elem.closest('.container')
+    },
+    show: {
+      event: false,
+      ready: true
+    },
+    hide: false,
+    style: {
+      classes: style
+    }
+  }) // no semi-colon here! we'll chain it with the next statement for a slight performance gain
+
+  // If we have a tooltip on this element already, just update its content and style
+  .qtip('option', 'content.text', error)
+  .qtip('option', 'style.classes', style);
+
+  // writeback
+  elem.data('error_buffer', error_buffer);
+}
+
+/**
+ * delete feedback error in element
+ *
+ * error_htmlfor is a string
+ */
+function error_delete_qtip(error_htmlfor, element)
+{
+  var elem = $(element);
+
+  var error_buffer = (typeof(elem.data('error_buffer')) == 'undefined') ? {} : elem.data('error_buffer');
+  if (error_buffer[error_htmlfor])
+  {
+    // If the error is empty, the field is ok so remove the 'htmlfor'
+    // entry for that error from the buffer and destroy the qTip only
+    // if there are no more errors left.
+    delete error_buffer[error_htmlfor];
+
+    // only need to change the qtip if there is a pre-existing qtip of
+    // the same error_htmlfor
+    if (typeof(elem.data('qtip')) == 'object')
+    {
+      var qtip_contents = elem.qtip().elements.content;
+      if (qtip_contents)
+      {
+        var qtip_htmlfor = $('[htmlfor]', qtip_contents).attr('htmlfor');
+        if (qtip_htmlfor == error_htmlfor)
+        {
+          // qtip exists, and should be deleted so try to populate with
+          // another error in the error buffer
+          var found = false;
+          for (error_key in error_buffer)
+          {
+            // use the first error for now
+            elem.qtip('option', 'content.text', error_buffer[error_key]);
+            found = true;
+            break;
+          }
+
+          if (!found)
+          {
+            elem.qtip('destroy');
+          }
+
+        }
+
+      }
+
+    }
+
+  }
+
+  // writeback
+  elem.data('error_buffer', error_buffer);
+}
+
+// End validator callback functions
 
 jQuery.validator.addMethod("parseFloatMin", function(value, element, params) {
   value = value.replace(/,/g, "");
@@ -47,4 +233,69 @@ jQuery.validator.addMethod("accept", function(value, element, param) {
 }, function(params) {
   if( params == '[a-zA-Z]+')
     return "Please enter letters only.";
+});
+
+// Return true if the string contains a specific value
+jQuery.validator.addMethod("has", function(value, element, param) {
+  return value.toLowerCase().search( param.toLowerCase() ) > -1;
+}, function(param) {
+  return "Your input must contain "+param;
+});
+
+jQuery.validator.addMethod('currencyMin', function(value, element, param) {
+  value = value.replace(/\,/g,'');
+  return parseFloat(value) >= param;
+}, function(param) {
+  return "Value must be at least "+param;
+});
+
+jQuery.validator.addMethod('currencyMax', function(value, element, param) {
+  value = value.replace(/\,/g,'');
+  return parseFloat(value) <= param;
+}, function(param) {
+  return "Value must be at most "+param;
+});
+
+jQuery.validator.addMethod("currency", function(value, element) {
+  return this.optional(element) || /^\$?((\d{1,6})\,?)+(\.\d{1,2})?$/.test(value);
+}, "Please enter a valid amount"
+);
+
+jQuery.validator.addMethod("alphanumeric", function(value, element) {
+  return this.optional(element) || /^[0-9A-Za-z]*$/.test(value);
+}, "Please use letters and numbers only"
+);
+
+jQuery.validator.addMethod("alpha", function(value, element) {
+  return this.optional(element) || /^[A-Za-z]*$/.test(value);
+}, "Please use letters only"
+);
+
+// Beanstream accepts MasterCard (International Diners?), Visa (Visa Electron?), American Express, Discover
+// We accept MasterCard, Visa ?
+// MasterCard /5[1-5]\d{14}/, 54* and 55* are Canada/US Diners Club cards and are treated as MasterCards Worldwide
+// 36* might be treated as a MasterCard in Canada and US or a Discovery (Look this up if its important)
+// Visa /4\d{15}/ Visa had 13 digit cards but they stoped issueing them in 2005 and have since reissued all of them
+// Visa Electron 4026, 417500, 4508, 4844, 4913, 4917
+// American Express /3[47]\d{13}/
+// Discover /6(011\d{2}|22{3}|4[4-9]{3}|5{4})[0-9]{10}/
+
+jQuery.validator.addMethod("limitedcreditcard", function(value, element) {
+  value = value.replace(/(\s|-)*/g, '');
+  return this.optional(element) || /5[1-5]\d{14}/.test(value) || /4\d{1}/.test(value);
+}, "Please enter a valid Visa or MasterCard number"
+);
+
+// setting defaults for le validator
+jQuery.validator.setDefaults({
+  errorClass: 'error-message',
+  errorElement: 'span',
+
+  highlight: function(element, errorClass) { suck(element); },
+
+  unhighlight: function(element, errorClass) { notsuck(element); },
+
+  errorPlacement: function(error, element) { feedbackPlacement(error, element); },
+
+  success: $.noop // Odd workaround for errorPlacement not firing!
 });

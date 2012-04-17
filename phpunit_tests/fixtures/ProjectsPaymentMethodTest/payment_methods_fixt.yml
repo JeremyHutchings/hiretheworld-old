@@ -1,0 +1,38 @@
+- id: 1
+  type: 1
+  identifier: 1004
+  code: e213e7c5b2B5464189A980A8b115c25C
+  user_id: 4704
+  verification_amount: -1
+  date: |
+    2011-10-18 11:57:32
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 2130706433
+  ip_lat:
+  ip_long:
+  confidence: 0.80
+  geo_lat: 49.24966
+  geo_long: -123.11934
+- id: 2
+  type: 1
+  identifier: 1004
+  code: e213e7c5b2B5464189A980A8b115c25C
+  user_id: 4704
+  verification_amount: -1
+  date: |
+    2011-10-18 11:57:32
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 2130706433
+  ip_lat:
+  ip_long:
+  confidence: 0.85
+  geo_lat: 49.24966
+  geo_long: -123.11934

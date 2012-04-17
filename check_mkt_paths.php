@@ -53,6 +53,9 @@
     }
   }
 
+/*
+check routes table instead of dynamic routes?
+
   // read from dynamic routes
   // - put these in the app-paths list
   require_once("$appdir/config/database.php");
@@ -67,10 +70,15 @@
 
   $sql = "SELECT uri FROM dynamic_routes WHERE app_name = 'HTW'";
   $result = mysql_query($sql);
-  while ($row = mysql_fetch_array($result, MYSQL_ASSOC))
+  if ($result)
   {
-    $appdirs[$row['uri']] = true;
+    while ($row = mysql_fetch_array($result, MYSQL_ASSOC))
+    {
+      $appdirs[$row['uri']] = true;
+    }
+
   }
+*/
 
   //////////////////////////////////////////////////////////////////////
 

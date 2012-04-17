@@ -1,0 +1,286 @@
+#browse .confirm-delete-dialog
+{
+  display: none;
+}
+#browse .portalHeader {
+  background: #e5e6e6;
+}
+#browse h1,
+#browse .portalHeader h1,
+#browse .portalHeader h3 {
+  color: black;
+  font: bold 24px/30px Arial;
+  font-size: 13pt;
+  margin: 0 0 10px 15px;
+}
+#browse .portalBlock {
+  width: 210px;
+}
+#browse .portalContent select {
+  width: 100%;
+}
+#browse .portalContent a {
+  font: bold 12px/26px Arial;
+}
+#browse .portalContent h1 {
+  color: black;
+  font: normal 15px/20px Arial;
+}
+#browse .portalContent .filter-form {
+  width: 100%;
+}
+#browse .portalContent .options {
+  width: 100%;
+  border-top: 1px solid #999;
+  margin-bottom: 10px;
+}
+#browse .portalContent .options.top {
+  border-top: 0;
+}
+#browse .portalContent .options h1 {
+  font: bold 14px/28px Arial;
+  margin: 0;
+  background: url('/application/images/navigation/nav-profile-active.png') right no-repeat;
+  cursor: pointer;
+}
+#browse .portalContent .options h1.up {
+  background: url('/application/images/navigation/nav-profile-active-up.png') right no-repeat;
+}
+#browse .portalContent label {
+  display: block;
+  padding-left: 26px;
+}
+#browse .portalContent input[type="checkbox"] {
+  vertical-align: bottom;
+  margin-left: -22px;
+  margin-right: 8px;
+}
+#browse .value-slider {
+  margin-top: 20px;
+}
+#browse .portalContent label.hidden {
+  display: none;
+}
+#browse .nested-1 {
+  margin-left: 20px;
+}
+#browse .nested-2 {
+  margin-left: 40px;
+}
+#browse .result {
+  border: 1px solid #ddd;
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  padding: 10px;
+  margin-top: 10px;
+  float: left;
+  position: relative;
+}
+#browse .open {
+  background: #f5f6f7 url('/application/images/employers-jobs-status-open.png') 99% 5px no-repeat;
+}
+#browse .closed {
+  background: #f5f6f7 url('/application/images/employers-jobs-status-closed.png') 99% 5px no-repeat;
+}
+#browse .result > div > a {
+  vertical-align: top;
+  font-weight: bold;
+}
+#browse img.project-icon {
+  width: 40px;
+  margin-right: 10px;
+  float: left;
+}
+#browse img.lock-icon
+{
+  margin-left: 4px;
+}
+#browse .small {
+  font-size: 11px;
+  vertical-align: top;
+}
+#browse .small img {
+  margin-right: 4px;
+}
+#browse .giant {
+  font-size: 24px;
+  line-height: 24px;
+  font-weight: bold;
+}
+#browse .hourly {
+  font-size: 13px;
+  color: grey;
+}
+#browse .description-toggler {
+  cursor: pointer;
+  position: absolute;
+  right: 10px;
+  bottom: 5px;
+}
+#browse .v-divider
+{
+  border-right: 1px solid #DCDDDC;
+}
+#browse .featured .overlay
+{
+  background-image: url('/application/images/featured-project.png');
+  background-repeat: no-repeat;
+  font-size: 14px;
+  font-weight: bold;
+  padding-left: 14px;
+  padding-top: 2px;
+
+  position: absolute;
+  margin-left: 452px;
+  margin-top: 24px;
+  width: 82px;
+  height: 30px;
+}
+#browse .highlight
+{
+  background-color: #FFFFCC;
+  border-color: #FFE442;
+}
+div#filters-sidebar {
+  float: right;
+}
+#default-filters h4,
+#user-filters h4 {
+  margin-bottom: 8px;
+  color: #555555;
+}
+#user-filters h4 {
+  margin-top: 40px;
+}
+#default-filters span,
+#user-filters span
+{
+  margin-bottom: 5px;
+}
+#user-filters-rename .span-4
+{
+  padding-top: 2px;
+}
+#browse .logged-out-spacer
+{
+  height: 22px;
+}
+#pencil
+{
+  margin-left: 5px;
+  vertical-align: middle;
+}
+#results .results
+{
+  padding-left: 5px;
+}
+#results .expand-buttons
+{
+  width: 280px;
+  float: left;
+}
+
+#browse .filter-form
+{
+  background-color: #c6e5ff;
+  border: 1px solid #0978be;
+  padding: 20px 20px 10px;
+  width: 510px;
+  margin: 0 0 25px;
+  display: none;
+}
+#browse .filter-form h4
+{
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+#browse input[name="filter_name"]
+{
+  display: block;
+}
+
+#filter-help img
+{
+  padding-left: 130px;
+}
+
+#browse label[for="filter_name"]
+{
+  float: left;
+  font-size: 14px;
+  font-weight: normal;
+  vertical-align: middle;
+  margin-right: 10px;
+}
+#browse input[name="email"]
+{
+  margin-top: 10px;
+}
+#browse label[for="email"]
+{
+  font-weight: normal;
+  vertical-align: 25%;
+}
+#browse .filter-form .action-right {
+  margin-top: 30px;
+}
+
+.user-filter-icon-divider
+{
+  display: block;
+  float: left;
+  height: 16px;
+  font-size: 12px;
+  padding: 2px 6px 2px 6px;
+}
+.user-filter-pencil-icon-placeholder
+{
+  display: block;
+  float: left;
+  background: url('/application/images/icon/pencil.png') no-repeat;
+  width: 12px;
+  height: 16px;
+  padding-top: 2px;
+}
+.user-filter-delete-icon-placeholder
+{
+  display: block;
+  float: left;
+  background: url('/application/images/icon/list-item-delete.png') no-repeat;
+  background-position:center;
+  width: 12px;
+  height: 16px;
+  padding-top: 2px;
+}
+.user-filter-email-icon-placeholder
+{
+  display: block;
+  float: left;
+  width: 93px;
+  height: 16px;
+  padding-top: 2px;
+}
+.user-filter-email-icon-placeholder .email-text
+{
+  display:block;
+}
+.email-on
+{
+  background: url('/application/images/icon/list-item-email.png') no-repeat;
+  background-position:right;
+}
+.email-off
+{
+  background: url('/application/images/icon/list-item-email-off.png') no-repeat;
+  background-position:right;
+}
+img.sub-icon
+{
+  margin-right: 5px;
+  vertical-align:middle;
+}
+
+#browse #search_projects {
+  margin-top:-2px;
+}

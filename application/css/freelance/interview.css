@@ -1,68 +1,69 @@
-.clickable {
-  cursor: pointer;
-	color: #0987BE;
-}
-.clickable:hover {
-	text-decoration: underline;
-}
-.excerpt, .date {
-  color: #808080;
-}
-.sender {
+.interview .owner,
+.interview .contractor {
+  color: #3cb878;
+  font-size: 13px;
   font-weight: bold;
 }
-.filler {
-  display:none;
-}
-textarea {
-  height: 100px; 
-}
-.black {
-	color: black;
+
+.interview .respondent,
+.interview .employer {
+  color: #f06eaa;
+  font-size: 13px;
+  font-weight: bold;
 }
 
-/** For the approval badge that appears beside all approved users' profile image */
-
-.approval_badge
-{
-  position: relative;
-  z-index: 10;
-  left: 60px;
-  top: -25px;
+.interview .admin {
+  color: #00aeef;
+  font-size: 13px;
+  font-weight: bold;
 }
 
-#assignment.approval_badge
-{
-  left: 80px;
+.interview, #chat-box {
+  display: block;
+  vertical-align: top;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 10px;
 }
 
-#view_applications .comment-profile-box
-{
-  max-height: 116px;
+.warning {
+  color: red;
+  font-size: 11px;
 }
 
-#discussion.comment-profile-box
-{
-  max-height: 140px;
+a#comment-file {
+  color: #0987BE;
 }
 
-.approval_badge_tooltip
-{
+a#comment-file:hover {
+  text-decoration: underline;
+}
+
+span.client-attachement {
+  width: 150px;
   float: left;
-  display: none;
-  z-index: 20;
-  left: 80px;
-  top: -75px;
-  white-space: nowrap;
-  position: relative;
-  overflow: visible;
-  background: #383230;
-  color: white;
-  font-size: 11pt;
-  padding: 3px 5px 3px 5px;
 }
 
-#assignment.approval_badge_tooltip
-{
-  left: 100px;
+div#ajax-loader-local {
+  position: absolute;
+  left:50%;
+  top:60%;
 }
+
+div#message-box-area {
+  background-color: #E6E6E6;
+}
+
+.message-box textarea{
+  width: 680px;
+}
+
+div.fakefile {
+  padding-top: 6px;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  z-index: 1;
+  white-space: nowrap;
+}
+

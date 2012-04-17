@@ -1,10 +1,12 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 class Budget_types extends BaseModel
 {
   // db attributes;
   var $id;
+  var $site;
   var $name;
   var $fee;
+  var $deposit;
   var $min_length;
   var $max_length;
   var $prize_multiplier;
@@ -15,7 +17,7 @@ class Budget_types extends BaseModel
   function __construct()
   {
     parent::__construct();
-    $this->_table = 'contest_budget_types';
+    $this->_table = 'budget_types';
   }
 
   /**
@@ -39,6 +41,26 @@ class Budget_types extends BaseModel
   {
     return $this->db->get_where($this->_table, array('id' => $budget_type_id))->row_array();
   }
+
+  /**
+  *
+  * returns the sum of the fee and the deposit
+  * for this budget type
+  *
+  */
+  public function amount( $user = null )
+  {
+    if( empty( $user ) )
+    {
+      $ci = &get_instance();
+      $user = $ci->auth_user;
+    }
+    if( count( $user->paymentMethods('active') ) === 0 && count( $user->paymentMethods('inProgress') ) === 0 )
+      return $this->fee + $this->deposit;
+    else
+      return $this->fee;
+  }
+
 
   public function validateChild()
   {

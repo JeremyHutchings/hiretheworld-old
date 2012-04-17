@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the address model
  *
@@ -6,7 +6,6 @@
  *
  * @package HTW
  * @subpackage users
- * @todo verification of documentation
  */
 class Address extends BaseModel
 {
@@ -27,8 +26,10 @@ class Address extends BaseModel
   var $country_id;
   /** @var string */
   var $phone_number;
-  /** @var string */
+  /** @var date */
   var $date;
+  /** @var date */
+  var $change_date;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -42,7 +43,7 @@ class Address extends BaseModel
     parent::__construct();
     $this->_table = 'addresses';
   }
-  
+
   /**
    * reads an address for a given user and date
    *
@@ -54,23 +55,47 @@ class Address extends BaseModel
   {
     if (is_object($user)) $userId = $user->id;
     else $userId = $user;
-    
-    if ($this->user_id == $user and is_null($date)) return true;
-    
+
+    if ($this->user_id == $user and is_null($date))
+      return true;
+
     if ($userId)
     {
       if( is_null($date) ) $date = date('Y-m-d H:i:s');
-      
-      $res = $this->db->where( array('user_id'=>$userId, 'date <='=>$date) )->order_by('date', 'desc')->limit(1)->get('addresses');//
+
+      $res = $this->db->where( array('user_id'=>$userId, 'date <='=>$date) )->order_by('change_date', 'desc')->limit(1)->get('addresses');
       if ($res->num_rows()>0)
       {
         $this->load($res->row());
         return true;
       }
+      else
+      {
+        // try to load an address anyway if we have one: the address
+        // that is closest to the date given
+        $res = $this->db->where( array('user_id'=>$userId, 'date >='=>$date) )->order_by('change_date', 'asc')->limit(1)->get('addresses');
+        if ($res->num_rows()>0)
+        {
+          $this->load($res->row());
+          return true;
+        }
+
+      }
+
     }
-    
+
     $this->clear();
     return false;
+  }
+
+  /**
+   * returns an instance of the user model object for the address owner
+   *
+   * @return object
+   */
+  public function user()
+  {
+    return $this->getRelatedModel('htw_user', 'user_id');
   }
 
   /**
@@ -140,42 +165,67 @@ class Address extends BaseModel
   }
 
   /**
+   * initialize object with user id
+   */
+  public function initialize($user_id)
+  {
+    $this->user_id = $user_id;
+    $this->date = date('Y-m-d H:i:s');
+  }
+
+  /**
    * saves current address to the database
    *
    * @return boolean true if record exists in database
    */
   public function save()
   {
-    if ( $this->validate() )
+    if ($this->validate())
     {
-      if( $this->exists() )
+      // Remember the date this record was updated
+      $this->change_date = date('Y-m-d H:i:s');
+
+      if($this->exists())
       {
         return $this->update();
       }
       else
       {
-        $active_address = $this->db->where( array('user_id'=>$this->user_id, 'date < '=>date('Y-m-d H:i:s')) )->order_by('date', 'desc')->limit(1)->get('addresses');
-        if( $active_address->num_rows() == 1 )
+        $active_address = $this->db->where(array('user_id' => $this->user_id, 'date <' => date('Y-m-d H:i:s')))->order_by('date', 'desc')->limit(1)->get('addresses');
+        if($active_address->num_rows() == 1)
         {
           $active_address = $active_address->row();
-          if( $this->country_id != $active_address->country_id or $this->state != $active_address->state )
+          if (($this->country_id != $active_address->country_id) || ($this->state != $active_address->state))
           {
-            $this->create();
+            $this->date = date('Y-m-d H:i:s');
+            return $this->create();
           }
           else
           {
             $this->id = $active_address->id;
-            $this->update();
+            return $this->update();
           }
         }
         else
         {
-          $this->create();
+          return $this->create();
         }
       }
     }
+    return false;
   }
-  
+
+  /**
+   * See superclass documentation.
+   *
+   * @return boolean true
+   */
+  protected function create()
+  {
+    $this->date = (empty($this->date)) ? $this->user()->registration_date : $this->date;
+    return parent::create();
+  }
+
   function validateChild()
   {
     $valid = true;
@@ -194,24 +244,9 @@ class Address extends BaseModel
       $this->session->set_validationmsg('Invalid user');
       $valid = false;
     }
-    if( !$this->_ov->max_length( $this->street, 500 ) )
-    {
-      $this->session->set_validationmsg('Street cannot exceed max length of 500');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->city, 200 ) )
-    {
-      $this->session->set_validationmsg('City cannot exceed max length of 200');
-      $valid = false;
-    }
     if( !$this->_ov->max_length( $this->state, 50 ) )
     {
       $this->session->set_validationmsg('State cannot exceed max length of 50');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->zip_code, 10 ) )
-    {
-      $this->session->set_validationmsg('Zip code cannot exceed max length of 10');
       $valid = false;
     }
     if( !$this->_ov->required( $this->country_id) )

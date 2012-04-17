@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the message model
  *
@@ -36,8 +36,6 @@ class Message extends BaseModel
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
-  /** @var static string */
-  static $_FILE_BUCKET = 'messages-files';
 
   /** messages constructor */
   function __construct()
@@ -62,8 +60,7 @@ class Message extends BaseModel
       (
         SELECT thread_id, MAX(date_sent) as date_sent
         FROM messages m2
-        WHERE (m2.receiver_id = $receiver_id AND m2.receiver_deleted = 0)
-        OR (m2.sender_id = $receiver_id AND m2.sender_deleted = 0)
+        WHERE m2.receiver_id = $receiver_id AND m2.receiver_deleted = 0
         GROUP BY thread_id
       ) threads
       ON m1.thread_id = threads.thread_id and m1.date_sent = threads.date_sent
@@ -86,12 +83,19 @@ class Message extends BaseModel
   public function sent($sender_id)
   {
     $query = "
-      SELECT messages.*, senders.user_name AS sender, receivers.user_name AS receiver
-      FROM messages
-      JOIN users senders ON senders.id = messages.sender_id
-      JOIN users receivers ON receivers.id = messages.receiver_id
-      WHERE messages.sender_id = $sender_id AND messages.sender_deleted = 0
-      ORDER BY messages.date_sent DESC
+      SELECT m1.*, senders.user_name AS sender, receivers.user_name AS receiver
+      FROM messages m1
+      JOIN
+      (
+        SELECT thread_id, MAX(date_sent) as date_sent
+        FROM messages m2
+        WHERE m2.sender_id = $sender_id AND m2.sender_deleted = 0
+        GROUP BY thread_id
+      ) threads
+      ON m1.thread_id = threads.thread_id and m1.date_sent = threads.date_sent
+      JOIN users senders ON senders.id = m1.sender_id
+      JOIN users receivers ON receivers.id = m1.receiver_id
+      ORDER BY m1.date_sent DESC
       ";
 
     $messages = $this->db->query( $query );
@@ -101,8 +105,8 @@ class Message extends BaseModel
   /**
    * Returns up to $number messages that are unread.
    *
-   * @param integer $user_id
-   * @param integer $number
+   * @param integer $user_id : User to retrieve messages for
+   * @param integer $number : Limits the number of results returned. Defaults to 3.
    *
    * @return array : stdClass (messages)
    */
@@ -131,13 +135,20 @@ class Message extends BaseModel
   public function trash($user_id)
   {
     $query = "
-      SELECT messages.*, senders.user_name AS sender, receivers.user_name AS receiver
-      FROM messages
-      JOIN users senders ON senders.id = messages.sender_id
-      JOIN users receivers ON receivers.id = messages.receiver_id
-      WHERE (messages.sender_id = $user_id AND messages.sender_deleted = 1)
-         OR (messages.receiver_id = $user_id AND messages.receiver_deleted = 1)
-      ORDER BY messages.date_sent DESC
+      SELECT m1.*, senders.user_name AS sender, receivers.user_name AS receiver
+      FROM messages m1
+      JOIN
+      (
+        SELECT thread_id, MAX(date_sent) as date_sent
+        FROM messages m2
+        WHERE (m2.sender_id = $user_id AND m2.sender_deleted = 1)
+         OR (m2.receiver_id = $user_id AND m2.receiver_deleted = 1)
+        GROUP BY thread_id
+      ) threads
+      ON m1.thread_id = threads.thread_id and m1.date_sent = threads.date_sent
+      JOIN users senders ON senders.id = m1.sender_id
+      JOIN users receivers ON receivers.id = m1.receiver_id
+      ORDER BY m1.date_sent DESC
       ";
 
     $messages = $this->db->query( $query );
@@ -185,7 +196,7 @@ class Message extends BaseModel
    */
   public function readByThread($thread_id)
   {
-    $this->db->select('messages.*, LEFT(messages.body, 80) as excerpt, users.user_name as sender', false)->join('users', 'users.id=messages.sender_id');
+    $this->db->select('messages.*, LEFT(messages.body, 70) as excerpt, users.user_name as sender', false)->join('users', 'users.id=messages.sender_id');
     return $this->get( array('thread_id'=>$thread_id), array('thread_id, date_sent'=>'asc') );
   }
 
@@ -197,29 +208,42 @@ class Message extends BaseModel
   }
 
   /**
-   * Saves an image file for current portfolio item.
+   * Returns the file corresponding to the job. @todo unverified
    *
-   * @param {array} $file_data: file data to be saved
+   * @return $this->_custom_vars[$index] @todo unverified
+   */
+  public function file()
+  {
+    $index = '_file_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = & get_instance();
+      $file = $ci->load->model_temp('file');
+      $file->read( array('source_id' => $this->id, 'type' => $file->type('mf')->id) );
+      $this->_custom_vars[$index] = $file;
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * Extra security checks
    *
    * @return boolean
    */
-  public function saveFile($file_data)
+  public function save()
   {
-    $CI = & get_instance();
-    $CI->load->library('s3');
-    $CI->load->helper('file');
-    $contents = file_get_contents($file_data['full_path']);
+    $ci = & get_instance();
+    $user = $ci->load->model_temp('htw_user');
 
-    if( $CI->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', get_mime_by_extension($file_data['full_path']), null, true) )
-    {
-      $this->file = $file_data['file_name'];
-      unlink($file_data['full_path']);
-      return true;
-    }
-    else
-    {
-      return false;
-    }
+    // Check if the sender exists
+    $user->read($this->sender_id);
+    if( !$user->exists() ) return false;
+
+    // Check if the receiver exists
+    $user->read($this->receiver_id);
+    if( !$user->exists() ) return false;
+
+    return parent::save();
   }
 
   public function validateChild()

@@ -9,12 +9,14 @@
     <exclude name="Generic.PHP.DisallowShortOpenTag" />
     <!-- Ignoring Kernighan-Ritchie's style of brace placement, using BSD-Allman style instead. -->
     <exclude name="Generic.Functions.OpeningFunctionBraceKernighanRitchie" />
-    <!-- Add space after cast. -->
-    <exclude name="Generic.Formatting.NoSpaceAfterCast" />
+    <!-- Use no space after cast. -->
+    <exclude name="Generic.Formatting.SpaceAfterCast" />
     <!-- Using LowerCaseConstant. -->
     <exclude name="Generic.PHP.UpperCaseConstant" />
     <!-- Ignoring cyclo because PMD will check for it later. -->
     <exclude name="Generic.Metrics.CyclomaticComplexity" />
+    <!-- Ignoring empty method overriding. -->
+    <exclude name="Generic.CodeAnalysis.UselessOverridingMethod" />
   </rule>
 
   <rule ref="Generic.WhiteSpace.ScopeIndent">

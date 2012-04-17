@@ -1,0 +1,157 @@
+/*----------------------------------------
+ *
+ * Slider Control, major components
+ *
+ ----------------------------------------*/
+div.value-slider-container {
+  float: none;
+  clear: both;
+  padding-bottom: 1.5em;
+  margin-bottom: 2.5em;
+}
+/* If you put them inside a fieldset, have less margin on the last one */
+fieldset .value-slider-container:last-of-type {
+  margin-bottom: 0.5em;
+}
+
+/* Slider Thumb/handle */
+.ui-slider-horizontal .ui-slider-handle {
+  border: none;
+  background: transparent url('/application/images/slider-handle.png') no-repeat;
+  height: 23px;
+  margin-top: -13px;
+
+  -webkit-border-radius: 0;
+  -moz-border-radius: 0;
+  border-radius: 0;
+}
+
+/* Slider Track */
+div .value-slider.ui-slider.ui-slider-horizontal.ui-widget.ui-widget-content.ui-corner-all {
+  background: #c2c2c2;
+  border-bottom: none;
+  border-top: 1px solid #878787;
+  height: 4px;
+  position: relative;
+  margin-top: 8px;
+}
+
+/* Color between tick marks for range sliders */
+.ui-slider-range {
+  background: black;
+}
+
+/*----------------------------------------
+ *
+ * Start & End Tick marks
+ *
+ ----------------------------------------*/
+div .value-slider.ui-slider.ui-slider-horizontal.ui-widget.ui-widget-content.ui-corner-all:before {
+  content: " ";
+  position: absolute;
+  left: 2px;
+  top: -6px;
+  display: block;
+  width: 1px;
+  height: 4px;
+  background-color: #c2c2c2;
+}
+div .value-slider.ui-slider.ui-slider-horizontal.ui-widget.ui-widget-content.ui-corner-all:after {
+  content: " ";
+  position: absolute;
+  right: 2px;
+  top: -6px;
+  display: block;
+  width: 1px;
+  height: 4px;
+  background-color: #c2c2c2;
+}
+
+/*----------------------------------------
+ *
+ * Left & Right hand labels
+ *
+ ----------------------------------------*/
+.value-slider-container>div:first-of-type {
+  text-align: right;
+  padding-right: 0.5em;
+}
+
+
+/*-------------------------------------------
+ *
+ * Number/Value labels underneath the slider
+ *
+ -------------------------------------------*/
+/*  Container */
+div.value-labels {
+  padding: 0;
+  width: 100%;
+}
+
+/* Each value label */
+.value-labels span {
+  display: inline-block;
+  margin: 5px auto;
+  font-weight: normal;
+  text-align: center;
+  font-size: 90%;
+  color: #7f7f7f;
+  height: 15px;
+}
+/* Each value-label has a tick mark above the track */
+.value-labels span:after {
+  content: " ";
+  position: relative;
+  left: 50%;
+  top: -30px;
+  display: block;
+  width: 1px;
+  height: 4px;
+  background-color: #c2c2c2;
+}
+
+/* Except the first and last ones */
+.value-slider-container .value-slider .value-labels span.first {
+  margin-left: 0;
+  text-align: left;
+}
+.value-slider-container .value-labels span.first:after { content: none; }
+.value-slider-container .value-slider .value-labels span.last {
+  margin-right: 0;
+  text-align: right;
+}
+.value-slider-container .value-labels span.last:after { content: none; }
+
+
+/*----------------------------------------
+ *
+ * Different sets of styles for different numbers of value-labels
+ * Add a .label-count-x class, where x is the number of value labels you have
+ *
+ ----------------------------------------*/
+/* 6 Value Labels: 20% each, 10% for each end one, minus rounding */
+.value-labels.label-count-6 span { width: 19% }
+.value-labels.label-count-6 span.first,
+.value-labels.label-count-6 span.last { width: 9%; }
+
+/* 5 Value Labels: 25% each, 12.5% for each end one, minus rounding */
+.value-labels.label-count-5 span { width: 24% }
+.value-labels.label-count-5 span.first,
+.value-labels.label-count-5 span.last { width: 11.5%; }
+
+/* 4 Value Labels: 33% each, 16.5% for each end one, minus rounding */
+.value-labels.label-count-4 span { width: 32% }
+.value-labels.label-count-4 span.first,
+.value-labels.label-count-4 span.last { width: 15.5%; }
+
+/* 3 Value Labels: 50% each, 25% for each end one, minus rounding */
+.value-labels.label-count-3 span { width: 49% }
+.value-labels.label-count-3 span.first,
+.value-labels.label-count-3 span.last { width: 24%; }
+
+/* 2 Value Labels: 100% each, 50% for each end one, minus rounding */
+.value-labels.label-count-2 span { width: 99% }
+.value-labels.label-count-2 span.first,
+.value-labels.label-count-2 span.last { width: 49%; }
+

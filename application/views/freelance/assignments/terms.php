@@ -1,0 +1,115 @@
+<div id="contract-terms" class="span-18 prepend-1 append-bottom">
+  <? if( $this->assignment->isEnded() ): ?>
+    <span class="header-lg span-11 append-bottom">
+      <?= $this->assignment->reason()->name ?>
+    </span>
+  <? endif ?>
+
+  <span class="span-17 last header-lg">
+    Contract between
+    <a href="<?= site_url('profile/'.$assignment->client()->_uri->user_name.'/') ?>"><?= $assignment->client()->_html->displayName(false) ?></a> (employer) and
+    <a href="<?= site_url('profile/'.$assignment->provider()->_uri->user_name.'/') ?>"><?= $assignment->provider()->_html->displayName(false) ?></a> (freelancer)
+  </span>
+
+  <div class="span-17 prepend-top">
+    <span class="span-2 last header-normal">Start Date:</span>
+    <span class="span-5 prepend-quarter last header-lg">
+      <?= dateShort($assignment->start_date) ?>
+    </span>
+
+    <span class="span-3-5 last header-normal">Estimated Delivery:</span>
+    <span class="span-5 last header-lg">
+      <?= $assignment->application()->delivery() ?>
+    </span>
+  </div>
+
+  <div class="span-17 prepend-top">
+    <span class="span-2 last header-normal">Budget:</span>
+    <span class="span-5 prepend-quarter last header-lg">
+      <?= $assignment->application()->bid('short') ?>
+    </span>
+
+    <? if( $job->isFixed() ): ?>
+      <span class="span-3-5 last header-normal">
+        Initial Escrow Deposit:
+      </span>
+      <span class="span-5 last header-lg">
+        <?= $assignment->application()->upfrontPayment() ?>
+      </span>
+    <? else: ?>
+      &nbsp;
+    <? endif ?>
+  </div>
+
+  <? if ($show_tax && $assignment->isActive()): ?>
+    <div class="span-17">
+      <span class="span-2 last header-normal">Tax:</span>
+      <span class="span-5 prepend-quarter last tax">
+        <?
+          $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? (is_null($job->unit_name) ? 'unit' : $job->unit_name) : '');
+          $tail = ($job->isFixed()) ? '' : '/' . $increment;
+        ?>
+        <?= money($amounts->tax) . $tail ?> (on budget amount)
+      </span>
+    </div>
+  <? endif ?>
+
+  <div class="span-17 prepend-top">
+    <span class="span-2 last header-normal">Total Paid:</span>
+    <span class="span-5 prepend-quarter last header-lg">
+      <?
+        $amount = ($ledger->pending->raw > 0) ? ($ledger->total->raw - $ledger->pending->raw) : Invoice::getPaidAmounts($assignment->project_get_project_id())->raw;
+        echo money($amount);
+      ?>
+    </span>
+  </div>
+
+  <? if ($show_tax && $assignment->isEnded()): ?>
+    <div class="span-17">
+      <span class="span-2 last header-normal">Tax:</span>
+      <span class="span-5 prepend-quarter last tax">
+        <?
+          $amount = ($ledger->pending->raw > 0) ? ($ledger->total->tax - $ledger->pending->tax) : Invoice::getPaidAmounts($assignment->project_get_project_id())->tax;
+          echo money($amount);
+        ?>
+      </span>
+    </div>
+  <? endif ?>
+
+</div>
+
+<? if ($assignment->isEnded()): ?>
+<div id="feedback-box" class="span-17 prepend-top append-bottom prepend-1">
+  <? if( $assignment->client()->rated($assignment) and $assignment->provider()->rated($assignment) ): ?>
+    <div class="header-xlg span-11">Feedback for Employer</div>
+    <hr />
+    <div class="span-7 last append-bottom">
+      <div class="header-lg">Ratings:</div>
+      <? foreach( $client_ratings as $cur ): ?>
+        <div class="span-3 last"><?= _htmltransform($cur->name) ?></div>
+        <div class="span-3 last"><?= starRating($cur->value) ?></div>
+      <? endforeach ?>
+    </div>
+    <div class="span-10 last append-bottom">
+      <div class="header-lg">Comments:</div>
+      <?= nl2br($client_comments) ?>
+    </div>
+  <? endif ?>
+
+  <? if (($assignment->client()->rated($assignment) and $assignment->provider()->rated($assignment)) or $this->auth_user->owns($assignment)): ?>
+    <div class="header-xlg span-11">Feedback for Freelancer</div>
+    <hr />
+    <div class="span-7 last append-bottom">
+      <div class="header-lg">Ratings:</div>
+      <? foreach ($provider_ratings as $cur): ?>
+        <div class="span-3 last"><?= _htmltransform($cur->name) ?></div>
+        <div class="span-3 last"><?= starRating($cur->value) ?></div>
+      <? endforeach ?>
+    </div>
+    <div class="span-10 last append-bottom">
+      <div class="header-lg">Comments:</div>
+      <?= nl2br($provider_comments) ?>
+    </div>
+  <? endif ?>
+</div>
+<? endif ?>

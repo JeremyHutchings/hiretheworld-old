@@ -1,7 +1,6 @@
 <html>
 <body>
 
-<? $assignment = $financial->source(); ?>
 <table style="margin:10px;border-collapse:collapse;font-size:10px;">
   <tr>
     <td width="150"><img src=<?= site_url("/application/images/htw_b_sm.png") ?> /></td>
@@ -9,30 +8,30 @@
   </tr>
   <tr>
     <td width="150" style="padding-top:20px; padding-right: 250px">
-      81000 Nelson Way, MTF Room #230<br />
-      Burnaby BC Canada V5A 1S6<br />
-      Phone 1-888-771-9675<br />
-      Fax 778-782-3477
+      HiretheWorld Suite 320<br />
+      887 Great Northern Way<br />
+      Vancouver BC Canada V5T 4T5<br />
+      Phone 1-888-771-9675
     </td>
     <td width="150">
-      <strong>Date: </strong><?= format( $financial->date ) ?><br />
+      <strong>Date: </strong><?= format( $financial->created ) ?><br />
       <strong>Invoice #: </strong><?= $financial->id ?><br />
       <strong>GST / HST #: </strong>82814 8668 RT0001 <br />
-      <strong>Payment type: </strong><?= $financial->getSubtype('freelance') ?>
+      <strong>Payment type: </strong><?= financial_description($financial, $source ) ?>
     </td>
   </tr>
   <tr>
     <td width="150" style="padding-top:20px;">
       <strong>Bill to: </strong><br />
-      <?= $assignment->job()->owner()->_html->first_name.' '.$assignment->job()->owner()->_html->last_name ?> ( <?= $assignment->job()->owner()->_html->user_name ?> )<br />
-      <?= $assignment->job()->owner()->_html->company_name ?>
+      <?= $source->job()->owner()->_html->first_name.' '.$source->job()->owner()->_html->last_name ?> ( <?= $source->job()->owner()->_html->user_name ?> )<br />
+      <?= $source->job()->owner()->_html->company_name ?>
     </td>
     <td width="150">&nbsp;</td>
   </tr>
   <tr>
     <td width="150" style="padding-top:20px;">
-      <strong><?= $assignment->job()->_html->title ?></strong><br />
-      <?= $financial->_html->note ?>
+      <strong><?= $source->job()->_html->title ?></strong><br />
+      <?= $financial->note ?>
     </td>
   </tr>
 </table>
@@ -113,8 +112,8 @@ table.invoice-list td.c5
   </tr>
   <tr>
     <td class="content">1</td>
-    <td class="content" colspan="3">Payment for Freelance Assignment "<?= $assignment->_html->provider_title ?>"</td>
-    <td class="content"><?= money( abs( $financial->amount($assignment->job()->owner()) ) ) ?></td>
+    <td class="content" colspan="3">Payment for Freelance Project "<?= $source->application()->_html->provider_title ?>"</td>
+    <td class="content"><?= money( abs( $financial->amt_total - $financial->amt_tax ) ) ?></td>
   </tr>
   <tr><td class="vspacer" colspan="5">&nbsp;</td></tr>
   <tr>
@@ -124,23 +123,27 @@ table.invoice-list td.c5
   </tr>
   <tr>
     <td class="" colspan="2">&nbsp;</td>
-    <td class="content" colspan="2">Payment to <?=$assignment->provider()->_html->displayName() ?></td>
-    <td class="content"><?= money( $financial->amount - $assignment->fee($financial) ) ?></td>
+    <td class="content" colspan="2">Payment to <?=$source->provider()->_html->displayLegalName() ?></td>
+    <td class="content"><?= money($auth_user_owns_invoice ? $financial->rawTotal() : $financial->amt_freelancer) ?></td>
   </tr>
-  <tr>
-    <td class="" colspan="2">&nbsp;</td>
-    <td class="content" colspan="2">HTW Commission</td>
-    <td class="content"><?= money( $assignment->fee($financial)) ?></td>
-  </tr>
-  <tr>
-    <td class="" colspan="2">&nbsp;</td>
-    <td class="content" colspan="2">Commission Tax (<?= number_format( $assignment->taxRate() * 100, 2 ) ?>%)</td>
-    <td class="content"><?= money( $assignment->tax($financial) ) ?></td>
-  </tr>
+  <? if (!$auth_user_owns_invoice): ?>
+    <tr>
+      <td class="" colspan="2">&nbsp;</td>
+      <td class="content" colspan="2">HTW Commission</td>
+      <td class="content"><?= money( $financial->amt_htw ) ?></td>
+    </tr>
+  <? endif ?>
+  <? if ($financial->amt_tax > 0): ?>
+    <tr>
+      <td class="" colspan="2">&nbsp;</td>
+      <td class="content" colspan="2">Commission Tax (<?= number_format($source->taxRate() * 100, 2) ?>%)</td>
+      <td class="content"><?= money($financial->amt_tax) ?></td>
+    </tr>
+  <? endif ?>
   <tr>
     <td class="" colspan="2">&nbsp;</td>
     <td class="content" colspan="2"><strong>Total (USD)</strong></td>
-    <td class="content"><?= money( abs( $financial->amount($assignment->job()->owner()) ) ) ?></td>
+    <td class="content"><?= money( abs( $financial->amt_total ) ) ?></td>
   </tr>
 </table>
 <table>

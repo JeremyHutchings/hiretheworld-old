@@ -34,7 +34,7 @@
       <?= form_hidden('disclaimer') ?>
       <?= form_hidden('project_id',$project->id) ?>
       <?= form_hidden('designer_id',$this->auth_user->id) ?>
-      <? if( $project->is('see') ): ?>
+      <? if( $project->has('see') ): ?>
         <?= form_hidden('private','1') ?>
       <? else: ?>
         <?= form_hidden('private','0') ?>
@@ -42,7 +42,7 @@
     </form>
   </div>
   <div class="span-3 append-19 last">
-    <a href="#" class="action large" id="submit-entry">Submit</a>
+    <a href="#" class="action" id="submit-entry">Submit</a>
   </div>
   <div class="span-22 last hidden source">
     <div class="span-3">

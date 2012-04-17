@@ -1,0 +1,107 @@
+#seo-page #title-box {
+  box-sizing: border-box;
+  -moz-box-sizing: border-box;
+}
+
+#seo-page p {
+  font-size: 110%;
+}
+#seo-page div#why-box {
+  margin-top: 30px;
+}
+#seo-page div#why-box h3 {
+  font-size: 140%;
+}
+#seo-page h1 {
+  margin: 0.1em 0 0.1em 0;
+}
+#seo-page h2 {
+  text-align:left;
+}
+#seo-page h4 {
+  font-size: 140%;
+}
+
+#seo-page .free,
+#seo-page .secure,
+#seo-page .support {
+  padding-left: 80px;
+}
+
+#seo-page .free
+{
+  background: url('/application/images/widget/free.png') 18px 0px no-repeat;
+}
+
+#seo-page .secure
+{
+  background: url('/application/images/widget/secure.png') 22px 1px no-repeat;
+}
+
+#seo-page .support
+{
+  background: url('/application/images/widget/support.png') 18px 0px no-repeat;
+}
+#seo-page .blue-ok {
+   list-style-type: none;
+}
+#seo-page .blue-ok li {
+  padding-left: 40px;
+  margin-top: 5px;
+  background: url('/mkt/images/home3/blue-ok.png') left top no-repeat;
+  line-height: 28px;
+  font-size: 120%;
+}
+
+#seo-page .info-box {
+  position: relative;
+  background-image: url('/application/images/info.png');
+  background-repeat: no-repeat;
+  background-position: 10px 17px;
+  padding-bottom: 2em;
+}
+
+#seo-page .info-box p {
+  margin: 0 0 0 50px;
+  font-size: 105%;
+}
+
+#seo-page .info-box .more-toggler {
+  cursor: pointer;
+  position: absolute;
+  right: 10px;
+  bottom: 5px;
+}
+
+#seo-page .btn-project {
+  margin-left:70px;
+}
+
+#seo-page .total {
+  font-size:24px;
+  font-weight:normal;
+}
+
+#seo-page .freelancer-search {
+  margin-top:15px;
+}
+
+#seo-page .freelancer-search .action {
+  margin-top:2px;
+  margin-bottom:20px;
+}
+
+#seo-page .freelancer-btns {
+  margin-top:15px;
+}
+
+#seo-page .browse {
+  margin:0 45px 0 150px;
+}
+
+#seo-page .mini-profile,
+#seo-page .project-posting {
+  -moz-box-shadow: 3px 3px 4px #CBCBCB;
+  -webkit-box-shadow: 3px 3px 4px #CBCBCB;
+  box-shadow: 3px 3px 4px #CBCBCB;
+}

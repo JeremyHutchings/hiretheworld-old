@@ -9,8 +9,8 @@
   <? if ( isset($contestObj->id) ) $hidden_inputs['id'] = $contestObj->id; ?>
   <?= form_open(HTW.'viral-contests/contests/add', array('enctype'=>'multipart/form-data', 'id'=>'vt'), $hidden_inputs); ?>
     <div class="right prepend-top">
-      <a href="#" class="action large save">Save for later</a>
-      <a href="#" class="action large confirm last">Continue to next step</a>
+      <a href="#" class="action multi-click save">Save for later</a>
+      <a href="#" class="action confirm last">Continue to next step</a>
     </div>
     <div class="span-24 section prepend-top">
       <div class="section-head span-24 append-bottom">
@@ -99,8 +99,8 @@
       </div>
     </div>
     <div class="right prepend-top">
-      <a href="#" class="action large save">Save for later</a>
-      <a href="#" class="action large confirm last">Continue to next step</a>
+      <a href="#" class="action multi-click save">Save for later</a>
+      <a href="#" class="action confirm last">Continue to next step</a>
     </div>
     <div class="span-24 section prepend-top">
       <div class="section-head span-24 append-bottom">
@@ -238,7 +238,7 @@
                     <? foreach($contestObj->geoBonuses() as $b): ?>
                       <div>
                         <?= form_label('Views in', 'point_multiplier', array('class'=>'span-2')); ?>
-                        <?= form_dropdown('country[]', $countries, array($b->country_id), 'class="span-4 last"'); ?>
+                        <?= form_dropdown_with_separator('country[]', $countries, array($b->country_id), 'class="span-4 last"'); ?>
                       </div>
                       <div class="prepend-2">
                         <?= form_input(array('name'=>'point_multiplier[]', 'class'=>'span-2', 'value'=>$b->multiplier,'min'=>'2')); ?>
@@ -248,7 +248,7 @@
                   <? else: ?>
                     <div>
                       <?= form_label('Views in', 'point_multiplier', array('class'=>'span-2')); ?>
-                      <?= form_dropdown('country[]', $countries, null, 'class="span-4 last"'); ?>
+                      <?= form_dropdown_with_separator('country[]', $countries, null, 'class="span-4 last"'); ?>
                     </div>
                     <div class="prepend-2">
                       <?= form_input(array('name'=>'point_multiplier[]', 'class'=>'span-2','min'=>'2')); ?>
@@ -299,8 +299,8 @@
       </div>
     </div>
     <div class="right prepend-top">
-      <a href="#" class="action large save">Save for later</a>
-      <a href="#" class="action large confirm last">Continue to next step</a>
+      <a href="#" class="action multi-click save">Save for later</a>
+      <a href="#" class="action confirm last">Continue to next step</a>
     </div>
     <div class="span-24 section prepend-top">
       <div class="section-head span-24 append-bottom">
@@ -328,8 +328,8 @@
       </div>
     </div>
     <div class="right prepend-top">
-      <a href="#" class="action large save">Save for later</a>
-      <a href="#" class="action large confirm last">Continue to next step</a>
+      <a href="#" class="action multi-click save">Save for later</a>
+      <a href="#" class="action confirm last">Continue to next step</a>
     </div>
     <div class="span-24 section prepend-top">
       <div class="section-head span-24 append-bottom">
@@ -388,8 +388,8 @@
       </div>
     </div>
     <div class="right prepend-top">
-      <a href="#" class="action large save">Save for later</a>
-      <a href="#" class="action large confirm last">Continue to next step</a>
+      <a href="#" class="action multi-click save">Save for later</a>
+      <a href="#" class="action confirm last">Continue to next step</a>
     </div>
     <div class="span-24 section prepend-top">
       <div class="section-head span-24 append-bottom">
@@ -428,7 +428,7 @@
                   <br/>
                 <? endforeach ?>
               <? endif ?>
-              <?= form_upload('file_1') ?><a href="#" class="clear-file">(-) Clear</a>
+              <?= form_upload('attachment') ?><a href="#" class="clear-file">(-) Clear</a>
               <br/>
             </span>
             <br/>
@@ -487,8 +487,8 @@
       </div>
     </div>
     <div class="right prepend-top">
-      <a href="#" class="action large save">Save for later</a>
-      <a href="#" class="action large confirm last">Continue to next step</a>
+      <a href="#" class="action multi-click save">Save for later</a>
+      <a href="#" class="action confirm last">Continue to next step</a>
     </div>
   <?= form_close(); ?>
 </div>

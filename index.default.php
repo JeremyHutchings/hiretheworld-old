@@ -18,6 +18,38 @@
  * NOTE: If you change these, also change the error_reporting() code below
  *
  */
+
+
+  // Environment sanity checks: rewrite into $_SERVER['HTTP_HOST'] if it
+  // is somehow invalid.  HTTP_HOST may:
+  //   1. be missing
+  //   2. need to be trim'ed
+  //   3. contain the ':\d+$' pattern
+  //   4. contain uppercase characters
+  $_SERVER['HTTP_HOST'] = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : $_SERVER['SERVER_ADDR'];
+  $_SERVER['HTTP_HOST'] = trim($_SERVER['HTTP_HOST']);
+  $_SERVER['HTTP_HOST'] = preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST']);
+  $_SERVER['HTTP_HOST'] = strtolower($_SERVER['HTTP_HOST']);
+
+  // Check to see if we are actually on production and accessed directly
+  // by ip address.  If we are, do a rewrite of $_SERVER['HTTP_HOST'] to
+  // allow the rest of the application to proceed.
+  if ($_SERVER['HTTP_HOST'] === $_SERVER['SERVER_ADDR'])
+  {
+    switch ($_SERVER['SERVER_ADDR'])
+    {
+      case '50.57.110.189' :
+        if (!isset($_SERVER['HTTPS']))
+        {
+          header('Location: https://www.hiretheworld.com/');
+          exit();
+        }
+        $_SERVER['HTTP_HOST'] = 'www.hiretheworld.com';
+        break;
+    }
+
+  }
+
   switch( $_SERVER['HTTP_HOST'] )
   {
     case 'www.hiretheworld.com':
@@ -29,8 +61,22 @@
     case 'stage.hiretheworld.com':
       define('ENVIRONMENT', 'stage');
     break;
+    case 'test.localhost':
+    case 'www.test.localhost':
+      define('ENVIRONMENT', 'testing');
+    break;
     default:
-      define('ENVIRONMENT', 'local');
+      if ( preg_match('/^(.+?)\.dev\.hiretheworld\.com$/', $_SERVER['HTTP_HOST'], $matches) )
+      {
+        define('ENVIRONMENT', 'development');
+        define('DEV_DB_SUFFIX', $matches[1]);  // used to modify database name later
+      }
+      else
+      {
+        define('ENVIRONMENT', 'local');
+        $_SERVER['HTTP_HOST'] .= ':' . $_SERVER['SERVER_PORT'];
+      }
+
     break;
   }
 
@@ -47,9 +93,12 @@ if (defined('ENVIRONMENT'))
 {
   switch (ENVIRONMENT)
   {
-    case 'development':
     case 'local':
       error_reporting(E_ALL);
+    break;
+
+    case 'development':
+      error_reporting(E_ALL & ~E_DEPRECATED);
     break;
 
     case 'stage':
@@ -140,10 +189,14 @@ if (defined('ENVIRONMENT'))
   // $assign_to_config['name_of_config_item'] = 'value of config item';
 
   if( ENVIRONMENT == 'production' )
-    define('HTW','https://www.hiretheworld.com/');
+  {
+    define('HTW', 'https://www.hiretheworld.com/');
+  }
   else
-    define('HTW','http://'.$_SERVER['HTTP_HOST'].'/');
-
+  {
+    $protocol = (isset($_SERVER['HTTPS']) && (strtolower($_SERVER['HTTPS']) == 'on')) ? 'https' : 'http';
+    define('HTW', $protocol . '://' . $_SERVER['HTTP_HOST'] . '/');
+  }
 
 
 // --------------------------------------------------------------------

@@ -4,30 +4,35 @@
     <table class="span-24">
       <thead>
         <tr>
-          <th class="first">Total users registered as of <?= format($end_date,'M j, Y') ?>:</th>
+          <th class="first">Total users signed up:</th>
           <th><?=$total_users ?></th>
-          <th>New users registered since <?= format($start_date,'M j, Y') ?>:</th>
+          <th>New users signed up since <?= format($start_date,'M j, Y') ?>:</th>
           <th><?=$total_new_users ?></th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td class="first" COLSPAN="2"><div id="chart_div3"></div></td>
-          <td class="first" COLSPAN="2"><div id="chart_div1"></div></td>
+          <td class="first" colspan="2"><div id="chart_div3"></div></td>
+          <td class="first" colspan="2"><div id="chart_div1"></div></td>
         </tr>
       </tbody>
     </table>
   </div>
-  <h2>Expert Categories Breakdown</h2>(the numbers indicate how many contractors have chosen each category as their area of expertise)
+  <h2>Expert Categories Breakdown</h2>(the numbers indicate how many freelancers have chosen each category as their area of expertise)
   <div class="users-subcategories">
     <table class="span-24">
       <thead>
         <tr>
-          <th class="first span-8">Category</th>
-          <th class="span-4">Total</th>
-          <th class="span-4">Active</th>
-          <th class="span-4">New</th>
-          <th class="span-4">New Active</th>
+          <th rowspan=2 class="first span-14">Category</th>
+          <th colspan=2>Total</th>
+          <th colspan=3><?= format($start_date,'M j, Y') ?> - <?= format($end_date,'M j, Y') ?></th>
+        </tr>
+        <tr>
+          <th class="span-2">All</th>
+          <th class="span-2">Active</th>
+          <th class="span-2">New</th>
+          <th class="span-2">Active</th>
+          <th class="span-2">New Active</th>
         </tr>
       </thead>
       <? foreach( $categories as $category ): ?>
@@ -44,7 +49,7 @@
           <td>
             <? $filter = array('category_id='.$category->category_id, 'activity[entries]=on', 'activity[applications]=on') ?>
             <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
-              <?= $category->active_users ?>
+              <?= $category->total_active_users ?>
             </a>
           </td>
           <td>
@@ -54,7 +59,13 @@
             </a>
           </td>
           <td>
-            <? $filter = array('category_id='.$category->category_id, 'activity[entries]=on', 'activity[applications]=on', 'registration_date[min]='.$start_date, 'registration_date[max]='.$end_date) ?>
+            <? $filter = array('category_id='.$category->category_id, 'activity[entries]=on', 'activity[applications]=on', 'last_record[min]='.$start_date, 'last_record[max]='.$end_date) ?>
+            <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
+              <?= $category->active_users ?>
+            </a>
+          </td>
+          <td>
+            <? $filter = array('category_id='.$category->category_id, 'activity[entries]=on', 'activity[applications]=on', 'registration_date[min]='.$start_date, 'registration_date[max]='.$end_date, 'last_record[min]='.$start_date, 'last_record[max]='.$end_date) ?>
             <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
               <?= $category->new_active_users ?>
             </a>
@@ -64,53 +75,14 @@
       <? endforeach ?>
       </tbody>
       <tfoot>
-        <td class="first"><strong>TOTAL</strong></td>
-        <td><strong><?= $category->total_users ?></strong></td>
-        <td><strong><?= $category->active_users ?></strong></td>
-        <td><strong><?= $category->new_users ?></strong></td>
-        <td><strong><?= $category->new_active_users ?></strong></td>
+        <td class="first"><strong>ALL USERS (including those without expert categories chosen)</strong></td>
+        <td><strong><?= $total->total_users ?></strong></td>
+        <td><strong><?= $total->total_active_users ?></strong></td>
+        <td><strong><?= $total->new_users ?></strong></td>
+        <td><strong><?= $total->active_users ?></strong></td>
+        <td><strong><?= $total->new_active_users ?></strong></td>
       </tfoot>
     </table>
-  </div>
-</div>
-<div class="container">
-  <div class="users">
-    <a href="#" class="expand-list">[ + ]</a>
-    <a href="#" class="collapse-list hidden">[ - ]</a>
-    <strong>User List</strong>
-    <div class="user-list hidden">
-      <p>You know the drill: Click on a user to login as them; click on a letter to skip to user names starting with that letter; press ctrl+f to search.</p>
-      <? //echo '<pre>'.var_export($users, true).'</pre>'; 
-        $this_segment = $users['0']['first_char'];
-        $segments = '<div class="span-22"><a name="top" /><h3><a href="#'.$this_segment.'">'.$this_segment.'</a></h3> &middot; ';
-        $user_list = '<div class="portalBlock span-5">';
-        $user_list .= '<div class="portalHeader span-5"><h3><a name="'.$this_segment.'">'.$this_segment.'</a></h3></div>';
-        $user_list .= '<div class="portalContent span-5">';
-        
-        foreach($users as $user)
-        {
-          if ($user['first_char'] <> $this_segment)
-          {
-            $user_list .= '</div>';
-            $user_list .= '</div>';
-            $this_segment = $user['first_char'];
-            $segments .= '<h3><a href="#'.$this_segment.'">'.$this_segment.'</a></h3> &middot; ';
-            $user_list .= '<div class="portalBlock span-5">';
-            $user_list .= '<div class="portalHeader span-5"><h3><a name="'.$this_segment.'">'.$this_segment.'</a></h3> <a href="#top" title="Back to Top">&uarr;</a></div>';
-            $user_list .= '<div class="portalContent span-5">';
-            $sep = '';
-          }
-          $user_list .= '<a href="'.HTW.'admin/loginAs/'.$user['id'].'/" target="_blank">'.$user['user_name'].'</a> &middot; ';
-        }
-        $user_list .= '</div>';
-        $user_list .= '</div>';
-        $segments .= '</div>';
-
-        echo $segments;
-        echo '<br /><br /><hr />';
-        echo $user_list;
-      ?>
-    </div>
   </div>
 </div>
 
@@ -123,20 +95,20 @@
       <? foreach ($data as $d): ?>
         var <?="data".$d?> = new google.visualization.DataTable();
       <? endforeach ?>
-      <? 
+      <?
         $interval = $chartInterval;
         $rows = count($gchart_total);
-      ?> 
+      ?>
       <? foreach ($data as $d): ?>
         <?="data".$d?>.addColumn('string', <?="'".$interval."'"?>);
-        <? 
+        <?
         switch ($d){
          case "1":
           echo "data".$d.".addColumn('number', 'New Users');";
           break;
          case "3":
           echo "data".$d.".addColumn('number', 'Total Users');";
-          break; 
+          break;
         }?>
         <?="data".$d?>.addRows(<?=$rows?>);
     <? endforeach ?>

@@ -14,10 +14,8 @@
 | path to your installation.
 |
 */
-if( ENVIRONMENT == 'production')
-  $config['base_url'] = 'https://'.$_SERVER['HTTP_HOST'].'/';
-else
-  $config['base_url'] = 'http://'.$_SERVER['HTTP_HOST'].'/';
+$protocol = ((ENVIRONMENT == 'production') || isset($_SERVER['HTTPS'])) ? 'https' : 'http';
+$config['base_url'] = $protocol.'://'.$_SERVER['HTTP_HOST'].'/';
 
 /*
 |--------------------------------------------------------------------------
@@ -248,13 +246,13 @@ $config['encryption_key'] = 'getshitdone';
 |
 */
 $config['sess_cookie_name']   = 'ci_session';
-$config['sess_expiration']    = 86400;
-$config['sess_expire_on_close'] = FALSE;
-$config['sess_encrypt_cookie']  = TRUE;
-$config['sess_use_database']  = TRUE;
+$config['sess_expiration']    = 1209600;
+$config['sess_expire_on_close'] = false;
+$config['sess_encrypt_cookie']  = true;
+$config['sess_use_database']  = true;
 $config['sess_table_name']    = 'sessions';
-$config['sess_match_ip']    = FALSE;
-$config['sess_match_useragent'] = FALSE;
+$config['sess_match_ip']    = false;
+$config['sess_match_useragent'] = false;
 $config['sess_time_to_update']  = 300;
 
 /*
@@ -271,7 +269,7 @@ $config['sess_time_to_update']  = 300;
 $config['cookie_prefix']  = "";
 $config['cookie_domain']  = "";
 $config['cookie_path']    = "/";
-$config['cookie_secure']  = FALSE;
+$config['cookie_secure']  = false;
 
 /*
 |--------------------------------------------------------------------------
@@ -282,7 +280,7 @@ $config['cookie_secure']  = FALSE;
 | COOKIE data is encountered
 |
 */
-$config['global_xss_filtering'] = TRUE;
+$config['global_xss_filtering'] = true;
 
 /*
 |--------------------------------------------------------------------------
@@ -296,7 +294,7 @@ $config['global_xss_filtering'] = TRUE;
 | 'csrf_cookie_name' = The cookie name
 | 'csrf_expire' = The number in seconds the token should expire.
 */
-$config['csrf_protection'] = FALSE;
+$config['csrf_protection'] = false;
 $config['csrf_token_name'] = 'htw_csrf_token';
 $config['csrf_cookie_name'] = 'htw_csrf_cookie';
 $config['csrf_expire'] = 7200;
@@ -318,7 +316,7 @@ $config['csrf_expire'] = 7200;
 | by the output class.  Do not 'echo' any values with compression enabled.
 |
 */
-$config['compress_output'] = FALSE;
+$config['compress_output'] = false;
 
 /*
 |--------------------------------------------------------------------------
@@ -344,7 +342,7 @@ $config['time_reference'] = 'local';
 | in your view files.  Options are TRUE or FALSE (boolean)
 |
 */
-$config['rewrite_short_tags'] = FALSE;
+$config['rewrite_short_tags'] = false;
 
 
 /*
@@ -365,7 +363,7 @@ if( ENVIRONMENT == 'production' )
 else
   $config['container_bucket'] = 'htwdev';
 
-$config['version'] = '2.0.0';
+$config['version'] = '10.0.0';
 $config['sites'] = (object) array(
   'hiretheworld'    => 1,
   'designtourney'   => 2,
@@ -388,6 +386,8 @@ if ( ENVIRONMENT == 'production' )
   $config['youtube_tokens']['consumer_key_secret'] = './application/files/htw_key.pem';
   $config['youtube_tokens']['access_token'] = array('oauth_token'=>urlencode('1/xZiU5UtitDI-tsZh3RikVngZaKimaLvn5BZwmJzQVO8'));
   $config['youtube_tokens']['developer_key'] = 'AI39si4ZDbieuc8axIeQe9v9hdGLLFE1XtCLkQnvzF83SPgr3jRKm1fSYpU9SWIrz_Us5NLGS39wG5HaJuZ3n9zb_QtsB9S3Cg';
+  $config['facebook']['appId'] = '212001708841924';
+  $config['facebook']['secret'] = 'dd05b8b7f0eef300d9aa44ef0cdf003f';
 }
 else
 {
@@ -395,12 +395,17 @@ else
   $config['youtube_tokens']['consumer_key_secret'] = './application/files/htw_key.pem';
   $config['youtube_tokens']['access_token'] = array('oauth_token'=>urlencode('1/LwbUfg2kS8cF_v_iMQ0HwPMkdWfRWWHgJ3OJJpnc_0A'));
   $config['youtube_tokens']['developer_key'] = 'AI39si49CeP7IeC6AgM8ascjGL_ncAHCSVXuUUZ3NUEUpAIN9XWz5T6Ul8FlfaG7OhImyq8_wrP0hl6kupqkruoj3A4HcjddXQ';
+  $config['facebook']['appId'] = '212001708841924';
+  $config['facebook']['secret'] = 'dd05b8b7f0eef300d9aa44ef0cdf003f';
 }
 
 $config['expert_rating']['partner_id'] = '919851';
 $config['expert_rating']['partner_password'] = 'munich';
 $config['expert_rating']['key'] = '3434333334343333';
 $config['expert_rating']['api_url'] = 'http://dev.expertrating.com/HiretheWorld/webservices/';
+
+$config['recaptcha_pub_key'] = '6LeKkscSAAAAAINCPJXYxW38hHbkGt800CmuF1tf';
+$config['recaptcha_priv_key'] = '6LeKkscSAAAAACgPFKSVyHlGsNhVS1-BXivpD_Sd';
 
 /* End of file config.php */
 /* Location: ./application/config/config.php */

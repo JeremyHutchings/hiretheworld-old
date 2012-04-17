@@ -10,17 +10,17 @@
 		</div>
 
 		<div class="span-24 last">
-			<form id="nda-form" action="<?= HTW.'designtourney/projects/signNDA' ?>" method="post">
+			<form id="nda-form" action="<?= site_url('designtourney/projects/signNDA') ?>" method="post">
 				<div class="span-12">
 					<?= form_label('I agree to the employer\'s Non Disclosure Agreement','user_agreement') ?>
 					<br />
-					<a href="<?= HTW.'designtourney/projects/viewNDA/'.$project->id ?>">View the NDA Agreement</a>
+					<a href="<?= site_url('designtourney/projects/viewNDA/'.$project->id) ?>">View the NDA Agreement</a>
 				</div>
 				<div class="span-12 last">
 					<?= form_checkbox(array('name'=>'user_agreement','id'=>'user_agreement','value'=>'1','checked'=>false,'class'=>'required')) ?>
 				</div>
 				<div class="span-24 align-right last">
-					<a href="#" class="action large" id="submit-nda">I ACCEPT</a>
+					<a href="#" class="action" id="submit-nda">I ACCEPT</a>
 				</div>
 				<?= form_hidden('id',$project->id) ?>
 			</form>

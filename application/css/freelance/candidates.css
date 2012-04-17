@@ -1,28 +1,177 @@
-div.rejected
-{
-	opacity:0.5 !important;
+/*----------------------------------------
+ *
+ * Employer's Candidate
+ *
+ ----------------------------------------*/
+#content.applicants .candidate {  
+  border: 1px solid #E6E6E6;
+  display: block;
+  float: left;
+  margin-bottom: 15px;
 }
 
-.approval_badge
+#content.applicants .candidate-header {
+  min-height: 65px;
+  vertical-align: middle;
+  padding-top: 5px;
+  padding-right: 6px;
+  padding-left: 6px;
+}
+
+#content.applicants .candidate-header .feedback-inline img {
+  margin-top: -4px;
+  vertical-align: middle;
+}
+
+#content.applicants .candidate-header .top,
+#content.applicants .candidate-header.top {
+  height: 70px;
+}
+
+#content.applicants .candidate-header .right {
+  float: right;
+  text-align: right;
+}
+
+#content.applicants .candidate-header .right a,
+#content.applicants .candidate-header .right a:visited  {
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+#content.applicants .candidate-header .left-links a,
+#content.applicants .candidate-header .left-links a:visited {
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+#content.applicants .candidate-header .icon-invitation-applied {
+  display: inline;
+}
+
+#content.applicants .candidate-header hr {
+  margin: 0px 0px 0px;
+  border-top: 1px solid #b6b6b6; 
+  border-bottom: 1px solid #fff;
+}
+
+#content.applicants .candidate-header #header-bottom {
+  padding: 5px 0px;
+}
+
+#content.applicants .candidate-header #avatar-container {
+  min-height: 60px;
+}
+
+#content.applicants .candidate span#divider {
+  border-right: 1px solid #5c5c5c;
+  margin: 4px 8px -4px 8px;
+  padding: 0;
+  height: 14px;
+}
+
+#content.applicants .candidate div#divider {
+  border-right: 1px solid #5c5c5c;
+  margin: 2px 8px -2px 8px;
+  padding: 0;
+  height: 12px;
+  float: left;
+}
+
+#content.applicants .candidate .header-xxlg {
+  height: 38px;
+}
+
+#content.applicants .header-lg h2
 {
+  margin: 0;
+}
+#content.applicants .header-lg a,
+#content.applicants .header-lg a:visited
+{
+  text-decoration: none;
+}
+#content.applicants .restore-btn 
+{
+  font-size: 12px;
+  clear: both;
+  font-weight: normal;
+}
+
+#content.applicants .candidate #hire-button {
+  min-width: 0px;
+  width: 90px;
+  margin-top: 10px;
+  margin-left: 15px;
+  display: block;
+  float: right;
+  text-align: center;
+}
+
+#content.applicants .candidate .left-col {
+  height: 365px;
+  float: left;
+  display: block;
+  overflow-x: hidden;
+  border-right: 1px solid #E6E6E6;;
+  background-color: #FAFAFA;
+  overflow-y: auto;
+}
+
+#content.applicants .candidate .interview {
+  height: 220px;
+}
+
+#content.applicants .candidate .interview.tall {
+  height: 365px;
+}
+
+#content.applicants .candidate .coverletter {
+  padding: 10px;
+}
+
+#content.applicants .candidate #hire-page {
+  background-color: #FFF5A5;
+  padding: 8px 19px;
+  border: 1px solid #FFCD55;
+  height: 347px;
+}
+
+#content.applicants .candidate #sub-total {
+  border-top: 1px solid black;
+}
+
+#content.applicants .candidate .message-box {
+  padding: 5px 10px 10px 10px;
+}
+
+#content.applicants .candidate .money {
+  font-size: 15px;
+  word-wrap: normal;
+  white-space: nowrap;
+}
+
+#content.applicants .candidate div#ratings {
+  width: 120px;
+}
+
+#content.applicants .message-box textarea {
+  width: 440px;
+  max-width: 440px;
+  height: 80px;
+  padding: 0 22px 0 0;
+  margin-bottom: 3px;
+}
+
+#content.applicants .message-box .btn-submit{
+  margin-left:10px;
+}
+
+#content.applicants img.badge {
   position: relative;
   z-index: 10;
-  left: 60px;
-  top: -25px;
-}
-
-.approval_badge_tooltip
-{
-  float: left;
-  display: none;
-  z-index: 20;
-  left: 80px;
-  top: -75px;
-  white-space: nowrap;
-  position: relative;
-  overflow: visible;
-  background: #383230;
-  color: white;
-  font-size: 11pt;
-  padding: 3px 5px 3px 5px;
+  left: 27px;
+  top: -21px;
 }

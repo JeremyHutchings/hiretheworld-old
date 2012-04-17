@@ -1,23 +1,30 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
   <head>
-  <!-- Styles  -->
   </head>
   <body>
-    <div class="container">
+    <div class="container" style="width:750px; font-family: Arial, sans-serif;">
       <!-- Header Starts -->
+      <? if( !isset($exclude_header) ): ?>
+        <div style="font-size:250%;">
+          <strong>Hire</strong>the<strong>World</strong>
+          <hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:8px; margin-top:0" />
+        </div>
+      <? endif ?>
       <div>
-        <img class="m_logo" src="<?= HTW.'application/images/htw_b_sm.png'?>" alt="HiretheWorld" />
-      </div>
-      <div>
-        <? $this->load->view($view); ?>
-        <? if( !isset($exclude_footer) ): ?>
-          <p>Cheers,</p>
-          <p><strong><em><a href="<?= HTW ?>">HiretheWorld</a></em></strong></p>
-          <p>Don't forget to <a href="http://twitter.com/hiretheworld" title="HiretheWorld on Twitter">follow us on <em>Twitter</em></a>.</p>
-          <p><em>This message was sent automatically. Please do not reply to this message.</em></p>
-          <p>You can change your notification settings by <a href="<?= HTW.'users/login' ?>">logging into your account</a> and going to your <a href="<?= HTW.'notifications/settings' ?>">notification</a> settings.</p>
-        <? endif ?>
+        <?
+          # Output the main Email body
+          $this->load->view($view);
+          # Output the footer
+          if( !isset($exclude_footer) ):
+            if( isset($newsletter) ):
+              # Newsletters are sent via Mailchimp and have a slight variant of the regular footer.
+              $this->load->view('emails/includes/mailchimp-newsletter-footer');
+            else:
+              $this->load->view('emails/includes/standard-footer');
+            endif;
+          endif;
+        ?>
       </div>
     </div>
   </body>

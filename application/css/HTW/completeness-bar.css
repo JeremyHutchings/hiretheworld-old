@@ -1,0 +1,36 @@
+/* Profile Completeness Bar */
+
+/* this is the parent container, the tube that contains the progress fluid */
+.completeness-bar {
+  border: 1px solid #dedede;
+  height: 32px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
+  background-color: white;
+}
+
+/* this is the child container, the blue liquid that signifies progress */
+.completeness-progress {
+  margin: 0;
+  padding: 1px;
+  height: 30px;
+  -moz-border-radius: 2px;
+  border-radius: 2px;
+  background-color: #01a5e6;
+}
+
+/* thin variation of the progress bar */
+.completeness-bar.thin {
+  height: 16px;
+}
+.completeness-bar.thin .completeness-progress {
+  height: 14px;
+}
+
+/* tiny variation of the progress bar */
+.completeness-bar.tiny {
+  height: 7px;
+}
+.completeness-bar.tiny .completeness-progress {
+  height: 5px;
+}

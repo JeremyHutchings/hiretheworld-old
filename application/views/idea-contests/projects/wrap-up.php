@@ -29,7 +29,7 @@
         <?
           $projectWinner = $projectWinnerObject->load($winner);
           $budgetType = $project->budgetType();
-          $minimum_prize = $project->projectType()->minimum_price * $budgetType['prize_multiplier'];
+          $minimum_prize = $project->minimumPrize() * $budgetType['prize_multiplier'];
         ?>
         <? if( ( $project->prize( $winner->prize_rank )->amount >=  $minimum_prize ) and ( $this->auth_user->owns($project) or $this->auth_user->owns($projectWinner->entry()) ) ): ?>
           <?
@@ -41,7 +41,7 @@
               <div class="section-header">
                   <img src=<?= get_link($container,$bucket.'/'.$projectWinner->entry()->name()) ?> alt="Winning entry" />
                   <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount,true) ?></strong></h1>
-                  <p>Winner: <a href="<?= site_url('profile/'.$projectWinner->entry()->designer()->_html->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
+                  <p>Winner: <a href="<?= site_url('profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
               </div>
               <div class="span-24">
                 <div class="section-progress-bar">
@@ -108,7 +108,7 @@
                             <?= form_label("I'm happy with these files.",'approve') ?>
                           </div>
                           <div class="span-11 align-right prepend-top last">
-                            <a href="#" class="action large confirm-files">Continue to next step</a>
+                            <a href="#" class="action confirm-files">Continue to next step</a>
                           </div>
                         </div>
                       </form>
@@ -129,7 +129,7 @@
                             </div>
                           </div>
                           <div class="span-11 align-right prepend-top">
-                            <a href="#" class="action large upload-file">Upload Final Files</a>
+                            <a href="#" class="action upload-file">Upload Final Files</a>
                           </div>
                           <?= form_hidden('entry_id',$projectWinner->entry()->id) ?>
                         </form>
@@ -208,7 +208,7 @@
                           </div>
                         <? endif ?>
                         <div class="span-22 align-right prepend-top last">
-                          <a href="#" class="action large submit-rating">Continue to next step</a>
+                          <a href="#" class="action submit-rating">Continue to next step</a>
                         </div>
                       </div>
                       <?= form_hidden('project_winner_id',$projectWinner->id) ?>
@@ -227,7 +227,7 @@
                       <a href="<?= 'contracts/design-contest-contract-'.$projectWinner->entry()->id.'.pdf' ?>">Download Contract</a>
                     </div>
                     <div class="span-22 align-right prepend-top last">
-                      <a href="<?= site_url('idea-contests/projects/new') ?>" class="action large">
+                      <a href="<?= site_url('idea-contests/projects/new') ?>" class="action">
                         Start a New Contest
                       </a>
                     </div>
@@ -291,7 +291,7 @@
                           </div>
                         </div>
                         <div class="span-22 align-right prepend-top last">
-                          <a href="#" class="action large submit-rating append-bottom">Continue to next step</a>
+                          <a href="#" class="action submit-rating append-bottom">Continue to next step</a>
                         </div>
                       </div>
                       <?= form_hidden('project_winner_id',$projectWinner->id) ?>
@@ -310,7 +310,7 @@
                       <?= form_textarea('body','','class="span-24 required"') ?>
                     </div>
                     <div class="span-22 align-right prepend-top last">
-                      <a href="#" class="action large submit-comment">Submit</a>
+                      <a href="#" class="action submit-comment">Submit</a>
                     </div>
                     <?= form_hidden('entry_id',$projectWinner->entry()->id) ?>
                     <?= form_hidden('user_id',$this->auth_user->id) ?>
@@ -321,14 +321,16 @@
                     <div class="span-21 box comment last">
                       <div class="span-5 comment-profile-box">
                         <div class="span-5">
-                          <a href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" ><?= $comment->author()->_html->user_name ?></a>
+                          <a href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" ><?= $comment->author()->_html->user_name ?></a>
                         </div>
                         <div class="span-5">
-                          <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->_html->displayName() ?>" />
-                          <? $badge = $comment->author()->htwApproved(); ?>
-                          <? if ($badge): ?>
-                            <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-                            <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+                          <a href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" >
+                            <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->_html->displayName() ?>" />
+                          </a>
+                          <? $badge = $comment->author()->getBadge('htw-approved'); ?>
+                          <? if( $badge ): ?>
+                            <img src="<?= $badge->small_url(); ?>" class="badge">
+                            <div class="help-content hidden"><?= $badge->_html->description ?></div>
                           <? endif ?>
                         </div>
                       </div>

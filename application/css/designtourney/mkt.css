@@ -1,0 +1,274 @@
+/* marketing footer for closed contests */
+
+h3 {
+  font-size: 150%;
+  font-weight: bold;
+  line-height: 1.2;
+  color: #3a3130;
+  margin: 0.5em 0 0.8em 0;
+}
+
+.examples {
+  text-align: center;
+}
+
+.examples div.example-design img {
+  margin-bottom: 10px;
+  border: thin solid #E6E6E6;
+  position: relative;
+}
+
+table.design-contests {
+  font-size: 110%;
+}
+.design-contests th {
+  background: #3A3130;
+  color: white;
+  font-size: 110%;
+  padding: 5px 0;
+}
+.design-contests th.prize, .design-contests th.entries {
+  text-align: center;
+}
+.design-contests td.prize, .design-contests td.entries {
+  text-align: center;
+  font-weight: bold;
+  font-size: 140%;
+  height: 66px;
+}
+.design-contests .first {
+  padding-left: 20px;
+}
+.design-contests td div.title {
+  font-size: 105%;
+  font-weight: bold;
+}
+.design-contests img {
+  margin-top: 3px;
+}
+.design-contests a {
+  text-decoration: none;
+  color: #3A3130;
+}
+
+.questions div strong {
+  font-size: 120%;
+  line-height: 0.9;
+}
+.blue-exclamation {
+  color: #0978BE;
+  float: left;
+  margin-right: 10px;
+  font-weight: bold;
+  font-size: 200%;
+}
+
+/*a.action.silver, a.action-right.silver {
+  background: #e6e6e6 url('/mkt/images/cta-silver-button-bg.png') repeat-x 50% 0;
+  color: #017fc4;
+  border: 1px solid #ccc;
+}*/
+#content .button-container {
+  margin: 3em auto 4em auto;
+}
+#content .button-container.silver {
+  background: #e6e6e6 url('/mkt/images/cta-silver-button-bg.png') repeat-x 50% 0;
+  border: 1px solid #ccc;
+  padding: 15px 0;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+#content .button-container.silver.more {
+  padding: 20px;
+}
+#content .button-container.silver.more em {
+  font-size: 200%;
+  font-weight: bold;
+  font-style: normal;
+}
+ul.links {
+  list-style-type: none;
+  list-style-position: inside;
+  margin: 0;
+  padding: 0;
+}
+ul.links li {
+  font-size: 180%;
+  margin-bottom: 0.5em;
+  display: inline;
+  list-style-type: none;
+}
+ul.links li a {
+  padding: 0 0.8em 0 0;
+}
+
+.did-you-know {
+  margin-bottom: 2em;
+}
+
+.did-you-know a {
+  color: #0978be;
+  font-weight: bold;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.did-you-know tbody tr:nth-child(2n) td,
+.did-you-know tbody tr.even td,
+.did-you-know td {
+  text-align: center;
+  background: none transparent;
+  display: inline-block;
+  padding: 0;
+  margin-right: 7px;
+  margin-bottom: 15px;
+}
+
+.did-you-know table {
+  margin-top: 1em;
+}
+
+.did-you-know table,
+.did-you-know tbody tr.bottom td {
+  margin-bottom: 0;
+}
+
+.did-you-know table a {
+  padding: 0;
+  border: 1px #000 solid;
+  background: #FFF;
+  width: 305px;
+  height: 230px;
+}
+.did-you-know table a b {
+  font-size: 22px;
+  background: #38302F url('/application/images/nav-bg.png') repeat-x;
+  display: block;
+  padding: 4px 0;
+  color: #fff;
+}
+.did-you-know table a img {
+  vertical-align: bottom;
+}
+.did-you-know table a:hover {
+  text-decoration: none;
+}
+
+.did-you-know h2,
+.did-you-know h3 {
+  font-weight: bold;
+  line-height: 1.2;
+  margin-bottom: 0;
+  text-align: left;
+}
+
+.did-you-know h3 {
+  margin-top: 0;
+}
+
+.did-you-know #other-designs {
+  font-size: 22px;
+}
+
+/*****************************
+*
+* Example design contest
+*
+*****************************/
+
+/* Header for Example contests section */
+#other-logos h2 {
+  font-weight: bold;
+  font-size: 1.9em;
+  text-align: left;
+  color: #000;
+}
+
+/* General rule for all images in Example designs section */
+#other-logos .example-design img {
+  position: relative;
+  border: 1px solid #808080;
+  z-index: -1;
+}
+
+#other-logos .example-design {
+  position: relative;
+}
+
+/* Spacing and sizing for winner image */
+#other-logos #primary .example-design  {
+  margin: 0 8px 0 0;
+}
+#other-logos #primary .example-design img {
+  min-height: 310px;
+  min-width: 310px;
+  max-height: 310px;
+  max-width: 310px;
+}
+/*
+#other-logos #secondary .example-design  {
+  margin: 35px 0 0 0;
+}*/
+
+/* Spacing and sizing for runner up images */
+#other-logos #secondary .example-design img {
+  margin: 0 8px 0 0;
+  min-height: 192px;
+  min-width: 192px;
+  max-height: 192px;
+  max-width: 192px;
+}
+
+#other-logos #secondary .example-design img.first {
+  margin-left: 14px;
+}
+
+#other-logos .example-design .winner,
+#other-logos .example-design .runner-up {
+  display: inline-block;
+  position: relative;
+}
+
+/* Add ribbon for winner and runner up tag for runners up */
+#other-logos .example-design .winner:after {
+  content: " ";
+  position: absolute;
+  top: -16px;
+  right: -12px;
+  width: 57px;
+  height: 91px;
+  background: url('/mkt/images/how-it-works/ribbon-winner.png') no-repeat 100%;
+  z-index: 1;
+}
+#other-logos .example-design .runner-up:after {
+  content: " ";
+  position: absolute;
+  top: -6px;
+  right: 2px;
+  width: 78px;
+  height: 77px;
+  background: url('/mkt/images/how-it-works/runner-up.png') no-repeat 100%;
+  z-index: 1;
+}
+
+/* Rules for See More Sample link */
+#other-logos a {
+  text-decoration: none;
+}
+#other-logos a.curve-arrow {
+  margin-top: 30px;
+  padding-left: 48px;
+  font-size: 28px;
+  font-weight: bold;
+}
+.did-you-know a:visited,
+#other-logos a.curve-arrow:visited {
+  color: #0978be;
+}
+
+#featured h2 {
+  text-align: left;
+  margin-bottom: 0.5em;
+}

@@ -1,6 +1,7 @@
 var base_url = $('#base_url').val();
 var project_id = $('input[name="project_id"]').val();
 var token = String((new Date()).getTime()).replace(/\D/gi,'');
+
 $(function()
 {
   $('#message-form').validate(
@@ -43,6 +44,7 @@ $(function()
       });
     }
   });
+
   $('#message-box').dialog(
   {
     autoOpen: false,
@@ -59,6 +61,7 @@ $(function()
       }
     }
   });
+
   $('a.delete-project').click(function(ev)
   {
      if( !confirm('Are you sure you want to permanently delete this project?') )
@@ -66,6 +69,7 @@ $(function()
        ev.preventDefault();
      }
   });
+
   $('a.btn-post-comment').click(function(ev)
   {
     ev.preventDefault();
@@ -76,43 +80,48 @@ $(function()
     else
     {
       alert('Did you forget to type your comment?');
+      replaceDummyButtons();
     }
   });
+
   $('#show').change(function(ev)
   {
     window.location.href=base_url+$('#uri').val()+'/'+$('#show').val()+'/';
   });
 
-  $('a.help').tooltip().dynamic();
   $('a#vote, a.help, a.close').click(function(ev) {
        ev.preventDefault();
   });
 
-    $('a#vote').click(function(ev) {
+  $('a#vote').click(function(ev) {
     ev.preventDefault();
-    $('#ask_div').dialog(
-  {
-    autoOpen: false,
-    height: 200,
-    width:425,
-    modal: true,
-    draggable: true,
-    hide: 'slide',
-    title: 'Ask Your Friends'
-  }).dialog('open');
+
+    $.fallr('show', {content: $('div#ask_div').html(),
+        position: 'center',
+        icon: 'chat',
+        width: '485px'
+      });
+    $('input#page_link').click(function(ev) {
+      $(this).select();
+    });
   });
 
   $('a.close').click(function(ev) {
-    $('#close_div').dialog(
-    {
-      autoOpen: false,
-      height: 200,
-      width:425,
-      modal: true,
-      draggable: true,
-      hide: 'slide',
-      title: 'End Contest'
-    }).dialog('open');
+    ev.preventDefault();
+    var url = $('#base_url').val()+'designtourney/projects/closeContest/'+project_id;
+
+    var clicked = function(){
+      window.location.href = url;
+    };
+
+    $.fallr('show', {content: $('div#close_div').html(),
+        position: 'center',
+        icon: 'warning',
+        buttons: {
+          button1: {text: 'End Contest', onclick: clicked},
+          button2: {text: 'Cancel'}
+        }
+      });
   });
 
   $('select[name="comment_sorter"]').change(function(ev)
@@ -154,24 +163,78 @@ $(function()
       url,
       function()
       {
-        $('div#statsContainer').dialog('open');
-      }
-    );
+        $.fallr('show', {content: $('div#statsContainer').html(),
+        position: 'center',
+        icon: 'form',
+        width: '550',
+        height: '630',
+        hide: 'slide'
+        });
+      })
   });
-  $('div#statsContainer').dialog(
-  {
-    autoOpen: false,
-    height: 500,
-    width:425,
-    modal: true,
-    draggable: true,
-    hide: 'slide',
-    title: 'Project Statistics'
-  });
+
   $('a#send-message').click(function(ev)
   {
     ev.preventDefault();
     var receiver_name = $('input[name="receiver_name"]','form#message-form').val();
     $('#message-box').dialog('option','title','Send '+receiver_name+' a message').dialog('open');
   });
+
+  $('.value-slider:not(#length)').each( function(){
+    var id = $(this).attr('id');
+    $(this).slider({
+      min: 0,
+      max: 100,
+      step: 1,
+      value: $('input[name="'+id+'"]').val(),
+      disabled: true
+    });
+  });
+
+  $('input#page_link').focus(function(ev)
+  {
+    $(this).select();
+  });
+
+  // Event handler for showing additional prizes
+  if( $('#more-prizes').length ) {
+    $('#more-prizes').qtip({
+      content: $('#more-prizes-content').html(),
+      style : {
+        classes : 'more-prize'
+      },
+      hide: {
+        delay: 500,
+        fixed: true
+      }
+    });
+  }
+
+  // Event handler for showing upgrad prizes
+  if( $('#add-prize').length ) {
+    $('#add-prize').qtip({
+      content: $('#add-prize-content').html(),
+      style : {
+        classes : 'more-prize'
+      },
+      hide : {
+        delay: 500,
+        fixed: true
+      }
+    });
+  }
+
+  // Event handler for contest extension
+  if( $('#contest-extension').length ) {
+    $('#contest-extension').qtip({
+      content: $('#contest-extension-content').html(),
+      style : {
+        classes : 'more-prize'
+      },
+      hide : {
+        delay: 500,
+        fixed: true
+      }
+    });
+  }
 });

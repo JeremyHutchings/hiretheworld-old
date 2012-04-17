@@ -13,8 +13,8 @@
         <strong>Below is a preview of how your contest brief will look like to designers.</strong>
       </div>
       <div class="span-9 align-right last">
-        <a href="<?= HTW.'idea-contests/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action large" title="edit">Edit</a>
-        <a href="<?= HTW.'idea-contests/projects/payment/'.$project->id ?>" class="action large" title="confirm and pay">Confirm and pay</a>
+        <a href="<?= site_url('idea-contests/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id) ?>" class="action" title="edit">Edit</a>
+        <a href="<?= site_url('idea-contests/projects/payment/'.$project->id) ?>" class="action" title="confirm and pay">Confirm and pay</a>
       </div>
     </div>
     <div class="span-24 prepend-top">
@@ -93,7 +93,7 @@
             <?= $project->_html->name ?>
           </div>
         </div>
-        <? $leftquestions = $project->getBriefQuestions(0); ?>
+        <? $leftquestions = $project->briefQuestions(0); ?>
         <? foreach ($leftquestions as $question): ?>
         <? if ($project->getAnswer($question->id) != null): ?>
         <div class="span-6 box last">
@@ -106,19 +106,25 @@
           </div>
         <? endif?>
         <? endforeach?>
-        <? if( $project->file() ): ?>
+        <? if( $project->ideaFiles() ): ?>
           <div class="span-6 box last">
             <div class="span-6 font-dark">
               <strong class="font-dark">Files</strong>
             </div>
             <div class="span-6 font-dark append-bottom last">
-              <a href="<?= get_link($this->config->item('container_bucket'),'dt-projects-files/'.$project->file()->file) ?>" title="file"><?= $project->file()->file ?></a>
+              <ol>
+                <? foreach ( $project->ideaFiles() as $file ): $file = $fileObj->load( $file ) ?>
+                  <li>
+                    <a href="<?= $file->link() ?>" title="file"><?= $file->name ?></a>
+                  </li>  
+                <? endforeach ?>  
+              </ol>
             </div>
           </div>
         <? endif ?>
       </div>
       <div class="span-15 prepend-1 last">
-      <? $rightquestions = $project->getBriefQuestions(1); ?>
+      <? $rightquestions = $project->briefQuestions(1); ?>
       <? foreach ($rightquestions as $question): ?>
       <? if ($project->getAnswer($question->id) != null): ?>
 
@@ -156,8 +162,8 @@
        <? endif ?>
       </div>
       <div class="span-24 align-right">
-        <a href="<?= HTW.'idea-contests/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action large" title="edit">Edit</a>
-        <a href="<?= HTW.'idea-contests/projects/payment/'.$project->id ?>" class="action large" title="confirm and pay">Confirm and pay</a>
+        <a href="<?= HTW.'idea-contests/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action" title="edit">Edit</a>
+        <a href="<?= HTW.'idea-contests/projects/payment/'.$project->id ?>" class="action" title="confirm and pay">Confirm and pay</a>
       </div>
     </div>
   </div>

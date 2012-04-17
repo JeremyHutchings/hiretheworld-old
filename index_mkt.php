@@ -48,7 +48,7 @@
   // read in list of application paths (directly into array $appdirs)
   require_once('app_paths.php');
 
-  /*
+  /**
    * handle campaign cookies
    *
    * Look for the campaign 'get' code and turn it into a cookie (to be
@@ -80,12 +80,15 @@
 
   }
 
-  /*
+  /**
    * handle root document
    *
    * Return the name of the root file ($mkt_root) or the empty string if
    * we are currently logged in.  If we return the empty string, the
    * request should be handled by the application.
+   *
+   * @param   string
+   * @return  string
    */
   function index_mkt_handle_root($mkt_root)
   {
@@ -109,26 +112,60 @@
     return $mkt_root;
   }
 
-  /*
-   * scan dynamic routes
+  /**
+   * export session data into the global variable space
    *
-   * return true if $request_uri is a dynamic route
+   * Create a new member: 'logged_in' as boolean.  Return object
+   * containing session data or null if session does not exist.
+   *
+   * @return object
    */
-  function index_mkt_dynamic_route_exists($request_uri)
+  function index_mkt_session_data()
   {
+    static $cached_data = null;
+    if (is_object($cached_data))
+    {
+      return $cached_data;
+    }
+
+    $config = (object)pre_ci_load_config();
     $dbconfig = (object)pre_ci_load_dbconfig();
 
-    $request_uri = ltrim($request_uri, '/');
+    $cookie = pre_ci_load_cookie($config);
+    if (count($cookie) && isset($cookie['session_id']))
+    {
+      $session_id = $cookie['session_id'];
+      $user_data = pre_ci_load_session_userdata($config, $dbconfig, $session_id);
 
-    $data = pre_ci_get_dynamic_route($dbconfig, $request_uri);
+      $user_data['auth_user_id'] = (empty($user_data['auth_user_id'])) ? null : $user_data['auth_user_id'];
+      $user_data['auth_user_name'] = (empty($user_data['auth_user_name'])) ? 'not available': $user_data['auth_user_name'];
+      $user_data['logged_in'] = (!empty($user_data['auth_user_id']));
 
-    return (count($data) > 0);
+      $cached_data = (object)$user_data;
+      return $cached_data;
+    }
+
+    return null;
   }
 
-  /*
+  /**
+   * scan database routes
+   *
+   * Return the result of pre_ci_run_db_routing.
+   *
+   * @param   string
+   * @return  integer|false
+   */
+  function index_mkt_run_db_routing($request_uri)
+  {
+    $dbconfig = (object)pre_ci_load_dbconfig();
+    return pre_ci_run_db_routing($dbconfig, $request_uri);
+  }
+
+  /**
    * send cache control headers
    *
-   * scoped in this file so that the function is available everywhere
+   * Scoped in this file so that the function is available everywhere.
    *
    * $data is the data stream to calculate an e-tag for - the e-tag is
    *   the md5 of $data
@@ -136,6 +173,10 @@
    *
    * If we can can send a 304 header, exit immediately since we won't
    * have to do any more processing.
+   *
+   * @param   string
+   * @param   string (date)
+   * @param   integer
    */
   function index_mkt_cache_headers($data = NULL, $last_modified = NULL, $max_age = NULL)
   {
@@ -154,7 +195,7 @@
     if ($last_modified)
     {
       $last_modified = gmdate($HTTPDateFormat, $last_modified);
-      if ((isset($request_headers['If-Modified-Since'])) && ($request_headers['If-Modified-Since'] == "$last_modified GMT"))
+      if ((isset($request_headers['If-Modified-Since'])) && ($request_headers['If-Modified-Since'] === "$last_modified GMT"))
       {
         header('Not Modified', true, 304);
         exit();
@@ -167,7 +208,7 @@
     if ($data)
     {
       $etag = md5($data);
-      if ((isset($request_headers['If-None-Match'])) && ($request_headers['If-None-Match'] == "\"$etag\""))
+      if ((isset($request_headers['If-None-Match'])) && ($request_headers['If-None-Match'] === "\"$etag\""))
       {
         header('Not Modified', true, 304);
         exit();
@@ -178,10 +219,25 @@
 
   }
 
-  /*
+  /**
+   * send cache invalidation headers
+   *
+   * Scoped in this file so that the function is available everywhere.
+   *
+   * Send cache invalidation headers to make sure that this page is not
+   * cached.
+   */
+  function index_mkt_cache_invalidation_headers()
+  {
+    header("Cache-Control: no-cache, no-store, max-age=0, must-revalidate");
+    header("Expires: Thu, 01 Jan 1970 00:00:00 GMT");
+    header("Pragma: no-cache");
+  }
+
+  /**
    * handle static files
    *
-   * exit on success or fall through
+   * Exit on success or fall through.
    */
   function index_mkt_handle_static($root_path, $request_uri)
   {
@@ -192,6 +248,9 @@
     $full_mkt_path = $root_path . '/' . $mkt_path;
     $full_mkt_path_app = $root_path . '/' . $mkt_path_app;
     $full_mkt_path_static = $root_path . '/' . $mkt_path_static;
+
+  // Get user data from session
+  $user_data = index_mkt_session_data();
 
     ////////////////////////////////////////////////////////
     // handle statics                                     //
@@ -282,7 +341,7 @@
     if (
         $static_ext_element &&
         (strlen($full_mkt_path_static) <= strlen($static_file)) &&
-        (strncmp($full_mkt_path_static, $static_file, strlen($full_mkt_path_static)) == 0)
+        (strncmp($full_mkt_path_static, $static_file, strlen($full_mkt_path_static)) === 0)
        )
     {
       $static_cfg = $static_ext_elements[$static_ext];
@@ -314,6 +373,9 @@
         // before we do a direct include, define the constant
         // MKTBASEPATH that will be available to $static_file
         define('MKTBASEPATH', $full_mkt_path);
+
+        // include general helper
+        include('mkt/helpers/general_helper.php');
 
         // direct include
         include($static_file);
@@ -347,7 +409,7 @@
   $request_dir = isset($request_array[1]) ? $request_array[1] : '';
   $request_dir = strtolower($request_dir);
 
-  if ($request_dir == '')
+  if ($request_dir === '')
   {
     // handle special case for root
     // - index_mkt_handle_root returns '' if we're logged in
@@ -356,13 +418,36 @@
     //   application handler grabs its own version of the url (and does
     //   not use $request_uri).
     $request_uri = index_mkt_handle_root($mkt_home_page);
+
+    // If we will be showing the marketing root, we need to send cache
+    // invalidation headers for internet explorer.  No other browsers
+    // are affected by this problem.
+    if ($request_uri !== '')
+    {
+      index_mkt_cache_invalidation_headers();
+    }
+
   }
 
-  if ( ($request_uri != '') &&
-       ( ! isset($appdirs[$request_dir]) ) &&
-       ( ! index_mkt_dynamic_route_exists($request_uri) )
+  // need to handle db routing here because we might need to redirect
+  // a path that is already handled in $appdirs
+  // - $db_routing_subsystem === 0 means that we should be doing db
+  //   routing inside the APP side.
+  // - $db_routing_subsystem < 0 means that we should handle the
+  //   request on the marketing side regardless of what $app_dirs
+  //   contains.
+  $db_routing_subsystem = index_mkt_run_db_routing($request_uri);
+
+  if ( ($request_uri !== '') &&
+       (($db_routing_subsystem < 0) || (!isset($appdirs[$request_dir]))) &&
+       ($db_routing_subsystem !== 0)
      )
   {
+    $db_routing_subsystem = (is_numeric($db_routing_subsystem)) ? abs($db_routing_subsystem) : $db_routing_subsystem;
+
+    // if we get into here, we are not in the normal set of paths for
+    // the application side
+
     // divert to marketing if it is not an application directory
     $root_path = dirname(realpath(__FILE__));
 
@@ -386,6 +471,9 @@
     require_once BASEPATH . 'core/CodeIgniter' . EXT;
     exit();
   }
+
+  // don't need to know about $db_routing_subsystem anymore
+  unset($db_routing_subsystem);
 
   // Fall through to the application because we should NOT divert to
   // marketing.  This is the end of the current file.

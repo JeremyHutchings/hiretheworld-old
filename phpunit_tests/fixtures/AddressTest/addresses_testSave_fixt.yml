@@ -1,0 +1,10 @@
+- id: 1
+  user_id: 1
+  street:
+  city:
+  state:
+  zip_code:
+  country_id: 1
+  phone_number: 16041234567
+  date: |
+    2010-01-01 00:00:00

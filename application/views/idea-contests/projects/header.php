@@ -25,26 +25,54 @@
 <div id="project-header">
   <div id="header-yellow">
     <div class="container">
-      <h1><?= $project->_html->name ?></h1>
-      <? if( !$project->published() and $this->auth_user->owns($project) ): ?>
-        <a href="<?= site_url('idea-contests/projects/delete/'.$project->id) ?>" title="delete project" class="delete-project">
-          <img src="<?= site_url('application/images/delete.png') ?>" alt="delete" />
-        </a>
-      <? endif ?>
+      <div class="span-15">
+        <h1 class="word-wrap"><?= $project->_html->name ?></h1>
+        <? if( !$project->published() and $this->auth_user->owns($project) ): ?>
+          <a href="<?= site_url('idea-contests/projects/delete/'.$project->id) ?>" title="delete project" class="delete-project">
+            <img src="<?= site_url('application/images/delete.png') ?>" alt="delete" />
+          </a>
+        <? endif ?>
         <ul class="project-info">
-          <li>Held by: <a href="<?= site_url('profile/'.$project->owner()->_html->user_name.'/') ?>"><?= $project->owner()->_html->displayName() ?></a>
+          <li>Held by: <a href="<?= site_url('profile/'.$project->owner()->_uri->user_name.'/') ?>"><?= $project->owner()->_html->displayName() ?></a>
             <? if( $this->auth_user->canMessage($project->owner()) ): ?>
             ( <a href="#" id="send-message">Send Message</a> )
             <? endif ?>
           </li>
           <li>
             Project type:
-            <a href="<?= site_url('idea-contests/projects/list/'.url_title(strtolower($project->projectType()->category()->name)).'/'.url_title(strtolower($project->projectType()->name)).'/'.$project->projectType()->id.'/1') ?>" title="view all projects in this category">
+            <a href= <?=site_url("browse/".url_title("{$project->projectType()->name} Idea Contests") . "~(c{$project->projectType()->id})") ; ?> title="view all projects in this category">
               <?= $project->projectType()->_html->name ?>
             </a>
           </li>
         </ul>
-        <div id="sub-tabs">
+      </div>
+      <div class="links container">
+        <ul class="links">
+          <? if( $project->published() and $this->auth_user->owns($project) ): ?> <!--  and $project->has('gt') -->
+            <li><a href="#" id="vote" class="mail" rel="#ask_div">Ask Your Friends</a></li>
+            <div id="ask_div" class="tooltip">
+              Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite ideas:<br /><br /><a href="<?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>"><?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->_uri->code) ?></a>
+            </div>
+            <? if( !$project->ended() ): ?>
+              <li><a href="#" class="close">End Contest</a></li>
+              <div id="close_div" class="tooltip">
+                Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
+                <br /><br />
+                <a href="<?= site_url('idea-contests/projects/closeContest/'.$project->id) ?>" class="action right">
+                  End Contest
+                </a>
+              </div>
+            <?endif ?>
+          <? endif ?>
+          <? if( $this->auth_user->owns($project) and !$this->project->published() ): ?>
+            <li><a href="<?= site_url('idea-contests/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id) ?>" class="update">Update Brief</a>
+          <? endif ?>
+          <? if( $project->published() ): ?>
+            <li><a href="#" id="showStats" class="statistics">Show Statistics</a></li>
+          <? endif ?>
+        </ul>
+      </div>
+      <div id="sub-tabs" class="span-24">
         <ul>
           <? if( $this->project->published() ): ?>
             <li <?= ($page== "entries")? 'class="current"' : '' ?>><a href="<?= site_url('idea-contests/project/'.url_title($project->name).'/entries/'.$project->id) ?>">Entries</a></li>
@@ -58,35 +86,11 @@
             <? endif ?>
           <? elseif( $project->published() and !$this->auth_user->owns($project) and !$project->ended() ): ?>
             <li <?= ($page == "add")? 'class="current"' : '' ?>>
-              <a href="<?= site_url('idea-contests/entries/add/'.$project->id) ?>">Submit Entry</a>
+              <a href="<?= site_url('idea-contests/entries/add/'.$project->id) ?>">Submit an Entry</a>
             </li>
           <? endif ?>
         </ul>
       </div>
-      <ul class="links right">
-        <? if( $project->published() and $this->auth_user->owns($project) ): ?> <!--  and $project->is('gt') -->
-          <li><a href="#" id="vote" class="mail" rel="#ask_div">Ask Your Friends</a></li>
-          <div id="ask_div" class="tooltip">
-            Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite ideas:<br /><br /><a href="<?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->_html->code) ?>"><?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->_html->code) ?></a>
-          </div>
-          <? if( !$project->ended() ): ?>
-            <li><a href="#" class="close">End Contest</a></li>
-            <div id="close_div" class="tooltip">
-              Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
-              <br /><br />
-              <a href="<?= site_url('idea-contests/projects/closeContest/'.$project->id) ?>" class="action right">
-                End Contest
-              </a>
-            </div>
-          <?endif ?>
-        <? endif ?>
-        <? if( $this->auth_user->owns($project) and !$this->project->published() ): ?>
-          <li><a href="<?= site_url('idea-contests/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id) ?>" class="update">Update Brief</a>
-        <? endif ?>
-        <? if( $project->published() ): ?>
-          <li><a href="#" id="showStats" class="statistics">Show Statistics</a></li>
-        <? endif ?>
-      </ul>
     </div>
   </div>
   <div class="container">

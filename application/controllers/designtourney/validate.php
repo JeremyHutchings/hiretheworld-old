@@ -15,6 +15,7 @@ class Validate extends CI_Controller {
   
   function promoCode()
   {
+    $this->load->model('promocode');
     $code = $this->input->get('promo_code'); 
     $data['data'] = false;
 	  if( trim($code) != '' )

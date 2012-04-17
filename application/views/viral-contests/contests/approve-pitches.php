@@ -1,19 +1,19 @@
 <? $this->load->view('contests/header') ?>
 <div class="container prepend-top" id="approve-pitches">
   <? $this->load->view('contests/admin-header') ?>
-	<div class="span-24 prepend-top">
-		<div class="span-5">
-			<h2 class="align-left">Queued Pitches</h2>
-		</div>
-		<div class="span-19 align-right last">
-      <a href="#" class="action large last exp">Expand All</a>
-      <a href="#" class="action large last col">Collapse All</a>
-		</div>
-	</div>
-	<div class="span-24 small append-bottom">
-    Please note that pitches are confidential between the contractor and yourself and cannot be shared publicly.
+  <div class="span-24 prepend-top">
+    <div class="span-5">
+      <h2 class="align-left">Queued Pitches</h2>
+    </div>
+    <div class="span-19 align-right last">
+      <a href="#" class="action last exp">Expand All</a>
+      <a href="#" class="action last col">Collapse All</a>
+    </div>
   </div>
-	<div class="span-24">
+  <div class="span-24 small append-bottom">
+    Please note that pitches are confidential between the freelancer and yourself and cannot be shared publicly.
+  </div>
+  <div class="span-24">
     <? if ($contest->numberOfPitches() == 0): ?>
       <span>There are currently no pitches in your queue.</span>
     <? else: $count = 1 ?>
@@ -26,7 +26,7 @@
           <div class="portalContent">
             <div class="span-7 pitch_left">
               <strong>Posted by: </strong>
-              <a href="<?= HTW.'freelancer-profile/'.$pitch->user()->_html->user_name ?>" title="view profile">
+              <a href="<?= site_url('profile/'.$pitch->user()->_html->user_name) ?>" title="view profile">
                 <?= $pitch->user()->_html->user_name; ?>
               </a>
               <br/>
@@ -47,26 +47,24 @@
               </div>
             </div>
             <div class="span-7 last hidden pitch_right">
-              <div>
-                <strong>File attached:</strong>
-                <br />
-                <a href="<?= $pitch->file() ?>"><?= $pitch->file; ?></a>
-              </div>
+                <div>
+                  <strong>File attached:</strong>
+                  <br />
+                  <? if( $pitch->file()->exists() ): ?>
+                    <a href="<?= $pitch->file()->link() ?>"><?= $pitch->file()->name; ?></a>
+                  <? endif ?>
+                </div>
               <div class="prepend-top">
                 <strong>Additional URLs:</strong>
                 <br />
-                <?= auto_link( nl2br($pitch->_html->additional_info) ); ?>
+                <?= auto_link( nl2br($pitch->_html->additional_info), 'url', true); ?>
               </div>
             </div>
-						<div class="span-3 prepend-top append-bottom hidden reply-link">
-							<a href="#" class="action reply_button">Reply</a>
-						</div>
+            <div class="span-3 prepend-top append-bottom hidden reply-link">
+              <a href="#" class="action reply_button">Reply</a>
+            </div>
             <div class="hidden reply-form prepend-top">
               <div class="portalHeaderEdit">
-								<div class="prepend-1">
-									<a href="#" class="action large reply-submitter left">Submit</a>
-									<a href="#" class="action large cancel-reply left">Cancel</a>
-								</div>
               </div>
               <form method="post" action="<?= HTW.'viral-contests/contests/processReply' ?>" method="post" class="reply-msg">
                 <div class="prepend-1">
@@ -78,19 +76,19 @@
                   <?= form_hidden('id', $pitch->id) ?>
                 </div>
                 <div class="prepend-1 append-bottom">
-                  <a href="#" class="action large reply-submitter prepend-top">Submit</a>
-									<a href="#" class="action large cancel-reply prepend-top">Cancel</a>
+                  <a href="#" class="action reply-submitter prepend-top">Submit</a>
+                  <a href="#" class="action cancel-reply prepend-top">Cancel</a>
                 </div>
               </form>
             </div>
+            <a href="#" class="expand-link">expand </a>
           </div>
-          <a href="#" class="expand-link">expand </a>
         </div>
       <? endforeach; ?>
     <? endif ?>
   </div>
   <div class="span-24 prepend-top append-bottom align-right">
-    <a href="#" class="action large exp last">Expand All</a>
-    <a href="#" class="action large col last">Collapse All</a>
+    <a href="#" class="action exp last">Expand All</a>
+    <a href="#" class="action col last">Collapse All</a>
   </div>
 </div>

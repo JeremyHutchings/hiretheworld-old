@@ -68,18 +68,23 @@
           </div>
         </div>
       </div>
-      <div class="prepend-top span-12 append-4 comment-form">
+      <div class="prepend-top span-24 append-4 comment-form">
         <? if ($this->auth_user->loggedIn()):?>
-          <span class="comment">Comment</span>
+          <span class="comment-title">Comment</span>
           <form id="comment-form" action="<?= site_url('viral-contests/entries/addComment', true) ?>" method="post">
-            <textarea class="comment" name="body"></textarea>
+            <textarea class="comment span-24 box required" name="body"></textarea>
             <?= form_hidden('entry_id','') ?>
-            <a href="" class="submitter action large">Submit</a>
+            <div class="span-20" id="rules">
+              <p>This discussion is to communicate professionally and positively with the contest owner and other designers. Any disputes or complaints should be sent to HiretheWorld staff through <a target="_blank" title="Help Center" href="http://hiretheworld.zendesk.com/anonymous_requests/new">Help Center</a> or through support@hiretheworld.com.</p>
+            </div>
+            <div class="prepend-small span-3 align-right prepend-top append-bottom last">
+              <a href="" class="submitter action">Submit</a>
+            </div>
           </form>
         <? endif ?>
         <br />
-        <span class="comment">Comments</span>
-        <div class="span-12 last comments-div append-bottom"></div>
+        <span class="comment-title">Comments</span>
+        <div class="span-24 last comments-div append-bottom"></div>
       </div>
     </div>
     <div class="span-8 last">

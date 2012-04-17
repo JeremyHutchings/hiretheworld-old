@@ -1,51 +1,67 @@
-<? foreach( project::$_BUDGET_TYPES as $budgetType ): ?>
-  <input type="hidden" id="<?= $budgetType['name'] ?>-type-id" value="<?= $budgetType['id'] ?>" />
-<? endforeach ?>
-<div id="new-project">
-  <div id="budget-box">
-    <? #include('budget_box.php'); ?>
-  </div>
-  <div id="header-yellow">
-    <div class="container">
-      <h1>Select Your Contest Type:</h1>
-      <div class="coming-soon-arrow">
-        <img src="<?= site_url('application/images/coming-soon-arrow.png') ?>" alt="coming soon arrow" />
-        <img src="<?= site_url('application/images/coming-soon-arrow.png') ?>" alt="coming soon arrow" />
+<div id="header-yellow"></div>
+<div class="hidden" id="save-content">
+  <? if( $this->auth_user->loggedIn() ): ?>
+    Your contest has been saved.
+  <? else: ?>
+    Your contest has been saved. Remember that without a <a href="<?= site_url('users/signup') ?>">username</a> you can only retrieve your contest by using the same computer and the same browser. You can always <a href="<?= site_url('users/signup') ?>">create an account here</a>.
+  <? endif ?>
+</div>
+<div id="start-a-contest">
+  <div class="container">
+    <div class="span-24 start-a-design append-bottom prepend-top">
+      <div class="span-14">
+        <h1>Start a Design Contest</h1>
       </div>
-      <div id="sub-tabs" class="icons">
-        <ul>
-          <li class="current design"><a href="<?= HTW.'designtourney/projects/new/' ?>">Design Contests</a></li>
-          <li class="idea"><a href="<?= HTW.'idea-contests/projects/new/' ?>">Idea Contests</a></li>
-          <? if ( false ): ?>
-            <li class="video"><a href="<?= HTW.'viral-contests/contests/new/' ?>">Video Contests</a></li>
-          <? else: ?>
-            <li class="video"><a href="#">Video Contests</a></li>
-          <? endif ?>
-          <li class="sound"><a href="#">Sound Contests</a></li>
-        </ul>
+      <? $this->load->view('includes/contact-us'); ?>
+    </div>
+    <div class="span-24">
+      <ul id="tabs" class="steps">
+        <?
+          if( !$step = $this->input->get('step') )
+            $step = 1;
+          for( $i = 1 ; $i <= 4; $i++ ) {
+            if( $step == $i )
+              $class[$i] = 'current';
+            elseif( $step > $i )
+              $class[$i] = 'past';
+            else
+              $class[$i] = 'future';
+          }
+        ?>
+        <li class="<?= $class[1] ?>"><a href="<?= site_url('designtourney/projects/new?step=1', true) ?>" id="tab1"><span>1</span>Design Project Type</a></li>
+        <? if( is_numeric( $project->project_type_id ) ): ?>
+          <li class="<?= $class[2] ?>"><a href="<?= site_url('designtourney/projects/new/?pti='.$project->project_type_id.'&step=2', true) ?>" id="tab2"><span>2</span>Design Brief</a></li>
+          <li class="<?= $class[3] ?>"><a href="<?= site_url('designtourney/projects/new/?pti='.$project->project_type_id.'&step=3', true) ?>" id="tab3"><span>3</span>Design Contest Details</a></li>
+          <li class="<?= $class[4] ?> hidden right"><a href="<?= site_url('designtourney/projects/new/?pti='.$project->project_type_id.'&step=4', true) ?>" id="tab4">Pay &amp; Start Your Contest</a></li>
+        <? else: ?>
+          <li class="future"><a href="#" id="tab2"><span>2</span>Design Brief</a></li>
+          <li class="future"><a href="#" id="tab3"><span>3</span>Design Contest Details</a></li>
+        <? endif ?>
+      </ul>
+    </div>
+
+    <form id="brief-form" action="<?= HTW.'designtourney/projects/saveBrief' ?>" method="post" enctype="multipart/form-data">
+      <div class="tabContent step-1" id="project-type">
       </div>
-    </div>
-  </div>
-  <div id="content" class="prepend-top">
-    <div class="container">
-      <? foreach( $categories as $category ): $category = $categoryObject->load($category) ?>
-        <div class="span-24 append-bottom">
-          <div class="span-3">
-            <h3><?= $category->_html->name ?></h3>
-          </div>
-          <div class="span-21 last">
-            <? foreach( $category->projectTypes() as $projectType ): $projectType = $projectTypeObject->load($projectType) ?>
-              <div class="span-6 box">
-                <div class="span-6 last">
-                  <?= form_hidden('project_type_id',$projectType->id,false) ?>
-                  <h4><?= $projectType->_html->name ?></h4>
-                  <?= $projectType->_html->description ?>
-                </div>
-              </div>
-            <? endforeach ?>
-          </div>
-        </div>
-      <? endforeach ?>
-    </div>
+      <div>
+        <? if( !$this->input->get('step') or $this->input->get('step') == 1 ): ?>
+          <? $this->load->view('designtourney/projects/project-types'); ?>
+        <? elseif( $this->input->get('step') == 2 ): ?>
+          <? $this->load->view('designtourney/projects/create-brief'); ?>
+        <? elseif( $this->input->get('step') == 3 ): ?>
+          <? $this->load->view('designtourney/projects/contest-details'); ?>
+        <? elseif( $this->input->get('step') == 4 ): ?>
+          <? $this->load->view('designtourney/projects/start-contest'); ?>
+        <? endif ?>
+      </div>
+      <? if( $step = $this->input->get('step') ): ?>
+        <?= form_hidden('step', $step) ?>
+      <? else: ?>
+        <?= form_hidden('step', 1) ?>
+      <? endif ?>
+    </form>
+    <? if( !$this->auth_user->loggedIn() ): ?>
+      <form id="new-user-form" action="<?= site_url('ajax/autoRegister') ?>" method="post" />
+    <? endif ?>
   </div>
 </div>

@@ -15,7 +15,7 @@
             <h3>Payment Details</h3>
           </div>
           <div class="span-9 align-right last">
-            <a href="<?= HTW.'idea-contests/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action large">
+            <a href="<?= HTW.'idea-contests/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action">
               Edit Contest
             </a>
           </div>
@@ -41,7 +41,7 @@
                 </tr>
               <? endforeach ?>
               <? foreach( $project->features('existing') as $feature ): ?>
-                <? if( $project->is($feature) ): ?>
+                <? if( $project->has($feature) ): ?>
                   <tr>
                     <th class="span-7"><?= $feature['name'] ?></th>
                     <td><em>Included</em></td>
@@ -95,8 +95,8 @@
         </div>
         <? if ( $project->amount() > $balance_credit ): ?>
           <div class="span-24 prepend-top">
-            <a href="<?= HTW.'idea-contests/projects/pay/'.$project->id ?>" id="pay-with-cc" class="action large">Pay with Credit Card</a>
-            <a href="#" id="pay-with-paypal" class="action large">Pay with Paypal</a>
+            <a href="<?= HTW.'idea-contests/projects/pay/'.$project->id ?>" id="pay-with-cc" class="action multi-click">Pay with Credit Card</a>
+            <a href="#" id="pay-with-paypal" class="action multi-click">Pay with Paypal</a>
             <?= $paypal_form ?>
           </div>
           <div class="span-24">
@@ -115,8 +115,8 @@
               <?= form_hidden('orderNumber','Design-Contest-'.time()) ?>
               <?= form_hidden('amount',$project->amount()) ?>
             </form>
-            
-            <a href="#" class="action large" id="publish-contest">Publish Contest</a>   
+
+            <a href="#" class="action" id="publish-contest">Publish Contest</a>
         <? endif ?>
       <? else: ?>
         <div class="span-24 prepend-top">
@@ -125,7 +125,7 @@
               <h3>Payment Details</h3>
             </div>
             <div class="span-4 last">
-              <a href="<?= HTW.'idea-contests/projects/add-ons/'.$project->id ?>" class="action large">
+              <a href="<?= HTW.'idea-contests/projects/add-ons/'.$project->id ?>" class="action">
                 Edit Add-Ons
               </a>
             </div>
@@ -203,8 +203,8 @@
         </div>
         <? if ( ( $amount + $tax ) > $balance_credit ): ?>
           <div class="span-24 prepend-top">
-            <a href="<?= HTW.'idea-contests/projects/pay/'.$project->id.'/credit card/features' ?>" id="pay-with-cc" class="action large">Pay with Credit Card</a>
-            <a href="#" id="pay-with-paypal" class="action large">Pay with Paypal</a>
+            <a href="<?= HTW.'idea-contests/projects/pay/'.$project->id.'/credit card/features' ?>" id="pay-with-cc" class="action multi-click">Pay with Credit Card</a>
+            <a href="#" id="pay-with-paypal" class="action multi-click">Pay with Paypal</a>
             <?= $paypal_form ?>
           </div>
           <div class="span-24">
@@ -225,7 +225,7 @@
               <?= form_hidden('amount',$amount + $tax) ?>
               <?= form_hidden('addOns',$custom) ?>
             </form>
-            <a href="#" class="action large" id="publish-contest">Purchase Add-Ons</a>
+            <a href="#" class="action" id="publish-contest">Purchase Add-Ons</a>
           </div>
         <? endif ?>
       <? endif ?>
@@ -238,7 +238,7 @@
                 <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is( paymentMethod:: $_STATUSES['active']),'class'=>'required')) ?>
               </div>
               <div class="span-22 last">
-                <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->_html->identifier, 'payment_method_id'.$count) ?>
+                <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
               </div>
             </div>
           <? $count++ ?>
@@ -290,7 +290,7 @@
                 <?= form_label('Country','countryCode') ?>
               </div>
               <div class="span-20 last">
-                <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->_html->code) ?>
+                <?= form_dropdown_with_separator('countryCode',$countries,$this->auth_user->address()->country()->code) ?>
               </div>
             </div>
             <div class="span-24 prepend-top">
@@ -345,7 +345,7 @@
             </div>
           </div>
           <div class="span-24 prepend-top last">
-            <a href="#" class="action large" id="submit-payment">Submit Payment</a>
+            <a href="#" class="action" id="submit-payment">Submit Payment</a>
           </div>
           <?= form_hidden('email',$this->auth_user->email_address) ?>
           <?= form_hidden('orderNumber','Design-Contest-'.time()) ?>

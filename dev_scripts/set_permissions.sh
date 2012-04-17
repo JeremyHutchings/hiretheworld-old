@@ -24,11 +24,24 @@ function setPermissions()
   done
 }
 
+# assets_cache
+setPermissions "." "assets_cache"
+
 # app upload
 setPermissions "application" "tmp"
+
+# sitemap generation
+setPermissions "." "sitemaps"
+
+# marketing images
+# marketing credibility numbers & semi-scalable landing pages
+setPermissions "mkt" "images static"
+
+# landing page config files
+setPermissions "dev_scripts/mkt" "landing-pages"
 
 # blog
 setPermissions "mkt/blog/wp-content/" "uploads"
 
 # forum
-setPermissions "tether" "cache conf uploads"
+setPermissions "forum" "cache conf uploads"

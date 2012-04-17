@@ -18,7 +18,7 @@
         </div>
       </div>
       <div class="span-3 prepend-17 append-2">
-        <a class="action large" href="#" title="Submit">Submit</a>
+        <a class="action" href="#" title="Submit">Submit</a>
       </div>
     </form>
   </div>

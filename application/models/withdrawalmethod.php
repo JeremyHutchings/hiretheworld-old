@@ -1,11 +1,11 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the withdrawalmethod model
  *
  * This class manages the table for withdrawal_methods.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
+ * @subpackage Finance
  */
 class WithdrawalMethod extends BaseModel
 {
@@ -29,6 +29,24 @@ class WithdrawalMethod extends BaseModel
   var $credential2;
   /** @var string */
   var $credential3;
+  /** @var string */
+  var $credential4;
+  /** @var string */
+  var $credential5;
+  /** @var string */
+  var $credential6;
+  /** @var integer */
+  var $ip_addr;
+  /** @var double */
+  var $ip_lat;
+  /** @var double */
+  var $ip_long;
+  /** @var float */
+  var $confidence;
+  /** @var double */
+  var $geo_lat;
+  /** @var double */
+  var $geo_long;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -42,19 +60,42 @@ class WithdrawalMethod extends BaseModel
       )
     ),
     2 => array(
-      'name'=>'Payoneer', 'fee'=>10, 'type'=>2,
+      'name'=>'Payoneer', 'fee'=>1, 'type'=>2,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered email address:', 'validation' => 'email'),
         array('field' => 'credential2', 'label' => 'Last 4 digits of your Payoneer Card:', 'validation' => 'digits', 'attributes'=>array('maxlength' => 4))
       )
     ),
     3 => array(
-      'name'=>'Western Union', 'fee'=>10, 'type'=>3,
+      'name'=>'Western Union', 'fee'=>5, 'type'=>3,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered Full Name:'),
         array('field' => 'credential2', 'label' => 'Registered Country:', 'field_type'=>'dropdown', 'options'=>'countries')
       )
+    ),
+    4 => array(
+      'name'=>'Mailed Cheque - US Only', 'fee'=>1, 'type'=>4,
+      'credentials' => array(
+        array('field' => 'credential1', 'label' => 'First and Last Name:'),
+        array('field' => 'credential2', 'label' => 'Street Address:'),
+        array('field' => 'credential3', 'label' => 'City:'),
+        array('field' => 'credential4', 'label' => 'State:', 'field_type'=>'dropdown', 'options'=>'states'),
+        array('field' => 'credential5', 'label' => 'Zip Code:')
+      )
+    ),
+    5 => array(
+      'name'=>'Email Money Transfer - Canada Only', 'fee'=>1, 'type'=>5,
+      'credentials' => array(
+        array('field' => 'credential1', 'label' => 'Email Address:'),
+      )
     )
+  );
+
+  static $_UNKNOWN_TYPE = 1001;
+
+  static $_LOG_TYPES = array(
+      'new_withdrawal_method'         => 110, //User has added a new withdrawal method. User id and method name in message text
+      'withdrawal_method_deleted'     => 112, //User has removed a withdrawal method. User id and method name in message text
   );
 
   /** withdrawal_methods constructor */
@@ -73,6 +114,8 @@ class WithdrawalMethod extends BaseModel
   {
     if( array_key_exists($this->type, self::$_TYPES) )
       return self::$_TYPES[$this->type]['name'];
+    elseif( $this->type == self::$_UNKNOWN_TYPE )
+      return 'Unknown Method';
     else
       return '';
   }
@@ -84,14 +127,14 @@ class WithdrawalMethod extends BaseModel
    */
   public function credentials()
   {
-    if ( !$this->exists() )
+    if ( !$this->exists() or $this->type == self::$_UNKNOWN_TYPE)
     {
       return 'Unknown';
     }
     else
     {
       $format = & self::$_TYPES[$this->type]['credentials'];
-      $ret = ''; 
+      $ret = '';
       $br = '';
       foreach ($format as $cur)
       {
@@ -108,6 +151,8 @@ class WithdrawalMethod extends BaseModel
         $ret .= $br.$cred;
         $br = ', ';
       }
+      if( empty( $ret ) )
+        $ret = self::$_TYPES[$this->type]['name'];
       return $ret;
     }
   }
@@ -123,27 +168,42 @@ class WithdrawalMethod extends BaseModel
   }
 
   /**
-   * Returns the user who is the owner of this withdrawal method.
+   * owner
    *
-   * @return array : stdClass (users)
+   * Returns the user who owns this payment method.
+   *
+   * @return {object:htw_user}
    */
   public function owner()
   {
-    $index = '_owner_'.$this->user_id;
-    if( !isset($this->_custom_vars[$index]) )
+    return $this->getRelatedModel('htw_user', 'user_id');
+  } // owner
+
+  /**
+  * Make an unknown withdrawal method
+  * for a user
+  */
+  public function makeUnknown($owner)
+  {
+    if ( is_object($owner) ) $owner_id = $owner->id;
+    else $owner_id = $owner;
+    $this->read( array('user_id'=>$owner_id, 'type'=>self::$_UNKNOWN_TYPE) );
+    if( !$this->exists() )
     {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('htw_user', $name, true);
-      $CI->$name->read($this->user_id);
-      $this->$index = $CI->$name;
-      $this->_custom_vars[$index] = true;
+      $this->type = self::$_UNKNOWN_TYPE;
+      $this->user_id = $owner_id;
+      $this->date = date('Y-m-d H:i:s');
+      $this->deleted = 0;
+      $this->save();
     }
-    return $this->$index;
+    return $this;
   }
 
-	public function validateChild()
-	{
+  /**********************************************
+   * FORM VALIDATION FUNCTIONALITY
+   **********************************************/
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -221,7 +281,7 @@ class WithdrawalMethod extends BaseModel
         $this->session->set_validationmsg('Payoneer card identifier can only be 4 digits of greater or equal to zero');
         $valid = false;
       }
-    } 
+    }
     if( !$this->_ov->max_length( $this->credential3, 250) )
     {
       $this->session->set_validationmsg('Credentials cannot exceed max length of 250');
@@ -236,8 +296,8 @@ class WithdrawalMethod extends BaseModel
       {
         $this->session->set_validationmsg('Invalid country');
         $valid = false;
-      } 
+      }
     }
     return $valid;
-	}
+  }
 }
