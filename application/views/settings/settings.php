@@ -35,21 +35,21 @@
     <div id = "state-div">
     <? if ( $this->auth_user->address()->country()->exists() ): ?>
       <? if ( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' ): ?>
-      <?= form_dropdown('state', $provinces, $this->auth_user->address()->_html->state, 'class="span-5"') ?>
+      <?= form_dropdown('state', $provinces, $this->auth_user->address()->_html->state, 'class="required span-5"') ?>
       <? else: ?>
        <?= form_input('state', $this->auth_user->address()->state, 'class="span-5"') ?>
       <? endif ?>
     <? else: ?>
-      <?= form_dropdown('state', array('Select One ...'), null, 'class="span-5"') ?>
+      <?= form_dropdown('state', array('Select One ...'), null, 'class="required span-5"') ?>
     <? endif ?>
     </div>
   </div>
 
   <div class = "span-19 last prepend-top">
     <?= form_label('Phone Number:', 'country_code') ?>
-    <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code digits"') ?>
-    <?= form_input('area_code', $this->auth_user->address()->areaCode(), 'class="area-code digits"') ?>
-    <?= form_input('number', $this->auth_user->address()->phoneNumber(), 'class="local-number digits"') ?>
+    <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code required digits"') ?>
+    <?= form_input('area_code', $this->auth_user->address()->areaCode(), 'class="area-code required digits"') ?>
+    <?= form_input('number', $this->auth_user->address()->phoneNumber(), 'class="local-number required digits"') ?>
     <?= form_hidden('phone_number', $this->auth_user->address()->phone_number) ?>
   </div>
   <div class = "span-14 last prepend-5">
