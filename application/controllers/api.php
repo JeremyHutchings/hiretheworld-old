@@ -331,7 +331,7 @@ class Api extends CI_Controller
         'system_information' => $this->input->post('system_information'),
       );
 
-      $this->db->insert('mytable', $data);
+      $this->db->insert('client_software_errors', $data);
       $ret = new response( array('success' => true) );
     }
     else
