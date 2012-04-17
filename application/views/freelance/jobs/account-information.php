@@ -14,7 +14,7 @@
         <? endif ?>
       </div>
 
-      <? if (($total > 0) || (count( $this->auth_user->paymentMethods('active') ) === 0 )): ?>
+      <? if (($total > 0) || (count($this->auth_user->paymentMethods('active')) === 0)): ?>
         <hr />
         <?= $this->load->view('forms/payment_methods') ?>
           <div class="span-16">
