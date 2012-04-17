@@ -749,8 +749,8 @@ class Users extends CI_Controller {
           'skill_id'    => $this->input->post('skill_id'),
           'level'       => $this->input->post('level'),
           'featured'    => $this->input->post('featured')
-          )
-        );
+        )
+      );
       $data['section'] = 'skills';
       $data['level'] = $this->input->post('level');
       $data['id'] = $skill_status['skill_id'];

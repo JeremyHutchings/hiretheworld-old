@@ -25,7 +25,7 @@ class Skill extends BaseModel
   /** @var string table name */
   var $_table;
   /** @var static array */
-  static $_LEVELS = array(1=>'Familiar', 2=>'Good', 3=>'Very good', 4=>'Proficient', 5=>'Expert');
+  static $_LEVELS = array(1=>'Beginner', 2=>'Intermediate', 4=>'Advanced', 5=>'Expert');
 
   /** skills constructor */
   function __construct()
