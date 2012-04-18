@@ -2649,7 +2649,7 @@ class Users extends CI_Controller {
           if( $featured_skills > 0 )
             $featured = 1;
           else
-            $featured = 0;
+            $featured = null;
           $skill_data = array('featured'=>$featured, 'level'=>null);
           $skill_name = null;
           if( !empty($skill['id']) )
@@ -2678,11 +2678,33 @@ class Users extends CI_Controller {
       if( !empty($results['id']) )
         $this->auth_user->li_id = $results['id'];
 
-      if( !empty($results['picture-url']) )
+      if( !empty($results['picture-url']) && !$this->auth_user->avatarFile()->exists() )
       {
+        mt_srand();
+        $file_name = md5(uniqid(mt_rand()));
         $avatar = file_get_contents($results['picture-url']);
-        file_put_contents('./application/tmp/image', $avatar);
+        file_put_contents('./application/tmp/'.$file_name, $avatar);
+        $full_path = realpath('./application/tmp/'.$file_name);
+        $file_path = realpath('./application/tmp');
+
+        $file_data['full_path'] = $full_path;
+        $file_data['file_path'] = $file_path;
+        $file_data['file_name'] = $file_name;
+        $file_data['orig_name'] = 'linkedin_profile_picture-'.$this->auth_user->user_name;
+        $file_data['raw_name'] = $file_name;
+
+        $this->auth_user->avatarFile()->uploadFromServer($file_data, $this->auth_user, 'avatar', false);
+        $user_id = $this->auth_user->id;
+        $this->auth_user->clear();
+        $this->auth_user->read( $user_id );
+        if($this->auth_user->avatarFile()->isImage())
+        {
+          $this->auth_user->avatarFile()->createThumb(120, './application/files/avatar.png');
+          $this->auth_user->avatarFile()->release();
+          $this->auth_user->avatar_type = htw_user::$_AVATAR_TYPES['Hiretheworld'];
+        }
       }
+      else
       $this->auth_user->save();
       $this->auth_user->updateProfileCompleteness();
     }

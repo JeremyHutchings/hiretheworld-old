@@ -1999,13 +1999,19 @@ class HTW_User extends BaseModel
         return $ret;
       }
       // add an existing skill, update the featured or level
-      $this->db->update( 'users_skills', array('skill_id'=>$skill->id, 'level'=>$data['level'], 'featured'=>$data['featured'], 'li_id'=>$li_id), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
+      if( is_null($data['featured']) )
+        $this->db->update( 'users_skills', array('skill_id'=>$skill->id, 'level'=>$data['level'], 'li_id'=>$li_id), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
+      else
+        $this->db->update( 'users_skills', array('skill_id'=>$skill->id, 'level'=>$data['level'], 'featured'=>$data['featured'], 'li_id'=>$li_id), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
       return $ret;
     }
 
     // a passed in skill_id
     $ret['skill_id'] = $skill->id;
-    $this->db->update( 'users_skills', array('skill_id'=>$skill->id, 'level'=>$data['level'], 'featured'=>$data['featured'], 'li_id'=>$li_id), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
+    if( is_null($data['featured']) )
+      $this->db->update( 'users_skills', array('skill_id'=>$skill->id, 'level'=>$data['level'], 'li_id'=>$li_id), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
+    else
+      $this->db->update( 'users_skills', array('skill_id'=>$skill->id, 'level'=>$data['level'], 'featured'=>$data['featured'], 'li_id'=>$li_id), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
     return $ret;
   }
 
