@@ -230,19 +230,28 @@ class Api extends CI_Controller
   {
     if(empty($username))
       return;
+
     $this->load->model( 'htw_user', 'user', true );
     $this->user->readFromUsername($username);
+
     if(empty($this->user->user_name))
       return;
     if ($iframe == 'true') {
-      // expect to be inside an <iframe>
-      echo '<link rel="stylesheet" type="text/css" href="/application/css/HTW/screen.css" media="all" />';
-      echo '<link rel="stylesheet" type="text/css" href="/application/css/HTW/custom.css" media="all" />';
-      echo '<link rel="stylesheet" type="text/css" href="/application/css/HTW/buttons.css" media="all" />';
-      echo '<link rel="stylesheet" type="text/css" href="/application/css/HTW/frames.css" media="all" />';
-      echo '<link rel="stylesheet" type="text/css" href="/application/css/HTW/mini-profiles.css" media="all" />';
+      // Expect to be inside an <iframe>, os output a complete HTML5 page, including required CSS, instead of just a fragment
+      echo '<html>';
+      echo '<head>';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'screen.css" media="all" />';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'custom.css" media="all" />';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'buttons.css" media="all" />';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'frames.css" media="all" />';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'mini-profiles.css" media="all" />';
+      echo '</head>';
+      echo '<body>';
       echo $this->user->getMiniProfile();
+      echo '</body>';
+      echo '</html>';
     } else {
+      // Expect to be inside a page on the HTW site, so just output a fragment. All required CSS must be loaded by the page doing the calling.
       echo $this->user->getMiniProfile();
     }
   }
