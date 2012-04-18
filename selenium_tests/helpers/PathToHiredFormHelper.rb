@@ -138,8 +138,6 @@ module PathToHiredFormHelper
       end
 
       sendKeys $driver[:name => 'postalCode'], 'V1V 2V2'
-      sendKeys $driver[:name => 'question'], 'What Question?'
-      sendKeys $driver[:name => 'answer'], '42'
       $driver[:name => 'agree'].click
 
       countryCode = $driver[:name => 'countryCode']
@@ -187,7 +185,7 @@ module PathToHiredFormHelper
       else
       #  click countryCode
         countryCode.find_elements( :tag_name => 'option' ).find do |option|
-          option.text == 'Bermuda'
+          option.text == 'Iran'
         end.click
         sleep 1;
         if type.include? 'free' or type.include? 'different_billing'

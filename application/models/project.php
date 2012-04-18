@@ -206,13 +206,15 @@ class Project extends BaseProject
    *
    * @return {array} : a prepared list of filters
    */
-  protected function parseConditions($conditions = null)
+  protected static function parseConditions($conditions = null)
   {
     if ( !is_array($conditions) ) $conditions = array();
 
+    $ci = &get_instance();
+
     if ( isset($conditions['campaign_id']) )
     {
-      $this->db->join('users_campaigns', 'users_campaigns.user_id = dt_projects.owner_id', 'LEFT');
+      $ci->db->join('users_campaigns', 'users_campaigns.user_id = dt_projects.owner_id', 'LEFT');
       $conditions['users_campaigns.campaign_id'] = $conditions['campaign_id'];
       unset($conditions['campaign_id']);
     }
@@ -221,7 +223,7 @@ class Project extends BaseProject
 
     if ( isset($conditions['provider_id']) )
     {
-      $this->db->join('dt_entries', 'dt_entries.project_id = dt_projects.id')->join('dt_projects_winners', 'dt_projects_winners.entry_id = dt_entries.id', 'left')->select('max(dt_projects_winners.id) project_winner_id');
+      $ci->db->join('dt_entries', 'dt_entries.project_id = dt_projects.id')->join('dt_projects_winners', 'dt_projects_winners.entry_id = dt_entries.id', 'left')->select('max(dt_projects_winners.id) project_winner_id');
       $conditions['dt_entries.designer_id'] = $conditions['provider_id'];
       unset($conditions['provider_id']);
     }
@@ -242,7 +244,7 @@ class Project extends BaseProject
    */
   public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
   {
-    $conditions = $this->parseConditions($conditions);
+    $conditions = self::parseConditions($conditions);
 
     $this->db->select('dt_projects.*, ADDDATE(dt_projects.start_date, dt_projects.length) as end_date, ABS( DATEDIFF( NOW(), ADDDATE(dt_projects.start_date, dt_projects.length) ) ) as sort, IF(ADDDATE(dt_projects.start_date, dt_projects.length) <= NOW(), "0", "1") as active', false);
     $this->db->join('dt_project_types', 'dt_project_types.id = dt_projects.project_type_id');
@@ -268,8 +270,7 @@ class Project extends BaseProject
    */
   public function count( $conditions = null )
   {
-    $conditions = $this->parseConditions($conditions);
-
+    $conditions = self::parseConditions($conditions);
     return parent::count( $conditions );
   }
 
@@ -1317,9 +1318,16 @@ class Project extends BaseProject
       return 0;
     }
 
-    return $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
-  }
+    $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id);
+    if (!$this->status('Draft'))
+    {
+      // necessary to make sure that we display the correct prize amount
+      // for contests that have started
+      $this->db->where('date IS NOT NULL');
+    }
 
+    return $this->db->get()->row(0)->num;
+  }
 
   /**
    * Returns the extension fee of the project. Returns 0 if there is no extension on this project.
@@ -2031,14 +2039,22 @@ class Project extends BaseProject
   public function entriesSinceLastRated()
   {
     $index = '_entries_since_last_rated_'.$this->id;
+
     if( !isset($this->_custom_vars[$index]) )
     {
       if( is_null( $this->last_rated ) )
         $this->last_rated = $this->start_date;
-      $this->$index = $this->db->select('COUNT(*) cnt')->from('dt_entries')->where( array('project_id'=>$this->id, 'date >='=>$this->last_rated) )->get()->row()->cnt;
-      $this->_custom_vars[$index] = true;
+
+      if( !is_null( $this->last_rated ) )
+        $this->db->where( array('date >= ' => $this->last_rated) );
+
+      $this->_custom_vars[$index] = $this->db
+        ->select('COUNT(*) cnt')
+        ->where( array('project_id' => $this->id) )
+        ->get('dt_entries')->row()->cnt;
     }
-    return $this->$index;
+
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -2229,7 +2245,7 @@ class Project extends BaseProject
     return $this->projectType()->name;
   }
 
-  public function name()
+  public function typeFull()
   {
     return $this->projectType()->name.' '.$this->getContestTypeString();
   }

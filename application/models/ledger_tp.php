@@ -175,10 +175,18 @@ class Ledger_TP extends Ledger
         $obj->project_discount = 0;
         $obj->project_default = 0;
 
+        $obj->noescrow = 0;
+
         $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['payments'][$source->payment_method_id] = $obj;
       }
 
       $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id][$source->payment_method_id] += $source->debit;
+
+      // check for and track the no-escrow flag
+      if ($source->attr & self::$_ATTR['noescrow'])
+      {
+        $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['payments'][$source->payment_method_id]->noescrow += $source->debit;
+      }
 
       if (!isset($xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['balances']))
       {
@@ -288,6 +296,37 @@ class Ledger_TP extends Ledger
   }
 
   /**
+   * almost exactly like completeTransferProcessTransfer except that
+   * diff1 is subtracted instead of added
+   */
+  private static function completeTransferProcessTransfer2(&$source, &$target, &$diff1, &$diff2)
+  {
+    self::roundToTolerance($source);
+    self::roundToTolerance($target);
+    if (($source > 0) && ($target > 0))
+    {
+      if ($source < $target)
+      {
+        $diff1 -= $source;
+        $diff2 += $source;
+
+        $target -= $source;
+        $source = 0;
+      }
+      else
+      {
+        $diff1 -= $target;
+        $diff2 += $target;
+
+        $source -= $target;
+        $target = 0;
+      }
+
+    }
+
+  }
+
+  /**
    * process project balances
    *
    * Helper method for completeTransferByCurrency.  Only process
@@ -352,6 +391,13 @@ class Ledger_TP extends Ledger
               self::completeTransferProcessTransfer($project_balance->credits, $amount, $transaction_balance->project_credits, $payment_balance->project_credits);
               self::completeTransferProcessTransfer($project_balance->discount, $amount, $transaction_balance->project_discount, $payment_balance->project_discount);
               self::completeTransferProcessTransfer($project_balance->default, $amount, $transaction_balance->project_default, $payment_balance->project_default);
+
+              // for this payment method, offset the noescrow amount
+              // - this happens in reverse order from above because we
+              //   want to un-use credits last
+              self::completeTransferProcessTransfer2($payment_balance->project_default, $payment_balance->noescrow, $transaction_balance->project_default, $amount);
+              self::completeTransferProcessTransfer2($payment_balance->project_discount, $payment_balance->noescrow, $transaction_balance->project_discount, $amount);
+              self::completeTransferProcessTransfer2($payment_balance->project_credits, $payment_balance->noescrow, $transaction_balance->project_credits, $amount);
             }
 
           }
@@ -547,7 +593,7 @@ class Ledger_TP extends Ledger
           continue;
         }
 
-        $amount = $original_charges[$user_id][$payment_method_id] - $amount;
+        $amount = self::roundExternal($original_charges[$user_id][$payment_method_id] - $amount);
       }
 
     }
@@ -622,6 +668,7 @@ class Ledger_TP extends Ledger
       foreach ($payment_methods as $payment_method_id => &$amount)
       {
         // don't try to run charges if there is nothing to run
+        self::roundExternal($amount);
         if ($amount <= 0)
         {
           continue;
@@ -1025,7 +1072,7 @@ class Ledger_TP extends Ledger
    * @param object
    * @return array
    */
-  private function completeTransferPendingRouteTransactionIds($pending)
+  private static function completeTransferPendingRouteTransactionIds($pending)
   {
     $failed = (property_exists($pending, 'failed')) ? $pending->failed : array();
 

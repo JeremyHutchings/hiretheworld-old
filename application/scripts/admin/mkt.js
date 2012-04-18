@@ -16,6 +16,11 @@ $(document).ready(function() {
     });
   });
 
+  $('select[name="niches_for_landing_page"]').live('change', function ()
+  {
+    window.location.href = $('#base_url').val() + 'admin/landing_pages/';
+  });
+
   $('#niche-button').click(function(ev){
     ev.preventDefault();
     if ($("div.niche-input").is(":hidden")) {

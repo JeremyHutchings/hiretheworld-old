@@ -19,7 +19,10 @@ function updateView( data ) {
 }
 
 // Set getTotalCreditCardCharge to true since we handle the update in updateView
-getTotalCreditCardCharge = true;
+function getTotalCreditCardCharge()
+{
+  saveJob();
+}
 
 // This function saves the job posting
 // if we are past the first step or
@@ -95,11 +98,12 @@ function saveJob( params ) {
       $(this).data('old-disabled', $(this).attr('disabled'));
     });
 
+    $('form#job-form').append($('<input type="hidden" name="jscheck" />').val('something'));
     $('#job-form').ajaxSubmit({
       url : url,
       dataType: 'json',
       success: function( data ){
-        if( data.success === true ) {
+        if( data.response === true ) {
           updateView( data );
           $('input[type="file"]').each( function() {
             $(this).wrap('<div id="file_input_container"></div>');
@@ -117,7 +121,6 @@ function saveJob( params ) {
             {
               $(this).attr('disabled', old_disabled);
             }
-
           });
 
         }
@@ -129,14 +132,17 @@ function saveJob( params ) {
 
         if( showLoader ) $.modal.close();
         ajax_running = false;
+        $('input[name="jscheck"]').remove();
       },
       error: function(er) {
         if( showLoader ) $.modal.close();
         ajax_running = false;
+        $('input[name="jscheck"]').remove();
       }
     });
   }
 }
+
 $(function() {
   $('form#job-form').validate({
     rules: {
@@ -302,12 +308,6 @@ $(function() {
     $('#advanced_options').toggle();
     $('#advanced_options').parent().next('hr').toggle();
     // TODO add triangle, animate
-  });
-
-  // submit button is clicked
-  $('a.btn-submit').click(function(ev) {
-    ev.preventDefault();
-    $('form#job').submit();
   });
 
   // attach datepicker

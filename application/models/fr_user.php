@@ -237,7 +237,7 @@ class FR_User extends HTW_User
     if( !isset($this->_custom_vars[$index]) )
     {
       if( $filter == 'completed' )
-        $this->db->where('fr_assignments.end_date IS NOT null');
+        $this->db->where('fr_assignments.end_date IS NOT null')->where('reason_id', 1);
       elseif( $filter == 'in-progress' )
         $this->db->where('fr_assignments.end_date IS null');
 
@@ -299,7 +299,7 @@ class FR_User extends HTW_User
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
-      $ci->load->model('candidate', 'application', true);
+      $ci->load->model('contract', 'application', true);
       $cnt = $ci->application->count( array('job_id' => $jobId, 'provider_id' => $this->id, 'status' => 'invited') );
       $this->_custom_vars[$index] = ($cnt > 0);
     }
@@ -323,7 +323,7 @@ class FR_User extends HTW_User
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
-      $ci->load->model('candidate', 'application', true);
+      $ci->load->model('contract', 'application', true);
       $cnt = $ci->application->count( array('job_id' => $jobId, 'provider_id' => $this->id, 'status != ' => 5) );
       $this->_custom_vars[$index] = ($cnt > 0);
     }

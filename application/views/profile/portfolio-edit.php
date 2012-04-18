@@ -68,7 +68,8 @@
         <?= form_label('Description:','url') ?>
       </div>
       <div class="span-11 last">
-        <?= form_textarea(array('name' => 'description', 'value' => $portfolio->description, 'class' => 'span-11')) ?>
+        <?= form_textarea(array('name' => 'description', 'value' => $portfolio->description, 'maxlength'=> 500, 'class' => 'char-limit span-11')) ?>
+        <label for="description" class="left chars"><span class="char-count">500</span> characters remaining</label>
       </div>
     </div>
     <?= form_hidden('id',$portfolio->id) ?>

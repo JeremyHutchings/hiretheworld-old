@@ -14,6 +14,33 @@ class Ajax extends CI_Controller {
     $this->config->setSite('hiretheworld');
   }
 
+  /**
+   * poll user messages
+   *
+   * Return a JSON encoded response with the following fields:
+   * - loggedIn (bool)
+   * - newMessages (int)
+   * - newNotifications (int)
+   */
+  public function pollMsgs()
+  {
+    $data->loggedIn = (bool)$this->auth_user->loggedIn();
+    if ($data->loggedIn)
+    {
+      $data->newMessages = (int)$this->auth_user->newMessages();
+      $data->newNotifications = (int)$this->auth_user->newNotifications();
+    }
+    else
+    {
+      // separated here to save some queries if we're not logged in
+      $data->newMessages = 0;
+      $data->newNotifications = 0;
+    }
+
+    // simple enough not to load a view
+    echo json_encode($data);
+  }
+
   function withdrawalFee($method_id = null)
   {
     if( isset($method_id) )
@@ -78,6 +105,7 @@ class Ajax extends CI_Controller {
       $this->load->view('ajax-response', $data);
     }
   }
+
   function mailChimpSubscribe()
   {
     $this->load->library('MCAPI');
@@ -230,9 +258,40 @@ class Ajax extends CI_Controller {
   {
     $this->load->model('country');
     $this->country->readByCode($code);
-    $this->country->country_code = preg_replace( "/\D/", "", $this->country->country_code );
+    $this->country->country_code = preg_replace( "/[^\d-]/", "", $this->country->country_code );
     $data['data'] = json_encode($this->country);
     $this->load->view('ajax-response', $data);
+  }
+
+/* DO NOT REFORMAT text output of this function
+refer to: http://vanillaforums.org/page/ProxyConnect_SSO */
+  public function vanillaSSO()
+  {
+    if( $this->auth_user->loggedIn() ) {
+    $data['data'] = 'UniqueID='.$this->auth_user->id.'
+Name='.$this->auth_user->user_name.'
+Email='.$this->auth_user->email_address;
+    }
+    else {
+      $data['data'] = '';
+    }
+    $this->load->view('ajax-response', $data);
+  }
+
+  /**
+   * Sets a user message into session data.
+   */
+  public function set_usermsg($code, $msg)
+  {
+    $code = intval($code);
+    $msg = urldecode($msg);
+    $this->session->set_usermsg($code, $msg);
+  }
+
+  public function get_link($folder, $file)
+  {
+    $this->load->helper('s3_auth');
+    echo get_link($this->config->item('container_bucket'), $folder.'/'.$file);
   }
 
   public function saveHeardAboutUs()
@@ -279,7 +338,6 @@ class Ajax extends CI_Controller {
     $data['ret'] = true;
     $type = $this->input->get('type');
     $url = $this->input->get('url');
-    $ref = $this->session->userdata('social_ref');
     $this->load->model('socialclick', 'sc');
     $this->sc->type = socialclick::getType($type)->id;
     $this->sc->clicker_id = $this->auth_user->id;

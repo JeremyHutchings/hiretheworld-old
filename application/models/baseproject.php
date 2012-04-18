@@ -46,6 +46,8 @@ abstract class BaseProject extends BaseModel
   /** @var integer */
   protected $_project_job_id;
   /** @var integer */
+  protected $_project_owner_id;
+  /** @var integer */
   protected $_project_status;
   /** @var string */
   protected $_project_name;
@@ -73,6 +75,8 @@ abstract class BaseProject extends BaseModel
   protected $_project_type; // must be set by subclass, or provided by project_get_type
   /** @var string */
   protected $_project_field_job_id = 'id';
+  /** @var string */
+  protected $_project_field_owner_id = 'owner_id';
   /** @var string */
   protected $_project_field_status = 'status';
   /** @var string */
@@ -206,6 +210,8 @@ abstract class BaseProject extends BaseModel
     {
       $this->_project_job_id = $this->{$this->_project_field_job_id};
     }
+
+    $this->_project_owner_id = $this->project_get_owner_id();
 
     if ($this->_project_field_status !== '')
     {
@@ -424,6 +430,16 @@ abstract class BaseProject extends BaseModel
   public function project_get_job_id()
   {
     return ($this->_project_field_job_id !== '') ? $this->{$this->_project_field_job_id} : 0;
+  }
+
+  /**
+   * return owner id
+   *
+   * @return int
+   */
+  public function project_get_owner_id()
+  {
+    return ($this->_project_field_owner_id !== '') ? $this->{$this->_project_field_owner_id} : 0;
   }
 
   /**
@@ -801,6 +817,29 @@ abstract class BaseProject extends BaseModel
     foreach( $this->features('paid') as $feature )
       $amount += $feature['price'];
     return $amount;
+  }
+
+  /**
+   * get the first payment method (from the projects_payment_methods
+   * table, ordered by id)
+   *
+   * Return payment method object or null.
+   *
+   * @return object
+   */
+  public function firstPaymentMethod()
+  {
+    $ci = &get_instance();
+    $projectsPaymentMethod = $ci->load->model_temp('ProjectsPaymentMethod', true);
+    $paymentMethod = $ci->load->model_temp('PaymentMethod', true);
+
+    if ($projectsPaymentMethod->loadFirstProjectPaymentMethod($this->project_get_project_id()))
+    {
+      $paymentMethod->read($projectsPaymentMethod->payment_method_id);
+      return $paymentMethod;
+    }
+
+    return null;
   }
 
   /**

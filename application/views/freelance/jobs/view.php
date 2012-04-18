@@ -69,10 +69,17 @@
       <h3>Deliverables</h3>
       <p><?= nl2br($job->_html->deliverables) ?></p>
       <h3>Skills Required</h3>
-      <p><?= commaDelimit( $job->skills(),'name' ) ?></p>
+      <p>
+        <? $skills = $job->skills() ?>
+        <? foreach ($skills as $index => $skill): ?>
+          <a href="<?= site_url('skill/'.$skill->skill_url) ?>"><?=$skill->name?></a><?=($index != count($skills)-1 ? ', ' : '') ?>
+        <? endforeach ?>
+      </p>
     </div>
   </div>
 
   <?= $this->load->view('jobs/discussion-board') ?>
+  <br/>
+  <? $this->load->view('scalable-content/keyword-list') ?>
 
 </div>

@@ -37,7 +37,7 @@
           </div>
           <div class="span-21 last">
             <?= form_label('My Entry is 100% original','originality') ?>
-            <?= zenhelp('originality', 'HiretheWorld is committed to maintaining the integrity of the creative process. Any designs found to violate copyright will be removed and their owners may face suspension.') ?>
+            <div class="error_placement"><?= zenhelp('originality', 'HiretheWorld is committed to maintaining the integrity of the creative process. Any designs found to violate copyright will be removed and their owners may face suspension.') ?></div>
           </div>
         </div>
         <div class="span-22 last">
@@ -46,7 +46,7 @@
           </div>
           <div class="span-21 last">
             <?= form_label('My Entry does not use stock photos','no_stock_photos') ?>
-            <?= zenhelp('stock', 'Stock photos cannot be used in logo design contests under any circumstance. Any designs found to violate this will be removed and their owners may face suspension.') ?>
+            <div class="error_placement"><?= zenhelp('stock', 'Stock photos cannot be used in logo design contests under any circumstance. Any designs found to violate this will be removed and their owners may face suspension.') ?></div>
           </div>
         </div>
 
@@ -98,7 +98,7 @@
         </div>
         <div class="span-21 last">
           <?= form_label('I have read the design brief', 'design_brief') ?>
-          <?= zenhelp('brief', 'Reading the design brief is the best way to get a sense of what the contest holder is looking for and is mandatory if you hope to compete for the top prize.') ?>
+          <div class="error_placement"><?= zenhelp('brief', 'Reading the design brief is the best way to get a sense of what the contest holder is looking for and is mandatory if you hope to compete for the top prize.') ?></div>
         </div>
       </div>
       <div class="span-22 last">
@@ -107,7 +107,7 @@
         </div>
         <div class="span-21 last">
           <label for="user_agreement">I agree with the terms of the HiretheWorld.com <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">User agreement</a></label>
-          <?= zenhelp('agreement', 'Please read the User Agreement to ensure you understand the rules and regulations of the contest.') ?>
+          <div class="error_placement"><?= zenhelp('agreement', 'Please read the User Agreement to ensure you understand the rules and regulations of the contest.') ?></div>
         </div>
       </div>
 

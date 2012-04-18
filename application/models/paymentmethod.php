@@ -323,10 +323,27 @@ class PaymentMethod extends BaseModel
    */
   public function status()
   {
-    if ( $this->deleted == 1 ) return 'Disabled';
-    if ( $this->primary == 1 && $this->status == 2 ) return 'Primary & Verified';
-    elseif ( $this->status == 4 ) return 'Verification in progress';
-    else return ucfirst(array_search($this->status, self::$_STATUSES));
+    if ($this->deleted == 1)
+    {
+      return 'Disabled';
+    }
+    elseif (($this->primary == 1) && ($this->status == 2))
+    {
+      return 'Primary & Verified';
+    }
+    elseif ($this->status == 4)
+    {
+      return 'Verification in progress';
+    }
+    elseif ($this->status == 2)
+    {
+      return 'Verified';
+    }
+    else
+    {
+      return ucfirst(array_search($this->status, self::$_STATUSES));
+    }
+
   } // status
 
   /**
@@ -806,8 +823,16 @@ class PaymentMethod extends BaseModel
     // dynamically calculate tolerance
     if (!is_numeric($tolerance))
     {
-      $tolerance = 0.01 / ($this->ratio_amt_1 + $this->ratio_amt_2);
-      $tolerance *= 2;
+      // old tolerance calculations centered around 0.5
+      //$tolerance = 0.02 / ($this->ratio_amt_1 + $this->ratio_amt_2);
+
+      // new tolerance calculations
+      $r1 = $this->ratio_amt_1;
+      $r2 = $this->ratio_amt_2;
+      $rt = $r1 + $r2;
+      $at = 0.02;  // this is the absolute tolerance in cents
+
+      $tolerance = ($r1 / ($rt - $at)) - ($r1 / $rt);
     }
 
     if (empty($amount2))
@@ -898,25 +923,6 @@ class PaymentMethod extends BaseModel
     // if ratio verification completes, add relevant badges
     $owner->setBadge('has-paid');
     $owner->setBadge('verified-payment');
-  }
-
-  /**
-  * Create
-  * Overwriting the default behaviour
-  * If a payment method is being added, as long as it's not
-  * external, if the owner hasn't set up a security question yet
-  * we will create a default security question for them
-  *
-  */
-  public function create()
-  {
-    if( $this->external == 0 and !$this->owner()->securityQuestion()->exists() )
-    {
-      $ci = & get_instance();
-      $sq = $ci->load->model_temp('securityquestion');
-      $sq->createDefault( $this->owner() );
-    }
-    parent::create();
   }
 
   /**

@@ -563,7 +563,7 @@
                 <br/><a class="action yellow tiny" href="<?= site_url('freelance/applications/view/'.$job->id)?>">view offer</a>
               <? elseif( $candidate->is('invited') ): ?>
                 <br/><a class="action yellow tiny" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">accept</a>
-                <a class="action yellow tiny" href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>">decline</a>
+                <a class="action yellow tiny" href="<?= site_url('freelance/applications/declineInvitation/'.$job->id) ?>">decline</a>
               <? endif ?>
               </td>
               <td><span class="<?= $candidate->job()->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->job()->status() ?></span></td>
@@ -581,25 +581,16 @@
     </div>
     <? endif ?>
   </div>
-  <div class="span-4 last">
-    <? /** This is a temp solution for Viral Contests **
-
-      $menshealth = $this->load->model_temp('vt_contest');
-      $menshealth->read( 1 );
-
-     if( $this->auth_user->isProvider() or $this->auth_user->owns( $menshealth ) ):
-       $this->load->view('announcements/menshealth');
-     else:
-      <? $this->load->view('announcements/dashboard-welcome');
-     endif */
-    if( $this->auth_user->isClient() )
-    {
-      $this->load->view('announcements/escrow');
-    }
-    else
-    {
-      $this->load->view('announcements/menshealth');
-    }
+  <div class="span-5 last">
+    <?
+      if( $this->auth_user->isClient() )
+      {
+        $this->load->view('announcements/escrow');
+      }
+      if( $this->auth_user->isProvider() )
+      {
+        $this->load->view('announcements/new-withdrawals');
+      }
     ?>
   </div>
 </div>

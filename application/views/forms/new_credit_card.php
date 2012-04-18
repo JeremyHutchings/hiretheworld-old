@@ -50,7 +50,7 @@
       <?= form_label('Card Number', 'cardNumber') ?>
     </div>
     <div class="span-8 last">
-      <?= form_input( array('name'=>'cardNumber','class'=>'required needed digits nosave cc-info forget creditcard"', 'maxlength'=>'19') ) ?>
+      <?= form_input( array('name'=>'cardNumber', 'spellcheck' => 'false', 'class'=>'limitedcreditcard required needed nosave cc-info forget creditcard', 'maxlength'=>'19') ) ?>
     </div>
     <div class="span-1 last">
       <?= zenhelp(false, 'Enter the card number without spaces') ?>
@@ -61,7 +61,7 @@
       <?= form_label('CVD / CVV Number', 'CVDNumber') ?>
     </div>
     <div class="span-8 last">
-      <?= form_input( array('name'=>'CVDNumber', 'class'=>'required needed digits nosave cc-info forget', 'maxlength'=>'4') ) ?>
+      <?= form_input( array('name'=>'CVDNumber', 'class'=>'required needed digits nosave cc-info forget', 'maxlength'=>'3') ) ?>
     </div>
     <div class="span-1 last">
       <?= zenhelp(false, 'The CVD/CVV is a 3 digit number that appears on the back of your card') ?>
@@ -140,24 +140,24 @@
     </div>
     <?= form_hidden('phone', '') ?>
   </div>
-  <? if( !$this->auth_user->securityQuestion()->exists() ): ?>
+  <? if( $this->auth_user->needsPassword() ): ?>
     <div class="span-13 append-bottom">
       <div class="span-4 left first">
-        <?= form_label('Security Question', 'question') ?>
+        <?= form_label('Select a password for your account: ', 'password_field') ?>
       </div>
       <div class="span-8 left last">
-        <?= form_input('question',set_value('question'),'class="required" maxlength=500') ?>
+        <?= form_password('password','','class="required" maxlength="500" id="password_field"') ?>
       </div>
       <div class="span-1 last">
-        <?= zenhelp(false, 'The answer to this question will be used to secure all of your account\'s payment activities') ?>
+        <?= zenhelp(false, 'Since you registered using facebook, we need a password for your account. This password will be used to secure all of your account\'s payment activities') ?>
       </div>
     </div>
     <div class="span-12 append-bottom">
       <div class="span-4 left first">
-        <?= form_label('Answer', 'answer') ?>
+        <?= form_label('Confirm your password', 'confirm_password') ?>
       </div>
       <div class="span-8 left last">
-        <?= form_input('answer',set_value('answer'),'class="required" maxlength=500') ?>
+        <?= form_password('confirm_password','','class="required" id="confirm_password" maxlength="500" equalTo="#password_field"') ?>
       </div>
     </div>
   <? endif ?>
@@ -170,6 +170,9 @@
     </div>
     <div class="span-1 last">
         <?= zenhelp(false, 'Learn more about <a href="https://hiretheworld.zendesk.com/entries/21134383-payment-method-verification">verification</a>') ?>
+    </div>
+    <div class="span-10 left prepend-1 align-right">
+      (This amount will appear as two charges on your credit card statement.  You will need to find and enter these two charges to finish verifying your payment method.)
     </div>
   </div>
   <? if ($this->auth_user->exists()): ?>

@@ -50,6 +50,16 @@ class SystemMessage extends BaseModel
       'id' => 9,
       'sticky' => true,
       'message' => 'Please <a href="/financials/payments/">verify</a> your newly added payment method'
+    ),
+    // This message gets recorded when a new user clicks 'Start Hiring' 
+    // or 'Start Working' on the new user's dashboard.
+    // Acion field values have different meanings for this system message message:
+    //  0 - none
+    //  1 - I'm an Employer (Start Hiring)
+    //  2 - I'm a Freelancer (Start Working)
+    'destiny_page' => array(
+      'id' => 10,
+      'sticky' => false
     )
   );
   static $_ACTIONS = array(

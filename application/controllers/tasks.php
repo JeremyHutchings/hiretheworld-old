@@ -17,8 +17,8 @@ class Tasks extends CI_Controller {
       return;
     if ( ENVIRONMENT == 'production' )
       $config = array(
-        'mailtype'=>'html',
-        'newline' => "\r\n"
+        'mailtype' => 'html',
+        'newline'  => "\r\n"
       );
     else
       $config = array(
@@ -33,7 +33,7 @@ class Tasks extends CI_Controller {
 
     $this->email->initialize($config);
     $time = time();
-    $this->db->update('email_queue', array('in_process'=>$time), array('in_process <'=>$time - 60 * 60));
+    $this->db->update('email_queue', array('in_process' => $time), array('in_process <' => $time - 60 * 60));
     $emails = $this->db->from('email_queue')->where('in_process', $time)->get()->result();
     $processed_email_ids = array();
 
@@ -242,7 +242,7 @@ class Tasks extends CI_Controller {
 
     echo 'Generating Jobs XML'.$newLine;
 
-    $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL');
+    $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL AND subcategory_id IN (SELECT id FROM skills_and_subcategories)');
     $this->db->from('fr_jobs');
     $count = $this->db->count_all_results();
 
@@ -250,7 +250,7 @@ class Tasks extends CI_Controller {
 
     for($i = 0; $i < ceil($count/$perFile); $i++)
     {
-      $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL');
+      $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL AND subcategory_id IN (SELECT id FROM skills_and_subcategories)');
       $this->db->limit($perFile, $i*$perFile);
       $result = $this->db->get('fr_jobs');
 
@@ -272,11 +272,9 @@ class Tasks extends CI_Controller {
         }
 
         $url = xml_add_child($urlset, 'url');
-        xml_add_child
-        (
+        xml_add_child(
           $url,
-          'loc',site_url
-            (
+          'loc', site_url(
               pre_ci_run_db_routing_helper_url_segment($categories[$subcategories[$row->subcategory_id]]).
               '/projects/'.
               pre_ci_run_db_routing_helper_url_segment($row->title).
@@ -364,11 +362,9 @@ class Tasks extends CI_Controller {
         $change_date = substr($change_date, 0, 10);
 
         $url = xml_add_child($urlset, 'url');
-        xml_add_child
-        (
+        xml_add_child(
           $url,
-          'loc',site_url
-            (
+          'loc', site_url(
               pre_ci_run_db_routing_helper_url_segment($project_types[$row->project_type_id].' Design').
               '/contests/'.
               pre_ci_run_db_routing_helper_url_segment($row->name).
@@ -388,11 +384,9 @@ class Tasks extends CI_Controller {
         foreach ($result2->result() as $row2)
         {
           $url_entry = xml_add_child($urlset_entry, 'url');
-          xml_add_child
-          (
+          xml_add_child(
             $url_entry,
-            'loc',site_url
-              (
+            'loc', site_url(
                 pre_ci_run_db_routing_helper_url_segment($project_types[$row->project_type_id].' Design').'/'.
                 'contests/'.
                 pre_ci_run_db_routing_helper_url_segment($row->name).'/'.
@@ -508,7 +502,7 @@ class Tasks extends CI_Controller {
     $this->db->select('entry_id, hashed_name, temp_path, status, x1, x2, y1, y2');
     $this->db->from('mkt_metadata_contest_thumbs');
     $this->db->join('files', 'entry_id=source_id');
-    $this->db->where('type','13');
+    $this->db->where('type', '13');
     $res = $this->db->get();
 
     foreach($res->result() as $row)

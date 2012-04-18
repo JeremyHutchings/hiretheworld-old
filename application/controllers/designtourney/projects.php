@@ -145,7 +145,8 @@ class Projects extends CI_Controller {
       setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
     }
 
-    if( $this->project->exists() )
+    // saveBrief should only work for draft contests
+    if ($this->project->exists() && $this->project->status('Draft'))
     {
       $old_name = '';
       if( $this->input->post('old_organization_name') )
@@ -265,6 +266,13 @@ class Projects extends CI_Controller {
         $data['step'] = 2;
       }
     }
+    elseif ($this->project->exists())
+    {
+      // this must be a stale draft, so include a redirect link to the
+      // live contest
+      $data['live_contest'] = site_url('designtourney/project/' . url_title($this->project->name) . '/' . $this->project->id);
+    }
+
     $data['data'] = json_encode ( $data );
     $this->load->view('ajax-response', $data);
   }
@@ -330,6 +338,7 @@ class Projects extends CI_Controller {
         $this->load->library('bitly');
         $this->load->helper('twitter_helper');
         $this->load->helper('email');
+        $this->load->model('systemlog');
 
         $data['user'] = $this->project->owner();
         $data['subject'] = 'HiretheWorld Contest has been Approved';
@@ -767,6 +776,11 @@ class Projects extends CI_Controller {
 
         $data['view'] = 'projects/view';
 
+        $rel_links = $this->pagination->prev_next_links();
+        $data['canonical'] = current_url();
+        $data['rel_next'] = $rel_links['next'];
+        $data['rel_prev'] = $rel_links['prev'];
+
         $data['assets'] = get_assets('projects/view');
         $data['assets']['body_bottom_code'] .= self::getConversionCode('p2p-completion');
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
@@ -1146,6 +1160,7 @@ class Projects extends CI_Controller {
                 // do not tweet this contest: check for !isset
                 $noTweet = true;
               }
+
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/20646268-running-a-design-contest-step-by-step-guide" target="_blank">best practices</a>!');
             }
           }
@@ -1289,7 +1304,7 @@ class Projects extends CI_Controller {
           }
         }
 
-    //send email if users first contest is about to expire
+        //send email if users first contest is about to expire
         if($this->auth_user->numberOfActivities(array('type' => 2))==0)
         {
           $this->load->model(array('Subscription','SystemLog'));
@@ -1322,8 +1337,10 @@ class Projects extends CI_Controller {
             redirect('designtourney/projects/add-ons/'.$this->project->id);
             break;
         }
-        exit;
+
       }
+
+      exit;
     }
   }
 
@@ -1744,9 +1761,6 @@ class Projects extends CI_Controller {
 
       $this->load->model('projectwinner', 'projectWinner', true);
       $this->projectWinner->load($winner);
-
-      //add to contest owners my freelancers page
-      $this->project->owner()->addMyFreelancer($this->projectWinner->entry()->designer_id);
 
       $this->dt_user->read($this->projectWinner->entry()->designer()->id);
 

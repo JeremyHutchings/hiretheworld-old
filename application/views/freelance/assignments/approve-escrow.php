@@ -21,7 +21,7 @@
     </div>
 
     <div class="span-15 prepend-top last tax-detail<?= ($assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
-      <span class="span-4 last align-right">+ Tax:</span>
+      <span class="span-4 last align-right">+ Prepaid Tax:</span>
       <span class="span-2-5 align-right bold" id="tax-amount"><?= money($amounts->tax) ?></span>
       <?= zenhelp('tax', 'Sorry! Employers based in Canada are required to pay provincial taxes on the success fee charged to freelancers. <a href="http://hiretheworld.zendesk.com/entries/20972133-death-and-taxes" target="_blank">Click here to learn more</a>.') ?>
     </div>
@@ -39,26 +39,26 @@
       <span class="span-2-5 align-right bold" id="total-charge"><?= money($amounts->total) ?></span>
     </div>
 
-    <div class="span-17 last">
+    <div class="span-15 last">
       <span class="span-4 last align-right">Memo:</span>
       <span class="required-spacer">&nbsp;</span>
       <span class="span-6"><?= $note ?></span>
     </div>
 
-    <? if( !$this->auth_user->isHacked() ): ?>
+    <? if( !$this->auth_user->hasAdmin() ): ?>
       <div class="span-15 prepend-top last">
-        <?= form_label($this->auth_user->securityQuestion()->question, 'answer', array('class'=>'span-4 last align-right required')) ?>
+        <?= form_label($this->auth_user->question(), 'answer', array('class'=>'span-4 last align-right required')) ?>
         <span class="required-spacer">*</span>
         <?= form_password('answer','', 'class="forget required"') ?>
       </div>
-    <? endif ?>
 
-    <div class="span-15 last agree">
-      <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
-      <span class="required">*</span>
-      <?= form_label('I understand my account will be charged', 'agree') ?>
-      <?= zenhelp('contract', 'For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?>
-    </div>
+      <div class="span-15 last agree">
+        <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
+        <span class="required">*</span>
+        <?= form_label('I understand my account will be charged', 'agree') ?>
+        <?= zenhelp('contract', 'For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?>
+      </div>
+    <? endif ?>
 
     <div class="span-15 prepend-top append-bottom">
       <a class="action small last right" href="#" id="btn-submit">Fund Escrow</a>

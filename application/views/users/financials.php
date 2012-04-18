@@ -21,7 +21,9 @@
         </li>
       </ul>
 
-      <? if( $filter_tab == 'payments' or $filter_tab == 'withdrawals' ): ?>
+      <? if (isset($action) && ($action == 'verify')): ?>
+        <a class="action-tab btn-add" href="<?= site_url('financials/payments/add') ?>">Add new method</a>
+      <? elseif (($filter_tab == 'payments') || ($filter_tab == 'withdrawals')): ?>
         <a class="action-tab btn-add" href="#">Add new method</a>
       <? endif ?>
     </div>

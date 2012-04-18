@@ -1,0 +1,54 @@
+.as-featured-in .financial-post {
+  width:238px;
+  height:36px;
+  background: url('/mkt/images/featured/financial-post-bw.png') no-repeat;
+}
+
+.as-featured-in .financial-post:hover {
+  background: url('/mkt/images/featured/financial-post.png') no-repeat;
+}
+
+.as-featured-in .bnn {
+  width:88px;
+  height:39px;
+  background: url('/mkt/images/featured/business-news-network-bw.png') no-repeat;
+}
+
+.as-featured-in .bnn:hover {
+  background: url('/mkt/images/featured/business-news-network.png') no-repeat;
+}
+
+.as-featured-in .vancouver-sun {
+  width:230px;
+  height:36px;
+  background: url('/mkt/images/featured/vancouver-sun-bw.png') no-repeat;
+}
+
+.as-featured-in .vancouver-sun:hover {
+  background: url('/mkt/images/featured/vancouver-sun.png') no-repeat;
+}
+
+.as-featured-in .oxford {
+  width:139px;
+  height:44px;
+  background: url('/mkt/images/featured/oxford-said-business-school-bw.png') no-repeat;
+}
+
+.as-featured-in .oxford:hover {
+  background: url('/mkt/images/featured/oxford-said-business-school.png') no-repeat;
+}
+
+.as-featured-in .ctv {
+  width:129px;
+  height:42px;
+  background: url('/mkt/images/featured/ctv-bw.png') no-repeat;
+}
+
+.as-featured-in .ctv:hover {
+  background: url('/mkt/images/featured/ctv.png') no-repeat;
+}
+
+.as-featured-in div {
+  float:left;
+  margin-right:20px;
+}

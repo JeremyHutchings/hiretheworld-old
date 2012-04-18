@@ -113,6 +113,7 @@ class Settings extends CI_Controller {
     $this->checkLogged('Please log in to change your email settings');
     $this->load->model('notification', 'notification', true);
     $this->load->model('userfilter', 'userfilter', true);
+    $this->load->helper('date_helper');
 
     $data['notifications'] = array();
     foreach (notification::$_GROUPS as $group => $name)
@@ -400,11 +401,6 @@ class Settings extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->auth_user->changePassword( $this->input->post('new_password') );
-      if( $this->auth_user->securityQuestion()->system_generated )
-      {
-        $this->auth_user->securityQuestion()->answer = $this->auth_user->password;
-        $this->auth_user->securityQuestion()->save();
-      }
       $this->session->set_usermsg(2, 'Success! You have changed your password.');
       $this->load->model('notification', 'notification', true);
       $this->notification->passwordChange($this->auth_user, $this->input->post('new_password'));

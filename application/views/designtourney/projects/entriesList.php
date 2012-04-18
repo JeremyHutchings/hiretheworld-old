@@ -44,7 +44,7 @@
       <div id="notification-messages" class="span-24">
         <div class="notification-message-container notification-class-warn">
           <div class="notification-message-content">
-            This contest has been funded with unverified funds.  You may not select a winner or access the winning files until you complete verification on your payment methods.  Please <a href="<?= site_url('/financials/payments/') ?>">complete verification for your payment methods</a> to proceed.
+            Please <a href="<?= site_url('/financials/payments/') ?>">finish verifying your payment method</a> before selecting a winner. To learn more about verification, please click <a href="https://hiretheworld.zendesk.com/entries/21134383-payment-method-verification">here</a>. If you require assistance please contact us via phone (1-888-771-9675) or <a href="<?= site_url('contact-us') ?>">email</a>.
           </div>
         </div>
       </div>
