@@ -5,3 +5,7 @@ UPDATE `users_skills` SET `LEVEL` = 1 WHERE `LEVEL` = 0;
 UPDATE `users_skills` SET `LEVEL` = 2 WHERE `LEVEL` = 3;
 UPDATE `users_skills` SET `LEVEL` = 3 WHERE `LEVEL` = 4;
 UPDATE `users_skills` SET `LEVEL` = 4 WHERE `LEVEL` = 5;
+ALTER TABLE `users_skills`     CHANGE `level` `level` SMALLINT(6) NULL ;
+ALTER TABLE `skills_and_subcategories`     ADD COLUMN `in_li` TINYINT(1) DEFAULT '0' NOT NULL AFTER `display_order`;
+ALTER TABLE `users_skills`     ADD COLUMN `li_id` BIGINT NULL AFTER `edited`;
+ALTER TABLE `users`     ADD COLUMN `li_id` VARCHAR(25) NULL AFTER `fb_id`;

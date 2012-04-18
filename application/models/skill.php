@@ -20,12 +20,14 @@ class Skill extends BaseModel
   var $category_id;
   /** @var string */
   var $skill_url;
+  /** @var boolean */
+  var $in_li;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
   /** @var static array */
-  static $_LEVELS = array(1=>'Beginner', 2=>'Intermediate', 4=>'Advanced', 5=>'Expert');
+  static $_LEVELS = array(1=>'Beginner', 2=>'Intermediate', 3=>'Advanced', 4=>'Expert');
 
   /** skills constructor */
   function __construct()

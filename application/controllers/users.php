@@ -2522,8 +2522,7 @@ class Users extends CI_Controller {
 
   public function addLinkedIn()
   {
-    //$profileResponse = $this->linkedin->getProfile($this->linkedin->get_request_token());
-    //
+
     if( !$this->input->get('oauth_token') )
     {
       $this->load->library('linkedin');
@@ -2546,9 +2545,9 @@ class Users extends CI_Controller {
       $this->linkedin->initialize( $config );
       //echo $this->input->get('oauth_token');exit;
       $profile = $this->linkedin->getProfile($this->linkedin->token);
+
       $results = $this->simplexml->xml_parse($profile);
-      //echo '<pre>';
-      //var_dump($results);exit;
+      echo '<pre>';
       // get Education records
       if( isset( $results['educations'] ) and isset( $results['educations']['education'] ) and count( $results['educations']['education'] ) )
       {
@@ -2616,6 +2615,36 @@ class Users extends CI_Controller {
           $this->employment->clear();
         }
       }
+
+      // get Skills records
+      if( isset( $results['skills'] ) and isset( $results['skills']['skill'] ) and count( $results['skills']['skill'] ) )
+      {
+        $this->load->model('skill');
+        // If there is only one skill then turn it into an array
+        if( array_key_exists('name', $results['skills']['skill']) )
+          $skills[] = $results['skills']['skill'];
+        else
+          $skills = $results['skills']['skill'];
+        $featured_skills = 5 - count( $this->auth_user->getFeaturedSkills() );
+        foreach ( $skills as $skill )
+        {
+          if( $featured_skills > 0 )
+            $featured = 1;
+          else
+            $featured = 0;
+          $skill_data = array('featured'=>$featured, 'level'=>null);
+          $skill_name = null;
+          if( !empty($skill['id']) )
+            $skill_data['li_id'] = $skill['id'];
+
+          if( !empty($skill['skill']) && !empty($skill['skill']['name']) )
+            $skill_name = $skill['skill']['name'];
+          if( !empty($skill['skill']) && !empty($skill['skill']['proficiency']) )
+            $skill_data['level'] = array_search($skill['skill']['proficiency'], skill::$_LEVELS);
+          $this->auth_user->saveSkill($skill_name, $skill_data);
+          $featured_skills--;
+        }
+      }
       // Update user's keywrod_descriptions list
       if( !empty($results['headline']) && !empty( $results['specialties']) )
         $this->auth_user->keyword_description = $results['headline'].' : '.$results['specialties'];
@@ -2628,6 +2657,14 @@ class Users extends CI_Controller {
       if( !empty($results['summary']) )
         $this->auth_user->about = $results['summary'];
 
+      if( !empty($results['id']) )
+        $this->auth_user->li_id = $results['id'];
+
+      if( !empty($results['picture-url']) )
+      {
+        $avatar = file_get_contents($results['picture-url']);
+        file_put_contents('./application/tmp/image', $avatar);
+      }
       $this->auth_user->save();
       $this->auth_user->updateProfileCompleteness();
     }
