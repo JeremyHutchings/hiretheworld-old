@@ -123,10 +123,10 @@
                   <p style="font-size:24px; margin-top:10px"><b>Online Work Tips: Profile Picture</b></p>
                   <p>Now that your profile is getting more attention, it's time to spend some quality time personalizing it.</p>
                   <p>Employers want to hire and establish relationships with people (not empty boxes or logos), so it makes sense that our freelancers with the best working relationships have pictures of their faces in their profiles.</p>
-                  <p>Check out our full article on making your profile irresistible to employers. <a href="http://www.hiretheworld.com/blog/uncategorized/get-hired-with-supercharged-profiles?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">(more)</a></p>
+                  <p>Check out our full article on making your profile irresistible to employers. <a href="http://www.hiretheworld.com/blog/company/site-updates/get-hired-with-supercharged-profiles?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">(more)</a></p>
                 </td>
                 <td align="center" style="font-family: Arial, sans-serif">
-                  <a href="http://www.hiretheworld.com/blog/uncategorized/get-hired-with-supercharged-profiles?c=<?=$campaignCode?>" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/miniminiprofiles.png" alt="Profiles" style="width:200px; height:150px"/></a>
+                  <a href="http://www.hiretheworld.com/blog/company/site-updates/get-hired-with-supercharged-profiles?c=<?=$campaignCode?>" style="color:#0978be"><img src="http://htw.s3.amazonaws.com/static/April-2012-Free-Newsletter/miniminiprofiles.png" alt="Profiles" style="width:200px; height:150px"/></a>
                 </td>
               </tr>
             </table>
