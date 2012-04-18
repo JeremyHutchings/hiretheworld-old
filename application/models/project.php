@@ -132,6 +132,12 @@ class Project extends BaseProject
   static $_REFUND_PCT_EMP = 0.85;
   static $_MIN_REFUND_AMT = 20;
 
+  // min number of entries befor HON is unlocked
+  public static $_HOT_OR_NOT_ENTRY_THRESHOLD = 20;
+
+  // min number of hours before HON is unlocked
+  public static $_HOT_OR_NOT_TIME_THRESHOLD = 48;
+
   /** dt_projects constructor */
   function __construct()
   {

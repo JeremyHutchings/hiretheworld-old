@@ -83,18 +83,6 @@
     <? if( $this->auth_user->owns($project) ): ?>
       <? if( $project->published() ): ?> <!--  and $project->has('gt') -->
         <? if( !$project->refunded ): ?>
-          <li><a href="#" id="vote" class="mail icon-colleagues" rel="#ask_div">Ask Your Colleagues</a></li>
-          <div id="ask_div" class="hidden">
-          <h5> Ask Your Friends </h5>
-            Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
-            <br /><br />
-            <form action = ''>
-            <input type = 'text' readonly = 'true' id = 'page_link' value = '<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>'>
-            </form>
-            <a href="<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>">
-
-            </a>
-          </div>
           <? if( !$project->ended() ): ?>
           <li><a href="#" class="close icon-delete">Close Contest Early</a></li>
           <div id="close_div" class="hidden">
@@ -102,6 +90,55 @@
             Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
           </div>
           <? endif ?>
+          <li>
+            <? $hon_unlocked = !($project->numberOfEntries() >= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD) ?>
+            <a href="#" id="vote" class="mail icon-colleagues <?= $hon_unlocked ? 'unlocked' : 'locked' ?>" rel="#ask_div">Ask Your Colleagues</a>
+            <? if( $hon_unlocked ) : ?>
+              <div id="ask-container" class="hidden">
+                <div id="ask-div">
+                  <form id="js-ask-form" action="<?= site_url('designtourney/hotornot/generateLink/' . $project->id .'/') ?>" method="post"> 
+                    <?= form_hidden('project_id', $project->id) ?>
+                    <div class="js-ask-who">
+                      <h5>First, choose who you would like to rate your entries:</h5>
+                      <input type="checkbox" value="on" checked="checked" id="ask-friends" name="ask-friends"> <label for="ask-friends">Your invited friends</label> <br />
+                      <input type="checkbox" value="on" id="ask-community" name="ask-community"> <label for="ask-community">The HiretheWorld community</label>
+                      <br /><br />
+                      <h5>And which entries you like them to rate?</h5>
+                      <input type="radio" id="ask-3-stars" checked="checked" value="3" name="rating" /> <label for="ask-3-stars">Your rated 3 stars or higher (<?= $project->numberOfEntries(3) ?> entries)</label><br />
+                      <input type="radio" id="ask-4-stars" value="4" name="rating" /> <label for="ask-4-stars">Your rated 4 stars or higher (<?= $project->numberOfEntries(4) ?> entries)</label><br />
+                      <input type="radio" id="ask-5-stars" value="5" name="rating" /> <label for="ask-5-stars">Your rated 5 stars or higher (<?= $project->numberOfEntries(5) ?> entries)</label><br />
+                    </div>
+                  </form>
+
+                  <div id="js-ask-links" class="hidden">
+                    <h5>How to get lots of feedback:</h5>
+                    <p>Take this url and share it with your friends:</p>
+                    <input type="text" readonly="true" id="share_link" value="" />
+                    <br /><br />
+                    <p>
+                      Sign in and share to these networks: 
+                      <br />
+                      <a href="#" class="fallr-button share-btn"><img src="/application/images/social-facebook.png" alt="facebook" />Facebook</a>
+                      <a href="#" class="fallr-button share-btn"><img src="/application/images/googleplus_32x32.png" alt="google+" />Google+</a>
+                      <br />
+                      <a href="#" class="fallr-button share-btn"><img src="/application/images/social-linkedin.png" alt="LinkedIn" />LinkedIn</a>
+                      <a href="#" class="fallr-button share-btn"><img src="/application/images/social-twitter.png" alt="twitter" />Twitter</a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            <? endif ?>
+
+            <div id="vote-qtip" class="hidden <?= $hon_unlocked ? 'unlocked' : 'locked' ?>">
+              <? if( !$hon_unlocked ) : ?>
+                <?= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD - $project->numberOfEntries() ?> more entries untill<br />
+                <strong>Ask Your Colleagues</strong><br />
+                unlocks!
+              <? else : ?>
+                Unlocked! <strong>Ask YOur Colleagues</strong> to reate your entries to help you choose your new logo!
+              <? endif ?>
+            </div>
+          </li>
         <? endif ?>
       <? else: ?>
         <li><a href="<?= site_url('designtourney/projects/new/'.$this->project->id) ?>" class="update icon-EDIT">Update brief</a></li>

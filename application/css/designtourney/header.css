@@ -9,11 +9,41 @@
   margin: 10px 0;
 }
 
+#vote.locked
+{
+  zoom: 1;
+  filter: alpha(opacity=50);
+  opacity: 0.5;
+}
+
+.vote-qtip 
+{
+  width: 125px;
+}
+
 .reminder p {
   font-size: 12px;
   line-height: 12px;
   margin: 1px 0;
   padding: 0;
+}
+
+#ask-div .share-btn
+{
+  width: 130px;
+  height: 30px;
+  line-height: 30px;
+  vertical-align: middle;
+  padding-bottom: 6px;
+  font-weight: bold;
+  color: #818181;
+}
+#ask-div .share-btn img
+{
+  width: 32px;
+  height: 32px;
+  vertical-align: middle;
+  margin-right: 11px;
 }
 
 /*-----------------------------
