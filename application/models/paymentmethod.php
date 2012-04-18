@@ -926,7 +926,7 @@ class PaymentMethod extends BaseModel
     $count = $ci->auth_user->numberOfJobsStarted($conditions);
     if ($count == 0)
     {
-      $results = $ci->db->from('fr_jobs')->where('owner_id', $owner->id)->where('status', 3)->where('deleted', 0)->where('approved', 0)->limit(1)->order_by('last_change_date', 'desc')->get()->result();
+      $results = $ci->db->from('fr_jobs')->where('owner_id', $owner->id)->where('status', Job::$_STATUS['pending'])->where('deleted', 0)->where('approved', 0)->limit(1)->order_by('last_change_date', 'desc')->get()->result();
       if (count($results))
       {
         $job = $ci->load->model_temp('job', true);
