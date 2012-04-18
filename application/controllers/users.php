@@ -2518,11 +2518,24 @@ class Users extends CI_Controller {
   {
     $this->load->library('cloudsponge');
 
-    $output = $this->cloudsponge->login('gmail', null, null);
+    $username = $this->input->post('username');
+    $password = $this->input->post('password');
 
-    echo $output['import'].'<br/><script type="text/javascript">window.open("'.$output['url'].'", "login",
-                                    windowSizeArray = [ "width=200,height=200",
-                                    "width=300,height=400,scrollbars=yes" ]);</script>';
+    if(($plugin == 'aol' || $plugin =='plaxo') && (empty($username) || empty($password)))
+    {
+      $data['page_title'] = 'Invite Your Friends';
+      $data['page_description'] = '';
+      $data['login'] = true;
+      $data['plugin'] = $plugin;
+      $this->load->view('users/invite-your-friends-email', $data);
+    }
+    else
+    {
+      $output = $this->cloudsponge->login($plugin, $username, $password);
+      echo json_encode($output);
+    }
+
+    //echo 'Step 1: <a href="'.$output['url'].'" target="_blank">Login</a><br/><br/>Step 2: <a href="'.site_url('users/getContacts').$output['import'].'" target="_blank">Get Contacts</a>';
     // ini_set('display_errors',1);
     // error_reporting(E_ALL);
     // echo '<b style="color:red">';
@@ -2547,17 +2560,31 @@ class Users extends CI_Controller {
   {
     $this->load->library('cloudsponge');
     $contactList = $this->cloudsponge->importContacts($import_id);
-    foreach ($contactList['contacts'] as $contact) {
-      echo '<br/>';
-      if(!empty($contact->first_name))
-        echo $contact->first_name.'<br/>';
-      else
-        echo 'No Name Found<br/>';
-      foreach($contact->emails as $email)
+
+    if($contactList)
+    {
+      foreach ($contactList['contacts'] as $contact) {
+        foreach($contact->emails as $email)
+        {
+          $data['emails'][] = $email['value'];
+        }
+       }
+
+       if(!empty($username) && !empty($password))
       {
-        echo '&nbsp;&nbsp;'.$email['value'].'<br/><br/>';
+        $contacts = array();
+        $data['emails'] = $contacts;
       }
-     }
+    }else {
+      $data['emails'] = array();
+    }
+
+
+
+    $data['page_title'] = 'Invite Your Friends';
+    $data['page_description'] = '';
+    $data['plugin'] = '';
+    $this->load->view('users/invite-your-friends-email', $data);
   }
 
   /**********************************************************

@@ -45,7 +45,7 @@
         <table>
           <tr><td><a href="#" id="gmail" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'gmail.png' ?>" alt="Gmail" class="center" /></a></td></tr>
           <tr><td><a href="#" id="yahoo" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'yahoo.png' ?>" alt="Yahoo" class="center" /></a></td></tr>
-          <tr><td><a href="#" id="hotmail" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'hotmail.png' ?>" alt="Hotmail" class="center" /></a></td></tr>
+          <tr><td><a href="#" id="windowslive" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'hotmail.png' ?>" alt="Hotmail" class="center" /></a></td></tr>
           <tr><td><a href="#" id="aol" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'aol.png' ?>" alt="Aol" class="center" /></a></td></tr>
           <tr><td><p>Other email service</p></td></tr>
           <tr class="last"><td><p>Enter emails manually</p></td></tr>

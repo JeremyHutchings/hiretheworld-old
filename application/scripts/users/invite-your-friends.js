@@ -30,7 +30,34 @@ $(function()
 
   $('.email-provider').click(function(ev){
     ev.preventDefault();
-    $(".share .right-side").load($('#base_url').val()+'users/invite/'+$(this).attr('id'));
+    if($(this).attr('id') == 'aol' || $(this).attr('id') == 'plaxo')
+    {
+      $('.share .right-side').load($('#base_url').val()+'users/invite/'+$(this).attr('id'));
+    }
+    else
+    {
+      $.getJSON($('#base_url').val()+'users/invite/'+$(this).attr('id'), function(data) {
+        var popup = window.open(data.url, "login",'height=500,width=500,location=no,menubar=no,resizable=no,status=no,toolbar=no');
+        popup.focus();
+
+        var cancel = false;
+        var importer;
+
+        $('.share .right-side').html('Importing Contacts...<br/><img src="'+$('#base_url').val()+'application/images/ajax.gif'+'" alt=""/><br/><a href="#" class="action" id="cancel-import">Cancel</a>');
+        $('#cancel-import').click(function(ev){
+          ev.preventDefault();
+          importer.abort();
+          $('.share .right-side').html('Import Canceled');
+        });
+
+        importer = $.ajax({
+                    url: $('#base_url').val()+'users/getContacts/'+data.import,
+                    success: function(data) {
+                      $('.share .right-side').html(data);
+                    }
+                  });
+      });
+    }
   });
 
   $('.email-login .find-contacts').live('click', function(ev){
@@ -41,7 +68,23 @@ $(function()
           url = $form.attr( 'action' );
     $.post( url, { username: email, password: password },
       function( data ) {
-          $(".share .right-side").html(data);
+        var result = $.parseJSON(data);
+        var cancel = false;
+        var importer;
+
+        $('.share .right-side').html('Importing Contacts...<br/><img src="'+$('#base_url').val()+'application/images/ajax.gif'+'" alt=""/><br/><a href="#" class="action" id="cancel-import">Cancel</a>');
+        $('#cancel-import').click(function(ev){
+          ev.preventDefault();
+          importer.abort();
+          $('.share .right-side').html('Import Canceled');
+        });
+
+        importer = $.ajax({
+                    url: $('#base_url').val()+'users/getContacts/'+result.import,
+                    success: function(data) {
+                      $('.share .right-side').html(data);
+                    }
+                  });
     });
   });
 });

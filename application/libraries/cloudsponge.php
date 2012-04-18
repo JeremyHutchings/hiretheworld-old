@@ -20,7 +20,7 @@ class CloudSponge extends CSImport
 
   public function login($service, $username, $password)
   {
-    $result = array('url'=>'', 'import' => null, 'message'=>'An Error has Occurred');
+    $result = array('url'=>'', 'import' => null, 'message'=>'');
     $output = $this->begin_import($service, $username, $password, NULL);
     if (isset($output['import_id']))
     {
@@ -50,10 +50,9 @@ class CloudSponge extends CSImport
       $status = $this->get_events($import_id);
       foreach ($status as $state)
       {
-
         if($state['status']=='ERROR')
         {
-          echo 'ERROR!<br/>';
+          echo $state['description'].'<br/>';
           return false;
         }
 
