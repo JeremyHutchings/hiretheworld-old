@@ -811,17 +811,6 @@ class HTW_User extends BaseModel
     // Update the users address
     $this->auth_user->saveAddressFromPayment();
 
-    // Create a security question for the user
-    if( !$this->auth_user->securityQuestion()->exists() )
-    {
-      $this->load->model('securityquestion');
-      $this->securityquestion->question = $this->input->post('question');
-      $this->securityquestion->answer = md5( strtolower( $this->input->post('answer') ) );
-      $this->securityquestion->user_id = $this->auth_user->id;
-      $this->securityquestion->date = date('Y-m-d H:i:s');
-      $this->securityquestion->save();
-    }
-
     // NOTE!  The second charge may NOT have succeeded.  Always check to
     // see if ratio_amt_2 is not empty!
     return $paymentmethod;
@@ -1271,6 +1260,35 @@ class HTW_User extends BaseModel
 
       $this->db->insert('users_promo_codes', array( 'user_id'=>$this->id, 'promo_code_id'=>$promoCode->id ));
 
+      // add credits to ledger/invoice
+      $this->load->model_only('ledger');
+      $invoice = $this->load->model_temp('invoice', true);
+
+      $amount = $promoCode->amount;
+      $type = 'credits';
+      $note = 'Promo code credit for code '.$promoCode->code;
+      $user_id = $this->id;
+
+      $ledger_type = 'htwcredit';
+      $ledger_attr = 'htwcredit';
+
+      $invoice->systemInvoice($amount, $user_id, null, $type, $note);
+      $invoice->save();
+
+      $status = Ledger::transfer($amount, null, null, Ledger::$_TYPE[$ledger_type], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $invoice->note, $invoice->id);
+
+      if ($status === false)
+      {
+        $invoice->action |= Invoice::$_ACTION['flag_fail'];
+      }
+      else
+      {
+        $invoice->status = Ledger::$_STATUS['completed'];
+      }
+
+      $invoice->save();
+
+      // payments are still recorded, but should not be used
       $ci->load->model('payment');
       $ci->payment->source_id = $this->db->insert_id();
       $ci->payment->date = date('Y-m-d H:i:s');
@@ -1339,58 +1357,15 @@ class HTW_User extends BaseModel
   {
     // users may only withdraw verified amounts
     $balance = $this->getVerifiedBalance();
+
+    // specifically exclude credits and discounts
+    $this->load->model('ledger', 'ledger', true);
+    $credits =  Ledger::userBalance($this->id, null, null, Ledger::$_ATTR['htwcredit'], false, false, null);
+    $discounts =  Ledger::userBalance($this->id, null, null, Ledger::$_ATTR['htwdiscount'], false, false, null);
+
+    $balance -= ($credits + $discounts);
+
     return ($balance < 0) ? 0 : $balance;
-    // because we return here, the CODE BELOW IS NOT USED
-
-      $end_date = date('Y-m-d H:i:s');
-
-      //Get user balance where project_id is NULL (default account)
-      // and is type of default
-      $this->load->model('ledger', 'ledger', true);
-      $balance =  Ledger::userBalance($this->id, null, null, Ledger::$_TYPE['default'], false, false, null);
-
-      if( $balance < 0 )
-      {
-        return 0;
-      }
-      else
-      {
-        return $balance;
-      }
-
-
-      /***********
-      * OLD CODE *
-      ************/
-
-      // The equation for calculating how much you can withdraw:
-      // credits = ( earned_credits + withdrawal_debits )
-      // debits = ( promo_credits + spent_debits )
-      // withdrawable = credits + debits
-      //   where: if credits < 0; credits = 0
-      //          if debits < 0; debits = 0
-      //          if withdrawable < 0; withdrawable = 0
-      //
-      // * withdrawable_debits, spent_debits, debits are negative numbers
-      //$earned_credits = $this->totalCredits($this->registration_date, $end_date, true, true, false);
-      //$promo_credits = $this->promoCredits();
-
-      //$spent_debits = $this->totalDebits($this->registration_date, $end_date, null, false);
-      //$withdrawal_debits = $this->totalDebits($this->registration_date, $end_date, null, true) - $spent_debits;
-
-      //$max_withdrawable = $earned_credits + $withdrawal_debits;
-      //if ($max_withdrawable <= 0) $max_withdrawable = 0; // if max_withdrawable is negative, this means all the earned credits cannot cover the withdrawn debits
-
-      //$remaining_promo_credits = $promo_credits + $spent_debits;
-      //if ($remaining_promo_credits >= 0) $remaining_promo_credits = 0; // if remaining_promo_credits is positive, this means the promo credits cover all the spent debits
-
-      // If $remaining_promo_credits is negative, it represents the remaining debits that promo codes don't cover. Otherwise, it has been set to zero.
-      // If $withdrawable_balance is <= 0, then you can't withdraw anything and thus the balance is set to 0.
-
-      //$withdrawable_balance = round( ($max_withdrawable + $remaining_promo_credits), 2 );
-      //if ($withdrawable_balance <= 0) $withdrawable_balance = 0;
-
-      //return $withdrawable_balance;
   }
 
   /*************************************
@@ -3858,6 +3833,30 @@ class HTW_User extends BaseModel
       $this->_custom_vars[$index] = $sq;
     }
     return $this->_custom_vars[$index];
+  }
+
+  /**
+  * needsPassword
+  * Returns true if the user has not
+  * set a password for their account
+  */
+  public function needsPassword()
+  {
+    return $this->exists() && !empty( $this->fb_id ) && $this->reset_password == 1;
+  }
+
+  /**
+  * question()
+  * Returns a question, either a default question
+  * or a user set question, based on wether they
+  * need a security question or not
+  */
+  public function question()
+  {
+    if( $this->needsPassword() && $this->securityQuestion()->exists() )
+      return $this->securityQuestion()->question;
+    else
+      return 'What is your password?';
   }
 
   /*

@@ -73,6 +73,13 @@ function saveBrief( onsuccess ) {
   $('#brief-form').ajaxSubmit({
     dataType: 'json',
     success: function(data) {
+      // escape out of draft if contest is live
+      if (data.live_contest)
+      {
+        window.location.replace(data.live_contest);
+        return;
+      }
+
       updateViews( data );
       if( onsuccess != null ) {
         eval( onsuccess );

@@ -820,6 +820,29 @@ abstract class BaseProject extends BaseModel
   }
 
   /**
+   * get the first payment method (from the projects_payment_methods
+   * table, ordered by id)
+   *
+   * Return payment method object or null.
+   *
+   * @return object
+   */
+  public function firstPaymentMethod()
+  {
+    $ci = &get_instance();
+    $projectsPaymentMethod = $ci->load->model_temp('ProjectsPaymentMethod', true);
+    $paymentMethod = $ci->load->model_temp('PaymentMethod', true);
+
+    if ($projectsPaymentMethod->loadFirstProjectPaymentMethod($this->project_get_project_id()))
+    {
+      $paymentMethod->read($projectsPaymentMethod->payment_method_id);
+      return $paymentMethod;
+    }
+
+    return null;
+  }
+
+  /**
    * See superclass definition
    * In addition, clear all the fields
    * that start with _project_

@@ -138,8 +138,6 @@ module PathToHiredFormHelper
       end
 
       sendKeys $driver[:name => 'postalCode'], 'V1V 2V2'
-      sendKeys $driver[:name => 'question'], 'What Question?'
-      sendKeys $driver[:name => 'answer'], '42'
       $driver[:name => 'agree'].click
 
       countryCode = $driver[:name => 'countryCode']

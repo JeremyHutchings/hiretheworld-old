@@ -70,7 +70,7 @@
         </div>
         <? if( !$this->auth_user->isHacked() ): ?>
           <div class="span-7 align-right header-lg">
-            <?= form_label($this->auth_user->securityQuestion()->question,'answer') ?>
+            <?= form_label($this->auth_user->question(),'answer') ?>
           </div>
           <div class="span-7 last">
             <?= form_password('answer','','class="required"') ?>

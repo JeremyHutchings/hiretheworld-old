@@ -291,6 +291,11 @@ class Jobs extends CI_Controller {
     if( $total < 0 )
       $total = 0;
 
+    if (($this->budgetType->deposit > $total) && (count($this->auth_user->paymentMethods('active')) === 0) && (count($this->auth_user->paymentMethods('inProgress')) === 0))
+    {
+      $total = $this->budgetType->deposit;
+    }
+
     $this->load->model('file');
     $this->load->model('budget_types');
     $this->load->model('paymentmethod');
@@ -740,15 +745,16 @@ class Jobs extends CI_Controller {
       $data['response'] = true;
       $data['rejected'] = false;
 
-      if($ajax)
+      if ($ajax)
       {
         $data['data'] = json_encode($data);
         $this->load->view('ajax-response', $data);
       }
       else
       {
-      redirect('freelance/jobs/view/'.$this->job->id);
+        redirect('freelance/jobs/view/' . $this->job->id);
       }
+
     }
     else
     {

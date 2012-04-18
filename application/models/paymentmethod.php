@@ -323,10 +323,27 @@ class PaymentMethod extends BaseModel
    */
   public function status()
   {
-    if ( $this->deleted == 1 ) return 'Disabled';
-    if ( $this->primary == 1 && $this->status == 2 ) return 'Primary & Verified';
-    elseif ( $this->status == 4 ) return 'Verification in progress';
-    else return ucfirst(array_search($this->status, self::$_STATUSES));
+    if ($this->deleted == 1)
+    {
+      return 'Disabled';
+    }
+    elseif (($this->primary == 1) && ($this->status == 2))
+    {
+      return 'Primary & Verified';
+    }
+    elseif ($this->status == 4)
+    {
+      return 'Verification in progress';
+    }
+    elseif ($this->status == 2)
+    {
+      return 'Verified';
+    }
+    else
+    {
+      return ucfirst(array_search($this->status, self::$_STATUSES));
+    }
+
   } // status
 
   /**
@@ -906,25 +923,6 @@ class PaymentMethod extends BaseModel
     // if ratio verification completes, add relevant badges
     $owner->setBadge('has-paid');
     $owner->setBadge('verified-payment');
-  }
-
-  /**
-  * Create
-  * Overwriting the default behaviour
-  * If a payment method is being added, as long as it's not
-  * external, if the owner hasn't set up a security question yet
-  * we will create a default security question for them
-  *
-  */
-  public function create()
-  {
-    if( $this->external == 0 and !$this->owner()->securityQuestion()->exists() )
-    {
-      $ci = & get_instance();
-      $sq = $ci->load->model_temp('securityquestion');
-      $sq->createDefault( $this->owner() );
-    }
-    parent::create();
   }
 
   /**
