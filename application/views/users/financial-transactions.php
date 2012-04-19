@@ -55,14 +55,21 @@
         $credit_class = '';
         $debit_class = '';
 
-        if( $financial->secondary_user_id == $this->auth_user->id )
+        if ($financial->isAction('subsystem_system') && $financial->isAction('sys_refund'))
+        {
+          // refunds are currently not counted in credits (or debits)
+          $credit = '[ ' . $financial->amt_total . ' ]';
+          $debit = '-';
+          $debit_class = 'align-center';
+        }
+        elseif ($financial->secondary_user_id == $this->auth_user->id)
         {
           $credit = $financial->amt_freelancer;
           $total_credits += $credit;
           $debit = '-';
           $debit_class = 'align-center';
         }
-        else if( $financial->user_id == $this->auth_user->id  )
+        elseif ($financial->user_id == $this->auth_user->id)
         {
           $debit = $financial->amt_total;
           $total_debits += $debit;

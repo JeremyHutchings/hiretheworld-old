@@ -323,10 +323,27 @@ class PaymentMethod extends BaseModel
    */
   public function status()
   {
-    if ( $this->deleted == 1 ) return 'Disabled';
-    if ( $this->primary == 1 && $this->status == 2 ) return 'Primary & Verified';
-    elseif ( $this->status == 4 ) return 'Verification in progress';
-    else return ucfirst(array_search($this->status, self::$_STATUSES));
+    if ($this->deleted == 1)
+    {
+      return 'Disabled';
+    }
+    elseif (($this->primary == 1) && ($this->status == 2))
+    {
+      return 'Primary & Verified';
+    }
+    elseif ($this->status == 4)
+    {
+      return 'Verification in progress';
+    }
+    elseif ($this->status == 2)
+    {
+      return 'Verified';
+    }
+    else
+    {
+      return ucfirst(array_search($this->status, self::$_STATUSES));
+    }
+
   } // status
 
   /**
@@ -903,28 +920,44 @@ class PaymentMethod extends BaseModel
       $project->approve();
     }
 
+    // make the most recently changed job (if any) active
+    $ci->load->model_only('job');
+    $conditions['status'] = Job::$_STATUS['open'];
+    $count = $ci->auth_user->numberOfJobsStarted($conditions);
+    if ($count == 0)
+    {
+      $results = $ci->db->from('fr_jobs')->where('owner_id', $owner->id)->where('status', Job::$_STATUS['pending'])->where('deleted', 0)->where('approved', 0)->limit(1)->order_by('last_change_date', 'desc')->get()->result();
+      if (count($results))
+      {
+        $job = $ci->load->model_temp('job', true);
+        $job->load($results[0]);
+
+        // copied from controllers/freelance/jobs/adminApprove
+        if (!$job->private)
+        {
+          $this->load->library('bitly');
+          $this->load->helper('twitter_helper');
+
+          if($job->isFixed())
+          {
+            $message = '#jobs ' . money($job->budget, true) . ' ' . $job->title .' '. $this->bitly->shorten(site_url('freelance/jobs/view/' . $job->id)) .'#' . preg_replace('/[^a-z0-9]/i', '', $job->subcategory()->name);
+          }
+          else
+          {
+            $message = '#jobs ' . $job->terms() . ' ' . $job->title . ' ' . $this->bitly->shorten(site_url('freelance/jobs/view/' . $job->id)) . '#' . preg_replace('/[^a-z0-9]/i', '', $job->subcategory()->name);
+          }
+
+          tweet('projects', $message);
+        }
+
+        $job->approve();
+      }
+
+    }
+
     // if ratio verification completes, add relevant badges
     $owner->setBadge('has-paid');
     $owner->setBadge('verified-payment');
-  }
-
-  /**
-  * Create
-  * Overwriting the default behaviour
-  * If a payment method is being added, as long as it's not
-  * external, if the owner hasn't set up a security question yet
-  * we will create a default security question for them
-  *
-  */
-  public function create()
-  {
-    if( $this->external == 0 and !$this->owner()->securityQuestion()->exists() )
-    {
-      $ci = & get_instance();
-      $sq = $ci->load->model_temp('securityquestion');
-      $sq->createDefault( $this->owner() );
-    }
-    parent::create();
   }
 
   /**

@@ -32,18 +32,25 @@ class Admin extends CI_Controller {
    */
   function index()
   {
-    // $this->listUsers();
-    $data['assets'] = get_assets('admin/welcome');
+    if( $this->auth_user->isAdministrator() )
+    {
+      $data['assets'] = get_assets('admin/welcome');
 
-    $data['page_description'] = 'Welcome to Magical Customer Service Land! Population: You';
-    $data['page_title'] = 'Welcome to Magical* Customer Service Land!';
-    $data['view'] = 'admin/admin-welcome';
-    $this->load->view('includes/main', $data);
+      $data['page_description'] = 'Welcome to Magical Customer Service Land! Population: You';
+      $data['page_title'] = 'Welcome to Magical* Customer Service Land!';
+      $data['view'] = 'admin/admin-welcome';
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
   }
 
   /**
    * If start/end is not set returns beginning of this year until today
-   * 
+   *
    * @param  {string} $start_date
    * @param  {string} $end_date
    * @return {object}
@@ -83,7 +90,7 @@ class Admin extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
     {
       $dates = $this->prepareDates($start_date, $end_date, true);
-      
+
       $this->load->library('reports');
       $this->load->library('HTW_Debug');
 
@@ -92,15 +99,15 @@ class Admin extends CI_Controller {
 
 
       $active_employers = $this->db->query("
-        select  date_format(z.date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt 
+        select  date_format(z.date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt
          from reports_employers z
-        WHERE date(z.date) >= '{$dates->start_date}' 
+        WHERE date(z.date) >= '{$dates->start_date}'
          and date(z.date) <= '{$dates->end_date}'
         GROUP BY date_format(z.date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
       $new_employers = $this->db->query("
-        select date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt 
+        select date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt
           from (select z1.user_id, min(z1.date) as date from reports_employers z1 group by z1.user_id) z
          WHERE date(z.date) >= '{$dates->start_date}'
           and date(z.date) <= '{$dates->end_date}'
@@ -112,17 +119,17 @@ class Admin extends CI_Controller {
           from reports_employers e1, reports_employers e2
          WHERE e1.user_id = e2.user_id
            and date(e1.date) >= '{$dates->start_date}' and date(e1.date) <= '{$dates->end_date}'
-           and ( 
+           and (
             ( MONTH(date(e2.date)) < MONTH(date(e1.date)) AND YEAR(date(e2.date)) = YEAR(date(e1.date)) )
-            OR YEAR(date(e2.date)) < YEAR(date(e1.date)) 
+            OR YEAR(date(e2.date)) < YEAR(date(e1.date))
            )
          GROUP BY date_format(e1.date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
       $new_inactive_employers = $this->db->query("
-        SELECT date_format(date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
+        SELECT date_format(date, '{$period->SQLkeyFormat}') array_key, count(*) cnt
          FROM users_system_messages u
-        WHERE date(date) >= '{$dates->start_date}' 
+        WHERE date(date) >= '{$dates->start_date}'
          and date(date) <= '{$dates->end_date}'
          and message_id = 10
          and action_id = 1
@@ -138,10 +145,10 @@ class Admin extends CI_Controller {
       ")->row()->cnt;
 
       $total_employers = $this->db->query("
-        select  date_format(u.registration_date, '{$period->SQLkeyFormat}') array_key, count(distinct user_id) cnt 
+        select  date_format(u.registration_date, '{$period->SQLkeyFormat}') array_key, count(distinct user_id) cnt
          from employers e
          JOIN users u ON u.id = e.user_id
-        WHERE date(u.registration_date) >= '{$dates->start_date}' 
+        WHERE date(u.registration_date) >= '{$dates->start_date}'
          and date(u.registration_date) <= '{$dates->end_date}'
         GROUP BY date_format(u.registration_date, '{$period->SQLkeyFormat}') ASC
       ")->result();
@@ -166,7 +173,7 @@ class Admin extends CI_Controller {
         GROUP BY date_format(registration_date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
-      $total_users_key = array(); 
+      $total_users_key = array();
       $prev_val = $start_user_count;
       foreach( $new_users_per_month as $cur )
       {
@@ -174,90 +181,59 @@ class Admin extends CI_Controller {
         $prev_val += $cur->cnt;
       }
 
-      $start_published_projects = $this->db->query("
-        SELECT count(*) cnt 
-         from fr_jobs
-        where  date(publish_date) < '{$dates->start_date}' 
-         and status not in (1, 3)
-      ")->row()->cnt;
-
       $total_published_projects = $this->db->query("
-        SELECT date_format(publish_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
+        SELECT date_format(publish_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt
          FROM fr_jobs
-        WHERE date(publish_date) >= '{$dates->start_date}' 
+        WHERE date(publish_date) >= '{$dates->start_date}'  and publish_date > '0000-00-00 00:00:00'
          and date(publish_date) <= '{$dates->end_date}'
-         and status IN (2,4)
+         and status IN (2,4) and deleted = 0
         GROUP BY date_format(publish_date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
-      $total_published_projects_key = array(); 
-      $prev_val = $start_published_projects;
+      $total_published_projects_key = array();
       foreach( $total_published_projects as $cur )
       {
-        $total_published_projects_key[$cur->array_key] = $prev_val + $cur->cnt;
-        $prev_val += $cur->cnt;
+        $total_published_projects_key[$cur->array_key] = $cur->cnt;
       }
 
-      $start_published_contests = $this->db->query("
-        SELECT count(*) cnt 
-         from dt_projects
-        where  date(start_date) < '{$dates->start_date}' 
-         and status IN (2,3,4)
-      ")->row()->cnt;
-
       $total_published_contests = $this->db->query("
-        SELECT date_format(start_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt 
+        SELECT date_format(start_date, '{$period->SQLkeyFormat}') array_key, count(*) cnt
          FROM dt_projects
-        WHERE date(start_date) >= '{$dates->start_date}' 
+        WHERE date(start_date) >= '{$dates->start_date}'
          and date(start_date) <= '{$dates->end_date}'
          and status IN (2,3,4)
         GROUP BY date_format(start_date, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
-      $total_published_contests_key = array(); 
-      $prev_val = $start_published_contests;
+      $total_published_contests_key = array();
       foreach( $total_published_contests as $cur )
       {
-        $total_published_contests_key[$cur->array_key] = $prev_val + $cur->cnt;
-        $prev_val += $cur->cnt;
+        $total_published_contests_key[$cur->array_key] = $cur->cnt;
       }
 
-      $start_ltv = $this->db->query("
-        select sum(l.debit) amount
+      $total_spend = $this->db->query("
+        select date_format(l.modified, '{$period->SQLkeyFormat}') array_key,
+               sum(if(type in (1024, 1040, 1056), l.debit, 0)) htw, sum(l.debit) total
           from ledger l, projects p
          where l.project_id IS NOT NULL
-           and l.credit = 0 
+           and l.credit = 0
            and l.status = 1
-           and l.type in (1024, 1040, 1056)
-           and p.project_id = l.project_id 
+           and p.project_id = l.project_id
            and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
              or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
            and (attr & 32768 = 0)
-           and date(l.modified) < '{$dates->start_date}'
-      ")->row()->amount;
-
-      $total_ltv = $this->db->query("
-        select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, sum(l.debit) amount
-          from ledger l, projects p
-         where l.project_id IS NOT NULL
-           and l.credit = 0 
-           and l.status = 1
-           and l.type in (1024, 1040, 1056)
-           and p.project_id = l.project_id 
-           and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
-             or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
-           and (attr & 32768 = 0)
-           and date(l.modified) >= '{$dates->start_date}' 
+           and date(l.modified) >= '{$dates->start_date}'
            and date(l.modified) <= '{$dates->end_date}'
         GROUP BY date_format(l.modified, '{$period->SQLkeyFormat}') ASC
       ")->result();
 
-      $total_ltv_key = array(); 
-      $prev_val = $start_ltv;
-      foreach( $total_ltv as $cur )
+      $total_spend_key = array();
+      foreach( $total_spend as $cur )
       {
-        $total_ltv_key[$cur->array_key] = $prev_val + $cur->amount;
-        $prev_val += $cur->amount;
+        $total_spend_key[$cur->array_key] = array(
+          'htw'   => $cur->htw,
+          'total' => $cur->total
+        );
       }
 
       //--------------- Freelance Projects Funnel
@@ -272,16 +248,16 @@ class Admin extends CI_Controller {
 
       $projects = array();
       foreach( $projectKeys as $cur ) $projects[$cur] = array();
-      
-      $period->set($start_date);
+
+      $period->set($dates->start_date);
       do
       {
         $lastDate = $period->lastDate();
 
         $resultSet = $this->db->query("
          select z.stage, count(distinct id) cnt
-           from reports_fr_projects_funnel z 
-          where z.date < '$lastDate'
+           from reports_fr_projects_funnel z
+          where date(z.date) <= '$lastDate'
           group by z.stage
         ")->result();
 
@@ -292,21 +268,8 @@ class Admin extends CI_Controller {
             'value'         => 0
           );
         }
-      } 
+      }
       while ($period->next());
-
-      // $resultSet = $this->db->query("
-      //  select z.stage, date_format(z.date, '{$period->SQLkeyFormat}') array_key, count(distinct id) cnt
-      //    from reports_fr_projects_funnel z 
-      //   where date(z.date) >= '{$dates->start_date}'
-      //      and date(z.date) <= '{$dates->end_date}'
-      //   GROUP BY z.stage, date_format(z.date, '{$period->SQLkeyFormat}') ASC
-      // ")->result();
-
-      // foreach( $resultSet as $cur )
-      // {
-      //   $projects[$cur->stage][$cur->array_key]['value'] = $cur->cnt;
-      // }  
 
 
       $data['active_employers'] = $active_employers;
@@ -322,13 +285,13 @@ class Admin extends CI_Controller {
 
       $data['total_published_projects_key'] = $total_published_projects_key;
       $data['total_published_contests_key'] = $total_published_contests_key;
-      $data['total_ltv_key'] = $total_ltv_key;
+      $data['total_spend_key'] = $total_spend_key;
 
       $data['projects'] = $projects;
       $data['projectKeys'] = $projectKeys;
 
       $data['period'] = $period;
-      
+
       $data['start_date'] = $dates->start_date;
       $data['end_date'] = $dates->end_date;
       $data['allow_no_dates'] = false;
@@ -362,7 +325,7 @@ class Admin extends CI_Controller {
       $period = new reportPeriod($dates->start_date, $dates->end_date);
       $period->setType('month');
 
-      // Total number of freelancers 
+      // Total number of freelancers
       $start_freelancer_count = $this->db->query("
         SELECT count(distinct user_id) cnt FROM contractors c
         JOIN users u ON u.id = c.user_id
@@ -376,6 +339,17 @@ class Admin extends CI_Controller {
         GROUP BY date_format(u.registration_date, '{$period->SQLkeyFormat}') ASC
         ")->result();
 
+      $new_inactive_freelancers = $this->db->query("
+        SELECT date_format(date, '{$period->SQLkeyFormat}') array_key, count(*) cnt
+         FROM users_system_messages u
+        WHERE date(date) >= '{$dates->start_date}'
+         and date(date) <= '{$dates->end_date}'
+         and message_id = 10
+         and action_id = 2
+         and NOT EXISTS( select * from reports_freelancers e where e.user_id = u.user_id)
+        GROUP BY date_format(date, '{$period->SQLkeyFormat}') ASC
+      ")->result();
+
       $active_freelancers = $this->db->query("
         select  date_format(f.date, '{$period->SQLkeyFormat}') array_key, count(distinct f.user_id) cnt from reports_freelancers f
         WHERE date(f.date) >= '{$dates->start_date}' and date(f.date) <= '{$dates->end_date}'
@@ -383,20 +357,20 @@ class Admin extends CI_Controller {
         ")->result();
 
       $new_freelancers = $this->db->query("
-        select  date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt 
+        select  date_format(date, '{$period->SQLkeyFormat}') array_key, count(distinct z.user_id) cnt
         from (select z1.user_id, min(z1.date) as date from reports_freelancers z1 group by z1.user_id) z
         WHERE date(z.date) >= '{$dates->start_date}' and date(z.date) <= '{$dates->end_date}'
         GROUP BY date_format(z.date, '{$period->SQLkeyFormat}') ASC
         ")->result();
-      
+
       $repeat_freelancers = $this->db->query("
         select  date_format(f1.date, '{$period->SQLkeyFormat}') array_key, count(distinct f1.user_id) cnt
           from reports_freelancers f1, reports_freelancers f2
          WHERE f1.user_id = f2.user_id
            and date(f1.date) >= '{$dates->start_date}' and date(f1.date) <= '{$dates->end_date}'
-           and ( 
+           and (
             ( MONTH(date(f2.date)) < MONTH(date(f1.date)) AND YEAR(date(f2.date)) = YEAR(date(f1.date)) )
-            OR YEAR(date(f2.date)) < YEAR(date(f1.date)) 
+            OR YEAR(date(f2.date)) < YEAR(date(f1.date))
            )
          GROUP BY date_format(f1.date, '{$period->SQLkeyFormat}') ASC
       ")->result();
@@ -420,7 +394,7 @@ class Admin extends CI_Controller {
         $prev_val += $cur->cnt;
       }
 
-      $total_users_key = array(); 
+      $total_users_key = array();
       $prev_val = $start_user_count;
       foreach( $new_users_per_month as $cur )
       {
@@ -430,6 +404,7 @@ class Admin extends CI_Controller {
 
       $data['new_freelancers'] = $new_freelancers;
       $data['active_freelancers'] = $active_freelancers;
+      $data['new_inactive_freelancers'] = $new_inactive_freelancers;
       $data['start_freelancer_count'] = $start_freelancer_count;
       $data['total_freelancers'] = $total_freelancers;
       $data['repeat_freelancers'] = $repeat_freelancers;
@@ -441,7 +416,7 @@ class Admin extends CI_Controller {
       $data['total_users_key'] = $total_users_key;
 
       $data['period'] = $period;
-      
+
       $data['start_date'] = $dates->start_date;
       $data['end_date'] = $dates->end_date;
       $data['allow_no_dates'] = false;
@@ -1174,7 +1149,7 @@ class Admin extends CI_Controller {
     {
       $this->load->library('reports');
       $this->load->library('HTW_Debug');
-     
+
       $this->load->model('ledger');
       $this->load->model('invoice');
       $this->load->model('systemproject');
@@ -1206,9 +1181,9 @@ class Admin extends CI_Controller {
         select p.project_type, p.project_subcategory_id, l.type, sum(l.debit+l.credit) amount, l.attr, count(distinct l.project_id) proj_cnt
           from ledger l, projects p
          where l.project_id IS NOT NULL
-            and l.credit = 0 
+            and l.credit = 0
             and l.status = 1
-            and p.project_id = l.project_id 
+            and p.project_id = l.project_id
             and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
               or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
             and (attr & 32768 = 0)
@@ -1216,13 +1191,13 @@ class Admin extends CI_Controller {
             and date(l.modified) <= '{$end_date}'
          group by p.project_type, p.project_subcategory_id, l.attr, l.type with rollup
         ")->result();
-     
+
       $breakdown = array();
       $summary = array();
       $proj_list = array();
       foreach( $result as $cur )
       {
-        $key = '';  
+        $key = '';
         switch($cur->project_type)
         {
           case 3:   $key = 'freelance'; break;
@@ -1247,7 +1222,7 @@ class Admin extends CI_Controller {
 
         if( !isset($summary['total'][$cur->type]) )
           $summary['total'][$cur->type] = 0;
-         
+
         //subtract discounts
         $val = ($cur->attr == 4) ? -1 * $cur->amount : $cur->amount;
 
@@ -1268,7 +1243,7 @@ class Admin extends CI_Controller {
           ledger::$_TYPE['fees'],
           ledger::$_TYPE['commission'],
           ledger::$_TYPE['options']))
-        . ')'; 
+        . ')';
       }
 
       $period = new reportPeriod($start_date, $end_date);
@@ -1276,10 +1251,10 @@ class Admin extends CI_Controller {
         select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, p.project_type, sum(l.debit+l.credit) amount, l.attr
           from ledger l, projects p
          where l.project_id IS NOT NULL
-            and l.credit = 0 
+            and l.credit = 0
             and l.status = 1
             {$types}
-            and p.project_id = l.project_id 
+            and p.project_id = l.project_id
             and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
               or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
             and (attr & 32768 = 0)
@@ -1316,7 +1291,7 @@ class Admin extends CI_Controller {
 
                 $aRes[$key]['total'] = $aRes[$key]['freelance'] + $aRes[$key]['contests'];
 
-                
+
                 break;
               }
               case 4:
@@ -1344,12 +1319,12 @@ class Admin extends CI_Controller {
           switch( $cur->project_type )
           {
             case 3:
-            case 101:  
-              $prevFreelanceValue += $cur->amount;  
+            case 101:
+              $prevFreelanceValue += $cur->amount;
               break;
             case 4:
-            case 2:    
-              $prevContestValue += $cur->amount;    
+            case 2:
+              $prevContestValue += $cur->amount;
               break;
           }
         }
@@ -2202,6 +2177,17 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
+      $query = $this->db->query('SELECT `id`, `niche_name` FROM `mkt_metadata_niches` WHERE `id` IN (SELECT nid FROM (SELECT DISTINCT COUNT(*) AS c, mkt_metadata_niche_id as nid FROM mkt_metadata_all_niches GROUP BY mkt_metadata_niche_id) AS dtable_1 WHERE c > 6) AND id NOT IN (SELECT DISTINCT niche FROM mkt_metadata_niche_landing_pages)');
+      $niches_for_landing_page = array();
+      if ($query->num_rows() > 0)
+      {
+         foreach ($query->result() as $row)
+         {
+            $niches_for_landing_page[$row->id] = $row->niche_name;
+         }
+      }
+      $data['niches_for_landing_page'] = $niches_for_landing_page;
+
       $nichePost = $this->input->post('nicheFilter');
       if($nichePost && $nichePost != 0)
         $niche = $nichePost;
@@ -2343,9 +2329,9 @@ class Admin extends CI_Controller {
       }
 
         $data['niches'] = array('None');
-        $niches = $this->db->query('SELECT niche_name FROM mkt_metadata_niches')->result();
+        $niches = $this->db->query('SELECT id, niche_name FROM mkt_metadata_niches')->result();
         foreach ($niches as $value) {
-          array_push($data['niches'], $value->niche_name);
+          $data['niches'][$value->id] = $value->niche_name;
         }
 
         $data['assets'] = get_assets('admin/mkt');
@@ -4080,6 +4066,249 @@ class Admin extends CI_Controller {
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+
+/**
+ * Saves the form data into a config file if post data is set
+ * Shows a list of current generated landing pages and allows the admin to create a new landing page if $file is empty.
+ * Returns the contents of the specified config file otherwise
+ *
+ * @requires Config_Lite
+ *
+ * @param[in]  file  The configuration file to attempt to read or preview to generate a preview of the page
+ *
+ */
+
+  public function landing_pages($file = null)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      // Save Configuration from POST
+      if($this->input->post('url_hidden'))
+      {
+        // Include Config/Lite
+        require_once 'Config/Lite.php';
+
+        // Sanity check on input
+        if(!empty($file) && $file != 'preview')
+          return;
+
+        // Save input
+        $type = $file;
+
+        // Get the file name
+        $file = $this->input->post('url_hidden').'-config.ini';
+        $url = $this->input->post('url_hidden');
+
+        // Prevent directory traversal
+        $file = preg_replace('/[\/\\\\]/', '', $file);
+
+        // Open the file
+        $config = new Config_Lite('./dev_scripts/mkt/landing-pages/'.$file);
+
+        // Get POST Data
+        $input = $this->input->post();
+
+        // Set checkboxes to false if they aren't in the POST
+        if(!isset($input['CONTENT_FLAGS']['start_contest_now']))
+          $input['CONTENT_FLAGS']['start_contest_now'] = false;
+        if(!isset($input['CONTENT_FLAGS']['get_now_button_1']))
+          $input['CONTENT_FLAGS']['get_now_button_1'] = false;
+        if(!isset($input['CONTENT_FLAGS']['three_simple_steps']))
+          $input['CONTENT_FLAGS']['three_simple_steps'] = false;
+        if(!isset($input['CONTENT_FLAGS']['contest_samples']))
+          $input['CONTENT_FLAGS']['contest_samples'] = false;
+        if(!isset($input['CONTENT_FLAGS']['under_samples_tagline']))
+          $input['CONTENT_FLAGS']['under_samples_tagline'] = false;
+        if(!isset($input['CONTENT_FLAGS']['great_designs']))
+          $input['CONTENT_FLAGS']['great_designs'] = false;
+        if(!isset($input['CONTENT_FLAGS']['recent_contests']))
+          $input['CONTENT_FLAGS']['recent_contests'] = false;
+        if(!isset($input['CONTENT_FLAGS']['faq']))
+          $input['CONTENT_FLAGS']['faq'] = false;
+        if(!isset($input['CONTENT_FLAGS']['get_now_button_2']))
+          $input['CONTENT_FLAGS']['get_now_button_2'] = false;
+
+        // Set list_item_count to 0 if it isn't set
+        if(empty($input['LIST']['list_items_count']))
+          $input['LIST']['list_items_count'] = 0;
+
+        // Strip Spaces
+        if(!empty($input['CONTESTS']['ids']))
+          $input['CONTESTS']['ids'] = preg_replace('/\s/', '', $input['CONTESTS']['ids']);
+
+        // Get Contest IDs
+        $contest_ids = $input['CONTESTS']['ids'];
+
+        // Add all the form data
+        foreach($input as $key => $value)
+        {
+          if(is_array($value))
+          {
+            foreach($value as $key2 => $value2)
+            {
+              $config->set($key, $key2, $value2);
+            }
+          }
+        }
+
+        // Save the file
+        try
+        {
+          $config->save();
+          $data['success'] = true;
+
+          // Get the directory to save into
+          if(!empty($type))
+            $dir = $type.'/';
+          else
+            $dir = '';
+
+          // Execute scripts to generate file
+          if(!empty($contest_ids))
+          {
+            passthru('python2 ./dev_scripts/mkt/htw-get-sample-contest-list.py '.$contest_ids.' '.$file.' > ./mkt/static/'.$dir.'includes/contests/sample-contests-list-'.$url.'.php');
+            passthru('python2 ./dev_scripts/mkt/htw-get-contest-thumbnail.py '.$contest_ids);
+            passthru('python2 ./dev_scripts/mkt/htw-get-sample-contest-thumbnails.py '.$contest_ids);
+          }
+          passthru('python2 ./dev_scripts/mkt/htw-create-niche-landing-page.py ./dev_scripts/mkt/landing-pages/'.$file.' '.$type.' > ./mkt/static/'.$dir.$url.'.php');
+          $data['url'] = site_url($dir.$url.'.php');
+
+          // If we are publishing the page
+          if(empty($type))
+          {
+            // Save DB record
+            $niche = $input['CONFIG_INFO']['niche'];
+            $display_name = $input['CATEGORY']['category_text'];
+            $result = $this->db->query('INSERT INTO `mkt_metadata_niche_landing_pages` '.
+              '(`niche`, `ini_file_name`, `url_file_name`, `display_name`) VALUES ('.$niche.', "'.$file.'", "'.$url.'", "'.$display_name.'") '.
+              ' ON DUPLICATE KEY UPDATE `niche`="'.$niche.'", `ini_file_name`="'.$file.'", `url_file_name`="'.$url.'", `display_name`="'.$display_name.'"'
+            );
+
+            // Get Niche Type
+            $this->db->select('t.id, t.mkt_metadata_niche_type')->where('n.id', $niche);
+            $this->db->from('mkt_metadata_niches AS n');
+            $this->db->join('mkt_metadata_niches_types AS t', 'n.niche_type = t.id');
+            $query = $this->db->get();
+
+            foreach ($query->result() as $row)
+            {
+              // Regenerate Niche Type Index Page
+              passthru('python2 ./dev_scripts/mkt/htw-create-niche-type-index-page.py '.$row->id.' dev_scripts/mkt/landing-pages/ > ./mkt/static/'.$row->mkt_metadata_niche_type.'.php');
+            }
+          }
+        }
+        catch (Config_Lite_Exception $e)
+        {
+          $data['success'] = false;
+          $data['error'] = $e->getMessage();
+        }
+
+        // AJAX return
+        $data['data'] = json_encode($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
+        $this->load->view('ajax-response', $data);
+        return;
+      }
+      // Get the configuration from the file and return by ajax
+      if(!empty($file))
+      {
+        // Prevent directory traversal
+        $file = preg_replace('/[\/\\\\]/', '', $file);
+
+        // Read the file
+        $ini_array = parse_ini_file('./dev_scripts/mkt/landing-pages/'.$file, true);
+
+        //AJAX return
+        $data['data'] = json_encode($ini_array, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
+        $this->load->view('ajax-response', $data);
+        return;
+      }
+
+      // Get list of configuration files
+      $data['files'] = array();
+      if ($dh = opendir('./dev_scripts/mkt/landing-pages/'))
+      {
+        while (($file = readdir($dh)) !== false)
+        {
+            if(pathinfo('./dev_scripts/mkt/landing-pages/'.$file, PATHINFO_EXTENSION) == 'ini')
+              $data['files'][$file] = substr($file, 0, -4);
+        }
+        closedir($dh);
+      }
+
+      // Get the list of niches
+      $this->db->select('niche_name, id')->from('mkt_metadata_niches');
+      $niches = array();
+      $query = $this->db->get();
+      $data['niches'] = array();
+      foreach ($query->result() as $row)
+      {
+        $data['niches'][$row->id] = $row->niche_name;
+      }
+
+      // Load the form helper for the view
+      $this->load->helper('form');
+
+      // Information about this view
+      $data['view_page'] = 'admin/landing_pages';
+      $data['page'] = 'landing_pages';
+      $data['assets'] = get_assets('admin/landing_pages');
+      $data['page_title'] = 'Landing Page Generation';
+      $data['page_description'] = 'Create and Edit Landing Pages';
+
+      // Default admin panel view information
+      $data['view'] = 'admin/wrapper';
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+    }
+  }
+
+/**
+ * Gets the list of contests in a given niche, generates a view for contest selection, and returns the the view in an AJAX response
+ *
+ * @param[in]  niche  The niche id from which to get the contests
+ *
+ */
+
+  public function contest_selection($niche = null)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      if(!is_numeric($niche))
+      {
+        $data['success'] = false;
+        $data['view'] = '';
+      }
+      else
+      {
+        $this->db->select('mkt_metadata_source_id')->where('mkt_metadata_type_id = 1')->where('mkt_metadata_niche_id', $niche)->from('mkt_metadata_all_niches');
+        $query = $this->db->get();
+
+        $contests = array();
+        $data['contests'] = array();
+        foreach ($query->result() as $row)
+        {
+          $data['contests'][] = $row->mkt_metadata_source_id;
+        }
+
+        $this->load->model('project');
+        $data['view'] = $this->load->view('admin/contest-selection', $data, true);
+      }
+
+      //AJAX return
+      $data['data'] = json_encode($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
+      $this->load->view('ajax-response', $data);
+      return;
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
       redirect('users/login');
     }
   }

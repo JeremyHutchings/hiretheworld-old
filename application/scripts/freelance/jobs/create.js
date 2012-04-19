@@ -19,7 +19,10 @@ function updateView( data ) {
 }
 
 // Set getTotalCreditCardCharge to true since we handle the update in updateView
-getTotalCreditCardCharge = true;
+function getTotalCreditCardCharge()
+{
+  saveJob();
+}
 
 // This function saves the job posting
 // if we are past the first step or
@@ -100,12 +103,13 @@ function saveJob( params ) {
       url : url,
       dataType: 'json',
       success: function( data ){
-        if( data.success === true ) {
+        if( data.response === true ) {
           updateView( data );
-          $('input[type="file"]').each( function() {
-            $(this).wrap('<div id="file_input_container"></div>');
-            $('#file_input_container').html( $('#file_input_container').html());
-          });
+
+          if (!$('#file_input_container').length) {
+            // only one file input per page
+            $('input[type="file"]').wrap('<div id="file_input_container"></div>');
+          }
 
           if (onSuccess) {
             onSuccess();

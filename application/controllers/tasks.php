@@ -242,7 +242,7 @@ class Tasks extends CI_Controller {
 
     echo 'Generating Jobs XML'.$newLine;
 
-    $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL');
+    $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL AND subcategory_id IN (SELECT id FROM skills_and_subcategories)');
     $this->db->from('fr_jobs');
     $count = $this->db->count_all_results();
 
@@ -250,7 +250,7 @@ class Tasks extends CI_Controller {
 
     for($i = 0; $i < ceil($count/$perFile); $i++)
     {
-      $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL');
+      $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL AND subcategory_id IN (SELECT id FROM skills_and_subcategories)');
       $this->db->limit($perFile, $i*$perFile);
       $result = $this->db->get('fr_jobs');
 

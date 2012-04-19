@@ -634,6 +634,10 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/pagination.css', 'admin/admin-header.css');
       $assets['scripts'] = array();
       break;
+    case 'admin/landing_pages':
+      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css', 'admin/landing_pages.css', 'HTW/modal.css');
+      $assets['scripts'] = array('admin/landing_pages.js', 'jquery/form.js', 'jquery/modal.js');
+      break;
 
       /* assets for home controller */
     case 'home/howItWorks':
@@ -847,6 +851,16 @@ function get_assets($path)
     case 'freelance/assignments/feedback':
       $assets['style_sheets'] = array_merge($viewCSS, array('freelance/end-contract.css', 'HTW/rating.css'));
       $assets['scripts'] = array('jquery/rating.js', 'freelance/assignments/feedback.js', 'HTW/zenhelp.js');
+      break;
+
+    /*assets for scalable content controller */
+    case 'scalable-content/createPage':
+      $assets['style_sheets'] = array_merge($viewCSS, array('scalable-content/mkt.css', 'HTW/featured-in.css', 'HTW/frames.css','HTW/mini-profiles.css','HTW/project-posting.css','scalable-content/keyword-page.css'));
+      $assets['scripts'] = array('HTW/project-posting.js','scalable-content/keyword-page.js');
+      break;
+    case 'scalable-content/skills':
+      $assets['style_sheets'] = array_merge($viewCSS, array('scalable-content/mkt.css', 'scalable-content/skills-lists.css'));
+      $assets['scripts'] = array();
       break;
     }
 
