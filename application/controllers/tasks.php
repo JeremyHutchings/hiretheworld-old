@@ -795,9 +795,50 @@ class Tasks extends CI_Controller {
 
       // create new subscription
       $subscription = $this->load->model_temp('Subscription');
-      $subscription->add($this->paymentMethod->user_id, 'PaymentMethod', SystemLog::getMessageOffset('PaymentMethod', PaymentMethod::$_LOG_TYPES['payment_method_expiring']), $this->paymentMethod->id, 0, false, strtotime('-2 weeks', strtotime($this->paymentMethod->expired)));
+      $subscription->add($this->paymentMethod->user_id, 'PaymentMethod', SystemLog::getMessageOffset('PaymentMethod', PaymentMethod::$_LOG_TYPES['payment_method_expiring']), $this->paymentMethod->id, 1, false, strtotime('-2 weeks', strtotime($this->paymentMethod->expired)));
     }
 
+  }
+
+  /**
+   * Sends email for credit card is about to expire
+   *
+   * @param  int $verification
+   */
+  function processPreExpirePaymentMethods($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Notification', 'PaymentMethod', 'Subscription', 'SystemLog'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, SystemLog::getObjectType('PaymentMethod'), SystemLog::getMessageOffset('PaymentMethod', PaymentMethod::$_LOG_TYPES['payment_method_expiring']));
+    $numProcessed = 0;
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->HTW_User->read($this->Subscription->user_id);
+
+      $data['user'] = $this->HTW_User;
+      $data['paymentMethod'] = $this->PaymentMethod->read($this->Subscription->object_key);
+
+      $data['recipients'] = $this->HTW_User->email_address;
+
+      $data['subject'] = 'Payment Method Expiring';
+      $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+      $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+      $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+      $data['reply_to']['name'] = 'HiretheWorld Team';
+      $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+
+      sendMassEmail('emails/payment-method-expiring', $data);
+
+      $numProcessed++;
+      $this->Subscription->remove($this->Subscription->id);
+    }
+
+    sendCronEmail(__FUNCTION__, $numProcessed);
   }
 
   /**
@@ -826,7 +867,7 @@ class Tasks extends CI_Controller {
 
       // create new subscription
       $subscription = $this->load->model_temp('Subscription');
-      $subscription->add($this->paymentMethod->user_id, 'PaymentMethod', SystemLog::getMessageOffset('PaymentMethod', PaymentMethod::$_LOG_TYPES['payment_method_expired']), $this->paymentMethod->id);
+      $subscription->add($this->paymentMethod->user_id, 'PaymentMethod', SystemLog::getMessageOffset('PaymentMethod', PaymentMethod::$_LOG_TYPES['payment_method_expired']), $this->paymentMethod->id, 1);
 
       // close the profile because we can't use this profile anymore,
       // but don't set the deleted flag because we still want to show it
@@ -850,6 +891,47 @@ class Tasks extends CI_Controller {
       $this->paymentMethod->save();
     }
 
+  }
+
+  /**
+   * Sends email for credit card is about to expire
+   *
+   * @param  int $verification
+   */
+  function processExpiredPaymentMethods($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Notification', 'PaymentMethod', 'Subscription', 'SystemLog'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, SystemLog::getObjectType('PaymentMethod'), SystemLog::getMessageOffset('PaymentMethod', PaymentMethod::$_LOG_TYPES['payment_method_expired']));
+    $numProcessed = 0;
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->HTW_User->read($this->Subscription->user_id);
+
+      $data['user'] = $this->HTW_User;
+      $data['paymentMethod'] = $this->PaymentMethod->read($this->Subscription->object_key);
+
+      $data['recipients'] = $this->HTW_User->email_address;
+
+      $data['subject'] = 'Payment Method Expiring';
+      $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+      $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+      $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+      $data['reply_to']['name'] = 'HiretheWorld Team';
+      $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+
+      sendMassEmail('emails/payment-method-expired', $data);
+
+      $numProcessed++;
+      $this->Subscription->remove($this->Subscription->id);
+    }
+
+    sendCronEmail(__FUNCTION__, $numProcessed);
   }
 
 }
