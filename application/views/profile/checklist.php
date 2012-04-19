@@ -42,3 +42,4 @@
       </ul>
     </div>
   <? endif ?>
+    <a href="<?= site_url('users/addLinkedIn') ?>" id="import-linkedin"><img src="<?= site_url('application/images/linkedin-import.png') ?>" alt="import linkedin profile" /></a>

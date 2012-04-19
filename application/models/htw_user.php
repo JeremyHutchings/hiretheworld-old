@@ -1995,6 +1995,8 @@ class HTW_User extends BaseModel
       {
         // adding a new skill
         $ret['new_skill'] = true;
+        if( is_null($data['featured']) )
+          $data['featured'] = 0;
         $this->db->insert('users_skills', $data);
         return $ret;
       }

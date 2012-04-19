@@ -2651,8 +2651,11 @@ class Users extends CI_Controller {
             $skill_name = $skill['skill']['name'];
           if( !empty($skill['skill']) && !empty($skill['skill']['proficiency']) )
             $skill_data['level'] = array_search($skill['skill']['proficiency'], skill::$_LEVELS);
-          $this->auth_user->saveSkill($skill_name, $skill_data);
-          $featured_skills--;
+          if( !empty( $skill_name ) && !empty( $skill_data ) )
+          {
+            $this->auth_user->saveSkill($skill_name, $skill_data);
+            $featured_skills--;
+          }
         }
       }
       // Update user's keywrod_descriptions list
@@ -2696,9 +2699,9 @@ class Users extends CI_Controller {
           $this->auth_user->avatar_type = htw_user::$_AVATAR_TYPES['Hiretheworld'];
         }
       }
-      else
       $this->auth_user->save();
       $this->auth_user->updateProfileCompleteness();
+      redirect('home/blank?li_import=true', true);
     }
 
     //var_dump($request_link);exit;
