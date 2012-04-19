@@ -133,9 +133,10 @@ class Comment extends BaseModel
   {
     $this->db->where(array('fr_candidates_comments.job_id' => $candidate->job_id,
                            'fr_candidates_comments.provider_id' => $candidate->provider_id,
-                           'fr_candidates_comments.seen'=> 0))
+                           'fr_candidates_comments.seen'=> 0,
+                           'comments.user_id != ' => $user_id))
              ->set('seen',1)
-             ->update('fr_candidates_comments');
+             ->update('fr_candidates_comments JOIN comments ON fr_candidates_comments.comment_id = comments.id');
   }
 
   /**
