@@ -290,11 +290,14 @@ class WorkDiary extends BaseModel
       // What if there are more than one invoices pending
       $this->load->model('ledger');
       $this->load->model('invoice');
+
+      $assignment = $this->assignment();
        
       $invoice_pay_period = $this->pay_period + 1;
       $invoice = $this->db->where('status', Ledger::$_STATUS['proposed'])
                           ->where('(action & 0x7F400018) = 0x02400018')
                           ->where('DATE_FORMAT(created, \'%Y%u\') = ' . $invoice_pay_period)
+                          ->where('project_id', $assignment->project_get_project_id())
                           ->limit(1)->get('invoices')->row();
 
       if( $invoice )
@@ -304,7 +307,7 @@ class WorkDiary extends BaseModel
         //reverse transactions for the previous bill
         Ledger::reverseTransactions(false, false, false, false, false, false, $this->invoice->id , false, null);
 
-        $assignment = $this->assignment();
+       
         $new_bill_amount = $assignment->amountBillable($this->pay_period);
 
         // Cancel the invoice if new amount is 0

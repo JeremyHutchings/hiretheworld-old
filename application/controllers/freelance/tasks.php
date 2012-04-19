@@ -691,9 +691,8 @@ class Tasks extends CI_Controller {
       if( $bill_amount > 0 )
       {
         $this->operation->createFRAutobill($this->assignment, $bill_amount);
+        $processed_objects++;
       }
-
-      $processed_objects++;
     }
 
     sendCronEmail(__FUNCTION__, $processed_objects);
