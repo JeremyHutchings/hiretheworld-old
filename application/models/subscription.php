@@ -626,7 +626,7 @@ class Subscription extends BaseModel
         $this->user_id = $user_id;
         $this->message_type = $messageType;
         $this->delivery_options = $delivery_options;
-        $this->trigger_time = $trigger_time;
+        $this->trigger_time = (is_numeric($trigger_time)) ? date('Y-m-d H:i:s', $trigger_time) : $trigger_time;
       }
 
     }

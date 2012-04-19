@@ -91,12 +91,14 @@ class PaymentMethod extends BaseModel
   );
 
   static $_LOG_TYPES = array(
-      'new_payment_method'            => 100, //User has added a new payment method. User id in message text.
-      'payment_method_verified'       => 101, //User's payment method has been verified. User id in message text
-      'payment_method_deleted'        => 102, //User has deleted a payment method. User id in message text
-      'payment_method_changed'        => 103, //User has changed their primary payment method. User id in message text
-      'payment_method_auto'           => 105, //User has had their payment method automatically verified and made primary. User id in message text
-      'payment_failure'               => 221  //A credit transfer failed to be funded. User id and current balance in message text
+    'new_payment_method'            => 100, // User has added a new payment method. User id in message text.
+    'payment_method_verified'       => 101, // User's payment method has been verified. User id in message text
+    'payment_method_deleted'        => 102, // User has deleted a payment method. User id in message text
+    'payment_method_changed'        => 103, // User has changed their primary payment method. User id in message text
+    'payment_method_auto'           => 105, // User has had their payment method automatically verified and made primary. User id in message text
+    'payment_method_expiring'       => 106, // created one month before the payment method is set to expire
+    'payment_method_expired'        => 107, // payment method has expired
+    'payment_failure'               => 221  // A credit transfer failed to be funded. User id and current balance in message text
   );
 
   /** payment_methods constructor */
@@ -1002,6 +1004,34 @@ class PaymentMethod extends BaseModel
   {
     $ci = &get_instance();
     return $ci->db->where('expired <=', date('Y-m-d'))->where('status !=', self::$_STATUSES['expired'])->get('payment_methods')->result();
+  }
+
+  /**
+   * get a list of payment methods that are almost expired
+   *
+   * 'Almost expired' means expiring within $days (default 33).  Only
+   * consider active, not external, not deleted payment methods.
+   *
+   * This is intended to be used to email out reminders to add new
+   * credit cards.
+   *
+   * Return an array of codeigniter results.
+   *
+   * @param integer
+   * @return array
+   */
+  public static function getExpiringIn($days = 33)
+  {
+    $days = (int)$days;
+
+    $ci = &get_instance();
+    return
+      $ci->db
+        ->where('expired <=', date('Y-m-d', strtotime("$days days")))
+        ->where('status', self::$_STATUSES['active'])
+        ->where('external', 0)
+        ->where('deleted', 0)
+        ->get('payment_methods')->result();
   }
 
   /**********************************************
