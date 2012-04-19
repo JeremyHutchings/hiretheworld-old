@@ -4439,5 +4439,40 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
+
+
+/**
+ * View Errors returned by the client software
+ */
+
+  public function client_software_errors()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      // Get Errors From DB
+      $this->db->order_by('version', 'DESC');
+      $this->db->order_by('severity', 'DESC');
+      $this->db->order_by('time', 'DESC');
+      $query = $this->db->get('client_software_errors');
+
+      $data['query'] = $query;
+
+      // Information about this view
+      $data['view_page'] = 'admin/client-software-errors';
+      $data['page'] = 'client-software-errors';
+      $data['assets'] = get_assets('admin/client-software-errors');
+      $data['page_title'] = 'Client Software Error Log';
+      $data['page_description'] = 'View errors received from clients';
+
+      // Default admin panel view information
+      $data['view'] = 'admin/wrapper';
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Kirk can see this page.');
+      redirect('users/login');
+    }
+  }
 }
 ?>

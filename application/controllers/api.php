@@ -328,7 +328,8 @@ class Api extends CI_Controller
         'stacktrace' => $this->input->post('stacktrace'),
         'time' => $this->input->post('time'),
         'severity' => $this->input->post('severity'),
-        'system_information' => $this->input->post('system_information'),
+        'version' => $this->input->post('version'),
+        'system_information' => $this->input->post('system_information')
       );
 
       $this->db->insert('client_software_errors', $data);
