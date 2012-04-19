@@ -20,17 +20,14 @@ class CloudSponge extends CSImport
 
   public function login($service, $username, $password)
   {
-    $result = array('url'=>'', 'import' => null, 'message'=>'');
     $output = $this->begin_import($service, $username, $password, NULL);
     if (isset($output['import_id']))
     {
       $result['import'] = $output['import_id'];
       if (!is_null($output['consent_url'])) {
         $result['url'] = $output['consent_url'];
-        $result['message'] = 'Please enter your info in the popup';
       } else if (!is_null($output['applet_tag'])) {
-        $result['url'] = '';
-        $result['message'] = $output['applet_tag'];
+        $result['applet'] = htmlspecialchars($output['applet_tag']);
       }
     }
     return $result;
@@ -39,21 +36,19 @@ class CloudSponge extends CSImport
   public function importContacts($import_id) {
     if(is_null($import_id))
     {
-      echo 'no import_id<br/>';
       return false;
     }
 
     $processing = true;
     while($processing)
     {
-      sleep(3);
+      sleep(2);
       $status = $this->get_events($import_id);
       foreach ($status as $state)
       {
         if($state['status']=='ERROR')
         {
-          echo $state['description'].'<br/>';
-          return false;
+          return $state['description'];
         }
 
         if($state['event_type'] == "COMPLETE" && $state['status'] == "COMPLETED" && $state['value'] == 0)

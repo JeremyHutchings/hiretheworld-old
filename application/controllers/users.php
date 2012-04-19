@@ -2521,52 +2521,20 @@ class Users extends CI_Controller {
     $username = $this->input->post('username');
     $password = $this->input->post('password');
 
-    if(($plugin == 'aol' || $plugin =='plaxo') && (empty($username) || empty($password)))
-    {
-      $data['page_title'] = 'Invite Your Friends';
-      $data['page_description'] = '';
-      $data['login'] = true;
-      $data['plugin'] = $plugin;
-      $this->load->view('users/invite-your-friends-email', $data);
-    }
-    else
-    {
-      $output = $this->cloudsponge->login($plugin, $username, $password);
-      echo json_encode($output);
-    }
-
-    //echo 'Step 1: <a href="'.$output['url'].'" target="_blank">Login</a><br/><br/>Step 2: <a href="'.site_url('users/getContacts').$output['import'].'" target="_blank">Get Contacts</a>';
-    // ini_set('display_errors',1);
-    // error_reporting(E_ALL);
-    // echo '<b style="color:red">';
-
-    // $data['plugin'] = $plugin;
-
-    // $username = $this->input->post('username')."@$plugin.com";
-    // $password = $this->input->post('password');
-    // if(!empty($username) && !empty($password))
-    // {
-    //   $contacts = array();
-    //   $data['emails'] = $contacts;
-    // }
-
-    // $data['page_title'] = 'Invite Your Friends';
-    // $data['page_description'] = '';
-    // echo '</b>';
-    // $this->load->view('users/invite-your-friends-email', $data);
+    echo json_encode($this->cloudsponge->login($plugin, $username, $password));
   }
 
   public function getContacts($import_id = null)
   {
     $this->load->library('cloudsponge');
     $contactList = $this->cloudsponge->importContacts($import_id);
-
-    if($contactList)
+    if(is_array($contactList))
     {
       foreach ($contactList['contacts'] as $contact) {
         foreach($contact->emails as $email)
         {
-          $data['emails'][] = $email['value'];
+          $registered = $this->db->select('count(*) as count')->where('email_address', $email['value'])->get('users')->row()->count > 0;
+          $data['emails'][$email['value']] = $registered;
         }
        }
 
@@ -2576,15 +2544,56 @@ class Users extends CI_Controller {
         $data['emails'] = $contacts;
       }
     }else {
-      $data['emails'] = array();
+      if(is_string($contactList))
+        $data['error'] = $contactList;
+      else
+        $data['error'] = 'An error has occured.';
     }
-
-
 
     $data['page_title'] = 'Invite Your Friends';
     $data['page_description'] = '';
-    $data['plugin'] = '';
     $this->load->view('users/invite-your-friends-email', $data);
+  }
+
+  public function getImportStatus($import_id)
+  {
+    if(empty($import_id))
+      return false;
+
+    $this->load->library('cloudsponge');
+    sleep(1);
+    $status = $this->cloudsponge->get_events($import_id);
+
+    if(empty($status))
+      return false;
+
+    $gathering = false;
+    foreach ($status as $state)
+    {
+      if($state['status']=='ERROR')
+      {
+        echo json_encode(array('state'=>'error'));
+        return true;
+      }
+      if($state['event_type']=='COMPLETE')
+      {
+        echo json_encode(array('state'=>'complete'));
+        return true;
+      }
+      if($state['event_type']=='GATHERING')
+      {
+        $gathering = true;
+      }
+      if($state['event_type']=='INITIALIZING' && $state['status'] == "COMPLETED")
+      {
+        $gathering = true;
+      }
+    }
+    if($gathering)
+      echo json_encode(array('state'=>'gathering'));
+    else
+      echo json_encode(array('state'=>'initializing'));
+    return true;
   }
 
   /**********************************************************
