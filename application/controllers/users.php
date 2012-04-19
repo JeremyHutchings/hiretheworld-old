@@ -2570,6 +2570,7 @@ class Users extends CI_Controller {
           $educations = $results['educations']['education'];
         foreach ( $educations as $education )
         {
+          $this->education->clear();
           if( !empty($education['id']) )
           {
             $this->education->read( array('li_id'=>$education['id'], 'user_id'=>$this->auth_user->id) );
@@ -2589,7 +2590,6 @@ class Users extends CI_Controller {
           if( !empty($education['notes']) )
             $this->education->description = stripslashes( $education['notes'].$education['activities'] );
           $this->education->save();
-          $this->education->clear();
         }
       }
 
@@ -2605,6 +2605,7 @@ class Users extends CI_Controller {
           $positions = $results['positions']['position'];
         foreach ( $positions as $position )
         {
+          $this->employment->clear();
           if( !empty($position['id']) )
           {
             $this->employment->read( array('li_id'=>$position['id'], 'user_id'=>$this->auth_user->id) );
@@ -2622,7 +2623,6 @@ class Users extends CI_Controller {
           if( !empty($position['company']) && !empty($position['company']['name']) )
             $this->employment->company = stripslashes( $position['company']['name'] );
           $this->employment->save();
-          $this->employment->clear();
         }
       }
 
@@ -2664,8 +2664,10 @@ class Users extends CI_Controller {
       {
         mt_srand();
         $file_name = md5(uniqid(mt_rand()));
+
         $avatar = file_get_contents($results['picture-url']);
         file_put_contents('./application/tmp/'.$file_name, $avatar);
+
         $full_path = realpath('./application/tmp/'.$file_name);
         $file_path = realpath('./application/tmp');
 
