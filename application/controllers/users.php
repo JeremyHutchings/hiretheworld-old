@@ -2557,7 +2557,7 @@ class Users extends CI_Controller {
       $profile = $this->linkedin->getProfile($this->linkedin->token);
 
       $results = $this->simplexml->xml_parse($profile);
-      echo '<pre>';
+
       // get Education records
       if( isset( $results['educations'] ) and isset( $results['educations']['education'] ) and count( $results['educations']['education'] ) )
       {
@@ -2658,21 +2658,8 @@ class Users extends CI_Controller {
           }
         }
       }
-      // Update user's keywrod_descriptions list
-      if( !empty($results['headline']) && !empty( $results['specialties']) )
-        $this->auth_user->keyword_description = $results['headline'].' : '.$results['specialties'];
-      elseif( !empty($results['headline']) )
-        $this->auth_user->keyword_description = $results['headline'];
-      elseif( !empty($results['specialties']) )
-        $this->auth_user->keyword_description = $results['specialties'];
 
-      // Update user's about
-      if( !empty($results['summary']) )
-        $this->auth_user->about = $results['summary'];
-
-      if( !empty($results['id']) )
-        $this->auth_user->li_id = $results['id'];
-
+      // Update picture
       if( !empty($results['picture-url']) && !$this->auth_user->avatarFile()->exists() )
       {
         mt_srand();
@@ -2699,6 +2686,21 @@ class Users extends CI_Controller {
           $this->auth_user->avatar_type = htw_user::$_AVATAR_TYPES['Hiretheworld'];
         }
       }
+
+      // Update user's keywrod_descriptions list
+      if( !empty($results['headline']) && !empty( $results['specialties']) )
+        $this->auth_user->keyword_description = $results['headline'].' : '.$results['specialties'];
+      elseif( !empty($results['headline']) )
+        $this->auth_user->keyword_description = $results['headline'];
+      elseif( !empty($results['specialties']) )
+        $this->auth_user->keyword_description = $results['specialties'];
+
+      // Update user's about
+      if( !empty($results['summary']) )
+        $this->auth_user->about = $results['summary'];
+
+      if( !empty($results['id']) )
+        $this->auth_user->li_id = $results['id'];
       $this->auth_user->save();
       $this->auth_user->updateProfileCompleteness();
       redirect('home/blank?li_import=true', true);
