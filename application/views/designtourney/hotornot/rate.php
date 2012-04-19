@@ -1,6 +1,20 @@
 <div id="container" class="container hot-or-not-rating">
   <h1>Help rate the entries in <a href="/profile/<?= $project->owner()->user_name ?>"><?= $project->owner()->displayName(false) ?></a>'s logo design contest!</h1>
-  <div id="prev-entry">
+
+  <div id="header-buttons">
+
+    <ul class="buttons dark-grey expander closed" id="tabs">
+      <li id="entries-button" class="first last">
+        <a href="#">Show All Entries</a>
+      </li>
+    </ul>
+
+    <? if( !$this->auth_user->loggedIn() ) : ?>
+      <a href="<?= site_url('users/signup') ?>" class="multi-click action medium">Sign Up Now</a>
+    <? endif ?>
+  </div>
+
+  <div id="prev-entry" class="<?= isset($prev_entry) ? '' : 'first-page' ?>">
     <? if( isset($prev_entry) ) : ?>
       <? $entry->load($prev_entry) ?>
       <a href="<?= site_url('designtourney/hotornot/' . $project->id . '/' . $code . '/' . $entry->id) ?>"><img src="<?= $entry->file()->thumb() ?>" width="190" /></a>
@@ -30,7 +44,7 @@
         $this->load->view('includes/social-widgets/social-widget-gallery', $data);
       ?>
       <br /><br />
-      <a class="multi-click action small silver">More From This Designer</a><a class="multi-click action small">Hire this Designer</a>
+      <a href="<?= site_url('profile/' . $entry->designer()->user_name) . '?portfolio' ?>" class="multi-click action small silver">More From This Designer</a><a href="<?= site_url('profile/' . $entry->designer()->user_name) . '#hire-me' ?>" class="multi-click action small">Hire this Designer</a>
     </div>
 
   </div>

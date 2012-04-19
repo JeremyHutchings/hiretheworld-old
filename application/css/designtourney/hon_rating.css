@@ -13,9 +13,17 @@
   float: left;
 }
 
+.hot-or-not-rating #tabs
+{
+  float: left;
+  clear: both;
+  margin-bottom: 15px;
+}
+
 .hot-or-not-rating #prev-entry { 
   position: relative;
   z-index: 3; 
+  clear: left;
 }
 .hot-or-not-rating #rating-entry {
   position: relative;
@@ -26,10 +34,24 @@
   z-index: 1;
 }
 
+.hot-or-not-rating #prev-entry.first-page
+{
+  border: 0;
+  text-align: right;
+  font-size: 16px;
+  background: #fff;
+}
+.hot-or-not-rating #prev-entry.first-page h3
+{
+  padding-top: 25px;
+  width: 80px;
+}
+
 .hot-or-not-rating #prev-entry,
 .hot-or-not-rating #next-entry
 {
   border: 1px solid #e5e6e6;
+  width: 190px;
 }
 
 .hot-or-not-rating #prev-entry img,
@@ -59,9 +81,9 @@
   width: 560px;
   border: 1px solid #e5e6e6;
   text-align: center;
-     -moz-box-shadow: 2px 3px 5px 3px rgba(0, 0, 0, 0.1);
-  -webkit-box-shadow: 2px 3px 5px 3px rgba(0, 0, 0, 0.1);
-          box-shadow: 2px 3px 5px 3px rgba(0, 0, 0, 0.1);
+     -moz-box-shadow: 2px 5px 5px 3px rgba(0, 0, 0, 0.1);
+  -webkit-box-shadow: 2px 5px 5px 3px rgba(0, 0, 0, 0.1);
+          box-shadow: 2px 5px 5px 3px rgba(0, 0, 0, 0.1);
 
 }
 .hot-or-not-rating #rating-entry img

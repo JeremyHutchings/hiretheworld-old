@@ -87,6 +87,7 @@ class Hotornot extends CI_Controller {
 		if( $this->project->exists() && !$this->project->winnersSelected() && $this->project->numberOfEntries() > Project::$_HOT_OR_NOT_ENTRY_THRESHOLD )
 		{
 			// Show the preview page
+			// @TODO: Check for the last rated.
 			if($entry_id == 0)
 			{
 				$this->preview($id, $settings);
@@ -109,6 +110,9 @@ class Hotornot extends CI_Controller {
 
 					$this->load->model('entry');
 
+					// check if we are rating....
+					
+					
 					$data['project'] = $this->project;
 					$entries = $this->project->entries(null, null, null, null, null, 'rating', null);
 
@@ -138,6 +142,9 @@ class Hotornot extends CI_Controller {
 						}
 					}
 
+					// @TODO: add rel_next 
+					// @TODO: add rel_prev
+					
 					$data['entry'] = $this->entry;
 		    	$data['view'] = 'hotornot/rate';
 		      $data['assets'] = get_assets('hotornot/rate');
@@ -171,8 +178,18 @@ class Hotornot extends CI_Controller {
 		if( $this->auth_user->owns($this->project) )
 		{
 
+			$entry_rating = ($this->input->post('rating') != false) ? $this->input->post('rating') : 3;
+			$friends = ($this->input->post('ask-friends') != false) ? 1 : 0;
+			$community = ($this->input->post('ask-community') != false) ? 1 : 0;
+
+			$this->load->helper('share_helper');
+			$share_link = share_url($this->project);
+
 			$data['response'] = true;
-			$data['link'] = $this->bitly->shorten(site_url('designtourney/test'));
+
+			$settings = $this->encode_hon_code(array($entry_rating,$friends,$community));
+
+			$data['link'] = $share_link . 'graphic-design-hot-or-not/' . $settings;
 		}
 		else
 		{

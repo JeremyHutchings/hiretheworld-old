@@ -151,6 +151,7 @@ $(function()
                       {
                         $('#js-ask-form').fadeOut('fast', function()
                         {
+                          $('#js-ask-links').find('#share_link').val(data.link);
                           $('#js-ask-links').fadeIn('slow');
                         });
 
