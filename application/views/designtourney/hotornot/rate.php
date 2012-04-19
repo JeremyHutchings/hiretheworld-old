@@ -1,3 +1,6 @@
+<?
+  $next_link = isset($next_entry) ? site_url('designtourney/hotornot/' . $project->id . '/' . $code . '/' . $entry->id) : '';
+?>
 <div id="container" class="container hot-or-not-rating">
   <h1>Help rate the entries in <a href="/profile/<?= $project->owner()->user_name ?>"><?= $project->owner()->displayName(false) ?></a>'s logo design contest!</h1>
 
@@ -25,8 +28,13 @@
 
   <div id="rating-entry">
     <div id="rate-scale">
+      <form id="rate-form" method="post" action="<?= site_url() ?>">
+        <?= form_hidden('rating', '') ?>
+        <?= form_hidden('next_id', $next_entry->id) ?>
+      </form>
       <? for($i = 1; $i <= 10; $i++) : ?>
         <div class="rating-<?= $i ?> <?= $i == 1 ? 'first' : '' ?> <?= $i == 10 ? 'last' : '' ?> rate-btn">
+          <?= form_hidden('rate-value', $i) ?>
           <span class="rating-number">
             <?= $i ?>
           </span>
@@ -52,7 +60,7 @@
   <div id="next-entry">
     <? if( isset($next_entry) ) : ?>
       <? $entry->load($next_entry) ?>
-      <a href="<?= site_url('designtourney/hotornot/' . $project->id . '/' . $code . '/' . $entry->id) ?>">
+      <a href="<?= $next_link ?>">
         <img src="<?= $entry->file()->thumb() ?>" width="190" />
         <div class="entry-label">
           <span class="next">Up Next</span>

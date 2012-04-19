@@ -100,8 +100,9 @@
                     <?= form_hidden('project_id', $project->id) ?>
                     <div class="js-ask-who">
                       <h5>First, choose who you would like to rate your entries:</h5>
-                      <input type="checkbox" value="on" checked="checked" id="ask-friends" name="ask-friends"> <label for="ask-friends">Your invited friends</label> <br />
-                      <input type="checkbox" value="on" id="ask-community" name="ask-community"> <label for="ask-community">The HiretheWorld community</label>
+                      <input type="checkbox" value="on" checked="checked" id="ask-friends" name="ask-friends"> <label for="ask-friends">Your invited friends</label><br />
+                      <input type="checkbox" value="on" id="ask-community" name="ask-community"> <label for="ask-community">The HiretheWorld community</label><br />
+                      <input type="checkbox" value="on" id="public" name="public"> <label for="ask-community">Public</label>
                       <br /><br />
                       <h5>And which entries you like them to rate?</h5>
                       <input type="radio" id="ask-3-stars" checked="checked" value="3" name="rating" /> <label for="ask-3-stars">Your rated 3 stars or higher (<?= $project->numberOfEntries(3) ?> entries)</label><br />

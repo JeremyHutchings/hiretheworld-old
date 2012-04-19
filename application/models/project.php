@@ -109,6 +109,7 @@ class Project extends BaseProject
     4 => 'New project_type_name Design for company_name',
     5 => 'project_type_name Design Needed for Exciting New Company company_name'
   );
+
   // All log types for this model
   /** @var static array **/
   static $_LOG_TYPES = array(

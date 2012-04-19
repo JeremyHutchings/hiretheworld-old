@@ -7,7 +7,7 @@
  */
 class Hotornot extends CI_Controller {
 
-	public static $_SECRET_CODE = 25;
+	public static $_SECRET_CODE = 148;
 
 	function __construct()
 	{
@@ -181,15 +181,18 @@ class Hotornot extends CI_Controller {
 			$entry_rating = ($this->input->post('rating') != false) ? $this->input->post('rating') : 3;
 			$friends = ($this->input->post('ask-friends') != false) ? 1 : 0;
 			$community = ($this->input->post('ask-community') != false) ? 1 : 0;
+			$public = ($this->input->post('public') != false) ? 1 : 0;
+			$random_security_number = mt_rand(1, self::$_SECRET_CODE - 2);
 
 			$this->load->helper('share_helper');
 			$share_link = share_url($this->project);
 
 			$data['response'] = true;
 
-			$settings = $this->encode_hon_code(array($entry_rating,$friends,$community));
+			$settings = $this->encode_hon_code(array($entry_rating,$friends,$community, $random_security_number));
 
 			$data['link'] = $share_link . 'graphic-design-hot-or-not/' . $settings;
+			$data['code'] = $settings;
 		}
 		else
 		{

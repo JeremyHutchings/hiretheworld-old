@@ -32,7 +32,7 @@ class Entry extends BaseModel
   var $old_withdrawn;
   /** @var integer */
   var $private;
-  /** @var integer */
+  /** @var string */
   var $total_vote;
   /** @var integer */
   var $featured;
@@ -59,6 +59,11 @@ class Entry extends BaseModel
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3);
 
+  public static $_VOTE_TYPES = array(
+    'public'    => 0,
+    'designer'  => 1,
+    'friend'    => 2
+  );
   /** dt_entries constructor */
   function __construct()
   {
