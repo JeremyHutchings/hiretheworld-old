@@ -343,15 +343,34 @@ class Api extends CI_Controller
     $this->load->view('api/response-json', array('data' => $ret->toJSON()));
   }
 
-  function get_mini_profile($username = null)
+  function get_mini_profile($username = null, $iframe = false)
   {
     if(empty($username))
       return;
+
     $this->load->model( 'htw_user', 'user', true );
     $this->user->readFromUsername($username);
+
     if(empty($this->user->user_name))
       return;
-    echo $this->user->getMiniProfile();
+    if ($iframe == 'true') {
+      // Expect to be inside an <iframe>, os output a complete HTML5 page, including required CSS, instead of just a fragment
+      echo '<html>';
+      echo '<head>';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'screen.css" media="all" />';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'custom.css" media="all" />';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'buttons.css" media="all" />';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'frames.css" media="all" />';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'mini-profiles.css" media="all" />';
+      echo '</head>';
+      echo '<body>';
+      echo $this->user->getMiniProfile();
+      echo '</body>';
+      echo '</html>';
+    } else {
+      // Expect to be inside a page on the HTW site, so just output a fragment. All required CSS must be loaded by the page doing the calling.
+      echo $this->user->getMiniProfile();
+    }
   }
 
   function get_project_posting($job_id)
