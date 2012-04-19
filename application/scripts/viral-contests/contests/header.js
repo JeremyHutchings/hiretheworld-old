@@ -36,7 +36,7 @@ $(function() {
 		}
     $.jqDialog.confirm(content, function() {
       var redirect = escape(location.href+'#share='+target);
-      location.href = $('#htw_url').val()+'users/login/?redirect='+redirect;
+      location.href = $('#base_url').val()+'users/login/?redirect='+redirect;
       }, function() {
         $('div.social-links span.st_'+target+'_custom').click();
       }
