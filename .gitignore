@@ -18,6 +18,8 @@
 /selenium_tests/screenshots/*
 /app_paths.php
 /index.php
+/robots.txt
 .gitignore
 .DS_Store
+*.log
 *.pyc

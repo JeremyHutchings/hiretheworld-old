@@ -842,110 +842,6 @@ class Operation
   }
 
   /**
-   * payFRContractor
-   *
-   * This function takes in an assignment object
-   * and an optional payment method object
-   * and records the transactions necessary for paying
-   * a contractor in the ledger table
-   */
-  public function payFRContractor( $assignment, $amount, $date = null, $payment_info = null )
-  {
-    $return = true;
-    $transaction_ids = array();
-
-    $paymentMethod = $this->ci->load->model_temp('paymentmethod');
-    $invoice = $this->ci->load->model_temp('invoice');
-    $systemproject = $this->ci->load->model_temp('systemproject');
-    $paymentMethod->clear();
-    $systemproject->clear();
-    $invoice->clear();
-
-    $global_project_id = $assignment->project_get_project_id();
-
-    if( empty($assignment->application()->provider_title) )
-      $title = $assignment->job()->title;
-    else
-      $title = $assignment->application()->provider_title;
-
-    $owner_id = $assignment->job()->owner_id;
-
-    // Make a stdObject with payment amount and payment date
-    $payment->date = $date;
-    $payment->amount = $amount;
-
-    $commission = round($amount * $assignment->feeRate( $date ), 2);
-    $tax = round($assignment->tax( $payment ), 2);
-
-    // There is going to be an invoice for this operation, so lets
-    // create that invoice
-    $invoice->setModified();
-    $invoice->user_id = $owner_id;
-    $invoice->origin_user_id = $owner_id;
-    $invoice->secondary_user_id = $assignment->provider_id;
-    $invoice->project_id = $global_project_id;
-    $invoice->note = 'Credit transfer for "'.$title.'"';
-    $invoice->action = Invoice::$_ACTION['fr_e_payment'];
-    $invoice->amt_total = round($amount + $tax, 2);
-    $invoice->amt_tax = round($tax, 2);
-    $invoice->amt_htw = round($commission, 2);
-    $invoice->amt_freelancer = round( $amount - $commission, 2);
-    if( !empty( $payment->date ) )
-      $invoice->created = $payment->date;
-    $invoice->setCreated();
-    $invoice->status = Ledger::$_STATUS['pending'];
-    $invoice->save();
-
-    // First off, let's take the HTW commission and put it in HTW
-    if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $commission, $owner_id, $global_project_id, Ledger::$_TYPE['commission'], null, 'Commission for '.$title, $invoice->id ) ) === false )
-    {
-      $invoice->action |= Invoice::$_ACTION['flag_fail'];
-      $invoice->save();
-
-      return array('status' => false,'confidence' => false);
-    }
-
-    // Transfer the tax, if there is any, to HTW
-    if( $tax > 0 )
-    {
-      if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $tax, $owner_id, $global_project_id, Ledger::$_TYPE['taxes'], null, 'Tax for '.$title, $invoice->id ) ) === false )
-      {
-        $invoice->action |= Invoice::$_ACTION['flag_fail'];
-        $invoice->save();
-
-        return array('status' => false,'confidence' => false);
-      }
-    }
-
-    // Now charge the project account the entire amount payable
-    if( ledger::pushTransactions($transaction_ids, ledger::fundProject( $amount + $tax, $owner_id, $global_project_id, null, 'Credit transfer for "'.$title, $invoice->id, null, true, $payment_info) ) === false )
-    {
-      $invoice->action |= Invoice::$_ACTION['flag_fail'];
-      $invoice->save();
-
-      return array('status' => false,'confidence' => false);
-    }
-    if( ledger::pushTransactions($transaction_ids, Ledger::transferProject($assignment->provider_id, $amount - $commission, $owner_id, $global_project_id, Ledger::$_TYPE['default'], null, 'Credit transfer for "'.$title, $invoice->id, null, true, false) ) === false )
-    {
-      $invoice->action |= Invoice::$_ACTION['flag_fail'];
-      $invoice->save();
-
-      return array('status' => false,'confidence' => false);
-    }
-    if( ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($amount - $commission, $assignment->provider_id, $global_project_id, null, 'Releasing Credits for "'.$title, $invoice->id ) ) === false )
-    {
-      $invoice->action |= Invoice::$_ACTION['flag_fail'];
-      $invoice->save();
-
-      return array('status' => false,'confidence' => false);
-    }
-    $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $transaction_ids);
-    $invoice->status = Ledger::$_STATUS['completed'];
-    $invoice->save();
-    return array('status' => true, 'confidence' => $confidence);
-  }
-
-  /**
    * Produce the proper set of transactions to transfer money to HTW for
    * fees, taxes etc.
    *
@@ -1054,11 +950,13 @@ class Operation
    *
    * Note that the first argument is for the target user id.  This is
    * different from transferToHTW and payToHTW.
+   *
+   * $noescrow is passed into pendingTransfer.
    */
-  private static function payToPending($target_user_id, $amount, $user_id, $project_id = null, $type = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
+  private static function payToPending($target_user_id, $amount, $user_id, $project_id = null, $type = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null, $noescrow = false)
   {
     $transaction_ids = array();
-    if (Ledger::pushTransactions($transaction_ids, Ledger::pendingTransfer($amount, $user_id, $project_id, Ledger::$_TYPE['default'], $target_user_id, $project_id, $type, null, $note, $invoice_id, $parent_id, true, true, true)) === false)
+    if (Ledger::pushTransactions($transaction_ids, Ledger::pendingTransfer($amount, $user_id, $project_id, Ledger::$_TYPE['default'], $target_user_id, $project_id, $type, null, $note, $invoice_id, $parent_id, true, true, true, $noescrow)) === false)
     {
       return false;
     }
@@ -1335,6 +1233,9 @@ class Operation
    * fund immediately from payment method (if we need to), and return
    * false if the payment method charge fails.
    *
+   * Pass the $noescrow parameter directly into pendingTransfer (through
+   * payToPending).
+   *
    * Sets $escrow_ok to true if enough funds are available (else
    * $escrow_ok is pre-set to false).
    *
@@ -1343,9 +1244,10 @@ class Operation
    * @param float
    * @param string
    * @param bool
+   * @param bool
    * @return array|false
    */
-  public function addFREscrowFunds(&$escrow_ok, $assignment, $amount, $note = null, $invoice_id = null, $parent_id = null, $transfer_to_freelancer = false)
+  public function addFREscrowFunds(&$escrow_ok, $assignment, $amount, $note = null, $invoice_id = null, $parent_id = null, $transfer_to_freelancer = false, $noescrow = false)
   {
     $escrow_ok = false;
     $transaction_ids = array();
@@ -1412,21 +1314,21 @@ class Operation
       if ($transfer_to_freelancer)
       {
         // fees and taxes
-        if (Ledger::pushTransactions($transaction_ids, self::payToPending(null, $amounts->htw, $employer_id, $project_id, Ledger::$_TYPE['fees'], null, $note . ' (htw fee)', $invoice_id, $parent_id)) === false)
+        if (Ledger::pushTransactions($transaction_ids, self::payToPending(null, $amounts->htw, $employer_id, $project_id, Ledger::$_TYPE['fees'], null, $note . ' (htw fee)', $invoice_id, $parent_id, $noescrow)) === false)
         {
           return false;
         }
 
         if ($amounts->tax > 0)
         {
-          if (Ledger::pushTransactions($transaction_ids, self::payToPending(null, $amounts->tax, $employer_id, $project_id, Ledger::$_TYPE['taxes'], null, $note . ' (tax)', $invoice_id, $parent_id)) === false)
+          if (Ledger::pushTransactions($transaction_ids, self::payToPending(null, $amounts->tax, $employer_id, $project_id, Ledger::$_TYPE['taxes'], null, $note . ' (tax)', $invoice_id, $parent_id, $noescrow)) === false)
           {
             return false;
           }
 
         }
 
-        if (Ledger::pushTransactions($transaction_ids, self::payToPending($freelancer_id, $amounts->freelancer, $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note . ' (funding)', $invoice_id, $parent_id)) === false)
+        if (Ledger::pushTransactions($transaction_ids, self::payToPending($freelancer_id, $amounts->freelancer, $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note . ' (funding)', $invoice_id, $parent_id, $noescrow)) === false)
         {
           return false;
         }
@@ -1444,6 +1346,42 @@ class Operation
       return $transaction_ids;
     }
 
+  }
+
+  /**
+   * refund to employer
+   *
+   * Refunds the amount in $invoice.  Returns a list of transaction ids
+   * or false.  May modify the invoice amount if the difference between
+   * the project balance and the invoice amount is less than or equal to
+   * $0.01.
+   *
+   * @param object
+   * @param object
+   * @param integer
+   * @return array|false
+   */
+  public function refundFREscrowFunds($assignment, $invoice, $parent_id = null)
+  {
+    // get ids
+    $employer_id = $assignment->job()->owner_id;
+    $freelancer_id = $assignment->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    $balance = Ledger::balance($employer_id, $project_id);
+    $diff_total = $balance - $invoice->amt_total;
+    if (Ledger::le($diff_total, 0.01) && (!Ledger::eq($diff_total, 0)))
+    {
+      $invoice->setTotalAmount($assignment, $balance);
+    }
+
+    $transaction_ids = array();
+    if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($invoice->amt_total, $employer_id, $project_id, null, $invoice->note, $invoice->id, $parent_id)) === false)
+    {
+      return false;
+    }
+
+    return $transaction_ids;
   }
 
   /**
@@ -1555,7 +1493,7 @@ class Operation
       {
         $amounts_diff = $this->totalFRAmountParts($assignment, $amount_diff);
 
-        $this->addFREscrowFunds($escrow_ok, $assignment, $amounts_diff, $note . ' (funding)', $invoice_id, $parent_id, true);
+        $this->addFREscrowFunds($escrow_ok, $assignment, $amounts_diff, $note . ' (funding)', $invoice_id, $parent_id, true, !$use_escrow);
         if ($escrow_ok)
         {
           // project account is fully funded: do a direct transfer
@@ -1568,11 +1506,12 @@ class Operation
         }
         else
         {
-          // project account has a pending amount: queue up the rest
-          // and transfer the balance.
           if (Ledger::gt($balance, 0))
           {
+            // project account has a pending amount: queue up the rest
+            // and transfer the balance.
             $amounts_balance = $this->totalFRAmountParts($assignment, $balance);
+
             if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $amounts_balance->raw, $note, $invoice_id, $parent_id)) === false)
             {
               $escrow_ok = false;

@@ -9,13 +9,6 @@ MAILTO=""
 0 0 * * 5 wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/lockTimelineUpdates/6810006839/
 0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processSubscriptions/6810006839/
 */15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sendEmails/6810006839/
-15 0 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/youtubeStats/6810006839/
-30 0 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/socialStats/6810006839/
-45 0 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/feedbackStats/6810006839/
-0 1 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/dailyRanks/6810006839/
-15 1 * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/weeklyBonus/6810006839/
-*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/directorsPackage/6810006839/
-*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/viral-contests/tasks/processVideos/6810006839/
 */15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sendFilesToS3/6810006839/
 */30 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/confirmFilesOnS3/6810006839/
 0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/generateXMLSitemap/6810006839/
