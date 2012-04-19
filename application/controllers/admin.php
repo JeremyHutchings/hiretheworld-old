@@ -4312,5 +4312,28 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
+
+  /**
+   * set ban state for user
+   *
+   * @param integer
+   */
+  public function ban($user_id, $state)
+  {
+    if (!$this->auth_user->isAdministrator())
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+    }
+
+    $user = $this->load->model_temp('htw_user', true);
+    $user->read($user_id);
+
+    $user->banned = (int)$state;
+    $user->save();
+
+    $this->history->push();
+    redirect($this->history->pop());
+  }
+
 }
-?>
