@@ -1,8 +1,8 @@
 <table bgcolor="#dfdfdf" border="0" cellspacing="0" cellpadding="22" width="756" style="padding-right:10px; padding-left:10px">
   <tr>
     <td align="center">
-      <?= (isset($type) && $type=='blog' ? '' : '<a href="http://www.hiretheworld.com/designtourney/projects/sendNewsletter/employer?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; font-size:11px; text-decoration:none; color:#686868">Having trouble viewing this email? <b>View it in your web-browser</b></a>' ) ?>
-      <br/>&nbsp;
+      <? //(isset($type) && $type=='blog' ? '' : '<a href="http://www.hiretheworld.com/designtourney/projects/sendNewsletter/employer?c='.$campaignCode.'" style="font-family: Arial, sans-serif; font-size:11px; text-decoration:none; color:#686868">Having trouble viewing this email? <b>View it in your web-browser</b></a>' ) ?>
+
       <table border="0" cellspacing="0" cellpadding="0">
         <tr>
           <td bgcolor="#000001" style="color:white; font-family: Arial, sans-serif; font-size:34px" height="60">
@@ -41,9 +41,9 @@
                       </td>
                     </tr>
                   </table>
-                  <p>We've been working hard to get you working on more projects, and we've developed some great new features to make that happen.</p>
-                  <p><a href="http://www.hiretheworld.com/blog/entrepreneurship/community-spotlight-john-bermudez-colombian-web-designer?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">John Berm&uacute;dez</a> was kind enough to make some detailed design improvements for our newsletter and I think it really paid off. If you've got any feedback about the new design or the site in general, simply reply to this email!</p>
-                  <p>Thanks, and enjoy!</p>
+                  <p>We've been working hard to get <em>you</em> working on more projects and earning more money, and we've developed some great new features to make that happen - check them out below.</p>
+                  <p><a href="http://www.hiretheworld.com/blog/entrepreneurship/community-spotlight-john-bermudez-colombian-web-designer?c=<?=$campaignCode?>" style="font-family: Arial, sans-serif; color:#0978be; text-decoration:none">John Berm&uacute;dez</a> was kind enough to make some detailed design improvements for our newsletter and I think it really paid off. If you've got <em>any</em> feedback about the new design or the site in general, simply reply to this email and let me know.</p>
+                  <p>Thanks,<br /> Share and Enjoy!</p>
                 </td>
               </tr>
             </table>
