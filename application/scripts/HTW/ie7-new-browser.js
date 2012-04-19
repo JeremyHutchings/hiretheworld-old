@@ -1,5 +1,5 @@
 function setNoStandards() {
-  var url = $('#htw_url').val() + 'users/setNoStandards/';
+  var url = $('#base_url').val() + 'users/setNoStandards/';
   $('form#no-standards').ajaxSubmit({
     url: url,
     success: function(data) {
@@ -26,7 +26,7 @@ function getNewBrowser() {
 
 $(function(){
   //If they are using an old browser and they haven't chosen to press on vainly with obsolesence, offer them respite
-  if (!$('#want_no_standards').val() && $.browser.msie && parseInt($.browser.version) < 8)
+  if (!$('#want_no_standards').val() && $.browser.msie && parseInt($.browser.version, 10) < 8)
     getNewBrowser();
 
   $('#want_standards').click( function () {
