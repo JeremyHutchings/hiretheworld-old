@@ -307,14 +307,24 @@ class WorkDiary extends BaseModel
         $assignment = $this->assignment();
         $new_bill_amount = $assignment->amountBillable($this->pay_period);
 
-        $this->invoice->setRawAmount($assignment, $new_bill_amount);
-        $this->invoice->save();
+        // Cancel the invoice if new amount is 0
+        if( $new_bill_amount <= 0)
+        {
+          $this->invoice->setRawAmount($assignment, $new_bill_amount);
+          $this->invoice->status = Ledger::$_STATUS['cancelled'];
+          $this->invoice->save(); 
+        }
+        else
+        {
+          $this->invoice->setRawAmount($assignment, $new_bill_amount);
+          $this->invoice->save();
 
-        $employer_id = $assignment->client()->id;
-        $project_id = $assignment->project_get_project_id();
-        $freelancer_id = $assignment->application()->provider_id;
+          $employer_id = $assignment->client()->id;
+          $project_id = $assignment->project_get_project_id();
+          $freelancer_id = $assignment->application()->provider_id;
 
-        Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $this->invoice->note, $this->invoice->id);
+          Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $this->invoice->note, $this->invoice->id);
+        }
       }
     }
   }
