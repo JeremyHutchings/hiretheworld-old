@@ -15,14 +15,14 @@
     <? foreach ($query->result() as $row): ?>
     <tbody>
       <tr>
-        <td>$row->time</td>
-        <td>$row->version</td>
-        <td>$row->severity</td>
-        <td>$row->user_id</td>
-        <td>$row->ip</td>
-        <td>$row->error</td>
-        <td>$row->stacktrace</td>
-        <td>$row->system_information</td>
+        <td><?= $row->time ?></td>
+        <td><?= $row->version ?></td>
+        <td><?= $row->severity ?></td>
+        <td><?= $row->user_id ?></td>
+        <td><?= $row->ip ?></td>
+        <td><?= $row->error ?></td>
+        <td><?= $row->stacktrace ?></td>
+        <td><?= $row->system_information ?></td>
       </tr>
     </tbody>
     <? endforeach ?>
