@@ -115,14 +115,6 @@ class Users extends CI_Controller {
       $this->load->model(array('Subscription','SystemLog'));
       $this->Subscription->add($this->user->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']), $this->user->id, 1, true, Subscription::generateTrigger(1));
       $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user']);
-
-      if( $this->tweet->logged_in() )
-      {
-        $this->user->saveToken( $this->tweet->oauth_token(), 'twitter_oauth' );
-        $this->user->saveToken( $this->tweet->oauth_secret(), 'twitter_secret' );
-      }
-      if( $this->facebook->logged_in() )
-        $this->user->saveToken( $this->facebook->access_token(), 'facebook' );
     }
 
     redirect();

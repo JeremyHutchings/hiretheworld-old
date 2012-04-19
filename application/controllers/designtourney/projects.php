@@ -2129,7 +2129,7 @@ class Projects extends CI_Controller {
 
   }
 
-  public function sendNewsletter($target='freelancer', $emailName = '', $campaignCode = '')
+  public function sendNewsletter($target='freelancer', $type = 'email', $emailName = '', $campaignCode = '')
   {
     if( ENVIRONMENT == 'production' )
     {
@@ -2145,9 +2145,13 @@ class Projects extends CI_Controller {
 
       if($target == 'freelancer') {
         $data['jobs'] = $this->project->newsletterJobs(4);
+        $data['view'] = 'emails/newsletters/freelancer-newsletter-april-2012';
+        $data['exclude_header'] = true;
       } else {
         // returns the latest 4 open jobs
         $data['jobs'] = $this->job->get(array('status' => 'open', 'private' => 0), null, 4);
+        $data['view'] = 'emails/newsletters/employer-newsletter-march-2012';
+        $data['exclude_header'] = true;
       }
 
       $data['contests'] = $this->project->exampleProjects(null,2);
@@ -2155,7 +2159,8 @@ class Projects extends CI_Controller {
       $data['jobObject'] = $this->job;
       $data['newsletter'] = true;
       $data['target'] = $target;
-      $data['view'] = 'emails/newsletter';
+      $data['type'] = $type;
+
 
       if ($campaignCode == '') {
         $campaignCode = $target.'_newsletter_'.date('Y_m_d');
