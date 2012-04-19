@@ -4358,6 +4358,20 @@ class Admin extends CI_Controller {
           redirect('admin/client_software_updates');
           exit();
         }
+        else
+        {
+          $v = explode(".", $version);
+          $version = "";
+          for($i = 0; $i < 4; $i++)
+          {
+            $x = 0;
+            if($i < count($v))
+              $x = intval($v[$i]) % pow(10, 2 + $i);
+
+            $version .= sprintf(".%0".(2 + $i)."d", $x);
+          }
+          $version = substr($version, 1);
+        }
 
         // Create entry in DB
         $this->db->set('client_software', 'virtualoffice');
