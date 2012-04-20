@@ -255,6 +255,12 @@
 			var d = me.scrollTop();
 			var t = (d * maxTop) / ( me[0].scrollHeight - me.outerHeight());
 			scroller.css({top: t + 'px'});
+		},
+		resetScroll: function()
+		{
+			var me = $(this);
+			me.scrollTop(0);
+			this.update();
 		}
 	});
 

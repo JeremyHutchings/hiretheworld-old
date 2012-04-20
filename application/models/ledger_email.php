@@ -6,7 +6,8 @@
  * now because an email library doesn't currently exist.
  *
  * Handles sending mail to payments@hiretheworld.com OR
- * htw.payments@mailinator.com if not on production.
+ * htw.payments@mailinator.com if not on production.  External payment
+ * methods never get emails.
  *
  * Extends Ledger so that we can access ledger protected methods without
  * making those methods public (for now).
@@ -63,6 +64,13 @@ class Ledger_email extends Ledger
     $this->_payment_method->read($payment_method);
     $payment_method = $this->_payment_method;
 
+    // don't send emails for external payment methods because they never
+    // get charged by the ledger
+    if ($payment_method->external)
+    {
+      return;
+    }
+
     $data['user_name'] = $this->_user->user_name;
     $data['amount'] = $amount;
     $data['method'] = $payment_method->cardType();
@@ -101,6 +109,13 @@ class Ledger_email extends Ledger
     $this->_payment_method->read($payment_method);
     $payment_method = $this->_payment_method;
 
+    // don't send emails for external payment methods because they never
+    // get charged by the ledger
+    if ($payment_method->external)
+    {
+      return;
+    }
+
     $data['user_name'] = $this->_user->user_name;
     $data['amount'] = $amount;
     $data['method'] = $payment_method->cardType();
@@ -111,6 +126,44 @@ class Ledger_email extends Ledger
     $data['user']->email_address = $this->email_address_payment();
     $data['subject'] = 'ledger funduser failed';
     $data['view'] = 'emails/admin/funduser-fail';
+
+    sendEmail($data);
+  }
+
+  /**
+   * funding recorded email
+   *
+   * same parameter set as Ledger::fundUser
+   */
+  public function fundingRecorded($amount, $user_id, $payment_method = true, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
+  {
+    if (defined('CIUnit_Version'))
+    {
+      return;
+    }
+
+    if (empty($amount) || (empty($user_id)))
+    {
+      return;
+    }
+
+    $this->_user->read($user_id);
+    $payment_method = self::paymentMethodId($user_id, $payment_method);
+    $currency = self::currency($currency);
+
+    $this->_payment_method->read($payment_method);
+    $payment_method = $this->_payment_method;
+
+    $data['user_name'] = $this->_user->user_name;
+    $data['amount'] = $amount;
+    $data['method'] = $payment_method->cardType();
+    $data['currency'] = $currency;
+    $data['invoice_id'] = $invoice_id;
+    $data['note'] = $note;
+
+    $data['user']->email_address = $this->email_address_payment();
+    $data['subject'] = 'funding recorded';
+    $data['view'] = 'emails/admin/funding-recorded';
 
     sendEmail($data);
   }
