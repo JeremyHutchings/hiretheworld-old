@@ -1066,6 +1066,12 @@ class Projects extends CI_Controller {
 
             $externalFunded = true;
           }
+          else
+          {
+            // paypal validation needs to succeed or else we should stop processing
+            return;
+          }
+
           break;
         }
         case 'manual':
