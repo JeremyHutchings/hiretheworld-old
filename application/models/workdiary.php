@@ -248,6 +248,10 @@ class WorkDiary extends BaseModel
                ->get($this->_table);
     }
     
+    // No data.
+    if($ret == null)
+      return null;
+
     $row = $ret->row();
     if( isset($row->maximum_date) )
     {
@@ -292,12 +296,13 @@ class WorkDiary extends BaseModel
       $this->load->model('invoice');
 
       $assignment = $this->assignment();
-       
+      $project_id = $assignment->project_get_project_id();
+
       $invoice_pay_period = $this->pay_period + 1;
       $invoice = $this->db->where('status', Ledger::$_STATUS['proposed'])
                           ->where('(action & 0x7F400018) = 0x02400018')
                           ->where('DATE_FORMAT(created, \'%Y%u\') = ' . $invoice_pay_period)
-                          ->where('project_id', $assignment->project_get_project_id())
+                          ->where('project_id', $project_id)
                           ->limit(1)->get('invoices')->row();
 
       if( $invoice )
