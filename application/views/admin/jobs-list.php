@@ -65,7 +65,7 @@
           <? else: ?>
             <? if ($job->is('pending')): ?>
               <a href="<?= site_url('freelance/jobs/adminApprove/'.$job->id) ?>">[Approve]</a>
-            <? else: ?>
+            <? elseif ($job->is('open')): ?>
               <a href="<?= site_url('freelance/jobs/adminModeration/'.$job->id) ?>">[Moderation]</a>
             <? endif ?>
             <a href="<?= site_url('/freelance/jobs/adminDelete/'.$job->id) ?>" class="delete">[Delete]</a>
