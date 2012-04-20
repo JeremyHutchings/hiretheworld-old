@@ -810,7 +810,7 @@ class Assignment extends BaseProject
     {
       $this->calculateIntervalHeights($start_time, $working_hours, $result, $intervals, '6 hours', 21600);
     }
-    else if ($time_scale == 'month')
+    else if ( $time_scale == 'month' )
     {
       $this->calculateIntervalHeights($start_time, $working_hours, $result, $intervals, '12 hours', 43200);
     }
@@ -912,6 +912,102 @@ class Assignment extends BaseProject
 
     $total = ( $total < 0 ) ? 0 : $total;
     return $total;
+  }
+
+  /**
+   * Amount of time billable for the provided pay period
+   *   defaults to current pay period
+   * 
+   * @param  {string} $period YYYYWW
+   * @return {integer} total seconds
+   */
+  public function timeBillable($period = null)
+  {
+    if( !$this->exists() )
+      return 0;
+
+    if( $period === null )
+      $period = date('YW');
+
+    $this->load->model('workdiary');
+
+    $conditions = array(
+      'assignment_id' => $this->id,
+      'deleted'       => 0,
+      'type'          => array(WorkDiary::$_TYPES['auto'],WorkDiary::$_TYPES['manual'],WorkDiary::$_TYPES['time']),
+      'status'        => WorkDiary::$_STATUS['approved'],
+      'pay_period'    => $period
+    );
+
+    $updates = $this->workdiary->get($conditions, array('timestamp' => 'desc'));
+    $terms = $this->application()->terms();
+    $total = 0;
+
+    if( $terms->project_timeline == 2 || $terms->project_timeline == 3 )
+    {
+      foreach( $updates as $update1 )
+      {
+        if( $update1->type == workdiary::$_TYPES['time'] )
+        {
+          foreach( $updates as $update2 )
+          {
+            $this->workdiary->load($update2);
+
+            $should_include = false;
+            switch( $terms->project_timeline )
+            {
+              case 2:
+                $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+                break;
+              case 3:
+                $should_include = (isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+                break;
+            }
+
+            if( $should_include && $update2->type == 1 
+                && strtotime($update2->timestamp) >= strtotime($update1->start_timestamp)
+                && strtotime($update2->timestamp) <= strtotime($update1->end_timestamp) )
+            {
+              $total += strtotime($update1->end_timestamp) - strtotime($update1->start_timestamp);
+              continue 2;
+            }
+          } 
+        }
+      }
+    }
+    else if ($terms->project_timeline == 1)
+    {
+      foreach( $updates as $update )
+      {
+        $this->workdiary->load($update);
+        $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+
+        if( $should_include && $this->workdiary->isType('auto') && strtotime($this->workdiary->end_timestamp) > strtotime($this->workdiary->start_timestamp) )
+        {
+          $total += strtotime($this->workdiary->end_timestamp) - strtotime($this->workdiary->start_timestamp);
+        }
+      }
+    }
+
+    $total = ( $total < 0 ) ? 0 : $total;
+
+    return $total;
+  }
+
+  /**
+   * Total amount billable for given pay period
+   * 
+   * @param  {string} $period YYYYWW
+   * @return {integer} total dollar value
+   */
+  public function amountBillable($period = null)
+  {
+    $total_time = $this->timeBillable($period);
+    $hours = $total_time / 3600;
+
+	//@TODO 
+    $amount = $this->application()->bid() * $hours;
+    return $amount;
   }
 
   /**
