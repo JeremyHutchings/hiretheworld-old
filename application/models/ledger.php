@@ -1459,6 +1459,7 @@ class Ledger extends BaseModel
   {
     // payment method was charged
     $ci = &get_instance();
+    $ci->load->model('Ledger_email', 'ledger_email');
 
     $self = new self;
     $transaction_ids = array();
