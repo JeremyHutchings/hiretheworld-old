@@ -109,10 +109,7 @@ class WorkDiary extends BaseModel
           $this->status = self::$_STATUS['delayed'];
 
       elseif( $this->type == self::$_TYPES['manual'] )
-        if( $user->auto_post )
-          $this->status = self::$_STATUS['pending'];
-        else
-          $this->status = self::$_STATUS['delayed'];
+        $this->status = self::$_STATUS['delayed'];
 
       elseif( $this->type == self::$_TYPES['start'] 
               or $this->type == self::$_TYPES['stop'] 
@@ -408,14 +405,14 @@ class WorkDiary extends BaseModel
 
       // interval is seconds
       $hours = (int)($interval / 3600);
-      $mins = round(((($interval / 3600) - $hours) * 60), 1);
+      $mins = round(((($interval / 3600) - $hours) * 60), 0);
     }
     else
     {
 
       //interval is miliseconds
       $hours = (int)($this->interval / 3600000);
-      $mins = round((($this->interval % 3600000) / 60000), 1);
+      $mins = round((($this->interval % 3600000) / 60000), 0);
     }
 
     return array('hours' => $hours, 'mins'=> $mins);
