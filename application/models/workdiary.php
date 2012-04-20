@@ -109,7 +109,10 @@ class WorkDiary extends BaseModel
           $this->status = self::$_STATUS['delayed'];
 
       elseif( $this->type == self::$_TYPES['manual'] )
-        $this->status = self::$_STATUS['delayed'];
+        if( $user->auto_post )
+          $this->status = self::$_STATUS['approved'];
+        else
+          $this->status = self::$_STATUS['delayed'];
 
       elseif( $this->type == self::$_TYPES['start'] 
               or $this->type == self::$_TYPES['stop'] 
