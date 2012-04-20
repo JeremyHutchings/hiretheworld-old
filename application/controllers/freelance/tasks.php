@@ -620,11 +620,7 @@ class Tasks extends CI_Controller {
       $num_processed++;
     }
 
-    $data['processed_objects'] = $num_processed;
-    $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Project Time Line Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail(__FUNCTION__, $num_processed);
   }
 
   /**********************************************************************
