@@ -363,7 +363,7 @@ class Api extends CI_Controller
       echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'frames.css" media="all" />';
       echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'mini-profiles.css" media="all" />';
       echo '</head>';
-      echo '<body>';
+      echo '<body style="margin: 6px 6px 0 0;">';
       echo $this->user->getMiniProfile();
       echo '</body>';
       echo '</html>';
