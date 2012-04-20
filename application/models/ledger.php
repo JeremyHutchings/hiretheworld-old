@@ -1519,7 +1519,7 @@ class Ledger extends BaseModel
       if ($transaction_id === false)
       {
         // @TODO: need to do special handling here if the transfer fails
-        // because we've alrady withdrawn something from the payment
+        // because we've already withdrawn something from the payment
         // method
         return false;
       }
@@ -1539,7 +1539,7 @@ class Ledger extends BaseModel
       if ($transaction_id === false)
       {
         // @TODO: need to do special handling here if the transfer fails
-        // because we've alrady withdrawn something from the payment
+        // because we've already withdrawn something from the payment
         // method.  It's not as bad here because there was already an
         // initial credit to the user's xdebit type.
       }
@@ -1598,7 +1598,7 @@ class Ledger extends BaseModel
         if ($transaction_id === false)
         {
           // @TODO: need to do special handling here if the transfer fails
-          // because we've alrady withdrawn something from the payment
+          // because we've already withdrawn something from the payment
           // method
           return false;
         }
@@ -1618,7 +1618,7 @@ class Ledger extends BaseModel
         if ($transaction_id === false)
         {
           // @TODO: need to do special handling here if the transfer fails
-          // because we've alrady withdrawn something from the payment
+          // because we've already withdrawn something from the payment
           // method.  It's not as bad here because there was already an
           // initial credit to the user's xdebit type.
         }
@@ -1640,7 +1640,7 @@ class Ledger extends BaseModel
         if ($transaction_id === false)
         {
           // @TODO: need to do special handling here if the transfer fails
-          // because we've alrady withdrawn something from the payment
+          // because we've already withdrawn something from the payment
           // method
           return false;
         }
@@ -1660,7 +1660,7 @@ class Ledger extends BaseModel
         if ($transaction_id === false)
         {
           // @TODO: need to do special handling here if the transfer fails
-          // because we've alrady withdrawn something from the payment
+          // because we've already withdrawn something from the payment
           // method.  It's not as bad here because there was already an
           // initial credit to the user's xdebit type.
         }
