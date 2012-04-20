@@ -1532,6 +1532,9 @@ class Ledger extends BaseModel
 
     }
 
+    // send funding recorded email to admin
+    $ci->ledger_email->fundingRecorded($amount, $user_id, $payment_method_id, $currency, $note, $invoice_id, $parent_id);
+
     if (!empty($transaction_ids))
     {
       $status = $ci->db->set('status', self::$_STATUS['completed'])->where_in('transaction_id', $transaction_ids)->where('status', self::$_STATUS['undefined'])->update($self->_table);

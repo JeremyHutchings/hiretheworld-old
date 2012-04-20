@@ -130,4 +130,42 @@ class Ledger_email extends Ledger
     sendEmail($data);
   }
 
+  /**
+   * funding recorded email
+   *
+   * same parameter set as Ledger::fundUser
+   */
+  public function fundingRecorded($amount, $user_id, $payment_method = true, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
+  {
+    if (defined('CIUnit_Version'))
+    {
+      return;
+    }
+
+    if (empty($amount) || (empty($user_id)))
+    {
+      return;
+    }
+
+    $this->_user->read($user_id);
+    $payment_method = self::paymentMethodId($user_id, $payment_method);
+    $currency = self::currency($currency);
+
+    $this->_payment_method->read($payment_method);
+    $payment_method = $this->_payment_method;
+
+    $data['user_name'] = $this->_user->user_name;
+    $data['amount'] = $amount;
+    $data['method'] = $payment_method->cardType();
+    $data['currency'] = $currency;
+    $data['invoice_id'] = $invoice_id;
+    $data['note'] = $note;
+
+    $data['user']->email_address = $this->email_address_payment();
+    $data['subject'] = 'funding recorded';
+    $data['view'] = 'emails/admin/funding-recorded';
+
+    sendEmail($data);
+  }
+
 }
