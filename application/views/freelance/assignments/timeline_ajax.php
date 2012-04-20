@@ -25,12 +25,12 @@
             <? $hours = (int)($end_time_totals[$end_time_number] / 3600) ?>
             <? $minutes = ((($end_time_totals[$end_time_number] / 3600) - $hours) * 60)?>
             <? if( $hours < 24 ) : ?>
-              <img src="/application/images/icon/timeline-clock-total.png" class="endtime-clock-icon" />Total: <?= ($hours == 1) ? $hours . ' hour and ' : (($hours > 1 ) ? $hours . ' hours and ' : '') ?> <?= ($minutes > 0) ? round($minutes) . ' mins' : '' ?>
+              <img src="/application/images/icon/timeline-clock-total.png" class="endtime-clock-icon" />Total: <?= ($hours == 1) ? $hours . ' hour' : (($hours > 1 ) ? $hours . ' hours' : '') ?> <?= ($hours > 0 && $minutes > 0) ? ' and ' : '' ?> <?= ($minutes > 0) ? round($minutes) . ' mins' : '' ?>
             <? endif ?>
           </div>
         </div>
         <? $end_time_number++; ?>
-      <? else : ?>
+      <? elseif ( !$updateObject->isType('time') ): ?>
         <? if( isset($updateObject->type) && $updateObject->type !=  WorkDiary::$_TYPES['system'] ) : ?>
           <? $last_message = $updateObject->comment; ?>
           <?= $this->load->view('assignments/update', array('collapsed' => false)) ?>
