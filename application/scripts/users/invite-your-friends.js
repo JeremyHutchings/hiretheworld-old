@@ -36,6 +36,21 @@ function checkPopup() {
     }
 }
 
+function checkSelected() {
+    var checked = false;
+    $('input[name = "email\\[\\]"]').each(function(e) {
+          if ($(this).is(':checked')) {
+                checked = true;
+                return false;
+          }
+    });
+    if (checked) {
+        $('.send-emails').removeClass('disabled');
+    } else {
+        $('.send-emails').addClass('disabled');
+    }
+}
+
 $(function () {
     var login = function () {
             var user = $(this).children('form').children('input[type="text"]').val(),
@@ -67,6 +82,7 @@ $(function () {
                                     success: function (data) {
                                 $('.share .right-side').html(data);
                                 cleanUp();
+                                checkSelected();
                             }
                                   });
                     });
@@ -134,6 +150,7 @@ $(function () {
                     success: function (data) {
                         $('.share .right-side').html(data);
                         cleanUp();
+                        checkSelected();
                     }
                 });
             });
@@ -160,5 +177,39 @@ $(function () {
                 $('.share .right-side').html($('.share .right-side-content.tweet').html());
             }
         }
+    });
+
+    $('.send-emails').live('click', function (ev) {
+        ev.preventDefault();
+        if(!$(this).hasClass('disabled')) {
+            var form = $(this).parents('form.referral-form');
+            $.fallr('show', {
+                    content     : 'Sending emails...<br/>Do not close this window.<br/><br/><img src="' + $('#base_url').val() + 'application/images/invite-your-friends/ajax-loader.gif' + '" alt="" class="invite-loader"/>',
+                    width       : 300 + 100, // 100 = padding width
+                    position: 'center',
+                    icon        : 'chat',
+                    buttons : {}
+                });
+            form.ajaxSubmit({
+              dataType: 'json',
+              success: function(data) {
+                if(data.success == true) {
+                    $('.share .right-side').html('<hr class="space" /><h2>Your referrals will be sent out shortly.</h2>');
+                    cleanUp();
+                } else {
+                    $('.share .right-side').html('<hr class="space" /><h2>There was an error, please try again.</h2>');
+                    cleanUp();
+                }
+              },
+              error: function() {
+                    $('.share .right-side').html('<hr class="space" /><h2>There was an error, please try again.</h2>');
+                    cleanUp();
+              }
+            });
+        }
+    });
+
+    $('input[name = "email\\[\\]"]').live('change', function () {
+        checkSelected();
     });
 });

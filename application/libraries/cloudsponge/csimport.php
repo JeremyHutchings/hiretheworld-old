@@ -268,8 +268,6 @@ EOS;
     // init the curl agent
     $agent = curl_init();
 
-    //WARNING: this would prevent curl from detecting a 'man in the middle' attack
-    curl_setopt ($agent, CURLOPT_SSL_VERIFYHOST, 0);
     curl_setopt ($agent, CURLOPT_SSL_VERIFYPEER, 0);
 
     // get the url requested

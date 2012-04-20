@@ -101,7 +101,7 @@
       <div class="foot">
         <table cellpadding="0" cellspacing="0">
           <tr><th>Email Invites</th><th class="registrations">Registrations</th><th colspan="2" class="employer-action">Employer Actions</th><th class="freelance-action">Freelancer Actions</th><th>Total Earned</th></tr>
-          <tr><td><br/>216</td><td class="registrations"><br/>14</td><td class="employer-action"><em>Contests</em><br/>$60</td><td class="employer-action"><em>Projects Posted</em><br/>$49</td><td class="freelance-action"><br/>$12.13</td><td><br/>$121.13</td></tr>
+          <tr><td><br/><?=$this->auth_user->countEmailInvites() ?></td><td class="registrations"><br/>14</td><td class="employer-action"><em>Contests</em><br/>$60</td><td class="employer-action"><em>Projects Posted</em><br/>$49</td><td class="freelance-action"><br/>$12.13</td><td><br/>$121.13</td></tr>
         </table>
       </div>
     </div>

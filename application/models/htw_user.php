@@ -4019,6 +4019,19 @@ class HTW_User extends BaseModel
     $this->save();
   }
 
+  public function countEmailInvites()
+  {
+    if( !$this->exists() ) return 0;
+
+    $index = '_email_invite_count'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = $this->db->select('count(*) as cnt')->where('user_id', $this->id)->get('users_email_referrals')->row()->cnt;
+    }
+
+    return $this->_custom_vars[$index];
+  }
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/

@@ -2,7 +2,7 @@
 <? if(!empty($error)): ?>
   <h2><?=$error?></h2>
 <? else: ?>
-  <?= form_open('#') ?>
+  <?= form_open('users/sendReferrals', array('class' => 'referral-form')) ?>
   <b>1. Select Contacts</b><br/>
   Choose the people you would like to invite to use HiretheWorld
   <hr class="space" />
@@ -12,12 +12,14 @@
         <? foreach ($emails as $user): ?>
           <tr>
             <td class="email">
-              <?= form_checkbox('email[]', $user->email_address, ($user->registered ? FALSE : TRUE), 'id="'.$user->email_address.'"'.($user->registered ? ' disabled="disabled"' : '')) ?>
+              <?= form_checkbox('email[]', $user->email_address, ($user->registered || $user->emailed ? FALSE : TRUE), 'id="'.$user->email_address.'"'.($user->registered || $user->emailed ? ' disabled="disabled"' : '')) ?>
               <?= form_label($user->email_address, $user->email_address) ?>
             </td>
             <td class="align-right">
               <? if($user->registered): ?>
                 <em>Already registered</em>
+              <? elseif($user->emailed): ?>
+                <em>Already emailed</em>
               <? endif ?>
             </td>
           </tr>
@@ -33,6 +35,6 @@
   <hr class="space" />
   <?= form_textarea('personal-message', '', 'id="personal-message"'.(is_array($emails) && count($emails) > 0 ? '' : ' disabled="disabled"')) ?>
   <hr class="space" />
-  <a href="#" class="action <?=(is_array($emails) && count($emails) > 0 ? '' : 'disabled ')?>align-right">Send Invites!</a>
+  <a href="#" class="action send-emails <?=(is_array($emails) && count($emails) > 0 ? '' : 'disabled ')?>align-right">Send Invites!</a>
   <?= form_close() ?>
 <? endif ?>
