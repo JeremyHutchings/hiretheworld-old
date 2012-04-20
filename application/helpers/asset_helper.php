@@ -565,11 +565,11 @@ function get_assets($path)
       break;
     case 'admin/affiliates':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/sorter.css', 'admin/users.css', 'HTW/tooltip.css');
-      $assets['scripts'] = array('jquery/sorter.js', 'admin/affiliate.js');
+      $assets['scripts'] = array('jquery/jquery.tablesorter.js', 'admin/affiliate.js');
       break;
     case 'admin/userDetails':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/sorter.css', 'admin/users.css');
-      $assets['scripts'] = array('jquery/sorter.js', 'admin/user-details.js');
+      $assets['scripts'] = array('jquery/jquery.tablesorter.js', 'admin/user-details.js');
       break;
     case 'admin/financial_summary':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/admin-header.css');
@@ -637,6 +637,14 @@ function get_assets($path)
     case 'admin/landing_pages':
       $assets['style_sheets'] = array('HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css', 'admin/landing_pages.css', 'HTW/modal.css');
       $assets['scripts'] = array('admin/landing_pages.js', 'jquery/form.js', 'jquery/modal.js');
+      break;
+    case 'admin/client-software-updates':
+      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css');
+      $assets['scripts'] = array('jquery/form.js');
+      break;
+    case 'admin/client-software-errors':
+      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css');
+      $assets['scripts'] = array('jquery/jquery.tablesorter.js', 'jquery/form.js', 'admin/client_software_errors.js');
       break;
 
       /* assets for home controller */
