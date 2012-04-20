@@ -25,5 +25,6 @@ MAILTO=""
 15 8 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processApplicationReminder/6810006839/
 20 8 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processFirstApplication/6810006839/
 25 8 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processDraftJobs/6810006839/
+*/30 * * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processTimelineUpdates/6810006839/
 
 
