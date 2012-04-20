@@ -322,6 +322,15 @@ class Assignments extends CI_Controller
       $data['commentObject'] = $this->comment;
       $data['fileObj'] = $this->file;
 
+
+      $num_new_messages = $this->comment->newApplicationMessages($application, $this->auth_user->id);
+
+      //if we have unseen messages
+      if($num_new_messages > 0)
+      {
+        $this->comment->setSeen($application, $this->auth_user->id);
+      }
+
       $data['assets'] = get_assets('freelance/assignments/discussion');
       $data['section'] = 'discussion';
       $data['page'] = 'discussion';
@@ -401,11 +410,10 @@ class Assignments extends CI_Controller
     $year = date('Y', $date);
     $start_time = date('Y-m-d 00:00:00', strtotime($year . '-' . $month.'-01 00:00:00'));
     $end_time = date('Y-m-d 23:59:59', strtotime('-1 second',strtotime('+1 month',strtotime($year . '-' . $month.'-01 00:00:00'))));
-
-    $ret =  array('start' => $start_time, 'end' => $end_time);
+    return array('start' => $start_time, 'end' => $end_time);
   }
 
-  public function workdiary_ajax($id, $start_date, $time_scale, $page)
+  public function timeline_ajax($id, $start_date, $time_scale, $page)
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
     {
@@ -502,12 +510,12 @@ class Assignments extends CI_Controller
       $grouped_updates = array();
 
       // We will add the last end record to working_hours at the end of this for each
-      $end_record;
+      $end_record = null;
 
       foreach( $messages  as $key => $message)
       {
         // if this is the first record add the end time
-        if(count($grouped_updates) == 0)
+        if( count($grouped_updates) == 0 && isset($message->end_timestamp) )
         {
           //create stop record
           $stop = (object)array(
@@ -576,23 +584,28 @@ class Assignments extends CI_Controller
           $grouped_updates[] = $message;
         }
 
-        $last_message = (isset($message->comment)) ? $message->comment : '';
-        $last_start_timestamp = $message->start_timestamp;
+        $last_message = ( isset($message->comment) ) ? $message->comment : '';
+
+        if( isset($message->start_timestamp) )
+          $last_start_timestamp = $message->start_timestamp;
 
         // this is the last message assume that the start time is now
         if( $message == end($messages) )
         {
-          $start = (object)array(
-              'interval'  => 0,
-              'status'    => 3,
-              'comment'   => null,
-              'type'      => workdiary::$_TYPES['start'],
-              'timestamp' => $message->start_timestamp);
+          if( isset($message->start_timestamp) )
+          {
+            $start = (object)array(
+                'interval'  => 0,
+                'status'    => 3,
+                'comment'   => null,
+                'type'      => workdiary::$_TYPES['start'],
+                'timestamp' => $message->start_timestamp);
 
-          $grouped_updates[] = $start;
+            $grouped_updates[] = $start;
 
-          $last_end = end($timeTotals);
-          $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+            $last_end = end($timeTotals);
+            $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+          }
         }
       }
 
@@ -609,8 +622,8 @@ class Assignments extends CI_Controller
       $data['page'] = $page;
 
 
-      $output['workdiary'] = $this->load->view('freelance/assignments/workdiary_ajax', $data, true);
-      $output['graph'] = $this->load->view('freelance/assignments/workdiary_graph', $data, true);
+      $output['workdiary'] = $this->load->view('freelance/assignments/timeline_ajax', $data, true);
+      $output['graph'] = $this->load->view('freelance/assignments/timeline_graph', $data, true);
 
       $view_data['data'] = json_encode($output);
       $this->load->view('ajax-response', $view_data);
@@ -638,7 +651,7 @@ class Assignments extends CI_Controller
 
   }
 
-  public function workdiary($id, $date = null, $scale = 'day')
+  public function timeline($id, $date = null, $scale = 'day')
   {
 
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
@@ -663,9 +676,9 @@ class Assignments extends CI_Controller
       $data['scale'] = $scale;
       $data['start_date'] = ($date == null) ? date('F d,Y') : $date;
 
-      $data['assets'] = get_assets('freelance/assignments/workdiary');
-      $data['section'] = 'workdiary';
-      $data['page'] = 'workdiary';
+      $data['assets'] = get_assets('freelance/assignments/timeline');
+      $data['section'] = 'timeline';
+      $data['page'] = 'timeline';
       $data['view'] = 'assignments/view';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
@@ -679,10 +692,10 @@ class Assignments extends CI_Controller
     }
   }
 
-  public function approveUpdate($id)
+  public function editUpdate($assignment_id, $isAjax = false)
   {
-    $this->assignment->read($id);
-    if( ( $this->auth_user->owns($this->assignment->job()) && $this->auth_user->inContract($id) ) or $this->auth_user->isAdministrator() )
+    $this->assignment->read($assignment_id);
+    if( $this->auth_user->inContract($assignment_id) or $this->auth_user->isAdministrator() )
     {
       $application = $this->assignment->application();
 
@@ -693,38 +706,30 @@ class Assignments extends CI_Controller
       }
 
       $this->load->model('workdiary');
-      $this->workdiary->read($this->input->post('update_id'));
-      $this->workdiary->approve();
+      $update_id = $this->input->post('update_id');
+      $isBatch = $this->input->post('batch_update');
 
-      $this->session->set_usermsg(2, 'You have successfully approved a work update.');
-      redirect('freelance/assignments/workdiary/' . $this->assignment->id);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
-      redirect('users/login');
-    }
-  }
-
-  public function editUpdate($id, $isAjax = false)
-  {
-    $this->assignment->read($id);
-    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
-    {
-      $application = $this->assignment->application();
-
-      if( $application->is('pending') )
+      if( $isBatch )
       {
-        redirect('freelance/jobs/view/' . $this->job->id);
-        return;
+        $ids = json_decode($this->input->post('update_ids'));
+        $update_id = $ids[0];
+
+        foreach($ids as $id)
+        {
+          $this->workdiary->clear();
+          $this->workdiary->read($id);
+          $this->workdiary->comment = $this->input->post('comment');
+          $this->workdiary->save();
+        }  
       }
 
-      $this->load->model('workdiary');
-      $this->workdiary->read($this->input->post('update_id'));
+      $this->workdiary->clear();
+      $this->workdiary->read($update_id);
       $this->workdiary->comment = $this->input->post('comment');
       $this->workdiary->percent_complete = $this->input->post('percent_complete');
+      $this->workdiary->save();
 
-      $next_update = $this->workdiary->findNextUpdate($id, $this->workdiary->end_timestamp);
+      $next_update = $this->workdiary->findNextUpdate($assignment_id, $this->workdiary->end_timestamp);
 
       // This must be latest update
       if( $next_update == null )
@@ -733,7 +738,7 @@ class Assignments extends CI_Controller
         $this->assignment->save();
       }
 
-      $this->workdiary->save();
+      
 
       if( $isAjax )
       {
@@ -748,7 +753,7 @@ class Assignments extends CI_Controller
       else
       {
         $this->session->set_usermsg(2, 'You have successfully editted your work update.');
-        redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+        redirect('freelance/assignments/timeline/' . $this->assignment->id);
       }
     }
     else
@@ -763,33 +768,6 @@ class Assignments extends CI_Controller
         $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
         redirect('users/login');
       }
-    }
-  }
-
-  public function rejectUpdate($id)
-  {
-    $this->assignment->read($id);
-    if( ( $this->auth_user->owns($this->assignment->job()) && $this->auth_user->inContract($id) ) or $this->auth_user->isAdministrator() )
-    {
-      $application = $this->assignment->application();
-
-      if( $application->is('pending') )
-      {
-        redirect('freelance/jobs/view/' . $this->job->id);
-        return;
-      }
-
-      $this->load->model('workdiary');
-      $this->workdiary->read($this->input->post('update_id'));
-      $this->workdiary->reject();
-
-      $this->session->set_usermsg(2, 'You have successfully rejected a work update.');
-      redirect('freelance/assignments/workdiary/' . $this->assignment->id);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
-      redirect('users/login');
     }
   }
 
@@ -819,7 +797,7 @@ class Assignments extends CI_Controller
       else
       {
         $this->session->set_usermsg(2, 'You have successfully deleted a work update.');
-        redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+        redirect('freelance/assignments/timeline/' . $this->assignment->id);
       }
     }
     else
@@ -862,7 +840,7 @@ class Assignments extends CI_Controller
       else
       {
         $this->session->set_usermsg(2, 'You have successfully sent a work update to the employer.');
-        redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+        redirect('freelance/assignments/timeline/' . $this->assignment->id);
       }
     }
     else
@@ -1991,45 +1969,57 @@ class Assignments extends CI_Controller
 
       if ($this->invoice->read($transaction_pair[0]->invoice_id))
       {
-        $amount = $transaction_pair[0]->debit;
-        $note = $transaction_pair[0]->note;
-        $parent_id = $transaction_pair[0]->parent_id;
-
-        // Allow the client to pay only if he has a verified payment method or has enough money on his account
-        if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $this->assignment->project_get_project_id()))
+        if( $this->invoice->isAction('fr_autobill_review') )
         {
-          $this->operation->handleFRPayment($escrow_ok, $use_escrow, $this->assignment, $this->invoice, $note, $parent_id);
-          if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
+          if( $this->operation->transferFRAutobill($this->invoice) )
           {
-            // payment failed; leave pending
-            $this->session->set_usermsg(4, 'Payment failed');
+            $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($this->invoice->rawTotal()));
           }
           else
           {
-            // payment completed
-
-            $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
-            $this->invoice->setStatus($status);
-            $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
-            $this->invoice->save();
-
-            Ledger::markTransferCompleted($transaction_id);
-
-            $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($this->invoice->rawTotal()));
-
-            $this->load->model('notification', 'notification', true);
-            $this->notification->acceptPayment($this->assignment, $this->invoice->rawTotal());
+            $this->session->set_usermsg(4, 'Payment failed');
           }
-
         }
         else
         {
-          $a = '<a href="' . site_url('/financials/payments/') . '">';
-          $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
+          $amount = $transaction_pair[0]->debit;
+          $note = $transaction_pair[0]->note;
+          $parent_id = $transaction_pair[0]->parent_id;
+
+          // Allow the client to pay only if he has a verified payment method or has enough money on his account
+          if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $this->assignment->project_get_project_id()))
+          {
+            $this->operation->handleFRPayment($escrow_ok, $use_escrow, $this->assignment, $this->invoice, $note, $parent_id);
+            if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
+            {
+              // payment failed; leave pending
+              $this->session->set_usermsg(4, 'Payment failed');
+            }
+            else
+            {
+              // payment completed
+
+              $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
+              $this->invoice->setStatus($status);
+              $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
+              $this->invoice->save();
+
+              Ledger::markTransferCompleted($transaction_id);
+
+              $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($this->invoice->rawTotal()));
+
+              $this->load->model('notification', 'notification', true);
+              $this->notification->acceptPayment($this->assignment, $this->invoice->rawTotal());
+            }
+
+          }
+          else
+          {
+            $a = '<a href="' . site_url('/financials/payments/') . '">';
+            $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
+          }
         }
-
       }
-
     }
     else
     {

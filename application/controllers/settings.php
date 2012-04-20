@@ -283,7 +283,7 @@ class Settings extends CI_Controller {
     $this->auth_user->populate($this->input);
     $this->auth_user->save();
     $this->auth_user->updateProfileCompleteness();
-    $this->session->set_usermsg(2, 'Your personal settings has been saved.');
+    $this->session->set_usermsg(2, 'Your personal settings have been saved.');
   }
 
   public function changeEmail()
@@ -316,7 +316,7 @@ class Settings extends CI_Controller {
     // Check if the new email address is currently in use
     if( $this->auth_user->checkEmailExists($new_email) )
     {
-      $this->session->set_usermsg(4, 'The email address you provided is currently in use. Please, try another one.');
+      $this->session->set_usermsg(4, 'The email address you provided is currently in use. Please try another one.');
       return;
     }
 

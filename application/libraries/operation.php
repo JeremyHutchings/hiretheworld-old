@@ -15,6 +15,12 @@ class Operation
   // queuing to pending (may be set to 0)
   public static $_MIN_IMMEDIATE_AMOUNT = 10;
 
+  // review period for auto billing
+  public static $_REVIEW_PERIOD_LENGTH = 4;
+
+  // security period for auto billing
+  public static $_SECURITY_PERIOD_LENGTH = 6;
+
   /**
    * Constructor
    *
@@ -1558,6 +1564,119 @@ class Operation
     $invoice->action |= ( !$this->ci->auth_user->exists() || $this->ci->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
     $invoice->save();
     return $transaction_ids;
+  }
+
+  /**
+   * Creates an invoice for auto billing and proposes the transfer
+   * @param  object $assignment 
+   * @param  integer $amount    
+   */
+  public function createFRAutobill($assignment, $amount)
+  {
+    $invoice = $this->ci->load->model_temp('invoice');
+   
+    $note = 'Auto Bill';
+    $invoice->clear();
+    $invoice->setRawAmount($assignment, $amount);
+    $invoice->origin_user_id = $assignment->job()->owner_id;
+    $invoice->secondary_user_id = null;
+    $invoice->action = Invoice::$_ACTION['fr_autobill_in_review'];
+    $invoice->note = $note;
+    $invoice->status = Ledger::$_STATUS['proposed'];
+    $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+' . self::$_REVIEW_PERIOD_LENGTH . ' days'));
+    $invoice->save();
+
+    $employer_id = $assignment->client()->id;
+    $project_id = $assignment->project_get_project_id();
+    $freelancer_id = $assignment->application()->provider_id;
+
+    Ledger::proposeTransfer($invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $invoice->id);
+  }
+
+  /**
+   * Charges the employer for auto bill invoice
+   *  and puts the money in freelancer's project account
+   * @param  object $invoice
+   */
+  public function transferFRAutobill($invoice)
+  {
+    // load the invoice and assignment
+    $this->ci->load->model('systemproject');
+    $assignment = $this->ci->systemproject->project_factory($invoice->project_id);
+    
+    // Don't process disputed invoices
+    if( $invoice->isAction('flag_disputed') )
+    {
+      return false;
+    }
+     
+    // Allow the client to pay only if he has a verified payment method or has enough money on his account
+    if( !$assignment->client()->canVerifyBalance($invoice->amt_total, $invoice->project_id) )
+    {
+      return false;
+    }
+
+    $transaction_ids = array();
+
+    $employer_id = $assignment->job()->owner_id;
+    $freelancer_id = $assignment->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    // direct funding failed, so attempt to charge payment method if
+    // $invoice->rawTotal > min_immediate
+    if (Ledger::pushTransactions($transaction_ids, Ledger::fundProject($invoice->amt_total, $employer_id, $project_id, null, $invoice->note, $invoice->id, null, true, true)) === false)
+    {
+      // Charge Failed
+      return false;
+    }
+
+    // enough funds in escrow: do a direct transfer
+    if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $invoice->amountParts(), $invoice->note, $invoice->id, null)) === false)
+    {
+      return false;
+    }
+
+    Ledger::markTransferCompleted($invoice->proposedTransactionId());
+
+    $invoice->status = Ledger::$_STATUS['completed'];
+    $invoice->save();
+
+    $invoice->id = '(null)';
+    $invoice->user_id = '(null)';
+    $invoice->secondary_user_id = $assignment->provider_id;
+    $invoice->action = Invoice::$_ACTION['fr_autobill_paid'];
+    $invoice->status = Ledger::$_STATUS['proposed'];
+    $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+' . self::$_SECURITY_PERIOD_LENGTH . ' days'));
+
+    $invoice->save();
+
+    return true;
+  }
+
+  /**
+   * Releases the locked auto bill payments to freelancers
+   * @param  object $invoice 
+   */
+  public function completeFRAutobill($invoice)
+  {
+    $this->ci->load->model('systemproject');
+    $assignment = $this->ci->systemproject->project_factory($invoice->project_id);
+
+    $transaction_ids = array();
+
+    $employer_id = $assignment->job()->owner_id;
+    $freelancer_id = $assignment->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($invoice->amt_freelancer, $freelancer_id, $project_id, null, $invoice->note, $invoice->id, null)) === false)
+    {
+      return false;
+    }
+
+    $invoice->status = Ledger::$_STATUS['completed'];
+    $invoice->save();
+
+    return true;
   }
 
   /**
