@@ -1054,16 +1054,13 @@ class Projects extends CI_Controller {
           if( $this->paypal_lib->validate_ipn() )
           //if( true ) # @TODO REMOVE TEST LINE
           {
-            $amount = $this->paypal_lib->ipn_data['custom'];
-            $amount = json_decode( $amount );
-            $amount = to_number( $amount->amount );
-
             $amount_paid = to_number( $this->paypal_lib->ipn_data['mc_gross'] );
-            $balance_credit = $amount - $amount_paid;
 
             $this->auth_user->read($this->project->owner()->id);
-
             $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
+
+            $this->load->model_only('Ledger');
+            Ledger::recordFunding($amount_paid, $this->project->owner()->id, $this->paymentMethod->id, null, 'paypal payment');
           }
           break;
         }
