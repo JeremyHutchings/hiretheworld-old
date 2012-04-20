@@ -6,7 +6,8 @@
  * now because an email library doesn't currently exist.
  *
  * Handles sending mail to payments@hiretheworld.com OR
- * htw.payments@mailinator.com if not on production.
+ * htw.payments@mailinator.com if not on production.  External payment
+ * methods never get emails.
  *
  * Extends Ledger so that we can access ledger protected methods without
  * making those methods public (for now).
@@ -63,6 +64,13 @@ class Ledger_email extends Ledger
     $this->_payment_method->read($payment_method);
     $payment_method = $this->_payment_method;
 
+    // don't send emails for external payment methods because they never
+    // get charged by the ledger
+    if ($payment_method->external)
+    {
+      return;
+    }
+
     $data['user_name'] = $this->_user->user_name;
     $data['amount'] = $amount;
     $data['method'] = $payment_method->cardType();
@@ -100,6 +108,13 @@ class Ledger_email extends Ledger
 
     $this->_payment_method->read($payment_method);
     $payment_method = $this->_payment_method;
+
+    // don't send emails for external payment methods because they never
+    // get charged by the ledger
+    if ($payment_method->external)
+    {
+      return;
+    }
 
     $data['user_name'] = $this->_user->user_name;
     $data['amount'] = $amount;
