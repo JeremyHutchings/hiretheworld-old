@@ -114,7 +114,8 @@ class Contract extends BaseModel
     'fr_candidates.id'              => 'id',
     'fr_candidates.provider_title'  => 'name',
     'fr_candidates.terms_id'        => 'terms_id',
-    'fr_contract_terms.interval'    => 'update_interval'
+    'fr_contract_terms.interval'    => 'update_interval',
+    'fr_contract_terms.project_timeline'    => 'project_timeline'
   );
 
   /**
@@ -600,6 +601,18 @@ class Contract extends BaseModel
           and $this->status != self::$_STATUS['rejected']);
     else
       return false;
+  }
+
+  public function newMessages($user_id)
+  {
+    $index = '_application_new_messages_' . $this->id . '_' . $user_id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $comment = $this->load->model_temp('comment');
+      $this->_custom_vars[$index] = $comment->newApplicationMessages($this, $user_id);
+    }
+
+    return $this->_custom_vars[$index];
   }
 
   /**

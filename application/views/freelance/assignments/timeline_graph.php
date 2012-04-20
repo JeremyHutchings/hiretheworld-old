@@ -5,6 +5,7 @@
     <? $filled_class = (isset($working_times[$i]) and $working_times[$i] > 0) ? 'filled' : ''; ?>
       <div id="hour-<?= $i ?>" class="day-scale">
         <? if ( isset($working_times[$i]) ) : ?>
+          <? $working_times[$i] = $working_times[$i] > 1 ? 1 : $working_times[$i] ?>
           <div class="work" style="height: <?= $working_times[$i] * 100 ?>%;"></div>
         <? endif ?>
         <div class="indicator <?= $indicator_class ?> <?= $filled_class ?>">
@@ -25,22 +26,22 @@
   <? for($i=0;$i<28;$i++) : ?>
     <? $indicator_class = ($i%2==0) ? (($i%4==0) ? 'major' :'significant') : 'minor' ; ?>
     <? $filled_class = (isset($working_times[$i]) and $working_times[$i] > 0) ? 'filled' : ''; ?>
-    <? if( $indicator_class == 'major'  && $i != 28 ) : ?>
-      <? $day_count++; ?>
-    <? endif ?>
-    <? $isToday = (date('M d', strtotime($selected_date)) == date('M d',strtotime('+'.$day_count.' days', $date))) ?>
-      <div class="week-scale">
-        <? if ( isset($working_times[$i]) ) : ?>
-          <div class="work <?= $isToday ? 'today' : '' ?>" style="height: <?= $working_times[$i] * 100 ?>%;"></div>
-        <? endif ?>
-        <div class="indicator <?= $indicator_class ?> <?= $filled_class ?>">
-        </div>
+    <? $isToday = (date('M d',strtotime($selected_date)) == date('M d',strtotime('+'.$day_count.' days', $date))) ?>
+    <div class="week-scale">
+      <? if ( isset($working_times[$i]) ) : ?>
+        <? $working_times[$i] = $working_times[$i] > 1 ? 1 : $working_times[$i] ?>
+        <div class="work <?= $isToday ? 'today' : '' ?>" style="height: <?= $working_times[$i] * 100 ?>%;"></div>
+      <? endif ?>
+      <div class="indicator <?= $indicator_class ?> <?= $filled_class ?>"></div>
       <? if( $indicator_class == 'major'  && $i != 28 ) : ?>
         <div class="time-stamp">
-          <?= date('M d',strtotime('+'.$day_count.' days', $date)) ?>
+          <?= date('M d',strtotime('+' . ($day_count + 1) .' days', $date)) ?>
         </div>      
       <? endif ?>
-      </div>
+    </div>
+    <? if( $indicator_class == 'major') : ?>
+      <? $day_count++; ?>
+    <? endif ?>
   <? endfor ?>
 <? elseif ( $scale == 'month' ) : ?>
   <? 
@@ -49,24 +50,29 @@
     $year = Date('Y', $date);
     $days = cal_days_in_month(1, $month, $year);
     $day_count = 2;
+    $day = 0;
   ?>
   <? for($i=1;$i<($days * 2);$i++) : ?>
-    <? $indicator_class = ($i%2==0) ? (($i%4==0) ? 'major' :'significant') : 'minor' ; ?>
+    <? $indicator_class = ($i % 2 == 0) ? (($i % 4 == 0) ? 'major' :'significant') : 'minor' ; ?>
     <? $filled_class = (isset($working_times[$i]) and $working_times[$i] > 0) ? 'filled' : ''; ?>
-      <div id="day-<?= $i ?>" class="month-<?= $days ?>-scale">
-        <? if ( isset($working_times[$i]) ) : ?>
-          <? $percent = ($working_times[$i] > 1) ? 1 : $working_times[$i]; ?>
-          <div class="work" style="height: <?= $percent * 100 ?>%;"></div>
-        <? endif ?>
-        <div class="indicator <?= $indicator_class ?> <?= $filled_class ?>">
-        </div>
-      <? if( $indicator_class == 'major'  && $i != ($days * 2) ) : ?>
-        <? $isToday = (date('M d', strtotime($selected_date)) == date('M d',strtotime('+'.$day_count.' days', $date))) ?>
-        <div class="time-stamp <?= $isToday ? 'today' : '' ?>">
-          <?= date('jS',strtotime('+' . $day_count . ' days', $date)) ?>
-        </div>
-        <? $day_count += 2; ?>
+    <? $isToday = (date('M d',strtotime($selected_date)) == date('M d',strtotime('+' . $day . ' days', $date))) ?> 
+    <? if ($indicator_class != 'minor') : ?>
+      <? $day++; ?>
+    <? endif ?>
+
+    <div id="day-<?= $i ?>" class="month-<?= $days ?>-scale">
+      <? if ( isset($working_times[$i]) ) : ?>
+        <? $percent = ($working_times[$i] > 1) ? 1 : $working_times[$i]; ?>
+        <div class="work  <?= $isToday ? 'today' : '' ?>" style="height: <?= $percent * 100 ?>%;"></div>
       <? endif ?>
+      <div class="indicator <?= $indicator_class ?> <?= $filled_class ?>">
       </div>
+    <? if( $indicator_class == 'major'  && $i != ($days * 2) ) : ?>
+      <div class="time-stamp">
+        <?= date('jS',strtotime('+' . $day_count . ' days', $date)) ?>
+      </div>
+      <? $day_count += 2; ?>
+    <? endif ?>
+    </div>
   <? endfor ?>
 <? endif ?>
