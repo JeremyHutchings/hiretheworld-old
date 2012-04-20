@@ -1448,12 +1448,14 @@ class Ledger extends BaseModel
    * add funds into an account from an external payment method
    *
    * This function only records the fact that a payment has been made,
-   * but does not try to charge the payment method.
+   * but does not try to charge the payment method.  By default, mark
+   * the funding operation as complete; this should be set to false by
+   * internal callers.
    *
    * Parameter set is the same as fundUser except $payment_method is
    * replaced by $payment_method_id, and needs to be an integer.
    */
-  public static function recordFunding($amount, $user_id, $payment_method_id, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
+  public static function recordFunding($amount, $user_id, $payment_method_id, $currency = null, $note = null, $invoice_id = null, $parent_id = null, $mark_complete = true)
   {
     // payment method was charged
     $ci = &get_instance();
@@ -1526,6 +1528,17 @@ class Ledger extends BaseModel
         $invoice->status = self::$_STATUS['completed'];
         $invoice->payment_transaction_id = $payment_transaction_id;
         $invoice->save();
+      }
+
+    }
+
+    if (!empty($transaction_ids))
+    {
+      $status = $ci->db->set('status', self::$_STATUS['completed'])->where_in('transaction_id', $transaction_ids)->where('status', self::$_STATUS['undefined'])->update($self->_table);
+      if (!$status)
+      {
+        // @TODO: same special handling as above...
+        return false;
       }
 
     }
@@ -1603,7 +1616,7 @@ class Ledger extends BaseModel
       if (!$payment_method_temp->external)
       {
         // payment method was charged
-        $transaction_ids += self::recordFunding($amount, $user_id, $payment_method_id, $currency, $note, $invoice_id, $parent_id);
+        $transaction_ids += self::recordFunding($amount, $user_id, $payment_method_id, $currency, $note, $invoice_id, $parent_id, false);
       }
 
     }
@@ -1781,11 +1794,15 @@ class Ledger extends BaseModel
     }
 
     // patch status to completed (unless the status is external)
-    $status = $ci->db->set('status', self::$_STATUS['completed'])->where_in('transaction_id', $transaction_ids)->where('status', self::$_STATUS['undefined'])->update($self->_table);
-    if (!$status)
+    if (!empty($transaction_ids))
     {
-      // @TODO: same special handling as above...
-      return false;
+      $status = $ci->db->set('status', self::$_STATUS['completed'])->where_in('transaction_id', $transaction_ids)->where('status', self::$_STATUS['undefined'])->update($self->_table);
+      if (!$status)
+      {
+        // @TODO: same special handling as above...
+        return false;
+      }
+
     }
 
     return $transaction_ids;
