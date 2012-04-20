@@ -933,6 +933,30 @@ class File extends BaseModel
   }
 
   /**
+  * Builds an image based on the url
+  * passed via the parameter
+  */
+  public function fromUrl( $url, $orig_file_name, $source, $purpose, $autorelease )
+  {
+    mt_srand();
+    $file_name = md5(uniqid(mt_rand()));
+
+    $file = file_get_contents($url);
+    file_put_contents('./application/tmp/'.$file_name, $file);
+
+    $full_path = realpath('./application/tmp/'.$file_name);
+    $file_path = realpath('./application/tmp');
+
+    $file_data['full_path'] = $full_path;
+    $file_data['file_path'] = $file_path;
+    $file_data['file_name'] = $file_name;
+    $file_data['orig_name'] = $orig_file_name;
+    $file_data['raw_name'] = $file_name;
+
+    return $this->uploadFromServer($file_data, $source, $purpose, false);
+  }
+
+  /**
   * returns the icon image for the file's mime type
   *
   */

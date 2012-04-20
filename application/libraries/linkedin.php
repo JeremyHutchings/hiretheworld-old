@@ -116,7 +116,7 @@ class LinkedIn
 
   function getProfile($access_token)
   {
-    $profile_url = "http://api.linkedin.com/v1/people/~:(id,headline,educations,specialties,positions,summary,interests,skills,picture-url)";
+    $profile_url = "http://api.linkedin.com/v1/people/~:(id,headline,educations,specialties,positions,summary,interests,skills,picture-url)?format=json";
     $request = OAuthRequest::from_consumer_and_token($this->consumer, $access_token, "GET", $profile_url);
     $request->sign_request($this->method, $this->consumer, $access_token);
     $auth_header = $request->to_header("https://api.linkedin.com");

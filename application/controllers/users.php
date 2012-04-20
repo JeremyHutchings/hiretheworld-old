@@ -2555,86 +2555,87 @@ class Users extends CI_Controller {
       $this->linkedin->initialize( $config );
       //echo $this->input->get('oauth_token');exit;
       $profile = $this->linkedin->getProfile($this->linkedin->token);
-
-      $results = $this->simplexml->xml_parse($profile);
+      $results = json_decode($profile);
 
       // get Education records
-      if( isset( $results['educations'] ) and isset( $results['educations']['education'] ) and count( $results['educations']['education'] ) )
+      if( isset( $results->educations ) and isset( $results->educations->values ) and count( $results->educations->values ) )
       {
         $this->load->model('education');
 
         // If there is only one education then turn it into an array
-        if( array_key_exists('school-name', $results['educations']['education']) )
-          $educations[] = $results['educations']['education'];
+        if( count( $results->educations->values ) < 1 )
+          $educations[] = $results->educations->values;
         else
-          $educations = $results['educations']['education'];
+          $educations = $results->educations->values;
         foreach ( $educations as $education )
         {
           $this->education->clear();
-          if( !empty($education['id']) )
+          if( !empty($education->id) )
           {
-            $this->education->read( array('li_id'=>$education['id'], 'user_id'=>$this->auth_user->id) );
-            $this->education->li_id = $education['id'];
+            $this->education->read( array('li_id'=>$education->id, 'user_id'=>$this->auth_user->id) );
+            $this->education->li_id = $education->id;
           }
           $this->education->user_id = $this->auth_user->id;
-          if( !empty($education['school-name']) )
-            $this->education->school = stripslashes( $education['school-name'] );
-          if( !empty($education['field-of-study']) )
-            $this->education->area_of_study = stripslashes( $education['field-of-study'] );
-          if( !empty($education['degree']) )
-            $this->education->degree = stripslashes( $education['degree'] );
-          if( !empty($education['start-date']['year']) )
-            $this->education->start_date = stripslashes( $education['start-date']['year'].'-01-01' );
-          if( !empty($education['end-date']['year']) )
-            $this->education->end_date = stripslashes( $education['end-date']['year'].'-12-01' );
-          if( !empty($education['notes']) )
-            $this->education->description = stripslashes( $education['notes'].$education['activities'] );
+          if( !empty($education->schoolName) )
+            $this->education->school =  $education->schoolName;
+          if( !empty($education->fieldOfStudy) )
+            $this->education->area_of_study =  $education->fieldOfStudy;
+          if( !empty($education->degree) )
+            $this->education->degree =  $education->degree;
+          if( !empty($education->startDate->year) )
+            $this->education->start_date =  $education->startDate->year.'-01-01';
+          if( !empty($education->endDate->year) )
+            $this->education->end_date =  $education->endDate->year.'-12-01';
+          if( !empty($education->note) )
+            $this->education->description =  $education->note;
+          if( !empty($education->activities) )
+            $this->education->description .=  ' - '.$education->activities;
           $this->education->save();
         }
       }
 
       // get Employment records
-      if( isset( $results['positions'] ) and isset( $results['positions']['position'] ) and count( $results['positions']['position'] ) )
+      if( isset( $results->positions ) and isset( $results->positions->values ) and count( $results->positions->values ) )
       {
         $this->load->model('employment');
 
         // If there is only one position then turn it into an array
-        if( array_key_exists('title', $results['positions']['position']) )
-          $positions[] = $results['positions']['position'];
+        if( count( $results->positions->values ) < 1 )
+          $positions[] = $results->positions->values;
         else
-          $positions = $results['positions']['position'];
+          $positions = $results->positions->values;
         foreach ( $positions as $position )
         {
           $this->employment->clear();
-          if( !empty($position['id']) )
+          if( !empty($position->id) )
           {
-            $this->employment->read( array('li_id'=>$position['id'], 'user_id'=>$this->auth_user->id) );
-            $this->employment->li_id = $position['id'];
+            $this->employment->read( array('li_id'=>$position->id, 'user_id'=>$this->auth_user->id) );
+            $this->employment->li_id = $position->id;
           }
           $this->employment->user_id = $this->auth_user->id;
-          if( !empty($position['title']) )
-            $this->employment->position = stripslashes( $position['title'] );
-          if( !empty($position['summary']) )
-            $this->employment->description = stripslashes( $position['summary'] );;
-          if( !empty($position['start-date']['year']) )
-            $this->employment->start_date = stripslashes( $position['start-date']['year'].'-'.$position['start-date']['month'].'-01' );
-          if( !empty($position['end-date']['year']) )
-            $this->employment->end_date = stripslashes( $position['end-date']['year'].'-'.$position['end-date']['month'].'-01' );
-          if( !empty($position['company']) && !empty($position['company']['name']) )
-            $this->employment->company = stripslashes( $position['company']['name'] );
+          if( !empty($position->title) )
+            $this->employment->position =  $position->title;
+          if( !empty($position->summary) )
+            $this->employment->description =  $position->summary ;
+          if( !empty($position->startDate->year) && !empty($position->startDate->month) )
+            $this->employment->start_date =  $position->startDate->year.'-'.$position->startDate->month.'-01';
+          if( !empty($position->endDate->year) && !empty($position->endDate->month) )
+            $this->employment->end_date =  $position->endDate->year.'-'.$position->endDate->month.'-01';
+          if( !empty($position->company) && !empty($position->company->name) )
+            $this->employment->company =  $position->company->name;
           $this->employment->save();
         }
       }
 
       // get Skills records
-      if( isset( $results['skills'] ) and isset( $results['skills']['skill'] ) and count( $results['skills']['skill'] ) )
+      if( isset( $results->skills ) and isset( $results->skills->values ) and count( $results->skills->values ) )
       {
         $this->load->model('skill');
         // If there is only one skill then turn it into an array
-        if( array_key_exists('name', $results['skills']['skill']) )
-          $skills[] = $results['skills']['skill'];
+        if( count( $results->skills->values ) < 1 )
+          $skills[] = $results->skills->values;
         else
-          $skills = $results['skills']['skill'];
+          $skills = $results->skills->values;
         $featured_skills = 5 - count( $this->auth_user->getFeaturedSkills() );
         foreach ( $skills as $skill )
         {
@@ -2644,13 +2645,13 @@ class Users extends CI_Controller {
             $featured = null;
           $skill_data = array('featured'=>$featured, 'level'=>null);
           $skill_name = null;
-          if( !empty($skill['id']) )
-            $skill_data['li_id'] = $skill['id'];
+          if( !empty($skill->id) )
+            $skill_data['li_id'] = $skill->id;
 
-          if( !empty($skill['skill']) && !empty($skill['skill']['name']) )
-            $skill_name = $skill['skill']['name'];
-          if( !empty($skill['skill']) && !empty($skill['skill']['proficiency']) )
-            $skill_data['level'] = array_search($skill['skill']['proficiency'], skill::$_LEVELS);
+          if( !empty($skill->skill) && !empty($skill->skill->name) )
+            $skill_name = $skill->skill->name;
+          if( !empty($skill->skill) && !empty($skill->skill->proficiency) )
+            $skill_data['level'] = array_search($skill->skill->proficiency, skill::$_LEVELS);
           if( !empty( $skill_name ) && !empty( $skill_data ) )
           {
             $this->auth_user->saveSkill($skill_name, $skill_data);
@@ -2660,56 +2661,50 @@ class Users extends CI_Controller {
       }
 
       // Update picture
-      if( !empty($results['picture-url']) && !$this->auth_user->avatarFile()->exists() )
+      if( !empty($results->pictureUrl) && !$this->auth_user->avatarFile()->exists() )
       {
-        mt_srand();
-        $file_name = md5(uniqid(mt_rand()));
-
-        $avatar = file_get_contents($results['picture-url']);
-        file_put_contents('./application/tmp/'.$file_name, $avatar);
-
-        $full_path = realpath('./application/tmp/'.$file_name);
-        $file_path = realpath('./application/tmp');
-
-        $file_data['full_path'] = $full_path;
-        $file_data['file_path'] = $file_path;
-        $file_data['file_name'] = $file_name;
-        $file_data['orig_name'] = 'linkedin_profile_picture-'.$this->auth_user->user_name;
-        $file_data['raw_name'] = $file_name;
-
-        $this->auth_user->avatarFile()->uploadFromServer($file_data, $this->auth_user, 'avatar', false);
-        $user_id = $this->auth_user->id;
-        $this->auth_user->clear();
-        $this->auth_user->read( $user_id );
-        if($this->auth_user->avatarFile()->isImage())
+        $this->load->model('file');
+        $ret = $this->file->fromUrl( $results->pictureUrl, 'linkedin-profile-picture-'.$this->auth_user->user_name, $this->auth_user, 'avatar', false );
+        var_dump($ret);
+        if( $ret['success'] == true )
         {
-          $this->auth_user->avatarFile()->createThumb(120, './application/files/avatar.png');
-          $this->auth_user->avatarFile()->release();
-          $this->auth_user->avatar_type = htw_user::$_AVATAR_TYPES['Hiretheworld'];
+          // Clear the user to get rid of cached data
+          $user_id = $this->auth_user->id;
+          $this->auth_user->clear();
+          $this->auth_user->read( $user_id );
+          if($this->auth_user->avatarFile()->isImage())
+          {
+            $this->auth_user->avatarFile()->createThumb(120, './application/files/avatar.png');
+            $this->auth_user->avatarFile()->release();
+            $this->auth_user->avatar_type = htw_user::$_AVATAR_TYPES['Hiretheworld'];
+          }
         }
       }
 
       // Update user's keywrod_descriptions list
-      if( !empty($results['headline']) && !empty( $results['specialties']) )
-        $this->auth_user->keyword_description = $results['headline'].' : '.$results['specialties'];
-      elseif( !empty($results['headline']) )
-        $this->auth_user->keyword_description = $results['headline'];
-      elseif( !empty($results['specialties']) )
-        $this->auth_user->keyword_description = $results['specialties'];
+      if( !empty($results->headline) && !empty( $results->specialties) )
+        $this->auth_user->keyword_description = $results->headline.' : '.$results->specialties;
+      elseif( !empty($results->headline) )
+        $this->auth_user->keyword_description = $results->headline;
+      elseif( !empty($results->specialties) )
+        $this->auth_user->keyword_description = $results->specialties;
 
       // Update user's about
-      if( !empty($results['summary']) )
-        $this->auth_user->about = $results['summary'];
+      if( !empty($results->summary) )
+        $this->auth_user->about = $results->summary;
+      elseif( !empty($results->headline) && !empty( $results->specialties) )
+        $this->auth_user->about = $results->headline.' : '.$results->specialties;
+      elseif( !empty($results->headline) )
+        $this->auth_user->about = $results->headline;
+      elseif( !empty($results->specialties) )
+        $this->auth_user->about = $results->specialties;
 
-      if( !empty($results['id']) )
-        $this->auth_user->li_id = $results['id'];
+      if( !empty($results->id) )
+        $this->auth_user->li_id = $results->id;
       $this->auth_user->save();
       $this->auth_user->updateProfileCompleteness();
       redirect('home/blank?li_import=true', true);
     }
-
-    //var_dump($request_link);exit;
-    //redirect($request_link);
   }
 
 
