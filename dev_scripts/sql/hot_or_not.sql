@@ -27,3 +27,8 @@ CREATE  TABLE `dt_hot_or_not` (
   `rating` INT(2) NOT NULL ,
   `type` INT(2) NOT NULL,
   PRIMARY KEY (`id`) );
+
+alter table `dt_projects` add column `hot_or_not_public` int(1) not null default 0;
+
+/** Change the code data to accept long codes **/
+ALTER TABLE `dt_projects` CHANGE COLUMN `code` `code` VARCHAR(20) NULL DEFAULT NULL ;

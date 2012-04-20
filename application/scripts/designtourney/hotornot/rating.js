@@ -6,6 +6,7 @@ $(function(){
 		if(rating)
 		{
 			$('input[name="rating"]').val(rating);
+			$('form#rate-form').submit();
 		}
 	});
 });

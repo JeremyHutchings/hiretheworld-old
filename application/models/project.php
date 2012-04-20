@@ -79,7 +79,9 @@ class Project extends BaseProject
   var $owner_url_title;
   /** @var string */
   var $owner_url_page_redirect;
-
+  /** @var bool */
+  var $hot_or_not_public;
+  
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;

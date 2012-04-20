@@ -1,5 +1,5 @@
 <? $rate_link = site_url('designtourney/hotornot/' . $project->id . '/'. $code . '/' . $entries[0]->id) ?>
-<? $new_voter = !$this->auth_user->loggedIn() && !$this->session->userdata('hotornot_email_' . $project->id); ?>
+<? $new_voter = !$this->auth_user->loggedIn(); ?>
 <?= form_hidden('islogged', $new_voter ? 0 : 1); ?>
 <div id="container" class="container hot-or-not-preview">
   <h1>Help rate the entries in <a href="/profile/<?= $project->owner()->user_name ?>"><?= $project->owner()->displayName(false) ?></a>'s logo design contest!</h1>

@@ -7,6 +7,8 @@ $(function()
 		if( $('input[name="islogged"]').val() == 0 )
 		{
       ev.preventDefault();
+      href = $(this).attr('href');
+
       $.fallr('show',
       {
         content: $('form#email-form'),
@@ -24,6 +26,14 @@ $(function()
               {
                 $('#email-form').submit();
               }
+            }
+          },
+          button2:
+          {
+            text: 'Skip',
+            onclick: function()
+            {
+              window.location = href;
             }
           }
         }

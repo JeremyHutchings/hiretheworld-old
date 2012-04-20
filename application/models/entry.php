@@ -388,15 +388,73 @@ class Entry extends BaseModel
     return $this->is_winner;
   }
 
+  private function addVote($voteObject, $newVoteValue)
+  {
+    $avg = (($voteObject->avg * $voteObject->num) + $newVoteValue) / ($voteObject->num + 1);
+    $num = $voteObject->num + 1;
+
+    return array(
+      'avg' => $avg,
+      'num' => $num
+    );
+  }
+
+  private function changeVote($voteObject, $newVoteValue, $prevVoteValue)
+  {
+    $avg = (($voteObject->avg * $voteObject->num) + $newVoteValue - $prevVoteValue) / ($voteObject->num);
+    return array(
+      'avg' => $avg,
+      'num' => $voteObject->num
+    );
+  }
+
   /**
    * Registers a vote (from a person with name $name) for this entry.
    *
    * @param string $name : The name of the person who votes for this entry
    * @param $vote @deprecated unused parameter
    */
-  public function registerVote($name)
+  public function registerVote($rating, $user, $is_cookie, $type)
   {
-    $this->db->insert('dt_entries_votes', array('name'=>$name, 'entry_id'=>$this->id) );
+    $total_votes = json_decode($this->total_vote);
+
+    $prev_rating = $this->db->where(array('user' => $user, 'entry_id' => $this->id))->get('dt_hot_or_not')->row();
+
+    if( $prev_rating )
+      $prev_rating = $prev_rating->rating;
+    else
+      $prev_rating = null;
+
+    switch ($type)
+    {
+      case self::$_VOTE_TYPES['friend']:
+        $total_votes->friends = ($prev_rating != null) ? $this->changeVote($total_votes->friends, $rating, $prev_rating) : $this->addVote($total_votes->friends, $rating);
+        break;
+      case self::$_VOTE_TYPES['designer']:
+        $total_votes->designers = ($prev_rating != null) ? $this->changeVote($total_votes->designers, $rating, $prev_rating) : $this->addVote($total_votes->designers, $rating);
+        break;
+      case self::$_VOTE_TYPES['public']:
+        $total_votes->public = ($prev_rating != null) ? $this->changeVote($total_votes->public, $rating, $prev_rating) : $this->addVote($total_votes->public, $rating);
+        break;
+    }
+
+    $this->total_vote = json_encode($total_votes);
+    $this->save();
+
+    if($prev_rating != null)
+    {
+      $this->db->where(array('entry_id'  => $this->id,'user' => $user))->set('rating', $rating)->update('dt_hot_or_not');
+    }
+    else
+    {
+      $this->db->insert('dt_hot_or_not', array(
+        'entry_id'  => $this->id,
+        'user'      => $user,
+        'is_cookie' => $is_cookie,
+        'rating'    => $rating,
+        'type'      => $type
+      ));
+    }
   }
 
   /**

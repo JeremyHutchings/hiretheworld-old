@@ -18,4 +18,13 @@
     setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/'); 
   }
 
+  function create_HoN_cookie($project, $email = null)
+  {
+    $cookie_name = 'hot_or_not_cookie_' . $project->id;
+    $cookie_expire = 5 * 365 * 24 * 60 * 60;
+    $cookie_value = !empty($email) ? $email : md5(mt_rand(0,2000) . substr("something totally random", mt_rand(0,10), mt_rand(11, 18)));
+    setcookie($cookie_name, $cookie_value, time() + $cookie_expire, '/');
+
+    return $cookie_value;
+  }
 ?>
