@@ -54,7 +54,7 @@
             <? elseif($platform =='mac'): ?>
               <tr><td><a href="#" id="addressbook" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'addressbook.png' ?>" alt="Address Book" class="center" /></a></td></tr>
             <? endif ?>
-            <tr class="last"><td><p>Enter emails manually</p></td></tr>
+            <tr class="last"><td><a href="#" id="manual"><p>Enter emails manually</p></a></td></tr>
           </table>
         </div>
         <div class="span-6 side-table empty hidden">
@@ -101,7 +101,7 @@
       <div class="foot">
         <table cellpadding="0" cellspacing="0">
           <tr><th>Email Invites</th><th class="registrations">Registrations</th><th colspan="2" class="employer-action">Employer Actions</th><th class="freelance-action">Freelancer Actions</th><th>Total Earned</th></tr>
-          <tr><td><br/><?=$this->auth_user->countEmailInvites() ?></td><td class="registrations"><br/>14</td><td class="employer-action"><em>Contests</em><br/>$60</td><td class="employer-action"><em>Projects Posted</em><br/>$49</td><td class="freelance-action"><br/>$12.13</td><td><br/>$121.13</td></tr>
+          <tr><td><br/><?=$this->auth_user->countEmailInvites() ?></td><td class="registrations"><br/><?=$this->auth_user->countReferrals() ?></td><td class="employer-action"><em>Contests</em><br/>$60</td><td class="employer-action"><em>Projects Posted</em><br/>$49</td><td class="freelance-action"><br/>$12.13</td><td><br/>$121.13</td></tr>
         </table>
       </div>
     </div>

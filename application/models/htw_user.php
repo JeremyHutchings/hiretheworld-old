@@ -4032,6 +4032,19 @@ class HTW_User extends BaseModel
     return $this->_custom_vars[$index];
   }
 
+  public function countReferrals()
+  {
+    if( !$this->exists() ) return 0;
+
+    $index = '_referral_count'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = $this->db->select('count(*) as cnt')->where('inviter_id', $this->id)->get('users_referral_connections')->row()->cnt;
+    }
+
+    return $this->_custom_vars[$index];
+  }
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/

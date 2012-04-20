@@ -28,7 +28,7 @@ function checkPopup() {
         popup = null;
         clearInterval(timer);
         timer = null;
-        $.getJSON($('#base_url').val() + 'users/getImportStatus/' + import_id + '/', function (data) {
+        $.getJSON($('#base_url').val() + 'referrals/getImportStatus/' + import_id + '/', function (data) {
             if (data === null || data.state === 'initializing') {
                 abortImport();
             }
@@ -78,7 +78,7 @@ $(function () {
                                 }
                             });
                         });
-                        importer = $.ajax({url: $('#base_url').val() + 'users/getContacts/' + import_id + '/',
+                        importer = $.ajax({url: $('#base_url').val() + 'referrals/getContacts/' + import_id + '/',
                                     success: function (data) {
                                 $('.share .right-side').html(data);
                                 cleanUp();
@@ -103,7 +103,7 @@ $(function () {
                 width       : '320px',
                 position: 'center',
                 content     : '<img src="' + $('#base_url').val() + 'application/images/invite-your-friends/' + $(this).attr('id') + '.png" alt="' + $(this).attr('id') + '"/><br/><br/>'
-                            + '<form action="' + $('#base_url').val() + 'users/invite/' + $(this).attr('id') + '">'
+                            + '<form action="' + $('#base_url').val() + 'referrals/requestContacts/' + $(this).attr('id') + '">'
                             +     '<input placeholder="Email" type="text"/' + '>'
                             +     '<input placeholder="Password" type="password"/' + '>'
                             + '</form>'
@@ -133,7 +133,7 @@ $(function () {
                 }
             });
             $('#fallr-button-button1').hide();
-            $.getJSON($('#base_url').val() + 'users/invite/' + $(this).attr('id') + '/', function (data) {
+            $.getJSON($('#base_url').val() + 'referrals/requestContacts/' + $(this).attr('id') + '/', function (data) {
                 cancel = true;
                 $('#fallr-button-button1').show();
                 import_id = data['import'];
@@ -146,7 +146,7 @@ $(function () {
                     timer = setInterval(checkPopup, 500);
                 }
                 importer = $.ajax({
-                    url: $('#base_url').val() + 'users/getContacts/' + import_id+'/',
+                    url: $('#base_url').val() + 'referrals/getContacts/' + import_id+'/',
                     success: function (data) {
                         $('.share .right-side').html(data);
                         cleanUp();
@@ -154,6 +154,37 @@ $(function () {
                     }
                 });
             });
+        }
+    });
+
+    $('#manual').click(function (ev) {
+        ev.preventDefault();
+        $('.share .right-side').load($('#base_url').val() + 'referrals/manualReferral/');
+        $(".chzn-select").chosen();
+    });
+
+    $('.manual-email-list .email-list-box').live('keyup', function (ev) {
+        if($(this).val() === '' && ev.which === 8) {
+            $(this).prev('.manual-email').remove();
+        } else {
+            var input = $(this).val().substr(0,$(this).val().length).split(/[\s,]+/);
+            if (input.length > 1 || ev.which === 32 || ev.which === 188) {
+                for(var i in input) {
+                    if(input[i].length > 0) {
+                        $.getJSON($('#base_url').val() + 'referrals/validateReferralEmail?email='+input[i], function (data) {
+                            console.log(data);
+                            if (data.success != true) {
+                                $('.manual-email-list .error-box').html(data.message);
+                                removeEmails.push(data.email);
+                            } else {
+                                $('.manual-email-list .error-box').html('&nbsp;');
+                                $('.manual-email-list .email-list-box').before('<span class="manual-email"><input type="checkbox" name="email[]" value="'+data.email+'" checked="checked" id="'+data.email+'"><label for="'+data.email+'">'+data.email+'</label></span>');
+                            }
+                        });
+                    }
+                }
+                $(this).val('');
+            }
         }
     });
 
@@ -211,5 +242,8 @@ $(function () {
 
     $('input[name = "email\\[\\]"]').live('change', function () {
         checkSelected();
+        if (!$(this).is(':checked')) {
+            $(this).parent('.manual-email').remove();
+        }
     });
 });

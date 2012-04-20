@@ -129,7 +129,11 @@
   font-size:140%;
   font-weight:bold;
   text-align:center;
+}
+
+#invite-friends .share .bottom .side-table tr a{
   color:#000;
+  text-decoration:none;
 }
 
 #invite-friends .share .bottom .side-table tr img{
@@ -152,6 +156,7 @@
 #invite-friends .share .bottom .right-side textarea{
   height:100px;
   width:450px;
+  resize: none;
 }
 
 #invite-friends .share .bottom .right-side .email-list {
@@ -166,6 +171,11 @@
 
 #invite-friends .share .bottom .right-side .email-list table{
   width:450px;
+}
+
+#invite-friends .share .bottom .right-side .manual-email-list .error-box{
+  color:red;
+  font-weight:bold;
 }
 
 #invite-friends .your-friends .widget-header {

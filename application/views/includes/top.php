@@ -55,7 +55,7 @@
           <b>Earn Money <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
           <ul class="list">
             <li class="first-element"><a href="<?= site_url('browse/OPEN') ?>">Find Work</a></li>
-            <li class="last-element"><a href="<?= site_url('users/inviteYourFriends') ?>">Invite Your Friends</a></li>
+            <li class="last-element"><a href="<?= site_url('referrals/inviteYourFriends') ?>">Invite Your Friends</a></li>
           </ul>
         </div>
         <div class="menu dropdown">
