@@ -2507,6 +2507,20 @@ class Users extends CI_Controller {
 
   public function inviteYourFriends()
   {
+      $u_agent = $_SERVER['HTTP_USER_AGENT'];
+      $platform = 'Unknown';
+
+      if (preg_match('/linux/i', $u_agent)) {
+          $platform = 'linux';
+      }
+      elseif (preg_match('/macintosh|mac os x/i', $u_agent)) {
+          $platform = 'mac';
+      }
+      elseif (preg_match('/windows|win32/i', $u_agent)) {
+          $platform = 'windows';
+      }
+
+      $data['platform'] = $platform;
       $data['view'] = 'users/invite-your-friends';
       $data['page_title'] = 'Invite Your Friends';
       $data['page_description'] = '';
@@ -2531,24 +2545,34 @@ class Users extends CI_Controller {
     if(is_array($contactList))
     {
       foreach ($contactList['contacts'] as $contact) {
-        foreach($contact->emails as $email)
-        {
-          $registered = $this->db->select('count(*) as count')->where('email_address', $email['value'])->get('users')->row()->count > 0;
-          $data['emails'][$email['value']] = $registered;
-        }
+          foreach($contact->emails as $email)
+          {
+            $emailList[] = array('email_address' => $email['value']);
+          }
        }
-
-       if(!empty($username) && !empty($password))
-      {
-        $contacts = array();
-        $data['emails'] = $contacts;
-      }
+       if(!empty($emailList) && is_array($emailList) && count($emailList) > 0)
+       {
+         $this->db->query('DROP TABLE IF EXISTS tmp_emails');
+         $this->db->query('CREATE TEMPORARY TABLE tmp_emails (email_address varchar(120)) ENGINE=MEMORY');
+         $this->db->insert_batch('tmp_emails', $emailList);
+         $data['emails'] = $this->db->select('DISTINCT tmp_emails.email_address, users.id as registered', false)->join('users', 'tmp_emails.email_address = users.email_address', 'left')->order_by('registered, email_address')->get('tmp_emails')->result();
+         $this->db->query('DROP TABLE tmp_emails');
+         foreach ($data['emails'] as $user) {
+           if($user->registered)
+           {
+             $this->db->query('INSERT IGNORE INTO users_connections (primary_user_id, secondary_user_id, medium) VALUES('.$this->auth_user->id.', '.$user->registered.', 1)');
+           }
+         }
+       }
     }else {
       if(is_string($contactList))
         $data['error'] = $contactList;
       else
         $data['error'] = 'An error has occured.';
     }
+
+    if(empty($data['emails']))
+      $data['emails'] = array();
 
     $data['page_title'] = 'Invite Your Friends';
     $data['page_description'] = '';
@@ -2561,7 +2585,7 @@ class Users extends CI_Controller {
       return false;
 
     $this->load->library('cloudsponge');
-    sleep(1);
+    sleep(3);
     $status = $this->cloudsponge->get_events($import_id);
 
     if(empty($status))

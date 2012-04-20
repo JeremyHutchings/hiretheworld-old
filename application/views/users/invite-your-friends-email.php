@@ -9,14 +9,14 @@
   <div class="email-list">
     <table>
       <? if(is_array($emails) && count($emails) > 0): ?>
-        <? foreach ($emails as $email => $registered): ?>
+        <? foreach ($emails as $user): ?>
           <tr>
-            <td>
-              <?= form_checkbox('email[]', $email, ($registered ? FALSE : TRUE), 'id="'.$email.'"'.($registered ? ' disabled="disabled"' : '')) ?>
-              <?= form_label($email, $email) ?>
+            <td class="email">
+              <?= form_checkbox('email[]', $user->email_address, ($user->registered ? FALSE : TRUE), 'id="'.$user->email_address.'"'.($user->registered ? ' disabled="disabled"' : '')) ?>
+              <?= form_label($user->email_address, $user->email_address) ?>
             </td>
             <td class="align-right">
-              <? if($registered): ?>
+              <? if($user->registered): ?>
                 <em>Already registered</em>
               <? endif ?>
             </td>

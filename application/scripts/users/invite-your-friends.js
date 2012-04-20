@@ -8,6 +8,7 @@ function cleanUp() {
     if (popup && !popup.closed) {
         popup.close();
     }
+    clearInterval(timer);
     popup = null;
     timer = null;
     import_id = null;
@@ -18,6 +19,7 @@ function abortImport() {
     if (importer) {
         importer.abort();
     }
+    $('.share .right-side').html('<hr class="space" /><h2>Select your email provider</h2>');
     cleanUp();
 }
 
@@ -26,7 +28,7 @@ function checkPopup() {
         popup = null;
         clearInterval(timer);
         timer = null;
-        $.getJSON($('#base_url').val() + 'users/getImportStatus/' + import_id, function (data) {
+        $.getJSON($('#base_url').val() + 'users/getImportStatus/' + import_id + '/', function (data) {
             if (data === null || data.state === 'initializing') {
                 abortImport();
             }
@@ -61,7 +63,7 @@ $(function () {
                                 }
                             });
                         });
-                        importer = $.ajax({url: $('#base_url').val() + 'users/getContacts/' + import_id,
+                        importer = $.ajax({url: $('#base_url').val() + 'users/getContacts/' + import_id + '/',
                                     success: function (data) {
                                 $('.share .right-side').html(data);
                                 cleanUp();
@@ -71,96 +73,92 @@ $(function () {
             }
         };
 
-  $('.email-provider').click(function (ev) {
-    ev.preventDefault();
-    cleanUp();
-    $('.share .right-side').html('<hr class="space" /><h2>Select your email provider</h2>');
-    if ($(this).attr('id') == 'aol' || $(this).attr('id') == 'plaxo')
-    {
-      $.fallr('show', {
-          icon        : 'secure',
-          width       : '320px',
-          position: 'center',
-          content     : '<img src="' + $('#base_url').val() + 'application/images/invite-your-friends/' + $(this).attr('id') + '.png" alt="' + $(this).attr('id') + '"/><br/><br/>'
-                      + '<form action="' + $('#base_url').val() + 'users/invite/' + $(this).attr('id') + '">'
-                      +     '<input placeholder="Email" type="text"/' + '>'
-                      +     '<input placeholder="Password" type="password"/' + '>'
-                      + '</form>'
-                      + '*HiretheWorld does not store your password.',
-          buttons : {
-              button1 : {text: 'Submit', onclick: login},
-              button2 : {text: 'Cancel', onclick: function () {
-                  cleanUp();
-                }
-              }
-          },
-      });
-    }
-    else
-    {
-      $.getJSON($('#base_url').val() + 'users/invite/' + $(this).attr('id'), function (data) {
-        import_id = data.import;
-        if (data.applet)
-        {
-          var decoded = $("<div/>").html(data.applet).text();
-          $('.share').append(decoded);
+    $('.email-provider').click(function (ev) {
+        ev.preventDefault();
+        cleanUp();
+        if ($(this).attr('id') === 'gmail' || $(this).attr('id') === 'yahoo' || $(this).attr('id') === 'windowslive') {
+            popup = window.open('', "login", 'height=500,width=900,location=no,menubar=no,resizable=no,status=no,toolbar=no');
+            popup.document.body.innerHTML = 'Loading, please wait ...';
         }
-        else
-        {
-          popup = window.open(data.url, "login",'height=500,width=500,location=no,menubar=no,resizable=no,status=no,toolbar=no');
-          popup.focus();
-          timer = setInterval(checkPopup, 500);
-        }
-
-        $.fallr('show', {
-            content     : 'Importing Contacts...<br/>You may need to disable your pop-up blocker.<br/><br/><img src="' + $('#base_url').val() + 'application/images/invite-your-friends/ajax-loader.gif' + '" alt="" class="invite-loader"/>',
-            width       : 300 + 100, // 100 = padding width
-            position: 'center',
-            icon        : 'chat',
-            buttons     : {
-                button1 : {text: 'Cancel', onclick: function () {
-                  abortImport();
-                }
-              }
-            }
-        });
-
-        importer = $.ajax({
-                    url: $('#base_url').val() + 'users/getContacts/' + import_id,
-                    success: function (data) {
-                      $('.share .right-side').html(data);
-                      cleanUp();
+        $('.share .right-side').html('<hr class="space" /><h2>Preparing to import your contacts</h2>');
+        if ($(this).attr('id') === 'aol' || $(this).attr('id') === 'plaxo') {
+            $.fallr('show', {
+                icon        : 'secure',
+                width       : '320px',
+                position: 'center',
+                content     : '<img src="' + $('#base_url').val() + 'application/images/invite-your-friends/' + $(this).attr('id') + '.png" alt="' + $(this).attr('id') + '"/><br/><br/>'
+                            + '<form action="' + $('#base_url').val() + 'users/invite/' + $(this).attr('id') + '">'
+                            +     '<input placeholder="Email" type="text"/' + '>'
+                            +     '<input placeholder="Password" type="password"/' + '>'
+                            + '</form>'
+                            + '*HiretheWorld does not store your password.',
+                buttons : {
+                    button1 : {text: 'Submit', onclick: login},
+                    button2 : {text: 'Cancel', onclick: function () {
+                        cleanUp();
                     }
-                  });
-      });
-    }
-  });
+                        }
+                }
+            });
+        } else {
+            var cancel = false;
+            $.fallr('show', {
+                content     : 'Importing Contacts...<br/>You may need to disable your pop-up blocker.<br/><br/><img src="' + $('#base_url').val() + 'application/images/invite-your-friends/ajax-loader.gif' + '" alt="" class="invite-loader"/>',
+                width       : 300 + 100, // 100 = padding width
+                position: 'center',
+                icon        : 'chat',
+                buttons     : {
+                    button1 : {text: 'Cancel', onclick: function () {
+                        if (cancel) {
+                            abortImport();
+                        }
+                    }
+                        }
+                }
+            });
+            $('#fallr-button-button1').hide();
+            $.getJSON($('#base_url').val() + 'users/invite/' + $(this).attr('id') + '/', function (data) {
+                cancel = true;
+                $('#fallr-button-button1').show();
+                import_id = data['import'];
+                if (data.applet) {
+                    var decoded = $("<div/>").html(data.applet).text();
+                    $('.share .right-side h2').append(decoded);
+                } else {
+                    popup.location = data.url;
+                    popup.focus();
+                    timer = setInterval(checkPopup, 500);
+                }
+                importer = $.ajax({
+                    url: $('#base_url').val() + 'users/getContacts/' + import_id+'/',
+                    success: function (data) {
+                        $('.share .right-side').html(data);
+                        cleanUp();
+                    }
+                });
+            });
+        }
+    });
 
-  $('.share .btn-back a').click(function (ev) {
-    ev.preventDefault();
-    if (!$(this).parent().hasClass('current'))
-    {
-      var current = $(this).parent().siblings('.current');
-      $(this).parent().addClass('current');
-      current.removeClass('current');
-      if ($(this).hasClass('mail'))
-      {
-        $('.share .side-table').hide();
-        $('.share .side-table.email').show();
-        $('.share .right-side').html($('.share .right-side-content.email').html());
-      }
-      else if ($(this).hasClass('facebook'))
-      {
-        $('.share .side-table').hide();
-        $('.share .side-table.empty').show();
-        $('.share .right-side').html($('.share .right-side-content.facebook').html());
-      }
-      else if ($(this).hasClass('tweet'))
-      {
-        $('.share .side-table').hide();
-        $('.share .side-table.empty').show();
-        $('.share .right-side').html($('.share .right-side-content.tweet').html());
-      }
-    }
-  });
+    $('.share .btn-back a').click(function (ev) {
+        ev.preventDefault();
+        if (!$(this).parent().hasClass('current')) {
+            var current = $(this).parent().siblings('.current');
+            $(this).parent().addClass('current');
+            current.removeClass('current');
+            if ($(this).hasClass('mail')) {
+                $('.share .side-table').hide();
+                $('.share .side-table.email').show();
+                $('.share .right-side').html($('.share .right-side-content.email').html());
+            } else if ($(this).hasClass('facebook')) {
+                $('.share .side-table').hide();
+                $('.share .side-table.empty').show();
+                $('.share .right-side').html($('.share .right-side-content.facebook').html());
+            } else if ($(this).hasClass('tweet')) {
+                $('.share .side-table').hide();
+                $('.share .side-table.empty').show();
+                $('.share .right-side').html($('.share .right-side-content.tweet').html());
+            }
+        }
+    });
 });

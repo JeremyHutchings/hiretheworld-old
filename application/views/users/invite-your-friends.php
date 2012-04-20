@@ -49,8 +49,11 @@
             <tr><td><a href="#" id="windowslive" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'hotmail.png' ?>" alt="Hotmail" class="center" /></a></td></tr>
             <tr><td><a href="#" id="aol" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'aol.png' ?>" alt="Aol" class="center" /></a></td></tr>
             <tr><td><a href="#" id="plaxo" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'plaxo.png' ?>" alt="Plaxo" class="center" /></a></td></tr>
-            <!-- <tr><td><a href="#" id="outlook" class="email-provider"><p>Outlook</p></a></td></tr>
-            <tr><td><a href="#" id="addressbook" class="email-provider"><p>Mac Address Book</p></a></td></tr> -->
+            <? if($platform == 'windows'): ?>
+              <tr><td><a href="#" id="outlook" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'outlook.png' ?>" alt="Outlook" class="center" /></a></td></tr>
+            <? elseif($platform =='mac'): ?>
+              <tr><td><a href="#" id="addressbook" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'addressbook.png' ?>" alt="Address Book" class="center" /></a></td></tr>
+            <? endif ?>
             <tr class="last"><td><p>Enter emails manually</p></td></tr>
           </table>
         </div>
