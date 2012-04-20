@@ -1041,6 +1041,8 @@ class Projects extends CI_Controller {
       $extended = false;
       $paymentReceived = false;
 
+      $externalFunded = false;
+
       switch( $type )
       {
         case 'credit card':
@@ -1061,6 +1063,8 @@ class Projects extends CI_Controller {
 
             $this->load->model_only('Ledger');
             Ledger::recordFunding($amount_paid, $this->project->owner()->id, $this->paymentMethod->id, null, 'paypal payment');
+
+            $externalFunded = true;
           }
           break;
         }
@@ -1107,7 +1111,7 @@ class Projects extends CI_Controller {
               $this->project->changeStatus(project::$_STATUS['Open']);
               $this->project->saveFeatures(null, null, $date);
               $this->project->savePrizes(null, $date);
-              $paymentConfident = $result['confidence'];
+              $paymentConfident = $result['confidence'] | $externalFunded;
 
               $this->load->model('notification', 'notification', true);
               $this->notification->published($this->project);
