@@ -249,7 +249,7 @@ class WorkDiary extends BaseModel
     }
     
     // No data.
-    if($ret == null)
+    if( !isset($ret) || $ret == null )
       return null;
 
     $row = $ret->row();
