@@ -343,13 +343,18 @@ class Api extends CI_Controller
     $this->load->view('api/response-json', array('data' => $ret->toJSON()));
   }
 
-  function get_mini_profile($username = null, $iframe = false)
+  function get_mini_profile($username = null, $iframe = false, $scalable_content = false, $earned = true)
   {
     if(empty($username))
       return;
 
     $this->load->model( 'htw_user', 'user', true );
     $this->user->readFromUsername($username);
+
+    // Sanitize inputs
+    $iframe = ($iframe === 'true') ? true : false ;
+    $scalable_content = ($scalable_content === 'true') ? true : false ;
+    $earned = ($earned === 'true') ? true : false ;
 
     if(empty($this->user->user_name))
       return;
@@ -364,12 +369,12 @@ class Api extends CI_Controller
       echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'mini-profiles.css" media="all" />';
       echo '</head>';
       echo '<body style="margin: 6px 6px 0 0;">';
-      echo $this->user->getMiniProfile();
+      echo $this->user->getMiniProfile($scalable_content, $earned);
       echo '</body>';
       echo '</html>';
     } else {
       // Expect to be inside a page on the HTW site, so just output a fragment. All required CSS must be loaded by the page doing the calling.
-      echo $this->user->getMiniProfile();
+      echo $this->user->getMiniProfile($scalable_content, $earned);
     }
   }
 

@@ -4212,7 +4212,7 @@ class HTW_User extends BaseModel
    * @param  boolean $earned           Do you want to display the Total Earned?
    * @return string                    HTML fragment containing the mini-profile
    */
-  public function getMiniProfile($scalable_content = false, $earned =  true)
+  public function getMiniProfile($scalable_content = false, $earned = true)
   {
 
     $this->load->helper('text');
@@ -4234,16 +4234,16 @@ class HTW_User extends BaseModel
             <a href="'.site_url('profile').$this->user_name.'/#hire-me" itemprop="url">
               <div class="hire-me"></div>
               <div class="avatar span-3">
-                <img src="'.$this->avatar(70).'" alt="" class="left" itemprop="image">
-                '.($badge ? '<img src="'.$badge->url().'" class="badge">
+                <img src="'.$this->avatar(70).'" alt="" class="left" itemprop="image" />
+                '.($badge ? '<img src="'.$badge->url().'" class="badge" />
                   <div class="help-content hidden">'.$badge->_html->description.'</div>' : '').
               '</div>
               <div class="left">
                 <h3 itemprop="name">'.$this->displayName(false).'</h3><br class="clear"/>
                 <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
-                  <img src="'.site_url('application/images/flags').$country->flag().'" alt="" class="flag">
+                  <img src="'.site_url('application/images/flags').$country->flag().'" alt="" class="flag" />
                   <span itemprop="addressCountry">'.$country->name.'</span>
-                  <p>Hourly Rate: '.money($this->hourly_rate).'&nbsp;'.($earned ? '|&nbsp;Total Earned: '.money($this->totalEarned()) : '').'</p>
+                  <p>Hourly Rate: '.money($this->hourly_rate).($earned ? '&nbsp;|&nbsp;Total Earned: '.money($this->totalEarned()) : '').'</p>
                 </span>
                 '.starRating(round($this->feedbackScore('provider'),0)).'
               </div>
