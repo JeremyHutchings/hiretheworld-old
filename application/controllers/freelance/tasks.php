@@ -588,8 +588,8 @@ class Tasks extends CI_Controller {
   }
 
   /**
-   * Goes through all the processes that are delayed 
-   * Puts them in to pending if 2 hours has passed
+   * Goes through all the processes that are delayed
+   * Puts them in to approved if 2 hours has passed
    */
   public function processTimelineUpdates($verification = null)
   {
@@ -620,11 +620,7 @@ class Tasks extends CI_Controller {
       $num_processed++;
     }
 
-    $data['processed_objects'] = $num_processed;
-    $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Project Time Line Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail(__FUNCTION__, $num_processed);
   }
 
   /**********************************************************************
@@ -711,7 +707,7 @@ class Tasks extends CI_Controller {
     ///////////////////////////////////////////////
     //
     // CHARGE EMPLOYERS FOR PREVIOUS WEEK's WORK
-    // 
+    //
     ///////////////////////////////////////////////
     $this->load->model('invoice');
     $this->load->model('ledger');
@@ -743,10 +739,10 @@ class Tasks extends CI_Controller {
     ///////////////////////////////////////////////
     //
     // LOCK ALL THE UPDATES FROM PREVIOUS WEEK
-    // 
+    //
     ///////////////////////////////////////////////
     $LOCK_DELAY = 1;
-    
+
     $current_pay_period = date('YW');
 
     $this->load->model('workdiary');
@@ -806,7 +802,7 @@ class Tasks extends CI_Controller {
     foreach( $invoices as $invoice )
     {
       $this->invoice->load($invoice);
-    
+
       if($this->operation->completeFRAutobill($this->invoice))
       {
         $processed_objects++;
