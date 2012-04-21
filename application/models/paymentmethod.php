@@ -4,6 +4,14 @@
  *
  * This class manages the table for payment_methods.
  *
+ * Each payment method _may_ have a fingerprint.  This is the md5 of the
+ * credit card number + <space> + expiry date, where the credit card
+ * number and expiry date are strings.  The expiry date is the expiry
+ * date on the credit card and is in the format MMYY.  This allows us to
+ * check for duplicate credit cards.  Do NOT include the user id in the
+ * fingerprint field because we need to be able to check for duplicate
+ * credit cards across the entire system.
+ *
  * @package HTW
  * @subpackage Finance
  */
@@ -58,6 +66,8 @@ class PaymentMethod extends BaseModel
   var $avs_addr_match;
   /** @var integer */
   var $avs_postal_match;
+  /** @var string */
+  var $fingerprint;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
