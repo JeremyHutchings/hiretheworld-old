@@ -1889,9 +1889,19 @@ class Notification extends BaseModel
     if(!empty($job->owner_id) && $this->auth_user->exists())
     {
       $this->load->model(array('Subscription', 'SystemLog'));
+
       $this->Subscription->add($job->owner_id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['first_draft_job']), $job->id, 1, true, Subscription::generateTrigger(1));
-      $job->logClassMessage(Job::$_LOG_TYPES['first_draft_job']);
+
+      // check to see if there is a first_draft_job log entry before
+      // adding another one
+      $old_messages = SystemLog::getMatchingObjectKeyMessages('Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['first_draft_job']), $job->id, false, false);
+      if (count($old_messages) == 0)
+      {
+        $job->logClassMessage(Job::$_LOG_TYPES['first_draft_job']);
+      }
+
     }
+
   }
 
   public function adminDelete($job, $user, $toOwner = true)
