@@ -155,11 +155,11 @@ class HTW_User extends BaseModel
   );
 
   static $_PROFILE_SECTIONS = array(
-    //'links'      => '5',
-    'education'  => '4',
-    'employment' => '3',
+    'about'      => '1',
     'skills'     => '2',
-    'about'      => '1'
+    'employment' => '3',
+    'education'  => '4',
+    'links'      => '5'
   );
 
   static $_PRIVACY_LEVELS = array(
