@@ -963,6 +963,13 @@ class File extends BaseModel
     $file_name = md5(uniqid(mt_rand()));
 
     $file = file_get_contents($url);
+    if( empty( $file) )
+    {
+      return array (
+        'success' => false
+      );
+    }
+    
     file_put_contents('./application/tmp/'.$file_name, $file);
 
     $full_path = realpath('./application/tmp/'.$file_name);

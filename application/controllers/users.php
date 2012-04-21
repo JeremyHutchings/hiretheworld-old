@@ -2545,7 +2545,6 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->load->library('simplexml');
       $config = array();
       $config['oauth_token'] = $this->session->userdata('oauth_request_token');
       $config['oauth_token_secret'] = $this->session->userdata('oauth_request_token_secret');
@@ -2563,11 +2562,7 @@ class Users extends CI_Controller {
       {
         $this->load->model('education');
 
-        // If there is only one education then turn it into an array
-        if( count( $results->educations->values ) < 1 )
-          $educations[] = $results->educations->values;
-        else
-          $educations = $results->educations->values;
+        $educations = $results->educations->values;
         foreach ( $educations as $education )
         {
           $this->education->clear();
@@ -2600,11 +2595,7 @@ class Users extends CI_Controller {
       {
         $this->load->model('employment');
 
-        // If there is only one position then turn it into an array
-        if( count( $results->positions->values ) < 1 )
-          $positions[] = $results->positions->values;
-        else
-          $positions = $results->positions->values;
+        $positions = $results->positions->values;
         foreach ( $positions as $position )
         {
           $this->employment->clear();
@@ -2632,11 +2623,7 @@ class Users extends CI_Controller {
       if( isset( $results->skills ) and isset( $results->skills->values ) and count( $results->skills->values ) )
       {
         $this->load->model('skill');
-        // If there is only one skill then turn it into an array
-        if( count( $results->skills->values ) < 1 )
-          $skills[] = $results->skills->values;
-        else
-          $skills = $results->skills->values;
+        $skills = $results->skills->values;
         $featured_skills = 5 - count( $this->auth_user->getFeaturedSkills() );
         foreach ( $skills as $skill )
         {
@@ -2644,7 +2631,7 @@ class Users extends CI_Controller {
             $featured = 1;
           else
             $featured = null;
-          $skill_data = array('featured'=>$featured, 'level'=>null);
+          $skill_data = array('featured'=>$featured);
           $skill_name = null;
           if( !empty($skill->id) )
             $skill_data['li_id'] = $skill->id;
@@ -2666,7 +2653,6 @@ class Users extends CI_Controller {
       {
         $this->load->model('file');
         $ret = $this->file->fromUrl( $results->pictureUrl, 'linkedin-profile-picture-'.$this->auth_user->user_name, $this->auth_user, 'avatar', false );
-        var_dump($ret);
         if( $ret['success'] == true )
         {
           // Clear the user to get rid of cached data
