@@ -1,1 +1,1 @@
-ALTER TABLE `payment_methods` ADD COLUMN `fingerprint` CHAR(32)  DEFAULT NULL COMMENT 'store md5(cc number + expiry), where both cc number and expiry are strings' AFTER `avs_postal_match`;
+ALTER TABLE `payment_methods` ADD COLUMN `fingerprint` CHAR(8)  DEFAULT NULL COMMENT 'store truncated sha1(sha1(name alpha + cc number + cvd + expiry)), where all terms are strings' AFTER `avs_postal_match`;

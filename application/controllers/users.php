@@ -2028,7 +2028,14 @@ class Users extends CI_Controller {
       }
       else
       {
-        $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        if (Ledger::$_duplicate_CC)
+        {
+          $this->session->set_usermsg(4, 'Sorry, we already have this card on file.  If you are sure that this card has never been used on HiretheWorld, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        }
+        else
+        {
+          $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        }
         $this->session->set_userdata('payment_method_add_failed', true);
         redirect('financials/payments');
       }
