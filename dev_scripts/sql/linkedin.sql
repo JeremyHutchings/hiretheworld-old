@@ -9,3 +9,4 @@ ALTER TABLE `users_skills`     CHANGE `level` `level` SMALLINT(6) DEFAULT '0' NO
 ALTER TABLE `skills_and_subcategories`     ADD COLUMN `in_li` TINYINT(1) DEFAULT '0' NOT NULL AFTER `display_order`;
 ALTER TABLE `users_skills`     ADD COLUMN `li_id` BIGINT NULL AFTER `featured`;
 ALTER TABLE `users`     ADD COLUMN `li_id` VARCHAR(25) NULL AFTER `fb_id`;
+ALTER TABLE `fr_users_employments`     CHANGE `description` `description` TEXT NULL ;
