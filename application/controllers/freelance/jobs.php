@@ -467,7 +467,6 @@ class Jobs extends CI_Controller {
           $this->notification->savedJobDraft($this->job);
       }
 
-
       // If there are any skills in the post
       // then save them
       if( $this->input->post('skills') )
