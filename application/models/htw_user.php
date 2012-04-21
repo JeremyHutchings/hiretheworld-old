@@ -157,11 +157,11 @@ class HTW_User extends BaseModel
   );
 
   static $_PROFILE_SECTIONS = array(
-    //'links'      => '5',
-    'education'  => '4',
-    'employment' => '3',
+    'about'      => '1',
     'skills'     => '2',
-    'about'      => '1'
+    'employment' => '3',
+    'education'  => '4',
+    'links'      => '5'
   );
 
   static $_PRIVACY_LEVELS = array(
@@ -3345,7 +3345,7 @@ class HTW_User extends BaseModel
     return $this->_custom_vars[$index];
   }
 
-  public function numberOfJobsStarted($conditions)
+  public function numberOfJobsStarted($conditions = array())
   {
     if( !$this->exists() ) return 0;
 
@@ -3359,7 +3359,7 @@ class HTW_User extends BaseModel
     return $this->db->select('COUNT(*) cnt')->get('fr_jobs')->row()->cnt;
   }
 
-  public function numberOfJobs($conditions)
+  public function numberOfJobs($conditions = array())
   {
     numberOfJobsStarted($conditions);
   }

@@ -326,18 +326,70 @@ class SystemLog extends BaseModel
    * the system_log table.  Only match entries where the successor field
    * is null.
    *
+   * If $checkSuccessor is true (by default), check the successor to
+   * make sure that it is null.
+   *
+   * If $objectType or $messageType are null or false, don't include
+   * those fields in the query.
+   *
+   * @param integer
+   * @param integer
+   * @param time string
+   * @param bool
    * @return array
    */
-  public static function getMatchingObjectMessages($objectType, $messageType, $lastProcessed = null)
+  public static function getMatchingObjectMessages($objectType, $messageType, $lastProcessed = null, $checkSuccessor = true)
+  {
+    return self::getMatchingObjectKeyMessages($objectType, $messageType, false, $lastProcessed, $checkSuccessor);
+  }
+
+  /**
+   * get matching object and message types, and also matching object key
+   *
+   * Given objectType and messageType, return all matching entries from
+   * the system_log table.  Only match entries where the successor field
+   * is null.
+   *
+   * If $checkSuccessor is true (by default), check the successor to
+   * make sure that it is null.
+   *
+   * If $objectType or $messageType are null or false, don't include
+   * those fields in the query.
+   *
+   * @param integer
+   * @param integer
+   * @param integer
+   * @param time string
+   * @param bool
+   * @return array
+   */
+  public static function getMatchingObjectKeyMessages($objectType, $messageType, $objectKey, $lastProcessed = null, $checkSuccessor = true)
   {
     $obj = new self();
     $table = $obj->_table;
 
+    if ($checkSuccessor)
+    {
+      $conditions['successor'] = null;
+    }
 
-    $conditions['successor'] = null;
-    $conditions['object_type'] = $objectType;
-    $conditions['message_type'] = $messageType;
-    if (!is_null($lastProcessed))
+    if ((!is_null($objectType)) && ($objectType !== false))
+    {
+      $objectType = (is_numeric($objectType)) ? $objectType : self::getObjectType($objectType);
+      $conditions['object_type'] = $objectType;
+    }
+
+    if ((!is_null($messageType)) && ($messageType !== false))
+    {
+      $conditions['message_type'] = $messageType;
+    }
+
+    if ((!is_null($objectKey)) && ($objectKey !== false))
+    {
+      $conditions['object_key'] = $objectKey;
+    }
+
+    if ((!is_null($lastProcessed)) && ($lastProcessed !== false))
     {
       $conditions['modified >='] = $lastProcessed;
     }
