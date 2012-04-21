@@ -351,13 +351,14 @@ class Api extends CI_Controller
     $this->load->model( 'htw_user', 'user', true );
     $this->user->readFromUsername($username);
 
+    if(empty($this->user->user_name))
+      return;
+
     // Sanitize inputs
     $iframe = ($iframe === 'true') ? true : false ;
     $scalable_content = ($scalable_content === 'true') ? true : false ;
     $earned = ($earned === 'true') ? true : false ;
 
-    if(empty($this->user->user_name))
-      return;
     if ($iframe == 'true') {
       // Expect to be inside an <iframe>, os output a complete HTML5 page, including required CSS, instead of just a fragment
       echo '<html>';
