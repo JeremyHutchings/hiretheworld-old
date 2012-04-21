@@ -749,10 +749,11 @@ class Users extends CI_Controller {
       $data['skill'] = $this->input->post('skill');
       $data['new_skill'] = $skill_status['new_skill'];
       $ret = array(
-        'success'   => true,
-        'new_skill' => $skill_status['new_skill'],
-        'id'        => $data['id'],
-        'view'      => $this->load->view('profile/updateSection', $data, true)
+        'success'       => true,
+        'new_skill'     => $skill_status['new_skill'],
+        'id'            => $data['id'],
+        'blank_skills'  => count( $this->auth_user->skills(null, null, 0) ),
+        'view'          => $this->load->view('profile/updateSection', $data, true)
         );
       $this->auth_user->updateProfileCompleteness();
     }

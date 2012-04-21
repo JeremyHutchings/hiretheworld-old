@@ -1,6 +1,7 @@
 <?
   $skills = $user->skills(null, 'desc');
   $empty_skills = empty($skills);
+  $empty_linkedin_skills = 0;
 ?>
 
 <? if( $edit or (!$empty_skills and $user->sectionVisible('skills')) ): ?>
@@ -9,6 +10,13 @@
     <?= $this->load->view('profile/icon-row', array('sort_order' => $order['sort_order'], 'section_name' => $section_name, 'addicon' => true)); ?>
     <hr class = "section-divider span-16">
     <div class = "span-17 bold <?= ($empty_skills)?'hidden':''?>" id = "labels">
+      <? if( $edit ): ?>
+        <div class="notification-message-container notification-class-warn span-15 hidden" id="blank-skill-warning">
+          <div class="notification-message-content normal-font">
+            We could'nt find any ratings for your skills in LinkedIn. Make sure you update these, so they reflect your actual strengths. For more information on how to make a super profile, check out our <a href="<?= site_url('blog/company/site-updates/get-hired-with-supercharged-profiles') ?>">blog post</a>.
+          </div>
+        </div>
+      <? endif ?>
       <h4 class = "span-4">Name</h4>
       <h4 class = "span-4 spacing">Level</h4>
       <h4 class = "span-4">Name</h4>
@@ -23,6 +31,10 @@
       <? $startRow = true; ?>
       <? if ( !$empty_skills ): ?>
         <? foreach($skills as $skill): $skill = $skillObject->load($skill) ?>
+        <?
+          if( $skill->in_li && $skill->level == 0 )
+            $empty_linkedin_skills = 1;
+        ?>
         <? if($startRow): ?>
           <div id="skills-table-row">
         <? endif ?>
@@ -49,4 +61,5 @@
       <? endif ?>
     </div>
   </div>
+  <input type="hidden" id="empty_li_skills" value="<?= $empty_linkedin_skills ?>" />
 <? endif ?>

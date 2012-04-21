@@ -133,6 +133,11 @@ function submitForm(close, callback) {
        if(data.success == true) {
         section.parents('#sub-section').find('#add-message').addClass('hidden');
 
+        // Hide blank skills message, if ther are none
+        if( data.blank_skills == 0) {
+          $('#blank-skill-warning').slideUp();
+        }
+
         data.view = $.trim(data.view);
 
         if(data.empty)

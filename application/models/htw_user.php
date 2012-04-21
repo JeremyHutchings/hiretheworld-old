@@ -2471,7 +2471,7 @@ class HTW_User extends BaseModel
    * @access public
    * @return array
    */
-  public function skills($category=null, $order_by = null)
+  public function skills($category=null, $order_by = null, $level = null)
   {
     if (empty($this->id))
     {
@@ -2484,7 +2484,10 @@ class HTW_User extends BaseModel
       $this->db->where('skills_and_subcategories.category_id IS null');
 
     if($order_by)
-      $this->db->order_by('users_skills.level DESC');
+      $this->db->order_by('users_skills.featured DESC, users_skills.level DESC');
+
+    if( !is_null($level) )
+      $this->db->where('level',$level);
 
     $this->_skills = $this->db->select('skills_and_subcategories.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills_and_subcategories.id')->where('users_skills.user_id = '.$this->id)->get('skills_and_subcategories')->result();
     $this->_custom_vars['_skills'] = true;

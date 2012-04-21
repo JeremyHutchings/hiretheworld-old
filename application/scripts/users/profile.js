@@ -173,4 +173,10 @@ $(function(){
     window.History.Adapter.trigger(window, 'statechange');
   else
     window.History.replaceState({state:'overview'}, null, '?overview');
+
+  // If we need to display a warning for empty linkedin skills
+  // Lets do it here
+  if( $('#empty_li_skills').val() == 1 ) {
+    $('#blank-skill-warning').show();
+  }
 })
