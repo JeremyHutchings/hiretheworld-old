@@ -4313,10 +4313,9 @@ class Admin extends CI_Controller {
     }
   }
 
-/**
- * Takes an updated version of the client software, uploads it to S3 and starts sending it to clients
- */
-
+  /**
+   * Takes an updated version of the client software, uploads it to S3 and starts sending it to clients
+   */
   public function client_software_updates()
   {
     if( $this->auth_user->isAdministrator() )
@@ -4437,9 +4436,9 @@ class Admin extends CI_Controller {
       $this->load->helper('form');
 
       // Information about this view
-      $data['view_page'] = 'admin/client-software-updates';
-      $data['page'] = 'client-software-updates';
-      $data['assets'] = get_assets('admin/client-software-updates');
+      $data['view_page'] = 'admin/client_software_updates';
+      $data['page'] = 'client_software_updates';
+      $data['assets'] = get_assets('admin/client_software_updates');
       $data['page_title'] = 'Client Software Update Uploader';
       $data['page_description'] = 'Upload updates for client software';
 
@@ -4472,9 +4471,9 @@ class Admin extends CI_Controller {
       $data['query'] = $query;
 
       // Information about this view
-      $data['view_page'] = 'admin/client-software-errors';
-      $data['page'] = 'client-software-errors';
-      $data['assets'] = get_assets('admin/client-software-errors');
+      $data['view_page'] = 'admin/client_software_errors';
+      $data['page'] = 'client_software_errors';
+      $data['assets'] = get_assets('admin/client_software_errors');
       $data['page_title'] = 'Client Software Error Log';
       $data['page_description'] = 'View errors received from clients';
 
@@ -4488,5 +4487,28 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
+
+  /**
+   * set ban state for user
+   *
+   * @param integer
+   */
+  public function ban($user_id, $state)
+  {
+    if (!$this->auth_user->isAdministrator())
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+    }
+
+    $user = $this->load->model_temp('htw_user', true);
+    $user->read($user_id);
+
+    $user->banned = (int)$state;
+    $user->save();
+
+    $this->history->push();
+    redirect($this->history->pop());
+  }
+
 }
-?>
