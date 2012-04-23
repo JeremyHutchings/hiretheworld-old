@@ -22,6 +22,43 @@ class Referrals extends CI_Controller {
     $this->inviteYourFriends();
   }
 
+  /**
+  * referralLink
+  * Creates a cookie linking the invitee to the inviter, so that when they sign up, those accounts will be linked
+  */
+  public function referralLink($userId = null, $username = null)
+  {
+    if(!$this->auth_user->loggedIn() )
+    {
+      if(!empty($userId) && !empty($username))
+      {
+        $this->load->model('htw_user', 'user', true);
+        $user = $this->user->read($userId);
+        if(!empty($user) && strcasecmp($user->user_name, $username) == 0)
+        {
+          setcookie("referral", $userId, time()+60*60*24*30, '/');
+          $this->session->set_usermsg(2, $user->displayName().' has invited you to HiretheWorld!');
+        }
+        else
+        {
+          $this->session->set_usermsg(9, 'Invalid referral!');
+        }
+      }
+      else
+      {
+        $this->session->set_usermsg(9, 'Invalid referral!');
+      }
+      redirect('users/signup');
+    } else {
+      redirect('home/dashboard');
+    }
+  }
+
+  /**
+  * inviteYourFriends
+  * The invite your friends page
+  *
+  */
   public function inviteYourFriends()
   {
       $u_agent = $_SERVER['HTTP_USER_AGENT'];
@@ -45,6 +82,15 @@ class Referrals extends CI_Controller {
       $this->load->view('includes/main', $data);
   }
 
+  /**
+  * requestContacts
+  * Starts the process of gathering contacts from cloudsponge, if the plugin requires login information,
+  * a username and password must be posted to this function.
+  *
+  * @param string $plugin The plugin to use(gmail/yahoo/windowslive/aol/plaxo/outlook/addressbook)
+  *
+  * @return prints out json encoded response from cloudsponge, containing an import-id, applet tag or error message
+  **/
   public function requestContacts($plugin = null)
   {
     if( $this->auth_user->loggedIn() )
@@ -54,7 +100,7 @@ class Referrals extends CI_Controller {
       $username = $this->input->post('username');
       $password = $this->input->post('password');
 
-      $this->load->view('ajax-response', array('data' => json_encode($this->cloudsponge->login($plugin, $username, $password))));
+      $this->load->view('ajax-response', array('data' => json_encode($this->cloudsponge->requestContacts($plugin, $username, $password))));
       return;
     }
     else
@@ -64,6 +110,13 @@ class Referrals extends CI_Controller {
     }
   }
 
+  /**
+  * getContacts
+  * Retrieve contacts from cloudsponge and goes to the send email page
+  *
+  * @param int $import_id the import id to use to request contacts from cloudsponge
+  *
+  **/
   public function getContacts($import_id = null)
   {
     if( $this->auth_user->loggedIn() )
@@ -114,6 +167,14 @@ class Referrals extends CI_Controller {
     }
   }
 
+  /**
+  * getImportStatus
+  * Waits 3 seconds then returns the current import status from cloudsponge
+  *
+  * @param int $import_id the import id to use to request contacts from cloudsponge
+  *
+  * @return prints out json encoded response of the current status from cloudsponge
+  **/
   public function getImportStatus($import_id)
   {
     if( $this->auth_user->loggedIn() )
@@ -163,6 +224,11 @@ class Referrals extends CI_Controller {
     }
   }
 
+  /**
+  * manualRefferal
+  * The manual referral page
+  *
+  **/
   public function manualReferral() {
     $data['manual'] = true;
     $data['emails'] = array();
@@ -171,6 +237,12 @@ class Referrals extends CI_Controller {
     $this->load->view('referrals/invite-your-friends-email', $data);
   }
 
+  /**
+  * sendReferrals
+  * Adds referral emails to the email queue
+  *
+  * @return prints out json encoded response indicating if sending emails was successful, and a error message if not
+  **/
   public function sendReferrals() {
     if( $this->auth_user->loggedIn() )
     {
@@ -189,7 +261,7 @@ class Referrals extends CI_Controller {
           $data['subject'] = $user->displayName().' Has invited you to HiretheWorld!';
           $data['message'] = $message;
           $data['inviter'] = $user->displayName();
-          $data['link'] = site_url('awesomereferral/'.$user->id);
+          $data['link'] = $user->getReferralLink();
 
           sendMassEmail('emails/referral', $data);
           $emailsSent++;
@@ -211,6 +283,15 @@ class Referrals extends CI_Controller {
     }
   }
 
+  /**
+  * validateReferralEmail
+  * checks if an input is a valid email address and whether the email is currently used
+  * by a user and whether the current user has sent an invite to this email already
+  *
+  * @return prints out json encoded response, true if the email is valid, it is not currently
+  *         in use by a user and the user has not sent an invite to this email before, and an
+  *         error message otherwise.
+  **/
   function validateReferralEmail()
   {
     $this->load->library('form_validation');

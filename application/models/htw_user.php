@@ -3425,7 +3425,7 @@ class HTW_User extends BaseModel
   /**
    * createNew
    *
-   * creates a new user. The user created this way is a clent by default
+   * creates a new user. The user created this way is a client by default
    *
    * @param {string} $emailAddr
    * @param {object} $input : an optional set of user attributes to populate the new record
@@ -3532,6 +3532,17 @@ class HTW_User extends BaseModel
         // If there is a job or a contest floating in the session, assign it to the new user
         $this->load->helper('session');
         assignFloatingProjects();
+
+        // If this user was referred, connect them
+        if(!empty($_COOKIE['referral']))
+        {
+          if($this->db->where('id', $_COOKIE['referral'])->get('users')->num_rows > 0)
+          {
+            $this->db->query('INSERT IGNORE INTO users_referral_connections (inviter_id, invitee_id) VALUES('.$_COOKIE['referral'].', '.$this->id.')');
+            $this->db->query('INSERT IGNORE INTO users_connections (primary_user_id, secondary_user_id, medium) VALUES('.$_COOKIE['referral'].', '.$this->id.', 1)');
+          }
+          setcookie('referral', null, 1, '/');
+        }
 
         return $this;
       }
@@ -4019,6 +4030,12 @@ class HTW_User extends BaseModel
     $this->save();
   }
 
+  /**
+  * countEmailInvites
+  * returns the number of emails sent by this user
+  *
+  * @return int number of emails sent
+  **/
   public function countEmailInvites()
   {
     if( !$this->exists() ) return 0;
@@ -4032,6 +4049,12 @@ class HTW_User extends BaseModel
     return $this->_custom_vars[$index];
   }
 
+  /**
+  * countReferrals
+  * returns the number of users referred by this user
+  *
+  * @return int number of users referred
+  **/
   public function countReferrals()
   {
     if( !$this->exists() ) return 0;
@@ -4043,6 +4066,17 @@ class HTW_User extends BaseModel
     }
 
     return $this->_custom_vars[$index];
+  }
+
+  /**
+  * getReferralLink
+  * returns link used by this user to refer people
+  *
+  * @return string the referral link
+  **/
+  public function getReferralLink()
+  {
+    return site_url('referrals/'.$this->id.'/'.$this->user_name);
   }
 
   /**********************************************

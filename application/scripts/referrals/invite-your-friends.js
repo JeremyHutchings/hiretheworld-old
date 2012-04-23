@@ -3,6 +3,7 @@ var popup = null,
     import_id = null,
     importer = null;
 
+//cleans up variables and popups after a contact import/emails sent
 function cleanUp() {
     $.fallr('hide');
     if (popup && !popup.closed) {
@@ -15,6 +16,7 @@ function cleanUp() {
     importer = null;
 }
 
+//aborts an import from cloudsponge
 function abortImport() {
     if (importer) {
         importer.abort();
@@ -23,6 +25,10 @@ function abortImport() {
     cleanUp();
 }
 
+/**
+* checks if the oauth popup is still open, if closed, attempts to detect if it was closed automatically or by the user
+* if closed by the user, aborts the import
+**/
 function checkPopup() {
     if (!popup || popup.closed) {
         popup = null;
@@ -36,6 +42,7 @@ function checkPopup() {
     }
 }
 
+//checks the if emails are selected and enables/disables the send email button
 function checkSelected() {
     var checked = false;
     $('input[name = "email\\[\\]"]').each(function(e) {
@@ -51,7 +58,38 @@ function checkSelected() {
     }
 }
 
+//processes a manual email list and removes ones that are invalid
+function processEmails(input) {
+    for(var i in input) {
+        if(input[i].length > 0) {
+            $('.manual-email-list .email-loader').show();
+            $.getJSON($('#base_url').val() + 'referrals/validateReferralEmail/?email='+input[i], function (data) {
+                $('.manual-email-list .email-loader').hide();
+                if (data.success != true) {
+                    $('.error-box').html(data.message);
+                } else {
+                    var emailFound = false;
+                    $('input[name = "email\\[\\]"]').each(function(e) {
+                      if($(this).val().toLowerCase() == data.email.toLowerCase()){
+                        emailFound = true;
+                        return false;
+                      }
+                    });
+                    if(emailFound) {
+                        $('.error-box').html('You have already entered '+data.email+'!');
+                    } else {
+                        $('.error-box').html('&nbsp;');
+                        $('.manual-email-list .email-loader').before('<a href="#" class="manual-email action yellow tiny"><input type="checkbox" name="email[]" value="'+data.email+'" checked="checked" id="'+data.email+'"><span class="icon-delete-small"><label for="'+data.email+'">'+data.email+'</label></span></a>');
+                        checkSelected();
+                    }
+                }
+            });
+        }
+    }
+}
+
 $(function () {
+    //the login function for aol/plaxo
     var login = function () {
             var user = $(this).children('form').children('input[type="text"]').val(),
                 pass = $(this).children('form').children('input[type="password"]').val(),
@@ -89,6 +127,7 @@ $(function () {
             }
         };
 
+    //opens consent/login window when an email provider is clicked and starts the import process
     $('.email-provider').click(function (ev) {
         ev.preventDefault();
         cleanUp();
@@ -117,7 +156,6 @@ $(function () {
                 }
             });
         } else {
-            var cancel = false;
             $.fallr('show', {
                 content     : 'Importing Contacts...<br/>You may need to disable your pop-up blocker.<br/><br/><img src="' + $('#base_url').val() + 'application/images/invite-your-friends/ajax-loader.gif' + '" alt="" class="invite-loader"/>',
                 width       : 300 + 100, // 100 = padding width
@@ -125,16 +163,13 @@ $(function () {
                 icon        : 'chat',
                 buttons     : {
                     button1 : {text: 'Cancel', onclick: function () {
-                        if (cancel) {
                             abortImport();
-                        }
                     }
                         }
                 }
             });
             $('#fallr-button-button1').hide();
             $.getJSON($('#base_url').val() + 'referrals/requestContacts/' + $(this).attr('id') + '/', function (data) {
-                cancel = true;
                 $('#fallr-button-button1').show();
                 import_id = data['import'];
                 if (data.applet) {
@@ -157,59 +192,41 @@ $(function () {
         }
     });
 
+    //opens the manual email invite page
     $('#manual').click(function (ev) {
         ev.preventDefault();
         $('.share .right-side').load($('#base_url').val() + 'referrals/manualReferral/');
         $(".chzn-select").chosen();
     });
 
+    /*
+    * detects when a user inputs something into the manual email input and parses it when the users presses space or comma
+    * or when there is more than one item.  Also deletes the last item added when the user presses backspace in an empty input
+    */
     $('.manual-email-list .email-list-box').live('keyup', function (ev) {
-        if($(this).val() === '' && ev.which === 8) {
-            $(this).prev('.manual-email').remove();
+        if($(this).val() === '' && ev.which === 8) { //if the input is empty and backspace is pressed
+            $('.manual-email-list .email-loader').prev('.manual-email').remove();
         } else {
             var input = $(this).val().substr(0,$(this).val().length).split(/[\s,]+/);
-            if (input.length > 1 || ev.which === 32 || ev.which === 188) {
-                for(var i in input) {
-                    if(input[i].length > 0) {
-                        $.getJSON($('#base_url').val() + 'referrals/validateReferralEmail?email='+input[i], function (data) {
-                            console.log(data);
-                            if (data.success != true) {
-                                $('.manual-email-list .error-box').html(data.message);
-                                removeEmails.push(data.email);
-                            } else {
-                                $('.manual-email-list .error-box').html('&nbsp;');
-                                $('.manual-email-list .email-list-box').before('<span class="manual-email"><input type="checkbox" name="email[]" value="'+data.email+'" checked="checked" id="'+data.email+'"><label for="'+data.email+'">'+data.email+'</label></span>');
-                            }
-                        });
-                    }
-                }
+            if (input.length > 1 || ev.which === 32 || ev.which === 188) { //if more than one word entered or space or comma is typed
+                processEmails(input);
                 $(this).val('');
             }
         }
+        checkSelected();
     });
 
-    $('.share .btn-back a').click(function (ev) {
-        ev.preventDefault();
-        if (!$(this).parent().hasClass('current')) {
-            var current = $(this).parent().siblings('.current');
-            $(this).parent().addClass('current');
-            current.removeClass('current');
-            if ($(this).hasClass('mail')) {
-                $('.share .side-table').hide();
-                $('.share .side-table.email').show();
-                $('.share .right-side').html($('.share .right-side-content.email').html());
-            } else if ($(this).hasClass('facebook')) {
-                $('.share .side-table').hide();
-                $('.share .side-table.empty').show();
-                $('.share .right-side').html($('.share .right-side-content.facebook').html());
-            } else if ($(this).hasClass('tweet')) {
-                $('.share .side-table').hide();
-                $('.share .side-table.empty').show();
-                $('.share .right-side').html($('.share .right-side-content.tweet').html());
-            }
+    //detects when a user inputs something into the manual email input and parses it if the user does not end with a space or comma
+    $('.manual-email-list .email-list-box').live('change', function (ev){
+        var input = $(this).val().substr(0,$(this).val().length).split(/[\s,]+/);
+        if (input.length > 0) {
+            processEmails(input);
+            $(this).val('');
         }
+        checkSelected();
     });
 
+    //attempts to send out referrals to the selected emails, prints a message if it fails
     $('.send-emails').live('click', function (ev) {
         ev.preventDefault();
         if(!$(this).hasClass('disabled')) {
@@ -240,10 +257,48 @@ $(function () {
         }
     });
 
+    //enables/disables send email button if emails are selected/unselected, deletes manual emails if they are unselected
     $('input[name = "email\\[\\]"]').live('change', function () {
         checkSelected();
         if (!$(this).is(':checked')) {
             $(this).parent('.manual-email').remove();
+        }
+    });
+
+    //fix for the above for firefox
+    $('a.manual-email').live('click', function (ev) {
+        ev.preventDefault();
+        checkSelected();
+        if (!$(this).children('input[name = "email\\[\\]"]').is(':checked')) {
+            $(this).remove();
+        }
+    });
+
+    //selects the input box if the users clicks anywhere on the manual email box
+    $('.manual-email-list').live('click', function () {
+         $('.manual-email-list .email-list-box').focus();
+    });
+
+    //changes tabs in the share box
+    $('.share .btn-back a').click(function (ev) {
+        ev.preventDefault();
+        if (!$(this).parent().hasClass('current')) {
+            var current = $(this).parent().siblings('.current');
+            $(this).parent().addClass('current');
+            current.removeClass('current');
+            if ($(this).hasClass('mail')) {
+                $('.share .side-table').hide();
+                $('.share .side-table.email').show();
+                $('.share .right-side').html($('.share .right-side-content.email').html());
+            } else if ($(this).hasClass('facebook')) {
+                $('.share .side-table').hide();
+                $('.share .side-table.empty').show();
+                $('.share .right-side').html($('.share .right-side-content.facebook').html());
+            } else if ($(this).hasClass('tweet')) {
+                $('.share .side-table').hide();
+                $('.share .side-table.empty').show();
+                $('.share .right-side').html($('.share .right-side-content.tweet').html());
+            }
         }
     });
 });

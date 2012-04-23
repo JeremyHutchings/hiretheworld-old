@@ -23,6 +23,7 @@
 #invite-friends .header-box .top .right-side .action {
   position:absolute;
   bottom:30px;
+  right:110px;
   padding:10px 15px 10px 15px;
 }
 
@@ -142,7 +143,7 @@
 
 #invite-friends .share .bottom .right-side {
   background:#fff;
-  padding: 0 0 10px 10px;
+  padding: 20px 0 10px 10px;
   height:620px;
   border: 1px transparent;
   -webkit-border-top-right-radius: 5px;
@@ -169,11 +170,44 @@
   border-radius: 2px;
 }
 
+#invite-friends .share .bottom .right-side .manual-email-list {
+  width:470px;
+  border: 2px solid #8a8a8a;
+  -webkit-border-radius: 2px;
+  -moz-border-radius: 2px;
+  border-radius: 2px;
+  cursor:text;
+}
+
+#invite-friends .share .bottom .right-side .manual-email-list .manual-email{
+  position:relative;
+  font-size:12px;
+  margin:5px;
+}
+
+#invite-friends .share .bottom .right-side .manual-email-list .manual-email input {
+  position:absolute;
+  left:12px;
+  top:0;
+  -moz-opacity:0 ;
+  filter: alpha(opacity: 0);
+  opacity: 0;
+}
+
+#invite-friends .share .bottom .right-side .manual-email-list .email-list-box {
+  border: none;
+  width:50%;
+}
+
+#invite-friends .share .bottom .right-side .manual-email-list .email-loader {
+  margin-left:5px;
+}
+
 #invite-friends .share .bottom .right-side .email-list table{
   width:450px;
 }
 
-#invite-friends .share .bottom .right-side .manual-email-list .error-box{
+#invite-friends .share .bottom .right-side .error-box{
   color:red;
   font-weight:bold;
 }

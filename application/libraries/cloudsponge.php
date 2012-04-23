@@ -1,11 +1,12 @@
 <?
-
+/**
+* Interface for gathering a users contacts using CloudSponge
+*
+**/
 require_once 'cloudsponge/csimport.php';
 
 class CloudSponge extends CSImport
 {
-    var $import_id;
-
 
   /**
    * Constructor
@@ -15,10 +16,20 @@ class CloudSponge extends CSImport
    */
   public function __construct()
   {
-    $this->import_id = false;
+
   }
 
-  public function login($service, $username, $password)
+  /**
+  * requestContacts
+  * Starts the process of gathering contacts from cloudsponge
+  *
+  * @param string $service The service to use(gmail/yahoo/windowslive/aol/plaxo/outlook/addressbook)
+  * @param string $username The username to use, only needed for aol/plaxo
+  * @param string $password The password to use, only needed for aol/plaxo
+  *
+  * @return array Response from cloudsponge, containing an import-id, consent_url applet tag and/or error message
+  **/
+  public function requestContacts($service, $username, $password)
   {
     $output = $this->begin_import($service, $username, $password, NULL);
     if (isset($output['import_id']))
@@ -33,6 +44,14 @@ class CloudSponge extends CSImport
     return $result;
   }
 
+  /**
+  * importContacts
+  * Continuously polls cloudsponge until contacts or an error is recieved
+  *
+  * @param int $import_id the import id to use to request contacts from cloudsponge
+  *
+  * @return mixed Returns an array of contacts, or an error message
+  **/
   public function importContacts($import_id) {
     if(is_null($import_id))
     {
