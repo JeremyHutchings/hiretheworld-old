@@ -279,26 +279,7 @@ $(function () {
          $('.manual-email-list .email-list-box').focus();
     });
 
-    //changes tabs in the share box
     $('.share .btn-back a').click(function (ev) {
         ev.preventDefault();
-        if (!$(this).parent().hasClass('current')) {
-            var current = $(this).parent().siblings('.current');
-            $(this).parent().addClass('current');
-            current.removeClass('current');
-            if ($(this).hasClass('mail')) {
-                $('.share .side-table').hide();
-                $('.share .side-table.email').show();
-                $('.share .right-side').html($('.share .right-side-content.email').html());
-            } else if ($(this).hasClass('facebook')) {
-                $('.share .side-table').hide();
-                $('.share .side-table.empty').show();
-                $('.share .right-side').html($('.share .right-side-content.facebook').html());
-            } else if ($(this).hasClass('tweet')) {
-                $('.share .side-table').hide();
-                $('.share .side-table.empty').show();
-                $('.share .right-side').html($('.share .right-side-content.tweet').html());
-            }
-        }
     });
 });

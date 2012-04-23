@@ -75,6 +75,7 @@ class Referrals extends CI_Controller {
       }
 
       $data['platform'] = $platform;
+      $data['referralLink'] = $this->auth_user->getReferralLink();
       $data['view'] = 'referrals/invite-your-friends';
       $data['page_title'] = 'Invite Your Friends';
       $data['page_description'] = '';

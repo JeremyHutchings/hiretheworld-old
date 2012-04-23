@@ -865,7 +865,8 @@ function get_assets($path)
 
     case 'referrals/invite-your-friends':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/chosen.css', 'HTW/frames.css', 'HTW/widget.css', 'referrals/invite-your-friends.css'));
-      $assets['scripts'] = array('jquery/chosen.jquery.js', 'referrals/invite-your-friends.js');
+      $assets['scripts'] = array('jquery/sharethis.js', 'jquery/chosen.jquery.js', 'referrals/invite-your-friends.js');
+      $assets['external_scripts'] = array('https://ws.sharethis.com/button/buttons.js');
       break;
     }
 

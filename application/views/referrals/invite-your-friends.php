@@ -34,13 +34,13 @@
   <? if( $this->auth_user->loggedIn() ): ?>
     <div class="span-24 link">
       <?= form_label('Your Personal Referral Link:', 'referral_link') ?><br/>
-      <?= form_input('referral_link', $this->auth_user->getReferralLink(), 'id="referral_link" readonly') ?>
+      <?= form_input('referral_link', $referralLink, 'id="referral_link" readonly') ?>
     </div>
     <hr class="space" />
     <div class="span-24 share">
       <div class="span-5 btn-back current"><a href="#" class="action silver share-btn mail multi-click span-4"><img src="<?= site_url('application/images').'social-email.png' ?>" alt=""/>Mail it</a></div>
-      <div class="span-5 btn-back white"><a href="#" class="action silver share-btn facebook multi-click span-4"><img src="<?= site_url('application/images').'social-facebook.png' ?>" alt=""/>Share it on Facebook</a></div>
-      <div class="span-5 btn-back white"><a href="#" class="action silver share-btn tweet multi-click span-4"><img src="<?= site_url('application/images').'social-twitter.png' ?>" alt=""/>Tweet it</a></div>
+      <div class="span-5 btn-back white"><a href="#" class="action silver share-btn facebook multi-click span-4 st_facebook_custom" st_url="<?= $referralLink ?>"><img src="<?= site_url('application/images').'social-facebook.png' ?>" alt=""/>Share it on Facebook</a></div>
+      <div class="span-5 btn-back white"><a href="#" class="action silver share-btn tweet multi-click span-4 st_twitter_custom" st_url="<?= $referralLink ?>"><img src="<?= site_url('application/images').'social-twitter.png' ?>" alt=""/>Tweet it</a></div>
       <div class="span-24 bottom">
         <div class="span-6 side-table email">
           <table>
