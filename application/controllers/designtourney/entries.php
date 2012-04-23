@@ -316,7 +316,7 @@ class Entries extends CI_Controller {
     $this->project->read( $this->entry->project_id );
     if( !$this->auth_user->owns($this->project) )
     {
-      $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before rating its entries.');
+      $this->session->set_usermsg(9, 'Please log in as the contest holder before rating.');
       $data['data'] = 'users/login'; // checked message and aware of problems
       $this->load->view('ajax-response', $data);
     }
@@ -341,7 +341,7 @@ class Entries extends CI_Controller {
     if( !$this->auth_user->owns($this->project) )
     {
       // ignore unauthorized rating
-      $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before rating its entries.');
+      $this->session->set_usermsg(9, 'Please log in as the contest holder before rating.');
       $data['data'] = false;
     }
     else
