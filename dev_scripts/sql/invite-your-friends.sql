@@ -7,7 +7,7 @@ CREATE TABLE `users_email_referrals` (
   `email_address` VARCHAR(120) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `user_email` (`user_id`,`email_address`)
-) ENGINE=MYISAM AUTO_INCREMENT=604 DEFAULT CHARSET=utf8;
+);
 
 DROP TABLE IF EXISTS `users_referral_connections`;
 CREATE TABLE `users_referral_connections` (
@@ -16,7 +16,7 @@ CREATE TABLE `users_referral_connections` (
   `invitee_id` INT(11) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `invite_pair` (`inviter_id`,`invitee_id`)
-) ENGINE=MYISAM AUTO_INCREMENT=604 DEFAULT CHARSET=utf8;
+);
 
 DROP TABLE IF EXISTS `users_connections`;
 CREATE TABLE `users_connections` (
@@ -26,4 +26,4 @@ CREATE TABLE `users_connections` (
   `medium` SMALLINT(6),
   PRIMARY KEY (`id`),
   UNIQUE KEY `connection_pair` (`primary_user_id`,`secondary_user_id`)
-) ENGINE=MYISAM AUTO_INCREMENT=604 DEFAULT CHARSET=utf8;
+);
