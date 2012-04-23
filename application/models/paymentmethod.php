@@ -1003,7 +1003,13 @@ class PaymentMethod extends BaseModel
   public static function getExpiring()
   {
     $ci = &get_instance();
-    return $ci->db->where('expired <=', date('Y-m-d'))->where('status !=', self::$_STATUSES['expired'])->get('payment_methods')->result();
+    return
+      $ci->db
+        ->where('expired <=', date('Y-m-d'))
+        ->where('status !=', self::$_STATUSES['expired'])
+        ->where('external', 0)
+        ->where('deleted', 0)
+        ->get('payment_methods')->result();
   }
 
   /**
