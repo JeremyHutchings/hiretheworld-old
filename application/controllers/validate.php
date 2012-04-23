@@ -7,9 +7,12 @@ class Validate extends CI_Controller {
     $this->config->setSite('hiretheworld');
   }
 
-  function password()
+  function password( $password = null )
   {
-    if( md5($this->input->get('password')) == $this->auth_user->password )
+    if( empty( $password ) )
+      $password = $this->input->get('password');
+
+    if( md5($password) == $this->auth_user->password )
       $data['data'] = true;
     else
       $data['data'] = false ;
@@ -19,12 +22,19 @@ class Validate extends CI_Controller {
 
   function securityAnswer()
   {
-    if( md5($this->input->get('answer')) == $this->auth_user->securityQuestion()->answer )
-      $data['data'] = true;
+    if( $this->auth_user->needsPassword() && $this->auth_user->securityQuestion()->exists() )
+    {
+      if( md5($this->input->get('answer')) == $this->auth_user->securityQuestion()->answer )
+        $data['data'] = true;
+      else
+        $data['data'] = false ;
+      $data['data'] = json_encode($data['data']);
+      $this->load->view('ajax-response', $data);
+    }
+    // If the users's answer to security quesion is his
+    // password, then validate his password instead
     else
-      $data['data'] = false ;
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
+      self::password( $this->input->get('answer') );
   }
 
   function loggedIn()

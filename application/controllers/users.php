@@ -115,14 +115,6 @@ class Users extends CI_Controller {
       $this->load->model(array('Subscription','SystemLog'));
       $this->Subscription->add($this->user->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']), $this->user->id, 1, true, Subscription::generateTrigger(1));
       $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user']);
-
-      if( $this->tweet->logged_in() )
-      {
-        $this->user->saveToken( $this->tweet->oauth_token(), 'twitter_oauth' );
-        $this->user->saveToken( $this->tweet->oauth_secret(), 'twitter_secret' );
-      }
-      if( $this->facebook->logged_in() )
-        $this->user->saveToken( $this->facebook->access_token(), 'facebook' );
     }
 
     redirect();
@@ -1368,7 +1360,7 @@ class Users extends CI_Controller {
 
     $data = array_merge($data, $this->getUserFeedback($this->user));
 
-    $data['page_title'] = 'Profile of '.$this->user->user_name;
+    $data['page_title'] = 'Profile of '.$this->user->displayName(true);
     $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
 
     $data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
@@ -1814,7 +1806,7 @@ class Users extends CI_Controller {
         $html = $this->load->view('users/designtourney-invoice', $data, true);
       }
       // @TODO what is payment type 'assignment' ?
-      elseif ( $this->invoice->isAction('subsystem_fr') && $this->invoice->isAction('fr_payment') )
+      elseif ( $this->invoice->isAction('subsystem_fr') && ( $this->invoice->isAction('fr_payment') || $this->invoice->isAction('fr_autobill') ) )
       {
         $html = $this->load->view('users/freelance-invoice', $data, true);
       }
@@ -1890,21 +1882,31 @@ class Users extends CI_Controller {
       $this->load->model('province', 'province', true);
       $data['orderNumber'] = date('YmdHis');
       $data['paymentMethodObject'] = $this->paymentMethod;
-      $data['methods'] = $this->auth_user->paymentMethods();
 
-      $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-
-      // #3333 reverted
-      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
-      $data['years'] = array();
+      $paymentMethods = $this->auth_user->paymentMethods();
+      $data['methods'] = $paymentMethods;
 
       if($this->session->userdata('payment_method_add_failed') || $action == 'add')
       {
         $data['showForm'] = true;
         $this->session->unset_userdata('payment_method_add_failed');
       }
+      elseif ((count($paymentMethods) == 1) && ($paymentMethods[0]->status == PaymentMethod::$_STATUSES['inProgress']) && ($paymentMethods[0]->tried < 3) && (!$paymentMethods[0]->external) && (!$paymentMethods[0]->deleted) && ($paymentMethods[0]->expired > date('Y-m-d')))
+      {
+        // redirect to the verification page if there is only one
+        // payment method, and the payment method is unverified
+        redirect('users/verifyPaymentMethod/' . $paymentMethods[0]->id);
+        return;
+      }
       else
+      {
         $data['showForm'] = false;
+      }
+
+      // #3333 reverted
+      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+      $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
+      $data['years'] = array();
 
       for( $i = 0; $i <= 10; $i++ )
       {
@@ -1933,6 +1935,13 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
+      if( $this->auth_user->needsPassword() )
+      {
+        $this->auth_user->changePassword( $this->input->post('password') );
+        $this->load->model('notification', 'notification', true);
+        $this->notification->passwordChange($this->auth_user, $this->input->post('password'));
+      }
+
       $params = array();
       foreach( $_POST as $key => $value) $params[$key] = $this->input->post($key);
 
@@ -1988,10 +1997,6 @@ class Users extends CI_Controller {
       {
         $this->load->model('notification', 'notification', true);
         $this->notification->newPaymentMethod($paymentMethod);
-        if( $paymentMethod->is('active') )
-          $this->session->set_usermsg(2, 'Your payment method was saved and verified succesfully.');
-        elseif( $paymentMethod->is('inProgress') )
-          $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please visit your <a href="' . site_url('financials/payments') . '">financials</a> page and verifiy your payment method.');
 
         // Let moderation know there is a new paymentmethod
         if( ENVIRONMENT == 'production' )
@@ -2008,7 +2013,18 @@ class Users extends CI_Controller {
           $data['view'] = 'emails/admin/new-payment-method';
           sendEmail($data, false);
         }
-        redirect('financials/payments');
+
+        if ($paymentMethod->is('active'))
+        {
+          $this->session->set_usermsg(2, 'Your payment method was saved and verified succesfully.');
+          redirect('financials/payments');
+        }
+        elseif ($paymentMethod->is('inProgress'))
+        {
+          $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please verify your payment method.');
+          redirect('users/verifyPaymentMethod/' . $paymentMethod->id);
+        }
+
       }
       else
       {
@@ -2042,6 +2058,8 @@ class Users extends CI_Controller {
         if ($this->paymentMethod->tried < 3)
         {
           $data['paymentMethod'] = $this->paymentMethod;
+          $data['showCancel'] = (count($this->auth_user->paymentMethods()) > 1);
+          $data['action'] = 'verify';
 
           $data['page_title'] = 'Financials &raquo; Verify Payment Method';
           $data['page_description'] = '';
@@ -2237,14 +2255,11 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      if( !$this->auth_user->securityQuestion()->exists() )
+      if( $this->auth_user->needsPassword() )
       {
-        $this->load->model('securityquestion');
-        $this->securityquestion->question = $this->input->post('question');
-        $this->securityquestion->answer = md5( strtolower( $this->input->post('answer') ) );
-        $this->securityquestion->user_id = $this->auth_user->id;
-        $this->securityquestion->date = date('Y-m-d H:i:s');
-        $this->securityquestion->save();
+        $this->auth_user->changePassword( $this->input->post('password') );
+        $this->load->model('notification', 'notification', true);
+        $this->notification->passwordChange($this->auth_user, $this->input->post('password'));
       }
 
       $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
@@ -2387,11 +2402,6 @@ class Users extends CI_Controller {
       $this->user->read( $user->id );
       $this->user->_password = rand(100, 1000);
       $this->user->password = md5($this->user->_password);
-      if( $this->user->securityquestion()->system_generated )
-      {
-        $this->user->securityquestion()->answer = $this->user->password;
-        $this->user->securityquestion()->save();
-      }
       $this->user->confirmed = 1;
       $this->user->save();
       $this->load->model('notification', 'notification', true);

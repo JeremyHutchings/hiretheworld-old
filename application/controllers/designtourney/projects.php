@@ -145,7 +145,8 @@ class Projects extends CI_Controller {
       setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
     }
 
-    if( $this->project->exists() )
+    // saveBrief should only work for draft contests
+    if ($this->project->exists() && $this->project->status('Draft'))
     {
       $old_name = '';
       if( $this->input->post('old_organization_name') )
@@ -265,6 +266,13 @@ class Projects extends CI_Controller {
         $data['step'] = 2;
       }
     }
+    elseif ($this->project->exists())
+    {
+      // this must be a stale draft, so include a redirect link to the
+      // live contest
+      $data['live_contest'] = site_url('designtourney/project/' . url_title($this->project->name) . '/' . $this->project->id);
+    }
+
     $data['data'] = json_encode ( $data );
     $this->load->view('ajax-response', $data);
   }
@@ -1033,6 +1041,8 @@ class Projects extends CI_Controller {
       $extended = false;
       $paymentReceived = false;
 
+      $externalFunded = false;
+
       switch( $type )
       {
         case 'credit card':
@@ -1046,17 +1056,22 @@ class Projects extends CI_Controller {
           if( $this->paypal_lib->validate_ipn() )
           //if( true ) # @TODO REMOVE TEST LINE
           {
-            $amount = $this->paypal_lib->ipn_data['custom'];
-            $amount = json_decode( $amount );
-            $amount = to_number( $amount->amount );
-
             $amount_paid = to_number( $this->paypal_lib->ipn_data['mc_gross'] );
-            $balance_credit = $amount - $amount_paid;
 
             $this->auth_user->read($this->project->owner()->id);
-
             $this->paymentMethod = $this->auth_user->paypalPaymentMethod();
+
+            $this->load->model_only('Ledger');
+            Ledger::recordFunding($amount_paid, $this->project->owner()->id, $this->paymentMethod->id, null, 'paypal payment');
+
+            $externalFunded = true;
           }
+          else
+          {
+            // paypal validation needs to succeed or else we should stop processing
+            return;
+          }
+
           break;
         }
         case 'manual':
@@ -1102,7 +1117,7 @@ class Projects extends CI_Controller {
               $this->project->changeStatus(project::$_STATUS['Open']);
               $this->project->saveFeatures(null, null, $date);
               $this->project->savePrizes(null, $date);
-              $paymentConfident = $result['confidence'];
+              $paymentConfident = $result['confidence'] | $externalFunded;
 
               $this->load->model('notification', 'notification', true);
               $this->notification->published($this->project);
@@ -1152,6 +1167,7 @@ class Projects extends CI_Controller {
                 // do not tweet this contest: check for !isset
                 $noTweet = true;
               }
+
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/20646268-running-a-design-contest-step-by-step-guide" target="_blank">best practices</a>!');
             }
           }
@@ -1295,7 +1311,7 @@ class Projects extends CI_Controller {
           }
         }
 
-    //send email if users first contest is about to expire
+        //send email if users first contest is about to expire
         if($this->auth_user->numberOfActivities(array('type' => 2))==0)
         {
           $this->load->model(array('Subscription','SystemLog'));
@@ -1328,8 +1344,10 @@ class Projects extends CI_Controller {
             redirect('designtourney/projects/add-ons/'.$this->project->id);
             break;
         }
-        exit;
+
       }
+
+      exit;
     }
   }
 
@@ -2112,7 +2130,7 @@ class Projects extends CI_Controller {
 
   }
 
-  public function sendNewsletter($target='freelancer', $emailName = '', $campaignCode = '')
+  public function sendNewsletter($target='freelancer', $type = 'email', $emailName = '', $campaignCode = '')
   {
     if( ENVIRONMENT == 'production' )
     {
@@ -2128,9 +2146,13 @@ class Projects extends CI_Controller {
 
       if($target == 'freelancer') {
         $data['jobs'] = $this->project->newsletterJobs(4);
+        $data['view'] = 'emails/newsletters/freelancer-newsletter-april-2012';
+        $data['exclude_header'] = true;
       } else {
         // returns the latest 4 open jobs
         $data['jobs'] = $this->job->get(array('status' => 'open', 'private' => 0), null, 4);
+        $data['view'] = 'emails/newsletters/employer-newsletter-march-2012';
+        $data['exclude_header'] = true;
       }
 
       $data['contests'] = $this->project->exampleProjects(null,2);
@@ -2138,7 +2160,8 @@ class Projects extends CI_Controller {
       $data['jobObject'] = $this->job;
       $data['newsletter'] = true;
       $data['target'] = $target;
-      $data['view'] = 'emails/newsletter';
+      $data['type'] = $type;
+
 
       if ($campaignCode == '') {
         $campaignCode = $target.'_newsletter_'.date('Y_m_d');

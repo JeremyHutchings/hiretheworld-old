@@ -29,17 +29,13 @@
       <a id="saveButton" class="btn-submit action" href="#">Save</a>
     </div>
   </div>
-  <div id="verify-content" class="hidden">
-    <p><strong>Why must my card be verified</strong></p>
-    <p>The HiretheWorld credit card verification process exists to help reduce and prevent credit card fraud. This process makes the hiring process more secure for both employers and service providers by protecting you against unauthorized use of your credit card.</p>
-  </div>
   <table class="records-list">
     <thead class="header">
       <tr>
         <th class="span-6">Method</th>
         <th class="span-5">Status</th>
-        <th class="span-4">Last Modified</th>
-        <th class="span-4">&nbsp;</th>
+        <th class="span-5">Last Modified</th>
+        <th class="span-3">&nbsp;</th>
       </tr>
     </thead>
     <tbody>
@@ -49,14 +45,14 @@
           <?= $paymentMethod->cardType() ?> ending in <?= $paymentMethod->_html->identifier ?>
         </td>
         <td>
-        <? if( $paymentMethod->is('inProgress') ): ?>
-          <strong class="blue"><?= $paymentMethod->status() ?></strong>
-          <br />
-          <a href="#" class="verify" title="Why verify">Why must my card be verified?</a>
-        <? elseif( $paymentMethod->is('active') ): ?>
+        <? if ($paymentMethod->is('inProgress')): ?>
+          <a class="bold" href="<?= site_url('users/verifyPaymentMethod/' . $paymentMethod->id) ?>"><?= $paymentMethod->status() ?></a>
+          <?= zenhelp(false, 'The HiretheWorld credit card verification process exists to help reduce and prevent credit card fraud. This process makes the hiring process more secure for both employers and service providers by protecting you against unauthorized use of your credit card.') ?>
+        <? elseif ($paymentMethod->is('active')): ?>
           <strong><?= $paymentMethod->status() ?></strong>
-          <? if( !$paymentMethod->primary ): ?>
-          <a href="<?= site_url('users/choosePrimaryPaymentMethod/'.$paymentMethod->id) ?>" title="make this payment method primary">[make primary]</a>
+          <? if (!$paymentMethod->primary): ?>
+            &nbsp;
+            <a href="<?= site_url('users/choosePrimaryPaymentMethod/'.$paymentMethod->id) ?>" title="make this payment method primary" class="action tiny silver">make primary</a>
           <? endif ?>
         <? elseif ($paymentMethod->is('expired')): ?>
           <strong><?= $paymentMethod->status() ?></strong>
@@ -65,9 +61,9 @@
         <td><?= format($paymentMethod->date) ?></td>
         <td>
           <? if ($paymentMethod->canDelete()): ?>
-            <a href="<?= site_url('users/deletePaymentMethod/'.$paymentMethod->id.'/'.$orderNumber) ?>" title="delete" class="delete">delete</a>
+            <a href="<?= site_url('users/deletePaymentMethod/'.$paymentMethod->id.'/'.$orderNumber) ?>" title="delete" class="delete action tiny silver">delete</a>
           <? else: ?>
-            <a href="<?= site_url('users/verifyPaymentMethod/' . $paymentMethod->id) ?>" class="verify-complete" title="Complete verification">Complete Verification</a>
+            <a href="<?= site_url('users/verifyPaymentMethod/' . $paymentMethod->id) ?>" class="action tiny" title="Complete verification">Complete Verification</a>
           <? endif ?>
         </td>
       </tr>

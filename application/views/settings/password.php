@@ -5,7 +5,7 @@
     <?
       /* Do not ask for the current password, if we don't have one yet */
     ?>
-    <? if( !is_numeric($this->auth_user->fb_id) or !$this->auth_user->reset_password == 1 ): ?>
+    <? if( !$this->auth_user->needsPassword() ): ?>
       <div class = "span-19 last prepend-top">
         <?= form_label('Current Password:', 'password') ?>
         <?= form_password('password', null, 'class="forget required" maxlength = "50"') ?>

@@ -565,11 +565,11 @@ function get_assets($path)
       break;
     case 'admin/affiliates':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/sorter.css', 'admin/users.css', 'HTW/tooltip.css');
-      $assets['scripts'] = array('jquery/sorter.js', 'admin/affiliate.js');
+      $assets['scripts'] = array('jquery/jquery.tablesorter.js', 'admin/affiliate.js');
       break;
     case 'admin/userDetails':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/sorter.css', 'admin/users.css');
-      $assets['scripts'] = array('jquery/sorter.js', 'admin/user-details.js');
+      $assets['scripts'] = array('jquery/jquery.tablesorter.js', 'admin/user-details.js');
       break;
     case 'admin/financial_summary':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/admin-header.css');
@@ -637,6 +637,14 @@ function get_assets($path)
     case 'admin/landing_pages':
       $assets['style_sheets'] = array('HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css', 'admin/landing_pages.css', 'HTW/modal.css');
       $assets['scripts'] = array('admin/landing_pages.js', 'jquery/form.js', 'jquery/modal.js');
+      break;
+    case 'admin/client_software_updates':
+      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css');
+      $assets['scripts'] = array('jquery/form.js');
+      break;
+    case 'admin/client_software_errors':
+      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css');
+      $assets['scripts'] = array('jquery/jquery.tablesorter.js', 'jquery/form.js', 'admin/client_software_errors.js');
       break;
 
       /* assets for home controller */
@@ -809,39 +817,39 @@ function get_assets($path)
 
       /* assets for assignments controller */
     case 'freelance/assignments/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css'));
       $assets['scripts'] = array('HTW/zenhelp.js');
       break;
     case 'freelance/assignments/discussion':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css', 'freelance/message-box.css', 'freelance/interview.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/message-box.css', 'freelance/interview.css'));
       $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/discussion.js','freelance/assignments/message-box.js', 'HTW/zenhelp.js');
       break;
     case 'freelance/assignments/files':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css', 'freelance/files.css', 'freelance/message-box.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/files.css', 'freelance/message-box.css'));
       $assets['scripts'] = array('HTW/zenhelp.js','freelance/assignments/message-box.js','freelance/assignments/files.js');
       break;
-    case 'freelance/assignments/workdiary':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css', 'freelance/workdiary.css', 'HTW/slider.css'));
+    case 'freelance/assignments/timeline':
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/workdiary.css', 'HTW/slider.css'));
       $assets['scripts'] = array('jquery/modal.js', 'HTW/zenhelp.js', 'freelance/assignments/workdiary.js', 'jquery/jquery.htwscroll.js');
       break;
     case 'freelance/assignments/payments':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css'));
       $assets['scripts'] = array('HTW/form-helper.js', 'freelance/assignments/escrow-common.js', 'HTW/zenhelp.js');
       break;
     case 'freelance/assignments/payment-form':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css', 'path-to-x.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'path-to-x.css'));
       $assets['scripts'] = array('jquery/modal.js', 'HTW/form-helper.js', 'freelance/assignments/escrow-common.js', 'freelance/assignments/escrow-common-employer.js', 'HTW/zenhelp.js');
       break;
     case 'freelance/assignments/fund-escrow':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css'));
       $assets['scripts'] = array('jquery/modal.js', 'HTW/form-helper.js', 'freelance/assignments/escrow-common.js', 'freelance/assignments/escrow-common-employer.js', 'HTW/zenhelp.js');
       break;
     case 'freelance/assignments/request':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css'));
       $assets['scripts'] = array('jquery/modal.js', 'HTW/form-helper.js', 'freelance/assignments/escrow-common.js', 'freelance/assignments/escrow-common-freelancer.js', 'HTW/zenhelp.js');
       break;
     case 'freelance/assignments/dispute':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css'));
       $assets['scripts'] = array('jquery/modal.js', 'HTW/form-helper.js', 'freelance/assignments/dispute.js', 'HTW/zenhelp.js');
       break;
     case 'freelance/assignments/ending':

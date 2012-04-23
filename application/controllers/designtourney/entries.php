@@ -218,7 +218,7 @@ class Entries extends CI_Controller {
         $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
         $this->history->push('designtourney/project/'.url_title($this->project->name).'/'.$this->entry->project_id);
 
-		//send email if the after 15 entries the contest owner has given no feedback
+    //send email if the after 15 entries the contest owner has given no feedback
         if($this->project->numberOfEntries()==15)
         {
           $this->load->model(array('Subscription','SystemLog'));
@@ -316,7 +316,7 @@ class Entries extends CI_Controller {
     $this->project->read( $this->entry->project_id );
     if( !$this->auth_user->owns($this->project) )
     {
-      $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before rating its entries.');
+      $this->session->set_usermsg(9, 'Please log in as the contest holder before rating.');
       $data['data'] = 'users/login'; // checked message and aware of problems
       $this->load->view('ajax-response', $data);
     }
@@ -337,16 +337,28 @@ class Entries extends CI_Controller {
     $this->load->model('project', 'project', true);
     $this->entry->read($entry_id);
     $this->project->read($this->entry->project_id);
-    $initial_rating = $this->entry->rating;
-    $this->entry->reposition('removing');
-    $this->entry->rating = substr($dragged_to_id, 4);
-    $this->entry->position = $new_position;
-    $this->entry->save();
-    $this->entry->reposition();
+
+    if( !$this->auth_user->owns($this->project) )
+    {
+      // ignore unauthorized rating
+      $this->session->set_usermsg(9, 'Please log in as the contest holder before rating.');
+      $data['data'] = false;
+    }
+    else
+    {
+      $initial_rating = $this->entry->rating;
+      $this->entry->reposition('removing');
+      $this->entry->rating = substr($dragged_to_id, 4);
+      $this->entry->position = $new_position;
+      $this->entry->save();
+      $this->entry->reposition();
+
+      $this->project->last_rated = date('Y-m-j H:i:s');
+      $this->project->save();
 
       $data['data'] = true;
-    $this->project->last_rated = date('Y-m-j H:i:s');
-    $this->project->save();
+    }
+
     $this->load->view('ajax-response', $data);
   }
 
