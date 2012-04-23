@@ -4436,9 +4436,9 @@ class Admin extends CI_Controller {
       $this->load->helper('form');
 
       // Information about this view
-      $data['view_page'] = 'admin/client-software-updates';
-      $data['page'] = 'client-software-updates';
-      $data['assets'] = get_assets('admin/client-software-updates');
+      $data['view_page'] = 'admin/client_software_updates';
+      $data['page'] = 'client_software_updates';
+      $data['assets'] = get_assets('admin/client_software_updates');
       $data['page_title'] = 'Client Software Update Uploader';
       $data['page_description'] = 'Upload updates for client software';
 
@@ -4471,9 +4471,9 @@ class Admin extends CI_Controller {
       $data['query'] = $query;
 
       // Information about this view
-      $data['view_page'] = 'admin/client-software-errors';
-      $data['page'] = 'client-software-errors';
-      $data['assets'] = get_assets('admin/client-software-errors');
+      $data['view_page'] = 'admin/client_software_errors';
+      $data['page'] = 'client_software_errors';
+      $data['assets'] = get_assets('admin/client_software_errors');
       $data['page_title'] = 'Client Software Error Log';
       $data['page_description'] = 'View errors received from clients';
 

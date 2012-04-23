@@ -638,11 +638,11 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css', 'admin/landing_pages.css', 'HTW/modal.css');
       $assets['scripts'] = array('admin/landing_pages.js', 'jquery/form.js', 'jquery/modal.js');
       break;
-    case 'admin/client-software-updates':
+    case 'admin/client_software_updates':
       $assets['style_sheets'] = array('HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css');
       $assets['scripts'] = array('jquery/form.js');
       break;
-    case 'admin/client-software-errors':
+    case 'admin/client_software_errors':
       $assets['style_sheets'] = array('HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css');
       $assets['scripts'] = array('jquery/jquery.tablesorter.js', 'jquery/form.js', 'admin/client_software_errors.js');
       break;
