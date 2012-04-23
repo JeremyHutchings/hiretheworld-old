@@ -143,7 +143,7 @@ class Referrals extends CI_Controller {
            foreach ($data['emails'] as $user) {
              if($user->registered)
              {
-               $this->db->query('INSERT IGNORE INTO users_connections (primary_user_id, secondary_user_id, medium) VALUES('.$this->auth_user->id.', '.$user->registered.', 1)');
+               $this->db->query('INSERT IGNORE INTO users_connections (primary_user_id, secondary_user_id, medium) VALUES('.$this->auth_user->id.', '.$user->registered.', 2)');
              }
            }
          }
