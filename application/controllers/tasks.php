@@ -820,6 +820,12 @@ class Tasks extends CI_Controller {
       $this->Subscription->load($subscription);
       $this->HTW_User->read($this->Subscription->user_id);
 
+      $messages = SystemLog::getMatchingObjectKeyMessages(SystemLog::getObjectType('PaymentMethod'), SystemLog::getMessageOffset('PaymentMethod', PaymentMethod::$_LOG_TYPES['payment_method_expiring']), $this->Subscription->object_key);
+      if (count($messages) == 0)
+      {
+        continue;
+      }
+
       $data['user'] = $this->HTW_User;
       $data['paymentMethod'] = $this->PaymentMethod->read($this->Subscription->object_key);
 
@@ -913,12 +919,18 @@ class Tasks extends CI_Controller {
       $this->Subscription->load($subscription);
       $this->HTW_User->read($this->Subscription->user_id);
 
+      $messages = SystemLog::getMatchingObjectKeyMessages(SystemLog::getObjectType('PaymentMethod'), SystemLog::getMessageOffset('PaymentMethod', PaymentMethod::$_LOG_TYPES['payment_method_expired']), $this->Subscription->object_key);
+      if (count($messages) == 0)
+      {
+        continue;
+      }
+
       $data['user'] = $this->HTW_User;
       $data['paymentMethod'] = $this->PaymentMethod->read($this->Subscription->object_key);
 
       $data['recipients'] = $this->HTW_User->email_address;
 
-      $data['subject'] = 'Payment Method Expiring';
+      $data['subject'] = 'Payment Method Expired';
       $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
       $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
       $data['reply_to']['email_address']  = 'support@hiretheworld.com';
