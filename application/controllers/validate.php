@@ -95,7 +95,7 @@ class Validate extends CI_Controller {
       else
       {
         if( $current_user == true and $this->auth_user->loggedIn() )
-          $this->db->where('users.id !=', $this->auth_user->id);
+          $this->db->where('user_id !=', $this->auth_user->id);
         if( $this->db->where('user_name', $user_name)->from('users_aliases')->get()->num_rows() == 0 )
           $data['data'] = true;
         else

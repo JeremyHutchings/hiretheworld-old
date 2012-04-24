@@ -3456,14 +3456,14 @@ class HTW_User extends BaseModel
   {
     $ci = &get_instance();
 
-    $results = $ci->db->get_where('users_aliases', array('user_name' => $username))->result();
-    if (count($results) == 0)
+    $row = $ci->db->get_where('users_aliases', array('user_name' => $username))->row();
+    if (empty($row))
     {
       return false;
     }
     elseif ($checkSelf)
     {
-      return ($results[0]->user_id == $this->id) ? 1 : false;
+      return ($row->user_id == $this->id) ? 1 : false;
     }
     else
     {
@@ -3486,17 +3486,17 @@ class HTW_User extends BaseModel
   {
     $ci = &get_instance();
 
-    $results = $ci->db->get_where('users_aliases', array('user_name' => $username))->result();
-    if (count($results) == 0)
+    $row = $ci->db->get_where('users_aliases', array('user_name' => $username))->row();
+    if (empty($row))
     {
       return false;
     }
-    elseif ($results[0]->current)
+    elseif ($row->current)
     {
       $this->readFromUsername($username);
       return true;
     }
-    elseif ($this->read($results[0]->user_id))
+    elseif ($this->read($row->user_id))
     {
       return $this;
     }
