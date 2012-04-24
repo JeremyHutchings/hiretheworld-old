@@ -3473,6 +3473,25 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * count the number of aliases for this user
+   *
+   * Valid users will return at least 1 because the currently active
+   * username counts as one alias
+   *
+   * @return integer
+   */
+  public function countAliases()
+  {
+    if (!$this->exists())
+    {
+      return 0;
+    }
+
+    $ci = &get_instance();
+    return (int)$ci->db->select('COUNT(*) cnt')->get_where('users_aliases', array('user_id' => $this->id))->row()->cnt;
+  }
+
+  /**
    * get the current alias for $username
    *
    * If the current alias for the user is the same as $username, return
