@@ -5,8 +5,6 @@ MAILTO=""
 0 */12 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processJobActivity/6810006839/
 */10 * * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processDirectReply/6810006839/
 */10 * * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processFirstComment/6810006839/
-*,30 * * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processTimelineUpdates/6810006839/
-0 0 * * 5 wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/lockTimelineUpdates/6810006839/
 0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processSubscriptions/6810006839/
 */15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sendEmails/6810006839/
 */15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sendFilesToS3/6810006839/
@@ -25,5 +23,14 @@ MAILTO=""
 15 8 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processApplicationReminder/6810006839/
 20 8 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processFirstApplication/6810006839/
 25 8 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processDraftJobs/6810006839/
-
+# payment methods
+0 1 18 * * wget -O /dev/null https://www.hiretheworld.com/tasks/preExpirePaymentMethods/6810006839/
+0 2 18 * * wget -O /dev/null https://www.hiretheworld.com/tasks/processPreExpirePaymentMethods/6810006839/
+0 1 1 * * wget -O /dev/null https://www.hiretheworld.com/tasks/expirePaymentMethods/6810006839/
+0 2 1 * * wget -O /dev/null https://www.hiretheworld.com/tasks/processExpiredPaymentMethods/6810006839/
+# Timeline crons
+*/30 * * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processTimelineUpdates/6810006839/
+0 0 * * 1 wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/autoBillAssignments/6810006839/
+3 0 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processAutoBillInvoices/6810006839/
+5 0 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/releaseAutobillFunds/6810006839/
 

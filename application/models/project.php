@@ -689,8 +689,10 @@ class Project extends BaseProject
    * @param int $exclude list of contest id's to exclude from the results
    * @return array :stdClass
    */
-  public function exampleProjects( $typeIds = null, $limit = null, $offset = 0, $exclude = -1 )
+  public function exampleProjects( $typeIds = null, $limit = null, $offset = 0, $exclude = -1, $firstPage = false )
   {
+    if($firstPage)
+      $this->db->order_by('first_page', 'DESC');
     if(is_null($typeIds) or empty($typeIds))
       $typeIds=array('1','33','13','17','18','9','11','34','7','15','35');
     return $this->db->select('dt_projects.*, (select count(*) from dt_entries where dt_entries.project_id = dt_projects.id) entryCount')
@@ -720,6 +722,26 @@ class Project extends BaseProject
             ->where_in('dt_projects.project_type_id',$typeIds)
             ->get('dt_projects')->row()->cnt;
 
+  }
+
+/**
+ * Returns true if project is on the first page of the gallery
+ *
+ * @return bool
+ */
+  public function onFirstPage()
+  {
+    return $this->db->select('count(*) as cnt')->where(array('contest_id' => $this->id, 'first_page' => 1))->get('mkt_metadata_contest')->row()->cnt > 0;
+  }
+
+  /**
+ * Returns the number of projects on the first page of the gallery
+ *
+ * @return int
+ */
+  public function countOnFirstPage()
+  {
+    return $this->db->select('count(*) as cnt')->where(array('first_page' => 1))->get('mkt_metadata_contest')->row()->cnt;
   }
 
   public function newsletterJobs( $limit=3 )

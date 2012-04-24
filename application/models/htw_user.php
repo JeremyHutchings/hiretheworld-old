@@ -155,11 +155,11 @@ class HTW_User extends BaseModel
   );
 
   static $_PROFILE_SECTIONS = array(
-    //'links'      => '5',
-    'education'  => '4',
-    'employment' => '3',
+    'about'      => '1',
     'skills'     => '2',
-    'about'      => '1'
+    'employment' => '3',
+    'education'  => '4',
+    'links'      => '5'
   );
 
   static $_PRIVACY_LEVELS = array(
@@ -3061,6 +3061,10 @@ class HTW_User extends BaseModel
     }
   }
 
+  /**
+   * Checks to see if the use has earned any money on the site, between when they registered and their last_active date
+   * @return boolean
+   */
   public function isActive()
   {
     $index = '_is_active_'.$this->id;
@@ -3321,7 +3325,7 @@ class HTW_User extends BaseModel
     return $this->_custom_vars[$index];
   }
 
-  public function numberOfJobsStarted($conditions)
+  public function numberOfJobsStarted($conditions = array())
   {
     if( !$this->exists() ) return 0;
 
@@ -3335,7 +3339,7 @@ class HTW_User extends BaseModel
     return $this->db->select('COUNT(*) cnt')->get('fr_jobs')->row()->cnt;
   }
 
-  public function numberOfJobs($conditions)
+  public function numberOfJobs($conditions = array())
   {
     numberOfJobsStarted($conditions);
   }
@@ -4212,7 +4216,7 @@ class HTW_User extends BaseModel
    * @param  boolean $earned           Do you want to display the Total Earned?
    * @return string                    HTML fragment containing the mini-profile
    */
-  public function getMiniProfile($scalable_content = false, $earned =  true)
+  public function getMiniProfile($scalable_content = false, $earned = true)
   {
 
     $this->load->helper('text');
@@ -4234,16 +4238,16 @@ class HTW_User extends BaseModel
             <a href="'.site_url('profile').$this->user_name.'/#hire-me" itemprop="url">
               <div class="hire-me"></div>
               <div class="avatar span-3">
-                <img src="'.$this->avatar(70).'" alt="" class="left" itemprop="image">
-                '.($badge ? '<img src="'.$badge->url().'" class="badge">
+                <img src="'.$this->avatar(70).'" alt="" class="left" itemprop="image" />
+                '.($badge ? '<img src="'.$badge->url().'" class="badge" />
                   <div class="help-content hidden">'.$badge->_html->description.'</div>' : '').
               '</div>
               <div class="left">
                 <h3 itemprop="name">'.$this->displayName(false).'</h3><br class="clear"/>
                 <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
-                  <img src="'.site_url('application/images/flags').$country->flag().'" alt="" class="flag">
+                  <img src="'.site_url('application/images/flags').$country->flag().'" alt="" class="flag" />
                   <span itemprop="addressCountry">'.$country->name.'</span>
-                  <p>Hourly Rate: '.money($this->hourly_rate).'&nbsp;'.($earned ? '|&nbsp;Total Earned: '.money($this->totalEarned()) : '').'</p>
+                  <p>Hourly Rate: '.money($this->hourly_rate).($earned ? '&nbsp;|&nbsp;Total Earned: '.money($this->totalEarned()) : '').'</p>
                 </span>
                 '.starRating(round($this->feedbackScore('provider'),0)).'
               </div>

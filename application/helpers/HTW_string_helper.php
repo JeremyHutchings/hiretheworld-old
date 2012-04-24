@@ -140,6 +140,10 @@
     {
      return 'Fee for posting Freelance Job "<a href="' . site_url('freelance/jobs/' . $source->id) . '" title="go to job">' . $source->_html->title . '</a>"';
     }
+    else if( $financial->isAction('subsystem_fr') && $financial->isAction('fr_autobill') )
+    {
+      return 'Autobill credit transfer for assignment "<a href="' . site_url('freelance/assignments/view/' . $source->id) . '" title="go to assignment">'.$source->application()->_html->title().'</a>"'; 
+    }
 
     return '';
   }

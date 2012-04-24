@@ -3,7 +3,7 @@
   $empty_skills = true;
 ?>
 <? if( $edit or (!$empty_about and $user->sectionVisible('about'))): ?>
-  <div class="span-17 append-bottom about" id = "section-container">
+  <div class="span-17 append-bottom about" id="section-container">
     <h3 class="span-5 header-lg">About</h3>
     <?= $this->load->view('profile/icon-row', array('sort_order' => $order['sort_order'], 'section_name' => $section_name, 'addicon' => empty($user->about))); ?>
     <hr class="section-divider span-16">

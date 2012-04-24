@@ -1383,7 +1383,7 @@ class Users extends CI_Controller {
 
     $data = array_merge($data, $this->getUserFeedback($this->user));
 
-    $data['page_title'] = 'Profile of '.$this->user->user_name;
+    $data['page_title'] = 'Profile of '.$this->user->displayName(true);
     $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
 
     $data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
@@ -1829,7 +1829,7 @@ class Users extends CI_Controller {
         $html = $this->load->view('users/designtourney-invoice', $data, true);
       }
       // @TODO what is payment type 'assignment' ?
-      elseif ( $this->invoice->isAction('subsystem_fr') && $this->invoice->isAction('fr_payment') )
+      elseif ( $this->invoice->isAction('subsystem_fr') && ( $this->invoice->isAction('fr_payment') || $this->invoice->isAction('fr_autobill') ) )
       {
         $html = $this->load->view('users/freelance-invoice', $data, true);
       }
