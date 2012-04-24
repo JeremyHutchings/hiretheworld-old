@@ -34,7 +34,8 @@ class Referrals extends CI_Controller {
       {
         $this->load->model('htw_user', 'user', true);
         $user = $this->user->read($userId);
-        if(!empty($user) && strcasecmp($user->user_name, $username) == 0)
+        //check that userId and username match
+        if($this->user->exists() && strcasecmp($user->user_name, $username) == 0)
         {
           setcookie("referral", $userId, time()+60*60*24*30, '/');
           $this->session->set_usermsg(2, $user->displayName().' has invited you to HiretheWorld!');
@@ -65,13 +66,13 @@ class Referrals extends CI_Controller {
       $platform = 'Unknown';
 
       if (preg_match('/linux/i', $u_agent)) {
-          $platform = 'linux';
+        $platform = 'linux';
       }
       elseif (preg_match('/macintosh|mac os x/i', $u_agent)) {
-          $platform = 'mac';
+        $platform = 'mac';
       }
       elseif (preg_match('/windows|win32/i', $u_agent)) {
-          $platform = 'windows';
+        $platform = 'windows';
       }
 
       $data['platform'] = $platform;
@@ -198,16 +199,13 @@ class Referrals extends CI_Controller {
           $this->load->view('ajax-response', array('data' => json_encode(array('state'=>'error'))));
           return true;
         }
+
         if($state['event_type']=='COMPLETE')
         {
           $this->load->view('ajax-response', array('data' => json_encode(array('state'=>'complete'))));
           return true;
         }
-        if($state['event_type']=='GATHERING')
-        {
-          $gathering = true;
-        }
-        if($state['event_type']=='INITIALIZING' && $state['status'] == "COMPLETED")
+        elseif(($state['event_type']=='GATHERING') || ($state['event_type']=='INITIALIZING' && $state['status'] == "COMPLETED"))
         {
           $gathering = true;
         }
@@ -256,7 +254,7 @@ class Referrals extends CI_Controller {
       if(is_array(($emails)) && !empty($emails))
       {
         foreach ($emails as $email) {
-          $this->db->query('INSERT IGNORE INTO users_email_referrals (user_id, email_address) VALUES('.$user->id.', "'.$email.'")');
+          $this->db->query('INSERT IGNORE INTO users_email_referrals (user_id, email_address) VALUES('.$user->id.', "'.mysql_real_escape_string($email).'")');
           $data['recipients'] = $email;
           $data['pending'] = true;
           $data['subject'] = $user->displayName().' Has invited you to HiretheWorld!';
@@ -302,9 +300,9 @@ class Referrals extends CI_Controller {
       $data['email'] = $email;
     }
 
-    if( !$this->db->where( 'email_address', $email)->from('users')->get()->num_rows() == 0 )
+    if($this->db->select('count(*) as cnt')->where( 'email_address', $email)->from('users')->get()->row()->cnt > 0 )
       $data['message'] = $email.' is already a registered user!';
-    elseif( !$this->db->where(array('email_address' => $email, 'user_id' => $this->auth_user->id))->from('users_email_referrals')->get()->num_rows() == 0 )
+    elseif($this->db->select('count(*) as cnt')->where(array('email_address' => $email, 'user_id' => $this->auth_user->id))->from('users_email_referrals')->get()->row()->cnt > 0 )
       $data['message'] = 'You have already sent an invite to '.$email.'!';
     elseif( !$this->form_validation->email( $email ) )
       $data['message'] = $email.' is an invalid email address. Make sure the spelling is correct';

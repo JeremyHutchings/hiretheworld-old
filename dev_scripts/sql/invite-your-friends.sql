@@ -1,4 +1,4 @@
-ALTER TABLE `htw`.`users` ADD INDEX `idx_users_email_address` (`email_address`);
+ALTER TABLE `users` ADD INDEX `idx_users_email_address` (`email_address`);
 
 DROP TABLE IF EXISTS `users_email_referrals`;
 CREATE TABLE `users_email_referrals` (

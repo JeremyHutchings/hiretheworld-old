@@ -3509,14 +3509,16 @@ class HTW_User extends BaseModel
         assignFloatingProjects();
 
         // If this user was referred, connect them
-        if(!empty($_COOKIE['referral']))
+        $inviter = (int)$this->input->cookie('referral');
+        if($inviter)
         {
-          if($this->db->where('id', $_COOKIE['referral'])->get('users')->num_rows > 0)
+          if($this->db->where('id', $inviter)->get('users')->num_rows > 0)
           {
-            $this->db->query('INSERT IGNORE INTO users_referral_connections (inviter_id, invitee_id) VALUES('.$_COOKIE['referral'].', '.$this->id.')');
-            $this->db->query('INSERT IGNORE INTO users_connections (primary_user_id, secondary_user_id, medium) VALUES('.$_COOKIE['referral'].', '.$this->id.', 1)');
+            $this->db->query('INSERT IGNORE INTO users_referral_connections (inviter_id, invitee_id) VALUES('.$inviter.', '.$this->id.')');
+            $this->db->query('INSERT IGNORE INTO users_connections (primary_user_id, secondary_user_id, medium) VALUES('.$inviter.', '.$this->id.', 1)');
           }
-          setcookie('referral', null, 1, '/');
+          $this->load->helper('cookie');
+          delete_cookie('referral');
         }
 
         return $this;

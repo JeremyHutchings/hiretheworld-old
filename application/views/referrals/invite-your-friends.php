@@ -62,15 +62,6 @@
         <div class="span-18 right-side last">
           <h2>Select your email provider</h2>
         </div>
-        <div class="span-18 right-side-content email last hidden">
-          <h2>Select your email provider</h2>
-        </div>
-        <div class="span-18 right-side-content facebook last hidden">
-          Facebook stuff goes here.
-        </div>
-        <div class="span-18 right-side-content tweet last hidden">
-          Twitter stuff goes here.
-        </div>
       </div>
     </div>
     <hr class="space" />
