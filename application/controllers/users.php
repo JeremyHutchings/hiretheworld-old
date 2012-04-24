@@ -2631,7 +2631,7 @@ class Users extends CI_Controller {
             $featured = 1;
           else
             $featured = null;
-          $skill_data = array('featured'=>$featured);
+          $skill_data = array('featured'=>$featured, 'level'=>0);
           $skill_name = null;
           if( !empty($skill->id) )
             $skill_data['li_id'] = $skill->id;

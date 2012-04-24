@@ -13,7 +13,7 @@
       <? if( $edit ): ?>
         <div class="notification-message-container notification-class-warn span-15 hidden" id="blank-skill-warning">
           <div class="notification-message-content normal-font">
-            We could'nt find any ratings for your skills in LinkedIn. Make sure you update these, so they reflect your actual strengths. For more information on how to make a super profile, check out our <a href="<?= site_url('blog/company/site-updates/get-hired-with-supercharged-profiles') ?>">blog post</a>.
+            We could'nt find any ratings for your skills in LinkedIn. Make sure you update these, so they reflect your actual strengths. For more information on how to make the perfect profile, check out our <a href="<?= site_url('blog/company/site-updates/get-hired-with-supercharged-profiles') ?>">blog post</a>.
           </div>
         </div>
       <? endif ?>
