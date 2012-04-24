@@ -1,7 +1,13 @@
 var popup = null,
-  timer = null,
+  closedTimer = null
+  statusTimer = null,
   import_id = null,
-  importer = null;
+  importer = null,
+  abort = false,
+  state = null;
+
+//called by cloudsponge api after applet imports contacts from outlook/address book
+function afterImport() {}
 
 //cleans up variables and popups after a contact import/emails sent
 function cleanUp() {
@@ -9,15 +15,19 @@ function cleanUp() {
   if (popup && !popup.closed) {
     popup.close();
   }
-  clearInterval(timer);
+  clearInterval(closedTimer);
+  clearInterval(statusTimer);
   popup = null;
-  timer = null;
+  closedTimer = null;
+  statusTimer = null;
   import_id = null;
   importer = null;
+  state = null;
 }
 
 //aborts an import from cloudsponge
 function abortImport() {
+  abort = true;
   if (importer) {
     importer.abort();
   }
@@ -32,11 +42,35 @@ function abortImport() {
 function checkPopup() {
   if (!popup || popup.closed) {
     popup = null;
-    clearInterval(timer);
-    timer = null;
+    clearInterval(closedTimer);
+    closedTimer = null;
+    statusTimer = setInterval(checkStatus, 3000);
+  }
+}
+
+//Checks status of cloudsponge import and aborts if still initializing
+function checkStatus() {
+  if (state === null || state === 'initializing') {
+    abortImport();
+  }
+}
+
+//attempts to get contacts from cloudsponge, repeatedly polls their server until contacts are retrieved or an error happens
+function getContacts() {
+  if (!abort) {
     $.getJSON($('#base_url').val() + 'referrals/getImportStatus/' + import_id + '/', function (data) {
-      if (data === null || data.state === 'initializing') {
-        abortImport();
+      if (data.state !== 'no import id' && data.state !== 'no update') {
+        state = data.state;
+      }
+      if (data.state === 'complete' || data.state === 'error') {
+        importer = $.ajax({url: $('#base_url').val() + 'referrals/getContacts/' + import_id + '/', success: function (data) {
+          $('.share .right-side').html(data);
+          cleanUp();
+          checkSelected();
+        }
+                    });
+      } else {
+        setTimeout(getContacts, 2000);
       }
     });
   }
@@ -115,13 +149,8 @@ $(function () {
               }
             });
           });
-          importer = $.ajax({url: $('#base_url').val() + 'referrals/getContacts/' + import_id + '/',
-                      success: function (data) {
-              $('.share .right-side').html(data);
-              cleanUp();
-              checkSelected();
-            }
-                  });
+          abort = false;
+          setTimeout("getContacts()", 2000);
         });
       }
     };
@@ -177,16 +206,10 @@ $(function () {
         } else {
           popup.location = data.url;
           popup.focus();
-          timer = setInterval(checkPopup, 500);
+          closedTimer = setInterval(checkPopup, 500);
         }
-        importer = $.ajax({
-          url: $('#base_url').val() + 'referrals/getContacts/' + import_id + '/',
-          success: function (data) {
-            $('.share .right-side').html(data);
-            cleanUp();
-            checkSelected();
-          }
-        });
+        abort = false;
+        setTimeout("getContacts()", 2000);
       });
     }
   });

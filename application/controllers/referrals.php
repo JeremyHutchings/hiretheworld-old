@@ -171,7 +171,7 @@ class Referrals extends CI_Controller {
 
   /**
   * getImportStatus
-  * Waits 3 seconds then returns the current import status from cloudsponge
+  * Returns the current import status from cloudsponge
   *
   * @param int $import_id the import id to use to request contacts from cloudsponge
   *
@@ -182,14 +182,19 @@ class Referrals extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       if(empty($import_id))
-        return false;
+      {
+        $this->load->view('ajax-response', array('data' => json_encode(array('state'=>'no import id'))));
+        return;
+      }
 
       $this->load->library('cloudsponge');
-      sleep(3);
       $status = $this->cloudsponge->get_events($import_id);
 
       if(empty($status))
-        return false;
+      {
+        $this->load->view('ajax-response', array('data' => json_encode(array('state'=>'no update'))));
+        return;
+      }
 
       $gathering = false;
       foreach ($status as $state)
@@ -197,13 +202,13 @@ class Referrals extends CI_Controller {
         if($state['status']=='ERROR')
         {
           $this->load->view('ajax-response', array('data' => json_encode(array('state'=>'error'))));
-          return true;
+          return;
         }
 
-        if($state['event_type']=='COMPLETE')
+        if($state['event_type'] == "COMPLETE" && $state['status'] == "COMPLETED" && $state['value'] == 0)
         {
           $this->load->view('ajax-response', array('data' => json_encode(array('state'=>'complete'))));
-          return true;
+          return;
         }
         elseif(($state['event_type']=='GATHERING') || ($state['event_type']=='INITIALIZING' && $state['status'] == "COMPLETED"))
         {
@@ -214,7 +219,7 @@ class Referrals extends CI_Controller {
         $this->load->view('ajax-response', array('data' => json_encode(array('state'=>'gathering'))));
       else
         $this->load->view('ajax-response', array('data' => json_encode(array('state'=>'initializing'))));
-      return true;
+      return;
     }
     else
     {
@@ -249,6 +254,9 @@ class Referrals extends CI_Controller {
       $message = $this->input->post('personal-message');
       $user = $this->auth_user;
       $this->load->helper('email');
+
+      //Remove images and links
+      $message = strip_tags($message);
 
       $emailsSent = 0;
       if(is_array(($emails)) && !empty($emails))

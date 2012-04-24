@@ -46,39 +46,34 @@ class CloudSponge extends CSImport
 
   /**
   * importContacts
-  * Continuously polls cloudsponge until contacts or an error is recieved
+  * Attempts to get contacts from cloudsponge
   *
   * @param int $import_id the import id to use to request contacts from cloudsponge
   *
   * @return mixed Returns an array of contacts, or an error message
   **/
   public function importContacts($import_id) {
-    if(is_null($import_id))
+    if(empty($import_id))
     {
-      return false;
+      return 'Invalid import id';
     }
 
-    $processing = true;
-    while($processing)
+    $status = $this->get_events($import_id);
+    foreach ($status as $state)
     {
-      sleep(2);
-      $status = $this->get_events($import_id);
-      foreach ($status as $state)
+      if($state['status']=='ERROR')
       {
-        if($state['status']=='ERROR')
-        {
-          return $state['description'];
-        }
+        return $state['description'];
+      }
 
-        if($state['event_type'] == "COMPLETE" && $state['status'] == "COMPLETED" && $state['value'] == 0)
-        {
-          $processing = false;
-          break;
-        }
+      if($state['event_type'] == "COMPLETE" && $state['status'] == "COMPLETED" && $state['value'] == 0)
+      {
+        return $this->get_contacts($import_id);
       }
     }
 
-    return $this->get_contacts($import_id);
+    return 'An error has occured.';
+
   }
 
 }
