@@ -96,11 +96,12 @@ class Validate extends CI_Controller {
       {
         if( $current_user == true and $this->auth_user->loggedIn() )
           $this->db->where('users.id !=', $this->auth_user->id);
-        if( $this->db->where( "user_name = '".$user_name."'" )->from('users')->get()->num_rows() == 0 )
+        if( $this->db->where('user_name', $user_name)->from('users_aliases')->get()->num_rows() == 0 )
           $data['data'] = true;
         else
           $data['data'] = 'This username is already taken';
       }
+
     }
     else
       $data['data'] = 'Please use letters, numbers, dots, dashes and underscores only.';
