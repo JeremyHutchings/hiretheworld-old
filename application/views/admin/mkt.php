@@ -46,14 +46,14 @@
   <?= form_radio(array('name' => 'rejected', 'id' => 'selected', 'checked' => ($selected == 'rejected'))); ?>
   <?= form_hidden('url_rejected', site_url('admin/mkt/'.$section.'/rejected/1')); ?>
   <? if($section == 'contest'): ?>
-  <br />
+    <br />
     <?= form_label('Show Items On The First Page Of The Gallery', 'first') ?>
     <?= form_radio(array('name' => 'first', 'id' => 'selected', 'checked' => ($selected == 'first'))); ?>
     <?= form_hidden('url_rejected', site_url('admin/mkt/'.$section.'/first/1')); ?>
-  <? if($first_page > 10): ?>
-    <div class="span-18">
-      <h4 class="error">You have selected more than 10 items selected for the first page, please remove <?=$first_page-10 ?></h4>
-    </div>
+    <? if($first_page > 10): ?>
+      <div class="span-18">
+        <h4 class="error">You have selected more than 10 items selected for the first page, please remove <?=$first_page-10 ?></h4>
+      </div>
     <? endif ?>
   <? endif ?>
   <?= form_close() ?>

@@ -2061,8 +2061,6 @@ class Admin extends CI_Controller {
 
       if($contestId)
       {
-        if(empty($first))
-          $first=false;
         if($add)
         {
           $this->db->insert('mkt_metadata_contest', array('contest_id' => $contestId, 'first_page' => ($first ? 1 : 0)));
