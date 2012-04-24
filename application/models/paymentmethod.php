@@ -15,6 +15,23 @@
  * the user id in the fingerprint field because we need to be able to
  * check for duplicate credit cards across the entire system.
  *
+ * A global check for duplicate payment methods may be done with the
+ * following query:
+ *
+ *   SELECT p.* FROM payment_methods AS p INNER JOIN
+ *
+ *   (SELECT count(*) AS `cnt`, `identifier`, `expired`, `fingerprint`
+ *     FROM payment_methods WHERE `fingerprint` IS NOT NULL
+ *     GROUP BY `identifier`, `expired`, `fingerprint`
+ *     HAVING `cnt` > 1) AS f
+ *
+ *   ON
+ *     p.`identifier`=f.`identifier` AND
+ *     p.`expired`=f.`expired` AND
+ *     p.`fingerprint`=f.`fingerprint`
+ *
+ *   ORDER BY p.`fingerprint`, p.`id`
+ *
  * @package HTW
  * @subpackage Finance
  */
@@ -1021,22 +1038,22 @@ class PaymentMethod extends BaseModel
   }
 
   /**
-   * is this payment method a credit card and is it unique to the user?
+   * filter for isUserUnique, isGlobalUnique, getUserDuplicates,
+   * getGlobalDuplicates
    *
-   * If $user_id is null, use the user id of this payment method.  If a
-   * user id is given, use the given user id.  If $user_id is false,
-   * don't compare on user id (do a global search).
+   * Populates the db object's where clauses.  Return false if the
+   * fingerprint field is not available.
    *
    * @param integer|null|false
-   * @return bool
+   * @return void
    */
-  public function isUserUnique($user_id = null)
+  private function duplicateFilter($user_id = null)
   {
     $fingerprint = $this->fingerprint();
     if (empty($fingerprint))
     {
       // can't compare if there is no stored fingerprint
-      return true;
+      return false;
     }
 
     $ci = &get_instance();
@@ -1078,6 +1095,26 @@ class PaymentMethod extends BaseModel
       $ci->db->where('id !=', $this->id);
     }
 
+    return true;
+  }
+
+  /**
+   * is this payment method a credit card and is it unique to the user?
+   *
+   * If $user_id is null, use the user id of this payment method.  If a
+   * user id is given, use the given user id.  If $user_id is false,
+   * don't compare on user id (do a global search).
+   *
+   * @param integer|null|false
+   * @return bool
+   */
+  public function isUserUnique($user_id = null)
+  {
+    if (!$this->duplicateFilter($user_id))
+    {
+      return true;
+    }
+
     $count = (int)$this->db->select('count(*) cnt')->get($this->_table)->row()->cnt;
     return ($count == 0);
   }
@@ -1091,6 +1128,36 @@ class PaymentMethod extends BaseModel
   public function isGlobalUnique()
   {
     return $this->isUserUnique(false);
+  }
+
+  /**
+   * get a list of duplicate payment methods for the same user
+   *
+   * Return array of codeigniter results.
+   *
+   * @param integer|null|false
+   * @return array
+   */
+  public function getUserDuplicates($user_id = null)
+  {
+    if (!$this->duplicateFilter($user_id))
+    {
+      return array();
+    }
+
+    return $this->db->get($this->_table)->result();
+  }
+
+  /**
+   * get a list of duplicate payment methods across the entire system
+   *
+   * Return array of codeigniter results.
+   *
+   * @return array
+   */
+  public function getGlobalDuplicates()
+  {
+    return $this->getUserDuplicates(false);
   }
 
   /**
