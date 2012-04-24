@@ -2065,12 +2065,12 @@ class Admin extends CI_Controller {
           $first=false;
         if($add)
         {
-          $this->db->insert('mkt_metadata_contest', array('contest_id' => $contestId));
+          $this->db->insert('mkt_metadata_contest', array('contest_id' => $contestId, 'first_page' => ($first ? 1 : 0)));
           if(!empty($niches))
           {
             foreach ($niches as $niche_id) {
               if($niche_id != 0)
-                $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 1, 'first_page' => ($first ? 1 : 0)));
+                $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 1));
             }
           }
         }
