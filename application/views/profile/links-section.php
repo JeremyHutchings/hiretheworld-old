@@ -2,7 +2,7 @@
   $empty_links = empty($users_links);
 ?>
 
-<? if( $edit or (!$empty_links and $user->sectionVisible('links')) ): ?>
+<? if( (!$empty_links and $user->sectionVisible('links')) ): ?>
 <div class="span-17 append-bottom" id="section-container">
   <h3 class="span-5 header-lg">Other Profile Links</h3>
   <? // echo $this->load->view('profile/icon-row', array('sort_order' => $order['sort_order'], 'section_name' => $section_name, 'addicon' => true)); ?>
