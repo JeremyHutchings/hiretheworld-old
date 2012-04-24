@@ -91,26 +91,28 @@ $(function()
 
   if( $('a#vote').length )
   {
-    var tip_class = $('a#vote').hasClass('locked') ? 'ui-tooltip-dark' : 'ui-tooltip-htw-yellow';
-    $('a#vote').qtip({
-      content: $('#vote-qtip').html(),
-      style : {
-        classes : tip_class + ' ui-tooltip-rounded vote-qtip',
-        tip:
+    if( $.trim($('#vote-qtip').html()).length )
+    {
+      $('a#vote').qtip({
+        content: $('#vote-qtip').html(),
+        style : {
+          classes : 'ui-tooltip-dark ui-tooltip-rounded vote-qtip',
+          tip:
+          {
+            width: 13
+          }
+        },
+        position : 
         {
-          width: 13
+          my: 'top center',
+          at: 'bottom center',
+        },
+        hide: {
+          delay: 100,
+          fixed: true
         }
-      },
-      position : 
-      {
-        my: 'top center',
-        at: 'bottom center',
-      },
-      hide: {
-        delay: 100,
-        fixed: true
-      }
-    });
+      });
+    }
   }
 
 
@@ -124,8 +126,18 @@ $(function()
     if( $(this).hasClass('unlocked') && $('div#ask-container').length )
     {
       // make sure we show the first page when the dialog opens
-      $('#js-ask-form').show();
-      $('#js-ask-links').hide();
+      var has_code = ($('input[name="project_code"]').val() != '');
+
+      if(has_code)
+      {
+        $('#js-ask-form').hide();
+        $('#js-ask-links').show();
+      }
+      else
+      {
+        $('#js-ask-form').show();
+        $('#js-ask-links').hide();
+      }
 
       $.fallr('show', {content: $('div#ask-div'),
           position: 'center',
@@ -137,42 +149,50 @@ $(function()
               text: 'Ask Your Colleagues!',
               onclick: function()
               {
-
-                $.ajax({
-                  url: base_url + 'designtourney/hotornot/generateLink/',
-                  data: $('#js-ask-form').serialize(),
-                  dataType: 'json',
-                  type: 'POST',
-                  success: function(data)
-                  {
-                    if( data )
+                if(has_code)
+                {
+                  $.fallr('hide');
+                }
+                else
+                {
+                  $.ajax({
+                    url: base_url + 'designtourney/hotornot/generateLink/',
+                    data: $('#js-ask-form').serialize(),
+                    dataType: 'json',
+                    type: 'POST',
+                    success: function(data)
                     {
-                      if( data.response == true )
+                      if( data )
                       {
-                        $('#js-ask-form').fadeOut('fast', function()
+                        if( data.response == true )
                         {
-                          $('#js-ask-links').find('#share_link').val(data.link);
-                          $('#js-ask-links').fadeIn('slow');
-                        });
-
-                        $.fallr('set',{buttons: 
+                          $('#js-ask-form').fadeOut('fast', function()
                           {
-                            button1:
-                            {
-                              text: 'Okay',
-                              onclick: function()
-                              {
-                                $.fallr('hide');
-                              }
-                            },
-                            button2: {text: 'Cancel'}
-                          }
-                        });
-                      }
-                    }
-                  } 
-                });
+                            $('#js-ask-links').find('#share_link').val(data.link);
+                            $('#js-ask-links').find('#js-share-links').html(data.share);
+                            setupSocialHandlers();
+                            $('#js-ask-links').fadeIn('slow');
+                            
+                          });
 
+                          $.fallr('set',{buttons: 
+                            {
+                              button1:
+                              {
+                                text: 'Okay',
+                                onclick: function()
+                                {
+                                  $.fallr('hide');
+                                }
+                              },
+                              button2: {text: 'Cancel'}
+                            }
+                          });
+                        }
+                      }
+                    } 
+                  });
+                }
               }
             },
             button2:

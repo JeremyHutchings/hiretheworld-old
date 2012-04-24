@@ -91,39 +91,75 @@
           </div>
           <? endif ?>
           <li>
-            <? $hon_unlocked = !($project->numberOfEntries() >= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD) ?>
+            <? $hon_unlocked = ($project->numberOfEntries() >= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD) ?>
             <a href="#" id="vote" class="mail icon-colleagues <?= $hon_unlocked ? 'unlocked' : 'locked' ?>" rel="#ask_div">Ask Your Colleagues</a>
             <? if( $hon_unlocked ) : ?>
+              <? if( $this->auth_user->mustSee('hot_or_not_unlocked') ) : ?>
+                <div class="hot-or-not-unlocked">
+                  Unlocked! <strong>Ask Your Colleagues</strong> to reate your entries to help you choose your new logo!
+                </div>
+              <? endif ?>
               <div id="ask-container" class="hidden">
                 <div id="ask-div">
-                  <form id="js-ask-form" action="<?= site_url('designtourney/hotornot/generateLink/' . $project->id .'/') ?>" method="post"> 
-                    <?= form_hidden('project_id', $project->id) ?>
-                    <div class="js-ask-who">
-                      <h5>First, choose who you would like to rate your entries:</h5>
-                      <input type="checkbox" value="on" checked="checked" id="ask-friends" name="ask-friends"> <label for="ask-friends">Your invited friends</label><br />
-                      <input type="checkbox" value="on" id="ask-community" name="ask-community"> <label for="ask-community">The HiretheWorld community</label><br />
-                      <input type="checkbox" value="on" id="public" name="public"> <label for="ask-community">Public</label>
-                      <br /><br />
-                      <h5>And which entries you like them to rate?</h5>
-                      <input type="radio" id="ask-3-stars" checked="checked" value="3" name="rating" /> <label for="ask-3-stars">Your rated 3 stars or higher (<?= $project->numberOfEntries(3) ?> entries)</label><br />
-                      <input type="radio" id="ask-4-stars" value="4" name="rating" /> <label for="ask-4-stars">Your rated 4 stars or higher (<?= $project->numberOfEntries(4) ?> entries)</label><br />
-                      <input type="radio" id="ask-5-stars" value="5" name="rating" /> <label for="ask-5-stars">Your rated 5 stars or higher (<?= $project->numberOfEntries(5) ?> entries)</label><br />
-                    </div>
-                  </form>
+                  <?= form_hidden('project_code', $project->code) ?>
+                  <? if ( empty($project->code) ) : ?>
+                    <form id="js-ask-form" action="<?= site_url('designtourney/hotornot/generateLink/' . $project->id .'/') ?>" method="post"> 
+                      <?= form_hidden('project_id', $project->id) ?>
+                      <div class="js-ask-who">
+                        <h5>First, choose who you would like to rate your entries:</h5>
+                        <input type="checkbox" value="on" checked="checked" id="ask-friends" name="ask-friends"> <label for="ask-friends">Your invited friends</label><br />
+                        <input type="checkbox" value="on" id="ask-community" name="ask-community"> <label for="ask-community">Designers who are competing in the contest</label><br />
+                        <input type="checkbox" value="on" id="public" name="public"> <label for="ask-community">The HiretheWorld community</label>
+                        <br /><br />
+                        <h5>And which entries you like them to rate?</h5>
+                        <? if( $project->numberOfEntries(5, null, true) > 0 ) : ?>
+                          <input type="radio" id="ask-5-stars" checked="checked" value="5" name="rating" /> <label for="ask-5-stars">Your rated 5 stars only (<?= $project->numberOfEntries(5, null, true) ?> entries)</label><br />
+                        <? endif ?>
+                        <? if( $project->numberOfEntries(4, null, true) > 0 ) : ?>
+                          <input type="radio" id="ask-4-stars" value="4" name="rating" /> <label for="ask-4-stars">Your rated 4 stars or higher (<?= $project->numberOfEntries(4, null, true) ?> entries)</label><br />
+                        <? endif ?>
+                        <? if( $project->numberOfEntries(3, null, true) > 0 ) : ?>
+                          <input type="radio" id="ask-3-stars" value="3" name="rating" /> <label for="ask-3-stars">Your rated 3 stars or higher (<?= $project->numberOfEntries(3, null, true) ?> entries)</label><br />
+                        <? endif ?>
+                        <? if( $project->numberOfEntries(2, null, true) > 0 ) : ?>
+                          <input type="radio" id="ask-2-stars" value="2" name="rating" /> <label for="ask-2-stars">Your rated 2 stars or higher (<?= $project->numberOfEntries(2, null, true) ?> entries)</label><br />
+                        <? endif ?>
+                        <? if( $project->numberOfEntries(1, null, true) > 0 ) : ?>
+                          <input type="radio" id="ask-1-stars" value="1" name="rating" /> <label for="ask-1-stars">Your rated 1 stars or higher (<?= $project->numberOfEntries(1, null, true) ?> entries)</label><br />
+                        <? endif ?>
+                      </div>
+                    </form>
+                  <? endif ?>
 
-                  <div id="js-ask-links" class="hidden">
+                  <div id="js-ask-links" class="<?= empty($project->code) ? 'hidden' : '' ?>">
                     <h5>How to get lots of feedback:</h5>
                     <p>Take this url and share it with your friends:</p>
-                    <input type="text" readonly="true" id="share_link" value="" />
+                    <? if( !empty($project->code) )
+                      {
+                        $data['hot_or_not_code'] = $project->code;
+
+                        $data['assets']['share_ref'] = 'hot-or-not-page';
+                        $data['assets']['share_link'] = share_url( $project, $data );
+                      }
+                      else
+                      {
+                        $data['assets']['share_link'] = '';
+                        $data['assets']['share_ref'] = '';
+                      }
+                    ?>
+                    <input type="text" readonly="true" id="share_link" value="<?= $data['assets']['share_link'] ?>" />
                     <br /><br />
                     <p>
-                      Sign in and share to these networks: 
-                      <br />
-                      <a href="#" class="fallr-button share-btn"><img src="/application/images/social-facebook.png" alt="facebook" />Facebook</a>
-                      <a href="#" class="fallr-button share-btn"><img src="/application/images/googleplus_32x32.png" alt="google+" />Google+</a>
-                      <br />
-                      <a href="#" class="fallr-button share-btn"><img src="/application/images/social-linkedin.png" alt="LinkedIn" />LinkedIn</a>
-                      <a href="#" class="fallr-button share-btn"><img src="/application/images/social-twitter.png" alt="twitter" />Twitter</a>
+                      Sign in and share to these networks:
+                      <div id="js-share-links">
+                      <?
+                        if( !empty($project->code) )
+                        {
+                          $this->session->set_userdata('social_ref', 'hot-or-not-page');
+                          $this->load->view('includes/social-widgets/social-widget-hor', $data);
+                        }
+                      ?>
+                      </div>
                     </p>
                   </div>
                 </div>
@@ -135,8 +171,6 @@
                 <?= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD - $project->numberOfEntries() ?> more entries untill<br />
                 <strong>Ask Your Colleagues</strong><br />
                 unlocks!
-              <? else : ?>
-                Unlocked! <strong>Ask YOur Colleagues</strong> to reate your entries to help you choose your new logo!
               <? endif ?>
             </div>
           </li>

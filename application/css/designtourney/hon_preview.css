@@ -1,31 +1,46 @@
 .hot-or-not-preview h1
 {
-	font-weight: bold;
-	margin-top: 30px;
-	margin-bottom: 19px;
+  font-weight: bold;
+  margin-top: 30px;
+  margin-bottom: 19px;
 }
 .hot-or-not-preview h2
 {
-	font-weight: normal;
-	margin-bottom: 45px;
-	font-size: 180%;
+  font-weight: normal;
+  margin-bottom: 45px;
+  font-size: 180%;
 }
 
 .hot-or-not-preview .start-thumb
 {
-	border: 1px solid #bababa;
-	vertical-align: top;
-	margin: 0 10px 10px 0;
+  border: 1px solid #bababa;
+  vertical-align: top;
+  margin: 0 10px 10px 0;
 }
 
 .hot-or-not-preview .big-start-rating
 {
-	padding: 0.85em 0.82em;
-	font-size: 35px;
+  padding: 0.85em 0.82em;
+  font-size: 35px;
 }
 
 .register-btn
 {
-	color: #0066CC;
-	text-decoration: underline;
+  color: #0066CC;
+  text-decoration: underline;
+}
+
+.login-btn
+{
+  margin-left: 0 !important;
+}
+
+#login-error,
+#register-error
+{
+  background: #FBE3E4 url("/application/images/validation-notok-sm.png") no-repeat left center;
+  color: #8A1F11;
+  font-weight: bold;
+  padding: 8px 4px 8px 22px;
+  border: 1px solid #FBC2C4;
 }

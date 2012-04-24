@@ -128,7 +128,8 @@ class Project extends BaseProject
     'contest_closed_early'        => 201,   //Contest owner has closed contest early
     'all_winners_selected'        => 211,   //All winning entries have been selected (not used yet)
     'files_uploaded'              => 220,   //The first files have been uploaded
-    'contest_complete'            => 240    //Contest Complete.
+    'contest_complete'            => 240,   //Contest Complete.
+    'hot_or_not_unlocked'         => 260    //Hot Or Not is unlocked.
   );
 
   static $_REFUND_PRIZE_PCT = 0.05;
@@ -136,7 +137,7 @@ class Project extends BaseProject
   static $_MIN_REFUND_AMT = 20;
 
   // min number of entries befor HON is unlocked
-  public static $_HOT_OR_NOT_ENTRY_THRESHOLD = 20;
+  public static $_HOT_OR_NOT_ENTRY_THRESHOLD = 5;
 
   // min number of hours before HON is unlocked
   public static $_HOT_OR_NOT_TIME_THRESHOLD = 48;
@@ -960,8 +961,16 @@ class Project extends BaseProject
       }
       else
       {
-        $start = ($page - 1) * entry::$_PER_PAGE;
-        $offset = entry::$_PER_PAGE;
+        if( !empty($limit) )
+        {
+          $start = ($page - 1) * $limit;
+          $offset = $limit;
+        }
+        else
+        {
+          $start = ($page - 1) * entry::$_PER_PAGE;
+          $offset = entry::$_PER_PAGE;
+        }
       }
       $this->db->limit($offset, $start);
     }
@@ -970,6 +979,23 @@ class Project extends BaseProject
     $this->db->select('dt_entries.*, users.user_name as designer');
     $this->db->where('dt_entries.project_id = '.$this->id);
     return $this->db->join('dt_entries_votes', 'dt_entries_votes.entry_id=dt_entries.id', 'left')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->group_by('dt_entries.id')->get('dt_entries')->result();
+  }
+
+
+  /**
+   * Returns total number of ratings on this project for this user
+   * 
+   * @param  mixed $user can be the user_id/email/ or unique cookie 
+   */
+  public function userVoteStats($user)
+  {
+    return $this->db->select('count(*) cnt, MAX(dt_hot_or_not.modified) last_rated')
+             ->where('user',$user)
+             ->where('dt_projects.id', $this->id)
+             ->join('dt_entries', 'dt_entries.id = dt_hot_or_not.entry_id')
+             ->join('dt_projects', 'dt_projects.id = dt_entries.project_id')
+             ->get('dt_hot_or_not')
+             ->row();
   }
 
   /**
@@ -1041,6 +1067,16 @@ class Project extends BaseProject
     return $result->result();
   }
 
+  public function isHoNUnlocked()
+  { 
+    $num_entries = $this->numberOfEntries(null, array('dt_entries.deleted'=>0, 'dt_entries.withdrawn'=> 0));
+    $now = strtotime('now');
+    $contest_ending = strtotime($this->end_date());
+    $hours = ($contest_ending - $now) / 3600;
+
+    return ($num_entries >= self::$_HOT_OR_NOT_ENTRY_THRESHOLD || ($hours > 0 && $hours <= self::$_HOT_OR_NOT_TIME_THRESHOLD));
+  }
+
   /**
    * Returns the number of entries for this project.
    *
@@ -1049,7 +1085,7 @@ class Project extends BaseProject
    *
    * @return integer
    */
-  public function numberOfEntries($filter = null, $condition = null)
+  public function numberOfEntries($filter = null, $condition = null, $include_higher = false)
   {
     $index = '_numberOfEntries_' . $this->id;
     if (isset($condition))
@@ -1058,8 +1094,8 @@ class Project extends BaseProject
       $index .= implode('_', array_keys($condition));
     }
 
-    $filter_index = '_numberOfEntries_' . $this->id . '_filter';
-    if( !isset($this->_custom_vars[$index]) or ($this->_custom_vars[$filter_index] != $filter) )
+    $filter_index = '_numberOfEntries_' . $this->id . '_filter_' . ($include_higher ? 1 : 0);
+    if( !isset($this->_custom_vars[$index]) or !isset($this->_custom_vars[$filter_index]) or ($this->_custom_vars[$filter_index] != $filter) )
     {
       if ( isset($condition) )
         $this->db->where( $condition );
@@ -1069,7 +1105,12 @@ class Project extends BaseProject
       elseif( $filter == 'rated' )
         $this->db->where( 'dt_entries.rating !=', '0' );
       elseif( $filter == '1' || $filter == '2' || $filter == '3' || $filter == '4' || $filter == '5' || $filter == '-1' )
-        $this->db->where( array('dt_entries.rating'=>$filter) );
+      {
+        if( $include_higher )
+          $this->db->where( array('dt_entries.rating >='=>$filter) );
+        else
+          $this->db->where( array('dt_entries.rating'=>$filter) );
+      }
 
       $result = $this->db->select('Count(id) as number')->from('dt_entries')->where( array('project_id'=>$this->id) )->get();
       $this->_custom_vars[$index] = true;
@@ -1112,6 +1153,19 @@ class Project extends BaseProject
   public function designersCount()
   {
     return $this->db->select('COUNT(DISTINCT `designer_id`) as designer_count')->from('dt_entries')->where(array('project_id'=>$this->id))->get()->row()->designer_count;
+  }
+
+  /**
+   * Returns all of desingers in this project
+   * @return array
+   */
+  public function designers()
+  {
+    return $this->db->select('designer_id')
+                    ->from('dt_entries')
+                    ->where(array('project_id'=>$this->id))
+                    ->group_by('designer_id')
+                    ->get()->result();
   }
 
   /**
@@ -2400,7 +2454,7 @@ class Project extends BaseProject
   {
     $new_length = diff(date('Y-m-d H:i:s'), $this->start_date)->days;
 
-    $this->status = self::$_STATUS['Wrap Up'];
+    $this->changeStatus(self::$_STATUS['Wrap Up']);
     $this->length = $new_length;
     $this->save();
   }
@@ -2708,6 +2762,7 @@ class Project extends BaseProject
       $subscription = $ci->load->model_temp('Subscription');
       $subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id, 1, true);
       $subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id, 1, true);
+      $subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['hot_or_not_unlocked']), $this->id, 1, true);
     }
     else if($status == project::$_STATUS['Wrap Up'])
     {
@@ -2715,6 +2770,7 @@ class Project extends BaseProject
       $subscription = $ci->load->model_temp('Subscription');
       $subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id);
       $subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id);
+      $subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['hot_or_not_unlocked']), $this->id);
     }
   }
 

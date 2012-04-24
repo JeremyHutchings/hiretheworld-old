@@ -4,7 +4,7 @@
 * sharing widgets. The url is produced for projects,
 * Contests, users and entries
 */
-function share_url( $object )
+function share_url( $object, $data = null )
 {
   if( strstr(get_class($object), 'User') )
     return site_url('profile/'. $object->user_name);
@@ -17,9 +17,18 @@ function share_url( $object )
   }
   elseif( strstr(get_class($object), 'Project') )
   {
-    $project_type = pre_ci_run_db_routing_helper_url_segment( $object->projectType()->name.' design'  );
-    $project_title = pre_ci_run_db_routing_helper_url_segment( $object->name );
-    return site_url($project_type.'/contests/'.$project_title.'/'.$object->id);
+    if( isset($data['hot_or_not_code']) )
+    {
+      $project_type = pre_ci_run_db_routing_helper_url_segment( $object->projectType()->name.' design'  );
+      $project_title = pre_ci_run_db_routing_helper_url_segment( $object->name );
+      return site_url($project_type.'/contests/'.$project_title.'/'.$object->id . '/graphic-design-hot-or-not/' . $data['hot_or_not_code']);
+    }
+    else
+    {
+      $project_type = pre_ci_run_db_routing_helper_url_segment( $object->projectType()->name.' design'  );
+      $project_title = pre_ci_run_db_routing_helper_url_segment( $object->name );
+      return site_url($project_type.'/contests/'.$project_title.'/'.$object->id);
+    }
   }
   elseif( strstr(get_class($object), 'Job') )
   {
@@ -88,8 +97,16 @@ function set_OG_data( $object, &$data )
     }
     if( !$object->ended() )
     {
-      $data['og_title'] = $project_type.' design contest being held by '.$object->owner()->displayName(false);
-      $data['og_description'] = $object->owner()->displayName(false).'\'s '.$project_type.' design contest is accepting entries for their '.money($object->combinedPrizeAmounts(), true).' prize';
+      if( isset($data['hot_or_not_code']) )
+      {
+        $data['og_title'] = $project_type.' design contest being held by '.$object->owner()->displayName(false);
+        $data['og_description'] = $object->owner()->displayName(false).'\'s '.$project_type.' design contest is accepting entries for their '.money($object->combinedPrizeAmounts(), true).' prize';
+      }
+      else
+      {
+        $data['og_title'] = $project_type.' design contest being held by '.$object->owner()->displayName(false);
+        $data['og_description'] = $object->owner()->displayName(false).'\'s '.$project_type.' design contest is accepting entries for their '.money($object->combinedPrizeAmounts(), true).' prize';
+      }
     }
     else
     {

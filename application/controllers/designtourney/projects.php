@@ -801,12 +801,6 @@ class Projects extends CI_Controller {
     }
   }
 
-  public function hot_or_not($id)
-  {
-    echo 'TEST';
-    exit();
-  }
-
   function addOns($id)
   {
     $this->project->read($id);

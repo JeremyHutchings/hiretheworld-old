@@ -409,6 +409,43 @@ class Entry extends BaseModel
   }
 
   /**
+   * @TODO
+   */
+  public function userVote($user)
+  {
+    return $this->db->where(array('user' => $user, 'entry_id' => $this->id))->get('dt_hot_or_not')->row();
+  }
+
+  public function getAverageVoteRating()
+  {
+    if( !$this->exists() )
+      return;
+
+    $total_votes = json_decode($this->total_vote);
+
+    $total_avg = $total_votes->friends->avg + $total_votes->designers->avg + $total_votes->public->avg;
+    $total_num = $total_votes->friends->num + $total_votes->designers->num + $total_votes->public->num;
+
+    $avg_num = 0;
+    if($total_votes->friends->num > 0)
+      $avg_num++;
+    if($total_votes->designers->num > 0)
+      $avg_num++;
+    if($total_votes->public->num > 0)
+      $avg_num++; 
+
+    if( $total_num > 0 )
+      $total = $total_avg / $avg_num;
+    else
+      $total = 0;
+
+    return (object)array(
+      'avg' => $total,
+      'num' => $total_num
+    );
+  }
+
+  /**
    * Registers a vote (from a person with name $name) for this entry.
    *
    * @param string $name : The name of the person who votes for this entry
@@ -443,7 +480,7 @@ class Entry extends BaseModel
 
     if($prev_rating != null)
     {
-      $this->db->where(array('entry_id'  => $this->id,'user' => $user))->set('rating', $rating)->update('dt_hot_or_not');
+      $this->db->where(array('entry_id'  => $this->id,'user' => $user))->set('rating', $rating)->set('modified', date('Y-m-d H:i:s'))->update('dt_hot_or_not');
     }
     else
     {
@@ -452,11 +489,21 @@ class Entry extends BaseModel
         'user'      => $user,
         'is_cookie' => $is_cookie,
         'rating'    => $rating,
-        'type'      => $type
+        'type'      => $type,
+        'modified'  => date('Y-m-d H:i:s')
       ));
     }
   }
 
+
+  public static function ChangeVoter($old_user, $new_user, $is_cookie = true)
+  {
+    $ci = &get_instance();
+    $ci->db->set('user', $new_user)
+           ->set('is_cookie', ($is_cookie ? 1 : 0))
+           ->where('user', $old_user)
+           ->update('dt_hot_or_not');
+  }
   /**
    * Counts the number of votes this entry has received.
    *

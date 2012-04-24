@@ -188,6 +188,14 @@ class Entries extends CI_Controller {
       $this->entry->date = date('Y-m-d H:i:s');
       $this->entry->rating = 0;
       $this->entry->disclaimer = $disclaimer;
+      
+      // Set all the votes to 0 when the entry is first created
+      $this->entry->total_vote = json_encode(array(
+        'friends' => array('avg'=>0,'num'=>0),
+        'designers' => array('avg'=>0,'num'=>0),
+        'public' => array('avg'=>0,'num'=>0)
+      ));
+
       $this->entry->save();
 
       // Upload file

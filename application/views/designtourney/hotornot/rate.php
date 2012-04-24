@@ -1,36 +1,76 @@
 <?
-  $next_link = isset($next_entry) ? site_url('designtourney/hotornot/' . $project->id . '/' . $code . '/' . $next_entry->id) : '';
+  if( isset($next_entry) )
+    $next_link = isset($next_entry) ? site_url('designtourney/hotornot/' . $project->id . '/' . $code . '/' . $next_entry->id) : '';
+  else
+    $next_link = '';
+
+  $vote_stats = $project->userVoteStats($voter['user']);
+
+  if(!empty($vote_stats->last_rated) && strtotime($vote_stats->last_rated) > 0)
+    $new_entries = $project->numberOfEntries(null,array('date >' => $vote_stats->last_rated, 'dt_entries.deleted' => 0));
+  else
+    $new_entries = 0;
 ?>
+<?= form_hidden('next_link', $next_link) ?>
+<?= form_hidden('project_id', $project->id) ?>
+<?= form_hidden('code', $code) ?>
+
+<? if( isset($voter['vote_count']) && $voter['vote_count'] == 5 ) : ?>
+  <div id="register-fallr" class="hidden">
+    <form id="email-form" action="<?= $next_link ?>" method="post">
+      Please enter your email or <a class="register-btn" href="<?= site_url('users/signup') ?>">register</a> so we can keep track of your ratings:
+      <br /><br />
+      <input type="text" name="email" class="required email" id="email" />
+    </form>
+  </div>
+<? endif ?>
+
+
+
 <div id="container" class="container hot-or-not-rating">
   <h1>Help rate the entries in <a href="/profile/<?= $project->owner()->user_name ?>"><?= $project->owner()->displayName(false) ?></a>'s logo design contest!</h1>
-
   <div id="header-buttons">
-
-    <ul class="buttons dark-grey expander closed" id="tabs">
-      <li id="entries-button" class="first last">
-        <a href="#">Show All Entries</a>
-      </li>
+    <ul id="tabs" class="buttons append-bottom dark-grey light-grey expander">
+        <li class="first last" id="entries-button">
+          <a href="#">Show All Entries</a>
+        </li>
     </ul>
+    <div class="right">
+      <span class="num-rated">You've rated <?= $vote_stats->cnt ?>/<?= $project->numberOfEntries($entry_rating, array('dt_entries.deleted' => 0), true) ?> designs</span> <br />
+      <?= ($new_entries > 0) ? '<a class="action tiny yellow right">' . $new_entries . ' new' . '</a>' : '' ?>
+    </div>
+
+    <div id="entries" class="span-24 frame light-grey clear hidden expander-content"></div>
 
     <? if( !$this->auth_user->loggedIn() ) : ?>
       <a href="<?= site_url('users/signup') ?>" class="multi-click action medium">Sign Up Now</a>
     <? endif ?>
   </div>
-
   <div id="prev-entry" class="<?= isset($prev_entry) ? '' : 'first-page' ?>">
     <? if( isset($prev_entry) ) : ?>
       <? $entry->load($prev_entry) ?>
-      <a href="<?= site_url('designtourney/hotornot/' . $project->id . '/' . $code . '/' . $entry->id) ?>"><img src="<?= $entry->file()->thumb() ?>" width="190" /></a>
+      <? $userVote = $entry->userVote($voter['user']) ?>
+      <a href="<?= site_url('designtourney/hotornot/' . $project->id . '/' . $code . '/' . $entry->id) ?>"><img src="<?= $entry->file()->thumb() ?>" width="192" /></a>
+      <div class="entry-label">
+        <div class="my-rating">
+          <span class="title">Your Rating:</span>
+          <span class="rating"><?= ( $userVote ) ? $userVote->rating : ' N/A '?></span>
+        </div>
+        <div class="average-rating">
+          <? $avg_votes = $entry->getAverageVoteRating() ?>
+          <span class="title">Average<br/>(<?= $avg_votes->num ?> people)</span>
+          <span class="rating"><?= round($avg_votes->avg, 1) ?></span>
+        </div>
+      </div>
     <? else : ?>
       <h3>What do you rate this entry?</h3>
     <? endif ?>
   </div>
-
   <div id="rating-entry">
     <div id="rate-scale">
       <form id="rate-form" method="post" action="<?= site_url('designtourney/hotornot/registerVote/' . $project->id . '/' . $code . '/') ?>">
         <?= form_hidden('rating', '') ?>
-        <?= form_hidden('next_id', $next_entry->id) ?>
+        <?= form_hidden('next_id', (isset($next_entry) ? $next_entry->id : null)) ?>
         <?= form_hidden('entry_id', $rating_entry->id) ?>
       </form>
       <? for($i = 1; $i <= 10; $i++) : ?>
@@ -55,20 +95,15 @@
       <br /><br />
       <a href="<?= site_url('profile/' . $entry->designer()->user_name) . '?portfolio' ?>" class="multi-click action small silver">More From This Designer</a><a href="<?= site_url('profile/' . $entry->designer()->user_name) . '#hire-me' ?>" class="multi-click action small">Hire this Designer</a>
     </div>
-
   </div>
-
   <div id="next-entry">
     <? if( isset($next_entry) ) : ?>
       <? $entry->load($next_entry) ?>
-      <a href="<?= $next_link ?>">
-        <img src="<?= $entry->file()->thumb() ?>" width="190" />
-        <div class="entry-label">
-          <span class="next">Up Next</span>
-        </div>
-      </a>
+      <a href="<?= $next_link ?>"><img src="<?= $entry->file()->thumb() ?>" width="192" /></a>
+      <div class="entry-label">
+        <a href="<?= $next_link ?>"><span class="next">Up Next</span></a>
+      </div>
     <? else : ?>
     <? endif ?>
   </div>
-
 </div>

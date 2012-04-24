@@ -1,12 +1,96 @@
 $(function(){
-	$('.rate-btn').click(function(ev)
-	{
-		ev.preventDefault();
-		var rating = parseInt($(this).children('input[name="rate-value"]').val());
-		if(rating)
-		{
-			$('input[name="rating"]').val(rating);
-			$('form#rate-form').submit();
-		}
-	});
+  $('.rate-btn').click(function(ev)
+  {
+    ev.preventDefault();
+    var rating = parseInt($(this).children('input[name="rate-value"]').val());
+    if(rating)
+    {
+      $('input[name="rating"]').val(rating);
+      $('form#rate-form').submit();
+    }
+  });
+
+  $('.rate-btn').hover(function()
+  {
+    $(this).addClass('hover');
+  },function()
+  {
+    $(this).removeClass('hover');
+  });
+
+  if( $('#register-fallr').length )
+  {
+    $.fallr('show',
+    {
+      content: $('form#email-form'),
+      position: 'center',
+      icon: 'chat',
+      width: '485px',
+      buttons:
+      {
+        button1:
+        {
+          text: 'Submit!',
+          onclick: function()
+          {
+            if( $('#email-form').find('input[name="email"]').val() != "" )
+            {
+              $('#email-form').ajaxSubmit(function(data)
+              {
+                $.fallr('hide');
+              });
+            }
+          }
+        },
+        button2: { text: 'Skip' }
+      }
+    }, function()
+    {
+      $('form#email-form').validate({
+        onkeyup: false,
+        rules: {
+          'email':{
+            required: true,
+            email: true
+          }
+        },
+        messages: {
+          'email':{
+            email: 'Wrong email.'
+          }
+        }
+
+      });
+    });
+  }
+
+  var page = 1;
+  var project_id = $('input[name="project_id"]').val();
+  var code = $('input[name="code"]').val();
+  var base_url = $('#base_url').val();
+
+  $.get(base_url + 'designtourney/hotornot/entries_ajax/' + project_id + '/' + code + '/' + page + '/',function(data)
+  {
+    $('#entries').html(data);
+  });
+
+  $('.pagination a').live('click',function(ev)
+  {
+    ev.preventDefault();
+    $.get($(this).attr('href'),function(data)
+    {
+      $('#entries').html(data);
+    });    
+  });
+
+  //Expander code
+  $('.expander-content').hide();
+
+  $('.expander li#entries-button').removeClass('current');
+
+  $('.expander').removeClass('frame light-grey');
+  $('.expander').toggleClass('closed');
+
+  var handler = expanderHandler('Hide All Entries', 'Show All Entries');
+  $('.expander li#entries-button a').click(handler);
 });

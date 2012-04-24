@@ -134,8 +134,12 @@ function get_assets($path)
       $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'HTW/expander.js', 'HTW/zenhelp.js', 'designtourney/hotornot/preview.js');
       break;
     case 'hotornot/rate':
-      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_rating.css'));
+      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_rating.css', 'HTW/pagination.css'));
       $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'HTW/expander.js', 'HTW/zenhelp.js', 'designtourney/hotornot/rating.js');
+      break;
+    case 'hotornot/done':
+      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_done.css', 'HTW/pagination.css'));
+      $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'HTW/expander.js', 'HTW/zenhelp.js', 'designtourney/hotornot/done.js');
       break;
     }
   }

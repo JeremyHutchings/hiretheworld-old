@@ -4,6 +4,11 @@
   font-size: 11px;
 }
 
+#status-bar 
+{
+  position: relative;
+}
+
 .more-prize p {
   line-height: 15px;
   margin: 10px 0;
@@ -19,6 +24,59 @@
 .vote-qtip 
 {
   width: 125px;
+}
+.hot-or-not-unlocked
+{
+  position: absolute;
+  z-index: 2;
+  color: #192029;
+  border: 1px solid #fdbc04;
+  width: 200px;
+  text-shadow: 1px 1px 2px #FFDC63;
+  top: 90px;
+  right: 10px;
+
+  padding: 5px;
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+
+  background: #FDBD04 url('/application/images/buttons/cta-yellow-button-bg.png') repeat-x 50% 0; /* Old browsers */
+  background: -moz-linear-gradient(top, #ffda00 0%, #fdbd04 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#ffda00), color-stop(100%,#fdbd04)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #ffda00 0%,#fdbd04 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #ffda00 0%,#fdbd04 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #ffda00 0%,#fdbd04 100%); /* IE10+ */
+  background: linear-gradient(top, #ffda00 0%,#fdbd04 100%); /* W3C */
+}
+.hot-or-not-unlocked:after
+{
+  content: "";
+  width: 0;
+  height: 0;
+  border-width: 10px;
+  border-color: transparent transparent #ffda00 transparent;
+  background: transparent;
+  border-style: solid outset solid solid;
+  position: absolute;
+  top: -20px;
+  left: 78px;
+  font-size:0px;
+  line-height:0px;
+}
+.hot-or-not-unlocked:before
+{
+  content: "";
+  width: 0;
+  height: 0;
+  border-width: 12px;
+  border-color: transparent transparent #fdbc04 transparent;
+  background: transparent;
+  color: #ffda00;
+  border-style: solid outset solid solid;
+  position: absolute;
+  top: -24px;
+  left: 76px;
 }
 
 .reminder p {

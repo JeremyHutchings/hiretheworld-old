@@ -401,5 +401,56 @@ class Tasks extends CI_Controller {
     sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
+  /**
+   * 
+   */
+  function processHotOrNotReminder($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper(array('email', 'date', 'share'));
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['hot_or_not_unlocked']));
+    $processed_contests = 0;
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->project->read($this->Subscription->object_key);
+
+      $conditions['dt_entries.deleted'] = 0;
+      $conditions['dt_entries.withdrawn'] = 0;
+      $num_entries = $this->project->numberOfEntries(null, $conditions);
+      $now = strtotime('now');
+      $contest_ending = strtotime($this->project->end_date());
+      $hours = ($contest_ending - $now) / 3600;
+
+      if( $num_entries >= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD || ($hours > 0 && $hours <= Project::$_HOT_OR_NOT_TIME_THRESHOLD) )
+      {
+        $owner = $this->project->owner();
+        $data['recipients'] = $owner->email_address;
+
+        $data['subject'] = 'Congratulations: Design Jury is now unlocked for your design contest!';
+        $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+        $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+        $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+        $data['reply_to']['name'] = 'HiretheWorld Team';
+        $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+        $data['user']= $owner;
+        $data['project']=$this->project;
+        $data['num_entries'] = $num_entries;
+        $data['link'] = share_url($this->project);
+
+        sendMassEmail('emails/contest-hon-unlocked', $data);
+
+        $this->Subscription->remove($this->Subscription->id);
+        $processed_contests++;
+      }
+    }
+
+    sendCronEmail(__FUNCTION__, $processed_contests);
+  }
+
 }
 ?>
