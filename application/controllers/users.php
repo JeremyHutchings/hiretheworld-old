@@ -1290,7 +1290,11 @@ class Users extends CI_Controller {
         return;
       }
 
-      $this->session->set_usermsg(4, 'Sorry, this username does not exist.');
+      if ($this->auth_user->loggedIn())
+      {
+        $this->session->set_usermsg(4, 'Sorry, this username does not exist.');
+      }
+
       redirect('home');
       return;
     }
