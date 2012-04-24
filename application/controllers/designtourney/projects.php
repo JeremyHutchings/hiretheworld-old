@@ -2117,7 +2117,7 @@ class Projects extends CI_Controller {
     if($page_number>$config['total_rows'])
       $page_number=$config['total_rows'];
 
-    $data['projects'] = $this->project->exampleProjects($data['filter'], $projPerPage, ($page_number-1) * $projPerPage);
+    $data['projects'] = $this->project->exampleProjects($data['filter'], $projPerPage, ($page_number-1) * $projPerPage, -1, true);
     $data['page_num']=$page_number;
     $data['projectObject'] = $this->project;
     $data['entryObject'] = $this->entry;

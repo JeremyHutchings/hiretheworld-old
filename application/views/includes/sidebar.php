@@ -117,21 +117,21 @@
         <a href="<?= site_url('browse/OPEN') ?>" title="Find Jobs &amp; Contests">Browse</a>
         <? $projectCount = $this->auth_user->new_projects ?>
         <? if( $this->auth_user->isProvider() and ($projectCount > 0) ): ?>
-          <a href="<?= site_url('browse/OPEN') ?>" class="messageCount yellow"><?= $projectCount ?></a>
+          <a href="<?= site_url('browse/OPEN') ?>" class="messageCount yellow"><?= intval($projectCount) ?></a>
         <? endif ?>
         </h5>
       <h5>
         <a href="/forum/">Forum</a>
         <? $forumCount = $this->auth_user->countUnreadDiscussions() ?>
         <? if( $forumCount > 0 ): ?>
-          <a href="/forum/" class="messageCount yellow"><?= $forumCount ?></a>
+          <a href="/forum/" class="messageCount yellow"><?= intval($forumCount) ?></a>
         <? endif ?>
       </h5>
       <h5>
         <a href="/blog/">Blog</a>
         <? $blogCount = $this->auth_user->unread_blog_posts ?>
         <? if( $blogCount ): ?>
-          <a href="/blog/" class="messageCount yellow"><?= $blogCount ?></a>
+          <a href="/blog/" class="messageCount yellow"><?= intval($blogCount) ?></a>
         <? endif ?>
       </h5>
       <h5><a href="http://hiretheworld.zendesk.com/">Help</a></h5>
