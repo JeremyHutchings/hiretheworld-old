@@ -4,7 +4,7 @@
     <? foreach($entries as $entry) : ?>
       <? $entryObject->load($entry) ?>
       <div class="entry">
-        <a href="<?= site_url('designtourney/hotornot/' . $project->id . '/' . $code . '/' . $entryObject->id) ?>" ><img src="<?= $entryObject->file()->thumb() ?>" /></a>
+        <a href="<?= hot_or_not_share($project, $code) . $entryObject->id ?>" ><img src="<?= $entryObject->file()->thumb() ?>" /></a>
         <? $userVote = $entryObject->userVote($voter['user']) ?>
         <? if( $userVote ) : ?>
           <? $avg_votes = $entryObject->getAverageVoteRating() ?>

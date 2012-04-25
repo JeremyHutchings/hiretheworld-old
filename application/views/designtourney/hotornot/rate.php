@@ -1,6 +1,6 @@
 <?
   if( isset($next_entry) )
-    $next_link = isset($next_entry) ? site_url('designtourney/hotornot/' . $project->id . '/' . $code . '/' . $next_entry->id) : '';
+    $next_link = isset($next_entry) ? hot_or_not_share($project, $code) . $next_entry->id : '';
   else
     $next_link = '';
 
@@ -24,9 +24,6 @@
     </form>
   </div>
 <? endif ?>
-
-
-
 <div id="container" class="container hot-or-not-rating">
   <h1>Help rate the entries in <a href="/profile/<?= $project->owner()->user_name ?>"><?= $project->owner()->displayName(false) ?></a>'s logo design contest!</h1>
   <div id="header-buttons">
@@ -37,7 +34,7 @@
     </ul>
     <div class="right">
       <span class="num-rated">You've rated <?= $vote_stats->cnt ?>/<?= $project->numberOfEntries($entry_rating, array('dt_entries.deleted' => 0), true) ?> designs</span> <br />
-      <?= ($new_entries > 0) ? '<a class="action tiny yellow right">' . $new_entries . ' new' . '</a>' : '' ?>
+      <?= ($new_entries > 0) ? '<a class="action tiny yellow right last">' . $new_entries . ' new' . '</a>' : '' ?>
     </div>
 
     <div id="entries" class="span-24 frame light-grey clear hidden expander-content"></div>
@@ -50,7 +47,7 @@
     <? if( isset($prev_entry) ) : ?>
       <? $entry->load($prev_entry) ?>
       <? $userVote = $entry->userVote($voter['user']) ?>
-      <a href="<?= site_url('designtourney/hotornot/' . $project->id . '/' . $code . '/' . $entry->id) ?>"><img src="<?= $entry->file()->thumb() ?>" width="192" /></a>
+      <a href="<?= hot_or_not_share($project, $code) . $entry->id ?>"><img src="<?= $entry->file()->thumb() ?>" width="192" /></a>
       <div class="entry-label">
         <div class="my-rating">
           <span class="title">Your Rating:</span>
@@ -68,7 +65,7 @@
   </div>
   <div id="rating-entry">
     <div id="rate-scale">
-      <form id="rate-form" method="post" action="<?= site_url('designtourney/hotornot/registerVote/' . $project->id . '/' . $code . '/') ?>">
+      <form id="rate-form" method="post" action="<?= hot_or_not_share($project, $code) . 'registerVote/' ?>">
         <?= form_hidden('rating', '') ?>
         <?= form_hidden('next_id', (isset($next_entry) ? $next_entry->id : null)) ?>
         <?= form_hidden('entry_id', $rating_entry->id) ?>
@@ -85,7 +82,6 @@
     <? $entry->load($rating_entry) ?>
     <img src="<?= $entry->file()->thumb() ?>" />
     <div class="rating-entry-buttons">
-      <a class="multi-click action small silver">Flag Entry</a>
       <?
         $data['assets']['share_ref'] = 'hot-or-not-page';
         $data['assets']['share_link'] = share_url( $entry );
@@ -96,14 +92,14 @@
       <a href="<?= site_url('profile/' . $entry->designer()->user_name) . '?portfolio' ?>" class="multi-click action small silver">More From This Designer</a><a href="<?= site_url('profile/' . $entry->designer()->user_name) . '#hire-me' ?>" class="multi-click action small">Hire this Designer</a>
     </div>
   </div>
-  <div id="next-entry">
-    <? if( isset($next_entry) ) : ?>
+
+  <? if( isset($next_entry) ) : ?>
+    <div id="next-entry">
       <? $entry->load($next_entry) ?>
       <a href="<?= $next_link ?>"><img src="<?= $entry->file()->thumb() ?>" width="192" /></a>
       <div class="entry-label">
         <a href="<?= $next_link ?>"><span class="next">Up Next</span></a>
       </div>
-    <? else : ?>
-    <? endif ?>
-  </div>
+    </div>
+  <? endif ?>
 </div>

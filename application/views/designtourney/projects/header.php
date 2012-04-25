@@ -95,12 +95,12 @@
           </div>
           <? endif ?>
           <li>
-            <? $hon_unlocked = ($project->numberOfEntries() >= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD) ?>
-            <a href="#" id="vote" class="mail icon-colleagues <?= $hon_unlocked ? 'unlocked' : 'locked' ?>" rel="#ask_div">Ask Your Colleagues</a>
+            <? $hon_unlocked = $project->isHoNUnlocked() ?>
+            <a href="#" id="vote" class="mail icon-colleagues <?= $hon_unlocked ? 'unlocked' : 'locked' ?>" rel="#ask_div">Ask The Design Jury</a>
             <? if( $hon_unlocked ) : ?>
               <? if( $this->auth_user->mustSee('hot_or_not_unlocked') ) : ?>
                 <div class="hot-or-not-unlocked">
-                  Unlocked! <strong>Ask Your Colleagues</strong> to reate your entries to help you choose your new logo!
+                  Unlocked! <strong>Ask The Design Jury</strong> to rate your entries to help you choose your new <?= strtolower($project->getContestTypeName()) ?> design!
                 </div>
               <? endif ?>
               <div id="ask-container" class="hidden">
@@ -112,8 +112,8 @@
                       <div class="js-ask-who">
                         <h5>First, choose who you would like to rate your entries:</h5>
                         <input type="checkbox" value="on" checked="checked" id="ask-friends" name="ask-friends"> <label for="ask-friends">Your invited friends</label><br />
-                        <input type="checkbox" value="on" id="ask-community" name="ask-community"> <label for="ask-community">Designers who are competing in the contest</label><br />
-                        <input type="checkbox" value="on" id="public" name="public"> <label for="ask-community">The HiretheWorld community</label>
+                        <input type="checkbox" value="on" id="ask-designers" name="ask-designers"> <label for="ask-designers">Designers who are competing in the contest</label><br />
+                        <input type="checkbox" value="on" id="ask-public" name="ask-public"> <label for="ask-public">The HiretheWorld community</label>
                         <br /><br />
                         <h5>And which entries you like them to rate?</h5>
                         <? if( $project->numberOfEntries(5, null, true) > 0 ) : ?>
@@ -131,6 +131,9 @@
                         <? if( $project->numberOfEntries(1, null, true) > 0 ) : ?>
                           <input type="radio" id="ask-1-stars" value="1" name="rating" /> <label for="ask-1-stars">Your rated 1 stars or higher (<?= $project->numberOfEntries(1, null, true) ?> entries)</label><br />
                         <? endif ?>
+                        <? if( $project->numberOfEntries(1, null, true) <= 0 ) : ?>
+                          <input type="radio" id="ask-0-stars" checked="checked"  value="0" name="rating" /> <label for="ask-0-stars">All of your entries (<?= $project->numberOfEntries(0, null, true) ?> entries)</label><br />
+                        <? endif ?>
                       </div>
                     </form>
                   <? endif ?>
@@ -140,10 +143,8 @@
                     <p>Take this url and share it with your friends:</p>
                     <? if( !empty($project->code) )
                       {
-                        $data['hot_or_not_code'] = $project->code;
-
                         $data['assets']['share_ref'] = 'hot-or-not-page';
-                        $data['assets']['share_link'] = share_url( $project, $data );
+                        $data['assets']['share_link'] = hot_or_not_share( $project, $project->code );
                       }
                       else
                       {
@@ -160,7 +161,7 @@
                         if( !empty($project->code) )
                         {
                           $this->session->set_userdata('social_ref', 'hot-or-not-page');
-                          $this->load->view('includes/social-widgets/social-widget-hor', $data);
+                          $this->load->view('includes/social-widgets/social-widget-vert', $data);
                         }
                       ?>
                       </div>
@@ -173,7 +174,7 @@
             <div id="vote-qtip" class="hidden <?= $hon_unlocked ? 'unlocked' : 'locked' ?>">
               <? if( !$hon_unlocked ) : ?>
                 <?= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD - $project->numberOfEntries() ?> more entries untill<br />
-                <strong>Ask Your Colleagues</strong><br />
+                <strong>Design Jury</strong><br />
                 unlocks!
               <? endif ?>
             </div>

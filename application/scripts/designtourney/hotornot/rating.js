@@ -33,34 +33,33 @@ $(function(){
           text: 'Submit!',
           onclick: function()
           {
-            if( $('#email-form').find('input[name="email"]').val() != "" )
-            {
-              $('#email-form').ajaxSubmit(function(data)
+            $('#email-form').ajaxSubmit({
+              beforeSubmit: function()
+              {
+                $('#email-form').validate({
+                  rules: {
+                    'email':{
+                      required: true,
+                      email: true
+                    }
+                  },
+                  messages: {
+                    'email':{
+                      email: 'Wrong email.'
+                    }
+                  }
+                });
+                return $('#email-form').valid();
+              },
+              success: function(data)
               {
                 $.fallr('hide');
-              });
-            }
+              }
+            });
           }
         },
         button2: { text: 'Skip' }
       }
-    }, function()
-    {
-      $('form#email-form').validate({
-        onkeyup: false,
-        rules: {
-          'email':{
-            required: true,
-            email: true
-          }
-        },
-        messages: {
-          'email':{
-            email: 'Wrong email.'
-          }
-        }
-
-      });
     });
   }
 

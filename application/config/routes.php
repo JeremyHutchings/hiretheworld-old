@@ -131,9 +131,6 @@ $route['designtourney/project/upload/winner/(:num)'] = "designtourney/projects/u
 $route['designtourney/project/process/upload'] = "designtourney/projects/processUpload";
 $route['designtourney/project/(:any)/(:num)/(:any)'] = "designtourney/projects/view/$2/$3";
 $route['designtourney/project/(:any)/(:num)'] = "designtourney/projects/view/$2";
-$route['designtourney/hotornot/(:num)'] = "designtourney/hotornot/rate/$1";
-$route['designtourney/hotornot/(:num)/(:num)'] = "designtourney/hotornot/preview/$1/$2";
-$route['designtourney/hotornot/(:num)/(:num)/(:num)'] = "designtourney/hotornot/rate/$1/$2/$3";
 
 $route['designtourney/nightly/notify/designers'] = "designtourney/nightly/notifyDesigners";
 

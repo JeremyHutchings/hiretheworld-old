@@ -4,7 +4,7 @@
 * sharing widgets. The url is produced for projects,
 * Contests, users and entries
 */
-function share_url( $object, $data = null )
+function share_url( $object )
 {
   if( strstr(get_class($object), 'User') )
     return site_url('profile/'. $object->user_name);
@@ -17,18 +17,9 @@ function share_url( $object, $data = null )
   }
   elseif( strstr(get_class($object), 'Project') )
   {
-    if( isset($data['hot_or_not_code']) )
-    {
-      $project_type = pre_ci_run_db_routing_helper_url_segment( $object->projectType()->name.' design'  );
-      $project_title = pre_ci_run_db_routing_helper_url_segment( $object->name );
-      return site_url($project_type.'/contests/'.$project_title.'/'.$object->id . '/graphic-design-hot-or-not/' . $data['hot_or_not_code']);
-    }
-    else
-    {
-      $project_type = pre_ci_run_db_routing_helper_url_segment( $object->projectType()->name.' design'  );
-      $project_title = pre_ci_run_db_routing_helper_url_segment( $object->name );
-      return site_url($project_type.'/contests/'.$project_title.'/'.$object->id);
-    }
+    $project_type = pre_ci_run_db_routing_helper_url_segment( $object->projectType()->name.' design'  );
+    $project_title = pre_ci_run_db_routing_helper_url_segment( $object->name );
+    return site_url($project_type.'/contests/'.$project_title.'/'.$object->id);
   }
   elseif( strstr(get_class($object), 'Job') )
   {
@@ -36,6 +27,20 @@ function share_url( $object, $data = null )
     $project_title = pre_ci_run_db_routing_helper_url_segment( $object->title );
     return site_url($project_type.'/projects/'.$project_title.'/view/'.$object->id);
   }
+}
+
+/**
+ * Returns Design Jury beautfied link for a project
+ * 
+ * @param  object  $project
+ * @param  integer $hon_code
+ * @return string
+ */
+function hot_or_not_share( $project, $hon_code )
+{
+  $project_type = pre_ci_run_db_routing_helper_url_segment( $project->projectType()->name.' design'  );
+  $project_title = pre_ci_run_db_routing_helper_url_segment( $project->name );
+  return site_url($project_type.'/contests/'.$project_title.'/'.$project->id . '/graphic-design-hot-or-not/' . $hon_code);
 }
 
 /*
@@ -99,8 +104,8 @@ function set_OG_data( $object, &$data )
     {
       if( isset($data['hot_or_not_code']) )
       {
-        $data['og_title'] = $project_type.' design contest being held by '.$object->owner()->displayName(false);
-        $data['og_description'] = $object->owner()->displayName(false).'\'s '.$project_type.' design contest is accepting entries for their '.money($object->combinedPrizeAmounts(), true).' prize';
+        $data['og_title'] = 'Desigh Jusry for ' . $project_type.' design contest being held by '.$object->owner()->displayName(false);
+        $data['og_description'] = $object->owner()->displayName(false).' is looking for feedback on their '.$project_type.' design contest. Rate their entries through the "Design Jury" feature.';
       }
       else
       {

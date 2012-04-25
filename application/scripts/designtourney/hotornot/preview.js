@@ -3,6 +3,21 @@ $(function()
   var registering = false;
   var base_url = $('#base_url').val();
 
+    $('form#email-form').validate({
+      onkeyup: false,
+      rules: {
+        'email':{
+          required: true,
+          email: true
+        }
+      },
+      messages: {
+        'email':{
+          email: 'Wrong email.'
+        }
+      }
+    });
+
 	$('.js-start-rating-btn').click(function(ev)
 	{
 		if( $('input[name="islogged"]').val() == 0 )
@@ -83,10 +98,7 @@ $(function()
               }
               else
               {
-                if( $('#email-form').find('input[name="email"]').val() != "" )
-                {
-                  $('#email-form').submit();
-                }                
+                $('#email-form').submit();
               }
             }
           },
@@ -99,23 +111,6 @@ $(function()
             }
           }
         }
-      }, function()
-      {
-        $('form#email-form').validate({
-          onkeyup: false,
-          rules: {
-            'email':{
-              required: true,
-              email: true
-            }
-          },
-          messages: {
-            'email':{
-              email: 'Wrong email.'
-            }
-          }
-
-        });
       });
 		}
 	});

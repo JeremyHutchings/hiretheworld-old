@@ -157,7 +157,7 @@
       <? if ( $this->auth_user->canView($project) or $this->session->userdata('canVote'.$project->id) ): ?>
         <? foreach ( $entries as $entry ): $c++;?>
           <? $entry = $entryObject->load($entry) ?>
-          <? // FoR BLIND CONTESTS, ONLY SHOW THE IMAGE TO THE CONTEST OWNER AND THE ENTRY OWNER ?>
+          <? // FOR BLIND CONTESTS, ONLY SHOW THE IMAGE TO THE CONTEST OWNER AND THE ENTRY OWNER ?>
           <? if( !$project->has('ps') || $this->auth_user->owns( $entry ) || $this->auth_user->owns($project) ): ?>
 
             <? $deleted_class = ($isAdmin && $entry->deleted) ? 'deleted' : ''; ?>
@@ -191,10 +191,10 @@
                           <?= round($avg_votes->avg, 1) ?>
                         </li>
                       <? endif ?>
-                    <? elseif ( isset($project) ): ?>
+                    <? elseif ( isset($project) and $this->auth_user->owns($entry)): ?>
                       <? if( !empty($project->code) ) : ?>
                         <? $avg_votes = $entry->getAverageVoteRating() ?>
-                        <li class="total" title="<?= $avg_votes->num ?>">
+                        <li class="hot-or-not-rating" title="<?= $avg_votes->num ?>">
                           <?= $avg_votes->num ?>
                         </li>
                       <? endif ?>

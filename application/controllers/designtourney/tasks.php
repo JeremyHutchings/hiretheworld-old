@@ -402,7 +402,9 @@ class Tasks extends CI_Controller {
   }
 
   /**
-   * 
+   * Goes through all the subscription for hot or not unlock
+   *  sends an email if it is unlocked
+   *  
    */
   function processHotOrNotReminder($verification = null)
   {
@@ -419,24 +421,12 @@ class Tasks extends CI_Controller {
       $this->Subscription->load($subscription);
       $this->project->read($this->Subscription->object_key);
 
-      $conditions['dt_entries.deleted'] = 0;
-      $conditions['dt_entries.withdrawn'] = 0;
-      $num_entries = $this->project->numberOfEntries(null, $conditions);
-      $now = strtotime('now');
-      $contest_ending = strtotime($this->project->end_date());
-      $hours = ($contest_ending - $now) / 3600;
-
-      if( $num_entries >= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD || ($hours > 0 && $hours <= Project::$_HOT_OR_NOT_TIME_THRESHOLD) )
+      if( $this->project->isHoNUnlocked() )
       {
         $owner = $this->project->owner();
         $data['recipients'] = $owner->email_address;
 
         $data['subject'] = 'Congratulations: Design Jury is now unlocked for your design contest!';
-        $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
-        $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
-        $data['reply_to']['email_address']  = 'support@hiretheworld.com';
-        $data['reply_to']['name'] = 'HiretheWorld Team';
-        $data['signature'] = notification::$_CUSTOM_SIGNATURE;
         $data['user']= $owner;
         $data['project']=$this->project;
         $data['num_entries'] = $num_entries;

@@ -190,11 +190,14 @@ class Entries extends CI_Controller {
       $this->entry->disclaimer = $disclaimer;
       
       // Set all the votes to 0 when the entry is first created
-      $this->entry->total_vote = json_encode(array(
-        'friends' => array('avg'=>0,'num'=>0),
-        'designers' => array('avg'=>0,'num'=>0),
-        'public' => array('avg'=>0,'num'=>0)
-      ));
+      $this->entry->friends_rate_avg = 0;
+      $this->entry->friends_rate_num = 0;
+
+      $this->entry->designers_rate_avg = 0;
+      $this->entry->designers_rate_num = 0;
+
+      $this->entry->public_rate_avg = 0;
+      $this->entry->public_rate_num = 0;
 
       $this->entry->save();
 

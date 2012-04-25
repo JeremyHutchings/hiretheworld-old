@@ -81,7 +81,13 @@ class Project extends BaseProject
   var $owner_url_page_redirect;
   /** @var bool */
   var $hot_or_not_public;
-  
+  /** @var bool */
+  var $hot_or_not_designers;
+  /** @var bool */
+  var $hot_or_not_friends;
+  /** @var integer */
+  var $hot_or_not_entry_rating;
+
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
@@ -1089,8 +1095,16 @@ class Project extends BaseProject
     return $result->result();
   }
 
+  /**
+   * Checks to see if Hot or Not is unlocked
+   *  
+   * @return boolean 
+   */
   public function isHoNUnlocked()
   { 
+    if( !$this->exists() )
+      return false;
+    
     $num_entries = $this->numberOfEntries(null, array('dt_entries.deleted'=>0, 'dt_entries.withdrawn'=> 0));
     $now = strtotime('now');
     $contest_ending = strtotime($this->end_date());
@@ -1179,7 +1193,8 @@ class Project extends BaseProject
 
   /**
    * Returns all of desingers in this project
-   * @return array
+   * 
+   * @return array designer_ids
    */
   public function designers()
   {

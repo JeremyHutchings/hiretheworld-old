@@ -49,6 +49,21 @@ class Entry extends BaseModel
   /** @var integer */
   var $group_id;
 
+  /** @var integer */
+  var $friends_rate_avg;
+  /** @var integer */
+  var $friends_rate_num;
+  /** @var integer */
+  var $designers_rate_avg;
+  /** @var integer */
+  var $designers_rate_num;
+  /** @var integer */
+  var $public_rate_avg;
+  /** @var integer */
+  var $public_rate_num;
+
+
+
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
@@ -59,11 +74,13 @@ class Entry extends BaseModel
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3);
 
+  // Voting types assigned to each vote
   public static $_VOTE_TYPES = array(
     'public'    => 0,
     'designer'  => 1,
     'friend'    => 2
   );
+  
   /** dt_entries constructor */
   function __construct()
   {
@@ -388,50 +405,34 @@ class Entry extends BaseModel
     return $this->is_winner;
   }
 
-  private function addVote($voteObject, $newVoteValue)
-  {
-    $avg = (($voteObject->avg * $voteObject->num) + $newVoteValue) / ($voteObject->num + 1);
-    $num = $voteObject->num + 1;
-
-    return array(
-      'avg' => $avg,
-      'num' => $num
-    );
-  }
-
-  private function changeVote($voteObject, $newVoteValue, $prevVoteValue)
-  {
-    $avg = (($voteObject->avg * $voteObject->num) + $newVoteValue - $prevVoteValue) / ($voteObject->num);
-    return array(
-      'avg' => $avg,
-      'num' => $voteObject->num
-    );
-  }
-
   /**
-   * @TODO
+   * Returns user's rating for this entry
+   * 
    */
   public function userVote($user)
   {
     return $this->db->where(array('user' => $user, 'entry_id' => $this->id))->get('dt_hot_or_not')->row();
   }
 
+  /**
+   * Returns total average voting for this entry
+   * 
+   * @return [avg: rating, num: total number of people]
+   */
   public function getAverageVoteRating()
   {
     if( !$this->exists() )
       return;
 
-    $total_votes = json_decode($this->total_vote);
-
-    $total_avg = $total_votes->friends->avg + $total_votes->designers->avg + $total_votes->public->avg;
-    $total_num = $total_votes->friends->num + $total_votes->designers->num + $total_votes->public->num;
+    $total_avg = $this->friends_rate_avg + $this->designers_rate_avg + $this->public_rate_avg;
+    $total_num = $this->friends_rate_num + $this->designers_rate_num + $this->public_rate_num;
 
     $avg_num = 0;
-    if($total_votes->friends->num > 0)
+    if($this->friends_rate_num > 0)
       $avg_num++;
-    if($total_votes->designers->num > 0)
+    if($this->designers_rate_num > 0)
       $avg_num++;
-    if($total_votes->public->num > 0)
+    if($this->public_rate_num > 0)
       $avg_num++; 
 
     if( $total_num > 0 )
@@ -446,41 +447,56 @@ class Entry extends BaseModel
   }
 
   /**
-   * Registers a vote (from a person with name $name) for this entry.
-   *
-   * @param string $name : The name of the person who votes for this entry
-   * @param $vote @deprecated unused parameter
+   * Registers a vote for this entry
+   *   re-calculates average numbers
+   *   
+   * @param  integer $rating
+   * @param  string  $user
+   * @param  boolean $is_cookie
+   * @param  integer $type
    */
   public function registerVote($rating, $user, $is_cookie, $type)
   {
-    $total_votes = json_decode($this->total_vote);
-
     $prev_rating = $this->db->where(array('user' => $user, 'entry_id' => $this->id))->get('dt_hot_or_not')->row();
 
     if( $prev_rating )
       $prev_rating = $prev_rating->rating;
     else
-      $prev_rating = null;
+      $prev_rating = 0;
 
     switch ($type)
     {
       case self::$_VOTE_TYPES['friend']:
-        $total_votes->friends = ($prev_rating != null) ? $this->changeVote($total_votes->friends, $rating, $prev_rating) : $this->addVote($total_votes->friends, $rating);
+      {
+        $new_num = ($prev_rating == 0) ? $this->friends_rate_num + 1 : $this->friends_rate_num;
+        $this->friends_rate_avg = (($this->friends_rate_avg * $this->friends_rate_num) + $rating - $prev_rating) / $new_num;
+        $this->friends_rate_num = $new_num;
         break;
+      }
       case self::$_VOTE_TYPES['designer']:
-        $total_votes->designers = ($prev_rating != null) ? $this->changeVote($total_votes->designers, $rating, $prev_rating) : $this->addVote($total_votes->designers, $rating);
+      {
+        $new_num = ($prev_rating == 0) ? $this->designers_rate_num + 1 : $this->designers_rate_num;
+        $this->designers_rate_avg = (($this->designers_rate_avg * $this->designers_rate_num) + $rating - $prev_rating) / $new_num;
+        $this->designers_rate_num = $new_num;
         break;
+      }
       case self::$_VOTE_TYPES['public']:
-        $total_votes->public = ($prev_rating != null) ? $this->changeVote($total_votes->public, $rating, $prev_rating) : $this->addVote($total_votes->public, $rating);
+      {
+        $new_num = ($prev_rating == 0) ? $this->public_rate_num + 1 : $this->public_rate_num;
+        $this->public_rate_avg = (($this->public_rate_avg * $this->public_rate_num) + $rating - $prev_rating) / $new_num;
+        $this->public_rate_num = $new_num;
         break;
+      }
     }
 
-    $this->total_vote = json_encode($total_votes);
     $this->save();
 
-    if($prev_rating != null)
+    if($prev_rating != 0)
     {
-      $this->db->where(array('entry_id'  => $this->id,'user' => $user))->set('rating', $rating)->set('modified', date('Y-m-d H:i:s'))->update('dt_hot_or_not');
+      $this->db->where(array('entry_id'  => $this->id,'user' => $user))
+               ->set('rating', $rating)
+               ->set('modified', date('Y-m-d H:i:s'))
+               ->update('dt_hot_or_not');
     }
     else
     {
@@ -496,6 +512,13 @@ class Entry extends BaseModel
   }
 
 
+  /**
+   * Changes all the votes for a user to a new user
+   * 
+   * @param $old_user
+   * @param $new_user
+   * @param boolean $is_cookie
+   */
   public static function ChangeVoter($old_user, $new_user, $is_cookie = true)
   {
     $ci = &get_instance();
@@ -504,6 +527,7 @@ class Entry extends BaseModel
            ->where('user', $old_user)
            ->update('dt_hot_or_not');
   }
+
   /**
    * Counts the number of votes this entry has received.
    *

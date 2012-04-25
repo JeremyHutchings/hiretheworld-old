@@ -1,4 +1,4 @@
-<? $rate_link = site_url('designtourney/hotornot/' . $project->id . '/'. $code . '/' . $entries[0]->id) ?>
+<? $rate_link = hot_or_not_share($project, $code) . $entries[0]->id ?>
 <? $new_voter = !$this->auth_user->loggedIn(); ?>
 <?= form_hidden('islogged', $new_voter ? 0 : 1); ?>
 <?= form_hidden('rate_link', $rate_link); ?>
@@ -35,7 +35,7 @@
         </form>
       </div>
       <div id="register-div" class="hidden">
-        <form id="register-form" action="<?= site_url('designtourney/hotornot/registerUser') ?>" method="post">
+        <form id="register-form" action="" method="post">
           <div id="register-error" class="hidden"></div>
           <label for="user_name">Username: </label><input type="text" name="user_name" class="required" id="user_name"  maxlength="20" value=""/>
           <label for="email_address">Email: </label><input type="text" name="email_address" class="required email" id="email_address" value="" />

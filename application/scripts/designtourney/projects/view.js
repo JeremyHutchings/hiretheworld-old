@@ -146,7 +146,7 @@ $(function()
           buttons: {
             button1:
             {
-              text: 'Ask Your Colleagues!',
+              text: 'Ask Your Design Jury!',
               onclick: function()
               {
                 if(has_code)
@@ -175,6 +175,9 @@ $(function()
                             
                           });
 
+                          $('#fallr-button-button1').html('Okay');
+                          $('#fallr-button-button2').remove();
+
                           $.fallr('set',{buttons: 
                             {
                               button1:
@@ -185,7 +188,7 @@ $(function()
                                   $.fallr('hide');
                                 }
                               },
-                              button2: {text: 'Cancel'}
+                              button2: null
                             }
                           });
                         }
