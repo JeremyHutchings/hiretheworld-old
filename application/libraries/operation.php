@@ -1888,14 +1888,14 @@ class Operation
     $invoice = $ci->load->model_temp('invoice', true);
     $invoice->read($invoice_id);
 
-    $transaction_ids = Ledger::listTransactionIds(false, false, false, Ledger::$_STATUS['proposed'],null, Ledger::$_ATTR['default'], $invoice_id);
+    $proposed_transaction_ids = Ledger::listTransactionIds(false, false, false, Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['default'], $invoice_id);
+    $transaction_ids = array();
 
-    if(!ledger::markTransferCompleted($transaction_ids))
+    if( ledger::pushTransactions($transaction_ids, Ledger::markTransferCompleted($proposed_transaction_ids) ) === false )
     {
       return false;
     }
-
-    if(!$this->makeReferralPayment($invoice))
+    if( ledger::pushTransactions($transaction_ids, $this->makeReferralPayment($invoice)) === false )
     {
       return false;
     }

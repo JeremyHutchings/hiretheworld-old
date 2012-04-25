@@ -166,7 +166,7 @@ class Ledger extends BaseModel
     'options'     => 1040,  // optional fees
     'commission'  => 1056,  // htw commission on contracts and contests
     'taxes'       => 16384, // taxes
-    'referral'    => 32768,
+    'referral'    => 32768, // referral payments from system to user
   );
 
   /** @var string */

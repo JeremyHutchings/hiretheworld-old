@@ -798,11 +798,11 @@ class Tasks extends CI_Controller {
   }
 
   /**
-   * processReferrals
+   * processContestReferrals
    *
-   * creates proposed invoices for new referral activity
+   * creates proposed invoices for new contest referral activity
    */
-  function processReferrals($verification = null)
+  function processContestReferrals($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
@@ -819,7 +819,8 @@ class Tasks extends CI_Controller {
                         ->where('i2.parent_invoice IS NULL')->where('i.status', 1)
                         ->where('(i.action & ' . (invoice::$_ACTION['subsystem_dc'] | invoice::$_ACTION['dc_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_dc'] | invoice::$_ACTION['dc_payment'])
                         ->get('invoices AS i')->result();
-    foreach ($contestReferrals as $referral) {
+    foreach ($contestReferrals as $referral)
+    {
       $invitee = $this->user->read($referral->invitee_id);
       if(strtotime("+3 months", strtotime($invitee->registration_date)) < strtotime("now"))
       {
@@ -831,7 +832,22 @@ class Tasks extends CI_Controller {
         $this->operation->createReferralPayment($referral->invitee_id, $referral->inviter_id, $referral->project_id, $amount, $referral->invoice_id);
       }
     }
+  }
 
+  /**
+   * processJobReferrals
+   *
+   * creates proposed invoices for new job referral activity
+   */
+  function processJobReferrals($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->model('htw_user', 'user', true);
+    $this->load->model('invoice', 'invoice', true);
+    $this->load->library('operation');
 
     //JOBS
     $jobInvoices = array();
@@ -857,7 +873,8 @@ class Tasks extends CI_Controller {
       }
     }
 
-    foreach ($jobInvoices as $jobId => $referral) {
+    foreach ($jobInvoices as $jobId => $referral)
+    {
       if(!empty($referral['employerInviter']) && !empty($referral['freelancerInviter']))
       {
         //case where employer and freelancer are both referred
