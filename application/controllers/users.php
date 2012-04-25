@@ -1306,7 +1306,18 @@ class Users extends CI_Controller {
 
     if( !$this->user->readFromUsername($username) || $this->user->banned )
     {
-      $this->session->set_usermsg(4, 'Sorry, this username does not exist.');
+      // handle user aliases with 301
+      if ((!$this->user->banned) && $this->user->readCurrentAlias($username))
+      {
+        redirect('profile/' . $this->user->user_name);
+        return;
+      }
+
+      if ($this->auth_user->loggedIn())
+      {
+        $this->session->set_usermsg(4, 'Sorry, this username does not exist.');
+      }
+
       redirect('home');
       return;
     }

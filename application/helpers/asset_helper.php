@@ -729,7 +729,7 @@ function get_assets($path)
     /* assets for settings controller */
     case 'settings/settings':
       $assets['style_sheets'] = array_merge($listCSS, array('users/connect.css', 'users/settings.css', 'HTW/popup.css'));
-      $assets['scripts'] = array('HTW/form-helper.js', 'HTW/ip-auto-fill.js', 'settings/settings.js', 'settings/change-email.js');
+      $assets['scripts'] = array('HTW/form-helper.js', 'HTW/ip-auto-fill.js', 'HTW/zenhelp.js', 'settings/settings.js', 'settings/change-email.js');
       $assets['category'] = 'settings';
       break;
     case 'settings/notifications':
