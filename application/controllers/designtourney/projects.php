@@ -1329,6 +1329,10 @@ class Projects extends CI_Controller {
           $a = '<a href="' . site_url('/financials/payments/') . '">';
           $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please verify your '.$a.'payment method</a>.');
         }
+        elseif (Ledger::$_duplicate_CC)
+        {
+          $this->session->set_usermsg(4, 'Sorry, we already have this card on file.  If you are sure that this card has never been used on HiretheWorld, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        }
         else
         {
           $this->session->set_usermsg(4, 'Sorry, there was a problem with the transaction. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
@@ -2117,7 +2121,7 @@ class Projects extends CI_Controller {
     if($page_number>$config['total_rows'])
       $page_number=$config['total_rows'];
 
-    $data['projects'] = $this->project->exampleProjects($data['filter'], $projPerPage, ($page_number-1) * $projPerPage);
+    $data['projects'] = $this->project->exampleProjects($data['filter'], $projPerPage, ($page_number-1) * $projPerPage, -1, true);
     $data['page_num']=$page_number;
     $data['projectObject'] = $this->project;
     $data['entryObject'] = $this->entry;

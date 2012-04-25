@@ -199,6 +199,9 @@ class Ledger extends BaseModel
     'reversed'    => 32768, // set if a transaction has been reversed
   );
 
+  // set if a duplicate credit card is detected
+  public static $_duplicate_CC = false;
+
   // tolerance when comparing floating point numbers
   /** @var static float */
   protected static $_TOLERANCE = 1e-10;
@@ -1582,7 +1585,7 @@ class Ledger extends BaseModel
    * the payment transaction id.
    *
    * Return a list of transaction ids or false on error.  Return false
-   * if $amount <= 0 or empty($payment_method)
+   * if $amount <= 0 or empty($payment_method).
    *
    * @param double
    * @param integer
@@ -3960,6 +3963,9 @@ class Ledger extends BaseModel
    * not be created properly, but that should not affect the ledger test
    * itself.  $payment_method should still be valid in this case.
    *
+   * Set the duplicate CC static member variable if a duplicate credit
+   * card is detected.
+   *
    * @param double
    * @param integer
    * @param bool|integer|object|array
@@ -3967,6 +3973,8 @@ class Ledger extends BaseModel
    */
   protected static function chargePaymentMethod($amount, $user_id, $payment_method = true)
   {
+    self::$_duplicate_CC = false;
+
     self::roundToTolerance($amount);
     if (($amount <= 0) || empty($payment_method))
     {
@@ -3996,6 +4004,14 @@ class Ledger extends BaseModel
       }
 
       $payment_method = $user->addPaymentMethodRatio($payment_method, $amount);
+
+      // detect duplicate credit cards
+      if ($payment_method === 0)
+      {
+        self::$_duplicate_CC = true;
+        $payment_method = false;
+      }
+
       return $payment_method;
     }
     else
