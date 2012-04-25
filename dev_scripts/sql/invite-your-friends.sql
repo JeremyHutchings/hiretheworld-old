@@ -1,4 +1,5 @@
 ALTER TABLE `users` ADD INDEX `idx_users_email_address` (`email_address`);
+ALTER TABLE invoices ADD parent_invoice BIGINT(20);
 
 DROP TABLE IF EXISTS `users_email_referrals`;
 CREATE TABLE `users_email_referrals` (
