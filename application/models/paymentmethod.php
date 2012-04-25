@@ -967,11 +967,12 @@ class PaymentMethod extends BaseModel
     $count = $ci->auth_user->numberOfJobsStarted($conditions);
     if ($count == 0)
     {
-      $results = $ci->db->from('fr_jobs')->where('owner_id', $owner->id)->where('status', Job::$_STATUS['pending'])->where('deleted', 0)->where('approved', 0)->limit(1)->order_by('last_change_date', 'desc')->get()->result();
-      if (count($results))
+      $row = $ci->db->from('fr_jobs')->where('owner_id', $owner->id)->where('status', Job::$_STATUS['pending'])->where('deleted', 0)->where('approved', 0)->limit(1)->order_by('last_change_date', 'desc')->get()->row();
+      if (!empty($row))
       {
         $job = $ci->load->model_temp('job', true);
-        $job->load($results[0]);
+        $job->load($row);
+        $job->initialize($job->budget_type_id);
 
         // copied from controllers/freelance/jobs/adminApprove
         if (!$job->private)
