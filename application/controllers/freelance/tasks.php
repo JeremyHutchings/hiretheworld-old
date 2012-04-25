@@ -682,6 +682,7 @@ class Tasks extends CI_Controller {
       // if( $this->assignment->application()->terms()->job_type != 'h' )
       //  continue;
 
+      $hours_worked = $this->assignment->timeBillable($period)
       $bill_amount = $this->assignment->amountBillable($period);
 
       if( $bill_amount > 0 )
