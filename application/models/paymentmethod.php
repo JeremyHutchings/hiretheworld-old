@@ -5,15 +5,17 @@
  * This class manages the table for payment_methods.
  *
  * Each payment method _may_ have a fingerprint.  This is the truncated
- * double sha1 of the uppercase alphabetical characters of the owner's
- * name + <space> + credit card number + <space> + cvd + <space> +
+ * double sha1 of the credit card number + <space> + cvd + <space> +
  * expiry date, where the credit card number is truncated by the final 4
  * characters.  The expiry date is the expiry date on the credit card
  * and is in the format MMYY.
  *
  * This allows us to check for duplicate credit cards.  Do NOT include
  * the user id in the fingerprint field because we need to be able to
- * check for duplicate credit cards across the entire system.
+ * check for duplicate credit cards across the entire system.  Do NOT
+ * include the credit card owner's name in the fingerprint because it is
+ * up to the bank to check for valid names, and the bank may accept
+ * different names as valid.
  *
  * A global check for duplicate payment methods may be done with the
  * following query:
@@ -1023,19 +1025,17 @@ class PaymentMethod extends BaseModel
    * @param string
    * @return string
    */
-  public function fingerprint($name = null, $number = null, $cvd = null, $expiry = null)
+  public function fingerprint($number = null, $cvd = null, $expiry = null)
   {
-    $name = strtoupper(preg_replace('/[^a-zA-Z]/', '', $name));
-
     $number = strval($number);
     $number = substr($number, 0, strlen($number) - 4);
 
-    if (empty($name) || empty($number) || empty($cvd) || empty($expiry))
+    if (empty($number) || empty($cvd) || empty($expiry))
     {
       return (empty($this->fingerprint)) ? '' : $this->fingerprint;
     }
 
-    return substr(sha1(sha1("$name $number $cvd $expiry")), 0, 8);
+    return substr(sha1(sha1("$number $cvd $expiry")), 0, 6);
   }
 
   /**

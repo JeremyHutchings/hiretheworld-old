@@ -749,7 +749,7 @@ class HTW_User extends BaseModel
     // calculate fingerprint
     $paymentmethod->identifier = $paymentmethod->extractIdentifier($ci->beanstream->cardNumber);
     $paymentmethod->expired = $paymentmethod->calculateExpiredField($ci->beanstream->expMonth, $ci->beanstream->expYear);
-    $paymentmethod->fingerprint = $paymentmethod->fingerprint($ci->beanstream->cardOwner, $ci->beanstream->cardNumber, $ci->beanstream->CVDNumber, $ci->beanstream->expMonth . $ci->beanstream->expYear);
+    $paymentmethod->fingerprint = $paymentmethod->fingerprint($ci->beanstream->cardNumber, $ci->beanstream->CVDNumber, $ci->beanstream->expMonth . $ci->beanstream->expYear);
     if (!$paymentmethod->isUserUnique($this->id))
     {
       return 0;
