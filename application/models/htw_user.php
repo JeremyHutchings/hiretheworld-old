@@ -3118,6 +3118,10 @@ class HTW_User extends BaseModel
     }
   }
 
+  /**
+   * Checks to see if the use has earned any money on the site, between when they registered and their last_active date
+   * @return boolean
+   */
   public function isActive()
   {
     $index = '_is_active_'.$this->id;
