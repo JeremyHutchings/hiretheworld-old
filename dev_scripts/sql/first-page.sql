@@ -1,2 +1,0 @@
-ALTER TABLE mkt_metadata_contest ADD first_page TINYINT(1) NOT NULL DEFAULT 0;
-UPDATE mkt_metadata_contest SET first_page = 1 WHERE contest_id IN (1387, 1322, 1403, 355, 1301, 360, 584, 434, 583, 226);

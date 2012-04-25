@@ -698,9 +698,12 @@ class HTW_User extends BaseModel
    * the second charge does NOT succeed.  If the second charge does not
    * succeed, ratio_amt_2 will be empty.
    *
+   * If a matching credit card number already exists for the user,
+   * return 0.
+   *
    * @param array
    * @param float
-   * @return object|false
+   * @return object|false|0
    */
   public function addPaymentMethodRatio($params, $amount)
   {
@@ -742,6 +745,16 @@ class HTW_User extends BaseModel
     // charge with amount 1
     $ci->beanstream->clear();
     $ci->beanstream->populate($params);
+
+    // calculate fingerprint
+    $paymentmethod->identifier = $paymentmethod->extractIdentifier($ci->beanstream->cardNumber);
+    $paymentmethod->expired = $paymentmethod->calculateExpiredField($ci->beanstream->expMonth, $ci->beanstream->expYear);
+    $paymentmethod->fingerprint = $paymentmethod->fingerprint($ci->beanstream->cardNumber, $ci->beanstream->CVDNumber, $ci->beanstream->expMonth . $ci->beanstream->expYear);
+    if (!$paymentmethod->isUserUnique($this->id))
+    {
+      return 0;
+    }
+
     $ci->beanstream->orderNumber = $this->id . 'T' . $orderNumber;
     $ci->beanstream->amount = $amount1;
 
@@ -767,6 +780,7 @@ class HTW_User extends BaseModel
       $paymentmethod->verification_amount = $amount;
       $paymentmethod->ratio_amt_1 = $amount1;
       $paymentmethod->avs_id = (array_key_exists('avsId', $result)) ? $result['avsId'] : null;
+
       $paymentmethod->save();
 
       if ($profileOk === false)
@@ -2174,6 +2188,63 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * changeUsername
+   *
+   * Change the current user_name and add the old user_name into the
+   * users_aliases table.
+   *
+   * Return true on success, false if the username is a duplicate.
+   *
+   * @param string
+   * @return bool
+   */
+  public function changeUsername($newUsername)
+  {
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    $ci = &get_instance();
+    $oldUsername = $this->user_name;
+
+    if ($newUsername == $oldUsername)
+    {
+      return false;
+    }
+
+    $usernameExists = $this->checkUsernameExists($newUsername, true);
+    if ($usernameExists === true)
+    {
+      return false;
+    }
+
+    $this->user_name = $newUsername;
+    if ($this->save())
+    {
+      $ci->db->update('users_aliases', array('current' => 0), array('user_id' => $this->id));
+
+      if (!$usernameExists)
+      {
+        // username currently does not exist
+        $ci->db->insert('users_aliases', array('user_id' => $this->id, 'user_name' => $newUsername, 'current' => 1));
+      }
+      elseif ($usernameExists === 1)
+      {
+        // user had the same name in the past, so it's ok to switch back
+        $ci->db->update('users_aliases', array('current' => 1), array('user_name' => $this->user_name));
+      }
+
+      // update forum username (if exist)
+      $ci->db->update('GDN_User', array('name' => $newUsername), array('name' => $oldUsername));
+
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
    * returns the last login error if there is any
    *
    * @return integer|null
@@ -3394,11 +3465,80 @@ class HTW_User extends BaseModel
   /**
    * returns whether or not the user name provided to the function is in use
    *
-   * @return {boolean}
+   * If $checkSelf is true, may return 1 if user_name has been used by
+   * this user_id in the past.
+   *
+   * @return boolean|1
    */
-  public function checkUsernameExists($username)
+  public function checkUsernameExists($username, $checkSelf = false)
   {
-    return $this->db->get_where('users', array('user_name'=>$username))->num_rows > 0;
+    $ci = &get_instance();
+
+    $row = $ci->db->get_where('users_aliases', array('user_name' => $username))->row();
+    if (empty($row))
+    {
+      return false;
+    }
+    elseif ($checkSelf)
+    {
+      return ($row->user_id == $this->id) ? 1 : false;
+    }
+    else
+    {
+      return true;
+    }
+
+  }
+
+  /**
+   * count the number of aliases for this user
+   *
+   * Valid users will return at least 1 because the currently active
+   * username counts as one alias
+   *
+   * @return integer
+   */
+  public function countAliases()
+  {
+    if (!$this->exists())
+    {
+      return 0;
+    }
+
+    $ci = &get_instance();
+    return (int)$ci->db->select('COUNT(*) cnt')->get_where('users_aliases', array('user_id' => $this->id))->row()->cnt;
+  }
+
+  /**
+   * get the current alias for $username
+   *
+   * If the current alias for the user is the same as $username, return
+   * true, else load the user for the current alias username and return
+   * the user object.  Return false if $username does not exist.
+   *
+   * @param string
+   * @return object|boolean
+   */
+  public function readCurrentAlias($username)
+  {
+    $ci = &get_instance();
+
+    $row = $ci->db->get_where('users_aliases', array('user_name' => $username))->row();
+    if (empty($row))
+    {
+      return false;
+    }
+    elseif ($row->current)
+    {
+      $this->readFromUsername($username);
+      return true;
+    }
+    elseif ($this->read($row->user_id))
+    {
+      return $this;
+    }
+
+    return false;
   }
 
   /**
@@ -3415,8 +3555,8 @@ class HTW_User extends BaseModel
   {
     $ci = &get_instance();
 
-    // Check if the email adress already exists
-    if( !$this->checkEmailExists($emailAddr) )
+    // Check if the email address or user name already exists
+    if ((!$this->checkEmailExists($emailAddr)) && (!$this->checkUsernameExists($this->user_name)))
     {
       // Creating a new user, use input data
       if( $input !== false ) $this->populate($input);
@@ -3464,10 +3604,12 @@ class HTW_User extends BaseModel
       if( !empty($this->fb_id) and is_numeric($this->fb_id) )
         $this->confirmed = 1;
 
-
       // Save the user
       if( $this->save() )
       {
+        // add to users_aliases
+        $ci->db->insert('users_aliases', array('user_id' => $this->id, 'user_name' => $this->user_name, 'current' => 1));
+
         $ci->session->set_userdata('auth_user_id', $this->id);
         $ci->auth_user = $this;
 

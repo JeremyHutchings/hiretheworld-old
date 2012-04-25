@@ -4,6 +4,36 @@
  *
  * This class manages the table for payment_methods.
  *
+ * Each payment method _may_ have a fingerprint.  This is the truncated
+ * double sha1 of the credit card number + <space> + cvd + <space> +
+ * expiry date, where the credit card number is truncated by the final 4
+ * characters.  The expiry date is the expiry date on the credit card
+ * and is in the format MMYY.
+ *
+ * This allows us to check for duplicate credit cards.  Do NOT include
+ * the user id in the fingerprint field because we need to be able to
+ * check for duplicate credit cards across the entire system.  Do NOT
+ * include the credit card owner's name in the fingerprint because it is
+ * up to the bank to check for valid names, and the bank may accept
+ * different names as valid.
+ *
+ * A global check for duplicate payment methods may be done with the
+ * following query:
+ *
+ *   SELECT p.* FROM payment_methods AS p INNER JOIN
+ *
+ *   (SELECT count(*) AS `cnt`, `identifier`, `expired`, `fingerprint`
+ *     FROM payment_methods WHERE `fingerprint` IS NOT NULL
+ *     GROUP BY `identifier`, `expired`, `fingerprint`
+ *     HAVING `cnt` > 1) AS f
+ *
+ *   ON
+ *     p.`identifier`=f.`identifier` AND
+ *     p.`expired`=f.`expired` AND
+ *     p.`fingerprint`=f.`fingerprint`
+ *
+ *   ORDER BY p.`fingerprint`, p.`id`
+ *
  * @package HTW
  * @subpackage Finance
  */
@@ -58,6 +88,8 @@ class PaymentMethod extends BaseModel
   var $avs_addr_match;
   /** @var integer */
   var $avs_postal_match;
+  /** @var string */
+  var $fingerprint;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -521,6 +553,14 @@ class PaymentMethod extends BaseModel
   }
 
   /**
+   * calculate expired string
+   */
+  public function calculateExpiredField($month, $year)
+  {
+    return date('Y-m-d', strtotime("20{$year}-{$month}-01 first day of next month"));
+  }
+
+  /**
    * add
    *
    * Creates a new payment method
@@ -542,7 +582,7 @@ class PaymentMethod extends BaseModel
 
       $this->type = self::getTypeByCode($result['cardType']);
       $this->identifier = self::extractIdentifier($result['trnCardNumber']);
-      $this->expired = date('Y-m-d', strtotime("20{$params['expYear']}-{$params['expMonth']}-01 first day of next month"));
+      $this->expired = $this->calculateExpiredField($params['expMonth'], $params['expYear']);
       $this->code = $result['customerCode'];
       $this->user_id = $owner_id;
 
@@ -588,7 +628,8 @@ class PaymentMethod extends BaseModel
 
     $this->type = 0;
     $this->identifier = self::extractIdentifier($params['cardNumber']);
-    $this->expired = date('Y-m-d', strtotime("20{$params['expYear']}-{$params['expMonth']}-01 first day of next month"));
+    $this->expired = $this->calculateExpiredField($params['expMonth'], $params['expYear']);
+
     $this->code = '';
     $this->user_id = $owner_id;
 
@@ -964,6 +1005,163 @@ class PaymentMethod extends BaseModel
   }
 
   /**
+   * calculate the fingerprint of a payment method
+   *
+   * Return the stored fingerprint unless both parameters are null.
+   * Return the empty string if the stored fingerprint does not exist.
+   *
+   * $name is a normal string.  It will be converted to uppercase
+   * alphabetical characters only.  All parameters are strings.  $expiry
+   * is in the format MMYY.  The last 4 digits of $number are truncated
+   * so that less information is encoded inside the fingerprint.
+   *
+   * IMPORTANT!  We MUST truncate the sha1 in order to guarantee some
+   * collissions to make it harder to determine if a recalculated hash
+   * actually represents the original.
+   *
+   * @param string
+   * @param string
+   * @param string
+   * @param string
+   * @return string
+   */
+  public function fingerprint($number = null, $cvd = null, $expiry = null)
+  {
+    $number = strval($number);
+    $number = substr($number, 0, strlen($number) - 4);
+
+    if (empty($number) || empty($cvd) || empty($expiry))
+    {
+      return (empty($this->fingerprint)) ? '' : $this->fingerprint;
+    }
+
+    return substr(sha1(sha1("$number $cvd $expiry")), 0, 6);
+  }
+
+  /**
+   * filter for isUserUnique, isGlobalUnique, getUserDuplicates,
+   * getGlobalDuplicates
+   *
+   * Populates the db object's where clauses.  Return false if the
+   * fingerprint field is not available.
+   *
+   * @param integer|null|false
+   * @return void
+   */
+  private function duplicateFilter($user_id = null)
+  {
+    $fingerprint = $this->fingerprint();
+    if (empty($fingerprint))
+    {
+      // can't compare if there is no stored fingerprint
+      return false;
+    }
+
+    $ci = &get_instance();
+
+    // matching type, identifier, expired
+    if (!empty($this->type))
+    {
+      $ci->db->where('type', $this->type);
+    }
+    if (!empty($this->identifier))
+    {
+      $ci->db->where('identifier', $this->identifier);
+    }
+    if (!empty($this->expired))
+    {
+      $ci->db->where('expired', $this->expired);
+    }
+
+    // matching fingerprints
+    $ci->db->where('fingerprint', $fingerprint);
+
+    // different behaviours for $user_id
+    if (is_null($user_id))
+    {
+      if (!empty($this->user_id))
+      {
+        $ci->db->where('user_id', $this->user_id);
+      }
+
+    }
+    elseif (is_numeric($user_id))
+    {
+      $ci->db->where('user_id', $user_id);
+    }
+
+    // add an extra check to exclude the current id
+    if ($this->exists())
+    {
+      $ci->db->where('id !=', $this->id);
+    }
+
+    return true;
+  }
+
+  /**
+   * is this payment method a credit card and is it unique to the user?
+   *
+   * If $user_id is null, use the user id of this payment method.  If a
+   * user id is given, use the given user id.  If $user_id is false,
+   * don't compare on user id (do a global search).
+   *
+   * @param integer|null|false
+   * @return bool
+   */
+  public function isUserUnique($user_id = null)
+  {
+    if (!$this->duplicateFilter($user_id))
+    {
+      return true;
+    }
+
+    $count = (int)$this->db->select('count(*) cnt')->get($this->_table)->row()->cnt;
+    return ($count == 0);
+  }
+
+  /**
+   * is this payment method a credit card and is it unique over the
+   * entire system?
+   *
+   * @return bool
+   */
+  public function isGlobalUnique()
+  {
+    return $this->isUserUnique(false);
+  }
+
+  /**
+   * get a list of duplicate payment methods for the same user
+   *
+   * Return array of codeigniter results.
+   *
+   * @param integer|null|false
+   * @return array
+   */
+  public function getUserDuplicates($user_id = null)
+  {
+    if (!$this->duplicateFilter($user_id))
+    {
+      return array();
+    }
+
+    return $this->db->get($this->_table)->result();
+  }
+
+  /**
+   * get a list of duplicate payment methods across the entire system
+   *
+   * Return array of codeigniter results.
+   *
+   * @return array
+   */
+  public function getGlobalDuplicates()
+  {
+    return $this->getUserDuplicates(false);
+  }
+
+  /**
    * get the total liabilities on all payment methods
    *
    * Sum up all ratio_amt_1 + ratio_amt_2 fields across all payment
@@ -980,7 +1178,7 @@ class PaymentMethod extends BaseModel
     $ci = &get_instance();
     $ci->load->model_only('Ledger');
 
-    $data = $ci->db->where('user_id', $user_id)->get('payment_methods')->result();
+    $data = $ci->db->where('user_id', $user_id)->where('deleted', 0)->get('payment_methods')->result();
 
     $total = 0;
     foreach ($data as $row)
