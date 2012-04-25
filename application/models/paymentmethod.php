@@ -979,7 +979,7 @@ class PaymentMethod extends BaseModel
     $ci = &get_instance();
     $ci->load->model_only('Ledger');
 
-    $data = $ci->db->where('user_id', $user_id)->get('payment_methods')->result();
+    $data = $ci->db->where('user_id', $user_id)->where('deleted', 0)->get('payment_methods')->result();
 
     $total = 0;
     foreach ($data as $row)
