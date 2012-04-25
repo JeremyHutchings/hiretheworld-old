@@ -15,7 +15,7 @@ CREATE TABLE `users_referral_connections` (
   `inviter_id` INT(11) NOT NULL,
   `invitee_id` INT(11) NOT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `invite_pair` (`inviter_id`,`invitee_id`)
+  UNIQUE KEY `idx_user_referral_connections_invitee_unique` (`invitee_id`)
 );
 
 DROP TABLE IF EXISTS `users_connections`;

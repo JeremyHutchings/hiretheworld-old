@@ -93,6 +93,7 @@ class Invoice extends BaseModel
     // subsystem constants
     'subsystem_dc'            => 0x01000000,  // design contests
     'subsystem_fr'            => 0x02000000,  // freelance
+    'subsystem_referral'      => 0x7c000000,  // referrals
     'subsystem_system'        => 0x7d000000,  // system transfers (includes manual transactions by admin)
     'subsystem_payment'       => 0x7e000000,  // payments
     'subsystem_withdrawal'    => 0x7f000000,  // withdrawals
@@ -110,7 +111,7 @@ class Invoice extends BaseModel
     'flag_final'              => 0x00040000,  // final payment
     'flag_final_released'     => 0x00080000,  // final payment released
 
-    
+
     // freelance separated constants
     'fr_escrow'               => 0x00000001,  // escrow
     'fr_payment'              => 0x00000002,  // payment
@@ -145,6 +146,9 @@ class Invoice extends BaseModel
     'sys_htwcredit'           => 0x00000002,
     'sys_htwdiscount'         => 0x00000004,
     'sys_refund'              => 0x00000008,
+
+    // referral combined constants
+    'referral_payment'        => 0x7c000001,
 
     // Charge PM but failed to start project
     'pay_resume'              => 0X7e440001,

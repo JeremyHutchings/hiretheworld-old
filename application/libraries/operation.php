@@ -1568,13 +1568,13 @@ class Operation
 
   /**
    * Creates an invoice for auto billing and proposes the transfer
-   * @param  object $assignment 
-   * @param  integer $amount    
+   * @param  object $assignment
+   * @param  integer $amount
    */
   public function createFRAutobill($assignment, $amount)
   {
     $invoice = $this->ci->load->model_temp('invoice');
-   
+
     $note = 'Auto Bill';
     $invoice->clear();
     $invoice->setRawAmount($assignment, $amount);
@@ -1603,13 +1603,13 @@ class Operation
     // load the invoice and assignment
     $this->ci->load->model('systemproject');
     $assignment = $this->ci->systemproject->project_factory($invoice->project_id);
-    
+
     // Don't process disputed invoices
     if( $invoice->isAction('flag_disputed') )
     {
       return false;
     }
-     
+
     // Allow the client to pay only if he has a verified payment method or has enough money on his account
     if( !$assignment->client()->canVerifyBalance($invoice->amt_total, $invoice->project_id) )
     {
@@ -1655,7 +1655,7 @@ class Operation
 
   /**
    * Releases the locked auto bill payments to freelancers
-   * @param  object $invoice 
+   * @param  object $invoice
    */
   public function completeFRAutobill($invoice)
   {
@@ -1830,6 +1830,34 @@ class Operation
       $invoice->save();
       return ledger::transfer($xdebit_balance, $user_id, null, Ledger::$_TYPE['xdebit'], Ledger::$_ATTR['default'], $user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, 'Transfering payment from xdebit to default', $invoice->id );
     }
+  }
+
+/**
+ * Creates an invoice for a referral payment
+ * @param  object $inviter
+ * @param  integer $amount
+ */
+  public function createReferralPayment($invitee, $inviter, $project, $amount)
+  {
+    $invoice = $this->ci->load->model_temp('invoice');
+
+    $note = 'Referral Payment';
+    $invoice->clear();
+    $invoice->amt_freelancer = $amount;
+    $invoice->amt_total = $amount;
+    $invoice->user_id = null;
+    $invoice->origin_user_id = $invitee;
+    $invoice->secondary_user_id = $inviter;
+    $invoice->action = Invoice::$_ACTION['referral_payment'];
+    $invoice->note = $note;
+    $invoice->project_id = $project;
+    $invoice->setCreated();
+    $invoice->setModified();
+    $invoice->status = Ledger::$_STATUS['proposed'];
+    $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+3 week'));
+    $invoice->save();
+
+    Ledger::proposeTransfer($invoice->amt_total,null, null, Ledger::$_TYPE['default'], $inviter, null, Ledger::$_TYPE['default'], null, $note, $invoice->id);
   }
 
 }

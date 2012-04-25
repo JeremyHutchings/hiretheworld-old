@@ -797,4 +797,75 @@ class Tasks extends CI_Controller {
 
   }
 
+  function processReferralPayments($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->model('htw_user', 'user', true);
+    $this->load->library('operation');
+
+    //CONTESTS
+    $contestReferrals = $this->db->join('users_referral_connections', 'invoices.user_id = invitee_id')->where('(invoices.action & 0x7F208001) = 0x01200001')->where(array('modified >=' => date('Y-m-d H:i:s', strtotime("-1 day")), 'modified <' => date('Y-m-d H:i:s'), 'status' => 1))->get('invoices')->result();
+    foreach ($contestReferrals as $referral) {
+      $invitee = $this->user->read($referral->invitee_id);
+      if(strtotime("+3 months", strtotime($invitee->registration_date)) < strtotime("now"))
+      {
+        $this->db->delete('users_referral_connections', array('invitee_id' => $referral->invitee_id));
+      }
+      else
+      {
+        $amount = $referral->amt_htw*0.5;
+        $this->operation->createReferralPayment($referral->invitee_id, $referral->inviter_id, $referral->project_id, $amount);
+      }
+    }
+
+
+    //JOBS
+    $jobInvoices = array();
+    $jobReferrals = $this->db->join('users_referral_connections', 'invoices.user_id = invitee_id OR invoices.secondary_user_id = invitee_id')->where('(invoices.action & 0x7F008002) = 0x02000002')->where(array('modified >=' => date('Y-m-d H:i:s', strtotime("-1 day")), 'modified <' => date('Y-m-d H:i:s'), 'status' => 1))->get('invoices')->result();
+    foreach ($jobReferrals as $referral) {
+      $invitee = $this->user->read($referral->invitee_id);
+      if(strtotime("+3 months", strtotime($invitee->registration_date)) < strtotime("now"))
+      {
+        $this->db->delete('users_referral_connections', array('invitee_id' => $referral->invitee_id));
+      }
+      else
+      {
+        $jobInvoices[$referral->project_id]['invoice'] = $referral;
+        if($referral->user_id == $referral->invitee_id)
+          $jobInvoices[$referral->project_id]['employerInviter'] = $referral->inviter_id;
+        if($referral->secondary_user_id == $referral->invitee_id)
+          $jobInvoices[$referral->project_id]['freelancerInviter'] = $referral->inviter_id;
+      }
+    }
+
+    foreach ($jobInvoices as $jobId => $referral) {
+      if(!empty($referral['employerInviter']) && !empty($referral['freelancerInviter']))
+      {
+        //case where employer and freelancer are both referred
+        $amount = $referral['invoice']->amt_htw*0.25;
+        $this->operation->createReferralPayment($referral['invoice']->user_id, $referral['employerInviter'], $jobId, $amount);
+        $this->operation->createReferralPayment($referral['invoice']->secondary_user_id, $referral['freelancerInviter'], $jobId, $amount);
+      }
+      elseif(!empty($referral['employerInviter']))
+      {
+        //case where employer only is referred
+        $amount = $referral['invoice']->amt_htw*0.5;
+        $this->operation->createReferralPayment($referral['invoice']->user_id, $referral['employerInviter'], $jobId, $amount);
+      }
+      elseif(!empty($referral['freelancerInviter']))
+      {
+        //case where freelancer only is referred
+        $amount = $referral['invoice']->amt_htw*0.5;
+        $this->operation->createReferralPayment($referral['invoice']->secondary_user_id, $referral['freelancerInviter'], $jobId, $amount);
+      }
+    }
+
+    var_dump($contestReferrals);
+    echo '<br/><br/>';
+    var_dump($jobInvoices);
+  }
+
 }
