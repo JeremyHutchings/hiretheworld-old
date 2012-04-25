@@ -50,6 +50,8 @@ class Invoice extends BaseModel
   var $payment_id;
   /** @var datetime when to process if it is a delayed invoice */
   var $trigger_date;
+  /** @var integer parent invoice id */
+  var $parent_invoice;
 
   // Any NON-DB Attribute MUST start with _
   var $_table;
@@ -147,8 +149,8 @@ class Invoice extends BaseModel
     'sys_htwdiscount'         => 0x00000004,
     'sys_refund'              => 0x00000008,
 
-    // referral combined constants
-    'referral_payment'        => 0x7c000001,
+    // referral separated constants
+    'referral_payment'        => 0x00000001,
 
     // Charge PM but failed to start project
     'pay_resume'              => 0X7e440001,

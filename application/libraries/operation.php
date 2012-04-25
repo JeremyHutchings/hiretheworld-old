@@ -1833,11 +1833,17 @@ class Operation
   }
 
 /**
+ * createReferralPayment
  * Creates an invoice for a referral payment
- * @param  object $inviter
- * @param  integer $amount
+ * @param  interger $invitee the id of the invitee
+ * @param  interger $inviter the id of the inviter
+ * @param  interger $project the id of the project
+ * @param  integer  $amount the amount to be parid
+ * @param  interger $parent the id of the parent invoice
+ *
+ * @return mixed false/array of transaction ids
  */
-  public function createReferralPayment($invitee, $inviter, $project, $amount)
+  public function createReferralPayment($invitee, $inviter, $project, $amount, $parent)
   {
     $invoice = $this->ci->load->model_temp('invoice');
 
@@ -1848,16 +1854,91 @@ class Operation
     $invoice->user_id = null;
     $invoice->origin_user_id = $invitee;
     $invoice->secondary_user_id = $inviter;
-    $invoice->action = Invoice::$_ACTION['referral_payment'];
+    $invoice->action = Invoice::$_ACTION['subsystem_referral'] | Invoice::$_ACTION['referral_payment'];
     $invoice->note = $note;
     $invoice->project_id = $project;
     $invoice->setCreated();
     $invoice->setModified();
     $invoice->status = Ledger::$_STATUS['proposed'];
     $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+3 week'));
+    $invoice->parent_invoice = $parent;
     $invoice->save();
 
-    Ledger::proposeTransfer($invoice->amt_total,null, null, Ledger::$_TYPE['default'], $inviter, null, Ledger::$_TYPE['default'], null, $note, $invoice->id);
+    $transaction_ids = array();
+    if( ledger::pushTransactions($transaction_ids, Ledger::proposeTransfer($invoice->amt_total,null, null, Ledger::$_TYPE['default'], $invoice->secondary_user_id, null, Ledger::$_TYPE['default'], null, $invoice->note, $invoice->id) ) === false )
+    {
+      $invoice->action |= Invoice::$_ACTION['flag_fail'];
+      $invoice->save();
+      return false;
+    }
+    return $transaction_ids;
+  }
+
+
+  /**
+   * completeReferralPayment
+   * completes a payment for a referral invoice
+   * @param  integer $invoice_id
+   *
+   * @return boolean
+   */
+  public function completeReferralPayment($invoice_id)
+  {
+    $ci = &get_instance();
+    $invoice = $ci->load->model_temp('invoice', true);
+    $invoice->read($invoice_id);
+
+    $transaction_ids = Ledger::listTransactionIds(false, false, false, Ledger::$_STATUS['proposed'],null, Ledger::$_ATTR['default'], $invoice_id);
+
+    if(!ledger::markTransferCompleted($transaction_ids))
+    {
+      return false;
+    }
+
+    if(!$this->makeReferralPayment($invoice))
+    {
+      return false;
+    }
+
+    $invoice->status = Ledger::$_STATUS['completed'];
+    $invoice->save();
+    return true;
+  }
+
+
+  /**
+   * makeReferralPayment
+   * performs ledger movements for referral payment
+   * @param  integer $invoice_id
+   *
+   * @return mixed false/array of transaction ids
+   */
+  public function makeReferralPayment($invoice)
+  {
+    $transaction_ids = array();
+
+    if( ledger::pushTransactions($transaction_ids, Ledger::transfer($invoice->amt_total,null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['referral'], Ledger::$_ATTR['default'], null, $invoice->note, $invoice->id) ) === false )
+    {
+      return false;
+    }
+    if( ledger::pushTransactions($transaction_ids, Ledger::transfer($invoice->amt_total,null, null, Ledger::$_TYPE['referral'], Ledger::$_ATTR['default'], null, $invoice->project_id, Ledger::$_TYPE['referral'], Ledger::$_ATTR['default'], null, $invoice->note, $invoice->id) ) === false )
+    {
+      return false;
+    }
+    if( ledger::pushTransactions($transaction_ids, Ledger::transfer($invoice->amt_total,null, $invoice->project_id, Ledger::$_TYPE['referral'], Ledger::$_ATTR['default'], $invoice->secondary_user_id, $invoice->project_id, Ledger::$_TYPE['referral'], Ledger::$_ATTR['default'], null, $invoice->note, $invoice->id) ) === false )
+    {
+      return false;
+    }
+    if( ledger::pushTransactions($transaction_ids, Ledger::transfer($invoice->amt_total,$invoice->secondary_user_id, $invoice->project_id, Ledger::$_TYPE['referral'], Ledger::$_ATTR['default'], $invoice->secondary_user_id, null, Ledger::$_TYPE['referral'], Ledger::$_ATTR['default'], null, $invoice->note, $invoice->id) ) === false )
+    {
+      return false;
+    }
+    if( ledger::pushTransactions($transaction_ids, Ledger::transfer($invoice->amt_total,$invoice->secondary_user_id, null, Ledger::$_TYPE['referral'], Ledger::$_ATTR['default'], $invoice->secondary_user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, $invoice->note, $invoice->id) ) === false )
+    {
+      return false;
+    }
+
+    return $transaction_ids;
   }
 
 }
