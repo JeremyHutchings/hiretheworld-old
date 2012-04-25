@@ -3965,7 +3965,6 @@ class Ledger extends BaseModel
    * Set the duplicate CC static member variable if a duplicate credit
    * card is detected.
    *
-   *
    * @param double
    * @param integer
    * @param bool|integer|object|array
