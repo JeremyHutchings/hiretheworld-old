@@ -698,9 +698,12 @@ class HTW_User extends BaseModel
    * the second charge does NOT succeed.  If the second charge does not
    * succeed, ratio_amt_2 will be empty.
    *
+   * If a matching credit card number already exists for the user,
+   * return 0.
+   *
    * @param array
    * @param float
-   * @return object|false
+   * @return object|false|0
    */
   public function addPaymentMethodRatio($params, $amount)
   {
@@ -742,6 +745,16 @@ class HTW_User extends BaseModel
     // charge with amount 1
     $ci->beanstream->clear();
     $ci->beanstream->populate($params);
+
+    // calculate fingerprint
+    $paymentmethod->identifier = $paymentmethod->extractIdentifier($ci->beanstream->cardNumber);
+    $paymentmethod->expired = $paymentmethod->calculateExpiredField($ci->beanstream->expMonth, $ci->beanstream->expYear);
+    $paymentmethod->fingerprint = $paymentmethod->fingerprint($ci->beanstream->cardNumber, $ci->beanstream->CVDNumber, $ci->beanstream->expMonth . $ci->beanstream->expYear);
+    if (!$paymentmethod->isUserUnique($this->id))
+    {
+      return 0;
+    }
+
     $ci->beanstream->orderNumber = $this->id . 'T' . $orderNumber;
     $ci->beanstream->amount = $amount1;
 
@@ -767,6 +780,7 @@ class HTW_User extends BaseModel
       $paymentmethod->verification_amount = $amount;
       $paymentmethod->ratio_amt_1 = $amount1;
       $paymentmethod->avs_id = (array_key_exists('avsId', $result)) ? $result['avsId'] : null;
+
       $paymentmethod->save();
 
       if ($profileOk === false)
