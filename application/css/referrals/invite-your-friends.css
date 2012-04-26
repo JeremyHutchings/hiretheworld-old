@@ -233,8 +233,12 @@
 #invite-friends .your-friends .foot tbody tr,
 #invite-friends .your-friends .foot tbody tr td {
   line-height:25px;
-  padding:0 10px 10px 10px;
+  padding:0 10px 0px 10px;
   margin:0;
+}
+
+#invite-friends .your-friends .foot tbody tr.last td {
+  padding-bottom:10px;
 }
 
 #invite-friends .your-friends .foot tbody tr th {
