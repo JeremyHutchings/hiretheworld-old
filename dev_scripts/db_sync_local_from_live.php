@@ -10,6 +10,7 @@
   // - dumpnew: immediately dump a copy of the new database
   // - linkbase=xxx: if specified, replace https://www.hiretheworld.com with xxx
   // - localdb=xxx: if specified, use an alternate local database name
+  // - dumppath=xxx: if specified, use an alternate dump path (do not include .sql.bz2 extension)
   // - live: grab data from the live production db (instead of snapshot)
 
   // restrict access to cli invocation only
@@ -38,7 +39,7 @@
 
   //////////////////////////////////////////////////////////////////////
 
-  function dumpLocalDb($name)
+  function dumpLocalDb($name, $dumppath = false)
   {
     global $backup_dir;
     global $db_name_local;
@@ -56,7 +57,20 @@
       }
 
       $backup_file = "$local_backup_dir/" . date("Ymd_Hi") . "_{$name}.sql.bz2";
-      system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options $db_name_local | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $BZIP > $backup_file");
+      system("$MYSQLDUMP $MYSQL_LOGIN --force --single-transaction $db_name_local | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $BZIP > $backup_file");
+
+      // handle alternate dumpfile name
+      if (!empty($dumppath))
+      {
+        $dumppath = (empty($dumppath)) ? '' : "$dumppath.sql.bz2";
+        if (file_exists($dumppath))
+        {
+          unlink($dumppath);
+        }
+
+        rename($backup_file, $dumppath);
+      }
+
     }
 
   }
@@ -64,6 +78,7 @@
   // process parameters
   $linkbase = '';
   $localdb = '';
+  $dumppath = '';
   $params = array(
     'nobackup' => false,
     'nosanitize' => false,
@@ -86,6 +101,10 @@
       elseif (preg_match('/localdb=(.+)/', $value, $matches))
       {
         $localdb = $matches[1];
+      }
+      elseif (preg_match('/dumppath=(.+)/', $value, $matches))
+      {
+        $dumppath = $matches[1];
       }
 
     }
@@ -150,7 +169,7 @@
   // by default, we grab data from the snapshot on cypress
   if ($params['live'])
   {
-    system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction --create-options $db_name_remote | nice -n19 pbzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
+    system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction $db_name_remote | nice -n19 pbzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
   }
   else
   {
@@ -172,8 +191,8 @@
 
   system("$MYSQL $MYSQL_LOGIN -e \"ALTER DATABASE $db_name_local CHARACTER SET utf8;\"");
 
-  if ($params['dumpnew'])
+  if ($params['dumpnew'] || (!empty($dumppath)))
   {
-    dumpLocalDb($db_name_remote);
+    dumpLocalDb($db_name_remote, $dumppath);
   }
 ?>
