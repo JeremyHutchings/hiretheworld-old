@@ -143,7 +143,7 @@ class Project extends BaseProject
   static $_MIN_REFUND_AMT = 20;
 
   // min number of entries befor HON is unlocked
-  public static $_HOT_OR_NOT_ENTRY_THRESHOLD = 5;
+  public static $_HOT_OR_NOT_ENTRY_THRESHOLD = 20;
 
   // min number of hours before HON is unlocked
   public static $_HOT_OR_NOT_TIME_THRESHOLD = 48;

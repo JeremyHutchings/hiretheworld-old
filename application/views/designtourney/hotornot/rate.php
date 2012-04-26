@@ -16,11 +16,19 @@
 <?= form_hidden('code', $code) ?>
 
 <? if( isset($voter['vote_count']) && $voter['vote_count'] == 5 ) : ?>
-  <div id="register-fallr" class="hidden">
+  <div id="email-fallr" class="hidden">
     <form id="email-form" action="<?= $next_link ?>" method="post">
       Please enter your email or <a class="register-btn" href="<?= site_url('users/signup') ?>">register</a> so we can keep track of your ratings:
       <br /><br />
       <input type="text" name="email" class="required email" id="email" />
+    </form>
+  </div>
+  <div id="register-fallr" class="hidden">
+    <form id="register-form" action="" method="post">
+      <div id="register-error" class="hidden"></div>
+      <label for="user_name">Username: </label><input type="text" name="user_name" class="required" id="user_name"  maxlength="20" value=""/>
+      <label for="email_address">Email: </label><input type="text" name="email_address" class="required email" id="email_address" value="" />
+      <label for="password">Password: </label><input type="password" name="password" class="required" id="password" value=""  autocomplete="off" />
     </form>
   </div>
 <? endif ?>
