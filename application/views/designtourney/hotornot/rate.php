@@ -7,7 +7,7 @@
   $vote_stats = $project->userVoteStats($voter['user']);
 
   if(!empty($vote_stats->last_rated) && strtotime($vote_stats->last_rated) > 0)
-    $new_entries = $project->numberOfEntries(null,array('date >' => $vote_stats->last_rated, 'dt_entries.deleted' => 0));
+    $new_entries = $project->numberOfEntries(null,array('date >' => $vote_stats->last_rated, 'dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0));
   else
     $new_entries = 0;
 ?>
@@ -33,7 +33,7 @@
         </li>
     </ul>
     <div class="right">
-      <span class="num-rated">You've rated <?= $vote_stats->cnt ?>/<?= $project->numberOfEntries($entry_rating, array('dt_entries.deleted' => 0), true) ?> designs</span> <br />
+      <span class="num-rated">You've rated <?= $vote_stats->cnt ?>/<?= $project->numberOfEntries($entry_rating, array('dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0), true) ?> designs</span> <br />
       <?= ($new_entries > 0) ? '<a class="action tiny yellow right last">' . $new_entries . ' new' . '</a>' : '' ?>
     </div>
 

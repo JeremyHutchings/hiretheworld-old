@@ -4,7 +4,7 @@
 <?= form_hidden('rate_link', $rate_link); ?>
 <div id="container" class="container hot-or-not-preview">
   <h1>Help rate the entries in <a href="/profile/<?= $project->owner()->user_name ?>"><?= $project->owner()->displayName(false) ?></a>'s logo design contest!</h1>
-  <h2>Preview the <?= $project->numberOfEntries($entry_rating, array('dt_entries.deleted' => 0), true) ?> entries and then <a class="js-start-rating-btn" href="<?= $rate_link ?>">start rating</a></h2>
+  <h2>Preview the <?= $project->numberOfEntries($entry_rating, array('dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0), true) ?> entries and then <a class="js-start-rating-btn" href="<?= $rate_link ?>">start rating</a></h2>
   <? $count = 1 ?>
   <? foreach( $entries as $entry_array ) : ?>
     <? $entry->load($entry_array) ?>

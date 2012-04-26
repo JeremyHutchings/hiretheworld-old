@@ -116,23 +116,27 @@
                         <input type="checkbox" value="on" id="ask-public" name="ask-public"> <label for="ask-public">The HiretheWorld community</label>
                         <br /><br />
                         <h5>And which entries you like them to rate?</h5>
-                        <? if( $project->numberOfEntries(5, null, true) > 0 ) : ?>
-                          <input type="radio" id="ask-5-stars" checked="checked" value="5" name="rating" /> <label for="ask-5-stars">Your rated 5 stars only (<?= $project->numberOfEntries(5, null, true) ?> entries)</label><br />
+                        <? 
+                          $entry_conditions['dt_entries.deleted'] = 0;
+                          $entry_conditions['dt_entries.withdrawn'] = 0;
+                        ?>
+                        <? if( $project->numberOfEntries(5, $entry_conditions, true) > 0 ) : ?>
+                          <input type="radio" id="ask-5-stars" checked="checked" value="5" name="rating" /> <label for="ask-5-stars">Your rated 5 stars only (<?= $project->numberOfEntries(5, $entry_conditions, true) ?> entries)</label><br />
                         <? endif ?>
-                        <? if( $project->numberOfEntries(4, null, true) > 0 ) : ?>
-                          <input type="radio" id="ask-4-stars" value="4" name="rating" /> <label for="ask-4-stars">Your rated 4 stars or higher (<?= $project->numberOfEntries(4, null, true) ?> entries)</label><br />
+                        <? if( $project->numberOfEntries(4, $entry_conditions, true) > 0 ) : ?>
+                          <input type="radio" id="ask-4-stars" value="4" name="rating" /> <label for="ask-4-stars">Your rated 4 stars or higher (<?= $project->numberOfEntries(4, $entry_conditions, true) ?> entries)</label><br />
                         <? endif ?>
-                        <? if( $project->numberOfEntries(3, null, true) > 0 ) : ?>
-                          <input type="radio" id="ask-3-stars" value="3" name="rating" /> <label for="ask-3-stars">Your rated 3 stars or higher (<?= $project->numberOfEntries(3, null, true) ?> entries)</label><br />
+                        <? if( $project->numberOfEntries(3, $entry_conditions, true) > 0 ) : ?>
+                          <input type="radio" id="ask-3-stars" value="3" name="rating" /> <label for="ask-3-stars">Your rated 3 stars or higher (<?= $project->numberOfEntries(3, $entry_conditions, true) ?> entries)</label><br />
                         <? endif ?>
-                        <? if( $project->numberOfEntries(2, null, true) > 0 ) : ?>
-                          <input type="radio" id="ask-2-stars" value="2" name="rating" /> <label for="ask-2-stars">Your rated 2 stars or higher (<?= $project->numberOfEntries(2, null, true) ?> entries)</label><br />
+                        <? if( $project->numberOfEntries(2, $entry_conditions, true) > 0 ) : ?>
+                          <input type="radio" id="ask-2-stars" value="2" name="rating" /> <label for="ask-2-stars">Your rated 2 stars or higher (<?= $project->numberOfEntries(2, $entry_conditions, true) ?> entries)</label><br />
                         <? endif ?>
-                        <? if( $project->numberOfEntries(1, null, true) > 0 ) : ?>
-                          <input type="radio" id="ask-1-stars" value="1" name="rating" /> <label for="ask-1-stars">Your rated 1 stars or higher (<?= $project->numberOfEntries(1, null, true) ?> entries)</label><br />
+                        <? if( $project->numberOfEntries(1, $entry_conditions, true) > 0 ) : ?>
+                          <input type="radio" id="ask-1-stars" value="1" name="rating" /> <label for="ask-1-stars">Your rated 1 stars or higher (<?= $project->numberOfEntries(1, $entry_conditions, true) ?> entries)</label><br />
                         <? endif ?>
-                        <? if( $project->numberOfEntries(1, null, true) <= 0 ) : ?>
-                          <input type="radio" id="ask-0-stars" checked="checked"  value="0" name="rating" /> <label for="ask-0-stars">All of your entries (<?= $project->numberOfEntries(0, null, true) ?> entries)</label><br />
+                        <? if( $project->numberOfEntries(1, $entry_conditions, true) <= 0 ) : ?>
+                          <input type="radio" id="ask-0-stars" checked="checked"  value="0" name="rating" /> <label for="ask-0-stars">All of your entries (<?= $project->numberOfEntries(0, $entry_conditions, true) ?> entries)</label><br />
                         <? endif ?>
                       </div>
                     </form>

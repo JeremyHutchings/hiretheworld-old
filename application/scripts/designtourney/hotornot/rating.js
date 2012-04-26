@@ -1,12 +1,18 @@
 $(function(){
+  var rating_clicked = false;
+
   $('.rate-btn').click(function(ev)
   {
     ev.preventDefault();
-    var rating = parseInt($(this).children('input[name="rate-value"]').val());
-    if(rating)
+    if( !rating_clicked )
     {
-      $('input[name="rating"]').val(rating);
-      $('form#rate-form').submit();
+      var rating = parseInt($(this).children('input[name="rate-value"]').val());
+      if(rating)
+      {
+        $('input[name="rating"]').val(rating);
+        $('form#rate-form').submit();
+      }
+      rating_clicked = true;
     }
   });
 
@@ -68,19 +74,55 @@ $(function(){
   var code = $('input[name="code"]').val();
   var base_url = $('#base_url').val();
 
-  $.get(base_url + 'designtourney/hotornot/entries_ajax/' + project_id + '/' + code + '/' + page + '/',function(data)
+  function getEntries(url)
   {
-    $('#entries').html(data);
-  });
+    $.get(url,function(data)
+    {
+      $('#entries').html(data);
+
+      $('.user-rating').qtip({
+        content: 'Your Rating',
+        style : {
+          classes : 'ui-tooltip-dark ui-tooltip-rounded vote-qtip',
+        },
+        position : 
+        {
+          my: 'right center',
+          at: 'left center',
+        },
+        hide: {
+          delay: 100,
+          fixed: true
+        }
+      });
+
+      $('.average-rating').qtip({
+        content: 'Average Rating',
+        style : {
+          classes : 'ui-tooltip-dark ui-tooltip-rounded vote-qtip',
+        },
+        position : 
+        {
+          my: 'left center',
+          at: 'right center',
+        },
+        hide: {
+          delay: 100,
+          fixed: true
+        }
+      });
+
+    });
+  }
+
+  getEntries(base_url + 'designtourney/hotornot/entries_ajax/' + project_id + '/' + code + '/' + page + '/');
 
   $('.pagination a').live('click',function(ev)
   {
     ev.preventDefault();
-    $.get($(this).attr('href'),function(data)
-    {
-      $('#entries').html(data);
-    });    
+    getEntries($(this).attr('href'));
   });
+
 
   //Expander code
   $('.expander-content').hide();
