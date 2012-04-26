@@ -153,7 +153,7 @@
    * Converts miliseconds into hours/minutes
    *   and constructs a string to view
    *   
-   * @param  integer $m time in miliseconds
+   * @param  integer $m time in seconds
    * @return object [hours,mins,string]
    */
   function secondsToString( $t, $long_mins = false)
@@ -161,7 +161,7 @@
     if( !is_numeric($t) )
       return null;
 
-    //interval is miliseconds
+    //interval is seconds
     $hours = (int)($t / 3600);
     $mins = round(((($t / 3600) - $hours) * 60), 0);
  

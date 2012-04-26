@@ -88,7 +88,7 @@
 
           $description_action = money($invoice->rawTotal()) . ' ' . $action_type;
 
-          $description = '<div class="description-action">' . $description_action . '</div>';          
+          $description = '<div class="description-action">' . $description_action . '</div>';
           $description .= '<div class="description-note">' . $note . '</div>';
 
           switch ($invoice->status)
