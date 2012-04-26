@@ -1283,7 +1283,18 @@ class Users extends CI_Controller {
 
     if( !$this->user->readFromUsername($username) || $this->user->banned )
     {
-      $this->session->set_usermsg(4, 'Sorry, this username does not exist.');
+      // handle user aliases with 301
+      if ((!$this->user->banned) && $this->user->readCurrentAlias($username))
+      {
+        redirect('profile/' . $this->user->user_name);
+        return;
+      }
+
+      if ($this->auth_user->loggedIn())
+      {
+        $this->session->set_usermsg(4, 'Sorry, this username does not exist.');
+      }
+
       redirect('home');
       return;
     }
@@ -1360,7 +1371,7 @@ class Users extends CI_Controller {
 
     $data = array_merge($data, $this->getUserFeedback($this->user));
 
-    $data['page_title'] = 'Profile of '.$this->user->user_name;
+    $data['page_title'] = 'Profile of '.$this->user->displayName(true);
     $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
 
     $data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
@@ -2028,7 +2039,14 @@ class Users extends CI_Controller {
       }
       else
       {
-        $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        if (Ledger::$_duplicate_CC)
+        {
+          $this->session->set_usermsg(4, 'Sorry, we already have this card on file.  If you are sure that this card has never been used on HiretheWorld, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        }
+        else
+        {
+          $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+        }
         $this->session->set_userdata('payment_method_add_failed', true);
         redirect('financials/payments');
       }

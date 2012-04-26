@@ -78,6 +78,12 @@
             $action_approve = 'Make Payment';
             $action_cancel = '';
             $action_final = 'Payment';
+            
+            if( isset($invoice->project_id) )
+            {
+              $pay_week = strtotime('sunday 1 weeks ago', strtotime($created));
+              $note = '<a href="' . site_url('freelance/assignments/timeline/' . $assignment->id . '/' . date('M d,Y', $pay_week) . '/week'  ) . '">' . $note . '</a>';
+            }
           }
 
           $description_action = money($invoice->rawTotal()) . ' ' . $action_type;

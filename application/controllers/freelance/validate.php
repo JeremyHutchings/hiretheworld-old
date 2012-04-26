@@ -1,17 +1,17 @@
 <?
 /**
- * Validate 
- * 
+ * Validate
+ *
  * @uses CI_Controller
  * @package Freelance
  */
 class Validate extends CI_Controller {
 
-	function __construct()
-	{
-		parent::__construct();	
+  function __construct()
+  {
+    parent::__construct();
     $this->config->setSite('freelance');
-	}
+  }
 
   function password()
   {
@@ -28,7 +28,7 @@ class Validate extends CI_Controller {
   {
     if( !$this->auth_user->loggedIn() )
     {
-      $this->session->set_usermsg(9, 'Please log in first.'); 
+      $this->session->set_usermsg(9, 'Please log in first.');
     }
     $data['data'] = $this->auth_user->loggedIn();
     $this->load->view('ajax-response', $data);
@@ -59,19 +59,19 @@ class Validate extends CI_Controller {
   {
     $this->history->exclude();
     $user_name = $this->input->get('user_name');
-		$permitted_chars = 'a-z 0-9~.:_-';
+    $permitted_chars = 'a-z 0-9~.:_-';
     if ( preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-'))."]+$|i", $user_name) )
     {
-      if( $this->db->where( "user_name = '".$user_name."'" )->from('users')->get()->num_rows() == 0 )
+      if( $this->db->where('user_name', $user_name)->from('users_aliases')->get()->num_rows() == 0 )
         $data['data'] = true;
       else
         $data['data'] = 'This username is already taken';
     }
-		else
+    else
       $data['data'] = 'There are unallowed characters in this field';
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response', $data);
-	}
+  }
 
   function requiresEmail($withdrawal_method)
   {
@@ -104,7 +104,7 @@ class Validate extends CI_Controller {
     switch($type)
     {
       case 'letter':
-		    $permitted_chars = 'a-z ';
+        $permitted_chars = 'a-z ';
         if ( preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-'))."]+$|i", $value) )
           $data['data'] = true;
         else

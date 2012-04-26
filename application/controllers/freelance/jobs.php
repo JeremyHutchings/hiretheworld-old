@@ -467,7 +467,6 @@ class Jobs extends CI_Controller {
           $this->notification->savedJobDraft($this->job);
       }
 
-
       // If there are any skills in the post
       // then save them
       if( $this->input->post('skills') )
@@ -705,6 +704,10 @@ class Jobs extends CI_Controller {
             $this->load->view('ajax-response', $data);
             exit;
           }
+          elseif (Ledger::$_duplicate_CC)
+          {
+            $this->session->set_usermsg(4, 'Sorry, we already have this card on file.  If you are sure that this card has never been used on HiretheWorld, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+          }
           else
           {
             $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
@@ -931,7 +934,7 @@ class Jobs extends CI_Controller {
     if( $this->auth_user->isAdministrator())
     {
       $this->job->restore();
-      $this->session->set_usermsg(2, "You havesuccessfully restored ".$this->job->title.".");
+      $this->session->set_usermsg(2, "You have successfully restored ".$this->job->title.".");
       redirect('admin/jobs');
     }
     else
@@ -939,6 +942,27 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
     }
+  }
+
+  /**
+   * put job back into moderation
+   *
+   * @param integer
+   */
+  public function adminModeration($id)
+  {
+    $this->job->read($id);
+    if (!$this->auth_user->isAdministrator())
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+    }
+
+    $this->job->status = Job::$_STATUS['pending'];
+    $this->job->save();
+
+    $this->session->set_usermsg(2, "You have successfully put {$this->job->title} into moderation.");
+    redirect('admin/jobs');
   }
 
   public function invite($candidate_id, $job_id)

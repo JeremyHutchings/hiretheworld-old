@@ -35,7 +35,7 @@
       </a>
     </div>
   <? endif ?>
-  <div class="update-comment span-11">
+  <div class="update-comment span-10">
     <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) ) ) : ?>
       <? if( isset($updateObject->comment) ) : ?>
         <div class="comment-text span-10">
@@ -67,7 +67,7 @@
       </div>
     <? endif ?>
   </div>
-  <div class="update-info span-5">
+  <div class="update-info span-4">
     <? if( $updateObject->isType('auto') ) : ?>
       <div class="update-interval">
         <img src="/application/images/icon/timeline-clock-segments.png" />

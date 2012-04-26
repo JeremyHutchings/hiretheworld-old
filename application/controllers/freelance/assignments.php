@@ -322,6 +322,15 @@ class Assignments extends CI_Controller
       $data['commentObject'] = $this->comment;
       $data['fileObj'] = $this->file;
 
+
+      $num_new_messages = $this->comment->newApplicationMessages($application, $this->auth_user->id);
+
+      //if we have unseen messages
+      if($num_new_messages > 0)
+      {
+        $this->comment->setSeen($application, $this->auth_user->id);
+      }
+
       $data['assets'] = get_assets('freelance/assignments/discussion');
       $data['section'] = 'discussion';
       $data['page'] = 'discussion';

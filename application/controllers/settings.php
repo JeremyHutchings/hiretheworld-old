@@ -280,10 +280,21 @@ class Settings extends CI_Controller {
     $this->address->save();
     $this->auth_user->changePrivacy($this->input->post('private'));
     $this->auth_user->changeShowName($this->input->post('show_name'));
+
+    // detect username changes
+    $oldUsername = $this->auth_user->user_name;
     $this->auth_user->populate($this->input);
+    $newUsername = $this->auth_user->user_name;
+
+    if ($oldUsername != $newUsername)
+    {
+      $this->auth_user->user_name = $oldUsername;
+      $this->auth_user->changeUsername($newUsername);
+    }
+
     $this->auth_user->save();
     $this->auth_user->updateProfileCompleteness();
-    $this->session->set_usermsg(2, 'Your personal settings has been saved.');
+    $this->session->set_usermsg(2, 'Your personal settings have been saved.');
   }
 
   public function changeEmail()
@@ -316,7 +327,7 @@ class Settings extends CI_Controller {
     // Check if the new email address is currently in use
     if( $this->auth_user->checkEmailExists($new_email) )
     {
-      $this->session->set_usermsg(4, 'The email address you provided is currently in use. Please, try another one.');
+      $this->session->set_usermsg(4, 'The email address you provided is currently in use. Please try another one.');
       return;
     }
 
@@ -379,8 +390,8 @@ class Settings extends CI_Controller {
     {
       if($this->auth_user->avatarFile()->isImage()) {
         $this->auth_user->avatarFile()->createThumb(120, './application/files/avatar.png');
-		$this->file->release();
-	  }
+    $this->file->release();
+    }
       else
         $this->auth_user->avatarFile()->delete();
 

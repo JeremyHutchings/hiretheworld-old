@@ -58,7 +58,7 @@
           <div class="update-count">(<?=count($updates)?> screenshots)</div>
         </div>
       <? endif ?>
-      <div class="update-comment span-11">
+      <div class="update-comment span-10">
         <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) ) ) : ?>
           <? if( isset($updateObject->comment) ) : ?>
             <div class="comment-text span-10 last">
@@ -93,11 +93,11 @@
           </div>
         <? endif ?>
       </div>
-      <div class="update-info span-5">
+      <div class="update-info span-4">
         <? if( $updateObject->isType('auto') ) : ?>
           <div class="update-interval">
             <? $hours = (int)($total_mins / 3600); ?>
-            <? $mins = round(((($total_mins / 3600) - $hours) * 60), 1); ?>
+            <? $mins = round(((($total_mins / 3600) - $hours) * 60), 0); ?>
             <span class="update-total-time">
               <? if( $hours > 0 ) : ?>
                 <?= $hours ?> <?= ($hours == 1) ? 'hour' : 'hour' ?>

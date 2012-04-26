@@ -110,7 +110,7 @@ class WorkDiary extends BaseModel
 
       elseif( $this->type == self::$_TYPES['manual'] )
         if( $user->auto_post )
-          $this->status = self::$_STATUS['pending'];
+          $this->status = self::$_STATUS['approved'];
         else
           $this->status = self::$_STATUS['delayed'];
 
@@ -248,6 +248,10 @@ class WorkDiary extends BaseModel
                ->get($this->_table);
     }
     
+    // No data.
+    if( !isset($ret) || $ret == null )
+      return null;
+
     $row = $ret->row();
     if( isset($row->maximum_date) )
     {
@@ -292,12 +296,13 @@ class WorkDiary extends BaseModel
       $this->load->model('invoice');
 
       $assignment = $this->assignment();
-       
+      $project_id = $assignment->project_get_project_id();
+
       $invoice_pay_period = $this->pay_period + 1;
       $invoice = $this->db->where('status', Ledger::$_STATUS['proposed'])
                           ->where('(action & 0x7F400018) = 0x02400018')
                           ->where('DATE_FORMAT(created, \'%Y%u\') = ' . $invoice_pay_period)
-                          ->where('project_id', $assignment->project_get_project_id())
+                          ->where('project_id', $project_id)
                           ->limit(1)->get('invoices')->row();
 
       if( $invoice )
@@ -403,14 +408,14 @@ class WorkDiary extends BaseModel
 
       // interval is seconds
       $hours = (int)($interval / 3600);
-      $mins = round(((($interval / 3600) - $hours) * 60), 1);
+      $mins = round(((($interval / 3600) - $hours) * 60), 0);
     }
     else
     {
 
       //interval is miliseconds
       $hours = (int)($this->interval / 3600000);
-      $mins = round((($this->interval % 3600000) / 60000), 1);
+      $mins = round((($this->interval % 3600000) / 60000), 0);
     }
 
     return array('hours' => $hours, 'mins'=> $mins);
