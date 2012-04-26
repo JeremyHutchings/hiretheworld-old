@@ -10,7 +10,7 @@
       $(this).prepend('<img src="/application/images/icon/help.png" alt="Help!"/>')
       $(this).qtip({
         style: {
-          classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+          classes: 'ui-tooltip-white ui-tooltip-rounded'
         },
         position: {
           my: 'left center',
@@ -24,5 +24,5 @@
       });
     });
   }
-  
+
   zenhelp();
