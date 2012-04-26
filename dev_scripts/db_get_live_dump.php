@@ -45,7 +45,7 @@
   $username_remote = $db_creds_remote['username'];
   $password_remote = $db_creds_remote['password'];
 
-  $tempfile = md5(time()) . 'sql.bz2.nc';
+  $tempfile = md5(time()) . '.sql.bz2.nc';
   $dumpfile = 'htw_live.sql.bz2.nc';
 
   // synchronize local database with data from remote database
