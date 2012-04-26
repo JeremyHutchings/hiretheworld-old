@@ -71,8 +71,10 @@
       </div>
       <div class="foot">
         <table cellpadding="0" cellspacing="0">
+          <? $totals = $this->auth_user->getReferralTotals() ?>
           <tr><th>Email Invites</th><th class="registrations">Registrations</th><th colspan="2" class="employer-action">Employer Actions</th><th class="freelance-action">Freelancer Actions</th><th>Total Earned</th></tr>
-          <tr><td><br/><?=$this->auth_user->countEmailInvites() ?></td><td class="registrations"><br/><?=$this->auth_user->countReferrals() ?></td><td class="employer-action"><em>Contests</em><br/>$0</td><td class="employer-action"><em>Projects Posted</em><br/>$0</td><td class="freelance-action"><br/>$0</td><td><br/>$0</td></tr>
+          <tr><td></td><td class="registrations"></td><td class="employer-action"><em>Contests</em></td><td class="employer-action"><em>Project Payments</em></td><td class="freelance-action"></td><td></td></tr>
+          <tr><td><?=$this->auth_user->countEmailInvites() ?></td><td class="registrations"><?=$this->auth_user->countReferrals() ?></td><td class="employer-action"><?=money($totals['contest']) ?></td><td class="employer-action"><?=money($totals['employer']) ?></td><td class="freelance-action"><?=money($totals['freelancer']) ?></td><td><?=money($totals['total']) ?></td></tr>
         </table>
       </div>
     </div>

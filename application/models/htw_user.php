@@ -4226,6 +4226,44 @@ class HTW_User extends BaseModel
     return site_url('referrals/'.$this->id.'/'.$this->user_name);
   }
 
+  public function getReferralTotals()
+  {
+    $ci = &get_instance();
+    $ci->load->model('invoice', 'invoice', true);
+    $invoices = $this->db->where('secondary_user_id', $this->id)
+                         ->where('(invoices.action & ' . (invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'])
+                         ->get('invoices')->result();
+
+
+    $project = $ci->load->model_temp('SystemProject', true);
+    $totals['contest'] = 0;
+    $totals['employer'] = 0;
+    $totals['freelancer'] = 0;
+    $totals['total'] = 0;
+
+    foreach ($invoices as $invoice) {
+      $project->read($invoice->project_id);
+      $totals['total'] += $invoice->amt_total;
+
+      switch ($project->project_type) {
+        case 2://contest
+          $totals['contest'] += $invoice->amt_total;
+          break;
+
+        case 3://job
+          if($project->project_owner_id == $invoice->origin_user_id)
+            $totals['employer'] += $invoice->amt_total;
+          else
+            $totals['freelancer'] += $invoice->amt_total;
+          break;
+
+        default:
+          break;
+      }
+    }
+    return $totals;
+  }
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/
