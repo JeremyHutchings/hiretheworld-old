@@ -965,9 +965,9 @@ class Tasks extends CI_Controller {
     //CONTESTS
     $contestReferrals = $this->db->select('i.id AS invoice_id, i.amt_htw, i.project_id, users_referral_connections.*')
                         ->join('users_referral_connections', 'i.user_id = invitee_id')
-                        ->join('invoices AS i2', 'i.id = i2.parent_invoice AND (i2.action & ' . (invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')= ' . (invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment']), 'left')
+                        ->join('invoices AS i2', 'i.id = i2.parent_invoice AND (i2.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')= ' . (invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment']), 'left')
                         ->where('i2.parent_invoice IS NULL')->where('i.status', 1)
-                        ->where('(i.action & ' . (invoice::$_ACTION['subsystem_dc'] | invoice::$_ACTION['dc_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_dc'] | invoice::$_ACTION['dc_payment'])
+                        ->where('(i.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['dc_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_dc'] | invoice::$_ACTION['dc_payment'])
                         ->get('invoices AS i')->result();
     foreach ($contestReferrals as $referral)
     {
@@ -1003,9 +1003,9 @@ class Tasks extends CI_Controller {
     $jobInvoices = array();
     $jobReferrals = $this->db->select('i.id AS invoice_id, i.amt_htw, i.project_id, i.user_id, i.secondary_user_id, users_referral_connections.*')
                     ->join('users_referral_connections', 'i.user_id = invitee_id OR i.secondary_user_id = invitee_id')
-                    ->join('invoices AS i2', 'i.id = i2.parent_invoice AND (i2.action & ' . (invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')= ' . (invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment']), 'left')
+                    ->join('invoices AS i2', 'i.id = i2.parent_invoice AND (i2.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')= ' . (invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment']), 'left')
                     ->where('i2.parent_invoice IS NULL')->where('i.status', 1)
-                    ->where('(i.action & ' . (invoice::$_ACTION['subsystem_fr'] | invoice::$_ACTION['fr_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_fr'] | invoice::$_ACTION['fr_payment'])
+                    ->where('(i.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['fr_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_fr'] | invoice::$_ACTION['fr_payment'])
                     ->get('invoices AS i')->result();
     foreach ($jobReferrals as $referral) {
       $invitee = $this->user->read($referral->invitee_id);
@@ -1059,7 +1059,7 @@ class Tasks extends CI_Controller {
       return;
     $this->load->model(array('ledger', 'invoice'));
     $this->load->library('operation');
-    $invoices = $this->db->select('id')->where('(invoices.action & ' . (invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'])->where(array('trigger_date <' => date('Y-m-d H:i:s'), 'status' => Ledger::$_STATUS['proposed']))->get('invoices')->result();
+    $invoices = $this->db->select('id')->where('(invoices.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'])->where(array('trigger_date <' => date('Y-m-d H:i:s'), 'status' => Ledger::$_STATUS['proposed']))->get('invoices')->result();
     foreach ($invoices as $invoice)
     {
       $this->operation->completeReferralPayment($invoice->id);

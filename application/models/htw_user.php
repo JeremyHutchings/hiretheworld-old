@@ -4237,7 +4237,7 @@ class HTW_User extends BaseModel
     $ci = &get_instance();
     $ci->load->model('invoice', 'invoice', true);
     $invoices = $this->db->where('secondary_user_id', $this->id)
-                         ->where('(invoices.action & ' . (invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'])
+                         ->where('(invoices.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'])
                          ->get('invoices')->result();
 
 
