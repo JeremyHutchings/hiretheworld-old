@@ -4,7 +4,6 @@
   // - should be run from local
   //
   // options:
-  // - nobackup: don't create local backup
   // - nosanitize: don't run sanitizing queries so that the local database is an exact copy of remote
   //   - keepledger: if this option is given, it will override nosanitize and keep financials, but clear authorizations and emails
   // - dumpnew: immediately dump a copy of the new database
@@ -40,7 +39,6 @@
   // process parameters
   $linkbase = '';
   $params = array(
-    'nobackup' => false,
     'nosanitize' => false,
     'keepledger' => false,
     'dumpnew' => false,
