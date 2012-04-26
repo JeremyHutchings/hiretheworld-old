@@ -74,7 +74,7 @@ class Scripts extends CI_Controller {
 
       $workdiary->comment = trim(substr($lorem, $comment_start, $comment_length)); 
       
-      $rand_timestamp = mt_rand(strtotime('2012-04-02 00:00:00'),strtotime('2012-04-10 23:59:59'));
+      $rand_timestamp = mt_rand(strtotime('2012-04-02 00:00:00'),strtotime('+2 days'));
       if( $last_end != -1 )
       {
         $j = mt_rand(0,1);

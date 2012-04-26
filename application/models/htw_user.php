@@ -4356,9 +4356,10 @@ class HTW_User extends BaseModel
    *
    * @param  boolean $scalable_content If true, featured skills will link to scalable content pages, if not, they link to freelancer search by skill
    * @param  boolean $earned           Do you want to display the Total Earned?
+   * @param  string  $target           Applies the target attribute to the links in the mini-profile
    * @return string                    HTML fragment containing the mini-profile
    */
-  public function getMiniProfile($scalable_content = false, $earned = true)
+  public function getMiniProfile($scalable_content = false, $earned = true, $target = '')
   {
 
     $this->load->helper('text');
@@ -4377,7 +4378,7 @@ class HTW_User extends BaseModel
       $skills.='<a href="'.($scalable_content ? site_url('skill/'.$skill->skill_url) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
     }
     return '<div class="mini-profile frame grey" itemscope itemtype="http://schema.org/Person">
-            <a href="'.site_url('profile').$this->user_name.'/#hire-me" itemprop="url">
+            <a href="'.site_url('profile').$this->user_name.'/#hire-me" itemprop="url"'.(!empty($target) ? ' target="'.$target.'" ' : '').'>
               <div class="hire-me"></div>
               <div class="avatar span-3">
                 <img src="'.$this->avatar(70).'" alt="" class="left" itemprop="image" />
