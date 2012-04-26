@@ -38,7 +38,7 @@ class Hotornot extends CI_Controller
         $this->session->set_userdata('hon_' . $project->id, $user);
         $this->session->set_userdata('hon_vote_count_' . $project->id, $vote_count);
 
-        $data['vote_count'] = 0;
+        $data['vote_count'] = $vote_count;
         $data['is_cookie'] = true;
       }
       else
@@ -58,6 +58,7 @@ class Hotornot extends CI_Controller
           Entry::ChangeVoter($old_user, $user);
 
           $vote_count = -1;
+          $this->session->set_userdata('hon_vote_count_' . $project->id, $vote_count);
         }
         else
         {
