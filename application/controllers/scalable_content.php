@@ -159,7 +159,7 @@ class Scalable_content extends CI_Controller {
           $this->db->where_in('users.id NOT', $user_ids);
         }
         if (!empty($category_id)) {
-          $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users_skills', 'user_id = users.id')->join('skills_and_subcategories', 'users_skills.skill_id = skills_and_subcategories.id AND skills_and_subcategories.category_id = '.$category_id)->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('users.rating_provider desc, users.profile_completeness desc')->limit(9-count($users))->get('users')->result());
+          $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users_skills', 'user_id = users.id')->join('skills_and_subcategories', 'users_skills.skill_id = skills_and_subcategories.id AND skills_and_subcategories.category_id = '.$category_id)->where('users.rating_provider != 0 AND ((users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0) OR (users.keyword_description IS NOT NULL AND LENGTH(TRIM(users.keyword_description)) != 0)) AND users.avatar_type = 2')->order_by('users.rating_provider desc, users.profile_completeness desc')->limit(9-count($users))->get('users')->result());
         }
       }
     }
