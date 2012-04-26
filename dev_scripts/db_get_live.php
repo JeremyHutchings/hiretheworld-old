@@ -32,6 +32,9 @@
   $BZIP = 'pbzip2';
   $BUNZIP = 'bzip2 -d';
 
+  // mcrypt
+  $MDECRYPT = 'mdecrypt --force -q -k htw';
+
   //////////////////////////////////////////////////////////////////////
 
   $db_name_local = 'htw';
@@ -98,7 +101,7 @@
   }
   else
   {
-    $cmd = "wget -q -O - misc.hiretheworld.com/htw_live.sql.bz2 | $BUNZIP $LINKBASE";
+    $cmd = "wget -q -O - misc.hiretheworld.com/htw_live.sql.bz2.nc | $MDECRYPT | $BUNZIP $LINKBASE";
   }
 
   $buf = `$cmd`;

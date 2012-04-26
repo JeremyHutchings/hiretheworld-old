@@ -29,6 +29,9 @@
   $BZIP = 'pbzip2';
   $BUNZIP = 'pbzip2 -d';
 
+  // mcrypt
+  $MCRYPT = 'mcrypt --force -q -k htw';
+
   //////////////////////////////////////////////////////////////////////
 
   // get configuration values for both local and remote groups
@@ -42,11 +45,11 @@
   $username_remote = $db_creds_remote['username'];
   $password_remote = $db_creds_remote['password'];
 
-  $tempfile = md5(time()) . 'sql.bz2';
-  $dumpfile = 'htw_live.sql.bz2';
+  $tempfile = md5(time()) . 'sql.bz2.nc';
+  $dumpfile = 'htw_live.sql.bz2.nc';
 
   // synchronize local database with data from remote database
-  system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction $db_name_remote | nice -n19 $BZIP\" | $BUNZIP | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $BZIP > $tempfile");
+  system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction $db_name_remote | nice -n19 $BZIP\" | $BUNZIP | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $BZIP | $MCRYPT > $tempfile");
 
   if (file_exists($dumpfile))
   {

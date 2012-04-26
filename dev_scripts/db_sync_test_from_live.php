@@ -38,6 +38,9 @@
   // bzip2 binary
   $BZIP = 'bzip2';
 
+  // mcrypt
+  $MDECRYPT = 'mdecrypt --force -q -k htw';
+
   //////////////////////////////////////////////////////////////////////
 
   function dumpLocalDb($name, $dumppath = false)
@@ -178,7 +181,7 @@
   }
   else
   {
-    system("wget -q -O - misc.hiretheworld.com/htw_live.sql.bz2 | bunzip2 | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
+    system("wget -q -O - misc.hiretheworld.com/htw_live.sql.bz2.nc | $MDECRYPT | bunzip2 | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
   }
 
   if ($params['keepledger'])
