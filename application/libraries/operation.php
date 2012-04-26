@@ -1571,11 +1571,10 @@ class Operation
    * @param  object $assignment
    * @param  integer $amount
    */
-  public function createFRAutobill($assignment, $amount)
+  public function createFRAutobill($assignment, $amount, $note = 'Auto Bill')
   {
     $invoice = $this->ci->load->model_temp('invoice');
 
-    $note = 'Auto Bill';
     $invoice->clear();
     $invoice->setRawAmount($assignment, $amount);
     $invoice->origin_user_id = $assignment->job()->owner_id;
@@ -1940,5 +1939,4 @@ class Operation
 
     return $transaction_ids;
   }
-
 }
