@@ -6,8 +6,12 @@
   // options:
   // - nobackup: don't create local backup
   // - nosanitize: don't run sanitizing queries so that the local database is an exact copy of remote
+  //   - keepledger: if this option is given, it will override nosanitize and keep financials, but clear authorizations and emails
   // - dumpnew: immediately dump a copy of the new database
+  // - linkbase=xxx: if specified, replace https://www.hiretheworld.com with xxx
+  // - localdb=xxx: if specified, use an alternate local database name
   // - alt: use an alternate database suffix by defining DEV_DB_SUFFIX
+  // - live: grab data from the live production db (instead of snapshot)
 
   // restrict access to cli invocation only
   // - when we are on a server, we have a REQUEST_URI
@@ -59,26 +63,38 @@
   }
 
   // process parameters
+  $linkbase = '';
+  $localdb = '';
   $params = array(
     'nobackup' => false,
     'nosanitize' => false,
+    'keepledger' => false,
     'dumpnew' => false,
+    'live' => false,
   );
   foreach ($argv as $index => $value)
   {
-    if (!$index)
+    if ($index)
     {
-      // don't need to handle 0
-    }
-    if (array_key_exists($value, $params))
-    {
-      $params[$value] = true;
-    }
-    elseif (preg_match('/^alt=(.+)$/', $value, $matches))
-    {
-      define('DEV_DB_SUFFIX', $matches[1]);
-    }
+      if (array_key_exists($value, $params))
+      {
+        $params[$value] = true;
+      }
+      elseif (preg_match('/linkbase=(.+)/', $value, $matches))
+      {
+        $linkbase = $matches[1];
+      }
+      elseif (preg_match('/localdb=(.+)/', $value, $matches))
+      {
+        $localdb = $matches[1];
+      }
+      elseif (preg_match('/^alt=(.+)$/', $value, $matches))
+      {
+        define('DEV_DB_SUFFIX', $matches[1]);
+      }
 
+    }
+    
   }
 
   // get configuration values for both local and remote groups
@@ -109,16 +125,50 @@
     $MYSQL_LOGIN .= " -p'$password_local'";
   }
 
+  // overrides
+  if (!empty($localdb))
+  {
+    $db_name_local = $localdb;
+  }
+
   // backup before sync
   if (!$params['nobackup'])
   {
     dumpLocalDb($db_name_local);
   }
 
+  $LINKBASE = '';
+  if (!empty($linkbase))
+  {
+    $linkbaseS = (preg_match('/^https?:\/\//', $linkbase)) ? $linkbase : 'http://' . $linkbase;
+    $linkbaseS = preg_replace('/\/+$/', '/', $linkbaseS . '/');
+    $linkbaseS = preg_replace('/\//', '\\\/', $linkbaseS);
+
+    $linkbase = preg_replace('/^https/', 'http', $linkbaseS);
+
+    $LINKBASE = "perl -pe 's/https:\/\/www\.hiretheworld\.com\//$linkbaseS/g' | perl -pe 's/http:\/\/www\.hiretheworld\.com\//$linkbase/g' | ";
+  }
+
   // synchronize local database with data from remote database
   system("$MYSQL $MYSQL_LOGIN -e \"DROP DATABASE IF EXISTS $db_name_local; CREATE DATABASE $db_name_local;\"");
-  system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction --create-options $db_name_remote | nice -n19 pbzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $MYSQL $MYSQL_LOGIN $db_name_local");
-  if (!$params['nosanitize'])
+
+  // by default, we grab data from the snapshot on cypress
+  if ($params['live'])
+  {
+    system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction --create-options $db_name_remote | nice -n19 pbzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
+  }
+  else
+  {
+    system("wget -q -O - misc.hiretheworld.com/htw_live.sql.bz2 | bunzip2 | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
+  }
+
+  if ($params['keepledger'])
+  {
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET email_address=CONCAT(LEFT(MD5(user_name), 4),'@mailinator.com')\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('1234'); UPDATE security_questions SET answer=MD5('1234')\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE payment_methods SET identifier='0000', code='4A51FF19DE3240e797959FFEAD38361a'\"");
+  }
+  elseif (!$params['nosanitize'])
   {
     system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET email_address=CONCAT(LEFT(MD5(user_name), 4),'@mailinator.com')\"");
     system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('1234'); UPDATE security_questions SET answer=MD5('1234')\"");

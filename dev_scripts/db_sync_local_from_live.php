@@ -1,6 +1,6 @@
 #!/usr/bin/php
 <?
-  // synchronize local database from live
+  // synchronize local database from live snapshot / live
   // - should be run from local
   //
   // options:
@@ -10,6 +10,7 @@
   // - dumpnew: immediately dump a copy of the new database
   // - linkbase=xxx: if specified, replace https://www.hiretheworld.com with xxx
   // - localdb=xxx: if specified, use an alternate local database name
+  // - live: grab data from the live production db (instead of snapshot)
 
   // restrict access to cli invocation only
   // - when we are on a server, we have a REQUEST_URI
@@ -68,6 +69,7 @@
     'nosanitize' => false,
     'keepledger' => false,
     'dumpnew' => false,
+    'live' => false,
   );
   foreach ($argv as $index => $value)
   {
@@ -143,8 +145,17 @@
   }
 
   // synchronize local database with data from remote database
-  system("$MYSQL $MYSQL_LOGIN -e \"DROP DATABASE $db_name_local; CREATE DATABASE $db_name_local;\"");
-  system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction --create-options $db_name_remote | nice -n19 pbzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
+  system("$MYSQL $MYSQL_LOGIN -e \"DROP DATABASE IF EXISTS $db_name_local; CREATE DATABASE $db_name_local;\"");
+
+  // by default, we grab data from the snapshot on cypress
+  if ($params['live'])
+  {
+    system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction --create-options $db_name_remote | nice -n19 pbzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
+  }
+  else
+  {
+    system("wget -q -O - misc.hiretheworld.com/htw_live.sql.bz2 | bunzip2 | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
+  }
 
   if ($params['keepledger'])
   {

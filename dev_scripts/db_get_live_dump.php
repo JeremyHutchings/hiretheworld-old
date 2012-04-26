@@ -26,7 +26,8 @@
   $MYSQLDUMP = '/usr/bin/mysqldump';
 
   // bzip2 binary
-  $BZIP = 'bzip2';
+  $BZIP = 'pbzip2';
+  $BUNZIP = 'pbzip2 -d';
 
   //////////////////////////////////////////////////////////////////////
 
@@ -45,7 +46,7 @@
   $dumpfile = 'htw_live.sql.bz2';
 
   // synchronize local database with data from remote database
-  system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction --create-options $db_name_remote | nice -n19 pbzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | pbzip2 > $tempfile");
+  system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction $db_name_remote | nice -n19 $BZIP\" | $BUNZIP | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $BZIP > $tempfile");
 
   if (file_exists($dumpfile))
   {
