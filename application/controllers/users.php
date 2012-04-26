@@ -2670,7 +2670,7 @@ class Users extends CI_Controller {
 
       // Update user's keywrod_descriptions list
       if( !empty($results->headline) && !empty( $results->specialties) )
-        $this->auth_user->keyword_description = $results->headline.' : '.$results->specialties;
+        $this->auth_user->keyword_description = $results->headline.': '.$results->specialties;
       elseif( !empty($results->headline) )
         $this->auth_user->keyword_description = $results->headline;
       elseif( !empty($results->specialties) )
@@ -2680,7 +2680,7 @@ class Users extends CI_Controller {
       if( !empty($results->summary) )
         $this->auth_user->about = $results->summary;
       elseif( !empty($results->headline) && !empty( $results->specialties) )
-        $this->auth_user->about = $results->headline.' : '.$results->specialties;
+        $this->auth_user->about = $results->headline.': '.$results->specialties;
       elseif( !empty($results->headline) )
         $this->auth_user->about = $results->headline;
       elseif( !empty($results->specialties) )
@@ -2690,6 +2690,7 @@ class Users extends CI_Controller {
         $this->auth_user->li_id = $results->id;
       $this->auth_user->save();
       $this->auth_user->updateProfileCompleteness();
+      $this->session->set_usermsg(2, 'Congratulations. You just imported your LinkedIn profile to your HiretheWorld profile. Remember to do this again, everytime you update your LinkedIn profile.');
       redirect('home/blank?li_import=true', true);
     }
   }
