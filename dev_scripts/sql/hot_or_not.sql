@@ -48,16 +48,11 @@ ALTER TABLE `dt_projects` CHANGE COLUMN `code` `code` VARCHAR(20) NULL DEFAULT N
 
 /** dt_entries **/
 
-alter table `dt_entries` add column `friends_rate_avg` int not null default 0;
+alter table `dt_entries` add column `friends_rate_total` int not null default 0;
 alter table `dt_entries` add column `friends_rate_num` int not null default 0;
 
-alter table `dt_entries` add column `designers_rate_avg` int not null default 0;
+alter table `dt_entries` add column `designers_rate_total` int not null default 0;
 alter table `dt_entries` add column `designers_rate_num` int not null default 0;
 
-alter table `dt_entries` add column `public_rate_avg` int not null default 0;
+alter table `dt_entries` add column `public_rate_total` int not null default 0;
 alter table `dt_entries` add column `public_rate_num` int not null default 0;
-
-
-ALTER TABLE `dt_entries` CHANGE COLUMN `friends_rate_avg` `friends_rate_avg` DOUBLE NOT NULL DEFAULT 0;
-ALTER TABLE `dt_entries` CHANGE COLUMN `designers_rate_avg` `designers_rate_avg` DOUBLE NOT NULL DEFAULT 0;
-ALTER TABLE `dt_entries` CHANGE COLUMN `public_rate_avg` `public_rate_avg` DOUBLE NOT NULL DEFAULT 0;

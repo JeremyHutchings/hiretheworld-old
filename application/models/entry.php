@@ -50,15 +50,15 @@ class Entry extends BaseModel
   var $group_id;
 
   /** @var integer */
-  var $friends_rate_avg;
+  var $friends_rate_total;
   /** @var integer */
   var $friends_rate_num;
   /** @var integer */
-  var $designers_rate_avg;
+  var $designers_rate_total;
   /** @var integer */
   var $designers_rate_num;
   /** @var integer */
-  var $public_rate_avg;
+  var $public_rate_total;
   /** @var integer */
   var $public_rate_num;
 
@@ -80,7 +80,7 @@ class Entry extends BaseModel
     'designer'  => 1,
     'friend'    => 2
   );
-  
+
   /** dt_entries constructor */
   function __construct()
   {
@@ -407,7 +407,7 @@ class Entry extends BaseModel
 
   /**
    * Returns user's rating for this entry
-   * 
+   *
    */
   public function userVote($user)
   {
@@ -416,7 +416,7 @@ class Entry extends BaseModel
 
   /**
    * Returns total average voting for this entry
-   * 
+   *
    * @return [avg: rating, num: total number of people]
    */
   public function getAverageVoteRating()
@@ -424,19 +424,11 @@ class Entry extends BaseModel
     if( !$this->exists() )
       return;
 
-    $total_avg = $this->friends_rate_avg + $this->designers_rate_avg + $this->public_rate_avg;
+    $total_total = $this->friends_rate_total + $this->designers_rate_total + $this->public_rate_total;
     $total_num = $this->friends_rate_num + $this->designers_rate_num + $this->public_rate_num;
 
-    $avg_num = 0;
-    if($this->friends_rate_num > 0)
-      $avg_num++;
-    if($this->designers_rate_num > 0)
-      $avg_num++;
-    if($this->public_rate_num > 0)
-      $avg_num++; 
-
     if( $total_num > 0 )
-      $total = $total_avg / $avg_num;
+      $total = $total_total / $total_num;
     else
       $total = 0;
 
@@ -449,7 +441,7 @@ class Entry extends BaseModel
   /**
    * Registers a vote for this entry
    *   re-calculates average numbers
-   *   
+   *
    * @param  integer $rating
    * @param  string  $user
    * @param  boolean $is_cookie
@@ -469,21 +461,21 @@ class Entry extends BaseModel
       case self::$_VOTE_TYPES['friend']:
       {
         $new_num = ($prev_rating == 0) ? $this->friends_rate_num + 1 : $this->friends_rate_num;
-        $this->friends_rate_avg = (($this->friends_rate_avg * $this->friends_rate_num) + $rating - $prev_rating) / $new_num;
+        $this->friends_rate_total = $this->friends_rate_total + $rating - $prev_rating;
         $this->friends_rate_num = $new_num;
         break;
       }
       case self::$_VOTE_TYPES['designer']:
       {
         $new_num = ($prev_rating == 0) ? $this->designers_rate_num + 1 : $this->designers_rate_num;
-        $this->designers_rate_avg = (($this->designers_rate_avg * $this->designers_rate_num) + $rating - $prev_rating) / $new_num;
+        $this->desingers_rate_total = $this->desingers_rate_total + $rating - $prev_rating;
         $this->designers_rate_num = $new_num;
         break;
       }
       case self::$_VOTE_TYPES['public']:
       {
         $new_num = ($prev_rating == 0) ? $this->public_rate_num + 1 : $this->public_rate_num;
-        $this->public_rate_avg = (($this->public_rate_avg * $this->public_rate_num) + $rating - $prev_rating) / $new_num;
+        $this->public_rate_total = $this->public_rate_total + $rating - $prev_rating;
         $this->public_rate_num = $new_num;
         break;
       }
@@ -514,7 +506,7 @@ class Entry extends BaseModel
 
   /**
    * Changes all the votes for a user to a new user
-   * 
+   *
    * @param $old_user
    * @param $new_user
    * @param boolean $is_cookie
