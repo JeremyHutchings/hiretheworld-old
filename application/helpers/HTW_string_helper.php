@@ -148,6 +148,36 @@
     return '';
   }
 
+
+  /**
+   * Converts miliseconds into hours/minutes
+   *   and constructs a string to view
+   *   
+   * @param  integer $m time in miliseconds
+   * @return object [hours,mins,string]
+   */
+  function secondsToString( $t, $long_mins = false)
+  {
+    if( !is_numeric($t) )
+      return null;
+
+    //interval is miliseconds
+    $hours = (int)($t / 3600);
+    $mins = round(((($t / 3600) - $hours) * 60), 0);
+ 
+    $str = '';
+    if ( $hours > 0 )
+      $str = ($hours == 1) ? $hours . ' hour' : $hours . ' hours';
+
+    if( $hours > 0 && $mins > 0 )
+      $str .= ' and ';
+
+    if( $mins > 0 )
+      $str .= ($long_mins) ? $mins . ' minutes' : $mins . ' mins';
+
+    return (object)array('hours' => $hours, 'mins'=> $mins, 'string' => $str);
+  }
+
   /**
    * randomString
    *
