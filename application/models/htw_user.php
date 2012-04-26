@@ -4226,6 +4226,12 @@ class HTW_User extends BaseModel
     return site_url('referrals/'.$this->id.'/'.$this->user_name);
   }
 
+  /**
+  * getReferralTotals
+  * returns totals earned by this user through the referral system
+  *
+  * @return array the totals by category contest/employer/freelancer/total
+  **/
   public function getReferralTotals()
   {
     $ci = &get_instance();
@@ -4251,6 +4257,13 @@ class HTW_User extends BaseModel
           break;
 
         case 3://job
+          if($project->project_owner_id == $invoice->origin_user_id)
+            $totals['employer'] += $invoice->amt_total;
+          else
+            $totals['freelancer'] += $invoice->amt_total;
+          break;
+
+        case 101://assignment
           if($project->project_owner_id == $invoice->origin_user_id)
             $totals['employer'] += $invoice->amt_total;
           else

@@ -3,7 +3,8 @@
     <div class="span-24 top">
       <div class="span-11 left-side">
         <h1>Invite Your Friends and Earn Money</h1>
-        <p>We will pay you $30 cash when your friends start a contest and 50% of all project fees taken from users you invite using the tools below!</p>
+        <p>Earn 50% of the fees on all contests and projects your friends start or get hired for!*</p>
+        <p>It's our way of saying "Thank you" for spreading the word and helping more individuals get work completed online!</p>
         <? if( !$this->auth_user->loggedIn() ): ?>
           <p><a href="<?= site_url('users/login') ?>">Sign in</a> or <a href="<?= site_url('users/signup') ?>">create your free account</a> to start earning a passive income today.</p>
         <? endif ?>
@@ -18,17 +19,18 @@
     <div class="span-24 bottom">
       <div class="span-8 how">
         <h2>How does this work?</h2>
-        <p>You make $30 for every friend you refer that starts a contest. If your friends hire an individual you earn 50% of all project fees we collect*. It's our way of saying "Thank you" for spreading the word and helping more individuals get work completed online!</p>
+        <p>You make 50% of the contest fees for every contest that your friends start. If your friends hire an individual or get hired you earn 50% of all project fees we collect.*</p>
       </div>
       <div class="span-8 how">
         <h2>How do I get started?</h2>
-        <p>Use the tools above to share our personal referral link. When someone new to HiretheWorld clicks your link and either starts a contest, hires a freelancer or completes work as a freelancer you earn cash!</p>
+        <p>Use the tools below to share your personal referral link. When someone new to HiretheWorld clicks your link and either starts a contest, hires a freelancer or completes work as a freelancer you earn cash!</p>
       </div>
       <div class="span-8 how last">
         <h2>When will I get paid?</h2>
-        <p>You can withdraw your earning at anytime just ensure you have a valid account in good standing. (credit card)</p>
+        <p>You can withdraw your earnings after a three week verification period as long as you have an account in good standing.</p>
       </div>
     </div>
+    <em class="right">*Excludes contest prizes and add-ons or project listing fees.</em>
   </div>
   <hr class="space" />
   <? if( $this->auth_user->loggedIn() ): ?>
@@ -72,7 +74,7 @@
       <div class="foot">
         <table cellpadding="0" cellspacing="0">
           <? $totals = $this->auth_user->getReferralTotals() ?>
-          <tr><th>Email Invites</th><th class="registrations">Registrations</th><th colspan="2" class="employer-action">Employer Actions</th><th class="freelance-action">Freelancer Actions</th><th>Total Earned</th></tr>
+          <tr><th>Email Invites</th><th class="registrations">Registrations</th><th colspan="2" class="employer-action">Employer Actions</th><th class="freelance-action">Freelancer Actions</th><th>Total Earned <?= zenhelp(false, 'These totals include your pending referral earnings. Pending earnings are made available after three weeks if you have an account in good standing.  To view what you have been paid out, visit your <a href="'.site_url('financials').'">financial activities page</a>.') ?></th></tr>
           <tr><td></td><td class="registrations"></td><td class="employer-action"><em>Contests</em></td><td class="employer-action"><em>Project Payments</em></td><td class="freelance-action"></td><td></td></tr>
           <tr class="last"><td><?=$this->auth_user->countEmailInvites() ?></td><td class="registrations"><?=$this->auth_user->countReferrals() ?></td><td class="employer-action"><?=money($totals['contest']) ?></td><td class="employer-action"><?=money($totals['employer']) ?></td><td class="freelance-action"><?=money($totals['freelancer']) ?></td><td><?=money($totals['total']) ?></td></tr>
         </table>
