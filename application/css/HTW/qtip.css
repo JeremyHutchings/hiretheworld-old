@@ -2,6 +2,8 @@
 /*!White tooltip style */
 .ui-tooltip-white .ui-tooltip-titlebar,.ui-tooltip-white .ui-tooltip-content{
   border-color:#888;color:#000;
+  font-size:12px;
+  line-height:1.1;
 }
 .ui-tooltip-white .ui-tooltip-content{
   background: #E5E6E6 url('/application/images/buttons/cta-silver-button-bg.png') repeat-x 50% 0; /* Old browsers */
@@ -11,6 +13,19 @@
   background: -o-linear-gradient(top, #fefefe 0%,#fbfbfb 5%,#e5e6e6 100%); /* Opera 11.10+ */
   background: -ms-linear-gradient(top, #fefefe 0%,#fbfbfb 5%,#e5e6e6 100%); /* IE10+ */
   background: linear-gradient(top, #fefefe 0%,#fbfbfb 5%,#e5e6e6 100%); /* W3C */
+  padding:10px 5px 10px 10px;
+}
+.ui-tooltip-white .ui-tooltip-content ul{
+  margin:0.3em 0 0 0.4em;
+  font-size:12px;
+  line-height:1.3;
+}
+.ui-tooltip-white .ui-tooltip-content ul li{
+  font-size:12px;
+  line-height:1.3;
+}
+.ui-tooltip-white .ui-tooltip-content p{
+  font-size:12px;
 }
 .ui-tooltip-white .ui-tooltip-titlebar{
   background-color: transparent;
