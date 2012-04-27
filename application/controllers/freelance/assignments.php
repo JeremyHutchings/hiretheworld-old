@@ -1598,33 +1598,22 @@ class Assignments extends CI_Controller
     $amount = $this->input->post('amount');
     $note = $this->input->post('note');
     $note = strip_tags($note);
-    $note = (empty($note)) ? 'refunded escrow amount for: ' . $this->assignment->application()->title() : $note;
 
     $this->invoice->clear();
     $this->invoice->setRawAmount($this->assignment, $amount);
     $this->invoice->note = $note;
-    $this->invoice->status = Ledger::$_STATUS['pending'];
 
     // withdraw invoice amount to employer
     if ($this->operation->refundFREscrowFunds($this->assignment, $this->invoice) === false)
     {
       // withdrawal failed
-      $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
-      $this->invoice->action |= Invoice::$_ACTION['flag_fail'];
-      $this->invoice->save();
-
       $this->session->set_usermsg(4, 'Escrow refund failed');
-
       redirect('freelance/assignments/refundEscrow/' . $this->assignment->id);
       return;
     }
 
     // escrow funding completed
-    $this->invoice->setStatus(Ledger::$_STATUS['completed']);
-    $this->invoice->save();
-
     $this->session->set_usermsg(2, 'You have successfully refunded ' . money($this->invoice->amt_total));
-
     redirect('freelance/assignments/payments/' . $this->assignment->id);
   }
 
