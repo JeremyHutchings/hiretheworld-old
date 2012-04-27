@@ -35,11 +35,11 @@ DELETE FROM users_skills WHERE   skill_id = 1745;
 DELETE FROM fr_jobs_skills WHERE skill_id = 1745;
 DELETE FROM skills_and_subcategories WHERE id = 1745;
 -- tidy up Powerpoint
-UPDATE IGNORE users_skills   SET skill_id = @ms_powerpoint WHERE skill_id = 1251;
-UPDATE IGNORE fr_jobs_skills SET skill_id = @ms_powerpoint WHERE skill_id = 1251;
-DELETE FROM users_skills WHERE   skill_id = 1251;
-DELETE FROM fr_jobs_skills WHERE skill_id = 1251;
-DELETE FROM skills_and_subcategories WHERE id = 1251;
+UPDATE IGNORE users_skills   SET skill_id = @ms_powerpoint WHERE skill_id in (1251, 1537);
+UPDATE IGNORE fr_jobs_skills SET skill_id = @ms_powerpoint WHERE skill_id in (1251, 1537);
+DELETE FROM users_skills WHERE   skill_id in (1251, 1537);
+DELETE FROM fr_jobs_skills WHERE skill_id in (1251, 1537);
+DELETE FROM skills_and_subcategories WHERE id in (1251, 1537);
 -- tidy up copyediting
 UPDATE IGNORE users_skills   SET skill_id = @editing_and_proofreading WHERE skill_id in (2478, 1701);
 UPDATE IGNORE fr_jobs_skills SET skill_id = @editing_and_proofreading WHERE skill_id in (2478, 1701);
