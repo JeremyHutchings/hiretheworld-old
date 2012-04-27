@@ -46,5 +46,6 @@
   <?= form_textarea('personal-message', '', 'id="personal-message"'.(((is_array($emails) && count($emails) > 0) || !empty($manual)) ? '' : ' disabled="disabled"')) ?>
   <hr class="space" />
   <a href="#" class="action send-emails <?=(is_array($emails) && count($emails) > 0 ? '' : 'disabled ')?>align-right">Send Invites!</a>
+  <a href="#" class="do-later action silver">Do Later</a>
   <?= form_close() ?>
 <? endif ?>

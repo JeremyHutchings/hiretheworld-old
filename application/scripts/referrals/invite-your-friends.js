@@ -4,7 +4,8 @@ var popup = null,
   import_id = null,
   importer = null,
   abort = false,
-  state = null;
+  state = null,
+  emailInfo = $('.email-info').parent().html();
 
 //called by cloudsponge api after applet imports contacts from outlook/address book
 function afterImport() {}
@@ -31,7 +32,7 @@ function abortImport() {
   if (importer) {
     importer.abort();
   }
-  $('.share .right-side').html('<hr class="space" /><h2>Select your email provider</h2>');
+  $('.share .right-side').html(emailInfo);
   cleanUp();
 }
 
@@ -163,7 +164,7 @@ $(function () {
       popup = window.open('', "login", 'height=500,width=900,location=no,menubar=no,resizable=no,status=no,toolbar=no');
       popup.document.body.innerHTML = 'Loading, please wait ...';
     }
-    $('.share .right-side').html('<hr class="space" /><h2>Preparing to import your contacts</h2>');
+    $('.share .right-side').html('<h2>Preparing to import your contacts</h2>');
     if ($(this).attr('id') === 'aol' || $(this).attr('id') === 'plaxo') {
       $.fallr('show', {
         icon        : 'secure',
@@ -263,15 +264,15 @@ $(function () {
         dataType: 'json',
         success: function (data) {
           if (data.success === true) {
-            $('.share .right-side').html('<hr class="space" /><h2>Your referrals will be sent out shortly.</h2>');
+            $('.share .right-side').html('<h2>Your referrals will be sent out shortly.</h2>');
             cleanUp();
           } else {
-            $('.share .right-side').html('<hr class="space" /><h2>There was an error, please try again.</h2>');
+            $('.share .right-side').html('<h2>There was an error, please try again.</h2>');
             cleanUp();
           }
         },
         error: function () {
-          $('.share .right-side').html('<hr class="space" /><h2>There was an error, please try again.</h2>');
+          $('.share .right-side').html('<h2>There was an error, please try again.</h2>');
           cleanUp();
         }
       });
@@ -302,5 +303,11 @@ $(function () {
 
   $('.share .btn-back a').click(function (ev) {
     ev.preventDefault();
+  });
+
+  $('.do-later').live('click', function (ev) {
+    ev.preventDefault();
+    $('.share .right-side').html(emailInfo);
+    cleanUp();
   });
 });

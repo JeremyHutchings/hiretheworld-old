@@ -109,15 +109,12 @@
   border-top-left-radius: 0;
 }
 
-#invite-friends .share .bottom .side-table tbody tr td {
+#invite-friends .share .bottom .side-table td {
   background:#f5f7f6;
+  border-bottom: 1px solid #c5c5c5;
 }
 
-#invite-friends .share .bottom .side-table tr {
-  border-bottom:1px solid #c5c5c5;
-}
-
-#invite-friends .share .bottom .side-table tr.last {
+#invite-friends .share .bottom .side-table td.last {
   border-bottom: none;
 }
 
@@ -152,6 +149,12 @@
   -webkit-border-bottom-right-radius: 5px;
   -moz-border-bottom-right-radius: 5px;
   border-bottom-right-radius: 5px;
+}
+
+#invite-friends .share .bottom .right-side .email-info {
+  background: url('/application/images/arrow.png') no-repeat;
+  height:120px;
+  padding-left:60px;
 }
 
 #invite-friends .share .bottom .right-side textarea {
@@ -189,7 +192,7 @@
   position:absolute;
   left:12px;
   top:0;
-  -moz-opacity:0 ;
+  -moz-opacity:0;
   filter: alpha(opacity: 0);
   opacity: 0;
 }

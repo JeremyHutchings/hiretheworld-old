@@ -56,13 +56,15 @@
             <? elseif($platform =='mac'): ?>
               <tr><td><a href="#" id="addressbook" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'addressbook.png' ?>" alt="Address Book" class="center" height="38" /></a></td></tr>
             <? endif ?>
-            <tr class="last"><td><a href="#" id="manual"><p>Enter emails manually</p></a></td></tr>
+            <tr><td class="last"><a href="#" id="manual"><p>Enter emails manually</p></a></td></tr>
           </table>
         </div>
         <div class="span-6 side-table empty hidden">
         </div>
         <div class="span-18 right-side last">
-          <h2>Select your email provider</h2>
+          <div class="span-16 email-info">
+            <h2>Select an email provider to start importing your contacts. You can then select friends to send an email invite with your referral link.</h2>
+          </div>
         </div>
       </div>
     </div>
