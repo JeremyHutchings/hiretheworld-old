@@ -34,10 +34,15 @@
     elseif( $bcc )
       $ci->email->bcc( $bcc );
 
-    if( array_key_exists('email_address', $data) )
-      $ci->email->to($data['email_address']);
-    else
-    $ci->email->to($data['user']->email_address);
+    $email_to = (array_key_exists('email_address', $data)) ? $data['email_address'] : $email_to = $data['user']->email_address;
+    $email_to = trim($email_to);
+    $ci->email->to($email_to);
+
+    // check to see if this is a valid address
+    if (preg_match('/\.disabled$/', $email_to))
+    {
+      return;
+    }
 
     if( array_key_exists('reply_to', $data) )
       $ci->email->reply_to = $data['reply_to'];
@@ -47,7 +52,7 @@
     $ci->email->subject($data['subject']);
     $ci->email->message( $ci->load->view('emails/email',$data,true) );
     if (array_key_exists('attachment', $data)) $ci->email->attach($data['attachment']);
-    $ci->email->send();
+      $ci->email->send();
   }
 
   function sendMassEmail($view, $data)
@@ -94,7 +99,12 @@
     foreach ($recipients as $email_address)
     {
       $email['to'] = trim($email_address);
-      if (empty($email['to']))
+      if (preg_match('/\.disabled$/', $email['to']))
+      {
+        // completely ignore disabled email addresses
+        continue;
+      }
+      elseif (empty($email['to']))
       {
         // check for blank emails and log
         $blank_recipient_count++;
