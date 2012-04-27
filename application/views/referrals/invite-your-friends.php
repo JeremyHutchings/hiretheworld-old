@@ -62,8 +62,8 @@
         <div class="span-6 side-table empty hidden">
         </div>
         <div class="span-18 right-side last">
-          <div class="span-16 email-info">
-            <h2>Select an email provider to start importing your contacts. You can then select friends to send an email invite with your referral link.</h2>
+          <div class="span-15 email-info">
+            <h2>Choose an email provider to start selecting friends to invite.</h2>
           </div>
         </div>
       </div>

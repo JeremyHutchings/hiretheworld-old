@@ -180,6 +180,7 @@ $(function () {
           button1 : {text: 'Submit', onclick: login},
           button2 : {text: 'Cancel', onclick: function () {
             cleanUp();
+            $('.share .right-side').html(emailInfo);
           }
               }
         }
