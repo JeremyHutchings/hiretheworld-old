@@ -720,7 +720,7 @@ class Assignments extends CI_Controller
           $this->workdiary->read($id);
           $this->workdiary->comment = $this->input->post('comment');
           $this->workdiary->save();
-        }  
+        }
       }
 
       $this->workdiary->clear();
@@ -738,7 +738,7 @@ class Assignments extends CI_Controller
         $this->assignment->save();
       }
 
-      
+
 
       if( $isAjax )
       {
@@ -1602,11 +1602,8 @@ class Assignments extends CI_Controller
 
     $this->invoice->clear();
     $this->invoice->setRawAmount($this->assignment, $amount);
-    $this->invoice->secondary_user_id = $employer_id;
-    $this->invoice->action = Invoice::$_ACTION['subsystem_system'] | Invoice::$_ACTION['sys_refund'] | Invoice::$_ACTION['rel_system'];
     $this->invoice->note = $note;
     $this->invoice->status = Ledger::$_STATUS['pending'];
-    $this->invoice->save();
 
     // withdraw invoice amount to employer
     if ($this->operation->refundFREscrowFunds($this->assignment, $this->invoice) === false)
@@ -1623,12 +1620,6 @@ class Assignments extends CI_Controller
     }
 
     // escrow funding completed
-    $this->invoice->prj_subtotal = $this->invoice->amt_freelancer + $this->invoice->amt_htw;
-    $this->invoice->prj_total = $this->invoice->amt_total;
-
-    $this->invoice->amt_freelancer += $this->invoice->amt_htw;
-    $this->invoice->amt_htw = 0;
-
     $this->invoice->setStatus(Ledger::$_STATUS['completed']);
     $this->invoice->save();
 

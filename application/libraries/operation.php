@@ -1374,6 +1374,14 @@ class Operation
     $freelancer_id = $assignment->provider_id;
     $project_id = $assignment->project_get_project_id();
 
+    // fill in extra details for invoice
+    $invoice->user_id = null;
+    $invoice->origin_user_id = null;
+    $invoice->secondary_user_id = $employer_id;
+    $invoice->project_id = $project_id;
+    $invoice->action = Invoice::$_ACTION['subsystem_system'] | Invoice::$_ACTION['sys_refund'] | Invoice::$_ACTION['rel_system'];
+
+    // transfer the refunded amount out
     $balance = Ledger::balance($employer_id, $project_id);
     $diff_total = $balance - $invoice->amt_total;
     if (Ledger::le($diff_total, 0.01) && (!Ledger::eq($diff_total, 0)))
@@ -1381,6 +1389,15 @@ class Operation
       $invoice->setTotalAmount($assignment, $balance);
     }
 
+    // further patching of the invoice nees to be done here because
+    // setTotalAmount might change the amt_* fields
+    $invoice->prj_subtotal = $invoice->amt_freelancer + $invoice->amt_htw;
+    $invoice->prj_total = $invoice->amt_total;
+
+    $invoice->amt_freelancer += $invoice->amt_htw;
+    $invoice->amt_htw = 0;
+
+    // withdraw invoice total from project
     $transaction_ids = array();
     if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($invoice->amt_total, $employer_id, $project_id, null, $invoice->note, $invoice->id, $parent_id)) === false)
     {
