@@ -119,7 +119,11 @@
       error_log("sendMassEmail had $blank_recipient_count blank recipients");
     }
 
-    $ci->db->insert_batch('email_queue', $emails);
+    if (count($emails))
+    {
+      $ci->db->insert_batch('email_queue', $emails);
+    }
+
   }
 
   function sendCronEmail($subject = '', $processed_subscriptions = 1)
