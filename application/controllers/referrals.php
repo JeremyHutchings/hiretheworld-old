@@ -268,6 +268,7 @@ class Referrals extends CI_Controller {
           $data['subject'] = $user->displayName().' Has invited you to HiretheWorld!';
           $data['message'] = $message;
           $data['inviter'] = $user->displayName();
+          $data['avatar'] = $user->avatar();
           $data['link'] = $user->getReferralLink();
 
           sendMassEmail('emails/referral', $data);

@@ -158,6 +158,9 @@ $(function () {
 
   //opens consent/login window when an email provider is clicked and starts the import process
   $('.email-provider').click(function (ev) {
+    if(popup != null) {
+      return false;
+    }
     ev.preventDefault();
     cleanUp();
     if ($(this).attr('id') === 'gmail' || $(this).attr('id') === 'yahoo' || $(this).attr('id') === 'windowslive') {
@@ -231,7 +234,7 @@ $(function () {
       $('.manual-email-list .email-loader').prev('.manual-email').remove();
     } else {
       var input = $(this).val().substr(0, $(this).val().length).split(/[\s,]+/);
-      if (input.length > 1 || ev.which === 32 || ev.which === 188) { //if more than one word entered or space or comma is typed
+      if (input.length > 1 || ev.which === 32 || ev.which === 188 || ev.which === 13) { //if more than one word entered or space or comma is typed
         processEmails(input);
         $(this).val('');
       }
@@ -310,5 +313,19 @@ $(function () {
     ev.preventDefault();
     $('.share .right-side').html(emailInfo);
     cleanUp();
+  });
+
+  $('.referral-form').live('submit', function (ev) {
+    ev.preventDefault();
+  });
+
+  $('.facebook-share').click(function (ev){
+    ev.preventDefault();
+    window.open('http://www.facebook.com/sharer.php?u='+encodeURIComponent($('#referral_link').val()), "Share", 'height=500,width=900,location=no,scrollbars=no,menubar=no,resizable=no,status=no,toolbar=no');
+  });
+
+  $('.twitter-share').click(function (ev){
+    ev.preventDefault();
+    window.open('http://twitter.com/share?via=hiretheworld&url='+encodeURIComponent($('#referral_link').val()), "Share", 'height=500,width=900,location=no,scrollbars=no,menubar=no,resizable=no,status=no,toolbar=no');
   });
 });
