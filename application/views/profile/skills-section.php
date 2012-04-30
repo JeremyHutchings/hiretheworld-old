@@ -35,7 +35,7 @@
       <? $startRow = true; ?>
       <? if ( !$empty_skills ): ?>
         <? foreach($skills as $skill): $skill = $skillObject->load($skill) ?>
-        <? if( $edit && $empty_linkedin_skills ): $empty_linkedin_skills = 0 ?>
+        <? if( $edit && $empty_linkedin_skills && $skill->level == 0 ): $empty_linkedin_skills = 0 ?>
           <? if( !$startRow ): $startRow = !$startRow ?>
             </div>
           <? endif ?>
