@@ -1281,7 +1281,7 @@ class Users extends CI_Controller {
     }
     if( !$username ) $username = $this->auth_user->user_name;
 
-    if( !$this->user->readFromUsername($username) || $this->user->banned )
+    if( !$this->user->readFromUsernameOrEmail($username) || $this->user->banned )
     {
       // handle user aliases with 301
       if ((!$this->user->banned) && $this->user->readCurrentAlias($username))
@@ -1506,7 +1506,7 @@ class Users extends CI_Controller {
         break;
     }
     $base_url = 'users/updateFeedback/'.$username.'/'.$entry_filter.'/'.$order_by;
-    $this->user->readFromUserName($username);
+    $this->user->readFromUsernameOrEmail($username);
     $data = $this->getUserFeedback($this->user, null, $conditions, $order_by, $base_url);
     $data['user'] = $this->user;
     $data['filter_type'] = $entry_filter;
