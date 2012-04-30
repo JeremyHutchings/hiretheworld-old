@@ -156,9 +156,6 @@ class Invoice extends BaseModel
     'pay_resume'              => 0X7e440001,
   );
 
-  static $_REVIEW_PERIOD_LENGTH   = 4;
-  static $_SECURITY_PERIOD_LENGTH = 6;
-
   /**
    * standard constructor
    */

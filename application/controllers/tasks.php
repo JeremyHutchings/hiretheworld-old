@@ -39,6 +39,11 @@ class Tasks extends CI_Controller {
 
     foreach( $emails as $key => $email )
     {
+      if (preg_match('/\.disabled$/', $email->to))
+      {
+        continue;
+      }
+
       // for every 500 emails, extend the execution time limit by 30 seconds
       if( $key % 500 == 0 )
         set_time_limit(30);
@@ -53,11 +58,13 @@ class Tasks extends CI_Controller {
       if( $this->email->send() )
         $processed_email_ids[] = $email->id;
     }
+
     if( count( $processed_email_ids ) )
     {
       $this->db->where_in('id', $processed_email_ids);
       $this->db->delete('email_queue');
     }
+
     $this->db->update('email_queue', array('in_process'=>0), array('in_process'=>$time));
   }
 

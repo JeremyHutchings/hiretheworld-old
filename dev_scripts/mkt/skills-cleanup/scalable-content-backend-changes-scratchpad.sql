@@ -132,22 +132,26 @@ user_id NOT IN (SELECT id FROM users)
 *****************************************************/
 SELECT * FROM skills_overview
 WHERE 
-skill_name LIKE '%final%'
--- or name like '%virt%'
--- name like '%spanish%'
--- name like '%maya%'
--- or name like '%brush%'
--- or name like '%max%'
+skill_name LIKE 'ms%'
+-- or skill_name like '%edit%'
+-- skill_name like '%spanish%'
+-- skill_name like '%maya%'
+-- or skill_name like '%brush%'
+-- or skill_name like '%max%'
 ORDER BY skill_name
 ;
 
+select * from new_skills_to_fix;
 
-SELECT *,
-(SELECT NAME FROM skills WHERE users_skills.skill_id = skills.id) AS skill_name
+SELECT
+users.id,
+users.user_name,
+users.keyword_description,
+skills_overview.*
 FROM users_skills
-WHERE
-description LIKE '%arab%'
-;
+INNER JOIN skills_overview ON skills_overview.skill_id = users_skills.skill_id
+JOIN users ON users.id = user_id
+WHERE skill_name like '%translation%';
 
 
 /*****************************************************
@@ -162,8 +166,10 @@ description LIKE '%arab%'
 SELECT
 users.id,
 users.user_name,
+users.keyword_description,
+featured, level,
 skills_overview.*
 FROM users_skills
 INNER JOIN skills_overview ON skills_overview.skill_id = users_skills.skill_id
 JOIN users ON users.id = user_id
-WHERE user_id = 7629;
+WHERE user_id = 7667;
