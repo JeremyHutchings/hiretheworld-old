@@ -29,50 +29,54 @@ class Hotornot extends CI_Controller
     $data = array();
     if( !$this->auth_user->loggedIn() )
     {
-      if( !$this->session->userdata('hon_' . $project->id) )
+      if( $this->input->post('email') )
       {
+        $this->load->model('htw_user', 'user', true);
+        if( $this->user->createNew($this->input->post('email'))->exists() )
+        {
+          $user = $this->user->id;
+          $old_user = $this->session->userdata('hon_' . $project->id);
 
-        $user = $this->input->post('email') ? $this->input->post('email') : $this->session->userdata('session_id');
-        $vote_count = ($this->input->post('email')) ? -1 : 0;
+          if( $old_user )
+          {
+            $this->load->model_temp('entry');
+            Entry::ChangeVoter($old_user, $user);
+          }
 
-        $this->session->set_userdata('hon_' . $project->id, $user);
-        $this->session->set_userdata('hon_vote_count_' . $project->id, $vote_count);
+          $this->session->unset_userdata('hon_' . $project->id);
+          $this->session->unset_userdata('hon_vote_count_' . $project->id);
 
-        $data['vote_count'] = $vote_count;
-        $data['is_cookie'] = true;
+          $data['vote_count'] = -1;
+          $data['is_cookie'] = false;
+        }
       }
       else
       {
-        $vote_count = $this->session->userdata('hon_vote_count_' . $project->id);
-
-        // User has entered their email now.
-        if( $this->input->post('email') )
+        if( !$this->session->userdata('hon_' . $project->id) )
         {
-          $old_user = $this->session->userdata('hon_' . $project->id);
-          $user = $this->input->post('email');
+            $user = $this->session->userdata('session_id');
+            $vote_count = 0;
 
-          $this->session->set_userdata('hon_' . $project->id, $user);
+            $this->session->set_userdata('hon_' . $project->id, $user);
+            $this->session->set_userdata('hon_vote_count_' . $project->id, $vote_count);
 
-          // Change user's votes
-          $this->load->model_temp('entry');
-          Entry::ChangeVoter($old_user, $user);
-
-          $vote_count = -1;
-          $this->session->set_userdata('hon_vote_count_' . $project->id, $vote_count);
+            $data['is_cookie'] = true;
+            $data['vote_count'] = $vote_count;
         }
         else
         {
+          $vote_count = $this->session->userdata('hon_vote_count_' . $project->id);
           $user = $this->session->userdata('hon_' . $project->id);
-        }
 
-        if( $voting && $vote_count >= 0)
-        {
-          $vote_count = ($vote_count > 5) ? 1 : $vote_count + 1;
-          $this->session->set_userdata('hon_vote_count_' . $project->id, $vote_count);
-        }
+          if( $voting && $vote_count >= 0)
+          {
+            $vote_count = ($vote_count > 5) ? 1 : $vote_count + 1;
+            $this->session->set_userdata('hon_vote_count_' . $project->id, $vote_count);
+          }
 
-        $data['is_cookie'] = true;
-        $data['vote_count'] = $vote_count;
+          $data['is_cookie'] = true;
+          $data['vote_count'] = $vote_count;
+        }
       }
     }
     else
@@ -289,16 +293,28 @@ class Hotornot extends CI_Controller
 
         if( $entry_id != $entries[0]->id )
         {
-          foreach($entries as $entry)
+          foreach($entries as $index => $entry)
           {
             if( $entry->id == $entry_id )
             {
               $data['rating_entry'] = $entry;
+
+              $next = ($index + 1) % count($entries);
+              $data['next_entry'] = $entries[$next];
+
+              if( $data['next_entry']->rated == 1 )
+              {
+                $data['next_entry'] = $entries[0];
+              }
+
+              if( $entry->rated == 1 )
+              {
+                $data['prev_entry'] = $entries[$index - 1];
+              }
+
               break;
             }
           }
-          //$data['rating_entry'] = $this->entry->read($entry_id);
-          $data['next_entry'] = $entries[0];
         }
         else
         {
@@ -306,12 +322,14 @@ class Hotornot extends CI_Controller
           $data['next_entry'] = $entries[1];
         }
 
-
-        $data['prev_entry'] = end($entries);
-        if( $data['prev_entry']->rated == 0 )
+        if( !isset($data['prev_entry']) )
         {
-          $data['first_page'] = true;
-          $data['prev_entry'] = null;
+          $data['prev_entry'] = end($entries);
+          if( $data['prev_entry']->rated == 0 )
+          {
+            $data['first_page'] = true;
+            $data['prev_entry'] = null;
+          }
         }
 
         if( $data['rating_entry']->rated == 0 && $data['next_entry']->rated == 1 )
@@ -463,7 +481,7 @@ class Hotornot extends CI_Controller
         $data['entryObject'] = $this->entry;
         $data['project'] = $this->project;
         $data['page_number'] = $page_number;
-        $data['voter'] = $this->registerVoter($this->project);
+        $data['voter'] = $voter;
         $data['code'] = $code;
         $data['is_preview'] = $this->input->get('preview');
 

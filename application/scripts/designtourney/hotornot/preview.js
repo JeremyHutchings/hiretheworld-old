@@ -6,19 +6,21 @@ $(function()
     $('form#email-form').validate({
       onkeyup: false,
       rules: {
-        'email':{
-          required: true,
+        email:
+        {
+          remote: $('#base_url').val()+'validate/unique/email_address/',
           email: true
         }
       },
       messages: {
         'email':{
+          remote: 'This email address is already registered.',
           email: 'Wrong email.'
         }
       }
     });
 
-	$('.js-start-rating-btn').click(function(ev)
+	$('.js-start-rating-btn').live('click', function(ev)
 	{
 		if( $('input[name="islogged"]').val() == 0 )
 		{

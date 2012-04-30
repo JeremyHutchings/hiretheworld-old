@@ -40,17 +40,22 @@ $(function(){
           onclick: function()
           {
             $('#email-form').ajaxSubmit({
+              type: 'POST',
+              dataType: 'json',
               beforeSubmit: function()
               {
                 $('#email-form').validate({
+                  onkeyup: false,
                   rules: {
-                    'email':{
-                      required: true,
+                    email:
+                    {
+                      remote: $('#base_url').val()+'validate/unique/email_address/',
                       email: true
                     }
                   },
                   messages: {
                     'email':{
+                      remote: 'This email address is already registered.',
                       email: 'Wrong email.'
                     }
                   }
