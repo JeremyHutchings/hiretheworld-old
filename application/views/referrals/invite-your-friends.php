@@ -32,18 +32,18 @@
     </div>
     <em class="right">*Excludes contest prizes and add-ons or project listing fees.</em>
   </div>
-  <hr class="space" />
   <? if( $this->auth_user->loggedIn() ): ?>
     <div class="span-24 link">
-      <?= form_label('Your Personal Referral Link:', 'referral_link') ?><br/>
+      <?= form_label('Share your Personal Referral Link to your friends to start collecting rewards:', 'referral_link') ?><br/>
       <?= form_input('referral_link', $referralLink, 'id="referral_link" readonly') ?>
+      <p>Or use these buttons to share your Personal Referral Link to your social networks:</p>
+      <input type="hidden" id="short-link" value="<?=$shortReferralLink ?>" />
     </div>
-    <hr class="space" />
     <div class="span-24 share">
-      <div class="span-5 btn-back current"><a href="#" class="action silver share-btn mail multi-click span-4"><img src="<?= site_url('application/images').'social-email.png' ?>" alt=""/>Mail it</a></div>
+      <div class="span-5 btn-back<?=($this->auth_user->countEmailInvites() > 0 ? '' : ' current') ?>"><a href="#" class="action silver share-btn mail multi-click span-4"><img src="<?= site_url('application/images').'social-email.png' ?>" alt=""/>Mail it</a></div>
       <div class="span-5 btn-back white"><a href="#" class="action silver share-btn facebook multi-click span-4 facebook-share"><img src="<?= site_url('application/images').'social-facebook.png' ?>" alt=""/>Share it on Facebook</a></div>
       <div class="span-5 btn-back white"><a href="#" class="action silver share-btn tweet multi-click span-4 twitter-share"><img src="<?= site_url('application/images').'social-twitter.png' ?>" alt=""/>Tweet it</a></div>
-      <div class="span-24 bottom">
+      <div class="span-24 bottom<?=($this->auth_user->countEmailInvites() > 0 ? ' hidden' : '') ?>">
         <div class="span-6 side-table email">
           <table>
             <tr><td><a href="#" id="gmail" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'gmail.png' ?>" alt="Gmail" class="center" height="45" /></a></td></tr>
@@ -62,8 +62,10 @@
         <div class="span-6 side-table empty hidden">
         </div>
         <div class="span-18 right-side last">
-          <div class="span-15 email-info">
-            <h2>Choose an email provider to start selecting friends to invite.</h2>
+          <div class="span-15 email-info align-center">
+            <h2>Choose an email provider to import and select which contacts you'd like to invite.</h2>
+            <img src="<?= site_url('application/images/invite-your-friends').'invite-friends.png' ?>" alt='' />
+            <p>Write them a personalized message then sit back and watch as your friends get works done - and you earn money!</p>
           </div>
         </div>
       </div>

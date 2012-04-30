@@ -43,13 +43,15 @@ class Referrals extends CI_Controller {
         else
         {
           $this->session->set_usermsg(9, 'Invalid referral!');
+          $userId = null;
         }
       }
       else
       {
         $this->session->set_usermsg(9, 'Invalid referral!');
+        $userId = null;
       }
-      redirect('users/signup');
+      redirect('users/signup/?ref='.$userId);
     } else {
       redirect('home/dashboard');
     }
@@ -75,8 +77,12 @@ class Referrals extends CI_Controller {
         $platform = 'windows';
       }
 
+      $this->load->library('bitly');
+
+      $this->session->set_userdata('social_ref', 'invite-your-friends');
       $data['platform'] = $platform;
       $data['referralLink'] = $this->auth_user->getReferralLink();
+      $data['shortReferralLink'] = $this->bitly->shorten($data['referralLink']);
       $data['view'] = 'referrals/invite-your-friends';
       $data['page_title'] = 'Invite Your Friends';
       $data['page_description'] = '';
@@ -128,27 +134,35 @@ class Referrals extends CI_Controller {
       if(is_array($contactList))
       {
         foreach ($contactList['contacts'] as $contact) {
+            $name = $contact->name();
             foreach($contact->emails as $email)
             {
-              $emailList[] = array('email_address' => $email['value']);
+              $emailList[] = array('email_address' => $email['value'], 'name' => trim($name));
             }
-         }
-         $invitee_id = $this->auth_user->id;
-         if(!empty($emailList) && is_array($emailList) && count($emailList) > 0)
-         {
-           $this->db->query('DROP TABLE IF EXISTS tmp_emails');
-           $this->db->query('CREATE TEMPORARY TABLE tmp_emails (email_address varchar(120)) ENGINE=MEMORY');
-           $this->db->insert_batch('tmp_emails', $emailList);
-           $data['emails'] = $this->db->select('DISTINCT tmp_emails.email_address, users.id as registered, if(users_email_referrals.id IS NOT NULL, 1, 0) as emailed', false)->join('users', 'tmp_emails.email_address = users.email_address', 'left')->join('users_email_referrals', 'tmp_emails.email_address = users_email_referrals.email_address AND users_email_referrals.user_id = '.$invitee_id, 'left')->order_by('registered, emailed, email_address')->get('tmp_emails')->result();
-           $this->db->query('DROP TABLE tmp_emails');
-           foreach ($data['emails'] as $user) {
-             if($user->registered)
-             {
-               $this->db->query('INSERT IGNORE INTO users_connections (primary_user_id, secondary_user_id, medium) VALUES('.$this->auth_user->id.', '.$user->registered.', 2)');
-             }
-           }
-         }
-      }else {
+        }
+        foreach($contactList['contacts_owner']->emails as $email)
+        {
+          $ownerEmail[] = $email['value'];
+        }
+        $invitee_id = $this->auth_user->id;
+        if(!empty($emailList) && is_array($emailList) && count($emailList) > 0)
+        {
+          $this->db->query('DROP TABLE IF EXISTS tmp_emails');
+          $this->db->query('CREATE TEMPORARY TABLE tmp_emails (email_address varchar(120), name text DEFAULT NULL) ENGINE=MEMORY');
+          $this->db->insert_batch('tmp_emails', $emailList);
+          $data['emails'] = $this->db->select('DISTINCT tmp_emails.email_address, name, users.id as registered, if(users_email_referrals.id IS NOT NULL, 1, 0) as emailed', false)->join('users', 'tmp_emails.email_address = users.email_address', 'left')->join('users_email_referrals', 'tmp_emails.email_address = users_email_referrals.email_address AND users_email_referrals.user_id = '.$invitee_id, 'left')->where_not_in('tmp_emails.email_address', $ownerEmail)->order_by('registered, emailed, name, email_address')->get('tmp_emails')->result();
+          $this->db->query('DROP TABLE tmp_emails');
+          foreach ($data['emails'] as $user) 
+          {
+            if($user->registered)
+            {
+              $this->db->query('INSERT IGNORE INTO users_connections (primary_user_id, secondary_user_id, medium) VALUES('.$this->auth_user->id.', '.$user->registered.', 2)');
+            }
+          }
+        }
+      }
+      else 
+      {
         if(is_string($contactList))
           $data['error'] = $contactList;
         else
@@ -265,9 +279,9 @@ class Referrals extends CI_Controller {
           $this->db->query('INSERT IGNORE INTO users_email_referrals (user_id, email_address) VALUES('.$user->id.', "'.mysql_real_escape_string($email).'")');
           $data['recipients'] = $email;
           $data['pending'] = true;
-          $data['subject'] = $user->displayName().' Has invited you to HiretheWorld!';
+          $data['subject'] = $user->displayName(false).' has invited you to HiretheWorld!';
           $data['message'] = $message;
-          $data['inviter'] = $user->displayName();
+          $data['inviter'] = $user->displayName(false);
           $data['avatar'] = $user->avatar();
           $data['link'] = $user->getReferralLink();
 

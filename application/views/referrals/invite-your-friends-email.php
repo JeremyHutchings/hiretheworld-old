@@ -29,6 +29,8 @@
                   <em>Already registered</em>
                 <? elseif($user->emailed): ?>
                   <em>Already emailed</em>
+                <? elseif(!empty($user->name)): ?>
+                  <?=$user->name ?>
                 <? endif ?>
               </td>
             </tr>

@@ -73,6 +73,11 @@ class Users extends CI_Controller {
     $data['page_title'] = 'Sign Up &raquo; Users';
     $data['page_description'] = 'Sign up to access the World\'s best professional designers, writers, programmers for all of your creative needs! Sign up to access the World\'s best selection of freelance projects!';
     $data['page'] = 'register';
+    if( $this->input->get('ref') )
+    {
+      $data['user_id'] = str_replace('/', '', $this->input->get('ref'));
+      set_OG_data('sign-up', $data);
+    }
     $this->load->view('includes/main', $data);
   }
 

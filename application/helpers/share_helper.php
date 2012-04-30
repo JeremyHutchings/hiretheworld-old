@@ -36,7 +36,18 @@ function share_url( $object )
 function set_OG_data( $object, &$data )
 {
   $ci = &get_instance();
-  if( strstr(get_class($object), 'User') )
+  if( !is_object($object) && $object == 'sign-up' )
+  {
+    $user = $ci->load->model_temp('htw_user');
+    $user = $user->read($data['user_id']);
+    if(empty($user) || !$user->exists() || $user->private)
+      $data['og_title'] = 'Sign-up for HiretheWorld and get professional online work done!';
+    else
+      $data['og_title'] = $user->displayName(false).' wants you to join them on HiretheWorld!';
+    $data['og_img'] = site_url('/application/images/og_logo.png');
+    $data['og_description'] = '1000\'s of online freelancers are ready to work on your project at HiretheWorld';
+  }
+  elseif( strstr(get_class($object), 'User') )
   {
     $data['og_type'] = 'profile';
     $skills = $object->getFeaturedSkills();

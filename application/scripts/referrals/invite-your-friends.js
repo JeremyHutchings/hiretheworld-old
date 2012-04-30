@@ -5,6 +5,7 @@ var popup = null,
   importer = null,
   abort = false,
   state = null,
+  processing = false,
   emailInfo = $('.email-info').parent().html();
 
 //called by cloudsponge api after applet imports contacts from outlook/address book
@@ -24,6 +25,7 @@ function cleanUp() {
   import_id = null;
   importer = null;
   state = null;
+  processing = false;
 }
 
 //aborts an import from cloudsponge
@@ -114,7 +116,7 @@ function processEmails(input) {
             $('.error-box').html('You have already entered '+data.email+'!');
           } else {
             $('.error-box').html('&nbsp;');
-            $('.manual-email-list .email-loader').before('<a href="#" class="manual-email action yellow tiny"><input type="checkbox" name="email[]" value="'+data.email+'" checked="checked" id="'+data.email+'"><span class="icon-delete-small"><label for="'+data.email+'">'+data.email+'</label></span></a>');
+            $('.manual-email-list .email-loader').before('<a href="#" class="manual-email action silver tiny"><input type="checkbox" name="email[]" value="'+data.email+'" checked="checked" id="'+data.email+'"><span class="icon-delete-small"><label for="'+data.email+'">'+data.email+'</label></span></a>');
             checkSelected();
           }
         }
@@ -158,11 +160,12 @@ $(function () {
 
   //opens consent/login window when an email provider is clicked and starts the import process
   $('.email-provider').click(function (ev) {
-    if(popup != null) {
+    if(processing) {
       return false;
     }
     ev.preventDefault();
     cleanUp();
+    processing = true;
     if ($(this).attr('id') === 'gmail' || $(this).attr('id') === 'yahoo' || $(this).attr('id') === 'windowslive') {
       popup = window.open('', "login", 'height=500,width=900,location=no,menubar=no,resizable=no,status=no,toolbar=no');
       popup.document.body.innerHTML = 'Loading, please wait ...';
@@ -227,19 +230,22 @@ $(function () {
 
   /*
   * detects when a user inputs something into the manual email input and parses it when the users presses space or comma
-  * or when there is more than one item.  Also deletes the last item added when the user presses backspace in an empty input
+  * or when there is more than one item.
   */
   $('.manual-email-list .email-list-box').live('keyup', function (ev) {
-    if ($(this).val() === '' && ev.which === 8) { //if the input is empty and backspace is pressed
-      $('.manual-email-list .email-loader').prev('.manual-email').remove();
-    } else {
-      var input = $(this).val().substr(0, $(this).val().length).split(/[\s,]+/);
-      if (input.length > 1 || ev.which === 32 || ev.which === 188 || ev.which === 13) { //if more than one word entered or space or comma is typed
-        processEmails(input);
-        $(this).val('');
-      }
+    var input = $(this).val().substr(0, $(this).val().length).split(/[\s,]+/);
+    if (input.length > 1 || ev.which === 32 || ev.which === 188 || ev.which === 13) { //if more than one word entered or space or comma is typed
+      processEmails(input);
+      $(this).val('');
     }
     checkSelected();
+  });
+
+  //Deletes the last item added when the user presses backspace in an empty input
+  $('.manual-email-list .email-list-box').live('keydown', function (ev) {
+    if ($(this).val().length === 0 && ev.which === 8) { //if the input is empty and backspace is pressed
+      $('.manual-email-list .email-loader').prev('.manual-email').remove();
+    }
   });
 
   //detects when a user inputs something into the manual email input and parses it if the user does not end with a space or comma
@@ -268,7 +274,7 @@ $(function () {
         dataType: 'json',
         success: function (data) {
           if (data.success === true) {
-            $('.share .right-side').html('<h2>Your referrals will be sent out shortly.</h2>');
+            $('.share .right-side').html('<h2>Congratulations! Your invitations are being sent. As soon as your friends begin working and hiring, you\'ll begin earning!</h2>');
             cleanUp();
           } else {
             $('.share .right-side').html('<h2>There was an error, please try again.</h2>');
@@ -305,8 +311,16 @@ $(function () {
     $('.manual-email-list .email-list-box').focus();
   });
 
-  $('.share .btn-back a').click(function (ev) {
+  $('.share .btn-back .mail').click(function (ev) {
     ev.preventDefault();
+    if($('.share .bottom').is(':hidden')) {
+      $('.share .bottom').slideDown();
+      $(this).parent().addClass('current');
+    } else {
+      $('.share .bottom').slideUp('fast', function(){
+        $('.share .btn-back .mail').parent().removeClass('current');
+      });
+    }
   });
 
   $('.do-later').live('click', function (ev) {
@@ -321,11 +335,16 @@ $(function () {
 
   $('.facebook-share').click(function (ev){
     ev.preventDefault();
-    window.open('http://www.facebook.com/sharer.php?u='+encodeURIComponent($('#referral_link').val()), "Share", 'height=500,width=900,location=no,scrollbars=no,menubar=no,resizable=no,status=no,toolbar=no');
+    var url = encodeURIComponent($('#referral_link').val());
+    window.open('http://www.facebook.com/sharer.php?u='+url, "Share", 'height=500,width=900,location=no,scrollbars=no,menubar=no,resizable=no,status=no,toolbar=no');
+    var param = { 'href' : url, 'state' : 'on'};
+    captureClicks(param, 'fb');
   });
 
   $('.twitter-share').click(function (ev){
     ev.preventDefault();
-    window.open('http://twitter.com/share?via=hiretheworld&url='+encodeURIComponent($('#referral_link').val()), "Share", 'height=500,width=900,location=no,scrollbars=no,menubar=no,resizable=no,status=no,toolbar=no');
+    window.open('http://twitter.com/share?via=hiretheworld&url='+encodeURIComponent($('#short-link').val())+'&text='+encodeURIComponent('I\'m on HiretheWorld, and you should be too!'), "Share", 'height=500,width=900,location=no,scrollbars=no,menubar=no,resizable=no,status=no,toolbar=no');
+    var param = { 'href' : encodeURIComponent($('#referral_link').val()), 'state' : 'on'};
+    captureClicks(param, 'tw');
   });
 });
