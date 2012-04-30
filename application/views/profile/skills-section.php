@@ -4,19 +4,15 @@
   $empty_linkedin_skills = 0;
   $htw_skills = array();
   $li_skills = array();
-  //Separate linkedin and htw skills, if linkedin skills
-  // have no rating
+  //If linkedin skills don't have a rating, then set a flag
   foreach($skills as $skill)
   {
     if( $skill->in_li && $skill->level == 0 )
     {
       $empty_linkedin_skills = 1;
-      $li_skills[] = $skill;
+      break;
     }
-    else
-      $htw_skills[] = $skill;
   }
-  $skills = array_merge($htw_skills, $li_skills);
 ?>
 
 <? if( $edit or (!$empty_skills and $user->sectionVisible('skills')) ): ?>
@@ -39,7 +35,7 @@
       <? $startRow = true; ?>
       <? if ( !$empty_skills ): ?>
         <? foreach($skills as $skill): $skill = $skillObject->load($skill) ?>
-        <? if( $edit && $empty_linkedin_skills && !$skill->level ): $empty_linkedin_skills = 0 ?>
+        <? if( $edit && $empty_linkedin_skills ): $empty_linkedin_skills = 0 ?>
           <? if( !$startRow ): $startRow = !$startRow ?>
             </div>
           <? endif ?>
