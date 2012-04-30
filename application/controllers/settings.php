@@ -393,7 +393,6 @@ class Settings extends CI_Controller {
         $this->auth_user->avatarFile()->createThumb(120, './application/files/avatar.png');
 		    $this->file->release();
   	  }
-    }
       else
         $this->auth_user->avatarFile()->delete();
 
