@@ -1,3 +1,4 @@
+<? $this->load->helper('array') ?>
 <div id="report" class="span-24">
   <? $this->load->view('admin/pagination') ?>
   <table class="span-24">
@@ -21,7 +22,13 @@
           <?= $cur->owner()->first_name.' '.$cur->owner()->last_name ?>
         </td>
         <td><?= $cur->cardType() ?></td>
-        <td>***<?= $cur->identifier ?></td>
+        <td>
+          ***<?= $cur->identifier ?>
+          <? $duplicates = extract_subelements_from_array($cur->getGlobalDuplicates(), 'id') ?>
+          <? if (count($duplicates)): ?>
+            <br />Duplicates: <?= implode(', ', $duplicates) ?>
+          <? endif ?>
+        </td>
         <td><?= $cur->status() ?></td>
         <td>
           <?

@@ -4,11 +4,11 @@
   // - should be run from local
   //
   // options:
-  // - nobackup: don't create local backup
   // - nosanitize: don't run sanitizing queries so that the local database is an exact copy of remote
   //   - keepledger: if this option is given, it will override nosanitize and keep financials, but clear authorizations and emails
   // - dumpnew: immediately dump a copy of the new database
   // - linkbase=xxx: if specified, replace https://www.hiretheworld.com with xxx
+  // - live: grab data from the live production db (instead of snapshot)
 
   // restrict access to cli invocation only
   // - when we are on a server, we have a REQUEST_URI
@@ -29,7 +29,11 @@
   $MYSQLDUMP = '/usr/bin/mysqldump';
 
   // bzip2 binary
-  $BZIP = 'bzip2';
+  $BZIP = 'pbzip2';
+  $BUNZIP = 'bzip2 -d';
+
+  // mcrypt
+  $MDECRYPT = 'mdecrypt --force -q -k htw';
 
   //////////////////////////////////////////////////////////////////////
 
@@ -38,10 +42,10 @@
   // process parameters
   $linkbase = '';
   $params = array(
-    'nobackup' => false,
     'nosanitize' => false,
     'keepledger' => false,
     'dumpnew' => false,
+    'live' => false,
   );
   foreach ($argv as $index => $value)
   {
@@ -74,11 +78,32 @@
 
   $hostname_remote = 'www.hiretheworld.com';
 
+  $LINKBASE = '';
+  if (!empty($linkbase))
+  {
+    $linkbaseS = (preg_match('/^https?:\/\//', $linkbase)) ? $linkbase : 'http://' . $linkbase;
+    $linkbaseS = preg_replace('/\/+$/', '/', $linkbaseS . '/');
+    $linkbaseS = preg_replace('/\//', '\\\/', $linkbaseS);
+
+    $linkbase = preg_replace('/^https/', 'http', $linkbaseS);
+
+    $LINKBASE = "| perl -pe 's/https:\/\/www\.hiretheworld\.com\//$linkbaseS/g' | perl -pe 's/http:\/\/www\.hiretheworld\.com\//$linkbase/g'";
+  }
+
   // synchronize local database with data from remote database
   echo "DROP DATABASE IF EXISTS `$db_name_local`;\nCREATE DATABASE `$db_name_local`;\n";
   echo "USE `$db_name_local`;\n";
 
-  $cmd = "ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction --create-options $db_name_remote | nice -n19 pbzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///'";
+  // by default, we grab data from the snapshot on cypress
+  if ($params['live'])
+  {
+    $cmd = "ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction --create-options $db_name_remote | nice -n19 $BZIP\" | $BUNZIP | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' $LINKBASE";
+  }
+  else
+  {
+    $cmd = "wget -q -O - misc.hiretheworld.com/htw_live.sql.bz2.nc | $MDECRYPT | $BUNZIP $LINKBASE";
+  }
+
   $buf = `$cmd`;
   $buf .= "\n";
   echo $buf;

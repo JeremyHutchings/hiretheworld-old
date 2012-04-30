@@ -280,7 +280,18 @@ class Settings extends CI_Controller {
     $this->address->save();
     $this->auth_user->changePrivacy($this->input->post('private'));
     $this->auth_user->changeShowName($this->input->post('show_name'));
+
+    // detect username changes
+    $oldUsername = $this->auth_user->user_name;
     $this->auth_user->populate($this->input);
+    $newUsername = $this->auth_user->user_name;
+
+    if ($oldUsername != $newUsername)
+    {
+      $this->auth_user->user_name = $oldUsername;
+      $this->auth_user->changeUsername($newUsername);
+    }
+
     $this->auth_user->save();
     $this->auth_user->updateProfileCompleteness();
     $this->session->set_usermsg(2, 'Your personal settings have been saved.');
@@ -382,6 +393,7 @@ class Settings extends CI_Controller {
         $this->auth_user->avatarFile()->createThumb(120, './application/files/avatar.png');
 		    $this->file->release();
   	  }
+    }
       else
         $this->auth_user->avatarFile()->delete();
 

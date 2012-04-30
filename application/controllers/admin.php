@@ -2057,12 +2057,13 @@ class Admin extends CI_Controller {
       $jobId = $this->input->post('job-id');
       $userId = $this->input->post('user-id');
       $url = $this->input->post('url');
+      $first = $this->input->post('first-page');
 
       if($contestId)
       {
         if($add)
         {
-          $this->db->insert('mkt_metadata_contest', array('contest_id' => $contestId));
+          $this->db->insert('mkt_metadata_contest', array('contest_id' => $contestId, 'first_page' => ($first ? 1 : 0)));
           if(!empty($niches))
           {
             foreach ($niches as $niche_id) {
@@ -2081,6 +2082,7 @@ class Admin extends CI_Controller {
                 $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 1));
             }
           }
+          $this->db->update('mkt_metadata_contest', array('first_page' => ($first ? 1 : 0)), 'contest_id = '.$contestId);
         }
         elseif($remove)
         {
@@ -2200,9 +2202,10 @@ class Admin extends CI_Controller {
         $this->load->library('pagination');
 
         $projPerPage = 10;
+        $data['first_page'] = $this->project->countOnFirstPage();
 
         // Get the list
-        if($selected == 'selected' || $selected == 'rejected')
+        if($selected == 'selected' || $selected == 'rejected' || $selected == 'first')
         {
           $filter['mkt_material_checked'] = 1;
 
@@ -2213,9 +2216,10 @@ class Admin extends CI_Controller {
             else
               $query = $this->db->query('SELECT `dt_projects`.`id` AS id, `mkt_metadata_contest_thumbs`.`x1` AS thumb FROM `dt_projects` LEFT JOIN (`mkt_metadata_contest_thumbs` JOIN `dt_entries` ON `mkt_metadata_contest_thumbs`.`entry_id` = `dt_entries`.`id`) ON `dt_entries`.`project_id` = `dt_projects`.`id` WHERE `dt_projects`.`id` IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
           }
-          else if($selected == 'rejected')
+          elseif($selected == 'rejected')
             $query = $this->db->query('SELECT `id` FROM `dt_projects` WHERE `id` NOT IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
-
+          elseif($selected == 'first')
+            $query = $this->db->query('SELECT `id` FROM `dt_projects` WHERE `id`  IN (SELECT `contest_id` FROM `mkt_metadata_contest` WHERE first_page = 1)');
           $ids = array();
           $thumbs = array();
           if ($query->num_rows() > 0)
@@ -4505,6 +4509,15 @@ class Admin extends CI_Controller {
     $user->read($user_id);
 
     $user->banned = (int)$state;
+    if ($user->banned && (!preg_match('/\.disabled$/', $user->email_address)))
+    {
+      $user->email_address .= '.disabled';
+    }
+    else if ((!$user->banned) && (preg_match('/^(.+?)\.disabled$/', $user->email_address, $matches)))
+    {
+      $user->email_address = $matches[1];
+    }
+
     $user->save();
 
     $this->history->push();

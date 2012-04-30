@@ -110,7 +110,7 @@ class Invoice extends BaseModel
     'flag_final'              => 0x00040000,  // final payment
     'flag_final_released'     => 0x00080000,  // final payment released
 
-    
+
     // freelance separated constants
     'fr_escrow'               => 0x00000001,  // escrow
     'fr_payment'              => 0x00000002,  // payment
@@ -149,9 +149,6 @@ class Invoice extends BaseModel
     // Charge PM but failed to start project
     'pay_resume'              => 0X7e440001,
   );
-
-  static $_REVIEW_PERIOD_LENGTH   = 4;
-  static $_SECURITY_PERIOD_LENGTH = 6;
 
   /**
    * standard constructor

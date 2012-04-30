@@ -1362,6 +1362,11 @@ class Operation
    * the project balance and the invoice amount is less than or equal to
    * $0.01.
    *
+   * Calls $invoice->save to ensure that the invoice has an id, but
+   * changes the invoice status to pending.  Sets the fail flag and the
+   * status to cancelled if there was an error in the withdrawl.
+   * Otherwise, sets the invoice status to completed.
+   *
    * @param object
    * @param object
    * @param integer
@@ -1374,6 +1379,23 @@ class Operation
     $freelancer_id = $assignment->provider_id;
     $project_id = $assignment->project_get_project_id();
 
+    // fill in extra details for invoice
+    $invoice->user_id = null;
+    $invoice->origin_user_id = null;
+    $invoice->secondary_user_id = $employer_id;
+    $invoice->project_id = $project_id;
+    $invoice->action = Invoice::$_ACTION['subsystem_system'] | Invoice::$_ACTION['sys_refund'] | Invoice::$_ACTION['rel_system'];
+
+    $invoice->note = (empty($invoice->note)) ? 'refunded escrow amount for: ' . $assignment->application()->title() : $invoice->note;
+
+    // save the invoice if we don't have an id
+    if (!$invoice->exists())
+    {
+      $invoice->status = Ledger::$_STATUS['pending'];
+      $invoice->save();
+    }
+
+    // transfer the refunded amount out
     $balance = Ledger::balance($employer_id, $project_id);
     $diff_total = $balance - $invoice->amt_total;
     if (Ledger::le($diff_total, 0.01) && (!Ledger::eq($diff_total, 0)))
@@ -1381,11 +1403,31 @@ class Operation
       $invoice->setTotalAmount($assignment, $balance);
     }
 
+    // further patching of the invoice nees to be done here because
+    // setTotalAmount might change the amt_* fields
+    $invoice->prj_subtotal = $invoice->amt_freelancer + $invoice->amt_htw;
+    $invoice->prj_total = $invoice->amt_total;
+
+    $invoice->amt_freelancer += $invoice->amt_htw;
+    $invoice->amt_htw = 0;
+
+    // withdraw invoice total from project
     $transaction_ids = array();
     if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($invoice->amt_total, $employer_id, $project_id, null, $invoice->note, $invoice->id, $parent_id)) === false)
     {
+      // Cancel and set failed flag (should not need to be unset by
+      // caller).
+      $invoice->setStatus(Ledger::$_STATUS['cancelled']);
+      $invoice->action |= Invoice::$_ACTION['flag_fail'];
+      $invoice->save();
+
       return false;
     }
+
+    // Set the status to completed: if the caller reverse the returned
+    // transactions, it should also set the failed flag for $invoice.
+    $invoice->setStatus(Ledger::$_STATUS['completed']);
+    $invoice->save();
 
     return $transaction_ids;
   }
@@ -1568,14 +1610,13 @@ class Operation
 
   /**
    * Creates an invoice for auto billing and proposes the transfer
-   * @param  object $assignment 
-   * @param  integer $amount    
+   * @param  object $assignment
+   * @param  integer $amount
    */
-  public function createFRAutobill($assignment, $amount)
+  public function createFRAutobill($assignment, $amount, $note = 'Auto Bill')
   {
     $invoice = $this->ci->load->model_temp('invoice');
-   
-    $note = 'Auto Bill';
+
     $invoice->clear();
     $invoice->setRawAmount($assignment, $amount);
     $invoice->origin_user_id = $assignment->job()->owner_id;
@@ -1603,13 +1644,13 @@ class Operation
     // load the invoice and assignment
     $this->ci->load->model('systemproject');
     $assignment = $this->ci->systemproject->project_factory($invoice->project_id);
-    
+
     // Don't process disputed invoices
     if( $invoice->isAction('flag_disputed') )
     {
       return false;
     }
-     
+
     // Allow the client to pay only if he has a verified payment method or has enough money on his account
     if( !$assignment->client()->canVerifyBalance($invoice->amt_total, $invoice->project_id) )
     {
@@ -1655,7 +1696,7 @@ class Operation
 
   /**
    * Releases the locked auto bill payments to freelancers
-   * @param  object $invoice 
+   * @param  object $invoice
    */
   public function completeFRAutobill($invoice)
   {
