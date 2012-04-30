@@ -1009,11 +1009,44 @@ class Project extends BaseProject
     return $this->db->join('dt_entries_votes', 'dt_entries_votes.entry_id=dt_entries.id', 'left')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->group_by('dt_entries.id')->get('dt_entries')->result();
   }
 
+  public function hot_or_not_entries($check_user = null, $page = false, $limit = null, $entry_rating = 0)
+  {
+    $this->db->select("dt_entries.*, IF(dt_hot_or_not.id IS NULL, 0, 1) as rated", false)
+             ->join('dt_hot_or_not', " dt_entries.id = dt_hot_or_not.entry_id AND dt_hot_or_not.user = '{$check_user}' ", 'left')
+             ->where('dt_entries.project_id',$this->id)
+             ->where('dt_entries.deleted', 0)
+             ->where('dt_entries.withdrawn', 0)
+             ->where('dt_entries.rating >=', $entry_rating)
+             ->group_by('dt_entries.id')
+             ->order_by(' rated asc, dt_hot_or_not.modified asc, dt_entries.rating desc ');
+
+    if( $page !== false)
+    {
+      if( !empty($limit) )
+      {
+        $start = ($page - 1) * $limit;
+        $offset = $limit;
+      }
+      else
+      {
+        $start = ($page - 1) * entry::$_PER_PAGE;
+        $offset = entry::$_PER_PAGE;
+      }
+
+      $this->db->limit($offset, $start);
+    }
+    else if( $limit !== null )
+    {
+      $this->db->limit($limit);
+    }
+
+    return $this->db->get('dt_entries')->result();
+  }
 
   /**
    * Returns total number of ratings on this project for this user
-   * 
-   * @param  mixed $user can be the user_id/email/ or unique cookie 
+   *
+   * @param  mixed $user can be the user_id/email/ or unique cookie
    */
   public function userVoteStats($user)
   {
@@ -1097,14 +1130,14 @@ class Project extends BaseProject
 
   /**
    * Checks to see if Hot or Not is unlocked
-   *  
-   * @return boolean 
+   *
+   * @return boolean
    */
   public function isHoNUnlocked()
-  { 
+  {
     if( !$this->exists() )
       return false;
-    
+
     $num_entries = $this->numberOfEntries(null, array('dt_entries.deleted'=>0, 'dt_entries.withdrawn'=> 0));
     $now = strtotime('now');
     $contest_ending = strtotime($this->end_date());
@@ -1193,7 +1226,7 @@ class Project extends BaseProject
 
   /**
    * Returns all of desingers in this project
-   * 
+   *
    * @return array designer_ids
    */
   public function designers()

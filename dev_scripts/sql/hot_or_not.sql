@@ -2,27 +2,27 @@
 /* Setting up routing for Hot Or Not */
 
 insert into `routes` VALUES(NULL,'',0,0,0,NULL,
-	'/(?:[^/]+)/contests/(?:[^/]+)/(\\d+)/graphic-design-hot-or-not/',
+	'/(?:[^/]+)/contests/(?:[^/]+)/(\\d+)/graphic-design-jury/',
 	'designtourney/hotornot/rate/$1',0,'',0);
 
 insert into `routes` VALUES(NULL,'',0,1,0,NULL,
-	'/(?:[^/]+)/contests/(?:[^/]+)/(\\d+)/graphic-design-hot-or-not/(\\d+)/',
+	'/(?:[^/]+)/contests/(?:[^/]+)/(\\d+)/graphic-design-jury/(\\d+)/',
 	'designtourney/hotornot/rate/$1/$2',0,'',0);
 
 insert into `routes` VALUES(NULL,'',0,1,0,NULL,
-	'/(?:[^/]+)/contests/(?:[^/]+)/(\\d+)/graphic-design-hot-or-not/(\\d+)/(\\d+)/',
+	'/(?:[^/]+)/contests/(?:[^/]+)/(\\d+)/graphic-design-jury/(\\d+)/(\\d+)/',
 	'designtourney/hotornot/rate/$1/$2/$3',0,'',0);
 
 insert into `routes` VALUES(NULL,'',0,1,0,NULL,
-  '/(?:[^/]+)/contests/(?:[^/]+)/(\\d+)/graphic-design-hot-or-not/(\\d+)/done/',
+  '/(?:[^/]+)/contests/(?:[^/]+)/(\\d+)/graphic-design-jury/(\\d+)/done/',
   'designtourney/hotornot/done/$1/$2',0,'',0);
 
 insert into `routes` VALUES(NULL,'',0,1,0,NULL,
-  '/(?:[^/]+)/contests/(?:[^/]+)/(\\d+)/graphic-design-hot-or-not/(\\d+)/registerVote/',
+  '/(?:[^/]+)/contests/(?:[^/]+)/(\\d+)/graphic-design-jury/(\\d+)/registerVote/',
   'designtourney/hotornot/registerVote/$1/$2',0,'',0);
 
 insert into `routes` VALUES(NULL,'',0,1,0,NULL,
-  '/(?:[^/]+)/contests/(?:[^/]+)/(\\d+)/graphic-design-hot-or-not/(\\d+)/entries_ajax/(\\d+)/',
+  '/(?:[^/]+)/contests/(?:[^/]+)/(\\d+)/graphic-design-jury/(\\d+)/entries_ajax/(\\d+)/',
   'designtourney/hotornot/entries_ajax/$1/$2/$3',0,'',0);
 
 /** creating the hot or not table **/

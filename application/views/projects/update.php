@@ -203,6 +203,8 @@
                 $remainingLabel = 'Date Ended';
                 $remainingTime = date('M j, Y', strtotime($proj->obj->end_date()));
               }
+
+              $show_hon = ( $proj->obj->hot_or_not_public == 1 && $proj->obj->isHoNUnlocked() );
             ?>
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-time.png') ?>" alt="" />
@@ -210,7 +212,7 @@
             </div>
             <div class="giant"><?= $remainingTime ?></div>
           </div>
-          <div class="span-3">
+          <div class="span-3 last">
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" alt="" />
               Entries
@@ -218,8 +220,14 @@
             <div class="giant"><?= $proj->obj->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></div>
           </div>
           <? if( !$this->auth_user->owns($proj->obj) ): ?>
-          <div class="span-2 last">
-            <a href="<?= $isOpen ? $submit_url : $proj_url ?>" class="small action align-right span-2"><?= $isOpen ? 'Submit Entry' : 'View Contest' ?></a>
+          <div class="span-2 last action-div">
+            <? if( $proj->obj->hot_or_not_public == 1) : ?>
+              <a href="<?= hot_or_not_share($proj->obj, '') ?>" class="action small yellow align-right design-jury-btn">
+                Design Jury Open<br />
+                <span class="small">help rate the entries</span>
+              </a>
+            <? endif ?>
+            <a href="<?= $isOpen ? $submit_url : $proj_url ?>" class="small action align-right span-2 submit-entry-btn <?= !$show_hon ? 'push-down' : '' ?> "><?= $isOpen ? 'Submit Entry' : 'View Contest' ?></a>
           </div>
           <? endif ?>
           <div class="prepend-top span-13 last hidden public-description">
@@ -255,7 +263,7 @@
             </div>
             <div class="giant"><?= date('M j, Y', strtotime($proj->project_date)) ?></div>
           </div>
-          <div class="span-3">
+          <div class="span-3 last">
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" alt="" />Applicants
             </div>
@@ -267,7 +275,7 @@
               <? if( $this->auth_user->childModel('fr_user')->hasApplied($proj->obj) ): ?>
                 <a href="<?= site_url('freelance/applications/view') . '/'.$proj->obj->id ?>" class="span-2 action link small prepend-half"><img src = "<?= site_url('/application/images/check.png') ?>" />Applied</a>
               <? else: ?>
-                <a href="<?= site_url('freelance/applications/create') . '/'.$proj->obj->id ?>" class="small action align-right span-2">Apply</a>
+                <a href="<?= site_url('freelance/applications/create') . '/'.$proj->obj->id ?>" class="small action align-right span-2 apply-btn push-down">Apply</a>
               <? endif ?>
             <? else: ?>
               <a href="<?= site_url('freelance/jobs/view') . '/'.$proj->obj->id ?>" class="small action-right span-2">View Project</a>

@@ -20,8 +20,9 @@
 
 .hot-or-not-preview .big-start-rating
 {
-  padding: 0.85em 0.82em;
+  padding: 0.90em 0.82em;
   font-size: 35px;
+  float: left;
 }
 
 .register-btn

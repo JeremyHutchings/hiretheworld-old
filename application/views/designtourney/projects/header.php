@@ -83,6 +83,12 @@
     <ul>
     <? if( $project->published() ): ?>
       <li><a href="#" id="showStats" class="icon-statistics statistics">Show Statistics</a></li>
+      <? if ( !$this->auth_user->owns($project) && $project->hot_or_not_public == 1 && $project->isHoNUnlocked() ) : ?>
+        <a href="<?= hot_or_not_share($project, '') ?>" class="action yellow small design-jury-btn">
+          Design Jury Open <br/>
+          <span class="small">help rate the entries</span>
+        </a>
+      <? endif ?>
     <? endif ?>
     <? if( $this->auth_user->owns($project) ): ?>
       <? if( $project->published() ): ?> <!--  and $project->has('gt') -->
@@ -107,7 +113,7 @@
                 <div id="ask-div">
                   <?= form_hidden('project_code', $project->code) ?>
                   <? if ( empty($project->code) ) : ?>
-                    <form id="js-ask-form" action="<?= site_url('designtourney/hotornot/generateLink/' . $project->id .'/') ?>" method="post"> 
+                    <form id="js-ask-form" action="<?= site_url('designtourney/hotornot/generateLink/' . $project->id .'/') ?>" method="post">
                       <?= form_hidden('project_id', $project->id) ?>
                       <div class="js-ask-who">
                         <h5>First, choose who you would like to rate your entries:</h5>
@@ -116,7 +122,7 @@
                         <input type="checkbox" value="on" id="ask-public" name="ask-public"> <label for="ask-public">The HiretheWorld community</label>
                         <br /><br />
                         <h5>And which entries you like them to rate?</h5>
-                        <? 
+                        <?
                           $entry_conditions['dt_entries.deleted'] = 0;
                           $entry_conditions['dt_entries.withdrawn'] = 0;
                         ?>

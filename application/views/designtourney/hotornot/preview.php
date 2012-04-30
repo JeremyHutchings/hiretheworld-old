@@ -2,19 +2,12 @@
 <? $new_voter = !$this->auth_user->loggedIn(); ?>
 <?= form_hidden('islogged', $new_voter ? 0 : 1); ?>
 <?= form_hidden('rate_link', $rate_link); ?>
+<?= form_hidden('project_id', $project->id); ?>
+<?= form_hidden('code', $code); ?>
 <div id="container" class="container hot-or-not-preview">
-  <h1>Help rate the entries in <a href="/profile/<?= $project->owner()->user_name ?>"><?= $project->owner()->displayName(false) ?></a>'s logo design contest!</h1>
+  <h1>Help rate the entries in <a href="/profile/<?= $project->owner()->user_name ?>"><?= $project->owner()->displayName(false) ?></a>'s <?= strtolower($project->getContestTypeName()) ?> design contest!</h1>
   <h2>Preview the <?= $project->numberOfEntries($entry_rating, array('dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0), true) ?> entries and then <a class="js-start-rating-btn" href="<?= $rate_link ?>">start rating</a></h2>
-  <? $count = 1 ?>
-  <? foreach( $entries as $entry_array ) : ?>
-    <? $entry->load($entry_array) ?>
-    <? if( $count == 8 ) : ?>
-      <a href="<?= $rate_link ?>" class="multi-click js-start-rating-btn action big-start-rating">Start<br />Rating</a>
-    <? endif ?>
-    <img class="start-thumb" src="<?= $entry->file()->thumb() ?>" width="166" />
-    <? $count++; ?>
-  <? endforeach ?>
-
+  <div id="entries"></div>
   <div id ="start-fallr-div" class="hidden">
     <div id="start-fallr">
       <div id="login-div">

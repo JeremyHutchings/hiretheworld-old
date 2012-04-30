@@ -16,7 +16,7 @@ $(function()
         style : {
           classes : 'ui-tooltip-dark ui-tooltip-rounded vote-qtip',
         },
-        position : 
+        position :
         {
           my: 'right center',
           at: 'left center',
@@ -32,7 +32,7 @@ $(function()
         style : {
           classes : 'ui-tooltip-dark ui-tooltip-rounded vote-qtip',
         },
-        position : 
+        position :
         {
           my: 'left center',
           at: 'right center',

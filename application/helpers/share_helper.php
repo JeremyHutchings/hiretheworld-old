@@ -31,7 +31,7 @@ function share_url( $object )
 
 /**
  * Returns Design Jury beautfied link for a project
- * 
+ *
  * @param  object  $project
  * @param  integer $hon_code
  * @return string
@@ -40,7 +40,7 @@ function hot_or_not_share( $project, $hon_code )
 {
   $project_type = pre_ci_run_db_routing_helper_url_segment( $project->projectType()->name.' design'  );
   $project_title = pre_ci_run_db_routing_helper_url_segment( $project->name );
-  return site_url($project_type.'/contests/'.$project_title.'/'.$project->id . '/graphic-design-hot-or-not/' . $hon_code);
+  return site_url($project_type.'/contests/'.$project_title.'/'.$project->id . '/graphic-design-jury/' . $hon_code);
 }
 
 /*

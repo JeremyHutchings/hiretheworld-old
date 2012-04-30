@@ -18,9 +18,9 @@ class Hotornot extends CI_Controller
 
   /**
    * This function register's who is voting and returns the voter info
-   * 
-   * @param  object  $project 
-   * @param  boolean $voting  
+   *
+   * @param  object  $project
+   * @param  boolean $voting
    * @return [user, is_cookie, vote_count]
    */
   private function registerVoter($project, $voting = false)
@@ -101,7 +101,7 @@ class Hotornot extends CI_Controller
   /**
    * AJAX call to register user's email
    *  Does a call to registerVoter with the provided email
-   *  
+   *
    * @param  integer $id   project id
    * @param  integer $code project code
    * @return JSON    {response: true|false}
@@ -139,19 +139,16 @@ class Hotornot extends CI_Controller
   public function preview($id = null, $code = 0)
   {
     $this->project->read($id);
-
     if( $this->project->exists() && !$this->project->winnersSelected() && $this->project->isHoNUnlocked() )
     {
       if( $code === $this->project->code || $this->project->hot_or_not_public == 1 )
       {
         $this->load->model('entry');
 
+        $voter = $this->registerVoter($this->project, false);
         $entry_rating = $this->project->hot_or_not_entry_rating;
-        $conditions['dt_entries.rating >='] = $entry_rating;
-        $conditions['dt_entries.deleted'] = 0;
-        $conditions['dt_entries.withdrawn'] = 0;
-        $data['entries'] = $this->project->entries(null, null, $conditions, null, null, 'rating', 14);
 
+        $data['entries'] = $this->project->hot_or_not_entries($voter['user'], false, 14, $entry_rating);
         $data['code'] = $code;
         $data['project'] = $this->project;
         $data['entry'] = $this->entry;
@@ -171,8 +168,8 @@ class Hotornot extends CI_Controller
     }
     else
     {
-      $this->session->set_usermsg(9, 'This project is not available.');
-      redirect('users/login');
+      $this->session->set_usermsg(4, 'This contest does not exist.');
+      redirect('home');
     }
   }
 
@@ -217,6 +214,11 @@ class Hotornot extends CI_Controller
         redirect('users/login');
       }
     }
+    else
+    {
+      $this->session->set_usermsg(4, 'This contest does not exist.');
+      redirect('home');
+    }
   }
 
   /**
@@ -233,28 +235,32 @@ class Hotornot extends CI_Controller
       {
         $this->load->model('entry');
 
-        $entry_rating = $this->project->hot_or_not_entry_rating;
-        $conditions['dt_entries.rating >='] = $entry_rating;
-        $conditions['dt_entries.deleted'] = 0;
-        $conditions['dt_entries.withdrawn'] = 0;
-        $entries = $this->project->entries(null, null, $conditions, null, null, 'rating', null);
-
         $data['project'] = $this->project;
         $data['entry'] = $this->entry;
         $data['code'] = $code;
-        $data['entry_rating'] = $entry_rating;
+        $data['entry_rating'] = $this->project->hot_or_not_entry_rating;
         $data['view'] = 'hotornot/done';
         $data['assets'] = get_assets('hotornot/done');
         $data['page_title'] = 'Graphic Design Jury';
         $data['page_description'] = '';
         $this->load->view('includes/main', $data);
       }
+      else
+      {
+        $this->session->set_usermsg(9, 'Sorry, only invited people can participate.');
+        redirect('users/login');
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'This contest does not exist.');
+      redirect('home');
     }
   }
 
   /**
-   * Builds the rating page 
-   * 
+   * Builds the rating page
+   *
    * @param  integer $id       project id
    * @param  integer $code     project code
    * @param  integer $entry_id entry id
@@ -277,38 +283,43 @@ class Hotornot extends CI_Controller
 
         $this->load->model('entry');
 
+
         $entry_rating = $this->project->hot_or_not_entry_rating;
-        $conditions['dt_entries.rating >='] = $entry_rating;
-        $conditions['dt_entries.deleted'] = 0;
-        $conditions['dt_entries.withdrawn'] = 0;
-        $entries = $this->project->entries(null, null, $conditions, null, null, 'rating', null);
+        $entries = $this->project->hot_or_not_entries($voter['user'], false, null, $entry_rating);
 
-        foreach($entries as $index=>$entry)
+        if( $entry_id != $entries[0]->id )
         {
-          if( $entry->id == $entry_id )
+          foreach( $entries as $index=>$entry )
           {
-            if($index == 0)
+            if( $entry->id == $entry_id )
             {
-              $data['first_page'] = true;
-              if( count($entries) > 1 )
-                $data['next_entry'] = $entries[$index + 1];
+              $data['rating_entry'] = $entry;
+              $data['next_entry'] = $entries[0];
+              break;
             }
-            elseif ($index == count($entries) - 1)
-            {
-              $data['last_page'] = true;
-              $data['prev_entry'] = $entries[$index - 1];
-            }
-            else
-            {
-              $data['next_entry'] = $entries[$index + 1];
-              $data['prev_entry'] = $entries[$index - 1];   
-            }
-
-            $data['rating_entry'] = $entry;
-
-            break;
           }
         }
+        else
+        {
+          $data['rating_entry'] = $entries[0];
+          $data['next_entry'] = $entries[1];
+        }
+
+
+        $data['prev_entry'] = end($entries);
+        if( $data['prev_entry']->rated == 0 )
+        {
+          $data['first_page'] = true;
+          $data['prev_entry'] = null;
+        }
+
+        if( $data['rating_entry']->rated == 0 && $data['next_entry']->rated == 1 )
+        {
+          $data['last_page'] = true;
+          $data['next_entry'] = null;
+        }
+
+
 
         $data['project'] = $this->project;
         $data['entry'] = $this->entry;
@@ -323,17 +334,23 @@ class Hotornot extends CI_Controller
         $data['page_description'] = '';
         $this->load->view('includes/main', $data);
       }
+      else
+      {
+        $this->session->set_usermsg(9, 'Sorry, only invited people can participate.');
+        redirect('users/login');
+      }
     }
     else
     {
-
+      $this->session->set_usermsg(4, 'This contest does not exist.');
+      redirect('home');
     }
   }
 
   /**
    * Generates a secret code and sets project settings for design jury
    *   Sends an email to all designers in the contest if invited
-   * 
+   *
    * @return JSON {response: true|false, link: string, hot_or_not_code: integer, share: Social Sharing links}
    */
   public function generateLink()
@@ -367,7 +384,7 @@ class Hotornot extends CI_Controller
           {
             $this->designer->clear();
             $this->designer->read($designer_id->designer_id);
-            
+
             $email_data['recipients'] = $this->designer->email_address;
             $email_data['subject'] = 'Design Jury Invite';
             $email_data['user']= $this->designer;
@@ -375,7 +392,7 @@ class Hotornot extends CI_Controller
             $email_data['link'] = $share_link;
 
             sendMassEmail('emails/contest-hon-invitation', $email_data);
-          } 
+          }
         }
       }
 
@@ -389,7 +406,7 @@ class Hotornot extends CI_Controller
       $this->project->hot_or_not_designers = $designers;
       $this->project->hot_or_not_entry_rating = $entry_rating;
       $this->project->save();
-      
+
       $data['assets']['share_ref'] = 'hot-or-not-page';
       $data['assets']['share_link'] = $share_link;
       $this->session->set_userdata('social_ref', 'hot-or-not-page');
@@ -406,12 +423,12 @@ class Hotornot extends CI_Controller
 
   /**
    * AJAX function to show entries selected for this design jury
-   * 
+   *
    * @param  integer $id   project id
    * @param  integer $code project code
-   * @param  integer $page_number 
+   * @param  integer $page_number
    */
-  public function entries_ajax($id = 0 , $code = null, $page_number = 1)
+  public function entries_ajax($id = 0 , $code = null, $page_number = 1 )
   {
     $this->history->exclude();
     $this->load->model('entry', 'entry', true);
@@ -428,8 +445,8 @@ class Hotornot extends CI_Controller
         }
 
         $this->load->library('pagination');
-        
-        $_PER_PAGE = 15;
+
+        $_PER_PAGE = $this->input->get('preview') ? 14 : 15;
         $entry_rating = $this->project->hot_or_not_entry_rating;
         $conditions['dt_entries.rating >='] = $entry_rating;
         $conditions['dt_entries.deleted'] = 0;
@@ -441,17 +458,28 @@ class Hotornot extends CI_Controller
         $config['base_url'] = hot_or_not_share($this->project, $code) .'entries_ajax/';
         $this->pagination->initialize($config);
 
+        $voter = $this->registerVoter($this->project);
+        $data['entries'] = $this->project->hot_or_not_entries($voter['user'], $page_number, $_PER_PAGE, $entry_rating);
 
-        $data['entries'] = $entries = $this->project->entries(null, $page_number, $conditions, null, null, 'rating', $_PER_PAGE);
-        
         $data['entryObject'] = $this->entry;
         $data['project'] = $this->project;
         $data['page_number'] = $page_number;
         $data['voter'] = $this->registerVoter($this->project);
         $data['code'] = $code;
+        $data['is_preview'] = $this->input->get('preview');
 
         $this->load->view('hotornot/entries', $data);
       }
+      else
+      {
+        $this->session->set_usermsg(9, 'Sorry, only invited people can participate.');
+        redirect('users/login');
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'This contest does not exist.');
+      redirect('home');
     }
   }
 }

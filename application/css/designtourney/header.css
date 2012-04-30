@@ -4,7 +4,7 @@
   font-size: 11px;
 }
 
-#status-bar 
+#status-bar li
 {
   position: relative;
 }
@@ -21,9 +21,18 @@
   opacity: 0.5;
 }
 
-.vote-qtip 
+.vote-qtip
 {
   width: 125px;
+}
+#status-bar .design-jury-btn
+{
+  line-height: 15px;
+  margin-top: 10px;
+}
+#status-bar .design-jury-btn .small
+{
+  font-weight: normal;
 }
 .hot-or-not-unlocked
 {
@@ -33,8 +42,8 @@
   border: 1px solid #fdbc04;
   width: 200px;
   text-shadow: 1px 1px 2px #FFDC63;
-  top: 90px;
-  right: 10px;
+  top: 40px;
+  left: -30px;
 
   padding: 5px;
   -webkit-border-radius: 5px;

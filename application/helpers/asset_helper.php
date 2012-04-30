@@ -130,7 +130,7 @@ function get_assets($path)
       $assets['category'] = 'examples';
       break;
     case 'hotornot/preview':
-      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_preview.css'));
+      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_preview.css',  'HTW/pagination.css'));
       $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'HTW/expander.js', 'HTW/zenhelp.js', 'designtourney/hotornot/preview.js');
       break;
     case 'hotornot/rate':
