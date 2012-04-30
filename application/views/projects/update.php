@@ -203,7 +203,7 @@
                 $remainingLabel = 'Date Ended';
                 $remainingTime = date('M j, Y', strtotime($proj->obj->end_date()));
               }
-
+              // Hot or not public is set whenever unlock is set
               $show_hon = ( $proj->obj->hot_or_not_public == 1 && $proj->obj->isHoNUnlocked() );
             ?>
             <div class="small">
@@ -221,7 +221,7 @@
           </div>
           <? if( !$this->auth_user->owns($proj->obj) ): ?>
           <div class="span-2 last action-div">
-            <? if( $proj->obj->hot_or_not_public == 1) : ?>
+            <? if( $show_hon ) : ?>
               <a href="<?= hot_or_not_share($proj->obj, '') ?>" class="action small yellow align-right design-jury-btn">
                 Design Jury Open<br />
                 <span class="small">help rate the entries</span>

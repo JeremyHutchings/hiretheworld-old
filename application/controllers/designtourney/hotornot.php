@@ -289,15 +289,8 @@ class Hotornot extends CI_Controller
 
         if( $entry_id != $entries[0]->id )
         {
-          foreach( $entries as $index=>$entry )
-          {
-            if( $entry->id == $entry_id )
-            {
-              $data['rating_entry'] = $entry;
-              $data['next_entry'] = $entries[0];
-              break;
-            }
-          }
+          $data['rating_entry'] = $this->entry->read($entry_id);
+          $data['next_entry'] = $entries[0];
         }
         else
         {

@@ -1011,12 +1011,13 @@ class Project extends BaseProject
 
   public function hot_or_not_entries($check_user = null, $page = false, $limit = null, $entry_rating = 0)
   {
+    $check_user = mysql_real_escape_string($check_user);
     $this->db->select("dt_entries.*, IF(dt_hot_or_not.id IS NULL, 0, 1) as rated", false)
              ->join('dt_hot_or_not', " dt_entries.id = dt_hot_or_not.entry_id AND dt_hot_or_not.user = '{$check_user}' ", 'left')
              ->where('dt_entries.project_id',$this->id)
              ->where('dt_entries.deleted', 0)
              ->where('dt_entries.withdrawn', 0)
-             ->where('dt_entries.rating >=', $entry_rating)
+             ->where('dt_entries.rating >=', (int)$entry_rating)
              ->group_by('dt_entries.id')
              ->order_by(' rated asc, dt_hot_or_not.modified asc, dt_entries.rating desc ');
 
