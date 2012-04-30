@@ -2126,9 +2126,14 @@ class HTW_User extends BaseModel
   {
     $username = preg_replace('/\s+/', '-', $username);
 
+    if( strpos($username, '@') )
+      $user_condition = array('email_address' => $username);
+    else
+      $user_condition = array('user_name' => $username);
+
     $conditions['banned'] = 0;
-    $conditions['user_name'] = $username;
     $conditions['password'] = md5($password);
+    $conditions += $user_condition;
 
     $query = $this->db->get_where($this->_table, $conditions);
 
@@ -2139,14 +2144,14 @@ class HTW_User extends BaseModel
     }
     else
     {
-      $query = $this->db->get_where($this->_table, array('user_name'=>$username));
+      $query = $this->db->get_where($this->_table, $user_condition);
       if( $query->num_rows() == 1 )
-        $this->_login_error = self::$_LOGIN_ERRORS['invalid password'];
-      else
       {
-        $query = $this->db->get_where($this->_table, array('user_name'=>$username));
-        if( $query->num_rows() == 0 )
-          $this->_login_error = self::$_LOGIN_ERRORS['invalid username'];
+        $this->_login_error = self::$_LOGIN_ERRORS['invalid password'];
+      }
+      else if( $query->num_rows() == 0 )
+      {
+        $this->_login_error = self::$_LOGIN_ERRORS['invalid username'];
       }
     }
 
@@ -2275,6 +2280,40 @@ class HTW_User extends BaseModel
     }
 
     return false;
+  }
+
+  /**
+   * Reads all db attributes using the provided unique email address
+   *
+   * @param string $email
+   * @access public
+   * @return boolean returns true if the user could be read, false otherwise
+   */
+  public function readFromEmail($email)
+  {
+    $conditions['email_address'] = $email;
+
+    $query = $this->db->get_where($this->_table, $conditions);
+
+    if( $query->num_rows() == 1)
+    {
+      $this->populate( $query->row_array() );
+      return true;
+    }
+
+    return false;
+  }
+
+  public function readFromUsernameOrEmail($value)
+  {
+    if( strpos($value, '@') )
+    {
+      return $this->readFromEmail($value);
+    }
+    else
+    {
+      return $this->readFromUsername($value);
+    }
   }
 
   /**
@@ -3530,7 +3569,7 @@ class HTW_User extends BaseModel
     }
     elseif ($row->current)
     {
-      $this->readFromUsername($username);
+      $this->readFromUsernameOrEmail($username);
       return true;
     }
     elseif ($this->read($row->user_id))
@@ -3928,6 +3967,9 @@ class HTW_User extends BaseModel
     if( $this->last_name ) $baseUsername[] = substr( $this->last_name, 0, 20 );
     // Try first name if there is no last name
     if( $this->first_name ) $baseUsername[] = substr( $this->first_name, 0, 20 );
+    // Try email
+    if( $this->email_address ) $baseUsername[] = substr($this->email_address, 0, min(strpos($this->email_address, '@'),20));
+
     // Use a word 'user' otherwise
     if(count( $baseUsername ) == 0)
       $baseUsername[] = 'htw-user';
