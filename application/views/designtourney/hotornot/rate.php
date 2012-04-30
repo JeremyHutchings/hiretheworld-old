@@ -79,7 +79,7 @@
         <?= form_hidden('entry_id', $rating_entry->id) ?>
       </form>
       <? for($i = 1; $i <= 10; $i++) : ?>
-        <div class="rating-<?= $i ?> <?= $i == 1 ? 'first' : '' ?> <?= $i == 10 ? 'last' : '' ?> rate-btn">
+        <div class="rating-<?= $i ?> <?= $i == 1 ? 'first' : '' ?> <?= $i == 10 ? 'last' : '' ?> rate-btn <?= ($rating_entry->rated == 1 && isset($rating_entry->rating) && $rating_entry->rating == $i) ? 'selected' : '' ?>">
           <?= form_hidden('rate-value', $i) ?>
           <span class="rating-number">
             <?= $i ?>

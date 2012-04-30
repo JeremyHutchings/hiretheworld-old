@@ -152,6 +152,8 @@ class Hotornot extends CI_Controller
         $voter = $this->registerVoter($this->project, false);
         $entry_rating = $this->project->hot_or_not_entry_rating;
 
+        $this->session->set_userdata('prelogin_request_uri', $_SERVER['REQUEST_URI']);
+
         $data['entries'] = $this->project->hot_or_not_entries($voter['user'], false, 14, $entry_rating);
         $data['code'] = $code;
         $data['project'] = $this->project;
@@ -239,6 +241,8 @@ class Hotornot extends CI_Controller
       {
         $this->load->model('entry');
 
+        $this->session->unset_userdata('prelogin_request_uri');
+
         $data['project'] = $this->project;
         $data['entry'] = $this->entry;
         $data['code'] = $code;
@@ -287,6 +291,7 @@ class Hotornot extends CI_Controller
 
         $this->load->model('entry');
 
+        $this->session->set_userdata('prelogin_request_uri', $_SERVER['REQUEST_URI']);
 
         $entry_rating = $this->project->hot_or_not_entry_rating;
         $entries = $this->project->hot_or_not_entries($voter['user'], false, null, $entry_rating);
@@ -307,10 +312,7 @@ class Hotornot extends CI_Controller
                 $data['next_entry'] = $entries[0];
               }
 
-              if( $entry->rated == 1 )
-              {
-                $data['prev_entry'] = $entries[$index - 1];
-              }
+              $data['prev_entry'] = $entries[$index - 1];
 
               break;
             }

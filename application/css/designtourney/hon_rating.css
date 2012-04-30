@@ -25,9 +25,9 @@
   margin-bottom: 15px;
 }
 
-.hot-or-not-rating #prev-entry { 
+.hot-or-not-rating #prev-entry {
   position: relative;
-  z-index: 1; 
+  z-index: 1;
   clear: left;
      -moz-box-shadow: 3px 3px 5px 2px rgba(0, 0, 0, 0.1);
   -webkit-box-shadow: 3px 3px 5px 2px rgba(0, 0, 0, 0.1);
@@ -35,7 +35,7 @@
 }
 .hot-or-not-rating #rating-entry {
   position: relative;
-  z-index: 2;  
+  z-index: 2;
   background: #fff;
 }
 .hot-or-not-rating #next-entry {
@@ -148,6 +148,11 @@
   background-color: rgba(254,152,22,0.4);
 }
 
+#rate-scale .rate-btn.selected
+{
+  background-color: rgba(254,152,22,0.4);
+}
+
 #rate-scale .rate-btn.first
 {
   -webkit-border-top-left-radius: 5px;
@@ -181,6 +186,8 @@
   line-height: 45px;
   vertical-align: middle;
 }
+
+
 
 .hot-or-not-rating #prev-entry a:hover,
 .hot-or-not-rating #next-entry a:hover

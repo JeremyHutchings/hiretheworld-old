@@ -99,7 +99,7 @@ class Users extends CI_Controller {
       }
       return;
     }
-      
+
 
     $this->load->library('facebook');
     $this->load->library('tweet');
@@ -134,7 +134,7 @@ class Users extends CI_Controller {
       {
         $data['response'] = $this->user->exists();
         $data['data'] = json_encode($data);
-        $this->load->view('ajax-response', $data);         
+        $this->load->view('ajax-response', $data);
       }
       else
       {
