@@ -2146,12 +2146,12 @@ class HTW_User extends BaseModel
     {
       $query = $this->db->get_where($this->_table, $user_condition);
       if( $query->num_rows() == 1 )
-        $this->_login_error = self::$_LOGIN_ERRORS['invalid password'];
-      else
       {
-        $query = $this->db->get_where($this->_table, $user_condition);
-        if( $query->num_rows() == 0 )
-          $this->_login_error = self::$_LOGIN_ERRORS['invalid username'];
+        $this->_login_error = self::$_LOGIN_ERRORS['invalid password'];
+      }
+      else if( $query->num_rows() == 0 )
+      {
+        $this->_login_error = self::$_LOGIN_ERRORS['invalid username'];
       }
     }
 
