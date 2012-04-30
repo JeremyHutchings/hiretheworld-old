@@ -3968,7 +3968,7 @@ class HTW_User extends BaseModel
     // Try first name if there is no last name
     if( $this->first_name ) $baseUsername[] = substr( $this->first_name, 0, 20 );
     // Try email
-    if( $this->email_address ) $baseUsername[] = substr($this->email_address, 0, strpos($this->email_address, '@') % 20);
+    if( $this->email_address ) $baseUsername[] = substr($this->email_address, 0, min(strpos($this->email_address, '@'),20));
 
     // Use a word 'user' otherwise
     if(count( $baseUsername ) == 0)
