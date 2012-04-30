@@ -289,7 +289,15 @@ class Hotornot extends CI_Controller
 
         if( $entry_id != $entries[0]->id )
         {
-          $data['rating_entry'] = $this->entry->read($entry_id);
+          foreach($entries as $entry)
+          {
+            if( $entry->id == $entry_id )
+            {
+              $data['rating_entry'] = $entry;
+              break;
+            }
+          }
+          //$data['rating_entry'] = $this->entry->read($entry_id);
           $data['next_entry'] = $entries[0];
         }
         else
@@ -311,8 +319,6 @@ class Hotornot extends CI_Controller
           $data['last_page'] = true;
           $data['next_entry'] = null;
         }
-
-
 
         $data['project'] = $this->project;
         $data['entry'] = $this->entry;
