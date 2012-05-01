@@ -17,6 +17,8 @@ class HTW_User extends BaseModel
   var $id;
   /** @var integer fb_id */
   var $fb_id;
+  /** @var integer li_id */
+  var $li_id;
   /** @var string */
   var $first_name;
   /** @var string */
@@ -130,7 +132,7 @@ class HTW_User extends BaseModel
   /** @var static array*/
   static $_MAILING_LIST_ID = array('htw' => '4f8bb88951');
 
-  static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3);
+  static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3, 'linkedin_oauth'=>4, 'linkedin_secret'=>5);
 
   /** @var static array */
   static $_STATUS = array(
@@ -1968,45 +1970,67 @@ class HTW_User extends BaseModel
    * @param string $skill : The name of the skill
    * @param array $data : Array of data from the users_skills table
    */
-  public function saveSkill($skill, $data)
+  public function saveSkill($skill_name, $data)
   {
-    $CI = &get_instance();
-    $index = '_skill_'.$this->id;
-    $name = $index.'_model';
-    $CI->load->model('skill', $name, true);
-    $existingSkill = $this->db->where('skill_url', Skill::generateURL($skill))->get('skills_and_subcategories')->row();
+    $ci = &get_instance();
+    $skill = $ci->load->model_temp('skill', true);
+    $existingSkill = $this->db->where('skill_url', Skill::generateURL($skill_name))->get('skills_and_subcategories')->row();
 
+    if( !empty($data['li_id']) )
+      $li_id = $data['li_id'];
+    else
+      $li_id = 0;
     if(!empty($existingSkill->name))
-      $skill = $existingSkill->name;
+      $skill_name = $existingSkill->name;
 
-    $CI->$name->readByName($skill);
-    if( !$CI->$name->exists() )
+    $skill->readByName($skill_name);
+    if( !$skill->exists() )
     {
-      $CI->$name->name = $skill;
-      $CI->$name->setSkillURL();
-      $CI->$name->save();
+      $skill->name = $skill_name;
+      $skill->setSkillURL();
+      if( !empty($data['li_id']) )
+        $skill->in_li = 1;
+      $skill->save();
+    }
+    // If we need to associate an existing skill with
+    // linkedin, let's do it here
+    elseif( !$skill->in_li && !empty($li_id) )
+    {
+      $skill->in_li = 1;
+      $skill->save();
     }
     $ret['new_skill'] = false;
     $data['user_id'] = $this->id;
 
     if( empty($data['skill_id']) )
     {
-      $ret['skill_id'] = $data['skill_id'] = $CI->$name->id;
-      if( !$this->hasSkill($CI->$name->id) )
+      $ret['skill_id'] = $data['skill_id'] = $skill->id;
+      if( !$this->hasSkill($skill->id) )
       {
         // adding a new skill
         $ret['new_skill'] = true;
+        if( is_null($data['featured']) )
+          $data['featured'] = 0;
         $this->db->insert('users_skills', $data);
         return $ret;
       }
       // add an existing skill, update the featured or level
-      $this->db->update( 'users_skills', array('skill_id'=>$CI->$name->id, 'level'=>$data['level'], 'featured'=>$data['featured']), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
+      $params = array('skill_id'=>$skill->id, 'li_id'=>$li_id);
+      if( !is_null($data['featured']) )
+        $params['featured'] = $data['featured'];
+      if( !empty($data['level']) )
+        $params['level']= $data['level'];
+
+      $this->db->update( 'users_skills', $params, array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
       return $ret;
     }
 
     // a passed in skill_id
-    $ret['skill_id'] = $CI->$name->id;
-    $this->db->update( 'users_skills', array('skill_id'=>$CI->$name->id, 'level'=>$data['level'], 'featured'=>$data['featured']), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
+    $ret['skill_id'] = $skill->id;
+    if( is_null($data['featured']) )
+      $this->db->update( 'users_skills', array('skill_id'=>$skill->id, 'level'=>$data['level'], 'li_id'=>$li_id), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
+    else
+      $this->db->update( 'users_skills', array('skill_id'=>$skill->id, 'level'=>$data['level'], 'featured'=>$data['featured'], 'li_id'=>$li_id), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
     return $ret;
   }
 
@@ -2038,7 +2062,7 @@ class HTW_User extends BaseModel
       if( !$this->hasSkill($cur->id) )
       {
         $newSkill = array(
-          'level'       => 5,
+          'level'       => 4,
           'featured'    => 1
         );
         $this->saveSkill($cur->name, $newSkill);
@@ -2521,7 +2545,7 @@ class HTW_User extends BaseModel
    * @access public
    * @return array
    */
-  public function skills($category=null, $order_by = null)
+  public function skills($category=null, $order_by = null, $level = null)
   {
     if (empty($this->id))
     {
@@ -2534,7 +2558,10 @@ class HTW_User extends BaseModel
       $this->db->where('skills_and_subcategories.category_id IS null');
 
     if($order_by)
-      $this->db->order_by('users_skills.level DESC');
+      $this->db->order_by('users_skills.level DESC, users_skills.featured DESC');
+
+    if( !is_null($level) )
+      $this->db->where('level',$level);
 
     $this->_skills = $this->db->select('skills_and_subcategories.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills_and_subcategories.id')->where('users_skills.user_id = '.$this->id)->get('skills_and_subcategories')->result();
     $this->_custom_vars['_skills'] = true;

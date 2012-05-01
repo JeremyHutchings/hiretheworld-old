@@ -6,15 +6,16 @@
   // - nobackup: don't create local backup
   // - nosanitize: don't run sanitizing queries so that the local database is an exact copy of remote
   //   - keepledger: if this option is given, it will override nosanitize and keep financials, but clear authorizations and emails
+  //   - userpass=xxx: sets the user password field to something other than the default '1234'
   // - dumpnew: immediately dump a copy of the new database
   // - live: grab data from the live production db (instead of snapshot)
-  // - linkbase=xxx: if specified, replace https://www.hiretheworld.com with xxx
-  // - localdb=xxx: if specified, use an alternate local database name
-  // - localusr=xxx: if specified, use an alternate local user name
-  // - localpass=xxx: if specified, use an alternate local user password
-  // - dumppath=xxx: if specified, use an alternate dump path (do not include .sql.bz2 extension)
-  // - localgroup=xxx: if specified, override the $local_group variable
-  // - remotegroup=xxx: if specified, override the $remote_group variable
+  // - linkbase=xxx: replace https://www.hiretheworld.com with xxx
+  // - localdb=xxx: use an alternate local database name
+  // - localusr=xxx: use an alternate local user name
+  // - localpass=xxx: use an alternate local user password
+  // - dumppath=xxx: use an alternate dump path (do not include .sql.bz2 extension)
+  // - localgroup=xxx: override the $local_group variable
+  // - remotegroup=xxx: override the $remote_group variable
   // - alt=xxx: use an alternate database suffix by defining DEV_DB_SUFFIX
 
   // restrict access to cli invocation only
@@ -92,6 +93,7 @@
   );
 
   $params = array(
+    'userpass' => '',
     'linkbase' => '',
     'localdb' => '',
     'localusr' => '',
@@ -202,16 +204,17 @@
     system("wget -q -O - misc.hiretheworld.com/htw_live.sql.bz2.nc | $MDECRYPT | bunzip2 | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
   }
 
+  $userpass = (empty($params->userpass)) ? '1234' : $params->userpass;
   if ($flags->keepledger)
   {
     system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET email_address=CONCAT(LEFT(MD5(user_name), 4),'@mailinator.com')\"");
-    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('1234'); UPDATE security_questions SET answer=MD5('1234')\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('{$userpass}'); UPDATE security_questions SET answer=MD5('{$userpass}')\"");
     system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE payment_methods SET identifier='0000', code='4A51FF19DE3240e797959FFEAD38361a'\"");
   }
   elseif (!$flags->nosanitize)
   {
     system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET email_address=CONCAT(LEFT(MD5(user_name), 4),'@mailinator.com')\"");
-    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('1234'); UPDATE security_questions SET answer=MD5('1234')\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('{$userpass}'); UPDATE security_questions SET answer=MD5('{$userpass}')\"");
     system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"TRUNCATE TABLE payment_methods; TRUNCATE TABLE payments; TRUNCATE TABLE ledger; TRUNCATE TABLE invoices;\"");
   }
 
