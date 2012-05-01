@@ -365,7 +365,7 @@ class ip_validation
    * @param mixed
    * @return bool
    */
-  public function ip_geolocate($ip_addr = null, $provider = "geoio")
+  public function ip_geolocate($ip_addr = null, $provider = "htw")
   {
     // called with the last ip address?
     $old_ip_addr = $this->ip_addr;
@@ -395,6 +395,7 @@ class ip_validation
         $status = $this->{$method}('json');
         break;
       case 'geoio' :
+      case 'htw' :
       case 'maxmind' :
       case 'quova' :
         $status = $this->{$method}();
@@ -464,6 +465,41 @@ class ip_validation
       $this->ipgeo_long = $data->geoplugin_longitude;
 
       return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * ip geolocation provider: http://geocode.hiretheworld.com/
+   */
+  protected function ip_geolocate_htw()
+  {
+    $auth_secret = 'htw geocoding service';
+    $auth_algol = 'md5';
+
+    $query = array();
+    $query[] = 'ip=' . long2ip($this->ip_addr);
+    $query = implode('&', $query);
+
+    $auth = hash_hmac($auth_algol, $query, $auth_secret);
+    $url = "http://geocode.hiretheworld.com/$auth/ipgeo?$query";
+    $reply = $this->curl($url);
+    if (!empty($reply))
+    {
+      $data = json_decode($reply);
+
+      if ( !empty( $data ) and property_exists($data, 'response') and $data->response > 0)
+      {
+        $this->ipgeo_city = $data->city;
+        $this->ipgeo_region = $data->region;
+        $this->ipgeo_country = $data->country;
+        $this->ipgeo_lat = $data->lat;
+        $this->ipgeo_long = $data->long;
+
+        return true;
+      }
+
     }
 
     return false;
@@ -621,11 +657,11 @@ class ip_validation
     $auth = hash_hmac($auth_algol, $query, $auth_secret);
     $url = "http://geocode.hiretheworld.com/$auth/location?$query";
     $reply = $this->curl($url);
-    if ($reply !== false)
+    if (!empty($reply))
     {
       $data = json_decode($reply);
 
-      if ($data->response > 0)
+      if ( !empty( $data ) and property_exists($data, 'response') and $data->response > 0)
       {
         $this->geocode_lat = $data->data[0]->latitude;
         $this->geocode_long = $data->data[0]->longitude;
@@ -662,7 +698,13 @@ class ip_validation
     $query = array();
     foreach (array('latA', 'longA', 'latB', 'longB') as $field)
     {
-      $query[] = $field . '=' . ${$field};
+      if (!is_numeric(${$field}))
+      {
+        // invalid parameters into geocode will always result in a 404
+        return false;
+      }
+
+      $query[] = $field . '=' . floatval(${$field});
     }
 
     $query = implode('&', $query);

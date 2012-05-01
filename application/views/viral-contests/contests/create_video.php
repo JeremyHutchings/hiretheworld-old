@@ -9,7 +9,7 @@
   <? if ( isset($contestObj->id) ) $hidden_inputs['id'] = $contestObj->id; ?>
   <?= form_open(HTW.'viral-contests/contests/add', array('enctype'=>'multipart/form-data', 'id'=>'vt'), $hidden_inputs); ?>
     <div class="right prepend-top">
-      <a href="#" class="action save">Save for later</a>
+      <a href="#" class="action multi-click save">Save for later</a>
       <a href="#" class="action confirm last">Continue to next step</a>
     </div>
     <div class="span-24 section prepend-top">
@@ -101,7 +101,7 @@
       </div>
     </div>
     <div class="right prepend-top">
-      <a href="#" class="action save">Save for later</a>
+      <a href="#" class="action multi-click save">Save for later</a>
       <a href="#" class="action confirm last">Confirm and pay</a>
     </div>
     <div class="span-24 section prepend-top">
@@ -130,7 +130,7 @@
       </div>
     </div>
     <div class="right prepend-top">
-      <a href="#" class="action save">Save for later</a>
+      <a href="#" class="action multi-click save">Save for later</a>
       <a href="#" class="action confirm last">Continue to next step</a>
     </div>
     <div class="span-24 section prepend-top">
@@ -190,7 +190,7 @@
       </div>
     </div>
     <div class="right prepend-top">
-      <a href="#" class="action save">Save for later</a>
+      <a href="#" class="action multi-click save">Save for later</a>
       <a href="#" class="action confirm last">Continue to next step</a>
     </div>
     <div class="span-24 section prepend-top">
@@ -230,7 +230,7 @@
                   <br/>
                 <? endforeach ?>
               <? endif ?>
-              <?= form_upload('file_1') ?><a href="#" class="clear-file">(-) Clear</a>
+              <?= form_upload('attachment') ?><a href="#" class="clear-file">(-) Clear</a>
               <br/>
             </span>
             <br/>
@@ -289,7 +289,7 @@
       </div>
     </div>
     <div class="right prepend-top">
-      <a href="#" class="action save">Save for later</a>
+      <a href="#" class="action multi-click save">Save for later</a>
       <a href="#" class="action confirm last">Continue to next step</a>
     </div>
   <?= form_close(); ?>

@@ -2,10 +2,15 @@
 <?= form_hidden('user_id', $this->auth_user->id) ?>
   <div id="page-content" class="span-19 last">
    	<div class="span-19 header-xlg">Change your password</div>
-    <div class = "span-19 last prepend-top">
-      <?= form_label('Current Password:', 'password') ?>
-      <?= form_password('password', null, 'class="forget required" maxlength = "50"') ?>
-    </div>
+    <?
+      /* Do not ask for the current password, if we don't have one yet */
+    ?>
+    <? if( !$this->auth_user->needsPassword() ): ?>
+      <div class = "span-19 last prepend-top">
+        <?= form_label('Current Password:', 'password') ?>
+        <?= form_password('password', null, 'class="forget required" maxlength = "50"') ?>
+      </div>
+    <? endif ?>
     <div class = "span-19 last prepend-top">
       <?= form_label('New Password:', 'new_password') ?>
       <?= form_password('new_password', null, 'class="forget required" maxlength = "50"') ?>

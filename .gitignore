@@ -1,6 +1,8 @@
 *.db
 *.hg
 *.orig
+*.swo
+*.swp
 /.htaccess
 /ant-build/logs
 /ant-build/coverage
@@ -8,10 +10,16 @@
 /application/config/database.php
 /application/tmp
 /application/logs
+/dev_scripts/sql/done
+/sitemaps/*.gz
+/sitemaps/sitemap.xml
 /phpunit_tests/artefacts/*
 /selenium_tests/config/dblogin.yml
 /selenium_tests/screenshots/*
 /app_paths.php
 /index.php
+/robots.txt
 .gitignore
 .DS_Store
+*.log
+*.pyc

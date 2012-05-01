@@ -38,10 +38,10 @@
       <link><?= site_url('freelance/jobs/view/' . $proj->obj->id) ?></link>
       <guid><?= site_url('freelance/jobs/view/' . $proj->obj->id) ?></guid>
       <description><![CDATA[
-        <strong>Job Terms</strong>: <?= $proj->obj->_xml->terms() ?><br />
-        <strong>Job Category</strong>: <?= $proj->obj->subcategory()->category()->_xml->name ?><br />
-        <strong>Job Subcategory</strong>: <?= $proj->obj->subcategory()->_xml->name ?><br />
-        <strong>Job Description</strong>: <?= nl2br($proj->obj->_xml->description) ?><br /><br />
+        <strong>Project Terms</strong>: <?= $proj->obj->_xml->terms() ?><br />
+        <strong>Project Category</strong>: <?= $proj->obj->subcategory()->category()->_xml->name ?><br />
+        <strong>Project Subcategory</strong>: <?= $proj->obj->subcategory()->_xml->name ?><br />
+        <strong>Project Description</strong>: <?= nl2br($proj->obj->_xml->description) ?><br /><br />
         <?= $breadcrumbStr ?>
       ]]></description>
       <pubDate><?= format_GMT($proj->obj->publish_date, 'r') ?></pubDate>

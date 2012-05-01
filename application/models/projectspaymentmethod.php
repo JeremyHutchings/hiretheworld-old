@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the projects payment method model
  *
@@ -48,6 +48,24 @@ class ProjectsPaymentMethod extends BaseModel
   public function loadByIds($project_id, $payment_method_id)
   {
     return $this->read(array('project_id' => $project_id, 'payment_method_id' => $payment_method_id));
+  }
+
+  /**
+   * load first payment method of project id
+   *
+   * @param integer
+   * @return mixed object|false
+   */
+  public function loadFirstProjectPaymentMethod($project_id)
+  {
+    $row = $this->db->where('project_id', $project_id)->order_by('id')->limit(1)->get($this->_table)->row();
+    if (empty($row))
+    {
+      return false;
+    }
+
+    $this->load($row);
+    return $this;
   }
 
   /**
@@ -126,7 +144,6 @@ class ProjectsPaymentMethod extends BaseModel
       if ($confidence > $paymentMethod->confidence)
       {
         $paymentMethod->confidence = $confidence;
-        $paymentMethod->status = paymentmethod::$_STATUSES['active'];
         $status = $paymentMethod->save();
 
         return ($status) ? true : false;

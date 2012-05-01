@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the category model
  *
@@ -71,7 +71,7 @@ class Category extends BaseModel
 		}
 		return $this->_skills;
 	}
-  
+
   /** Loads the category object based on the name field.
    * @param string $name
    */
@@ -79,7 +79,7 @@ class Category extends BaseModel
   {
     $this->load( $this->db->where( array('name'=>$name) )->get($this->_table)->row() );
   }
-  
+
 	/**
 	 * returns an array (of objects by default) of categories with a specified type
 	 *
@@ -89,12 +89,13 @@ class Category extends BaseModel
 	public function all($type, $freelanceReadyOnly = false)
 	{
 		$condition = array('type'=>$type);
+    $order_by = array('display_order' => 'ASC');
 		if ($freelanceReadyOnly)
 		{
 			$condition['fr_ready'] = 1;
 		}
 
-		return parent::get($condition);
+		return parent::get($condition, $order_by);
 	}
 
 	/**
@@ -125,7 +126,7 @@ class Category extends BaseModel
 	}
 
 	/**
-	 * returns jobs of a category 
+	 * returns jobs of a category
 	 *
 	 * @return array: stdObject
 	 */
@@ -172,7 +173,7 @@ class Category extends BaseModel
   /**
    * returns a string representation of this object
    */
-  function description()
+  function name()
   {
     return $this->name;
   }

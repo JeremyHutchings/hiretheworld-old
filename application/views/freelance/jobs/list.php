@@ -13,17 +13,17 @@
       <? // SUBNAVIGATION ?>
       <ul id="tabs" class="buttons dark-grey">
         <li class="first <?= ($filter_tab == 'all') ? 'current' : '' ?>">
-          <a href="<?= site_url('freelance/jobs/mine/all') ?>" title="All Jobs">
-            All Jobs<? if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          <a href="<?= site_url('freelance/jobs/mine/all') ?>" title="All Projects">
+            All Projects<? if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
         <li class="<?= ($filter_tab == 'active') ? 'current' : '' ?>">
-          <a href="<?= site_url('freelance/jobs/mine/active') ?>" title="Jobs In Progress">
-            Active Jobs<? $cnt = $this->auth_user->numberOfJobs('active', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          <a href="<?= site_url('freelance/jobs/mine/active') ?>" title="Projects In Progress">
+            Active Projects<? $cnt = $this->auth_user->numberOfJobs('active', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
         <li class="<?= ($filter_tab == 'draft') ? 'current' : '' ?>">
-          <a href="<?= site_url('freelance/jobs/mine/draft') ?>" title="Draft Job Postings">
+          <a href="<?= site_url('freelance/jobs/mine/draft') ?>" title="Draft Project Postings">
             Drafts<? $cnt = $this->auth_user->numberOfJobs('draft', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
@@ -34,7 +34,7 @@
         </li>
      </ul>
 
-      <a class="action-tab right" href="<?= site_url('freelance/jobs/create/') ?>" title="Post a Job">Post a Job</a>
+      <a class="action-tab right" href="<?= site_url('freelance/jobs/create/') ?>" title="Start a Project">Start a Project</a>
     </div>
 
     <? // LIST CONTENT ?>
@@ -46,7 +46,15 @@
             <div class="span-8 last">
               <? // CURRENT JOB TITLE: use a 'div' tag to keep the table CSS background colour ?>
               <div class="title <?= $job->getTypeIcon() ?>">
-                <a class="name" href="<?= site_url('freelance/jobs/view/'.$job->id) ?>"><?= $job->_html->title ?></a>
+                <? if($this->job->is('draft') && !empty($this->job->hire_me_user_to_invite)): ?>
+                  <? $link = site_url('profile/'.$this->job->hire_me_user_to_invite.'/'.$this->job->id).'#hire-me'; ?>
+                <? elseif($this->job->is('draft')): ?>
+                  <? $link = site_url('freelance/jobs/create/'.$job->id); ?>
+                <? else: ?>
+                  <? $link = site_url('freelance/jobs/view/'.$job->id); ?>
+                <? endif ?>
+
+                <a class="name" href="<?=$link?>"><?= $job->_html->title ?></a>
                 <span class="category">
                   <?= $job->subcategory()->category()->_html->name ?>s&nbsp;&raquo;&nbsp;<?= $job->subcategory()->_html->name ?>
                 </span>
@@ -54,7 +62,7 @@
             </div>
             <div class="span-10 last">
               <? // CURRENT JOB STATUS BAR ?>
-              <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status() ?>
+              <span class="<?= $job->getStatusIcon() ?> icon-right status">Project is <?= $job->status() ?>
               <? if( $job->is('draft') ):  ?>
               <a href = "<?= site_url('freelance/jobs/delete/'.$job->id) ?>">[delete]</a>
               <? endif ?>
@@ -70,7 +78,7 @@
                 <tbody>
                   <tr>
                     <td><?= $job->terms('short') ?></td>
-                    <td><?= $job->numberOfCandidates('active') ?></td>
+                    <td><?= $job->numberOfCandidates() ?></td>
                     <td class = "last-child"><?= $job->lastActivity() ?></td>
                   </tr>
                 </tbody>
@@ -81,7 +89,7 @@
               <?
                 $assignment = $assignmentObject->load($assignment);
                 $person = $assignment->provider();
-                $badge = $person->htwApproved();
+                $badge = $person->getBadge('htw-approved');
               ?>
               <div class="contract span-16 last">
                 <div class="avatar span-1">

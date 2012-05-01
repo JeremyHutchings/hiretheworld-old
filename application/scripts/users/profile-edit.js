@@ -9,15 +9,15 @@ var currentForm = {
 
 function updateSection(section, name, id) {
   id = id || '';
-  
+
   currentForm.name = name;
   currentForm.section = section;
   currentForm.close = false;
-  
+
   section.parents('div#section-container').find('div#add-message').hide();
-  
+
   $.get($('#base_url').val()+'users/edit_'+name+'/'+id, function(data)
-  {   
+  {
     section.removeClass('hidden').show().html(data);
 
     addValidate($('form#'+name+'-form'));
@@ -25,14 +25,21 @@ function updateSection(section, name, id) {
 
     addAutoResize();
     $('input.dateISO').datepicker({dateFormat: 'yy-mm-dd'});
-    addAutocomplete(section.find('input[name="skill"]'), 0, false);
-    
+    section.find('#skill').chosen({add_new_options: true});
+
     if( $('input[name="present"]').is(':checked') )
       $('select[name="end_month"],select[name="end_year"]').parent().hide();
 
     zenhelp();
 
     skillEditCSS(true);
+    if(section.find("input[type=text]:not(.hidden)").length > 0)
+    {
+      section.find("input[type=text]:not(.hidden)").first().focus();
+      section.find("input[type=text]:not(.hidden)").first().focus();
+    }
+    else if(section.find("textarea:not(.hidden)").length > 0)
+      section.find("textarea:not(.hidden)").first().focus();
 
     $('a.btn-submit-'+name).click(function(ev){
       ev.preventDefault();
@@ -79,11 +86,11 @@ function deleteSection(name, section, id) {
       skillEditCSS(false);
       section.remove();
 
-      if(currentForm.name == name){      
+      if(currentForm.name == name){
         currentForm.name = "";
         currentForm.submit = false;
       }
-       
+
       updateChecklist();
       if(name == 'portfolio')
           updateFeaturedPortfolio();
@@ -100,15 +107,15 @@ function deleteSection(name, section, id) {
 function submitForm(close, callback) {
   var name = currentForm.name;
   var section = currentForm.section;
-  
+
   if(name == '' || name == 'undefined') return true;
   if(!currentForm.submit) return false;
-  
+
   convertDates();
   section.parents('div#section-container').find('a.icon').removeClass('active');
 
   var form = $('form#'+name+'-form');
-  
+
   if(!form.valid() && (close == 'cancel' || close == 'force') && (currentForm.close || close == 'force')) {
     section.find('.cancel').click();
     return true;
@@ -116,25 +123,30 @@ function submitForm(close, callback) {
   else if (!form.valid()) {
     return false;
   }
-  
+
   loader();
 
   $('div#overlay').show();
   form.ajaxSubmit({
     dataType: 'json',
     success: function(data) {
-       if(data.success == true) {        
+       if(data.success == true) {
         section.parents('#sub-section').find('#add-message').addClass('hidden');
-        
+
+        // Hide blank skills message, if ther are none
+        if( data.blank_skills == 0) {
+          $('#blank-skill-warning').slideUp();
+        }
+
         data.view = $.trim(data.view);
-        
+
         if(data.empty)
           section.find('a.icon-profile-add#edit-info').show();
         else
           section.find('a.icon-profile-add#edit-info').hide();
 
         $('div#labels').show();
-        
+
         if(name == 'skills')
           var new_skill = data.new_skill
         else
@@ -154,13 +166,13 @@ function submitForm(close, callback) {
           section.parents('div#sub-section').show().append(data.view);
 
         section.hide().html('');
-        
-        if(currentForm.name == name)      
+
+        if(currentForm.name == name)
           currentForm.name = "";
-        
+
         if(name == 'about' && data.view != '')
            section.parents('#section-container').find('.icon-profile-add').hide();
-        else if(name == 'skills') {        
+        else if(name == 'skills') {
           updateFeaturedSkills();
           skillEditCSS(false);
           arrangeSkills()
@@ -181,7 +193,7 @@ function submitForm(close, callback) {
       }
       $.modal.close();
       $('div#overlay').hide();
-      
+
       if(callback && typeof(callback) === "function")
         callback();
     },
@@ -204,12 +216,8 @@ function submitAvatar() {
       $.modal.close();
       $('div#overlay').hide();
       $.fallr('hide');
-      var time = new Date();
-      time = time.getTime().toString();
       if(data.avatarlink != "")
-        $('#avatar-container a img').attr("src", data.avatarlink + "?" + time);
-      else
-        $('#avatar-container a img').attr("src", $('#avatar-container img').attr("src") + "?" + time);
+        $('#avatar-container a img').attr("src", data.avatarlink);
     },
     error:function (xhr, textStatus, thrownError){
       $.modal.close();
@@ -321,12 +329,12 @@ function arrangeSkills() {
     }
     prev = this;
   });
-  
+
   $('.skills-section').find('div#skills-table-row').each(function(){
     if($(this).find('#skills-holder').length == 0)
       $(this).remove();
   });
-  
+
   $('.skills-section').find('div#skills-holder').each(function(){
     if(prev == null) return;
     if(!$(prev) instanceof jQuery) return;
@@ -393,26 +401,18 @@ function updateFeaturedSkills() {
 ////////////////////////////////////////////////////////////////
 
 $(function(){
- 
+
   // Setup character counting
   $('.char-limit').live('keyup', countChars);
   $.ajaxSetup({ cache: false }); // Fix IE Bug
-  
-  $('ul#tabs li').live('click', function(ev){
-    var name = $(this).attr('id');
-    if(name == "portfolio")
-      $('#sidebar .portfolio-upload').show();
-    else
-      $('#sidebar .portfolio-upload').hide();
-  });
-  
+
   $('input[name="present"]').live('click', function(ev)
   {
     $('select[name="end_month"],select[name="end_year"]').parent().toggle();
     if( $(this).is(':checked') )
       $('input[name="end_date"]').val('(NULL)');
   });
-  
+
   // Featured Skill Link
   $('#add-featured-skill').live('click', function(ev){
     ev.preventDefault();
@@ -428,10 +428,10 @@ $(function(){
 
     $('html,body').scrollTop(top);
     $(body).click();
-    
+
     $('ul#tabs li#overview').click();
   });
-  
+
   // Avatar
   $('#avatar-container a').live('click', function(ev){
     ev.preventDefault();
@@ -489,7 +489,7 @@ $(function(){
     updateSection($(item).next('#body-edit'), $(item).parents().find('input[name="section_name"]').val(), $(item).find('input[name="field_id"]').val());
     $(item).hide();
   });
-  
+
   // Open the add box
   $('a#add-info, .add-info').live('click', function(ev){
     ev.preventDefault();
@@ -497,10 +497,10 @@ $(function(){
     var item = $(this);
     var parent = $(this).parents('div#section-container');
     if(!closeOther( function() {
-      $(item).addClass('active');   
+      $(item).addClass('active');
       updateSection(parent.find('#body-add'), parent.find('input[name="section_name"]').val());
     })) { return };
-    $(this).addClass('active');   
+    $(this).addClass('active');
     updateSection(parent.find('#body-add'), parent.find('input[name="section_name"]').val());
   });
 
@@ -531,7 +531,7 @@ $(function(){
     $(this).addClass('active');
   });
 
-  $('a.icon').live('mouseout', function(){ 
+  $('a.icon').live('mouseout', function(){
     if($(this).hasClass('icon-profile-lock'))
       if($(this).parent().find('.privacy-setting').is(':visible'))
         return;
@@ -656,14 +656,14 @@ $(function(){
     var body = section.find('div#body-add');
     var top = section.offset().top;
     var tab = section.parents('div.page-container').attr('id');
-    
+
     $('#tabs-container li#'+tab).click();
-    
+
     if(!closeOther( function() {
       $('html,body').scrollTop(top);
       updateSection(body, section_name);
     })) { return };
-    
+
     $('html,body').scrollTop(top);
     updateSection(body, section_name);
   });
@@ -687,20 +687,28 @@ $(function(){
   $('#hourlyRate-form').live('submit', function(ev) {
     ev.preventDefault();
   });
-   
+
   $('a.icon-profile-edit').live('click', function(ev) {
     ev.preventDefault();
   });
-  
+
+  $('#import-linkedin').live('click', function(ev) {
+    ev.preventDefault();
+    var url = $(this).attr('href');
+    var size = "width=800, height=600, scrollbars=yes";
+
+    var popup = window.open(url, 'Import LinkedIn Profile', size);
+    setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
+  });
   ///////////////////////////////////////////////////////////////
   // Portfolio
-  ////////////////////////////////////////////////////////////// 
+  //////////////////////////////////////////////////////////////
   $('a.portfolio-upload.action-tab').live('click', function(ev){
     ev.preventDefault();
     $('a#show-portfolio').click();
     $('a#add-info.portfolio-upload').click();
   });
-  
+
   $('a.delete-portfolio-item').live('click', function(ev){
     ev.preventDefault();
     closeOther();
@@ -718,12 +726,22 @@ $(function(){
     var section = parent.next('div#body-edit');
     updateSection(section, 'portfolio', id);
   });
-  
-  $('ul#tabs li').live('click', function(ev){
-    submitForm('force');
-  });
-  
+
   $('a.portfolio-detail').live('click', function(ev){
     closeOther();
   });
+
+  // Page Change
+  $(window).bind('statechange',
+    function()
+    {
+      submitForm('force');
+      var name = History.getState().data.state;
+
+      if(name == "portfolio")
+        $('#sidebar .portfolio-upload').show();
+      else
+        $('#sidebar .portfolio-upload').hide();
+    }
+  );
 })

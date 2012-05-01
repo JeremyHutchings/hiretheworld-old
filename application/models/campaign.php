@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the campaign model
  *
@@ -27,8 +27,6 @@ class Campaign extends BaseModel
   var $expiry;
   /** @var integer */
   var $promo_code_id;
-  /** @var string */
-  var $landing_page;
 
   /** db routing integration */
 
@@ -87,7 +85,7 @@ class Campaign extends BaseModel
    */
   protected function updateDBRoutes()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $route = $ci->load->model_temp('routes', true);
 
     // delete route id if the uri goes away
@@ -101,10 +99,16 @@ class Campaign extends BaseModel
       return;
     }
 
+    // handle null route_id
+    $this->route_id = (is_null($this->route_id)) ? '(null)' : $this->route_id;
+
     // insert or update the existing route
-    if (($this->route_id == '(null)') || $route->read($this->route_id))
+    if (($this->route_id === '(null)') || $route->read($this->route_id))
     {
       $target = $this->redirect;
+      $target = (empty($target) || ($target === '(null)')) ? '' : $target;
+      $target = preg_replace('/([^\/])$/', '$1/', $target);
+
       $joiner = '?';
 
       if (!empty($this->code))
@@ -131,14 +135,8 @@ class Campaign extends BaseModel
         $joiner = '&';
       }
 
-      $route->uri = $this->uri;
-      $route->priority = 0;
-      $route->subsystem = 0;
-      $route->mode = 301;
-      $route->key = null;
-      $route->target = $target;
-      $route->auto = 65536; // generator id for campaigns
-
+      $route->init_campaign($this->uri, $target);
+      $route->id = $this->route_id;
       $route->save();
 
       $this->route_id = $route->id;
@@ -275,7 +273,7 @@ class Campaign extends BaseModel
   /**
    * returns a string representation of this object
    */
-  public function description()
+  public function name()
   {
     return $this->description;
   }

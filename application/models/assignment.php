@@ -3,13 +3,13 @@
  * the assignment model
  *
  * This class manages the table of assignments.
- * An assignment is a contract between an employer and a freelancer
- * regarding the certain job. This model refers to the fr_user model
- * ($provider_id) and the job model ($job_id) classes.
+ * An assignment is a chunk of work for a contractor on a freelance job (contract).
+ * 
+ * For now we assume that every contract can has only one assignment,
+ * but this is going to change when we implement milestones and re-hiring.
  *
  * @package Freelance
  * @subpackage Contract
- * @todo verification of documentation
  */
 
 // project model depends on the BaseProject model
@@ -18,65 +18,129 @@ $CI->load->model_only('BaseProject');
 
 class Assignment extends BaseProject
 {
-  // db attributes
-  /** @var integer assignment id */
-  var $id;
-  /** @var integer */
-  var $job_id;
-  /** @var integer */
-  var $application_id;
-  /** @var integer */
-  var $provider_id;
-  /** @var integer */
-  var $reason_id;
-  /** @var string */
-  var $start_date;
-  /** @var string */
-  var $end_date;
+  /** 
+   * @var {integer} unique assignment id
+   * @access public
+   */
+  public $id;
+
+  /** 
+   * @var {string} assignment title. Reserved
+   * @access public
+   */
+  public $title;
+
+  /** 
+   * @var {integer} job id (refers to a job posting this assignment is based on)
+   * @access public
+   */
+  public $job_id;
+
+  /** 
+   * @var {integer} contract id
+   * @access public
+   * @todo  rename to contract_id
+   */
+  public $application_id;
+
+  /** 
+   * @var {integer} contractor id
+   * @access public
+   */
+  public $provider_id;
+
+  /** 
+   * @todo we probably should have conventional 'status' field instead
+   * @var {integer} id of the reason why this assignment was ended. 
+   * @access public
+   */
+  public $reason_id;
+
+  /** 
+   * @var {date} assignment start date
+   * @access public
+   */
+  public $start_date;
+
+  /** 
+   * @var {date} assignment end date
+   * @access public
+   */
+  public $end_date;
+
+  /** 
+   * @var {integer} current percent of completion
+   * @access public
+   */
+  public $percent_complete;
 
   // Any NON-DB Attribute MUST start with _
-  /** @var string table name */
-  var $_table;
-
   static $_LOG_TYPES = array (
     'job_offer_accepted'      => 160,   //A job offer has been accepted and the assignment has started. Check message text for job id.
     'assignment_comment'      => 170,   //A comment has been left on the contract
     'assignment_ended'        => 180    //An assignment related to this job has ended. Check message text for job id.
   );
 
+  // API metadata
+  // Map model's fields to API request's fields
+  public static $_API_FIELDS = array(
+    'fr_assignments.id'               => 'id',
+    'fr_assignments.title'            => 'name',
+    'fr_assignments.job_id'           => 'job_id',
+    'fr_assignments.application_id'   => 'contract_id',
+    'fr_assignments.provider_id'      => 'provider_id',
+    'fr_assignments.start_date'       => 'start_date',
+    'fr_assignments.end_date'         => 'end_date',
+    'fr_assignments.percent_complete' => 'percent_complete'
+  );
+
+  // What are the intervals for each time scale
+  // in the work diary graph.
+  // This is used to calculate how much time the
+  // freelancer has worked in each interval
+  public static $_TIME_SCALE_DIVISIONS = array(
+    'day'   =>  24,
+    'week'  =>  28,
+    'month' =>  58
+  );
+
   /**
    * calls parent constructor to construct a table named fr_assignments
    */
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->_table = 'fr_assignments';
 
-    $this->_project_type = 101; // arbitary number
+    $this->_project_type = 101; // arbitrary number
     $this->_project_field_status = '';
     $this->_project_field_deleted = '';
     $this->_project_field_name = '';
   }
 
   /**
-   * checks if a given user object exists and return it's id.
-   * If the user doesn't exist - return 0
+   * returns a list of all assignments for a given user.
+   * The user must be involved in these assignments as a contractor
    *
-   * @param {mixed} $user
+   * @param {mixed} $user : user object or ID
+   * @param {integer} $id : assignment ID
+   *
+   * @return {array} : a list of assignments (an empty array in case of an error)
    */
-  protected static function checkUser( $user )
+  public function apiGet( $user, $id = 0 )
   {
-    if( $user instanceof BaseModel )
-    {
-      if( $user->exists() )
-        return $user->getPK();
-      else
-        return 0;
-    }
-    elseif( !empty($user) )
-      return (int)$user;
-    else
-      return 0;
+    $userId = self::checkId($user);
+    if( !$userId ) return array();
+    
+    $conditions = array('provider_id' => $userId);
+    if( $id ) $conditions['id'] = $id;
+    $ret = $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS);
+
+    // For now: assignments list only works for contractors
+    //$conditions = array('owner_id' => $userId);
+    //$ret = array_merge($ret, $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS));
+
+    return $ret;
   }
 
   /**
@@ -86,26 +150,29 @@ class Assignment extends BaseProject
    *
    * @return {array}
    */
-  protected function parseConditions($conditions = null)
+  protected static function parseConditions($conditions = null)
   {
     if ( !is_array($conditions) ) $conditions = array();
 
+    $ci = &get_instance();
+
     if( isset($conditions['owner_id']) )
     {
-      $this->db->join('fr_jobs', 'fr_jobs.id = '.$this->_table.'.job_id', 'LEFT');
+      $ci->db->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id', 'LEFT');
       $conditions['fr_jobs.owner_id'] = $conditions['owner_id'];
       unset($conditions['owner_id']);
     }
 
-    return $conditions;
-  }
+    if( isset($conditions['status']) )
+    {
+      if( $conditions['status'] == 'completed' )
+        $conditions['end_date_not_null'] = array('sql' => 'end_date IS NOT null');
+      elseif( $conditions['status'] == 'in-progress' )
+        $conditions['end_date_null'] = array('sql' => 'end_date IS null');
+      unset($conditions['status']);
+    }
 
-  /**
-   * @return {string} the provider title of the assignment
-   */
-  public function project_get_name()
-  {
-    return $this->job()->project_get_name();
+    return $conditions;
   }
 
   /**
@@ -116,21 +183,25 @@ class Assignment extends BaseProject
    * @param {integer} $limit :  limiting the result set (optional)
    * @param {integer} $start :  starting row for the result set (optional)
    *
-   * @return {array} : a list of applications satisfying giving filters
+   * @return {array} : a list of assignments satisfying giving filters
    */
-  public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
+  public function get( $conditions = null, $order_by = null, $limit = null, $start = null, $format = 'object', $fields = null )
   {
-    $conditions = $this->parseConditions($conditions);
+    $conditions = self::parseConditions($conditions);
 
     $this->db->group_by($this->_table.'.id');
-    if( is_null($order_by) ) $order_by = array( 'end_date' => 'DESC', 'start_date' => 'DESC' );
+    if( is_null($order_by) ) 
+      $order_by = array( 
+        'fr_assignments.end_date'   => 'DESC', 
+        'fr_assignments.start_date' => 'DESC' 
+      );
 
     if( !is_null($limit) )
     {
       if( !is_null($start) ) $this->db->limit( $limit, $start );
       else $this->db->limit( $limit );
     }
-    return parent::get( $conditions, $order_by );
+    return parent::get( $conditions, $order_by, $format, $fields );
   }
 
   /**
@@ -142,7 +213,7 @@ class Assignment extends BaseProject
    */
   public function count( $conditions = null )
   {
-    $conditions = $this->parseConditions($conditions);
+    $conditions = self::parseConditions($conditions);
     return parent::count( $conditions );
   }
 
@@ -153,17 +224,35 @@ class Assignment extends BaseProject
    */
   public function status()
   {
+    if( $this->isActive() )
+      return 'In Progress';
+    elseif( $this->isEnded() )
+      return 'Ended';
+  }
+
+  /**
+   * Returns the last activitiy of this assignment
+   *
+   * @return string
+   */
+  public function lastActivity()
+  {
     $now = date('Y-m-d H:i:s');
     if( $this->isActive() )
     {
       $started = diffToString(diff($now, $this->start_date));
-      return 'Started '.$started;
+      return 'Work started '.$started;
     }
     elseif( $this->isEnded() )
     {
       $ended = diffToString(diff($now, $this->end_date));
       return 'Ended '.$ended;
     }
+  }
+
+  public function name()
+  {
+    return $this->title;
   }
 
   /**
@@ -193,7 +282,7 @@ class Assignment extends BaseProject
    */
   public function application()
   {
-    return $this->getRelatedModel('candidate', 'application_id');
+    return $this->getRelatedModel('contract', 'application_id');
   }
 
   /**
@@ -207,6 +296,17 @@ class Assignment extends BaseProject
   }
 
   /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_subcategory_id()
+  {
+    return $this->job()->subcategory_id;
+  }
+
+
+  /**
    * returns an instance of the user model object for the assignment's owner
    *
    * @return object
@@ -214,6 +314,11 @@ class Assignment extends BaseProject
   public function client()
   {
     return $this->getRelatedModel('job', 'job_id')->owner();
+  }
+
+  public function owner()
+  {
+    return $this->client();
   }
 
   /**
@@ -234,6 +339,32 @@ class Assignment extends BaseProject
   public function reason()
   {
     return $this->getRelatedModel('reason', 'reason_id');
+  }
+
+  /**
+   * checks if a given user is one of the contract sides (either employer or provider)
+   *
+   * @param mixed $user : user object or user ID to be checked
+   *
+   * @return boolean
+   */
+  public function involves($user)
+  {
+    if( !$this->exists() ) return false;
+
+    $user = self::checkId($user);
+    if( !$user ) return false;
+
+    $index = '_involves_'.$user;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      if( $this->provider_id == $user or $this->job()->owner_id == $user )
+        $this->_custom_vars[$index] = true;
+      else
+        $this->_custom_vars[$index] = false;
+    }
+    
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -288,6 +419,18 @@ class Assignment extends BaseProject
   }
 
   /**
+   * returns the tax rate for 'now'
+   *
+   * If $date is null, return the tax rate for 'now'.
+   *
+   * @return float
+   */
+  public function taxRateNow($date = null)
+  {
+    return parent::taxRate(is_null($date) ? date('Y-m-d H:i:s') : $date);
+  }
+
+  /**
    * returns the fee rate
    *
    * @return float
@@ -296,6 +439,19 @@ class Assignment extends BaseProject
   {
     if( is_null( $date ) and isset( $this->start_date ) ) $date = $this->start_date;
     return $this->application()->terms()->feeRate( $date );
+  }
+
+  /**
+   * returns the fee rate for 'now'
+   *
+   * If $date is null, return the fee rate for 'now'.
+   *
+   * @param string
+   * @return float
+   */
+  public function feeRateNow($date = null)
+  {
+    return $this->application()->terms()->feeRate($date);
   }
 
   /**
@@ -325,33 +481,17 @@ class Assignment extends BaseProject
   }
 
   /**
-   * returns the amount the client has paid so far
+   * returns the amount the freelancer has been paid so far
    *
    * @return float
    */
   public function paidToDate()
   {
-    $total = 0;
+    $this->load->model('ledger', 'ledger', true);
 
-    foreach( $this->payments() as $payment ) $total += $payment->amount;
-    foreach( $this->refunds() as $refund ) $total -= $refund->amount;
-
-    return $total;
-  }
-
-  /**
-   * returns the amount the provider has been paid so far, or returns the amount the client has paid so far
-   *
-   * @return float
-   */
-  public function receivedToDate()
-  {
-    $total = 0;
-
-    foreach( $this->payments() as $payment ) $total += ( $payment->amount - $this->feeRate() * $payment->amount );
-    foreach( $this->refunds() as $refund ) $total -= ( $refund->amount - $this->feeRate() * $refund->amount );
-
-    return $total;
+    $summary_to_freelancer = Ledger::x_summary($this->job()->owner_id, $this->project_get_project_id(), $this->provider_id, $this->project_get_project_id(), false, false, Ledger::$_STATUS['completed'], null, false, false, false, false, null);
+    $summary_to_htw = Ledger::x_summary($this->job()->owner_id, $this->project_get_project_id(), null, $this->project_get_project_id(), false, false, Ledger::$_STATUS['completed'], null, false, false, false, false, null);
+    return ($summary_to_freelancer->balance + $summary_to_htw->balance);
   }
 
   /**
@@ -468,24 +608,6 @@ class Assignment extends BaseProject
   }
 
   /**
-   * adds a rating's data for a site into the site_ratings table according to the user type
-   *
-   * @param array $ratings
-   * @param string $user_type 'client' or 'provider'
-   */
-  public function rateSite($ratings, $user_type)
-  {
-    if( $user_type == 'client' )
-      $user_id = $this->job()->owner()->id;
-    else
-      $user_id = $this->provider_id;
-    foreach($ratings as $key=>$value)
-    {
-      $this->db->insert( 'site_ratings', array( 'source_id'=>$this->id, 'rating_id'=>$key, 'user_id'=>$user_id, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>config_item('sites')->freelance ) );
-    }
-  }
-
-  /**
    * returns the amount of money corresponding to a term for a job
    *
    * @param object $user
@@ -524,9 +646,9 @@ class Assignment extends BaseProject
     return $this->application()->bid('short');
   }
 
-  public function name()
+  public function typeFull()
   {
-    return empty($this->provider_title)?$this->job()->name():$this->provider_title;
+    return 'Freelance Job';
   }
 
   public function getTypeIcon()
@@ -534,10 +656,225 @@ class Assignment extends BaseProject
     return $this->job()->getTypeIcon();
   }
 
-  public function feedback($user_id, $source_id)
+  public function setPercentCompletes($percent)
   {
-    return $this->job()->feedback($user_id, $source_id);
+    $this->percent_complete = $percent;
+    $this->save();
   }
+
+  /**
+   * Private Function used to calculate time line work heights
+   * generalized to work with all time scales
+   */
+  private function calculateIntervalHeights($start_time, &$working_hours, &$result, $intervals, $increments, $increment_seconds)
+  {
+    // Manually adding an end time which is NOW.
+    $date_now = date('Y-m-d H:i:s');
+
+    $start = strtotime($start_time);
+    $last_start = $start;
+
+    $working = false;
+
+    // If the very first result is a stop then we have been working.
+    if( count($working_hours) > 0 && $working_hours[0]->type == WorkDiary::$_TYPES['stop'] && $working_hours[0]->timestamp != $date_now )
+    {
+      $working = true;
+    }
+
+    // Determine the hight of each interval
+    for($i = 1;$i <= $intervals;$i++)
+    {
+      $result[$i] = 0;
+
+      // End of this interval is 
+      //  +1 hours later in day view
+      //  +6 hours in week view
+      //  +12 hours in month view
+      $end = strtotime('+' . $increments, $start);
+    
+      foreach($working_hours as $index=>$working_hour)
+      {
+        $time = strtotime($working_hour->timestamp);
+    
+        // If we have a stop work record and we are working 
+        // from some time in the past    
+        if( $working_hour->type == WorkDiary::$_TYPES['stop'] )
+        {
+          // If the end time is after this interval then mark this
+          // interval as 100%
+          if( $time >= $end  && $working )
+          {
+            $check_start = ($last_start > $start) ? $last_start : $start;
+            $result[$i] += ($end - $check_start) / $increment_seconds;
+
+            break;
+          }
+          // If end time is inside the interval then calculate the height
+          else if ( $time < $end && $working )
+          {
+            $check_start = ($last_start > $start) ? $last_start : $start;
+            $result[$i] += ($time - $check_start) / $increment_seconds;
+            $working = false;
+
+            // We are done with this record, get rid of it
+            unset($working_hours[$index]);
+          }
+        }
+        else if ( $working_hour->type == WorkDiary::$_TYPES['start'] )
+        {
+          // If this is a start record and falls in this interval
+          // set the working flag and the height of this interval
+          if( $time >= $start && $time <= $end )
+          {
+            $working = true;
+            // Do not need this record anymore
+            unset($working_hours[$index]);
+            $last_start = $time;
+          }
+        }
+      }
+
+      // If we are working and we have not found any end times! then just work untill the end
+      if( $working && (!isset($result[$i]) || $result[$i] == 0 ) )
+      {
+        $result[$i] = 1;
+      }
+
+      $start = $end;
+    }
+  }
+
+  public function calculateWorkingPercents($start_time, $end_time, $time_scale)
+  {
+    $intervals = self::$_TIME_SCALE_DIVISIONS[$time_scale];
+    $result = array();
+
+    $this->load->model('workdiary');
+    $conditions = array(
+      'assignment_id' => $this->id , 
+      'timestamp >='  => $start_time, 
+      'timestamp <='  => $end_time,
+      'deleted !='    => 1
+    );
+
+    $messages = $this->workdiary->get($conditions, array('timestamp' => 'asc', 'type'=> 'asc'));
+
+    // We will add the last end record to working_hours at the end of this for each
+    $working_hours = array();
+    $last_end_timestamp = null;
+    foreach( $messages as $message )
+    {
+      if( $message->start_timestamp != $last_end_timestamp )
+      {
+        if( $last_end_timestamp !== null)
+        {
+          $stop = (object)array(
+              'type'      => workdiary::$_TYPES['stop'],
+              'timestamp' => $last_end_timestamp
+          );
+          $working_hours[] = $stop;
+        }
+        
+        $start = (object)array(
+            'type'      => workdiary::$_TYPES['start'],
+            'timestamp' => $message->start_timestamp
+        );
+        $working_hours[] = $start;
+      }
+
+      // Stop
+      if( $message == end($messages) )
+      {
+        $stop = (object)array(
+            'type'      => workdiary::$_TYPES['stop'],
+            'timestamp' => $message->end_timestamp
+        );
+        $working_hours[] = $stop;
+      }
+
+      $last_end_timestamp = $message->end_timestamp;
+      
+    }
+
+    if( isset($end_record) )
+      $working_hours[] = $end_record;
+
+    // Working_hours is changed inside the function
+    // result array is set inside the function
+    if( $time_scale == 'day' )
+    {
+      $this->calculateIntervalHeights($start_time, $working_hours, $result, $intervals, '1 hours', 3600);
+    }
+    else if ( $time_scale == 'week' )
+    {
+      $this->calculateIntervalHeights($start_time, $working_hours, $result, $intervals, '6 hours', 21600);
+    }
+    else if ( $time_scale == 'month' )
+    {
+      $this->calculateIntervalHeights($start_time, $working_hours, $result, $intervals, '12 hours', 43200);
+    }
+
+    return $result;
+  }
+
+  /**
+   * Returns workdiary updates for this assignment
+   * @param  {datetime}  $start_date : Y-m-d H:i:s
+   * @param  {datetime}  $end_date : Y-m-d H:i:s
+   * @param  {integer} $page : pagination
+   */
+  public function getWorkdiary($start_date = null, $end_date = null, $page = 1)
+  {
+    $this->load->model('workdiary');
+    $conditions = array(
+      'assignment_id' => $this->id , 
+      'timestamp >='  => $start_date, 
+      'timestamp <='  => $end_date,
+      'deleted'       => 0
+    );
+
+    $ret = $this->workdiary->get($conditions, array('timestamp' => 'desc', 'type'=> 'asc'), 20, ($page - 1) * 20);
+    return $ret;
+  }
+
+  /**
+   * Gets closest updates based on date and direction
+   * @param  {datetime}  $date : Y-m-d H:i:s
+   * @param  {string} $direction : back or forward 
+   */
+  public function getClosestUpdate($date, $direction = 'back')
+  {
+    $this->load->model('workdiary');
+    if($direction == 'forward')
+    {
+      $new_date = $this->workdiary->findNextUpdate($this->id, $date, null);
+    }
+    else
+    {
+      $new_date = $this->workdiary->findNextUpdate($this->id, null, $date);
+    }
+
+    // Nothing to show
+    if($new_date == null)
+    {
+      return array('result' => array(), 'new_date' => $date);
+    }
+
+
+    $conditions = array(
+      'assignment_id' =>  $this->id, 
+      'timestamp >='  =>  $new_date . ' 00:00:00',
+      'timestamp <='  =>  $new_date . ' 23:59:59',
+      'deleted'       => 0
+      );
+
+    return array(
+      'result' => $this->workdiary->get($conditions, array('timestamp' => 'desc', 'type'=> 'asc'), 20, 0),
+      'new_date' => $new_date
+    );
+  }
+
   /**
    * returns the number of hours worked for a particular assignment
    *
@@ -554,6 +891,126 @@ class Assignment extends BaseProject
   }
 
   /**
+   * 
+   * @return {integer}
+   */
+  public function totalLoggedHours()
+  {
+    $this->load->model('workdiary');
+    $conditions = array(
+      'assignment_id' => $this->id , 
+      'deleted  != '  => 1
+    );
+
+    $times = $this->workdiary->get($conditions, array('timestamp' => 'desc'));
+
+    $total = 0;
+    foreach( $times as $time )
+    {
+      $total += strtotime($time->end_timestamp) - strtotime($time->start_timestamp);
+    }
+
+    $total = ( $total < 0 ) ? 0 : $total;
+    return $total;
+  }
+
+  /**
+   * Amount of time billable for the provided pay period
+   *   defaults to current pay period
+   * 
+   * @param  {string} $period YYYYWW
+   * @return {integer} total seconds
+   */
+  public function timeBillable($period = null)
+  {
+    if( !$this->exists() )
+      return 0;
+
+    if( $period === null )
+      $period = date('YW');
+
+    $this->load->model('workdiary');
+
+    $conditions = array(
+      'assignment_id' => $this->id,
+      'deleted'       => 0,
+      'type'          => array(WorkDiary::$_TYPES['auto'],WorkDiary::$_TYPES['manual'],WorkDiary::$_TYPES['time']),
+      'status'        => WorkDiary::$_STATUS['approved'],
+      'pay_period'    => $period
+    );
+
+    $updates = $this->workdiary->get($conditions, array('timestamp' => 'desc'));
+    $terms = $this->application()->terms();
+    $total = 0;
+
+    if( $terms->project_timeline == 2 || $terms->project_timeline == 3 )
+    {
+      foreach( $updates as $update1 )
+      {
+        if( $update1->type == workdiary::$_TYPES['time'] )
+        {
+          foreach( $updates as $update2 )
+          {
+            $this->workdiary->load($update2);
+
+            $should_include = false;
+            switch( $terms->project_timeline )
+            {
+              case 2:
+                $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+                break;
+              case 3:
+                $should_include = (isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+                break;
+            }
+
+            if( $should_include && $update2->type == 1 
+                && strtotime($update2->timestamp) >= strtotime($update1->start_timestamp)
+                && strtotime($update2->timestamp) <= strtotime($update1->end_timestamp) )
+            {
+              $total += strtotime($update1->end_timestamp) - strtotime($update1->start_timestamp);
+              continue 2;
+            }
+          } 
+        }
+      }
+    }
+    else if ($terms->project_timeline == 1)
+    {
+      foreach( $updates as $update )
+      {
+        $this->workdiary->load($update);
+        $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+
+        if( $should_include && $this->workdiary->isType('auto') && strtotime($this->workdiary->end_timestamp) > strtotime($this->workdiary->start_timestamp) )
+        {
+          $total += strtotime($this->workdiary->end_timestamp) - strtotime($this->workdiary->start_timestamp);
+        }
+      }
+    }
+
+    $total = ( $total < 0 ) ? 0 : $total;
+
+    return $total;
+  }
+
+  /**
+   * Total amount billable for given pay period
+   * 
+   * @param  {string} $period YYYYWW
+   * @return {integer} total dollar value
+   */
+  public function amountBillable($period = null)
+  {
+    $total_time = $this->timeBillable($period);
+    $hours = $total_time / 3600;
+
+	//@TODO 
+    $amount = $this->application()->bid() * $hours;
+    return $amount;
+  }
+
+  /**
    * returns the number of hours that has been billed
    *
    * @return float
@@ -566,6 +1023,11 @@ class Assignment extends BaseProject
       $hours += $hour->amount;
     }
     return $hours;
+  }
+
+  public function feedback($user_id, $source_id)
+  {
+    return $this->job()->feedback($user_id, $source_id);
   }
 
   /**
@@ -609,7 +1071,7 @@ class Assignment extends BaseProject
     }
     elseif ($score and ($userType == 'provider' or $userType == 'pr'))
     {
-      $text = 'Contractor has scored '.round($score, 2).'/5 on this assignment';
+      $text = 'freelancer has scored '.round($score, 2).'/5 on this assignment';
     }
     else
     {
@@ -719,11 +1181,41 @@ class Assignment extends BaseProject
     return $ret;
   }
 
-  public function owner()
+  /**
+   * adds a rating's data for a site into the site_ratings table according to the user type
+   *
+   * @param array $ratings
+   * @param string $user_type 'client' or 'provider'
+   */
+  public function rateSite($ratings, $user_type)
   {
-    return $this->getRelatedModel('job', 'job_id')->owner();
+    if( $user_type == 'client' )
+      $user_id = $this->job()->owner()->id;
+    else
+      $user_id = $this->provider_id;
+    foreach($ratings as $key=>$value)
+    {
+      $this->db->insert( 'site_ratings', array( 'source_id'=>$this->id, 'rating_id'=>$key, 'user_id'=>$user_id, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>config_item('sites')->freelance ) );
+    }
   }
 
+  /**
+   * Passes the save call up to parent::save().
+   *
+   * @return boolean
+   */
+  public function save()
+  {
+    if( empty($this->title) ) $this->title = $this->application()->provider_title;
+    if( empty($this->title) ) $this->title = $this->job()->title;
+
+    // Save the record
+    return parent::save();
+  }
+
+  /****************************************************************
+   * BaseProject FUNCTIONALITY 
+   ****************************************************************/
   /**
    * See superclass documentation.
    *
@@ -747,16 +1239,32 @@ class Assignment extends BaseProject
   }
 
   /**
+   * @return {string} the provider title of the assignment
+   */
+  public function project_get_name()
+  {
+    return $this->name();
+  }
+
+  /**
+   * See superclass documentation.
+   * 
+   * @return  int
+   */
+  public function project_get_owner_id()
+  {
+    return $this->owner()->id;
+  }
+
+  /**
    * See superclass documentation.
    *
    * @return date
    */
   public function project_get_date()
   {
-    $date = empty($this->end_date)? $this->start_date : $this->end_date;
-    if(empty($date)) 
-      return $this->job()->project_get_date();
-    return $date;
+    $date = (empty($this->end_date)) ? $this->start_date : $this->end_date;
+    return (empty($date)) ? $this->job()->project_get_date() : $date;
   }
 
   /**
@@ -792,6 +1300,8 @@ class Assignment extends BaseProject
     return 1;
   }
 
+  /****************************************************************
+    BACK-END VALIDATION */
   public function validateChild()
   {
     $valid = true;
@@ -802,22 +1312,22 @@ class Assignment extends BaseProject
     }
     if( !$this->_ov->required( $this->job_id ) )
     {
-      $this->session->set_validationmsg('Job is required');
+      $this->session->set_validationmsg('Project is required');
       $valid = false;
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->job_id ) )
     {
-      $this->session->set_validationmsg('Invalid job');
+      $this->session->set_validationmsg('Invalid Project');
       $valid = false;
     }
     if( !$this->_ov->required( $this->provider_id ) )
     {
-      $this->session->set_validationmsg('Contractor is required');
+      $this->session->set_validationmsg('freelancer is required');
       $valid = false;
     }
     elseif( !$this->_ov->is_natural_no_zero( $this->provider_id ) )
     {
-      $this->session->set_validationmsg('Invalid Contractor');
+      $this->session->set_validationmsg('Invalid freelancer');
       $valid = false;
     }
     if( !$this->_ov->required( $this->start_date ) )

@@ -196,10 +196,17 @@ a.action-tab.right {
  *
  ----------------------------------------*/
 #tabs.buttons.compact li a {
-  min-width: inherit;
+  font-size: 90%;
+  min-width: 10px;
+  padding: 0 0.2em 0 0.2em;
+  line-height: 2.8em;
+}
+
+#tabs.buttons.small li a {
   padding: 0.3em 0.5em;
-  font-size: 115%;
-  /*font-weight: normal;*/
+  min-width: inherit;
+  line-height: inherit;
+  font-size: 105%;
 }
 
 

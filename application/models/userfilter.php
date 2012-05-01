@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the filters model
  *
@@ -802,7 +802,7 @@ class UserFilter extends BaseModel
 
     // populate the 'all' element
     $data[0] = (object)array(
-      'label' => "All Jobs",
+      'label' => "All Projects",
       'state' => false,
       'subcategories' => array()
     );
@@ -1165,7 +1165,7 @@ class UserFilter extends BaseModel
       case $sites->freelance :
       {
         $data[] = (object)array(
-          'text' => 'Freelance Jobs',
+          'text' => 'Projects',
           'auto' => 'Freelance-Jobs~(FREELANCE)'
         );
 
@@ -1452,6 +1452,10 @@ class UserFilter extends BaseModel
     {
       return "$reason filtered by \"<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
     }
+    elseif (property_exists($options, 'show_name'))
+    {
+      return $this->_html->name;
+    }
     else
     {
       return "\"<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
@@ -1466,7 +1470,7 @@ class UserFilter extends BaseModel
    * $messageType and modified date >= $lastProcessed (and successor is
    * not null).
    */
-  public function logMessageList($messageType, $lastProcessed = null)
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
   {
     if (!$this->exists())
     {

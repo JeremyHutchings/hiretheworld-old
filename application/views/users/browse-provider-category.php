@@ -13,13 +13,13 @@
     <? foreach($categories as $category): $category = $categoryObject->load($category) ?>
       <div class="span-22 prepend-1 append-1 last category">
         <div class="span-22 last">
-          <strong><a href="<?= site_url('contractors/browse-by-category/categories/').$category->id ?>" title="Browse contractors in <?= $category->_html->name ?>"><?= $category->_html->name ?></a></strong>
+          <strong><a href="<?= site_url('contractors/browse-by-category/categories/').$category->id ?>" title="Browse freelancers in <?= $category->_html->name ?>"><?= $category->_html->name ?></a></strong>
         </div>
         <? $index = 0; ?>
         <div class="span-21 prepend-1 last append-bottom">
           <? foreach($category->subCategories(true) as $subcategory): $subcategory = $subcategoryObject->load($subcategory) ?>
             <div class="span-5">
-              <a href="<?= site_url('contractors/browse-by-category/subcategories/').$subcategory->id ?>" title="Browse contractors in <?= $subcategory->_html->name ?>"><?= $subcategory->_html->name ?></a>
+              <a href="<?= site_url('contractors/browse-by-category/subcategories/').$subcategory->id ?>" title="Browse freelancers in <?= $subcategory->_html->name ?>"><?= $subcategory->_html->name ?></a>
             </div>
           <? endforeach ?>
         </div>

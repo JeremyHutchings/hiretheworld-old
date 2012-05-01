@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the country model
  *
@@ -93,5 +93,19 @@ class Country extends BaseModel
       $valid = false;
     }
     return $valid;
+  }
+
+  public function countryDropDownList()
+  {
+    $countries = $this->all('object', array('name'=>'ASC'));
+    $temp[''] = 'Select One ...';
+    /*$temp['0233'] = 'United States';
+    $temp['039'] = 'Canada';
+    $temp['0247'] = 'United Kingdom';
+    $temp['-'] = '&mdash;';*/
+    foreach($countries as $country)
+      $temp[$country->id] = $country->name;
+
+    return $temp;
   }
 }

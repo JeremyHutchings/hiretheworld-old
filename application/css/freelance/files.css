@@ -4,7 +4,6 @@ div#files {
 
 a.btn-upload {
   position:relative;
-  z-index:100;
   right: 50px;
 }
 

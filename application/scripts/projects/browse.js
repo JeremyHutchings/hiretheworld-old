@@ -48,10 +48,19 @@ function update(url) {
         does_save_form_show();
         $('#postdata').val($('#post-data', $('#list')).html());
         $('#thispage').val($('#this-page', $('#list')).html());
-        $('h1#header_title').html('Custom Filter');
-        does_filter_exist();
+        // If we're searching, then don't display the save filter
+        // also make sure the title says we're searching
+        if( $('#search_term').val() == '' )
+        {
+          $('h1#header_title').html('Custom Filter');
+          does_filter_exist();
+        }
+        else
+        {
+          $('h1#header_title').html('Searching : '+$('#search_term').val());
+        }
+
         $('.subscribe-button').hide();
-        $('#no-results').html("<span>Sorry, we currently don't have any jobs or contests that match this filter. If you give it a name and save it for later, we can email you when something shows up</span>");
         $.modal.close();
         browse_save_state_shim();
         qtips();
@@ -70,7 +79,6 @@ function update(url) {
         $('h1#header_title').html('Custom Filter');
         does_filter_exist();
         $('.subscribe-button').hide();
-        $('#no-results').html("<span>Sorry, we currently don't have any jobs or contests that match this filter. If you give it a name and save it for later, we can email you when something shows up</span>");
         $.modal.close();
         browse_save_state_shim();
         qtips();
@@ -81,9 +89,8 @@ function update(url) {
 
 function browse_save_state_shim()
 {
-  var loc = $(location);
-  var protocol_host = loc.attr('protocol') + '//' + loc.attr('host');
-  $('a:not([href^="#"],[href^="' + protocol_host + '/browse/"],[href^="' + protocol_host + '/projects/"])', $('#results')).click(function(ev) {
+  var protocol_host = $('#base_url').val();
+  $('a:not([href^="#"],[href^="' + protocol_host + 'browse/"],[href^="' + protocol_host + 'projects/"])', $('#results')).click(function(ev) {
     if(ev.button!=1) //Only run this if middle-click(button 1) wasn't used
     {
       var url = $(this).attr('href');
@@ -298,6 +305,7 @@ $(function(){
     // track current page number
     var href = $(this).attr('href');
     $('#thispage').val(href.replace(/^[\s\S]*=(\d+)$/, '$1'));
+    href += '&search_term='+$('#search_term').val();
 
     update(href);
   });
@@ -586,6 +594,14 @@ $(function(){
         subscribe_link.hide();
       }
     });
+  });
+
+  // On Enter, search Projects
+  $('#search_projects').live('keypress', function(ev) {
+    if( ev.keyCode == 13 ) {
+      var val = $(this).val().replace(/[#%&\*{}\\:<>\?\/'"]/gm, '');
+      window.location.href = $('#base_url').val() + 'browse/search-projects/'+encodeURIComponent(val);
+    }
   });
 
   does_save_form_show();

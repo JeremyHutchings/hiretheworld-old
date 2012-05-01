@@ -45,7 +45,7 @@
           <? endif ?>
             <div class="comment-avatar">
               <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author()->avatar(35) ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
-              <? $badge = $comment->author()->htwApproved(); ?>
+              <? $badge = $comment->author()->getBadge('htw-approved'); ?>
               <? if( $badge ): ?>
                 <img src="<?= $badge->small_url(); ?>" class="badge">
                 <div class="help-content hidden"><?= $badge->_html->description ?></div>
@@ -89,7 +89,7 @@
                 <? $entry_numbers = $comment->entry_numbers(); ?>
                 <? $entries = $project->getEntryByNumber($entry_numbers); ?>
                 <? $usernames = $comment->usernames(); ?>
-                <? $users = $project->getValidUsers($usernames); ?>
+                <? $users = htw_user::getValidUsers($usernames); ?>
                 <?= nl2br(username_urls(entry_urls(auto_link($comment->_html->body,'url',true), $entries), $users)) ?>
               </div>
             </div>

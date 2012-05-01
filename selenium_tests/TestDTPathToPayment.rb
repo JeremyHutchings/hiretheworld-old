@@ -77,9 +77,9 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     browse_to_new_project
 
-    assert_true $driver[:id => 'notification-messages'].displayed?
+    assert_true $driver[:id => 'fallr'].displayed?
 
-    click $driver[:link_text => 'Yes']
+    click $driver[:link_text => 'YES, that\'s awesome!']
 
     # These assertions make sure the stuff for the first page is still all there
     first_page_asserts
@@ -168,7 +168,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $driver[:name => 'cardNumber'].attribute('class').include? "notok"
     assert_true $driver[:name => 'CVDNumber'].attribute('class').include? "notok"
     assert_true $driver[:name => 'area_code'].attribute('class').include? "notok"
-    assert_true $driver[:name => 'country_code'].attribute('class').include? "notok"
     assert_true $driver[:name => 'number'].attribute('class').include? "notok"
     assert_true $driver[:name => 'email_address'].attribute('class').include? "notok"
 
@@ -180,7 +179,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $driver[:name => 'cardNumber'].attribute('class').include? "notok"
     assert_true $driver[:name => 'CVDNumber'].attribute('class').include? "notok"
     assert_true $driver[:name => 'area_code'].attribute('class').include? "notok"
-    assert_true $driver[:name => 'country_code'].attribute('class').include? "notok"
     assert_true $driver[:name => 'number'].attribute('class').include? "notok"
     assert_true $driver[:name => 'promo_code'].attribute('class').include? "notok"
     assert_true $driver[:name => 'email_address'].attribute('class').include? "notok"
@@ -226,11 +224,11 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_first_page
 
     click $driver[:id => 'from-create-brief']
-    
+
     wait_for_page_load
 
     click_add_additional
-    
+
     form_fill_mult_prize 'below_minimum'
 
     #did we get a warning?
@@ -244,7 +242,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
         #No exceptions raised => warning still exists
         assert_false true
     rescue Selenium::WebDriver::Error::NoSuchElementError
-        # Could not find the element 
+        # Could not find the element
         # Reminder is gone
         assert_true true
     end
@@ -261,8 +259,8 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_settings
 
     profile_asserts
-    
-    #more asserts?    
+
+    #more asserts?
   end
 
   def test_start_logo_default
@@ -286,6 +284,31 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_settings
 
     profile_asserts
+
+    # add asserts here to check final output
+  end
+
+  def test_start_logo_autofill
+    browse_to_new_project
+
+    click_logo_design
+    form_fill_first_page
+
+    click $driver[:id => 'from-create-brief']
+    wait_for_page_load
+
+    click_standard
+    wait_for_page_load
+
+    form_fill_third_page 'good autofill'
+    click $driver[:id => 'from-start-contest']
+
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+
+    profile_asserts 'Canada'
 
     # add asserts here to check final output
   end
@@ -458,6 +481,26 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $driver[:xpath => "//div[@id='main']/div/p[2]/strong/a"].text.include? "PayPal"
   end
 
+  def test_logo_paypal_autofill
+    browse_to_new_project
+
+    click_logo_design
+    form_fill_first_page
+
+    click $driver[:id => 'from-create-brief']
+    wait_for_page_load
+
+    click_budget
+    $wait.until { $driver[:name => 'cardOwner'].displayed? }
+
+    click $driver[:id => 'pay-with-paypal']
+    form_fill_third_page 'paypal autofill'
+    click $driver[:id => 'from-start-contest']
+
+    $wait.until { $driver[:id => "main"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='main']/div/p[2]/strong/a"].text.include? "PayPal"
+  end
+
   def test_register_mid_way
     browse_to_new_project
     click_logo_design
@@ -468,10 +511,10 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_register
     register_form_fill_hansolo
     wait_for_page_load
-    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[1]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo"
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo"
 
     browse_to_new_project
-    click $driver[:link_text => 'Yes']
+    click $driver[:link_text => 'YES, that\'s awesome!']
 
     # These assertions make sure the stuff for the first page is still all there
     first_page_asserts
@@ -492,9 +535,9 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_login
     login_form_fill_hansolo
 
-    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[1]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo"
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo"
     browse_to_new_project
-    click $driver[:link_text => 'Yes']
+    click $driver[:link_text => 'YES, that\'s awesome!']
 
     # These assertions make sure the stuff for the first page is still all there
     first_page_asserts
@@ -509,7 +552,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     first_page_asserts 'all-styles'
 
     browse_to_new_project
-    click $driver[:link_text => 'Yes']
+    click $driver[:link_text => 'YES, that\'s awesome!']
 
     assert_equal 'true', $driver[:id => 'no-pref'][:checked]
   end
@@ -549,11 +592,11 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_equal '778', $driver[:name => 'area_code'].attribute('value')
     assert_equal '1234567', $driver[:name => 'number'].attribute('value')
     if type.include? 'regular'
-      assert_equal '1441', $driver[:name => 'country_code'].attribute('value')
+      assert_equal '98', $driver[:name => 'country_code'].attribute('value')
       assert_equal 'Bermudian State', $driver[:name => 'state'].attribute('value')
       $driver[:name => 'country_id'].find_elements( :tag_name => 'option' ).find do |option|
         if option.attribute('checked') == 'true'
-          assert_equal 'Bermuda', option.text
+          assert_equal 'Iran', option.text
         end
       end
     elsif type.include? 'Canada'

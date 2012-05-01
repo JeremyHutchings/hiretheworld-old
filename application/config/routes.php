@@ -61,6 +61,7 @@ $route['atom/(:any)'] = "projects/feed/atom/$1";
 
 $route['financials'] = 'users/financials';
 $route['financials/payments'] = 'users/paymentMethods';
+$route['financials/payments/(:any)'] = 'users/paymentMethods/$1';
 $route['financials/withdrawals'] = 'users/withdrawalMethods';
 $route['invoice/(:num)'] = 'users/invoice/$1';
 $route['affiliate'] = "users/affiliate";
@@ -130,7 +131,6 @@ $route['designtourney/project/upload/winner/(:num)'] = "designtourney/projects/u
 $route['designtourney/project/process/upload'] = "designtourney/projects/processUpload";
 $route['designtourney/project/(:any)/(:num)/(:any)'] = "designtourney/projects/view/$2/$3";
 $route['designtourney/project/(:any)/(:num)'] = "designtourney/projects/view/$2";
-$route['designtourney/project/(:any)/preview/(:num)'] = "designtourney/projects/preview/$2";
 
 $route['designtourney/nightly/notify/designers'] = "designtourney/nightly/notifyDesigners";
 
@@ -148,6 +148,10 @@ $route['viral-contests/brief/(:any)/(:num)'] = "viral-contests/contests/brief/$2
 
 $route['users/notify/all'] = "users/notifyAll";
 $route['users/notify/all/(:num)'] = "users/notifyAll/$1";
+
+$route['skill/(:any)'] = "scalable_content/createPage/skill/$1";
+$route['freelance/related/(:any)'] = "scalable_content/createPage/keyword/$1";
+$route['skills'] = "scalable_content";
 
 // insert extra routes
 global $EXTRA_ROUTES;

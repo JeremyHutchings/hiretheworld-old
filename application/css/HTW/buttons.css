@@ -172,7 +172,7 @@ a.action-right.silver:visited {
 
   color: #192029;
   border: 1px solid #fdbc04;
-  text-shadow: none;
+  text-shadow: 1px 1px 2px #FFDC63;
 }
 .action.yellow.current,
 .action.yellow.current:hover,
@@ -234,11 +234,11 @@ a.action-right.yellow:visited {
   background: linear-gradient(top, #a8a8a8 0%,#686767 3%,#474646 5%,#3d3c3c 30%,#242323 76%,#1a1a1a 100%); /* W3C */
 }
 /* Disabled */
-.action.disabled,
-.action-right.disabled {
+.action.disabled, .action.disabled:visited,
+.action-right.disabled, .action-right.disabled:visited {
   background: #7f7f7f;
   color: #bfbfbf;
-  border: none;
+  border: 1px solid #575757;
 }
 .action.disabled:hover,
 .action-right.disabled:hover {

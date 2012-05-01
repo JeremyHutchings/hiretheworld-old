@@ -4,7 +4,7 @@
   <div class="white-background span-22 last">
     <? if (empty( $candidates )): ?>
     <div class="box span-23 candidate append-bottom">
-      There are currently no invitations for this job
+      There are currently no invitations for this project
     </div>
     <? endif; ?>
 
@@ -19,7 +19,7 @@
         <a href="<?= site_url('profile/'.$candidate->_uri->user_name.'/') ?>" class="font-blue">
           <img width = "60px" src="<?= $candidate->avatar(60) ?>" />
         </a>
-        <? $badge = $candidate->htwApproved(); ?>
+        <? $badge = $candidate->getBadge('htw-approved'); ?>
         <? if ($badge): ?>
           <img src="<?= $badge->url(); ?>" class="badge">
           <div class="help-content hidden"><?= $badge->_html->description ?></div>
@@ -53,7 +53,7 @@
               <? if( $application->is(array('hired', 'completed', 'finalized')) ): ?>
                 Hired.
               <? elseif( $application->is('pending') ): ?>
-                 Job Offer Sent.
+                 Project Offer Sent.
               <? elseif( $application->is('applied') ): ?>
                 Applied. <a href = "<?= site_url('freelance/jobs/applicants/'.$job->id).'#'.$job->title.$application->id ?>" >View Application</a>
               <? endif ?>

@@ -1,14 +1,25 @@
 <h3>Payment Method Added</h3>
+<hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  A new payment method was just added to your financial account:
+  You have successfully added the following payment method to your account at HiretheWorld:
 </p>
 <p>
   <strong>Method: <?= $paymentMethod->cardType() ?> Ending in <?= $paymentMethod->_html->identifier ?></strong>
 </p>
 <? if( $paymentMethod->is('inProgress') ): ?>
   <p>
-    Your payment method requires verification. Credit Card verification is done through HireTheWorld. Once we determine that your credit card is valid and it belongs to you, we will verify it. In order for us to validate your credit card, we may need to <a href="<?= site_url('settings') ?>">contact you</a>. It is important that your phone number and email address in your <a href="<?= site_url('settings') ?>">profile</a> are correct.
+    You’re almost done! Last Step: Confirm Your Card
+  </p>
+
+  <ol>
+    <li>HiretheWorld made two charges to your credit card which will appear on your statement within 3 days.<br /></li>
+    <li>Find these charges by reviewing your statement or calling your issuing institution.<br /></li>
+    <li>Enter these two amounts into the corresponding fields in the “payment methods” screen.<br /></li>
+  </ol>
+
+  <p>
+    It is important that your phone number and email address in your <a href="<?= site_url('settings') ?>">settings</a> are correct because we may need to contact you to finish validating your credit card.
   </p>
 <? endif ?>
 <p>

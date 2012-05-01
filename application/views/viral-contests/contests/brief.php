@@ -1,21 +1,45 @@
 <?= $this->load->view('contests/header') ?>
 <div class="container prepend-top" id="brief">
-  <? if ( $contest->is('viral') ): ?>
-    <div class="listFilter span-24 append-bottom">
-      <a href="#details" class="current span-4">Contest Details</a>
-      <a href="#prizes" class="current span-5">Prize Distribution</a>
-    </div>
-  <? endif ?>
+  <div id="buttons" class="span-24">
+    <? if ( $contest->is('viral') ): ?>
+      <a href="#details" class="action read-btn">
+        <div class="number">1</div>
+        <span>Read Contest Details</span>
+      </a>
+    <? endif ?>
+    <a href="<?= $contest->directorsPackage() ?>" class="action" onClick="javascript: _gaq.push(['_trackPageview', '/downloads/viral-contests/menshealth/directors-package']);">
+      <div class="number">2</div>
+      <span class="align-left">Download the Director's Package</span>
+    </a>
+    <? //------- MENS HEALTH SPECIFIC -------?>
+    <? if ( $this->auth_user->hasJoined( $contest ) ): ?>
+      <? if ( $contest->allowEntries() ): ?>
+        <a href="<?= site_url('viral-contests/contests/upload-entry/'.$contest->id) ?>" class="action">
+          <div class="number">3</div>
+          <span>Upload Your Video</span>
+        </a>
+      <? endif ?>      
+      <? //--- DISABLED FOR MENSHEALTH --------?>
+        <? /* if ( $contest->allowPitches() ): ?>
+          <a href="<?= site_url('viral-contests/contests/submit-pitch/'.$contest->id) ?>" class="action submit-pitch last"><span class="upload align-left">submit<br/>pitch</span></a>
+        <? endif */?>
+      <? //-------------- END -----------------?>
+    <? else: ?>
+      <? if ( $contest->allowJoin() ): ?>
+        <a href="<?= site_url('viral-contests/contests/join/'.$contest->id) ?>" class="action">
+          <div class="number">3</div>
+          <span>Upload Your Video</span>
+        </a>
+      <? else: ?>
+        &nbsp;
+      <? endif ?>
+    <? endif ?>
+  </div>
   <hr/>
-  <h2 id="details" class="align-left">Contest Details</h2>
+  <h2 id="details" class="align-left span-12">Contest Details</h2>
+  <a href="#prizes" class="current span-5 read-btn read-prizes">Read Prize Distribution</a>
   <div class="span-24 prepend-top">
     <div class="span-8">
-      <a href="<?= $contest->directorsPackage() ?>" class="action last package append-bottom">
-        <span class="download align-left">
-          <span class="small">download the</span><br/>
-          <span class="giant">director's package</span>
-        </span>
-      </a>
       <div class="portalBlock">
         <div class="portalHeader">Subject</div>
         <div class="portalContent">
@@ -175,13 +199,25 @@
           <table class="events">
             <tr class="heading"><th>Date</th><th>Event</th></tr>
             <tr><td><?= $contest->date('dl') ?></td><td>Download Period</td></tr>
-            <tr><td><?= $contest->date('ul') ?></td><td>Upload Period</td></tr>
-            <? foreach($contest->prizes('early') as $p): ?>
-              <tr><td><?= date('F j, Y', strtotime($p->award_date)) ?></td><td>Early Entry Prize</td></tr>
-            <? endforeach ?>
-            <tr><td><?= $contest->date('tracking') ?></td><td>Tracking Period</td></tr>
+            <tr><td><?= $contest->date('ul') ?></td><td>Upload &amp; Scoring Period</td></tr>
+            <? //------- MENS HEALTH SPECIFIC -------?>
+              <tr><td>April 30, 2012</td><td>Final day of submissions</td></tr>
+            <? //-------------- END -----------------?>
+
+            <? //--- DISABLED FOR MENSHEALTH --------?>
+              <?/* foreach($contest->prizes('early') as $p): ?>
+                <tr><td><?= date('F j, Y', strtotime($p->award_date)) ?></td><td>Early Entry Prize</td></tr>
+              <? endforeach */
+              ?>
+            <? //-------------- END -----------------?>
+
+            <tr><td><?= $contest->date('tracking') ?></td><td>Additional Scoring Period</td></tr>
             <tr><td><?= $contest->date('prize') ?></td><td>Prize Period</td></tr>
-            <tr><td><?= $contest->date('end') ?></td><td>End Date</td></tr>
+
+            <? //--- DISABLED FOR MENSHEALTH --------?>
+              <? /*<tr><td><?= $contest->date('end') ?></td><td>End Date</td></tr> */ ?>
+            <? //-------------- END -----------------?>
+
           </table>
         </div>
       </div>
@@ -252,6 +288,13 @@
                     <div class="white span-5"><?= money( $p->amount, true ) ?></div>
                   </div>
                 <? endforeach ?>
+                <? foreach($contest->prizes('early') as $p): ?>
+                  <div class="prize span-14">
+                    <div class="total">&nbsp;</div>
+                    <div class="white span-8 last">Early Bird</div>
+                    <div class="white span-5"><?= money( $p->amount, true ) ?></div>
+                  </div>
+                <? endforeach ?>
               </div>
               <div class="prize span-23 prepend-top">
                 <div class="choice">&nbsp;</div>
@@ -272,7 +315,7 @@
                     <div class="total">&nbsp;</div>
                     <div class="white span-8 last">Delivers key messages</div>
                     <div class="white span-5">25%</div>
-                  </div> 
+                  </div>
                   <div class="prize span-14">
                     <div class="total">&nbsp;</div>
                     <div class="white span-8 last">Targets right audience</div>
@@ -336,7 +379,7 @@
                 <div class="span-23 append-bottom">
                   <div class="bold">
                     <span class="span-3">View Points</span>
-                    <a href="#" class="action" name="view-points">Click for more details</a>
+                    <a href="#" class="action multi-click" name="view-points">Click for more details</a>
                   </div>
                   <div class="view-points hidden prepend-top">
                     "View Points" scoring encourages you to direct viewers to watch your video as much as possible.
@@ -347,7 +390,7 @@
                 <div class="span-23 append-bottom">
                   <div class="bold">
                     <span class="span-3">Social Points</span>
-                    <a href="#" class="action" name="social-points">Click for more details</a>
+                    <a href="#" class="action multi-click" name="social-points">Click for more details</a>
                   </div>
                   <div class="social-points hidden prepend-top">
                     "Social Points" are awarded to you when you and your network share your video.
@@ -360,7 +403,7 @@
                 <div class="span-23 append-bottom">
                   <div class="bold">
                     <span class="span-3">Feedback Points</span>
-                    <a href="#" class="action" name="feedback-points">Click for more details</a>
+                    <a href="#" class="action multi-click" name="feedback-points">Click for more details</a>
                   </div>
                   <div class="feedback-points hidden prepend-top">
                     "Feedback Points" are awarded based on how viewers are rating your video through the HiretheWorld site.
@@ -372,7 +415,7 @@
                 <div class="span-23">
                   <div class="bold">
                     <span class="span-3">Bonus Points</span>
-                    <a href="#" class="action" name="bonus-points">Click for more details</a>
+                    <a href="#" class="action multi-click" name="bonus-points">Click for more details</a>
                   </div>
                   <div class="bonus-points hidden prepend-top">
                     <div class="bold">
@@ -490,7 +533,7 @@
               <div class="span-23 prepend-top append-bottom">
                 <div class="bold">
                   <span class="span-3">Sharing Points</span>
-                  <a href="#" class="action sharing-action" name="sharing-points">Click for more details</a>
+                  <a href="#" class="action multi-click sharing-action" name="sharing-points">Click for more details</a>
                 </div>
                 <div class="sharing-points hidden prepend-top">
                   When you sign up for HiretheWorld.com you are given a unique code in your URL.

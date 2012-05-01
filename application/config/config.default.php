@@ -363,7 +363,7 @@ if( ENVIRONMENT == 'production' )
 else
   $config['container_bucket'] = 'htwdev';
 
-$config['version'] = '7.0.0';
+$config['version'] = '11.0.0';
 $config['sites'] = (object) array(
   'hiretheworld'    => 1,
   'designtourney'   => 2,
@@ -406,6 +406,9 @@ $config['expert_rating']['api_url'] = 'http://dev.expertrating.com/HiretheWorld/
 
 $config['recaptcha_pub_key'] = '6LeKkscSAAAAAINCPJXYxW38hHbkGt800CmuF1tf';
 $config['recaptcha_priv_key'] = '6LeKkscSAAAAACgPFKSVyHlGsNhVS1-BXivpD_Sd';
+
+$config['linkedin_key'] = '4gxfw5qacvmz';
+$config['linkedin_secret'] = 'XiIIrU2xwj5jOhBP';
 
 /* End of file config.php */
 /* Location: ./application/config/config.php */

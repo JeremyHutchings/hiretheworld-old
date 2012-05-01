@@ -1,4 +1,4 @@
-<div id="header-yellow">
+<div>
   <div class="container">
   	<div class="span-24">
     	<h1>Crowd Leaderboard for Videographers</h1>
@@ -58,7 +58,7 @@
           </div>
         </div>
       </div>
-    <? $this->load->view('admin/admin-header') ?> 
+    <? $this->load->view('admin/admin-header') ?>
   </div>
 </div>
 <div id="content">

@@ -79,7 +79,7 @@ class Settings extends CI_Controller {
     $data['view'] = 'settings/view';
     $data['page_title'] = 'Settings';
     $data['page_description'] = '';
-    $data['countries'] = $this->getCountries();
+    $data['countries'] = $this->country->countryDropDownList();
     if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
       {
       $this->load->model('province', 'province', true);
@@ -113,6 +113,7 @@ class Settings extends CI_Controller {
     $this->checkLogged('Please log in to change your email settings');
     $this->load->model('notification', 'notification', true);
     $this->load->model('userfilter', 'userfilter', true);
+    $this->load->helper('date_helper');
 
     $data['notifications'] = array();
     foreach (notification::$_GROUPS as $group => $name)
@@ -167,6 +168,7 @@ class Settings extends CI_Controller {
     $this->load->model('htw_user', 'htw_user', true);
     $this->load->model('userfilter', 'userfilter', true);
     $this->load->model('subscription', 'subscription', true);
+    $this->load->model('systemlog', 'systemlog', true);
 
     // @todo: if any of the filters is checked to be emailed,
     // need to make sure one of the days is checked as well
@@ -184,6 +186,7 @@ class Settings extends CI_Controller {
         $this->load->library('MCAPI');
         $listID = htw_user::$_MAILING_LIST_ID['htw'];
         $emailAddr = $this->input->post('email_addr');
+        $mergevars = array( 'FNAME'=> $this->auth_user->first_name, 'LNAME'=> $this->auth_user->last_name );
         $this->mcapi->listSubscribe( $listID, $emailAddr, $mergevars, 'html', false );
       }
     }
@@ -218,6 +221,39 @@ class Settings extends CI_Controller {
       $notifications[] = '26';
     }
 
+    //Reset all the subscription processed times to now,
+    //so that the user will only get updates from now on
+    // -New Question available
+    // -New Clarification made
+    if(in_array('33', $this->input->post('notifications')))
+    {
+      if( !$this->auth_user->prefers('33') )
+      {
+        $this->load->model_only('job');
+        Subscription::setProcessedAll($this->auth_user->id, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']));
+      }
+    }
+
+    if(in_array('34', $this->input->post('notifications')))
+    {
+      if( !$this->auth_user->prefers('34') )
+      {
+        $this->load->model_only('comment');
+        Subscription::setProcessedAll($this->auth_user->id, SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']));
+      }
+    }
+
+    if(in_array('37', $this->input->post('notifications')))
+    {
+      if( !$this->auth_user->prefers('37') )
+      {
+        $this->load->model_only('Subscription');
+        Subscription::setProcessedAll($this->auth_user->id, SystemLog::getMessageOffset('Project', Comment::$_LOG_TYPES['new_entries']));
+        Subscription::setProcessedAll($this->auth_user->id, SystemLog::getMessageOffset('Project', Comment::$_LOG_TYPES['first_entry']));
+      }
+    }
+
+
     $this->auth_user->updateSetting($notifications, 'wants_email');
 
     $this->htw_user->saveNotifications();
@@ -244,10 +280,21 @@ class Settings extends CI_Controller {
     $this->address->save();
     $this->auth_user->changePrivacy($this->input->post('private'));
     $this->auth_user->changeShowName($this->input->post('show_name'));
+
+    // detect username changes
+    $oldUsername = $this->auth_user->user_name;
     $this->auth_user->populate($this->input);
+    $newUsername = $this->auth_user->user_name;
+
+    if ($oldUsername != $newUsername)
+    {
+      $this->auth_user->user_name = $oldUsername;
+      $this->auth_user->changeUsername($newUsername);
+    }
+
     $this->auth_user->save();
-	$this->auth_user->updateProfileCompleteness();
-    $this->session->set_usermsg(2, 'Your personal settings has been saved.');
+    $this->auth_user->updateProfileCompleteness();
+    $this->session->set_usermsg(2, 'Your personal settings have been saved.');
   }
 
   public function changeEmail()
@@ -280,7 +327,7 @@ class Settings extends CI_Controller {
     // Check if the new email address is currently in use
     if( $this->auth_user->checkEmailExists($new_email) )
     {
-      $this->session->set_usermsg(4, 'The email address you provided is currently in use. Please, try another one.');
+      $this->session->set_usermsg(4, 'The email address you provided is currently in use. Please try another one.');
       return;
     }
 
@@ -327,27 +374,31 @@ class Settings extends CI_Controller {
     else if(trim($_FILES['image']['name']) != '')
     {
       $this->changeAvatar();
-      $data['avatarlink'] = $this->auth_user->avatar();
+      $data['avatarlink'] = htmlspecialchars_decode($this->auth_user->avatar());
     }
     else
       $data['avatarlink'] = '';
-    $this->load->view('ajax-response', array('data'=>json_encode($data)));
+    $this->load->view('ajax-response', array('data'=>json_encode($data, JSON_HEX_AMP)));
   }
 
   private function changeAvatar()
   {
-    $this->load->library('upload');
-    $config['upload_path'] = './application/tmp/';
-    $config['allowed_types'] = 'gif|jpg|png';
-    $config['encrypt_name'] = true;
-
-    $this->upload->initialize($config) ;
-    if( $this->upload->do_upload('image') )
+    $this->auth_user->avatarFile()->delete();
+    $this->load->model('file');
+    $ret = $this->file->upload('image', $this->auth_user, 'avatar', '*', false);
+    if($ret['success'])
     {
-      $data = $this->upload->data();
+      if($this->auth_user->avatarFile()->isImage())
+      {
+        $this->auth_user->avatarFile()->createThumb(120, './application/files/avatar.png');
+		    $this->file->release();
+  	  }
+      else
+        $this->auth_user->avatarFile()->delete();
+
       $this->auth_user->avatar_type = htw_user::$_AVATAR_TYPES['Hiretheworld'];
-      $this->auth_user->createAvatar($data['full_path']);
       $this->auth_user->save();
+      $this->auth_user->updateProfileCompleteness();
     }
     else
     {
@@ -371,18 +422,6 @@ class Settings extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in before changing your password.');
       redirect('users/login');
     }
-  }
-
-  private function getCountries()
-  {
-    $this->load->model('country', 'country', 'true');
-    $countries = $this->country->all('object', array('name'=>'ASC'));
-    $temp[''] = 'Select One';
-
-    foreach($countries as $country)
-      $temp[$country->id] = $country->name;
-
-    return $temp;
   }
 }
 ?>

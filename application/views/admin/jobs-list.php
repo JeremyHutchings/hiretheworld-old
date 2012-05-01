@@ -35,7 +35,7 @@
           <? else: ?>
           <?= $job->status() ?>
           <? endif ?>
-        </td>      
+        </td>
         <td><? if( $job->publish_date ) echo format($job->publish_date, 'm/d/y g:ia'); ?></td>
         <td>
           <a href="<?= site_url('freelance/jobs/applicants/'.$job->id) ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></a>
@@ -49,7 +49,7 @@
         <td>
           <?= $job->type() ?><br />
           <nobr>( <?=money($job->budget) ?> )</nobr>
-        </td>      
+        </td>
         <td>
           <a href="<?= site_url('admin/loginAs/'.$job->owner_id.'/') ?>" target="_blank" title="Login as User">
             <?= $job->owner()->_html->user_name ?>
@@ -61,12 +61,14 @@
         <td><? if ($job->owner()->_html->last_active) echo format($job->owner()->_html->last_active, 'm/d/y g:ia') ?></td>
         <td>
           <? if ($job->deleted): ?>
-          <a href="<?= site_url('/freelance/jobs/adminRestore/'.$job->id) ?>" class="delete">[Restore]</a>
+            <a href="<?= site_url('/freelance/jobs/adminRestore/'.$job->id) ?>" class="delete">[Restore]</a>
           <? else: ?>
-          <? if ($job->is('pending')): ?>
-          <a href="<?= site_url('freelance/jobs/adminApprove/'.$job->id) ?>">[Approve]</a>
-          <? endif ?>
-          <a href="<?= site_url('/freelance/jobs/adminDelete/'.$job->id) ?>" class="delete">[Delete]</a>
+            <? if ($job->is('pending')): ?>
+              <a href="<?= site_url('freelance/jobs/adminApprove/'.$job->id) ?>">[Approve]</a>
+            <? elseif ($job->is('open')): ?>
+              <a href="<?= site_url('freelance/jobs/adminModeration/'.$job->id) ?>">[Moderation]</a>
+            <? endif ?>
+            <a href="<?= site_url('/freelance/jobs/adminDelete/'.$job->id) ?>" class="delete">[Delete]</a>
           <? endif ?>
         </td>
       </tr>

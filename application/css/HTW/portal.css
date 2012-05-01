@@ -174,7 +174,6 @@
 }
 
 .listFilter a {
-  //text-decoration: underline;
   font-size: 14px;
   color: #6b6b6b;
   padding: 4px;
@@ -184,7 +183,6 @@
 }
 .listFilter a.current {
   background:url('/application/images/button-silver-bg.png');
-  //text-decoration: none;
   font-size: 14px;
   color: #373737;
   padding: 4px;

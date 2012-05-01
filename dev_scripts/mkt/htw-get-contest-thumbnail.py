@@ -49,14 +49,14 @@ for r_winner in r_winners:
     c_winner_id = r_winner[1]
     c_winner_bucket = r_winner[2]
 
-#    w_url = 'https://s3.amazonaws.com/htw/dt-identity/' + str(c_winner_id) + '.png?AWSAccessKeyId=AKIAJEQUNA5JPPDTAGTA&Expires=1313099596&Signature=R31hIMLPOSgyTrJXBdVkcFx%2FrOQ%3D'
+#    w_url = 'https://s3.amazonaws.com/htw/dt-contest-entries/' + str(c_winner_id) + '.png?AWSAccessKeyId=AKIAJEQUNA5JPPDTAGTA&Expires=1313099596&Signature=R31hIMLPOSgyTrJXBdVkcFx%2FrOQ%3D'
 
     s3 = boto.connect_s3()
     filetype = 'png'
-    key = s3.get_bucket('htw').get_key('%s/%d.%s' % (c_winner_bucket, c_winner_id, filetype))
+    key = s3.get_bucket('htw').get_key('dt-contest-entries/%d.%s' % (c_winner_id, filetype))
     if not key:
         filetype = 'jpg'
-        key = s3.get_bucket('htw').get_key('%s/%d.%s' % (c_winner_bucket, c_winner_id, filetype))
+        key = s3.get_bucket('htw').get_key('dt-contest-entries/%d.%s' % (c_winner_id, filetype))
 
     if key:
         key.get_contents_to_filename('%s%s.%s' % (image_path, c_id, filetype))
@@ -67,7 +67,7 @@ for r_winner in r_winners:
         os.system('composite -gravity NorthEast "%s" "%scontest_%s_thumb.png" "%sview_contest_%s.png"' % (flash_path, image_path, c_id, image_path, c_id))
         os.remove("%s%s.png" % (image_path, c_id))
         os.remove("%scontest_%s_thumb.png" % (image_path, c_id))
-        # todo: Upload back to Amazon
+        # Upload back to Amazon
         from boto.s3.key import Key
         b = s3.get_bucket('htw-mkt')
         k = Key(b)

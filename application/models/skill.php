@@ -1,4 +1,4 @@
-<?
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the skill model
  *
@@ -18,12 +18,16 @@ class Skill extends BaseModel
   var $level;
   /** @var integer */
   var $category_id;
+  /** @var string */
+  var $skill_url;
+  /** @var boolean */
+  var $in_li;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
   /** @var static array */
-  static $_LEVELS = array(1=>'Familiar', 2=>'Good', 3=>'Very good', 4=>'Proficient', 5=>'Expert');
+  static $_LEVELS = array(1=>'Beginner', 2=>'Intermediate', 3=>'Advanced', 4=>'Expert');
 
   /** skills constructor */
   function __construct()
@@ -74,7 +78,7 @@ class Skill extends BaseModel
   {
     return $this->db->where('category_id IS NOT null')->group_by('name')->get($this->_table)->result();
   }
-  
+
   public function categorySkills($category_id)
   {
     return $this->db->where('category_id IS NOT null')
@@ -144,4 +148,19 @@ class Skill extends BaseModel
     }
     return $valid;
 	}
+
+  public function setSkillURL()
+  {
+    $this->skill_url = self::generateURL($this->name);
+  }
+
+  public static function generateURL($skillName = null)
+  {
+    if(empty($skillName))
+      return '';
+    $skill_url = str_replace(array('，','&','#'), array(',','and','-sharp'), $skillName);
+    $skill_url = str_replace(array(' etc...', ' etc..', ' etc', '....', '...', '..', ':'), '', $skill_url);
+    $skill_url = str_replace(array(',', ' ', '\'', '/', '--', '--', '!', '(', ')', '--'), '-', $skill_url);
+    return $skill_url;
+  }
 }

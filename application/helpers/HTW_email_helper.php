@@ -19,25 +19,40 @@
       );
     $ci = &get_instance();
     $ci->load->library('email');
-    $ci->email->clear();
+    $ci->email->clear(true);
     $ci->email->initialize($config);
-    if( array_key_exists('from', $data) )
+
+    if( array_key_exists('from', $data) && array_key_exists('from_name', $data) )
+      $ci->email->from($data['from'], $data['from_name']);
+    else if( array_key_exists('from', $data) )
       $ci->email->from($data['from']);
     else
       $ci->email->from('support@hiretheworld.com','HiretheWorld Team');
+
     if( $bcc === TRUE )
       $ci->email->bcc('noreply@hiretheworld.com');
     elseif( $bcc )
       $ci->email->bcc( $bcc );
-    $ci->email->to($data['user']->email_address);
+
+    $email_to = (array_key_exists('email_address', $data)) ? $data['email_address'] : $email_to = $data['user']->email_address;
+    $email_to = trim($email_to);
+    $ci->email->to($email_to);
+
+    // check to see if this is a valid address
+    if (preg_match('/\.disabled$/', $email_to))
+    {
+      return;
+    }
+
     if( array_key_exists('reply_to', $data) )
       $ci->email->reply_to = $data['reply_to'];
     else
       $ci->email->reply_to('support@hiretheworld.com','HiretheWorld Team');
+
     $ci->email->subject($data['subject']);
     $ci->email->message( $ci->load->view('emails/email',$data,true) );
     if (array_key_exists('attachment', $data)) $ci->email->attach($data['attachment']);
-    $ci->email->send();
+      $ci->email->send();
   }
 
   function sendMassEmail($view, $data)
@@ -84,7 +99,12 @@
     foreach ($recipients as $email_address)
     {
       $email['to'] = trim($email_address);
-      if (empty($email['to']))
+      if (preg_match('/\.disabled$/', $email['to']))
+      {
+        // completely ignore disabled email addresses
+        continue;
+      }
+      elseif (empty($email['to']))
       {
         // check for blank emails and log
         $blank_recipient_count++;
@@ -99,6 +119,19 @@
       error_log("sendMassEmail had $blank_recipient_count blank recipients");
     }
 
-    $ci->db->insert_batch('email_queue', $emails);
+    if (count($emails))
+    {
+      $ci->db->insert_batch('email_queue', $emails);
+    }
+
+  }
+
+  function sendCronEmail($subject = '', $processed_subscriptions = 1)
+  {
+    $data['processed_objects'] = $processed_subscriptions;
+    $data['user']->email_address = (ENVIRONMENT == 'production' ? 'crons@hiretheworld.com' : 'htwcrons@mailinator.com');
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = $subject.' Cron Completed';
+    sendEmail($data, false);
   }
 ?>

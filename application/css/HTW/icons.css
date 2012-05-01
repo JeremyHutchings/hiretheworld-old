@@ -68,6 +68,18 @@
   display: inline-block;
   min-height: 20px;
 }
+.icon-complete {
+  background: url("/application/images/icon/toolbars-icons-complete.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
+}
+.icon-reply {
+  background: url("/application/images/icon/reply-icon.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
+}
 .icon-edit {
   background: url("/application/images/icon/toolbars-icons-edit.png") no-repeat left;
   padding-left: 28px;
@@ -75,16 +87,16 @@
   min-height: 20px;
 }
 .icon-payments {
-	background: url("/application/images/icon/toolbars-icons-payments.png") no-repeat left;
-	padding-left: 28px;
-	display: inline-block;
-	min-height: 20px;
+  background: url("/application/images/icon/toolbars-icons-payments.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
 }
 .icon-messages {
-	background: url("/application/images/icon/toolbars-icons-messages.png") no-repeat left;
-	padding-left: 28px;
-	display: inline-block;
-	min-height: 20px;
+  background: url("/application/images/icon/toolbars-icons-messages.png") no-repeat left;
+  padding-left: 28px;
+  display: inline-block;
+  min-height: 20px;
 }
 .icon-lock {
   background: url("/application/images/icon/toolbars-icons-locked.png") no-repeat left;
@@ -177,33 +189,33 @@
 }
 
 .icon-invitation-declined {
-	background: url("/application/images/icon/invitation-icons-applied.png") no-repeat left;
+	background: url("/application/images/icon/invitation-icons-declined.png") no-repeat left;
 	padding-left: 32px;
 	display: inline-block;
 }
 
 .icon-collapse-left {
-	background: url("/application/images/icon/collapse.png") no-repeat left;
-	padding-left: 26px;
-	display: inline-block;	
+  background: url("/application/images/icon/collapse.png") no-repeat left;
+  padding-left: 26px;
+  display: inline-block;
 }
 
 .icon-expand-left {
-	background: url("/application/images/icon/expand.png") no-repeat left;
-	padding-left: 26px;
-	display: inline-block;	
+  background: url("/application/images/icon/expand.png") no-repeat left;
+  padding-left: 26px;
+  display: inline-block;
 }
 
 .icon-collapse-right {
-	background: url("/application/images/icon/collapse.png") no-repeat right;
-	padding-right: 26px;
-	display: inline-block;	
+  background: url("/application/images/icon/collapse.png") no-repeat right;
+  padding-right: 26px;
+  display: inline-block;
 }
 
 .icon-expand-right {
-	background: url("/application/images/icon/expand.png") no-repeat right;
-	padding-right: 26px;
-	display: inline-block;
+  background: url("/application/images/icon/expand.png") no-repeat right;
+  padding-right: 26px;
+  display: inline-block;
 }
 
 /*----------------------------------------
@@ -314,8 +326,6 @@
   display: inline-block;
   min-height: 20px;
 }
-
-
 /*----------------------------------------
  *
  * Small status icons
@@ -342,16 +352,41 @@
   padding-left: 16px;
 }
 
+.icon-null-small {
+  /* place-holder for small icons */
+  padding-right: 0px;
+  padding-left: 20px;
+}
+
 .icon-ok-small {
-	background: url("/application/images/icon/ok-small.png") no-repeat left;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/icon/ok-small.png") no-repeat left;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-warning-small {
-	background: url("/application/images/icon/warning-small.png") no-repeat left;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/icon/warning-small.png") no-repeat left;
+  padding-right: 0px;
+  padding-left: 20px;
+}
+
+.icon-notok-small {
+  background: url("/application/images/icon/notok-small.png") no-repeat left;
+  padding-right: 0px;
+  padding-left: 20px;
+}
+
+.icon-pending-small {
+  background: url("/application/images/icon/pending-small.png") no-repeat left;
+  padding-right: 0px;
+  padding-left: 20px;
+}
+
+.icon-delete-small, .icon-close-small {
+  background: url("/application/images/icon/list-item-delete.png") no-repeat left;
+  padding-left: 14px;
+  display: inline-block;
+  min-height: 14px;
 }
 
 .icon-right {
@@ -367,99 +402,99 @@
  *
  ----------------------------------------*/
 .icon-file-generic {
-	background: url("/application/images/file-formats/file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-dreamweaver {
-	background: url("/application/images/file-formats/dreamweaver-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/dreamweaver-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-excel {
-	background: url("/application/images/file-formats/excel-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/excel-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-illustrator {
-	background: url("/application/images/file-formats/illustrator-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/illustrator-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-indesign {
-	background: url("/application/images/file-formats/indesign-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/indesign-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-mp3 {
-	background: url("/application/images/file-formats/mp3-music-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/mp3-music-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-word {
-	background: url("/application/images/file-formats/ms-word.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/ms-word.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-pdf {
-	background: url("/application/images/file-formats/pdf.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/pdf.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-photoshop {
-	background: url("/application/images/file-formats/photoshop-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/photoshop-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-quicktime {
-	background: url("/application/images/file-formats/quicktime-movie-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/quicktime-movie-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-text {
-	background: url("/application/images/file-formats/text-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/text-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-windows-media {
-	background: url("/application/images/file-formats/window-media-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/window-media-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-zip {
-	background: url("/application/images/file-formats/zip-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/zip-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
 
 .icon-file-rar {
-	background: url("/application/images/file-formats/zip-file.gif") no-repeat left;
-	display: inline-block;
-	padding-right: 0px;
-	padding-left: 20px;
+  background: url("/application/images/file-formats/zip-file.gif") no-repeat left;
+  display: inline-block;
+  padding-right: 0px;
+  padding-left: 20px;
 }
