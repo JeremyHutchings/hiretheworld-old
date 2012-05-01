@@ -21,7 +21,10 @@
         {
           $invoice->load($invoice_data);
 
-          if ($invoice->isAction('flag_fail'))
+          if ( $invoice->isAction('flag_fail') 
+            or ( $this->auth_user->owns($job) && $invoice->isAction('fr_autobill_locked') )
+            or ( !$this->auth_user->owns($job) && $invoice->isAction('fr_autobill_review') && $invoice->status == Ledger::$_STATUS['completed'] )
+          )
           {
             continue;
           }
@@ -44,7 +47,14 @@
           $hide_expand = false;
 
           $action_type = 'undefined';
-          if ($invoice->isAction('fr_escrow'))
+          if ($invoice->isAction('subsystem_system') && $invoice->isAction('sys_refund'))
+          {
+            $action_type = 'Escrow refund';
+            $action_approve = '';
+            $action_cancel = '';
+            $action_final = 'Escrow refund';
+          }
+          elseif ($invoice->isAction('fr_escrow'))
           {
             $action_type = 'Escrow';
             $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : ' deposit';
@@ -61,6 +71,19 @@
             $action_cancel = 'Cancel';
             $action_final = 'Payment';
             $action_final .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
+          }
+          elseif ($invoice->isAction('fr_autobill'))
+          {
+            $action_type = 'Payment';
+            $action_approve = 'Make Payment';
+            $action_cancel = '';
+            $action_final = 'Payment';
+            
+            if( isset($invoice->project_id) )
+            {
+              $pay_week = strtotime('sunday 1 weeks ago', strtotime($created));
+              $note = '<a href="' . site_url('freelance/assignments/timeline/' . $assignment->id . '/' . date('M d,Y', $pay_week) . '/week'  ) . '">' . $note . '</a>';
+            }
           }
 
           $description_action = money($invoice->rawTotal()) . ' ' . $action_type;
@@ -80,7 +103,7 @@
                 $action_href = 'href="' . site_url("freelance/assignments/approveEscrowRequest/{$assignment->id}/{$transaction_id}") . '"';
                 $action_field = "<a $action_class $action_href>$action_approve</a>";
 
-                if ($invoice->isAction('fr_escrow') || ($invoice->amt_total > $ledger->summary->total))
+                if (($invoice->isAction('fr_escrow') || ($invoice->amt_total > $ledger->summary->total)) && !$invoice->isAction('fr_autobill'))
                 {
                   $action_field .= " <a $action_class $action_href_cancel>Decline</a>";
                 }
@@ -97,21 +120,41 @@
                   $action_href = 'href="' . site_url("freelance/assignments/dispute_payment_request/{$assignment->id}/{$transaction_id}") . '"';
                   $action_field .= " <a $action_class $action_href>Dispute</a>";
                 }
-
               }
               else
               {
-                $action_field = "<a $action_class $action_href_cancel>$action_cancel</a>";
+                if( $action_cancel )
+                {
+                  $action_field = "<a $action_class $action_href_cancel>$action_cancel</a>";
+                }
 
                 if ($invoice->isAction('flag_disputed'))
                 {
                   $action2_field = $action_field;
                   $action_field = '';
 
-                  $action = 'Disputed Raised';
+                  $action = 'Dispute Raised';
                   $action_icon = 'pending';
                 }
+                elseif ($invoice->isAction('fr_autobill_review'))
+                {
+                  $action2_field = $action_field;
+                  $action_field = '';
 
+                  $action = 'Payment being reviewed';
+                  $action_icon = 'pending';
+                }
+                elseif ($invoice->isAction('fr_autobill_locked'))
+                {
+                  $action2_field = $action_field;
+                  $action_field = '';
+
+                  $escrow_amount = $invoice->rawTotal();
+
+                  $action = 'Payment Locked';
+                  $action2 = 'Relaese date: ' . date('m/d/Y', strtotime($invoice->trigger_date));
+                  $action_icon = 'pending';
+                }
               }
 
               break;
@@ -182,7 +225,11 @@
               $action = ($invoice->isAction('rel_freelancer')) ? 'Employer Approved' : $action_final . ' successful';
               $action_icon = 'ok';
 
-              if ($invoice->isAction('fr_escrow'))
+              if ($invoice->isAction('subsystem_system') && $invoice->isAction('sys_refund'))
+              {
+                $project_amount = $invoice->prj_subtotal;
+              }
+              elseif ($invoice->isAction('fr_escrow'))
               {
                 $escrow_amount = $invoice->rawTotal();
               }
@@ -190,6 +237,22 @@
               {
                 $paid_amount = $invoice->rawTotal();
                 $project_amount = floatval($invoice->prj_subtotal);
+              }
+              elseif ($invoice->isAction('fr_autobill'))
+              {
+                if( $this->auth_user->owns($job) )
+                {
+                  $paid_amount = $invoice->rawTotal();
+                  $project_amount = floatval($invoice->prj_subtotal);
+                }
+                else
+                {
+                  if($invoice->isAction('fr_autobill_locked'))
+                  {
+                    $action = "Payment released";
+                    $paid_amount = $invoice->rawTotal();
+                  }
+                }
               }
 
               if ($invoice->isAction('flag_final') && (!$invoice->isAction('flag_final_released')))
@@ -239,7 +302,7 @@
 
           if (!empty($project_amount))
           {
-            if ((!$this->auth_user->owns($job)) && (!$invoice->isAction('flag_final')) && (!$invoice->isAction('flag_final_released')))
+            if ((!$this->auth_user->owns($job)) && (!$invoice->isAction('flag_final')) && (!$invoice->isAction('fr_autobill')) && (!$invoice->isAction('flag_final_released')))
             {
               $action_class = "class = \"icon-pending-small\"";
               $action_field .= "<strong $action_class>Escrow Released " . zenhelp(false, 'The employer has used escrow funds for this payment. Please ensure that you are comfortable with the amount remaining in escrow before continuing to work.') . "</strong>";

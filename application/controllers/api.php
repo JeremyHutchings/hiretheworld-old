@@ -316,15 +316,69 @@ class Api extends CI_Controller
   }
 
 
-  function get_mini_profile($username = null)
+  public function post_error()
+  {
+    if($this->input->post('error'))
+    {
+      $data = array
+      (
+        'user_id' => $this->input->post('user'),
+        'ip' => $_SERVER['REMOTE_ADDR'],
+        'error' => $this->input->post('error'),
+        'stacktrace' => $this->input->post('stacktrace'),
+        'time' => $this->input->post('time'),
+        'severity' => $this->input->post('severity'),
+        'version' => $this->input->post('version'),
+        'system_information' => $this->input->post('system_information')
+      );
+
+      $this->db->insert('client_software_errors', $data);
+      $ret = new response( array('success' => true) );
+    }
+    else
+    {
+      $ret = new response( array('success' => false) );
+    }
+
+    $this->load->view('api/response-json', array('data' => $ret->toJSON()));
+  }
+
+  function get_mini_profile($username = null, $iframe = false, $scalable_content = false, $earned = true)
   {
     if(empty($username))
       return;
+
     $this->load->model( 'htw_user', 'user', true );
     $this->user->readFromUsername($username);
+
     if(empty($this->user->user_name))
       return;
-    echo $this->user->getMiniProfile();
+
+    // Sanitize inputs
+    $iframe = ($iframe === 'true') ? true : false ;
+    $scalable_content = ($scalable_content === 'true') ? true : false ;
+    $earned = ($earned === 'true') ? true : false ;
+
+    if ($iframe == 'true') {
+      // Expect to be inside an <iframe>, os output a complete HTML5 page, including required CSS, instead of just a fragment
+      // todo: carbiner or otherwise minify & join these together
+      echo '<html>';
+      echo '<head>';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'screen.css" media="all" />';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'custom.css" media="all" />';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'buttons.css" media="all" />';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'frames.css" media="all" />';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'mini-profiles.css" media="all" />';
+      echo '<link rel="canonical" href="'.site_url('profile').$username.'/" />';
+      echo '</head>';
+      echo '<body style="margin: 6px 6px 0 0;">';
+      echo $this->user->getMiniProfile($scalable_content, $earned, '_parent');
+      echo '</body>';
+      echo '</html>';
+    } else {
+      // Expect to be inside a page on the HTW site, so just output a fragment. All required CSS must be loaded by the page doing the calling.
+      echo $this->user->getMiniProfile($scalable_content, $earned);
+    }
   }
 
   function get_project_posting($job_id)

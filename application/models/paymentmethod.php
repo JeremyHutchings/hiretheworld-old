@@ -4,6 +4,36 @@
  *
  * This class manages the table for payment_methods.
  *
+ * Each payment method _may_ have a fingerprint.  This is the truncated
+ * double sha1 of the credit card number + <space> + cvd + <space> +
+ * expiry date, where the credit card number is truncated by the final 4
+ * characters.  The expiry date is the expiry date on the credit card
+ * and is in the format MMYY.
+ *
+ * This allows us to check for duplicate credit cards.  Do NOT include
+ * the user id in the fingerprint field because we need to be able to
+ * check for duplicate credit cards across the entire system.  Do NOT
+ * include the credit card owner's name in the fingerprint because it is
+ * up to the bank to check for valid names, and the bank may accept
+ * different names as valid.
+ *
+ * A global check for duplicate payment methods may be done with the
+ * following query:
+ *
+ *   SELECT p.* FROM payment_methods AS p INNER JOIN
+ *
+ *   (SELECT count(*) AS `cnt`, `identifier`, `expired`, `fingerprint`
+ *     FROM payment_methods WHERE `fingerprint` IS NOT NULL
+ *     GROUP BY `identifier`, `expired`, `fingerprint`
+ *     HAVING `cnt` > 1) AS f
+ *
+ *   ON
+ *     p.`identifier`=f.`identifier` AND
+ *     p.`expired`=f.`expired` AND
+ *     p.`fingerprint`=f.`fingerprint`
+ *
+ *   ORDER BY p.`fingerprint`, p.`id`
+ *
  * @package HTW
  * @subpackage Finance
  */
@@ -58,6 +88,8 @@ class PaymentMethod extends BaseModel
   var $avs_addr_match;
   /** @var integer */
   var $avs_postal_match;
+  /** @var string */
+  var $fingerprint;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -91,12 +123,14 @@ class PaymentMethod extends BaseModel
   );
 
   static $_LOG_TYPES = array(
-      'new_payment_method'            => 100, //User has added a new payment method. User id in message text.
-      'payment_method_verified'       => 101, //User's payment method has been verified. User id in message text
-      'payment_method_deleted'        => 102, //User has deleted a payment method. User id in message text
-      'payment_method_changed'        => 103, //User has changed their primary payment method. User id in message text
-      'payment_method_auto'           => 105, //User has had their payment method automatically verified and made primary. User id in message text
-      'payment_failure'               => 221  //A credit transfer failed to be funded. User id and current balance in message text
+    'new_payment_method'            => 100, // User has added a new payment method. User id in message text.
+    'payment_method_verified'       => 101, // User's payment method has been verified. User id in message text
+    'payment_method_deleted'        => 102, // User has deleted a payment method. User id in message text
+    'payment_method_changed'        => 103, // User has changed their primary payment method. User id in message text
+    'payment_method_auto'           => 105, // User has had their payment method automatically verified and made primary. User id in message text
+    'payment_method_expiring'       => 106, // created one month before the payment method is set to expire
+    'payment_method_expired'        => 107, // payment method has expired
+    'payment_failure'               => 221  // A credit transfer failed to be funded. User id and current balance in message text
   );
 
   /** payment_methods constructor */
@@ -323,10 +357,27 @@ class PaymentMethod extends BaseModel
    */
   public function status()
   {
-    if ( $this->deleted == 1 ) return 'Disabled';
-    if ( $this->primary == 1 && $this->status == 2 ) return 'Primary & Verified';
-    elseif ( $this->status == 4 ) return 'Verification in progress';
-    else return ucfirst(array_search($this->status, self::$_STATUSES));
+    if ($this->deleted == 1)
+    {
+      return 'Disabled';
+    }
+    elseif (($this->primary == 1) && ($this->status == 2))
+    {
+      return 'Primary & Verified';
+    }
+    elseif ($this->status == 4)
+    {
+      return 'Verification in progress';
+    }
+    elseif ($this->status == 2)
+    {
+      return 'Verified';
+    }
+    else
+    {
+      return ucfirst(array_search($this->status, self::$_STATUSES));
+    }
+
   } // status
 
   /**
@@ -502,6 +553,14 @@ class PaymentMethod extends BaseModel
   }
 
   /**
+   * calculate expired string
+   */
+  public function calculateExpiredField($month, $year)
+  {
+    return date('Y-m-d', strtotime("20{$year}-{$month}-01 first day of next month"));
+  }
+
+  /**
    * add
    *
    * Creates a new payment method
@@ -523,7 +582,7 @@ class PaymentMethod extends BaseModel
 
       $this->type = self::getTypeByCode($result['cardType']);
       $this->identifier = self::extractIdentifier($result['trnCardNumber']);
-      $this->expired = date('Y-m-d', strtotime("20{$params['expYear']}-{$params['expMonth']}-01 first day of next month"));
+      $this->expired = $this->calculateExpiredField($params['expMonth'], $params['expYear']);
       $this->code = $result['customerCode'];
       $this->user_id = $owner_id;
 
@@ -569,7 +628,8 @@ class PaymentMethod extends BaseModel
 
     $this->type = 0;
     $this->identifier = self::extractIdentifier($params['cardNumber']);
-    $this->expired = date('Y-m-d', strtotime("20{$params['expYear']}-{$params['expMonth']}-01 first day of next month"));
+    $this->expired = $this->calculateExpiredField($params['expMonth'], $params['expYear']);
+
     $this->code = '';
     $this->user_id = $owner_id;
 
@@ -903,28 +963,202 @@ class PaymentMethod extends BaseModel
       $project->approve();
     }
 
+    // make the most recently changed job (if any) active
+    $ci->load->model_only('job');
+    $conditions['status'] = Job::$_STATUS['open'];
+    $count = $ci->auth_user->numberOfJobsStarted($conditions);
+    if ($count == 0)
+    {
+      $row = $ci->db->from('fr_jobs')->where('owner_id', $owner->id)->where('status', Job::$_STATUS['pending'])->where('deleted', 0)->where('approved', 0)->limit(1)->order_by('last_change_date', 'desc')->get()->row();
+      if (!empty($row))
+      {
+        $job = $ci->load->model_temp('job', true);
+        $job->load($row);
+        $job->initialize($job->budget_type_id);
+
+        // copied from controllers/freelance/jobs/adminApprove
+        if (!$job->private)
+        {
+          $this->load->library('bitly');
+          $this->load->helper('twitter_helper');
+
+          if($job->isFixed())
+          {
+            $message = '#jobs ' . money($job->budget, true) . ' ' . $job->title .' '. $this->bitly->shorten(site_url('freelance/jobs/view/' . $job->id)) .'#' . preg_replace('/[^a-z0-9]/i', '', $job->subcategory()->name);
+          }
+          else
+          {
+            $message = '#jobs ' . $job->terms() . ' ' . $job->title . ' ' . $this->bitly->shorten(site_url('freelance/jobs/view/' . $job->id)) . '#' . preg_replace('/[^a-z0-9]/i', '', $job->subcategory()->name);
+          }
+
+          tweet('projects', $message);
+        }
+
+        $job->approve();
+      }
+
+    }
+
     // if ratio verification completes, add relevant badges
     $owner->setBadge('has-paid');
     $owner->setBadge('verified-payment');
   }
 
   /**
-  * Create
-  * Overwriting the default behaviour
-  * If a payment method is being added, as long as it's not
-  * external, if the owner hasn't set up a security question yet
-  * we will create a default security question for them
-  *
-  */
-  public function create()
+   * calculate the fingerprint of a payment method
+   *
+   * Return the stored fingerprint unless both parameters are null.
+   * Return the empty string if the stored fingerprint does not exist.
+   *
+   * $name is a normal string.  It will be converted to uppercase
+   * alphabetical characters only.  All parameters are strings.  $expiry
+   * is in the format MMYY.  The last 4 digits of $number are truncated
+   * so that less information is encoded inside the fingerprint.
+   *
+   * IMPORTANT!  We MUST truncate the sha1 in order to guarantee some
+   * collissions to make it harder to determine if a recalculated hash
+   * actually represents the original.
+   *
+   * @param string
+   * @param string
+   * @param string
+   * @param string
+   * @return string
+   */
+  public function fingerprint($number = null, $cvd = null, $expiry = null)
   {
-    if( $this->external == 0 and !$this->owner()->securityQuestion()->exists() )
+    $number = strval($number);
+    $number = substr($number, 0, strlen($number) - 4);
+
+    if (empty($number) || empty($cvd) || empty($expiry))
     {
-      $ci = & get_instance();
-      $sq = $ci->load->model_temp('securityquestion');
-      $sq->createDefault( $this->owner() );
+      return (empty($this->fingerprint)) ? '' : $this->fingerprint;
     }
-    parent::create();
+
+    return substr(sha1(sha1("$number $cvd $expiry")), 0, 6);
+  }
+
+  /**
+   * filter for isUserUnique, isGlobalUnique, getUserDuplicates,
+   * getGlobalDuplicates
+   *
+   * Populates the db object's where clauses.  Return false if the
+   * fingerprint field is not available.
+   *
+   * @param integer|null|false
+   * @return void
+   */
+  private function duplicateFilter($user_id = null)
+  {
+    $fingerprint = $this->fingerprint();
+    if (empty($fingerprint))
+    {
+      // can't compare if there is no stored fingerprint
+      return false;
+    }
+
+    $ci = &get_instance();
+
+    // matching type, identifier, expired
+    if (!empty($this->type))
+    {
+      $ci->db->where('type', $this->type);
+    }
+    if (!empty($this->identifier))
+    {
+      $ci->db->where('identifier', $this->identifier);
+    }
+    if (!empty($this->expired))
+    {
+      $ci->db->where('expired', $this->expired);
+    }
+
+    // matching fingerprints
+    $ci->db->where('fingerprint', $fingerprint);
+
+    // different behaviours for $user_id
+    if (is_null($user_id))
+    {
+      if (!empty($this->user_id))
+      {
+        $ci->db->where('user_id', $this->user_id);
+      }
+
+    }
+    elseif (is_numeric($user_id))
+    {
+      $ci->db->where('user_id', $user_id);
+    }
+
+    // add an extra check to exclude the current id
+    if ($this->exists())
+    {
+      $ci->db->where('id !=', $this->id);
+    }
+
+    return true;
+  }
+
+  /**
+   * is this payment method a credit card and is it unique to the user?
+   *
+   * If $user_id is null, use the user id of this payment method.  If a
+   * user id is given, use the given user id.  If $user_id is false,
+   * don't compare on user id (do a global search).
+   *
+   * @param integer|null|false
+   * @return bool
+   */
+  public function isUserUnique($user_id = null)
+  {
+    if (!$this->duplicateFilter($user_id))
+    {
+      return true;
+    }
+
+    $count = (int)$this->db->select('count(*) cnt')->get($this->_table)->row()->cnt;
+    return ($count == 0);
+  }
+
+  /**
+   * is this payment method a credit card and is it unique over the
+   * entire system?
+   *
+   * @return bool
+   */
+  public function isGlobalUnique()
+  {
+    return $this->isUserUnique(false);
+  }
+
+  /**
+   * get a list of duplicate payment methods for the same user
+   *
+   * Return array of codeigniter results.
+   *
+   * @param integer|null|false
+   * @return array
+   */
+  public function getUserDuplicates($user_id = null)
+  {
+    if (!$this->duplicateFilter($user_id))
+    {
+      return array();
+    }
+
+    return $this->db->get($this->_table)->result();
+  }
+
+  /**
+   * get a list of duplicate payment methods across the entire system
+   *
+   * Return array of codeigniter results.
+   *
+   * @return array
+   */
+  public function getGlobalDuplicates()
+  {
+    return $this->getUserDuplicates(false);
   }
 
   /**
@@ -944,7 +1178,7 @@ class PaymentMethod extends BaseModel
     $ci = &get_instance();
     $ci->load->model_only('Ledger');
 
-    $data = $ci->db->where('user_id', $user_id)->get('payment_methods')->result();
+    $data = $ci->db->where('user_id', $user_id)->where('deleted', 0)->get('payment_methods')->result();
 
     $total = 0;
     foreach ($data as $row)
@@ -968,7 +1202,41 @@ class PaymentMethod extends BaseModel
   public static function getExpiring()
   {
     $ci = &get_instance();
-    return $ci->db->where('expired <=', date('Y-m-d'))->where('status !=', self::$_STATUSES['expired'])->get('payment_methods')->result();
+    return
+      $ci->db
+        ->where('expired <=', date('Y-m-d'))
+        ->where('status !=', self::$_STATUSES['expired'])
+        ->where('external', 0)
+        ->where('deleted', 0)
+        ->get('payment_methods')->result();
+  }
+
+  /**
+   * get a list of payment methods that are almost expired
+   *
+   * 'Almost expired' means expiring within $days (default 33).  Only
+   * consider active, not external, not deleted payment methods.
+   *
+   * This is intended to be used to email out reminders to add new
+   * credit cards.
+   *
+   * Return an array of codeigniter results.
+   *
+   * @param integer
+   * @return array
+   */
+  public static function getExpiringIn($days = 33)
+  {
+    $days = (int)$days;
+
+    $ci = &get_instance();
+    return
+      $ci->db
+        ->where('expired <=', date('Y-m-d', strtotime("$days days")))
+        ->where('status', self::$_STATUSES['active'])
+        ->where('external', 0)
+        ->where('deleted', 0)
+        ->get('payment_methods')->result();
   }
 
   /**********************************************

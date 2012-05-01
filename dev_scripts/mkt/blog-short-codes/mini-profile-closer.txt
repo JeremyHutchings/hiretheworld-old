@@ -1,0 +1,6 @@
+[divider top="0"]
+
+Hey! You can hire any of the freelancers featured in this article, just by clicking on their profiles below:
+
+[mini-profile user_name="azhariqbal73"][mini-profile user_name="davidtrejos82"][mini-profile user_name="delwar"][mini-profile user_name="sandeepstock"][mini-profile user_name="abanil_rochelle"]
+

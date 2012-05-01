@@ -1219,12 +1219,13 @@ class Admin extends CI_Controller {
       $jobId = $this->input->post('job-id');
       $userId = $this->input->post('user-id');
       $url = $this->input->post('url');
+      $first = $this->input->post('first-page');
 
       if($contestId)
       {
         if($add)
         {
-          $this->db->insert('mkt_metadata_contest', array('contest_id' => $contestId));
+          $this->db->insert('mkt_metadata_contest', array('contest_id' => $contestId, 'first_page' => ($first ? 1 : 0)));
           if(!empty($niches))
           {
             foreach ($niches as $niche_id) 
@@ -1245,6 +1246,7 @@ class Admin extends CI_Controller {
                 $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 1));
             }
           }
+          $this->db->update('mkt_metadata_contest', array('first_page' => ($first ? 1 : 0)), 'contest_id = '.$contestId);
         }
         elseif($remove)
         {
@@ -1368,9 +1370,10 @@ class Admin extends CI_Controller {
         $this->load->library('pagination');
 
         $projPerPage = 10;
+        $data['first_page'] = $this->project->countOnFirstPage();
 
         // Get the list
-        if($selected == 'selected' || $selected == 'rejected')
+        if($selected == 'selected' || $selected == 'rejected' || $selected == 'first')
         {
           $filter['mkt_material_checked'] = 1;
 
@@ -1381,9 +1384,10 @@ class Admin extends CI_Controller {
             else
               $query = $this->db->query('SELECT `dt_projects`.`id` AS id, `mkt_metadata_contest_thumbs`.`x1` AS thumb FROM `dt_projects` LEFT JOIN (`mkt_metadata_contest_thumbs` JOIN `dt_entries` ON `mkt_metadata_contest_thumbs`.`entry_id` = `dt_entries`.`id`) ON `dt_entries`.`project_id` = `dt_projects`.`id` WHERE `dt_projects`.`id` IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
           }
-          else if($selected == 'rejected')
+          elseif($selected == 'rejected')
             $query = $this->db->query('SELECT `id` FROM `dt_projects` WHERE `id` NOT IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
-
+          elseif($selected == 'first')
+            $query = $this->db->query('SELECT `id` FROM `dt_projects` WHERE `id`  IN (SELECT `contest_id` FROM `mkt_metadata_contest` WHERE first_page = 1)');
           $ids = array();
           $thumbs = array();
           if ($query->num_rows() > 0)
@@ -3454,10 +3458,9 @@ class Admin extends CI_Controller {
     }
   }
 
-/**
- * Takes an updated version of the client software, uploads it to S3 and starts sending it to clients
- */
-
+  /**
+   * Takes an updated version of the client software, uploads it to S3 and starts sending it to clients
+   */
   public function client_software_updates()
   {
     if( $this->auth_user->isAdministrator() )
@@ -3498,6 +3501,20 @@ class Admin extends CI_Controller {
           $this->session->set_usermsg('1', 'No version specified');
           redirect('admin/client_software_updates');
           exit();
+        }
+        else
+        {
+          $v = explode(".", $version);
+          $version = "";
+          for($i = 0; $i < 4; $i++)
+          {
+            $x = 0;
+            if($i < count($v))
+              $x = intval($v[$i]) % pow(10, 2 + $i);
+
+            $version .= sprintf(".%0".(2 + $i)."d", $x);
+          }
+          $version = substr($version, 1);
         }
 
         // Create entry in DB
@@ -3564,9 +3581,9 @@ class Admin extends CI_Controller {
       $this->load->helper('form');
 
       // Information about this view
-      $data['view_page'] = 'admin/client-software-updates';
-      $data['page'] = 'client-software-updates';
-      $data['assets'] = get_assets('admin/client-software-updates');
+      $data['view_page'] = 'admin/client_software_updates';
+      $data['page'] = 'client_software_updates';
+      $data['assets'] = get_assets('admin/client_software_updates');
       $data['page_title'] = 'Client Software Update Uploader';
       $data['page_description'] = 'Upload updates for client software';
 
@@ -3580,5 +3597,72 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
+
+
+/**
+ * View Errors returned by the client software
+ */
+
+  public function client_software_errors()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      // Get Errors From DB
+      $this->db->order_by('version', 'DESC');
+      $this->db->order_by('severity', 'DESC');
+      $this->db->order_by('time', 'DESC');
+      $query = $this->db->get('client_software_errors');
+
+      $data['query'] = $query;
+
+      // Information about this view
+      $data['view_page'] = 'admin/client_software_errors';
+      $data['page'] = 'client_software_errors';
+      $data['assets'] = get_assets('admin/client_software_errors');
+      $data['page_title'] = 'Client Software Error Log';
+      $data['page_description'] = 'View errors received from clients';
+
+      // Default admin panel view information
+      $data['view'] = 'admin/wrapper';
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Kirk can see this page.');
+      redirect('users/login');
+    }
+  }
+
+  /**
+   * set ban state for user
+   *
+   * @param integer
+   */
+  public function ban($user_id, $state)
+  {
+    if (!$this->auth_user->isAdministrator())
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+    }
+
+    $user = $this->load->model_temp('htw_user', true);
+    $user->read($user_id);
+
+    $user->banned = (int)$state;
+    if ($user->banned && (!preg_match('/\.disabled$/', $user->email_address)))
+    {
+      $user->email_address .= '.disabled';
+    }
+    else if ((!$user->banned) && (preg_match('/^(.+?)\.disabled$/', $user->email_address, $matches)))
+    {
+      $user->email_address = $matches[1];
+    }
+
+    $user->save();
+
+    $this->history->push();
+    redirect($this->history->pop());
+  }
+
 }
-?>

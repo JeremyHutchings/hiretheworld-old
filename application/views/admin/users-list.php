@@ -50,6 +50,11 @@
         <td>
           <a href="<?= site_url('profile/'.$cur->user_name) ?>" title="View User's Profile">[Profile]</a>
           <a href="<?= site_url('admin/ledgerCredits/'.$cur->id) ?>" title="Add/Remove User Credits">[Credits]</a>
+          <? if ($cur->banned): ?>
+            <a href="<?= site_url('admin/ban/' . $cur->id . '/0') ?>">[Unban]</a>
+          <? else: ?>
+            <a href="<?= site_url('admin/ban/' . $cur->id . '/1') ?>">[Ban]</a>
+          <? endif ?>
         </td>
       </tr>
     <? endforeach ?>

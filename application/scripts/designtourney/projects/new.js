@@ -73,6 +73,13 @@ function saveBrief( onsuccess ) {
   $('#brief-form').ajaxSubmit({
     dataType: 'json',
     success: function(data) {
+      // escape out of draft if contest is live
+      if (data.live_contest)
+      {
+        window.location.replace(data.live_contest);
+        return;
+      }
+
       updateViews( data );
       if( onsuccess != null ) {
         eval( onsuccess );
@@ -93,14 +100,16 @@ function saveBrief( onsuccess ) {
 }
 
 function updateViews( data ) {
-  if( data.file ) {
-    $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'" target="_blank">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
+  if (!$('#file_input_container').length) {
+    // only one file input per page
+    $('input[type="file"]').wrap('<div id="file_input_container"></div>');
   }
-  $('input[type="file"]').each( function()
-  {
-    $(this).wrap('<div id="file_input_container"></div>');
-    $('#file_input_container').html( $('#file_input_container').html());
-  });
+
+  if (data.file) {
+    $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'" target="_blank">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
+    $('input[type="file"]').val('');
+  }
+
   if( data.project)
   {
     $('.subtotal-amount').text( data.project.subtotal );
