@@ -1,6 +1,18 @@
 <?
   $skills = $user->skills(null, 'desc');
   $empty_skills = empty($skills);
+  $empty_linkedin_skills = 0;
+  $htw_skills = array();
+  $li_skills = array();
+  //If linkedin skills don't have a rating, then set a flag
+  foreach($skills as $skill)
+  {
+    if( $skill->in_li && $skill->level == 0 )
+    {
+      $empty_linkedin_skills = 1;
+      break;
+    }
+  }
 ?>
 
 <? if( $edit or (!$empty_skills and $user->sectionVisible('skills')) ): ?>
@@ -8,7 +20,7 @@
     <h3 class = "span-5 header-lg" id = "add-new-featured-skill">Skills</h3>
     <?= $this->load->view('profile/icon-row', array('sort_order' => $order['sort_order'], 'section_name' => $section_name, 'addicon' => true)); ?>
     <hr class = "section-divider span-16">
-    <div class = "span-17 bold <?= ($empty_skills)?'hidden':''?>" id = "labels">
+    <div class = "span-17 bold <?= ($empty_skills)?'hidden':''?>" id="labels">
       <h4 class = "span-4">Name</h4>
       <h4 class = "span-4 spacing">Level</h4>
       <h4 class = "span-4">Name</h4>
@@ -23,6 +35,16 @@
       <? $startRow = true; ?>
       <? if ( !$empty_skills ): ?>
         <? foreach($skills as $skill): $skill = $skillObject->load($skill) ?>
+        <? if( $edit && $empty_linkedin_skills && $skill->level == 0 ): $empty_linkedin_skills = 0 ?>
+          <? if( !$startRow ): $startRow = !$startRow ?>
+            </div>
+          <? endif ?>
+          <div class="skills-table-row notification-message-container notification-class-warn span-15" id="blank-skill-warning">
+            <div class="skills-table-cell notification-message-content normal-font">
+              LinkedIn doesn't allow you to rate your skills - but we do. Make sure you rate these skills (and add any missing ones) to reflect your actual strengths. For more information on how to make the perfect profile, check out our check out our <a href="<?= site_url('blog/company/site-updates/get-hired-with-supercharged-profiles') ?>">blog post</a>.
+            </div>
+          </div>
+        <? endif ?>
         <? if($startRow): ?>
           <div id="skills-table-row">
         <? endif ?>
@@ -33,7 +55,7 @@
               <div><?= skillRating(round($skill->level)) ?></div>
             </div>
             <? if( $edit ): ?>
-            <div class = "span-16 highlight hidden" id = "body-edit"></div>
+            <div class="span-16 highlight hidden" id="body-edit"></div>
             <? endif ?>
           </div>
         <? if(!$startRow ): ?>

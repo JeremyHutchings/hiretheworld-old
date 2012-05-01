@@ -388,13 +388,13 @@ class Settings extends CI_Controller {
     $ret = $this->file->upload('image', $this->auth_user, 'avatar', '*', false);
     if($ret['success'])
     {
-      if($this->auth_user->avatarFile()->isImage()) {
+      if($this->auth_user->avatarFile()->isImage())
+      {
         $this->auth_user->avatarFile()->createThumb(120, './application/files/avatar.png');
-    $this->file->release();
-    }
+		    $this->file->release();
+  	  }
       else
         $this->auth_user->avatarFile()->delete();
-
 
       $this->auth_user->avatar_type = htw_user::$_AVATAR_TYPES['Hiretheworld'];
       $this->auth_user->save();
