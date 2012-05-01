@@ -746,18 +746,19 @@ class Users extends CI_Controller {
           'skill_id'    => $this->input->post('skill_id'),
           'level'       => $this->input->post('level'),
           'featured'    => $this->input->post('featured')
-          )
-        );
+        )
+      );
       $data['section'] = 'skills';
       $data['level'] = $this->input->post('level');
       $data['id'] = $skill_status['skill_id'];
       $data['skill'] = $this->input->post('skill');
       $data['new_skill'] = $skill_status['new_skill'];
       $ret = array(
-        'success'   => true,
-        'new_skill' => $skill_status['new_skill'],
-        'id'        => $data['id'],
-        'view'      => $this->load->view('profile/updateSection', $data, true)
+        'success'       => true,
+        'new_skill'     => $skill_status['new_skill'],
+        'id'            => $data['id'],
+        'blank_skills'  => count( $this->auth_user->skills(null, null, 0) ),
+        'view'          => $this->load->view('profile/updateSection', $data, true)
         );
       $this->auth_user->updateProfileCompleteness();
     }
@@ -2552,6 +2553,171 @@ class Users extends CI_Controller {
     $data['data'] = true;
     $this->load->view('ajax-response', $data);
   }
+
+  public function addLinkedIn()
+  {
+
+    if( !$this->input->get('oauth_token') )
+    {
+      $this->load->library('linkedin');
+      $tokens = $this->linkedin->get_request_token();
+      $this->session->set_userdata('oauth_request_token', $tokens['oauth_token']);
+      $this->session->set_userdata('oauth_request_token_secret', $tokens['oauth_token_secret']);
+      $request_link = $this->linkedin->get_authorize_URL($tokens);
+      redirect( $request_link );
+    }
+    else
+    {
+      $config = array();
+      $config['oauth_token'] = $this->session->userdata('oauth_request_token');
+      $config['oauth_token_secret'] = $this->session->userdata('oauth_request_token_secret');
+      $this->load->library('linkedin', $config);
+      $tokens = $this->linkedin->get_access_token( $this->input->get('oauth_verifier') );
+      $config['oauth_token'] = $tokens['oauth_token'];
+      $config['oauth_token_secret'] = $tokens['oauth_token_secret'];
+      $this->linkedin->initialize( $config );
+      //echo $this->input->get('oauth_token');exit;
+      $profile = $this->linkedin->getProfile($this->linkedin->token);
+      $results = json_decode($profile);
+
+      // get Education records
+      if( isset( $results->educations ) and isset( $results->educations->values ) and count( $results->educations->values ) )
+      {
+        $this->load->model('education');
+
+        $educations = $results->educations->values;
+        foreach ( $educations as $education )
+        {
+          $this->education->clear();
+          if( !empty($education->id) )
+          {
+            $this->education->read( array('li_id'=>$education->id, 'user_id'=>$this->auth_user->id) );
+            $this->education->li_id = $education->id;
+          }
+          $this->education->user_id = $this->auth_user->id;
+          if( !empty($education->schoolName) )
+            $this->education->school =  $education->schoolName;
+          if( !empty($education->fieldOfStudy) )
+            $this->education->area_of_study =  $education->fieldOfStudy;
+          if( !empty($education->degree) )
+            $this->education->degree =  $education->degree;
+          if( !empty($education->startDate->year) )
+            $this->education->start_date =  $education->startDate->year.'-01-01';
+          if( !empty($education->endDate->year) )
+            $this->education->end_date =  $education->endDate->year.'-12-01';
+          if( !empty($education->note) )
+            $this->education->description =  $education->note;
+          if( !empty($education->activities) )
+            $this->education->description .=  ' - '.$education->activities;
+          $this->education->save();
+        }
+      }
+
+      // get Employment records
+      if( isset( $results->positions ) and isset( $results->positions->values ) and count( $results->positions->values ) )
+      {
+        $this->load->model('employment');
+
+        $positions = $results->positions->values;
+        foreach ( $positions as $position )
+        {
+          $this->employment->clear();
+          if( !empty($position->id) )
+          {
+            $this->employment->read( array('li_id'=>$position->id, 'user_id'=>$this->auth_user->id) );
+            $this->employment->li_id = $position->id;
+          }
+          $this->employment->user_id = $this->auth_user->id;
+          if( !empty($position->title) )
+            $this->employment->position =  $position->title;
+          if( !empty($position->summary) )
+            $this->employment->description =  $position->summary ;
+          if( !empty($position->startDate->year) && !empty($position->startDate->month) )
+            $this->employment->start_date =  $position->startDate->year.'-'.$position->startDate->month.'-01';
+          if( !empty($position->endDate->year) && !empty($position->endDate->month) )
+            $this->employment->end_date =  $position->endDate->year.'-'.$position->endDate->month.'-01';
+          if( !empty($position->company) && !empty($position->company->name) )
+            $this->employment->company =  $position->company->name;
+          $this->employment->save();
+        }
+      }
+
+      // get Skills records
+      if( isset( $results->skills ) and isset( $results->skills->values ) and count( $results->skills->values ) )
+      {
+        $this->load->model('skill');
+        $skills = $results->skills->values;
+        $featured_skills = 5 - count( $this->auth_user->getFeaturedSkills() );
+        foreach ( $skills as $skill )
+        {
+          if( $featured_skills > 0 )
+            $featured = 1;
+          else
+            $featured = null;
+          $skill_data = array('featured'=>$featured);
+          $skill_name = null;
+          if( !empty($skill->id) )
+            $skill_data['li_id'] = $skill->id;
+
+          if( !empty($skill->skill) && !empty($skill->skill->name) )
+            $skill_name = $skill->skill->name;
+          if( !empty($skill->skill) && !empty($skill->skill->proficiency) )
+            $skill_data['level'] = array_search($skill->skill->proficiency, skill::$_LEVELS);
+          if( !empty( $skill_name ) && !empty( $skill_data ) )
+          {
+            $this->auth_user->saveSkill($skill_name, $skill_data);
+            $featured_skills--;
+          }
+        }
+      }
+
+      // Update picture
+      if( !empty($results->pictureUrl) && !$this->auth_user->avatarFile()->exists() )
+      {
+        $this->load->model('file');
+        $ret = $this->file->fromUrl( $results->pictureUrl, 'linkedin-profile-picture-'.$this->auth_user->user_name, $this->auth_user, 'avatar', false );
+        if( $ret['success'] == true )
+        {
+          // Clear the user to get rid of cached data
+          $user_id = $this->auth_user->id;
+          $this->auth_user->clear();
+          $this->auth_user->read( $user_id );
+          if($this->auth_user->avatarFile()->isImage())
+          {
+            $this->auth_user->avatarFile()->createThumb(120, './application/files/avatar.png');
+            $this->auth_user->avatarFile()->release();
+            $this->auth_user->avatar_type = htw_user::$_AVATAR_TYPES['Hiretheworld'];
+          }
+        }
+      }
+
+      // Update user's keywrod_descriptions list
+      if( !empty($results->headline) && !empty( $results->specialties) )
+        $this->auth_user->keyword_description = $results->headline.': '.$results->specialties;
+      elseif( !empty($results->headline) )
+        $this->auth_user->keyword_description = $results->headline;
+      elseif( !empty($results->specialties) )
+        $this->auth_user->keyword_description = $results->specialties;
+
+      // Update user's about
+      if( !empty($results->summary) )
+        $this->auth_user->about = $results->summary;
+      elseif( !empty($results->headline) && !empty( $results->specialties) )
+        $this->auth_user->about = $results->headline.': '.$results->specialties;
+      elseif( !empty($results->headline) )
+        $this->auth_user->about = $results->headline;
+      elseif( !empty($results->specialties) )
+        $this->auth_user->about = $results->specialties;
+
+      if( !empty($results->id) )
+        $this->auth_user->li_id = $results->id;
+      $this->auth_user->save();
+      $this->auth_user->updateProfileCompleteness();
+      $this->session->set_usermsg(2, 'Congratulations - you just imported your LinkedIn profile to HiretheWorld! You can do this again anytime you update your LinkedIn profile.');
+      redirect('home/blank?li_import=true', true);
+    }
+  }
+
 
   /**********************************************************
     PRIVATE FUNCTIONS

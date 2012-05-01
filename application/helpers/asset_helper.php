@@ -872,7 +872,7 @@ function get_assets($path)
 
     case 'referrals/invite-your-friends':
       $assets['style_sheets'] = array_merge(array('HTW/widget.css', 'referrals/invite-your-friends.css', 'HTW/frames.css'), $viewCSS);
-      $assets['scripts'] = array('referrals/invite-your-friends.js');
+      $assets['scripts'] = array('HTW/form-helper.js', 'referrals/invite-your-friends.js');
       break;
     }
 
