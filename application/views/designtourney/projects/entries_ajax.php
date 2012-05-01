@@ -186,7 +186,7 @@
                     </li>
                     <? if ( isset( $project ) and $this->auth_user->owns($project) ): ?>
                       <? if( !empty($project->code) ) : ?>
-                        <li class="hot-or-not-rating">
+                        <li class="hot-or-not-rating hot-or-not-average">
                           <? $avg_votes = $entry->getAverageVoteRating() ?>
                           <?= round($avg_votes->avg, 1) ?>
                         </li>
@@ -194,7 +194,7 @@
                     <? elseif ( isset($project) and $this->auth_user->owns($entry)): ?>
                       <? if( !empty($project->code) ) : ?>
                         <? $avg_votes = $entry->getAverageVoteRating() ?>
-                        <li class="hot-or-not-rating" title="<?= $avg_votes->num ?>">
+                        <li class="hot-or-not-rating hot-or-not-total" title="<?= $avg_votes->num ?>">
                           <?= $avg_votes->num ?>
                         </li>
                       <? endif ?>

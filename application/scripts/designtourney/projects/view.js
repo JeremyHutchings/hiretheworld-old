@@ -102,7 +102,7 @@ $(function()
             width: 13
           }
         },
-        position : 
+        position :
         {
           my: 'top center',
           at: 'bottom center',
@@ -120,14 +120,20 @@ $(function()
        ev.preventDefault();
   });
 
+
+  $('input[name="share_link"]').live('click',function()
+  {
+    $(this).select();
+  });
+
   $('a#vote').click(function(ev) {
     ev.preventDefault();
 
     if( $(this).hasClass('unlocked') && $('div#ask-container').length )
     {
-      // make sure we show the first page when the dialog opens
-      var has_code = ($('input[name="project_code"]').val() != '');
+      var has_code = ($('input[name="project_code"]').val() != '' || $('#share_link').val() != '' );
 
+      // make sure we show the first page when the dialog opens
       if(has_code)
       {
         $('#js-ask-form').hide();
@@ -151,6 +157,7 @@ $(function()
               {
                 if(has_code)
                 {
+                  $('div#ask-container').html($(this).html());
                   $.fallr('hide');
                 }
                 else
@@ -168,23 +175,26 @@ $(function()
                         {
                           $('#js-ask-form').fadeOut('fast', function()
                           {
-                            $('#js-ask-links').find('#share_link').val(data.link);
+                            $('input[name="share_link"]').val(data.link);
                             $('#js-ask-links').find('#js-share-links').html(data.share);
+                            $('input[name="project_code"]').val(data.hot_or_not_code);
                             setupSocialHandlers();
                             $('#js-ask-links').fadeIn('slow');
-                            
+
                           });
 
                           $('#fallr-button-button1').html('Okay');
                           $('#fallr-button-button2').remove();
 
-                          $.fallr('set',{buttons: 
+                          $.fallr('set',{buttons:
                             {
                               button1:
                               {
                                 text: 'Okay',
                                 onclick: function()
                                 {
+                                  $('div#ask-container').html($(this).html());
+                                  $('input[name="share_link"]').val(data.link);
                                   $.fallr('hide');
                                 }
                               },
@@ -193,14 +203,19 @@ $(function()
                           });
                         }
                       }
-                    } 
+                    }
                   });
                 }
               }
             },
             button2:
             {
-              text: 'Cancel'
+              text: 'Cancel',
+              onclick: function()
+              {
+                $('div#ask-container').html($(this).html());
+                $.fallr('hide');
+              }
             }
 
           }

@@ -121,7 +121,7 @@
                         <input type="checkbox" value="on" id="ask-designers" name="ask-designers"> <label for="ask-designers">Designers who are competing in the contest</label><br />
                         <input type="checkbox" value="on" id="ask-public" name="ask-public"> <label for="ask-public">The HiretheWorld community</label>
                         <br /><br />
-                        <h5>And which entries you like them to rate?</h5>
+                        <h5>And which entries would you like them to rate?</h5>
                         <?
                           $entry_conditions['dt_entries.deleted'] = 0;
                           $entry_conditions['dt_entries.withdrawn'] = 0;
@@ -162,7 +162,7 @@
                         $data['assets']['share_ref'] = '';
                       }
                     ?>
-                    <input type="text" readonly="true" id="share_link" value="<?= $data['assets']['share_link'] ?>" />
+                    <input type="text" readonly="true" id="share_link" name="share_link" value="<?= $data['assets']['share_link'] ?>" />
                     <br /><br />
                     <p>
                       Sign in and share to these networks:

@@ -154,17 +154,27 @@ class Hotornot extends CI_Controller
 
         $this->session->set_userdata('prelogin_request_uri', $_SERVER['REQUEST_URI']);
 
-        $data['entries'] = $this->project->hot_or_not_entries($voter['user'], false, 14, $entry_rating);
-        $data['code'] = $code;
-        $data['project'] = $this->project;
-        $data['entry'] = $this->entry;
-        $data['entry_rating'] = $entry_rating;
-        $data['session'] = $this->session;
-        $data['view'] = 'hotornot/preview';
-        $data['assets'] = get_assets('hotornot/preview');
-        $data['page_title'] = 'Graphic Design Jury';
-        $data['page_description'] = '';
-        $this->load->view('includes/main', $data);
+        $entries = $this->project->hot_or_not_entries($voter['user'], false, 14, $entry_rating);
+
+        if( count($entries) > 0)
+        {
+          $data['entries'] = $this->project->hot_or_not_entries($voter['user'], false, 14, $entry_rating);
+          $data['code'] = $code;
+          $data['project'] = $this->project;
+          $data['entry'] = $this->entry;
+          $data['entry_rating'] = $entry_rating;
+          $data['session'] = $this->session;
+          $data['view'] = 'hotornot/preview';
+          $data['assets'] = get_assets('hotornot/preview');
+          $data['page_title'] = 'Graphic Design Jury';
+          $data['page_description'] = '';
+          $this->load->view('includes/main', $data);
+        }
+        else
+        {
+         $this->session->set_usermsg(4, 'Sorry, there are no entries to rate.');
+         redirect('home');
+        }
       }
       else
       {
@@ -381,7 +391,7 @@ class Hotornot extends CI_Controller
       $this->load->helper('share_helper');
       $this->load->helper('email');
 
-      $entry_rating = ($this->input->post('rating') != false) ? $this->input->post('rating') : 3;
+      $entry_rating = ($this->input->post('rating') != false) ? $this->input->post('rating') : 0;
       $friends = ($this->input->post('ask-friends') != false) ? 1 : 0;
       $designers = ($this->input->post('ask-designers') != false) ? 1 : 0;
       $public = ($this->input->post('ask-public') != false) ? 1 : 0;
