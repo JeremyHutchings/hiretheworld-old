@@ -335,6 +335,8 @@ $(function () {
 
   $('textarea.char-count').live('keydown', countChars);
 
+  $('textarea.char-count').live('change', countChars);
+
   $('.facebook-share').click(function (ev){
     ev.preventDefault();
     var url = encodeURIComponent($('#referral_link').val());
