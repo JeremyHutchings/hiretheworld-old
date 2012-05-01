@@ -159,13 +159,14 @@
 
 #invite-friends .share .bottom .right-side .email-info {
   padding-left:60px;
-}
-
-#invite-friends .share .bottom .right-side .email-info img {
-  padding-top:40px;
+  background: url('/application/images/invite-your-friends/invite-friends.png') center 20% no-repeat;
+  position:relative;
+  height:620px;
 }
 
 #invite-friends .share .bottom .right-side .email-info p {
+  position:absolute;
+  bottom:50px;
   font-size:150%;
   font-weight:bold;
   line-height:1.5em;

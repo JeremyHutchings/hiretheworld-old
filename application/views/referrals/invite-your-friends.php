@@ -63,8 +63,7 @@
         </div>
         <div class="span-18 right-side last">
           <div class="span-15 email-info align-center">
-            <h2>Choose an email provider to import and select which contacts you'd like to invite.</h2>
-            <img src="<?= site_url('application/images/invite-your-friends').'invite-friends.png' ?>" alt='' />
+            <h2><?=($this->auth_user->countEmailInvites() > 0 ? 'Invite more friends! ' : '') ?>Choose an email provider to import and select which contacts you'd like to invite.</h2>
             <p>Write them a personalized message then sit back and watch as your friends get works done - and you earn money!</p>
           </div>
         </div>
