@@ -132,7 +132,7 @@ class HTW_User extends BaseModel
   /** @var static array*/
   static $_MAILING_LIST_ID = array('htw' => '4f8bb88951');
 
-  static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3);
+  static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3, 'linkedin_oauth'=>4, 'linkedin_secret'=>5);
 
   /** @var static array */
   static $_STATUS = array(
@@ -2558,7 +2558,7 @@ class HTW_User extends BaseModel
       $this->db->where('skills_and_subcategories.category_id IS null');
 
     if($order_by)
-      $this->db->order_by('users_skills.featured DESC, users_skills.level DESC');
+      $this->db->order_by('users_skills.level DESC, users_skills.featured DESC');
 
     if( !is_null($level) )
       $this->db->where('level',$level);
