@@ -2708,7 +2708,7 @@ class Users extends CI_Controller {
         $this->auth_user->li_id = $results->id;
       $this->auth_user->save();
       $this->auth_user->updateProfileCompleteness();
-      $this->session->set_usermsg(2, 'Congratulations. You just imported your LinkedIn profile to your HiretheWorld profile. Remember to do this again, everytime you update your LinkedIn profile.');
+      $this->session->set_usermsg(2, 'Congratulations. You just imported your LinkedIn profile to HiretheWorld. Remember to do this again, if you update your LinkedIn profile.');
       redirect('home/blank?li_import=true', true);
     }
   }
