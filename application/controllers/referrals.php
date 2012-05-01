@@ -51,7 +51,7 @@ class Referrals extends CI_Controller {
         $this->session->set_usermsg(9, 'Invalid referral!');
         $userId = null;
       }
-      redirect('users/signup/?ref='.$userId);
+      redirect('users/signup/'.$userId);
     } else {
       redirect('home/dashboard');
     }
@@ -148,7 +148,7 @@ class Referrals extends CI_Controller {
         if(!empty($emailList) && is_array($emailList) && count($emailList) > 0)
         {
           $this->db->query('DROP TABLE IF EXISTS tmp_emails');
-          $this->db->query('CREATE TEMPORARY TABLE tmp_emails (email_address varchar(120), name text DEFAULT NULL) ENGINE=MEMORY');
+          $this->db->query('CREATE TEMPORARY TABLE tmp_emails (email_address varchar(120), name varchar(500) DEFAULT NULL) ENGINE=MEMORY');
           $this->db->insert_batch('tmp_emails', $emailList);
           $data['emails'] = $this->db->select('DISTINCT tmp_emails.email_address, name, users.id as registered, if(users_email_referrals.id IS NOT NULL, 1, 0) as emailed', false)->join('users', 'tmp_emails.email_address = users.email_address', 'left')->join('users_email_referrals', 'tmp_emails.email_address = users_email_referrals.email_address AND users_email_referrals.user_id = '.$invitee_id, 'left')->where_not_in('tmp_emails.email_address', $ownerEmail)->order_by('registered, emailed, name, email_address')->get('tmp_emails')->result();
           $this->db->query('DROP TABLE tmp_emails');
