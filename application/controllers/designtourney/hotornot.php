@@ -168,6 +168,9 @@ class Hotornot extends CI_Controller
           $data['assets'] = get_assets('hotornot/preview');
           $data['page_title'] = 'Graphic Design Jury';
           $data['page_description'] = '';
+          $data['hot_or_not_code'] = $code;
+          set_OG_data($this->project, $data);
+
           $this->load->view('includes/main', $data);
         }
         else
@@ -261,6 +264,8 @@ class Hotornot extends CI_Controller
         $data['assets'] = get_assets('hotornot/done');
         $data['page_title'] = 'Graphic Design Jury';
         $data['page_description'] = '';
+        $data['hot_or_not_code'] = $code;
+        set_OG_data($this->project, $data)
         $this->load->view('includes/main', $data);
       }
       else

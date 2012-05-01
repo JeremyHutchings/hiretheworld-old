@@ -104,7 +104,7 @@ function set_OG_data( $object, &$data )
     {
       if( isset($data['hot_or_not_code']) )
       {
-        $data['og_title'] = 'Desigh Jusry for ' . $project_type.' design contest being held by '.$object->owner()->displayName(false);
+        $data['og_title'] = 'Desigh Jury for ' . $project_type.' design contest being held by '.$object->owner()->displayName(false);
         $data['og_description'] = $object->owner()->displayName(false).' is looking for feedback on their '.$project_type.' design contest. Rate their entries through the "Design Jury" feature.';
       }
       else
