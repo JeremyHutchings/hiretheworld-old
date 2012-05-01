@@ -45,7 +45,7 @@
   <b>2. Write a Personal Message</b><br/>
   <em>Optional</em>
   <hr class="space" />
-  <?= form_textarea('personal-message', '', 'id="personal-message"'.(((is_array($emails) && count($emails) > 0) || !empty($manual)) ? '' : ' disabled="disabled"')) ?>
+  <?= form_textarea('personal-message', '', 'class="personal-message" id="personal-message"'.(((is_array($emails) && count($emails) > 0) || !empty($manual)) ? '' : ' disabled="disabled"')) ?>
   <hr class="space" />
   <a href="#" class="action send-emails <?=(is_array($emails) && count($emails) > 0 ? '' : 'disabled ')?>align-right">Send Invites!</a>
   <a href="#" class="do-later action silver">Do Later</a>

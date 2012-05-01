@@ -127,7 +127,8 @@ function processEmails(input) {
 
 $(function () {
   //the login function for aol/plaxo
-  var login = function () {
+  var charcount = 2000;
+    login = function () {
       var user = $(this).children('form').children('input[type="text"]').val(),
         pass = $(this).children('form').children('input[type="password"]').val(),
         url = $(this).children('form').attr('action');
@@ -331,6 +332,16 @@ $(function () {
 
   $('.referral-form').live('submit', function (ev) {
     ev.preventDefault();
+  });
+
+  $('.personal-message').live('keydown', function (ev) {
+    $('.charcount').remove();
+    if ($(this).val().length >= charcount) {
+      $(this).val($(this).val().substr(0, charcount));
+    }
+    if ($(this).val().length >= charcount/2){
+      $(this).after('<em class="charcount">'+(charcount-$(this).val().length)+' characters remain.</em>');
+    }
   });
 
   $('.facebook-share').click(function (ev){
