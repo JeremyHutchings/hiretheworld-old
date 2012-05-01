@@ -34,4 +34,4 @@ MAILTO=""
 3 0 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processAutoBillInvoices/6810006839/
 5 0 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/releaseAutobillFunds/6810006839/
 # Design Jury crons
-0 0 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processHotOrNotReminder/6810006839/
+0 5 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processHotOrNotReminder/6810006839/

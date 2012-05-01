@@ -37,6 +37,8 @@ CREATE  TABLE `dt_hot_or_not` (
   `modified` DATETIME NOT NULl,
   PRIMARY KEY (`id`) );
 
+ALTER TABLE `dt_hot_or_not` ADD INDEX `hot_or_not_user` (`user` ASC) ;
+
 /** dt_projects table **/
 alter table `dt_projects` add column `hot_or_not_public` int(1) not null default 0;
 alter table `dt_projects` add column `hot_or_not_friends` int(1) not null default 0 AFTER `hot_or_not_public` ,
