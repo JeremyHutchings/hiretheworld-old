@@ -155,11 +155,11 @@ class HTW_User extends BaseModel
   );
 
   static $_PROFILE_SECTIONS = array(
-    //'links'      => '5',
-    'education'  => '4',
-    'employment' => '3',
+    'about'      => '1',
     'skills'     => '2',
-    'about'      => '1'
+    'employment' => '3',
+    'education'  => '4',
+    'links'      => '5'
   );
 
   static $_PRIVACY_LEVELS = array(
@@ -698,9 +698,12 @@ class HTW_User extends BaseModel
    * the second charge does NOT succeed.  If the second charge does not
    * succeed, ratio_amt_2 will be empty.
    *
+   * If a matching credit card number already exists for the user,
+   * return 0.
+   *
    * @param array
    * @param float
-   * @return object|false
+   * @return object|false|0
    */
   public function addPaymentMethodRatio($params, $amount)
   {
@@ -742,6 +745,16 @@ class HTW_User extends BaseModel
     // charge with amount 1
     $ci->beanstream->clear();
     $ci->beanstream->populate($params);
+
+    // calculate fingerprint
+    $paymentmethod->identifier = $paymentmethod->extractIdentifier($ci->beanstream->cardNumber);
+    $paymentmethod->expired = $paymentmethod->calculateExpiredField($ci->beanstream->expMonth, $ci->beanstream->expYear);
+    $paymentmethod->fingerprint = $paymentmethod->fingerprint($ci->beanstream->cardNumber, $ci->beanstream->CVDNumber, $ci->beanstream->expMonth . $ci->beanstream->expYear);
+    if (!$paymentmethod->isUserUnique($this->id))
+    {
+      return 0;
+    }
+
     $ci->beanstream->orderNumber = $this->id . 'T' . $orderNumber;
     $ci->beanstream->amount = $amount1;
 
@@ -767,6 +780,7 @@ class HTW_User extends BaseModel
       $paymentmethod->verification_amount = $amount;
       $paymentmethod->ratio_amt_1 = $amount1;
       $paymentmethod->avs_id = (array_key_exists('avsId', $result)) ? $result['avsId'] : null;
+
       $paymentmethod->save();
 
       if ($profileOk === false)
@@ -808,17 +822,6 @@ class HTW_User extends BaseModel
 
     // Update the users address
     $this->auth_user->saveAddressFromPayment();
-
-    // Create a security question for the user
-    if( !$this->auth_user->securityQuestion()->exists() )
-    {
-      $this->load->model('securityquestion');
-      $this->securityquestion->question = $this->input->post('question');
-      $this->securityquestion->answer = md5( strtolower( $this->input->post('answer') ) );
-      $this->securityquestion->user_id = $this->auth_user->id;
-      $this->securityquestion->date = date('Y-m-d H:i:s');
-      $this->securityquestion->save();
-    }
 
     // NOTE!  The second charge may NOT have succeeded.  Always check to
     // see if ratio_amt_2 is not empty!
@@ -1269,6 +1272,35 @@ class HTW_User extends BaseModel
 
       $this->db->insert('users_promo_codes', array( 'user_id'=>$this->id, 'promo_code_id'=>$promoCode->id ));
 
+      // add credits to ledger/invoice
+      $this->load->model_only('ledger');
+      $invoice = $this->load->model_temp('invoice', true);
+
+      $amount = $promoCode->amount;
+      $type = 'credits';
+      $note = 'Promo code credit for code '.$promoCode->code;
+      $user_id = $this->id;
+
+      $ledger_type = 'htwcredit';
+      $ledger_attr = 'htwcredit';
+
+      $invoice->systemInvoice($amount, $user_id, null, $type, $note);
+      $invoice->save();
+
+      $status = Ledger::transfer($amount, null, null, Ledger::$_TYPE[$ledger_type], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $invoice->note, $invoice->id);
+
+      if ($status === false)
+      {
+        $invoice->action |= Invoice::$_ACTION['flag_fail'];
+      }
+      else
+      {
+        $invoice->status = Ledger::$_STATUS['completed'];
+      }
+
+      $invoice->save();
+
+      // payments are still recorded, but should not be used
       $ci->load->model('payment');
       $ci->payment->source_id = $this->db->insert_id();
       $ci->payment->date = date('Y-m-d H:i:s');
@@ -1337,58 +1369,15 @@ class HTW_User extends BaseModel
   {
     // users may only withdraw verified amounts
     $balance = $this->getVerifiedBalance();
+
+    // specifically exclude credits and discounts
+    $this->load->model('ledger', 'ledger', true);
+    $credits =  Ledger::userBalance($this->id, null, null, Ledger::$_ATTR['htwcredit'], false, false, null);
+    $discounts =  Ledger::userBalance($this->id, null, null, Ledger::$_ATTR['htwdiscount'], false, false, null);
+
+    $balance -= ($credits + $discounts);
+
     return ($balance < 0) ? 0 : $balance;
-    // because we return here, the CODE BELOW IS NOT USED
-
-      $end_date = date('Y-m-d H:i:s');
-
-      //Get user balance where project_id is NULL (default account)
-      // and is type of default
-      $this->load->model('ledger', 'ledger', true);
-      $balance =  Ledger::userBalance($this->id, null, null, Ledger::$_TYPE['default'], false, false, null);
-
-      if( $balance < 0 )
-      {
-        return 0;
-      }
-      else
-      {
-        return $balance;
-      }
-
-
-      /***********
-      * OLD CODE *
-      ************/
-
-      // The equation for calculating how much you can withdraw:
-      // credits = ( earned_credits + withdrawal_debits )
-      // debits = ( promo_credits + spent_debits )
-      // withdrawable = credits + debits
-      //   where: if credits < 0; credits = 0
-      //          if debits < 0; debits = 0
-      //          if withdrawable < 0; withdrawable = 0
-      //
-      // * withdrawable_debits, spent_debits, debits are negative numbers
-      //$earned_credits = $this->totalCredits($this->registration_date, $end_date, true, true, false);
-      //$promo_credits = $this->promoCredits();
-
-      //$spent_debits = $this->totalDebits($this->registration_date, $end_date, null, false);
-      //$withdrawal_debits = $this->totalDebits($this->registration_date, $end_date, null, true) - $spent_debits;
-
-      //$max_withdrawable = $earned_credits + $withdrawal_debits;
-      //if ($max_withdrawable <= 0) $max_withdrawable = 0; // if max_withdrawable is negative, this means all the earned credits cannot cover the withdrawn debits
-
-      //$remaining_promo_credits = $promo_credits + $spent_debits;
-      //if ($remaining_promo_credits >= 0) $remaining_promo_credits = 0; // if remaining_promo_credits is positive, this means the promo credits cover all the spent debits
-
-      // If $remaining_promo_credits is negative, it represents the remaining debits that promo codes don't cover. Otherwise, it has been set to zero.
-      // If $withdrawable_balance is <= 0, then you can't withdraw anything and thus the balance is set to 0.
-
-      //$withdrawable_balance = round( ($max_withdrawable + $remaining_promo_credits), 2 );
-      //if ($withdrawable_balance <= 0) $withdrawable_balance = 0;
-
-      //return $withdrawable_balance;
   }
 
   /*************************************
@@ -2199,6 +2188,63 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * changeUsername
+   *
+   * Change the current user_name and add the old user_name into the
+   * users_aliases table.
+   *
+   * Return true on success, false if the username is a duplicate.
+   *
+   * @param string
+   * @return bool
+   */
+  public function changeUsername($newUsername)
+  {
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    $ci = &get_instance();
+    $oldUsername = $this->user_name;
+
+    if ($newUsername == $oldUsername)
+    {
+      return false;
+    }
+
+    $usernameExists = $this->checkUsernameExists($newUsername, true);
+    if ($usernameExists === true)
+    {
+      return false;
+    }
+
+    $this->user_name = $newUsername;
+    if ($this->save())
+    {
+      $ci->db->update('users_aliases', array('current' => 0), array('user_id' => $this->id));
+
+      if (!$usernameExists)
+      {
+        // username currently does not exist
+        $ci->db->insert('users_aliases', array('user_id' => $this->id, 'user_name' => $newUsername, 'current' => 1));
+      }
+      elseif ($usernameExists === 1)
+      {
+        // user had the same name in the past, so it's ok to switch back
+        $ci->db->update('users_aliases', array('current' => 1), array('user_name' => $this->user_name));
+      }
+
+      // update forum username (if exist)
+      $ci->db->update('GDN_User', array('name' => $newUsername), array('name' => $oldUsername));
+
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
    * returns the last login error if there is any
    *
    * @return integer|null
@@ -2904,6 +2950,17 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Return 'true' if the user is an administrator, or if an
+   * administrator is working on a user's account
+   *
+   * @return boolean
+   */
+  public function hasAdmin()
+  {
+    return ($this->isAdministrator() || $this->isHacked());
+  }
+
+  /**
    * Returns 'true' if the user id is set
    *
    * @return boolean
@@ -3078,6 +3135,10 @@ class HTW_User extends BaseModel
     }
   }
 
+  /**
+   * Checks to see if the use has earned any money on the site, between when they registered and their last_active date
+   * @return boolean
+   */
   public function isActive()
   {
     $index = '_is_active_'.$this->id;
@@ -3338,7 +3399,7 @@ class HTW_User extends BaseModel
     return $this->_custom_vars[$index];
   }
 
-  public function numberOfJobsStarted($conditions)
+  public function numberOfJobsStarted($conditions = array())
   {
     if( !$this->exists() ) return 0;
 
@@ -3352,7 +3413,7 @@ class HTW_User extends BaseModel
     return $this->db->select('COUNT(*) cnt')->get('fr_jobs')->row()->cnt;
   }
 
-  public function numberOfJobs($conditions)
+  public function numberOfJobs($conditions = array())
   {
     numberOfJobsStarted($conditions);
   }
@@ -3407,11 +3468,80 @@ class HTW_User extends BaseModel
   /**
    * returns whether or not the user name provided to the function is in use
    *
-   * @return {boolean}
+   * If $checkSelf is true, may return 1 if user_name has been used by
+   * this user_id in the past.
+   *
+   * @return boolean|1
    */
-  public function checkUsernameExists($username)
+  public function checkUsernameExists($username, $checkSelf = false)
   {
-    return $this->db->get_where('users', array('user_name'=>$username))->num_rows > 0;
+    $ci = &get_instance();
+
+    $row = $ci->db->get_where('users_aliases', array('user_name' => $username))->row();
+    if (empty($row))
+    {
+      return false;
+    }
+    elseif ($checkSelf)
+    {
+      return ($row->user_id == $this->id) ? 1 : false;
+    }
+    else
+    {
+      return true;
+    }
+
+  }
+
+  /**
+   * count the number of aliases for this user
+   *
+   * Valid users will return at least 1 because the currently active
+   * username counts as one alias
+   *
+   * @return integer
+   */
+  public function countAliases()
+  {
+    if (!$this->exists())
+    {
+      return 0;
+    }
+
+    $ci = &get_instance();
+    return (int)$ci->db->select('COUNT(*) cnt')->get_where('users_aliases', array('user_id' => $this->id))->row()->cnt;
+  }
+
+  /**
+   * get the current alias for $username
+   *
+   * If the current alias for the user is the same as $username, return
+   * true, else load the user for the current alias username and return
+   * the user object.  Return false if $username does not exist.
+   *
+   * @param string
+   * @return object|boolean
+   */
+  public function readCurrentAlias($username)
+  {
+    $ci = &get_instance();
+
+    $row = $ci->db->get_where('users_aliases', array('user_name' => $username))->row();
+    if (empty($row))
+    {
+      return false;
+    }
+    elseif ($row->current)
+    {
+      $this->readFromUsername($username);
+      return true;
+    }
+    elseif ($this->read($row->user_id))
+    {
+      return $this;
+    }
+
+    return false;
   }
 
   /**
@@ -3428,8 +3558,8 @@ class HTW_User extends BaseModel
   {
     $ci = &get_instance();
 
-    // Check if the email adress already exists
-    if( !$this->checkEmailExists($emailAddr) )
+    // Check if the email address or user name already exists
+    if ((!$this->checkEmailExists($emailAddr)) && (!$this->checkUsernameExists($this->user_name)))
     {
       // Creating a new user, use input data
       if( $input !== false ) $this->populate($input);
@@ -3477,10 +3607,12 @@ class HTW_User extends BaseModel
       if( !empty($this->fb_id) and is_numeric($this->fb_id) )
         $this->confirmed = 1;
 
-
       // Save the user
       if( $this->save() )
       {
+        // add to users_aliases
+        $ci->db->insert('users_aliases', array('user_id' => $this->id, 'user_name' => $this->user_name, 'current' => 1));
+
         $ci->session->set_userdata('auth_user_id', $this->id);
         $ci->auth_user = $this;
 
@@ -3837,6 +3969,30 @@ class HTW_User extends BaseModel
       $this->_custom_vars[$index] = $sq;
     }
     return $this->_custom_vars[$index];
+  }
+
+  /**
+  * needsPassword
+  * Returns true if the user has not
+  * set a password for their account
+  */
+  public function needsPassword()
+  {
+    return $this->exists() && !empty( $this->fb_id ) && $this->reset_password == 1;
+  }
+
+  /**
+  * question()
+  * Returns a question, either a default question
+  * or a user set question, based on wether they
+  * need a security question or not
+  */
+  public function question()
+  {
+    if( $this->needsPassword() && $this->securityQuestion()->exists() )
+      return $this->securityQuestion()->question;
+    else
+      return 'What is your password?';
   }
 
   /*
@@ -4203,9 +4359,10 @@ class HTW_User extends BaseModel
    *
    * @param  boolean $scalable_content If true, featured skills will link to scalable content pages, if not, they link to freelancer search by skill
    * @param  boolean $earned           Do you want to display the Total Earned?
+   * @param  string  $target           Applies the target attribute to the links in the mini-profile
    * @return string                    HTML fragment containing the mini-profile
    */
-  public function getMiniProfile($scalable_content = false, $earned =  true)
+  public function getMiniProfile($scalable_content = false, $earned = true, $target = '')
   {
 
     $this->load->helper('text');
@@ -4224,19 +4381,19 @@ class HTW_User extends BaseModel
       $skills.='<a href="'.($scalable_content ? site_url('skill/'.$skill->skill_url) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
     }
     return '<div class="mini-profile frame grey" itemscope itemtype="http://schema.org/Person">
-            <a href="'.site_url('profile').$this->user_name.'/#hire-me" itemprop="url">
+            <a href="'.site_url('profile').$this->user_name.'/#hire-me" itemprop="url"'.(!empty($target) ? ' target="'.$target.'" ' : '').'>
               <div class="hire-me"></div>
               <div class="avatar span-3">
-                <img src="'.$this->avatar(70).'" alt="" class="left" itemprop="image">
-                '.($badge ? '<img src="'.$badge->url().'" class="badge">
+                <img src="'.$this->avatar(70).'" alt="" class="left" itemprop="image" />
+                '.($badge ? '<img src="'.$badge->url().'" class="badge" />
                   <div class="help-content hidden">'.$badge->_html->description.'</div>' : '').
               '</div>
               <div class="left">
                 <h3 itemprop="name">'.$this->displayName(false).'</h3><br class="clear"/>
                 <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
-                  <img src="'.site_url('application/images/flags').$country->flag().'" alt="" class="flag">
+                  <img src="'.site_url('application/images/flags').$country->flag().'" alt="" class="flag" />
                   <span itemprop="addressCountry">'.$country->name.'</span>
-                  <p>Hourly Rate: '.money($this->hourly_rate).'&nbsp;'.($earned ? '|&nbsp;Total Earned: '.money($this->totalEarned()) : '').'</p>
+                  <p>Hourly Rate: '.money($this->hourly_rate).($earned ? '&nbsp;|&nbsp;Total Earned: '.money($this->totalEarned()) : '').'</p>
                 </span>
                 '.starRating(round($this->feedbackScore('provider'),0)).'
               </div>

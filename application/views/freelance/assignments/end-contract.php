@@ -108,7 +108,7 @@
 
       <? if( !$this->auth_user->isHacked() ): ?>
         <div class="span-24 prepend-top append-bottom last">
-          <?= form_label($this->auth_user->securityQuestion()->question.' : ', 'answer', array('class' => 'span-6-5 prepend-3 last align-right required')) ?>
+          <?= form_label($this->auth_user->question().' : ', 'answer', array('class' => 'span-6-5 prepend-3 last align-right required')) ?>
           <span class="required-spacer">*</span>
           <div class="span-10">
             <? if( !$this->auth_user->isHacked() ): ?>

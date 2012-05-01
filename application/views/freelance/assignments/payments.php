@@ -21,7 +21,9 @@
         {
           $invoice->load($invoice_data);
 
-          if ( $invoice->isAction('flag_fail') or ( $this->auth_user->owns($job) && $invoice->isAction('fr_autobill_locked') )
+          if ( $invoice->isAction('flag_fail') 
+            or ( $this->auth_user->owns($job) && $invoice->isAction('fr_autobill_locked') )
+            or ( !$this->auth_user->owns($job) && $invoice->isAction('fr_autobill_review') && $invoice->status == Ledger::$_STATUS['completed'] )
           )
           {
             continue;
@@ -45,7 +47,14 @@
           $hide_expand = false;
 
           $action_type = 'undefined';
-          if ($invoice->isAction('fr_escrow'))
+          if ($invoice->isAction('subsystem_system') && $invoice->isAction('sys_refund'))
+          {
+            $action_type = 'Escrow refund';
+            $action_approve = '';
+            $action_cancel = '';
+            $action_final = 'Escrow refund';
+          }
+          elseif ($invoice->isAction('fr_escrow'))
           {
             $action_type = 'Escrow';
             $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : ' deposit';
@@ -69,6 +78,12 @@
             $action_approve = 'Make Payment';
             $action_cancel = '';
             $action_final = 'Payment';
+            
+            if( isset($invoice->project_id) )
+            {
+              $pay_week = strtotime('sunday 1 weeks ago', strtotime($created));
+              $note = '<a href="' . site_url('freelance/assignments/timeline/' . $assignment->id . '/' . date('M d,Y', $pay_week) . '/week'  ) . '">' . $note . '</a>';
+            }
           }
 
           $description_action = money($invoice->rawTotal()) . ' ' . $action_type;
@@ -133,6 +148,8 @@
                 {
                   $action2_field = $action_field;
                   $action_field = '';
+
+                  $escrow_amount = $invoice->rawTotal();
 
                   $action = 'Payment Locked';
                   $action2 = 'Relaese date: ' . date('m/d/Y', strtotime($invoice->trigger_date));
@@ -208,7 +225,11 @@
               $action = ($invoice->isAction('rel_freelancer')) ? 'Employer Approved' : $action_final . ' successful';
               $action_icon = 'ok';
 
-              if ($invoice->isAction('fr_escrow'))
+              if ($invoice->isAction('subsystem_system') && $invoice->isAction('sys_refund'))
+              {
+                $project_amount = $invoice->prj_subtotal;
+              }
+              elseif ($invoice->isAction('fr_escrow'))
               {
                 $escrow_amount = $invoice->rawTotal();
               }
@@ -226,16 +247,10 @@
                 }
                 else
                 {
-                  if($invoice->isAction('fr_autobill_review'))
-                  {
-                    $action = "Auto Bill successful";
-                    $escrow_amount = $invoice->rawTotal(); 
-                  }
-                  elseif($invoice->isAction('fr_autobill_locked'))
+                  if($invoice->isAction('fr_autobill_locked'))
                   {
                     $action = "Payment released";
                     $paid_amount = $invoice->rawTotal();
-                    $project_amount = $invoice->rawTotal();
                   }
                 }
               }

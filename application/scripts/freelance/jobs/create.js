@@ -105,10 +105,11 @@ function saveJob( params ) {
       success: function( data ){
         if( data.response === true ) {
           updateView( data );
-          $('input[type="file"]').each( function() {
-            $(this).wrap('<div id="file_input_container"></div>');
-            $('#file_input_container').html( $('#file_input_container').html());
-          });
+
+          if (!$('#file_input_container').length) {
+            // only one file input per page
+            $('input[type="file"]').wrap('<div id="file_input_container"></div>');
+          }
 
           if (onSuccess) {
             onSuccess();

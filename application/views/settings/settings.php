@@ -6,16 +6,17 @@
   </div>
 
   <? if ( $this->auth_user->hasRole('Client') ): ?>
-  <div class = "span-19 last prepend-top ">
-    <?= form_label('Company Name (optional):', 'company_name') ?>
-    <?= form_input('company_name', $this->auth_user->company_name, 'maxlength = "50"') ?>
-  </div>
+    <div class = "span-19 last prepend-top ">
+      <?= form_label('Company Name (optional):', 'company_name') ?>
+      <?= form_input('company_name', $this->auth_user->company_name, 'maxlength = "50"') ?>
+    </div>
   <? endif ?>
-  <? if ( !$this->auth_user->hasRole('Client') and !$this->auth_user->hasRole('Provider') ): ?>
-  <div class = "span-19 last prepend-top ">
-    <?= form_label('Username:', 'user_name') ?>
-    <?= form_input('user_name', $this->auth_user->user_name, 'maxlength = "25"') ?>
-  </div>
+  <? if ((!$this->auth_user->hasRole('Client')) && (!$this->auth_user->hasRole('Provider')) && ($this->auth_user->countAliases() <= 1)): ?>
+    <div class = "span-19 last prepend-top ">
+      <?= form_label('Username:', 'user_name') ?>
+      <?= form_input('user_name', $this->auth_user->user_name, 'maxlength = "25"') ?>
+      <?= zenhelp(false, "You will only be able to change your username once.  Please choose carefully.") ?>
+    </div>
   <? endif ?>
   <div class = "span-19 last prepend-top">
     <?= form_label('First Name:', 'first_name') ?>
@@ -35,7 +36,7 @@
     <div id = "state-div">
     <? if ( $this->auth_user->address()->country()->exists() ): ?>
       <? if ( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' ): ?>
-      <?= form_dropdown('state', $provinces, $this->auth_user->address()->_html->state, 'class="required span-5"') ?>
+        <?= form_dropdown('state', $provinces, $this->auth_user->address()->_html->state, 'class="required span-5"') ?>
       <? else: ?>
        <?= form_input('state', $this->auth_user->address()->state, 'class="span-5"') ?>
       <? endif ?>
@@ -76,11 +77,11 @@
   </div>
 
   <? if(isset($this->auth_user->first_name)): ?>
-  <div class = "span-19 last">
-    <?= form_label('Show Real Name:', 'show_name') ?>
-    <?= form_checkbox(array( 'id' => 'show_name', 'name' => 'show_name', 'checked' => (bool)$this->auth_user->show_name, 'value' => '1' )) ?>
-    <span id="show-name">Display my real name when people view my profile</span>
-  </div>
+    <div class = "span-19 last">
+      <?= form_label('Show Real Name:', 'show_name') ?>
+      <?= form_checkbox(array( 'id' => 'show_name', 'name' => 'show_name', 'checked' => (bool)$this->auth_user->show_name, 'value' => '1' )) ?>
+      <span id="show-name">Display my real name when people view my profile</span>
+    </div>
   <? endif ?>
 
 

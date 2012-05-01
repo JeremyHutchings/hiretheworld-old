@@ -19,22 +19,22 @@
           </div>
         </div>
         <div id="credentials" class="span-18 credentials"></div>
-        <? if( !$this->auth_user->securityQuestion()->exists() ): ?>
+        <? if( $this->auth_user->needsPassword() ): ?>
           <div class="span-18 append-bottom">
             <div class="span-9 align-right header-lg">
-            <?= form_label('Type in a security question:', 'question') ?>
+            <?= form_label('Select a password for your account: ', 'password_field') ?>
             </div>
             <div class="span-9 last">
-              <?= form_input('question','','class="required" maxlength=500') ?>
-              <?= zenhelp(false, 'The answer to this question will be used to secure all of your account\'s payment activities') ?>
+              <?= form_password('password','','class="required" maxlength="500" id="password_field"') ?>
+              <?= zenhelp(false, 'Since you registered using facebook, we need a password for your account. This password will be used to secure all of your account\'s payment activities') ?>
             </div>
           </div>
           <div class="span-18 append-bottom">
             <div class="span-9 align-right header-lg">
-            <?= form_label('Type in your answer:', 'answer') ?>
+            <?= form_label('Confirm your password', 'confirm_password') ?>
             </div>
             <div class="span-9 last">
-            <?= form_input('answer','','class="required" maxlength=500') ?>
+            <?= form_password('confirm_password','','class="required" id="confirm_password" maxlength="500" equalTo="#password_field"') ?>
             </div>
           </div>
         <? endif ?>

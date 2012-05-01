@@ -6,57 +6,31 @@
     $freelancer_terms = $application->terms(0,'freelancer');
     $employer_terms = $application->terms(0,'employer');
 
-    if ( isset($employer_terms) && strtotime($freelancer_terms->date) < strtotime($employer_terms->date) ) 
-    {
-      $latest_terms = $employer_terms;
-      $prev_terms = $freelancer_terms;
-    }
-    else
-    {
-      $latest_terms = $freelancer_terms;
-      $prev_terms = $employer_terms;
-    }
-    
-    $now = new DateTime(date('Y-m-d H:i:s'));
-    $expiry = new DateTime($latest_terms->expiry_date);
-    $time_diff = $expiry->diff($now);
-    $expired = ($time_diff->days < 0 && $time_diff->h < 0 && $time_diff->i < 0 );
-    $changed = array();
-    foreach( contract_terms::$_TERMS_FIELDS as $field )
-    {
-      if( $prev_terms->$field !== null && $latest_terms->$field !== $prev_terms->$field )
-      {
-        $changed[$field] = true;
-      }
-      else
-      {
-        $changed[$field] = false;
-      }
-    }
+        <div class="span-12 last">
+          <div class="header span-5 last" id="view-delivery"><?= $application->delivery() ?></div>
+          <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(empty($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
+          <div class="header span-3 last" id="view-bid"><?= money($application->bid(), false).$increment ?></div>
+          <div id="job-type" class="hidden"><?= $job->type ?></div>
+          <?= form_hidden('initial_bid', $application->terms()->bid()) ?>
+          <?= form_hidden('bid-increment', $increment); ?>
+          <?= form_hidden('view-upfront-percent', $application->upfrontPaymentPercent()) ?>
+          <?= form_hidden('view-bid', $application->terms()->bid()) ?>
+          <?= form_hidden('view-upfront-payment', $application->terms()->upfront_payment) ?>
+          <? if (false): ?>
+            <div class="warning span-11">
+              <span class="span-5 last">Note: this is after the employer's estimated end date.</span>
+            </div>
+          <? endif ?>
+        </div>
 
-    if( $latest_terms->user_id == $this->auth_user->id )
-    {
-      $changed_by = 'my-change';
-      $changed_text = '<div class="changed-by">Your change</div>';
-    }
-    else
-    {
-      $changed_by = 'their-change';
-      $changed_text = '<div class="changed-by">Their change</div>';      
-    }
-  ?>
-  <div class = "span-24 application-form" >
-    <div class = "span-24 last contract-header">
-      <div class = "span-24 last top">
-        <div class="span-1 align-center" id = "avatar-container">
-          <a href="<?= site_url('profile/').$employer->_uri->user_name ?>" class="font-blue">
-            <img src="<?= $employer->avatar(68) ?>" class="avatar"  alt ="&nbsp"/>
-          </a>
+        <div class="span-12 prepend-top last">
+          <div class="header-xsm span-5 last">&nbsp;</div>
+          <div class="header-xsm span-7 last">
+            Initial Escrow Deposit:
+            <?= zenhelp('escrow', 'This escrow deposit will be funded immediately upon being hired. <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">More about escrow</a>.') ?>
+          </div>
         </div>
-        <div class="span-12 last contract-employer">
-          Employer: <br />
-          <h2><?= $employer->_html->displayName(false) ?></h2>
-        </div>
+
         <div class="span-12 last">
           <div class="span-1 last">
             <? $country = $employer->address()->country(); ?>
@@ -86,7 +60,6 @@
       </div>
     </div>
 
-
     <div class = "left-col">
       <?
         $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized'));
@@ -108,7 +81,7 @@
           }
         }
       ?>
-      <div class = "span-12 last interview <?= $interview_height ?>">
+      <div class="span-12 last interview <?= $interview_height ?>">
         <div class="interview-thread">
         <?
           $comments = $this->comment->application( $application );
@@ -149,7 +122,7 @@
         <?= form_hidden('application_id', $application->id) ?>
         <?= form_hidden('htw-fee-percent', $assignment->feeRateNow()) ?>
         <div class="bg-dark-grey message-box">
-          <div class = "span-12 last red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp</div>
+          <div class="span-12 last red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp</div>
 
             <? if ($message): ?>
               <div class = "span-10">
@@ -291,7 +264,7 @@
           <div class = "warning span-11">
             <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
           </div>
-          <div class = "span-2 last right"><a class="btn-submit action multi-click small" href="#" >Send</a></div>
+          <div class="span-2 last right"><a class="btn-submit action multi-click small" href="#" >Send</a></div>
         </div>
 
       <? elseif( $bidChange ): ?>

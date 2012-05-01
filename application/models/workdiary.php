@@ -110,7 +110,7 @@ class WorkDiary extends BaseModel
 
       elseif( $this->type == self::$_TYPES['manual'] )
         if( $user->auto_post )
-          $this->status = self::$_STATUS['pending'];
+          $this->status = self::$_STATUS['approved'];
         else
           $this->status = self::$_STATUS['delayed'];
 
@@ -248,6 +248,10 @@ class WorkDiary extends BaseModel
                ->get($this->_table);
     }
     
+    // No data.
+    if( !isset($ret) || $ret == null )
+      return null;
+
     $row = $ret->row();
     if( isset($row->maximum_date) )
     {
@@ -290,11 +294,15 @@ class WorkDiary extends BaseModel
       // What if there are more than one invoices pending
       $this->load->model('ledger');
       $this->load->model('invoice');
-       
+
+      $assignment = $this->assignment();
+      $project_id = $assignment->project_get_project_id();
+
       $invoice_pay_period = $this->pay_period + 1;
       $invoice = $this->db->where('status', Ledger::$_STATUS['proposed'])
                           ->where('(action & 0x7F400018) = 0x02400018')
                           ->where('DATE_FORMAT(created, \'%Y%u\') = ' . $invoice_pay_period)
+                          ->where('project_id', $project_id)
                           ->limit(1)->get('invoices')->row();
 
       if( $invoice )
@@ -304,17 +312,27 @@ class WorkDiary extends BaseModel
         //reverse transactions for the previous bill
         Ledger::reverseTransactions(false, false, false, false, false, false, $this->invoice->id , false, null);
 
-        $assignment = $this->assignment();
+       
         $new_bill_amount = $assignment->amountBillable($this->pay_period);
 
-        $this->invoice->setRawAmount($assignment, $new_bill_amount);
-        $this->invoice->save();
+        // Cancel the invoice if new amount is 0
+        if( $new_bill_amount <= 0)
+        {
+          $this->invoice->setRawAmount($assignment, $new_bill_amount);
+          $this->invoice->status = Ledger::$_STATUS['cancelled'];
+          $this->invoice->save(); 
+        }
+        else
+        {
+          $this->invoice->setRawAmount($assignment, $new_bill_amount);
+          $this->invoice->save();
 
-        $employer_id = $assignment->client()->id;
-        $project_id = $assignment->project_get_project_id();
-        $freelancer_id = $assignment->application()->provider_id;
+          $employer_id = $assignment->client()->id;
+          $project_id = $assignment->project_get_project_id();
+          $freelancer_id = $assignment->application()->provider_id;
 
-        Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $this->invoice->note, $this->invoice->id);
+          Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $this->invoice->note, $this->invoice->id);
+        }
       }
     }
   }
@@ -390,14 +408,14 @@ class WorkDiary extends BaseModel
 
       // interval is seconds
       $hours = (int)($interval / 3600);
-      $mins = round(((($interval / 3600) - $hours) * 60), 1);
+      $mins = round(((($interval / 3600) - $hours) * 60), 0);
     }
     else
     {
 
       //interval is miliseconds
       $hours = (int)($this->interval / 3600000);
-      $mins = round((($this->interval % 3600000) / 60000), 1);
+      $mins = round((($this->interval % 3600000) / 60000), 0);
     }
 
     return array('hours' => $hours, 'mins'=> $mins);

@@ -61,7 +61,7 @@
             </div>
             <div class="span-11 last freelancer-name-container">
               <img src="<?= site_url('application/images/flags/'.$frUserObject->address()->country()->_uri->flag()) ?>"  title="<?= $frUserObject->address()->country()->_html->name ?>" />
-              <a href="<?= site_url('profile/'.$frUserObject->user_name) ?>" class="freelancer-name"><?= $frUserObject->user_name ?></a>
+              <a href="<?= site_url('profile/'.$frUserObject->user_name) ?>" class="freelancer-name"><?= $frUserObject->_html->displayName(false) ?></a>
               <span class="<?=($feedbackScore ? 'stars' : 'stars0') ?>"><?=starRating($feedbackScore) ?>(<?=number_format($frUserObject->rating_provider,1) ?>)</span>
               <? if($feedbackScore): ?>
                 <div class="feedback-summary hidden">

@@ -16,10 +16,8 @@
           <th class="span-5">Contest</th>
           <th class="span-4">Owner</th>
           <th class="span-2">Niche</th>
+          <th class="span-1">First Page</th>
           <th class="span-2">Flag for Marketing?</th>
-          <? if($selected == 'selected'): ?>
-            <th class="span-2">Create Thumb</th>
-          <? endif ?>
         </tr>
       </thead>
       <tbody>
@@ -82,6 +80,9 @@
             <?= form_multiselect('niches[]',$niches, ($selected == 'selected' ? $project->getNiches() : array('0'))) ?>
           </td>
           <td>
+            <?= form_checkbox('first-page', true, $project->onFirstPage()) ?>
+          </td>
+          <td>
             <?= form_hidden('contest-id', $project->id) ?>
             <?= form_hidden('url', $url.'/'.$nicheFilter) ?>
             <? if($selected == 'waiting'): ?>
@@ -95,20 +96,17 @@
             <? endif ?>
             <?= form_close() ?>
             </form>
-           </td>
-
             <? if($selected == 'selected'): ?>
-              <td>
-                <?= form_open('admin/create_contest_thumb') ?>
-                <?= form_hidden('contest_id', $project->id) ?>
-                <? if($thumbs[$project->id]): ?>
-                  <?= form_submit('Create_Thumb', 'Update Thumb') ?>
-                <? else: ?>
-                  <?= form_submit('Create_Thumb', 'Create Thumb') ?>
-                <? endif ?>
-                <?= form_close() ?>
-              </td>
+              <?= form_open('admin/create_contest_thumb') ?>
+              <?= form_hidden('contest_id', $project->id) ?>
+              <? if($thumbs[$project->id]): ?>
+                <?= form_submit('Create_Thumb', 'Update Thumb') ?>
+              <? else: ?>
+                <?= form_submit('Create_Thumb', 'Create Thumb') ?>
+              <? endif ?>
+              <?= form_close() ?>
             <? endif ?>
+           </td>
         </tr>
       <? endforeach ?>
       </tbody>

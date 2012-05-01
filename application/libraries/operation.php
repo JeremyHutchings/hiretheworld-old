@@ -15,6 +15,12 @@ class Operation
   // queuing to pending (may be set to 0)
   public static $_MIN_IMMEDIATE_AMOUNT = 10;
 
+  // review period for auto billing
+  public static $_REVIEW_PERIOD_LENGTH = 4;
+
+  // security period for auto billing
+  public static $_SECURITY_PERIOD_LENGTH = 6;
+
   /**
    * Constructor
    *
@@ -950,11 +956,13 @@ class Operation
    *
    * Note that the first argument is for the target user id.  This is
    * different from transferToHTW and payToHTW.
+   *
+   * $noescrow is passed into pendingTransfer.
    */
-  private static function payToPending($target_user_id, $amount, $user_id, $project_id = null, $type = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
+  private static function payToPending($target_user_id, $amount, $user_id, $project_id = null, $type = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null, $noescrow = false)
   {
     $transaction_ids = array();
-    if (Ledger::pushTransactions($transaction_ids, Ledger::pendingTransfer($amount, $user_id, $project_id, Ledger::$_TYPE['default'], $target_user_id, $project_id, $type, null, $note, $invoice_id, $parent_id, true, true, true)) === false)
+    if (Ledger::pushTransactions($transaction_ids, Ledger::pendingTransfer($amount, $user_id, $project_id, Ledger::$_TYPE['default'], $target_user_id, $project_id, $type, null, $note, $invoice_id, $parent_id, true, true, true, $noescrow)) === false)
     {
       return false;
     }
@@ -1231,6 +1239,9 @@ class Operation
    * fund immediately from payment method (if we need to), and return
    * false if the payment method charge fails.
    *
+   * Pass the $noescrow parameter directly into pendingTransfer (through
+   * payToPending).
+   *
    * Sets $escrow_ok to true if enough funds are available (else
    * $escrow_ok is pre-set to false).
    *
@@ -1239,9 +1250,10 @@ class Operation
    * @param float
    * @param string
    * @param bool
+   * @param bool
    * @return array|false
    */
-  public function addFREscrowFunds(&$escrow_ok, $assignment, $amount, $note = null, $invoice_id = null, $parent_id = null, $transfer_to_freelancer = false)
+  public function addFREscrowFunds(&$escrow_ok, $assignment, $amount, $note = null, $invoice_id = null, $parent_id = null, $transfer_to_freelancer = false, $noescrow = false)
   {
     $escrow_ok = false;
     $transaction_ids = array();
@@ -1308,21 +1320,21 @@ class Operation
       if ($transfer_to_freelancer)
       {
         // fees and taxes
-        if (Ledger::pushTransactions($transaction_ids, self::payToPending(null, $amounts->htw, $employer_id, $project_id, Ledger::$_TYPE['fees'], null, $note . ' (htw fee)', $invoice_id, $parent_id)) === false)
+        if (Ledger::pushTransactions($transaction_ids, self::payToPending(null, $amounts->htw, $employer_id, $project_id, Ledger::$_TYPE['fees'], null, $note . ' (htw fee)', $invoice_id, $parent_id, $noescrow)) === false)
         {
           return false;
         }
 
         if ($amounts->tax > 0)
         {
-          if (Ledger::pushTransactions($transaction_ids, self::payToPending(null, $amounts->tax, $employer_id, $project_id, Ledger::$_TYPE['taxes'], null, $note . ' (tax)', $invoice_id, $parent_id)) === false)
+          if (Ledger::pushTransactions($transaction_ids, self::payToPending(null, $amounts->tax, $employer_id, $project_id, Ledger::$_TYPE['taxes'], null, $note . ' (tax)', $invoice_id, $parent_id, $noescrow)) === false)
           {
             return false;
           }
 
         }
 
-        if (Ledger::pushTransactions($transaction_ids, self::payToPending($freelancer_id, $amounts->freelancer, $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note . ' (funding)', $invoice_id, $parent_id)) === false)
+        if (Ledger::pushTransactions($transaction_ids, self::payToPending($freelancer_id, $amounts->freelancer, $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note . ' (funding)', $invoice_id, $parent_id, $noescrow)) === false)
         {
           return false;
         }
@@ -1340,6 +1352,84 @@ class Operation
       return $transaction_ids;
     }
 
+  }
+
+  /**
+   * refund to employer
+   *
+   * Refunds the amount in $invoice.  Returns a list of transaction ids
+   * or false.  May modify the invoice amount if the difference between
+   * the project balance and the invoice amount is less than or equal to
+   * $0.01.
+   *
+   * Calls $invoice->save to ensure that the invoice has an id, but
+   * changes the invoice status to pending.  Sets the fail flag and the
+   * status to cancelled if there was an error in the withdrawl.
+   * Otherwise, sets the invoice status to completed.
+   *
+   * @param object
+   * @param object
+   * @param integer
+   * @return array|false
+   */
+  public function refundFREscrowFunds($assignment, $invoice, $parent_id = null)
+  {
+    // get ids
+    $employer_id = $assignment->job()->owner_id;
+    $freelancer_id = $assignment->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    // fill in extra details for invoice
+    $invoice->user_id = null;
+    $invoice->origin_user_id = null;
+    $invoice->secondary_user_id = $employer_id;
+    $invoice->project_id = $project_id;
+    $invoice->action = Invoice::$_ACTION['subsystem_system'] | Invoice::$_ACTION['sys_refund'] | Invoice::$_ACTION['rel_system'];
+
+    $invoice->note = (empty($invoice->note)) ? 'refunded escrow amount for: ' . $assignment->application()->title() : $invoice->note;
+
+    // save the invoice if we don't have an id
+    if (!$invoice->exists())
+    {
+      $invoice->status = Ledger::$_STATUS['pending'];
+      $invoice->save();
+    }
+
+    // transfer the refunded amount out
+    $balance = Ledger::balance($employer_id, $project_id);
+    $diff_total = $balance - $invoice->amt_total;
+    if (Ledger::le($diff_total, 0.01) && (!Ledger::eq($diff_total, 0)))
+    {
+      $invoice->setTotalAmount($assignment, $balance);
+    }
+
+    // further patching of the invoice nees to be done here because
+    // setTotalAmount might change the amt_* fields
+    $invoice->prj_subtotal = $invoice->amt_freelancer + $invoice->amt_htw;
+    $invoice->prj_total = $invoice->amt_total;
+
+    $invoice->amt_freelancer += $invoice->amt_htw;
+    $invoice->amt_htw = 0;
+
+    // withdraw invoice total from project
+    $transaction_ids = array();
+    if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($invoice->amt_total, $employer_id, $project_id, null, $invoice->note, $invoice->id, $parent_id)) === false)
+    {
+      // Cancel and set failed flag (should not need to be unset by
+      // caller).
+      $invoice->setStatus(Ledger::$_STATUS['cancelled']);
+      $invoice->action |= Invoice::$_ACTION['flag_fail'];
+      $invoice->save();
+
+      return false;
+    }
+
+    // Set the status to completed: if the caller reverse the returned
+    // transactions, it should also set the failed flag for $invoice.
+    $invoice->setStatus(Ledger::$_STATUS['completed']);
+    $invoice->save();
+
+    return $transaction_ids;
   }
 
   /**
@@ -1451,14 +1541,8 @@ class Operation
       {
         $amounts_diff = $this->totalFRAmountParts($assignment, $amount_diff);
 
-        $this->addFREscrowFunds($escrow_ok, $assignment, $amounts_diff, $note . ' (funding)', $invoice_id, $parent_id, true);
-        if (!$use_escrow)
-        {
-          // if we're not using escrow, queue up a transfer into the
-          // employer's escrow account
-          $this->addFREscrowFunds($escrow_ok, $assignment, $amounts_diff, $note . ' (funding escrow)', $invoice_id, $parent_id);
-        }
-        elseif ($escrow_ok)
+        $this->addFREscrowFunds($escrow_ok, $assignment, $amounts_diff, $note . ' (funding)', $invoice_id, $parent_id, true, !$use_escrow);
+        if ($escrow_ok)
         {
           // project account is fully funded: do a direct transfer
           if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($invoice->amt_freelancer, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id)) === false)
@@ -1522,6 +1606,118 @@ class Operation
     $invoice->action |= ( !$this->ci->auth_user->exists() || $this->ci->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
     $invoice->save();
     return $transaction_ids;
+  }
+
+  /**
+   * Creates an invoice for auto billing and proposes the transfer
+   * @param  object $assignment
+   * @param  integer $amount
+   */
+  public function createFRAutobill($assignment, $amount, $note = 'Auto Bill')
+  {
+    $invoice = $this->ci->load->model_temp('invoice');
+
+    $invoice->clear();
+    $invoice->setRawAmount($assignment, $amount);
+    $invoice->origin_user_id = $assignment->job()->owner_id;
+    $invoice->secondary_user_id = null;
+    $invoice->action = Invoice::$_ACTION['fr_autobill_in_review'];
+    $invoice->note = $note;
+    $invoice->status = Ledger::$_STATUS['proposed'];
+    $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+' . self::$_REVIEW_PERIOD_LENGTH . ' days'));
+    $invoice->save();
+
+    $employer_id = $assignment->client()->id;
+    $project_id = $assignment->project_get_project_id();
+    $freelancer_id = $assignment->application()->provider_id;
+
+    Ledger::proposeTransfer($invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $invoice->id);
+  }
+
+  /**
+   * Charges the employer for auto bill invoice
+   *  and puts the money in freelancer's project account
+   * @param  object $invoice
+   */
+  public function transferFRAutobill($invoice)
+  {
+    // load the invoice and assignment
+    $this->ci->load->model('systemproject');
+    $assignment = $this->ci->systemproject->project_factory($invoice->project_id);
+
+    // Don't process disputed invoices
+    if( $invoice->isAction('flag_disputed') )
+    {
+      return false;
+    }
+
+    // Allow the client to pay only if he has a verified payment method or has enough money on his account
+    if( !$assignment->client()->canVerifyBalance($invoice->amt_total, $invoice->project_id) )
+    {
+      return false;
+    }
+
+    $transaction_ids = array();
+
+    $employer_id = $assignment->job()->owner_id;
+    $freelancer_id = $assignment->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    // direct funding failed, so attempt to charge payment method if
+    // $invoice->rawTotal > min_immediate
+    if (Ledger::pushTransactions($transaction_ids, Ledger::fundProject($invoice->amt_total, $employer_id, $project_id, null, $invoice->note, $invoice->id, null, true, true)) === false)
+    {
+      // Charge Failed
+      return false;
+    }
+
+    // enough funds in escrow: do a direct transfer
+    if (Ledger::pushTransactions($transaction_ids, $this->transferFREscrowFunds($assignment, $invoice->amountParts(), $invoice->note, $invoice->id, null)) === false)
+    {
+      return false;
+    }
+
+    Ledger::markTransferCompleted($invoice->proposedTransactionId());
+
+    $invoice->status = Ledger::$_STATUS['completed'];
+    $invoice->save();
+
+    $invoice->id = '(null)';
+    $invoice->user_id = '(null)';
+    $invoice->secondary_user_id = $assignment->provider_id;
+    $invoice->action = Invoice::$_ACTION['fr_autobill_paid'];
+    $invoice->status = Ledger::$_STATUS['proposed'];
+    $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+' . self::$_SECURITY_PERIOD_LENGTH . ' days'));
+
+    $invoice->save();
+
+    return true;
+  }
+
+  /**
+   * Releases the locked auto bill payments to freelancers
+   * @param  object $invoice
+   */
+  public function completeFRAutobill($invoice)
+  {
+    $this->ci->load->model('systemproject');
+    $assignment = $this->ci->systemproject->project_factory($invoice->project_id);
+
+    $transaction_ids = array();
+
+    $employer_id = $assignment->job()->owner_id;
+    $freelancer_id = $assignment->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($invoice->amt_freelancer, $freelancer_id, $project_id, null, $invoice->note, $invoice->id, null)) === false)
+    {
+      return false;
+    }
+
+    $invoice->status = Ledger::$_STATUS['completed'];
+    $invoice->save();
+
+    return true;
   }
 
   /**

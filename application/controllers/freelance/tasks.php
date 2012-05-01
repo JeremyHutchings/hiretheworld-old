@@ -588,8 +588,8 @@ class Tasks extends CI_Controller {
   }
 
   /**
-   * Goes through all the processes that are delayed 
-   * Puts them in to pending if 2 hours has passed
+   * Goes through all the processes that are delayed
+   * Puts them in to approved if 2 hours has passed
    */
   public function processTimelineUpdates($verification = null)
   {
@@ -620,11 +620,7 @@ class Tasks extends CI_Controller {
       $num_processed++;
     }
 
-    $data['processed_objects'] = $num_processed;
-    $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
-    $data['view'] = 'emails/admin/cron-completed';
-    $data['subject'] = 'Project Time Line Cron Complete';
-    sendEmail($data, false);
+    sendCronEmail(__FUNCTION__, $num_processed);
   }
 
   /**********************************************************************
@@ -686,32 +682,34 @@ class Tasks extends CI_Controller {
       // if( $this->assignment->application()->terms()->job_type != 'h' )
       //  continue;
 
+      $seconds_worked = $this->assignment->timeBillable($period);
       $bill_amount = $this->assignment->amountBillable($period);
+      $bill_time = secondsToString($seconds_worked, true);
+
+      $note = 'Auto Bill for ' . $bill_time->string;
 
       if( $bill_amount > 0 )
       {
-        echo '<br />' . $assignment->id . ' :: ' . $bill_amount;
+        $this->operation->createFRAutobill($this->assignment, $bill_amount, $note);
 
-        $note = 'Auto Bill';
+        // EMAIL THE EMPLOYER
+        $data['recipients'] = $this->assignment->owner()->email_address;
+        $data['subject'] = 'You have been auto billed for your job "'. $this->assignment->job()->_html->title.'"';
+        $data['assignment'] = $this->assignment;
+        $data['bill_amount'] = $bill_amount;
+        $data['bill_time'] = $bill_time;
+        sendMassEmail('emails/freelance-auto-bill-employer', $data);
 
-        $this->invoice->clear();
-        $this->invoice->setRawAmount($this->assignment, $bill_amount);
-        $this->invoice->origin_user_id = $this->assignment->job()->owner_id;
-        $this->invoice->secondary_user_id = null;
-        $this->invoice->action = Invoice::$_ACTION['fr_autobill_in_review'];
-        $this->invoice->note = $note;
-        $this->invoice->status = Ledger::$_STATUS['proposed'];
-        $this->invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+' . Invoice::$_REVIEW_PERIOD_LENGTH . ' days'));
-        $this->invoice->save();
+        // EMAIL THE FREELANCER
+        $data['recipients'] = $this->assignment->provider()->email_address;
+        $data['subject'] = 'Review period for job "'. $this->assignment->job()->_html->title.'" has started';
+        $data['assignment'] = $this->assignment;
+        $data['bill_amount'] = $bill_amount;
+        $data['bill_time'] = $bill_time;
+        sendMassEmail('emails/freelance-auto-bill-freelancer', $data);
 
-        $employer_id = $this->assignment->client()->id;
-        $project_id = $this->assignment->project_get_project_id();
-        $freelancer_id = $this->assignment->application()->provider_id;
-
-        Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $this->invoice->id);
+        $processed_objects++;
       }
-
-      $processed_objects++;
     }
 
     sendCronEmail(__FUNCTION__, $processed_objects);
@@ -730,7 +728,7 @@ class Tasks extends CI_Controller {
     ///////////////////////////////////////////////
     //
     // CHARGE EMPLOYERS FOR PREVIOUS WEEK's WORK
-    // 
+    //
     ///////////////////////////////////////////////
     $this->load->model('invoice');
     $this->load->model('ledger');
@@ -744,90 +742,60 @@ class Tasks extends CI_Controller {
                          ->get('invoices')->result();
 
     $failed_invoices = array();
-    $processed_objects = 0;
+    $billed_invoice_projects = array();
 
+    $processed_objects = 0;
     foreach( $invoices as $invoice )
     {
-      // load the invoice and assignment
       $this->invoice->load($invoice);
-      $this->systemproject->project_factory($invoice->project_id, 'assignment');
-      
-      // Don't process disputed invoices
-      if( $this->invoice->isAction('flag_disputed') )
+      if( $this->operation->transferFRAutobill($this->invoice) )
       {
-        continue;
-      }
-       
-      // Allow the client to pay only if he has a verified payment method or has enough money on his account
-      if( $this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $invoice->project_id) )
-      {
-        $transaction_ids = array();
-
-        $employer_id = $this->assignment->job()->owner_id;
-        $freelancer_id = $this->assignment->provider_id;
-        $project_id = $this->assignment->project_get_project_id();
-
-        // direct funding failed, so attempt to charge payment method if
-        // $invoice->rawTotal > min_immediate
-        if (Ledger::pushTransactions($transaction_ids, Ledger::fundProject($this->invoice->amt_total, $employer_id, $project_id, null, $this->invoice->note, $this->invoice->id, null, true, true)) === false)
-        {
-          // Charge Failed
-          $failed_invoices[] = $this->invoice->id; 
-          continue;
-        }
-
-        // enough funds in escrow: do a direct transfer
-        if (Ledger::pushTransactions($transaction_ids, $this->operation->transferFREscrowFunds($this->assignment, $this->invoice->amountParts(), $this->invoice->note, $this->invoice->id, null)) === false)
-        {
-          $failed_invoices[] = $this->invoice->id; 
-          continue;
-        }
-
-        Ledger::markTransferCompleted($this->invoice->proposedTransactionId());
-
-        $this->invoice->status = Ledger::$_STATUS['completed'];
-        $this->invoice->save();
-
-        $this->invoice->id = '(null)';
-        $this->invoice->user_id = '(null)';
-        $this->invoice->secondary_user_id = $this->assignment->provider_id;
-        $this->invoice->action = Invoice::$_ACTION['fr_autobill_paid'];
-        $this->invoice->status = Ledger::$_STATUS['proposed'];
-        $this->invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+' . Invoice::$_SECURITY_PERIOD_LENGTH . ' days'));
-
-        $this->invoice->save();
+        $processed_objects++;
+        $billed_invoice_projects[] = $this->invoice->project_id;
       }
       else
       {
         $failed_invoices[] = $this->invoice->id;
       }
-
-      $processed_objects++;
     }
 
     ///////////////////////////////////////////////
     //
     // LOCK ALL THE UPDATES FROM PREVIOUS WEEK
-    // 
+    //
     ///////////////////////////////////////////////
     $LOCK_DELAY = 1;
-    
-    $current_pay_period = date('YW');
 
-    $this->load->model('workdiary');
-    $updates = $this->workdiary->get(array(
-      'status != ' => workdiary::$_STATUS['locked'],
-      'type'   => array(workdiary::$_TYPES['auto'], workdiary::$_TYPES['manual'], workdiary::$_TYPES['time'])
-    ));
-
-    foreach($updates as $update)
+    // what assignments to lock?
+    if( count($billed_invoice_projects) )
     {
-      if( $update->pay_period <= ($current_pay_period - $LOCK_DELAY) )
+      $assignments =  $this->db->select('project_job_id')
+                            ->where_in('project_id', $billed_invoice_projects)
+                            ->get('projects')->result();
+
+      $assignment_ids = extract_subelements_from_array($assignments, 'project_job_id');
+
+      $current_pay_period = date('YW');
+
+      if( count($assignment_ids) )
       {
-        $this->workdiary->clear();
-        $this->workdiary->load($update);
-        $this->workdiary->status = workdiary::$_STATUS['locked'];
-        $this->workdiary->save();
+        $this->load->model('workdiary');
+        $updates = $this->workdiary->get(array(
+          'assignment_id' => $assignment_ids,
+          'status != ' => workdiary::$_STATUS['locked'],
+          'type'   => array(workdiary::$_TYPES['auto'], workdiary::$_TYPES['manual'], workdiary::$_TYPES['time'])
+        ));
+
+        foreach($updates as $update)
+        {
+          if( $update->pay_period <= ($current_pay_period - $LOCK_DELAY) )
+          {
+            $this->workdiary->clear();
+            $this->workdiary->load($update);
+            $this->workdiary->status = workdiary::$_STATUS['locked'];
+            $this->workdiary->save();
+          }
+        }
       }
     }
 
@@ -871,24 +839,15 @@ class Tasks extends CI_Controller {
     foreach( $invoices as $invoice )
     {
       $this->invoice->load($invoice);
-      $this->systemproject->project_factory($invoice->project_id, 'assignment');
 
-      $transaction_ids = array();
-
-      $employer_id = $this->assignment->job()->owner_id;
-      $freelancer_id = $this->assignment->provider_id;
-      $project_id = $this->assignment->project_get_project_id();
-
-      if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($this->invoice->amt_freelancer, $freelancer_id, $project_id, null, $this->invoice->note, $this->invoice->id, null)) === false)
+      if($this->operation->completeFRAutobill($this->invoice))
+      {
+        $processed_objects++;
+      }
+      else
       {
         $failed_invoices[] = $this->invoice->id;
-        continue;
       }
-
-      $this->invoice->status = Ledger::$_STATUS['completed'];
-      $this->invoice->save();
-
-      $processed_objects++;
     }
 
     // Failed

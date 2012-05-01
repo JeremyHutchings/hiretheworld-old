@@ -1,6 +1,6 @@
 <div class="span-24">
   <ul id="tabs" class="buttons compact dark-grey">
-    <li <?= ($page == 'listUsers')? 'class="first current"' : 'class="first"' ?>><a href="<?= site_url('admin/listUsers') ?>">Users List</a></li>
+    <li <?= ($page == 'listUsers')? 'class="first current"' : 'class="first"' ?>><a href="<?= site_url('admin/listUsers') ?>">Users</a></li>
     <li <?= ($page == 'listPaymentMethods')? 'class="current"' : '' ?>><a href="<?= site_url('admin/listPaymentMethods') ?>">Paymnt Mthds</a></li>
     <li <?= ($page == 'jobs')? 'class="current"' : '' ?>><a href="<?=site_url('admin/jobs') ?>">Jobs</a></li>
     <li <?= ($page == 'design-contests')? 'class="current"' : '' ?>><a href="<?=site_url('admin/designContests') ?>">Contests</a></li>
@@ -16,6 +16,7 @@
     <li <?= ($page == 'mkt')? 'class="current"' : '' ?>><a href="<?= site_url('admin/mkt/contest/waiting/1') ?>">Mkt</a></li>
     <li <?= ($page == 'heard_about_us')? 'class="current"' : '' ?>><a href="<?= site_url('admin/heard_about_us') ?>">Heard About Us</a></li>
     <li <?= ($page == 'landing_pages')? 'class=" current"' : '' ?>><a href="<?= site_url('admin/landing_pages') ?>">Landing Pages</a></li>
-    <li <?= ($page == 'client_software_updates')? 'class="last current"' : 'class="last"' ?>><a href="<?= site_url('admin/client_software_updates') ?>">Client Software Updates</a></li>
+    <li <?= ($page == 'client_software_updates')? 'class="current"' : '' ?>><a href="<?= site_url('admin/client_software_updates') ?>">Client Software Updates</a></li>
+    <li <?= ($page == 'client_software_errors')? 'class="last current"' : 'class="last"' ?>><a href="<?= site_url('admin/client_software_errors') ?>">Client Software Errors</a></li>
   </ul>
 </div>

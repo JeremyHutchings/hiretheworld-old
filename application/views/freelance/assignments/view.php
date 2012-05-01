@@ -8,7 +8,7 @@
   </div>
 
   <div id= "workroom-content" class="span-19 last append-bottom">
-  <? if( $section != 'workdiary' ) : ?>
+  <? if( $section != 'timeline' ) : ?>
     <div id="tab-header" class="span-18 prepend-top prepend-1 append-1">
       <div class="header-xlg span-11"><?= $tab_header ?></div>
       <div class="span-7 last">

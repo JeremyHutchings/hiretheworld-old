@@ -322,6 +322,15 @@ class Assignments extends CI_Controller
       $data['commentObject'] = $this->comment;
       $data['fileObj'] = $this->file;
 
+
+      $num_new_messages = $this->comment->newApplicationMessages($application, $this->auth_user->id);
+
+      //if we have unseen messages
+      if($num_new_messages > 0)
+      {
+        $this->comment->setSeen($application, $this->auth_user->id);
+      }
+
       $data['assets'] = get_assets('freelance/assignments/discussion');
       $data['section'] = 'discussion';
       $data['page'] = 'discussion';
@@ -401,11 +410,10 @@ class Assignments extends CI_Controller
     $year = date('Y', $date);
     $start_time = date('Y-m-d 00:00:00', strtotime($year . '-' . $month.'-01 00:00:00'));
     $end_time = date('Y-m-d 23:59:59', strtotime('-1 second',strtotime('+1 month',strtotime($year . '-' . $month.'-01 00:00:00'))));
-
-    $ret =  array('start' => $start_time, 'end' => $end_time);
+    return array('start' => $start_time, 'end' => $end_time);
   }
 
-  public function workdiary_ajax($id, $start_date, $time_scale, $page)
+  public function timeline_ajax($id, $start_date, $time_scale, $page)
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
     {
@@ -614,8 +622,8 @@ class Assignments extends CI_Controller
       $data['page'] = $page;
 
 
-      $output['workdiary'] = $this->load->view('freelance/assignments/workdiary_ajax', $data, true);
-      $output['graph'] = $this->load->view('freelance/assignments/workdiary_graph', $data, true);
+      $output['workdiary'] = $this->load->view('freelance/assignments/timeline_ajax', $data, true);
+      $output['graph'] = $this->load->view('freelance/assignments/timeline_graph', $data, true);
 
       $view_data['data'] = json_encode($output);
       $this->load->view('ajax-response', $view_data);
@@ -643,7 +651,7 @@ class Assignments extends CI_Controller
 
   }
 
-  public function workdiary($id, $date = null, $scale = 'day')
+  public function timeline($id, $date = null, $scale = 'day')
   {
 
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
@@ -668,9 +676,9 @@ class Assignments extends CI_Controller
       $data['scale'] = $scale;
       $data['start_date'] = ($date == null) ? date('F d,Y') : $date;
 
-      $data['assets'] = get_assets('freelance/assignments/workdiary');
-      $data['section'] = 'workdiary';
-      $data['page'] = 'workdiary';
+      $data['assets'] = get_assets('freelance/assignments/timeline');
+      $data['section'] = 'timeline';
+      $data['page'] = 'timeline';
       $data['view'] = 'assignments/view';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
@@ -684,10 +692,10 @@ class Assignments extends CI_Controller
     }
   }
 
-  public function editUpdate($id, $isAjax = false)
+  public function editUpdate($assignment_id, $isAjax = false)
   {
-    $this->assignment->read($id);
-    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    $this->assignment->read($assignment_id);
+    if( $this->auth_user->inContract($assignment_id) or $this->auth_user->isAdministrator() )
     {
       $application = $this->assignment->application();
 
@@ -698,11 +706,30 @@ class Assignments extends CI_Controller
       }
 
       $this->load->model('workdiary');
-      $this->workdiary->read($this->input->post('update_id'));
+      $update_id = $this->input->post('update_id');
+      $isBatch = $this->input->post('batch_update');
+
+      if( $isBatch )
+      {
+        $ids = json_decode($this->input->post('update_ids'));
+        $update_id = $ids[0];
+
+        foreach($ids as $id)
+        {
+          $this->workdiary->clear();
+          $this->workdiary->read($id);
+          $this->workdiary->comment = $this->input->post('comment');
+          $this->workdiary->save();
+        }
+      }
+
+      $this->workdiary->clear();
+      $this->workdiary->read($update_id);
       $this->workdiary->comment = $this->input->post('comment');
       $this->workdiary->percent_complete = $this->input->post('percent_complete');
+      $this->workdiary->save();
 
-      $next_update = $this->workdiary->findNextUpdate($id, $this->workdiary->end_timestamp);
+      $next_update = $this->workdiary->findNextUpdate($assignment_id, $this->workdiary->end_timestamp);
 
       // This must be latest update
       if( $next_update == null )
@@ -711,7 +738,7 @@ class Assignments extends CI_Controller
         $this->assignment->save();
       }
 
-      $this->workdiary->save();
+
 
       if( $isAjax )
       {
@@ -726,7 +753,7 @@ class Assignments extends CI_Controller
       else
       {
         $this->session->set_usermsg(2, 'You have successfully editted your work update.');
-        redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+        redirect('freelance/assignments/timeline/' . $this->assignment->id);
       }
     }
     else
@@ -770,7 +797,7 @@ class Assignments extends CI_Controller
       else
       {
         $this->session->set_usermsg(2, 'You have successfully deleted a work update.');
-        redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+        redirect('freelance/assignments/timeline/' . $this->assignment->id);
       }
     }
     else
@@ -813,7 +840,7 @@ class Assignments extends CI_Controller
       else
       {
         $this->session->set_usermsg(2, 'You have successfully sent a work update to the employer.');
-        redirect('freelance/assignments/workdiary/' . $this->assignment->id);
+        redirect('freelance/assignments/timeline/' . $this->assignment->id);
       }
     }
     else
@@ -837,7 +864,7 @@ class Assignments extends CI_Controller
 
     if ($this->auth_user->owns($this->assignment->job()))
     {
-      if ((!$this->assignment->isActive()) && (!$this->auth_user->isHacked()))
+      if ((!$this->assignment->isActive()) && (!$this->auth_user->hasAdmin()))
       {
         $this->session->set_usermsg(4, 'This project has already ended.');
 
@@ -845,12 +872,16 @@ class Assignments extends CI_Controller
         return;
       }
 
-      // attempt to accept any outstanding escrow requests first
-      $transaction_id = $this->getEarliestPaymentRequestTransactionId($this->assignment);
-      if ($transaction_id)
+      if (!$this->auth_user->hasAdmin())
       {
-        $this->approveEscrowRequest($id, $transaction_id);
-        return;
+        // attempt to accept any outstanding escrow requests first
+        $transaction_id = $this->getEarliestPaymentRequestTransactionId($this->assignment);
+        if ($transaction_id)
+        {
+          $this->approveEscrowRequest($id, $transaction_id);
+          return;
+        }
+
       }
 
       if ($this->assignment->client()->canVerifyBalance(0.01, $this->assignment->project_get_project_id()))
@@ -907,12 +938,16 @@ class Assignments extends CI_Controller
         return;
       }
 
-      // attempt to accept any outstanding escrow requests first
-      $transaction_id = $this->getEarliestFundEscrowTransactionId($this->assignment);
-      if ($transaction_id)
+      if (!$this->auth_user->hasAdmin())
       {
-        $this->approveEscrowRequest($id, $transaction_id);
-        return;
+        // attempt to accept any outstanding escrow requests first
+        $transaction_id = $this->getEarliestFundEscrowTransactionId($this->assignment);
+        if ($transaction_id)
+        {
+          $this->approveEscrowRequest($id, $transaction_id);
+          return;
+        }
+
       }
 
       if ($this->assignment->client()->canVerifyBalance(0.01))
@@ -948,6 +983,44 @@ class Assignments extends CI_Controller
       $this->session->set_usermsg(9, 'Please log in as this project\'s owner before funding escrow account.');
       redirect('users/login');
     }
+  }
+
+  public function refundEscrow($id)
+  {
+    $this->assignment->read($id);
+    if (!$this->assignment->exists())
+    {
+      $this->session->set_usermsg(4, 'This project does not exist.');
+
+      redirect('home/dashboard');
+      return;
+    }
+
+    if (!$this->auth_user->hasAdmin())
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+
+      redirect('users/login');
+      return;
+    }
+
+    // refund escrow amount to employer
+    $this->payments_data($data, $this->assignment);
+
+    $data['assignment'] = $this->assignment;
+    $data['job'] = $this->assignment->job();
+    $data['candidate'] = $this->assignment->provider();
+    $data['application'] = $this->assignment->application();
+
+    $data['assets'] = get_assets('freelance/assignments/fund-escrow');
+    $data['section'] = 'payments';
+    $data['page'] = 'refund-escrow';
+    $data['view'] = 'assignments/view';
+    $data['tab_header'] = 'Refund Escrow Account';
+    $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+    $data['page_description'] = '';
+
+    $this->load->view('includes/main', $data);
   }
 
   public function requestPayment($id)
@@ -1219,7 +1292,7 @@ class Assignments extends CI_Controller
   {
     $this->assignment->read($id);
 
-    if ($this->assignment->involves($this->auth_user))
+    if ($this->assignment->involves($this->auth_user) || $this->auth_user->hasAdmin())
     {
       $this->payments_data($data, $this->assignment);
 
@@ -1334,7 +1407,7 @@ class Assignments extends CI_Controller
           $this->invoice->action = Invoice::$_ACTION['fr_e_payment'];
           $this->invoice->note = $note;
           $this->invoice->status = Ledger::$_STATUS['pending'];
-          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+          $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
 
           $this->operation->handleFRPayment($escrow_ok, $use_escrow, $this->assignment, $this->invoice, $note);
@@ -1430,7 +1503,7 @@ class Assignments extends CI_Controller
           $this->invoice->action = Invoice::$_ACTION['fr_e_escrow'];
           $this->invoice->note = $note;
           $this->invoice->status = Ledger::$_STATUS['pending'];
-          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+          $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
 
           $this->operation->addFREscrowFunds($escrow_ok, $this->assignment, $this->invoice->amountParts(), $note, $this->invoice->id, null, false);
@@ -1481,6 +1554,69 @@ class Assignments extends CI_Controller
     redirect('freelance/assignments/payments/' . $this->assignment->id);
   }
 
+  /**
+   * Taxes are calculated when escrow is funded, but is NOT paid out
+   * until a funds transfer occurs.
+   */
+  public function processRefund()
+  {
+    $this->assignment->read($this->input->post('source_id'));
+    if (!$this->assignment->exists())
+    {
+      $this->session->set_usermsg(4, 'This project does not exist.');
+
+      redirect('home/dashboard');
+      return;
+    }
+
+    if (!$this->auth_user->hasAdmin())
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+
+      redirect('users/login');
+      return;
+    }
+
+    // sanitize payment amount
+    $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]|clamp_range[0.01,50000]');
+    if (!$this->form_validation->run())
+    {
+      // shouldn't get to here
+      $this->session->set_usermsg(4, 'You have supplied an invalid amount.');
+
+      redirect('freelance/assignments/refundEscrow/' . $this->assignment->id);
+      return;
+    }
+
+    $employer_id = $this->assignment->client()->id;
+    $project_id = $this->assignment->project_get_project_id();
+    $freelancer_id = $this->assignment->application()->provider_id;
+
+    $balance = Ledger::balance($employer_id, $project_id);
+
+    // get post values
+    $amount = $this->input->post('amount');
+    $note = $this->input->post('note');
+    $note = strip_tags($note);
+
+    $this->invoice->clear();
+    $this->invoice->setRawAmount($this->assignment, $amount);
+    $this->invoice->note = $note;
+
+    // withdraw invoice amount to employer
+    if ($this->operation->refundFREscrowFunds($this->assignment, $this->invoice) === false)
+    {
+      // withdrawal failed
+      $this->session->set_usermsg(4, 'Escrow refund failed');
+      redirect('freelance/assignments/refundEscrow/' . $this->assignment->id);
+      return;
+    }
+
+    // escrow funding completed
+    $this->session->set_usermsg(2, 'You have successfully refunded ' . money($this->invoice->amt_total));
+    redirect('freelance/assignments/payments/' . $this->assignment->id);
+  }
+
   public function processPaymentRequest()
   {
     $this->assignment->read($this->input->post('source_id'));
@@ -1505,7 +1641,7 @@ class Assignments extends CI_Controller
         $this->invoice->action = Invoice::$_ACTION['fr_f_payment'];
         $this->invoice->note = $note;
         $this->invoice->status = Ledger::$_STATUS['proposed'];
-        $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+        $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
         $this->invoice->save();
 
         $employer_id = $this->assignment->client()->id;
@@ -1556,7 +1692,7 @@ class Assignments extends CI_Controller
         $this->invoice->action = Invoice::$_ACTION['fr_f_escrow'];
         $this->invoice->note = $note;
         $this->invoice->status = Ledger::$_STATUS['proposed'];
-        $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+        $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
         $this->invoice->save();
 
         $employer_id = $this->assignment->client()->id;
@@ -1591,7 +1727,7 @@ class Assignments extends CI_Controller
   public function cancelEscrowRequest($source_id, $transaction_id)
   {
     $this->assignment->read($source_id);
-    if (($this->auth_user->id == $this->assignment->provider_id) || $this->auth_user->owns($this->assignment->job()) || $this->auth_user->isAdministrator())
+    if (($this->auth_user->id == $this->assignment->provider_id) || $this->auth_user->owns($this->assignment->job()) || $this->auth_user->hasAdmin())
     {
       $ledger = $this->load->model_temp('ledger');
       $ledger->readTransaction($transaction_id);
@@ -1616,7 +1752,7 @@ class Assignments extends CI_Controller
               ($this->auth_user->id == $this->assignment->provider_id) ||
               ($summary->balance < $this->invoice->amt_total) ||
               $this->invoice->isAction('fr_escrow') ||
-              $this->auth_user->isAdministrator()
+              $this->auth_user->hasAdmin()
             )
           {
             $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
@@ -1626,7 +1762,7 @@ class Assignments extends CI_Controller
               $this->invoice->action |= Invoice::$_ACTION['rel_employer'];
             }
 
-            $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+            $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
             $this->invoice->save();
 
             Ledger::rejectTransfer($transaction_id);
@@ -1746,7 +1882,7 @@ class Assignments extends CI_Controller
           $this->invoice->action = Invoice::$_ACTION['fr_f_escrow'];
           $this->invoice->note = $note;
           $this->invoice->status = Ledger::$_STATUS['pending'];
-          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+          $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
         }
 
@@ -1762,7 +1898,7 @@ class Assignments extends CI_Controller
           // escrow funding completed
           $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
           $this->invoice->setStatus($status);
-          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+          $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
 
           Ledger::markTransferCompleted($transaction_id);
@@ -1813,45 +1949,57 @@ class Assignments extends CI_Controller
 
       if ($this->invoice->read($transaction_pair[0]->invoice_id))
       {
-        $amount = $transaction_pair[0]->debit;
-        $note = $transaction_pair[0]->note;
-        $parent_id = $transaction_pair[0]->parent_id;
-
-        // Allow the client to pay only if he has a verified payment method or has enough money on his account
-        if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $this->assignment->project_get_project_id()))
+        if( $this->invoice->isAction('fr_autobill_review') )
         {
-          $this->operation->handleFRPayment($escrow_ok, $use_escrow, $this->assignment, $this->invoice, $note, $parent_id);
-          if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
+          if( $this->operation->transferFRAutobill($this->invoice) )
           {
-            // payment failed; leave pending
-            $this->session->set_usermsg(4, 'Payment failed');
+            $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($this->invoice->rawTotal()));
           }
           else
           {
-            // payment completed
-
-            $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
-            $this->invoice->setStatus($status);
-            $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
-            $this->invoice->save();
-
-            Ledger::markTransferCompleted($transaction_id);
-
-            $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($this->invoice->rawTotal()));
-
-            $this->load->model('notification', 'notification', true);
-            $this->notification->acceptPayment($this->assignment, $this->invoice->rawTotal());
+            $this->session->set_usermsg(4, 'Payment failed');
           }
-
         }
         else
         {
-          $a = '<a href="' . site_url('/financials/payments/') . '">';
-          $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
+          $amount = $transaction_pair[0]->debit;
+          $note = $transaction_pair[0]->note;
+          $parent_id = $transaction_pair[0]->parent_id;
+
+          // Allow the client to pay only if he has a verified payment method or has enough money on his account
+          if ($this->assignment->client()->canVerifyBalance($this->invoice->amt_total, $this->assignment->project_get_project_id()))
+          {
+            $this->operation->handleFRPayment($escrow_ok, $use_escrow, $this->assignment, $this->invoice, $note, $parent_id);
+            if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
+            {
+              // payment failed; leave pending
+              $this->session->set_usermsg(4, 'Payment failed');
+            }
+            else
+            {
+              // payment completed
+
+              $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
+              $this->invoice->setStatus($status);
+              $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
+              $this->invoice->save();
+
+              Ledger::markTransferCompleted($transaction_id);
+
+              $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($this->invoice->rawTotal()));
+
+              $this->load->model('notification', 'notification', true);
+              $this->notification->acceptPayment($this->assignment, $this->invoice->rawTotal());
+            }
+
+          }
+          else
+          {
+            $a = '<a href="' . site_url('/financials/payments/') . '">';
+            $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
+          }
         }
-
       }
-
     }
     else
     {
@@ -1885,7 +2033,7 @@ class Assignments extends CI_Controller
       if ((!is_null($invoice_id)) && $this->invoice->read($invoice_id))
       {
         $this->invoice->action |= Invoice::$_ACTION['flag_disputed'];
-        $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+        $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
         $this->invoice->save();
       }
 
@@ -1959,7 +2107,7 @@ class Assignments extends CI_Controller
 
       // mark invoice as disputed
       $this->invoice->action |= Invoice::$_ACTION['flag_disputed'];
-      $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+      $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
       $this->invoice->save();
 
       $note = $this->input->post('note');
@@ -2105,7 +2253,7 @@ class Assignments extends CI_Controller
           $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
           $this->invoice->note = $note;
           $this->invoice->status = Ledger::$_STATUS['pending'];
-          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+          $this->invoice->action |= ($this->auth_user->hasAdmin()) ? Invoice::$_ACTION['rel_system'] : 0;
 
           $this->invoice->save();
 

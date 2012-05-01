@@ -489,7 +489,7 @@
         <div class = "span-24 last top">
           <div class="span-2 align-center" id = "avatar-container">
             <a href="<?= site_url('profile/').$candidate->_uri->user_name ?>" class="font-blue">
-              <img src="<?= $candidate->avatar(40) ?>" width ="40" id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
+              <img src="<?= $candidate->avatar(40) ?>" width ="40" id = "<?= $job->title . $application->id ?>" alt =""/>
             </a>
             <? $badge = $candidate->getBadge('htw-approved'); ?>
             <? if( $badge ): ?>

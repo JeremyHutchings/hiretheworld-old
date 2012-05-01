@@ -6,8 +6,9 @@ var logged_in = false;
 
 function pushEvent(event, param)
 {
-  if(typeof _gac == "undefined")
+  if(typeof _gaq == "undefined")
     return;
+
   switch(event)
   {
     // User logged in

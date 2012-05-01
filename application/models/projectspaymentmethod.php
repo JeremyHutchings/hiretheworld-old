@@ -51,6 +51,24 @@ class ProjectsPaymentMethod extends BaseModel
   }
 
   /**
+   * load first payment method of project id
+   *
+   * @param integer
+   * @return mixed object|false
+   */
+  public function loadFirstProjectPaymentMethod($project_id)
+  {
+    $row = $this->db->where('project_id', $project_id)->order_by('id')->limit(1)->get($this->_table)->row();
+    if (empty($row))
+    {
+      return false;
+    }
+
+    $this->load($row);
+    return $this;
+  }
+
+  /**
    * calculate confidence from ip address and payment method
    *
    * Sets date, ip address, ip_lat, ip_long, and confidence.
