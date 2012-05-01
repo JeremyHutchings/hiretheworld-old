@@ -39,7 +39,12 @@ $(function(){
           text: 'Submit!',
           onclick: function()
           {
+            var project_id = $('input[name="project_id"]').val();
+            var code = $('input[name="code"]').val();
+
+            $.ajaxSetup({ cache: false });
             $('#email-form').ajaxSubmit({
+              url: $('#base_url').val() + 'designtourney/hotornot/registerUserEmail/' + project_id + '/' + code,
               type: 'POST',
               dataType: 'json',
               beforeSubmit: function()

@@ -514,6 +514,12 @@ class Entry extends BaseModel
   public static function ChangeVoter($old_user, $new_user, $is_cookie = true)
   {
     $ci = &get_instance();
+
+    // Remove any old ratings they have and update with new ones
+    $ci->db->where('user', $new_user)
+           ->delete('dt_hot_or_not');
+
+    // Update user
     $ci->db->set('user', $new_user)
            ->set('is_cookie', ($is_cookie ? 1 : 0))
            ->where('user', $old_user)

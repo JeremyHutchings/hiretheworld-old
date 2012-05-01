@@ -322,7 +322,10 @@ class Hotornot extends CI_Controller
                 $data['next_entry'] = $entries[0];
               }
 
-              $data['prev_entry'] = $entries[$index - 1];
+              if( $data['rating_entry']->rated == 1 )
+              {
+                $data['prev_entry'] = $entries[$index - 1];
+              }
 
               break;
             }
