@@ -140,9 +140,13 @@ class Referrals extends CI_Controller {
               $emailList[] = array('email_address' => $email['value'], 'name' => trim($name));
             }
         }
-        foreach($contactList['contacts_owner']->emails as $email)
+        $ownerEmail = array('');
+        if(!empty($contactList['contacts_owner']))
         {
-          $ownerEmail[] = $email['value'];
+          foreach($contactList['contacts_owner']->emails as $email)
+          {
+            $ownerEmail[] = $email['value'];
+          }
         }
         $invitee_id = $this->auth_user->id;
         if(!empty($emailList) && is_array($emailList) && count($emailList) > 0)
