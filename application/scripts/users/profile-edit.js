@@ -133,6 +133,11 @@ function submitForm(close, callback) {
        if(data.success == true) {
         section.parents('#sub-section').find('#add-message').addClass('hidden');
 
+        // Hide blank skills message, if ther are none
+        if( data.blank_skills == 0) {
+          $('#blank-skill-warning').slideUp();
+        }
+
         data.view = $.trim(data.view);
 
         if(data.empty)
@@ -687,6 +692,14 @@ $(function(){
     ev.preventDefault();
   });
 
+  $('#import-linkedin').live('click', function(ev) {
+    ev.preventDefault();
+    var url = $(this).attr('href');
+    var size = "width=800, height=600, scrollbars=yes";
+
+    var popup = window.open(url, 'Import LinkedIn Profile', size);
+    setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
+  });
   ///////////////////////////////////////////////////////////////
   // Portfolio
   //////////////////////////////////////////////////////////////

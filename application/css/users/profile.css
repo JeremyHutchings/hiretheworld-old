@@ -709,6 +709,11 @@ a.button.yellow
   table-layout:fixed;
 }
 
+#profile .skills-section .notification-message-container
+{
+  float: none;
+}
+
 #profile #skills-table-row {
   display: table-row;
   max-width:600px;
