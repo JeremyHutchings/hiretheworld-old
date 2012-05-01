@@ -210,7 +210,7 @@
 #post-a-job .satisfaction-guaranteed-banner img,
 #start-a-contest .satisfaction-guaranteed-banner img {
   position: relative;
-  left: -30px;
+  left: -39px;
 }
 
 #post-a-job a#advanced_options_toggle,
@@ -428,6 +428,7 @@
   padding: 10px 15px 10px 10px;
   height: 51px;
   position: relative;
+  margin-left:-28px;
 }
 #start-a-contest .ribbon-img h1 {
   font-weight: bold;
@@ -464,7 +465,7 @@
   height: 89px;
   display: inline-block;
   position: absolute;
-  left: -17px;
+  left: -15px;
   top: 0;
 }
 #start-a-contest .ribbon-img.blue span.ribbon-img-right {
