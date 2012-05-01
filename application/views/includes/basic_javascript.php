@@ -1,8 +1,8 @@
 <script type="text/javascript">var switchTo5x=false;</script>
 <?
   $base_external_scripts = array(
-    'https://ajax.googleapis.com/ajax/libs/jquery/1.6.4/jquery.min.js',
-    'https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.16/jquery-ui.min.js'
+    'https://ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js',
+    'https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.19/jquery-ui.min.js'
   );
   $base_scripts = array(
     'jquery/jquery.validate.js',
