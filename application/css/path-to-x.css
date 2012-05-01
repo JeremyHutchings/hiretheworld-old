@@ -146,27 +146,11 @@
  *
  */
 /* Styles for colouring hovered options on step one */
-#start-a-contest #design-categories div.design-item:hover,
-#start-a-contest #design-categories div.design-item:hover p {
-  color: #0987BE;
-  text-decoration: underline;
-}
-#start-a-contest #design-categories div a {
-  text-decoration: none;
-}
-#start-a-contest #design-categories h2 {
-  color: #0987BE;
-  text-decoration: underline;
-}
-#start-a-contest #design-categories p {
-  color: #222;
-}
 #post-a-job div.tabContent,
 #start-a-contest div.tabContent {
   padding: 0;
 }
-#post-a-job h2,
-#start-a-contest h2 {
+#post-a-job h2{
   text-align: left;
   margin: 0;
 }
@@ -524,3 +508,129 @@
 #post-a-job #choose_job_type {
   display: inline-block;
 }
+
+/*****************************
+*
+* Contest Types section
+*
+*****************************/
+
+#design-categories .frame h2 {
+  text-align:center;
+}
+
+/* Major Header */
+#design-categories .contest-types h2 {
+  color: #000;
+  font-size: 24px;
+  margin-bottom: 0;
+}
+/* Minor header */
+#design-categories .contest-types h3{
+  color: #000;
+  margin-top: 0;
+}
+
+/* Font rules for whole section */
+#design-categories .contest-types div {
+  font-size: 22px;
+  font-weight: bold;
+}
+/* Links for section, though in practice only the bottom links */
+#design-categories .contest-types a {
+  color: #0978be;
+  font-weight: bold;
+  text-decoration: none;
+  display: inline-block;
+}
+#design-categories .contest-types a:hover {
+  text-decoration: underline;
+}
+
+/* table rules for Did you know previews */
+#design-categories .contest-types td {
+  text-align: center;
+  display: inline-block;
+  padding: 0;
+  margin-right: 7px;
+  margin-bottom: 15px;
+}
+}
+#design-categories .contest-types table.examples-table td,
+#design-categories .contest-types table.examples-table td a {
+  display: inline-block;
+  width: 100%;
+  height: 31.5px;
+  padding: 0;
+  margin: 0;
+}
+#design-categories .contest-types table.examples-table td a {
+  padding-top: 7px;
+  padding-left: 5px;
+  text-align: left;
+  font-weight: normal;
+  color: #000;
+}
+#design-categories .contest-types table tbody tr.bottom td {
+  background-color: transparent;
+}
+
+/* Table cell container link. This defines explicit width and height in case the image isn't there, so that the design isn't ruined */
+#design-categories .contest-types table a.container-block {
+  padding: 0;
+  background: #FFF;
+  height: 230px;
+  width: 305px;
+  border: 1px black solid;
+}
+/* Link text rules and background */
+#design-categories .contest-types table a.container-block b {
+  font-size: 22px;
+  background: #38302F url('/application/images/nav-bg.png') repeat-x;
+  display: block;
+  padding: 4px 0;
+  color: #fff;
+}
+/* Link image */
+#design-categories .contest-types table a.container-block img {
+  vertical-align: bottom;
+}
+#design-categories .contest-types table a.container-block:hover {
+  text-decoration: none;
+}
+
+#design-categories .contest-types table tr td {
+  position:relative;
+}
+
+#design-categories .contest-types table tr td .price-265,
+#design-categories .contest-types table tr td .price-365,
+#design-categories .contest-types table tr td .price-465 {
+  position:absolute;
+  width:86px;
+  height:87px;
+  right:-15px;
+  top:-5px;
+  z-index: 1;
+}
+
+#design-categories .contest-types table tr td .price-265{
+  background: url('/mkt/images/pricing/pricing265.png') no-repeat;
+}
+
+#design-categories .contest-types table tr td .price-365{
+  background: url('/mkt/images/pricing/pricing365.png') no-repeat;
+}
+
+#design-categories .contest-types table tr td .price-465 {
+  background: url('/mkt/images/pricing/pricing465.png') no-repeat;
+}
+
+#design-categories .contest-types.empty .container-block {
+  height:68px;
+}
+
+#design-categories .contest-types.empty .container-block b{
+  height:60px;
+}
+
