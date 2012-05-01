@@ -626,11 +626,18 @@
   background: url('/mkt/images/pricing/pricing465.png') no-repeat;
 }
 
-#design-categories .contest-types.empty .container-block {
+#design-categories .contest-types .empty .container-block {
   height:68px;
 }
 
-#design-categories .contest-types.empty .container-block b{
+#design-categories .contest-types .empty .container-block b{
   height:60px;
+}
+
+.reminder p {
+  font-size: 12px;
+  line-height: 12px;
+  margin: 1px 0;
+  padding: 0;
 }
 

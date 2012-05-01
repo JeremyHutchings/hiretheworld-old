@@ -17,7 +17,7 @@
             <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=13&step=2', true) ?>"><b>Stationery Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-stationery.png" /></a>
           </td>
         </tr>
-        <tr class="bottom">
+        <tr>
           <td id="book-cover-design">
             <div class="price-465"></div>
             <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=15&step=2', true) ?>"><b>Book Cover Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-book.png" /></a>
@@ -31,11 +31,7 @@
             <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=18&step=2', true) ?>"><b>Packaging Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-packaging.png" /></a>
           </td>
         </tr>
-      </table>
-    </div>
-    <div class="contest-types empty">
-      <table class="span-24">
-        <tr>
+        <tr class="empty">
           <td id="clothing">
             <div class="price-265"></div>
             <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=34&step=2', true) ?>"><b>Clothing</b></a>
@@ -49,7 +45,7 @@
             <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=7&step=2', true) ?>"><b>Buttons &amp; Icons</b></a>
           </td>
         </tr>
-        <tr class="bottom">
+        <tr class="empty bottom">
           <td id="banner">
             <div class="price-265"></div>
             <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=9&step=2', true) ?>"><b>Banner Ad</b></a>
