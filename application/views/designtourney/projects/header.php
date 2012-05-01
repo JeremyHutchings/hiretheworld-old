@@ -183,7 +183,7 @@
 
             <div id="vote-qtip" class="hidden <?= $hon_unlocked ? 'unlocked' : 'locked' ?>">
               <? if( !$hon_unlocked ) : ?>
-                <?= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD - $project->numberOfEntries() ?> more entries untill<br />
+                <?= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD - $project->numberOfEntries() ?> more entries until<br />
                 <strong>Design Jury</strong><br />
                 unlocks!
               <? endif ?>
