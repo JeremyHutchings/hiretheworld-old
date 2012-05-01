@@ -20,7 +20,8 @@
     'HTW/main.js',
     'HTW/navbar.js',
     'HTW/validate.js',
-    'HTW/analytics.js'
+    'HTW/analytics.js',
+    'HTW/zenhelp.js'
   );
 
   $scripts = array_merge($base_scripts, $assets['scripts']);

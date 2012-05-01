@@ -37,7 +37,7 @@ class Users extends CI_Controller {
   /**
    * signUp
    */
-  public function signUp()
+  public function signUp($ref = null)
   {
     // sanity check: the register page should not be shown if the user is already logged in
     if ($this->auth_user->loggedIn())
@@ -73,6 +73,11 @@ class Users extends CI_Controller {
     $data['page_title'] = 'Sign Up &raquo; Users';
     $data['page_description'] = 'Sign up to access the World\'s best professional designers, writers, programmers for all of your creative needs! Sign up to access the World\'s best selection of freelance projects!';
     $data['page'] = 'register';
+    if( !empty($ref) )
+    {
+      $data['user_id'] = str_replace('/', '', $ref);
+      set_OG_data('sign-up', $data);
+    }
     $this->load->view('includes/main', $data);
   }
 

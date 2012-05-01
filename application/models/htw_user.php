@@ -3610,7 +3610,7 @@ class HTW_User extends BaseModel
   /**
    * createNew
    *
-   * creates a new user. The user created this way is a clent by default
+   * creates a new user. The user created this way is a client by default
    *
    * @param {string} $emailAddr
    * @param {object} $input : an optional set of user attributes to populate the new record
@@ -3719,6 +3719,19 @@ class HTW_User extends BaseModel
         // If there is a job or a contest floating in the session, assign it to the new user
         $this->load->helper('session');
         assignFloatingProjects();
+
+        // If this user was referred, connect them
+        $inviter = (int)$this->input->cookie('referral');
+        if($inviter)
+        {
+          if($this->db->where('id', $inviter)->get('users')->num_rows > 0)
+          {
+            $this->db->query('INSERT IGNORE INTO users_referral_connections (inviter_id, invitee_id) VALUES('.$inviter.', '.$this->id.')');
+            $this->db->query('INSERT IGNORE INTO users_connections (primary_user_id, secondary_user_id, medium) VALUES('.$inviter.', '.$this->id.', 1)');
+          }
+          $this->load->helper('cookie');
+          delete_cookie('referral');
+        }
 
         return $this;
       }
@@ -4231,6 +4244,106 @@ class HTW_User extends BaseModel
 
     $this->last_active = date('Y-m-d H:i:s');
     $this->save();
+  }
+
+  /**
+  * countEmailInvites
+  * returns the number of emails sent by this user
+  *
+  * @return int number of emails sent
+  **/
+  public function countEmailInvites()
+  {
+    if( !$this->exists() ) return 0;
+
+    $index = '_email_invite_count'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = $this->db->select('count(*) as cnt')->where('user_id', $this->id)->get('users_email_referrals')->row()->cnt;
+    }
+
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+  * countReferrals
+  * returns the number of users referred by this user
+  *
+  * @return int number of users referred
+  **/
+  public function countReferrals()
+  {
+    if( !$this->exists() ) return 0;
+
+    $index = '_referral_count'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = $this->db->select('count(*) as cnt')->where('inviter_id', $this->id)->get('users_referral_connections')->row()->cnt;
+    }
+
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+  * getReferralLink
+  * returns link used by this user to refer people
+  *
+  * @return string the referral link
+  **/
+  public function getReferralLink()
+  {
+    return site_url('referrals/'.$this->id.'/'.$this->user_name);
+  }
+
+  /**
+  * getReferralTotals
+  * returns totals earned by this user through the referral system
+  *
+  * @return array the totals by category contest/employer/freelancer/total
+  **/
+  public function getReferralTotals()
+  {
+    $ci = &get_instance();
+    $ci->load->model('invoice', 'invoice', true);
+    $invoices = $this->db->where('secondary_user_id', $this->id)
+                         ->where('(invoices.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'])
+                         ->get('invoices')->result();
+
+
+    $project = $ci->load->model_temp('SystemProject', true);
+    $totals['contest'] = 0;
+    $totals['employer'] = 0;
+    $totals['freelancer'] = 0;
+    $totals['total'] = 0;
+
+    foreach ($invoices as $invoice) {
+      $project->read($invoice->project_id);
+      $totals['total'] += $invoice->amt_total;
+
+      switch ($project->project_type) {
+        case 2://contest
+          $totals['contest'] += $invoice->amt_total;
+          break;
+
+        case 3://job
+          if($project->project_owner_id == $invoice->origin_user_id)
+            $totals['employer'] += $invoice->amt_total;
+          else
+            $totals['freelancer'] += $invoice->amt_total;
+          break;
+
+        case 101://assignment
+          if($project->project_owner_id == $invoice->origin_user_id)
+            $totals['employer'] += $invoice->amt_total;
+          else
+            $totals['freelancer'] += $invoice->amt_total;
+          break;
+
+        default:
+          break;
+      }
+    }
+    return $totals;
   }
 
   /**********************************************

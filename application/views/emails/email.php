@@ -3,7 +3,7 @@
   <head>
   </head>
   <body>
-    <div class="container" style="width:750px; font-family: Arial, sans-serif;">
+    <div class="container" style="width:650px; font-family: Arial, sans-serif;">
       <!-- Header Starts -->
       <? if( !isset($exclude_header) ): ?>
         <div style="font-size:250%;">
