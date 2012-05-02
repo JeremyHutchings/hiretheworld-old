@@ -29,6 +29,20 @@ function share_url( $object )
   }
 }
 
+/**
+ * Returns Design Jury beautfied link for a project
+ *
+ * @param  object  $project
+ * @param  integer $hon_code
+ * @return string
+ */
+function hot_or_not_share( $project, $hon_code )
+{
+  $project_type = pre_ci_run_db_routing_helper_url_segment( $project->projectType()->name.' design'  );
+  $project_title = pre_ci_run_db_routing_helper_url_segment( $project->name );
+  return site_url($project_type.'/contests/'.$project_title.'/'.$project->id . '/graphic-design-jury/' . $hon_code);
+}
+
 /*
 * Sets open grap data to be used
 * in the main template
@@ -99,8 +113,16 @@ function set_OG_data( $object, &$data )
     }
     if( !$object->ended() )
     {
-      $data['og_title'] = $project_type.' design contest being held by '.$object->owner()->displayName(false);
-      $data['og_description'] = $object->owner()->displayName(false).'\'s '.$project_type.' design contest is accepting entries for their '.money($object->combinedPrizeAmounts(), true).' prize';
+      if( isset($data['hot_or_not_code']) )
+      {
+        $data['og_title'] = 'Desigh Jury for ' . $project_type.' design contest being held by '.$object->owner()->displayName(false);
+        $data['og_description'] = $object->owner()->displayName(false).' is looking for feedback on their '.$project_type.' design contest. Rate their entries through the "Design Jury" feature.';
+      }
+      else
+      {
+        $data['og_title'] = $project_type.' design contest being held by '.$object->owner()->displayName(false);
+        $data['og_description'] = $object->owner()->displayName(false).'\'s '.$project_type.' design contest is accepting entries for their '.money($object->combinedPrizeAmounts(), true).' prize';
+      }
     }
     else
     {

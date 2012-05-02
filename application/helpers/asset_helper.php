@@ -129,6 +129,18 @@ function get_assets($path)
       $assets['scripts'] = array('designtourney/projects/example-contests.js');
       $assets['category'] = 'examples';
       break;
+    case 'hotornot/preview':
+      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_preview.css',  'HTW/pagination.css'));
+      $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'HTW/expander.js', 'HTW/zenhelp.js', 'designtourney/hotornot/entries.js', 'designtourney/hotornot/preview.js');
+      break;
+    case 'hotornot/rate':
+      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_rating.css', 'HTW/pagination.css'));
+      $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'HTW/expander.js', 'HTW/zenhelp.js', 'designtourney/hotornot/entries.js', 'designtourney/hotornot/rating.js');
+      break;
+    case 'hotornot/done':
+      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_done.css', 'HTW/pagination.css'));
+      $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'HTW/expander.js', 'HTW/zenhelp.js', 'designtourney/hotornot/entries.js', 'designtourney/hotornot/done.js');
+      break;
     }
   }
   elseif ($site == 4) // Idea-contests

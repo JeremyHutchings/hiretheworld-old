@@ -32,7 +32,7 @@ class Entry extends BaseModel
   var $old_withdrawn;
   /** @var integer */
   var $private;
-  /** @var integer */
+  /** @var string */
   var $total_vote;
   /** @var integer */
   var $featured;
@@ -49,6 +49,21 @@ class Entry extends BaseModel
   /** @var integer */
   var $group_id;
 
+  /** @var integer */
+  var $friends_rate_total;
+  /** @var integer */
+  var $friends_rate_num;
+  /** @var integer */
+  var $designers_rate_total;
+  /** @var integer */
+  var $designers_rate_num;
+  /** @var integer */
+  var $public_rate_total;
+  /** @var integer */
+  var $public_rate_num;
+
+
+
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
@@ -58,6 +73,13 @@ class Entry extends BaseModel
   static $_PER_PAGE_CLOSED = 12;  // for closed contests
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3);
+
+  // Voting types assigned to each vote
+  public static $_VOTE_TYPES = array(
+    'public'    => 0,
+    'designer'  => 1,
+    'friend'    => 2
+  );
 
   /** dt_entries constructor */
   function __construct()
@@ -384,14 +406,124 @@ class Entry extends BaseModel
   }
 
   /**
-   * Registers a vote (from a person with name $name) for this entry.
+   * Returns user's rating for this entry
    *
-   * @param string $name : The name of the person who votes for this entry
-   * @param $vote @deprecated unused parameter
    */
-  public function registerVote($name)
+  public function userVote($user)
   {
-    $this->db->insert('dt_entries_votes', array('name'=>$name, 'entry_id'=>$this->id) );
+    return $this->db->where(array('user' => $user, 'entry_id' => $this->id))->get('dt_hot_or_not')->row();
+  }
+
+  /**
+   * Returns total average voting for this entry
+   *
+   * @return [avg: rating, num: total number of people]
+   */
+  public function getAverageVoteRating()
+  {
+    if( !$this->exists() )
+      return;
+
+    $total_total = $this->friends_rate_total + $this->designers_rate_total + $this->public_rate_total;
+    $total_num = $this->friends_rate_num + $this->designers_rate_num + $this->public_rate_num;
+
+    if( $total_num > 0 )
+      $total = $total_total / $total_num;
+    else
+      $total = 0;
+
+    return (object)array(
+      'avg' => $total,
+      'num' => $total_num
+    );
+  }
+
+  /**
+   * Registers a vote for this entry
+   *   re-calculates average numbers
+   *
+   * @param  integer $rating
+   * @param  string  $user
+   * @param  boolean $is_cookie
+   * @param  integer $type
+   */
+  public function registerVote($rating, $user, $is_cookie, $type)
+  {
+    $prev_rating = $this->db->where(array('user' => $user, 'entry_id' => $this->id))->get('dt_hot_or_not')->row();
+
+    if( $prev_rating )
+      $prev_rating = $prev_rating->rating;
+    else
+      $prev_rating = 0;
+
+    switch ($type)
+    {
+      case self::$_VOTE_TYPES['friend']:
+      {
+        $new_num = ($prev_rating == 0) ? $this->friends_rate_num + 1 : $this->friends_rate_num;
+        $this->friends_rate_total = $this->friends_rate_total + $rating - $prev_rating;
+        $this->friends_rate_num = $new_num;
+        break;
+      }
+      case self::$_VOTE_TYPES['designer']:
+      {
+        $new_num = ($prev_rating == 0) ? $this->designers_rate_num + 1 : $this->designers_rate_num;
+        $this->desingers_rate_total = $this->desingers_rate_total + $rating - $prev_rating;
+        $this->designers_rate_num = $new_num;
+        break;
+      }
+      case self::$_VOTE_TYPES['public']:
+      {
+        $new_num = ($prev_rating == 0) ? $this->public_rate_num + 1 : $this->public_rate_num;
+        $this->public_rate_total = $this->public_rate_total + $rating - $prev_rating;
+        $this->public_rate_num = $new_num;
+        break;
+      }
+    }
+
+    $this->save();
+
+    if($prev_rating != 0)
+    {
+      $this->db->where(array('entry_id'  => $this->id,'user' => $user))
+               ->set('rating', $rating)
+               ->set('modified', date('Y-m-d H:i:s'))
+               ->update('dt_hot_or_not');
+    }
+    else
+    {
+      $this->db->insert('dt_hot_or_not', array(
+        'entry_id'  => $this->id,
+        'user'      => $user,
+        'is_cookie' => $is_cookie,
+        'rating'    => $rating,
+        'type'      => $type,
+        'modified'  => date('Y-m-d H:i:s')
+      ));
+    }
+  }
+
+
+  /**
+   * Changes all the votes for a user to a new user
+   *
+   * @param $old_user
+   * @param $new_user
+   * @param boolean $is_cookie
+   */
+  public static function ChangeVoter($old_user, $new_user, $is_cookie = true)
+  {
+    $ci = &get_instance();
+
+    // Remove any old ratings they have and update with new ones
+    $ci->db->where('user', $new_user)
+           ->delete('dt_hot_or_not');
+
+    // Update user
+    $ci->db->set('user', $new_user)
+           ->set('is_cookie', ($is_cookie ? 1 : 0))
+           ->where('user', $old_user)
+           ->update('dt_hot_or_not');
   }
 
   /**
