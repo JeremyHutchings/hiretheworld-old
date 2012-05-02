@@ -1152,8 +1152,6 @@ class Project extends BaseProject
    */
   public function averageEntryCount($all = false)
   {
-    if(!$all)
-      $this->db->where('categories.type', $this->projectType()->category()->type);
     return round($this->db
     ->select('AVG(`designer_amount`) AS average_designers
           FROM (SELECT COUNT(`dt_entries`.`designer_id`) AS designer_amount
@@ -1161,7 +1159,7 @@ class Project extends BaseProject
               JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
               JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
               JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id`
-                WHERE dt_entries.deleted = 0
+                WHERE dt_entries.deleted = 0'.($all ? '' : ' AND categories.type = '.$this->projectType()->category()->type).'
                   GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 
@@ -1172,8 +1170,6 @@ class Project extends BaseProject
    */
   public function averageDesignerCount($all = false)
   {
-    if(!$all)
-      $this->db->where('categories.type', $this->projectType()->category()->type);
     return round($this->db
     ->select('AVG(`designer_amount`) AS average_designers
           FROM (SELECT COUNT(DISTINCT `dt_entries`.`designer_id`) AS designer_amount
@@ -1181,7 +1177,7 @@ class Project extends BaseProject
               JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
               JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
               JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id`
-                WHERE dt_entries.deleted = 0
+                WHERE dt_entries.deleted = 0'.($all ? '' : ' AND categories.type = '.$this->projectType()->category()->type).'
                   GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 
