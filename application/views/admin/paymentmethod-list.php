@@ -31,7 +31,9 @@
         </td>
         <td>
           <?= $cur->status() ?>
-          <? if ($cur->is('inProgress')): ?>
+          <? if ($cur->is('inProgress') && isset($cur->ratio_amt_1) && isset($cur->ratio_amt_2)): ?>
+            <br />
+            amount: <?= money($cur->verification_amount) ?>
             <br />
             (<?= money($cur->ratio_amt_1) ?>, <?= money($cur->ratio_amt_2) ?>)
           <? endif ?>
@@ -62,8 +64,8 @@
           ?>
         </td>
         <td>
-          <? if( $cur->is('inProgress') ): ?>
-          <a href="<?= site_url('admin/approvePaymentMethod/'.$cur->id) ?>" title="Approve Payment Method">[Approve]</a>
+          <? if ($cur->is('inProgress') && (!$cur->deleted)): ?>
+            <a href="<?= site_url('admin/approvePaymentMethod/'.$cur->id) ?>" title="Approve Payment Method">[Approve]</a>
           <? endif ?>
         </td>
       </tr>
