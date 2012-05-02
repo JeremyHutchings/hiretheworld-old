@@ -4,10 +4,13 @@ div .contact-us p {
 	margin:0 0 1.5em;
 	line-height: 18px;
 }
-p.first {
+div .contact-us p.first {
 	font-weight:bold;
 	font-size:10pt;
 }
-p.second {
+div .contact-us p.second {
 	font-size:8pt;
+}
+div .contact-us a {
+	color:black;
 }

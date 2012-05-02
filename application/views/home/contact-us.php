@@ -3,14 +3,14 @@
     <div id="contact-us-header">
       <h1>How can we help you?</h1>
       <div id="telephone" class="span-4 last">
-        <div class="span-4">
+        <div class="last right contact-us">
             <div class="span-1">
                 <img src="<?=HTW?>application/images/contact-bar-phone.png" alt="Phone Us: "/>
             </div>
             <div class="span-3 last">
-                <p style="display:inline;font:bold 10pt Arial">1-888-771-9675</p><br />
-                <p style="display:inline;font:8pt Arial">9am - 5pm PST</p>
-            </div>
+                <p class="first">1-888-771-9675</p><br />
+                <p class="second">9am - 5pm PST</p>
+            </div>  
         </div>
       </div>
     </div>
