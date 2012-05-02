@@ -3,7 +3,6 @@ $(function()
   $('select[name="type"]').change(function(ev)
   {
     if( $(this).val() == 'Unknown' ) {
-      console.log('yes');
       $('select[name="method_id"]').after('<input type="text" name="note" />').remove();
       $('#fee').html('<input type="text" name="fee" />');
       $('input[name="fee"]', '#fee').change( function(ev) {
