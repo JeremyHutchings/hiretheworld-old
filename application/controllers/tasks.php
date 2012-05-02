@@ -643,6 +643,7 @@ class Tasks extends CI_Controller {
     $this->load->library('s3');
     $this->s3->setContainerBucket('htw-mkt');
     $this->load->model('file');
+    $this->load->model('project');
 
     $res = $this->db->query('SELECT COUNT(*) AS total, countries.code AS country_name FROM users '.
     'INNER JOIN addresses ON users.id = addresses.user_id INNER JOIN countries ON countries.id = addresses.country_id '.
@@ -715,6 +716,10 @@ class Tasks extends CI_Controller {
       $row = $res->row();
 
     file_put_contents('./mkt/static/includes/credibility_numbers/entries.txt', number_format($row->total));
+
+    file_put_contents('./mkt/static/includes/credibility_numbers/entries-per-contest.txt', $this->project->averageEntryCount(true));
+    
+    file_put_contents('./mkt/static/includes/credibility_numbers/designers-per-contest.txt', $this->project->averageDesignerCount(true));
   }
 
     /**
