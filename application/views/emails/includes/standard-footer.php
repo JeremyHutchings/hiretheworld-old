@@ -1,4 +1,4 @@
-          <div style="background-color: #dfdfdf; width: 750px; height: 75px; padding: 10px 3px 10px 3px; font-family: Arial, sans-serif;">
+          <div style="background-color: #dfdfdf; width: 650px; height: 75px; padding: 10px 3px 10px 3px; font-family: Arial, sans-serif;">
             <table style="background-color:#dfdfdf;">
               <tbody>
                 <tr>

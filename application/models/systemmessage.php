@@ -60,6 +60,11 @@ class SystemMessage extends BaseModel
     'destiny_page' => array(
       'id' => 10,
       'sticky' => false
+    ),
+    // Notify the employer that there is a HoN feature
+    'hot_or_not_unlocked' => array(
+      'id' => 11,
+      'sticky' => false
     )
   );
   static $_ACTIONS = array(
