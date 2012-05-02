@@ -14,7 +14,7 @@
         },
         position: {
           my: 'left center',
-          at: 'right center',
+          at: 'right center'
         },
         show: 'mouseover',
         hide: {
@@ -24,5 +24,5 @@
       });
     });
   }
-  
+
   zenhelp();

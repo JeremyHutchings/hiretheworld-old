@@ -57,12 +57,11 @@ $(function(){
     inProgress = true;
 
     var form = $(this).parents('form#message-box');
-    var loader = form.parent().find('#ajax-loader-local');
+    var loader = $('#ajax-loader-local');
     var files = form.parent().siblings('div#files');
     var errorBox = form.parent().find('div#error-box');
 
     loader.show();
-
     form.ajaxSubmit({
       dataType: 'json',
       success: function(data) {
