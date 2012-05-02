@@ -7,9 +7,9 @@
             <div class="span-1">
                 <img src="<?=HTW?>application/images/contact-bar-phone.png" alt="Phone Us: "/>
             </div>
-            <div class="span-3 last center">
-              <b>1-888-771-9675
-              9am - 5pm PST</b>
+            <div class="span-3 last">
+                <p style="display:inline;font:bold 10pt Arial">1-888-771-9675</p><br />
+                <p style="display:inline;font:8pt Arial">9am - 5pm PST</p>
             </div>
         </div>
       </div>
