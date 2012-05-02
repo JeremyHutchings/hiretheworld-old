@@ -89,21 +89,141 @@ $(function()
     window.location.href=base_url+$('#uri').val()+'/'+$('#show').val()+'/';
   });
 
+  if( $('a#vote').length )
+  {
+    if( $.trim($('#vote-qtip').html()).length )
+    {
+      $('a#vote').qtip({
+        content: $('#vote-qtip').html(),
+        style : {
+          classes : 'ui-tooltip-dark ui-tooltip-rounded vote-qtip',
+          tip:
+          {
+            width: 13
+          }
+        },
+        position :
+        {
+          my: 'top center',
+          at: 'bottom center',
+        },
+        hide: {
+          delay: 100,
+          fixed: true
+        }
+      });
+    }
+  }
+
+
   $('a#vote, a.help, a.close').click(function(ev) {
        ev.preventDefault();
+  });
+
+
+  $('input[name="share_link"]').live('click',function()
+  {
+    $(this).select();
   });
 
   $('a#vote').click(function(ev) {
     ev.preventDefault();
 
-    $.fallr('show', {content: $('div#ask_div').html(),
-        position: 'center',
-        icon: 'chat',
-        width: '485px'
+    if( $(this).hasClass('unlocked') && $('div#ask-container').length )
+    {
+      var has_code = ($('input[name="project_code"]').val() != '' || $('#share_link').val() != '' );
+
+      // make sure we show the first page when the dialog opens
+      if(has_code)
+      {
+        $('#js-ask-form').hide();
+        $('#js-ask-links').show();
+      }
+      else
+      {
+        $('#js-ask-form').show();
+        $('#js-ask-links').hide();
+      }
+
+      $.fallr('show', {content: $('div#ask-div'),
+          position: 'center',
+          icon: 'chat',
+          width: '485px',
+          buttons: {
+            button1:
+            {
+              text: 'Ask Your Design Jury!',
+              onclick: function()
+              {
+                if(has_code)
+                {
+                  $('div#ask-container').html($(this).html());
+                  $.fallr('hide');
+                }
+                else
+                {
+                  $.ajax({
+                    url: base_url + 'designtourney/hotornot/generateLink/',
+                    data: $('#js-ask-form').serialize(),
+                    dataType: 'json',
+                    type: 'POST',
+                    success: function(data)
+                    {
+                      if( data )
+                      {
+                        if( data.response == true )
+                        {
+                          $('#js-ask-form').fadeOut('fast', function()
+                          {
+                            $('input[name="share_link"]').val(data.link);
+                            $('#js-ask-links').find('#js-share-links').html(data.share);
+                            $('input[name="project_code"]').val(data.hot_or_not_code);
+                            setupSocialHandlers();
+                            $('#js-ask-links').fadeIn('slow');
+
+                          });
+
+                          $('#fallr-button-button1').html('Okay');
+                          $('#fallr-button-button2').remove();
+
+                          $.fallr('set',{buttons:
+                            {
+                              button1:
+                              {
+                                text: 'Okay',
+                                onclick: function()
+                                {
+                                  $('div#ask-container').html($(this).html());
+                                  $('input[name="share_link"]').val(data.link);
+                                  $.fallr('hide');
+                                }
+                              },
+                              button2: null
+                            }
+                          });
+                        }
+                      }
+                    }
+                  });
+                }
+              }
+            },
+            button2:
+            {
+              text: 'Cancel',
+              onclick: function()
+              {
+                $('div#ask-container').html($(this).html());
+                $.fallr('hide');
+              }
+            }
+
+          }
+        });
+      $('input#page_link').click(function(ev) {
+        $(this).select();
       });
-    $('input#page_link').click(function(ev) {
-      $(this).select();
-    });
+    }
   });
 
   $('a.close').click(function(ev) {

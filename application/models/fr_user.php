@@ -61,14 +61,14 @@ class FR_User extends HTW_User
   }
 
   /**
-   * reads row based on username, and creates a fr users object from it
+   * reads row based on username or email, and creates a fr users object from it
    *
    * @param string $username
    * @return boolean true if the username can be read, otherwise false
    */
-  public function readFromUsername($username)
+  public function readFromUsernameOrEmail($value)
   {
-    if( parent::readFromusername($username) )
+    if( parent::readFromUsernameOrEmail($value) )
     {
       $this->read($this->id);
       return true;

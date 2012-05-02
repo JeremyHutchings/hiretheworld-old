@@ -166,6 +166,18 @@ function get_assets($path)
       $assets['scripts'] = array('designtourney/projects/example-contests.js');
       $assets['category'] = 'examples';
       break;
+    case 'hotornot/preview':
+      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_preview.css',  'HTW/pagination.css'));
+      $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'HTW/expander.js', 'designtourney/hotornot/entries.js', 'designtourney/hotornot/preview.js');
+      break;
+    case 'hotornot/rate':
+      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_rating.css', 'HTW/pagination.css'));
+      $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'HTW/expander.js', 'designtourney/hotornot/entries.js', 'designtourney/hotornot/rating.js');
+      break;
+    case 'hotornot/done':
+      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_done.css', 'HTW/pagination.css'));
+      $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'HTW/expander.js', 'designtourney/hotornot/entries.js', 'designtourney/hotornot/done.js');
+      break;
     }
   }
   elseif ($site == 4) // Idea-contests
@@ -567,7 +579,7 @@ function get_assets($path)
       $assets['scripts']=
         array(
           'jquery/modal.js',
-          'projects/browse.js',
+          'projects/browse.js'
         );
       $assets['style_sheets']=
         array(
@@ -898,6 +910,11 @@ function get_assets($path)
     case 'scalable-content/skills':
       $assets['style_sheets'] = array_merge($viewCSS, array('scalable-content/mkt.css', 'scalable-content/skills-lists.css'));
       $assets['scripts'] = array();
+      break;
+
+    case 'referrals/invite-your-friends':
+      $assets['style_sheets'] = array_merge(array('HTW/widget.css', 'referrals/invite-your-friends.css', 'HTW/frames.css'), $viewCSS);
+      $assets['scripts'] = array('HTW/form-helper.js', 'referrals/invite-your-friends.js');
       break;
     }
 
