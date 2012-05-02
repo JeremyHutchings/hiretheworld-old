@@ -51,7 +51,7 @@
             <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=9&step=2', true) ?>"><b>Banner Ad</b></a>
           </td>
           <td id="custom">
-            <div class="price-465"></div>
+            <div class="price-265"></div>
             <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=35&step=2', true) ?>"><b>Custom</b></a>
           </td>
           <td id="none" class="last">
