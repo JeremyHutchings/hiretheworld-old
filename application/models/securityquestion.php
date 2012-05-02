@@ -52,7 +52,7 @@ class SecurityQuestion extends BaseModel
   public function createDefault( $user )
   {
     $this->user_id = $user->id;
-    $this->question = 'What is your password';
+    $this->question = 'What is your HiretheWorld password?';
     $this->answer = $user->password;
     $this->date = date('Y-m-d H:i:s');
     $this->deleted = 0;
