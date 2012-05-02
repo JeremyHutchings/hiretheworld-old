@@ -291,3 +291,14 @@
 #entries .fb_edge_comment_widget {
   display: none !important;
 }
+
+#entries .hot-or-not-rating
+{
+  float: right;
+  background: #494949;
+  border: 1px solid #3a3130;
+  color: #fff;
+  font-weight: bold;
+  font-size: 14px;
+  padding: 1px 7px;
+}

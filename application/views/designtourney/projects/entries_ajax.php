@@ -157,7 +157,7 @@
       <? if ( $this->auth_user->canView($project) or $this->session->userdata('canVote'.$project->id) ): ?>
         <? foreach ( $entries as $entry ): $c++;?>
           <? $entry = $entryObject->load($entry) ?>
-          <? // FoR BLIND CONTESTS, ONLY SHOW THE IMAGE TO THE CONTEST OWNER AND THE ENTRY OWNER ?>
+          <? // FOR BLIND CONTESTS, ONLY SHOW THE IMAGE TO THE CONTEST OWNER AND THE ENTRY OWNER ?>
           <? if( !$project->has('ps') || $this->auth_user->owns( $entry ) || $this->auth_user->owns($project) ): ?>
 
             <? $deleted_class = ($isAdmin && $entry->deleted) ? 'deleted' : ''; ?>
@@ -184,27 +184,20 @@
                         <? endfor ?>
                       <? endif ?>
                     </li>
-                    <? if ( isset($project) ): ?>
-                      <li class="thumb">
-                        <? if ( $this->session->userdata('canVote'.$project->id) && !$this->session->userdata('voted_for_' . $entry->id) ): ?>
-                          <a href="#" title="I Like This" id="<?= $entry->id ?>" class="thumb-up"><img src="<?= site_url('application/images/projects/thumbs-up.png') ?>" alt="Friend Voting" /></a>
-                        <? else: ?>
-                          <img src="<?= site_url('application/images/projects/thumbs-up.png') ?>" alt="Friend Voting" />
-                        <? endif ?>
-                      </li>
-                    <? endif ?>
                     <? if ( isset( $project ) and $this->auth_user->owns($project) ): ?>
-                      <li class="total">
-                        <a class="owner" href="#<?= $entry->id ?>_voters" rel="#<?= $entry->id ?>_voters"><?= $entry->numberOfVotes() ?></a>
-                      </li>
-                      <div id="<?= $entry->id ?>_voters" class="white_tooltip votes_tooltip">
-                        <h3><?= $entry->numberOfVotes() ?> votes from:</h3>
-                        <p><?= $entry->voters() ?></p>
-                      </div>
-                    <? elseif ( isset($project) ): ?>
-                      <li class="total" title="<?= $entry->numberOfVotes() ?> friends like this">
-                        <?= $entry->numberOfVotes() ?>
-                      </li>
+                      <? if( !empty($project->code) ) : ?>
+                        <li class="hot-or-not-rating hot-or-not-average">
+                          <? $avg_votes = $entry->getAverageVoteRating() ?>
+                          <?= round($avg_votes->avg, 1) ?>
+                        </li>
+                      <? endif ?>
+                    <? elseif ( isset($project) and $this->auth_user->owns($entry)): ?>
+                      <? if( !empty($project->code) ) : ?>
+                        <? $avg_votes = $entry->getAverageVoteRating() ?>
+                        <li class="hot-or-not-rating hot-or-not-total" title="<?= $avg_votes->num ?>">
+                          <?= $avg_votes->num ?>
+                        </li>
+                      <? endif ?>
                     <? endif ?>
                   <? endif ?>
                 </ul>
