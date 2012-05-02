@@ -17,6 +17,8 @@ class HTW_User extends BaseModel
   var $id;
   /** @var integer fb_id */
   var $fb_id;
+  /** @var integer li_id */
+  var $li_id;
   /** @var string */
   var $first_name;
   /** @var string */
@@ -130,7 +132,7 @@ class HTW_User extends BaseModel
   /** @var static array*/
   static $_MAILING_LIST_ID = array('htw' => '4f8bb88951');
 
-  static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3);
+  static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3, 'linkedin_oauth'=>4, 'linkedin_secret'=>5);
 
   /** @var static array */
   static $_STATUS = array(
@@ -1968,45 +1970,67 @@ class HTW_User extends BaseModel
    * @param string $skill : The name of the skill
    * @param array $data : Array of data from the users_skills table
    */
-  public function saveSkill($skill, $data)
+  public function saveSkill($skill_name, $data)
   {
-    $CI = &get_instance();
-    $index = '_skill_'.$this->id;
-    $name = $index.'_model';
-    $CI->load->model('skill', $name, true);
-    $existingSkill = $this->db->where('skill_url', Skill::generateURL($skill))->get('skills_and_subcategories')->row();
+    $ci = &get_instance();
+    $skill = $ci->load->model_temp('skill', true);
+    $existingSkill = $this->db->where('skill_url', Skill::generateURL($skill_name))->get('skills_and_subcategories')->row();
 
+    if( !empty($data['li_id']) )
+      $li_id = $data['li_id'];
+    else
+      $li_id = 0;
     if(!empty($existingSkill->name))
-      $skill = $existingSkill->name;
+      $skill_name = $existingSkill->name;
 
-    $CI->$name->readByName($skill);
-    if( !$CI->$name->exists() )
+    $skill->readByName($skill_name);
+    if( !$skill->exists() )
     {
-      $CI->$name->name = $skill;
-      $CI->$name->setSkillURL();
-      $CI->$name->save();
+      $skill->name = $skill_name;
+      $skill->setSkillURL();
+      if( !empty($data['li_id']) )
+        $skill->in_li = 1;
+      $skill->save();
+    }
+    // If we need to associate an existing skill with
+    // linkedin, let's do it here
+    elseif( !$skill->in_li && !empty($li_id) )
+    {
+      $skill->in_li = 1;
+      $skill->save();
     }
     $ret['new_skill'] = false;
     $data['user_id'] = $this->id;
 
     if( empty($data['skill_id']) )
     {
-      $ret['skill_id'] = $data['skill_id'] = $CI->$name->id;
-      if( !$this->hasSkill($CI->$name->id) )
+      $ret['skill_id'] = $data['skill_id'] = $skill->id;
+      if( !$this->hasSkill($skill->id) )
       {
         // adding a new skill
         $ret['new_skill'] = true;
+        if( is_null($data['featured']) )
+          $data['featured'] = 0;
         $this->db->insert('users_skills', $data);
         return $ret;
       }
       // add an existing skill, update the featured or level
-      $this->db->update( 'users_skills', array('skill_id'=>$CI->$name->id, 'level'=>$data['level'], 'featured'=>$data['featured']), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
+      $params = array('skill_id'=>$skill->id, 'li_id'=>$li_id);
+      if( !is_null($data['featured']) )
+        $params['featured'] = $data['featured'];
+      if( !empty($data['level']) )
+        $params['level']= $data['level'];
+
+      $this->db->update( 'users_skills', $params, array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
       return $ret;
     }
 
     // a passed in skill_id
-    $ret['skill_id'] = $CI->$name->id;
-    $this->db->update( 'users_skills', array('skill_id'=>$CI->$name->id, 'level'=>$data['level'], 'featured'=>$data['featured']), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
+    $ret['skill_id'] = $skill->id;
+    if( is_null($data['featured']) )
+      $this->db->update( 'users_skills', array('skill_id'=>$skill->id, 'level'=>$data['level'], 'li_id'=>$li_id), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
+    else
+      $this->db->update( 'users_skills', array('skill_id'=>$skill->id, 'level'=>$data['level'], 'featured'=>$data['featured'], 'li_id'=>$li_id), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
     return $ret;
   }
 
@@ -2038,7 +2062,7 @@ class HTW_User extends BaseModel
       if( !$this->hasSkill($cur->id) )
       {
         $newSkill = array(
-          'level'       => 5,
+          'level'       => 4,
           'featured'    => 1
         );
         $this->saveSkill($cur->name, $newSkill);
@@ -2126,9 +2150,14 @@ class HTW_User extends BaseModel
   {
     $username = preg_replace('/\s+/', '-', $username);
 
+    if( strpos($username, '@') )
+      $user_condition = array('email_address' => $username);
+    else
+      $user_condition = array('user_name' => $username);
+
     $conditions['banned'] = 0;
-    $conditions['user_name'] = $username;
     $conditions['password'] = md5($password);
+    $conditions += $user_condition;
 
     $query = $this->db->get_where($this->_table, $conditions);
 
@@ -2139,14 +2168,14 @@ class HTW_User extends BaseModel
     }
     else
     {
-      $query = $this->db->get_where($this->_table, array('user_name'=>$username));
+      $query = $this->db->get_where($this->_table, $user_condition);
       if( $query->num_rows() == 1 )
-        $this->_login_error = self::$_LOGIN_ERRORS['invalid password'];
-      else
       {
-        $query = $this->db->get_where($this->_table, array('user_name'=>$username));
-        if( $query->num_rows() == 0 )
-          $this->_login_error = self::$_LOGIN_ERRORS['invalid username'];
+        $this->_login_error = self::$_LOGIN_ERRORS['invalid password'];
+      }
+      else if( $query->num_rows() == 0 )
+      {
+        $this->_login_error = self::$_LOGIN_ERRORS['invalid username'];
       }
     }
 
@@ -2275,6 +2304,40 @@ class HTW_User extends BaseModel
     }
 
     return false;
+  }
+
+  /**
+   * Reads all db attributes using the provided unique email address
+   *
+   * @param string $email
+   * @access public
+   * @return boolean returns true if the user could be read, false otherwise
+   */
+  public function readFromEmail($email)
+  {
+    $conditions['email_address'] = $email;
+
+    $query = $this->db->get_where($this->_table, $conditions);
+
+    if( $query->num_rows() == 1)
+    {
+      $this->populate( $query->row_array() );
+      return true;
+    }
+
+    return false;
+  }
+
+  public function readFromUsernameOrEmail($value)
+  {
+    if( strpos($value, '@') )
+    {
+      return $this->readFromEmail($value);
+    }
+    else
+    {
+      return $this->readFromUsername($value);
+    }
   }
 
   /**
@@ -2521,7 +2584,7 @@ class HTW_User extends BaseModel
    * @access public
    * @return array
    */
-  public function skills($category=null, $order_by = null)
+  public function skills($category=null, $order_by = null, $level = null)
   {
     if (empty($this->id))
     {
@@ -2534,7 +2597,10 @@ class HTW_User extends BaseModel
       $this->db->where('skills_and_subcategories.category_id IS null');
 
     if($order_by)
-      $this->db->order_by('users_skills.level DESC');
+      $this->db->order_by('users_skills.level DESC, users_skills.featured DESC');
+
+    if( !is_null($level) )
+      $this->db->where('level',$level);
 
     $this->_skills = $this->db->select('skills_and_subcategories.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills_and_subcategories.id')->where('users_skills.user_id = '.$this->id)->get('skills_and_subcategories')->result();
     $this->_custom_vars['_skills'] = true;
@@ -3530,7 +3596,7 @@ class HTW_User extends BaseModel
     }
     elseif ($row->current)
     {
-      $this->readFromUsername($username);
+      $this->readFromUsernameOrEmail($username);
       return true;
     }
     elseif ($this->read($row->user_id))
@@ -3544,7 +3610,7 @@ class HTW_User extends BaseModel
   /**
    * createNew
    *
-   * creates a new user. The user created this way is a clent by default
+   * creates a new user. The user created this way is a client by default
    *
    * @param {string} $emailAddr
    * @param {object} $input : an optional set of user attributes to populate the new record
@@ -3653,6 +3719,19 @@ class HTW_User extends BaseModel
         // If there is a job or a contest floating in the session, assign it to the new user
         $this->load->helper('session');
         assignFloatingProjects();
+
+        // If this user was referred, connect them
+        $inviter = (int)$this->input->cookie('referral');
+        if($inviter)
+        {
+          if($this->db->where('id', $inviter)->get('users')->num_rows > 0)
+          {
+            $this->db->query('INSERT IGNORE INTO users_referral_connections (inviter_id, invitee_id) VALUES('.$inviter.', '.$this->id.')');
+            $this->db->query('INSERT IGNORE INTO users_connections (primary_user_id, secondary_user_id, medium) VALUES('.$inviter.', '.$this->id.', 1)');
+          }
+          $this->load->helper('cookie');
+          delete_cookie('referral');
+        }
 
         return $this;
       }
@@ -3928,6 +4007,9 @@ class HTW_User extends BaseModel
     if( $this->last_name ) $baseUsername[] = substr( $this->last_name, 0, 20 );
     // Try first name if there is no last name
     if( $this->first_name ) $baseUsername[] = substr( $this->first_name, 0, 20 );
+    // Try email
+    if( $this->email_address ) $baseUsername[] = substr($this->email_address, 0, min(strpos($this->email_address, '@'),20));
+
     // Use a word 'user' otherwise
     if(count( $baseUsername ) == 0)
       $baseUsername[] = 'htw-user';
@@ -4162,6 +4244,106 @@ class HTW_User extends BaseModel
 
     $this->last_active = date('Y-m-d H:i:s');
     $this->save();
+  }
+
+  /**
+  * countEmailInvites
+  * returns the number of emails sent by this user
+  *
+  * @return int number of emails sent
+  **/
+  public function countEmailInvites()
+  {
+    if( !$this->exists() ) return 0;
+
+    $index = '_email_invite_count'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = $this->db->select('count(*) as cnt')->where('user_id', $this->id)->get('users_email_referrals')->row()->cnt;
+    }
+
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+  * countReferrals
+  * returns the number of users referred by this user
+  *
+  * @return int number of users referred
+  **/
+  public function countReferrals()
+  {
+    if( !$this->exists() ) return 0;
+
+    $index = '_referral_count'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = $this->db->select('count(*) as cnt')->where('inviter_id', $this->id)->get('users_referral_connections')->row()->cnt;
+    }
+
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+  * getReferralLink
+  * returns link used by this user to refer people
+  *
+  * @return string the referral link
+  **/
+  public function getReferralLink()
+  {
+    return site_url('referrals/'.$this->id.'/'.$this->user_name);
+  }
+
+  /**
+  * getReferralTotals
+  * returns totals earned by this user through the referral system
+  *
+  * @return array the totals by category contest/employer/freelancer/total
+  **/
+  public function getReferralTotals()
+  {
+    $ci = &get_instance();
+    $ci->load->model('invoice', 'invoice', true);
+    $invoices = $this->db->where('secondary_user_id', $this->id)
+                         ->where('(invoices.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'])
+                         ->get('invoices')->result();
+
+
+    $project = $ci->load->model_temp('SystemProject', true);
+    $totals['contest'] = 0;
+    $totals['employer'] = 0;
+    $totals['freelancer'] = 0;
+    $totals['total'] = 0;
+
+    foreach ($invoices as $invoice) {
+      $project->read($invoice->project_id);
+      $totals['total'] += $invoice->amt_total;
+
+      switch ($project->project_type) {
+        case 2://contest
+          $totals['contest'] += $invoice->amt_total;
+          break;
+
+        case 3://job
+          if($project->project_owner_id == $invoice->origin_user_id)
+            $totals['employer'] += $invoice->amt_total;
+          else
+            $totals['freelancer'] += $invoice->amt_total;
+          break;
+
+        case 101://assignment
+          if($project->project_owner_id == $invoice->origin_user_id)
+            $totals['employer'] += $invoice->amt_total;
+          else
+            $totals['freelancer'] += $invoice->amt_total;
+          break;
+
+        default:
+          break;
+      }
+    }
+    return $totals;
   }
 
   /**********************************************

@@ -153,6 +153,8 @@ $route['skill/(:any)'] = "scalable_content/createPage/skill/$1";
 $route['freelance/related/(:any)'] = "scalable_content/createPage/keyword/$1";
 $route['skills'] = "scalable_content";
 
+$route['referrals/(:num)/(:any)'] = 'referrals/referralLink/$1/$2';
+
 // insert extra routes
 global $EXTRA_ROUTES;
 if (isset($EXTRA_ROUTES))

@@ -29,6 +29,20 @@ function share_url( $object )
   }
 }
 
+/**
+ * Returns Design Jury beautfied link for a project
+ *
+ * @param  object  $project
+ * @param  integer $hon_code
+ * @return string
+ */
+function hot_or_not_share( $project, $hon_code )
+{
+  $project_type = pre_ci_run_db_routing_helper_url_segment( $project->projectType()->name.' design'  );
+  $project_title = pre_ci_run_db_routing_helper_url_segment( $project->name );
+  return site_url($project_type.'/contests/'.$project_title.'/'.$project->id . '/graphic-design-jury/' . $hon_code);
+}
+
 /*
 * Sets open grap data to be used
 * in the main template
@@ -36,7 +50,18 @@ function share_url( $object )
 function set_OG_data( $object, &$data )
 {
   $ci = &get_instance();
-  if( strstr(get_class($object), 'User') )
+  if( !is_object($object) && $object == 'sign-up' )
+  {
+    $user = $ci->load->model_temp('htw_user');
+    $user = $user->read($data['user_id']);
+    if(empty($user) || !$user->exists() || $user->private)
+      $data['og_title'] = 'Sign-up for HiretheWorld and get professional online work done!';
+    else
+      $data['og_title'] = $user->displayName(false).' wants you to join them on HiretheWorld!';
+    $data['og_img'] = site_url('/application/images/og_logo.png');
+    $data['og_description'] = '1000\'s of online freelancers are ready to work on your project at HiretheWorld';
+  }
+  elseif( strstr(get_class($object), 'User') )
   {
     $data['og_type'] = 'profile';
     $skills = $object->getFeaturedSkills();
@@ -88,8 +113,16 @@ function set_OG_data( $object, &$data )
     }
     if( !$object->ended() )
     {
-      $data['og_title'] = $project_type.' design contest being held by '.$object->owner()->displayName(false);
-      $data['og_description'] = $object->owner()->displayName(false).'\'s '.$project_type.' design contest is accepting entries for their '.money($object->combinedPrizeAmounts(), true).' prize';
+      if( isset($data['hot_or_not_code']) )
+      {
+        $data['og_title'] = 'Desigh Jury for ' . $project_type.' design contest being held by '.$object->owner()->displayName(false);
+        $data['og_description'] = $object->owner()->displayName(false).' is looking for feedback on their '.$project_type.' design contest. Rate their entries through the "Design Jury" feature.';
+      }
+      else
+      {
+        $data['og_title'] = $project_type.' design contest being held by '.$object->owner()->displayName(false);
+        $data['og_description'] = $object->owner()->displayName(false).'\'s '.$project_type.' design contest is accepting entries for their '.money($object->combinedPrizeAmounts(), true).' prize';
+      }
     }
     else
     {

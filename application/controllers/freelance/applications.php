@@ -533,7 +533,7 @@ class Applications extends CI_Controller
 
       if( $success and $has_files )
       {
-        $this->application->logClassMessage(Contract::$_LOG_TYPES['file_uploaded'], 
+        $this->application->logClassMessage(Contract::$_LOG_TYPES['file_uploaded'],
           json_encode(array(
             'job_id'        => $this->application->job_id,
             'assignment_id' => $this->application->assignment()->id
@@ -603,7 +603,7 @@ class Applications extends CI_Controller
       }
       $empty_files = !empty($_FILES['attachment']['name']);
     }
-    else 
+    else
     {
       $empty_files = trim($_FILES['attachment']['name']) != '';
     }
@@ -618,6 +618,8 @@ class Applications extends CI_Controller
         $this->notification->commentOnContract($this->comment, $this->application->assignment());
       }
     }
+    else
+      $ret['success'] = false;
 
     $this->load->view('ajax-response', array('data' => json_encode($ret)));
     return;
