@@ -29,7 +29,13 @@
             <br />Duplicates: <?= implode(', ', $duplicates) ?>
           <? endif ?>
         </td>
-        <td><?= $cur->status() ?></td>
+        <td>
+          <?= $cur->status() ?>
+          <? if ($cur->is('inProgress')): ?>
+            <br />
+            (<?= money($cur->ratio_amt_1) ?>, <?= money($cur->ratio_amt_2) ?>)
+          <? endif ?>
+        </td>
         <td>
           <?
             echo $cur->confidence;
