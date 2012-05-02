@@ -80,7 +80,7 @@ caption {background:#eee;}
 .top {margin-top:0;padding-top:0;}
 .bottom {margin-bottom:0;padding-bottom:0;}
 
-/* div {border: solid black 1px;} */ /* for grid visualize test */
+div {border: solid black 1px;} /* for grid visualize test */
 
 /* forms.css */
 label {font-weight:bold;}

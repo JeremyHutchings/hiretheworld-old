@@ -1,0 +1,13 @@
+div .contact-us p {
+	font: Arial;
+	display: inline;
+	margin:0 0 1.5em;
+	line-height: 18px;
+}
+p.first {
+	font-weight:bold;
+	font-size:10pt;
+}
+p.second {
+	font-size:8pt;
+}
