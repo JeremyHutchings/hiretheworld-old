@@ -204,6 +204,14 @@ class SocialClick extends BaseModel
   {
     $ci = & get_instance();
     $sc = $ci->load->model_temp('socialclick', true);
+    if( !empty($params['by_page']) )
+      return $sc->db
+              ->select('count(*) as clicks, social_clicks.page')
+              ->where('deleted', 0)
+              ->group_by('page')
+              ->order_by('clicks DESC')
+              ->get('social_clicks')
+              ->result();
     if( !empty($params['clicker_id']) )
       return $sc->db
               ->select('IF(social_clicks.receiver_id = 0, \'HiretheWorld\',users.user_name) as owner_name', false)
@@ -211,6 +219,19 @@ class SocialClick extends BaseModel
               ->where('deleted', 0)
               ->where('clicker_id', $params['clicker_id'])
               ->join('users', 'users.id = social_clicks.receiver_id', 'left')
+              ->order_by('social_clicks.page')
+              ->get('social_clicks')
+              ->result();
+    if( !empty($params['page']) )
+      return $sc->db
+              ->select('IF(social_clicks.clicker_id IS NULL, \'Logged Out Users\',users.user_name) as clicker_name', false)
+              ->select('count(*) as clicks')
+              ->select('social_clicks.clicker_id, social_clicks.ref, social_clicks.type')
+              ->where('deleted', 0)
+              ->where('page', $params['page'])
+              ->join('users', 'users.id = social_clicks.clicker_id', 'left')
+              ->group_by('clicker_id, ref, type')
+              ->order_by('clicks DESC, social_clicks.clicker_id, social_clicks.ref')
               ->get('social_clicks')
               ->result();
     else
@@ -223,5 +244,28 @@ class SocialClick extends BaseModel
               ->order_by('clicks DESC')
               ->get('social_clicks')
               ->result();
+  }
+
+  /**
+  * Returns totals given the
+  * parameter
+  */
+  public function totals( $type )
+  {
+    $ci = & get_instance();
+    $sc = $ci->load->model_temp('socialclick', true);
+    if( $type == 'clickers' )
+      return $sc->db
+              ->select('distinct clicker_id', false)
+              ->where('deleted', 0)
+              ->group_by('social_clicks.clicker_id')
+              ->get('social_clicks')
+              ->num_rows;
+    elseif( $type == 'clicks' )
+      return $sc->db
+              ->select('count(*) as total')
+              ->where('deleted', 0)
+              ->get('social_clicks')
+              ->row()->total;
   }
 }

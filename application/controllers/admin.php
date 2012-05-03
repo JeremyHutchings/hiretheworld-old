@@ -4561,7 +4561,14 @@ class Admin extends CI_Controller {
     {
       $data['clicker_'.$clicker_id] = socialclick::clicks(array('clicker_id'=>$clicker_id));
     }
-    $data['clicks'] = socialclick::clicks();
+    if( $page = $this->input->get('page') )
+    {
+      $data['page_'.$page] = socialclick::clicks( array('page'=>$page) );
+    }
+    $data['content_clicks'] = socialclick::clicks(array('by_page'=>true));
+    $data['clicker_clicks'] = socialclick::clicks();
+    $data['total_clickers'] = socialclick::totals('clickers');
+    $data['total_clicks'] = socialclick::totals('clicks');
     // Information about this view
     $data['view_page'] = 'admin/social-clicks';
     $data['page'] = 'social_clicks';
