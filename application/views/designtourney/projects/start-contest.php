@@ -26,7 +26,7 @@
 
 <div id="start-contest">
   <?= form_hidden('project_id',$project->id) ?>
-  <div class="span-24 box">
+  <div class="span-24 frame border">
 
     <div class="span-18 last ribbon-img blue">
       <span class="ribbon-img-left"></span>

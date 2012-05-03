@@ -2178,6 +2178,35 @@ class Users extends CI_Controller {
           if ($tries_left > 0)
           {
             $this->session->set_usermsg(4, "You have provided incorrect verification amounts.  You have $tries_left_string left.");
+
+            $uname = $this->auth_user->user_name;
+
+            $this->load->helper('email');
+            $data['user']->email_address = (ENVIRONMENT == 'production') ? 'moderation@hiretheworld.com' : 'htw-mod@mailinator.com';
+            $data['subject'] = 'Payment Verification Failure for user ' . $uname;
+            $data['uname'] = $uname;
+            $data['tries_left'] = "$tries_left";
+            $data['locked'] = 'They are not locked out.';
+            $data['view'] = 'emails/admin/payment-verification-failure';
+            $data['cending'] = $this->paymentMethod->identifier;
+            $data['exclude_footer'] = true;
+            sendEmail($data, false);
+          }
+
+          else {
+
+            $uname = $this->auth_user->user_name;
+
+            $this->load->helper('email');
+            $data['user']->email_address = (ENVIRONMENT == 'production') ? 'moderation@hiretheworld.com' : 'htw-mod@mailinator.com';
+            $data['subject'] = 'Payment Verification Lock for user ' . $uname;
+            $data['uname'] = $uname;
+            $data['tries_left'] = '0';
+            $data['locked'] = 'They are LOCKED OUT.';
+            $data['view'] = 'emails/admin/payment-verification-failure';
+            $data['cending'] = $this->paymentMethod->identifier;
+            $data['exclude_footer'] = true;
+            sendEmail($data, false);
           }
 
         }
