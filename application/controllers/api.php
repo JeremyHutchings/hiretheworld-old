@@ -300,7 +300,7 @@ class Api extends CI_Controller
           'forceReinstall' => $forceReinstall,
           'link' => $programLink,
           'signatureLink' => $programSigLink,
-          'updaterlink' => $updaterLink,
+          'updaterLink' => $updaterLink,
           'updaterSignatureLink' => $updaterSigLink,
           'name' => $programLinkName,
           'signatureName' => $programSigLinkName,
