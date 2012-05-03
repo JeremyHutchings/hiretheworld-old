@@ -264,25 +264,25 @@ class Api extends CI_Controller
       $this->load->model('file');
       $programLink = $this->file->get( array('source_id' => $id, 'type' => $this->file->type('client-software')->id, 'mime_type' => 'application/zip') );
       $programLink = $this->file->load($programLink[0]);
-      $programLink = $programLink->link();
       $programLinkName = $programLink->name;
+      $programLink = $programLink->link();
 
       $programSigLink = $this->file->get( array('source_id' => $id, 'type' => $this->file->type('client-software')->id, 'mime_type' => 'text/plain') );
       $programSigLink = $this->file->load($programSigLink[0]);
-      $programSigLink = $programSigLink->link();
       $programSigLink = $programSigLink->name;
+      $programSigLink = $programSigLink->link();
 
       if($updateUpdater)
       {
         $updaterLink = $this->file->get( array('source_id' => $updaterID, 'type' => $this->file->type('client-updater')->id, 'mime_type' => 'application/zip') );
         $updaterLink = $this->file->load($updaterLink[0]);
-        $updaterLink = $updaterLink->link();
         $updaterLink = $updaterLink->name;
+        $updaterLink = $updaterLink->link();
 
         $updaterSigLink = $this->file->get( array('source_id' => $updaterID, 'type' => $this->file->type('client-updater')->id, 'mime_type' => 'text/plain') );
         $updaterSigLink = $this->file->load($updaterSigLink[0]);
-        $updaterSigLink = $updaterSigLink->link();
         $updaterSigLink = $updaterSigLink->name;
+        $updaterSigLink = $updaterSigLink->link();
       }
       else
       {
