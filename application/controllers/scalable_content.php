@@ -67,7 +67,7 @@ class Scalable_content extends CI_Controller {
     $this->load->model('category', 'category', true);
 
     if($type === 'keyword')
-      $id = $this->db->select('id')->where('text', $name)->get('seo_keywords')->row();
+      $id = $this->db->select('id')->where('text', str_replace('_', '-',str_replace('-', ' ', $name)))->get('seo_keywords')->row();
     elseif($type === 'skill')
       $id = $this->db->select('id')->where('skill_url', $name)->get('skills_and_subcategories')->row();
 

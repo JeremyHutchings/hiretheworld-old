@@ -4071,7 +4071,7 @@ class HTW_User extends BaseModel
     if( $this->needsPassword() && $this->securityQuestion()->exists() )
       return $this->securityQuestion()->question;
     else
-      return 'What is your password?';
+      return 'What is your HiretheWorld password?';
   }
 
   /*
