@@ -4564,6 +4564,7 @@ class Admin extends CI_Controller {
     if( $page = $this->input->get('page') )
     {
       $data['page_'.$page] = socialclick::clicks( array('page'=>$page) );
+      $data['content_clickers'] = socialclick::totals('clickers', array('page'=>$page));
     }
     $data['content_clicks'] = socialclick::clicks(array('by_page'=>true));
     $data['clicker_clicks'] = socialclick::clicks();

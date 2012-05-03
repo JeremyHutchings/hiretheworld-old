@@ -16,7 +16,7 @@
         <td colspan="3">
           <table>
             <tr>
-              <th>Clicker</th>
+              <th>Clicker ( <?= $content_clickers ?> )</th>
               <th># Clicks</th>
               <th>Medium</th>
               <th>Originating Page</th>
@@ -43,14 +43,20 @@
     <th># Clicks ( <?= $total_clicks ?> )</th>
     <th>Actions</th>
   </tr>
-  <? foreach( $clicker_clicks as $click ): $clicker_data = 'clicker_'.$click->clicker_id ?>
+  <? foreach( $clicker_clicks as $click ): ?>
+    <?
+      if( is_null($click->clicker_id) )
+        $clicker_data = 'clicker_logged_out';
+      else
+        $clicker_data = 'clicker_'.$click->clicker_id;
+    ?>
     <tr id="clicker_<?= $click->clicker_id ?>">
       <td>
         <? if( !empty($click->clicker_id) ): $clicker_id = $click->clicker_id ?>
           <a href="<?= site_url('admin/loginAs/'.$click->clicker_id) ?>">
             <?= $click->user_name ?>
           </a>
-        <? else : $clicker_id = 'loged_out' ?>
+        <? else : $clicker_id = 'logged_out' ?>
           <?= $click->user_name ?>
         <? endif ?>
       </td>

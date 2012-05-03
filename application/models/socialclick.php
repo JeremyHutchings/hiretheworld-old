@@ -213,15 +213,20 @@ class SocialClick extends BaseModel
               ->get('social_clicks')
               ->result();
     if( !empty($params['clicker_id']) )
+    {
+      if( $params['clicker_id'] == 'logged_out')
+        $sc->db->where('clicker_id IS NULL', null);
+      else
+        $sc->db->where('clicker_id', $params['clicker_id']);
       return $sc->db
               ->select('IF(social_clicks.receiver_id = 0, \'HiretheWorld\',users.user_name) as owner_name', false)
               ->select('social_clicks.*')
               ->where('deleted', 0)
-              ->where('clicker_id', $params['clicker_id'])
               ->join('users', 'users.id = social_clicks.receiver_id', 'left')
               ->order_by('social_clicks.page')
               ->get('social_clicks')
               ->result();
+    }
     if( !empty($params['page']) )
       return $sc->db
               ->select('IF(social_clicks.clicker_id IS NULL, \'Logged Out Users\',users.user_name) as clicker_name', false)
@@ -250,17 +255,21 @@ class SocialClick extends BaseModel
   * Returns totals given the
   * parameter
   */
-  public function totals( $type )
+  public function totals( $type, $params = null )
   {
     $ci = & get_instance();
     $sc = $ci->load->model_temp('socialclick', true);
     if( $type == 'clickers' )
+    {
+      if( !empty($params['page']) )
+        $sc->db->where('page', $params['page']);
       return $sc->db
               ->select('distinct clicker_id', false)
               ->where('deleted', 0)
               ->group_by('social_clicks.clicker_id')
               ->get('social_clicks')
               ->num_rows;
+    }
     elseif( $type == 'clicks' )
       return $sc->db
               ->select('count(*) as total')
