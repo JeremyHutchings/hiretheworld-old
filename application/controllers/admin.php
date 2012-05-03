@@ -4551,4 +4551,24 @@ class Admin extends CI_Controller {
     redirect($this->history->pop());
   }
 
+  /**
+  * Display stats on social clicks
+  */
+  public function social()
+  {
+    $this->load->model('socialclick', 'social');
+    $data['clicks'] = socialclick::clicks();
+    // Information about this view
+    $data['view_page'] = 'admin/social-clicks';
+    $data['page'] = 'social_clicks';
+    $data['assets'] = get_assets('admin/social');
+    $data['page_title'] = 'Social Click Stats';
+    $data['page_description'] = '';
+
+    // Default admin panel view information
+    $data['view'] = 'admin/wrapper';
+    $this->load->view('includes/main', $data);
+
+  }
+
 }
