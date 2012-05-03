@@ -302,10 +302,10 @@ class Api extends CI_Controller
           'signatureLink' => $programSigLink,
           'updaterlink' => $updaterLink,
           'updaterSignatureLink' => $updaterSigLink,
-          'linkName' => $programLinkName,
-          'signatureLinkName' => $programSigLinkName,
-          'updaterlinkName' => $updaterLinkName,
-          'updaterSignatureLinkName' => $updaterSigLinkName
+          'name' => $programLinkName,
+          'signatureName' => $programSigLinkName,
+          'updaterName' => $updaterLinkName,
+          'updaterSignatureName' => $updaterSigLinkName
         )
       );
     }
