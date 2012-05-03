@@ -666,6 +666,8 @@ class Applications extends CI_Controller
         $this->notification->commentOnContract($this->comment, $this->application->assignment());
       }
     }
+    else
+      $ret['success'] = false;
 
     $this->load->view('ajax-response', array('data' => json_encode($ret)));
     return;

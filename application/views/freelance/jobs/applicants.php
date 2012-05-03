@@ -10,6 +10,7 @@
   <?
     $application->load($candidate);
     $candidate = $application->provider();
+    $dt_user = $dtUserObj->read($candidate->id);//for contests won
     $acceptable = ( !$application->is('hired') and !$application->is('invited') and !$application->is('archived') );
     $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized'));
     $pending = $application->is('pending');
@@ -155,6 +156,8 @@
         <div class = "left">Earned: <?= money($candidate->totalEarned(), true) ?></div>
         <div id = "divider"></div>
         <div class = "left">Projects Completed: <?= $candidate->numberOfAssignments('completed') ?></div>
+        <div id = "divider"></div>
+        <div class = "left">Contests Won: <?= $dt_user->countTourneysWon() ?></div>
       </div>
 <!--        <div class = "span-<?= ( $application->is('completed') or $application->is('finalized') ) ? '5' : '8' ?> last align-right" id = "rating-container">
           &nbsp;
@@ -437,6 +440,8 @@
           <div class = "left">Earned: <?= money($candidate->totalEarned(), true) ?></div>
           <div id = "divider"></div>
           <div class = "left">Projects Completed: <?= $candidate->numberOfAssignments('completed') ?></div>
+          <div id = "divider"></div>
+          <div class = "left">Contests Won: <?= $dt_user->getRelatedModel('dt_user', 'id')->countTourneysWon() ?></div>
         </div>
       </div>
     </div>

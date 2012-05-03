@@ -33,4 +33,9 @@ MAILTO=""
 0 0 * * 1 wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/autoBillAssignments/6810006839/
 3 0 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processAutoBillInvoices/6810006839/
 5 0 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/releaseAutobillFunds/6810006839/
-
+# Design Jury crons
+0 5 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processHotOrNotReminder/6810006839/
+# Invite your friends crons
+30 3 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processReferralPayments/6810006839/
+25 */12 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processContestReferrals/6810006839/
+35 */12 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processJobReferrals/6810006839/

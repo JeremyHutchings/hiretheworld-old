@@ -1,0 +1,306 @@
+#invite-friends .header-box .how p {
+  padding:0 20px 0 20px;
+}
+
+#invite-friends .header-box .top {
+  position:relative;
+}
+
+#invite-friends .header-box .top hr {
+  margin-left:10px;
+}
+
+#invite-friends .header-box .top .left-side p {
+  font-size:140%;
+}
+
+#invite-friends .header-box .top .right-side {
+  text-align:center;
+  background: url('/application/images/invite-your-friends/money-guy.png') no-repeat;
+  height:282px;
+}
+
+#invite-friends .header-box .top .right-side .action {
+  position:absolute;
+  bottom:30px;
+  right:110px;
+  padding:10px 15px 10px 15px;
+}
+
+#invite-friends .link {
+  margin-top:20px;
+}
+#invite-friends .link p,
+#invite-friends .link label {
+  font-size:18px;
+  font-weight:normal;
+  margin:20px 0 10px 0;
+}
+
+#invite-friends .link input {
+  font-size:180%;
+  width:550px;
+}
+
+#invite-friends .share .bottom {
+  background:#f5f7f6;
+}
+
+#invite-friends .share .share-btn img {
+  width:30px;
+  height:30px;
+  margin:3px 10px 3px 5px;
+  vertical-align: middle;
+}
+
+#invite-friends .share .share-btn {
+  color:black;
+  padding-left:0px;
+  font-size:12px;
+  width:165px\9;
+  text-align:left;
+  padding-right:35px;
+  margin-bottom:5px;
+  -moz-box-shadow:    1px 1px 1px #505050;
+  -webkit-box-shadow: 1px 1px 1px #505050;
+  box-shadow:         1px 1px 1px #505050;
+}
+
+#invite-friends .share .btn-back {
+  padding:5px;
+  padding-right:18px\9;
+}
+
+#invite-friends .share .btn-back.current {
+  border: 1px solid #c5c5c5;
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  background:#f5f7f6;
+  position: relative;
+  padding: 5px;
+  padding-right:18px\9;
+  margin-bottom: -1px;
+  border-bottom: 1px solid transparent;
+  -webkit-border-bottom-left-radius: 0;
+  -moz-border-radius-bottomleft: 0;
+  border-bottom-left-radius: 0;
+  -webkit-border-bottom-right-radius: 0;
+  -moz-border-radius-bottomright: 0;
+  border-bottom-right-radius: 0;
+  z-index: 1;
+}
+
+#invite-friends .share .btn-back.white.current {
+  background:#fff;
+}
+
+#invite-friends .share .side-table {
+  float:left;
+  height:100%;
+  margin-right:0;
+}
+
+#invite-friends .share .side-table.empty {
+  background:#fff;
+  height:630px;
+}
+
+#invite-friends .share .bottom {
+  border: 1px solid #c5c5c5;
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  -webkit-border-top-left-radius: 0;
+  border-top-left-radius: 0;
+}
+
+#invite-friends .share .bottom .side-table td {
+  background:#f5f7f6;
+  border-bottom: 1px solid #c5c5c5;
+}
+
+#invite-friends .share .bottom .side-table td.last {
+  border-bottom: none;
+}
+
+#invite-friends .share .bottom .side-table tbody tr td:hover {
+  background: #c5c5c5;
+}
+
+#invite-friends .share .bottom .side-table tr p {
+  margin:10px 0;
+  font-size:140%;
+  font-weight:bold;
+  text-align:center;
+}
+
+#invite-friends .share .bottom .side-table tr a {
+  color:#000;
+  text-decoration:none;
+}
+
+#invite-friends .share .bottom .side-table tr img {
+  padding:5px 0 5px 0;
+}
+
+#invite-friends .share .bottom .right-side {
+  background:#fff;
+  padding: 20px 0 10px 10px;
+  height:620px;
+  border: 1px transparent;
+  -webkit-border-top-right-radius: 5px;
+  -moz-border-top-right-radius: 5px;
+  border-top-right-radius: 5px;
+  -webkit-border-bottom-right-radius: 5px;
+  -moz-border-bottom-right-radius: 5px;
+  border-bottom-right-radius: 5px;
+}
+
+#invite-friends .share .bottom .right-side .email-info {
+  padding-left:60px;
+  background: url('/application/images/invite-your-friends/invite-friends.png') center 20% no-repeat;
+  position:relative;
+  height:620px;
+}
+
+#invite-friends .share .bottom .right-side .email-info p {
+  position:absolute;
+  bottom:50px;
+  font-size:150%;
+  font-weight:bold;
+  line-height:1.5em;
+  margin-top:10px;
+}
+
+#invite-friends .share .bottom .right-side textarea {
+  height:100px;
+  width:450px;
+  resize: none;
+}
+
+#invite-friends .share .bottom .right-side .email-list {
+  width:467px;
+  height:300px;
+  overflow: auto;
+  border: 2px solid #8a8a8a;
+  -webkit-border-radius: 2px;
+  -moz-border-radius: 2px;
+  border-radius: 2px;
+}
+
+#invite-friends .share .bottom .right-side .manual-email-list {
+  width:470px;
+  border: 2px solid #8a8a8a;
+  -webkit-border-radius: 2px;
+  -moz-border-radius: 2px;
+  border-radius: 2px;
+  cursor:text;
+}
+
+#invite-friends .share .bottom .right-side .manual-email-list .manual-email {
+  position:relative;
+  font-size:12px;
+  margin:5px;
+  cursor: pointer;
+  padding:2px 5px 2px 5px;
+}
+
+#invite-friends .share .bottom .right-side .manual-email-list .manual-email input {
+  position:absolute;
+  left:0;
+  top:0;
+  -moz-opacity:0;
+  filter: alpha(opacity: 0);
+  opacity: 0;
+  cursor: pointer;
+}
+
+#invite-friends .share .bottom .right-side .manual-email-list .email-list-box {
+  border: none;
+  width:50%;
+}
+
+#invite-friends .share .bottom .right-side .manual-email-list .email-loader {
+  margin-left:5px;
+}
+
+#invite-friends .share .bottom .right-side .email-list table {
+  width:450px;
+}
+
+#invite-friends .share .bottom .right-side .error-box {
+  color:red;
+  font-weight:bold;
+}
+
+#invite-friends .your-friends .widget-header {
+  padding:0  0 10px 10px;
+  font-size:120%;
+  background: #F5F7F6;
+  border-bottom: 1px solid #dedede;
+}
+
+#invite-friends .your-friends .foot {
+  float:left;
+  padding:0;
+  margin:0;
+}
+
+#invite-friends .your-friends .foot table {
+  padding:0;
+  margin:0;
+}
+
+#invite-friends .your-friends .foot tbody tr,
+#invite-friends .your-friends .foot tbody tr td {
+  line-height:25px;
+  padding:0 10px 0px 10px;
+  margin:0;
+}
+
+#invite-friends .your-friends .foot tbody tr.last td {
+  padding-bottom:10px;
+}
+
+#invite-friends .your-friends .foot tbody tr th {
+  line-height:25px;
+  padding:10 10px 0 10px;
+  margin:0;
+}
+
+#invite-friends .your-friends .foot tbody tr td {
+  width:300px;
+  background: transparent;
+  font-size:230%;
+}
+
+#invite-friends .your-friends .foot tbody tr td em {
+  width:300px;
+  background: transparent;
+  font-size:50%;
+}
+
+#invite-friends .your-friends .foot th {
+  width:300px;
+  background: transparent;
+  font-size:120%;
+}
+
+#invite-friends .your-friends .foot .employer-action {
+  background: #CEE4F2;
+}
+
+#invite-friends .your-friends .foot .freelance-action {
+  background: #FFF2CD;
+  border-right: 1px solid #dedede;
+  border-left: 1px solid #dedede;
+}
+
+#invite-friends .your-friends .foot .registrations {
+  border-right: 1px solid #dedede;
+}
+
+#fallr-wrapper .invite-loader {
+  padding-left:110px;
+}

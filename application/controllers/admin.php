@@ -4462,17 +4462,44 @@ class Admin extends CI_Controller {
  * View Errors returned by the client software
  */
 
-  public function client_software_errors()
+  public function client_software_errors($ordering = "", $asc = "", $page = "")
   {
     if( $this->auth_user->isAdministrator() )
     {
-      // Get Errors From DB
-      $this->db->order_by('version', 'DESC');
-      $this->db->order_by('severity', 'DESC');
-      $this->db->order_by('time', 'DESC');
-      $query = $this->db->get('client_software_errors');
+      // Number of error per page
+      $limit = 1000;
 
-      $data['query'] = $query;
+      // Pagination
+      $page_number = 0;
+      if(is_numeric($ordering))
+        $page_number = $ordering;
+      else if(is_numeric($asc))
+        $page_number = $asc;
+      else if(is_numeric($page))
+        $page_number = $page;
+
+      $query = $this->db->query('SELECT COUNT(*) AS c FROM client_software_errors');
+      $data['total_pages'] = $query->row()->c/$limit;
+      self::preparePagination($data);
+
+      // Get Errors From DB
+      if(!empty($ordering) && $asc == 'true')
+        $this->db->order_by($ordering, 'ASC');
+      else if(!empty($ordering))
+        $this->db->order_by($ordering, 'DESC');
+
+      $data['ordering'] = $ordering;
+      $data['asc'] = $asc;
+
+      if($ordering != 'version')
+        $this->db->order_by('version', 'DESC');
+      if($ordering != 'severity')
+        $this->db->order_by('severity', 'DESC');
+      if($ordering != 'time')
+        $this->db->order_by('time', 'DESC');
+
+      $this->db->limit($limit, ($data['page_number']-1)*$limit);
+      $data['query'] = $this->db->get('client_software_errors');
 
       // Information about this view
       $data['view_page'] = 'admin/client_software_errors';
