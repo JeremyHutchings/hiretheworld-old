@@ -401,5 +401,46 @@ class Tasks extends CI_Controller {
     sendCronEmail(__FUNCTION__, $processed_subscriptions);
   }
 
+  /**
+   * Goes through all the subscription for hot or not unlock
+   *  sends an email if it is unlocked
+   *  
+   */
+  function processHotOrNotReminder($verification = null)
+  {
+    if($verification != '6810006839')
+      return;
+
+    $this->load->helper(array('email', 'date', 'share'));
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['hot_or_not_unlocked']));
+    $processed_contests = 0;
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->project->read($this->Subscription->object_key);
+
+      if( $this->project->isHoNUnlocked() )
+      {
+        $owner = $this->project->owner();
+        $data['recipients'] = $owner->email_address;
+
+        $data['subject'] = 'Congratulations: Design Jury is now unlocked for your design contest!';
+        $data['user']= $owner;
+        $data['project']=$this->project;
+        $data['num_entries'] = $num_entries;
+        $data['link'] = share_url($this->project);
+
+        sendMassEmail('emails/contest-hon-unlocked', $data);
+
+        $this->Subscription->remove($this->Subscription->id);
+        $processed_contests++;
+      }
+    }
+
+    sendCronEmail(__FUNCTION__, $processed_contests);
+  }
+
 }
 ?>

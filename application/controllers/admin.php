@@ -4536,6 +4536,15 @@ class Admin extends CI_Controller {
     $user->read($user_id);
 
     $user->banned = (int)$state;
+    if ($user->banned && (!preg_match('/\.disabled$/', $user->email_address)))
+    {
+      $user->email_address .= '.disabled';
+    }
+    else if ((!$user->banned) && (preg_match('/^(.+?)\.disabled$/', $user->email_address, $matches)))
+    {
+      $user->email_address = $matches[1];
+    }
+
     $user->save();
 
     $this->history->push();

@@ -102,6 +102,10 @@ function feedbackPlacement(error, element, style) {
   corners = ['right center', 'left center'],
   flipIt = elem.is('.flipIt');
 
+  // if the element is in a fallr show the error over everything else
+  var fallr = elem.parents('#fallr-wrapper').length;
+  var container = (fallr) ? elem.parents('#fallr-wrapper').parents('body') : elem.closest('.container');
+
   elem.qtip({
     overwrite: false,
     content: error,
@@ -109,7 +113,7 @@ function feedbackPlacement(error, element, style) {
       my: corners[ flipIt ? 0 : 1 ],
       at: corners[ flipIt ? 1 : 0 ],
       viewport: $(window),
-      container: elem.closest('.container')
+      container: container
     },
     show: {
       event: false,

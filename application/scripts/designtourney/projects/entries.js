@@ -64,6 +64,38 @@ $(document).ready(function() {
     $.modal.close();
     $('div#entries').append(data);
 
+    $('.hot-or-not-average').qtip({
+      content: 'Average Rating',
+      style : {
+        classes : 'ui-tooltip-dark ui-tooltip-rounded vote-qtip',
+      },
+      position :
+      {
+        my: 'top center',
+        at: 'bottom center',
+      },
+      hide: {
+        delay: 100,
+        fixed: true
+      }
+    });
+
+    $('.hot-or-not-total').qtip({
+      content: 'Number of people rated',
+      style : {
+        classes : 'ui-tooltip-dark ui-tooltip-rounded vote-qtip',
+      },
+      position :
+      {
+        my: 'top center',
+        at: 'bottom center',
+      },
+      hide: {
+        delay: 100,
+        fixed: true
+      }
+    });
+
     // Do we have any entries ?
     if( $('ul.entry').length <= 0 && is_rating == 'no')
     {
@@ -237,5 +269,4 @@ $(document).ready(function() {
       }
     });
   });
-
 });

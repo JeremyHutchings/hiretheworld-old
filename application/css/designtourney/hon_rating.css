@@ -1,0 +1,348 @@
+.hot-or-not-rating h1
+{
+  font-weight: bold;
+  margin-top: 30px;
+  margin-bottom: 19px;
+}
+
+.hot-or-not-rating #prev-entry,
+.hot-or-not-rating #rating-entry,
+.hot-or-not-rating #next-entry,
+.hot-or-not-rating .rating-entry-buttons
+{
+  float: left;
+}
+
+.hot-or-not-rating .num-rated
+{
+  font-size: 18px;
+}
+
+.hot-or-not-rating #tabs
+{
+  float: left;
+  clear: both;
+  margin-bottom: 15px;
+}
+
+.hot-or-not-rating #prev-entry {
+  position: relative;
+  z-index: 1;
+  clear: left;
+     -moz-box-shadow: 3px 3px 5px 2px rgba(0, 0, 0, 0.1);
+  -webkit-box-shadow: 3px 3px 5px 2px rgba(0, 0, 0, 0.1);
+          box-shadow: 3px 3px 5px 2px rgba(0, 0, 0, 0.1);
+}
+.hot-or-not-rating #rating-entry {
+  position: relative;
+  z-index: 2;
+  background: #fff;
+}
+.hot-or-not-rating #next-entry {
+  position: relative;
+  z-index: 1;
+     -moz-box-shadow: 0px 3px 5px 3px rgba(0, 0, 0, 0.1);
+  -webkit-box-shadow: 0px 3px 5px 3px rgba(0, 0, 0, 0.1);
+          box-shadow: 0px 3px 5px 3px rgba(0, 0, 0, 0.1);
+}
+
+.hot-or-not-rating #prev-entry.first-page
+{
+  border: 0;
+  text-align: right;
+  font-size: 16px;
+  background: #fff;
+}
+.hot-or-not-rating #prev-entry.first-page h3
+{
+  padding-top: 25px;
+  width: 80px;
+}
+
+.hot-or-not-rating #prev-entry,
+.hot-or-not-rating #next-entry
+{
+  border: 1px solid #e5e6e6;
+  width: 192px;
+}
+
+.hot-or-not-rating #prev-entry img,
+.hot-or-not-rating #next-entry img
+{
+  display: block;
+}
+.hot-or-not-rating .social-widget
+{
+  margin-top: 0;
+  clear: none !important;
+  float: left;
+}
+
+.hot-or-not-rating .rating-entry-buttons
+{
+  margin: 15px 0 15px 23px;
+  text-align: left;
+}
+
+.hot-or-not-rating .rating-entry-buttons a
+{
+  float: left;
+}
+.hot-or-not-rating #rating-entry
+{
+  width: 560px;
+  border: 1px solid #e5e6e6;
+  text-align: center;
+     -moz-box-shadow: 2px 5px 5px 3px rgba(0, 0, 0, 0.1);
+  -webkit-box-shadow: 2px 5px 5px 3px rgba(0, 0, 0, 0.1);
+          box-shadow: 2px 5px 5px 3px rgba(0, 0, 0, 0.1);
+
+}
+.hot-or-not-rating #rating-entry img
+{
+  float: left;
+  clear: both;
+  margin-left: 23px;
+  border: 1px solid #e5e6e6;
+  width: 510px;
+}
+
+#rate-scale
+{
+  margin: 15px auto 10px 20px;
+  float: left;
+    -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  border-bottom: 1px solid #6f6f6f;
+  border-top: 1px solid #fdbc04;
+
+  background: #ffdc00; /* Old browsers */
+  background: -moz-linear-gradient(left, #ffdc00 0%, #fdbe0c 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, right top, color-stop(0%,#ffdc00), color-stop(100%,#fdbe0c)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(left, #ffdc00 0%,#fdbe0c 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(left, #ffdc00 0%,#fdbe0c 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(left, #ffdc00 0%,#fdbe0c 100%); /* IE10+ */
+  background: linear-gradient(left, #ffdc00 0%,#fdbe0c 100%); /* W3C */
+  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#ffdc00', endColorstr='#fdbe0c',GradientType=1 ); /* IE6-9 */
+}
+
+#rate-scale .rate-btn
+{
+  float: left;
+  width: 50px;
+  height: 45px;
+  text-align: center;
+  cursor: pointer;
+  border-width: 1px;
+  border-style: solid;
+  border-color: #feda31 #cd9903 #fdbc04 #fdbc04;
+}
+
+#rate-scale .rate-btn.hover
+{
+  background-color: rgba(254,152,22,0.4);
+}
+
+#rate-scale .rate-btn.selected
+{
+  background-color: rgba(254,152,22,0.4);
+}
+
+#rate-scale .rate-btn.first
+{
+  -webkit-border-top-left-radius: 5px;
+  -webkit-border-bottom-left-radius: 5px;
+  -moz-border-radius-topleft: 5px;
+  -moz-border-radius-bottomleft: 5px;
+  border-top-left-radius: 5px;
+  border-bottom-left-radius: 5px;
+  background-image: url('/application/images/icon/hon_thumb_down.png');
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+#rate-scale .rate-btn.last
+{
+  -webkit-border-top-right-radius: 5px;
+  -webkit-border-bottom-right-radius: 5px;
+  -moz-border-radius-topright: 5px;
+  -moz-border-radius-bottomright: 5px;
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 5px;
+  background-image: url('/application/images/icon/hon_thumb_up.png');
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+#rate-scale .rating-number
+{
+  font-weight: bold;
+  font-size: 18px;
+  line-height: 45px;
+  vertical-align: middle;
+}
+
+
+
+.hot-or-not-rating #prev-entry a:hover,
+.hot-or-not-rating #next-entry a:hover
+{
+  text-decoration: none;
+}
+
+.hot-or-not-rating .entry-label
+{
+  background: #494949;
+  border-bottom: 1px solid #3a3130;
+  width: 100%;
+  height: 73px;
+  color: #fff;
+  text-align: center;
+}
+
+.hot-or-not-rating .entry-label a
+{
+  color: #fff;
+  text-decoration: none;
+  padding: 25px 27px;
+}
+
+.hot-or-not-rating .entry-label .next
+{
+  font-size: 36px;
+  line-height: 73px;
+  vertical-align: middle;
+  font-weight: bold;
+}
+
+/*************************************/
+.hot-or-not-rating .my-rating
+{
+  float: left;
+  border-right: 1px solid #3f3939;
+  height: 100%;
+  text-align: center;
+  width: 95px;
+}
+.hot-or-not-rating .my-rating .title
+{
+  float: left;
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  margin-top: 8px;
+}
+.hot-or-not-rating .my-rating .rating
+{
+  font-weight: bold;
+  font-size: 40px;
+  float: left;
+  width: 100%;
+  text-align: center;
+  line-height: 35px;
+  margin-top: 5px;
+}
+
+.hot-or-not-rating .average-rating
+{
+  float: left;
+  height: 100%;
+  text-align: center;
+  width: 94px;
+}
+
+.hot-or-not-rating .average-rating .title
+{
+  font-size: 12px;
+  line-height: 12px;
+  float: left;
+  width: 100%;
+  text-align: center;
+  margin-top: 8px;
+}
+
+.hot-or-not-rating .average-rating .rating
+{
+  font-weight: bold;
+  font-size: 26px;
+  float: left;
+  width: 100%;
+  text-align: center;
+}
+
+/*----------------------------------------
+ *
+ * Expandable Contest Brief style buttons
+ *
+ ----------------------------------------*/
+.expander {
+  position: relative;
+  margin-bottom: -2px;
+
+
+  -webkit-border-bottom-left-radius: 0;
+      -moz-border-radius-bottomleft: 0;
+          border-bottom-left-radius: 0;
+
+  -webkit-border-bottom-right-radius: 0;
+      -moz-border-radius-bottomright: 0;
+          border-bottom-right-radius: 0;
+
+  z-index: 1;
+}
+.expander:after {
+  content: " ";
+  position: absolute;
+  top: 18px;
+  left: 195px;
+  width: 11px;
+  height: 6px;
+  background: transparent url('/application/images/nav-arrow-up-white.png') no-repeat 100%;
+}
+.expander.closed:after {
+  content: " ";
+  position: absolute;
+  top: 18px;
+  left: 195px;
+  width: 11px;
+  height: 6px;
+  background: transparent url('/application/images/nav-arrow-down-white.png') no-repeat 100%;
+}
+
+.expander.frame {
+  border-bottom: 0;
+}
+
+#tabs.buttons {
+  margin-bottom: 10px;
+}
+
+.expander a {
+  font-size: 1.5em;
+  padding: 0.3em 3em 0.3em 1.7em;
+}
+
+.expander-content hr {
+  background-color: #d7d7d7;
+}
+.expander-content {
+  -webkit-border-top-left-radius: 0;
+      -moz-border-radius-topleft: 0;
+          border-top-left-radius: 0;
+}
+
+/* Should be fixed width, to avoid it resizing when it expands/collapses */
+#entries-button a {
+  width: 200px;
+}
+
+.register-btn
+{
+  color: #0066CC;
+  text-decoration: underline;
+}
