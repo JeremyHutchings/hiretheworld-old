@@ -1,7 +1,7 @@
 function changeTerm(el)
 {
 	var row = el.parents('.term-row');
-		
+
 	if( row.hasClass('their-change') )
 	{
 		row.removeClass('their-change');
@@ -9,10 +9,10 @@ function changeTerm(el)
 
 	if( !row.hasClass('my-change') )
 	{
-		row.addClass('my-change');	
+		row.addClass('my-change');
 	}
 
-	if( row.find('.changed-by').length )	
+	if( row.find('.changed-by').length )
 	{
 		row.find('.changed-by').html('Your change');
 	}
@@ -24,7 +24,6 @@ function changeTerm(el)
 
 $(function()
 {
-
 	$('input').each(function()
 	{
 		$(this).keydown(function()
@@ -32,11 +31,16 @@ $(function()
 			changeTerm($(this));
 		});
 
+    $(this).change(function()
+    {
+      changeTerm($(this));
+    });
+
 		$(this).addClass('required');
 	});
 
 	$('select').change(function()
-	{	
+	{
 		changeTerm($(this));
 	});
 
@@ -56,16 +60,29 @@ $(function()
   	{
   		$('.bid-row').find('.term-title').html('Budget:');
   		$('.bid-row').find('#unit-div').remove();
+      $('.workload-row').slideUp('fast');
+
+      $('input[name="project_timeline"]').val(0);
+      $('.timeline-row').slideUp('fast');
   	}
   	else if( $(this).val() == 'h' )
   	{
   		$('.bid-row').find('.term-title').html('Rate:');
-  		$('.bid-row').find('#unit-div').remove();
+
+      $('.bid-row').find('#unit-div').remove();
+      $('.bid-row').find("#bid").after('<span id="unit-div"> /hr</span>');
+
+      $('.timeline-row').slideDown('fast');
+      $('.workload-row').slideDown('fast');
   	}
   	else
   	{
   		$('.bid-row').find('.term-title').html('Rate:');
-  		
+      $('.workload-row').slideUp('fast');
+
+      $('input[name="project_timeline"]').val(0);
+      $('.timeline-row').slideUp('fast');
+
   		var unit_div = $('.bid-row').find('#unit-div');
   		if( unit_div.length <= 0 )
   		{
@@ -178,4 +195,23 @@ $(function()
     $('input[name="upfront_payment"]').val(payment.toFixed(2));
   });
 
+  $('input[name="project_timeline"]').change(function()
+  {
+    if( $(this).val() != 0 )
+    {
+      $('#interval-row').show();
+    }
+    else
+    {
+      $('#interval-row').hide();
+    }
+  });
+
+  $('input[type="radio"][name="payment_method_id"]').change(function(ev)
+  {
+    if( $(this).val() == '' )
+      $('div#new-card').show();
+    else
+      $('div#new-card').hide();
+  });
 });

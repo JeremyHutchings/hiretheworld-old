@@ -9,7 +9,8 @@ alter table fr_contract_terms add column `job_type` char(1) NOT NULL;
 /* Hours per week can change */
 alter table fr_contract_terms add column `workload` integer(3);
 /* Timeline settings */
-alter table fr_contract_terms add column `project_timeline` integer(2) NOT NULL default 0;
+/* commenting this out, it has been done in some other branch */
+-- alter table fr_contract_terms add column `project_timeline` integer(2) NOT NULL default 0;
 /* Estimated end date */
 alter table fr_contract_terms add column `estimated_end_date` datetime;
 /* Position Title */
@@ -17,16 +18,19 @@ alter table fr_contract_terms add column `position_title` varchar(100);
 /* Position Title */
 alter table fr_contract_terms add column `unit_name` varchar(10);
 
+
+alter table fr_jobs add column `project_timeline` integer(2) NOT NULL default 0;
+alter table fr_jobs add column `interval` int NOT NULL default 0;
+
 /* All initial contracts are offered by the candidate */
-update fr_contract_terms 
+update fr_contract_terms
 	 set user_id = (select fr_candidates.provider_id from fr_candidates where fr_candidates.id = fr_contract_terms.application_id);
 
 /* On the first run set all the job types */
 update fr_contract_terms
-	set job_type = 
+	set fr_contract_terms.job_type =
 	(
-		select fr_jobs.type from fr_jobs
- 			join fr_candidates on fr_candidates.id = fr_contract_terms.application_id
+		select fr_jobs.type from fr_candidates
  			join fr_jobs on fr_jobs.id = fr_candidates.job_id
-		where fr_contract_terms.id = 2477
+ 			where fr_candidates.id = fr_contract_terms.application_id
 	)

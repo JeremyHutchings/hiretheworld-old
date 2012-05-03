@@ -13,7 +13,7 @@ $(function()
     {
       $(this).addClass('open');
     }
-  }); 
+  });
 
 
   $('.load-revision').click(function(ev)
@@ -70,25 +70,32 @@ $(function()
                       + '<div class="job-icon ' + data.icon + '"></div>'
                       + job
                     +'</div>';
-          
+
           var escrow = '<div class="offer-row clearfix ">'
                         + '<div class="term">'
                           + '<div class="term-title">Escrow:</div>'
                           + '<div class="term-value">' + data.upfront + '</div>'
-                        + '</div>' 
+                        + '</div>'
                       +'</div>';
           var deadline = '<div class="offer-row clearfix ">'
                         + '<div class="term">'
                           + '<div class="term-title">Deadline:</div>'
                           + '<div class="term-value">' + data.deadline + '</div>'
-                        + '</div>' 
+                        + '</div>'
                       +'</div>';
-          var timeline = '<div class="offer-row clearfix ">'
-                        + '<div class="term">'
-                          + '<div class="term-title">Project Timeline Settings:</div>'
-                          + '<div class="term-value">' + data.timeline + '</div>'
-                        + '</div>' 
-                      +'</div>';
+          if( data.job_type == 'h' )
+          {
+            var timeline = '<div class="offer-row clearfix ">'
+                          + '<div class="term">'
+                           + '<div class="term-title">Project Timeline Settings:</div>'
+                           + '<div class="term-value">' + data.timeline + (data.timeline != 'None' ? ' every ' + Math.round(data.interval / 60000) + ' minutes</div>' : '' )
+                         + '</div>'
+                       +'</div>';
+          }
+          else
+          {
+            timeline = '';
+          }
 
           contract_html += bid;
           contract_html += escrow;
@@ -97,8 +104,8 @@ $(function()
 
           // Animate the old contract
           contract.find('.current-version').slideUp(350);
-          contract.find('.older-version').html(contract_html).slideDown(350); 
-        
+          contract.find('.older-version').html(contract_html).slideDown(350);
+
           // Close the popup and hide the actions
           contract.find('.view-older-btn').trigger('click');
           contract.find('.action-list').hide();
@@ -120,7 +127,7 @@ $(function()
 
     var contract = $(this).parents('.right-col');
     contract.find('.older-version').slideUp(350);
-    contract.find('.current-version').slideDown(350); 
+    contract.find('.current-version').slideDown(350);
     contract.find('.action-list').show();
     contract.find('.accept-btn').show();
     contract.find('.resend-btn').show();

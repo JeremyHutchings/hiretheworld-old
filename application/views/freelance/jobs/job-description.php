@@ -131,9 +131,10 @@
 
             <?= form_label('How many hours a week?', 'workload', array('class'=>'lite')) ?>
             <?= form_dropdown('workload', $workload_types, ($job->isHourly() ? $job->workload : ''), 'id="workload" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
-            
-            <?= form_label('Do you want to activate Auto billing ?', 'autobill', array('class'=>'lite')) ?>
+
+            <?= form_label('Do you want to activate Auto billing?', 'autobill', array('class'=>'lite')) ?>
             <?= form_checkbox('autobill', 1, ($job->project_timeline != 0)); ?>
+
           </div>
           <div class="per_unit job_type hidden">
             <?= form_label('Please provide a brief definition of your unit:', 'unit_name', array('class'=>'lite')) ?>

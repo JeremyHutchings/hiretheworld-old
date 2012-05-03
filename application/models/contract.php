@@ -4,7 +4,7 @@
  *
  * This class manages contracts between employers and freelancers
  * from the time the contract is proposed (application) to the comtract's end.
- * 
+ *
  * Each freelancer can only have one contract per job.
  *
  * @package Freelance
@@ -12,68 +12,68 @@
  */
 class Contract extends BaseModel
 {
-  /** 
+  /**
    * @var {integer} unique contract id
    * @access public
    */
   public $id;
 
-  /** 
-   * @var {integer} job id 
+  /**
+   * @var {integer} job id
    * @access public
    */
   public $job_id;
 
-  /** 
+  /**
    * @var {integer} job owner id
    * @access public
    */
   public $employer_id;
 
-  /** 
+  /**
    * @var {integer} freelancer id
    * @access public
    */
   public $provider_id;
 
-  /** 
-   * @var {integer} id of the latest proposed contract terms. 
+  /**
+   * @var {integer} id of the latest proposed contract terms.
    * Use this variable to avoid range scans when read contract terms from the database
    * @access public
    */
   public $terms_id;
 
-  /** 
+  /**
    * @var {string} freelancer's cover letter
    * @access public
    */
   public $cover_letter;
 
-  /** 
+  /**
    * @var {string} employer's invitation message
    * @access public
    */
   public $invite_msg;
 
-  /** 
+  /**
    * @var @var {boolean} sets true if the candidate was invited to apply for this job
    * @access public
    */
   public $invited;
 
-  /** 
+  /**
    * @var {string} postion title for this contract
    * @access public
    */
   public $provider_title;
 
-  /** 
+  /**
    * @var {date} last activity date
    * @access public
    */
   public $activity_date;
 
-  /** 
+  /**
    * @var {integer} current contract status
    * @access public
    */
@@ -112,6 +112,7 @@ class Contract extends BaseModel
     'application_restored'    => 152,   //An application has been restored. Check message text for job id.
     'job_offer_declined'      => 161,   //A job offer has been declined. Check message text for job id.
     'file_uploaded'           => 170,   //A new file has been uploaded.
+    'counter_offer'           => 180,   //A counter Offer to the latest contract terms has been made
   );
 
   // API metadata
@@ -183,7 +184,7 @@ class Contract extends BaseModel
    * @param {mixed} $user : user object or ID
    * @param {integer} $id : job ID
    *
-   * @return {boolean} 
+   * @return {boolean}
    */
   public function apiGet( $user, $id = 0 )
   {
@@ -246,7 +247,7 @@ class Contract extends BaseModel
     $ci = &get_instance();
     return $ci->db->where($conditions)->get($table)->result();
   }
-  
+
   /**
    * returns the number of applications filtered by given parameters
    *
@@ -304,9 +305,9 @@ class Contract extends BaseModel
   {
     return $this->getRelatedModel('job', 'job_id');
   }
- 
+
   /**
-   * 
+   *
    * @param  {integer} $revision how many revisions to look for
    * @param  {string}  $side     which side of the contract {'all', 'freelacner', 'employer'}
    * @return {object}
@@ -361,13 +362,13 @@ class Contract extends BaseModel
       $terms = $this->db->where($conditions)->order_by('date','DESC')->get('fr_contract_terms')->result();
       $last_user_id = null;
       $revisions = array();
-      
+
       foreach( $terms as $term )
       {
         if($last_user_id === null || $term->user_id !== $last_user_id)
         {
           $revisions[] = array(
-            'id'    => $term->id, 
+            'id'    => $term->id,
             'date'  => $term->date,
             'side'  => ($term->user_id == $this->employer_id) ? 'employer' : 'freelancer'
             );
@@ -614,7 +615,7 @@ class Contract extends BaseModel
     if( !$this->exists() ) return false;
 
     $user_id = self::checkId($user);
-    
+
     if( !$user_id ) return false;
 
     return ( $this->provider_id == $user_id || $this->employer_id == $user_id );
@@ -773,7 +774,7 @@ class Contract extends BaseModel
 
     // If any contract terms were proposed - save them.
     // This will also save current record once again.
-    $terms['user_id'] = $userId;    
+    $terms['user_id'] = $userId;
     if( count($terms) > 0 ) $this->changeTerms($terms);
 
     return $this;

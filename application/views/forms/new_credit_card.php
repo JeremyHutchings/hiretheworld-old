@@ -5,7 +5,9 @@
     $province = set_value('provinceCode', $this->auth_user->address()->state);
 
   if(!empty($country))
+  {
     $provinces = $this->province->getByCountryCode($country);
+  }
   else
     $provinces = array();
 

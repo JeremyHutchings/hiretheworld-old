@@ -243,15 +243,35 @@ class Applications extends CI_Controller
         $terms['bid'] = $this->input->post('bid');
       if( $this->input->post('delivery') !== false )
         $terms['delivery'] = $this->input->post('delivery');
+      else
+        $terms['delivery'] = $this->job->duration;
       $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
 
 
-      $terms['expiry_date']        = ( $this->input->post('expiry_date') !== false )        ? $this->input->post('expiry_date')        : date('Y-m-d H:i:s', strtotime('+7 days'));
-      $terms['job_type']           = ( $this->input->post('job_type') !== false )           ? $this->input->post('job_type')           : $this->job->type;
-      $terms['workload']           = ( $this->input->post('workload') !== false )           ? $this->input->post('workload')           : $this->job->workload;
-      $terms['project_timeline']   = ( $this->input->post('project_timeline') !== false )   ? $this->input->post('project_timeline')   : $this->job->project_timeline;
-      $terms['estimated_end_date'] = ( $this->input->post('estimated_end_date') !== false ) ? $this->input->post('estimated_end_date') : $this->job->estimated_end_date;
-	    $terms['interval']           = ( $this->input->post('interval') !== false )           ? $this->input->post('interval')           : $this->job->interval;
+      $terms['expiry_date']        = ( $this->input->post('expiry_date') !== false )        ? $this->input->post('expiry_date') : date('Y-m-d H:i:s', strtotime('+7 days'));
+      $terms['expiry_date']        = ( $this->input->post('offer') !== false )              ? date('0000-00-00 00:00:00') : $terms['expiry_date'];
+      $terms['job_type']           = ( $this->input->post('job_type') !== false )           ? $this->input->post('job_type') : $this->job->type;
+      $terms['workload']           = ( $this->input->post('workload') !== false )           ? $this->input->post('workload') : $this->job->workload;
+      $terms['project_timeline']   = ( $this->input->post('project_timeline') !== false )   ? $this->input->post('project_timeline') : $this->job->project_timeline;
+	    $terms['interval']           = ( $this->input->post('interval') !== false )           ? $this->input->post('interval') : $this->job->interval;
+      $terms['position_title']     = ( $this->input->post('provider_title') !== false )     ? $this->input->post('provider_title') : $this->job->title;
+
+      if( isset($terms['delivery']) )
+      {
+        $start = date('Y-m-d');
+        if( isset($this->job->estimated_start_date) )
+        {
+          $start = $this->job->estimated_start_date;
+        }
+
+        $this->load->model_only('contract_terms');
+        $terms['estimated_end_date'] = date('Y-m-d', strtotime('+' . contract_terms::$_DELIVERY_DAYS[$terms['delivery']] . ' days', strtotime($start)));
+      }
+      else
+      {
+        $estimated_end_date = $this->input->post('estimated_end_date');
+        $terms['estimated_end_date'] = ( !empty($estimated_end_date) ) ? $this->input->post('estimated_end_date') : $this->job->estimated_end_date;
+      }
 
       // Save draft application. If the file upload fails, the application will remain draft
       $this->application->saveDraft( $this->job->id, $this->auth_user->id, $coverLetter, $terms );
@@ -541,7 +561,7 @@ class Applications extends CI_Controller
 
       if( $success and $has_files )
       {
-        $this->application->logClassMessage(Contract::$_LOG_TYPES['file_uploaded'], 
+        $this->application->logClassMessage(Contract::$_LOG_TYPES['file_uploaded'],
           json_encode(array(
             'job_id'        => $this->application->job_id,
             'assignment_id' => $this->application->assignment()->id
@@ -611,7 +631,7 @@ class Applications extends CI_Controller
       }
       $empty_files = !empty($_FILES['attachment']['name']);
     }
-    else 
+    else
     {
       $empty_files = trim($_FILES['attachment']['name']) != '';
     }
@@ -746,44 +766,70 @@ class Applications extends CI_Controller
     if($this->input->post('terms_id') != $this->application->terms()->id)
     {
       $this->session->set_usermsg(9, 'The terms has changed. Please review the new terms before confirming.');
+
     }
-    else if( $this->application->terms()->user_id != $this->auth_user->id && !$this->application->terms()->isExpired() )
+    else if( $this->application->terms()->user_id != $this->auth_user->id && !$this->application->terms()->isExpired()
+      && !$this->application->is('hired'))
     {
       // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
       // of the job budget on his account
       $this->load->model_only('Ledger');
       $employer = $this->job->owner();
 
-      if( $employer->hasVerifiedPaymentMethod()
-          or Ledger::userBalance($employer->id) >= round(0.1*$this->application->terms()->bid, 2) )
+      if( $employer->hasVerifiedPaymentMethod() or Ledger::userBalance($employer->id) >= round(0.1*$this->application->terms()->bid, 2) )
       {
-        // @TODO:: Leave the job open
-        $this->job->openPosting();
-
-
-        $hire_ok = true;
-        if( $this->application->terms()->upfront_payment > 0 )
+        $payment_info = false;
+      }
+      else
+      {
+        $this->load->model( 'paymentmethod', 'paymentMethod', true );
+        // If there exists a payment_method_id in the post,
+        // let's try to read that payment method and use it
+        // to pay
+        if( is_numeric( $this->input->post('payment_method_id') ) )
         {
-          // $assignment will not exist, but we will pre-initialize if
-          // so that the start date will be valid so that we can
-          // calculate the fee and tax rates.  Do NOT save $assignment!
-          $assignment = $this->application->assignment();
-          $assignment->job_id = $this->application->job_id;
-          $assignment->provider_id = $this->auth_user->id;
-          $assignment->application_id = $this->application->id;
-          $assignment->start_date = date('Y-m-d H:i:s');
-          $assignment->end_date = null;
+          $this->paymentMethod->read( $this->input->post('payment_method_id') );
+        }
 
-          $amount = $this->application->terms()->upfront_payment;
-          $amounts = $this->operation->rawFRAmountParts($assignment, $amount);
+        // Payment method exists or do we need to create a new one
+        if( !$this->paymentMethod->exists() and $this->input->post('cardNumber') )
+        {
+          $payment_info = $this->input->post();
+        }
+        elseif( $this->paymentMethod->exists() )
+        {
+          $payment_info = $this->paymentMethod->id;
+        }
+        else
+        {
+          $payment_info = false;
+        }
+      }
 
-          if (Ledger::ge($amount, Operation::$_MIN_IMMEDIATE_AMOUNT) && (Ledger::fundUser_toAmt($amounts->total, $this->job->owner()->id) === false))
-          {
-            // not enough funds means we shouldn't proceed with creating
-            // the assignment record
-            $hire_ok = false;
-          }
+      // Leave the job open
+      $this->job->openPosting();
 
+      $hire_ok = true;
+      if( $this->application->terms()->upfront_payment > 0 )
+      {
+        // $assignment will not exist, but we will pre-initialize if
+        // so that the start date will be valid so that we can
+        // calculate the fee and tax rates.  Do NOT save $assignment!
+        $assignment = $this->application->assignment();
+        $assignment->job_id = $this->application->job_id;
+        $assignment->provider_id = $this->auth_user->id;
+        $assignment->application_id = $this->application->id;
+        $assignment->start_date = date('Y-m-d H:i:s');
+        $assignment->end_date = null;
+
+        $amount = $this->application->terms()->upfront_payment;
+        $amounts = $this->operation->rawFRAmountParts($assignment, $amount);
+
+        if (Ledger::ge($amount, Operation::$_MIN_IMMEDIATE_AMOUNT) && (Ledger::fundUser_toAmt($amounts->total, $employer->id, $payment_info) === false))
+        {
+          // not enough funds means we shouldn't proceed with creating
+          // the assignment record
+          $hire_ok = false;
         }
 
         if( $hire_ok )
@@ -827,27 +873,46 @@ class Applications extends CI_Controller
           $this->application->terms_id = $this->application->terms()->id;
           $this->application->save();
 
-          $this->session->set_usermsg(2, 'Success! You are now hired for the project!');
+          if( $this->auth_user->owns($this->application->job()) )
+          {
+            $this->session->set_usermsg(2, 'You have successfully hired ' . $this->application->provider()->displayName() . '!');
+          }
+          else
+          {
+            $this->session->set_usermsg(2, 'Success! You are now hired for the project!');
+          }
           redirect('freelance/assignments/view/'.$this->application->assignment()->id);
           return;
         }
         else
         {
-          $this->session->set_usermsg(4, 'Escrow could not be successfully funded at this time.');
-          redirect('freelance/jobs/view/'.$job_id);
-          return;
+          // If this is the freelancer and payment failed
+          if( !$this->auth_user->owns($this->application->job()) )
+          {
+            // Duplicate the contract terms and send it back to the employer
+            $new_terms = $this->application->terms();
+            $new_terms->id = '(null)';
+            $new_terms->user_id = $this->application->provider_id;
+            $new_terms->date = date('Y-m-d H:i:s');
+            $new_terms->save();
+            $this->session->set_usermsg(2, 'You have successfully accepted the job offer!');
+            redirect('freelance/applications/view/' . $this->application->job()->id );
+          }
+          else
+          {
+            $this->session->set_usermsg(4, 'Escrow could not be successfully funded at this time.');
+            redirect('freelance/jobs/view/'.$job_id);
+            return;
+          }
         }
-
-      }
-      else
-      {
-        $a = '<a href="' . site_url('/financials/payments/'). '">';
-        $this->session->set_usermsg(9, 'Please add a ' . $a . 'payment method</a> before hiring the freelancer.');
-        redirect('freelance/jobs/applicants/' . $job_id);
-        return;
       }
     }
-    redirect('freelance/jobs/applicants/' . $job_id);
+
+    // redirect for freelancer and the employer
+    if( $this->auth_user->owns($this->application->job()) )
+      redirect('freelance/jobs/applicants/' . $job_id);
+    else
+      redirect('freelance/applications/view/' . $job_id);
   }
 
   public function hireSubmit()
@@ -1049,12 +1114,34 @@ class Applications extends CI_Controller
     {
       if( !$this->application->is('hired') and !$this->application->is('invited') and !$this->application->is('archived') )
       {
+        $this->load->model('province');
+        $this->load->model('country');
+        $this->load->model('province');
+        $this->load->model('category');
+        $this->load->model('paymentmethod');
+        $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
+        $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
+        $data['years'] = array();
+        for( $i = 0; $i <= 10; $i++ )
+        {
+          $year = date('y') + $i;
+          $data['years'][$year] = date('Y') + $i;
+        }
+
+        $balance_credit = Ledger::userBalance($this->auth_user->id);
+        if ( $balance_credit <= 0 )
+          $balance_credit = 0;
+
+        $data['balance_credits'] = $balance_credit;
+        $amount = $this->application->terms()->upfront_payment;
+        $data['total'] = $amount - $balance_credit;
+
         $data['job'] = $this->application->job();
         $data['application'] = $this->application;
         $freelancer_terms = $this->application->terms(0,'freelancer');
         $employer_terms = $this->application->terms(0,'employer');
 
-        if ( isset($employer_terms) && strtotime($freelancer_terms->date) < strtotime($employer_terms->date) ) 
+        if ( isset($employer_terms) && strtotime($freelancer_terms->date) < strtotime($employer_terms->date) )
         {
           $latest_terms = $employer_terms;
           $prev_terms = $freelancer_terms;
@@ -1070,7 +1157,32 @@ class Applications extends CI_Controller
         $data['latest_terms'] = $latest_terms;
         $data['prev_terms'] = $prev_terms;
 
+        $changed = array();
+        $no_change = true;
+        foreach( contract_terms::$_TERMS_FIELDS as $field )
+        {
+          if( $prev_terms->$field !== null && $latest_terms->$field !== $prev_terms->$field )
+          {
+            $changed[$field] = true;
+
+            if($field != 'user_id')
+              $no_change = false;
+          }
+          else
+          {
+            $changed[$field] = false;
+          }
+        }
+
+        if( $this->application->terms()->isExpired() )
+          $editting = true;
+        else if ( $no_change )
+          $editting = false;
+
         $data['editting'] = $editting;
+
+        $data['changed'] = $changed;
+        $data['no_change'] = $no_change;
 
         $data['assets'] = get_assets('freelance/applications/negotiation');
         $data['view'] = 'applications/negotiation';
@@ -1109,10 +1221,23 @@ class Applications extends CI_Controller
         $terms['user_id'] = $this->auth_user->id;
         $terms['estimated_end_date'] = date('Y-m-d H:i:s', strtotime($this->input->post('deadline')));
 
+        // convert minutes into miliseconds
+        $terms['interval'] = $terms['interval'] <= 0 ? 600000 : $terms['interval'] * 60000;
+        $terms['delivery'] = empty($terms['delivery']) ? $this->application->job()->duration : $terms['delivery'];
+        $terms['workload'] = empty($terms['workload']) ? $this->application->job()->workload : $terms['workload'];
+
         $this->contract_terms->set($terms, $this->input->post('application_id'));
 
         $this->session->set_usermsg(2, 'You have successfully submitted a new contract offer.');
-        redirect('freelance/jobs/' . $this->job->id);
+
+        $this->load->model('notification', 'notification', true);
+        $this->notification->counterOffer($this->application);
+
+        // redirect for freelancer and the employer
+        if( $this->auth_user->owns($this->application->job()) )
+          redirect('freelance/jobs/applicants/' . $this->application->job()->id);
+        else
+          redirect('freelance/applications/view/' . $this->application->job()->id);
       }
     }
     else

@@ -1,43 +1,74 @@
 <div id="content" class="container application">
   <? $this->load->view('jobs/header') ?>
 
-  <? 
+  <?
     $employer = $job->owner();
     $freelancer_terms = $application->terms(0,'freelancer');
     $employer_terms = $application->terms(0,'employer');
+    if ( isset($employer_terms) && strtotime($freelancer_terms->date) < strtotime($employer_terms->date) )
+    {
+      $latest_terms = $employer_terms;
+      $prev_terms = $freelancer_terms;
+    }
+    else
+    {
+      $latest_terms = $freelancer_terms;
+      $prev_terms = $employer_terms;
+    }
 
-        <div class="span-12 last">
-          <div class="header span-5 last" id="view-delivery"><?= $application->delivery() ?></div>
-          <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(empty($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
-          <div class="header span-3 last" id="view-bid"><?= money($application->bid(), false).$increment ?></div>
-          <div id="job-type" class="hidden"><?= $job->type ?></div>
-          <?= form_hidden('initial_bid', $application->terms()->bid()) ?>
-          <?= form_hidden('bid-increment', $increment); ?>
-          <?= form_hidden('view-upfront-percent', $application->upfrontPaymentPercent()) ?>
-          <?= form_hidden('view-bid', $application->terms()->bid()) ?>
-          <?= form_hidden('view-upfront-payment', $application->terms()->upfront_payment) ?>
-          <? if (false): ?>
-            <div class="warning span-11">
-              <span class="span-5 last">Note: this is after the employer's estimated end date.</span>
-            </div>
-          <? endif ?>
+    $now = new DateTime(date('Y-m-d H:i:s'));
+    $expiry = new DateTime($latest_terms->expiry_date);
+    $time_diff = $expiry->diff($now);
+    $expired = $latest_terms->isExpired();
+
+    $changed = array();
+    $no_change = true;
+    foreach( contract_terms::$_TERMS_FIELDS as $field )
+    {
+      if( $prev_terms->$field !== null && $latest_terms->$field !== $prev_terms->$field )
+      {
+        $changed[$field] = true;
+
+        // Don't count user id
+        if($field != 'user_id')
+          $no_change = false;
+      }
+      else
+      {
+        $changed[$field] = false;
+      }
+    }
+
+    if( $latest_terms->user_id == $this->auth_user->id )
+    {
+      $changed_by = 'my-change';
+      $changed_text = '<div class="changed-by">Your change</div>';
+    }
+    else
+    {
+      $changed_by = 'their-change';
+      $changed_text = '<div class="changed-by">Their change</div>';
+    }
+  ?>
+  <div class = "span-24 application-form" >
+    <div class = "span-24 last contract-header">
+       <div class = "span-24 last top">
+        <div class="span-1 align-center" id = "avatar-container">
+          <a href="<?= site_url('profile/').$employer->_uri->user_name ?>" class="font-blue">
+            <img src="<?= $employer->avatar(68) ?>" class="avatar"  alt ="&nbsp"/>
+          </a>
         </div>
-
-        <div class="span-12 prepend-top last">
-          <div class="header-xsm span-5 last">&nbsp;</div>
-          <div class="header-xsm span-7 last">
-            Initial Escrow Deposit:
-            <?= zenhelp('escrow', 'This escrow deposit will be funded immediately upon being hired. <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">More about escrow</a>.') ?>
-          </div>
+        <div class="span-12 last contract-employer">
+          Employer: <br />
+          <h2><?= $employer->_html->displayName(false) ?></h2>
         </div>
-
         <div class="span-12 last">
           <div class="span-1 last">
             <? $country = $employer->address()->country(); ?>
             <img src="<?= site_url('application/images/flags/' . $country->_uri->flag()) ?>" alt="flag of <?= $country->_html->name ?>" title="<?= $country->_html->name ?>" />
           </div>
-          <div class="left"><?= $country->_html->name ?></div>  
-          <div class="divider"></div>         
+          <div class="left"><?= $country->_html->name ?></div>
+          <div class="divider"></div>
         </div>
         <? if( !$application->is('withdrawn') && !$application->is('hired') ) : ?>
           <div class="offer-status">
@@ -144,7 +175,7 @@
               </div>
               <? endif ?>
             </div>
-            <div class = "span-2 last right"><a class="btn-submit action small" href="#" >Send</a></div>
+            <div class = "span-2 last right"><a class="btn-submit multi-click action small" href="#" >Send</a></div>
           </div>
         </form>
 
@@ -173,10 +204,12 @@
               <div class="term-title">Hours/week:</div>
               <div class="term-value"><?= contract_terms::$_WORK_LOADS[$latest_terms->workload] ?></div>
             </div>
-            <div class="term">
-              <div class="term-title">Preapproved hourly increments:</div>
-              <div class="term-value"><?= $latest_terms->interval / 60000 ?></div>
-            </div>
+            <? if( $latest_terms->project_timeline != 0 ) : ?>
+              <div class="term last">
+                <div class="term-title">Preapproved hourly increments:</div>
+                <div class="term-value"><?= $latest_terms->interval / 60000 ?></div>
+              </div>
+            <? endif ?>
           <? elseif ( $latest_terms->job_type == 'p' ) : ?>
             <? $increment = '/' . $latest_terms->getUnitName() ?>
             <div class="term">
@@ -200,14 +233,24 @@
           <div class="term-value"><?= date('M j, Y g:ia', strtotime($latest_terms->estimated_end_date)) ?></div>
           <?= $changed['estimated_end_date'] ? $changed_text : '' ?>
         </div>
-        <? $timeline_changed = ($changed['project_timeline'] || $changed['interval']) ?>
-        <div class="offer-row <?= $timeline_changed ? $changed_by : '' ?> clearfix">
-          <div class="term-title">Project Timeline Settings:</div>
-          <div class="term-value"><?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?> every <?= milisecondsToString($latest_terms->interval, true)->string ?></div>
-          <?= $timeline_changed ? $changed_text : '' ?>
-        </div>
+        <? if( $latest_terms->isHourly() ) : ?>
+          <? $timeline_changed = ($changed['project_timeline'] || $changed['interval']) ?>
+          <div class="offer-row <?= $timeline_changed ? $changed_by : '' ?> clearfix">
+            <div class="term-title">Project Timeline Settings:</div>
+            <div class="term-value span-8"><?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?>
+              <? if ($latest_terms->project_timeline != 0) : ?>
+               every <?= milisecondsToString($latest_terms->interval, true)->string ?>
+              <? endif ?>
+            </div>
+            <?= $timeline_changed ? $changed_text : '' ?>
+          </div>
+        <? endif ?>
+
+        <? // To load older versions of the contract ?>
+        <div class="older-version hidden"></div>
+
         <div class="contract-actions">
-          <ul>
+          <ul class="action-list">
             <? $revisions = $application->getTermsRevisions(); ?>
             <? if( count($revisions) > 1 ) : ?>
               <li>
@@ -227,18 +270,20 @@
               </li>
             <? endif ?>
 
-            <? if( $this->auth_user->owns($job) ) : ?>
-              <li><a class="contract-action not-interested-btn" href="<?= site_url('freelance/applications/reject/' . $application->id) ?>">Mark as Not Interested</a></li>
-            <? endif ?>
-
-            <? if( $latest_terms->user_id != $this->auth_user->id ) : ?>
+            <? if( $latest_terms->user_id != $this->auth_user->id && !$hired ) : ?>
               <li><a class="contract-action counter-offer-btn"  href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Counter Offer</a></li>
             <? endif ?>
           </ul>
-          <? if( $latest_terms->user_id != $this->auth_user->id ) : ?>
-            <a class="action right" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>">Accept</a>
-          <? else : ?>
-            <a class="action right" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Re-send Offer</a>
+          <? if( !$hired ) : ?>
+            <? if( $latest_terms->user_id != $this->auth_user->id ) : ?>
+              <a class="action right" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>">Accept</a>
+            <? else : ?>
+              <? if( !$no_change ) : ?>
+                <a class="action right" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Re-send Offer</a>
+              <? else : ?>
+                <span class="waiting right">Waiting for employer payment.</span>
+              <? endif ?>
+            <? endif ?>
           <? endif ?>
         </div>
       <? /*

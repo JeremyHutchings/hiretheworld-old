@@ -3,7 +3,7 @@
  * Employer's Candidate
  *
  ----------------------------------------*/
-#content.applicants .candidate {  
+#content.applicants .candidate {
   border: 1px solid #E6E6E6;
   display: block;
   float: left;
@@ -53,7 +53,7 @@
 
 #content.applicants .candidate-header hr {
   margin: 0px 0px 0px;
-  border-top: 1px solid #b6b6b6; 
+  border-top: 1px solid #b6b6b6;
   border-bottom: 1px solid #fff;
 }
 
@@ -93,7 +93,7 @@
   line-height: 25px;
 }
 
-#content.applicants .candidate .header-xxlg 
+#content.applicants .candidate .header-xxlg
 {
   line-height: 30px;
   font-weight: normal;
@@ -115,14 +115,14 @@
 {
   text-decoration: none;
 }
-#content.applicants .restore-btn 
+#content.applicants .restore-btn
 {
   font-size: 12px;
   clear: both;
   font-weight: normal;
 }
 
-#content.applicants .candidate .offer-status 
+#content.applicants .candidate .offer-status
 {
   z-index: 2;
   float: right;
@@ -146,7 +146,7 @@
   height: 0;
   border-color: transparent #fcfcfc #fcfcfc transparent;
   border-width: 45px 12px 45px 12px;
-  border-style: solid;
+  border-style: outset solid solid solid;
 }
 
 #content.applicants .candidate .offer-title
@@ -271,7 +271,7 @@
 
 #content.applicants .offer-row:first-child
 {
-  border: 0; 
+  border: 0;
 }
 
 #content.applicants .offer-row .job-icon,
@@ -383,7 +383,7 @@
   -webkit-border-bottom-right-radius: 5px;
 }
 
-#content.applicants .view-older-btn.open  
+#content.applicants .view-older-btn.open
 {
   text-decoration: none;
   padding: 8px 8px 10px 8px;

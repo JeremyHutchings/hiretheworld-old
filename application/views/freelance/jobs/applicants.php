@@ -16,7 +16,7 @@
     $freelancer_terms = $application->terms(0,'freelancer');
     $employer_terms = $application->terms(0,'employer');
 
-    if ( isset($employer_terms) && strtotime($freelancer_terms->date) < strtotime($employer_terms->date) ) 
+    if ( isset($employer_terms) && strtotime($freelancer_terms->date) < strtotime($employer_terms->date) )
     {
       $latest_terms = $employer_terms;
       $prev_terms = $freelancer_terms;
@@ -35,21 +35,25 @@
     else
     {
       $changed_by = 'their-change';
-      $change_text = '<div class="changed-by">Their change</div>';      
+      $change_text = '<div class="changed-by">Their change</div>';
     }
-    
+
     $now = new DateTime(date('Y-m-d H:i:s'));
     $expiry = new DateTime($latest_terms->expiry_date);
     $time_diff = $expiry->diff($now);
-    $expired = ($time_diff->days < 0 && $time_diff->h < 0 && $time_diff->i < 0 );
+    $expired = $latest_terms->isExpired();
 
     // what has changed?
     $changed = array();
+    $no_change = true;
     foreach( contract_terms::$_TERMS_FIELDS as $field )
     {
       if( $prev_terms->$field !== null && $latest_terms->$field !== $prev_terms->$field )
       {
         $changed[$field] = true;
+
+        if($field != 'user_id')
+          $no_change = false;
       }
       else
       {
@@ -85,10 +89,6 @@
         <? if( $acceptable and !$pending and !$hired ) : ?>
           <div class="offer-status">
               <div class="offer-title">offer good for</div>
-              <? $now = new DateTime(date('Y-m-d H:i:s'));
-                 $expiry = new DateTime($latest_terms->expiry_date);
-                 $time_diff = $expiry->diff($now);
-              ?>
               <div class="offer-expiry">
                 <? if( !$expired ) : ?>
                   <? if( $time_diff->days > 0) : ?>
@@ -240,10 +240,12 @@
                 <div class="term-title">Hours/week:</div>
                 <div class="term-value"><?= contract_terms::$_WORK_LOADS[$latest_terms->workload] ?></div>
               </div>
-              <div class="term">
-                <div class="term-title">Preapproved hourly increments:</div>
-                <div class="term-value"><?= $latest_terms->interval / 60000 ?></div>
-              </div>
+              <? if( $latest_terms->project_timeline != 0 ) : ?>
+                <div class="term last">
+                  <div class="term-title">Preapproved hourly increments:</div>
+                  <div class="term-value"><?= $latest_terms->interval / 60000 ?></div>
+                </div>
+              <? endif ?>
             <? elseif ( $latest_terms->job_type == 'p' ) : ?>
               <? $increment = '/' . $latest_terms->getUnitName() ?>
               <div class="term">
@@ -269,14 +271,20 @@
             <div class="term-value"><?= date('M j, Y g:ia', strtotime($latest_terms->estimated_end_date)) ?></div>
             <?= $deadline_changed ? $change_text : '' ?>
           </div>
-          <? $timeline_changed = ($changed['project_timeline'] || $changed['interval']) ?>
-          <div class="offer-row <?= $timeline_changed ? $changed_by : '' ?> clearfix">
-            <div class="term-title">Project Timeline Settings:</div>
-            <div class="term-value"><?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?> every <?= milisecondsToString($latest_terms->interval, true)->string ?></div>
-            <?= $timeline_changed ? $change_text : '' ?>
-          </div>
+          <? if( $latest_terms->isHourly() ) : ?>
+            <? $timeline_changed = ($changed['project_timeline'] || $changed['interval']) ?>
+            <div class="offer-row <?= $timeline_changed ? $changed_by : '' ?> clearfix">
+              <div class="term-title">Project Timeline Settings:</div>
+              <div class="term-value span-8"><?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?>
+                <? if ($latest_terms->project_timeline != 0) : ?>
+                 every <?= milisecondsToString($latest_terms->interval, true)->string ?>
+                <? endif ?>
+              </div>
+              <?= $timeline_changed ? $change_text : '' ?>
+            </div>
+          <? endif ?>
         </div>
-        
+
         <? // To load older versions of the contract ?>
         <div class="older-version hidden"></div>
 
@@ -301,138 +309,29 @@
               </li>
             <? endif ?>
 
-            <? if( $this->auth_user->owns($job) ) : ?>
+            <? if( $this->auth_user->owns($job) && !$hired ) : ?>
               <li><a class="contract-action not-interested-btn" href="<?= site_url('freelance/applications/reject/' . $application->id) ?>">Mark as Not Interested</a></li>
             <? endif ?>
 
-            <? if( $latest_terms->user_id != $this->auth_user->id ) : ?>
-              <li><a class="contract-action counter-offer-btn"  href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Counter Offer</a></li>
+            <? if( $latest_terms->user_id != $this->auth_user->id && !$hired && !$latest_terms->isExpired() ) : ?>
+              <? if( !$no_change ) : ?>
+                <li><a class="contract-action counter-offer-btn"  href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Counter Offer</a></li>
+              <? endif ?>
             <? endif ?>
           </ul>
-          <? if( $latest_terms->user_id != $this->auth_user->id ) : ?>
-            <a class="action right accept-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>">Accept</a>
-          <? else : ?>
-            <a class="action right resend-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Re-send Offer</a>
+          <? if( !$hired ) : ?>
+            <? if( $latest_terms->user_id != $this->auth_user->id ) : ?>
+              <? if( $latest_terms->isExpired() ) : ?>
+                <a class="action right resend-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Send Offer</a>
+              <? else : ?>
+                <a class="action right accept-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>">Accept</a>
+              <? endif ?>
+            <? else : ?>
+              <a class="action right resend-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Re-send Offer</a>
+            <? endif ?>
           <? endif ?>
         </div>
       </div>
-        <? /*
-        <div class = "span-11 last coverletter">
-          <div class = "span-5 last bold">Estimated End Date:</div>
-          <div class = "span-2-5 last bold">Bid:</div>
-          <div class = "span-3-5 last bold">Initial Escrow Deposit:</div>
-          <div class = "header span-5 last"><?= $application->delivery() ?></div>
-          <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(empty($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
-          <div class = "header span-2-5 last"><?= money($application->bid(), true).$increment ?></div>
-          <div class = "header span-3-5 last"><?= $application->upfrontPayment() ?></div>
-          <? if( false ): ?>
-            <div class = "warning span-11">
-              <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
-            </div>
-          <? endif ?>
-          <? if( count( $application->files() ) ): ?>
-            <div class="span-11 last header-lg prepend-top">Attachment:</div>
-            <? foreach( $application->files() as $file ): $file = $fileObj->load( $file ) ?>
-              <a href="<?= $file->link() ?>" class = "span-11"><?= $file->name ?></a>
-            <? endforeach ?>
-          <? endif ?>
-          <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
-          <div class="span-11 last header-sm">
-            <?= auto_link(nl2br($application->_html->cover_letter),'url',true) ?>
-          </div>
-        </div>
-
-        <form class = "hidden" id = "hire-page" action = "<?= site_url('freelance/applications/hireSubmit') ?>" method="post" enctype="multipart/form-data">
-        <?= form_hidden('job_id', $job->id) ?>
-        <?= form_hidden('application_id', $application->id) ?>
-        <?= form_hidden('contract_terms_id', $application->terms_id) ?>
-        <div class = "span-11 last">
-          <h3>Hire <?= $candidate->_html->displayName(true) ?></h3>
-        </div>
-        <div class = "span-11 last bold">
-          What is the Position Title you would like to give this applicant?
-          <?= zenhelp(false, 'A descriptive position title will help you keep track of multiple workers.') ?>
-        </div>
-        <div class = "span-11 last">
-          <?= form_input('provider_title',$job->title,'class = "span-7" maxlength = "100"') ?>
-        </div>
-        <div class = "span-11 prepend-top last bold">
-          Review the following terms and if they are correct, click Offer Contract to notify <?= $candidate->_html->displayName(true) ?> you wish to begin this project.
-        </div>
-        <div class = "span-11 prepend-top last">
-          <div class = "span-5" id = "term">
-            <?
-              $amount = 0;
-              $tax = 0;
-              $total = 0;
-              //$amount = $application->terms()->bid;
-              //$tax = $application->terms()->tax();
-              //$total = $amount + $tax;
-            ?>
-            <div class = "span-5 last">
-              <span class = "span-3 align-right last">Total Amount:</span>
-              <span class = "span-2 align-right last money"><?= money($amount) ?></span>
-            </div>
-            <div class = "span-5 last">
-              <span class = "span-3 align-right last">+ Tax:</span>
-              <span class = "span-2 align-right last money"><?= money($tax) ?></span>
-            </div>
-            <div class = "span-5 last bold" id = "sub-total">
-              <span class = "span-3 header-sm align-right last">Charged to You:</span>
-              <span class = "span-2 align-right last money"><?= money($total) ?></span>
-            </div>
-          </div>
-          <div class = "span-6 last" id = "term">
-            <?
-              $up_amount = 0;
-              $up_tax = 0;
-              $up_total = 0;
-              //$up_amount = $application->terms()->upfront_payment ;
-              //$up_amount = $up_amount == '' ? 0 : $up_amount;
-              //$up_tax = $tax * $application->upfrontpaymentPercent() /100;
-              //$up_total = $up_amount + $up_tax;
-            ?>
-            <div class = "span-5 last">
-              <span class = "span-3 align-right last">Escrow Deposit:</span>
-              <span class = "span-2 align-right money"><?= money($up_amount) ?></span>
-            </div>
-            <?= zenhelp('escrow', 'Escrow allows you to deposit funds towards a project without releasing them to the freelancer until after you receive quality work. The initial escrow deposit will be funded immediately upon hiring this candidate. <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">More about escrow</a>.') ?>
-            <div class = "span-5 last">
-              <span class = "span-3 align-right last">+ Tax:</span>
-              <span class = "span-2 align-right money"><?= money($up_tax)?></span>
-            </div>
-            <div class = "span-5 last bold" id = "sub-total">
-              <span class = "span-3 header-sm align-right last">Escrow Total:</span>
-              <span class = "span-2 align-right money"><?= money($up_total) ?></span>
-            </div>
-          </div>
-        </div>
-        <div class = "span-11 prepend-top">
-          <div class = "span-4 last header-sm">
-            Estimated End Date:
-          </div>
-          <div class = "span-7 last header-sm bold">
-            <?= $application->delivery() ?>
-          </div>
-        </div>
-        <div class = "span-11 prepend-top last">
-          Would you like to keep this project open to accept more applicants or close the posting? (You can always repost it later)
-          <?= zenhelp(false, 'If you select “I want more applicants” your project posting will remain public.') ?>
-        </div>
-        <div class = "span-11 last">
-          <div class = "span-5 last">
-            <?= form_radio(array('name'=>'accept_applications', 'id'=>'job-open'.$candidate->id, 'value'=>'1')) ?>
-            <?= form_label('I want more applicants', 'job-open'.$candidate->id) ?><br />
-            <?= form_radio( array('id'=>'job-close'.$candidate->id,'name'=>'accept_applications'), '0', true); ?>
-            <?= form_label('I have enough applicants', 'job-close'.$candidate->id) ?>
-          </div>
-          <div class = "span-6 prepend-top align-right" id = "hire-action">
-            <a class = "cancel-hire-button action multi-click silver small" href = "#">Cancel</a>
-            <a class = "offer-contract-button action small" href = "#">Offer Contract</a>
-          </div>
-        </div>
-        </form>
-        */ ?>
     </div>
   </div>
   <? endforeach ?>

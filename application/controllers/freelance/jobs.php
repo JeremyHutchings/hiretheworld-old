@@ -128,7 +128,7 @@ class Jobs extends CI_Controller {
       $data['unit_name'] = $this->terms->getUnitName();
       $data['interval'] = $this->terms->interval;
       $data['deadline'] = date('M j, Y g:ia', strtotime($this->terms->estimated_end_date));
-      $data['timeline'] = 'Not Defined';
+      $data['timeline'] = contract_terms::$_TIMELINE_SETTINGS[$this->terms->project_timeline];
       $data['success'] = true;
     }
 
@@ -136,48 +136,56 @@ class Jobs extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  public function applicants($id)
+  public function applicants($id = null)
   {
     $this->job->read($id);
 
-    if( $this->job->deleted and !$this->auth_user->isAdministrator() )
+    if( $this->job->exists() )
     {
-      $this->session->set_usermsg(9, 'The project posting you are trying to access has been deleted.');
-      redirect();
-    }
-    elseif( $this->auth_user->isAdministrator() or $this->auth_user->owns($this->job) )
-    {
-      // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
-      if( $this->auth_user->owns($this->job) and $this->job->is('draft') )
+      if( $this->job->deleted and !$this->auth_user->isAdministrator() )
       {
-        $this->view($id);
-        return;
+        $this->session->set_usermsg(9, 'The project posting you are trying to access has been deleted.');
+        redirect();
       }
+      elseif( $this->auth_user->isAdministrator() or $this->auth_user->owns($this->job) )
+      {
+        // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
+        if( $this->auth_user->owns($this->job) and $this->job->is('draft') )
+        {
+          $this->view($id);
+          return;
+        }
 
-      $this->load->model('file');
-      $this->load->model('comment', 'comment', true);
-      $this->load->model('contract', 'application', true);
-      $data['job'] = $this->job;
-      $data['fileObj'] = $this->file;
-      $data['commentObject'] = $this->comment;
-      $data['application'] = $this->application;
-      $data['deliveries'] = $this->durations();
-      $data['candidates'] = $this->job->candidates('active');
-      $data['invited_candidates'] = $this->job->candidates(array('queued', 'invited', 'invitation_declined'));
-      $data['rejected_candidates'] = $this->job->candidates(array('rejected', 'withdrawn'));
-      // View fileneme, assets and titles
-      $data['assets'] = get_assets('freelance/jobs/applicants');
-      $data['view'] = 'jobs/applicants';
-      $data['page'] = 'applicants';
-      $data['page_title'] = $this->job->title;
-      $data['page_description'] = '';
+        $this->load->model('file');
+        $this->load->model('comment', 'comment', true);
+        $this->load->model('contract', 'application', true);
+        $data['job'] = $this->job;
+        $data['fileObj'] = $this->file;
+        $data['commentObject'] = $this->comment;
+        $data['application'] = $this->application;
+        $data['deliveries'] = $this->durations();
+        $data['candidates'] = $this->job->candidates('active');
+        $data['invited_candidates'] = $this->job->candidates(array('queued', 'invited', 'invitation_declined'));
+        $data['rejected_candidates'] = $this->job->candidates(array('rejected', 'withdrawn'));
+        // View fileneme, assets and titles
+        $data['assets'] = get_assets('freelance/jobs/applicants');
+        $data['view'] = 'jobs/applicants';
+        $data['page'] = 'applicants';
+        $data['page_title'] = $this->job->title;
+        $data['page_description'] = '';
 
-      $this->load->view('includes/main', $data);
+        $this->load->view('includes/main', $data);
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'Please log in as this project\'s employer before viewing it.');
+        $this->view($id);
+      }
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as this project\'s employer before viewing it.');
-      $this->view($id);
+      $this->session->set_usermsg(9, 'The project posting you are trying to access does not exist.');
+      redirect('home');
     }
   }
 
@@ -486,7 +494,20 @@ class Jobs extends CI_Controller {
     // Change minutes to miliseconds
     if( $this->input->post('interval') )
     {
-      $this->job->interval = $this->job->interval * 60000;  
+      $this->job->interval = $this->job->interval * 60000;
+    }
+
+    if( isset($this->job->duration) )
+    {
+      $this->load->model_only('contract_terms');
+
+      $start = date('Y-m-d');
+
+      // if we have a start date set, then use that
+      if( isset($this->job->estimated_start_date) )
+        $start = $this->job->estimated_start_date;
+
+      $this->job->estimated_end_date = date('Y-m-d', strtotime('+' . contract_terms::$_DELIVERY_DAYS[$this->job->duration] . ' days', strtotime($start)));
     }
 
     // If the job doesn't exist yet, set the budget type

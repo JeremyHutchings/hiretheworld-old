@@ -161,14 +161,25 @@ $(function(){
     coverletter.show();
     hire.hide()
     // change the left column height, show hire action button
-    // change interview    
-    
+    // change interview
+
     leftCol.parents('div.candidate').find('a#hire-button').show();
     leftCol.find('a.btn-submit').show();
   });
-  
-  $('.interview-thread').htwScroll({height: '220px', width: '475px'});
-  $('.interview-thread').scrollToEnd();
+
+  // Change the height of the interview thread
+  $('.candidate').each(function()
+  {
+    var height = 360;
+    if( $(this).find('.message-box').length )
+    {
+      height = 220;
+    }
+    var interview_thread = $(this).find('.interview-thread');
+
+    interview_thread.htwScroll({height: height + 'px', width: '475px'});
+    interview_thread.scrollToEnd();
+  });
 
   $('input[name = "attachment"]').change(function(ev){
     var fileinputs = $(this).parents('div.fileinputs');

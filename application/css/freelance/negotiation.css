@@ -1,64 +1,64 @@
 #content.negotiation h1.heading
 {
-	font-weight: bold;
-	text-align: center;
-	font-size: 22pt;
-	margin-top: 45px;
+  font-weight: bold;
+  text-align: center;
+  font-size: 22pt;
+  margin-top: 45px;
 }
 
 #content.negotiation .contract-note
 {
-	text-align: center;
+  text-align: center;
 }
 #content.negotiation #contract
 {
-	margin: 0 auto;
-	float: none;
-	background: #fcfcfc;
-	min-height: 453px;
-	border: 1px solid #dedede;
-	-moz-box-shadow: 3px 3px 3px #ccc;
-	-webkit-box-shadow: 3px 3px 3px #ccc;
-	box-shadow: 3px 3px 3px #ccc;
+  margin: 0 auto;
+  float: none;
+  background: #fcfcfc;
+  min-height: 453px;
+  border: 1px solid #dedede;
+  -moz-box-shadow: 3px 3px 3px #ccc;
+  -webkit-box-shadow: 3px 3px 3px #ccc;
+  box-shadow: 3px 3px 3px #ccc;
 }
 
 #content.negotiation .contract-header
 {
-	background: #e5e6e6;
-	position: relative;
+  background: #e5e6e6;
+  position: relative;
 }
 
 #content.negotiation .contract-header h2
 {
-	text-align: left;
+  text-align: left;
 }
 #content.negotiation .contract-employer
 {
-	margin: 15px 0 5px 0;
+  margin: 15px 0 5px 0;
 }
 #content.negotiation .divider
 {
-	border-right: 1px solid #5C5C5C;
-	float: left;
+  border-right: 1px solid #5C5C5C;
+  float: left;
   height: 12px;
-	margin: 2px 8px -2px;
+  margin: 2px 8px -2px;
   padding: 0;
 }
 
 #content.negotiation #avatar-container
 {
-	margin: 15px;
+  margin: 15px;
 }
 
 #content.negotiation #avatar-container,
 #content.negotiation #avatar-container img
 {
-	width: 68px;
-	height: 68px;
+  width: 68px;
+  height: 68px;
 }
 
 
-#content.negotiation .offer-status 
+#content.negotiation .offer-status
 {
   z-index: 2;
   float: right;
@@ -84,7 +84,7 @@
   height: 0;
   border-color: transparent #fcfcfc #fcfcfc transparent;
   border-width: 49px 12px 49px 12px;
-  border-style: solid;
+  border-style: outset solid solid solid;
 }
 
 #content.negotiation .offer-title
@@ -111,25 +111,21 @@
 
 #content.negotiation .contract-body
 {
-	font-size: 14px;
-	margin-top: 30px;
+  font-size: 14px;
+  margin-top: 30px;
 }
-
-
 #content.negotiation .term-row
 {
-	float: left;
-	clear: both;
-	width: 100%;
-	margin: 5px 0;
-	min-height: 30px;
+  float: left;
+  clear: both;
+  width: 100%;
+  margin: 5px 0;
+  min-height: 30px;
 }
-
 #content.negotiation .term-row.my-change
 {
   background: #d5eed8;
 }
-
 #content.negotiation .term-row.their-change
 {
   background: #f9cedc;
@@ -137,36 +133,38 @@
 
 #content.negotiation .term-title
 {
-	float: left;
-	width: 300px;
-	margin-top: 6px;
-	margin-left: 40px;
+  float: left;
+  width: 300px;
+  margin-top: 6px;
+  margin-left: 40px;
 }
 #content.negotiation .term-value
 {
-	float: left;
-	font-weight: bold;
-	margin-top: 6px;
-	margin-left: 15px;
+  float: left;
+  font-weight: bold;
+  margin-top: 6px;
+  margin-left: 15px;
+  max-width: 300px;
 }
 #content.negotiation .changed-by
 {
-	font-size: 12px;
-	float: right;
-	font-style: italic;
-	margin-top: 6px;
-	margin-right: 15px;
+  font-size: 12px;
+  float: right;
+  font-style: italic;
+  margin-top: 6px;
+  margin-right: 15px;
 }
 #content.negotiation .confirm
 {
-	float: left;
-	clear: both;
+  float: left;
+  clear: both;
+  margin-left: 40px;
 }
 
 #content.negotiation .contract-actions
-{	
-	text-align: right;
-	margin-top: 5px;
+{
+  text-align: right;
+  margin-top: 5px;
 }
 
 #content.negotiation #upfront_payment,
@@ -174,24 +172,36 @@
 #content.negotiation #bid,
 #content.negotiation #unit_name
 {
-	width: 50px;
+  width: 50px;
 }
 
 #content.negotiation #project_timeline
 {
-	width: 200px;
+  width: 200px;
 }
-
 #content.negotiation .expiry-note
 {
-	font-size: 10px;
-	font-style: italic;
-	font-weight: normal;
-	margin-left: 40px;
+  font-size: 10px;
+  font-style: italic;
+  font-weight: normal;
+  margin-left: 40px;
 }
-
 #content.negotiation .send-btn,
 #content.negotiation .confirm-btn
 {
-	margin: 15px 10px;
+  margin: 15px 10px;
+}
+#content.negotiation .confirm-btn
+{
+  float: right;
+  clear: both;
+  margin-right: 30px;
+}
+#content.negotiation .payment-methods
+{
+  margin-top: 40px;
+}
+#content.negotiation .confirm h2
+{
+  text-align: left;
 }

@@ -119,6 +119,15 @@
 
     <div class="span-24 last prepend-top append-bottom">
       <div class="span-6 align-right header-xlg">
+        <?= form_label('Mark as an offer:', 'offer') ?>
+      </div>
+      <div class="span-7 last">
+        <?= form_checkbox('offer', 'class="span-3"') ?>
+        <?= zenhelp('offer', 'By marking this application as an offer, you will have to re confirm contract terms after the employer has agreed to your contract terms.') ?>
+      </div>
+    </div>
+    <div class="span-24 last prepend-top append-bottom">
+      <div class="span-6 align-right header-xlg">
         <?= form_label('Your Bid:', 'bid') ?>
       </div>
       <div class="span-7 last">

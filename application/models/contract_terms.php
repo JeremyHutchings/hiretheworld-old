@@ -9,13 +9,13 @@
  */
 class contract_terms extends BaseModel
 {
-  /** 
-   * @var {integer} unique record id 
+  /**
+   * @var {integer} unique record id
    * @access public
    */
   public $id;
 
-  /** 
+  /**
    * @var {integer} contract id.
    * @access public
    * @todo  rename to contract_id
@@ -23,14 +23,14 @@ class contract_terms extends BaseModel
   public $application_id;
 
   /**
-   * @var {date} the date the contract terms were proposed 
+   * @var {date} the date the contract terms were proposed
    * @access public
    */
   public $date;
 
   /**
    * @var {integer} an id of the comment that was posted with this contract proposal
-   * @access public 
+   * @access public
    */
   public $comment_id;
 
@@ -48,7 +48,7 @@ class contract_terms extends BaseModel
   public $upfront_payment;
 
   /**
-   * @var {integer} delivery 
+   * @var {integer} delivery
    * @access public
    */
   public $delivery;
@@ -82,13 +82,13 @@ class contract_terms extends BaseModel
    * @access  public
    */
   public $workload;
-  
+
   /**
    * @var  {integer} Project Timeline settings
    * @access  public
    */
   public $project_timeline;
-  
+
   /**
    * @var  {datetime} Estimated end date
    * @access  public
@@ -100,14 +100,14 @@ class contract_terms extends BaseModel
    * @access  public
    */
   public $position_title;
-  
+
 
   /**
    * @var  {string} Definition of unit
    * @access  public
    */
   public $unit_name;
-  
+
 
   // Any NON-DB Attribute MUST start with _
 
@@ -120,13 +120,13 @@ class contract_terms extends BaseModel
 
   /** @var {array} a list of all fields considered as contract terms. Is being used for loop checks instead of copy-pasted if statements */
   static $_TERMS_FIELDS = array(
-    'bid', 
-    'upfront_payment', 
-    'delivery', 
-    'expiry_date', 
-    'user_id', 
-    'interval', 
-    'job_type', 
+    'bid',
+    'upfront_payment',
+    'delivery',
+    'expiry_date',
+    'user_id',
+    'interval',
+    'job_type',
     'workload',
     'project_timeline',
     'estimated_end_date',
@@ -149,7 +149,16 @@ class contract_terms extends BaseModel
     4 => '3 to 6 months',
     5 => 'More than 6 months'
   );
-  
+
+  /** @var {array} delivery option in days */
+  static $_DELIVERY_DAYS = array(
+    1 => 7,
+    2 => 30,
+    3 => 90,
+    4 => 180,
+    5 => 360 // more than 6 months, 1 year?
+  );
+
   /** @var static array */
   static $_TIMELINE_SETTINGS = array(
     0 => 'None',
@@ -324,7 +333,7 @@ class contract_terms extends BaseModel
   {
     if( !$this->exists() )
       return false;
-    
+
     return (strtotime($this->expiry_date) < strtotime('now'));
   }
 
@@ -378,7 +387,7 @@ class contract_terms extends BaseModel
         elseif ($this->isHourly() )
         {
           return 'Hourly - '.money($this->bid).'/hour';
-        }          
+        }
         elseif ($this->isPerUnit() )
         {
           $unit = (isset($this->unit_name)) ? $this->unit_name : (empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name);

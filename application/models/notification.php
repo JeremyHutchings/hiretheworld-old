@@ -382,7 +382,23 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'tip'          => 'Your project requires your attention after a period of inactivity'
-      )
+      ),
+      '41' => array(
+        'label'        => 'Counter Offer',
+        'group'         => '3',
+        'user'         => 'c',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'A freelancer has made a new offer for your job'
+      ),
+      '42' => array(
+        'label'        => 'Counter Offer',
+        'group'         => '2',
+        'user'         => 'p',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'An employer has made a new offer for your job application'
+      ),
 
     );
   /** @var static array Notification events description */
@@ -786,7 +802,17 @@ class Notification extends BaseModel
       'label' => 'You got paid',
       'parent'  => '',
       'email'  => 'emails/first-time-paid'
-    )
+    ),
+    '83' => array(
+      'parent'  => '41',
+      'email' => 'emails/employer-counter-offer',
+      'label' => 'Counter Offer for Job'
+    ),
+    '84' => array(
+      'parent'  => '42',
+      'email' => 'emails/freelancer-counter-offer',
+      'label' => 'Counter Offer for Job Application'
+    ),
   );
 
   /** @var static array */
@@ -1513,6 +1539,38 @@ class Notification extends BaseModel
     $data['subject'] = 'New Message for "'.$assignment->job()->title.'"';
     $comment->logClassMessage(Comment::$_LOG_TYPES['assignment_comment'], json_encode(array('job_id' => $assignment->job()->project_get_project_id(), 'assignment_id' => $assignment->id, 'sender_id' => $author->id)));
     $this->event('19', 'freelance', $data);
+  }
+
+  public function counterOffer($application)
+  {
+    $latest_terms = $application->terms();
+
+    if ($latest_terms->user_id == $application->provider_id)
+    {
+      $author = $application->job()->owner();
+      $event = '83';
+    }
+    else
+    {
+      $author = $application->provider();
+      $event = '84';
+    }
+
+    $now = new DateTime(date('Y-m-d H:i:s'));
+    $expiry = new DateTime($latest_terms->expiry_date);
+    $time_diff = $expiry->diff($now);
+
+    if( $time_diff->days > 0)
+      $time_limit = $time_diff->format('%a days');
+
+    $data['body'] = $author->displayName().' has sent a new offer for '.$assignment->job()->title;
+    $data['subject'] = 'New Offer for "'.$application->job()->title.'"';
+    $data['application'] = $application;
+    $data['author'] = $author;
+    $data['time_limit'] = $time_limit;
+
+    $comment->logClassMessage(contract::$_LOG_TYPES['counter_offer'], json_encode(array('job_id' => $application->job()->project_get_project_id(), 'application_id' => $application->id, 'sender_id' => $author->id)));
+    $this->event($event, 'freelance', $data);
   }
 
   public function contestEnded($project)

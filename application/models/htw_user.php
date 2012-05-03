@@ -761,6 +761,7 @@ class HTW_User extends BaseModel
     $ci->beanstream->amount = $amount1;
 
     $result = $ci->beanstream->chargeCard();
+
     if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
     {
       $profileOk = $paymentmethod->add($this->id, $params);
