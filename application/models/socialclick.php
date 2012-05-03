@@ -206,7 +206,7 @@ class SocialClick extends BaseModel
     $sc = $ci->load->model_temp('socialclick', true);
     if( !empty($params['clicker_id']) )
       return $sc->db
-              ->select('users.user_name as owner_name')
+              ->select('IF(social_clicks.receiver_id = 0, \'HiretheWorld\',users.user_name) as owner_name', false)
               ->select('social_clicks.*')
               ->where('deleted', 0)
               ->where('clicker_id', $params['clicker_id'])
@@ -217,7 +217,7 @@ class SocialClick extends BaseModel
       return $sc->db
               ->where('deleted', 0)
               ->select('COUNT(*) as clicks')
-              ->select('social_clicks.clicker_id, users.user_name')
+              ->select('social_clicks.clicker_id, IF(social_clicks.clicker_id IS NULL, \'Logged Out Users\',users.user_name) as user_name', false)
               ->join('users', 'users.id = social_clicks.clicker_id', 'left')
               ->group_by('users.id')
               ->order_by('clicks DESC')

@@ -7,13 +7,17 @@
   <? foreach( $clicks as $click ): $clicker_data = 'clicker_'.$click->clicker_id ?>
     <tr id="clicker_<?= $click->clicker_id ?>">
       <td>
-        <a href="<?= site_url('admin/loginAs/'.$click->clicker_id) ?>">
+        <? if( !empty($click->clicker_id) ): $clicker_id = $click->clicker_id ?>
+          <a href="<?= site_url('admin/loginAs/'.$click->clicker_id) ?>">
+            <?= $click->user_name ?>
+          </a>
+        <? else : $clicker_id = 'loged_out' ?>
           <?= $click->user_name ?>
-        </a>
+        <? endif ?>
       </td>
       <td><?= $click->clicks ?></td>
       <td>
-        <a href="<?= site_url('admin/social/?clicker_id='.$click->clicker_id, true) ?>#clicker_<?= $click->clicker_id ?>">Breakdown</a>
+        <a href="<?= site_url('admin/social/?clicker_id='.$clicker_id, true) ?>#clicker_<?= $clicker_id ?>">Breakdown</a>
       </td>
       <? if( isset( $$clicker_data ) ): ?>
         <tr>
