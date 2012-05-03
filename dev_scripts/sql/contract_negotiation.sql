@@ -18,6 +18,7 @@ alter table fr_contract_terms add column `position_title` varchar(100);
 /* Position Title */
 alter table fr_contract_terms add column `unit_name` varchar(10);
 
+ALTER TABLE fr_contract_terms DROP COLUMN `comment_id`;
 
 alter table fr_jobs add column `project_timeline` integer(2) NOT NULL default 0;
 alter table fr_jobs add column `interval` int NOT NULL default 0;

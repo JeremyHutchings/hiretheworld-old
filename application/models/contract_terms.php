@@ -32,7 +32,7 @@ class contract_terms extends BaseModel
    * @var {integer} an id of the comment that was posted with this contract proposal
    * @access public
    */
-  public $comment_id;
+  //public $comment_id;
 
   /****** Contract terms *******/
   /**
@@ -560,8 +560,8 @@ class contract_terms extends BaseModel
       // Additional information and foreign keys
       $this->application_id = $applicationId;
       $this->date = ( is_null($date) ) ? date('Y-m-d H:i:s') : date('Y-m-d H:i:s', strtotime($date));
-      if( is_object($comment) ) $this->comment_id = $comment->getPK();
-      else $this->comment_id = $comment;
+      //if( is_object($comment) ) $this->comment_id = $comment->getPK();
+      //else $this->comment_id = $comment;
 
       // We need a new record
       $this->id = null;

@@ -153,6 +153,7 @@
             <? else : ?>
              <?= $latest_terms->upfrontPayment() ?>
             <? endif ?>
+            <?= zenhelp(false, 'This escrow deposit will be funded immediately upon being hired. <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">More about escrow</a>.') ?>
           </div>
           <?= $changed['upfront_payment'] ? $changed_text : '' ?>
         </div>

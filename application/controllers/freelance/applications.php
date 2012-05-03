@@ -281,12 +281,32 @@ class Applications extends CI_Controller
         'message' => 'Your application draft has been saved.'
       );
 
+      $this->load->model('comment');
+
+      // Get latest comment
+      $comments = $this->comment->application($this->application, array('comments.date'=>'desc'), array('comments.user_id'=> $this->application->provider_id), 1);
+      if(count($comments) > 0)
+      {
+        $this->comment->load($comments[0]);
+      }
+      else
+      {
+        $this->comment->clear();
+        $this->comment->user_id = $this->application->provider_id;
+        $this->comment->toApplication($this->application);
+      }
+
+      $this->comment->date = date('Y-m-d H:i:s');
+      $this->comment->body = $coverLetter;
+      $this->comment->save();
+
       // Save file if necessary
       if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
         $this->load->model('file');
-        $ret = $this->file->upload('attachment', $this->application, 'fjaf');
+        $ret = $this->file->upload('attachment', $this->comment, 'cf');
       }
+
     }
 
     return $ret;
@@ -1176,7 +1196,7 @@ class Applications extends CI_Controller
 
         if( $this->application->terms()->isExpired() )
           $editting = true;
-        else if ( $no_change )
+        else if ( $no_change && $prev_terms->exists() )
           $editting = false;
 
         $data['editting'] = $editting;
@@ -1222,7 +1242,7 @@ class Applications extends CI_Controller
         $terms['estimated_end_date'] = date('Y-m-d H:i:s', strtotime($this->input->post('deadline')));
 
         // convert minutes into miliseconds
-        $terms['interval'] = $terms['interval'] <= 0 ? 600000 : $terms['interval'] * 60000;
+        $terms['interval'] = (empty($terms['interval']) || $terms['interval'] <= 0) ? 600000 : $terms['interval'] * 60000;
         $terms['delivery'] = empty($terms['delivery']) ? $this->application->job()->duration : $terms['delivery'];
         $terms['workload'] = empty($terms['workload']) ? $this->application->job()->workload : $terms['workload'];
 

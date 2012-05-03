@@ -1109,6 +1109,7 @@ class Notification extends BaseModel
       break;
       case '18':  // Application Declined
       case '59':  // Application Restored
+      case '84':  // Application Counter offer for freelancer 
         return site_url('freelance/applications/view/'.$this->source_id);
       break;
       case '19': // Comments on Contract
@@ -1563,13 +1564,15 @@ class Notification extends BaseModel
     if( $time_diff->days > 0)
       $time_limit = $time_diff->format('%a days');
 
-    $data['body'] = $author->displayName().' has sent a new offer for '.$assignment->job()->title;
+    $data['body'] = $author->displayName().' has sent a new offer for '.$application->job()->title;
     $data['subject'] = 'New Offer for "'.$application->job()->title.'"';
     $data['application'] = $application;
     $data['author'] = $author;
+    $data['source_id'] = $application->job()->id;
+    $data['user'] = $author;
     $data['time_limit'] = $time_limit;
 
-    $comment->logClassMessage(contract::$_LOG_TYPES['counter_offer'], json_encode(array('job_id' => $application->job()->project_get_project_id(), 'application_id' => $application->id, 'sender_id' => $author->id)));
+    $application->logClassMessage(contract::$_LOG_TYPES['counter_offer'], json_encode(array('job_id' => $application->job()->project_get_project_id(), 'application_id' => $application->id, 'sender_id' => $author->id)));
     $this->event($event, 'freelance', $data);
   }
 

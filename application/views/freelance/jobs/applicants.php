@@ -314,7 +314,7 @@
             <? endif ?>
 
             <? if( $latest_terms->user_id != $this->auth_user->id && !$hired && !$latest_terms->isExpired() ) : ?>
-              <? if( !$no_change ) : ?>
+              <? if( !$no_change || !$prev_terms->exists() ) : ?>
                 <li><a class="contract-action counter-offer-btn"  href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Counter Offer</a></li>
               <? endif ?>
             <? endif ?>

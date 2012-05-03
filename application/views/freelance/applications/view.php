@@ -278,9 +278,9 @@
             <? if( $latest_terms->user_id != $this->auth_user->id ) : ?>
               <a class="action right" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>">Accept</a>
             <? else : ?>
-              <? if( !$no_change ) : ?>
+              <? if( ( !$no_change || !$prev_terms->exists() ) && !$application->is('withdrawn') ) : ?>
                 <a class="action right" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Re-send Offer</a>
-              <? else : ?>
+              <? elseif( !$application->is('withdrawn') ) : ?>
                 <span class="waiting right">Waiting for employer payment.</span>
               <? endif ?>
             <? endif ?>

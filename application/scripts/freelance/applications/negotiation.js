@@ -214,4 +214,36 @@ $(function()
     else
       $('div#new-card').hide();
   });
+
+ // event handler for displaying the new cc info
+  $('.pmi input[type="radio"]').click(function(ev) {
+    unsetRequired();
+    if( $(this).attr('id') === 'payment_method_id_new' ) {
+      $('#new-card').show();
+      $('.needed').addClass('required');
+      setRequired();
+    }
+    else {
+      $('#new-card').hide();
+      $('.needed').removeClass('required');
+      $('#job-form').valid();
+    }
+  });
+
+  // show new card info if there are no existing payment methods
+  var existing_pm = 0;
+  $(':radio[id^=payment_method_id]').each(function() {
+    var element = $(this);
+    if (element.attr('id').match(/^payment_method_id\d+/) && element.attr('checked'))
+    {
+      existing_pm++;
+      $('#new-card').hide();
+    }
+
+  });
+
+  if (existing_pm == 0)
+  {
+    $('#payment_method_id_new').click();
+  }
 });

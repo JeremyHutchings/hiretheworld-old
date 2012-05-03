@@ -119,15 +119,6 @@
 
     <div class="span-24 last prepend-top append-bottom">
       <div class="span-6 align-right header-xlg">
-        <?= form_label('Mark as an offer:', 'offer') ?>
-      </div>
-      <div class="span-7 last">
-        <?= form_checkbox('offer', 'class="span-3"') ?>
-        <?= zenhelp('offer', 'By marking this application as an offer, you will have to re confirm contract terms after the employer has agreed to your contract terms.') ?>
-      </div>
-    </div>
-    <div class="span-24 last prepend-top append-bottom">
-      <div class="span-6 align-right header-xlg">
         <?= form_label('Your Bid:', 'bid') ?>
       </div>
       <div class="span-7 last">
@@ -185,13 +176,12 @@
 
     <div class="span-24 last prepend-top">
       <div class="span-6 align-right header-xlg ">
-        <?= form_label('Cover Letter:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
+        <?= form_label('Include a note:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
       </div>
       <div class="span-11 last">
-        <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count" maxlength="1500"') ?>
+        <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="char-count" maxlength="1500"') ?>
       </div>
-      <span style = "color: red;"> *</span>
-      <?= zenhelp(false, 'Your cover letter is the first thing the employer will see so it\'s important to spend some quality time on it. Click <a href="http://hiretheworld.zendesk.com/entries/20693347-the-application">here</a> for additional tips on writing a cover letter.') ?>
+      <? //<?= zenhelp(false, 'Your cover letter is the first thing the employer will see so it\'s important to spend some quality time on it. Click <a href="http://hiretheworld.zendesk.com/entries/20693347-the-application">here</a> for additional tips on writing a cover letter.') ?>
       <br />
     </div>
     <div class="span-24 last">
@@ -220,6 +210,16 @@
         </span>
       </div>
     </div>
+    <div class="span-24 last prepend-top append-bottom">
+      <div class="span-6 align-right header-xlg">
+        <?= form_label('This is an offer:', 'offer') ?>
+      </div>
+      <div class="span-7 last">
+        <?= form_checkbox('offer', 'class="span-3"') ?>
+        <?= zenhelp('offer', 'By marking this application as an offer, you will have to re confirm contract terms after the employer has agreed to your contract terms.') ?>
+      </div>
+    </div>
+
     <? if( !$this->auth_user->hasCompleted('contact') ): ?>
       <div id="account-info" class="span-24 last prepend-top frame grey align-center">
         <div class="prepend-1 span-18">
