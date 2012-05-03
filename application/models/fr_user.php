@@ -61,14 +61,14 @@ class FR_User extends HTW_User
   }
 
   /**
-   * reads row based on username, and creates a fr users object from it
+   * reads row based on username or email, and creates a fr users object from it
    *
    * @param string $username
    * @return boolean true if the username can be read, otherwise false
    */
-  public function readFromUsername($username)
+  public function readFromUsernameOrEmail($value)
   {
-    if( parent::readFromusername($username) )
+    if( parent::readFromUsernameOrEmail($value) )
     {
       $this->read($this->id);
       return true;
@@ -364,8 +364,9 @@ class FR_User extends HTW_User
         $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user), $sort, $limit );
       elseif( $status == 'open' )
         $this->_custom_vars[$index] = array_merge(
-          $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending'), $sort ),
-          $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('draft', 'open')), $sort, $limit )
+          $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'invited'), $sort ),
+          $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending'), $sort ),
+          $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('draft', 'candidate')), $sort, $limit )
         );
       else
         $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => $status), $sort, $limit );

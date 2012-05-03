@@ -643,6 +643,7 @@ class Tasks extends CI_Controller {
     $this->load->library('s3');
     $this->s3->setContainerBucket('htw-mkt');
     $this->load->model('file');
+    $this->load->model('project');
 
     $res = $this->db->query('SELECT COUNT(*) AS total, countries.code AS country_name FROM users '.
     'INNER JOIN addresses ON users.id = addresses.user_id INNER JOIN countries ON countries.id = addresses.country_id '.
@@ -715,6 +716,10 @@ class Tasks extends CI_Controller {
       $row = $res->row();
 
     file_put_contents('./mkt/static/includes/credibility_numbers/entries.txt', number_format($row->total));
+
+    file_put_contents('./mkt/static/includes/credibility_numbers/entries-per-contest.txt', $this->project->averageEntryCount(true));
+    
+    file_put_contents('./mkt/static/includes/credibility_numbers/designers-per-contest.txt', $this->project->averageDesignerCount(true));
   }
 
   /**
@@ -953,4 +958,124 @@ class Tasks extends CI_Controller {
     sendCronEmail(__FUNCTION__, $numProcessed);
   }
 
+
+  /**
+   * processContestReferrals
+   *
+   * creates proposed invoices for new contest referral activity
+   */
+  function processContestReferrals($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->model('htw_user', 'user', true);
+    $this->load->model('invoice', 'invoice', true);
+    $this->load->library('operation');
+
+    //CONTESTS
+    $contestReferrals = $this->db->select('i.id AS invoice_id, i.amt_htw, i.project_id, users_referral_connections.*')
+                        ->join('users_referral_connections', 'i.user_id = invitee_id')
+                        ->join('invoices AS i2', 'i.id = i2.parent_invoice AND (i2.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')= ' . (invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment']), 'left')
+                        ->where('i2.parent_invoice IS NULL')->where('i.status', 1)
+                        ->where('(i.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['dc_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_dc'] | invoice::$_ACTION['dc_payment'])
+                        ->get('invoices AS i')->result();
+    foreach ($contestReferrals as $referral)
+    {
+      $invitee = $this->user->read($referral->invitee_id);
+      if(strtotime("+3 months", strtotime($invitee->registration_date)) < strtotime("now"))
+      {
+        $this->db->delete('users_referral_connections', array('invitee_id' => $referral->invitee_id));
+      }
+      else
+      {
+        $amount = $referral->amt_htw*0.5;
+        $this->operation->createReferralPayment($referral->invitee_id, $referral->inviter_id, $referral->project_id, $amount, $referral->invoice_id);
+      }
+    }
+  }
+
+  /**
+   * processJobReferrals
+   *
+   * creates proposed invoices for new job referral activity
+   */
+  function processJobReferrals($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->model('htw_user', 'user', true);
+    $this->load->model('invoice', 'invoice', true);
+    $this->load->library('operation');
+
+    //JOBS
+    $jobInvoices = array();
+    $jobReferrals = $this->db->select('i.id AS invoice_id, i.amt_htw, i.project_id, i.user_id, i.secondary_user_id, users_referral_connections.*')
+                    ->join('users_referral_connections', 'i.user_id = invitee_id OR i.secondary_user_id = invitee_id')
+                    ->join('invoices AS i2', 'i.id = i2.parent_invoice AND (i2.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')= ' . (invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment']), 'left')
+                    ->where('i2.parent_invoice IS NULL')->where('i.status', 1)
+                    ->where('(i.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['fr_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_fr'] | invoice::$_ACTION['fr_payment'])
+                    ->get('invoices AS i')->result();
+    foreach ($jobReferrals as $referral) {
+      $invitee = $this->user->read($referral->invitee_id);
+      if(strtotime("+3 months", strtotime($invitee->registration_date)) < strtotime("now"))
+      {
+        $this->db->delete('users_referral_connections', array('invitee_id' => $referral->invitee_id));
+      }
+      else
+      {
+        $jobInvoices[$referral->project_id]['invoice'] = $referral;
+        if($referral->user_id == $referral->invitee_id)
+          $jobInvoices[$referral->project_id]['employerInviter'] = $referral->inviter_id;
+        if($referral->secondary_user_id == $referral->invitee_id)
+          $jobInvoices[$referral->project_id]['freelancerInviter'] = $referral->inviter_id;
+      }
+    }
+
+    foreach ($jobInvoices as $jobId => $referral)
+    {
+      if(!empty($referral['employerInviter']) && !empty($referral['freelancerInviter']))
+      {
+        //case where employer and freelancer are both referred
+        $amount = $referral['invoice']->amt_htw*0.25;
+        $this->operation->createReferralPayment($referral['invoice']->user_id, $referral['employerInviter'], $jobId, $amount, $referral['invoice']->invoice_id);
+        $this->operation->createReferralPayment($referral['invoice']->secondary_user_id, $referral['freelancerInviter'], $jobId, $amount, $referral['invoice']->invoice_id);
+      }
+      elseif(!empty($referral['employerInviter']))
+      {
+        //case where employer only is referred
+        $amount = $referral['invoice']->amt_htw*0.5;
+        $this->operation->createReferralPayment($referral['invoice']->user_id, $referral['employerInviter'], $jobId, $amount, $referral['invoice']->invoice_id);
+      }
+      elseif(!empty($referral['freelancerInviter']))
+      {
+        //case where freelancer only is referred
+        $amount = $referral['invoice']->amt_htw*0.5;
+        $this->operation->createReferralPayment($referral['invoice']->secondary_user_id, $referral['freelancerInviter'], $jobId, $amount, $referral['invoice']->invoice_id);
+      }
+    }
+  }
+
+  /**
+   * processReferralPayments
+   *
+   * Pays out referral payments to invoices that have passed their trigger date
+   */
+  function processReferralPayments($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+    $this->load->model(array('ledger', 'invoice'));
+    $this->load->library('operation');
+    $invoices = $this->db->select('id')->where('(invoices.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'])->where(array('trigger_date <' => date('Y-m-d H:i:s'), 'status' => Ledger::$_STATUS['proposed']))->get('invoices')->result();
+    foreach ($invoices as $invoice)
+    {
+      $this->operation->completeReferralPayment($invoice->id);
+    }
+
+  }
 }

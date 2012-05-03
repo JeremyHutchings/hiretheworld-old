@@ -33,7 +33,7 @@
     <input type="hidden" id="uri" value="project/<?= url_title($project->name) .'/'. $project->id ?>" />
   <? elseif( $page == 'rating' ): ?>
     <input type="hidden" id="uri" value="entries/rate/<?= $project->id ?>" />
-    <?= form_hidden('rating', '1') ?>
+    <?= form_hidden('owner_is_rating', '1') ?>
   <? endif ?>
 
   <? // PROJECT MICRODATA  ?>
@@ -83,22 +83,16 @@
     <ul>
     <? if( $project->published() ): ?>
       <li><a href="#" id="showStats" class="icon-statistics statistics">Show Statistics</a></li>
+      <? if ( !$this->auth_user->owns($project) && $project->hot_or_not_public == 1 && $project->isHoNUnlocked() ) : ?>
+        <a href="<?= hot_or_not_share($project, '') ?>" class="action yellow small design-jury-btn">
+          Design Jury Open <br/>
+          <span class="small">help rate the entries</span>
+        </a>
+      <? endif ?>
     <? endif ?>
     <? if( $this->auth_user->owns($project) ): ?>
       <? if( $project->published() ): ?> <!--  and $project->has('gt') -->
         <? if( !$project->refunded ): ?>
-          <li><a href="#" id="vote" class="mail icon-colleagues" rel="#ask_div">Ask Your Colleagues</a></li>
-          <div id="ask_div" class="hidden">
-          <h5> Ask Your Friends </h5>
-            Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
-            <br /><br />
-            <form action = ''>
-            <input type = 'text' readonly = 'true' id = 'page_link' value = '<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>'>
-            </form>
-            <a href="<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>">
-
-            </a>
-          </div>
           <? if( !$project->ended() ): ?>
           <li><a href="#" class="close icon-delete">Close Contest Early</a></li>
           <div id="close_div" class="hidden">
@@ -106,6 +100,95 @@
             Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
           </div>
           <? endif ?>
+          <li>
+            <? $hon_unlocked = $project->isHoNUnlocked() ?>
+            <a href="#" id="vote" class="mail icon-colleagues <?= $hon_unlocked ? 'unlocked' : 'locked' ?>" rel="#ask_div">Ask The Design Jury</a>
+            <? if( $hon_unlocked ) : ?>
+              <? if( $this->auth_user->mustSee('hot_or_not_unlocked') ) : ?>
+                <div class="hot-or-not-unlocked">
+                  Unlocked! <strong>Ask The Design Jury</strong> to rate your entries to help you choose your new <?= strtolower($project->getContestTypeName()) ?> design!
+                </div>
+              <? endif ?>
+              <div id="ask-container" class="hidden">
+                <div id="ask-div">
+                  <?= form_hidden('project_code', $project->code) ?>
+                  <? if ( empty($project->code) ) : ?>
+                    <form id="js-ask-form" action="<?= site_url('designtourney/hotornot/generateLink/' . $project->id .'/') ?>" method="post">
+                      <?= form_hidden('project_id', $project->id) ?>
+                      <div class="js-ask-who">
+                        <h5>First, choose who you would like to rate your entries:</h5>
+                        <input type="checkbox" value="on" checked="checked" id="ask-friends" name="ask-friends"> <label for="ask-friends">Your invited friends</label><br />
+                        <input type="checkbox" value="on" id="ask-designers" name="ask-designers"> <label for="ask-designers">Designers who are competing in the contest</label><br />
+                        <input type="checkbox" value="on" id="ask-public" name="ask-public"> <label for="ask-public">The HiretheWorld community</label>
+                        <br /><br />
+                        <h5>And which entries would you like them to rate?</h5>
+                        <?
+                          $entry_conditions['dt_entries.deleted'] = 0;
+                          $entry_conditions['dt_entries.withdrawn'] = 0;
+                        ?>
+                        <? if( $project->numberOfEntries(5, $entry_conditions, true) > 0 ) : ?>
+                          <input type="radio" id="ask-5-stars" checked="checked" value="5" name="rating" /> <label for="ask-5-stars">Your rated 5 stars only (<?= $project->numberOfEntries(5, $entry_conditions, true) ?> entries)</label><br />
+                        <? endif ?>
+                        <? if( $project->numberOfEntries(4, $entry_conditions, true) > 0 ) : ?>
+                          <input type="radio" id="ask-4-stars" value="4" name="rating" /> <label for="ask-4-stars">Your rated 4 stars or higher (<?= $project->numberOfEntries(4, $entry_conditions, true) ?> entries)</label><br />
+                        <? endif ?>
+                        <? if( $project->numberOfEntries(3, $entry_conditions, true) > 0 ) : ?>
+                          <input type="radio" id="ask-3-stars" value="3" name="rating" /> <label for="ask-3-stars">Your rated 3 stars or higher (<?= $project->numberOfEntries(3, $entry_conditions, true) ?> entries)</label><br />
+                        <? endif ?>
+                        <? if( $project->numberOfEntries(2, $entry_conditions, true) > 0 ) : ?>
+                          <input type="radio" id="ask-2-stars" value="2" name="rating" /> <label for="ask-2-stars">Your rated 2 stars or higher (<?= $project->numberOfEntries(2, $entry_conditions, true) ?> entries)</label><br />
+                        <? endif ?>
+                        <? if( $project->numberOfEntries(1, $entry_conditions, true) > 0 ) : ?>
+                          <input type="radio" id="ask-1-stars" value="1" name="rating" /> <label for="ask-1-stars">Your rated 1 stars or higher (<?= $project->numberOfEntries(1, $entry_conditions, true) ?> entries)</label><br />
+                        <? endif ?>
+                        <? if( $project->numberOfEntries(1, $entry_conditions, true) <= 0 ) : ?>
+                          <input type="radio" id="ask-0-stars" checked="checked"  value="0" name="rating" /> <label for="ask-0-stars">All of your entries (<?= $project->numberOfEntries(0, $entry_conditions, true) ?> entries)</label><br />
+                        <? endif ?>
+                      </div>
+                    </form>
+                  <? endif ?>
+
+                  <div id="js-ask-links" class="<?= empty($project->code) ? 'hidden' : '' ?>">
+                    <h5>How to get lots of feedback:</h5>
+                    <p>Take this url and share it with your friends:</p>
+                    <? if( !empty($project->code) )
+                      {
+                        $data['assets']['share_ref'] = 'hot-or-not-page';
+                        $data['assets']['share_link'] = hot_or_not_share( $project, $project->code );
+                      }
+                      else
+                      {
+                        $data['assets']['share_link'] = '';
+                        $data['assets']['share_ref'] = '';
+                      }
+                    ?>
+                    <input type="text" readonly="true" id="share_link" name="share_link" value="<?= $data['assets']['share_link'] ?>" />
+                    <br /><br />
+                    <p>
+                      Sign in and share to these networks:
+                      <div id="js-share-links">
+                      <?
+                        if( !empty($project->code) )
+                        {
+                          $this->session->set_userdata('social_ref', 'hot-or-not-page');
+                          $this->load->view('includes/social-widgets/social-widget-vert', $data);
+                        }
+                      ?>
+                      </div>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            <? endif ?>
+
+            <div id="vote-qtip" class="hidden <?= $hon_unlocked ? 'unlocked' : 'locked' ?>">
+              <? if( !$hon_unlocked ) : ?>
+                <?= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD - $project->numberOfEntries() ?> more entries until<br />
+                <strong>Design Jury</strong><br />
+                unlocks!
+              <? endif ?>
+            </div>
+          </li>
         <? endif ?>
       <? else: ?>
         <li><a href="<?= site_url('designtourney/projects/new/'.$this->project->id) ?>" class="update icon-EDIT">Update brief</a></li>
