@@ -16,6 +16,8 @@ class SocialClick extends BaseModel
   var $clicker_id;
   /** @var integer */
   var $receiver_id;
+  /** @var datetime */
+  var $created;
   /** @var integer */
   var $type;
   /** @var integer */
