@@ -242,4 +242,18 @@ class Home extends CI_Controller {
     // This function is supposed to do what it says: produce a blank page
   }
 
+  public function freelanceLanding()
+  {
+    $this->load->model('job','job',true);
+    $this->load->model(array('systemproject','userfilter'));
+    $this->userfilter->defaultFilter('FREELANCE');
+    $data['projects'] = $this->systemproject->loadJobsByFilter($this->userfilter,10);
+    $data['jobObject'] = $this->job;
+    $data['view'] = 'home/freelance';
+    $data['assets'] = get_assets('home/freelance');
+    $data['page_title'] ='freelance-home';
+    $data['page_description'] = '';
+
+    $this->load->view('includes/main', $data);
+  }
 }
