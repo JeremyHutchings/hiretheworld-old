@@ -4557,6 +4557,10 @@ class Admin extends CI_Controller {
   public function social()
   {
     $this->load->model('socialclick', 'social');
+    if( $clicker_id = $this->input->get('clicker_id') )
+    {
+      $data['clicker_'.$clicker_id] = socialclick::clicks(array('clicker_id'=>$clicker_id));
+    }
     $data['clicks'] = socialclick::clicks();
     // Information about this view
     $data['view_page'] = 'admin/social-clicks';

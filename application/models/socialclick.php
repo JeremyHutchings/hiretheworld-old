@@ -200,18 +200,28 @@ class SocialClick extends BaseModel
   * Returns clicks from the database
   * given the parameters
   */
-  public static function clicks()
+  public static function clicks( $params = null )
   {
     $ci = & get_instance();
     $sc = $ci->load->model_temp('socialclick', true);
-    return $sc->db
-            ->where('deleted', 0)
-            ->select('COUNT(*) as clicks')
-            ->select('social_clicks.clicker_id, users.user_name')
-            ->join('users', 'users.id = social_clicks.clicker_id')
-            ->group_by('users.id')
-            ->order_by('clicks DESC')
-            ->get('social_clicks')
-            ->result();
+    if( !empty($params['clicker_id']) )
+      return $sc->db
+              ->select('users.user_name as owner_name')
+              ->select('social_clicks.*')
+              ->where('deleted', 0)
+              ->where('clicker_id', $params['clicker_id'])
+              ->join('users', 'users.id = social_clicks.receiver_id', 'left')
+              ->get('social_clicks')
+              ->result();
+    else
+      return $sc->db
+              ->where('deleted', 0)
+              ->select('COUNT(*) as clicks')
+              ->select('social_clicks.clicker_id, users.user_name')
+              ->join('users', 'users.id = social_clicks.clicker_id', 'left')
+              ->group_by('users.id')
+              ->order_by('clicks DESC')
+              ->get('social_clicks')
+              ->result();
   }
 }

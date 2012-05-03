@@ -4,7 +4,7 @@
     <th># Clicks</th>
     <th>Actions</th>
   </tr>
-  <? foreach( $clicks as $click ): ?>
+  <? foreach( $clicks as $click ): $clicker_data = 'clicker_'.$click->clicker_id ?>
     <tr id="clicker_<?= $click->clicker_id ?>">
       <td>
         <a href="<?= site_url('admin/loginAs/'.$click->clicker_id) ?>">
@@ -15,6 +15,28 @@
       <td>
         <a href="<?= site_url('admin/social/?clicker_id='.$click->clicker_id, true) ?>#clicker_<?= $click->clicker_id ?>">Breakdown</a>
       </td>
+      <? if( isset( $$clicker_data ) ): ?>
+        <tr>
+          <td colspan="3">
+            <table>
+              <tr>
+                <th>Content</th>
+                <th>Content Owner</th>
+                <th>Medium</th>
+                <th>Originating Page</th>
+              </tr>
+              <? foreach( $$clicker_data as $data ): ?>
+                <tr>
+                  <td><?= socialclick::getPage( $data->page )->name ?></td>
+                  <td><?= $data->owner_name ?></td>
+                  <td><?= socialclick::getType( $data->type )->name ?></td>
+                  <td><?= str_replace('-', ' ', $data->ref) ?></td>
+                </tr>
+              <? endforeach ?>
+            </table>
+          </td>
+        </tr>
+      <? endif ?>
     </tr>
   <? endforeach ?>
 </table>
