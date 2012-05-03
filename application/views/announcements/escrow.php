@@ -9,7 +9,7 @@
   <h3>Payment Security:</h3>
   <div class="secure">
   	<p>
-  		<a target="_blank" href="https://hiretheworld.zendesk.com/entries/20957466-an-introduction-to-escrow" alt="Escrow Payment">Escrow payment</a> is never released untill you receive quality work.</p>
+  		<a target="_blank" href="https://hiretheworld.zendesk.com/entries/20957466-an-introduction-to-escrow" alt="Escrow Payment">Escrow payment</a> is never released until you receive quality work.</p>
   	</p>
   </div>
   <h3>Customer Support:</h3>
