@@ -40,7 +40,7 @@ function checkUserMsgs() {
 
 /* This function spits out the value of a query string parameter, given its name */
 function getParameterByName(name) {
-  var match = RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+  var match = RegExp('[?&](?:' + name + ')=([^&]*)').exec(window.location.search);
   return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
 }
 
@@ -52,8 +52,8 @@ function checkLoginStatus( popup, p_window ) {
     setTimeout(function(){ checkLoginStatus(popup, p_window); }, 500);
 }
 
-function closeWindow() {
- if( getParameterByName( 'fb_login' ) )
+function closeWindow( param ) {
+ if( getParameterByName( param ) )
    window.close();
 }
 
@@ -305,7 +305,7 @@ $(function() {
   displayNotificationMessage();
   displaySystemMessage();
   displayFallr();
-  closeWindow();
+  closeWindow( 'fb_login|li_import' );
   replaceDummyButtons();
 
   $('a#confirm-email').live('click', function(ev) {

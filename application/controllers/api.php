@@ -21,7 +21,7 @@ class Api extends CI_Controller
   public function avatar($username, $size = 120)
   {
     $this->load->model( 'htw_user', 'user', true );
-    $this->user->readFromUsername($username);
+    $this->user->readFromUsernameOrEmail($username);
     return $this->user->avatar($size);
   }
 
@@ -61,7 +61,7 @@ class Api extends CI_Controller
 
     // Check if the username matches our records
     $username = preg_replace('/\s+/', '-', $username);
-    if( !$this->api_user->readFromUsername($username) )
+    if( !$this->api_user->readFromUsernameOrEmail($username) )
     {
       $ret->success = false;
       $ret->error_code = 1002;
@@ -349,7 +349,7 @@ class Api extends CI_Controller
       return;
 
     $this->load->model( 'htw_user', 'user', true );
-    $this->user->readFromUsername($username);
+    $this->user->readFromUsernameOrEmail($username);
 
     if(empty($this->user->user_name))
       return;
@@ -369,6 +369,7 @@ class Api extends CI_Controller
       echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'buttons.css" media="all" />';
       echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'frames.css" media="all" />';
       echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'mini-profiles.css" media="all" />';
+      echo '<link rel="canonical" href="'.site_url('profile').$username.'/" />';
       echo '</head>';
       echo '<body style="margin: 6px 6px 0 0;">';
       echo $this->user->getMiniProfile($scalable_content, $earned, '_parent');

@@ -126,19 +126,7 @@ a.action-right:visited {
   border: 1px solid #e5e6e6;
   text-shadow: 1px 1px 2px #fff;
 }
-.action.silver.current,
-.action.silver.current:hover,
-.action-right.silver:active {
-  background: #E5E6E6 url('/application/images/buttons/cta-silver-button-bg-active.png') repeat-x 50% 0; /* Old browsers */
-  background: -moz-linear-gradient(top, #6d6d6d 0%, #bdbebe 3%, #e6e7e7 5%, #f9f9f9 82%, #fbfbfb 97%, #e5e6e6 100%); /* FF3.6+ */
-  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#6d6d6d), color-stop(3%,#bdbebe), color-stop(5%,#e6e7e7), color-stop(82%,#f9f9f9), color-stop(97%,#fbfbfb), color-stop(100%,#e5e6e6)); /* Chrome,Safari4+ */
-  background: -webkit-linear-gradient(top, #6d6d6d 0%,#bdbebe 3%,#e6e7e7 5%,#f9f9f9 82%,#fbfbfb 97%,#e5e6e6 100%); /* Chrome10+,Safari5.1+ */
-  background: -o-linear-gradient(top, #6d6d6d 0%,#bdbebe 3%,#e6e7e7 5%,#f9f9f9 82%,#fbfbfb 97%,#e5e6e6 100%); /* Opera 11.10+ */
-  background: -ms-linear-gradient(top, #6d6d6d 0%,#bdbebe 3%,#e6e7e7 5%,#f9f9f9 82%,#fbfbfb 97%,#e5e6e6 100%); /* IE10+ */
-  background: linear-gradient(top, #6d6d6d 0%,#bdbebe 3%,#e6e7e7 5%,#f9f9f9 82%,#fbfbfb 97%,#e5e6e6 100%); /* W3C */
 
-  border: 1px solid #e5e6e6;
-}
 .action.silver:hover,
 .action-right.silver:hover {
   background: #C5C5C5 url('/application/images/buttons/cta-silver-button-bg-hover.png') repeat-x 50% 0; /* Old browsers */
@@ -152,6 +140,22 @@ a.action-right:visited {
   color: #017fc4;
   border: 1px solid #c5c5c5;
 }
+
+.action.silver:active,
+.action.silver.current,
+.action.silver.current:hover,
+.action-right.silver:active {
+  background: #E5E6E6 url('/application/images/buttons/cta-silver-button-bg-active.png') repeat-x 50% 0; /* Old browsers */
+  background: -moz-linear-gradient(top, #6d6d6d 0%, #bdbebe 3%, #e6e7e7 5%, #f9f9f9 82%, #fbfbfb 97%, #e5e6e6 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#6d6d6d), color-stop(3%,#bdbebe), color-stop(5%,#e6e7e7), color-stop(82%,#f9f9f9), color-stop(97%,#fbfbfb), color-stop(100%,#e5e6e6)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #6d6d6d 0%,#bdbebe 3%,#e6e7e7 5%,#f9f9f9 82%,#fbfbfb 97%,#e5e6e6 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #6d6d6d 0%,#bdbebe 3%,#e6e7e7 5%,#f9f9f9 82%,#fbfbfb 97%,#e5e6e6 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #6d6d6d 0%,#bdbebe 3%,#e6e7e7 5%,#f9f9f9 82%,#fbfbfb 97%,#e5e6e6 100%); /* IE10+ */
+  background: linear-gradient(top, #6d6d6d 0%,#bdbebe 3%,#e6e7e7 5%,#f9f9f9 82%,#fbfbfb 97%,#e5e6e6 100%); /* W3C */
+
+  border: 1px solid #e5e6e6;
+}
+
 /* Makes visited action buttons look the same as unvisited ones */
 .action.silver:visited,
 a.action.silver:visited,
