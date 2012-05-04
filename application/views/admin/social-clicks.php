@@ -11,6 +11,7 @@
       <td><?= $click->clicks ?></td>
       <td><a href="<?= site_url('admin/social/?page='.$click->page, true) ?>#page_<?= $click->page ?>">Breakdown</a></td>
     </tr>
+    <? /* If there are individual page data, then display them as a nested table */ ?>
     <? if( isset( $$content_data ) ): ?>
       <tr>
         <td colspan="3">
@@ -64,6 +65,7 @@
       <td>
         <a href="<?= site_url('admin/social/?clicker_id='.$clicker_id, true) ?>#clicker_<?= $clicker_id ?>">Breakdown</a>
       </td>
+    <? /* If there are individual clicker data, then display them as a nested table */ ?>
       <? if( isset( $$clicker_data ) ): ?>
         <tr>
           <td colspan="3">
@@ -116,6 +118,7 @@
         <a href="<?= site_url('admin/social/?receiver_id='.$click->receiver_id, true) ?>#receiver_<?= $click->receiver_id ?>">Breakdown</a>
       </td>
     </tr>
+    <? /* If there are individual content owner data, then display them as a nested table */ ?>
     <? if( isset( $$receiver_data ) ): ?>
       <tr>
         <td colspan="3">

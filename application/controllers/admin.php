@@ -4564,15 +4564,19 @@ class Admin extends CI_Controller {
       return;
     }
     $this->load->model('socialclick', 'social');
+
+    // If we are displaying the breakdown for a single clicker
     if( $clicker_id = $this->input->get('clicker_id') )
     {
       $data['clicker_'.$clicker_id] = socialclick::clicks(array('clicker_id'=>$clicker_id));
     }
+    // If we are displaying the breakdown for a single type of content
     if( $page = $this->input->get('page') )
     {
       $data['page_'.$page] = socialclick::clicks( array('page'=>$page) );
       $data['content_clickers'] = socialclick::totals('clickers', array('page'=>$page));
     }
+    // If we are displaying the breakdown for a single content owner
     if( ($receiver_id = $this->input->get('receiver_id')) !== false )
     {
       $data['receiver_'.$receiver_id] = socialclick::clicks(array('receiver_id'=>$receiver_id));
