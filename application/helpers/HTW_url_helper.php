@@ -35,7 +35,6 @@ function createEntryURL($entry)
  */
 function createFreelanceJobURL($jobInput)
 {
-
   if (is_numeric($jobInput))
   {
     $CI =& get_instance();
@@ -56,6 +55,43 @@ function createFreelanceJobURL($jobInput)
   $category_name = pre_ci_run_db_routing_helper_url_segment($category_name);
 
   $url = "$category_name/projects/$job_title/view/$job_id";
+  return site_url($url);
+}
+
+/**
+ * creates url for /entries/view/# and /project/#
+ *
+ * Function takes in either a project object or a project ID and
+ * creates a URL from that object.  This is provides a
+ * similar functionality to /db_routing/dc.php.
+ *
+ * Returns URL.
+ *
+ * @param mixed object|integer
+ * @return string
+ */
+function createProjectURL($projInput)
+{
+  if (is_numeric($projInput))
+  {
+    $CI =& get_instance();
+    $proj = $CI->load->model_temp('project', true);
+    $proj->read($projInput);
+  }
+
+  else
+  {
+    $proj = $projInput;
+  }
+
+    $contest_name = $proj->name;
+    $type_name = $proj->projectType()->name . ' design';
+    $project_id = $proj->id;
+
+    $contest_name = pre_ci_run_db_routing_helper_url_segment($contest_name);
+    $type_name = pre_ci_run_db_routing_helper_url_segment($type_name);
+
+  $url = "$type_name/contests/$contest_name/$project_id";
   return site_url($url);
 }
 
