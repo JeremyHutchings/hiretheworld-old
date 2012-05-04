@@ -25,8 +25,8 @@ function createFreelanceJobURL($jobInput) {
 
   if (is_numeric($jobInput)) {
     $CI =& get_instance();
-    $CI->load->model('job','job',true);
-    $job = $CI->job->read($jobInput);
+    $job = $CI->load->model_temp('job',true);
+    $job->read($jobInput);
   }
 
   else {
@@ -39,6 +39,29 @@ function createFreelanceJobURL($jobInput) {
 
   $job_title = pre_ci_run_db_routing_helper_url_segment($job_title);
   $category_name = pre_ci_run_db_routing_helper_url_segment($category_name);
+
+  $url = "$category_name/projects/$job_title/view/$job_id";
+  return site_url($url);
+}
+
+function createProjectURL($projInput) {
+
+  if (is_numeric($projInput)) {
+    $CI =& get_instance();
+    $CI->load->model('project','project',true);
+    $proj = $CI->project->read($projInput);
+  }
+
+  else {
+    $proj = $projInput;
+  }
+
+  $type_name = $job->subcategory()->category()->name;
+  $contest_name = $job->title;
+  $project_name = $job->id;
+
+  $contest_name = pre_ci_run_db_routing_helper_url_segment($contest_name);
+  $type_name = pre_ci_run_db_routing_helper_url_segment($type_name);
 
   $url = "$category_name/projects/$job_title/view/$job_id";
   return site_url($url);
