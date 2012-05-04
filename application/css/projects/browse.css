@@ -284,3 +284,28 @@ img.sub-icon
 #browse #search_projects {
   margin-top:-2px;
 }
+
+#browse .design-jury-btn
+{
+  line-height: 15px;
+  margin-bottom: 10px;
+  margin-top: -25px;
+  padding: 0.2em 0.8em;
+}
+
+#browse .design-jury-btn .small
+{
+  font-weight: normal;
+}
+
+#browse .submit-entry-btn,
+#browse .apply-btn
+{
+  width: 80px;
+}
+
+#browse .submit-entry-btn.push-down,
+#browse .apply-btn.push-down
+{
+  margin-top: 20px;
+}

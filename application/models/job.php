@@ -1945,7 +1945,7 @@ class Job extends BaseProject
               </div>
               <div class="span-2 last">
                 '.($this->status == self::$_STATUS['open'] ? '
-                  <a href="'.site_url('freelance/applications/create').$this->id.'" class="small action align-right span-1">Apply</a>
+                  <a href="'.site_url('freelance/applications/create').$this->id.'" class="small action-right">Apply</a>
                 ' : '').'
               </div>
               <div class="prepend-top span-11 last"></div>
