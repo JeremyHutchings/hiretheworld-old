@@ -10,9 +10,9 @@
 						<li>Work from anywhere</li>
 						<li>Use hourly tracking software and escrow</li>
 						<li>Receive payment by Paypal, Payoneer, or Western Union</li>
-					</ul> 
+					</ul>
 				</div>
-				<a href="http://dev.hiretheworld.com/users/signup" class="action large wide">Register Now!</a>
+				<a href="<?= site_url('users/signup') ?>" class="action large wide">Sign Up Now!</a>
 			</div>
 		</div>
 		<div class="span-24 projects">
@@ -24,6 +24,9 @@
 			        </div>
 			      <? endforeach ?>
 			    </div>
+	  </div>
+	  <div class="button-container center span-24">
+	  	<h3>Start Working &amp; Earning on HiretheWorld today - <a href="<?= site_url('users/signup') ?>" class="action">Sign Up Now - it's Free!</a></h3>
 	  </div>
 	</div>
 </div>
