@@ -133,7 +133,6 @@ class Notification extends BaseModel
         'user'         => 'p',
         'default'      => true,
         'display'      => true,
-        'shareable'    => 'I got hired for a project',
         'tip'          => 'You have accepted a project offer'
       ),
       '9' => array(
@@ -187,7 +186,6 @@ class Notification extends BaseModel
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
-        'shareable'    => 'I hired somebody',
         'email_forced' => true
       ),
       '15' => array(
@@ -213,7 +211,6 @@ class Notification extends BaseModel
         'group'         => '4',
         'user'         => 'p',
         'default'      => true,
-        'shareable'    => 'My entry won a contest',
         'email_forced' => true
       ),
       '18' => array(
@@ -307,7 +304,6 @@ class Notification extends BaseModel
         'label'         => 'I picked a winner for my contest',
         'user'          => 'c',
         'default'       => true,
-        'shareable'     => 'I picked a winner for my contest'
       ),
       // This one is for all VC notifications. We're forcing all VC related notifications for now
       '31' => array(
@@ -350,7 +346,6 @@ class Notification extends BaseModel
         'user'         => 'c',
         'default'      => true,
         'display'      => true,
-        'shareable'    => 'I posted a project',
         'email_forced' => true,
         'tip'          => 'A freelancer accepts your project offer.'
       ),
@@ -824,20 +819,6 @@ class Notification extends BaseModel
   }
 
   /**
-  * update the users_setting table wants_email field
-  * @param {array}  $notification: the new notifications
-  */
-  function updateSharingSetting($user_id, $sharings)
-  {
-
-    foreach( self::$_SUB_GROUPS as $id => $val )
-    {
-      if( !array_key_exists('shareable', $val) ) continue;
-      $this->db->update('users_settings', array('wants_sharing'=>in_array($id, $sharings)?1:0), array('user_id'=>$user_id, 'event_id'=>$id));
-    }
-  }
-
-  /**
    * Returns an array of notifications for the user $user.
    *
    * @param user object $user
@@ -919,19 +900,6 @@ class Notification extends BaseModel
       return false;
   }
 
-  public function userWantsShare($user_id, $preferenceCode)
-  {
-    // if the code does not exist in the array or the item is not shareable, return false
-    if ( !isset(self::$_SUB_GROUPS[$preferenceCode]) or !array_key_exists('shareable', self::$_SUB_GROUPS[$preferenceCode]) ) return false;
-
-    $res = $this->db->where(array('user_id'=>$user_id, 'event_id'=>$preferenceCode))->get('users_settings')->result();
-
-    if( count($res) > 0 and $res[0]->wants_sharing == 1 )
-      return true;
-    else
-      return false;
-  }
-
   /**
    * Generates a notification for a certain event based on the given description.
    * If the reciever is signed up for email regarding this notification - the email will be sent.
@@ -971,32 +939,6 @@ class Notification extends BaseModel
     }
 
     $parent = self::$_NOTIFICATIONS[$type]['parent'];
-
-    // @todo: need to store the messages somewhere
-    // Post a news on the user facebook or/and twitter if the user wants to share this event
-    if( array_key_exists('shareable', self::$_SUB_GROUPS[$parent]) and $this->userWantsShare($userId, $parent) )
-    {
-      $this->load->library( array('facebook', 'tweet') );
-
-      if($data['user']->isConnected('twitter'))
-      {
-        $this->tweet->set_tokens( array('oauth_token' => $data['user']->token('twitter_oauth'), 'oauth_token_secret' => $data['user']->token('twitter_secret')) );
-        $this->tweet->call('post', 'statuses/update', array('status' => $this->postSharing($parent, $data)) );
-        $this->tweet->logout();
-      }
-
-      if($data['user']->isConnected('facebook'))
-      {
-        $attachment = array
-        (
-          'message' => $this->postSharing($parent, $data),
-          'access_token' => $data['user']->token('facebook')
-        );
-        $result = $this->facebook->postNewsFeed('/me/feed/', 'post', $attachment);
-
-      // @todo: do something if $result is false
-      }
-    }
 
     // Sending an email to the user if hf is wants to get email notifications about this event
     if (array_key_exists('email', self::$_NOTIFICATIONS[$type]) and $this->userWantsEmail($userId, $parent) )

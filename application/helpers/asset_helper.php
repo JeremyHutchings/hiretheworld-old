@@ -746,6 +746,10 @@ function get_assets($path)
       $assets['scripts'] = array('HTW/form-helper.js', 'settings/password.js');
       $assets['category'] = 'settings';
       break;
+      case 'settings/social':
+      $assets['style_sheets'] = array_merge($listCSS, array('users/settings.css', 'HTW/frames.css'));
+      $assets['category'] = 'settings';
+      break;
 
     /* assets for financial controller */
     case 'users/financials':

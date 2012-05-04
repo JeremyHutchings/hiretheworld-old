@@ -87,13 +87,6 @@ class Settings extends CI_Controller {
       $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
     }
     $this->load->model('notification', 'notification', true);
-
-    $data['notifications'] = array();
-    foreach (notification::$_SUB_GROUPS as $key => $value)
-    {
-      if (!key_exists('shareable', $value)) continue;
-      $data['notifications'][$key] = $value;
-    }
     $this->load->view('includes/main', $data);
   }
 
@@ -422,6 +415,21 @@ class Settings extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in before changing your password.');
       redirect('users/login');
     }
+  }
+
+  /**
+  * Displays the social settings page
+  */
+  public function social()
+  {
+    $this->checkLogged('Please log in to setup you social settings');
+
+    $data['filter_tab'] = 'social';
+    $data['assets'] = get_assets('settings/social');
+    $data['view'] = 'settings/view';
+    $data['page_title'] = 'Social Settings - Connect with the world!';
+    $data['page_description'] = '';
+    $this->load->view('includes/main', $data);
   }
 }
 ?>

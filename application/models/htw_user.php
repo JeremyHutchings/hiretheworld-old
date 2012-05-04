@@ -995,10 +995,7 @@ class HTW_User extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
-    if( $column_name == 'wants_email' )
-      $CI->notification->updateEmailSetting($this->id, $notifications);
-    else
-      $CI->notification->updateSharingSetting($this->id, $notifications);
+    $CI->notification->updateEmailSetting($this->id, $notifications);
   }
 
   /**
@@ -1163,14 +1160,6 @@ class HTW_User extends BaseModel
     $CI->load->model('notification', 'notification', true);
     return $CI->notification->userWantsEmail($this->id, $preference);
   }
-
-  public function shares($preference)
-  {
-    $CI = &get_instance();
-    $CI->load->model('notification', 'notification', true);
-    return $CI->notification->userWantsShare($this->id, $preference);
-  }
-
   /**
    * Returns an array of days a user wants to get notified about for a specific
    * notification type.
