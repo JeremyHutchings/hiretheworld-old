@@ -434,7 +434,7 @@ class Hotornot extends CI_Controller
       }
 
       // They clearly have seen the unlock message!
-      if( $this->auth_user->mustSee('hot_or_not_unlocked') )
+      if( $this->auth_user->mustSee('hot_or_not_unlocked') && !$this->auth_user->isHacked() )
         $this->auth_user->recordSystemMessageAction('hot_or_not_unlocked', 1);
 
       $this->project->code = $code;

@@ -726,6 +726,8 @@ class Project extends BaseProject
     return $this->db->select('count(*) cnt')
     ->join('mkt_metadata_contest', 'dt_projects.id=mkt_metadata_contest.contest_id')
             ->where_in('dt_projects.project_type_id',$typeIds)
+            ->where('dt_projects.deleted',0)->where('dt_projects.refunded',0)
+            ->where('dt_projects.id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
             ->get('dt_projects')->row()->cnt;
 
   }

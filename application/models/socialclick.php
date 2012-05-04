@@ -16,6 +16,8 @@ class SocialClick extends BaseModel
   var $clicker_id;
   /** @var integer */
   var $receiver_id;
+  /** @var datetime */
+  var $created;
   /** @var integer */
   var $type;
   /** @var integer */
@@ -39,7 +41,7 @@ class SocialClick extends BaseModel
     array('id'=>1, 'code'=>'pr', 'name'=>'profile', 'ref'=>array('contractor-browse', 'profile-page')),
     array('id'=>2, 'code'=>'dc', 'name'=>'design contest', 'ref'=>array('contest-gallery')),
     array('id'=>3, 'code'=>'fp', 'name'=>'project', 'ref'=>array('project-description')),
-    array('id'=>4, 'code'=>'de', 'name'=>'design entry', 'ref'=>array('single-entry', 'contest-gallery')),
+    array('id'=>4, 'code'=>'de', 'name'=>'design entry', 'ref'=>array('single-entry', 'contest-gallery', 'hot-or-not-page')),
     array('id'=>5, 'code'=>'bl', 'name'=>'blog article', 'ref'=>array('single-article', 'article-list')),
     array('id'=>6, 'code'=>'rf', 'name'=>'referrals', 'ref'=>array('invite-your-friends')),
   );
