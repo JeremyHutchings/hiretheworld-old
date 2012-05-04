@@ -47,7 +47,7 @@
     switch($project->project_get_type())
     {
       case 3: // jobs
-        $url = "/freelance/jobs/view/".$activity->project_id;
+        $url = createFreelanceJobURL($activity->project_id);
         break;
       case 101: // assignments
         $url = createFreelanceJobURL($project->job()->id);
