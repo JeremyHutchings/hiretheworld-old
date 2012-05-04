@@ -6,6 +6,23 @@ function site_url($uri = '',$has_anchor = false)
   return $CI->config->site_url($uri,$has_anchor);
 }
 
+function createEntryURL($entry)
+{
+    $entry_id = $entry->id;
+    $designer_name = $entry->designer()->user_name;
+    $contest_name = $entry->project()->name;
+    $type_name = $entry->project()->projectType()->name . ' Design';
+
+    $contest_name = pre_ci_run_db_routing_helper_url_segment($contest_name);
+    $designer_name = pre_ci_run_db_routing_helper_url_segment($designer_name);
+    $type_name = pre_ci_run_db_routing_helper_url_segment($type_name);
+
+    $url = "$type_name/contests/$contest_name/$designer_name/entry/$entry_id";
+    return site_url($url);
+}
+
+
+
 function redirect($uri = '', $has_anchor = false, $method = 'location', $http_response_code = 302)
 {
   $CI = &get_instance();
@@ -104,7 +121,7 @@ function url_cleanup($url)
 }
 
 /**
- * deletes any query included in the url 
+ * deletes any query included in the url
  *  anything after "?" and "#" is removed
  * @param  string $url
  * @return string
@@ -220,7 +237,7 @@ function entry_urls($comment, $entries)
 
     if($CI->auth_user->canView($entry))
     {
-      $comment = preg_replace("/#".$entry->number."/", "<a class='tooltip-comment' href=".site_url('designtourney/entries/view/'.$entry->id).">#".$entry->number."</a> <div class='hidden'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment);
+      $comment = preg_replace("/#".$entry->number."/", "<a class='tooltip-comment' href=".createEntryURL($entry).">#".$entry->number."</a> <div class='hidden'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment);
     }
   }
 

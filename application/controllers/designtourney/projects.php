@@ -1585,7 +1585,7 @@ class Projects extends CI_Controller {
       $this->notification->commentForOwner($this->entry, $this->comment);
 
     $this->session->set_usermsg(2, 'Your comment has been sent.');
-    redirect('designtourney/entries/view/'.$entry_id);
+    redirect(createEntryURL($this->entry));
   }
 
   function addComment()
