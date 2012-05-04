@@ -21,7 +21,28 @@ function createEntryURL($entry)
     return site_url($url);
 }
 
+function createFreelanceJobURL($jobInput) {
 
+  if (is_numeric($jobInput)) {
+    $CI =& get_instance();
+    $CI->load->model('job','job',true);
+    $job = $CI->job->read($jobInput);
+  }
+
+  else {
+    $job = $jobInput;
+  }
+
+  $category_name = $job->subcategory()->category()->name;
+  $job_title = $job->title;
+  $job_id = $job->id;
+
+  $job_title = pre_ci_run_db_routing_helper_url_segment($job_title);
+  $category_name = pre_ci_run_db_routing_helper_url_segment($category_name);
+
+  $url = "$category_name/projects/$job_title/view/$job_id";
+  return site_url($url);
+}
 
 function redirect($uri = '', $has_anchor = false, $method = 'location', $http_response_code = 302)
 {

@@ -26,7 +26,7 @@
       <title><![CDATA[<?= $proj->obj->_xml->title ?>]]></title>
       <date><![CDATA[<?= format_GMT($proj->obj->publish_date, 'r') ?>]]></date>
       <referencenumber><![CDATA[<?= $proj->project_id ?>]]></referencenumber>
-      <url><![CDATA[<?= site_url('freelance/jobs/view/' . $proj->obj->id) ?>]]></url>
+      <url><![CDATA[<?= createFreelanceJobURL($proj->obj) ?>]]></url>
       <company><![CDATA[<?= $owner->_xml->displayName() ?>]]></company>
       <city><![CDATA[<?= $owner->address()->_xml->city ?>]]></city>
       <state><![CDATA[<?= $owner->address()->_xml->state ?>]]></state>

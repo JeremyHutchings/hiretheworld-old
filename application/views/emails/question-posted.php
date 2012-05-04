@@ -9,5 +9,5 @@
 <p>
   To reply to this message, follow the link below:
   <br />
-  <a href="<?= site_url('freelance/jobs/view/' . $job->id ) ?>"><?= site_url('freelance/jobs/view/' . $job->id) ?></a>
+  <a href="<?= createFreelanceJobURL($job) ?>"><?= createFreelanceJobURL($job) ?></a>
 </p>

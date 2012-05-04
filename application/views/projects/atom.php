@@ -31,8 +31,8 @@
     <entry>
     <? if ($proj->project_type == $this->config->item('sites')->freelance): ?>
       <title><?= $proj->obj->_xml->title ?></title>
-      <link href="<?= site_url('freelance/jobs/view/' . $proj->obj->id) ?>" />
-      <id><?= site_url('freelance/jobs/view/' . $proj->obj->id) ?></id>
+      <link href="<?= createFreelanceJobURL($proj->obj) ?>" />
+      <id><?= createFreelanceJobURL($proj->obj) ?></id>
       <updated><?= format_GMT($proj->obj->publish_date, 'Y-m-d\TH:i:sP') ?></updated>
       <summary type="xhtml" xml:lang="en">
         <div class="article" xmlns="http://www.w3.org/1999/xhtml">

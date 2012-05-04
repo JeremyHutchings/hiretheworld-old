@@ -1917,7 +1917,7 @@ class Job extends BaseProject
     '<div class="project-posting '.($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ).($this->project_get_display() ? ' highlight' : '' ).'">
             <div class="title-box">'
               .$this_type.
-              '<a href="'.site_url('freelance/jobs/view/'.$this->id).'" class="large">'.$this->title.'</a>
+              '<a href="'.createFreelanceJobURL($this).'" class="large">'.$this->title.'</a>
               <div class="small">
                 <a href="'.site_url('browse/Freelance-Jobs~(FREELANCE)').'">Projects</a> &raquo; <a href="'.site_url('browse/'.url_title($category->name).'~(F'.$category->id.')').'">'.$category->name.'</a> &raquo; <a href="'.site_url('browse/'.url_title($subcategory->name).'~(f'.$subcategory->id.')').'">'.$subcategory->name.'</a>
               </div>

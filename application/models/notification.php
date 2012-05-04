@@ -1049,7 +1049,7 @@ class Notification extends BaseModel
       case '70': //question reply
       case '68': //question posted
       case '2':
-        return site_url('freelance/jobs/view/'.$this->source_id);
+        return createFreelanceJobURL($this->source_id);
       break;
       case '34': // Interview process
       case '17':
@@ -1065,7 +1065,7 @@ class Notification extends BaseModel
           return site_url('freelance/applications/view/'.$comment->job_id.'/#interview-thread', true);
       break;
       case '20':  // Job Invitation
-        return site_url('freelance/jobs/view/'.$this->source_id);
+        return createFreelanceJobURL($this->source_id);
       break;
       case '33':  // Invitation Accepted
         $name = '_candidate_'.$this->source_id;
@@ -1140,10 +1140,10 @@ class Notification extends BaseModel
       case '69': // Job Clarification posted
       case '50': // Job Criteria Changed
       case '40': // Job Offer
-        return site_url('freelance/jobs/view/'.$this->source_id);
+        return createFreelanceJobURL($this->source_id);
       break;
       case '41': // Job Offer Declined
-        return site_url('freelance/jobs/view/'.$this->source_id.'/archive');
+        return createFreelanceJobURL($this->source_id).'/archive';
       break;
       //source_id here is a project id
       case '28':
@@ -1194,7 +1194,7 @@ class Notification extends BaseModel
         $ci = &get_instance();
         $ci->load->model('contract', 'application', true);
         $ci->application->read($this->source_id);
-        return site_url('freelance/jobs/view/'. $ci->application->job()->id, true);
+        return createFreelanceJobURL($ci->application->job());
       break;
 
     }
@@ -1666,7 +1666,7 @@ class Notification extends BaseModel
     $data['body'] =  $comment->author()->_html->user_name . ' has replied to your question on project "' . $job->title . '"';
     $data['subject'] = $comment->author()->_html->user_name . ' has replied to your question on project "' . $job->title . '"';
 
-    $comment->logClassMessage(Comment::$_LOG_TYPES['comment_reply'], json_encode( array('job_id'=>$job->id, 'parent_id' => $parent_comment->id, 'comment_id' => $comment->id, 'sender_id'=> $comment->author()->id, 'comment_class' => 'job', 'link'=> site_url('freelance/jobs/view/' . $job->id) )) );
+    $comment->logClassMessage(Comment::$_LOG_TYPES['comment_reply'], json_encode( array('job_id'=>$job->id, 'parent_id' => $parent_comment->id, 'comment_id' => $comment->id, 'sender_id'=> $comment->author()->id, 'comment_class' => 'job', 'link'=> createFreelanceJobURL($job) )) );
     $this->event('70', 'freelance', $data, true);
   }
 
