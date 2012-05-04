@@ -736,7 +736,7 @@ class Tasks extends CI_Controller {
     $this->load->library('operation');
 
     // Getting auto bill pending invoices
-    $invoices = $this->db->where('(action & 0x7F400018) = 0x02400018')
+    $invoices = $this->db->where('(action & 0x7F410018) = 0x02400018')
                          ->where('status', Ledger::$_STATUS['proposed'])
                          ->where('trigger_date <=', date('Y-m-d H:i:s'))
                          ->get('invoices')->result();
@@ -803,7 +803,7 @@ class Tasks extends CI_Controller {
     if( count($failed_invoices) )
     {
       $this->load->helper('email');
-      $data['user']->email_address = 'admin@hiretheworld.com';
+      $data['user']email_address = (ENVIRONMENT == 'production') ? 'moderation@hiretheworld.com' : 'htw-moderation@mailinator.com';
       $data['subject'] = 'Ledger Autobill Fund Failed';
       $data['invoices'] = $failed_invoices;
       $data['view'] = 'emails/admin/auto-bill-fail';
@@ -829,7 +829,7 @@ class Tasks extends CI_Controller {
     $this->load->library('operation');
 
     // Getting auto bill pending invoices that are charged
-    $invoices = $this->db->where('(action & 0x7F400028) = 0x02400028')
+    $invoices = $this->db->where('(action & 0x7F410028) = 0x02400028')
                          ->where('status', Ledger::$_STATUS['proposed'])
                          ->where('trigger_date <=', date('Y-m-d H:i:s'))
                          ->get('invoices')->result();
@@ -839,7 +839,6 @@ class Tasks extends CI_Controller {
     foreach( $invoices as $invoice )
     {
       $this->invoice->load($invoice);
-
       if($this->operation->completeFRAutobill($this->invoice))
       {
         $processed_objects++;
@@ -854,7 +853,7 @@ class Tasks extends CI_Controller {
     if( count($failed_invoices) )
     {
       $this->load->helper('email');
-      $data['user']->email_address = 'admin@hiretheworld.com';
+      $data['user']->email_address = (ENVIRONMENT == 'production') ? 'moderation@hiretheworld.com' : 'htw-moderation@mailinator.com';
       $data['subject'] = 'Ledger Autobill Fund Transfer Failed';
       $data['invoices'] = $failed_invoices;
       $data['view'] = 'emails/admin/auto-bill-fail';
