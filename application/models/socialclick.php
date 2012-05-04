@@ -210,6 +210,7 @@ class SocialClick extends BaseModel
       return $sc->db
               ->select('count(*) as clicks, social_clicks.page')
               ->where('deleted', 0)
+              ->where('page !=', 0)
               ->group_by('page')
               ->order_by('clicks DESC')
               ->get('social_clicks')
@@ -224,6 +225,7 @@ class SocialClick extends BaseModel
               ->select('IF(social_clicks.receiver_id = 0, \'HiretheWorld\',users.user_name) as owner_name', false)
               ->select('social_clicks.*')
               ->where('deleted', 0)
+              ->where('page !=', 0)
               ->join('users', 'users.id = social_clicks.receiver_id', 'left')
               ->order_by('social_clicks.page')
               ->get('social_clicks')
@@ -235,6 +237,7 @@ class SocialClick extends BaseModel
               ->select('IF(social_clicks.clicker_id IS NULL, \'Logged Out User\',users.user_name) as clicker_name', false)
               ->select('social_clicks.*')
               ->where('deleted', 0)
+              ->where('page !=', 0)
               ->where('receiver_id', $params['receiver_id'])
               ->join('users', 'users.id = social_clicks.clicker_id', 'left')
               ->order_by('social_clicks.page')
@@ -247,6 +250,7 @@ class SocialClick extends BaseModel
               ->select('count(*) as clicks')
               ->select('social_clicks.clicker_id, social_clicks.ref, social_clicks.type')
               ->where('deleted', 0)
+              ->where('page !=', 0)
               ->where('page', $params['page'])
               ->join('users', 'users.id = social_clicks.clicker_id', 'left')
               ->group_by('clicker_id, ref, type')
@@ -256,6 +260,7 @@ class SocialClick extends BaseModel
     elseif( array_key_exists('clicker', $params) )
       return $sc->db
               ->where('deleted', 0)
+              ->where('page !=', 0)
               ->select('COUNT(*) as clicks')
               ->select('social_clicks.clicker_id, IF(social_clicks.clicker_id IS NULL, \'Logged Out Users\',users.user_name) as user_name', false)
               ->join('users', 'users.id = social_clicks.clicker_id', 'left')
@@ -266,6 +271,7 @@ class SocialClick extends BaseModel
     elseif( array_key_exists('receiver', $params) )
       return $sc->db
               ->where('deleted', 0)
+              ->where('page !=', 0)
               ->select('COUNT(*) as clicks')
               ->select('social_clicks.receiver_id, IF(social_clicks.receiver_id = 0, \'HiretheWorld\',users.user_name) as user_name', false)
               ->join('users', 'users.id = social_clicks.receiver_id', 'left')
@@ -290,6 +296,7 @@ class SocialClick extends BaseModel
       return $sc->db
               ->select('distinct clicker_id', false)
               ->where('deleted', 0)
+              ->where('page !=', 0)
               ->group_by('social_clicks.clicker_id')
               ->get('social_clicks')
               ->num_rows;
@@ -298,6 +305,7 @@ class SocialClick extends BaseModel
       return $sc->db
               ->select('count(*) as total')
               ->where('deleted', 0)
+              ->where('page !=', 0)
               ->get('social_clicks')
               ->row()->total;
   }
