@@ -685,6 +685,11 @@ function get_assets($path)
       $assets['style_sheets'] = array('home/start-contest.css');
       $assets['category'] = 'start-a-contest';
       break;
+    case 'home/freelance':
+      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/project-posting.css', 'home/freelance.css');
+      $assets['category'] = 'home';
+      $assets['scripts'] = array('HTW/project-posting.js');
+      break;
 
       /* assets for users controller */
     case 'users/home':
