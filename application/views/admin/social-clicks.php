@@ -1,12 +1,12 @@
-<h2>Shared Content Stats</h2>
-<table id="content_stats">
+<h2><a href="#" class="toggle" data-toggle="content_stats">Shared Content Stats</a></h2>
+<table id="content_stats" class="<?= ($this->input->get('page')) ? '' : 'hidden' ?>">
   <tr>
     <th>Content</th>
     <th># Clicks ( <?= $total_clicks ?> )</th>
     <th>Actions</th>
   </tr>
   <? foreach( $content_clicks as $click ): $content_data = 'page_'.$click->page ?>
-    <tr>
+    <tr id="page_<?= $click->page ?>">
       <td><?= socialclick::getPage( $click->page )->name ?></td>
       <td><?= $click->clicks ?></td>
       <td><a href="<?= site_url('admin/social/?page='.$click->page, true) ?>#page_<?= $click->page ?>">Breakdown</a></td>
@@ -36,8 +36,8 @@
   <? endforeach ?>
 </table>
 <hr />
-<h2>Clicker Stats</h2>
-<table id="clicker_stats">
+<h2><a href="#" class="toggle" data-toggle="clicker_stats">Clicker Stats</a></h2>
+<table id="clicker_stats" class="<?= ($this->input->get('clicker_id')) ? '' : 'hidden' ?>">
   <tr>
     <th>Clicker ( <?= $total_clickers ?> )</th>
     <th># Clicks ( <?= $total_clicks ?> )</th>
@@ -87,5 +87,56 @@
         </tr>
       <? endif ?>
     </tr>
+  <? endforeach ?>
+</table>
+<hr />
+<h2><a href="#" class="toggle" data-toggle="receiver_stats">Content Owner Stats</a></h2>
+<table id="receiver_stats" class="<?= ($this->input->get('receiver_id') !== false) ? '' : 'hidden' ?>">
+  <tr>
+    <th>Owner</th>
+    <th># Clicks</th>
+    <th>Actions</th>
+  </tr>
+  <? foreach ( $receiver_clicks as $click ): ?>
+    <?
+        $receiver_data = 'receiver_'.$click->receiver_id;
+    ?>
+    <tr id="receiver_<?= $click->receiver_id ?>">
+      <td>
+        <? if( !empty($click->receiver_id) ): $receiver_id = $click->receiver_id ?>
+          <a href="<?= site_url('admin/loginAs/'.$click->receiver_id) ?>">
+            <?= $click->user_name ?>
+          </a>
+        <? else : $receiver_id = 'logged_out' ?>
+          <?= $click->user_name ?>
+        <? endif ?>
+      </td>
+      <td><?= $click->clicks ?></td>
+      <td>
+        <a href="<?= site_url('admin/social/?receiver_id='.$click->receiver_id, true) ?>#receiver_<?= $click->receiver_id ?>">Breakdown</a>
+      </td>
+    </tr>
+    <? if( isset( $$receiver_data ) ): ?>
+      <tr>
+        <td colspan="3">
+          <table>
+            <tr>
+              <th>Content</th>
+              <th>Clicker</th>
+              <th>Medium</th>
+              <th>Originating Page</th>
+            </tr>
+            <? foreach( $$receiver_data as $data ): ?>
+              <tr>
+                <td><?= socialclick::getPage( $data->page )->name ?></td>
+                <td><?= $data->clicker_name ?></td>
+                <td><?= socialclick::getType( $data->type )->name ?></td>
+                <td><?= str_replace('-', ' ', $data->ref) ?></td>
+              </tr>
+            <? endforeach ?>
+          </table>
+        </td>
+      </tr>
+    <? endif ?>
   <? endforeach ?>
 </table>

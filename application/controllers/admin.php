@@ -4530,6 +4530,7 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
       redirect('users/login');
+      return;
     }
 
     $user = $this->load->model_temp('htw_user', true);
@@ -4556,6 +4557,12 @@ class Admin extends CI_Controller {
   */
   public function social()
   {
+    if( !$this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+      return;
+    }
     $this->load->model('socialclick', 'social');
     if( $clicker_id = $this->input->get('clicker_id') )
     {
@@ -4566,8 +4573,13 @@ class Admin extends CI_Controller {
       $data['page_'.$page] = socialclick::clicks( array('page'=>$page) );
       $data['content_clickers'] = socialclick::totals('clickers', array('page'=>$page));
     }
-    $data['content_clicks'] = socialclick::clicks(array('by_page'=>true));
-    $data['clicker_clicks'] = socialclick::clicks();
+    if( ($receiver_id = $this->input->get('receiver_id')) !== false )
+    {
+      $data['receiver_'.$receiver_id] = socialclick::clicks(array('receiver_id'=>$receiver_id));
+    }
+    $data['content_clicks'] = socialclick::clicks( array('by_page'=>true) );
+    $data['clicker_clicks'] = socialclick::clicks( array('clicker'=>true) );
+    $data['receiver_clicks'] = socialclick::clicks( array('receiver'=>true) );
     $data['total_clickers'] = socialclick::totals('clickers');
     $data['total_clicks'] = socialclick::totals('clicks');
     // Information about this view

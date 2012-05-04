@@ -658,8 +658,8 @@ function get_assets($path)
       $assets['scripts'] = array('');
       break;
     case 'admin/social':
-      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'admin/admin-header.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'admin/campaigns.js');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/admin-header.css');
+      $assets['scripts'] = array('admin/social.js');
       break;
 
       /* assets for home controller */

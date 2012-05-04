@@ -204,7 +204,7 @@ class SocialClick extends BaseModel
   {
     $ci = & get_instance();
     $sc = $ci->load->model_temp('socialclick', true);
-    if( !empty($params['by_page']) )
+    if( array_key_exists('by_page', $params) )
       return $sc->db
               ->select('count(*) as clicks, social_clicks.page')
               ->where('deleted', 0)
@@ -212,7 +212,7 @@ class SocialClick extends BaseModel
               ->order_by('clicks DESC')
               ->get('social_clicks')
               ->result();
-    if( !empty($params['clicker_id']) )
+    if( array_key_exists('clicker_id', $params) )
     {
       if( $params['clicker_id'] == 'logged_out')
         $sc->db->where('clicker_id IS NULL', null);
@@ -227,7 +227,19 @@ class SocialClick extends BaseModel
               ->get('social_clicks')
               ->result();
     }
-    if( !empty($params['page']) )
+    if( array_key_exists('receiver_id', $params) )
+    {
+      return $sc->db
+              ->select('IF(social_clicks.clicker_id IS NULL, \'Logged Out User\',users.user_name) as clicker_name', false)
+              ->select('social_clicks.*')
+              ->where('deleted', 0)
+              ->where('receiver_id', $params['receiver_id'])
+              ->join('users', 'users.id = social_clicks.clicker_id', 'left')
+              ->order_by('social_clicks.page')
+              ->get('social_clicks')
+              ->result();
+    }
+    if( array_key_exists('page', $params) )
       return $sc->db
               ->select('IF(social_clicks.clicker_id IS NULL, \'Logged Out Users\',users.user_name) as clicker_name', false)
               ->select('count(*) as clicks')
@@ -239,12 +251,22 @@ class SocialClick extends BaseModel
               ->order_by('clicks DESC, social_clicks.clicker_id, social_clicks.ref')
               ->get('social_clicks')
               ->result();
-    else
+    elseif( array_key_exists('clicker', $params) )
       return $sc->db
               ->where('deleted', 0)
               ->select('COUNT(*) as clicks')
               ->select('social_clicks.clicker_id, IF(social_clicks.clicker_id IS NULL, \'Logged Out Users\',users.user_name) as user_name', false)
               ->join('users', 'users.id = social_clicks.clicker_id', 'left')
+              ->group_by('users.id')
+              ->order_by('clicks DESC')
+              ->get('social_clicks')
+              ->result();
+    elseif( array_key_exists('receiver', $params) )
+      return $sc->db
+              ->where('deleted', 0)
+              ->select('COUNT(*) as clicks')
+              ->select('social_clicks.receiver_id, IF(social_clicks.receiver_id = 0, \'HiretheWorld\',users.user_name) as user_name', false)
+              ->join('users', 'users.id = social_clicks.receiver_id', 'left')
               ->group_by('users.id')
               ->order_by('clicks DESC')
               ->get('social_clicks')
