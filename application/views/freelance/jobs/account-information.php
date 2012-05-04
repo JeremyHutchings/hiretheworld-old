@@ -1,7 +1,7 @@
 <? $budgetType = $job->budgetType(); $budgetType = $budgetTypeObj->load( $budgetType ); ?>
 <? $address = $this->auth_user->address(); ?>
 
-<div class="span-24 box container" id="account-info">
+<div class="span-24 frame border container" id="account-info">
   <div class="boxContent">
 
     <div class="span-23">

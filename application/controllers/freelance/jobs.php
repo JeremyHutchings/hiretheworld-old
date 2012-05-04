@@ -130,8 +130,10 @@ class Jobs extends CI_Controller {
       $this->load->model('file');
       $this->load->model('comment', 'comment', true);
       $this->load->model('contract', 'application', true);
+      $this->load->model('dt_user', 'dt_user', true);
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
+      $data['dtUserObj'] = $this->dt_user;//for contests won
       $data['commentObject'] = $this->comment;
       $data['application'] = $this->application;
       $data['deliveries'] = $this->durations();

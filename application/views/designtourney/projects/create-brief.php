@@ -1,5 +1,5 @@
 <div id="create-brief">
-  <div class="span-24 box">
+  <div class="span-24 frame border">
     <div class="span-18 last ribbon-img blue">
       <span class="ribbon-img-left"></span>
       <h1>You are creating a: <?=_htmltransform( $project_type->name ) ?> Design Contest <?= $project_type->name == 'Web Page' ? "(Uncoded)" : ""; ?></h1>

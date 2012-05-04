@@ -1,5 +1,5 @@
 <? $address = $this->auth_user->address(); ?>
-<div class="span-24 box container" id="posting-type">
+<div class="span-24 frame border container" id="posting-type">
   <div class="boxContent">
 
     <div class="span-22">
