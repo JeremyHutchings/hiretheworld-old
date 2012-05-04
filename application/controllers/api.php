@@ -263,21 +263,25 @@ class Api extends CI_Controller
 
       $this->load->model('file');
       $programLink = $this->file->get( array('source_id' => $id, 'type' => $this->file->type('client-software')->id, 'mime_type' => 'application/zip') );
-      $programLink =  $this->file->load($programLink[0]);
+      $programLink = $this->file->load($programLink[0]);
+      $programLinkName = $programLink->name;
       $programLink = $programLink->link();
 
       $programSigLink = $this->file->get( array('source_id' => $id, 'type' => $this->file->type('client-software')->id, 'mime_type' => 'text/plain') );
-      $programSigLink =  $this->file->load($programSigLink[0]);
+      $programSigLink = $this->file->load($programSigLink[0]);
+      $programSigLinkName = $programSigLink->name;
       $programSigLink = $programSigLink->link();
 
       if($updateUpdater)
       {
         $updaterLink = $this->file->get( array('source_id' => $updaterID, 'type' => $this->file->type('client-updater')->id, 'mime_type' => 'application/zip') );
-        $updaterLink =  $this->file->load($updaterLink[0]);
+        $updaterLink = $this->file->load($updaterLink[0]);
+        $updaterLinkName = $updaterLink->name;
         $updaterLink = $updaterLink->link();
 
         $updaterSigLink = $this->file->get( array('source_id' => $updaterID, 'type' => $this->file->type('client-updater')->id, 'mime_type' => 'text/plain') );
-        $updaterSigLink =  $this->file->load($updaterSigLink[0]);
+        $updaterSigLink = $this->file->load($updaterSigLink[0]);
+        $updaterSigLinkName = $updaterSigLink->name;
         $updaterSigLink = $updaterSigLink->link();
       }
       else
@@ -296,8 +300,12 @@ class Api extends CI_Controller
           'forceReinstall' => $forceReinstall,
           'link' => $programLink,
           'signatureLink' => $programSigLink,
-          'updaterlink' => $updaterLink,
-          'updaterSignatureLink' => $updaterSigLink
+          'updaterLink' => $updaterLink,
+          'updaterSignatureLink' => $updaterSigLink,
+          'name' => $programLinkName,
+          'signatureName' => $programSigLinkName,
+          'updaterName' => $updaterLinkName,
+          'updaterSignatureName' => $updaterSigLinkName
         )
       );
     }
