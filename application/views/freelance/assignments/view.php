@@ -13,7 +13,7 @@
       <div class="header-xlg span-11"><?= $tab_header ?></div>
       <div class="span-7 last">
         <div class="span-7 last">
-          <a href="<?= createFreelanceJobURL($job) ?>">
+          <a href="<?= createFreelanceJobURL($job->id) ?>">
             View original project posting and application
           </a>
         </div>

@@ -11,7 +11,7 @@
     $this->SystemLog->load($entry->data, true, true);
     $proj = $this->SystemLog->_logged_object;
 
-    $buf .= "\"<a href=\"".createFreelanceJobURL($proj)."\">".$proj->_html->title."</a>\"";
+    $buf .= "\"<a href=\"".site_url( 'freelance/jobs/view'.$proj->id)."\">".$proj->_html->title."</a>\"";
 
     $plural = count($logEntries) > 1;
     if($plural)

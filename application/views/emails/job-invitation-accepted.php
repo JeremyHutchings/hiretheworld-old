@@ -3,5 +3,5 @@
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   Congratulations, <?= $sender->_html->displayName() ?> has accepted your invitation to "<?= $job->_html->title ?>"!
-  You can view the contract's terms or send <?= $sender->_html->displayName() ?> a message by clicking <a href="<?= createFreelanceJobURL($job) ?>">here</a>.
+  You can view the contract's terms or send <?= $sender->_html->displayName() ?> a message by clicking <a href="<?= createFreelanceJobURL($job->id) ?>">here</a>.
 </p>

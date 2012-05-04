@@ -21,7 +21,7 @@
     </div>
     <div class="span-24">
       <? if( $job->published() ): ?>
-        <h3>You are editing your project posting "<a href="<?= createFreelanceJobURL($job) ?>"><?= $job->_html->title ?></a>"</h3>
+        <h3>You are editing your project posting "<a href="<?= createFreelanceJobURL($job->id) ?>"><?= $job->_html->title ?></a>"</h3>
       <? else: ?>
         <ul id="tabs" class="steps">
           <?

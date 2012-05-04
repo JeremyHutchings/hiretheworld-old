@@ -35,8 +35,8 @@
     <item>
     <? if ($proj->project_type == $this->config->item('sites')->freelance): ?>
       <title><?= $proj->obj->_xml->title ?></title>
-      <link><?= createFreelanceJobURL($proj->obj) ?></link>
-      <guid><?= createFreelanceJobURL($proj->obj) ?></guid>
+      <link><?= site_url('freelance/jobs/view/' . $proj->obj->id) ?></link>
+      <guid><?= site_url('freelance/jobs/view/' . $proj->obj->id) ?></guid>
       <description><![CDATA[
         <strong>Project Terms</strong>: <?= $proj->obj->_xml->terms() ?><br />
         <strong>Project Category</strong>: <?= $proj->obj->subcategory()->category()->_xml->name ?><br />

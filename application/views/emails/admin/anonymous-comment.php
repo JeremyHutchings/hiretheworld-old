@@ -4,5 +4,5 @@
 </p>
 <p><?= nl2br($comment->_html->body) ?></p>
 <p>
-	Follow this link to approve/delete the message: <a href="<?= createFreelanceJobURL($job) ?>"><?= createFreelanceJobURL($job) ?></a>
+	Follow this link to approve/delete the message: <a href="<?= createFreelanceJobURL($job->id) ?>"><?= createFreelanceJobURL($job->id) ?></a>
 </p>
