@@ -33,7 +33,7 @@
     <input type="hidden" id="uri" value="project/<?= url_title($project->name) .'/'. $project->id ?>" />
   <? elseif( $page == 'rating' ): ?>
     <input type="hidden" id="uri" value="entries/rate/<?= $project->id ?>" />
-    <?= form_hidden('rating', '1') ?>
+    <?= form_hidden('owner_is_rating', '1') ?>
   <? endif ?>
 
   <? // PROJECT MICRODATA  ?>

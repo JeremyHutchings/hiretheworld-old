@@ -3612,10 +3612,11 @@ class HTW_User extends BaseModel
    *
    * creates a new user. The user created this way is a client by default
    *
-   * @param {string} $emailAddr
-   * @param {object} $input : an optional set of user attributes to populate the new record
+   * @param string $emailAddr
+   * @param object $input : an optional set of user attributes to populate the new record
+   * @param boolean newsletter Does this user want to be subscribed to our newsletter or not?
    *
-   * @return {boolean}
+   * @return boolean
    */
   function createNew($emailAddr, $input = false, $newsletter = false)
   {
@@ -3630,7 +3631,7 @@ class HTW_User extends BaseModel
       $this->id = null;
 
       // Remember registration and last activity dates
-      $this->registration_date = date('Y-m-d');
+      $this->registration_date = date('Y-m-d H:i:s');
       $this->last_active = date('Y-m-d H:i:s');
 
       // Newsletter subscription
@@ -3639,7 +3640,7 @@ class HTW_User extends BaseModel
       // Default user's avatar to gravtar.com
       $this->avatar_type = self::$_AVATAR_TYPES['Gravatar.com'];
 
-      // Generate a username if no one was specified in the input
+      // Generate a username if one wasn't specified in the input
       $nameGenerated = false;
       if( !isset($this->user_name) )
       {
