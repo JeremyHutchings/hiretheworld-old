@@ -15,7 +15,7 @@
         </tr>
       </thead>
 
-      <?  
+      <?
         $stages = array(
           'Posted'          => '1',
           'With Applicants' => '2',
@@ -61,7 +61,13 @@
 
           <? $period->rewind() ?>
           <? foreach( $period as $key => $name ) : ?>
-            <td><?= $history[$stage][$key] ?></td>
+            <td>
+              <? if( isset($history[$stage][$key]) ) : ?>
+                <?= $history[$stage][$key] ?>
+              <? else : ?>
+                &nbsp;
+              <? endif ?>
+            </td>
           <? endforeach ?>
         </tr>
         <? endforeach ?>

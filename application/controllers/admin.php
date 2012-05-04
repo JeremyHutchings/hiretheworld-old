@@ -507,7 +507,7 @@ class Admin extends CI_Controller {
     $this->load->library('HTW_Debug');
 
     $period = new reportPeriod($dates->start_date, $dates->end_date);
-    $period->setType('month');
+    //$period->setType('month');
 
     //----------- Freelance projects funnel
     $funnel = $this->reports->freelanceFunnel($period);
