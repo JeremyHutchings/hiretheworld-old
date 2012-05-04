@@ -260,9 +260,9 @@ class HTW_User extends BaseModel
       $conditions['prospective_employer'] = array('sql' => "(
         exists (SELECT * FROM users_system_messages
         WHERE date(users_system_messages.date) >= '{$minDate}' and date(users_system_messages.date) <= '{$maxDate}'
-         and users_system_messages.message_id = 10 and users_system_messages.action_id = 1 
+         and users_system_messages.message_id = 10 and users_system_messages.action_id = 1
          and users_system_messages.user_id = users.id)
-        and NOT EXISTS( 
+        and NOT EXISTS(
           select * from reports_employers where reports_employers.user_id = users.id
            and date(reports_employers.date) >= '{$minDate}'
            and date(reports_employers.date) <= '{$maxDate}'
@@ -277,9 +277,9 @@ class HTW_User extends BaseModel
       $conditions['prospective_freelancer'] = array('sql' => "(
         exists (SELECT * FROM users_system_messages
         WHERE date(users_system_messages.date) >= '{$minDate}' and date(users_system_messages.date) <= '{$maxDate}'
-         and users_system_messages.message_id = 10 and users_system_messages.action_id = 2 
+         and users_system_messages.message_id = 10 and users_system_messages.action_id = 2
          and users_system_messages.user_id = users.id)
-        and NOT EXISTS( 
+        and NOT EXISTS(
           select * from reports_freelancers where reports_freelancers.user_id = users.id
            and date(reports_freelancers.date) >= '{$minDate}'
            and date(reports_freelancers.date) <= '{$maxDate}'
@@ -291,11 +291,11 @@ class HTW_User extends BaseModel
     {
       $minDate = $conditions['active_employer']['min'];
       $maxDate = $conditions['active_employer']['max'];
-      $onlyNew = $conditions['active_employer']['new'];
-      $onlyRepeat = $conditions['active_employer']['repeat'];
+      $onlyNew = !empty($conditions['active_employer']['new']) ? $conditions['active_employer']['new'] : '';
+      $onlyRepeat = !empty($conditions['active_employer']['repeat']) ? $conditions['active_employer']['repeat'] : '';
 
       $conditions['active_employer'] = array('sql' => "(
-        exists ( 
+        exists (
           select * from reports_employers where reports_employers.user_id = users.id
            and date(reports_employers.date) >= '{$minDate}'
            and date(reports_employers.date) <= '{$maxDate}'
@@ -305,7 +305,7 @@ class HTW_User extends BaseModel
       if( !empty($onlyNew) and $onlyNew == 'on' )
       {
         $conditions['new_active_employer'] = array('sql' => "(
-          not exists ( 
+          not exists (
             select * from reports_employers where reports_employers.user_id = users.id
              and date(reports_employers.date) < '{$minDate}'
           )
@@ -315,7 +315,7 @@ class HTW_User extends BaseModel
       if( !empty($onlyRepeat) and $onlyRepeat == 'on' )
       {
         $conditions['new_active_employer'] = array('sql' => "(
-          exists ( 
+          exists (
             select * from reports_employers where reports_employers.user_id = users.id
              and date(reports_employers.date) < '{$minDate}'
           )
@@ -327,11 +327,12 @@ class HTW_User extends BaseModel
     {
       $minDate = $conditions['active_freelancer']['min'];
       $maxDate = $conditions['active_freelancer']['max'];
-      $onlyNew = $conditions['active_freelancer']['new'];
-      $onlyRepeat = $conditions['active_freelancer']['repeat'];
+
+      $onlyNew = !empty($conditions['active_freelancer']['new']) ? $conditions['active_freelancer']['new'] : '';
+      $onlyRepeat = !empty($conditions['active_freelancer']['repeat']) ? $conditions['active_freelancer']['repeat'] : '';
 
       $conditions['active_freelancer'] = array('sql' => "(
-        exists ( 
+        exists (
           select * from reports_freelancers where reports_freelancers.user_id = users.id
            and date(reports_freelancers.date) >= '{$minDate}'
            and date(reports_freelancers.date) <= '{$maxDate}'
@@ -341,7 +342,7 @@ class HTW_User extends BaseModel
       if( !empty($onlyNew) and $onlyNew == 'on' )
       {
         $conditions['new_active_freelancer'] = array('sql' => "(
-          not exists ( 
+          not exists (
             select * from reports_freelancers where reports_freelancers.user_id = users.id
              and date(reports_freelancers.date) < '{$minDate}'
           )
@@ -351,12 +352,30 @@ class HTW_User extends BaseModel
       if( !empty($onlyRepeat) and $onlyRepeat == 'on' )
       {
         $conditions['new_active_freelancer'] = array('sql' => "(
-          exists ( 
+          exists (
             select * from reports_freelancers where reports_freelancers.user_id = users.id
              and date(reports_freelancers.date) < '{$minDate}'
           )
         )");
       }
+    }
+
+    if(!empty($conditions['freelancers_only']) && $conditions['freelancers_only'] == 'on' )
+    {
+      $conditions['freelancers_only'] = array('sql' => "(
+        exists (
+          select * from reports_freelancers where reports_freelancers.user_id = users.id
+        )
+      )");
+    }
+
+    if(!empty($conditions['employers_only']) && $conditions['employers_only'] == 'on' )
+    {
+      $conditions['employers_only'] = array('sql' => "(
+        exists (
+          select * from reports_employers where reports_employers.user_id = users.id
+        )
+      )");
     }
 
     // Joining user activity statistics (view) if needed
@@ -378,7 +397,11 @@ class HTW_User extends BaseModel
     {
       $keyword = $conditions['skill'];
       if( !empty($keyword) )
-        $conditions['skill_search'] = array('sql' => "(exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and ss.name like '%$keyword%'))");
+        $conditions['skill_search'] = array('sql' => "(
+          exists (
+            select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and ss.name like '%$keyword%'
+          )
+        )");
       unset($conditions['skill']);
     }
 

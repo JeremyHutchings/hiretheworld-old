@@ -91,7 +91,7 @@ class reportPeriod implements Iterator
   public function next()
   {
     if ( strtotime( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type ) > $this->endDate )
-    { 
+    {
       $this->lastDate = NULL;
       return NULL;
     }
@@ -145,7 +145,7 @@ class reportPeriod implements Iterator
   }
 
   // Iteration
-  public function rewind() 
+  public function rewind()
   {
     $this->set($this->startDate());
   }
@@ -329,6 +329,44 @@ class reports {
   }
 
   /**********************************************
+   *
+   **********************************************/
+  public function freelanceSkills($period)
+  {
+    $query = "
+      select date_format(u.registration_date, '{$period->SQLkeyFormat}') array_key, count(distinct c.user_id) cnt, s.name skill from reports_freelancers c
+      join users u ON u.id = c.user_id
+      join users_skills us ON us.user_id = c.user_id
+      join skills s ON s.id = us.skill_id
+      where date(u.registration_date) >= '{$period->startDate()}' and date(u.registration_date) <= '{$period->endDate()}'
+      group by date_format(u.registration_date, '{$period->SQLkeyFormat}') ASC, s.name
+      order by cnt desc
+    ";
+
+    $ci = &get_instance();
+    $result = $ci->db->query($query)->result();
+
+    $aRes = array();
+    foreach( $result as $cur )
+    {
+      $aRes[$cur->array_key]['total'] =
+        (isset($aRes[$cur->array_key]['total']) ? $aRes[$cur->array_key]['total'] : 0) +
+          $cur->cnt;
+
+      $aRes[$cur->array_key][$cur->skill] =
+        (isset($aRes[$cur->array_key][$cur->skill]) ? $aRes[$cur->array_key][$cur->skill] : 0) +
+          $cur->cnt;
+    }
+
+    return $aRes;
+  }
+
+  public function totalFreelancers($period)
+  {
+
+  }
+
+  /**********************************************
    * REVENUE AND OTHER MONEY REPORTS
    **********************************************/
   public function revenueHistory($period)
@@ -336,7 +374,7 @@ class reports {
     $query = "
       select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, l.type,
              if(p.project_type = 3 or p.project_type = 101, 'freelance', 'contests') project_type_key,
-             p.project_subcategory_id subcategory_id, 
+             p.project_subcategory_id subcategory_id,
              l.type, sum(if(l.attr = 4, -1, 1)*l.debit) amount
         from ledger l, projects p
        where l.project_id IS NOT NULL
@@ -373,64 +411,64 @@ class reports {
       $aRes[$cur->array_key][$cur->project_type_key][$cur->subcategory_id][$amountType] = $cur->amount;
 
       // Subtotal for products: freelance/contests
-      $aRes[$cur->array_key][$cur->project_type_key]['all'][$amountType] = 
-        (isset($aRes[$cur->array_key][$cur->project_type_key]['all'][$amountType]) ? 
-               $aRes[$cur->array_key][$cur->project_type_key]['all'][$amountType] : 0) + 
+      $aRes[$cur->array_key][$cur->project_type_key]['all'][$amountType] =
+        (isset($aRes[$cur->array_key][$cur->project_type_key]['all'][$amountType]) ?
+               $aRes[$cur->array_key][$cur->project_type_key]['all'][$amountType] : 0) +
                $cur->amount;
 
       // HTW Revenue
       if( in_array($amountType, $HTWrevenue) )
       {
-        $aRes[$cur->array_key][$cur->project_type_key][$cur->subcategory_id]['revenue'] = 
-          (isset($aRes[$cur->array_key][$cur->project_type_key][$cur->subcategory_id]['revenue']) ? 
-                 $aRes[$cur->array_key][$cur->project_type_key][$cur->subcategory_id]['revenue'] : 0) + 
+        $aRes[$cur->array_key][$cur->project_type_key][$cur->subcategory_id]['revenue'] =
+          (isset($aRes[$cur->array_key][$cur->project_type_key][$cur->subcategory_id]['revenue']) ?
+                 $aRes[$cur->array_key][$cur->project_type_key][$cur->subcategory_id]['revenue'] : 0) +
                  $cur->amount;
 
-        $aRes[$cur->array_key][$cur->project_type_key]['all']['revenue'] = 
-          (isset($aRes[$cur->array_key][$cur->project_type_key]['all']['revenue']) ? 
-                 $aRes[$cur->array_key][$cur->project_type_key]['all']['revenue'] : 0) + 
+        $aRes[$cur->array_key][$cur->project_type_key]['all']['revenue'] =
+          (isset($aRes[$cur->array_key][$cur->project_type_key]['all']['revenue']) ?
+                 $aRes[$cur->array_key][$cur->project_type_key]['all']['revenue'] : 0) +
                  $cur->amount;
 
-        $aRes[$cur->array_key]['total']['all']['revenue'] = 
-          (isset($aRes[$cur->array_key]['total']['all']['revenue']) ? 
-                 $aRes[$cur->array_key]['total']['all']['revenue'] : 0) + 
+        $aRes[$cur->array_key]['total']['all']['revenue'] =
+          (isset($aRes[$cur->array_key]['total']['all']['revenue']) ?
+                 $aRes[$cur->array_key]['total']['all']['revenue'] : 0) +
                  $cur->amount;
       }
 
       // Totals
-      $aRes[$cur->array_key][$cur->project_type_key][$cur->subcategory_id]['total'] = 
-        (isset($aRes[$cur->array_key][$cur->project_type_key][$cur->subcategory_id]['total']) ? 
-               $aRes[$cur->array_key][$cur->project_type_key][$cur->subcategory_id]['total'] : 0) + 
-               $cur->amount;
-               
-      $aRes['total'][$cur->project_type_key][$cur->subcategory_id]['total'] = 
-        (isset($aRes['total'][$cur->project_type_key][$cur->subcategory_id]['total']) ? 
-               $aRes['total'][$cur->project_type_key][$cur->subcategory_id]['total'] : 0) + 
-               $cur->amount;
-               
-      $aRes['total'][$cur->project_type_key]['all']['total'] = 
-        (isset($aRes['total'][$cur->project_type_key]['all']['total']) ? 
-               $aRes['total'][$cur->project_type_key]['all']['total'] : 0) + 
+      $aRes[$cur->array_key][$cur->project_type_key][$cur->subcategory_id]['total'] =
+        (isset($aRes[$cur->array_key][$cur->project_type_key][$cur->subcategory_id]['total']) ?
+               $aRes[$cur->array_key][$cur->project_type_key][$cur->subcategory_id]['total'] : 0) +
                $cur->amount;
 
-      $aRes[$cur->array_key][$cur->project_type_key]['all']['total'] = 
-        (isset($aRes[$cur->array_key][$cur->project_type_key]['all']['total']) ? 
-               $aRes[$cur->array_key][$cur->project_type_key]['all']['total'] : 0) + 
+      $aRes['total'][$cur->project_type_key][$cur->subcategory_id]['total'] =
+        (isset($aRes['total'][$cur->project_type_key][$cur->subcategory_id]['total']) ?
+               $aRes['total'][$cur->project_type_key][$cur->subcategory_id]['total'] : 0) +
                $cur->amount;
 
-      $aRes[$cur->array_key]['total']['all'][$amountType] = 
-        (isset($aRes[$cur->array_key]['total']['all'][$amountType]) ? 
-               $aRes[$cur->array_key]['total']['all'][$amountType] : 0) + 
+      $aRes['total'][$cur->project_type_key]['all']['total'] =
+        (isset($aRes['total'][$cur->project_type_key]['all']['total']) ?
+               $aRes['total'][$cur->project_type_key]['all']['total'] : 0) +
                $cur->amount;
 
-      $aRes[$cur->array_key]['total']['all']['total'] = 
-        (isset($aRes[$cur->array_key]['total']['all']['total']) ? 
-               $aRes[$cur->array_key]['total']['all']['total'] : 0) + 
+      $aRes[$cur->array_key][$cur->project_type_key]['all']['total'] =
+        (isset($aRes[$cur->array_key][$cur->project_type_key]['all']['total']) ?
+               $aRes[$cur->array_key][$cur->project_type_key]['all']['total'] : 0) +
                $cur->amount;
-               
-      $aRes['total']['total']['all']['total'] = 
-        (isset($aRes['total']['total']['all']['total']) ? 
-               $aRes['total']['total']['all']['total'] : 0) + 
+
+      $aRes[$cur->array_key]['total']['all'][$amountType] =
+        (isset($aRes[$cur->array_key]['total']['all'][$amountType]) ?
+               $aRes[$cur->array_key]['total']['all'][$amountType] : 0) +
+               $cur->amount;
+
+      $aRes[$cur->array_key]['total']['all']['total'] =
+        (isset($aRes[$cur->array_key]['total']['all']['total']) ?
+               $aRes[$cur->array_key]['total']['all']['total'] : 0) +
+               $cur->amount;
+
+      $aRes['total']['total']['all']['total'] =
+        (isset($aRes['total']['total']['all']['total']) ?
+               $aRes['total']['total']['all']['total'] : 0) +
                $cur->amount;
     }
 

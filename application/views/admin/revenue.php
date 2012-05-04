@@ -23,23 +23,23 @@
       </thead>
 
       <tbody>
-        <? 
+        <?
         $filterKeys = array_keys($filter);
         $structure = array(
-          'contests'  => array( 
-            'caption' => 'Design Contests', 
+          'contests'  => array(
+            'caption' => 'Design Contests',
             'key'     => 'contests'),
-          'contests_breakdown'  => array( 
-            'key'     => 'contests', 
+          'contests_breakdown'  => array(
+            'key'     => 'contests',
             'content' => $contest_types),
-          'freelance' => array( 
-            'caption' => 'Freelance Projects', 
-            'key'     => 'freelance'), 
-          'freelance_breakdown'  => array( 
-            'key'     => 'freelance', 
+          'freelance' => array(
+            'caption' => 'Freelance Projects',
+            'key'     => 'freelance'),
+          'freelance_breakdown'  => array(
+            'key'     => 'freelance',
             'content' => $job_types),
-          'total'     => array( 
-            'caption' => 'TOTAL', 
+          'total'     => array(
+            'caption' => 'TOTAL',
             'key'     => 'total')
         );
         ?>
@@ -67,16 +67,16 @@
 
               <? foreach( $filterKeys as $n => $fk ): ?>
                 <? if( $n > 0 ) echo '<br/>'; ?>
-                <? 
-                  if( $fk == 'total' || $n == 0 ) echo $caption; 
-                  elseif( $fk == 'revenue' ) echo '..... HTW Revenue'; 
-                  elseif( $fk == 'taxes' ) echo '..... Taxes'; 
+                <?
+                  if( $fk == 'total' || $n == 0 ) echo $caption;
+                  elseif( $fk == 'revenue' ) echo '..... HTW Revenue';
+                  elseif( $fk == 'taxes' ) echo '..... Taxes';
                 ?>
                 <? if( $key == 'total' || $n == 0 && count($filterKeys) > 1 ) echo '</strong>'; ?>
               <? endforeach ?>
 
               </td>
-              
+
               <? $period->rewind() ?>
               <? foreach( $period as $periodKey => $name ) : ?>
                 <td <?= ( $subcategory == 'all' ) ? 'class="top-line"' : '' ?>>
@@ -85,7 +85,9 @@
 
                 <? foreach( $filterKeys as $n => $fk ): ?>
                   <? if( $n > 0 ) echo '<br/>'; ?>
-                  <?= money($revenue[$periodKey][$key][$subcategory][$fk]); ?>
+                    <? if( isset($revenue[$periodKey][$key][$subcategory][$fk]) ) : ?>
+                      <?= money($revenue[$periodKey][$key][$subcategory][$fk]); ?>
+                    <? endif ?>
                   <? if( $key == 'total' || $n == 0 && count($filterKeys) > 1 ) echo '</strong>'; ?>
                 <? endforeach ?>
 

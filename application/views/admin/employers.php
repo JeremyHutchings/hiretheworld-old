@@ -21,7 +21,7 @@
           <? foreach( $period as $key=>$name ) : ?>
             <td><?= ( isset($total_users_key[$key]) ) ? $total_users_key[$key] : ' ' ?></td>
           <? endforeach ?>
-        </tr>   
+        </tr>
 
         <? // NEW INACTIVE EMPLOYERS // ?>
         <tr>
@@ -37,7 +37,7 @@
               <? endif ?>
             <? endforeach ?>
             <td>
-              <? 
+              <?
               $filter = array(
                 'prospective_employer[min]='.$period->firstDate(),
                 'prospective_employer[max]='.$period->lastDate());
@@ -54,7 +54,7 @@
           <? foreach( $period as $key=>$name ) : ?>
             <td>
               <? if( isset($total_employers_key[$key]) ): ?>
-              <? 
+              <?
               $filter = array(
                 'activity[contests]=on',
                 'activity[jobs]=on');
@@ -67,7 +67,7 @@
             <? endif; ?>
             </td>
           <? endforeach ?>
-        </tr>   
+        </tr>
 
         <? // PERCENTAGE // ?>
         <tr>
@@ -95,7 +95,7 @@
             <td>
               <strong>
                 <? $active_employers_key[$period->key()] = $num; ?>
-                <? 
+                <?
                 $filter = array(
                   'active_employer[min]='.$period->firstDate(),
                   'active_employer[max]='.$period->lastDate());
@@ -120,7 +120,7 @@
               <? endif ?>
             <? endforeach ?>
             <td>
-              <? 
+              <?
               $filter = array(
                 'active_employer[min]='.$period->firstDate(),
                 'active_employer[max]='.$period->lastDate(),
@@ -145,7 +145,7 @@
               <? endif ?>
             <? endforeach ?>
             <td>
-              <? 
+              <?
               $filter = array(
                 'active_employer[min]='.$period->firstDate(),
                 'active_employer[max]='.$period->lastDate(),
@@ -162,7 +162,7 @@
           <? $period->set($start_date) ?>
           <? foreach( $period as $key=>$name ) : ?>
             <td class="top-line">
-              <? 
+              <?
               $filter = array(
                 'publish_date[min]='.$period->firstDate(),
                 'publish_date[max]='.$period->lastDate(),
@@ -183,7 +183,7 @@
           <? $period->set($start_date) ?>
           <? foreach( $period as $key => $name ) : ?>
             <td>
-              <? 
+              <?
               $filter = array(
                 'start_date[min]='.$period->firstDate(),
                 'start_date[max]='.$period->lastDate(),
@@ -203,7 +203,7 @@
           <? foreach( $period as $key=>$name ) : ?>
             <td><?= ( isset($total_spend_key[$key]['total']) ) ? money($total_spend_key[$key]['total']) : ' ' ?></td>
           <? endforeach ?>
-        </tr>   
+        </tr>
 
         <? // MONEY MADE BY HTW THIS MONTH // ?>
         <tr>
@@ -212,7 +212,7 @@
           <? foreach( $period as $key=>$name ) : ?>
             <td><?= ( isset($total_spend_key[$key]['htw']) ) ? money($total_spend_key[$key]['htw']) : ' ' ?></td>
           <? endforeach ?>
-        </tr>   
+        </tr>
       </tbody>
 
       <tfoot>

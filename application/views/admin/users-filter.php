@@ -4,7 +4,7 @@
       <input type="hidden" name="sort_by" id="sort_by" value="<?= $sort_by ?>"/>
       <input type="hidden" name="sort_order" id="sort_order" value="<?= $sort_order ?>"/>
       <input type="hidden" name="page_number" id="page_number" value="1"/>
-      
+
       <div class="span-8 last">
         <div class="span-8 last">
           <label for="name">Name:</label>
@@ -29,6 +29,10 @@
           <input name="registration_date[min]" class="dateISO" value="<?= (isset($filter['registration_date']['min']))?$filter['registration_date']['min']:''; ?>">
           <label for="registration_date[max]">to</label>
           <input name="registration_date[max]" class="dateISO" value="<?= (isset($filter['registration_date']['max']))?$filter['registration_date']['max']:''; ?>">
+          <input type="checkbox" name="freelancers_only" <?= ( isset($filter['freelancers_only']) )?'checked=true':''; ?> >
+          <label for="freelancers_only">Search freelancers only</label><br />
+          <input type="checkbox" name="employers_only" <?= ( isset($filter['employers_only']) )?'checked=true':''; ?> >
+          <label for="employers_only">Search employers only</label>
         </div>
 
         <div class="span-7 last">
@@ -68,7 +72,7 @@
           <input name="prospective_freelancer[max]" class="dateISO" value="<?= (isset($filter['prospective_freelancer']['max']))?$filter['prospective_freelancer']['max']:''; ?>">
         </div>
       </div>
-      
+
       <div class="span-8 last">
         <div class="span-8 last">
           Active Employers:
@@ -106,10 +110,10 @@
 
 
         <input type="button" name="update" id="update" class="right" value="Update">
-      </div>        
+      </div>
     </form>
   </div>
-  
+
   <div id="result-list" class="container">
   <? $this->load->view('admin/users-list') ?>
   </div>

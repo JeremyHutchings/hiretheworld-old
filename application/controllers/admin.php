@@ -197,7 +197,7 @@ class Admin extends CI_Controller {
        and date(u.date) <= '{$dates->end_date}'
        and message_id = 10
        and action_id = 1
-       and NOT EXISTS( 
+       and NOT EXISTS(
         select * from reports_employers e where e.user_id = u.user_id
            and date(e.date) >= '{$dates->start_date}'
            and date(e.date) <= '{$dates->end_date}')
@@ -346,17 +346,17 @@ class Admin extends CI_Controller {
     $this->load->library('HTW_Debug');
 
     $period = new reportPeriod($dates->start_date, $dates->end_date);
-    $period->setType('month');
+    //$period->setType('month');
 
     // Total number of freelancers
     $start_freelancer_count = $this->db->query("
-      SELECT count(distinct user_id) cnt FROM contractors c
+      SELECT count(distinct user_id) cnt FROM reports_freelancers c
       JOIN users u ON u.id = c.user_id
       WHERE date(registration_date) < '{$dates->start_date}'
       ")->row()->cnt;
 
     $total_freelancers = $this->db->query("
-      select  date_format(u.registration_date, '{$period->SQLkeyFormat}') array_key, count(distinct user_id) cnt from contractors c
+      select  date_format(u.registration_date, '{$period->SQLkeyFormat}') array_key, count(distinct user_id) cnt from reports_freelancers c
       JOIN users u ON u.id = c.user_id
       WHERE date(u.registration_date) >= '{$dates->start_date}' and date(u.registration_date) <= '{$dates->end_date}'
       GROUP BY date_format(u.registration_date, '{$period->SQLkeyFormat}') ASC
@@ -369,8 +369,8 @@ class Admin extends CI_Controller {
        and date(u.date) <= '{$dates->end_date}'
        and message_id = 10
        and action_id = 2
-       and NOT EXISTS( 
-        select * from reports_freelancers e where e.user_id = u.user_id 
+       and NOT EXISTS(
+        select * from reports_freelancers e where e.user_id = u.user_id
            and date(e.date) >= '{$dates->start_date}'
            and date(e.date) <= '{$dates->end_date}')
       GROUP BY date_format(date, '{$period->SQLkeyFormat}') ASC
@@ -414,6 +414,7 @@ class Admin extends CI_Controller {
 
     $total_freelancers_key = array();
     $prev_val = $start_freelancer_count;
+    $freelancer_skills = array();
     foreach( $total_freelancers as $cur )
     {
       $total_freelancers_key[$cur->array_key] = $prev_val + $cur->cnt;
@@ -428,6 +429,41 @@ class Admin extends CI_Controller {
       $prev_val += $cur->cnt;
     }
 
+    $new_freelancers_key = array();
+    foreach( $new_freelancers as $cur )
+    {
+      $new_freelancers_key[$cur->array_key] = $cur->cnt;
+    }
+
+    $new_inactive_freelancers_key = array();
+    foreach( $new_inactive_freelancers as $cur )
+    {
+      $new_inactive_freelancers_key[$cur->array_key] = $cur->cnt;
+    }
+
+    $period->set($dates->start_date);
+    foreach($period as $key => $name)
+    {
+      $gchart_xname_freelancers[] = $name;
+      $gchart_freelancers['new'][] = isset($new_freelancers_key[$key]) ? $new_freelancers_key[$key] : 0 ;
+      $gchart_freelancers['inactive'][] = isset($new_inactive_freelancers_key[$key]) ? $new_inactive_freelancers_key[$key] : 0;
+    }
+
+
+    $data['gchart_xname_freelancers'] = $gchart_xname_freelancers;
+    $data['gchart_freelancers'] = $gchart_freelancers;
+    $data['chartInterval'] = ucfirst($period->getType());
+
+
+    $freelancer_breakdown = $this->reports->freelanceSkills($period);
+    $skills = array();
+    foreach($freelancer_breakdown as $key => $month_skills)
+    {
+      $skills = array_merge($skills, array_keys($month_skills));
+    }
+
+    $skills = array_unique($skills);
+
     $data['new_freelancers'] = $new_freelancers;
     $data['active_freelancers'] = $active_freelancers;
     $data['new_inactive_freelancers'] = $new_inactive_freelancers;
@@ -440,6 +476,9 @@ class Admin extends CI_Controller {
 
     $data['total_freelancers_key'] = $total_freelancers_key;
     $data['total_users_key'] = $total_users_key;
+
+    $data['freelancer_skill_breakdown'] = $freelancer_breakdown;
+    $data['skills'] = $skills;
 
     $data['period'] = $period;
 
@@ -551,13 +590,13 @@ class Admin extends CI_Controller {
       'freelance',
       'contests',
       'total'
-    );       
+    );
 
     $aRes = $this->reports->revenueHistory($period);
 
 
     $period->set($dates->start_date);
-    do 
+    do
     {
       $gchart_xname[] = $period->name();
       foreach( $types as $curType )
@@ -567,7 +606,7 @@ class Admin extends CI_Controller {
         else
           $gchart[$curType][] = 0 + $aRes[$period->key()][$curType]['all']['total'];
       }
-    } 
+    }
     while( $period->next() );
 
 
@@ -637,6 +676,7 @@ class Admin extends CI_Controller {
       unset( $filter['page_number'] );
     }
     $data['total_pages'] = $this->user->count($filter)/20;
+    $data['total_result'] = $this->user->count($filter);
     self::preparePagination($data);
 
     $filterText = '';
@@ -1228,7 +1268,7 @@ class Admin extends CI_Controller {
           $this->db->insert('mkt_metadata_contest', array('contest_id' => $contestId, 'first_page' => ($first ? 1 : 0)));
           if(!empty($niches))
           {
-            foreach ($niches as $niche_id) 
+            foreach ($niches as $niche_id)
             {
               if($niche_id != 0)
                 $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 1));
@@ -1240,7 +1280,7 @@ class Admin extends CI_Controller {
           $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_type_id' => 1));
           if(!empty($niches))
           {
-            foreach ($niches as $niche_id) 
+            foreach ($niches as $niche_id)
             {
               if($niche_id != 0)
                 $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 1));
@@ -1265,7 +1305,7 @@ class Admin extends CI_Controller {
           $this->db->query('INSERT INTO `mkt_metadata_job`(job_id, user_name, total_earned) VALUES('.$jobId.',"'.$candidate[0].'",'.$candidate[1].')');
           if(!empty($niches))
           {
-            foreach( $niches as $niche_id ) 
+            foreach( $niches as $niche_id )
             {
               if( $niche_id != 0 )
                 $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $jobId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 2));
@@ -1277,7 +1317,7 @@ class Admin extends CI_Controller {
           $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $jobId, 'mkt_metadata_type_id' => 2));
           if(!empty($niches))
           {
-            foreach ($niches as $niche_id) 
+            foreach ($niches as $niche_id)
             {
               if($niche_id != 0)
                 $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $jobId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 2));
@@ -1300,7 +1340,7 @@ class Admin extends CI_Controller {
           $this->db->query('INSERT INTO `mkt_metadata_users`(user_id, last_checked_date) VALUES('.$userId.', NOW())');
           if(!empty($niches))
           {
-            foreach ($niches as $niche_id) 
+            foreach ($niches as $niche_id)
             {
               if($niche_id != 0)
                 $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $userId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 3));
@@ -1312,7 +1352,7 @@ class Admin extends CI_Controller {
           $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $userId, 'mkt_metadata_type_id' => 3));
           if(!empty($niches))
           {
-            foreach ($niches as $niche_id) 
+            foreach ($niches as $niche_id)
             {
               if($niche_id != 0)
                 $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $userId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 3));
@@ -1339,7 +1379,7 @@ class Admin extends CI_Controller {
   /**
    * mkt
    *
-   * Displays a list of all contest not checked for mkt material, allows you to review 
+   * Displays a list of all contest not checked for mkt material, allows you to review
    * and mark them as mkt material, assign to niches, etc...
    *
    */
