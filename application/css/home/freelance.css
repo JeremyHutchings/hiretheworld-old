@@ -1,0 +1,49 @@
+#freelance-landing .project-posting {
+  -moz-box-shadow: 3px 3px 4px #CBCBCB;
+  -webkit-box-shadow: 3px 3px 4px #CBCBCB;
+  box-shadow: 3px 3px 4px #CBCBCB;
+}
+
+#freelance-landing .projects {
+	margin-top:20px;
+	margin-bottom:40px;
+}
+
+/* Access Hundreds of Employers */
+#freelance-landing .slide {
+	margin-top:20px;
+  background: url('/mkt/images/home3/hp-slides-bg-2.jpg') 100% bottom no-repeat;
+  height:300px;
+  position:relative;
+}
+
+#freelance-landing .slide .action {
+	position:absolute;
+	bottom:20px;
+	right:100px;
+}
+
+#freelance-landing ul.blue-ok {
+	list-style:none;
+}
+
+#freelance-landing .blue-ok li {
+  font-size: 18px;
+}
+
+#freelance-landing .blue-ok .one-line li {
+  margin-top: 10px;
+}
+
+#freelance-landing .blue-ok li {
+  padding-left: 40px;
+  margin-top: 20px;
+  background: url('/mkt/images/home3/blue-ok.png') left top no-repeat;
+  line-height: 22px;
+}
+
+#freelance-landing .one-line.blue-ok li,
+#freelance-landing .blue-ok li.one-line {
+  background-position: left center;
+  line-height: 28px;
+}
