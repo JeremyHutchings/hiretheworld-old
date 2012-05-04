@@ -242,7 +242,7 @@ class Home extends CI_Controller {
     // This function is supposed to do what it says: produce a blank page
   }
 
-  public function freelanceLanding()
+  public function freelancers()
   {
     $this->load->model('job','job',true);
     $this->load->model(array('systemproject','userfilter'));
@@ -250,9 +250,10 @@ class Home extends CI_Controller {
     $data['projects'] = $this->systemproject->loadJobsByFilter($this->userfilter,10);
     $data['jobObject'] = $this->job;
     $data['view'] = 'home/freelance';
+    $data['current'] = 'freelance';
     $data['assets'] = get_assets('home/freelance');
-    $data['page_title'] ='freelance-home';
-    $data['page_description'] = '';
+    $data['page_title'] ='Find work &amp; Earn Money';
+    $data['page_description'] = 'Sign up as a freelancer on Hiretheworld and start working and earning immediately.';
 
     $this->load->view('includes/main', $data);
   }
