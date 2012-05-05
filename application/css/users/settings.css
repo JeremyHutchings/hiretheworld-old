@@ -100,3 +100,25 @@
 #preferences-form .days strong {
   padding-bottom: 5px;
 }
+
+/* SOCIAL SETTINGS PAGE */
+#social-settings-page #social-sharing a.checkbox {
+  margin-right: 5px;
+  padding: 3px 0 0 20px;
+  background: url('/application/images/check_big.png') no-repeat 0 2px;
+  color: #222;
+  text-decoration: none;
+  line-height: 15px;
+}
+#social-settings-page #social-sharing a.checkbox.checked {
+  background: url('/application/images/check_big_checked.png') no-repeat 0 2px;
+}
+#social-settings-page a.connect {
+  text-decoration: none;
+}
+#social-settings-page a.connect img {
+  margin-right: 10px;
+}
+#social-settings-page p.connected img {
+  vertical-align: middle;
+}

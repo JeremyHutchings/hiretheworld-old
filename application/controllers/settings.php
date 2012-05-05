@@ -37,42 +37,6 @@ class Settings extends CI_Controller {
 
     $this->load->model('country', 'country', true);
     $this->load->library( array('facebook', 'twitter') );
-    if( $this->input->get('twitter_logout') )
-    {
-      $this->twitter->logout();
-      $this->auth_user->removeToken('twitter_oauth');
-      $this->auth_user->removeToken('twitter_secret');
-      unset($this->session->userdata['twitter_oauth_tokens']);
-      $this->session->set_usermsg(2, 'You have successfully disconnected your Twitter account from your HiretheWorld account.');
-    }
-    if( $this->input->get('facebook_logout') )
-    {
-      $this->auth_user->removeToken('facebook');
-      $token = config_item('facebook');
-      $token = 'fb_'.$token['appId'].'_access_token';
-      unset($this->session->userdata[$token]);
-      $this->session->set_usermsg(2, 'You have successfully disconnected your Facebook account from your HiretheWorld account.');
-    }
-    if( $this->twitter->isConnected() and !$this->auth_user->hasToken('twitter'))
-    {
-      $this->auth_user->saveToken( $this->twitter->oauth_token(), 'twitter_oauth' );
-      $this->auth_user->saveToken( $this->twitter->oauth_secret(), 'twitter_secret' );
-      $this->session->set_usermsg(2, 'You have successfully connected your HiretheWorld account with your Twitter account.');
-      redirect('settings');
-      exit;
-      // @todo: add save_token to the redirect uri to allow faster process
-    }
-    if( $this->input->get('save_token') and !$this->auth_user->hasToken('facebook') and $this->facebook->logged_in() )
-    {
-      $this->auth_user->saveToken( $this->facebook->getAccessToken(), 'facebook' );
-      $this->session->set_usermsg(2, 'You have successfully connected your HiretheWorld account with your Facebook account.');
-    }
-
-    if( $this->input->get('save_token') or $this->input->get('facebook_logout') or $this->input->get('twitter_logout') )
-    {
-      redirect('settings');
-      exit;
-    }
 
     $data['filter_tab'] = 'settings';
     $data['assets'] = get_assets('settings/settings');
@@ -424,6 +388,7 @@ class Settings extends CI_Controller {
   {
     $this->checkLogged('Please log in to setup you social settings');
 
+    $this->load->library( array('facebook', 'twitter', 'linkedin') );
     $data['filter_tab'] = 'social';
     $data['assets'] = get_assets('settings/social');
     $data['view'] = 'settings/view';

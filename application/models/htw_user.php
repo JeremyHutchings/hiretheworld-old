@@ -134,6 +134,12 @@ class HTW_User extends BaseModel
 
   static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3, 'linkedin_oauth'=>4, 'linkedin_secret'=>5);
 
+  static $_SHARE_ACTIONS = array(
+    array('id'=>1, 'label'=>'Share when I submit entries to a design contest', 'help'=>'We only post about your submitted entries once a day', 'code'=>'submitted-entry'),
+    array('id'=>2, 'label'=>'Share when I get hired for a project', 'help'=>'We only post about projects you get hired for once a day', 'code'=>'got-hired'),
+    array('id'=>3, 'label'=>'Share when I get paid', 'help'=>'We only post about your earnings once a day and will never disclose the amount', 'code'=>'got-paid'),
+    );
+
   /** @var static array */
   static $_STATUS = array(
     'none'                => 0,  // Invisible?
@@ -3351,7 +3357,10 @@ class HTW_User extends BaseModel
     if( $type == 'twitter')
     {
       $ci->load->library( 'twitter' );
-      if ($ci->twitter->isConnected($this->token('twitter_oauth'), $this->token('twitter_secret')))
+      $tw_oauth = $this->token('twitter_oauth');
+      $tw_secret = $this->token('twitter_secret');
+
+      if ( !empty($tw_oauth) && !empty($tw_secret) && $ci->twitter->isConnected($tw_oauth, $tw_secret))
       {
         return true;
       }
@@ -3360,11 +3369,10 @@ class HTW_User extends BaseModel
       unset($ci->session->userdata['twitter_oauth_tokens']);
       return false;
     }
-    else
+    elseif( $type == 'facebook' )
     {
-      $ci->load->library( 'facebook' );
       $token = $this->token('facebook');
-      if( !$ci->facebook->logged_in($token) )
+      if( !$ci->facebook->hasPermissions() )
       {
         $this->removeToken('facebook');
         $token = config_item('facebook');
@@ -4573,5 +4581,52 @@ class HTW_User extends BaseModel
             $skills
             .'</div>
           </div>';
+  }
+
+  /**
+  * Returns true if the user
+  * had decided to share this particular
+  * action
+  */
+  public function shares( $action )
+  {
+    // If we have an action id, then get the action object
+    if( is_numeric($action) )
+    {
+      $action = self::shareAction( $action );
+    }
+    $index = '_shares_'.$this->id.'_'.$action->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->_custom_vars[$index] = ( $this->db->where('user_id',$this->id)->where('deleted', 0)->where('action_id', $action->id)->get('users_auto_shares')->num_rows > 0 );
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+  * Returns an stdClass object
+  * of a share action, given the
+  * parameter
+  */
+  public static function shareAction( $param )
+  {
+    // If it's numeric, then look up by id
+    if( is_numeric($param) )
+    {
+      foreach( self::$_SHARE_ACTIONS as $action )
+      {
+        if( $action['id'] == $param )
+          return (object) $action;
+      }
+    }
+    // Otherwise, lookup by code
+    else
+    {
+      foreach( self::$_SHARE_ACTIONS as $action )
+      {
+        if( $action['code'] == $param )
+          return (object) $action;
+      }
+    }
   }
 }

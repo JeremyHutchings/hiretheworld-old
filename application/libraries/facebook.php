@@ -125,9 +125,17 @@ class Facebook extends BaseFacebook
     return true;
   }
 
-  public function validUser()
+  public function hasPermissions($perms = 'email,publish_stream,offline_access')
   {
-
+    $current_perms = $this->api('/me/permissions');
+    $current_perms = $current_perms['data'][0];
+    $perms = explode(',', $perms);
+    foreach( $perms as $perm )
+    {
+      if( !array_key_exists($perm, $current_perms) )
+        return false;
+    }
+    return true;
   }
 
   public function login_url()
