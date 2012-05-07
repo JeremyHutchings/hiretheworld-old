@@ -26,7 +26,7 @@ class Entries extends CI_Controller {
       if( $this->auth_user->entriesPerProject( $this->project, true ) >= 10 )
       {
         $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 10 entries per design contest per day. This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
-        redirect(createProjectURL($this->project->id));
+        redirect(createProjectURL($this->project));
         exit;
       }
     }
@@ -44,7 +44,7 @@ class Entries extends CI_Controller {
     if( $this->project->ended() )
     {
       $this->session->set_usermsg(4, 'Sorry, you can no longer submit entries because this contest is now closed.');
-      redirect(createProjectURL($this->project->id));
+      redirect(createProjectURL($this->project));
       return;
     }
     elseif( !$this->auth_user->canView($this->project) )
@@ -66,7 +66,7 @@ class Entries extends CI_Controller {
     elseif( $this->auth_user->owns($this->project) )
     {
       $this->session->set_usermsg(4, 'Sorry, you can not submit entries to your own project.');
-      redirect(createProjectURL($this->project->id));
+      redirect(createProjectURL($this->project));
       return;
     }
 
@@ -227,7 +227,7 @@ class Entries extends CI_Controller {
         $this->auth_user->watch($this->project);
 
         $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
-        $this->history->push(createProjectURL($this->project->id));
+        $this->history->push(createProjectURL($this->project));
 
     //send email if the after 15 entries the contest owner has given no feedback
         if($this->project->numberOfEntries()==15)
@@ -265,7 +265,7 @@ class Entries extends CI_Controller {
       $this->load->model('project', 'project', true);
       $this->project->read($this->entry->project_id);
 
-      redirect(createProjectURL($this->project->id));
+      redirect(createProjectURL($this->project));
       return;
     }
 
