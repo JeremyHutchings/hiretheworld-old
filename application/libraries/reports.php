@@ -333,10 +333,7 @@ class reports {
   {
     $realtime = array();
     $ci = &get_instance();
-    $ci->load->library('HTW_Debug');
     $ci->load->helper('array_helper');
-
-    $ci->htw_debug->off();
 
     $realtime['drafts'] = $ci->db->query("
       select count(*) cnt
@@ -346,8 +343,6 @@ class reports {
         and deleted = 0;
     ")->row()->cnt;
 
-    $ci->htw_debug->dump($realtime['drafts'], 'drafts');
-
     $realtime['posted'] = $ci->db->query("
       SELECT count(*) cnt
       from fr_jobs j
@@ -356,10 +351,7 @@ class reports {
         and date(j.expiry_date) >= curdate()
         and j.deleted = 0
         and a.provider_id IS NULL
-      order by j.id desc;
     ")->row()->cnt;
-
-    $ci->htw_debug->dump($realtime['posted'], 'posted');
 
     $realtime['applicants'] = $ci->db->query("
       SELECT count(distinct j.id) cnt from fr_jobs j
@@ -371,8 +363,6 @@ class reports {
         and j.deleted = 0
         and j.publish_date >= date_sub(curdate(), interval 30 day)
     ")->row()->cnt;
-
-    $ci->htw_debug->dump($realtime['applicants'], 'applicants');
 
     $realtime['message'] = $ci->db->query("
       SELECT count(distinct j.id) cnt from fr_jobs j
@@ -386,8 +376,6 @@ class reports {
         and j.deleted = 0
     ")->row()->cnt;
 
-    $ci->htw_debug->dump($realtime['message'], 'message');
-
     $realtime['pending'] = $ci->db->query("
       SELECT count(distinct j.id) cnt from fr_jobs j
         JOIN fr_candidates a ON a.job_id = j.id
@@ -396,8 +384,6 @@ class reports {
         and date(a.activity_date) >= date_sub(curdate(), interval 30 day)
         and j.deleted = 0
     ")->row()->cnt;
-
-    $ci->htw_debug->dump($realtime['pending'], 'pending');
 
     /********************************************
      * l => all projects that have a payment \
@@ -449,7 +435,6 @@ class reports {
     ")->row();
 
     $realtime['projects_only_escrow'] = $projects_only_escrow;
-    $ci->htw_debug->dump($realtime['projects_only_escrow'], 'projects_only_escrow');
 
     $projects_with_payment = $ci->db->query("
       select count(distinct a.project_id) cnt, sum(credit)-sum(debit) as escrow from ledger a
@@ -476,7 +461,6 @@ class reports {
     ")->row();
 
     $realtime['projects_with_payment'] = $projects_with_payment;
-    $ci->htw_debug->dump($realtime['projects_with_payment'], 'projects_with_payment');
 
     return $realtime;
   }
