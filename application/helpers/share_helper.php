@@ -111,24 +111,23 @@ function set_OG_data( $object, &$data )
       $winner->load( $object->winners(1) );
       $data['og_img'] = $winner->entry()->file()->thumb();
     }
-    if( !$object->ended() )
+
+    if( isset($data['hot_or_not_code']) )
     {
-      if( isset($data['hot_or_not_code']) )
-      {
-        $data['og_title'] = 'Desigh Jury for ' . $project_type.' design contest being held by '.$object->owner()->displayName(false);
-        $data['og_description'] = $object->owner()->displayName(false).' is looking for feedback on their '.$project_type.' design contest. Rate their entries through the "Design Jury" feature.';
-      }
-      else
-      {
-        $data['og_title'] = $project_type.' design contest being held by '.$object->owner()->displayName(false);
-        $data['og_description'] = $object->owner()->displayName(false).'\'s '.$project_type.' design contest is accepting entries for their '.money($object->combinedPrizeAmounts(), true).' prize';
-      }
+      $data['og_title'] = $object->owner()->displayName(false).' needs your help picking their new '. $project_type;
+      $data['og_description'] = $object->owner()->displayName(false).' is running a '.$project_type.' design contest and wants you to get on his Design Jury!';
+    }
+    elseif( !$object->ended() )
+    {
+      $data['og_title'] = $project_type.' design contest being held by '.$object->owner()->displayName(false);
+      $data['og_description'] = $object->owner()->displayName(false).'\'s '.$project_type.' design contest is accepting entries for their '.money($object->combinedPrizeAmounts(), true).' prize';
     }
     else
     {
       $data['og_title'] = 'Great '.$project_type.' design contest held by '.$object->owner()->displayName(false);
       $data['og_description'] = $object->owner()->displayName(false).'\'s '.$project_type.' contest cost '.money($object->combinedPrizeAmounts(), true).' and received '.$object->numberOfEntries(null, array('dt_entries.deleted' => 0)).' entries from designers from all over the world!';
     }
+
 
   }
   elseif( strstr(get_class($object), 'Job') )

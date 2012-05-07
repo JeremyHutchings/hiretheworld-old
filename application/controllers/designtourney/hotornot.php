@@ -265,7 +265,7 @@ class Hotornot extends CI_Controller
         $data['page_title'] = 'Graphic Design Jury';
         $data['page_description'] = '';
         $data['hot_or_not_code'] = $code;
-        set_OG_data($this->project, $data)
+        set_OG_data($this->project, $data);
         $this->load->view('includes/main', $data);
       }
       else
