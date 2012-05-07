@@ -389,6 +389,14 @@ class Settings extends CI_Controller {
     $this->checkLogged('Please log in to setup you social settings');
 
     $this->load->library( array('facebook', 'twitter', 'linkedin') );
+    if( $this->input->get('oauth_verifier') )
+    {
+      $tokens = $this->twitter->access_token();
+      echo '<pre>';
+      var_dump($tokens);exit;
+      $this->auth_user->saveToken($tokens['oauth_token'], 'twitter_oauth');
+      $this->auth_user->saveToken($tokens['oauth_token_secret'], 'twitter_secret');
+    }
     $data['filter_tab'] = 'social';
     $data['assets'] = get_assets('settings/social');
     $data['view'] = 'settings/view';

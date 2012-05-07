@@ -3360,19 +3360,19 @@ class HTW_User extends BaseModel
       $tw_oauth = $this->token('twitter_oauth');
       $tw_secret = $this->token('twitter_secret');
 
-      if ( !empty($tw_oauth) && !empty($tw_secret) && $ci->twitter->isConnected($tw_oauth, $tw_secret))
+      if( empty($tw_oauth) || empty($tw_secret) || !$ci->twitter->isConnected($tw_oauth, $tw_secret) )
       {
-        return true;
+        $this->removeToken('twitter_oauth');
+        $this->removeToken('twitter_secret');
+        unset($ci->session->userdata['twitter_oauth_tokens']);
+        return false;
       }
-      $this->removeToken('twitter_oauth');
-      $this->removeToken('twitter_secret');
-      unset($ci->session->userdata['twitter_oauth_tokens']);
-      return false;
+      return true;
     }
     elseif( $type == 'facebook' )
     {
       $token = $this->token('facebook');
-      if( !$ci->facebook->hasPermissions() )
+      if( empty($token) || !$ci->facebook->hasPermissions() )
       {
         $this->removeToken('facebook');
         $token = config_item('facebook');
