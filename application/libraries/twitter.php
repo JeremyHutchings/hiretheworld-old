@@ -5,7 +5,9 @@ require_once "tmhUtilities.php";
 
 Class Twitter extends tmhUtilities
 {
-	public function __construct( $config = array() )
+  static $_USER_INFO = null;
+
+  public function __construct( $config = array() )
 	{
     $this->ci = & get_instance();
     $this->ci->load->config('tweet');
@@ -123,8 +125,42 @@ Class Twitter extends tmhUtilities
   * Returns the url to the picture of
   * the logged in user
   */
-  public function picture()
+  public function picture( $user = null )
   {
+    $this->set_info( $user );
+    if( !empty(self::$_USER_INFO) )
+      return self::$_USER_INFO->profile_image_url_https;
 
+  }
+
+  /**
+  * Returns user's name on twitter
+  */
+  public function name( $user = null )
+  {
+    $this->set_info( $user );
+    if( !empty(self::$_USER_INFO) )
+      return self::$_USER_INFO->name;
+  }
+
+  /**
+  * This function makes a call to twitter
+  * And gets the basic information for a
+  * user
+  */
+  private function set_info( $user = null )
+  {
+    if( is_null(self::$_USER_INFO) )
+    {
+      if( empty($user) )
+        $user = $this->ci->auth_user;
+      $code = $this->oAuth->request( 'GET', $this->oAuth->url('1/users/show'), array('user_id'=>$user->tw_id) );
+      if( $code == 200 )
+      {
+        self::$_USER_INFO = json_decode($this->oAuth->response['response']);
+      }
+      else
+        self::$_USER_INFO = false;
+    }
   }
 }

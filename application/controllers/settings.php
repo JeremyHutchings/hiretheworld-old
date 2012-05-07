@@ -392,8 +392,8 @@ class Settings extends CI_Controller {
     if( $this->input->get('oauth_verifier') )
     {
       $tokens = $this->twitter->access_token();
-      echo '<pre>';
-      var_dump($tokens);exit;
+      $this->auth_user->tw_id = $tokens['user_id'];
+      $this->auth_user->save();
       $this->auth_user->saveToken($tokens['oauth_token'], 'twitter_oauth');
       $this->auth_user->saveToken($tokens['oauth_token_secret'], 'twitter_secret');
     }
@@ -403,6 +403,23 @@ class Settings extends CI_Controller {
     $data['page_title'] = 'Social Settings - Connect with the world!';
     $data['page_description'] = '';
     $this->load->view('includes/main', $data);
+  }
+
+  /**
+  * Connects a user to facebook and saves
+  * The access token for future use
+  */
+  public function FBConnect()
+  {
+    // We've got stuff from facebook. let's get a token
+    if( $this->input->get('state') && $this->input->get('code') )
+    {
+      $token = $this->facebook->getAccessToken();
+      $this->auth_user->saveToken($token, 'facebook');
+      $this->auth_user->fb_id = $this->facebook->id();
+      $this->auth_user->save();
+      redirect('settings/social');
+    }
   }
 }
 ?>

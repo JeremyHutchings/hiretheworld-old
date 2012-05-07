@@ -125,22 +125,29 @@ class Facebook extends BaseFacebook
     return true;
   }
 
-  public function hasPermissions($perms = 'email,publish_stream,offline_access')
+  public function hasPermissions($token, $perms = 'email,publish_stream,offline_access')
   {
-    $current_perms = $this->api('/me/permissions');
-    $current_perms = $current_perms['data'][0];
-    $perms = explode(',', $perms);
-    foreach( $perms as $perm )
+    try
     {
-      if( !array_key_exists($perm, $current_perms) )
-        return false;
+      $current_perms = $this->api('/me/permissions&access_token='.$token);
+      $current_perms = $current_perms['data'][0];
+      $perms = explode(',', $perms);
+      foreach( $perms as $perm )
+      {
+        if( !array_key_exists($perm, $current_perms) )
+          return false;
+      }
+      return true;
     }
-    return true;
+    catch (FacebookApiException $e)
+    {
+      return false;
+    }
   }
 
-  public function login_url()
+  public function login_url( $redirect = null )
   {
-    return $this->getLoginUrl(array('scope'=>'email,publish_stream,offline_access'));
+    return $this->getLoginUrl(array('scope'=>'email,publish_stream,offline_access'), $redirect);
   }
 
   public function logout_url()
@@ -164,6 +171,12 @@ class Facebook extends BaseFacebook
   {
     $fb_data = $this->ci->session->userdata('fb_data');
     return "https://graph.facebook.com/".$fb_data['me']['id']."/picture";
+  }
+
+  public function id()
+  {
+    $fb_data = $this->ci->session->userdata('fb_data');
+    return $fb_data['me']['id'];
   }
 
   public function postNewsFeed($action, $method, $message)

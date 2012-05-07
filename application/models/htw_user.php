@@ -3374,7 +3374,7 @@ class HTW_User extends BaseModel
     elseif( $type == 'facebook' )
     {
       $token = $this->token('facebook');
-      if( empty($token) || !$ci->facebook->hasPermissions() )
+      if( empty($token) || !$ci->facebook->hasPermissions($token) )
       {
         $this->removeToken('facebook');
         $token = config_item('facebook');
@@ -3382,6 +3382,7 @@ class HTW_User extends BaseModel
         unset($this->session->userdata[$token]);
         return false;
       }
+      $this->facebook->logged_in($token);
       return true;
     }
   }

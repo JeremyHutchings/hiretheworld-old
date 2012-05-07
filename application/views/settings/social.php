@@ -17,7 +17,7 @@
           <strong>Connected to Facebook</strong>
         </p>
       <? else: ?>
-        <a href="<?= $this->facebook->login_url() ?>" alt="Connect your Facebook and HiretheWorld accounts" class="connect">
+        <a href="<?= $this->facebook->login_url( site_url('settings/FBConnect') ) ?>" alt="Connect your Facebook and HiretheWorld accounts" class="connect">
           <img src="<?= site_url('application/images/fb_connect.png') ?>" alt="image of facebook connect on HiretheWorld" />
         </a>
       <? endif ?>
@@ -28,7 +28,7 @@
           <img src="<?= $this->twitter->picture() ?>" alt="Picture of <?= $this->twitter->name() ?>" />
           <strong>Connected to Twitter</strong>
         </p>
-      <? else: $this->twitter->login_url() ?>
+      <? else: ?>
         <a href="<?= $this->twitter->login_url() ?>" alt="Connect your Twitter and HiretheWorld accounts" class="connect">
           <img src="<?= site_url('application/images/tw_connect.png') ?>" alt="image of twitter connect on HiretheWorld" />
         </a>
