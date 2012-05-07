@@ -19,6 +19,8 @@ class HTW_User extends BaseModel
   var $fb_id;
   /** @var integer li_id */
   var $li_id;
+  /** @var integer tw_id */
+  var $tw_id;
   /** @var string */
   var $first_name;
   /** @var string */
