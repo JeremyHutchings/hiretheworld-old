@@ -1,5 +1,5 @@
 <div id="job-desc">
-  <div class="span-24 box container">
+  <div class="span-24 frame border container">
     <div class="boxContent">
 
       <div class="span-22 append-bottom">

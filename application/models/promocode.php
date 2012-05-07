@@ -29,13 +29,13 @@ class PromoCode extends BaseModel
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
-  
+
   /** @var static array */
   static $_TYPES = array(
     'percentage'              => 1,
     'credit'                  => 2
   );
-  
+
   /**
    * calls parent constructor to construct a table named campaigns
    */
@@ -74,7 +74,7 @@ class PromoCode extends BaseModel
   {
     return $this->description;
   }
-  
+
   /**
    * returns the credit, if it is set.
    *
@@ -85,7 +85,7 @@ class PromoCode extends BaseModel
     if ( $this->type == self::$_TYPES['credit'] ) return $this->amount;
     else return 0;
   }
-  
+
   /**
    * checks the users_promo_codes table for this user and promo code. Returns true if this user has already used this promo code.
    *
@@ -94,12 +94,12 @@ class PromoCode extends BaseModel
    */
   public function usedBy($user)
   {
-    if ( $this->db->select('count(*) as num')->from('users_promo_codes')->where(array('user_id'=>$user->id, 'promo_code_id'=>$this->id))->get()->row()->num >= 1 ) 
+    if ( $this->db->select('count(*) as num')->from('users_promo_codes')->where(array('user_id'=>$user->id, 'promo_code_id'=>$this->id))->get()->row()->num >= 1 )
       return true;
-    else 
+    else
       return false;
   }
-  
+
   /**
    * generates an array of promo-codes that were used on the site. Indicates how many users used each promo-code.
    * This method is used in admin reports
@@ -113,7 +113,7 @@ class PromoCode extends BaseModel
 
     return $ret;
   }
- 
+
   /**
    * reads a promo-code assigned to the given project
    *
@@ -128,20 +128,19 @@ class PromoCode extends BaseModel
     $res = $this->db->where('project_id', $project_id)->get('users_promo_codes')->row();
     if( count($res) > 0 ) $this->read( $res->promo_code_id );
   }
- 
+
   /**
    * registers this promo-code as used by a given user for a given project
-   * 
-   * @param {mixed} $user 
+   *
+   * @param {mixed} $user
    * @param {integer} $site
    * @param {mixed} $project
    */
   public function register($user, $site = 1, $project = null)
   {
-    if( !$this->exists() or $this->expired() ) 
+    if( !$this->exists() or $this->expired() )
     {
       $ci = &get_instance();
-      $ci->session->set_usermsg(4, 'The promo code you entered is either invalid or expired');
       return false;
     }
 
@@ -157,8 +156,8 @@ class PromoCode extends BaseModel
     $conditions['promo_code_id'] = $this->id;
 
     $current_promo_code = $this->db->from('users_promo_codes')->where($conditions)->get();
-    
-    if( $current_promo_code->num_rows == 0 ) 
+
+    if( $current_promo_code->num_rows == 0 )
     {
       $conditions['user_id'] = $user_id;
       $this->db->insert('users_promo_codes', $conditions);
@@ -170,7 +169,7 @@ class PromoCode extends BaseModel
 
     return true;
   }
-  
+
   /**
    * returns the percentage, if it is set.
    *
@@ -181,7 +180,7 @@ class PromoCode extends BaseModel
     if ( $this->type == self::$_TYPES['percentage'] ) return $this->amount;
     else return 0;
   }
-  
+
   public function msgDoesntExist()
   {
     return 'This promo code doesn\'t exist';
@@ -192,12 +191,12 @@ class PromoCode extends BaseModel
    */
   public function expired()
   {
-    return time_compare( $this->expiry, '<', date('Y-m-d') ); 
+    return time_compare( $this->expiry, '<', date('Y-m-d') );
   }
-  
+
   /**
    * expire
-   * 
+   *
    * Expires this promo code
    * Returns the success message that could be used on the front-end
    *
@@ -209,10 +208,10 @@ class PromoCode extends BaseModel
     $this->save();
     return 'Promo code "'.$this->code.'" is now expired!';
   } // expire
-  
+
   /**
    * delete
-   * 
+   *
    * Soft-deletes this promo code by expiring it.
    * Returns the success message that could be used on the front-end
    *

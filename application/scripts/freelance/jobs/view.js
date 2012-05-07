@@ -39,8 +39,8 @@ $(function(){
     }
   });
 
-  $('.pending').qtip({
-    content: $('.pending').next('.pending-content').html(),
+  $('.pending-project').qtip({
+    content: $('.pending-project').next('.pending-content').html(),
     style: {
       classes: 'ui-tooltip-dark ui-tooltip-tipsy'
     },
