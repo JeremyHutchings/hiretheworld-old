@@ -6,6 +6,18 @@ function site_url($uri = '',$has_anchor = false)
   return $CI->config->site_url($uri,$has_anchor);
 }
 
+/**
+ * creates url for entries
+ *
+ * Function takes in an entry object and
+ * creates a URL from that object.  This is provides a
+ * similar functionality to /db_routing/dc.php.
+ *
+ * Returns URL.
+ *
+ * @param mixed object
+ * @return string
+ */
 function createEntryURL($entry)
 {
     $entry_id = $entry->id;
