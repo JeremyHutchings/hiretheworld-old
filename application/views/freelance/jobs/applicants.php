@@ -388,7 +388,7 @@
           <div id = "divider"></div>
           <div class = "left">Projects Completed: <?= $candidate->numberOfAssignments('completed') ?></div>
           <div id = "divider"></div>
-          <div class = "left">Contests Won: <?= $dt_user->getRelatedModel('dt_user', 'id')->countTourneysWon() ?></div>
+          <div class = "left">Contests Won: <?= $dt_user->countTourneysWon() ?></div>
         </div>
       </div>
     </div>
