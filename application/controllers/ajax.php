@@ -95,7 +95,7 @@ class Ajax extends CI_Controller {
         $this->entry = $this->entry->load($entry);
         $rel = $this->entry->file()->thumb();
         $featured_entry = new stdClass();
-        $featured_entry->link = createProjectURL($this->entry->project()->id);
+        $featured_entry->link = createProjectURL($this->entry->project());
         $featured_entry->image = $rel;
         $featured_entry->num_entries = $this->entry->project()->numberOfEntries();
         $featured_entry->project_name = $this->entry->project()->name;

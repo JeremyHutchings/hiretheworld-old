@@ -107,7 +107,7 @@ class Projects extends CI_Controller {
     $this->checkType();
     if( $this->project->valid($code) )
       $this->session->set_userdata('canVote'.$id, '1');
-    redirect(createProjectURL($this->project->id));
+    redirect(createProjectURL($this->project));
   }
 
   public function saveBrief ()
@@ -270,7 +270,7 @@ class Projects extends CI_Controller {
     {
       // this must be a stale draft, so include a redirect link to the
       // live contest
-      $data['live_contest'] = createProjectURL($this->project->id);
+      $data['live_contest'] = createProjectURL($this->project);
     }
 
     $data['data'] = json_encode ( $data );
@@ -350,7 +350,7 @@ class Projects extends CI_Controller {
         if(!$this->project->has('nda'))
         {
           // also tweet contest because we didn't do it before
-          $message = '#contests ' . money($this->project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $this->project->name .' '. $this->bitly->shorten(createProjectURL($this->project->id)) .' '. $this->project->projectType()->hash_tag;
+          $message = '#contests ' . money($this->project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $this->project->name .' '. $this->bitly->shorten(createProjectURL($this->project)) .' '. $this->project->projectType()->hash_tag;
 
           tweet('design', $message);
         }
@@ -557,7 +557,7 @@ class Projects extends CI_Controller {
       $this->load->view('includes/main', $data);
     }
     else
-      redirect(createProjectURL($this->project->id));
+      redirect(createProjectURL($this->project));
   }
 
   function viewNDA($project_id)
@@ -727,7 +727,7 @@ class Projects extends CI_Controller {
         {
           $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / entry::$_PER_PAGE);
         }
-        $config['base_url'] = createProjectURL($this->project->id).$filter;
+        $config['base_url'] = createProjectURL($this->project).$filter;
         $this->pagination->initialize($config);
 
         $this->load->model('comment', 'comment', true);
@@ -922,7 +922,7 @@ class Projects extends CI_Controller {
         else
         {
           $this->session->set_usermsg(2, 'Success! Your changes have been applied to your contest.');
-          redirect(createProjectURL($this->project->id));
+          redirect(createProjectURL($this->project));
         }
       }
       // if we're paying for a brand new contest to start:
@@ -1292,7 +1292,7 @@ class Projects extends CI_Controller {
           $this->load->helper('twitter_helper');
           if ($purpose == 'publish')
           {
-            $message = '#contests ' . money($this->project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $this->project->name .' '. $this->bitly->shorten(createProjectURL($this->project->id)) .' '. $this->project->projectType()->hash_tag;
+            $message = '#contests ' . money($this->project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $this->project->name .' '. $this->bitly->shorten(createProjectURL($this->project)) .' '. $this->project->projectType()->hash_tag;
 
             tweet('design', $message);
           }
@@ -1300,12 +1300,12 @@ class Projects extends CI_Controller {
           {
             if ($prizes)
             {
-              $message = '#contests ' . $this->project->name . ' Upgraded! Now ' . money($this->project->combinedPrizeAmounts(), true). ' in total prizes ' . $this->bitly->shorten(createProjectURL($this->project->id)) .' '. $this->project->projectType()->hash_tag;
+              $message = '#contests ' . $this->project->name . ' Upgraded! Now ' . money($this->project->combinedPrizeAmounts(), true). ' in total prizes ' . $this->bitly->shorten(createProjectURL($this->project)) .' '. $this->project->projectType()->hash_tag;
               tweet('design', $message);
             }
             elseif ($extended)
             {
-              $message = '#contests ' . $this->project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($this->project->combinedPrizeAmounts(), true) .' '. $this->bitly->shorten(createProjectURL($this->project->id)) .' '. $this->project->projectType()->hash_tag;
+              $message = '#contests ' . $this->project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($this->project->combinedPrizeAmounts(), true) .' '. $this->bitly->shorten(createProjectURL($this->project)) .' '. $this->project->projectType()->hash_tag;
               tweet('design', $message);
             }
           }
@@ -1319,7 +1319,7 @@ class Projects extends CI_Controller {
           $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
         }
 
-        redirect(createProjectURL($this->project->id));
+        redirect(createProjectURL($this->project));
         exit;
       }
       else
@@ -1555,7 +1555,7 @@ class Projects extends CI_Controller {
     $this->auth_user->watch($this->project);
 
     $this->session->set_usermsg(2, 'You are now watching this contest!');
-    redirect(createProjectURL($this->project->id));
+    redirect(createProjectURL($this->project));
   }
 
   function addCommentToDesign()
@@ -1604,7 +1604,7 @@ class Projects extends CI_Controller {
     $this->comment->toProject($this->project);
     $this->session->set_usermsg(2, 'Your comment has been sent.');
     $this->auth_user->setVisit($this->project);
-    redirect(createProjectURL($this->project->id));
+    redirect(createProjectURL($this->project));
   }
 
   function addWinnerComment()
@@ -1690,7 +1690,7 @@ class Projects extends CI_Controller {
       if( !$this->auth_user->hasCompleted('email') )
       {
         $this->session->set_usermsg(3, 'Please confirm your email address before continuing to the wrap up.');
-        redirect(createProjectURL($this->project->id));
+        redirect(createProjectURL($this->project));
       }
       else
       {
@@ -2205,7 +2205,7 @@ class Projects extends CI_Controller {
       $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
-    $this->paypal_lib->add_field('return', createProjectURL($this->project->id));
+    $this->paypal_lib->add_field('return', createProjectURL($this->project));
     $this->paypal_lib->add_field('cancel_return', HTW);
     if( $type == 'initial' )
     {
