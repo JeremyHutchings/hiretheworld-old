@@ -95,7 +95,7 @@
           case 'Design Contest' :
             $icon_src = site_url('application/images/icon-contests-design.png');
             $icon_alt = $contest_type_string;
-            $proj_url = site_url('designtourney/project/' . url_title($proj->project_name) . '/' . $proj->obj->id);
+            $proj_url = createProjectURL($proj->obj->id);
             $submit_url = site_url('designtourney/entries/add/' . $proj->obj->id);
             break;
           case 'Idea Contest' :
@@ -238,7 +238,7 @@
       <? else: ?>
         <div class="span-13">
           <img src="<?= $icon_src ?>" alt="<?= $icon_alt ?>" title="<?= $icon_alt ?>" class="project-icon" />
-          <a href="<?= site_url('freelance/jobs/view/'.$proj->obj->id) ?>" class="large"><?= $proj->project_name ?></a>
+          <a href="<?= createFreelanceJobURL($proj->obj->id) ?>" class="large"><?= $proj->project_name ?></a>
           <div class="small">
             <?= $breadcrumbStr ?>
           </div>
@@ -278,7 +278,7 @@
                 <a href="<?= site_url('freelance/applications/create') . '/'.$proj->obj->id ?>" class="small action align-right span-2 apply-btn push-down">Apply</a>
               <? endif ?>
             <? else: ?>
-              <a href="<?= site_url('freelance/jobs/view') . '/'.$proj->obj->id ?>" class="small action-right span-2">View Project</a>
+              <a href="<?= createFreelanceJobURL($proj->obj->id) ?>" class="small action-right span-2">View Project</a>
             <? endif ?>
           <? endif ?>
           </div>

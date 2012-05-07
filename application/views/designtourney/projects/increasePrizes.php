@@ -30,7 +30,7 @@
   </div>
   <div class="span-7 last" id="total"></div>
   <div class="span-5 prepend-top">
-  	<a href="<?= HTW.'designtourney/projects/pay/'.$project->id.'/credit card/increasePrize' ?>" class="action multi-click" id="pay-button">Pay with Credit Card</a>
+  	<a href="<?= site_url('designtourney/projects/pay/'.$project->id.'/credit card/increasePrize') ?>" class="action multi-click" id="pay-button">Pay with Credit Card</a>
   </div>
   <div class="span-5 prepend-top last">
   	<a href="#" class="action multi-click" id="paypal-button">Pay with Paypal</a>

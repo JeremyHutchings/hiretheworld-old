@@ -14,7 +14,7 @@
     </div>
     <div class="span-8 last">
       <a href="<?= site_url('viral-contests/contests/create/'.$contest->contestType()) ?>" class="action edit">Edit</a>
-      <a href="<?= HTW.'viral-contests/contests/payment/'.$contest->id ?>" class="action confirm">Confirm and pay</a>
+      <a href="<?= site_url('viral-contests/contests/payment/'.$contest->id) ?>" class="action confirm">Confirm and pay</a>
     </div>
   </div>
     <? if ( $contest->is('viral') ): ?>

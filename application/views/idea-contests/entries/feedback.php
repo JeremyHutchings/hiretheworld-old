@@ -4,7 +4,7 @@
 
   <? if ( !$this->auth_user->rated( $entryObject->winner(), 'user', 'idea_contests' ) and !$this->auth_user->rated( $entryObject->winner(), 'site', 'idea_contests' ) ): ?>
   <p>	Please fill out he following feedback survery for the Contest Holder to complete the contest and receive your payment.</p>
-  	<form class="winner-feedback" method="post" action="<?= HTW.'idea-contests/projects/saveRating' ?>">
+  	<form class="winner-feedback" method="post" action="<?= site_url('idea-contests/projects/saveRating') ?>">
       <div class="span-22 last">
 
     		<? if ( !$this->auth_user->rated( $entryObject->winner() ) ): ?>
