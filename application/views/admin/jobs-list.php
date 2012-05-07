@@ -1,5 +1,6 @@
 <div id="report" class="span-24">
   <? $this->load->view('admin/pagination') ?>
+  &nbsp;[Total: <?= $total_rows ?>]
   <table>
     <thead>
       <tr>

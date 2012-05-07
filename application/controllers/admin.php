@@ -515,8 +515,11 @@ class Admin extends CI_Controller {
     //----------- Freelance projects historycal count
     $history = $this->reports->freelanceHistory($period);
 
+    $realtime = $this->reports->freelanceRealtime();
+
     $data['funnel'] = $funnel;
     $data['history'] = $history;
+    $data['realtime'] = $realtime;
 
     $data['period'] = $period;
 
@@ -844,6 +847,7 @@ class Admin extends CI_Controller {
       unset( $filter['page_number'] );
     }
     $data['total_pages'] = $this->job->count($filter)/20;
+    $data['total_rows'] = $this->job->count($filter);
     self::preparePagination($data);
 
     // Get the list

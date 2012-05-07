@@ -316,16 +316,169 @@ class reports {
     $resultSet = $ci->db->query("
       select date_format(z.date, '{$period->SQLkeyFormat}') array_key, z.stage, count(distinct id) cnt
         from reports_fr_projects_funnel z
-       where date(z.date) <= '{$period->endDate()}'
+       where date(z.date) <= '{$period->endDate()}' and date(z.date) >= '{$period->startDate()}'
       group by z.stage, array_key
     ")->result();
 
     foreach( $resultSet as $cur )
     {
       $projects[$cur->stage][$cur->array_key] = $cur->cnt;
+      $projects['total'][$cur->stage] = (isset($projects['total'][$cur->stage]) ? $projects['total'][$cur->stage] : 0) + $cur->cnt;
     }
 
     return $projects;
+  }
+
+  public function freelanceRealtime()
+  {
+    $realtime = array();
+    $ci = &get_instance();
+    $ci->load->library('HTW_Debug');
+    $ci->load->helper('array_helper');
+
+    $ci->htw_debug->off();
+
+    $realtime['drafts'] = $ci->db->query("
+      select count(*) cnt
+      from fr_jobs
+      where status IN (1,3)
+        and date(last_change_date) >= date_sub(curdate(), interval 7 day)
+        and deleted = 0;
+    ")->row()->cnt;
+
+    $ci->htw_debug->dump($realtime['drafts'], 'drafts');
+
+    $realtime['posted'] = $ci->db->query("
+      SELECT count(*) cnt
+      from fr_jobs j
+      LEFT JOIN fr_candidates a ON a.job_id = j.id
+      where j.status = 4
+        and date(j.expiry_date) >= curdate()
+        and j.deleted = 0
+        and a.provider_id IS NULL
+      order by j.id desc;
+    ")->row()->cnt;
+
+    $ci->htw_debug->dump($realtime['posted'], 'posted');
+
+    $realtime['applicants'] = $ci->db->query("
+      SELECT count(distinct j.id) cnt from fr_jobs j
+        JOIN fr_candidates a ON a.job_id = j.id
+        LEFT JOIN fr_candidates_comments cc ON cc.job_id = j.id
+      where j.status IN (2,4)
+        and a.status NOT IN (1,5,9,10,11,12)
+        and cc.provider_id IS NULL
+        and j.deleted = 0
+        and j.publish_date >= date_sub(curdate(), interval 30 day)
+    ")->row()->cnt;
+
+    $ci->htw_debug->dump($realtime['applicants'], 'applicants');
+
+    $realtime['message'] = $ci->db->query("
+      SELECT count(distinct j.id) cnt from fr_jobs j
+        JOIN fr_candidates a ON a.job_id = j.id
+        JOIN fr_candidates_comments cc ON cc.job_id = j.id
+        JOIN comments c ON cc.comment_id = c.id
+      where j.status IN (2,4)
+        and a.status NOT IN (1,5,9,10,11,12)
+        and cc.provider_id IS NOT NULL
+        and date(c.date) >= date_sub(curdate(), interval 30 day)
+        and j.deleted = 0
+    ")->row()->cnt;
+
+    $ci->htw_debug->dump($realtime['message'], 'message');
+
+    $realtime['pending'] = $ci->db->query("
+      SELECT count(distinct j.id) cnt from fr_jobs j
+        JOIN fr_candidates a ON a.job_id = j.id
+      where j.status IN (2,4)
+        and a.status = 8
+        and date(a.activity_date) >= date_sub(curdate(), interval 30 day)
+        and j.deleted = 0
+    ")->row()->cnt;
+
+    $ci->htw_debug->dump($realtime['pending'], 'pending');
+
+    /********************************************
+     * l => all projects that have a payment \
+     *                                        => q
+     * p2 => only select assignments from l  /
+     *
+     * s => all assignments from the projects table
+     *  > left join with q to get assignments that have no payments
+     *  > join with fr_assignments to make sure they are not ended.
+     *
+     * a -> final join with ledger to get escrow amount
+     *  for each assignment
+     *
+     ********************************************/
+
+    $projects_only_escrow = $ci->db->query("
+      select count(distinct a.project_id) cnt, sum(credit) escrow from ledger a
+        inner join
+        (
+        select s.project_id, s.project_job_id from
+          (select distinct p1.project_job_id, p1.project_id from projects as p1
+            join ledger as l2 on l2.project_id = p1.project_id
+            where p1.project_type = 101
+          ) as s
+
+          left join (
+            select distinct p2.project_job_id from projects as p2
+            join (
+              SELECT distinct l.project_id FROM ledger as l
+              where l.user_id IS NOT NULL
+              and l.project_id is not null
+              and l.x_user_id is not null
+              and l.x_project_id is null
+              and l.transaction_id = l.id
+              and l.status = 1
+              and l.user_id = l.x_user_id
+              and l.attr & 32768 = 0
+            ) as le on le.project_id = p2.project_id
+            where p2.project_type = 101
+          ) as q on s.project_job_id = q.project_job_id
+          where q.project_job_id is null
+
+        ) as re on re.project_id = a.project_id
+        join fr_assignments fr on re.project_job_id = fr.id
+      where a.status = 1
+      and a.attr & 32768 = 0
+      and a.transaction_id != a.id
+      and fr.end_date is null
+    ")->row();
+
+    $realtime['projects_only_escrow'] = $projects_only_escrow;
+    $ci->htw_debug->dump($realtime['projects_only_escrow'], 'projects_only_escrow');
+
+    $projects_with_payment = $ci->db->query("
+      select count(distinct a.project_id) cnt, sum(credit)-sum(debit) as escrow from ledger a
+        inner join
+        (
+            select distinct p2.project_id, p2.project_job_id from projects as p2
+            join (
+              SELECT distinct l.project_id FROM ledger as l
+              where l.user_id IS NOT NULL
+              and l.project_id is not null
+              and l.x_user_id is not null
+              and l.x_project_id is null
+              and l.transaction_id = l.id
+              and l.status = 1
+              and l.user_id = l.x_user_id
+            and l.attr & 32768 = 0
+            ) as le on le.project_id = p2.project_id
+            where p2.project_type = 101
+        ) as re on re.project_id = a.project_id
+        join fr_assignments fr on re.project_job_id = fr.id
+        and fr.end_date is null
+        where a.status = 1
+        and a.attr & 32768 = 0
+    ")->row();
+
+    $realtime['projects_with_payment'] = $projects_with_payment;
+    $ci->htw_debug->dump($realtime['projects_with_payment'], 'projects_with_payment');
+
+    return $realtime;
   }
 
   /**********************************************
