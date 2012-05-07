@@ -13,5 +13,5 @@
 <p>
   Please click the following link to view the project:
   <br />
-  <a href="<?= createFreelanceJobURL($job->id) ?>"><?= createFreelanceJobURL($job->id) ?></a>
+  <a href="<?= createFreelanceJobURL($job) ?>"><?= createFreelanceJobURL($job) ?></a>
 </p>

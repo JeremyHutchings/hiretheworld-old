@@ -51,7 +51,7 @@
                 <? elseif($this->job->is('draft')): ?>
                   <? $link = site_url('freelance/jobs/create/'.$job->id); ?>
                 <? else: ?>
-                  <? $link = createFreelanceJobURL($job->id); ?>
+                  <? $link = createFreelanceJobURL($job); ?>
                 <? endif ?>
 
                 <a class="name" href="<?=$link?>"><?= $job->_html->title ?></a>

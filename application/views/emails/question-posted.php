@@ -9,5 +9,5 @@
 <p>
   To reply to this message, follow the link below:
   <br />
-  <a href="<?= createFreelanceJobURL($job->id) ?>"><?= createFreelanceJobURL($job->id) ?></a>
+  <a href="<?= createFreelanceJobURL($job) ?>"><?= createFreelanceJobURL($job) ?></a>
 </p>
