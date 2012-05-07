@@ -2064,10 +2064,10 @@ class Notification extends BaseModel
           $message = 'I just hired a freelancer on @HiretheWorld. Take a look at their profile:'.shorten(site_url('profile/'.$data['assignment']->provider()->_html->user_name));
         break;
       case '17':
-        $message = 'I just won a design contest @HiretheWorld. Check out my winning design: '.shorten(site_url('designtourney/project/'.url_title($data['project']->name).'/'.$data['project']->id));
+        $message = 'I just won a design contest @HiretheWorld. Check out my winning design: '.shorten(createProjectURL($data['project']->id));
         break;
       case '30':
-        $message = 'I just picked a winner for my design contest @HiretheWorld; take a look and let me know what you think! '.shorten(site_url('designtourney/project/'.url_title($data['project']->name).'/'.$data['project']->id));
+        $message = 'I just picked a winner for my design contest @HiretheWorld; take a look and let me know what you think! '.shorten(createProjectURL($data['project']->id));
         break;
     }
     return $message;

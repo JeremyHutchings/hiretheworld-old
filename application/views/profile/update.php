@@ -53,7 +53,7 @@
         $url = createFreelanceJobURL($project->job()->id);
         break;
       case 2: // design contests
-        $url = "/designtourney/project/".url_title($project->project_get_name())."/entries/".$project->id;
+        $url = createProjectURL($project->id);
       break;
       case 4: // idea contest
         $url = "/idea-contests/project/".url_title($project->project_get_name())."/entries/".$project->id;

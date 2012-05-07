@@ -25,7 +25,7 @@
       ?>
       <div class="span-24 append-bottom featured">
         <div class="prepend-1 span-13 last">
-          <a href="<?= HTW.'designtourney/project/'.url_title($project->name).'/'.$project->id; ?>"><?= $project->_html->name; ?></a>
+          <a href="<?= createProjectURL($project->id) ?>"><?= $project->_html->name; ?></a>
         </div>
         <div class="span-12">
           <div class="prepend-1 span-11 last">

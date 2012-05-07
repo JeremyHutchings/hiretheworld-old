@@ -26,7 +26,7 @@
 			<? $project = $projectObject->load($project); ?>
         <tr class="own" >
          <td class="span-7">
-    		<a href="<?= HTW.'designtourney/project/'.url_title($project->name).'/'.$project->id ?>"><?= $project->_html->name ?></a>
+    		<a href="<?= createProjectURL($project->id) ?>"><?= $project->_html->name ?></a>
 		</td>
 		<?
 			if( $date = diff($project->end_date()) )
