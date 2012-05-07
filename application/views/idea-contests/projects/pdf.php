@@ -1,5 +1,5 @@
 <div class="span-22 prepend-1 append-1 white-background last">
-<form id="pdf-form" action="<?= HTW.'idea-contests/entries/generatepdf' ?>" method="post" enctype="multipart/form-data">
+<form id="pdf-form" action="<?= site_url('idea-contests/entries/generatepdf') ?>" method="post" enctype="multipart/form-data">
 
 	<div class="span-24">
 	<?= form_label('Which entries would you like to include in the PDF file?','rating', array('class'=>'pdf-label')) ?>
@@ -61,7 +61,7 @@
 			<?= form_radio(array('name'=>'image','id'=>'image','value'=>$logo->image) ?>
 		</div>
 		<div class="span-21">
-			<?= form_label('<a href="'.'firmlogos/'.$logo->image.'">'.$logo->name.'</a> [ <a href="'.HTW.'idea-contests/projects/removeLogo/'.$project->id.'/'.$logo->image.'">delete</a> ]','image',array('class'=>'pdf-label')) ?>
+			<?= form_label('<a href="'.'firmlogos/'.$logo->image.'">'.$logo->name.'</a> [ <a href="'.site_url('idea-contests/projects/removeLogo/'.$project->id.'/'.$logo->image).'">delete</a> ]','image',array('class'=>'pdf-label')) ?>
 		</div>
 	</div>
 	<? endforeach ?>

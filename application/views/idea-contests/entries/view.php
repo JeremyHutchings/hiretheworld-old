@@ -35,7 +35,7 @@
           </span>
         </li>
         <li class="entry-user">
-          <a href="<?= HTW.'profile/'.$entryObject->designer()->_html->user_name.'/' ?>" title="view <?= $entryObject->designer()->_html->user_name ?>'s profile">
+          <a href="<?= site_url('profile/'.$entryObject->designer()->_html->user_name.'/') ?>" title="view <?= $entryObject->designer()->_html->user_name ?>'s profile">
             <?= $entryObject->designer()->_html->user_name ?>
           </a>
         </li>

@@ -158,7 +158,7 @@
       </div>
     </div>
     <div class="satisfaction-guaranteed-banner append-bottom">
-      <img src="<?=HTW."application/images/banner-satisfaction-guarantee.png"?>"/>
+      <img src="<?=site_url("application/images/banner-satisfaction-guarantee.png")?>"/>
     </div>
   </div>
 </div>

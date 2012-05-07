@@ -2206,10 +2206,10 @@ class Projects extends CI_Controller {
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
     $this->paypal_lib->add_field('return', createProjectURL($this->project->id));
-    $this->paypal_lib->add_field('cancel_return', HTW);
+    $this->paypal_lib->add_field('cancel_return', site_url());
     if( $type == 'initial' )
     {
-      $this->paypal_lib->add_field('notify_url', HTW.'designtourney/projects/pay/'.$this->project->id.'/paypal/publish'); // <-- IPN url
+      $this->paypal_lib->add_field('notify_url', site_url('designtourney/projects/pay/'.$this->project->id.'/paypal/publish')); // <-- IPN url
 
       $this->paypal_lib->add_field('item_name', 'Payment for Design Contest '.$this->project->name);
       $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name);
@@ -2217,7 +2217,7 @@ class Projects extends CI_Controller {
     }
     elseif( $type == 'features')
     {
-      $this->paypal_lib->add_field('notify_url', HTW.'designtourney/projects/pay/'.$this->project->id.'/paypal/features'); // <-- IPN url
+      $this->paypal_lib->add_field('notify_url', site_url('designtourney/projects/pay/'.$this->project->id.'/paypal/features')); // <-- IPN url
 
       $this->paypal_lib->add_field('item_name', 'Payment to Add features or extend '.$this->project->name);
       $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name.'.features-added');

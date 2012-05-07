@@ -55,13 +55,13 @@
     	<? elseif( $project->fileUploaded() ): ?>
 				Awaiting download of files
 			<? elseif( $project->winnersSelected() and $user->wins($project) ): ?>
-				<a href="<?= HTW.'designtourney/project/upload/winner/'.$project->id ?>" title="Upload Files">Upload Files</a>
+				<a href="<?= site_url('designtourney/project/upload/winner/'.$project->id) ?>" title="Upload Files">Upload Files</a>
       <? elseif( $project->winnersSelected() ): ?>
         Winner selected
 			<? elseif( !$project->winnersSelected() ): ?>
 				Awaiting winner selection
 			<? elseif( $project->published() and !$this->auth_user->owns($project) ): ?>
-				<a href="<?= HTW.'designtourney/entries/add/'.$project->id  ?>" title="Submit Entries">Submit Entries</a>
+				<a href="<?= site_url('designtourney/entries/add/'.$project->id)  ?>" title="Submit Entries">Submit Entries</a>
 			<? endif ?>
         </tr>
 			<? endforeach ?>

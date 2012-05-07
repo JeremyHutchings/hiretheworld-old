@@ -1,5 +1,5 @@
 <div class="span-22 prepend-1 append-1 white-background last">
-<form id="pdf-form" action="<?= HTW.'designtourney/entries/generatepdf' ?>" method="post" enctype="multipart/form-data">
+<form id="pdf-form" action="<?= site_url('designtourney/entries/generatepdf') ?>" method="post" enctype="multipart/form-data">
 
 	<div class="span-24">
 	<?= form_label('Which entries would you like to include in the PDF file?','rating', array('class'=>'pdf-label')) ?>
@@ -77,7 +77,7 @@
 <div class="blog-block span-24 last">
 	<?= form_hidden('project_id',$project->id) ?>
 
-	
+
 	<div class="prepend-1 span-3">
 <a class="action btn-generate" onclick="pdf.submit();return false;" href="#">generate</a>
 </div>

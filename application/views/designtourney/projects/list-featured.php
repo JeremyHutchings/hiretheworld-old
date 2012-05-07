@@ -63,7 +63,7 @@
           <div class="top">
             <img src="<?= $top_entry->file()->thumb() ); ?>" class="top-img" />
             <? if ( $top_entry->isWinner() ): ?>
-              <img src="<?= HTW.'application/images/contest-winner-ribbon.png' ?>" class="ribbon" />
+              <img src="<?= site_url('application/images/contest-winner-ribbon.png') ?>" class="ribbon" />
             <? endif; ?>
           </div>
           <div class="randoms">

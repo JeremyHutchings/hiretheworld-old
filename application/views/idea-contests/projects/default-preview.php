@@ -6,7 +6,7 @@
   </div>
   <div class="container">
     <div class="span-24 prepend-top">
-      <img src="<?= HTW.'application/images/brief-progressbar-step2.png' ?>" alt="step 1" />
+      <img src="<?= site_url('application/images/brief-progressbar-step2.png') ?>" alt="step 1" />
     </div>
     <div class="notice span-24">
       <div class="span-13 prepend-1">
@@ -116,8 +116,8 @@
                 <? foreach ( $project->ideaFiles() as $file ): $file = $fileObj->load( $file ) ?>
                   <li>
                     <a href="<?= $file->link() ?>" title="file"><?= $file->name ?></a>
-                  </li>  
-                <? endforeach ?>  
+                  </li>
+                <? endforeach ?>
               </ol>
             </div>
           </div>
@@ -162,8 +162,8 @@
        <? endif ?>
       </div>
       <div class="span-24 align-right">
-        <a href="<?= HTW.'idea-contests/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action" title="edit">Edit</a>
-        <a href="<?= HTW.'idea-contests/projects/payment/'.$project->id ?>" class="action" title="confirm and pay">Confirm and pay</a>
+        <a href="<?= site_url('idea-contests/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id) ?>" class="action" title="edit">Edit</a>
+        <a href="<?= site_url('idea-contests/projects/payment/'.$project->id) ?>" class="action" title="confirm and pay">Confirm and pay</a>
       </div>
     </div>
   </div>

@@ -10,14 +10,14 @@
   <ul id="tabs" class="buttons dark-grey light-grey">
     <? if( $this->auth_user->owns($project) and !$project->ended() ): ?>
     <li class="first <?= ($page == 'view') ? 'current' : '' ?>">
-      <a href="<?= site_url(createProjectURL($project->id)) ?>" >View Entries</a>
+      <a href="<?= createProjectURL($project->id) ?>" >View Entries</a>
     </li>
     <li class="last <?= ($page == 'rating') ? 'current' : '' ?>">
       <a href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Rate Entries</a>
     </li>
     <? elseif( $page != 'view' ): ?>
       <li class="first last <?= ($page == 'view') ? 'current' : '' ?>">
-        <a href="<?= site_url(createProjectURL($project->id)) ?>" >View Entries</a>
+        <a href="<?= createProjectURL($project->id) ?>" >View Entries</a>
       </li>
     <? endif ?>
 </ul>

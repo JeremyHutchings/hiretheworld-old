@@ -217,8 +217,8 @@ class Ajax extends CI_Controller {
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
     $this->paypal_lib->add_field('return', createProjectURL($this->project->id));
-    $this->paypal_lib->add_field('cancel_return', HTW.'designtourney/projects/new/'.$this->project->id);
-    $this->paypal_lib->add_field('notify_url', HTW.'designtourney/projects/pay/'.$this->project->id.'/paypal/publish'); // <-- IPN url
+    $this->paypal_lib->add_field('cancel_return', site_url('designtourney/projects/new/'.$this->project->id));
+    $this->paypal_lib->add_field('notify_url', site_url('designtourney/projects/pay/'.$this->project->id.'/paypal/publish')); // <-- IPN url
 
     $this->paypal_lib->add_field('item_name', 'Payment for Design Contest '.$this->project->name);
     $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name);

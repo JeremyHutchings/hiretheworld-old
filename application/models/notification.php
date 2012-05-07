@@ -1041,7 +1041,7 @@ class Notification extends BaseModel
   {
     // Some notifications always point to certain controllers
     if (array_key_exists('link', self::$_NOTIFICATIONS[$this->type]))
-      return HTW.self::$_NOTIFICATIONS[$this->type]['link'];
+      return site_url(self::$_NOTIFICATIONS[$this->type]['link']);
 
     // Special cases
     switch($this->type)
