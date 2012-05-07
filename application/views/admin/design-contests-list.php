@@ -21,10 +21,10 @@
     <? foreach( $projects as $project ): $project = $projectObject->load($project) ?>
       <tr>
         <td class="first">
-          <a href="<?= createProjectURL($project->id) ?>" title="View Contest"><?= $project->_html->id ?></a>
+          <a href="<?= createProjectURL($project) ?>" title="View Contest"><?= $project->_html->id ?></a>
         </td>
         <td>
-          <a href="<?= createProjectURL($project->id) ?>" title="View Contest"><?= $project->_html->name ?></a><br />
+          <a href="<?= createProjectURL($project) ?>" title="View Contest"><?= $project->_html->name ?></a><br />
           Type: <?= $project->projectType()->_html->name ?>
         </td>
         <td>
@@ -39,7 +39,7 @@
         <td><? if( $project->saved ) echo format($project->saved, 'm/d/y g:ia') ?></td>
         <td><?= money($project->combinedPrizeAmounts()) ?></td>
         <td>
-          <a href="<?= createProjectURL($project->id) ?>" title="View Contest"><?= $project->numberOfEntries() ?></a>
+          <a href="<?= createProjectURL($project) ?>" title="View Contest"><?= $project->numberOfEntries() ?></a>
         </td>
         <td><? if( $project->start_date ) echo format($project->start_date, 'm/d/y g:ia'); ?></td>
         <td><? if( $project->end_date() ) echo format($project->end_date(), 'm/d/y g:ia'); ?></td>
