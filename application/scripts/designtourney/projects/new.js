@@ -460,11 +460,25 @@ $(function()
   $('#edit-contest-name').live('click', function(ev){
     ev.preventDefault();
     $(this).nextAll('input[type="text"]').show();
+    var inputText = $(this).nextAll('input[type="text"]').val();
+
+    $('input[type="text"]').focusout(function(ev){
+        if ($(this).val() == '') {
+          (this).value = inputText;
+        }
+    });
   });
 
   $('#edit-contest-summary').live('click', function(ev){
     ev.preventDefault();
     $(this).nextAll('textarea').show();
+    var inputTextArea = $(this).nextAll('textarea').val();
+
+    $('textarea').focusout(function(ev){
+        if ($(this).val() == '') {
+          (this).value = inputTextArea;
+        }
+    });
   });
 
   $('#nda').live('click', function(ev){
