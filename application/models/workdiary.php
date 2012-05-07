@@ -60,28 +60,28 @@ class WorkDiary extends BaseModel
     parent::__construct();
     $this->_table = 'work_diary';
   }
-      
+
   /**
    * updates a work diary record with data posted via API.
    *
    * @param {object} $user : freelancer, MUST be of an object type
    * @param {integer} $id : assignment ID
    *
-   * @return {boolean} 
+   * @return {boolean}
    */
   public function apiPost( $user, $postData )
   {
-    // We are not doing self::checkId($user) here because 
+    // We are not doing self::checkId($user) here because
     // we expect the $user variable to be of a certain type
     if( ! $user instanceof HTW_User ) return false;
     if( ! $user->exists() ) return false;
 
     $userId = $user->getPK();
     if( !$userId ) return false;
-      
+
     $id = isset($postData['id']) ? $postData['id'] : 0;
-    
-    if( !$id ) 
+
+    if( !$id )
     {
       $this->populate($postData);
       $this->id = 0;
@@ -114,14 +114,14 @@ class WorkDiary extends BaseModel
         else
           $this->status = self::$_STATUS['delayed'];
 
-      elseif( $this->type == self::$_TYPES['start'] 
-              or $this->type == self::$_TYPES['stop'] 
+      elseif( $this->type == self::$_TYPES['start']
+              or $this->type == self::$_TYPES['stop']
               or $this->type == self::$_TYPES['time'] )
         $this->status = self::$_STATUS['approved'];
 
       $this->save();
-      
-      
+
+
 
       // Update assignment's current percent completed
       if( $assignment->percent_complete != $this->percent_complete )
@@ -143,7 +143,7 @@ class WorkDiary extends BaseModel
       }
     }
 
-    return false; 
+    return false;
   }
 
   /**
@@ -179,23 +179,23 @@ class WorkDiary extends BaseModel
 
   /**
    * returns true if work diary update status field is set
-   * 
+   *
    * @param  string $status
    * @return boolean
    */
   public function is($status)
   {
-    if( !$this->exists() ) 
+    if( !$this->exists() )
       return false;
 
-    if( isset(self::$_STATUS[$status]) ) 
+    if( isset(self::$_STATUS[$status]) )
     {
       $status = self::$_STATUS[$status];
       return ( $this->status == $status );
     }
     else if( $status ==  'overtime' )
     {
-      // @TODO 
+      // @TODO
     }
   }
 
@@ -206,7 +206,7 @@ class WorkDiary extends BaseModel
    */
   public function isType($type)
   {
-    if( isset(self::$_TYPES[$type]) ) 
+    if( isset(self::$_TYPES[$type]) )
     {
       $type = self::$_TYPES[$type];
       return ( $this->type == $type );
@@ -215,12 +215,12 @@ class WorkDiary extends BaseModel
 
   /**
    * Finds the next available update
-   * if start_date is set 
+   * if start_date is set
    *   Finds the next update AFTER the start_date
    * if end_date is set
    *   Finds the next update BEFORE the end_date
-   *   
-   *  @return TimeStamp 
+   *
+   *  @return TimeStamp
    */
   public function findNextUpdate($assignment_id, $start_date = null, $end_date = null)
   {
@@ -247,7 +247,7 @@ class WorkDiary extends BaseModel
                ->order_by('timestamp', 'desc')
                ->get($this->_table);
     }
-    
+
     // No data.
     if( !isset($ret) || $ret == null )
       return null;
@@ -312,15 +312,19 @@ class WorkDiary extends BaseModel
         //reverse transactions for the previous bill
         Ledger::reverseTransactions(false, false, false, false, false, false, $this->invoice->id , false, null);
 
-       
         $new_bill_amount = $assignment->amountBillable($this->pay_period);
+        $seconds_worked = $assignment->timeBillable($this->pay_period);
+        $bill_time = secondsToString($seconds_worked, true);
+
+        $this->invoice->note = 'Auto Bill for ' . $bill_time->string;
+
 
         // Cancel the invoice if new amount is 0
         if( $new_bill_amount <= 0)
         {
           $this->invoice->setRawAmount($assignment, $new_bill_amount);
           $this->invoice->status = Ledger::$_STATUS['cancelled'];
-          $this->invoice->save(); 
+          $this->invoice->save();
         }
         else
         {
@@ -382,7 +386,7 @@ class WorkDiary extends BaseModel
 
   /**
    * Returns what message to show based on the systemlog
-   * @param  SystemLog $log 
+   * @param  SystemLog $log
    * @return string
    */
   public static function systemLogMessage($log)
