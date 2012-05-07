@@ -27,7 +27,7 @@
           array_push($filter, $value->id);
         $entries = array_merge($entries, $project->getMoreEntries($filter, 4-count($entries)));
       }
-      $example_contest_link = createProjectURL($project->id);
+      $example_contest_link = createProjectURL($project);
       $entry = $entryObject->load($entries[0]);
       $example_contest_winner = $entry->file()->thumb();
       $entry = $entryObject->load($entries[1]);
