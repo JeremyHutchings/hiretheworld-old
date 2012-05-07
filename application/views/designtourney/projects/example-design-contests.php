@@ -50,7 +50,7 @@
         ?>
         <? $image = $entry->file()->thumb(); ?>
         <div id="thumbnail" class="thumb span-5">
-          <a class="image_preview" href="<?= createProjectURL($project->id) ?>">
+          <a class="image_preview" href="<?= createProjectURL($project) ?>">
             <img src="<?= $image ?>" alt="#<?= $key ?>"/>
             <div class="<?= $place ?>"></div>
           </a>
@@ -64,7 +64,7 @@
           Cost: <?= money($project->combinedPrizeAmounts(), true) ?><br/>
           Entries: <?= $numEntries ?><br/>
           Winner: <a href="<?= site_url('profile').$winner ?>"><?=$winner ?></a><br/>
-          <a class="action silver small" href="<?= createProjectURL($project->id) ?>">View Contest</a>
+          <a class="action silver small" href="<?= createProjectURL($project) ?>">View Contest</a>
         </div>
       </div>
     <? endforeach ?>
