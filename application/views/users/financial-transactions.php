@@ -134,7 +134,7 @@
         </td>
         <td>
           <? if( $financial->project_id != NULL && $financial->isAction('subsystem_dc') ) : ?>
-            <a href="<?= site_url('designtourney/project/view/' . $source->id ) ?>"><?= $description ?></a>
+            <a href="<?= createProjectURL($source->id) ?>"><?= $description ?></a>
           <? else : ?>
             <?= $description ?>
           <? endif ?>
