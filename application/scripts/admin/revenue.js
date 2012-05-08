@@ -18,8 +18,22 @@ $(function()
     var start_date = $('input[name="start_date"]').val();
     var end_date = $('input[name="end_date"]').val();
     var type = $('#chart-type-select').val();
+
+    var filter = '', sign = '?';
+    if( $('input[name="total"]').prop("checked") == true ) {
+      filter += sign + 'total=true';
+      sign = '&';
+    }
+    if( $('input[name="revenue"]').prop("checked") == true ) {
+      filter += sign + 'revenue=true';
+      sign = '&';
+    }
+    if( $('input[name="taxes"]').prop("checked") == true ) {
+      filter += sign + 'taxes=true';
+      sign = '&';
+    }
     
-    location.href = $('#base_url').val()+'admin/revenue/'+start_date+'/'+end_date+'/'+type+'/'; 
+    location.href = $('#base_url').val()+'admin/revenue/'+start_date+'/'+end_date+'/'+type+'/'+filter; 
   });
 
   $('#chart-type-select').change(function()
