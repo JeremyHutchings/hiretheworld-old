@@ -4,7 +4,7 @@
  *
  * This class manages contracts between employers and freelancers
  * from the time the contract is proposed (application) to the comtract's end.
- * 
+ *
  * Each freelancer can only have one contract per job.
  *
  * @package Freelance
@@ -12,68 +12,68 @@
  */
 class Contract extends BaseModel
 {
-  /** 
+  /**
    * @var {integer} unique contract id
    * @access public
    */
   public $id;
 
-  /** 
-   * @var {integer} job id 
+  /**
+   * @var {integer} job id
    * @access public
    */
   public $job_id;
 
-  /** 
+  /**
    * @var {integer} job owner id
    * @access public
    */
   public $employer_id;
 
-  /** 
+  /**
    * @var {integer} freelancer id
    * @access public
    */
   public $provider_id;
 
-  /** 
-   * @var {integer} id of the latest proposed contract terms. 
+  /**
+   * @var {integer} id of the latest proposed contract terms.
    * Use this variable to avoid range scans when read contract terms from the database
    * @access public
    */
   public $terms_id;
 
-  /** 
+  /**
    * @var {string} freelancer's cover letter
    * @access public
    */
   public $cover_letter;
 
-  /** 
+  /**
    * @var {string} employer's invitation message
    * @access public
    */
   public $invite_msg;
 
-  /** 
+  /**
    * @var @var {boolean} sets true if the candidate was invited to apply for this job
    * @access public
    */
   public $invited;
 
-  /** 
+  /**
    * @var {string} postion title for this contract
    * @access public
    */
   public $provider_title;
 
-  /** 
+  /**
    * @var {date} last activity date
    * @access public
    */
   public $activity_date;
 
-  /** 
+  /**
    * @var {integer} current contract status
    * @access public
    */
@@ -177,7 +177,7 @@ class Contract extends BaseModel
    * @param {mixed} $user : user object or ID
    * @param {integer} $id : job ID
    *
-   * @return {boolean} 
+   * @return {boolean}
    */
   public function apiGet( $user, $id = 0 )
   {
@@ -240,7 +240,7 @@ class Contract extends BaseModel
     $ci = &get_instance();
     return $ci->db->where($conditions)->get($table)->result();
   }
-  
+
   /**
    * returns the number of applications filtered by given parameters
    *
