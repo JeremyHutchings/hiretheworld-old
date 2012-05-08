@@ -3,14 +3,14 @@
     <div class="container">
       <? if( !$project->published() ): ?>
         <div class="span-24 prepend-top">
-          <img src="<?= HTW.'application/images/brief-progressbar-step3.png' ?>" alt="step 1" />
+          <img src="<?= site_url('application/images/brief-progressbar-step3.png') ?>" alt="step 1" />
         </div>
         <div class="span-24 prepend-top">
           <div class="span-15">
             <h1>Payment Details</h1>
           </div>
           <div class="span-9 align-right last">
-            <a href="<?= HTW.'designtourney/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action">
+            <a href="<?= site_url('designtourney/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id) ?>" class="action">
               Edit Contest
             </a>
           </div>
@@ -100,15 +100,15 @@
           <div class="span-24">
             <div class="span-5 prepend-1" title="Pay using Visa or Master">
               <img src="<?= site_url('application/images/visa.png') ?>" alt="Visa" />
-              <img src="<?= HTW.'application/images/master.png' ?>" alt="Master" />
+              <img src="<?= site_url('application/images/master.png') ?>" alt="Master" />
             </div>
             <div class="span-5 append-13 last" title="Pay using American Express or checkout through PayPal">
-              <img src="<?= HTW.'application/images/amex.png' ?>" alt="AMEX" />
-              <img src="<?= HTW.'application/images/paypal.png' ?>" alt="PayPal" />
+              <img src="<?= site_url('application/images/amex.png') ?>" alt="AMEX" />
+              <img src="<?= site_url('application/images/paypal.png') ?>" alt="PayPal" />
             </div>
           </div>
             <? elseif ( $project->amount() <= $balance_credit ): ?>
-              <form id="publish-form" method="post" action="<?= HTW.'designtourney/projects/pay/'.$project->id ?>">
+              <form id="publish-form" method="post" action="<?= site_url('designtourney/projects/pay/'.$project->id) ?>">
                 <?= form_hidden('email',$this->auth_user->email_address) ?>
                 <?= form_hidden('orderNumber','Design-Contest-'.time()) ?>
                 <?= form_hidden('amount',$project->amount()) ?>
@@ -123,7 +123,7 @@
               <h1>Payment Details</h1>
             </div>
             <div class="span-9 align-right last">
-              <a href="<?= HTW.'designtourney/projects/add-ons/'.$project->id ?>" class="action">
+              <a href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>" class="action">
                 Edit Add-Ons
               </a>
             </div>
@@ -205,23 +205,23 @@
         </div>
         <? if ( ( $amount + $tax ) > $balance_credit ): ?>
           <div class="span-24 prepend-top">
-            <a href="<?= HTW.'designtourney/projects/pay/'.$project->id.'/credit card/features' ?>" id="pay-with-cc" class="action multi-click">Pay with Credit Card</a>
+            <a href="<?= site_url('designtourney/projects/pay/'.$project->id.'/credit card/features') ?>" id="pay-with-cc" class="action multi-click">Pay with Credit Card</a>
             <a href="#" id="pay-with-paypal" class="action multi-click">Pay with Paypal</a>
             <?= $paypal_form ?>
           </div>
           <div class="span-24">
             <div class="span-5 prepend-1" title="Pay using Visa or Master">
-              <img src="<?= HTW.'application/images/visa.png' ?>" alt="Visa" />
-              <img src="<?= HTW.'application/images/master.png' ?>" alt="Master" />
+              <img src="<?= site_url('application/images/visa.png') ?>" alt="Visa" />
+              <img src="<?= site_url('application/images/master.png') ?>" alt="Master" />
             </div>
             <div class="span-5 append-13 last" title="Pay using American Express or checkout through PayPal">
-              <img src="<?= HTW.'application/images/amex.png' ?>" alt="AMEX" />
-              <img src="<?= HTW.'application/images/paypal.png' ?>" alt="PayPal" />
+              <img src="<?= site_url('application/images/amex.png') ?>" alt="AMEX" />
+              <img src="<?= site_url('application/images/paypal.png') ?>" alt="PayPal" />
             </div>
           </div>
         <? elseif ( ( $amount + $tax ) <= $balance_credit ): ?>
           <div class="span-24 prepend-top">
-            <form id="publish-form" method="post" action="<?= HTW.'designtourney/projects/pay/'.$project->id.'/credit card/features' ?>">
+            <form id="publish-form" method="post" action="<?= site_url('designtourney/projects/pay/'.$project->id.'/credit card/features') ?>">
               <?= form_hidden('email',$this->auth_user->email_address) ?>
               <?= form_hidden('orderNumber','Design-Contest-'.time()) ?>
               <?= form_hidden('amount',$amount + $tax) ?>

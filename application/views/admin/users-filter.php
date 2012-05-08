@@ -5,8 +5,8 @@
       <input type="hidden" name="sort_order" id="sort_order" value="<?= $sort_order ?>"/>
       <input type="hidden" name="page_number" id="page_number" value="1"/>
 
-      <div class="span-8 last">
-        <div class="span-8 last">
+      <div class="span-9 last">
+        <div class="span-9 last">
           <label for="name">Name:</label>
           <input name="name" value="<?= (isset($filter['name']))?$filter['name']:''; ?>" class = "span-6 right">
         </div>

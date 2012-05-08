@@ -97,7 +97,7 @@
               // echo '<td width="240" bgcolor="'.($rowColor ? '#ffffff' : '#b0e0ff').'" style="font-family: Arial, sans-serif; vertical-align: top; padding: 5px;">';
               // echo '<td width="240" style="font-family: Arial, sans-serif; vertical-align: top; padding: 5px;">';
               // $job_link = '<a href="http://www.hiretheworld.com/freelance/jobs/view/'.$jobObject->id.'?c='.$campaignCode.'" style="color:#0978be; text-decoration:none">';
-              $job_link = '<a href="http://www.hiretheworld.com/'.pre_ci_run_db_routing_helper_url_segment($job->category_name).'/projects/'.pre_ci_run_db_routing_helper_url_segment($job->title).'/view/'.$job->id.'?c='.$campaignCode.'" style="color:#0978be; text-decoration:none">';
+              $job_link = '<a href="createFreelanceJobURL($job).'?c='.$campaignCode.'" style="color:#0978be; text-decoration:none">';
               $profile_link = '<a href="http://www.hiretheworld.com/profile/'.pre_ci_run_db_routing_helper_url_segment($job->user_name).'?c='.$campaignCode.'" style="color:#0978be; text-decoration:none">';
 
               echo '<table>';

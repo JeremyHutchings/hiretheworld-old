@@ -98,7 +98,7 @@ class Assignments extends CI_Controller
 
       if( $application->is('pending') )
       {
-        redirect('freelance/jobs/view/' . $this->job->id);
+        redirect(createFreelanceJobURL($this->job));
         return;
       }
 
@@ -264,7 +264,7 @@ class Assignments extends CI_Controller
 
       if( $application->is('pending') )
       {
-        redirect('freelance/jobs/view/' . $this->job->id);
+        redirect(createFreelanceJobURL($this->job));
         return;
       }
 
@@ -305,7 +305,7 @@ class Assignments extends CI_Controller
 
       if( $application->is('pending') )
       {
-        redirect('freelance/jobs/view/'.$this->job->id);
+        redirect(createFreelanceJobURL($this->job));
         return;
       }
 
@@ -358,7 +358,7 @@ class Assignments extends CI_Controller
 
       if( $application->is('pending') )
       {
-        redirect('freelance/jobs/view/' . $this->job->id);
+        redirect(createFreelanceJobURL($this->job));
         return;
       }
 
@@ -661,7 +661,7 @@ class Assignments extends CI_Controller
 
       if( $application->is('pending') )
       {
-        redirect('freelance/jobs/view/' . $this->job->id);
+        redirect(createFreelanceJobURL($this->job));
         return;
       }
 
@@ -701,7 +701,7 @@ class Assignments extends CI_Controller
 
       if( $application->is('pending') )
       {
-        redirect('freelance/jobs/view/' . $this->job->id);
+        redirect(createFreelanceJobURL($this->job));
         return;
       }
 
@@ -780,7 +780,7 @@ class Assignments extends CI_Controller
 
       if( $application->is('pending') )
       {
-        redirect('freelance/jobs/view/' . $this->job->id);
+        redirect(createFreelanceJobURL($this->job));
         return;
       }
 
@@ -824,7 +824,7 @@ class Assignments extends CI_Controller
 
       if( $application->is('pending') )
       {
-        redirect('freelance/jobs/view/' . $this->job->id);
+        redirect(createFreelanceJobURL($this->job));
         return;
       }
 

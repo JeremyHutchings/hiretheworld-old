@@ -1,7 +1,7 @@
 <div class="err-msg span-24 last">
 <?= validation_errors() ?>
 </div>
-<form id="survey-form" action="<?= HTW.'designtourney/projects/processSurvey' ?>" method="post">
+<form id="survey-form" action="<?= site_url('designtourney/projects/processSurvey') ?>" method="post">
 	<div class="span-22 prepend-1 font-dark last prepend-top">
 		<p>Please fill out the information below to download your files:</p>
 	</div>
