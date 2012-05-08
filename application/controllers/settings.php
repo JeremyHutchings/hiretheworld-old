@@ -452,7 +452,8 @@ class Settings extends CI_Controller {
   */
   public function LIConnect()
   {
-    $this->load->library('linkedin');
+    $config['callback_url'] = current_url();
+    $this->load->library('linkedin', $config);
 
     if( !$this->input->get('oauth_token') )
     {

@@ -54,8 +54,31 @@ class HTW_Config extends CI_Config {
 			$return_val = $return_url.$suffix;
 		}
 
+    return $this->strip_port( $return_val );
+	}
+
+  /**
+   * Base URL
+   * Returns base_url [. uri_string]
+   *
+   * @access public
+   * @param string $uri
+   * @return string
+   */
+  function base_url($uri = '')
+  {
+    $url = $this->slash_item('base_url').ltrim($this->_uri_string($uri),'/');
+    return $this->strip_port( $url );
+  }
+
+  /**
+  * Returns the url withouth the port
+  * for default protocols
+  */
+  public function strip_port( $url )
+  {
     // Strip the port number out of the URL if it is the default for the protocol
-    if (preg_match('/^(https?):\/\/([^\/]+)(\/.*)$/', $return_val, $matches))
+    if (preg_match('/^(https?):\/\/([^\/]+)(\/.*)$/', $url, $matches))
     {
       $protocol = $matches[1];
       $domain = $matches[2];
@@ -73,10 +96,10 @@ class HTW_Config extends CI_Config {
           $domain = $matches[1];
         }
       }
-      $return_val = $protocol.'://'.$domain.$path;
+      $url = $protocol.'://'.$domain.$path;
     }
 
-    return $return_val;
-	}
+    return $url;
+  }
 }
 ?>
