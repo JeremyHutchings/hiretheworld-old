@@ -411,8 +411,8 @@ class Settings extends CI_Controller {
       $this->auth_user->saveToken($token, 'facebook');
       $this->auth_user->fb_id = $this->facebook->id();
       $this->auth_user->save();
-      //redirect('home/blank?social_connect=true', true);
-      //return;
+      redirect('home/blank?social_connect=true', true);
+      return;
     }
     // Redirect to the authorization url
     else

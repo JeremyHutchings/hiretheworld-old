@@ -2634,7 +2634,6 @@ class Users extends CI_Controller {
     $config['oauth_token'] = $tokens['oauth_token'];
     $config['oauth_token_secret'] = $tokens['oauth_token_secret'];;
     $this->linkedin->initialize( $config );
-    //echo $this->input->get('oauth_token');exit;
     $profile = $this->linkedin->getProfile($this->linkedin->token);
     $results = json_decode($profile);
 

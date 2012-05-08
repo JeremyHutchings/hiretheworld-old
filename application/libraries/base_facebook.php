@@ -366,7 +366,6 @@ abstract class BaseFacebook
     $code = $this->getCode();
     if ($code && $code != $this->getPersistentData('code')) {
       $access_token = $this->getAccessTokenFromCode($code);
-      var_dump($access_token);
       if ($access_token) {
         $this->setPersistentData('code', $code);
         $this->setPersistentData('access_token', $access_token);
@@ -662,7 +661,6 @@ abstract class BaseFacebook
     }
 
     try {
-      var_dump($redirect_uri);
       // need to circumvent json_decode by calling _oauthRequest
       // directly, since response isn't JSON format.
       $access_token_response =
@@ -673,13 +671,10 @@ abstract class BaseFacebook
                           'redirect_uri' => $redirect_uri,
                           'code' => $code));
     } catch (FacebookApiException $e) {
-      echo '<pre>';
-      var_dump($e);
       // most likely that user very recently revoked authorization.
       // In any event, we don't have an access token, so say so.
       return false;
     }
-    var_dump($access_token_response);
     if (empty($access_token_response)) {
       return false;
     }

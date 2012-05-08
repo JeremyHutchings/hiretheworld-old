@@ -3376,7 +3376,7 @@ class HTW_User extends BaseModel
       $token = $this->token('facebook');
       if( empty($token) || !$ci->facebook->hasPermissions($token) )
       {
-        //$this->removeToken('facebook');
+        $this->removeToken('facebook');
         $token = config_item('facebook');
         $token = 'fb_'.$token['appId'].'_access_token';
         unset($this->session->userdata[$token]);
