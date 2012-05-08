@@ -47,6 +47,11 @@
   white-space: nowrap;
 }
 
+#content.applicants .candidate.not-interested .left-links
+{
+  margin-top: -20px;
+}
+
 #content.applicants .candidate-header .icon-invitation-applied {
   display: inline;
 }
@@ -194,6 +199,7 @@
   border-left: 1px solid #E5E6E6;
   background-color: #fcfcfc;
   overflow-y: auto;
+  position: relative;
 }
 
 #content.applicants .candidate .interview {
@@ -305,8 +311,9 @@
 
 #content.applicants .contract-actions
 {
-  margin-top: 60px;
-  padding-left: 10px;
+  left: 25px;
+  bottom: 10px;
+  position: absolute;
 }
 
 #content.applicants .contract-actions ul.action-list

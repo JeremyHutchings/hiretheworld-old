@@ -145,6 +145,9 @@ function saveJob( params ) {
 }
 
 $(function() {
+
+  setRequired();
+
   $('form#job-form').validate({
     rules: {
       budget_general: {
@@ -153,6 +156,10 @@ $(function() {
           return (job_type == 'f') ? 10 : 5;
         },
         currencyMax: 50000
+      },
+      interval: {
+        min: 1,
+        max: 1000
       },
       user_name: {
         remote: $('#base_url').val() + 'validate/username'
@@ -313,13 +320,18 @@ $(function() {
 
   $('input[name="autobill"]').change(function()
   {
+
     if( $(this).is(':checked') )
     {
       $('#autobilling-settings').show();
+      $('#advanced_options').show();
+      $('#advanced_options').parent().next('hr').show();
     }
     else
     {
-      $('#autobilling-settings').hide(); 
+      $('#autobilling-settings').hide();
+      $('#advanced_options').hide();
+      $('#advanced_options').parent().next('hr').hide();
     }
   });
 
@@ -435,6 +447,8 @@ $(function() {
     $('li.job_type').children('label').addClass('hint');
     list_element.children('label').removeClass('hint');
     element.show();
+
+    setRequired();
   });
 
   $('select[id="choose_job_type"]').change();
@@ -588,4 +602,5 @@ $(function() {
   });
 
   $('textarea').autoResize();
+
 });

@@ -47,6 +47,7 @@ $(function()
 	$('#deadline').datepicker(
 	{
 		minDate: $('input[name="min_date"]').val(),
+    maxDate: '+5Y',
     dateFormat: 'M dd,yy',
     onSelect: function()
     {
@@ -64,6 +65,9 @@ $(function()
 
       $('input[name="project_timeline"]').val(0);
       $('.timeline-row').slideUp('fast');
+
+      $('.upfront-percent-container').show();
+      calculate_upfront();
   	}
   	else if( $(this).val() == 'h' )
   	{
@@ -74,6 +78,9 @@ $(function()
 
       $('.timeline-row').slideDown('fast');
       $('.workload-row').slideDown('fast');
+
+      $('.upfront-percent-container').hide();
+      $('.upfront_percent').val(0);
   	}
   	else
   	{
@@ -88,6 +95,9 @@ $(function()
   		{
   			$('.bid-row').find('.term-value').append('<span id="unit-div"> / <input id="unit_name" class="required" type="text" name="unit_name" value="unit"></span>');
   		}
+
+      $('.upfront-percent-container').hide();
+      $('.upfront_percent').val(0);
   	}
   });
 
@@ -95,6 +105,8 @@ $(function()
   var min_bid = 10;
   var min_percent = 10;
   var min_payment= 10;
+
+  min_bid = $('select[name="job_type"]').val() != 'f' ? 5 : min_bid;
 
   /* Form validation rules should inherit from the registration widget validator if it exists on the page */
   var formValidator = (typeof registrationValidator === 'object') ? registrationValidator : {rules:{}, messages:{}};
@@ -109,6 +121,9 @@ $(function()
   formValidator.rules.upfront_payment = {
     currencyMin: min_payment,
     currencyMax: function(element) {
+      var job_type = $('#job-type');
+      job_type = (job_type.length) ? job_type.html() : false;
+
       if ($('#job_type').val() == 'f')
       {
         var val = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
@@ -124,6 +139,16 @@ $(function()
     min: 'Please enter a valid percentage (at least 10%)',
     max: 'Please enter a valid percentage'
   };
+
+  formValidator.rules.interval = {
+    min: 1,
+    max: 1000
+  };
+
+  formValidator.rules.deadline = {
+    date: true,
+    dpDate: true
+  }
 
   $('form#contract-form').validate(formValidator);
 

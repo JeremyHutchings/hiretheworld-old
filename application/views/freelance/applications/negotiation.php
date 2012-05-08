@@ -19,6 +19,8 @@
     $changed_by = 'their-change';
     $changed_text = '<div class="changed-by">Their change</div>';
   }
+
+  $initial_bid = (!empty($latest_terms->bid)) ? $latest_terms->bid : $job->budget;
 ?>
 
 <div id="content" class="container negotiation">
@@ -79,6 +81,7 @@
     <form action="<?= site_url('freelance/applications/createOffer') ?>" method="post" id="contract-form" >
       <?= form_hidden('application_id', $application->id) ?>
       <?= form_hidden('job_id', $job->id) ?>
+      <?= form_hidden('initial_bid', $initial_bid) ?>
     <? endif ?>
       <div class="contract-body span-17">
         <div class="term-row <?= $changed['position_title'] ? $changed_by : '' ?>">
@@ -149,7 +152,10 @@
           <div class="term-title">Initial Escrow Deposit:</div>
           <div class="term-value">
             <? if( $editting ) : ?>
-                $ <input type="text" value="<?= $latest_terms->upfront_payment ?>" name="upfront_payment" id="upfront_payment"/> or % <input type="text" value="<?= $latest_terms->upfrontPaymentPercent() ?>" name="upfront_percent" id="upfront_percent"/>
+                $ <input type="text" value="<?= $latest_terms->upfront_payment ?>" name="upfront_payment" id="upfront_payment"/>
+                <span class="upfront-percent-container <?= $latest_terms->isFixed() ? '' : 'hidden' ?>">
+                  or % <input type="text" value="<?= $latest_terms->isFixed() ? $latest_terms->upfrontPaymentPercent() : 0 ?>" name="upfront_percent" id="upfront_percent"/>
+                </span>
             <? else : ?>
              <?= $latest_terms->upfrontPayment() ?>
             <? endif ?>
@@ -175,7 +181,7 @@
           <div class="term-value">
             <? if( $editting ) : ?>
               <? foreach( contract_terms::$_TIMELINE_SETTINGS as $val=>$name ) : ?>
-                <input type="radio" value="<?= $val ?>" <?= $latest_terms->project_timeline == $val ? 'checked="checked"' : '' ?> id="<?= $val?>" name="project_timeline" /><label for="<?= $val ?>"><?= $name ?></label><br />
+                <input type="radio" class="not-required" value="<?= $val ?>" <?= $latest_terms->project_timeline == $val ? 'checked="checked"' : '' ?> id="<?= $val?>" name="project_timeline" /><label for="<?= $val ?>"><?= $name ?></label><br />
               <? endforeach ?>
             <? else : ?>
               <?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?>
@@ -188,7 +194,7 @@
             <div class="term-title">Update Interval <?= $editting ? ' (in minutes):' : ':' ?></div>
             <div class="term-value">
               <? if( $editting ) : ?>
-                <input type="text" name="interval" id="interval" value="<?= round($latest_terms->interval / 60000, 0) ?>" />
+                <input type="text" name="interval" id="interval" maxlength="3" value="<?= round($latest_terms->interval / 60000, 0) ?>" />
               <? else : ?>
                 <?= round($latest_terms->interval / 60000, 0) ?> minutes
               <? endif ?>
@@ -198,11 +204,11 @@
         <? endif ?>
         <div class="term-row">
           <div class="term-title">Job Description:</div>
-          <div class="term-value"><?= $job->_html->description ?></div>
+          <div class="term-value job-description"><?= $job->_html->description ?></div>
         </div>
         <div class="term-row">
           <div class="term-title">Deliverables:</div>
-          <div class="term-value"><?= $job->_html->deliverables ?></div>
+          <div class="term-value job-deliverables"><?= $job->_html->deliverables ?></div>
         </div>
         <? if( $editting ) : ?>
           <div class="term-row">

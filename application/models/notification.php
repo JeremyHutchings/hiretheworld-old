@@ -1109,7 +1109,7 @@ class Notification extends BaseModel
       break;
       case '18':  // Application Declined
       case '59':  // Application Restored
-      case '84':  // Application Counter offer for freelancer 
+      case '84':  // Application Counter offer for freelancer
         return site_url('freelance/applications/view/'.$this->source_id);
       break;
       case '19': // Comments on Contract

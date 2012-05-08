@@ -134,7 +134,7 @@
 #content.negotiation .term-title
 {
   float: left;
-  width: 300px;
+  width: 250px;
   margin-top: 6px;
   margin-left: 40px;
 }
@@ -144,7 +144,14 @@
   font-weight: bold;
   margin-top: 6px;
   margin-left: 15px;
-  max-width: 300px;
+  max-width: 340px;
+}
+
+#content.negotiation .term-value.job-description,
+#content.negotiation .term-value.job-deliverables
+{
+  font-size: 90%;
+  font-weight: normal;
 }
 #content.negotiation .changed-by
 {

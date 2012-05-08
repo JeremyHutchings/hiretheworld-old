@@ -496,6 +496,10 @@ class Jobs extends CI_Controller {
     // Change minutes to miliseconds
     if( $this->input->post('interval') )
     {
+      // default to 10 minutes if a bad value is sent
+      if( !is_numeric($this->job->interval) || $this->job->interval > 1000 )
+        $this->job->interval = 10;
+
       $this->job->interval = $this->job->interval * 60000;
     }
 

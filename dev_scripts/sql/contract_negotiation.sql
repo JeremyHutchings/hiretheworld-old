@@ -25,13 +25,21 @@ alter table fr_jobs add column `interval` int NOT NULL default 0;
 
 /* All initial contracts are offered by the candidate */
 update fr_contract_terms
-	 set user_id = (select fr_candidates.provider_id from fr_candidates where fr_candidates.id = fr_contract_terms.application_id);
+   set user_id = (select fr_candidates.provider_id from fr_candidates where fr_candidates.id = fr_contract_terms.application_id);
 
 /* On the first run set all the job types */
 update fr_contract_terms
-	set fr_contract_terms.job_type =
-	(
-		select fr_jobs.type from fr_candidates
- 			join fr_jobs on fr_jobs.id = fr_candidates.job_id
- 			where fr_candidates.id = fr_contract_terms.application_id
-	)
+  set fr_contract_terms.job_type =
+  (
+    select fr_jobs.type from fr_candidates
+      join fr_jobs on fr_jobs.id = fr_candidates.job_id
+      where fr_candidates.id = fr_contract_terms.application_id
+  )
+
+update fr_contract_terms
+  set fr_contract_terms.workload =
+  (
+    select fr_jobs.workload from fr_candidates
+      join fr_jobs on fr_jobs.id = fr_candidates.job_id
+      where fr_candidates.id = fr_contract_terms.application_id
+  )

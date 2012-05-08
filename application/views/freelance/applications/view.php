@@ -5,6 +5,10 @@
     $employer = $job->owner();
     $freelancer_terms = $application->terms(0,'freelancer');
     $employer_terms = $application->terms(0,'employer');
+    $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized'));
+    $withdrawn = $application->is('withdrawn');
+    $rejected = $application->is('rejected');
+
     if ( isset($employer_terms) && strtotime($freelancer_terms->date) < strtotime($employer_terms->date) )
     {
       $latest_terms = $employer_terms;
@@ -70,7 +74,17 @@
           <div class="left"><?= $country->_html->name ?></div>
           <div class="divider"></div>
         </div>
-        <? if( !$application->is('withdrawn') && !$application->is('hired') ) : ?>
+        <? if( $withdrawn ) : ?>
+          <div class="offer-status">
+            <div class="offer-title">offer withdrawn</div>
+            <div class="offer-expiry"></div>
+          </div>
+        <? elseif( $rejected ) : ?>
+          <div class="offer-status">
+            <div class="offer-title">offer declined</div>
+            <div class="offer-expiry"></div>
+          </div>
+        <? elseif( !$hired ) : ?>
           <div class="offer-status">
             <div class="offer-title">offer good for</div>
             <div class="offer-expiry">
@@ -93,12 +107,9 @@
 
     <div class = "left-col">
       <?
-        $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized'));
         $message = ($application->allowMessage($this->auth_user) && !$hired);
         $bidChange = $application->allowBidChange();
         $interview_height = '';
-        $withdrawn = $application->is('withdrawn');
-        $rejected = $application->is('rejected');
         if ($hired) $interview_height = 'full';
         elseif( $withdrawn or $rejected ) $interview_height = 'tall';
         elseif( $bidChange and !$message ) $interview_height = 'tall';
@@ -192,6 +203,7 @@
     </div>
 
     <div class = "right-col">
+      <div class="current-version">
         <? $job_changed = ($changed['bid'] || $changed['job_type'] || $changed['workload']) ?>
         <div class="offer-row clearfix <?= $job_changed ? $changed_by : '' ?>">
           <div class="job-icon <?= $latest_terms->getTypeIcon() ?>"></div>
@@ -245,7 +257,7 @@
             <?= $timeline_changed ? $changed_text : '' ?>
           </div>
         <? endif ?>
-
+      </div>
         <? // To load older versions of the contract ?>
         <div class="older-version hidden"></div>
 
@@ -278,14 +290,15 @@
             <? if( $latest_terms->user_id != $this->auth_user->id ) : ?>
               <a class="action right" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>">Accept</a>
             <? else : ?>
-              <? if( ( !$no_change || !$prev_terms->exists() ) && !$application->is('withdrawn') ) : ?>
+              <? if( ( !$no_change || !$prev_terms->exists() ) &&  !$withdrawn && !$rejected  ) : ?>
                 <a class="action right" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Re-send Offer</a>
-              <? elseif( !$application->is('withdrawn') ) : ?>
+              <? elseif( !$withdrawn && !$rejected ) : ?>
                 <span class="waiting right">Waiting for employer payment.</span>
               <? endif ?>
             <? endif ?>
           <? endif ?>
         </div>
+
       <? /*
       <div class = "span-12 last" id = "application-header">
         <div class = "span-12 last">

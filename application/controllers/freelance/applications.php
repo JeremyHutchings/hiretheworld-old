@@ -283,6 +283,10 @@ class Applications extends CI_Controller
 
       $this->load->model('comment');
 
+
+      // Save a comment only if there is something to upload or there is a text
+      $save_comment = ( !empty($coverLetter) || (!empty( $_FILES ) and !empty($_FILES['attachment']['name'])) );
+
       // Get latest comment
       $comments = $this->comment->application($this->application, array('comments.date'=>'desc'), array('comments.user_id'=> $this->application->provider_id), 1);
       if(count($comments) > 0)
@@ -298,7 +302,9 @@ class Applications extends CI_Controller
 
       $this->comment->date = date('Y-m-d H:i:s');
       $this->comment->body = $coverLetter;
-      $this->comment->save();
+
+      if( $save_comment )
+        $this->comment->save();
 
       // Save file if necessary
       if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
@@ -995,7 +1001,8 @@ class Applications extends CI_Controller
     $this->application = $this->job->candidate( $this->auth_user->id );
     if( $this->auth_user->owns($this->application) )
     {
-      if( $this->application->is('pending') )
+      if( !$this->application->is('hired') and !$this->application->is('invited') and !$this->application->is('archived') &&
+          !$this->application->is('rejected') && !$this->application->is('withdrawn') )
       {
         $this->application->declineJobOffer();
 
@@ -1134,7 +1141,8 @@ class Applications extends CI_Controller
 
     if( $this->auth_user->owns($this->application) || $this->auth_user->owns($this->application->job()) )
     {
-      if( !$this->application->is('hired') and !$this->application->is('invited') and !$this->application->is('archived') )
+      if( !$this->application->is('hired') and !$this->application->is('invited') and !$this->application->is('archived') &&
+          !$this->application->is('rejected') && !$this->application->is('withdrawn') )
       {
         $this->load->model('province');
         $this->load->model('country');
@@ -1244,7 +1252,7 @@ class Applications extends CI_Controller
         $terms['estimated_end_date'] = date('Y-m-d H:i:s', strtotime($this->input->post('deadline')));
 
         // convert minutes into miliseconds
-        $terms['interval'] = (empty($terms['interval']) || $terms['interval'] <= 0) ? 600000 : $terms['interval'] * 60000;
+        $terms['interval'] = (empty($terms['interval']) || !is_numeric($terms['interval']) || $terms['interval'] <= 0 || $terms['interval'] > 1000 ) ? 600000 : $terms['interval'] * 60000;
         $terms['delivery'] = empty($terms['delivery']) ? $this->application->job()->duration : $terms['delivery'];
         $terms['workload'] = empty($terms['workload']) ? $this->application->job()->workload : $terms['workload'];
 

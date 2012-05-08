@@ -291,7 +291,7 @@
         <? // To load older versions of the contract ?>
         <div class="older-version hidden"></div>
 
-        <div class="contract-actions">
+        <div class="contract-actions span-11">
           <ul class="action-list">
             <? $revisions = $application->getTermsRevisions(); ?>
             <? if( count($revisions) > 1 ) : ?>
@@ -385,8 +385,9 @@
     <?
       $application->load($candidate);
       $candidate = $application->provider();
+      $dt_user = $dtUserObj->read($candidate->id);//for contests won
     ?>
-    <div class="candidate">
+    <div class="candidate not-interested">
       <div class = "span-24 last candidate-header bg-dark-grey">
         <div class = "span-24 last top">
           <div class="span-2 align-center" id = "avatar-container">

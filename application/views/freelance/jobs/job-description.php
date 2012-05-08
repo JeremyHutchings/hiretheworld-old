@@ -128,13 +128,10 @@
           <div class="hourly job_type hidden">
             <?= form_label('How long will your project last?', 'duration', array('class'=>'lite')) ?>
             <?= form_dropdown('duration', $duration_types, ($job->isHourly() ? $job->duration : ''), 'id="duration" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
-
+          </div>
+          <div class="hourly job_type hidden">
             <?= form_label('How many hours a week?', 'workload', array('class'=>'lite')) ?>
             <?= form_dropdown('workload', $workload_types, ($job->isHourly() ? $job->workload : ''), 'id="workload" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
-
-            <?= form_label('Do you want to activate Auto billing?', 'autobill', array('class'=>'lite')) ?>
-            <?= form_checkbox('autobill', 1, ($job->project_timeline != 0)); ?>
-
           </div>
           <div class="per_unit job_type hidden">
             <?= form_label('Please provide a brief definition of your unit:', 'unit_name', array('class'=>'lite')) ?>
@@ -166,21 +163,26 @@
             <?= form_label('What is your '.$pricing_text, 'budget_general', array('class'=>'lite')) ?>
             <span class="dollar">$</span>&nbsp;<?= form_input('budget_general', format_number($job->budget, 2), 'id="budget_general" class="currency price required"') ?> <span>USD</span>
           </div>
+
+          <div class="hourly job_type hidden">
+            <?= form_label('Do you want to activate Auto billing?', 'autobill', array('class'=>'lite not-required')) ?>
+            <?= form_checkbox('autobill', 1, ($job->project_timeline != 0)); ?>
+          </div>
         </div>
 
         <ul class="span-7 append-bottom">
           <li class="job_type fixed span-7">
-            <?= form_label('Fixed Budget', 'fixed') ?>
+            <?= form_label('Fixed Budget', 'fixed', array('class'=>'not-required')) ?>
             <p class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
           </li>
 
           <li class="job_type hourly span-7 prepend-top">
-            <?= form_label('Hourly Pricing', 'hourly') ?>
+            <?= form_label('Hourly Pricing', 'hourly', array('class'=>'not-required')) ?>
             <p class="hint">Perfect for ongoing work and projects with an evolving scope.</p>
           </li>
 
           <li class="job_type per_unit span-7 prepend-top">
-            <?= form_label('Per Unit', 'per_unit') ?>
+            <?= form_label('Per Unit', 'per_unit', array('class'=>'not-required')) ?>
             <p class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</p>
           </li>
         </ul>
@@ -254,7 +256,7 @@
                 <? endforeach ?>
               </div>
               <?= form_label('Interval (minutes)', 'interval', array('class'=> 'lite')) ?>
-              <?= form_input('interval', '10') ?>
+              <?= form_input('interval', '10', 'maxlength = 3') ?>
               <?= zenhelp(false, 'Frequency of updates required.') ?>
             </div>
           </div>
