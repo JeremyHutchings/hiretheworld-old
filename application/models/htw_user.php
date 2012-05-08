@@ -3350,13 +3350,15 @@ class HTW_User extends BaseModel
   }
 
   /** Returns true if the user is connected to facebook or twitter
-    * @param string $type
+    * @param string $type : if the type is one, check to see if they're
+    * at least connected to one network
     * @return boolean
     */
-  function isConnected($type)
+  function isConnected($type = 'one')
   {
     $ci = &get_instance();
-    if( $type == 'twitter')
+    $ret = false;
+    if( $type == 'twitter' || $type == 'one' )
     {
       $ci->load->library( 'twitter' );
       $tw_oauth = $this->token('twitter_oauth');
@@ -3367,11 +3369,12 @@ class HTW_User extends BaseModel
         $this->removeToken('twitter_oauth');
         $this->removeToken('twitter_secret');
         unset($ci->session->userdata['twitter_oauth_tokens']);
-        return false;
+        $ret = false;
       }
-      return true;
+      else
+        return true;
     }
-    elseif( $type == 'facebook' )
+    if( $type == 'facebook' || $type == 'one' )
     {
       $token = $this->token('facebook');
       if( empty($token) || !$ci->facebook->hasPermissions($token) )
@@ -3380,11 +3383,32 @@ class HTW_User extends BaseModel
         $token = config_item('facebook');
         $token = 'fb_'.$token['appId'].'_access_token';
         unset($this->session->userdata[$token]);
-        return false;
+        $ret = false;
       }
-      $this->facebook->logged_in($token);
-      return true;
+      else
+      {
+        $this->facebook->logged_in($token);
+        return true;
+      }
     }
+    if( $type == 'linkedin' || $type == 'one' )
+    {
+      $li_oauth = $this->token('linkedin_oauth');
+      $li_secret = $this->token('linkedin_secret');
+      $config['oauth_token'] = $li_oauth;
+      $config['oauth_token_secret'] = $li_secret;
+      $ci->load->library( 'linkedin' );
+      $ci->linkedin->initialize( $config );
+      if( empty($li_oauth) || empty($li_secret) || !$ci->linkedin->getProfile( null, 'first-name,last-name,picture-url' ) )
+      {
+        $this->removeToken('linkedin_oauth');
+        $this->removeToken('linkedin_secret');
+        $ret = false;
+      }
+      else
+        return true;
+    }
+    return $ret;
   }
 
   /**
@@ -4588,10 +4612,10 @@ class HTW_User extends BaseModel
 
   /**
   * Returns true if the user
-  * had decided to share this particular
+  * has decided to share this particular
   * action
   */
-  public function shares( $action )
+  public function isSharing( $action )
   {
     // If we have an action id, then get the action object
     if( is_numeric($action) )
@@ -4604,6 +4628,52 @@ class HTW_User extends BaseModel
       $this->_custom_vars[$index] = ( $this->db->where('user_id',$this->id)->where('deleted', 0)->where('action_id', $action->id)->get('users_auto_shares')->num_rows > 0 );
     }
     return $this->_custom_vars[$index];
+  }
+
+  /**
+  * Returns all the auto share
+  * Actions the user has saved in database
+  */
+  public function autoShares()
+  {
+    $index = '_shares_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->_custom_vars[$index] = $this->db->where('user_id',$this->id)->where('deleted', 0)->get('users_auto_shares')->result();
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+  * Saves the autoshare action into
+  * the proper table in the database
+  */
+  public function saveAutoShare( $action )
+  {
+    // If the action is already active, don't do anything
+    if( !empty( $action->id ) && $this->db->where('user_id', $this->id)->where('action_id', $action->id)->where('deleted','0')->get('users_auto_shares')->num_rows == 0 )
+    {
+      $info['user_id'] = $this->id;
+      $info['action_id'] = $action->id;
+      $info['created'] = date('Y-m-d H:i:s');
+      $info['modified'] = date('Y-m-d H:i:s');
+      $this->db->insert('users_auto_shares', $info);
+    }
+  }
+
+  /**
+  * Removes the autoshare action from
+  * the proper table in the database
+  */
+  public function removeAutoShare( $action )
+  {
+    // If the action is already deleted or doesn't exist, don't do anything
+    if( !empty( $action->id ) && $this->db->where('user_id', $this->id)->where('action_id', $action->id)->where('deleted', '0')->get('users_auto_shares')->num_rows != 0 )
+    {
+      $info['deleted'] = 1;
+      $info['modified'] = date('Y-m-d H:i:s');
+      $this->db->where('user_id', $this->id)->where('action_id', $action->id)->update('users_auto_shares', $info);
+    }
   }
 
   /**

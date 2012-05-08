@@ -18,6 +18,13 @@ $(function(){
     var popup = window.open(url, 'Connect', size);
     setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
   });
+
+  // Get the share settings on form submit
+  $('#social-sharing').one('submit', function(ev) {
+    ev.preventDefault();
+    setActions();
+    $(this).submit();
+  })
 });
 
 /*

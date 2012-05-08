@@ -403,6 +403,12 @@ class Settings extends CI_Controller {
   */
   public function FBConnect()
   {
+    if( !$this->auth_user->loggedIn() )
+    {
+      redirect('home/blank?social_connect=true', true);
+      return;
+    }
+
     $this->load->library('facebook');
     // We've got stuff from facebook. let's get a token
     if( $this->input->get('state') && $this->input->get('code') )
@@ -411,6 +417,10 @@ class Settings extends CI_Controller {
       $this->auth_user->saveToken($token, 'facebook');
       $this->auth_user->fb_id = $this->facebook->id();
       $this->auth_user->save();
+      if( count($this->auth_user->autoShares()) > 0 )
+        $this->session->set_usermsg(2, 'Awesome! We will begin sharing your work on Facebook.');
+      else
+        $this->session->set_usermsg(2, 'Connected to Facebook! Don\'t forget to tell us what you want shared' );
       redirect('home/blank?social_connect=true', true);
       return;
     }
@@ -428,6 +438,11 @@ class Settings extends CI_Controller {
   */
   public function TWConnect()
   {
+    if( !$this->auth_user->loggedIn() )
+    {
+      redirect('home/blank?social_connect=true', true);
+      return;
+    }
     $this->load->library('twitter');
     if( $this->input->get('oauth_verifier') )
     {
@@ -436,6 +451,10 @@ class Settings extends CI_Controller {
       $this->auth_user->save();
       $this->auth_user->saveToken($tokens['oauth_token'], 'twitter_oauth');
       $this->auth_user->saveToken($tokens['oauth_token_secret'], 'twitter_secret');
+      if( count($this->auth_user->autoShares()) > 0 )
+        $this->session->set_usermsg(2, 'Awesome! We will begin sharing your work on Twitter.');
+      else
+        $this->session->set_usermsg(2, 'Connected to Twitter! Don\'t forget to tell us what you want shared' );
       redirect('home/blank?social_connect=true', true);
       return;
     }
@@ -452,6 +471,12 @@ class Settings extends CI_Controller {
   */
   public function LIConnect()
   {
+    if( !$this->auth_user->loggedIn() )
+    {
+      redirect('home/blank?social_connect=true', true);
+      return;
+    }
+
     $config['callback_url'] = current_url();
     $this->load->library('linkedin', $config);
 
@@ -472,9 +497,47 @@ class Settings extends CI_Controller {
       $tokens = $this->linkedin->get_access_token( $this->input->get('oauth_verifier') );
       $this->auth_user->saveToken($tokens['oauth_token'], 'linkedin_oauth');
       $this->auth_user->saveToken($tokens['oauth_token_secret'], 'linkedin_secret');
+      if( count($this->auth_user->autoShares()) > 0 )
+        $this->session->set_usermsg(2, 'Awesome! We will begin sharing your work on your LinkedIn.');
+      else
+        $this->session->set_usermsg(2, 'Connected to LinkedIn! Don\'t forget to tell us what you want shared' );
       redirect('home/blank?social_connect=true', true);
       return;
     }
+  }
+
+  /**
+  * Save user's social sharing settings
+  */
+  public function saveSocialSettings()
+  {
+    $this->checkLogged('Please log in to setup you social settings');
+
+    $input_actions = $this->input->post('share_actions');
+    // If they're not sharing anything, set the input actions to an empty array
+    if( empty($input_actions) )
+      $input_actions = array();
+
+    foreach( htw_user::$_SHARE_ACTIONS as $share_action )
+    {
+      $action = (object) $share_action;
+
+      if( in_array($action->id, $input_actions) )
+        $this->auth_user->saveAutoShare( $action );
+      else
+        $this->auth_user->removeAutoShare( $action );
+    }
+    if( $this->auth_user->isConnected() )
+    {
+      if( count($this->auth_user->autoShares()) > 0 )
+        $this->session->set_usermsg(2, 'Awesome! We will begin sharing your work with the world.');
+      else
+        $this->session->set_usermsg(2, 'You\'re not sharing anything with the world anymore :(');
+    }
+    else
+      $this->session->set_usermsg(3, 'you don\'t seem to be connected to any networks. Make sure you do that, so we can start sharing your work with the world!');
+    redirect('settings/social');
+    return;
   }
 }
 ?>

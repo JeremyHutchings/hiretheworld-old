@@ -11,6 +11,8 @@ class LinkedIn
   var $last_api_call;
   var $callback;
 
+  static $_USER_INFO = null;
+
   function __construct($data = null)
   {
     $this->initialize( $data );
@@ -114,14 +116,24 @@ class LinkedIn
     return $response;
   }
 
-  function getProfile($access_token)
+  function getProfile($access_token = null, $fields = null)
   {
-    $profile_url = "http://api.linkedin.com/v1/people/~:(id,headline,educations,specialties,positions,summary,interests,skills,picture-url)?format=json";
-    $request = OAuthRequest::from_consumer_and_token($this->consumer, $access_token, "GET", $profile_url);
-    $request->sign_request($this->method, $this->consumer, $access_token);
-    $auth_header = $request->to_header("https://api.linkedin.com");
-    $response = $this->httpRequest($profile_url, $auth_header, "GET");
-    return $response;
+    if( empty($access_token) )
+      $access_token = $this->token;
+    if( empty($fields) )
+      $fields = 'id,headline,educations,specialties,positions,summary,interests,skills,picture-url';
+    if( is_null(self::$_USER_INFO) )
+    {
+      $profile_url = "http://api.linkedin.com/v1/people/~:(".$fields.")?format=json";
+      $request = OAuthRequest::from_consumer_and_token($this->consumer, $access_token, "GET", $profile_url);
+      $request->sign_request($this->method, $this->consumer, $access_token);
+      $auth_header = $request->to_header("https://api.linkedin.com");
+      self::$_USER_INFO = json_decode( $this->httpRequest($profile_url, $auth_header, "GET") );
+      // In case our token didn't work
+      if( property_exists(self::$_USER_INFO, 'status') )
+        self::$_USER_INFO = false;
+    }
+    return self::$_USER_INFO;
   }
 
   function httpRequest($url, $auth_header, $method, $body = NULL)
@@ -152,6 +164,25 @@ class LinkedIn
     $linkedin_jsonp = strstr($linkedin_jsonp, '{');
     $linkedin_shares = json_decode($linkedin_jsonp)->count;
     return $linkedin_shares;
+  }
+
+  /**
+  * Return user's picture on linkedin
+  */
+  public function picture()
+  {
+    if( $this->getProfile() !== false )
+      return self::$_USER_INFO->pictureUrl;
+  }
+
+  /**
+  * Return user's first and last name
+  * appended together
+  */
+  public function name()
+  {
+    if( $this->getProfile() !== false )
+      return self::$_USER_INFO->firstName.' '.self::$_USER_INFO->lastName;
   }
 }
 ?>

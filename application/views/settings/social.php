@@ -10,6 +10,7 @@
       <p>We should let them know that we don't want to fill their profiles every time they do something on hiretheworld. We only want to do it once a day per specific action, therefore when are robots in the background sort through their daily activities, they may not be online.</p>
     </div>
     <div class="prepend-top">
+      <h3 class="span-18 append-bottom step">Step 1: Connect Your Account</h3>
       <? // FACEBOOK ?>
       <? if( $this->auth_user->isConnected('facebook') ): ?>
         <p class="connected span-6">
@@ -37,8 +38,8 @@
       <? // LINKEDIN ?>
       <? if( $this->auth_user->isConnected('linkedin') ): ?>
         <p class="connected span-6">
-          <img src="<?= $this->facebook->picture() ?>" alt="Picture of <?= $this->facebook->name() ?>" />
-          <strong>Connected to Facebook</strong>
+          <img src="<?= $this->linkedin->picture() ?>" alt="Picture of <?= $this->linkedin->name() ?>" />
+          <strong>Connected to LinkedIn</strong>
         </p>
       <? else: ?>
         <a href="<?= site_url('settings/LIConnect') ?>" alt="Connect your Facebook and HiretheWorld accounts" class="connect">
@@ -46,13 +47,16 @@
         </a>
       <? endif ?>
     </div>
-    <p class="prepend-top">
-      We will <strong><em>Never Ever</em></strong> post to your Facebook, Twitter or LinkedIn account <strong><em>without your permission</em></strong>. You can set you permissions here:
-    </p>
-    <form id="social-sharing" method="post" action="<?= site_url('saveSocialSettings') ?>">
+    <div class="prepend-top span-18">
+      <h3 class="span-18 append-bottom step">Step 2: Tell Us What You Want to Share</h3>
+      <p>
+        We will <strong><em>Never Ever</em></strong> post to your Facebook, Twitter or LinkedIn account <strong><em>without your permission</em></strong>. You can set you permissions here:
+      </p>
+    </div>
+    <form id="social-sharing" method="post" action="<?= site_url('settings/saveSocialSettings') ?>">
       <? foreach( htw_user::$_SHARE_ACTIONS as $action ): $action = (object) $action ?>
         <div class="prepend-top">
-          <a href="#" class="checkbox span-19 append-bottom" data-action="<?= $action->id ?>">
+          <a href="#" class="checkbox span-19 append-bottom <?= $this->auth_user->isSharing($action)? 'checked' : '' ?>" data-action="<?= $action->id ?>">
             <strong>
               <span class="large"><?= $action->label ?></span>
               <br />

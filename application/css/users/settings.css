@@ -121,4 +121,9 @@
 }
 #social-settings-page p.connected img {
   vertical-align: middle;
+  width: 48px;
+  height: 48px;
+}
+#social-settings-page h3.step {
+  border-bottom: 1px solid;
 }
