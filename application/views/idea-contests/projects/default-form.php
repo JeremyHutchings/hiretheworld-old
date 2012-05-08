@@ -8,9 +8,9 @@
   <div id="content">
     <div class="container prepend-top">
       <div class="span-24">
-        <img src="<?= HTW.'application/images/brief-progressbar-step1.png' ?>" alt="step 1" />
+        <img src="<?= site_url('application/images/brief-progressbar-step1.png') ?>" alt="step 1" />
       </div>
-      <form id="brief-form" action="<?= HTW.'idea-contests/projects/process' ?>" method="post" enctype="multipart/form-data">
+      <form id="brief-form" action="<?= site_url('idea-contests/projects/process') ?>" method="post" enctype="multipart/form-data">
         <div class="span-24 align-right prepend-top">
           <a href="#" class="action multi-click save cancel">Save for later</a>
           <a href="#" class="action confirm last">Continue to next step</a>
@@ -327,7 +327,7 @@
                     <? foreach ( $project->ideaFiles() as $file ): $file = $fileObj->load( $file ) ?>
                       <li>
                         <a href="<?= $file->link() ?>" title="file"><?= $file->name ?></a>
-                        [ <a href="<?= HTW.'idea-contests/projects/removeFile/'.$project->id.'/'.$file->id ?>" class="remove-file">remove</a> ]
+                        [ <a href="<?= site_url('idea-contests/projects/removeFile/'.$project->id.'/'.$file->id) ?>" class="remove-file">remove</a> ]
                       </li>
                     <? endforeach ?>
                   </ol>

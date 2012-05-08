@@ -46,7 +46,7 @@
               <? $container = $this->config->item('container_bucket'); ?>
               <? $image = $entry->file()->thumb(); ?>
               <div id="thumbnail" class="thumb">
-                <a class="image_preview" href="<?= site_url('designtourney/project').url_title($projectObject->name).'/'.$projectObject->id ?>">
+                <a class="image_preview" href="<?= createProjectURL($projectObject->id) ?>">
                   <img src="<?= $image ?>" alt="#<?= $key ?>"/>
                   <div class="<?= $place ?>">
                     <? if($place=='winner'): ?>
@@ -64,7 +64,7 @@
             </div>
           </td>
           <td>
-            <a href="<?= site_url('designtourney/project').url_title($projectObject->name).'/'.$projectObject->id ?>" title="View Contest"><?= $project->_html->name ?></a> ID: <?= $project->_html->id ?><br />
+            <a href="<?= createProjectURL($projectObject->id) ?>" title="View Contest"><?= $project->_html->name ?></a> ID: <?= $project->_html->id ?><br />
             Type: <?= $project->projectType()->_html->name ?><br />Prize: <?= money($project->combinedPrizeAmounts()) ?><br />Entries: <?= $project->numberOfEntries() ?>
           </td>
           <td>

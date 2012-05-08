@@ -13,7 +13,7 @@
           </div>
         <? endif ?>
         <div class="span-14 last">
-          <a href="<?= HTW.'browse/Design-Contests~(DESIGN)' ?>" class="font-white">Show All Open and Closed Design Contests</a>
+          <a href="<?= site_url('browse/Design-Contests~(DESIGN)') ?>" class="font-white">Show All Open and Closed Design Contests</a>
         </div>
       <? else: ?>
         <? if( $projectTypeObject->exists() ): ?>
@@ -22,7 +22,7 @@
           </div>
         <? endif ?>
         <div class="span-14 last">
-          <a href="<?= HTW.'browse/Design-Contests~(DESIGN)' ?>" class="font-white">Show All Open Design Contests</a>
+          <a href="<?= site_url('browse/Design-Contests~(DESIGN)') ?>" class="font-white">Show All Open Design Contests</a>
         </div>
       <? endif ?>
       <? if( !$this->auth_user->loggedIn() ): ?>
@@ -46,9 +46,9 @@
             <? $projectType = $projectTypeObject->load($projectType); ?>
             <div class="span-5 space-bottom">
               <? if( $status == 'open' ): ?>
-                <a href="<?= HTW.'designtourney/projects/open/'.strtolower($category->_html->name).'/'.strtolower(url_title($projectType->name)).'/'.$projectType->id.'/1' ?>" title="<?= $projectType->_html->name.' design' ?>" class="font-white"><?=$projectType->_html->name ?></a>
+                <a href="<?= site_url('designtourney/projects/open/'.strtolower($category->_html->name).'/'.strtolower(url_title($projectType->name)).'/'.$projectType->id.'/1') ?>" title="<?= $projectType->_html->name.' design' ?>" class="font-white"><?=$projectType->_html->name ?></a>
               <? else: ?>
-                <a href="<?= HTW.'designtourney/projects/list/'.strtolower($category->_html->name).'/'.strtolower(url_title($projectType->name)).'/'.$projectType->id.'/1' ?>" title="<?= $projectType->_html->name.' design' ?>" class="font-white"><?=$projectType->_html->name ?></a>
+                <a href="<?= site_url('designtourney/projects/list/'.strtolower($category->_html->name).'/'.strtolower(url_title($projectType->name)).'/'.$projectType->id.'/1') ?>" title="<?= $projectType->_html->name.' design' ?>" class="font-white"><?=$projectType->_html->name ?></a>
               <? endif ?>
             </div>
             <div class="span-1 last font-white"><?= $projectType->numberOfProjects($status) ?></div>

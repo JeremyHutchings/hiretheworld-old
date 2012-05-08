@@ -1,7 +1,7 @@
 <div class="span-24 append-bottom">
   <? if( !$this->auth_user->owns($project) and !$project->ended() ): ?>
     <div class="span-24 align-right last append-bottom">
-      <a href="<?= HTW.'idea-contests/entries/add/'.$project->id ?>" class="action">Submit an Entry</a>
+      <a href="<?= site_url('idea-contests/entries/add/'.$project->id) ?>" class="action">Submit an Entry</a>
     </div>
   <? endif ?>
   <div class="span-23 box">
@@ -52,8 +52,8 @@
             <? foreach ( $project->ideaFiles() as $file ): $file = $fileObj->load( $file ) ?>
               <li>
                 <a href="<?= $file->link() ?>" title="file"><?= $file->name ?></a>
-              </li>  
-            <? endforeach ?>  
+              </li>
+            <? endforeach ?>
           </ol>
         </div>
       </div>
@@ -95,7 +95,7 @@
     </div>
  <? if( !$this->auth_user->owns($project) and !$project->ended() ): ?>
     <div class="span-24 align-right last">
-      <a href="<?= HTW.'idea-contests/entries/add/'.$project->id ?>" class="action">Submit an Entry</a>
+      <a href="<?= site_url('idea-contests/entries/add/'.$project->id) ?>" class="action">Submit an Entry</a>
     </div>
   <? endif ?>
 </div>

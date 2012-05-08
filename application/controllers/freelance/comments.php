@@ -81,7 +81,7 @@ class Comments extends CI_Controller {
     if($this->auth_user->isModerator() && $this->comment->exists())
     {
       //Delete the question.
-      
+
       $this->comment->delete();
       redirect($_SERVER['HTTP_REFERER']);
     }
@@ -95,9 +95,9 @@ class Comments extends CI_Controller {
   /**
    * Adds the comment to the table
    *   if it is anonymous sends it for moderation
-   *   
+   *
    * Subscribes the user for the job activity emails (if not subscribed)
-   * 
+   *
    * Sends the notifications
    */
   function add()
@@ -129,7 +129,7 @@ class Comments extends CI_Controller {
 
       //Add the notifications
       $this->load->model('notification', 'notification', true);
-      
+
       if( isset($this->comment->parent_id) and !empty($this->comment->parent_id) )
       {
         if(!$anonymous)
@@ -155,11 +155,11 @@ class Comments extends CI_Controller {
 
           //Log should be here and not in notification model, so that it is only processed once per job edit
           $this->job->logClassMessage(Job::$_LOG_TYPES['job_clarification_activity'], json_encode( array(
-              'job_id' => $this->job->id, 
-              'sender_id' => $this->comment->author()->id, 
-              'comment_id'=> $this->comment->id, 
+              'job_id' => $this->job->id,
+              'sender_id' => $this->comment->author()->id,
+              'comment_id'=> $this->comment->id,
               'is_anonymous'=> $anonymous)));
-        
+
           foreach( $candidates as $candidate )
           {
             $this->application->load($candidate);
@@ -186,11 +186,11 @@ class Comments extends CI_Controller {
       }
       else
       {
-        $this->session->set_usermsg(2, 'Your comment has been sent.'); 
+        $this->session->set_usermsg(2, 'Your comment has been sent.');
       }
     }
-   
-    redirect('freelance/jobs/view/' . $this->job->id);
+
+    redirect(createFreelanceJobURL($this->job));
   }
 }
 ?>
