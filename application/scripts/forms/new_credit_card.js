@@ -70,6 +70,16 @@ $(function()
 {
   setRequired();
 
+  $('input[name="cardNumber"]').keyup(function() {
+      var value = $(this).val();
+      $(this).val(value.replace(/[^\d]/g,''));
+  });
+
+  $('input[name="CVDNumber"]').keyup(function() {
+      var value = $(this).val();
+      $(this).val(value.replace(/[^\d]/g,''));
+  });
+
   // Get the estimated charge with tax
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
     if(typeof getTotalCreditCardCharge == 'undefined' || !getTotalCreditCardCharge)
