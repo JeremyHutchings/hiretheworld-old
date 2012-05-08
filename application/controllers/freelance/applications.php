@@ -155,12 +155,12 @@ class Applications extends CI_Controller
     if( $this->auth_user->owns($this->job) )
     {
       $this->session->set_usermsg(4, 'You cannot apply to a project you have created.');
-      redirect('freelance/jobs/view/'.$jobID);
+      redirect(createFreelanceJobURL($this->job));
     }
     elseif( !$this->job->acceptsApplications() )
     {
       $this->session->set_usermsg(4, 'This project doesn\'t accept applications.');
-      redirect('freelance/jobs/view/'.$jobID);
+      redirect(createFreelanceJobURL($this->job));
     }
     else
     {
@@ -342,7 +342,7 @@ class Applications extends CI_Controller
     if( $this->auth_user->id == $this->job->owner_id )
     {
       $this->session->set_usermsg(4, 'You cannot apply to a project you have created.');
-      redirect('freelance/jobs/view/'.$this->input->post('job_id'));
+      redirect(createFreelanceJobURL($this->job));
       return;
     }
 
@@ -1111,7 +1111,7 @@ class Applications extends CI_Controller
         else
         {
           $this->session->set_usermsg(4, 'Escrow could not be successfully funded at this time.');
-          redirect('freelance/jobs/view/'.$job_id);
+          redirect(createFreelanceJobURL($this->job));
         }
 
       }

@@ -147,7 +147,7 @@
               <a href="#" class="current withdraw_button">Withdraw Entry</a>
             </div>
             <div class="span-24 listFilter last withdraw_panel hidden">
-              <form class="withdraw-entry" method="post" action="<?= HTW.'viral-contests/contests/withdrawEntry' ?>">
+              <form class="withdraw-entry" method="post" action="<?= site_url('viral-contests/contests/withdrawEntry') ?>">
                 <div class="portalHeaderEdit">
                   <div class="prepend-1 span-4">
                     Withdraw Entry

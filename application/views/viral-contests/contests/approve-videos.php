@@ -57,7 +57,7 @@
             <div class="hidden approve-form">
               <div class="portalHeaderEdit">
               </div>
-              <form method="post" action="<?= HTW.'viral-contests/entries/approve' ?>" method="post" class="approve-msg">
+              <form method="post" action="<?= site_url('viral-contests/entries/approve') ?>" method="post" class="approve-msg">
                 <div class="prepend-1 span-23 last append-bottom small">
                   I understand that by approving this entry, the video will be made visible to the general public and cannot be rescinded by the employer.
                 </div>
@@ -79,7 +79,7 @@
             <div class="hidden decline-form">
               <div class="portalHeaderEdit">
               </div>
-              <form method="post" action="<?= HTW.'viral-contests/entries/decline' ?>" method="post" class="approve-msg">
+              <form method="post" action="<?= site_url('viral-contests/entries/decline') ?>" method="post" class="approve-msg">
                 <p class="prepend-1">
                   Please choose your reason for declining:
                 </p>

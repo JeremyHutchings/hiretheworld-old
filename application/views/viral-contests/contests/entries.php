@@ -22,7 +22,7 @@
     </div>
     <div class="span-24 chart-area hidden"></div>
     <div class="how-it-works hidden">
-      To find out how the Virality Ranking System works, <a href="<?= HTW.'viral-contests/contests/brief/'.$contest->id.'/#virality-ranking' ?>">click here.</a>
+      To find out how the Virality Ranking System works, <a href="<?= site_url('viral-contests/contests/brief/'.$contest->id.'/#virality-ranking') ?>">click here.</a>
     </div>
     <div class="span-16">
       <div class="span-16 video-player">
@@ -37,7 +37,7 @@
           Posted on: <span class="date"></span>
           <br />
           <br />
-          <form id="client-rating-form" action="<?= HTW.'viral-contests/entries/clientRate' ?>" method="post">
+          <form id="client-rating-form" action="<?= site_url('viral-contests/entries/clientRate') ?>" method="post">
             <span class="float-left">Client Rating: </span>
             <span class="rating client-rate float-right"></span>
             <?= form_hidden('entry_id','') ?>
@@ -48,7 +48,7 @@
           Comments: <span class="comments"></span>
         </div>
         <div class="span-8 video-interact last">
-          <form id="public-voting-form" action="<?= HTW.'viral-contests/entries/publicVote' ?>" method="post">
+          <form id="public-voting-form" action="<?= site_url('viral-contests/entries/publicVote') ?>" method="post">
             <span class="vote-span">
               <span class="rate-blurp">Rate this video!</span>
               <span class="rate-it">

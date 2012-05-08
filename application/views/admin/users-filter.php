@@ -1,10 +1,10 @@
 <div id="report" class="span-24 prepend-top last">
   <div id="filter" class="container">
-    <form id="filter-form" method="get" action="<?= HTW.'admin/listUsers' ?>">
+    <form id="filter-form" method="get" action="<?= site_url('admin/listUsers') ?>">
       <input type="hidden" name="sort_by" id="sort_by" value="<?= $sort_by ?>"/>
       <input type="hidden" name="sort_order" id="sort_order" value="<?= $sort_order ?>"/>
       <input type="hidden" name="page_number" id="page_number" value="1"/>
-      
+
       <div class="span-9 last">
         <div class="span-9 last">
           <label for="name">Name:</label>
@@ -46,7 +46,7 @@
           <label for="contractor">Applied for Jobs</label>
         </div>
       </div>
-      
+
       <div class="span-8 last">
         <div class="span-8 last">
           <label for="registration_date[min]">Registration from</label>
@@ -67,11 +67,11 @@
           <input class="number" name="profile_completeness[max]" value="<?= (isset($filter['profile_completeness']['max']))?$filter['profile_completeness']['max']:''; ?>">
         </div>
       </div>
-        
+
       <input type="button" name="update" id="update" class="right" value="Update">
     </form>
   </div>
-  
+
   <div id="result-list" class="container">
   <? $this->load->view('admin/users-list') ?>
   </div>
