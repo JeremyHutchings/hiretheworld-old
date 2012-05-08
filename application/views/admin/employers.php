@@ -1,7 +1,7 @@
 <? $this->load->view('admin/date-filter') ?>
 <div id="content">
   <div id="report" class="span-24 prepend-top last">
-    <h2>Employer Stats</h2>
+    <h2>Employers Stats</h2>
     <table>
       <thead>
         <tr>
@@ -21,7 +21,7 @@
           <? foreach( $period as $key=>$name ) : ?>
             <td><?= ( isset($total_users_key[$key]) ) ? $total_users_key[$key] : ' ' ?></td>
           <? endforeach ?>
-        </tr>   
+        </tr>
 
         <? // NEW INACTIVE EMPLOYERS // ?>
         <tr>
@@ -37,7 +37,12 @@
               <? endif ?>
             <? endforeach ?>
             <td>
-              <?= $num ?>
+              <?
+              $filter = array(
+                'prospective_employer[min]='.$period->firstDate(),
+                'prospective_employer[max]='.$period->lastDate());
+               ?>
+              <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
             </td>
           <? } while( $period->next() ) ; ?>
         </tr>
@@ -47,9 +52,22 @@
           <td><strong>Total Employers</strong></td>
           <? $period->set($start_date) ?>
           <? foreach( $period as $key=>$name ) : ?>
-            <td><?= ( isset($total_employers_key[$key]) ) ? $total_employers_key[$key] : ' ' ?></td>
+            <td>
+              <? if( isset($total_employers_key[$key]) ): ?>
+              <?
+              $filter = array(
+                'activity[contests]=on',
+                'activity[jobs]=on');
+               ?>
+              <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
+                <?= $total_employers_key[$key] ?>
+              </a>
+            <? else: ?>
+              &nbsp;
+            <? endif; ?>
+            </td>
           <? endforeach ?>
-        </tr>   
+        </tr>
 
         <? // PERCENTAGE // ?>
         <tr>
@@ -76,8 +94,13 @@
             <? endforeach ?>
             <td>
               <strong>
-              <? $active_employers_key[$period->key()] = $num; ?>
-              <?= $num ?>
+                <? $active_employers_key[$period->key()] = $num; ?>
+                <?
+                $filter = array(
+                  'active_employer[min]='.$period->firstDate(),
+                  'active_employer[max]='.$period->lastDate());
+                 ?>
+                <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
               </strong>
             </td>
           <? } while( $period->next() ) ; ?>
@@ -97,7 +120,13 @@
               <? endif ?>
             <? endforeach ?>
             <td>
-              <?= $num ?>
+              <?
+              $filter = array(
+                'active_employer[min]='.$period->firstDate(),
+                'active_employer[max]='.$period->lastDate(),
+                'active_employer[new]=on');
+               ?>
+              <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
             </td>
           <? } while( $period->next() ) ; ?>
         </tr>
@@ -116,7 +145,13 @@
               <? endif ?>
             <? endforeach ?>
             <td>
-              <?= $num ?>
+              <?
+              $filter = array(
+                'active_employer[min]='.$period->firstDate(),
+                'active_employer[max]='.$period->lastDate(),
+                'active_employer[repeat]=on');
+               ?>
+              <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
             </td>
           <? } while( $period->next() ) ; ?>
         </tr>
@@ -127,7 +162,17 @@
           <? $period->set($start_date) ?>
           <? foreach( $period as $key=>$name ) : ?>
             <td class="top-line">
-              <?= $total_published_projects_key[$key] ?>
+              <?
+              $filter = array(
+                'publish_date[min]='.$period->firstDate(),
+                'publish_date[max]='.$period->lastDate(),
+                'status[open]=on',
+                'status[closed]=on',
+                'live=on');
+               ?>
+              <a href="<?= site_url('admin/jobs').'?'.implode('&',$filter) ?>">
+                <?= $total_published_projects_key[$key] ?>
+              </a>
             </td>
           <? endforeach ?>
         </tr>
@@ -138,7 +183,15 @@
           <? $period->set($start_date) ?>
           <? foreach( $period as $key => $name ) : ?>
             <td>
-              <?= $total_published_contests_key[$key] ?>
+              <?
+              $filter = array(
+                'start_date[min]='.$period->firstDate(),
+                'start_date[max]='.$period->lastDate(),
+                'live=on');
+               ?>
+              <a href="<?= site_url('admin/designContests').'?'.implode('&',$filter) ?>">
+                <?= $total_published_contests_key[$key] ?>
+              </a>
             </td>
           <? endforeach ?>
         </tr>
@@ -150,7 +203,7 @@
           <? foreach( $period as $key=>$name ) : ?>
             <td><?= ( isset($total_spend_key[$key]['total']) ) ? money($total_spend_key[$key]['total']) : ' ' ?></td>
           <? endforeach ?>
-        </tr>   
+        </tr>
 
         <? // MONEY MADE BY HTW THIS MONTH // ?>
         <tr>
@@ -159,7 +212,7 @@
           <? foreach( $period as $key=>$name ) : ?>
             <td><?= ( isset($total_spend_key[$key]['htw']) ) ? money($total_spend_key[$key]['htw']) : ' ' ?></td>
           <? endforeach ?>
-        </tr>   
+        </tr>
       </tbody>
 
       <tfoot>
@@ -207,35 +260,6 @@
         <? endforeach ?>
       </tr>
       </tfoot>
-    </table>
-
-    <br/>
-    <h2>Freelance Projects Funnel</h2>
-    <h2 class="hint">(percent of projects passed a certain workflow stage by the end of each month)</h2>
-    <br/>
-    <table>
-      <thead>
-        <tr>
-          <th class="span-5" rowspan="2">Title</th>
-          <? $period->set($start_date) ?>
-          <? foreach( $period as $key => $name ) : ?>
-            <th><?= $name ?></th>
-          <? endforeach ?>
-        </tr>
-      </thead>
-
-      <tbody>
-        <? foreach( $projectKeys as $stageName => $stage ) : ?>
-        <tr>
-          <td><strong><?= ($stage == 1) ? 'Posted (100%)' : $stageName ?></strong></td>
-
-          <? $period->set($start_date) ?>
-          <? foreach( $period as $key => $name ) : ?>
-            <td><?= ($stage == 1) ? $projects[$stage][$key]['running_total'] : round($projects[$stage][$key]['running_total'] * 100 / $projects[1][$key]['running_total'], 0).'%' ?></td>
-          <? endforeach ?>
-        </tr>
-        <? endforeach ?>
-      </tbody>
     </table>
   </div>
 </div>
