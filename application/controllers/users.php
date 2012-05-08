@@ -2628,11 +2628,11 @@ class Users extends CI_Controller {
       $config['oauth_token_secret'] = $this->session->userdata('oauth_request_token_secret');
       $this->linkedin->initialize( $config );
       $tokens = $this->linkedin->get_access_token( $this->input->get('oauth_verifier') );
+      $this->auth_user->saveToken($tokens['oauth_token'], 'linkedin_oauth');
+      $this->auth_user->saveToken($tokens['oauth_token_secret'], 'linkedin_secret');
     }
     $config['oauth_token'] = $tokens['oauth_token'];
-    $config['oauth_token_secret'] = $tokens['oauth_token_secret'];
-    $this->auth_user->saveToken($tokens['oauth_token'], 'linkedin_oauth');
-    $this->auth_user->saveToken($tokens['oauth_token_secret'], 'linkedin_secret');
+    $config['oauth_token_secret'] = $tokens['oauth_token_secret'];;
     $this->linkedin->initialize( $config );
     //echo $this->input->get('oauth_token');exit;
     $profile = $this->linkedin->getProfile($this->linkedin->token);

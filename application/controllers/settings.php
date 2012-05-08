@@ -389,14 +389,6 @@ class Settings extends CI_Controller {
     $this->checkLogged('Please log in to setup you social settings');
 
     $this->load->library( array('facebook', 'twitter', 'linkedin') );
-    if( $this->input->get('oauth_verifier') )
-    {
-      $tokens = $this->twitter->access_token();
-      $this->auth_user->tw_id = $tokens['user_id'];
-      $this->auth_user->save();
-      $this->auth_user->saveToken($tokens['oauth_token'], 'twitter_oauth');
-      $this->auth_user->saveToken($tokens['oauth_token_secret'], 'twitter_secret');
-    }
     $data['filter_tab'] = 'social';
     $data['assets'] = get_assets('settings/social');
     $data['view'] = 'settings/view';
@@ -411,6 +403,7 @@ class Settings extends CI_Controller {
   */
   public function FBConnect()
   {
+    $this->load->library('facebook');
     // We've got stuff from facebook. let's get a token
     if( $this->input->get('state') && $this->input->get('code') )
     {
@@ -418,7 +411,68 @@ class Settings extends CI_Controller {
       $this->auth_user->saveToken($token, 'facebook');
       $this->auth_user->fb_id = $this->facebook->id();
       $this->auth_user->save();
-      redirect('settings/social');
+      //redirect('home/blank?social_connect=true', true);
+      //return;
+    }
+    // Redirect to the authorization url
+    else
+    {
+      redirect( $this->facebook->login_url(current_url()) );
+      return;
+    }
+  }
+
+  /**
+  * Connects a user to twitter and saves
+  * The access token for future use
+  */
+  public function TWConnect()
+  {
+    $this->load->library('twitter');
+    if( $this->input->get('oauth_verifier') )
+    {
+      $tokens = $this->twitter->access_token();
+      $this->auth_user->tw_id = $tokens['user_id'];
+      $this->auth_user->save();
+      $this->auth_user->saveToken($tokens['oauth_token'], 'twitter_oauth');
+      $this->auth_user->saveToken($tokens['oauth_token_secret'], 'twitter_secret');
+      redirect('home/blank?social_connect=true', true);
+      return;
+    }
+    else
+    {
+      redirect( $this->twitter->login_url() );
+      return;
+    }
+  }
+
+  /**
+  * Connects a user to linkedin and saves
+  * the access token for future use
+  */
+  public function LIConnect()
+  {
+    $this->load->library('linkedin');
+
+    if( !$this->input->get('oauth_token') )
+    {
+      $tokens = $this->linkedin->get_request_token();
+      $this->session->set_userdata('oauth_request_token', $tokens['oauth_token']);
+      $this->session->set_userdata('oauth_request_token_secret', $tokens['oauth_token_secret']);
+      $request_link = $this->linkedin->get_authorize_URL($tokens);
+      redirect( $request_link );
+      return;
+    }
+    elseif( $this->input->get('oauth_verifier') )
+    {
+      $config['oauth_token'] = $this->session->userdata('oauth_request_token');
+      $config['oauth_token_secret'] = $this->session->userdata('oauth_request_token_secret');
+      $this->linkedin->initialize( $config );
+      $tokens = $this->linkedin->get_access_token( $this->input->get('oauth_verifier') );
+      $this->auth_user->saveToken($tokens['oauth_token'], 'linkedin_oauth');
+      $this->auth_user->saveToken($tokens['oauth_token_secret'], 'linkedin_secret');
+      redirect('home/blank?social_connect=true', true);
+      return;
     }
   }
 }

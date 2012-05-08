@@ -129,7 +129,7 @@ class Facebook extends BaseFacebook
   {
     try
     {
-      $current_perms = $this->api('/me/permissions&access_token='.$token);
+      $current_perms = $this->api('/me/permissions?access_token='.$token);
       $current_perms = $current_perms['data'][0];
       $perms = explode(',', $perms);
       foreach( $perms as $perm )

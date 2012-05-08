@@ -8,6 +8,16 @@ $(function(){
     else
       checkbox.addClass('checked');
   });
+
+  // Open connect winddows as pop ups
+  $('.connect').click(function(ev) {
+    ev.preventDefault();
+    var url = $(this).attr('href');
+    var size = "width=800, height=600, scrollbars=yes";
+
+    var popup = window.open(url, 'Connect', size);
+    setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
+  });
 });
 
 /*
