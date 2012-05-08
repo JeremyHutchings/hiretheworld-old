@@ -135,7 +135,13 @@ function set_OG_data( $object, &$data )
       elseif( $object->isHourly() )
         $data['og_description'] = 'This '.$project_type.' project is live and accepting applicants for an hourly budget of '.money($object->budget).' per hour';
       else
-        $data['og_description'] = 'This '.$project_type.' project is live and accepting applicants for a budget of '.money($object->budget).' per '. ( empty( $object->unit_name ) ) ? 'unit' : $object->unit_name;
+      {
+        if( empty($object->unit_name) )
+          $unit_name = 'unit';
+        else
+          $unit_name = $object->unit_name;
+        $data['og_description'] = 'This '.$project_type.' project is live and accepting applicants for a budget of '.money($object->budget).' per '. $unit_name;
+      }
     }
     else
     {
