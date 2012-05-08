@@ -7,7 +7,6 @@
 <? if (isset($jsData)) $this->jsData = $jsData; else $this->jsData = array(); ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:og="http://ogp.me/ns#"
-      xmlns:fb="http://ogpd.me/ns/fb#"
       xml:lang="en" lang="en">
   <head>
     <? include('analytics/head_top.php');?>
