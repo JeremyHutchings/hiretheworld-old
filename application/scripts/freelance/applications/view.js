@@ -20,6 +20,7 @@ $(function(){
     ev.preventDefault();
     var terms_id = $(this).siblings('input[name="terms_id"]').val();
     var contract = $(this).parents('.right-col');
+    var header = $(this).parents('.application-form').find('.contract-header');
 
     // Load the contract term
     $.ajax(
@@ -101,9 +102,16 @@ $(function(){
           contract_html += deadline;
           contract_html += timeline;
 
+          var contract_header_html =  '<div class="header-term-side">' + data.side + ' offer</div>'
+                                   + '<div class="header-term-date">' + data.date + '</div>';
+
           // Animate the old contract
           contract.find('.current-version').slideUp(350);
           contract.find('.older-version').html(contract_html).slideDown(350);
+
+          // Header
+          header.find('.current-status').hide();
+          header.find('.older-status').html(contract_header_html).show();
 
           // Close the popup and hide the actions
           contract.find('.view-older-btn').trigger('click');
@@ -125,8 +133,12 @@ $(function(){
     ev.preventDefault();
 
     var contract = $(this).parents('.right-col');
+    var header = $(this).parents('.application-form').find('.contract-header');
+
     contract.find('.older-version').slideUp(350);
     contract.find('.current-version').slideDown(350);
+    header.find('.older-status').hide();
+    header.find('.current-status').show();
     contract.find('.action-list').show();
     contract.find('.accept-btn').show();
     contract.find('.resend-btn').show();

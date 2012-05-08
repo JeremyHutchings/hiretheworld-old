@@ -804,34 +804,27 @@ class Applications extends CI_Controller
       $this->load->model_only('Ledger');
       $employer = $this->job->owner();
 
-      if( $employer->hasVerifiedPaymentMethod() or Ledger::userBalance($employer->id) >= round(0.1*$this->application->terms()->bid, 2) )
+      $this->load->model( 'paymentmethod', 'paymentMethod', true );
+      // If there exists a payment_method_id in the post,
+      // let's try to read that payment method and use it
+      // to pay
+      if( is_numeric( $this->input->post('payment_method_id') ) )
       {
-        $payment_info = false;
+        $this->paymentMethod->read( $this->input->post('payment_method_id') );
+      }
+
+      // Payment method exists or do we need to create a new one
+      if( !$this->paymentMethod->exists() and $this->input->post('cardNumber') )
+      {
+        $payment_info = $this->input->post();
+      }
+      elseif( $this->paymentMethod->exists() )
+      {
+        $payment_info = $this->paymentMethod->id;
       }
       else
       {
-        $this->load->model( 'paymentmethod', 'paymentMethod', true );
-        // If there exists a payment_method_id in the post,
-        // let's try to read that payment method and use it
-        // to pay
-        if( is_numeric( $this->input->post('payment_method_id') ) )
-        {
-          $this->paymentMethod->read( $this->input->post('payment_method_id') );
-        }
-
-        // Payment method exists or do we need to create a new one
-        if( !$this->paymentMethod->exists() and $this->input->post('cardNumber') )
-        {
-          $payment_info = $this->input->post();
-        }
-        elseif( $this->paymentMethod->exists() )
-        {
-          $payment_info = $this->paymentMethod->id;
-        }
-        else
-        {
-          $payment_info = false;
-        }
+        $payment_info = true;
       }
 
       // Leave the job open

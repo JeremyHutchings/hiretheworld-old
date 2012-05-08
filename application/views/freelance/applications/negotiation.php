@@ -58,20 +58,18 @@
           </div>
           <? if( !$editting ) : ?>
             <div class="offer-status">
-                <div class="offer-title">offer good for</div>
+              <? if( !$expired ) : ?>
+                <div class="offer-title">contract will start right away if accepted within</div>
                 <div class="offer-expiry">
-                  <? if( !$expired ) : ?>
-                    <? if( $time_diff->days > 0) : ?>
-                      <?= $time_diff->format('%a days') ?>
-                    <? elseif( $time_diff->h > 0 ) : ?>
-                      <?= $time_diff->format('%h hours') ?>
-                    <? elseif( $time_diff->i > 0 ) : ?>
-                      <?= $time_diff->format('%i minutes') ?>
-                    <? endif ?>
-                  <? else : ?>
-                    Expired
+                  <? if( $time_diff->days > 0) : ?>
+                    <?= $time_diff->format('%a days') ?>
+                  <? elseif( $time_diff->h > 0 ) : ?>
+                    <?= $time_diff->format('%h hours') ?>
+                  <? elseif( $time_diff->i > 0 ) : ?>
+                    <?= $time_diff->format('%i minutes') ?>
                   <? endif ?>
                 </div>
+              <? endif ?>
             </div>
           <? endif ?>
         </div>
@@ -167,7 +165,8 @@
           <div class="term-title">Deadline:</div>
           <div class="term-value">
             <?= form_hidden('min_date', date('M j,Y', strtotime('+1 day'))) ?>
-            <? $deadline = date('M j, Y', strtotime($latest_terms->estimated_end_date)) ?>
+            <?= form_hidden('current_date', date('M j,Y', strtotime($latest_terms->estimated_end_date))) ?>
+            <? $deadline = date('M j,Y', strtotime($latest_terms->estimated_end_date)) ?>
             <? if( $editting ) : ?>
               <input type="text" name="deadline" id="deadline" value="<?= $deadline ?>" />
             <? else : ?>
@@ -199,7 +198,7 @@
                 <?= round($latest_terms->interval / 60000, 0) ?> minutes
               <? endif ?>
             </div>
-            <?= $changed['project_timeline'] ? $changed_text : '' ?>
+            <?= $changed['interval'] ? $changed_text : '' ?>
           </div>
         <? endif ?>
         <div class="term-row">
@@ -234,7 +233,7 @@
     <? // Cannot cofirm your own offer // ?>
     <? if( $latest_terms->user_id != $this->auth_user->id ) : ?>
       <div class="confirm span-16">
-        <form action="<?= site_url('freelance/applications/hire') ?>" method="post">
+        <form action="<?= site_url('freelance/applications/hire') ?>" method="post" id="payment-form">
           <? if( $this->auth_user->owns($job) ) : ?>
             <? if( $total > 0 ) : ?>
               <?= $this->load->view('forms/payment_methods') ?>

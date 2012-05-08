@@ -116,8 +116,9 @@ class Jobs extends CI_Controller {
     $this->terms->read($this->input->post('term_id'));
 
     $data['success'] = false;
-    if( $this->terms->application()->canView($this->auth_user->id) )
+    if( $this->terms->exists() && $this->terms->application()->canView($this->auth_user->id) )
     {
+      $application = $this->terms->application();
       //$data['terms'] = $this->terms;
       $data['term_id'] = $this->terms->id;
       $data['icon'] = $this->terms->getTypeIcon();
@@ -129,6 +130,8 @@ class Jobs extends CI_Controller {
       $data['interval'] = $this->terms->interval;
       $data['deadline'] = date('M j, Y g:ia', strtotime($this->terms->estimated_end_date));
       $data['timeline'] = contract_terms::$_TIMELINE_SETTINGS[$this->terms->project_timeline];
+      $data['side'] = ($this->terms->user_id == $application->employer_id) ? 'employer' : 'freelancer';
+      $data['date'] = date('M j, g:ia', strtotime($this->terms->date));
       $data['success'] = true;
     }
 
@@ -491,6 +494,12 @@ class Jobs extends CI_Controller {
     {
       if( $this->input->post('autobill') != 1)
         $this->job->project_timeline = 0;
+    }
+
+    // Only hourly jobs can have project timeline
+    if( $this->job->type != 'h' )
+    {
+      $this->job->project_timeline = 0;
     }
 
     // Change minutes to miliseconds

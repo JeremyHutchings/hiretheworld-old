@@ -158,22 +158,52 @@
 {
   color: #767676;
   text-align: left;
-  font-size: 18px;
+  font-size: 12px;
   float: left;
   position: absolute;
-  margin: 13px 0 0 37px;
+  top: 20px;
+  left: 5px;
+  width: 130px;
+  line-height: 13px;
+  text-align: right;
 }
 
+#content.applicants .candidate .offer-title:after
+{
+  content: "";
+  background: url('/application/images/icon/toolbars-icons-time.png') no-repeat;
+  width: 17px;
+  height: 16px;
+  position: absolute;
+  top: 5px;
+  margin-left: 5px;
+}
 #content.applicants .candidate .offer-expiry
 {
-  font-size: 26pt;
+  font-size: 22px;
   font-weight: bold;
-  margin: 28px 0 0 0;
+  top: 50px;
+  right: 10px;
   padding: 0;
-  width: 100%;
   text-align: center;
   float: left;
   position: absolute;
+}
+
+#content.applicants .candidate .header-term-side
+{
+  color: #767676;
+  font-weight: bold;
+  float: left;
+  font-size: 16px;
+  margin-top: 15px;
+}
+#content.applicants .candidate .header-term-date
+{
+  color: #a8a8a8;
+  font-style: italic;
+  font-size: 14px;
+  float: left;
 }
 
 #content.applicants .candidate #hire-button {
@@ -193,12 +223,9 @@
 }
 #content.applicants .candidate .right-col {
   height: 365px;
-  display: block;
   float: right;
-  overflow-x: hidden;
   border-left: 1px solid #E5E6E6;
   background-color: #fcfcfc;
-  overflow-y: auto;
   position: relative;
 }
 

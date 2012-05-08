@@ -89,9 +89,10 @@
         <? // Current application status ?>
         <? if( $acceptable and !$pending and !$hired ) : ?>
           <div class="offer-status">
-              <div class="offer-title">offer good for</div>
-              <div class="offer-expiry">
-                <? if( !$expired ) : ?>
+            <div class="current-status">
+              <? if ( !$expired ) : ?>
+                <div class="offer-title">contract will start right away if accepted within</div>
+                <div class="offer-expiry">
                   <? if( $time_diff->days > 0) : ?>
                     <?= $time_diff->format('%a days') ?>
                   <? elseif( $time_diff->h > 0 ) : ?>
@@ -99,10 +100,13 @@
                   <? elseif( $time_diff->i > 0 ) : ?>
                     <?= $time_diff->format('%i minutes') ?>
                   <? endif ?>
-                <? else : ?>
-                  Expired
-                <? endif ?>
-              </div>
+                </div>
+              <? endif ?>
+            </div>
+
+            <? // EMPTY DIV TO LOAD HEADER FOR AN OLDER CONTRACT TERM REVISION // ?>
+            <div class="older-status"></div>
+
           </div>
         <? else: ?>
         <div class = "span-7 right">
@@ -303,7 +307,7 @@
                     <? if ( $count == 1 ) continue ?>
 
                     <? // Add to the revision list ?>
-                    <li class="<?= $count == 2 ? 'first' : ($count == count($revisions) ? 'last' : '') ?>" >
+                    <li class="<?= $count == 2 ? 'first' : '' ?> <?= ($count == count($revisions) ? 'last' : '') ?>" >
                       <?= form_hidden('terms_id', $revision['id']) ?>
                       <a href="#" class="load-revision"><?= $revision['side']?> - <?= date('M d', strtotime($revision['date'])) ?></a>
                     </li>
@@ -325,12 +329,13 @@
           <? if( !$hired ) : ?>
             <? if( $latest_terms->user_id != $this->auth_user->id ) : ?>
               <? if( $latest_terms->isExpired() ) : ?>
-                <a class="action right resend-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Send Offer</a>
+                <a class="action right resend-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Send Offer</a>
               <? else : ?>
-                <a class="action right accept-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>">Accept</a>
+                <? $action = $no_change && $prev_terms->exists() ? 'Confirm Payment' : 'Accept' ?>
+                <a class="action right accept-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>"><?= $action ?></a>
               <? endif ?>
             <? else : ?>
-              <a class="action right resend-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Re-send Offer</a>
+              <a class="action right resend-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Re-send Offer</a>
             <? endif ?>
           <? endif ?>
         </div>

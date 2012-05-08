@@ -166,7 +166,7 @@
 
           <div class="hourly job_type hidden">
             <?= form_label('Do you want to activate Auto billing?', 'autobill', array('class'=>'lite not-required')) ?>
-            <?= form_checkbox('autobill', 1, ($job->project_timeline != 0)); ?>
+            <?= form_checkbox('autobill', 1, ($job->project_timeline != 0), 'class="nosave"'); ?>
           </div>
         </div>
 

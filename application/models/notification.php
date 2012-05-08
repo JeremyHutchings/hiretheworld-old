@@ -1548,12 +1548,14 @@ class Notification extends BaseModel
 
     if ($latest_terms->user_id == $application->provider_id)
     {
-      $author = $application->job()->owner();
+      $receiver = $application->job()->owner();
+      $sender = $application->provider();
       $event = '83';
     }
     else
     {
-      $author = $application->provider();
+      $sender = $application->job()->owner();
+      $receiver = $application->provider();
       $event = '84';
     }
 
@@ -1564,12 +1566,12 @@ class Notification extends BaseModel
     if( $time_diff->days > 0)
       $time_limit = $time_diff->format('%a days');
 
-    $data['body'] = $author->displayName().' has sent a new offer for '.$application->job()->title;
+    $data['body'] = $sender->displayName().' has sent a new offer for '.$application->job()->title;
     $data['subject'] = 'New Offer for "'.$application->job()->title.'"';
     $data['application'] = $application;
-    $data['author'] = $author;
+    $data['author'] = $receiver;
     $data['source_id'] = $application->job()->id;
-    $data['user'] = $author;
+    $data['user'] = $receiver;
     $data['time_limit'] = $time_limit;
 
     $application->logClassMessage(contract::$_LOG_TYPES['counter_offer'], json_encode(array('job_id' => $application->job()->project_get_project_id(), 'application_id' => $application->id, 'sender_id' => $author->id)));

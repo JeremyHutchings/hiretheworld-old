@@ -49,6 +49,7 @@ $(function()
 		minDate: $('input[name="min_date"]').val(),
     maxDate: '+5Y',
     dateFormat: 'M dd,yy',
+    defaultDate : $('input[name="current_date"]').val(),
     onSelect: function()
     {
       changeTerm($(this));
@@ -271,4 +272,6 @@ $(function()
   {
     $('#payment_method_id_new').click();
   }
+
+  validateNewCreditCardForm($('form#payment-form'));
 });

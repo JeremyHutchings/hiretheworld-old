@@ -427,11 +427,13 @@ $(function() {
         element = $('div.fixed');
         list_element = $('li.fixed');
         pricing_text = 'total budget?';
+        $('input[name="autobill"]').attr('checked', false).change();
         break;
       case 'p':
         element = $('div.per_unit');
         list_element = $('li.per_unit');
         pricing_text = 'per-unit price?';
+        $('input[name="autobill"]').attr('checked', false).change();
         break;
       default:
         $('div.price').hide();

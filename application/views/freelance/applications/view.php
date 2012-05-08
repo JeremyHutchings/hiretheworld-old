@@ -76,30 +76,32 @@
         </div>
         <? if( $withdrawn ) : ?>
           <div class="offer-status">
-            <div class="offer-title">offer withdrawn</div>
-            <div class="offer-expiry"></div>
+            <div class="header-term-side">application withdrawn</div>
           </div>
         <? elseif( $rejected ) : ?>
           <div class="offer-status">
-            <div class="offer-title">offer declined</div>
-            <div class="offer-expiry"></div>
+            <div class="header-term-side">offer declined</div>
           </div>
         <? elseif( !$hired ) : ?>
           <div class="offer-status">
-            <div class="offer-title">offer good for</div>
-            <div class="offer-expiry">
+            <div class="current-status">
               <? if( !$expired ) : ?>
-                <? if( $time_diff->days > 0) : ?>
-                  <?= $time_diff->format('%a days') ?>
-                <? elseif( $time_diff->h > 0 ) : ?>
-                  <?= $time_diff->format('%h hours') ?>
-                <? elseif( $time_diff->i > 0 ) : ?>
-                  <?= $time_diff->format('%i minutes') ?>
-                <? endif ?>
-              <? else : ?>
-                Expired
+                <div class="offer-title">contract will start right away if accepted within</div>
+                <div class="offer-expiry">
+                  <? if( $time_diff->days > 0) : ?>
+                    <?= $time_diff->format('%a days') ?>
+                  <? elseif( $time_diff->h > 0 ) : ?>
+                    <?= $time_diff->format('%h hours') ?>
+                  <? elseif( $time_diff->i > 0 ) : ?>
+                    <?= $time_diff->format('%i minutes') ?>
+                  <? endif ?>
+                </div>
               <? endif ?>
             </div>
+
+            <? // EMPTY DIV TO LOAD HEADER FOR AN OLDER CONTRACT TERM REVISION // ?>
+            <div class="older-status"></div>
+
           </div>
         <? endif ?>
       </div>
@@ -273,7 +275,7 @@
                     <? if ( $count == 1 ) continue ?>
 
                     <? // Add to the revision list ?>
-                    <li class="<?= $count == 2 ? 'first' : ($count == count($revisions) ? 'last' : '') ?>" >
+                    <li class="<?= $count == 2 ? 'first' : '' ?> <?= ($count == count($revisions) ? 'last' : '') ?>" >
                       <?= form_hidden('terms_id', $revision['id']) ?>
                       <a href="#" class="load-revision"><?= $revision['side']?> - <?= date('M d', strtotime($revision['date'])) ?></a>
                     </li>
@@ -288,10 +290,10 @@
           </ul>
           <? if( !$hired ) : ?>
             <? if( $latest_terms->user_id != $this->auth_user->id ) : ?>
-              <a class="action right" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>">Accept</a>
+              <a class="action right accept-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>">Accept</a>
             <? else : ?>
               <? if( ( !$no_change || !$prev_terms->exists() ) &&  !$withdrawn && !$rejected  ) : ?>
-                <a class="action right" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Re-send Offer</a>
+                <a class="action right resend-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Re-send Offer</a>
               <? elseif( !$withdrawn && !$rejected ) : ?>
                 <span class="waiting right">Waiting for employer payment.</span>
               <? endif ?>

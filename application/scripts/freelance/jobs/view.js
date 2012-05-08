@@ -35,7 +35,7 @@ $(function(){
       $(this).removeClass('icon-expand-right').addClass('icon-collapse-right');
       page.show('fast');
       var c = $(this).parents('div.candidate');
-      c.find('div.interview').scrollTop(c.find('div.interview-thread').height());
+      c.find('div.interview').scrollToEnd();
     }
   });
 
@@ -177,8 +177,12 @@ $(function(){
     }
     var interview_thread = $(this).find('.interview-thread');
 
-    interview_thread.htwScroll({height: height + 'px', width: '475px'});
-    interview_thread.scrollToEnd();
+    // Rejected/withdrawn/declined applicant's dont have an interview box
+    if( interview_thread.length )
+    {
+      interview_thread.htwScroll({height: height + 'px', width: '475px'});
+      interview_thread.scrollToEnd();
+    }
   });
 
   $('input[name = "attachment"]').change(function(ev){
