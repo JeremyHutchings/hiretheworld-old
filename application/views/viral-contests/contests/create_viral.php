@@ -7,7 +7,7 @@
   <img src="<?= site_url('application/images/brief-progressbar-step1.png'); ?>" />
   <? $hidden_inputs = array('contest_type'=>$type, 'next'=>'', 'video_length'=>isset($contestObj->video_length) ? $contestObj->video_length : 30); ?>
   <? if ( isset($contestObj->id) ) $hidden_inputs['id'] = $contestObj->id; ?>
-  <?= form_open(HTW.'viral-contests/contests/add', array('enctype'=>'multipart/form-data', 'id'=>'vt'), $hidden_inputs); ?>
+  <?= form_open(site_url('viral-contests/contests/add'), array('enctype'=>'multipart/form-data', 'id'=>'vt'), $hidden_inputs); ?>
     <div class="right prepend-top">
       <a href="#" class="action multi-click save">Save for later</a>
       <a href="#" class="action confirm last">Continue to next step</a>
@@ -78,7 +78,7 @@
                   <? $option = isset($contestObj->video_type) ? $contestObj->video_type : 0; ?>
                   <?= form_radio( array('name'=>'video_type','id'=>'video_type_'.$video->id), $video->id, $contestObj->has('video_type',$video), 'class="span-1 required"'); ?>
                   <div class="<?= $video->id == 4 ? 'span-3' : 'span-2' ?> last"><?= form_label ($video->label, 'video_type_'.$video->id); ?></div>
-                  <?= $video->img != null ? '<img src="'.HTW.$video->img.'" class="prepend-1"/>' : ''; ?>
+                  <?= $video->img != null ? '<img src="'.site_url($video->img).'" class="prepend-1"/>' : ''; ?>
                 </div>
               <? endforeach; ?>
             </div>

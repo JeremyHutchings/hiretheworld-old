@@ -169,16 +169,10 @@ class Job extends BaseProject
     return array();
   }
 
-  /**
-   * prepares an array of filters for get/count functions
-   *
-   * @param {array} $conditions : filters
-   *
-   * @return {array} : a prepared list of filters
-   */
-  protected static function parseConditions($conditions = null)
-  {
-    if ( !is_array($conditions) ) $conditions = array();
+  /**    * prepares an array of filters for get/count functions    *    *
+@param {array} $conditions : filters    *    * @return {array} : a prepared
+list of filters    */   protected static function parseConditions($conditions
+= null)   {     if ( !is_array($conditions) ) $conditions = array();
 
     $ci = &get_instance();
 
@@ -259,6 +253,93 @@ class Job extends BaseProject
       unset($conditions['status']);
     }
 
+    if( isset($conditions['funnel']['stage']) )
+    {
+      switch($conditions['funnel']['stage'])
+      {
+        case 'drafts':
+        {
+          $query = '(exists (select f.id from fr_jobs as f where status IN (1,3) and date(last_change_date) >= date_sub(curdate(), interval 7 day) and deleted = 0 and f.id = fr_jobs.id))';
+          break;
+        }
+        case 'posted':
+        {
+          $query = '(exists ( SELECT j.id from fr_jobs j LEFT JOIN fr_candidates a ON a.job_id = j.id where j.status = 4 and date(j.expiry_date) >= curdate() and j.deleted = 0 and a.provider_id IS NULL and j.id = fr_jobs.id))';
+          break;
+        }
+        case 'applicants':
+        {
+          $query = '(exists ( SELECT j.id from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id LEFT JOIN fr_candidates_comments cc ON cc.job_id = j.id where j.status IN (2,4) and a.status NOT IN (1,5,9,10,11,12) and cc.provider_id IS NULL and j.deleted = 0 and j.publish_date >= date_sub(curdate(), interval 30 day) and j.id = fr_jobs.id ))';
+          break;
+        }
+        case 'message':
+        {
+          $query = '(exists ( SELECT j.id cnt from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id JOIN fr_candidates_comments cc ON cc.job_id = j.id JOIN comments c ON cc.comment_id = c.id where j.status IN (2,4) and a.status NOT IN (1,5,9,10,11,12) and cc.provider_id IS NOT NULL and date(c.date) >= date_sub(curdate(), interval 30 day) and j.deleted = 0 and j.id = fr_jobs.id ))';
+          break;
+        }
+        case 'pending':
+        {
+          $query = '(exists ( SELECT j.id cnt from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id where j.status IN (2,4) and a.status = 8 and date(a.activity_date) >= date_sub(curdate(), interval 30 day) and j.deleted = 0 and j.id = fr_jobs.id ))';
+          break;
+        }
+        case 'projects_only_escrow':
+        {
+          $query = '(exists (
+              select s.project_id, s.project_job_id from
+                  (select distinct p1.project_job_id, p1.project_id from projects as p1
+                    join ledger as l2 on l2.project_id = p1.project_id
+                    where p1.project_type = 101
+                  ) as s
+
+                  left join (
+                    select distinct p2.project_job_id from projects as p2
+                    join (
+                      SELECT distinct l.project_id FROM ledger as l
+                      where l.user_id IS NOT NULL
+                      and l.project_id is not null
+                      and l.x_user_id is not null
+                      and l.x_project_id is null
+                      and l.transaction_id = l.id
+                      and l.status = 1
+                      and l.user_id = l.x_user_id
+                      and l.attr & 32768 = 0
+                    ) as le on le.project_id = p2.project_id
+                    where p2.project_type = 101
+                  ) as q on s.project_job_id = q.project_job_id
+                 join fr_assignments fr on s.project_job_id = fr.id
+            where q.project_job_id is null
+            and fr.job_id = fr_jobs.id
+           ))';
+          break;
+        }
+        case 'projects_with_payment' :
+        {
+          $query = '(exists (
+            select distinct p2.project_id, p2.project_job_id from projects as p2
+              join (
+                SELECT distinct l.project_id FROM ledger as l
+                where l.user_id IS NOT NULL
+                  and l.project_id is not null
+                  and l.x_user_id is not null
+                  and l.x_project_id is null
+                  and l.transaction_id = l.id
+                  and l.status = 1
+                  and l.user_id = l.x_user_id
+                  and l.attr & 32768 = 0
+              ) as le on le.project_id = p2.project_id
+              join fr_assignments fr on p2.project_job_id = fr.id
+              where p2.project_type = 101
+                and fr.end_date is null
+                and fr.job_id = fr_jobs.id
+            ))';
+          break;
+        }
+      }
+
+      $conditions['funnel_query'] = array('sql' => $query);
+      unset($conditions['funnel']);
+
+    }
     return $conditions;
   }
 
@@ -1917,7 +1998,7 @@ class Job extends BaseProject
     '<div class="project-posting '.($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ).($this->project_get_display() ? ' highlight' : '' ).'">
             <div class="title-box">'
               .$this_type.
-              '<a href="'.site_url('freelance/jobs/view/'.$this->id).'" class="large">'.$this->title.'</a>
+              '<a href="'.createFreelanceJobURL($this).'" class="large">'.$this->title.'</a>
               <div class="small">
                 <a href="'.site_url('browse/Freelance-Jobs~(FREELANCE)').'">Projects</a> &raquo; <a href="'.site_url('browse/'.url_title($category->name).'~(F'.$category->id.')').'">'.$category->name.'</a> &raquo; <a href="'.site_url('browse/'.url_title($subcategory->name).'~(f'.$subcategory->id.')').'">'.$subcategory->name.'</a>
               </div>

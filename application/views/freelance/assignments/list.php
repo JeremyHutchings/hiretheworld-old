@@ -67,7 +67,7 @@
                 <td class = "action-td last-child"> </td>
                 <td class = "action-td last-child">
                   <? if( $application->is('pending') ): ?>
-                    <a class="action yellow tiny" href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">accept offer!</a>
+                    <a class="action yellow tiny" href="<?= createFreelanceJobURL($job) ?>">accept offer!</a>
                   <? elseif( $application->is('completed') ): ?>
                     <a class="action yellow tiny" href="<?= site_url('freelance/assignments/feedback/'.$application->assignment()->id) ?>">provide feedback!</a>
                   <? elseif( $application->is('invited') and $application->job()->is('open') ): ?>

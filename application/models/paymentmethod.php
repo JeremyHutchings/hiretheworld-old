@@ -984,11 +984,11 @@ class PaymentMethod extends BaseModel
 
           if($job->isFixed())
           {
-            $message = '#jobs ' . money($job->budget, true) . ' ' . $job->title .' '. $this->bitly->shorten(site_url('freelance/jobs/view/' . $job->id)) .'#' . preg_replace('/[^a-z0-9]/i', '', $job->subcategory()->name);
+            $message = '#jobs ' . money($job->budget, true) . ' ' . $job->title .' '. $this->bitly->shorten(createFreelanceJobURL($job)) .'#' . preg_replace('/[^a-z0-9]/i', '', $job->subcategory()->name);
           }
           else
           {
-            $message = '#jobs ' . $job->terms() . ' ' . $job->title . ' ' . $this->bitly->shorten(site_url('freelance/jobs/view/' . $job->id)) . '#' . preg_replace('/[^a-z0-9]/i', '', $job->subcategory()->name);
+            $message = '#jobs ' . $job->terms() . ' ' . $job->title . ' ' . $this->bitly->shorten(createFreelanceJobURL($job)) . '#' . preg_replace('/[^a-z0-9]/i', '', $job->subcategory()->name);
           }
 
           tweet('projects', $message);

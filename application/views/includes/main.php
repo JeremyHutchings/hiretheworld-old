@@ -7,7 +7,6 @@
 <? if (isset($jsData)) $this->jsData = $jsData; else $this->jsData = array(); ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:og="http://ogp.me/ns#"
-      xmlns:fb="http://ogpd.me/ns/fb#"
       xml:lang="en" lang="en">
   <head>
     <? include('analytics/head_top.php');?>
@@ -42,6 +41,7 @@
     <meta property="og:description" content="<?= !empty($og_description)? $og_description : $page_description ?>" />
     <? $fb_config = config_item('facebook'); ?>
     <meta property="fb:app_id" content="<?= $fb_config['appId'] ?>" />
+    <meta property="fb:admins" content="<?= $fb_config['adminId'] ?>" />
     <? if ( !empty( $canonical ) ) : ?>
       <link rel="canonical" href="<?= canonicalize_url($canonical) ?>" />
     <? endif ?>

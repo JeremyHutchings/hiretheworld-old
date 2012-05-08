@@ -10,8 +10,8 @@
     <li <?= ($page == 'promoCodes')? 'class="current"' : '' ?>><a href="<?=site_url('admin/promoCodes') ?>">Promo Codes</a></li>
     <li <?= ($page == 'freelancers')? 'class="current"' : '' ?>><a href="<?= site_url('admin/freelancers') ?>">Freelancers</a></li>
     <li <?= ($page == 'employers')? 'class="current"' : '' ?>><a href="<?= site_url('admin/employers') ?>">Employers</a></li>
-    <li <?= ($page == 'revenue')? 'class="current"' : '' ?>><a href="<?= site_url('admin/revenue') ?>">Revenue Report</a></li>
-    <li <?= ($page == 'financial_summary')? 'class="current"' : '' ?>><a href="<?= site_url('admin/financial_summary') ?>">Financials</a></li>
+    <li <?= ($page == 'funnel')? 'class="current"' : '' ?>><a href="<?= site_url('admin/funnel') ?>">Projects Stats</a></li>
+    <li <?= ($page == 'revenue')? 'class="current"' : '' ?>><a href="<?= site_url('admin/revenue') ?>">Revenue</a></li>
     <li <?= ($page == 'simulation')? 'class="current"' : '' ?>><a href="<?= site_url('admin/simulation') ?>">Simulation</a></li>
     <li <?= ($page == 'mkt')? 'class="current"' : '' ?>><a href="<?= site_url('admin/mkt/contest/waiting/1') ?>">Mkt</a></li>
     <li <?= ($page == 'heard_about_us')? 'class="current"' : '' ?>><a href="<?= site_url('admin/heard_about_us') ?>">Heard About Us</a></li>

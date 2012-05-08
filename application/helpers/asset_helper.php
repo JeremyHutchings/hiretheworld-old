@@ -611,7 +611,7 @@ function get_assets($path)
       break;
     case 'admin/freelancers':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/modal.css', 'admin/admin-header.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'admin/date-filter.js');
+      $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'admin/date-filter.js', 'admin/freelancers.js');
       break;
     case 'admin/employers':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/modal.css', 'admin/admin-header.css');
@@ -642,7 +642,7 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'jquery/jquery.Jcrop.js', 'jquery/jquery.color.js', 'admin/jobs.js', 'admin/mkt.js');
       break;
     case 'admin/heard_about_us':
-      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/pagination.css', 'admin/admin-header.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/pagination.css', 'admin/admin-header.css', 'admin/report.css');
       $assets['scripts'] = array();
       break;
     case 'admin/landing_pages':

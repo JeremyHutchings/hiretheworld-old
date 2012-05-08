@@ -7,7 +7,7 @@
 <div class="content">
   <div class="container">
     <p class="span-24 last prepend-top">
-      Please <a href="<?= HTW.'users/login' ?>">log in</a> to see all <?= $project->numberOfPaidProjects() ?> contests!
+      Please <a href="<?= site_url('users/login') ?>">log in</a> to see all <?= $project->numberOfPaidProjects() ?> contests!
     </p>
     <div class="span-24 last append-bottom">
       <table class="span-24 last">
@@ -21,7 +21,7 @@
         <? foreach($projects as $project): $project = $projectObject->load($project) ?>
           <tr>
             <td class="span-9">
-                <strong><a href="<?= HTW.'idea-contests/project/'.url_title($project->name).'/entries/'.$project->id ?>" class="font-dark"><?= $project->_html->name ?></a></strong>
+                <strong><a href="<?= site_url('idea-contests/project/'.url_title($project->name).'/entries/'.$project->id) ?>" class="font-dark"><?= $project->_html->name ?></a></strong>
                 <br />
                 <?= $project->_html->public_description ?>
               <?

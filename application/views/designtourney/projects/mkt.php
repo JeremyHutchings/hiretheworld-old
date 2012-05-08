@@ -27,7 +27,7 @@
           array_push($filter, $value->id);
         $entries = array_merge($entries, $project->getMoreEntries($filter, 4-count($entries)));
       }
-      $example_contest_link = site_url('designtourney/project').url_title($project->name).'/'.$project->id;
+      $example_contest_link = createProjectURL($project);
       $entry = $entryObject->load($entries[0]);
       $example_contest_winner = $entry->file()->thumb();
       $entry = $entryObject->load($entries[1]);
@@ -143,21 +143,21 @@
         <? foreach( $contests as $featured_contest ): $featured_contest = $projectObject->load($featured_contest) ?>
           <tr>
             <td class="span-2 center thumb">
-              <a href="<?= site_url('designtourney/project/'.url_title( $featured_contest->name ).'/'.$featured_contest->id) ?>"><img src="<?= $featured_contest->winners(1)->entry()->file()->thumb('small_thumb_bucket') ?>" width="60" height="60" alt="<?= $featured_contest->owner()->_html->user_name ?>'s new logo" /></a>
+              <a href="<?= createProjectURL($featured_contest->id) ?>"><img src="<?= $featured_contest->winners(1)->entry()->file()->thumb('small_thumb_bucket') ?>" width="60" height="60" alt="<?= $featured_contest->owner()->_html->user_name ?>'s new logo" /></a>
               <div class="hidden tooltip" >
                 <img class="entry-thumb" src="<?= $featured_contest->winners(1)->entry()->file()->thumb() ?>"/>
               </div>
             </td>
             <td class="span-16 last">
-              <div class="title"><a href="<?= site_url('designtourney/project/'.url_title( $featured_contest->name ).'/'.$featured_contest->id) ?>"><?= $featured_contest->_html->name ?></a></div>
-              <div class="desc"><a href="<?= site_url('designtourney/project/'.url_title( $featured_contest->name ).'/'.$featured_contest->id) ?>">
+              <div class="title"><a href="<?= createProjectURL($featured_contest->id) ?>"><?= $featured_contest->_html->name ?></a></div>
+              <div class="desc"><a href="<?= createProjectURL($featured_contest->id) ?>">
               <?= $featured_contest->_html->product_description ?></a></div>
             </td>
             <td class="span-3 prize">
-              <a href="<?= site_url('designtourney/project/'.url_title( $featured_contest->name ).'/'.$featured_contest->id) ?>"><?= $featured_contest->combinedPrizeAmounts() ?></a>
+              <a href="<?= createProjectURL($featured_contest->id) ?>"><?= $featured_contest->combinedPrizeAmounts() ?></a>
             </td>
             <td class="span-3 last entries">
-              <a href="<?= site_url('designtourney/project/'.url_title( $featured_contest->name ).'/'.$featured_contest->id) ?>"><?= $featured_contest->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></a>
+              <a href="<?= createProjectURL($featured_contest->id) ?>"><?= $featured_contest->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></a>
             </td>
           </tr>
         <? endforeach ?>

@@ -10,22 +10,15 @@ function share_url( $object )
     return site_url('profile/'. $object->user_name);
   elseif( strstr(get_class($object), 'Entry') )
   {
-    $project_type = pre_ci_run_db_routing_helper_url_segment( $object->project()->projectType()->name.' design' );
-    $project_title = pre_ci_run_db_routing_helper_url_segment( $object->project()->name );
-    $designer_name = pre_ci_run_db_routing_helper_url_segment( $object->designer()->user_name );
-    return site_url($project_type.'/contests/'.$project_title.'/'.$designer_name.'/entry/'.$object->id);
+    return createEntryURL($object);
   }
   elseif( strstr(get_class($object), 'Project') )
   {
-    $project_type = pre_ci_run_db_routing_helper_url_segment( $object->projectType()->name.' design'  );
-    $project_title = pre_ci_run_db_routing_helper_url_segment( $object->name );
-    return site_url($project_type.'/contests/'.$project_title.'/'.$object->id);
+    return createProjectURL($object);
   }
   elseif( strstr(get_class($object), 'Job') )
   {
-    $project_type = pre_ci_run_db_routing_helper_url_segment( $object->subcategory()->category()->name );
-    $project_title = pre_ci_run_db_routing_helper_url_segment( $object->title );
-    return site_url($project_type.'/projects/'.$project_title.'/view/'.$object->id);
+    return createFreelanceJobURL($object);
   }
 }
 
@@ -142,7 +135,13 @@ function set_OG_data( $object, &$data )
       elseif( $object->isHourly() )
         $data['og_description'] = 'This '.$project_type.' project is live and accepting applicants for an hourly budget of '.money($object->budget).' per hour';
       else
-        $data['og_description'] = 'This '.$project_type.' project is live and accepting applicants for a budget of '.money($object->budget).' per '. ( empty( $object->unit_name ) ) ? 'unit' : $object->unit_name;
+      {
+        if( empty($object->unit_name) )
+          $unit_name = 'unit';
+        else
+          $unit_name = $object->unit_name;
+        $data['og_description'] = 'This '.$project_type.' project is live and accepting applicants for a budget of '.money($object->budget).' per '. $unit_name;
+      }
     }
     else
     {

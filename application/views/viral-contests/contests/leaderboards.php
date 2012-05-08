@@ -1,4 +1,4 @@
-<? 
+<?
 	$this->load->view('contests/header');
 	$start =  $min_share_date;
 	$end = date('F j, Y');
@@ -101,7 +101,7 @@
 				</thead>
 				<tbody>
 					<? $c=0; $prev_rank=0; ?>
-					<? foreach($sorted_entries as $entry) : 
+					<? foreach($sorted_entries as $entry) :
 						$c++;
 						$entry = $entryObject->load($entry);
 					 ?>
@@ -109,9 +109,9 @@
 						<tr>
 							<td <?= ($entry->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= ordinal($c) ?></td>
 							<td <?= ($entry->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>>
-								<a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id.'#'.$entry->_html->identifier ?>">
+								<a href="<?= site_url('viral-contests/contests/entries/'.$contest->id.'#'.$entry->_html->identifier) ?>">
 	                    			<img src="<?= $entry->thumbnail() ?>" />
-	                  			</a> 
+	                  			</a>
 	                  		</td>
 							<td <?= ($entry->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= $entry->points("total", $start , $end ,"total"); ?></td>
 						</tr>
@@ -128,7 +128,7 @@
 							<tr>
 								<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= ordinal($c) ?></td>
 								<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>>
-								<a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id.'#'.$entry->_html->identifier ?>">
+								<a href="<?= site_url('viral-contests/contests/entries/'.$contest->id.'#'.$entry->_html->identifier) ?>">
 	                    			<img src="<?= $entry->thumbnail() ?>" />
 	                  			</a>
 								<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= $entry->points("total", $start , $end ,"total"); ?></td>
