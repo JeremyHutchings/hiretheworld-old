@@ -20,17 +20,17 @@ function site_url($uri = '',$has_anchor = false)
  */
 function createEntryURL($entry)
 {
-    $entry_id = $entry->id;
-    $designer_name = $entry->designer()->user_name;
-    $contest_name = $entry->project()->name;
-    $type_name = $entry->project()->projectType()->name . ' Design';
+  $entry_id = $entry->id;
+  $designer_name = $entry->designer()->user_name;
+  $contest_name = $entry->project()->name;
+  $type_name = $entry->project()->projectType()->name . ' Design';
 
-    $contest_name = pre_ci_run_db_routing_helper_url_segment($contest_name);
-    $designer_name = pre_ci_run_db_routing_helper_url_segment($designer_name);
-    $type_name = pre_ci_run_db_routing_helper_url_segment($type_name);
+  $contest_name = pre_ci_run_db_routing_helper_url_segment($contest_name);
+  $designer_name = pre_ci_run_db_routing_helper_url_segment($designer_name);
+  $type_name = pre_ci_run_db_routing_helper_url_segment($type_name);
 
-    $url = "$type_name/contests/$contest_name/$designer_name/entry/$entry_id";
-    return site_url($url);
+  $url = "$type_name/contests/$contest_name/$designer_name/entry/$entry_id";
+  return site_url($url);
 }
 
 /**
@@ -53,7 +53,6 @@ function createFreelanceJobURL($jobInput)
     $job = $CI->load->model_temp('job', true);
     $job->read($jobInput);
   }
-
   else
   {
     $job = $jobInput;
@@ -90,18 +89,17 @@ function createProjectURL($projInput)
     $proj = $CI->load->model_temp('project', true);
     $proj->read($projInput);
   }
-
   else
   {
     $proj = $projInput;
   }
 
-    $contest_name = $proj->name;
-    $type_name = $proj->projectType()->name . ' design';
-    $project_id = $proj->id;
+  $contest_name = $proj->name;
+  $type_name = $proj->projectType()->name . ' design';
+  $project_id = $proj->id;
 
-    $contest_name = pre_ci_run_db_routing_helper_url_segment($contest_name);
-    $type_name = pre_ci_run_db_routing_helper_url_segment($type_name);
+  $contest_name = pre_ci_run_db_routing_helper_url_segment($contest_name);
+  $type_name = pre_ci_run_db_routing_helper_url_segment($type_name);
 
   $url = "$type_name/contests/$contest_name/$project_id";
   return site_url($url);
