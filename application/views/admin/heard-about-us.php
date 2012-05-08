@@ -35,7 +35,7 @@
         {
           if( !$userObject->mustSee('destiny_page') )
           {
-            $role = $userObject->getUserSystemMessage('destiny_page');
+            $role = $userObject->getUserSystemMessage('destiny_page')->action_id;
           }
           else
           {

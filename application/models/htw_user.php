@@ -2986,7 +2986,8 @@ class HTW_User extends BaseModel
       $ci->load->model('SystemMessage');
       $message_id = SystemMessage::$_TYPES[$message]['id'];
     }
-    else $message_id = $message;
+    else 
+      $message_id = $message;
 
     $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
 
@@ -3025,7 +3026,7 @@ class HTW_User extends BaseModel
 
   public function getUserSystemMessage($message)
   {
-    if( !$this->exists() or $this->isAdministrator() ) return false;
+    if( !$this->exists() ) return false;
 
     if( !is_numeric($message) )
     {
@@ -3033,9 +3034,10 @@ class HTW_User extends BaseModel
       $ci->load->model('SystemMessage');
       $message_id = SystemMessage::$_TYPES[$message]['id'];
     }
-    else $message_id = $message;
+    else 
+      $message_id = $message;
 
-    return $this->db->select('*')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row();
+    return $this->db->select('*')->where(array('message_id' => $message_id, 'user_id' => $this->id))->limit(1)->order_by('id DESC')->get('users_system_messages')->row();
   }
 
   /**
