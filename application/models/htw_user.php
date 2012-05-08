@@ -253,6 +253,131 @@ class HTW_User extends BaseModel
       unset( $conditions['activity'] );
     }
 
+    if( !empty($conditions['prospective_employer']['min']) and !empty($conditions['prospective_employer']['max']) )
+    {
+      $minDate = $conditions['prospective_employer']['min'];
+      $maxDate = $conditions['prospective_employer']['max'];
+      $conditions['prospective_employer'] = array('sql' => "(
+        exists (SELECT * FROM users_system_messages
+        WHERE date(users_system_messages.date) >= '{$minDate}' and date(users_system_messages.date) <= '{$maxDate}'
+         and users_system_messages.message_id = 10 and users_system_messages.action_id = 1
+         and users_system_messages.user_id = users.id)
+        and NOT EXISTS(
+          select * from reports_employers where reports_employers.user_id = users.id
+           and date(reports_employers.date) >= '{$minDate}'
+           and date(reports_employers.date) <= '{$maxDate}'
+        )
+      )");
+    }
+
+    if( !empty($conditions['prospective_freelancer']['min']) and !empty($conditions['prospective_freelancer']['max']) )
+    {
+      $minDate = $conditions['prospective_freelancer']['min'];
+      $maxDate = $conditions['prospective_freelancer']['max'];
+      $conditions['prospective_freelancer'] = array('sql' => "(
+        exists (SELECT * FROM users_system_messages
+        WHERE date(users_system_messages.date) >= '{$minDate}' and date(users_system_messages.date) <= '{$maxDate}'
+         and users_system_messages.message_id = 10 and users_system_messages.action_id = 2
+         and users_system_messages.user_id = users.id)
+        and NOT EXISTS(
+          select * from reports_freelancers where reports_freelancers.user_id = users.id
+           and date(reports_freelancers.date) >= '{$minDate}'
+           and date(reports_freelancers.date) <= '{$maxDate}'
+        )
+      )");
+    }
+
+    if( !empty($conditions['active_employer']['min']) and !empty($conditions['active_employer']['max']) )
+    {
+      $minDate = $conditions['active_employer']['min'];
+      $maxDate = $conditions['active_employer']['max'];
+      $onlyNew = !empty($conditions['active_employer']['new']) ? $conditions['active_employer']['new'] : '';
+      $onlyRepeat = !empty($conditions['active_employer']['repeat']) ? $conditions['active_employer']['repeat'] : '';
+
+      $conditions['active_employer'] = array('sql' => "(
+        exists (
+          select * from reports_employers where reports_employers.user_id = users.id
+           and date(reports_employers.date) >= '{$minDate}'
+           and date(reports_employers.date) <= '{$maxDate}'
+        )
+      )");
+
+      if( !empty($onlyNew) and $onlyNew == 'on' )
+      {
+        $conditions['new_active_employer'] = array('sql' => "(
+          not exists (
+            select * from reports_employers where reports_employers.user_id = users.id
+             and date(reports_employers.date) < '{$minDate}'
+          )
+        )");
+      }
+
+      if( !empty($onlyRepeat) and $onlyRepeat == 'on' )
+      {
+        $conditions['new_active_employer'] = array('sql' => "(
+          exists (
+            select * from reports_employers where reports_employers.user_id = users.id
+             and date(reports_employers.date) < '{$minDate}'
+          )
+        )");
+      }
+    }
+
+    if( !empty($conditions['active_freelancer']['min']) and !empty($conditions['active_freelancer']['max']) )
+    {
+      $minDate = $conditions['active_freelancer']['min'];
+      $maxDate = $conditions['active_freelancer']['max'];
+
+      $onlyNew = !empty($conditions['active_freelancer']['new']) ? $conditions['active_freelancer']['new'] : '';
+      $onlyRepeat = !empty($conditions['active_freelancer']['repeat']) ? $conditions['active_freelancer']['repeat'] : '';
+
+      $conditions['active_freelancer'] = array('sql' => "(
+        exists (
+          select * from reports_freelancers where reports_freelancers.user_id = users.id
+           and date(reports_freelancers.date) >= '{$minDate}'
+           and date(reports_freelancers.date) <= '{$maxDate}'
+        )
+      )");
+
+      if( !empty($onlyNew) and $onlyNew == 'on' )
+      {
+        $conditions['new_active_freelancer'] = array('sql' => "(
+          not exists (
+            select * from reports_freelancers where reports_freelancers.user_id = users.id
+             and date(reports_freelancers.date) < '{$minDate}'
+          )
+        )");
+      }
+
+      if( !empty($onlyRepeat) and $onlyRepeat == 'on' )
+      {
+        $conditions['new_active_freelancer'] = array('sql' => "(
+          exists (
+            select * from reports_freelancers where reports_freelancers.user_id = users.id
+             and date(reports_freelancers.date) < '{$minDate}'
+          )
+        )");
+      }
+    }
+
+    if(!empty($conditions['freelancers_only']) && $conditions['freelancers_only'] == 'on' )
+    {
+      $conditions['freelancers_only'] = array('sql' => "(
+        exists (
+          select * from reports_freelancers where reports_freelancers.user_id = users.id
+        )
+      )");
+    }
+
+    if(!empty($conditions['employers_only']) && $conditions['employers_only'] == 'on' )
+    {
+      $conditions['employers_only'] = array('sql' => "(
+        exists (
+          select * from reports_employers where reports_employers.user_id = users.id
+        )
+      )");
+    }
+
     // Joining user activity statistics (view) if needed
     if( isset($conditions['last_record']) ) $withStats = true;
     if( $withStats )
@@ -272,7 +397,11 @@ class HTW_User extends BaseModel
     {
       $keyword = $conditions['skill'];
       if( !empty($keyword) )
-        $conditions['skill_search'] = array('sql' => "(exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and ss.name like '%$keyword%'))");
+        $conditions['skill_search'] = array('sql' => "(
+          exists (
+            select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and ss.name like '%$keyword%'
+          )
+        )");
       unset($conditions['skill']);
     }
 
@@ -2858,7 +2987,8 @@ class HTW_User extends BaseModel
       $ci->load->model('SystemMessage');
       $message_id = SystemMessage::$_TYPES[$message]['id'];
     }
-    else $message_id = $message;
+    else 
+      $message_id = $message;
 
     $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
 
@@ -2893,6 +3023,22 @@ class HTW_User extends BaseModel
       );
       $this->db->insert('users_system_messages', $record);
     }
+  }
+
+  public function getUserSystemMessage($message)
+  {
+    if( !$this->exists() ) return false;
+
+    if( !is_numeric($message) )
+    {
+      $ci = &get_instance();
+      $ci->load->model('SystemMessage');
+      $message_id = SystemMessage::$_TYPES[$message]['id'];
+    }
+    else 
+      $message_id = $message;
+
+    return $this->db->select('*')->where(array('message_id' => $message_id, 'user_id' => $this->id))->limit(1)->order_by('id DESC')->get('users_system_messages')->row();
   }
 
   /**
