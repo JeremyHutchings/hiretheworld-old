@@ -3023,6 +3023,21 @@ class HTW_User extends BaseModel
     }
   }
 
+  public function getUserSystemMessage($message)
+  {
+    if( !$this->exists() or $this->isAdministrator() ) return false;
+
+    if( !is_numeric($message) )
+    {
+      $ci = &get_instance();
+      $ci->load->model('SystemMessage');
+      $message_id = SystemMessage::$_TYPES[$message]['id'];
+    }
+    else $message_id = $message;
+
+    return $this->db->select('*')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row();
+  }
+
   /**
    * Return 'true' if the user should get credited for the transaction
    *

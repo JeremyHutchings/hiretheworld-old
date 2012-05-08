@@ -2243,12 +2243,14 @@ class Admin extends CI_Controller {
       $data['page_description'] = '';
       $data['page_title'] = 'Heard About Us Sources';
 
-      $this->db->select('u.user_name, u.registration_date, c.name AS category, c.id AS category_id, h.description');
+      $this->db->select('u.id, u.user_name, u.registration_date, c.name AS category, c.id AS category_id, h.description');
       $this->db->from('users_heard_about_us AS h');
       $this->db->join('heard_about_us_sources AS c', 'h.heard_id = c.id');
       $this->db->join('users AS u', 'h.user_id = u.id');
 
       $data['users'] = $this->db->get();
+      $this->load->model('htw_user', 'user_object', true);
+      $data['userObject'] = $this->user_object;
       $data['filter'] = $filter;
       $data['order_options'] = $order_options;
       $data['order_list'] = $order_list;

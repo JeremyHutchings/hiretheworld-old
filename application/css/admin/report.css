@@ -43,3 +43,19 @@
 #report .top-line {
   border-top: solid #666666 1px;
 }
+
+#report .row-freelancer
+{
+  color: #40A1E4;
+}
+
+#report .row-employer
+{
+  color: green;
+}
+
+#report .row-unkown
+{
+  color: red;
+}
+
