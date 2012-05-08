@@ -1,4 +1,4 @@
-<div class="prepend-top" >
+<div class="prepend-top" id="report">
   <? if(isset($order_list)): ?>
     <h3>Ordering By:</h3><div><?= $order_list ?></div>
   <? endif ?>
@@ -20,21 +20,40 @@
   <table class="span-24">
     <thead>
       <tr>
-        <th class="first span-5">Username</th>
-        <th class="first span-3">Registration</th>
-        <th class="span-6">Category</th>
-        <th class="last span-10">Description</th>
+        <th>Role</th>
+        <th class="span-2">Username</th>
+        <th>Registration</th>
+        <th>Category</th>
+        <th>Description</th>
       </tr>
     </thead>
-    <? foreach( $users->result() as $user ): ?>
     <tbody>
+    <? foreach( $users->result() as $user ): ?>
+      <? $userObject->load($user) ?>
+      <? $role = $userObject->isProvider() ? 2 : ($userObject->isClient() ? 1 : null);
+        if($role === null)
+        {
+          if( !$userObject->mustSee('destiny_page') )
+          {
+            $role = $userObject->getUserSystemMessage('destiny_page')->action_id;
+          }
+          else
+          {
+            $role = 0;
+          }
+        }
+
+        $role = ($role == 1) ? 'Employer' : ($role == 2 ? 'Freelancer' : 'unknown');
+       ?>
+
       <tr>
+        <td class="row-<?= strtolower($role) ?>"><strong><?= $role ?></strong></td>
         <td class="first"><?= $user->user_name ?></td>
         <td>
           <? $link_filter = $filter ?>
           <? $link_filter['registration_date'] = 'registration_date='.$user->registration_date ?>
           <a href="<?= site_url('admin/heard_about_us').'?'.implode('&',$link_filter) ?>">
-            <?= $user->registration_date ?>
+            <?= date('Y-m-d', strtotime($user->registration_date)) ?><?= zenhelp(null, $user->registration_date) ?>
           </a>
         </td>
         <td>
@@ -48,5 +67,5 @@
       </tr>
     <? endforeach ?>
     </tbody>
-    </table>
+  </table>
 </div>
