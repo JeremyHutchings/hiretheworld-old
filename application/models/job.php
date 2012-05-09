@@ -704,7 +704,7 @@ list of filters    */   protected static function parseConditions($conditions
   {
     if( !$this->exists() ) return array();
 
-    $index = '_assignments_'.$this->id;
+    $index = '_assignments_'.$this->id . '_' . $status;
     if( !isset($this->_custom_vars[$index]) )
     {
       $CI = &get_instance();
@@ -726,7 +726,7 @@ list of filters    */   protected static function parseConditions($conditions
   {
     if( !$this->exists() ) return 0;
 
-    $index = '_number_of_assignments_'.$this->id;
+    $index = '_number_of_assignments_'.$this->id . '_' . $status;
     if( !isset($this->_custom_vars[$index]) )
     {
       $CI = &get_instance();

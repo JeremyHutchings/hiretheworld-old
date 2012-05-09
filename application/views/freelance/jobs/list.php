@@ -78,7 +78,7 @@
                 <tbody>
                   <tr>
                     <td><?= $job->terms('short') ?></td>
-                    <td><?= $job->numberOfCandidates() ?></td>
+                    <td><?= $job->numberOfCandidates('applied') ?></td>
                     <td class = "last-child"><?= $job->lastActivity() ?></td>
                   </tr>
                 </tbody>
