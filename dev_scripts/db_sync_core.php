@@ -215,7 +215,7 @@
   {
     system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET email_address=CONCAT(LEFT(MD5(user_name), 4),'@mailinator.com')\"");
     system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('{$userpass}'); UPDATE security_questions SET answer=MD5('{$userpass}')\"");
-    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"TRUNCATE TABLE payment_methods; TRUNCATE TABLE payments; TRUNCATE TABLE ledger; TRUNCATE TABLE invoices;\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"SET foreign_key_checks = 0; TRUNCATE TABLE payment_methods; TRUNCATE TABLE payments; TRUNCATE TABLE ledger; TRUNCATE TABLE invoices; SET foreign_key_checks = 1;\"");
   }
 
   system("$MYSQL $MYSQL_LOGIN -e \"ALTER DATABASE $db_name_local CHARACTER SET utf8;\"");
