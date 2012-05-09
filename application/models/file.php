@@ -166,24 +166,66 @@ class File extends BaseModel
     ),
     array(
       'id'                  => 17,
-      'purpose'             => 'client-software',
-      'code'                => 'client-software',
-      'bucket'              => 'client-software',
-      's3_acl'              => 'authenticated-read'
+      'purpose'             => 'client-software-windows',
+      'code'                => 'client-software-windows',
+      'bucket'              => 'client-software/windows',
+      's3_acl'              => 'public-read'
       ),
     array(
       'id'                  => 18,
-      'purpose'             => 'client-updater',
-      'code'                => 'client-updater',
-      'bucket'              => 'client-updater',
-      's3_acl'              => 'authenticated-read'
+      'purpose'             => 'client-updater-windows',
+      'code'                => 'client-updater-windows',
+      'bucket'              => 'client-updater/windows',
+      's3_acl'              => 'public-read'
       ),
     array(
       'id'                  => 19,
-      'purpose'             => 'client-installer',
-      'code'                => 'client-installer',
-      'bucket'              => 'client-installer',
-      's3_acl'              => 'authenticated-read'
+      'purpose'             => 'client-installer-windows',
+      'code'                => 'client-installer-windows',
+      'bucket'              => 'client-installer/windows',
+      's3_acl'              => 'public-read'
+      )
+    array(
+      'id'                  => 20,
+      'purpose'             => 'client-software-osx',
+      'code'                => 'client-software-osx',
+      'bucket'              => 'client-software/osx',
+      's3_acl'              => 'public-read'
+      ),
+    array(
+      'id'                  => 21,
+      'purpose'             => 'client-updater-osx',
+      'code'                => 'client-updater-osx',
+      'bucket'              => 'client-updater/osx',
+      's3_acl'              => 'public-read'
+      ),
+    array(
+      'id'                  => 22,
+      'purpose'             => 'client-installer-osx',
+      'code'                => 'client-installer-osx',
+      'bucket'              => 'client-installer/osx',
+      's3_acl'              => 'public-read'
+      )
+    array(
+      'id'                  => 23,
+      'purpose'             => 'client-software-x11',
+      'code'                => 'client-software-x11',
+      'bucket'              => 'client-software/x11',
+      's3_acl'              => 'public-read'
+      ),
+    array(
+      'id'                  => 24,
+      'purpose'             => 'client-updater-x11',
+      'code'                => 'client-updater-x11',
+      'bucket'              => 'client-updater/x11',
+      's3_acl'              => 'public-read'
+      ),
+    array(
+      'id'                  => 25,
+      'purpose'             => 'client-installer-x11',
+      'code'                => 'client-installer-x11',
+      'bucket'              => 'client-installer/x11',
+      's3_acl'              => 'public-read'
       )
  );
 
@@ -969,7 +1011,7 @@ class File extends BaseModel
         'success' => false
       );
     }
-    
+
     file_put_contents('./application/tmp/'.$file_name, $file);
 
     $full_path = realpath('./application/tmp/'.$file_name);

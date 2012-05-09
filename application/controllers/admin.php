@@ -4331,7 +4331,10 @@ class Admin extends CI_Controller {
         $reinstall = 0;
 
         // Check for updater updates
-        if(!empty($_FILES['updater']['name']))
+        if(
+          (!empty($_FILES['updater']['updaterWindows'] || !empty($_FILES['updater']['updaterSigWindows'] ||
+          !empty($_FILES['updater']['updaterOSX') || !empty($_FILES['updater']['updaterSigOSX') ||
+          !empty($_FILES['updater']['updaterX11') || !empty($_FILES['updater']['updaterSigX11')))
           $updater = 1;
 
         // Check for reinstall
@@ -4346,9 +4349,9 @@ class Admin extends CI_Controller {
           exit();
         }
 
-        if($updater && empty($_FILES['updaterSig']['name']))
+        if($updater && (empty($_FILES['updaterSigWindows']['name']) || empty($_FILES['updater']['updaterSigOSX') || empty($_FILES['updater']['updaterSigX11')))
         {
-          $this->session->set_usermsg('1', 'No signature file found for the updater jar');
+          $this->session->set_usermsg('1', 'A signature file was missing jar');
           redirect('admin/client_software_updates');
           exit();
         }

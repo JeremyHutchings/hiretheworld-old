@@ -11,16 +11,40 @@
     <br />
     <?= form_upload('mainSig') ?>
   </div>
+
   <div class="prepend-top append-bottom">
-    <?= form_label('Updater Jar File:', 'updater') ?>
+    <?= form_label('Windows Updater File:', 'updater') ?>
     <br />
-    <?= form_upload('updater') ?>
+    <?= form_upload('updaterWindows') ?>
   </div>
   <div class="prepend-top append-bottom">
-    <?= form_label('Updater Jar Signature File:', 'updaterSig') ?>
+    <?= form_label('Windows Updater Signature File:', 'updaterSig') ?>
     <br />
-    <?= form_upload('updaterSig') ?>
+    <?= form_upload('updaterSigWindows') ?>
   </div>
+
+  <div class="prepend-top append-bottom">
+    <?= form_label('Mac OS X Updater File:', 'updater') ?>
+    <br />
+    <?= form_upload('updaterOSX') ?>
+  </div>
+  <div class="prepend-top append-bottom">
+    <?= form_label('Mac OS X Updater Signature File:', 'updaterSig') ?>
+    <br />
+    <?= form_upload('updaterSigOSX') ?>
+  </div>
+
+  <div class="prepend-top append-bottom">
+    <?= form_label('X11 Updater File:', 'updater') ?>
+    <br />
+    <?= form_upload('updaterX11') ?>
+  </div>
+  <div class="prepend-top append-bottom">
+    <?= form_label('Windows Updater Signature File:', 'updaterSig') ?>
+    <br />
+    <?= form_upload('updaterSigX11') ?>
+  </div>
+
   <div class="prepend-top append-bottom">
     <?= form_label('Version:', 'version') ?>
     <br />

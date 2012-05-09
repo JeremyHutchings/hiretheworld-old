@@ -234,6 +234,13 @@ class Api extends CI_Controller
   {
     $client_version = $this->input->post('version');
 
+    if(startsWith($_SERVER['HTTP_USER_AGENT'], 'Virtual Office Updater/Windows')) // Windows
+      $bucket = 'windows';
+    else if(startsWith($_SERVER['HTTP_USER_AGENT'], 'Virtual Office Updater/Mac OS X')) // Mac OS X
+      $bucket = 'osx'
+    else // X11 (Linux, BSD, Solaris, etc.) or non updater
+      $bucket = 'x11';
+
     $this->db->select('id')->where('updater_change > 0')->where('version > ', $client_version)->order_by('version', 'DESC')->limit(1);
     $query = $this->db->get('client_software_versions');
     $query = $query->result();
@@ -272,22 +279,25 @@ class Api extends CI_Controller
       $programSigLinkName = $programSigLink->name;
       $programSigLink = $programSigLink->link();
 
+      $updaterLink = '';
+      $updaterSigLink = '';
+
+
       if($updateUpdater)
       {
-        $updaterLink = $this->file->get( array('source_id' => $updaterID, 'type' => $this->file->type('client-updater')->id, 'mime_type' => 'application/zip') );
-        $updaterLink = $this->file->load($updaterLink[0]);
-        $updaterLinkName = $updaterLink->name;
-        $updaterLink = $updaterLink->link();
+        $updaterLink = $this->file->get( array('source_id' => $updaterID, 'type' => $this->file->type('client-updater-'.$bucket)->id, 'mime_type' => 'application/zip') );
+        $updaterSigLink = $this->file->get( array('source_id' => $updaterID, 'type' => $this->file->type('client-updater-'.$bucket)->id, 'mime_type' => 'text/plain') );
 
-        $updaterSigLink = $this->file->get( array('source_id' => $updaterID, 'type' => $this->file->type('client-updater')->id, 'mime_type' => 'text/plain') );
-        $updaterSigLink = $this->file->load($updaterSigLink[0]);
-        $updaterSigLinkName = $updaterSigLink->name;
-        $updaterSigLink = $updaterSigLink->link();
-      }
-      else
-      {
-        $updaterLink = '';
-        $updaterSigLink = '';
+        if(count($updaterLink) > 0 && count($updaterSigLink) > 0)
+        {
+          $updaterLink = $this->file->load($updaterLink[0]);
+          $updaterLinkName = $updaterLink->name;
+          $updaterLink = $updaterLink->link();
+
+          $updaterSigLink = $this->file->load($updaterSigLink[0]);
+          $updaterSigLinkName = $updaterSigLink->name;
+          $updaterSigLink = $updaterSigLink->link();
+        }
       }
 
       $ret = new response
