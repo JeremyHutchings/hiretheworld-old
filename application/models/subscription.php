@@ -766,4 +766,23 @@ class Subscription extends BaseModel
     return date('Y-m-d H:i:s', strtotime("+$days day"));
   }
 
+  /*
+  * Returns all subscriptions of
+  * The given message type for the
+  * given user_id.
+  */
+  public function getSubscriptions( $user_id, $message_types )
+  {
+    $ci = &get_instance();
+    $subs = $ci->load->model_temp('subscription', true);
+    $table = $subs->_table;
+
+    if( empty($user_id) || empty($message_types) )
+      return false;
+    if( !is_array($message_types) )
+      $message_types = (array) $message_types;
+
+    return $ci->db->where_in('message_type', $message_types)->where('user_id', $user_id)->get($table)->result();
+  }
+
 }

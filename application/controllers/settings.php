@@ -537,7 +537,7 @@ class Settings extends CI_Controller {
       {
         // if the subscription exists, delete it
         if( $subscription = $this->auth_user->isSharing($action) )
-          $subscription->remove( $this->subscription->id, $this->auth_user->id );
+          $subscription->remove( $subscription->id, $this->auth_user->id );
       }
     }
     if( $this->auth_user->isConnected() )

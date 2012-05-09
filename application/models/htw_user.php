@@ -4790,8 +4790,13 @@ class HTW_User extends BaseModel
     {
       $ci = & get_instance();
       $ci->load->model_only('systemlog');
-      // need a query that gest all of this uers's subscriptions of a specific message types
-      $this->_custom_vars[$index] = subscription::getSubscribedUsers( SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES[$action->log_index]) );
+      $ci->load->model_only('subscription');
+      foreach ( self::$_SHARE_ACTIONS as $action )
+      {
+        $action = (object) $action;
+        $message_types[] = SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES[$action->log_index]);
+      }
+      $this->_custom_vars[$index] = subscription::getSubscriptions( $this->id, $message_types );
     }
     return $this->_custom_vars[$index];
   }
