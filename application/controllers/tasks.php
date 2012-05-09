@@ -718,7 +718,7 @@ class Tasks extends CI_Controller {
     file_put_contents('./mkt/static/includes/credibility_numbers/entries.txt', number_format($row->total));
 
     file_put_contents('./mkt/static/includes/credibility_numbers/entries-per-contest.txt', $this->project->averageEntryCount(true));
-    
+
     file_put_contents('./mkt/static/includes/credibility_numbers/designers-per-contest.txt', $this->project->averageDesignerCount(true));
   }
 
@@ -1075,6 +1075,71 @@ class Tasks extends CI_Controller {
     foreach ($invoices as $invoice)
     {
       $this->operation->completeReferralPayment($invoice->id);
+    }
+
+  }
+
+  /**
+  * Process social auto sharing
+  * subscriptions once a day
+  */
+  public function processAutoShares( $verification =  null )
+  {
+    // UPC code of crystal light.
+    //if( $verification != '6810006839' )
+      //return;
+    $this->load->model( array('subscription', 'systemlog', 'project', 'job', 'entry') );
+    $this->load->model('htw_user', 'user');
+    $this->load->library('bitly');
+    foreach( htw_user::$_SHARE_ACTIONS as $action )
+    {
+      $action = (object) $action;
+      $message_types[] = SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES[$action->log_index]);
+    }
+
+    $user_ids = subscription::getSubscribedUsers( $message_types );
+
+    foreach( $user_ids as $user_id )
+    {
+      // Get all the autoshare subscriptions for this user
+      $subscriptions = subscription::getSubscriptions( $user_id, $message_types );
+
+      // Loop over the subscriptions, identify the type and share on the
+      // appropriate network, if the user is still connected
+      foreach( $subscriptions as $subs )
+      {
+        $this->subscription->clear();
+        $this->subscription->load( $subs );
+
+        $this->user->read( $user_id );
+        if( !$this->user->exists() )
+          break;
+
+        $options['processed'] = $this->subscription->processed;
+        $log_entries = $this->subscription->getLogEntries();
+
+        // If there has been activity since the last time we ran this subscription
+        if( count($log_entries->data) > 0 )
+        {
+          $auto_share_data = $this->auth_user->autoShareData( $log_entries, $subs->message_type );
+
+          if( $this->user->isConnected('facebook') )
+          {
+            if( $this->facebook->publish($auto_share_data['fb']) !== false )
+              echo 'DONE FB IT';
+          }
+          if( $this->user->isConnected('twitter') )
+          {
+            if( $this->twitter->tweet($auto_share_data['tw']) !== false )
+              echo 'DONE TW IT';
+          }
+          if( $this->user->isConnected('linkedin') )
+          {
+            if( $this->linkedin->publish($auto_share_data['li']) !== false )
+              echo 'DONE LI IT';
+          }
+        }
+      }
     }
 
   }

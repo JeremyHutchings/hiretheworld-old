@@ -184,5 +184,19 @@ class LinkedIn
     if( $this->getProfile() !== false )
       return self::$_USER_INFO->firstName.' '.self::$_USER_INFO->lastName;
   }
+
+  /**
+  * Publishes a new status
+  * to the user's linkedin wall
+  */
+  public function publish($info)
+  {
+    $url = "http://api.linkedin.com/v1/people/~/current-status";
+    $message = '<?xml version="1.0" encoding="UTF-8"?><current-status>'.$info['message'].': '.$info['link'].'</current-status>';
+    $request = OAuthRequest::from_consumer_and_token($this->consumer, $this->token, "PUT", $url);
+    $request->sign_request($this->method, $this->consumer, $this->token);
+    $auth_header = $request->to_header("https://api.linkedin.com");
+    return $this->httpRequest($url, $auth_header, "PUT", $message);
+  }
 }
 ?>

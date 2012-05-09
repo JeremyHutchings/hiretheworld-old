@@ -238,7 +238,10 @@ class Entries extends CI_Controller {
       $this->file->release();
 
       // Log that we successfully submitted a logo
-      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['new_dc_entry'], json_encode(array('entry_id'=>$this->entry->id)));
+      $ci = &get_instance();
+      $ci->load->model_only('systemlog');
+      $message_text = json_encode( array('entry_id'=>$this->entry->id, 'project_id'=>$this->project->id, 'project_type'=>$this->project->projectType()->name, 'entry_private'=>$this->entry->private) );
+      systemlog::log( $this->auth_user->logGetGlobalClass(), 0, 'HTW_User', $this->auth_user->id, htw_user::$_LOG_TYPES['new_dc_entry'], $message_text, false, true );
 
       //send email if the after 15 entries the contest owner has given no feedback
       if($this->project->numberOfEntries() == 15)
@@ -479,6 +482,9 @@ class Entries extends CI_Controller {
     }
     else
     {
+      $ci = &get_instance();
+      $ci->load->model_only('systemlog');
+
       $diff = diff('now', $this->entry->date);
       if (($diff->days > 0) || ($diff->hours > 0))
       {
@@ -486,22 +492,22 @@ class Entries extends CI_Controller {
         $action = 'withdrawn';
 
         $this->entry->file()->watermark('withdrawn', 'thumb');
+
         // Log that the entry was withdrawn
-        $latest_log = $this->auth_user->logClassMessage( htw_user::$_LOG_TYPES['dc_entry_withdrawn'], json_encode(array('entry_id'=>$this->entry->id)) );
+        $latest_log = systemlog::log( $this->auth_user->logGetGlobalClass(), 0, 'HTW_User', $this->auth_user->id, htw_user::$_LOG_TYPES['dc_entry_withdrawn'], json_encode(array('entry'=>$this->entry->id)), false, true );
       }
       else
       {
         $this->entry->deleted = 1;
         // Log that the entry was deleted
-        $latest_log = $this->auth_user->logClassMessage( htw_user::$_LOG_TYPES['dc_entry_deleted'], json_encode(array('entry_id'=>$this->entry->id)) );
+        $latest_log = systemlog::log( $this->auth_user->logGetGlobalClass(), 0, 'HTW_User', $this->auth_user->id, htw_user::$_LOG_TYPES['dc_entry_deleted'], json_encode(array('entry'=>$this->entry->id)), false, true );
         $action = 'deleted';
       }
 
       $this->entry->save();
 
       // Set the successor for the new_entry log message to the deleted or withdrawn one
-      $obj_class = get_class($this->auth_user);
-      SystemLog::setSuccessor($latest_log->id, $obj_class, $this->auth_user->id, SystemLog::getMessageOffset($obj_class, htw_user::$_LOG_TYPES['new_dc_entry']));
+      SystemLog::setSuccessor($latest_log->id, 'HTW_User', $this->auth_user->id, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_dc_entry']));
       $this->session->set_usermsg(2, "You have successfully $action your entry.");
       redirect(createProjectURL($this->entry->project_id));
     }

@@ -4802,12 +4802,96 @@ class HTW_User extends BaseModel
   }
 
   /**
+  * Returns an array of information that are
+  * required for social networks to share
+  * the proper message, given an array of
+  * log entries
+  */
+  public function autoShareData( $log_entries, $message_type )
+  {
+    $action = self::shareAction( $message_type, 'message_type' );
+    $ci = & get_instance();
+    $ret = array();
+    switch( $action->id )
+    {
+      // Share submitted entries
+      case 1:
+        $project_types = array();
+        $num_entries = count($log_entries->data);
+        $ci->load->model( array('project', 'entry') );
+        $ci->load->library('bitly');
+        foreach( $log_entries->data as $data )
+        {
+          $data = json_decode($data->message_text);
+
+          if( !$data->entry_private )
+          {
+            if( !$ci->project->exists() )
+              $ci->project->read( $data->project_id );
+            if( !$ci->entry->exists() )
+              $ci->entry->read( $data->entry_id );
+
+            $project_types[] = $data->project_type;
+          }
+          else
+            $num_entries--;
+        }
+        if( $num_entries > 0 )
+        {
+          $project_types = strtolower( implode($project_types, ' and a ') );
+
+          $message_fb = 'Checkout the '.$num_entries.' '.$project_types.' entries I posted to design contests on HiretheWorld.com';
+          $message_tw = 'Checkout the '.$num_entries.' '.$project_types.' entries I posted to design contests @hiretheworld';
+          $message_li = 'Checkout the '.$num_entries.' '.$project_types.' entries I posted to design contests on HiretheWorld.com';
+          $link = $ci->bitly->shorten( share_url($ci->project) );
+          $ret['fb']['link'] = $link;
+          $ret['fb']['message'] = $message_fb;
+          $ret['fb']['picture'] = $ci->entry->file()->thumb();
+          set_OG_data($this->entry, $ret['fb']);
+
+          $ret['tw']['message'] = $message_tw;
+          $ret['li']['link'] = $link;
+
+          $ret['li']['message'] = $message_li;
+          $ret['li']['link'] = $link;
+        }
+        return $ret;
+      break;
+
+      // Share When I get Hired
+      case 2:
+
+      break;
+
+      // Share When I get paid
+      case 3:
+
+      break;
+    }
+  }
+
+  /**
   * Returns an stdClass object
   * of a share action, given the
   * parameter
   */
-  public static function shareAction( $param )
+  public static function shareAction( $param, $type = null )
   {
+    // If a message type parameter
+    // is provided, extract the action
+    // out of the parameter
+    if( $type == 'message_type' )
+    {
+      $ci = &get_instance();
+      $ci->load->model_only('systemlog');
+      foreach( self::$_SHARE_ACTIONS as $action )
+      {
+        $action = (object) $action;
+        if( $param == SystemLog::getMessageOffset( 'HTW_User', htw_user::$_LOG_TYPES[$action->log_index] ) )
+          return $action;
+      }
+      return false;
+    }
     // If it's numeric, then look up by id
     if( is_numeric($param) )
     {

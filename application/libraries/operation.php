@@ -539,7 +539,11 @@ class Operation
         $invoice->save();
 
         // Log that the user is paid
-        $projectWinner->entry()->designer()->logClassMessage( htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('project_winner_id'=>$projectWinner->id)) );
+        $ci = &get_instance();
+        $ci->load->model_only('systemlog');
+        $user = $projectWinner->entry->designer();
+        $info = json_encode( array('project_winner_id'=>$projectWinner->id, 'entry_id'=>$projectWinner->entry()->id, 'project_id'=>$projectWinner->project()->id) );
+        systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_got_paid'], $info, false, true );
 
         return array('status' => true);
       }

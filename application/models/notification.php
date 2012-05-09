@@ -1406,8 +1406,14 @@ class Notification extends BaseModel
     $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
     $data['subject'] = 'Project Started';
     $assignment->logClassMessage(Assignment::$_LOG_TYPES['job_offer_accepted'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
-    $assignment->provider()->logClassMessage( htw_user::$_LOG_TYPES['user_hired'], json_encode(array('assignment_id' => $assignment->id)) );
+
     $this->event('13', 'freelance', $data);
+
+    // Log that the user is hired
+    $ci = &get_instance();
+    $ci->load->model_only('systemlog');
+    $user = $this->assignment->provider();
+    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_hired'], json_encode(array('assignment_id'=>$assignment->id)), false, true );
   }
 
   // notify the job owner the assignment has started
@@ -1961,7 +1967,10 @@ class Notification extends BaseModel
     $this->event('65', 'freelance', $data);
 
     // Log that the user is paid
-    $assignment->provider()->logClassMessage( htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('assignment_id'=>$assignment->id)) );
+    $ci = &get_instance();
+    $ci->load->model_only('systemlog');
+    $user = $this->assignment->provider();
+    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('assignment_id'=>$assignment->id)), false, true );
   }
 
   public function fundEscrow($assignment, $amount)
@@ -1989,7 +1998,10 @@ class Notification extends BaseModel
     $this->event('67', 'freelance', $data);
 
     // Log that the user is paid
-    $assignment->provider()->logClassMessage( htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('assignment_id'=>$assignment->id)) );
+    $ci = &get_instance();
+    $ci->load->model_only('systemlog');
+    $user = $this->assignment->provider();
+    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('assignment_id'=>$assignment->id)), false, true );
   }
 
   public function newEntries($project)

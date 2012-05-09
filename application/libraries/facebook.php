@@ -179,11 +179,11 @@ class Facebook extends BaseFacebook
     return $fb_data['me']['id'];
   }
 
-  public function postNewsFeed($action, $method, $message)
+  public function publish($info)
   {
     try
     {
-      $this->api($action, $method, $message);
+      $this->api('/me/feed', 'POST', array('link'=>$info['link'], 'message'=>$info['message'], 'picture'=>$info['picture'], 'description'=>$info['og_description']) );
     }
     catch(Exception $e)
     {

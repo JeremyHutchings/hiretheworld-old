@@ -144,6 +144,17 @@ Class Twitter extends tmhUtilities
   }
 
   /**
+  * Publishes to the current logged in users
+  * twitter account
+  */
+  public function tweet($info)
+  {
+    $status = $info['message'].': '.$info['link'];
+    $code = $this->oAuth->request( 'POST', $this->oAuth->url('1/statuses/update'), array('status'=>$status) );
+    return $code == 200;
+  }
+
+  /**
   * This function makes a call to twitter
   * And gets the basic information for a
   * user
