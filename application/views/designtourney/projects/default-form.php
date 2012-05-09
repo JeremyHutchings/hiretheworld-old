@@ -325,7 +325,7 @@
                 </div>
                 <div class="span-17 last">
                   <a href="<?= $project->file()->link()) ?>" title="file"><?= $project->file()->file ?></a>
-                  [ <a href="<?= HTW.'designtourney/projects/removeFile/'.$project->id ?>" class="remove-file">remove</a> ]
+                  [ <a href="<?= site_url('designtourney/projects/removeFile/'.$project->id) ?>" class="remove-file">remove</a> ]
                 </div>
               <? endif ?>
             </div>

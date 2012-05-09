@@ -66,7 +66,7 @@
             <div class="hidden reply-form prepend-top">
               <div class="portalHeaderEdit">
               </div>
-              <form method="post" action="<?= HTW.'viral-contests/contests/processReply' ?>" method="post" class="reply-msg">
+              <form method="post" action="<?= site_url('viral-contests/contests/processReply') ?>" method="post" class="reply-msg">
                 <div class="prepend-1">
                   <? foreach( pitch::$_RESPONSE as $reply ): $reply = (object)$reply ?>
                     <?= form_radio( array('name'=>'response_id','id'=>'response_id'.$reply->id), $reply->id,false,"class=\"span-1 radio{$reply->id}\"") ?>

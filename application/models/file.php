@@ -1011,7 +1011,7 @@ class File extends BaseModel
         'success' => false
       );
     }
-
+    
     file_put_contents('./application/tmp/'.$file_name, $file);
 
     $full_path = realpath('./application/tmp/'.$file_name);

@@ -25,7 +25,7 @@
       ?>
       <div class="span-24 append-bottom featured">
         <div class="prepend-1 span-13 last">
-          <a href="<?= HTW.'designtourney/project/'.url_title($project->name).'/'.$project->id; ?>"><?= $project->_html->name; ?></a>
+          <a href="<?= createProjectURL($project) ?>"><?= $project->_html->name; ?></a>
         </div>
         <div class="span-12">
           <div class="prepend-1 span-11 last">
@@ -63,7 +63,7 @@
           <div class="top">
             <img src="<?= $top_entry->file()->thumb() ); ?>" class="top-img" />
             <? if ( $top_entry->isWinner() ): ?>
-              <img src="<?= HTW.'application/images/contest-winner-ribbon.png' ?>" class="ribbon" />
+              <img src="<?= site_url('application/images/contest-winner-ribbon.png') ?>" class="ribbon" />
             <? endif; ?>
           </div>
           <div class="randoms">

@@ -22,13 +22,13 @@
           <td><?= $withdrawal->method()->_html->credentials() ?></td>
           <td><?= money($withdrawal->amount) ?></td>
           <td>
-            [<a href="<?= HTW.'admin/loginAs/'.$withdrawal->method()->user_id.'/' ?>" target="_blank">login as user</a>]
+            [<a href="<?= site_url('admin/loginAs/'.$withdrawal->method()->user_id.'/') ?>" target="_blank">login as user</a>]
             <? if( $withdrawal->status == withdrawal::$_STATUS['Requested'] ): ?>
               <br />
-              [<a href="<?= HTW.'admin/processWithdrawal/'.$withdrawal->id.'/' ?>">Mark as Paid</a>]
+              [<a href="<?= site_url('admin/processWithdrawal/'.$withdrawal->id.'/') ?>">Mark as Paid</a>]
               <? if (!empty($withdrawal->invoice_id)): ?>
                 <br />
-                [<a href="<?= HTW.'admin/processCancelWithdrawal/'.$withdrawal->id.'/' ?>">Cancel Withdrawal</a>]
+                [<a href="<?= site_url('admin/processCancelWithdrawal/'.$withdrawal->id.'/') ?>">Cancel Withdrawal</a>]
               <? endif ?>
             <? endif ?>
           </td>

@@ -165,7 +165,7 @@
        <? endif ?>
       </div>
       <div class="span-24 align-right">
-        <a href="<?= HTW.'designtourney/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id ?>" class="action" title="edit">Edit</a>
+        <a href="<?= site_url('designtourney/projects/create/'.$project->projectType()->id.'/'.$budgetType['id'].'/'.$project->id) ?>" class="action" title="edit">Edit</a>
         <a href="<?= $nextStep ?>" class="action" title="Continue to the next step">Continue to the next step</a>
       </div>
     </div>

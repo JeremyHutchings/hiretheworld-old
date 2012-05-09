@@ -51,7 +51,7 @@
                 <? elseif($this->job->is('draft')): ?>
                   <? $link = site_url('freelance/jobs/create/'.$job->id); ?>
                 <? else: ?>
-                  <? $link = site_url('freelance/jobs/view/'.$job->id); ?>
+                  <? $link = createFreelanceJobURL($job); ?>
                 <? endif ?>
 
                 <a class="name" href="<?=$link?>"><?= $job->_html->title ?></a>
@@ -78,7 +78,7 @@
                 <tbody>
                   <tr>
                     <td><?= $job->terms('short') ?></td>
-                    <td><?= $job->numberOfCandidates() ?></td>
+                    <td><?= $job->numberOfCandidates('applied') ?></td>
                     <td class = "last-child"><?= $job->lastActivity() ?></td>
                   </tr>
                 </tbody>
