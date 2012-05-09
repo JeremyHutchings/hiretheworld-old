@@ -856,7 +856,7 @@ class Jobs extends CI_Controller {
       }
       else
         $this->session->set_usermsg(9, 'Posted project can not be deleted!');
-      redirect('freelance/jobs/mine/all');
+      redirect('freelance/jobs/mine/draft');
     }
     else
     {

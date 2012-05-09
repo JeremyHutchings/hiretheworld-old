@@ -16,6 +16,7 @@
   padding-bottom: 0;
   padding-right: 10px;
   margin: 0;
+  resize: none;
 }
 
 /* Padding for the comment sorting dropdown menus */
