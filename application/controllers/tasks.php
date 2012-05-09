@@ -1135,7 +1135,7 @@ class Tasks extends CI_Controller {
           }
           if( $this->user->isConnected('linkedin') )
           {
-            if( $this->linkedin->publish($auto_share_data['li']) !== false )
+            //if( $this->linkedin->publish($auto_share_data['li']) !== false )
               echo 'DONE LI IT';
           }
         }

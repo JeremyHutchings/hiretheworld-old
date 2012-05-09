@@ -4839,10 +4839,20 @@ class HTW_User extends BaseModel
         if( $num_entries > 0 )
         {
           $project_types = strtolower( implode($project_types, ' and a ') );
-
-          $message_fb = 'Checkout the '.$num_entries.' '.$project_types.' entries I posted to design contests on HiretheWorld.com';
-          $message_tw = 'Checkout the '.$num_entries.' '.$project_types.' entries I posted to design contests @hiretheworld';
-          $message_li = 'Checkout the '.$num_entries.' '.$project_types.' entries I posted to design contests on HiretheWorld.com';
+          if( $num_entries == 1 )
+          {
+            $entries = 'entry';
+            $num_entries = '';
+            $contests = 'a design contest';
+          }
+          else
+          {
+            $entries = 'entries';
+            $contests = 'design contests';
+          }
+          $message_fb = 'Checkout the '.$num_entries.' '.$project_types.' '.$entries.' I posted for '.$contests.' on HiretheWorld.com';
+          $message_tw = 'Checkout the '.$num_entries.' '.$project_types.' '.$entries.' I posted for '.$contests.' on @hiretheworld';
+          $message_li = 'Checkout the '.$num_entries.' '.$project_types.' '.$entries.' I posted for '.$contests.' on HiretheWorld.com';
           $link = $ci->bitly->shorten( share_url($ci->project) );
           $ret['fb']['link'] = $link;
           $ret['fb']['message'] = $message_fb;
@@ -4850,7 +4860,7 @@ class HTW_User extends BaseModel
           set_OG_data($this->entry, $ret['fb']);
 
           $ret['tw']['message'] = $message_tw;
-          $ret['li']['link'] = $link;
+          $ret['tw']['link'] = $link;
 
           $ret['li']['message'] = $message_li;
           $ret['li']['link'] = $link;
