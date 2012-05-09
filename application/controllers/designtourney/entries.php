@@ -228,14 +228,6 @@ class Entries extends CI_Controller {
 
         $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
         $this->history->push(createProjectURL($this->project));
-
-    //send email if the after 15 entries the contest owner has given no feedback
-        if($this->project->numberOfEntries()==15)
-        {
-          $this->load->model(array('Subscription','SystemLog'));
-          $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['feedback_reminder']), $this->project->id, 1, true, Subscription::generateTrigger(1));
-          $this->project->logClassMessage(Project::$_LOG_TYPES['feedback_reminder']);
-        }
       }
       else
       {
@@ -244,6 +236,17 @@ class Entries extends CI_Controller {
         $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
       }
       $this->file->release();
+
+      // Log that we successfully submitted a logo
+      $this->entry->logClassMessage(entry::$_LOG_TYPES['new_entry']);
+
+      //send email if the after 15 entries the contest owner has given no feedback
+      if($this->project->numberOfEntries() == 15)
+      {
+        $this->load->model(array('Subscription','SystemLog'));
+        $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['feedback_reminder']), $this->project->id, 1, true, Subscription::generateTrigger(1));
+        $this->project->logClassMessage(Project::$_LOG_TYPES['feedback_reminder']);
+      }
     }
     else
     {
@@ -483,19 +486,25 @@ class Entries extends CI_Controller {
         $action = 'withdrawn';
 
         $this->entry->file()->watermark('withdrawn', 'thumb');
+        // Log that the entry was withdrawn
+        $latest_log = $this->entry->logClassMessage(entry::$_LOG_TYPES['entry_withdrawn']);
       }
       else
       {
         $this->entry->deleted = 1;
+        // Log that the entry was deleted
+        $latest_log = $this->entry->logClassMessage(entry::$_LOG_TYPES['entry_deleted']);
         $action = 'deleted';
       }
 
       $this->entry->save();
 
+      // Set the successor for the new_entry log message to the deleted or withdrawn one
+      $obj_class = get_class($this->entry);
+      SystemLog::setSuccessor($latest_log->id, $obj_class, $this->entry->id, SystemLog::getMessageOffset($obj_class, entry::$_LOG_TYPES['new_entry']));
       $this->session->set_usermsg(2, "You have successfully $action your entry.");
       redirect(createProjectURL($this->entry->project_id));
     }
-
   }
 
   public function generatePDF()
