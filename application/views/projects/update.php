@@ -204,7 +204,9 @@
                 $remainingTime = date('M j, Y', strtotime($proj->obj->end_date()));
               }
               // Hot or not public is set whenever unlock is set
-              $show_hon = ( $proj->obj->hot_or_not_public == 1 && $proj->obj->isHoNUnlocked() );
+              $dt_user = $this->load->model_temp('dt_user', true);
+              $dt_user->load($this->auth_user);
+              $show_hon = ( $proj->obj->isHoNUnlocked() && ($proj->obj->hot_or_not_public == 1 || ($proj->obj->hot_or_not_designers == 1 && $dt_user->designedFor($proj->obj))));
             ?>
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-time.png') ?>" alt="" />
