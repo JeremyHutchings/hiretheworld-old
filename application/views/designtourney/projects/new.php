@@ -40,7 +40,7 @@
       </ul>
     </div>
 
-    <form id="brief-form" action="<?= HTW.'designtourney/projects/saveBrief' ?>" method="post" enctype="multipart/form-data">
+    <form id="brief-form" action="<?= site_url('designtourney/projects/saveBrief') ?>" method="post" enctype="multipart/form-data">
       <div class="tabContent step-1" id="project-type">
       </div>
       <div>

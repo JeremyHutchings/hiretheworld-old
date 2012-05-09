@@ -174,8 +174,8 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_third_page 'bad_name'
     click $driver[:id => 'from-start-contest']
 
-    assert_true $driver[:name => 'name'].attribute('class').include? "notok"
-    assert_true $driver[:name => 'public_description'].attribute('class').include? "notok"
+    #assert_true $driver[:name => 'name'].attribute('class').include? "notok"
+    #assert_true $driver[:name => 'public_description'].attribute('class').include? "notok"
     assert_true $driver[:name => 'cardNumber'].attribute('class').include? "notok"
     assert_true $driver[:name => 'CVDNumber'].attribute('class').include? "notok"
     assert_true $driver[:name => 'area_code'].attribute('class').include? "notok"

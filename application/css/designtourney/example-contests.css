@@ -1,12 +1,12 @@
 #example-contest-page #thumbnail {
   display: inline-block;
   position: relative;
-  padding: 5px 5px 5px 5px;
 }
 
 #example-contest-page #thumbnail .image_preview img {
   width:170px;
   height:170px;
+  margin: 5px;
   border-style:solid;
   border-width:thin;
   border-color:gray;
@@ -37,11 +37,10 @@
 #example-contest-page .info-box {
   padding-top:5px;
   height:165px;
-  width:195px;
   display: inline-block;
   position: relative;
   font-weight: bold;
-  font-size: 130%;
+  font-size: 120%;
 }
 
 #example-contest-page .info-box .action {

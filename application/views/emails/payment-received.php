@@ -8,5 +8,5 @@
   <strong>Method: <?= $paymentMethod->cardType() ?> Ending in <?= $paymentMethod->_html->identifier ?></strong>
 </p>
 <p>
-  You can see the details of all your transactions under your <a href="<?= HTW.'financials' ?>">financial activities</a>.
+  You can see the details of all your transactions under your <a href="<?= site_url('financials') ?>">financial activities</a>.
 </p>

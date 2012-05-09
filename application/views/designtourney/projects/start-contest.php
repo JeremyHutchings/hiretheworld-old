@@ -26,7 +26,7 @@
 
 <div id="start-contest">
   <?= form_hidden('project_id',$project->id) ?>
-  <div class="span-24 box">
+  <div class="span-24 frame border">
 
     <div class="span-18 last ribbon-img blue">
       <span class="ribbon-img-left"></span>
@@ -245,7 +245,7 @@
       </div>
     </div>
     <div class="satisfaction-guaranteed-banner append-bottom span-24">
-      <img src="<?=HTW."application/images/banner-satisfaction-guarantee.png"?>"/>
+      <img src="<?=site_url("application/images/banner-satisfaction-guarantee.png")?>"/>
     </div>
   </div>
 </div>

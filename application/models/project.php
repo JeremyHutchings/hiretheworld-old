@@ -726,6 +726,8 @@ class Project extends BaseProject
     return $this->db->select('count(*) cnt')
     ->join('mkt_metadata_contest', 'dt_projects.id=mkt_metadata_contest.contest_id')
             ->where_in('dt_projects.project_type_id',$typeIds)
+            ->where('dt_projects.deleted',0)->where('dt_projects.refunded',0)
+            ->where('dt_projects.id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
             ->get('dt_projects')->row()->cnt;
 
   }
@@ -1262,7 +1264,7 @@ class Project extends BaseProject
    *
    * @return integer
    */
-  public function averageEntryCount()
+  public function averageEntryCount($all = false)
   {
     return round($this->db
     ->select('AVG(`designer_amount`) AS average_designers
@@ -1271,8 +1273,7 @@ class Project extends BaseProject
               JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
               JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
               JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id`
-                WHERE `categories`.`type` = '. $this->projectType()->category()->type .'
-                  AND dt_entries.deleted = 0
+                WHERE dt_entries.deleted = 0'.($all ? '' : ' AND categories.type = '.$this->projectType()->category()->type).'
                   GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 
@@ -1281,7 +1282,7 @@ class Project extends BaseProject
    *
    * @return integer
    */
-  public function averageDesignerCount()
+  public function averageDesignerCount($all = false)
   {
     return round($this->db
     ->select('AVG(`designer_amount`) AS average_designers
@@ -1290,8 +1291,7 @@ class Project extends BaseProject
               JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
               JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
               JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id`
-                WHERE `categories`.`type` = '. $this->projectType()->category()->type .'
-                  AND dt_entries.deleted = 0
+                WHERE dt_entries.deleted = 0'.($all ? '' : ' AND categories.type = '.$this->projectType()->category()->type).'
                   GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 

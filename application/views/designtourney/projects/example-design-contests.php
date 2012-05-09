@@ -26,8 +26,8 @@
       </div>
     </div>
   </div>
-  <div id='projects'>
-    <div class="pagination right"><?= $this->pagination->create_links(); ?></div>
+  <div id="projects">
+  <div class="pagination right"><?= $this->pagination->create_links(); ?></div>
     <? foreach($projects as $project): $numEntries = $project->entryCount; $project = $projectObject->load($project) ?>
         <div class="span-24">
         <? $entries = $project->getUniqueEntries(); ?>
@@ -49,8 +49,8 @@
               $place='runner-up';
         ?>
         <? $image = $entry->file()->thumb(); ?>
-        <div id="thumbnail" class="thumb">
-          <a class="image_preview" href="<?= site_url('designtourney/project').url_title($project->name).'/'.$project->id ?>">
+        <div id="thumbnail" class="thumb span-5">
+          <a class="image_preview" href="<?= createProjectURL($project) ?>">
             <img src="<?= $image ?>" alt="#<?= $key ?>"/>
             <div class="<?= $place ?>"></div>
           </a>
@@ -59,12 +59,12 @@
           </div>
         </div>
         <? endforeach ?>
-        <div class="right info-box">
+        <div class="right info-box span-4 last">
           Contest Type: <?= $project->projectType()->name ?><br/>
           Cost: <?= money($project->combinedPrizeAmounts(), true) ?><br/>
           Entries: <?= $numEntries ?><br/>
           Winner: <a href="<?= site_url('profile').$winner ?>"><?=$winner ?></a><br/>
-          <a class="action silver small" href="<?= site_url('designtourney/project').url_title($project->name).'/'.$project->id ?>">View Contest</a>
+          <a class="action silver small" href="<?= createProjectURL($project) ?>">View Contest</a>
         </div>
       </div>
     <? endforeach ?>

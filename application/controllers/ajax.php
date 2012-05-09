@@ -95,7 +95,7 @@ class Ajax extends CI_Controller {
         $this->entry = $this->entry->load($entry);
         $rel = $this->entry->file()->thumb();
         $featured_entry = new stdClass();
-        $featured_entry->link = HTW.'designtourney/project/'.url_title($this->entry->project()->name).'/'.$this->entry->project()->id;
+        $featured_entry->link = createProjectURL($this->entry->project());
         $featured_entry->image = $rel;
         $featured_entry->num_entries = $this->entry->project()->numberOfEntries();
         $featured_entry->project_name = $this->entry->project()->name;
@@ -216,9 +216,10 @@ class Ajax extends CI_Controller {
       $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
-    $this->paypal_lib->add_field('return', HTW.'designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
-    $this->paypal_lib->add_field('cancel_return', HTW.'designtourney/projects/new/'.$this->project->id);
-    $this->paypal_lib->add_field('notify_url', HTW.'designtourney/projects/pay/'.$this->project->id.'/paypal/publish'); // <-- IPN url
+
+    $this->paypal_lib->add_field('return', createProjectURL($this->project));
+    $this->paypal_lib->add_field('cancel_return', site_url('designtourney/projects/new/'.$this->project->id));
+    $this->paypal_lib->add_field('notify_url', site_url('designtourney/projects/pay/'.$this->project->id.'/paypal/publish')); // <-- IPN url
 
     $this->paypal_lib->add_field('item_name', 'Payment for Design Contest '.$this->project->name);
     $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name);
@@ -366,6 +367,7 @@ Email='.$this->auth_user->email_address;
     }
     $this->sc->ref = $this->session->userdata('social_ref');
     $this->sc->link = $url;
+    $this->sc->created = date('Y-m-d H:i:s');
     $this->sc->save();
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);

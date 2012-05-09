@@ -7,9 +7,9 @@
       </div>
       <div id="sub-tabs" class="icons">
         <ul>
-          <li class="design"><a href="<?= HTW.'designtourney/projects/new/' ?>">Design Contests</a></li>
-          <li class="idea"><a href="<?= HTW.'idea-contests/projects/new/' ?>">Idea Contests</a></li>
-          <li class="current video"><a href="<?= HTW.'viral-contests/contests/new/' ?>">Video Contests</a></li>
+          <li class="design"><a href="<?= site_url('designtourney/projects/new/') ?>">Design Contests</a></li>
+          <li class="idea"><a href="<?= site_url('idea-contests/projects/new/') ?>">Idea Contests</a></li>
+          <li class="current video"><a href="<?= site_url('viral-contests/contests/new/') ?>">Video Contests</a></li>
           <li class="sound"><a href="#">Sound Contests</a></li>
         </ul>
       </div>

@@ -45,8 +45,8 @@
       </summary>
     <? else: ?>
       <title><?= $proj->obj->_xml->name ?></title>
-      <link href="<?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/' . $proj->obj->id) ?>" />
-      <id><?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/' . $proj->obj->id) ?></id>
+      <link href="<?= createProjectURL($proj->obj->id) ?>" />
+      <id><?= createProjectURL($proj->obj->id) ?></id>
       <updated><?= format_GMT($proj->obj->start_date, 'Y-m-d\TH:i:sP') ?></updated>
       <summary type="xhtml" xml:lang="en">
         <div class="article" xmlns="http://www.w3.org/1999/xhtml">

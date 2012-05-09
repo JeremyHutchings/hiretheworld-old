@@ -156,7 +156,7 @@ function get_assets($path)
       $assets['category'] = 'projects';
       break;
     case 'projects/newProject':
-      $assets['style_sheets'] = array('HTW/slider.css', 'HTW/modal.css', 'HTW/button-tabs.css', 'designtourney/new.css', 'designtourney/budget-level.css', 'path-to-x.css', 'forms/new_credit_card.css');
+      $assets['style_sheets'] = array('HTW/contact-us.css', 'HTW/frames.css', 'HTW/slider.css', 'HTW/modal.css', 'HTW/button-tabs.css', 'designtourney/budget-level.css', 'path-to-x.css', 'forms/new_credit_card.css');
       $assets['scripts'] = array('jquery/modal.js', 'designtourney/projects/new.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'forms/new_credit_card.js', 'HTW/ip-auto-fill.js');
       $assets['category'] = 'projects';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
@@ -641,7 +641,7 @@ function get_assets($path)
       break;
     case 'admin/freelancers':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/modal.css', 'admin/admin-header.css');
-      $assets['scripts'] = array('jquery/modal.js', 'admin/date-filter.js');
+      $assets['scripts'] = array('jquery/modal.js', 'admin/date-filter.js', 'admin/freelancers.js');
       break;
     case 'admin/employers':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/modal.css', 'admin/admin-header.css');
@@ -672,7 +672,7 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.Jcrop.js', 'jquery/jquery.color.js', 'admin/jobs.js', 'admin/mkt.js');
       break;
     case 'admin/heard_about_us':
-      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/pagination.css', 'admin/admin-header.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/pagination.css', 'admin/admin-header.css', 'admin/report.css');
       $assets['scripts'] = array();
       break;
     case 'admin/landing_pages':
@@ -684,8 +684,8 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/form.js');
       break;
     case 'admin/client_software_errors':
-      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css');
-      $assets['scripts'] = array('jquery/jquery.tablesorter.js', 'jquery/form.js', 'admin/client_software_errors.js');
+      $assets['style_sheets'] = array('HTW/pagination.css', 'HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css');
+      $assets['scripts'] = array('');
       break;
 
       /* assets for home controller */
@@ -699,7 +699,7 @@ function get_assets($path)
       $assets['category'] = 'home';
       break;
     case 'home/contactUs':
-      $assets['style_sheets'] = array('home/contact-us.css', 'home/help.css');
+      $assets['style_sheets'] = array('HTW/contact-us.css', 'home/contact-us.css', 'home/help.css');
       $assets['category'] = 'contact';
       $assets['scripts'] = array('home/contact.js');
       break;
@@ -710,6 +710,11 @@ function get_assets($path)
     case 'home/startContest':
       $assets['style_sheets'] = array('home/start-contest.css');
       $assets['category'] = 'start-a-contest';
+      break;
+    case 'home/freelance':
+      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/project-posting.css', 'home/freelance.css');
+      $assets['category'] = 'home';
+      $assets['scripts'] = array('HTW/project-posting.js');
       break;
 
       /* assets for users controller */
@@ -842,7 +847,7 @@ function get_assets($path)
 
       /* assets for jobs controller */
     case 'freelance/jobs/create':
-      $assets['style_sheets'] = array('HTW/chosen.css', 'HTW/modal.css', 'path-to-x.css', 'HTW/qtip.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css');
+      $assets['style_sheets'] = array('HTW/contact-us.css', 'HTW/frames.css','HTW/chosen.css', 'HTW/modal.css', 'path-to-x.css', 'HTW/qtip.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css');
       $assets['scripts'] = array('HTW/ip-auto-fill.js', 'jquery/chosen.jquery.js', 'jquery/modal.js', 'HTW/form-helper.js', 'freelance/jobs/create.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'forms/new_credit_card.js', 'forms/registration.js');
       $assets['category'] = 'freelance';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');

@@ -6,6 +6,105 @@ function site_url($uri = '',$has_anchor = false)
   return $CI->config->site_url($uri,$has_anchor);
 }
 
+/**
+ * creates url for entries
+ *
+ * Function takes in an entry object and
+ * creates a URL from that object.  This is provides a
+ * similar functionality to /db_routing/dc.php.
+ *
+ * Returns URL.
+ *
+ * @param mixed object
+ * @return string
+ */
+function createEntryURL($entry)
+{
+  $entry_id = $entry->id;
+  $designer_name = $entry->designer()->user_name;
+  $contest_name = $entry->project()->name;
+  $type_name = $entry->project()->projectType()->name . ' Design';
+
+  $contest_name = pre_ci_run_db_routing_helper_url_segment($contest_name);
+  $designer_name = pre_ci_run_db_routing_helper_url_segment($designer_name);
+  $type_name = pre_ci_run_db_routing_helper_url_segment($type_name);
+
+  $url = "$type_name/contests/$contest_name/$designer_name/entry/$entry_id";
+  return site_url($url);
+}
+
+/**
+ * creates url for freelance/job
+ *
+ * Function takes in either a job object or a job ID and
+ * creates a URL from that object.  This is provides a
+ * similar functionality to /db_routing/fr.php.
+ *
+ * Returns URL.
+ *
+ * @param mixed object|integer
+ * @return string
+ */
+function createFreelanceJobURL($jobInput)
+{
+  if (is_numeric($jobInput))
+  {
+    $CI =& get_instance();
+    $job = $CI->load->model_temp('job', true);
+    $job->read($jobInput);
+  }
+  else
+  {
+    $job = $jobInput;
+  }
+
+  $category_name = $job->subcategory()->category()->name;
+  $job_title = $job->title;
+  $job_id = $job->id;
+
+  $job_title = pre_ci_run_db_routing_helper_url_segment($job_title);
+  $category_name = pre_ci_run_db_routing_helper_url_segment($category_name);
+
+  $url = "$category_name/projects/$job_title/view/$job_id";
+  return site_url($url);
+}
+
+/**
+ * creates url for /entries/view/# and /project/#
+ *
+ * Function takes in either a project object or a project ID and
+ * creates a URL from that object.  This is provides a
+ * similar functionality to /db_routing/dc.php.
+ *
+ * Returns URL.
+ *
+ * @param mixed object|integer
+ * @return string
+ */
+function createProjectURL($projInput)
+{
+  if (is_numeric($projInput))
+  {
+    $CI =& get_instance();
+    $proj = $CI->load->model_temp('project', true);
+    $proj->read($projInput);
+  }
+  else
+  {
+    $proj = $projInput;
+  }
+
+  $contest_name = $proj->name;
+  $type_name = $proj->projectType()->name . ' design';
+  $project_id = $proj->id;
+
+  $contest_name = pre_ci_run_db_routing_helper_url_segment($contest_name);
+  $type_name = pre_ci_run_db_routing_helper_url_segment($type_name);
+
+  $url = "$type_name/contests/$contest_name/$project_id";
+  return site_url($url);
+}
+
 function redirect($uri = '', $has_anchor = false, $method = 'location', $http_response_code = 302)
 {
   $CI = &get_instance();
@@ -104,7 +203,7 @@ function url_cleanup($url)
 }
 
 /**
- * deletes any query included in the url 
+ * deletes any query included in the url
  *  anything after "?" and "#" is removed
  * @param  string $url
  * @return string
@@ -220,7 +319,7 @@ function entry_urls($comment, $entries)
 
     if($CI->auth_user->canView($entry))
     {
-      $comment = preg_replace("/#".$entry->number."/", "<a class='tooltip-comment' href=".site_url('designtourney/entries/view/'.$entry->id).">#".$entry->number."</a> <div class='hidden'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment);
+      $comment = preg_replace("/#".$entry->number."/", "<a class='tooltip-comment' href=".createEntryURL($entry).">#".$entry->number."</a> <div class='hidden'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment);
     }
   }
 

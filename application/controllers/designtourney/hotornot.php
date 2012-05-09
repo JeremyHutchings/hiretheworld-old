@@ -265,7 +265,7 @@ class Hotornot extends CI_Controller
         $data['page_title'] = 'Graphic Design Jury';
         $data['page_description'] = '';
         $data['hot_or_not_code'] = $code;
-        set_OG_data($this->project, $data)
+        set_OG_data($this->project, $data);
         $this->load->view('includes/main', $data);
       }
       else
@@ -434,7 +434,7 @@ class Hotornot extends CI_Controller
       }
 
       // They clearly have seen the unlock message!
-      if( $this->auth_user->mustSee('hot_or_not_unlocked') )
+      if( $this->auth_user->mustSee('hot_or_not_unlocked') && !$this->auth_user->isHacked() )
         $this->auth_user->recordSystemMessageAction('hot_or_not_unlocked', 1);
 
       $this->project->code = $code;
