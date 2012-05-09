@@ -678,9 +678,8 @@ class Tasks extends CI_Controller {
       $this->assignment->clear();
       $this->assignment->load($assignment);
 
-      // @TODO uncomment when contract negotiation is merged
-      // if( $this->assignment->application()->terms()->job_type != 'h' )
-      //  continue;
+      if( $this->assignment->application()->terms()->job_type != 'h' )
+        continue;
 
       $seconds_worked = $this->assignment->timeBillable($period);
       $bill_amount = $this->assignment->amountBillable($period);
