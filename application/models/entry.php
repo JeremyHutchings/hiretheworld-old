@@ -81,14 +81,6 @@ class Entry extends BaseModel
     'friend'    => 2
   );
 
-  // All log types for this model
-  /** @var static array **/
-  static $_LOG_TYPES = array(
-    'new_entry'                 => 10,      //New entry has been submitted
-    'entry_withdrawn'           => 15,      // Entry Withdrawn
-    'entry_deleted'             => 20,      // Entry deleted
-  );
-
   /** dt_entries constructor */
   function __construct()
   {

@@ -1406,6 +1406,7 @@ class Notification extends BaseModel
     $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
     $data['subject'] = 'Project Started';
     $assignment->logClassMessage(Assignment::$_LOG_TYPES['job_offer_accepted'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
+    $assignment->provider()->logClassMessage( htw_user::$_LOG_TYPES['user_hired'], json_encode(array('assignment_id' => $assignment->id)) );
     $this->event('13', 'freelance', $data);
   }
 
@@ -1958,6 +1959,9 @@ class Notification extends BaseModel
     $data['subject'] = 'Funds released for ' . $assignment->application()->provider_title;
     $data['user'] = $assignment->provider();
     $this->event('65', 'freelance', $data);
+
+    // Log that the user is paid
+    $assignment->provider()->logClassMessage( htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('assignment_id'=>$assignment->id)) );
   }
 
   public function fundEscrow($assignment, $amount)
@@ -1983,6 +1987,9 @@ class Notification extends BaseModel
     $data['subject'] = 'Funds released for ' . $assignment->application()->provider_title;
     $data['user'] = $assignment->provider();
     $this->event('67', 'freelance', $data);
+
+    // Log that the user is paid
+    $assignment->provider()->logClassMessage( htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('assignment_id'=>$assignment->id)) );
   }
 
   public function newEntries($project)
@@ -1990,29 +1997,6 @@ class Notification extends BaseModel
     $project->logClassMessage(Project::$_LOG_TYPES['new_entries']);
     if($project->numberOfEntries() == 1)
       $project->logClassMessage(Project::$_LOG_TYPES['first_entry']);
-  }
-
-  private function postSharing($parent, $data)
-  {
-    $this->load->library('bitly');
-    $message = '';
-    switch($parent)
-    {
-      case '8':
-      case '14':
-        if( !$data['user']->owns($data['assignment']->job()) )
-          $message = 'I just got hired for "'.$data['assignment']->job()->_html->title.'" @HiretheWorld. Check out my profile: '.$this->bitly->shorten(site_url('profile/'.$data['user']->_html->user_name));
-        else
-          $message = 'I just hired a freelancer on @HiretheWorld. Take a look at their profile:'.shorten(site_url('profile/'.$data['assignment']->provider()->_html->user_name));
-        break;
-      case '17':
-        $message = 'I just won a design contest @HiretheWorld. Check out my winning design: '.shorten(createProjectURL($data['project']->id));
-        break;
-      case '30':
-        $message = 'I just picked a winner for my design contest @HiretheWorld; take a look and let me know what you think! '.shorten(createProjectURL($data['project']->id));
-        break;
-    }
-    return $message;
   }
 
   public function validateChild()

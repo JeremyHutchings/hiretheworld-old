@@ -538,6 +538,9 @@ class Operation
         $invoice->setModified();
         $invoice->save();
 
+        // Log that the user is paid
+        $projectWinner->entry()->designer()->logClassMessage( htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('project_winner_id'=>$projectWinner->id)) );
+
         return array('status' => true);
       }
       ledger::reverseTransactionIds( $transaction_ids );

@@ -155,6 +155,7 @@ class HTW_User extends BaseModel
     'new_user'                      => 10,  //New user account has been created
     'user_confirmed'                => 11,  //User account confirmed
     'new_user_fb'                   => 12,  //New user account from facebook created
+    'user_hired'                    => 15,  //User gets hired for a project
     'new_private_message'           => 20,  //User has received a new private message
     'password_changed'              => 50,  //Password Changed
     'password_reset'                => 51,  //Password Reset
@@ -162,6 +163,10 @@ class HTW_User extends BaseModel
     'email_changed'                 => 56,  //User has successfully changed their email. New email in message text
     'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation. New email in message text
     'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
+    'user_got_paid'                 => 105, //User gets paid for a project or a contest
+    'new_dc_entry'                  => 106, //User submitted a new design contest entry
+    'dc_entry_deleted'              => 107, //User deleted a design contest entry
+    'dc_entry_withdrawn'            => 108, //User withdrew a design contest entry
   );
 
   static $_PROFILE_SECTIONS = array(
@@ -2983,7 +2988,7 @@ class HTW_User extends BaseModel
       $ci->load->model('SystemMessage');
       $message_id = SystemMessage::$_TYPES[$message]['id'];
     }
-    else 
+    else
       $message_id = $message;
 
     $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
@@ -3031,7 +3036,7 @@ class HTW_User extends BaseModel
       $ci->load->model('SystemMessage');
       $message_id = SystemMessage::$_TYPES[$message]['id'];
     }
-    else 
+    else
       $message_id = $message;
 
     return $this->db->select('*')->where(array('message_id' => $message_id, 'user_id' => $this->id))->limit(1)->order_by('id DESC')->get('users_system_messages')->row();
