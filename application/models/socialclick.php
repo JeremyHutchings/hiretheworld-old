@@ -205,9 +205,8 @@ class SocialClick extends BaseModel
   public static function clicks( $params = null )
   {
     $ci = & get_instance();
-    $sc = $ci->load->model_temp('socialclick', true);
     if( array_key_exists('by_page', $params) )
-      return $sc->db
+      return $ci->db
               ->select('count(*) as clicks, social_clicks.page')
               ->where('deleted', 0)
               ->where('page !=', 0)
@@ -218,10 +217,10 @@ class SocialClick extends BaseModel
     if( array_key_exists('clicker_id', $params) )
     {
       if( $params['clicker_id'] == 'logged_out')
-        $sc->db->where('clicker_id IS NULL', null);
+        $ci->db->where('clicker_id IS NULL', null);
       else
-        $sc->db->where('clicker_id', $params['clicker_id']);
-      return $sc->db
+        $ci->db->where('clicker_id', $params['clicker_id']);
+      return $ci->db
               ->select('IF(social_clicks.receiver_id = 0, \'HiretheWorld\',users.user_name) as owner_name', false)
               ->select('social_clicks.*')
               ->where('deleted', 0)
@@ -233,7 +232,7 @@ class SocialClick extends BaseModel
     }
     if( array_key_exists('receiver_id', $params) )
     {
-      return $sc->db
+      return $ci->db
               ->select('IF(social_clicks.clicker_id IS NULL, \'Logged Out User\',users.user_name) as clicker_name', false)
               ->select('social_clicks.*')
               ->where('deleted', 0)
@@ -245,7 +244,7 @@ class SocialClick extends BaseModel
               ->result();
     }
     if( array_key_exists('page', $params) )
-      return $sc->db
+      return $ci->db
               ->select('IF(social_clicks.clicker_id IS NULL, \'Logged Out Users\',users.user_name) as clicker_name', false)
               ->select('count(*) as clicks')
               ->select('social_clicks.clicker_id, social_clicks.ref, social_clicks.type')
@@ -258,7 +257,7 @@ class SocialClick extends BaseModel
               ->get('social_clicks')
               ->result();
     elseif( array_key_exists('clicker', $params) )
-      return $sc->db
+      return $ci->db
               ->where('deleted', 0)
               ->where('page !=', 0)
               ->select('COUNT(*) as clicks')
@@ -269,7 +268,7 @@ class SocialClick extends BaseModel
               ->get('social_clicks')
               ->result();
     elseif( array_key_exists('receiver', $params) )
-      return $sc->db
+      return $ci->db
               ->where('deleted', 0)
               ->where('page !=', 0)
               ->select('COUNT(*) as clicks')
@@ -288,12 +287,11 @@ class SocialClick extends BaseModel
   public function totals( $type, $params = null )
   {
     $ci = & get_instance();
-    $sc = $ci->load->model_temp('socialclick', true);
     if( $type == 'clickers' )
     {
       if( !empty($params['page']) )
-        $sc->db->where('page', $params['page']);
-      return $sc->db
+        $ci->db->where('page', $params['page']);
+      return $ci->db
               ->select('distinct clicker_id', false)
               ->where('deleted', 0)
               ->where('page !=', 0)
@@ -302,7 +300,7 @@ class SocialClick extends BaseModel
               ->num_rows;
     }
     elseif( $type == 'clicks' )
-      return $sc->db
+      return $ci->db
               ->select('count(*) as total')
               ->where('deleted', 0)
               ->where('page !=', 0)

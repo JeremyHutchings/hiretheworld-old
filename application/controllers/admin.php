@@ -3764,8 +3764,9 @@ class Admin extends CI_Controller {
       $data['content_clickers'] = socialclick::totals('clickers', array('page'=>$page));
     }
     // If we are displaying the breakdown for a single content owner
-    if( ($receiver_id = $this->input->get('receiver_id')) !== false )
+    if( $this->input->get('receiver_id') !== false )
     {
+      $receiver_id = $this->input->get('receiver_id');
       $data['receiver_'.$receiver_id] = socialclick::clicks(array('receiver_id'=>$receiver_id));
     }
     $data['content_clicks'] = socialclick::clicks( array('by_page'=>true) );
