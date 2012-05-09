@@ -8,5 +8,5 @@
   <strong>Method: <?= $paymentMethod->cardType() ?> Ending in <?= $paymentMethod->_html->identifier ?></strong><br />
 </p>
 <p>
-  Please make sure to update your payment methods immediately. You can do this by visiting your <a href="<?= site_url('financials/payments') ?>">financial section</a>. If you require assistance, please contact us by email ( support@hiretheworld.com ) or phone ( 1-888-771-9675 ).
+  Please make sure to update your payment methods immediately. You can do this by visiting your <a href="<?= email_url('financials/payments', false, $email_address) ?>">financial section</a>. If you require assistance, please contact us by email ( support@hiretheworld.com ) or phone ( 1-888-771-9675 ).
 </p>

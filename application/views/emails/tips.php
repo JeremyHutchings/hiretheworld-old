@@ -8,7 +8,7 @@
   The Men's Health Initiative of British Columbia is a non-profit health initiative aimed at improving men's health and quality of life through leadership, awareness and education campaigns. This group is looking to reach young men through humorous videos. By submitting a video, not only will you have a shot at $5000 in prizes and a chance to have your video shown at a National Hockey League game, but you will also be helping to save men's lives around the world.
 </p>
 <p>
-  The contest director's package will be available as of the <strong>25th of January</strong> and entries will be accepted starting February 1st. You can find all information relevant to the contest at <a href="<?= site_url('menshealth') ?>"><?= site_url('menshealth') ?></a>. If you have any questions or concerns, please feel free to contact me.
+  The contest director's package will be available as of the <strong>25th of January</strong> and entries will be accepted starting February 1st. You can find all information relevant to the contest at <a href="<?= email_url('menshealth', false, $email_address) ?>"><?= site_url('menshealth') ?></a>. If you have any questions or concerns, please feel free to contact me.
 </p>
 <p>Thanks,</p>
 <p>

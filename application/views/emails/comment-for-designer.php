@@ -8,9 +8,9 @@
   <?= nl2br( $comment->body ) ?>
 </p>
 <p>
-  <strong>Please do not reply to this email</strong>. You can view your <a href="<?= site_url(contest_uri($project).'entries/view/'.$entry->id) ?>">comments</a> here:
+  <strong>Please do not reply to this email</strong>. You can view your <a href="<?= email_url(contest_uri($project).'entries/view/'.$entry->id, false, $email_address) ?>">comments</a> here:
   <br />
-  <a href="<?= site_url(contest_uri($project).'entries/view/'.$entry->id) ?>"><?= site_url(contest_uri($project).'entries/view/'.$entry->id) ?></a>
+  <a href="<?= email_url(contest_uri($project).'entries/view/'.$entry->id, false, $email_address) ?>"><?= site_url(contest_uri($project).'entries/view/'.$entry->id) ?></a>
 </p>
 <p>
   We recommend responding as quickly as possible to begin building a relationship with the contest holder. Good Luck!

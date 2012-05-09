@@ -5,5 +5,5 @@
   <?= $sender->_html->displayName() ?> has declined your hiring offer for the project "<?= $job->_html->title ?>".
 </p>
 <p>
-  Click <a href="<?= site_url('freelance/applications/view/'.$job->id) ?>">here</a> to send them a message.
+  Click <a href="<?= email_url('freelance/applications/view/'.$job->id, false, $email_address) ?>">here</a> to send them a message.
 </p>

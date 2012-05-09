@@ -8,7 +8,7 @@
   <p>
     To get paid, we need you to upload your design files to the "Wrap Up" page. Please click the following link to get started:
     <br />
-    <a href="<?= site_url(contest_uri($project).'projects/wrap-up/'.$project->id) ?>"><?= site_url(contest_uri($project).'projects/wrap-up/'.$project->id) ?></a>
+    <a href="<?= email_url(contest_uri($project).'projects/wrap-up/'.$project->id, false, $email_address) ?>"><?= site_url(contest_uri($project).'projects/wrap-up/'.$project->id) ?></a>
     <br />
     When the files are approved, we'll be able to transfer payment to your HiretheWorld account.
   </p>

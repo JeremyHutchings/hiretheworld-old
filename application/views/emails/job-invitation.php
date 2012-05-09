@@ -13,5 +13,5 @@
 <p>
   Please click the following link to view the project:
   <br />
-  <a href="<?= createFreelanceJobURL($job) ?>"><?= createFreelanceJobURL($job) ?></a>
+  <a href="<?= email_url(createFreelanceJobURL($job), false, $email_address, false) ?>"><?= createFreelanceJobURL($job) ?></a>
 </p>

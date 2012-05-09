@@ -46,3 +46,34 @@ function load_user()
 
   }
 }
+
+/**
+ * mechinism for automatically verifying emails
+ *
+ * Function checks if the 'em' and 'ce' fields are available
+ * in the query string.  If so, it uses these fields to try and
+ * auto-verify the active user's email.  It then redirects to the
+ * same page without the query string.
+ *
+ * @param void
+ * @return string
+ */
+function verifyUserEmail()
+{
+  $ci = & get_instance();
+
+  if ($ci->input->get('em') && $ci->input->get('ce'))
+  {
+    if ($ci->input->get('em') === md5($ci->auth_user->email_address) && !$ci->auth_user->confirmed)
+    {
+      $array = array(md5($ci->auth_user->user_name), $ci->auth_user->id);
+      $data = implode('.', $array);
+      $ci->auth_user->activate($data);
+    }
+
+    $url = $ci->input->server('PHP_SELF');  //get url without query string
+    $redir = substr($url, 10, strlen($url) - 10);  //get rid of index.php on front of address
+    redirect($redir);
+
+  }
+}

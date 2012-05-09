@@ -10,7 +10,7 @@
   </p>
 <? else: ?>
   <p>
-    The prize has been transferred to your <a href="<?= site_url('financials/') ?>">HiretheWorld account</a>.
+    The prize has been transferred to your <a href="<?= email_url('financials/', false, $email_address) ?>">HiretheWorld account</a>.
   </p>
 <? endif ?>
 <p>

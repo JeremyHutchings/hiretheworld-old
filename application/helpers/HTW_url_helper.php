@@ -105,6 +105,47 @@ function createProjectURL($projInput)
   return site_url($url);
 }
 
+/**
+ * creates url for emails
+ *
+ * Function takes in either a complete URL, or a partial one,
+ * a boolean for partial URLs that gets passed to site_url,
+ * the email address to md5 to append to the link, as well as
+ * a boolean to check whether it is a complete or partial URL.
+ *
+ * Returns URL with cofirmation info appended.
+ *
+ * @param string
+ * @param boolean
+ * @param string
+ * @param boolean
+ * @return string
+ */
+function email_url($url, $has_anchor = false , $email, $needSiteAdded = true)
+{
+  if ($email)
+  {
+    $ce = "true";
+    $em = md5($email);
+  }
+
+  else
+  {
+    $ce="";
+    $em="";
+  }
+
+  if ($needSiteAdded)
+  {
+    return site_url($url,$has_anchor).'?ce='.$ce.'&em='.$em;
+  }
+
+  else
+  {
+    return $url.'?ce='.$ce.'&em='.$em;
+  }
+}
+
 function redirect($uri = '', $has_anchor = false, $method = 'location', $http_response_code = 302)
 {
   $CI = &get_instance();

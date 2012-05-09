@@ -1,6 +1,6 @@
 <p>Hi <?= $user->_html->user_name ?>,</p>
 <p>
-I just took a look at your application to <a href="<?= createFreelanceJobURL($job) ?>"><?= $job->_html->title ?></a> and it looks like you did some good things with it. I wanted to share a few of the characteristics successful applicants include in their applications:
+I just took a look at your application to <a href="<?= email_url(createFreelanceJobURL($job), false, $email_address, false) ?>"><?= $job->_html->title ?></a> and it looks like you did some good things with it. I wanted to share a few of the characteristics successful applicants include in their applications:
 </p>
 <p><ol>
       <li>Ensure your profile is complete and that it contains a picture. This is your opportunity to show the employer how awesome you are!</li>

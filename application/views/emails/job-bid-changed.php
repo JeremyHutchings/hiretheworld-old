@@ -11,5 +11,5 @@
 <p>
   To reply to this message, follow the link below:
   <br />
-  <a href="<?= createFreelanceJobURL($job) ?>"><?= createFreelanceJobURL($job) ?></a>
+  <a href="<?= email_url(createFreelanceJobURL($job), false, $email_address, false) ?>"><?= createFreelanceJobURL($job) ?></a>
 </p>
