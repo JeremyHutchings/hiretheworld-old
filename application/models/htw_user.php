@@ -137,9 +137,9 @@ class HTW_User extends BaseModel
   static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3, 'linkedin_oauth'=>4, 'linkedin_secret'=>5);
 
   static $_SHARE_ACTIONS = array(
-    array('id'=>1, 'label'=>'Share when I submit entries to a design contest', 'help'=>'We only post about your submitted entries once a day', 'code'=>'submitted-entry'),
-    array('id'=>2, 'label'=>'Share when I get hired for a project', 'help'=>'We only post about projects you get hired for once a day', 'code'=>'got-hired'),
-    array('id'=>3, 'label'=>'Share when I get paid', 'help'=>'We only post about your earnings once a day and will never disclose the amount', 'code'=>'got-paid'),
+    array('id'=>1, 'label'=>'Share when I submit entries to a design contest', 'help'=>'We only post about your submitted entries once a day', 'code'=>'submitted-entry', 'log_index'=>'new_dc_entry'),
+    array('id'=>2, 'label'=>'Share when I get hired for a project', 'help'=>'We only post about projects you get hired for once a day', 'code'=>'got-hired', 'log_index'=>'user_hired'),
+    array('id'=>3, 'label'=>'Share when I get paid', 'help'=>'We only post about your earnings once a day and will never disclose the amount', 'code'=>'got-paid', 'log_index'=>'user_got_paid'),
     );
 
   /** @var static array */
@@ -4155,7 +4155,7 @@ class HTW_User extends BaseModel
       $conditions['message_type'] = $messageType;
 
       $subscription->read( $conditions );
-      $this->_custom_vars[$index] = $subscription->exists();
+      $this->_custom_vars[$index] = $subscription->exists() ? $subscription : false;
     }
     return $this->_custom_vars[$index];
   }
@@ -4773,12 +4773,10 @@ class HTW_User extends BaseModel
     {
       $action = self::shareAction( $action );
     }
-    $index = '_shares_'.$this->id.'_'.$action->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->_custom_vars[$index] = ( $this->db->where('user_id',$this->id)->where('deleted', 0)->where('action_id', $action->id)->get('users_auto_shares')->num_rows > 0 );
-    }
-    return $this->_custom_vars[$index];
+    $ci = & get_instance();
+    $ci->load->model_only('systemlog');
+    $messageType = SystemLog::getMessageOffset( 'HTW_User', htw_user::$_LOG_TYPES[$action->log_index] );
+    return $this->hasSubscription('HTW_User', $this->id, $messageType );
   }
 
   /**
@@ -4790,41 +4788,12 @@ class HTW_User extends BaseModel
     $index = '_shares_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->_custom_vars[$index] = $this->db->where('user_id',$this->id)->where('deleted', 0)->get('users_auto_shares')->result();
+      $ci = & get_instance();
+      $ci->load->model_only('systemlog');
+      // need a query that gest all of this uers's subscriptions of a specific message types
+      $this->_custom_vars[$index] = subscription::getSubscribedUsers( SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES[$action->log_index]) );
     }
     return $this->_custom_vars[$index];
-  }
-
-  /**
-  * Saves the autoshare action into
-  * the proper table in the database
-  */
-  public function saveAutoShare( $action )
-  {
-    // If the action is already active, don't do anything
-    if( !empty( $action->id ) && $this->db->where('user_id', $this->id)->where('action_id', $action->id)->where('deleted','0')->get('users_auto_shares')->num_rows == 0 )
-    {
-      $info['user_id'] = $this->id;
-      $info['action_id'] = $action->id;
-      $info['created'] = date('Y-m-d H:i:s');
-      $info['modified'] = date('Y-m-d H:i:s');
-      $this->db->insert('users_auto_shares', $info);
-    }
-  }
-
-  /**
-  * Removes the autoshare action from
-  * the proper table in the database
-  */
-  public function removeAutoShare( $action )
-  {
-    // If the action is already deleted or doesn't exist, don't do anything
-    if( !empty( $action->id ) && $this->db->where('user_id', $this->id)->where('action_id', $action->id)->where('deleted', '0')->get('users_auto_shares')->num_rows != 0 )
-    {
-      $info['deleted'] = 1;
-      $info['modified'] = date('Y-m-d H:i:s');
-      $this->db->where('user_id', $this->id)->where('action_id', $action->id)->update('users_auto_shares', $info);
-    }
   }
 
   /**

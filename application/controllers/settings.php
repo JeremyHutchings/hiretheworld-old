@@ -513,6 +513,8 @@ class Settings extends CI_Controller {
   {
     $this->checkLogged('Please log in to setup you social settings');
 
+    $this->load->model('subscription');
+    $this->load->model_only('systemlog');
     $input_actions = $this->input->post('share_actions');
     // If they're not sharing anything, set the input actions to an empty array
     if( empty($input_actions) )
@@ -520,12 +522,23 @@ class Settings extends CI_Controller {
 
     foreach( htw_user::$_SHARE_ACTIONS as $share_action )
     {
+      $this->subscription->clear();
       $action = (object) $share_action;
 
       if( in_array($action->id, $input_actions) )
-        $this->auth_user->saveAutoShare( $action );
+      {
+        // if subscription doesn't already exist, then write it
+        if( !$this->auth_user->isSharing($action) )
+        {
+          $this->subscription->add( $this->auth_user->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES[$action->log_index]), $this->auth_user->id, 1, false );
+        }
+      }
       else
-        $this->auth_user->removeAutoShare( $action );
+      {
+        // if the subscription exists, delete it
+        if( $subscription = $this->auth_user->isSharing($action) )
+          $subscription->remove( $this->subscription->id, $this->auth_user->id );
+      }
     }
     if( $this->auth_user->isConnected() )
     {
