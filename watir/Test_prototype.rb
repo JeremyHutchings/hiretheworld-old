@@ -8,17 +8,18 @@ $site = 'http://test.localhost' if $site.nil?
 
 #setup
 if $browser == 'headless'
-	require 'selenium/server'
-	server = Selenium::Server.new("/home/jordon/selenium-server-standalone-2.0b1.jar", :background => true)
-	server.start
-	include Selenium
-	capabilities = WebDriver::Remote::Capabilities.htmlunit(:javascript_enabled => true)
-	$b = Watir::Browser.new(:remote, :url => $site, :desired_capabilities => capabilities)
+	require 'headless'
+	headless = Headless.new
+	headless.start
+	$b = Watir::Browser.start 'www.google.com'
 elsif $browser == 'chrome'
 	$b = Watir::Browser.new :chrome
 	$b.goto $site
 elsif $browser == 'firefox'
 	$b = Watir::Browser.new :ff
+	$b.goto $site
+elsif $browser == 'ie'
+	$b = Watir::Browser.new :ie
 	$b.goto $site
 end
 
