@@ -3537,10 +3537,7 @@ class HTW_User extends BaseModel
         $ret = false;
       }
       else
-      {
-        $this->facebook->logged_in($token);
         return true;
-      }
     }
     if( $type == 'linkedin' || $type == 'one' )
     {
@@ -4841,23 +4838,20 @@ class HTW_User extends BaseModel
           $project_types = strtolower( implode($project_types, ' and a ') );
           if( $num_entries == 1 )
           {
-            $entries = 'entry';
             $num_entries = '';
             $contests = 'a design contest';
           }
           else
-          {
-            $entries = 'entries';
             $contests = 'design contests';
-          }
-          $message_fb = 'Checkout the '.$num_entries.' '.$project_types.' '.$entries.' I posted for '.$contests.' on HiretheWorld.com';
-          $message_tw = 'Checkout the '.$num_entries.' '.$project_types.' '.$entries.' I posted for '.$contests.' on @hiretheworld';
-          $message_li = 'Checkout the '.$num_entries.' '.$project_types.' '.$entries.' I posted for '.$contests.' on HiretheWorld.com';
+
+          $message_fb = 'Checkout the '.$project_types.' '.$entries.' I posted for '.$contests.' on HiretheWorld.com';
+          $message_tw = 'Checkout the '.$project_types.' '.$entries.' I posted for '.$contests.' on @hiretheworld';
+          $message_li = 'Checkout the '.$project_types.' '.$entries.' I posted for '.$contests.' on HiretheWorld.com';
           $link = $ci->bitly->shorten( share_url($ci->project) );
           $ret['fb']['link'] = $link;
           $ret['fb']['message'] = $message_fb;
           $ret['fb']['picture'] = $ci->entry->file()->thumb();
-          set_OG_data($this->entry, $ret['fb']);
+          set_OG_data($ci->entry, $ret['fb']);
 
           $ret['tw']['message'] = $message_tw;
           $ret['tw']['link'] = $link;
@@ -4870,7 +4864,53 @@ class HTW_User extends BaseModel
 
       // Share When I get Hired
       case 2:
+        $job_types = array();
+        $num_jobs = count($log_entries->data);
+        $ci->load->model( array('job') );
+        $ci->load->library('bitly');
+        foreach( $log_entries->data as $data )
+        {
+          $data = json_decode($data->message_text);
+          if( !$data->job_private )
+          {
+            if( !$ci->job->exists() )
+              $ci->job->read( $data->job_id );
 
+            $job_types[] = $data->job_type;
+          }
+          else
+            $num_jobs--;
+        }
+        if( $num_jobs > 0 )
+        {
+          $job_types = strtolower( implode($job_types, ' and a ') );
+          if( $num_jobs == 1 )
+          {
+            $jobs = 'job';
+            $num_jobs = '';
+            $contests = 'a design contest';
+          }
+          else
+          {
+            $jobs = 'jobs';
+            $contests = 'design contests';
+          }
+          $message_fb = 'Checkout the '.$num_jobs.' '.$job_types.' '.$jobs.' I got hired for on HiretheWorld.com';
+          $message_tw = 'Checkout the '.$num_jobs.' '.$job_types.' '.$jobs.' I got hired for on @hiretheworld';
+          $message_li = 'Checkout the '.$num_jobs.' '.$job_types.' '.$jobs.' I got hired for on HiretheWorld.com';
+          $link = $ci->bitly->shorten( share_url($ci->job) );
+          $ret['fb']['link'] = $link;
+          $ret['fb']['message'] = $message_fb;
+          $ret['fb']['picture'] = share_img_url();
+          set_OG_data($ci->job, $ret['fb']);
+
+          $ret['tw']['message'] = $message_tw;
+          $ret['tw']['link'] = $link;
+
+          $ret['li']['message'] = $message_li;
+          $ret['li']['link'] = $link;
+        }
+        return $ret;
       break;
 
       // Share When I get paid

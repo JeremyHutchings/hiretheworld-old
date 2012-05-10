@@ -349,4 +349,14 @@ function username_urls($comment, $users)
   return str_replace(array_keys($md5), array_values($md5), $comment);
 }
 
+/**
+* Return the url to the main
+* HTW logo that's used for
+* og data
+*/
+function share_img_url()
+{
+  return site_url('/application/images/og_logo.png');
+}
+
 ?>

@@ -104,18 +104,19 @@ class Facebook extends BaseFacebook
     try
     {
       if( !empty($token) )
-        $profile = $this->api('/me?fields=id,first_name,last_name,email,username,location', array('access_token'=>$token));
+      {
+        $this->setAccessToken($token);
+        $profile = $this->api( '/me?fields=id,first_name,last_name,email,username,location', array('access_token'=>$token) );
+      }
       elseif( $this->getUser() )
-        $profile = $this->api('/me?fields=id,first_name,last_name,email,username,location&access_token='.$this->getAccessToken());
+        $profile = $this->api( '/me?fields=id,first_name,last_name,email,username,location', array('access_token'=>$this->getAccessToken()) );
       else
         return false;
     }
     catch (FacebookApiException $e)
     {
-      error_log($e);
       return false;
     }
-
     // if we successfully connect to facebook, stick the user info
     $fb_data = array(
       'me' => $profile,
@@ -127,9 +128,10 @@ class Facebook extends BaseFacebook
 
   public function hasPermissions($token, $perms = 'email,publish_stream,offline_access')
   {
+    $this->setAccessToken($token);
     try
     {
-      $current_perms = $this->api('/me/permissions?access_token='.$token);
+      $current_perms = $this->api( '/me/permissions');
       $current_perms = $current_perms['data'][0];
       $perms = explode(',', $perms);
       foreach( $perms as $perm )
@@ -187,6 +189,8 @@ class Facebook extends BaseFacebook
     }
     catch(Exception $e)
     {
+      echo '<pre>';
+      var_dump($e);
       return false;
     }
     return true;

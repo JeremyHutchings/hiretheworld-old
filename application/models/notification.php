@@ -1412,8 +1412,8 @@ class Notification extends BaseModel
     // Log that the user is hired
     $ci = &get_instance();
     $ci->load->model_only('systemlog');
-    $user = $this->assignment->provider();
-    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_hired'], json_encode(array('assignment_id'=>$assignment->id)), false, true );
+    $user = $assignment->provider();
+    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_hired'], json_encode(array('assignment_id'=>$assignment->id, 'job_id'=>$assignment->job()->id, 'job_private'=>$assignment->job()->has('sej'),'job_type'=>$assignment->job()->subcategory()->name)), false, true );
   }
 
   // notify the job owner the assignment has started

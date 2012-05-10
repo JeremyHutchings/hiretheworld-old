@@ -1117,8 +1117,7 @@ class Tasks extends CI_Controller {
 
         $options['processed'] = $this->subscription->processed;
         $log_entries = $this->subscription->getLogEntries();
-
-        // If there has been activity since the last time we ran this subscription
+        //If there has been activity since the last time we ran this subscription
         if( count($log_entries->data) > 0 )
         {
           $auto_share_data = $this->auth_user->autoShareData( $log_entries, $subs->message_type );
@@ -1135,7 +1134,7 @@ class Tasks extends CI_Controller {
           }
           if( $this->user->isConnected('linkedin') )
           {
-            //if( $this->linkedin->publish($auto_share_data['li']) !== false )
+            if( $this->linkedin->publish($auto_share_data['li']) !== false )
               echo 'DONE LI IT';
           }
         }

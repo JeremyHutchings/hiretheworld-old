@@ -51,7 +51,7 @@ function set_OG_data( $object, &$data )
       $data['og_title'] = 'Sign-up for HiretheWorld and get professional online work done!';
     else
       $data['og_title'] = $user->displayName(false).' wants you to join them on HiretheWorld!';
-    $data['og_img'] = site_url('/application/images/og_logo.png');
+    $data['og_img'] = share_img_url();
     $data['og_description'] = '1000\'s of online freelancers are ready to work on your project at HiretheWorld';
   }
   elseif( strstr(get_class($object), 'User') )
@@ -96,7 +96,7 @@ function set_OG_data( $object, &$data )
         }
       }
       else
-        $data['og_img'] = site_url('/application/images/og_logo.png');
+        $data['og_img'] = share_img_url();
     }
     else
     {
@@ -126,7 +126,7 @@ function set_OG_data( $object, &$data )
   elseif( strstr(get_class($object), 'Job') )
   {
     $project_type = $object->subcategory()->name;
-    $data['og_img'] = site_url('/application/images/og_logo.png');
+    $data['og_img'] = share_img_url();
     if( $object->is('open') )
     {
       $data['og_title'] = 'Project '.$object->title.' is being done on HiretheWorld.com';
