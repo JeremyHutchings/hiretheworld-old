@@ -1970,7 +1970,7 @@ class Notification extends BaseModel
     $ci = &get_instance();
     $ci->load->model_only('systemlog');
     $user = $this->assignment->provider();
-    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('assignment_id'=>$assignment->id,'job_id'=>$assignment->job()->id, 'job_private'=>$assignment->job()->has('sej'))), false, true );
+    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('assignment_id'=>$assignment->id,'job_id'=>$assignment->job()->id, 'job_private'=>$assignment->job()->has('sej'), 'job_type'=>$assignment->job()->subcategory()->name)), false, true );
   }
 
   public function fundEscrow($assignment, $amount)
@@ -2001,7 +2001,7 @@ class Notification extends BaseModel
     $ci = &get_instance();
     $ci->load->model_only('systemlog');
     $user = $this->assignment->provider();
-    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('assignment_id'=>$assignment->id,'job_id'=>$assignment->job()->id, 'job_private'=>$assignment->job()->has('sej'))), false, true );
+    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('assignment_id'=>$assignment->id,'job_id'=>$assignment->job()->id, 'job_private'=>$assignment->job()->has('sej'), 'job_type'=>$assignment->job()->subcategory()->name)), false, true );
   }
 
   public function newEntries($project)

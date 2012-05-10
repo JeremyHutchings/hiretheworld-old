@@ -4835,18 +4835,22 @@ class HTW_User extends BaseModel
         }
         if( $num_entries > 0 )
         {
-          $project_types = strtolower( implode($project_types, ' and a ') );
+          $project_types = strtolower( str_ireplace('other', '', implode($project_types, ' and ')) );
+          $project_types - str_ireplace( 'contest', '', $project_types );
           if( $num_entries == 1 )
           {
-            $num_entries = '';
+            $entries = 'entry';
             $contests = 'a design contest';
           }
           else
+          {
+            $entries = 'entries';
             $contests = 'design contests';
+          }
 
-          $message_fb = 'Checkout the '.$project_types.' '.$entries.' I posted for '.$contests.' on HiretheWorld.com';
-          $message_tw = 'Checkout the '.$project_types.' '.$entries.' I posted for '.$contests.' on @hiretheworld';
-          $message_li = 'Checkout the '.$project_types.' '.$entries.' I posted for '.$contests.' on HiretheWorld.com';
+          $message_fb = 'Checkout the '.$project_types.' design '.$entries.' I submitted to '.$contests.' on HiretheWorld.com';
+          $message_tw = 'Checkout the '.$project_types.' design '.$entries.' I submitted to '.$contests.' on @hiretheworld';
+          $message_li = 'Checkout the '.$project_types.' design '.$entries.' I submitted to '.$contests.' on HiretheWorld.com';
           $link = $ci->bitly->shorten( share_url($ci->project) );
           $ret['fb']['link'] = $link;
           $ret['fb']['message'] = $message_fb;
@@ -4883,21 +4887,19 @@ class HTW_User extends BaseModel
         }
         if( $num_jobs > 0 )
         {
-          $job_types = strtolower( implode($job_types, ' and a ') );
+          $job_types = strtolower( str_ireplace('other', '', implode($job_types, ' and ')) );
+          $job_types = str_ireplace( 'project', '', $job_types );
           if( $num_jobs == 1 )
           {
-            $jobs = 'job';
+            $jobs = 'project';
             $num_jobs = '';
-            $contests = 'a design contest';
           }
           else
-          {
-            $jobs = 'jobs';
-            $contests = 'design contests';
-          }
-          $message_fb = 'Checkout the '.$num_jobs.' '.$job_types.' '.$jobs.' I got hired for on HiretheWorld.com';
-          $message_tw = 'Checkout the '.$num_jobs.' '.$job_types.' '.$jobs.' I got hired for on @hiretheworld';
-          $message_li = 'Checkout the '.$num_jobs.' '.$job_types.' '.$jobs.' I got hired for on HiretheWorld.com';
+            $jobs = 'projects';
+
+          $message_fb = 'Checkout the '.$job_types.' '.$jobs.' I got hired for on HiretheWorld.com';
+          $message_tw = 'Checkout the '.$job_types.' '.$jobs.' I got hired for on @hiretheworld';
+          $message_li = 'Checkout the '.$job_types.' '.$jobs.' I got hired for on HiretheWorld.com';
           $link = $ci->bitly->shorten( share_url($ci->job) );
           $ret['fb']['link'] = $link;
           $ret['fb']['message'] = $message_fb;
@@ -4916,43 +4918,92 @@ class HTW_User extends BaseModel
       // Share When I get paid
       case 3:
         $job_types = array();
-        $num_jobs = count($log_entries->data);
-        $ci->load->model( array('job') );
+        $project_types = array();
+        $num_jobs = 0;
+        $num_contests = 0;
+        $ci->load->model( array('job', 'project', 'entry') );
         $ci->load->library('bitly');
         foreach( $log_entries->data as $data )
         {
           $data = json_decode($data->message_text);
-          if( !$data->job_private )
+          // This is a project that they got paid for
+          if( property_exists($data, 'job_private') )
           {
-            if( !$ci->job->exists() )
-              $ci->job->read( $data->job_id );
+            if( !$data->job_private )
+            {
+              if( !$ci->job->exists() )
+                $ci->job->read( $data->job_id );
 
-            $job_types[] = $data->job_type;
+              $job_types[] = $data->job_type;
+              $num_jobs++;
+            }
           }
-          else
-            $num_jobs--;
+          elseif( property_exists($data, 'project_private'))
+          {
+            if( !$data->project_private )
+            {
+              if( !$ci->project->exists() )
+              {
+                $ci->project->read( $data->project_id );
+                $ci->entry->read( $data->entry_id );
+              }
+
+              $project_types[] = $data->project_type;
+              $num_contests++;
+            }
+          }
         }
+
+        $message_fb = 'Checkout the ';
+        $message_tw = 'Checkout the ';
+        $message_li = 'Checkout the ';
+
         if( $num_jobs > 0 )
         {
-          $job_types = strtolower( implode($job_types, ' and a ') );
+          $job_types = strtolower( str_ireplace('other', '', implode($job_types, ' and ')) );
+          $job_types = str_ireplace( 'project', '', $job_types );
           if( $num_jobs == 1 )
+            $jobs = 'project';
+          else
+            $jobs = 'projects';
+
+          $message_fb .= $job_types.' '.$jobs;
+          $message_tw .= $job_types.' '.$jobs;
+          $message_li .= $job_types.' '.$jobs;
+        }
+        if( $num_contests > 0 )
+        {
+          $project_types = strtolower( str_ireplace('other', '', implode($project_types, ' and ')) );
+          $project_types - str_ireplace( 'contest', '', $project_types );
+          if( $num_contests == 1 )
+            $contests = 'contest';
+          else
+            $contests = 'contests';
+
+          $message_fb .= ( ($num_jobs > 0) ? ' and the ' : '' ).$project_types.' '.$contests;
+          $message_tw .= ( ($num_jobs > 0) ? ' and the ' : '' ).$project_types.' '.$contests;
+          $message_li .= ( ($num_jobs > 0) ? ' and the ' : '' ).$project_types.' '.$contests;
+        }
+
+        $message_fb .=' I got paid for today on HiretheWorld.com';
+        $message_tw .=' I got paid for today on @HireTheWorld';
+        $message_li .=' I got paid for today on HiretheWorld.com';
+
+        if( $num_jobs > 0 || $num_contests > 0 )
+        {
+          if( $ci->project->exists() )
           {
-            $jobs = 'job';
-            $num_jobs = '';
-            $contests = 'a design contest';
+            $link = $ci->bitly->shorten( share_url($ci->project) );
+            $ret['fb']['picture'] = $ci->entry->file()->thumb();
           }
           else
           {
-            $jobs = 'jobs';
-            $contests = 'design contests';
+            $link = $ci->bitly->shorten( share_url($ci->job) );
+            $ret['fb']['picture'] = share_img_url();
           }
-          $message_fb = 'Checkout the '.$num_jobs.' '.$job_types.' '.$jobs.' I got hired for on HiretheWorld.com';
-          $message_tw = 'Checkout the '.$num_jobs.' '.$job_types.' '.$jobs.' I got hired for on @hiretheworld';
-          $message_li = 'Checkout the '.$num_jobs.' '.$job_types.' '.$jobs.' I got hired for on HiretheWorld.com';
-          $link = $ci->bitly->shorten( share_url($ci->job) );
           $ret['fb']['link'] = $link;
           $ret['fb']['message'] = $message_fb;
-          $ret['fb']['picture'] = share_img_url();
+
           set_OG_data($ci->job, $ret['fb']);
 
           $ret['tw']['message'] = $message_tw;
