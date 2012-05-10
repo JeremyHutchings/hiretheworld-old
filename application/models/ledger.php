@@ -4001,7 +4001,7 @@ class Ledger extends BaseModel
     // add a new payment method, and automatically charge that profile.
     if (is_array($payment_method))
     {
-      if (amount <= 0)
+      if ($amount <= 0)
       {
         return false;
       }
