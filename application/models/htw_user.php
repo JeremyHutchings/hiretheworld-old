@@ -4794,7 +4794,7 @@ class HTW_User extends BaseModel
     if( !$this->exists() )
       return false;
     $token = $this->token( $type );
-    $this->db->where( 'user_id', $this->id )->where( 'type', self::$_TYPES[$type] )->where( 'deleted', 0 );
+    $this->db->where( 'user_id', $this->id )->where( 'type', self::$_TOKEN_TYPES[$type] )->where( 'deleted', 0 );
     $this->db->update( 'users_tokens', array('date_last_published'=>date('Y-m-d H:i:s')) );
   }
 
