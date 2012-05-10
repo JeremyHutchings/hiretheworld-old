@@ -3717,6 +3717,7 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
       redirect('users/login');
+      return;
     }
 
     $user = $this->load->model_temp('htw_user', true);
@@ -3736,6 +3737,54 @@ class Admin extends CI_Controller {
 
     $this->history->push();
     redirect($this->history->pop());
+  }
+
+  /**
+  * Display stats on social clicks
+  */
+  public function social()
+  {
+    if( !$this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+      return;
+    }
+    $this->load->model('socialclick', 'social');
+
+    // If we are displaying the breakdown for a single clicker
+    if( $clicker_id = $this->input->get('clicker_id') )
+    {
+      $data['clicker_'.$clicker_id] = socialclick::clicks(array('clicker_id'=>$clicker_id));
+    }
+    // If we are displaying the breakdown for a single type of content
+    if( $page = $this->input->get('page') )
+    {
+      $data['page_'.$page] = socialclick::clicks( array('page'=>$page) );
+      $data['content_clickers'] = socialclick::totals('clickers', array('page'=>$page));
+    }
+    // If we are displaying the breakdown for a single content owner
+    if( $this->input->get('receiver_id') !== false )
+    {
+      $receiver_id = $this->input->get('receiver_id');
+      $data['receiver_'.$receiver_id] = socialclick::clicks(array('receiver_id'=>$receiver_id));
+    }
+    $data['content_clicks'] = socialclick::clicks( array('by_page'=>true) );
+    $data['clicker_clicks'] = socialclick::clicks( array('clicker'=>true) );
+    $data['receiver_clicks'] = socialclick::clicks( array('receiver'=>true) );
+    $data['total_clickers'] = socialclick::totals('clickers');
+    $data['total_clicks'] = socialclick::totals('clicks');
+    // Information about this view
+    $data['view_page'] = 'admin/social-clicks';
+    $data['page'] = 'social_clicks';
+    $data['assets'] = get_assets('admin/social');
+    $data['page_title'] = 'Social Click Stats';
+    $data['page_description'] = '';
+
+    // Default admin panel view information
+    $data['view'] = 'admin/wrapper';
+    $this->load->view('includes/main', $data);
+
   }
 
 }
