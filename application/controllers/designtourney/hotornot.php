@@ -454,9 +454,9 @@ class Hotornot extends CI_Controller
       $this->project->hot_or_not_entry_rating = $entry_rating;
       $this->project->save();
 
-      $data['assets']['share_ref'] = 'hot-or-not-page';
+      $data['assets']['share_ref'] = 'graphic-design-jury';
       $data['assets']['share_link'] = $share_link;
-      $this->session->set_userdata('social_ref', 'hot-or-not-page');
+      $this->session->set_userdata('social_ref', 'graphic-design-jury');
       $data['share'] = $this->load->view('includes/social-widgets/social-widget-vert', $data, true);
     }
     else
