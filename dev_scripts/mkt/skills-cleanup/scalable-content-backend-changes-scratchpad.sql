@@ -132,7 +132,7 @@ user_id NOT IN (SELECT id FROM users)
 *****************************************************/
 SELECT * FROM skills_overview
 WHERE 
-skill_name LIKE 'ms%'
+skill_name LIKE '%cover%'
 -- or skill_name like '%edit%'
 -- skill_name like '%spanish%'
 -- skill_name like '%maya%'
@@ -172,4 +172,4 @@ skills_overview.*
 FROM users_skills
 INNER JOIN skills_overview ON skills_overview.skill_id = users_skills.skill_id
 JOIN users ON users.id = user_id
-WHERE user_id = 7667;
+WHERE user_id = 6829;
