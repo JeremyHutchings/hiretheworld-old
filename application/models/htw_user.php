@@ -4915,7 +4915,53 @@ class HTW_User extends BaseModel
 
       // Share When I get paid
       case 3:
+        $job_types = array();
+        $num_jobs = count($log_entries->data);
+        $ci->load->model( array('job') );
+        $ci->load->library('bitly');
+        foreach( $log_entries->data as $data )
+        {
+          $data = json_decode($data->message_text);
+          if( !$data->job_private )
+          {
+            if( !$ci->job->exists() )
+              $ci->job->read( $data->job_id );
 
+            $job_types[] = $data->job_type;
+          }
+          else
+            $num_jobs--;
+        }
+        if( $num_jobs > 0 )
+        {
+          $job_types = strtolower( implode($job_types, ' and a ') );
+          if( $num_jobs == 1 )
+          {
+            $jobs = 'job';
+            $num_jobs = '';
+            $contests = 'a design contest';
+          }
+          else
+          {
+            $jobs = 'jobs';
+            $contests = 'design contests';
+          }
+          $message_fb = 'Checkout the '.$num_jobs.' '.$job_types.' '.$jobs.' I got hired for on HiretheWorld.com';
+          $message_tw = 'Checkout the '.$num_jobs.' '.$job_types.' '.$jobs.' I got hired for on @hiretheworld';
+          $message_li = 'Checkout the '.$num_jobs.' '.$job_types.' '.$jobs.' I got hired for on HiretheWorld.com';
+          $link = $ci->bitly->shorten( share_url($ci->job) );
+          $ret['fb']['link'] = $link;
+          $ret['fb']['message'] = $message_fb;
+          $ret['fb']['picture'] = share_img_url();
+          set_OG_data($ci->job, $ret['fb']);
+
+          $ret['tw']['message'] = $message_tw;
+          $ret['tw']['link'] = $link;
+
+          $ret['li']['message'] = $message_li;
+          $ret['li']['link'] = $link;
+        }
+        return $ret;
       break;
     }
   }
