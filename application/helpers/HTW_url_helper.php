@@ -3,7 +3,21 @@
 function site_url($uri = '',$has_anchor = false)
 {
   $CI =& get_instance();
-  return $CI->config->site_url($uri,$has_anchor);
+  $buffer = $CI->config->site_url($uri,$has_anchor);
+  $position = strpos($uri, '?');
+
+  var_dump($buffer);
+
+  if ($position !== false)
+  {
+    $filename = substr($uri, 0, $position);
+    if ($has_anchor == false && !is_file($filename))
+    {
+      $buffer = preg_replace('/([^\/])\?/', '$1/?', $buffer);
+      $buffer = trim($buffer, '/');
+    }
+  }
+  return $buffer;
 }
 
 /**
@@ -109,41 +123,37 @@ function createProjectURL($projInput)
  * creates url for emails
  *
  * Function takes in either a complete URL, or a partial one,
- * a boolean for partial URLs that gets passed to site_url,
- * the email address to md5 to append to the link, as well as
- * a boolean to check whether it is a complete or partial URL.
+ * a boolean for adding the forward slash at the end that gets
+ * passed to site_url, and the email address to md5 to append to
+ * the link.
  *
- * Returns URL with cofirmation info appended.
+ * Returns URL with confirmation info appended.
  *
  * @param string
- * @param boolean
  * @param string
  * @param boolean
  * @return string
  */
-function email_url($url, $has_anchor = false , $email, $needSiteAdded = true)
+function email_url($email, $url, $has_anchor = false)
 {
-  if ($email)
+  $CI = &get_instance();
+  $user = $CI->load->model_temp('htw_user', true);
+  $user->readFromEmail($email);
+
+  if (empty($email))  // if no email given
   {
-    $ce = "true";
-    $em = md5($email);
+    $em='';
   }
 
   else
   {
-    $ce="";
-    $em="";
+    $char = (strpos($url, '?') === false) ? "?" : "&";
+    $em = ($user->confirmed) ? "" : $char."em=".substr(hash_hmac('md5', $email, 'HireTheWorld'), 0, 6);
   }
 
-  if ($needSiteAdded)
-  {
-    return site_url($url,$has_anchor).'?ce='.$ce.'&em='.$em;
-  }
+  // if url has already been site_url'd
+  return (substr($url, 0, 4) == 'http') ? $url.$em : site_url($url,$has_anchor).$em;
 
-  else
-  {
-    return $url.'?ce='.$ce.'&em='.$em;
-  }
 }
 
 function redirect($uri = '', $has_anchor = false, $method = 'location', $http_response_code = 302)

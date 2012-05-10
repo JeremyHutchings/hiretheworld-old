@@ -7,7 +7,7 @@
 <p><strong>Subject</strong>: <?= $message->_html->subject ?></p>
 <p><strong>Message</strong>: <?= nl2br($message->_html->body) ?></p>
 <p>
-  <strong>Please do not reply to this email</strong>.To view your message, click <a href="<?= email_url('messages/view/'.$message->id, false, $email_address) ?>">here</a>:
+  <strong>Please do not reply to this email</strong>.To view your message, click <a href="<?= email_url($email_address, 'messages/view/'.$message->id) ?>">here</a>:
   <br />
-  <a href="<?= email_url('messages/view/'.$message->id, false, $email_address) ?>"><?= site_url('messages/view/'.$message->id) ?></a>
+  <a href="<?= email_url($email_address, 'messages/view/'.$message->id) ?>"><?= site_url('messages/view/'.$message->id) ?></a>
 </p>

@@ -48,32 +48,46 @@ function load_user()
 }
 
 /**
- * mechinism for automatically verifying emails
+ * mechanism for automatically verifying emails
  *
  * Function checks if the 'em' and 'ce' fields are available
  * in the query string.  If so, it uses these fields to try and
- * auto-verify the active user's email.  It then redirects to the
- * same page without the query string.
+ * auto-verify the active user's email.
  *
  * @param void
- * @return string
+ * @return void
  */
 function verifyUserEmail()
 {
   $ci = & get_instance();
+  $get = $ci->input->get('em');
+  $sess = $ci->session->userdata('em');
 
-  if ($ci->input->get('em') && $ci->input->get('ce'))
+  if ($ci->auth_user->exists())
   {
-    if ($ci->input->get('em') === md5($ci->auth_user->email_address) && !$ci->auth_user->confirmed)
+
+    $em = "";
+
+    if (!empty($get))
+    {
+      $em = $get;
+    }
+    elseif (!empty($sess))
+    {
+      $em = $sess;
+      $ci->session->unset_userdata('em');
+    }
+
+    if (!$ci->auth_user->confirmed && $em === substr(hash_hmac('md5', $ci->auth_user->email_address, 'HireTheWorld'), 0, 6))
     {
       $array = array(md5($ci->auth_user->user_name), $ci->auth_user->id);
       $data = implode('.', $array);
       $ci->auth_user->activate($data);
     }
+  }
 
-    $url = $ci->input->server('PHP_SELF');  //get url without query string
-    $redir = substr($url, 10, strlen($url) - 10);  //get rid of index.php on front of address
-    redirect($redir);
-
+  elseif (!empty($get))
+  {
+    $ci->session->set_userdata('em', $get);
   }
 }
