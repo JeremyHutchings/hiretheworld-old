@@ -1,0 +1,3 @@
+login: &login
+  username: htw_dev
+  password: dev-password-goes-here
