@@ -94,10 +94,10 @@
                       <div class="span-11 last">
                         <form class="confirm-form" method="post" action="<?= site_url('designtourney/projects/confirm/'.$project->id.'/'.$winner->prize_rank) ?>">
                           <div class="span-1 prepend-6">
-                            <?= form_checkbox(array('name'=>'approve','id'=>'approve','value'=>1,'checked'=>false,'class'=>'required')) ?>
+                            <?= form_checkbox(array('name'=>'approve','id'=>'approve-' . $winner->prize_rank,'value'=>1,'checked'=>false,'class'=>'required')) ?>
                           </div>
                           <div class="span-4 last">
-                            <?= form_label("I'm happy with these files", 'approve') ?>
+                            <?= form_label("I'm happy with these files", 'approve-' . $winner->prize_rank) ?>
                           </div>
                           <div class="span-11 align-right prepend-top last">
                             <a href="#" class="action confirm-files">Continue to next step</a>
@@ -118,10 +118,10 @@
                           </div>
                           <div class="span-11 prepend-top">
                             <div class="span-1">
-                              <?= form_checkbox(array('name'=>'accept','id'=>'accept','value'=>'1','checked'=>false,'class'=>'required')) ?>
+                              <?= form_checkbox(array('name'=>'accept','id'=>'accept-' . $winner->prize_rank,'value'=>'1','checked'=>false,'class'=>'required')) ?>
                             </div>
                             <div class="span-10 last">
-                              <?= form_label('Accept the transfer of rights <a href="'.$projectWinner->entry()->contract()->link().'" target="_blank">contract</a>','accept') ?>
+                              <?= form_label('Accept the transfer of rights <a href="'.$projectWinner->entry()->contract()->link().'" target="_blank">contract</a>','accept-' . $winner->prize_rank) ?>
                             </div>
                           </div>
                           <div class="span-11 align-right prepend-top">
