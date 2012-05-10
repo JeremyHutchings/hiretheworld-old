@@ -248,8 +248,9 @@ class Settings extends CI_Controller {
       if( !$this->auth_user->prefers('37') )
       {
         $this->load->model_only('Subscription');
-        Subscription::setProcessedAll($this->auth_user->id, SystemLog::getMessageOffset('Project', Comment::$_LOG_TYPES['new_entries']));
-        Subscription::setProcessedAll($this->auth_user->id, SystemLog::getMessageOffset('Project', Comment::$_LOG_TYPES['first_entry']));
+        $this->load->model_only('project');
+        Subscription::setProcessedAll($this->auth_user->id, SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']));
+        Subscription::setProcessedAll($this->auth_user->id, SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']));
       }
     }
 
