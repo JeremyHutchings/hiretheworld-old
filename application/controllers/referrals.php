@@ -156,16 +156,21 @@ class Referrals extends CI_Controller {
           $this->db->insert_batch('tmp_emails', $emailList);
           $data['emails'] = $this->db->select('DISTINCT tmp_emails.email_address, name, users.id as registered, if(users_email_referrals.id IS NOT NULL, 1, 0) as emailed', false)->join('users', 'tmp_emails.email_address = users.email_address', 'left')->join('users_email_referrals', 'tmp_emails.email_address = users_email_referrals.email_address AND users_email_referrals.user_id = '.$invitee_id, 'left')->where_not_in('tmp_emails.email_address', $ownerEmail)->order_by('registered, emailed, name, email_address')->get('tmp_emails')->result();
           $this->db->query('DROP TABLE tmp_emails');
-          foreach ($data['emails'] as $user) 
+          foreach ($data['emails'] as $user)
           {
             if($user->registered)
             {
-              $this->db->query('INSERT IGNORE INTO users_connections (primary_user_id, secondary_user_id, medium) VALUES('.$this->auth_user->id.', '.$user->registered.', 2)');
+              $this->load->model('UserConnection', 'userconnection', true);
+              $this->userconnection->primary_user_id = $this->auth_user->id;
+              $this->userconnection->secondary_user_id = $user->registered;
+              $this->userconnection->medium = UserConnection::$_MEDIA['email_contact'];
+              $this->userconnection->setCreated();
+              $this->userconnection->save();
             }
           }
         }
       }
-      else 
+      else
       {
         if(is_string($contactList))
           $data['error'] = $contactList;
