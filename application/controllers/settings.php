@@ -112,9 +112,6 @@ class Settings extends CI_Controller {
     if( trim($_FILES['image']['name']) != '' )
       $this->changeAvatar();
 
-    if($this->input->post('sharings'))
-      $this->auth_user->updateSetting($this->input->post('sharings'), 'wants_sharing');
-
     redirect('settings');
   }
 

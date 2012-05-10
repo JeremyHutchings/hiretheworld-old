@@ -1089,7 +1089,7 @@ class HTW_User extends BaseModel
     if ( $this->exists() )
     {
       $this->removeToken($type);
-      $this->db->insert( 'users_tokens', array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type]) );
+      $this->db->insert( 'users_tokens', array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type], 'created'=>date('Y-m-d H:i:s')) );
     }
   }
 
@@ -1100,7 +1100,8 @@ class HTW_User extends BaseModel
   {
     if( $this->exists() )
     {
-      $this->db->delete('users_tokens', array('user_id'=>$this->id, 'type'=>self::$_TOKEN_TYPES[$type]));
+      $this->db->where( 'user_id', $this->id )->where( 'type', self::$_TOKEN_TYPES[$type] );
+      $this->db->update( 'users_tokens', array('deleted'=>1, 'date_deleted'=>date('Y-m-d H:i:s')) );
     }
   }
 
@@ -1130,10 +1131,10 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * @param {string} $column_name: which column to update -> wants_email, wants_sharing
-   * update the user setting of $column_name(wants_email, wants_sharing) column in the datebase
+   * @param {string} $column_name: which column to update -> wants_email
+   * update the user setting of $column_name(wants_email,) column in the datebase
    */
-  function updateSetting($notifications, $column_name)
+  function updateSetting($notifications)
   {
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
@@ -3476,6 +3477,7 @@ class HTW_User extends BaseModel
       $ret = $this->db->select('*')
         ->where( 'user_id', $this->id )
         ->where( 'type', $type )
+        ->where( 'deleted', 0 )
         ->get('users_tokens')
         ->result();
       if( count($ret) > 0 )
@@ -3484,20 +3486,6 @@ class HTW_User extends BaseModel
         $this->_custom_vars[$index] = '';
     }
     return $this->_custom_vars[$index];
-  }
-
-  /** Returns true if the user has a token for facebook or twitter.
-    * @param string $type
-    * @return boolean
-    */
-  function hasToken($type)
-  {
-    if( $type == 'twitter' )
-    {
-      $type = 'twitter_oauth';
-    }
-    $token = $this->token($type);
-    return !empty( $token );
   }
 
   /** Returns true if the user is connected to facebook or twitter
@@ -3519,7 +3507,6 @@ class HTW_User extends BaseModel
       {
         $this->removeToken('twitter_oauth');
         $this->removeToken('twitter_secret');
-        unset($ci->session->userdata['twitter_oauth_tokens']);
         $ret = false;
       }
       else
@@ -3533,7 +3520,6 @@ class HTW_User extends BaseModel
         $this->removeToken('facebook');
         $token = config_item('facebook');
         $token = 'fb_'.$token['appId'].'_access_token';
-        unset($this->session->userdata[$token]);
         $ret = false;
       }
       else
@@ -4796,6 +4782,20 @@ class HTW_User extends BaseModel
       $this->_custom_vars[$index] = subscription::getSubscriptions( $this->id, $message_types );
     }
     return $this->_custom_vars[$index];
+  }
+
+  /**
+  * Set the last_published_date
+  * on the user_token given the
+  * token type
+  */
+  public function autoShared( $type )
+  {
+    if( !$this->exists() )
+      return false;
+    $token = $this->token( $type );
+    $this->db->where( 'user_id', $this->id )->where( 'type', self::$_TYPES[$type] )->where( 'deleted', 0 );
+    $this->db->update( 'users_tokens', array('date_last_published'=>date('Y-m-d H:i:s')) );
   }
 
   /**

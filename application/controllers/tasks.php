@@ -1125,17 +1125,17 @@ class Tasks extends CI_Controller {
           if( $this->user->isConnected('facebook') )
           {
             if( $this->facebook->publish($auto_share_data['fb']) !== false )
-              echo 'DONE FB IT';
+              $this->user->autoShared('facebook');
           }
           if( $this->user->isConnected('twitter') )
           {
             if( $this->twitter->tweet($auto_share_data['tw']) !== false )
-              echo 'DONE TW IT';
+              $this->user->autoShared('twitter');
           }
           if( $this->user->isConnected('linkedin') )
           {
             if( $this->linkedin->publish($auto_share_data['li']) !== false )
-              echo 'DONE LI IT';
+              $this->user->autoShared('linkedin');
           }
         }
       }

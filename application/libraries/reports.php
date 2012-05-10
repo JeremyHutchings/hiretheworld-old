@@ -251,7 +251,7 @@ class reports {
    *
    * Generates users email notifications statistics
    *
-   * @return {array:object} : ->event_id, ->event_name, ->total_users, ->subscribed_users, ->sharing_users
+   * @return {array:object} : ->event_id, ->event_name, ->total_users, ->subscribed_users
    */
   public function notifications()
   {
@@ -259,7 +259,7 @@ class reports {
     $ci->load->model('notification');
 
     $query = "
-       select event_id, '' event_name, count(*) total_users, sum(if(wants_email=1,1,0)) subscribed_users, sum(if(wants_sharing=1,1,0)) sharing_users from users_settings group by event_id";
+       select event_id, '' event_name, count(*) total_users, sum(if(wants_email=1,1,0)) subscribed_users from users_settings group by event_id";
 
     $res = $ci->db->query($query)->result();
     foreach( $res as $key => $value )
