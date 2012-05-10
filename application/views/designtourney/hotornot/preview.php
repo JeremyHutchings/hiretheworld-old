@@ -8,6 +8,16 @@
 <div id="container" class="container hot-or-not-preview">
   <h1>Help rate the entries in <a href="/profile/<?= $project->owner()->user_name ?>"><?= $project->owner()->displayName(false) ?></a>'s <?= strtolower($project->getContestTypeName()) ?> design contest!</h1>
   <h2>Preview the <?= $project->numberOfEntries($entry_rating, array('dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0), true) ?> entries and then <a class="js-start-rating-btn" href="<?= $rate_link ?>">start rating</a></h2>
+  <?
+    if( $project->hot_or_not_public == 1 )
+    {
+      $data['assets']['share_ref'] = 'hot-or-not-page';
+      $data['assets']['share_link'] = hot_or_not_share( $project, $code );
+      $this->session->set_userdata('social_ref', 'hot-or-not-page');
+      $this->load->view('includes/social-widgets/social-widget-hor', $data);
+    }
+  ?>
+
   <div id="entries"></div>
   <div id ="start-fallr-div" class="hidden">
     <div id="start-fallr">
