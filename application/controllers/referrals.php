@@ -280,7 +280,7 @@ class Referrals extends CI_Controller {
       if(is_array(($emails)) && !empty($emails))
       {
         foreach ($emails as $email) {
-          $this->db->query('INSERT IGNORE INTO users_email_referrals (user_id, email_address) VALUES('.$user->id.', "'.mysql_real_escape_string($email).'")');
+          $this->db->query('INSERT IGNORE INTO users_email_referrals (user_id, email_address, created) VALUES('.$user->id.', "'.mysql_real_escape_string($email).'", NOW())');
           $data['recipients'] = $email;
           $data['pending'] = true;
           $data['subject'] = $user->displayName(false).' has invited you to HiretheWorld!';
