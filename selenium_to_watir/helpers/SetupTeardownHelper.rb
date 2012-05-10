@@ -13,13 +13,13 @@ module SetupTeardownHelper
   end
 
   def make_browser
-    $site = 'http://test.localhost' if $site.nil?
     $browser = 'chrome' if $browser.nil?
+    $site = 'http://test.localhost' if $site.nil?
     
     if $browser == 'headless'
       require 'headless'
-      headless = Headless.new
-      headless.start
+      $headless = Headless.new
+      $headless.start
       $b = Watir::Browser.start 'www.google.com'
     elsif $browser == 'chrome'
       $b = Watir::Browser.new :chrome

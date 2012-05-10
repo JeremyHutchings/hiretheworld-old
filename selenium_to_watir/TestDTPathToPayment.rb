@@ -6,6 +6,7 @@ require "mysql"
 # include yaml and erb to parse the database configuration file.  We have to go into the db to assert things there
 require "yaml"
 require "erb"
+
 # require all the helper files, but...
 Dir[File.dirname(__FILE__) + '/helpers/*Helper.rb'].each {|file| require file }
 # ... include only the ones you will use.  Helper helper y'alls
@@ -51,7 +52,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     $b.close
     if $browser == 'headless'
-        headless.destroy
+        $headless.destroy
     end
     $dbh.close if $dbh
     $dbh = nil
@@ -79,7 +80,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $b.div(:id, 'fallr').visible?
     $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
     $b.link(:id, 'fallr-button-yes').click
-    $b.div(:id, 'fallr').wait_while_present
+    $b.div(:id, 'fallr-overlay').wait_while_present
 
     # These assertions make sure the stuff for the first page is still all there
     first_page_asserts
@@ -96,7 +97,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.div(:id, 'fallr').wait_until_present
     $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
     $b.link(:id, 'fallr-button-yes').click
-    $b.div(:id, 'fallr').wait_while_present
+    $b.div(:id, 'fallr-overlay').wait_while_present
 
     #Are the options still checked?
     second_page_asserts
@@ -229,14 +230,14 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click_add_additional
 
     form_fill_mult_prize 'below_minimum'
-
+    sleep 1
     #did we get a warning?
-    puts $b.p(:xpath, "//div[contains(@class,'reminder')]/div/span/p").visible?
+    assert_true $b.div(:class, 'reminder').visible?
 
     form_fill_mult_prize 'good'
 
     # Make sure the warning is gone
-    puts $b.p(:xpath, "//div[contains(@class,'reminder')]/div/span/p").visible?
+    assert_false $b.div(:class, 'reminder').exists?
 
     $b.link(:id, 'from-contest-details').click
     wait_for_ajax
@@ -245,8 +246,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.link(:id, 'from-start-contest').click
     wait_for_ajax
 
-    $wait.until { $driver[:id, "notification-messages"].displayed? }
-    assert_true $driver[:xpath, "//div[@id='notification-messages']/div/div"].text.include? 'Congratulations'
+    assert $b.text.include? 'Congratulations'
 
     browse_to_settings
 
@@ -287,16 +287,16 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_first_page
 
     $b.link(:id, 'from-create-brief').click
-    wait_for_page_load
+    wait_for_ajax
 
     click_standard
-    wait_for_page_load
+    wait_for_ajax
 
     form_fill_third_page 'good autofill'
     $b.link(:id, 'from-start-contest').click
+    wait_for_ajax
 
-    $wait.until { $driver[:id, "notification-messages"].displayed? }
-    assert_true $driver[:xpath, "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+    assert $b.text.include? 'Congratulations'
 
     browse_to_settings
 
@@ -310,20 +310,31 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     click_logo_design
     form_fill_first_page
-    click $driver[:class, 'save']
-    sleep 1.5
+    $b.link(:class, 'save').click
+    wait_for_ajax
 
     # Go back to the first page, this time pick packaging design
     browse_to_new_project
+
+    $b.div(:id, 'fallr').wait_until_present
+    $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    $b.link(:id, 'fallr-button-no').click
+    $b.div(:id, 'fallr-overlay').wait_while_present
+
     click_print_design
     form_fill_first_page 'print'
-    click $driver[:class, 'save']
-    sleep 1.5
+    $b.link(:class, 'save').click
+    wait_for_ajax
+
+    $b.div(:id, 'fallr').wait_until_present
+    $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    $b.link(:id, 'fallr-button-button1').click
+    $b.div(:id, 'fallr-overlay').wait_while_present
 
     $b.link(:id, 'from-create-brief').click
-    wait_for_page_load
+    wait_for_ajax
     $b.link(:id, 'features-standard').click
-    assert_equal '450', $driver[:id, 'prize_1'].attribute('value')
+    assert_equal '450', $b.text_field(:id, 'prize_1').value
 
     # Now make sure that when you go back to the same page
     # and click on the same project type, the prize doesn't
@@ -331,22 +342,24 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     browse_to_new_project
 
-    click_logo_design
+    $b.div(:id, 'fallr').wait_until_present
+    $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    $b.link(:id, 'fallr-button-yes').click
+    $b.div(:id, 'fallr-overlay').wait_while_present
 
     # Go to the next page
-    $b.link(:id, 'from-create-brief').click
-    wait_for_page_load
     $b.link(:id, 'features-standard').click
     form_fill_second_page
     second_page_asserts
 
     browse_to_new_project
 
-    click_logo_design
-    # Go to the next page
-    $b.link(:id, 'from-create-brief').click
-    wait_for_page_load
-    assert_equal '500', $driver[:id, 'prize_1'].attribute('value')
+    $b.div(:id, 'fallr').wait_until_present
+    $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    $b.link(:id, 'fallr-button-yes').click
+    $b.div(:id, 'fallr-overlay').wait_while_present
+
+    assert_equal '500', $b.text_field(:id, 'prize_1').value
 
   end
 
@@ -355,15 +368,14 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_new_project
     click_logo_design
     form_fill_first_page
-    sendKeys $driver[:name, 'email_address'], 'han_solo@mailinator.com'
+    $b.text_field(:name, 'email_address').set('han_solo@mailinator.com')
     $b.link(:id, 'from-create-brief').click
-
-    wait_for_page_load
+    wait_for_ajax
 
     click_standard
-    $wait.until { $driver[:name, 'cardOwner'].displayed? }
+    wait_for_ajax
 
-    assert_false $driver[:name, 'email_address'].displayed?
+    assert_false $b.text_field(:name, 'email_address').exists?
 
   end
 
@@ -373,19 +385,23 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click_logo_design
     form_fill_first_page
 
-    sendKeys $driver[:name, 'email_address'], 'han_solo@mailinator.com'
+    $b.text_field(:name, 'email_address').set('han_solo@mailinator.com')
 
     $b.link(:id, 'from-create-brief').click
-    wait_for_page_load
+    wait_for_ajax
 
     click_standard
-    $wait.until { $driver[:name, 'cardOwner'].displayed? }
+    wait_for_ajax
 
     form_fill_third_page 'good Canada'
-    $b.link(:id, 'from-start-contest').click
+    wait_for_ajax
 
-    $wait.until { $driver[:id, "notification-messages"].displayed? }
-    assert_true $driver[:xpath, "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+    $b.link(:id, 'ok-promo').click
+
+    $b.link(:id, 'from-start-contest').click
+    wait_for_ajax
+
+    assert $b.text.include? 'Congratulations'
 
     browse_to_settings
 
@@ -398,20 +414,19 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click_logo_design
     form_fill_first_page
 
-    sendKeys $driver[:name, 'email_address'], 'wtf@somedomainthatdoesntexist.com'
-    click $driver[:id, 'copyright']
-    sleep 1
-    assert_true $driver[:name, 'email_address'].attribute('class').include? "notok"
+    $b.text_field(:name, 'email_address').set('wtf@somedomainthatdoesntexist.com')
+    $b.div(:id, 'copyright').click
+    sleep 0.5
+    assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
 
-    $driver[:name, 'email_address'].clear
-    sendKeys $driver[:name, 'email_address'], 'wtf'
-    assert_true $driver[:name, 'email_address'].attribute('class').include? "notok"
+    $b.text_field(:name, 'email_address').set('wtf')
+    sleep 0.5
+    assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
 
-    $driver[:name, 'email_address'].clear
-    sendKeys $driver[:name, 'email_address'], 'han_solo@mailinator.com'
-    click $driver[:id, 'copyright']
-    sleep 1
-    assert_false $driver[:name, 'email_address'].attribute('class').include? "notok"
+    $b.text_field(:name, 'email_address').set('han_solo@mailinator.com')
+    sleep 0.5
+    $b.div(:id, 'copyright').click
+    assert_false $b.text_field(:name, 'email_address').class_name.include? "notok"
 
   end
 
@@ -422,31 +437,28 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_first_page
 
     $b.link(:id, 'from-create-brief').click
-    wait_for_page_load
+    wait_for_ajax
 
     click_standard
-    wait_for_page_load
+    wait_for_ajax
 
     form_fill_third_page 'good US'
-    $driver[:name, 'email_address'].clear
-    sendKeys $driver[:name, 'email_address'], 'wtf@somedomainthatdoesntexist.com'
+    $b.text_field(:name, 'email_address').set('wtf@somedomainthatdoesntexist.com')
     $b.link(:id, 'from-start-contest').click
-    sleep 2
-    assert_true $driver[:name, 'email_address'].attribute('class').include? "notok"
+    wait_for_ajax
+    assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
 
-    $driver[:name, 'email_address'].clear
-    sendKeys $driver[:name, 'email_address'], 'wtf'
+    $b.text_field(:name, 'email_address').set('wtf')
     $b.link(:id, 'from-start-contest').click
-    sleep 1
-    assert_true $driver[:name, 'email_address'].attribute('class').include? "notok"
+    wait_for_ajax
+    assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
 
-    $driver[:name, 'email_address'].clear
-    sendKeys $driver[:name, 'email_address'], 'han_solo@mailinator.com'
+    $b.text_field(:name, 'email_address').set('han_solo@mailinator.com')
+    sleep 0.5
     $b.link(:id, 'from-start-contest').click
+    wait_for_ajax
 
-    $wait.until { $driver[:id, "notification-messages"].displayed? }
-    assert_true $driver[:xpath, "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
-
+    assert $b.text.include? 'Congratulations'
     browse_to_settings
 
     profile_asserts 'US'
@@ -460,17 +472,17 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_first_page
 
     $b.link(:id, 'from-create-brief').click
-    wait_for_page_load
+    wait_for_ajax
 
     click_budget
-    $wait.until { $driver[:name, 'cardOwner'].displayed? }
+    wait_for_ajax
 
-    click $driver[:id, 'pay-with-paypal']
+    $b.radio(:id, 'pay-with-paypal').set
     form_fill_third_page 'paypal'
     $b.link(:id, 'from-start-contest').click
 
-    $wait.until { $driver[:id, "main"].displayed? }
-    assert_true $driver[:xpath, "//div[@id='main']/div/p[2]/strong/a"].text.include? "PayPal"
+    wait_for_ajax
+    assert_true $b.text.include? "PayPal"
   end
 
   def test_logo_paypal_autofill
@@ -480,33 +492,36 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_first_page
 
     $b.link(:id, 'from-create-brief').click
-    wait_for_page_load
+    wait_for_ajax
 
     click_budget
-    $wait.until { $driver[:name, 'cardOwner'].displayed? }
+    wait_for_ajax
 
-    click $driver[:id, 'pay-with-paypal']
+    $b.radio(:id, 'pay-with-paypal').set
     form_fill_third_page 'paypal autofill'
     $b.link(:id, 'from-start-contest').click
 
-    $wait.until { $driver[:id, "main"].displayed? }
-    assert_true $driver[:xpath, "//div[@id='main']/div/p[2]/strong/a"].text.include? "PayPal"
+    wait_for_ajax
+    assert_true $b.text.include? "PayPal"
   end
 
   def test_register_mid_way
     browse_to_new_project
     click_logo_design
     form_fill_first_page
-    click $driver[:class, 'save']
-    sleep 1
+    $b.link(:class, 'save').click
+    wait_for_ajax
 
     browse_to_register
     register_form_fill_hansolo
-    wait_for_page_load
-    assert_true $driver[:xpath, "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo"
+    wait_for_ajax
+    assert_true $b.link(:xpath, "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a").text.include? "Logo"
 
     browse_to_new_project
-    click $driver[:link_text, 'YES, that\'s awesome!']
+    $b.div(:id, 'fallr').wait_until_present
+    $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    $b.link(:id, 'fallr-button-yes').click
+    $b.div(:id, 'fallr-overlay').wait_while_present
 
     # These assertions make sure the stuff for the first page is still all there
     first_page_asserts
@@ -516,21 +531,26 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     browse_to_register
     register_form_fill_hansolo
-    assert_equal 'hansolo', $driver[:xpath, "//div[@id='header']/div[1]/div/div[2]/div[1]/a"].text
+    assert_equal 'hansolo', $b.link(:xpath, "//div[@id='header']/div[1]/div/div[2]/div[1]/a").text
     browse_to_logout
 
     browse_to_new_project
     click_logo_design
     form_fill_first_page
     $b.link(:id, 'from-create-brief').click
+    wait_for_ajax
 
     browse_to_login
     login_form_fill_hansolo
 
-    assert_true $driver[:xpath, "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo"
+    assert_true $b.link(:xpath, "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a").text.include? "Logo"
     browse_to_new_project
-    click $driver[:link_text, 'YES, that\'s awesome!']
 
+    $b.div(:id, 'fallr').wait_until_present
+    $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    $b.link(:id, 'fallr-button-yes').click
+    $b.div(:id, 'fallr-overlay').wait_while_present
+    $b.link(:id, 'tab2').click
     # These assertions make sure the stuff for the first page is still all there
     first_page_asserts
 
@@ -544,18 +564,13 @@ class TestDTPathToPayment < Test::Unit::TestCase
     first_page_asserts 'all-styles'
 
     browse_to_new_project
-    click $driver[:link_text, 'YES, that\'s awesome!']
+    $b.div(:id, 'fallr').wait_until_present
+    $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    $b.link(:id, 'fallr-button-yes').click
+    $b.div(:id, 'fallr-overlay').wait_while_present
+    $b.link(:id, 'tab2').click
 
-    assert_equal 'true', $driver[:id, 'no-pref'][:checked]
-  end
-  def wait_for_error
-    return $wait.until { e = $driver[:class, 'error']; e if e.displayed? }
-  end
-
-  def assert_no_error
-    assert_raise(Selenium::WebDriver::Error::NoSuchElementError) {
-      $driver[:class, 'error'].displayed?
-    }
+    assert_true $b.radio(:id, 'no-pref').set?
   end
 
   def first_page_asserts type = 'regular'

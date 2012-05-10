@@ -6,7 +6,7 @@ module DTP2PButtonHelper
   end
 
   def click_print_design
-    $b.link(:id, 'logo-design').click
+    $b.link(:id, '17').click
   end
 
   def click_standard

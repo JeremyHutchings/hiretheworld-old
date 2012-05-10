@@ -105,11 +105,13 @@ module PathToPaymentFormHelper
           countryCode.select 'Canada'
           $b.div(:id, 'ajax-loader').wait_while_present
           $b.select_list(:name, 'provinceCode').select 'British Columbia'
+          $b.div(:id, 'ajax-loader').wait_while_present
         elsif type.include? 'US'
           #click countryCode
           countryCode.select 'United States'
           $b.div(:id, 'ajax-loader').wait_while_present
           $b.select_list(:name, 'provinceCode').select 'California'
+          $b.div(:id, 'ajax-loader').wait_while_present
         else
           #click countryCode
           countryCode.select 'Iran'
@@ -135,7 +137,7 @@ module PathToPaymentFormHelper
       $b.link(:id, 'add-promo-code').click
       $b.text_field(:name, 'promo_code').set('cr001')
 
-      if( $b.text_field(:name, 'email_address').visible? )
+      if( $b.text_field(:name, 'email_address').exists? )
         $b.text_field(:name, 'email_address').set('han_solo_dude@mailinator.com')
       end
     elsif type.include? 'bad_name'
@@ -163,10 +165,11 @@ module PathToPaymentFormHelper
         $b.select_list(:name, 'paypal-country').select 'Canada'
         $b.select_list(:name, 'paypal-province').select 'British Columbia'
       end
-      if( $b.text_field(:name, 'email_address').visible? )
+      if( $b.text_field(:name, 'email_address').exists? )
         $b.text_field(:name, 'email_address').set('han_solo_dude@mailinator.com')
       end
     end
     # $driver[:name, 'email_address').set('htw+hansolo@mailinator.com' # don't think this is required yet
+    $b.div(:id, 'ajax-loader').wait_while_present
   end
 end
