@@ -122,7 +122,7 @@ class Tasks extends CI_Controller {
           $data['reply-to'] = 'evan@hiretheworld.com';
 
           $data['contest_name'] = $proj->name;
-          $data['contest_url'] = site_url('designtourney/project/' . url_title($proj->name) . '/' . $proj->id);
+          $data['contest_url'] = createProjectURL($proj->id);
           $data['extension_length'] = Project::$_EXTENSION_LENGTH;
           $data['user'] = $this->DT_User;
 
@@ -404,7 +404,7 @@ class Tasks extends CI_Controller {
   /**
    * Goes through all the subscription for hot or not unlock
    *  sends an email if it is unlocked
-   *  
+   *
    */
   function processHotOrNotReminder($verification = null)
   {

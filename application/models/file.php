@@ -169,21 +169,21 @@ class File extends BaseModel
       'purpose'             => 'client-software',
       'code'                => 'client-software',
       'bucket'              => 'client-software',
-      's3_acl'              => 'authenticated-read'
+      's3_acl'              => 'public-read'
       ),
     array(
       'id'                  => 18,
       'purpose'             => 'client-updater',
       'code'                => 'client-updater',
       'bucket'              => 'client-updater',
-      's3_acl'              => 'authenticated-read'
+      's3_acl'              => 'public-read'
       ),
     array(
       'id'                  => 19,
       'purpose'             => 'client-installer',
       'code'                => 'client-installer',
       'bucket'              => 'client-installer',
-      's3_acl'              => 'authenticated-read'
+      's3_acl'              => 'public-read'
       )
  );
 
@@ -969,7 +969,7 @@ class File extends BaseModel
         'success' => false
       );
     }
-    
+
     file_put_contents('./application/tmp/'.$file_name, $file);
 
     $full_path = realpath('./application/tmp/'.$file_name);

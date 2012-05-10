@@ -85,7 +85,7 @@
                 <a href="#" class="action cancel-reply">Cancel</a>
                 </div>
               </div>
-              <form method="post" action="<?= HTW.'idea-contests/contests/processReply' ?>" method="post" class="reply-msg">
+              <form method="post" action="<?= site_url('idea-contests/contests/processReply') ?>" method="post" class="reply-msg">
                 <div class="prepend-1">
                   <? foreach( pitch::$_RESPONSE as $reply ): $reply = (object)$reply ?>
                     <?= form_radio(array('name'=>'response_id','id'=>'response_id', 'value'=>$reply->id,'checked'=>false,'class'=>'span-1 radio{'.$reply->id.'}')) ?>

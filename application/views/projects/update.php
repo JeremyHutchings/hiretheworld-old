@@ -71,6 +71,7 @@
       </div>
     </div>
   <? endif ?>
+  <? $dt_user = $this->load->model_temp('dt_user', true); ?>
   <? foreach ( $projects as $proj ): ?>
     <?
       $proj = $system_project->load($proj);
@@ -95,7 +96,7 @@
           case 'Design Contest' :
             $icon_src = site_url('application/images/icon-contests-design.png');
             $icon_alt = $contest_type_string;
-            $proj_url = site_url('designtourney/project/' . url_title($proj->project_name) . '/' . $proj->obj->id);
+            $proj_url = createProjectURL($proj->obj->id);
             $submit_url = site_url('designtourney/entries/add/' . $proj->obj->id);
             break;
           case 'Idea Contest' :
@@ -203,8 +204,10 @@
                 $remainingLabel = 'Date Ended';
                 $remainingTime = date('M j, Y', strtotime($proj->obj->end_date()));
               }
+
               // Hot or not public is set whenever unlock is set
-              $show_hon = ( $proj->obj->hot_or_not_public == 1 && $proj->obj->isHoNUnlocked() );
+              $dt_user->load($this->auth_user);
+              $show_hon = ( $proj->obj->isHoNUnlocked() && ($proj->obj->hot_or_not_public == 1 || ($proj->obj->hot_or_not_designers == 1 && $dt_user->designedFor($proj->obj))));
             ?>
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-time.png') ?>" alt="" />
@@ -238,7 +241,7 @@
       <? else: ?>
         <div class="span-13">
           <img src="<?= $icon_src ?>" alt="<?= $icon_alt ?>" title="<?= $icon_alt ?>" class="project-icon" />
-          <a href="<?= site_url('freelance/jobs/view/'.$proj->obj->id) ?>" class="large"><?= $proj->project_name ?></a>
+          <a href="<?= createFreelanceJobURL($proj->obj->id) ?>" class="large"><?= $proj->project_name ?></a>
           <div class="small">
             <?= $breadcrumbStr ?>
           </div>
@@ -267,7 +270,7 @@
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" alt="" />Applicants
             </div>
-            <div class="giant"><?= $proj->project_entries ?></div>
+            <div class="giant"><?= $proj->obj->numberOfCandidates('applied') ?></div>
           </div>
           <div class="span-2 last">
           <? if( !$this->auth_user->owns($proj->obj) ): ?>
@@ -278,7 +281,7 @@
                 <a href="<?= site_url('freelance/applications/create') . '/'.$proj->obj->id ?>" class="small action align-right span-2 apply-btn push-down">Apply</a>
               <? endif ?>
             <? else: ?>
-              <a href="<?= site_url('freelance/jobs/view') . '/'.$proj->obj->id ?>" class="small action-right span-2">View Project</a>
+              <a href="<?= createFreelanceJobURL($proj->obj->id) ?>" class="small action-right span-2">View Project</a>
             <? endif ?>
           <? endif ?>
           </div>

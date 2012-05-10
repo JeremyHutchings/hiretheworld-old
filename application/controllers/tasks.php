@@ -722,7 +722,7 @@ class Tasks extends CI_Controller {
     file_put_contents('./mkt/static/includes/credibility_numbers/designers-per-contest.txt', $this->project->averageDesignerCount(true));
   }
 
-    /**
+  /**
    * Sends an email if 24 hours have passed since the user signed up and they have done no actions
    *
    * @param  int $verification

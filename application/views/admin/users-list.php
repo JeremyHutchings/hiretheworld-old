@@ -1,6 +1,7 @@
 <div id="report" class="span-24">
   <? $this->load->view('admin/pagination') ?>
-  <table class="span-24" style="border-bottom:none;">
+  &nbsp;[Total results: <?= $total_result ?>]
+  <table class="span-24">
     <thead>
       <tr>
         <th rowspan=2 class="first span-5"><a href="#" class="sort" id="user_name">User</a></th>
@@ -22,6 +23,7 @@
         <th class="span-2"><a href="#" class="sort" id="total_spent">Total Spent</a></th>
       </tr>
     </thead>
+
     <tbody>
     <? foreach( $users as $key => $cur ): $userObject->read($cur->id); ?>
       <tr>
@@ -55,9 +57,6 @@
             <a href="<?= site_url('admin/ban/' . $cur->id . '/1') ?>">[Ban]</a>
           <? endif ?>
         </td>
-      </tr>
-      <tr>
-        <td colspan=14 style="border-bottom:1px solid black;">Subcategories:&nbsp;<?= commaDelimit($userObject->subcategories(),'name') ?></td>
       </tr>
     <? endforeach ?>
     </tbody>

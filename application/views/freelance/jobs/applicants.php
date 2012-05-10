@@ -71,8 +71,10 @@
           <div class = "span-10">
             <div class = "span-10 left-links">
               <a href = "<?= site_url('profile/'.$candidate->user_name) ?>">View Profile</a>
-              <span id = "divider"></span>
-              <a href = "<?= site_url('profile/'.$candidate->user_name).'#portfolio' ?>">View Portfolio</a>
+              <? if( count($candidate->portfolio()) > 0 ): ?>
+                <span id = "divider"></span>
+                <a href = "<?= site_url('profile/'.$candidate->user_name).'#portfolio' ?>">View Portfolio</a>
+              <? endif ?>
               <? if( $application->invited ): ?>
               <span id = "divider"></span>
               <span class = "icon-invitation-applied">
@@ -360,8 +362,10 @@
           <div class = "span-10">
             <div class = "span-10 left-links">
               <a href = "<?= site_url('profile/'.$candidate->user_name) ?>">View Profile</a>
-              <span id = "divider"></span>
-              <a href = "<?= site_url('profile/'.$candidate->user_name).'#portfolio' ?>">View Portfolio</a>
+              <? if( count($candidate->portfolio()) > 0 ): ?>
+                <span id = "divider"></span>
+                <a href = "<?= site_url('profile/'.$candidate->user_name).'#portfolio' ?>">View Portfolio</a>
+              <? endif ?>
               <? if( $application->invited ): ?>
                 <span id = "divider"></span>
                 <span class = "icon-invitation-applied">
@@ -388,7 +392,7 @@
           <div id = "divider"></div>
           <div class = "left">Projects Completed: <?= $candidate->numberOfAssignments('completed') ?></div>
           <div id = "divider"></div>
-          <div class = "left">Contests Won: <?= $dt_user->getRelatedModel('dt_user', 'id')->countTourneysWon() ?></div>
+          <div class = "left">Contests Won: <?= $dt_user->countTourneysWon() ?></div>
         </div>
       </div>
     </div>

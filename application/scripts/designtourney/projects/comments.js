@@ -1,8 +1,10 @@
 $(document).ready(function() {
   $('.tooltip-comment').each(function(){
 
-     $(this).qtip({
-        content: $(this).siblings('.hidden').html(),
+    $(this).qtip("destroy");
+
+    $(this).qtip({
+        content: $(this).next('.hidden').html(),
         position: {
           my: 'bottom center',
           at: 'top center',

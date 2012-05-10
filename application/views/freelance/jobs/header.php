@@ -102,7 +102,7 @@
       <tbody>
         <tr>
           <td><?= $job->terms() ?></td>
-          <td><?= $job->numberOfCandidates() ?></td>
+          <td><?= $job->numberOfCandidates('applied') ?></td>
           <td class = "last-child">
           <?= date('M d, Y', strtotime($job->publish_date)) ?>
           </td>

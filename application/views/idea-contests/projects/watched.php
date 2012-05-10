@@ -26,7 +26,7 @@
 			<? $project = $projectObject->load($project); ?>
         <tr class="own" >
          <td class="span-7">
-    		<a href="<?= HTW.'idea-contests/project/'.url_title($project->name).'/entries/'.$project->id ?>"><?= $project->_html->name ?></a>
+    		<a href="<?= site_url('idea-contests/project/'.url_title($project->name).'/entries/'.$project->id) ?>"><?= $project->_html->name ?></a>
 		</td>
 		<?
 			if( $date = diff($project->end_date()) )
@@ -55,13 +55,13 @@
     	<? elseif( $project->fileUploaded() ): ?>
 				Awaiting download of files
 			<? elseif( $project->winnersSelected() and $user->wins($project) ): ?>
-				<a href="<?= HTW.'idea-contests/project/upload/winner/'.$project->id ?>" title="Upload Files">Upload Files</a>
+				<a href="<?= site_url('idea-contests/project/upload/winner/'.$project->id) ?>" title="Upload Files">Upload Files</a>
       <? elseif( $project->winnersSelected() ): ?>
         Winner selected
 			<? elseif( !$project->winnersSelected() ): ?>
 				Awaiting winner selection
 			<? elseif( $project->published() and $this->auth_user->owns($project) ): ?>
-				<a href="<?= HTW.'idea-contests/entries/add/'.$project->id  ?>" title="Submit Entries">Submit Entries</a>
+				<a href="<?= site_url('idea-contests/entries/add/'.$project->id)  ?>" title="Submit Entries">Submit Entries</a>
 			<? endif ?>
         </tr>
 			<? endforeach ?>

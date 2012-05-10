@@ -1,6 +1,6 @@
 <div class="bgcolor-white span-24 last">
 <h2 class="prepen-1 span-23">Select your contacts from the list below</h2>
-<form action="<?= HTW.'idea-contests/share/send' ?>" method="post">
+<form action="<?= site_url('idea-contests/share/send') ?>" method="post">
   <div class="contact-div span-24 last">
     <div class="contact-list-div">
       <?= form_label('All','all') ?>

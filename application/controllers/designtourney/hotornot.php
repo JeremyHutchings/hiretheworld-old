@@ -113,7 +113,7 @@ class Hotornot extends CI_Controller
   public function registerUserEmail($id = 0, $code = null)
   {
     $this->project->read($id);
-    if( $this->project->exists() && !$this->project->winnersSelected() && $this->project->isHoNUnlocked() )
+    if( $this->project->exists() && $this->project->isHoNUnlocked() )
     {
       if( $code === $this->project->code || $this->project->hot_or_not_public == 1 )
       {
@@ -143,7 +143,7 @@ class Hotornot extends CI_Controller
   public function preview($id = null, $code = 0)
   {
     $this->project->read($id);
-    if( $this->project->exists() && !$this->project->winnersSelected() && $this->project->isHoNUnlocked() )
+    if( $this->project->exists() && $this->project->isHoNUnlocked() )
     {
       if( $code === $this->project->code || $this->project->hot_or_not_public == 1 )
       {
@@ -201,7 +201,7 @@ class Hotornot extends CI_Controller
   public function registerVote($id = null, $code = 0)
   {
     $this->project->read($id);
-    if( $this->project->exists() && !$this->project->winnersSelected() && $this->project->isHoNUnlocked() )
+    if( $this->project->exists() && $this->project->isHoNUnlocked() )
     {
       if( $this->project->code === $code || $this->project->hot_or_not_public == 1 )
       {
@@ -248,7 +248,7 @@ class Hotornot extends CI_Controller
   public function done($id = null, $code = 0)
   {
     $this->project->read($id);
-    if( $this->project->exists() && !$this->project->winnersSelected() && $this->project->isHoNUnlocked() )
+    if( $this->project->exists() && $this->project->isHoNUnlocked() )
     {
       if( $this->project->code === $code || $this->project->hot_or_not_public == 1 )
       {
@@ -265,7 +265,7 @@ class Hotornot extends CI_Controller
         $data['page_title'] = 'Graphic Design Jury';
         $data['page_description'] = '';
         $data['hot_or_not_code'] = $code;
-        set_OG_data($this->project, $data)
+        set_OG_data($this->project, $data);
         $this->load->view('includes/main', $data);
       }
       else
@@ -291,7 +291,7 @@ class Hotornot extends CI_Controller
   public function rate($id = null, $code = 0, $entry_id = 0)
   {
     $this->project->read($id);
-    if( $this->project->exists() && !$this->project->winnersSelected() && $this->project->isHoNUnlocked() )
+    if( $this->project->exists() && $this->project->isHoNUnlocked() )
     {
       // Show the preview page
       if($entry_id == 0)
@@ -416,8 +416,8 @@ class Hotornot extends CI_Controller
         if( $designers == 1 )
         {
           $this->load->model('htw_user', 'designer');
-          $designers = $this->project->designers();
-          foreach($designers as $designer_id)
+          $project_designers = $this->project->designers();
+          foreach($project_designers as $designer_id)
           {
             $this->designer->clear();
             $this->designer->read($designer_id->designer_id);
@@ -472,7 +472,7 @@ class Hotornot extends CI_Controller
 
     $this->project->read($id);
 
-    if( $this->project->exists() && !$this->project->winnersSelected() && $this->project->isHoNUnlocked() )
+    if( $this->project->exists() && $this->project->isHoNUnlocked() )
     {
       if( $this->project->code === $code || $this->project->hot_or_not_public == 1 )
       {

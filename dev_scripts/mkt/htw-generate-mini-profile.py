@@ -1,4 +1,4 @@
-"""Outputs a mini-profile for a given set of user_id's. Outputs an html fragment as a file, plus the avatar image, for each one
+"""Outputs a mini-profile for a given set of user_names's. Outputs an html fragment as a file, plus the avatar image, for each one
 
 Intended to be run locally, on an up to date database
 to generate; not to be run on the live server.
@@ -162,7 +162,7 @@ for c_user in r_users:
         s += '        <img src="%s%s.png" alt="" class="left" itemprop="image" />\n' % (avatar_url, c_user['lcase_user_name'])
 
         if c_user['htw_approved']:
-            s += '        <img class="approved" src="/application/images/badges/htw-approved.png" title="HiretheWorld Approved Freelancer" />\n'
+            s += '        <img class="badge" src="/application/images/badges/htw-approved-small.png" title="HiretheWorld Approved Freelancer" />\n'
 
         s += '      </div>\n'
         s += '      <div class="left">\n'

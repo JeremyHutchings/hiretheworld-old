@@ -13,7 +13,7 @@
           </div>
         <? endif ?>
         <div class="span-24 last">
-          <a href="<?= HTW.'browse/Idea-Contests~(IDEA)/' ?>" class="font-white">Show All Open and Closed Idea Contests</a>
+          <a href="<?= site_url('browse/Idea-Contests~(IDEA)/') ?>" class="font-white">Show All Open and Closed Idea Contests</a>
         </div>
       <? else: ?>
         <? if( $projectTypeObject->exists() ): ?>
@@ -22,7 +22,7 @@
           </div>
         <? endif ?>
         <div class="span-24 last">
-          <a href="<?= HTW.'browse/Idea-Contests~(IDEA)/' ?>" class="font-white">Show All Open Idea Contests</a>
+          <a href="<?= site_url('browse/Idea-Contests~(IDEA)/') ?>" class="font-white">Show All Open Idea Contests</a>
         </div>
       <? endif ?>
     </div>
@@ -41,9 +41,9 @@
             <? $projectType = $projectTypeObject->load($projectType); ?>
             <div class="span-5 space-bottom">
               <? if( $status == 'open' ): ?>
-                <a href="<?= HTW.'idea-contests/projects/open/'.strtolower($category->_html->name).'/'.strtolower(url_title($projectType->name)).'/'.$projectType->id.'/1' ?>" title="<?= $projectType->_html->name.' design' ?>" class="font-white"><?=$projectType->_html->name ?></a>
+                <a href="<?= site_url('idea-contests/projects/open/'.strtolower($category->_html->name).'/'.strtolower(url_title($projectType->name)).'/'.$projectType->id.'/1') ?>" title="<?= $projectType->_html->name.' design' ?>" class="font-white"><?=$projectType->_html->name ?></a>
               <? else: ?>
-                <a href="<?= HTW.'idea-contests/projects/list/'.strtolower($category->_html->name).'/'.strtolower(url_title($projectType->name)).'/'.$projectType->id.'/1' ?>" title="<?= $projectType->_html->name.' design' ?>" class="font-white"><?=$projectType->_html->name ?></a>
+                <a href="<?= site_url('idea-contests/projects/list/'.strtolower($category->_html->name).'/'.strtolower(url_title($projectType->name)).'/'.$projectType->id.'/1') ?>" title="<?= $projectType->_html->name.' design' ?>" class="font-white"><?=$projectType->_html->name ?></a>
               <? endif ?>
             </div>
             <div class="span-1 last font-white"><?= $projectType->numberOfProjects($status) ?></div>
