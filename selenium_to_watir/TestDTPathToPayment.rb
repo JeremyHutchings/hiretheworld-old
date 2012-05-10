@@ -224,33 +224,26 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     $b.link(:id, 'from-create-brief').click
 
-    wait_for_page_load
+    wait_for_ajax
 
     click_add_additional
 
     form_fill_mult_prize 'below_minimum'
 
     #did we get a warning?
-    assert_true $driver[:xpath, "//div[contains(@class,'reminder')]/div/span/p"].displayed?
+    puts $b.p(:xpath, "//div[contains(@class,'reminder')]/div/span/p").visible?
 
     form_fill_mult_prize 'good'
 
     # Make sure the warning is gone
-    begin
-        $driver[:xpath, "//div[contains(@class,'reminder')]/div/span/p"]
-        #No exceptions raised, warning still exists
-        assert_false true
-    rescue Selenium::WebDriver::Error::NoSuchElementError
-        # Could not find the element
-        # Reminder is gone
-        assert_true true
-    end
+    puts $b.p(:xpath, "//div[contains(@class,'reminder')]/div/span/p").visible?
 
     $b.link(:id, 'from-contest-details').click
-    wait_for_page_load
+    wait_for_ajax
 
     form_fill_third_page
     $b.link(:id, 'from-start-contest').click
+    wait_for_ajax
 
     $wait.until { $driver[:id, "notification-messages"].displayed? }
     assert_true $driver[:xpath, "//div[@id='notification-messages']/div/div"].text.include? 'Congratulations'
