@@ -3845,10 +3845,10 @@ class HTW_User extends BaseModel
           $this->setType(1);
 
         // Default notification settings
-        $this->notifications = $this->defaultSettings();
+        $this->defaultSettings();
 
         // Default profile sections
-        $this->notifications = $this->defaultProfileOrder();
+        $this->defaultProfileOrder();
 
         if( !is_numeric( $this->fb_id ) )
         {

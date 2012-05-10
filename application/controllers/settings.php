@@ -209,7 +209,7 @@ class Settings extends CI_Controller {
     }
 
 
-    $this->auth_user->updateSetting($notifications, 'wants_email');
+    $this->auth_user->updateSetting($notifications);
 
     $this->htw_user->saveNotifications();
     $this->session->set_usermsg(2, 'Your notifications settings have been saved.');
