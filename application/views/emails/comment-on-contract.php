@@ -6,7 +6,7 @@
 </p>
 <p><?= nl2br($comment->_html->body) ?></p>
 <p>
-  <strong>Please do not reply to this email</strong>.To view your message, click <a href="<?= email_url('freelance/assignments/discussion/'.$source_id, false, $email_address) ?>">here</a> :
+  <strong>Please do not reply to this email</strong>.To view your message, click <a href="<?= email_url($email_address, 'freelance/assignments/discussion/'.$source_id) ?>">here</a> :
   <br />
-  <a href="<?= email_url('freelance/assignments/discussion/'.$source_id, false, $email_address) ?>"><?= site_url('freelance/assignments/discussion/'.$source_id) ?></a>
+  <a href="<?= email_url($email_address, 'freelance/assignments/discussion/'.$source_id) ?>"><?= site_url('freelance/assignments/discussion/'.$source_id) ?></a>
 </p>

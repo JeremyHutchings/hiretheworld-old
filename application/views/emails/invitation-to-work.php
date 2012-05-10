@@ -8,7 +8,7 @@
 <p><strong>Message</strong>: <?= nl2br($message->_html->body) ?></p>
 <hr />
 <p>
-  Please click <a href="<?= email_url('messages/view/'.$message->id, false, $email_address) ?>">here</a> to view and reply to this invitation:
+  Please click <a href="<?= email_url($email_address, 'messages/view/'.$message->id) ?>">here</a> to view and reply to this invitation:
   <br />
-  <a href="<?= email_url('messages/view/'.$message->id, false, $email_address) ?>"><?= site_url('messages/view/'.$message->id) ?></a>
+  <a href="<?= email_url($email_address, 'messages/view/'.$message->id) ?>"><?= site_url('messages/view/'.$message->id) ?></a>
 </p>

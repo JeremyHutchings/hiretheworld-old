@@ -65,7 +65,6 @@ function verifyUserEmail()
 
   if ($ci->auth_user->exists())
   {
-
     $em = "";
 
     if (!empty($get))

@@ -7,5 +7,5 @@
 <p>
   Please click the link below to log in and download your files:
   <br />
-  <a href="<?= email_url(contest_uri($project).'projects/wrap-up/'.$project->id.'/#prize-'.$prize_rank, true, $email_address) ?>"><?= site_url(contest_uri($project).'projects/wrap-up/'.$project->id.'/#prize-'.$prize_rank,true) ?></a>
+  <a href="<?= email_url($email_address, contest_uri($project).'projects/wrap-up/'.$project->id.'/#prize-'.$prize_rank, true) ?>"><?= site_url(contest_uri($project).'projects/wrap-up/'.$project->id.'/#prize-'.$prize_rank,true) ?></a>
 </p>

@@ -7,7 +7,7 @@ Your project: "<?= $job->_html->title ?>" has received a message via its clarifi
 <p><?= nl2br($comment->_html->body) ?></p>
 
 <p>
-	Click <a href="<?= email_url(createFreelanceJobURL($job), false, $email_address, false) ?>" alt="<?= $job->_html->title ?>">here</a> to return to your project posting.
+	Click <a href="<?= email_url($email_address, createFreelanceJobURL($job)) ?>" alt="<?= $job->_html->title ?>">here</a> to return to your project posting.
 </p>
 
 <p>

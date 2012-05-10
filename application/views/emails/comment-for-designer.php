@@ -8,7 +8,7 @@
   <?= nl2br( $comment->body ) ?>
 </p>
 <p>
-  <strong>Please do not reply to this email</strong>. You can view your <a href="<?= email_url(contest_uri($project).'entries/view/'.$entry->id, false, $email_address) ?>">comments</a> here:
+  <strong>Please do not reply to this email</strong>. You can view your <a href="<?= email_url($email_address, contest_uri($project).'entries/view/'.$entry->id) ?>">comments</a> here:
   <br />
   <a href="<?= email_url(contest_uri($project).'entries/view/'.$entry->id, false, $email_address) ?>"><?= site_url(contest_uri($project).'entries/view/'.$entry->id) ?></a>
 </p>

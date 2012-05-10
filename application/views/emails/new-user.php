@@ -10,12 +10,12 @@
   <strong>Password: </strong> <?= $temp_password ?>
 </p>
 <p>
-  You can change your password at anytime, by <a href="<?= email_url('settings/password', false, $email_address) ?>">clicking here</a>:<br />
-  <a href="<?= email_url('settings/password', false, $email_address) ?>"><?= site_url('settings/password') ?></a>
+  You can change your password at anytime, by <a href="<?= email_url($email_address, 'settings/password') ?>">clicking here</a>:<br />
+  <a href="<?= email_url($email_address, 'settings/password') ?>"><?= site_url('settings/password') ?></a>
 </p>
 <p>
   To activate your account, please click the following link:<br />
-  <a href="<?= email_url('users/activate/'.md5($user->user_name).'.'.$user->id, false, $email_address) ?>">
+  <a href="<?= email_url($email_address, 'users/activate/'.md5($user->user_name).'.'.$user->id) ?>">
     <?= site_url('users/activate/'.md5($user->user_name).'.'.$user->id) ?>
   </a>
 </p>

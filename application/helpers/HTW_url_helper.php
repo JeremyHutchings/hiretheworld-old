@@ -6,8 +6,6 @@ function site_url($uri = '',$has_anchor = false)
   $buffer = $CI->config->site_url($uri,$has_anchor);
   $position = strpos($uri, '?');
 
-  var_dump($buffer);
-
   if ($position !== false)
   {
     $filename = substr($uri, 0, $position);
@@ -144,7 +142,6 @@ function email_url($email, $url, $has_anchor = false)
   {
     $em='';
   }
-
   else
   {
     $char = (strpos($url, '?') === false) ? "?" : "&";

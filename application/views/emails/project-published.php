@@ -27,8 +27,8 @@
   </li>
 </ol>
 <p>
-  You can view the entries on your <a href="<?= email_url(contest_uri($project).'project/'.url_title($project->name).'/'.$project->id, false, $email_address) ?>">project page</a>:<br />
-  <a href="<?= email_url(contest_uri($project).'project/'.url_title($project->name).'/'.$project->id, false, $email_address) ?>"><?= site_url(contest_uri($project).'project/'.url_title($project->name).'/'.$project->id) ?></a>
+  You can view the entries on your <a href="<?= email_url($email_address, contest_uri($project).'project/'.url_title($project->name).'/'.$project->id) ?>">project page</a>:<br />
+  <a href="<?= email_url($email_address, contest_uri($project).'project/'.url_title($project->name).'/'.$project->id) ?>"><?= site_url(contest_uri($project).'project/'.url_title($project->name).'/'.$project->id) ?></a>
 </p>
 <p>
   We hope this helps, and please feel free to contact us and provide feedback. We have integrated lots of Project Leader input into the design of the site since we launched.
