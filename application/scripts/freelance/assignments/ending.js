@@ -19,13 +19,6 @@ $(function(){
       {
         remote: $('#base_url').val()+'validate/securityAnswer/'
       },
-      'amount':
-      {
-        required: true,
-        number: true,
-        min: 0,
-        max: 50000
-      },
       'amount_number':
       {
         required: true,
@@ -39,11 +32,6 @@ $(function(){
       'answer':
       {
         remote: 'Wrong answer'
-      },
-      'amount':
-      {
-        min: 'Amount paid must be at least $0',
-        max: 'Amount paid must not exceed $50,000'
       },
       'amount_number':
       {
