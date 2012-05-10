@@ -236,6 +236,7 @@
           <?
             $count = 1;
             $count_verified = 0;
+            $select_inprogress = (!$this->auth_user->hasVerifiedPaymentMethod());
           ?>
           <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObject->load( $paymentMethod ) ?>
             <div class="span-24 last">
@@ -247,7 +248,7 @@
                     'value' => $paymentMethod->id,
                   );
 
-                  if ($paymentMethod->is('active'))
+                  if ($paymentMethod->is('active') || $paymentMethod->is('inProgress'))
                   {
                     $count_verified++;
                     $radio_properties['class'] = 'required';
@@ -257,7 +258,16 @@
                     $radio_properties['disabled'] = 'disabled';
                   }
 
-                  $radio_properties['checked'] = $paymentMethod->isVerified() && $paymentMethod->isPrimary();
+                  if ($select_inprogress && $paymentMethod->is('inProgress'))
+                  {
+                    $radio_properties['checked'] = true;
+                    $select_inprogress = false;
+                  }
+                  else
+                  {
+                    $radio_properties['checked'] = $paymentMethod->isVerified() && $paymentMethod->isPrimary();
+                  }
+
                   echo form_radio($radio_properties);
                 ?>
               </div>

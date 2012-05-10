@@ -996,6 +996,17 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Return true if the user has payment methods with queued amounts
+   */
+  public function hasQueuedPaymentMethods()
+  {
+    $ci = &get_instance();
+
+    $ci->db->select('count(*) AS cnt')->where('user_id', $this->id)->where('queued >', 0);
+    return ($ci->db->get('payment_methods')->row()->cnt > 0);
+  }
+
+  /**
    * Return the undeleted withdrawal methods of this user.
    *
    * @param $type : Can be used to specify the type of withdrawal method. Default null.
@@ -2986,7 +2997,7 @@ class HTW_User extends BaseModel
       $ci->load->model('SystemMessage');
       $message_id = SystemMessage::$_TYPES[$message]['id'];
     }
-    else 
+    else
       $message_id = $message;
 
     $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
@@ -3034,7 +3045,7 @@ class HTW_User extends BaseModel
       $ci->load->model('SystemMessage');
       $message_id = SystemMessage::$_TYPES[$message]['id'];
     }
-    else 
+    else
       $message_id = $message;
 
     return $this->db->select('*')->where(array('message_id' => $message_id, 'user_id' => $this->id))->limit(1)->order_by('id DESC')->get('users_system_messages')->row();

@@ -1519,6 +1519,13 @@ class Ledger extends BaseModel
       // create an invoice for the transaction
       $invoice->payment($user_id, $amount, $payment_transaction_id);
       $invoice->action |= (empty($invoice_id)) ? 0 : Invoice::$_ACTION['flag_direct_payment'];
+
+      // if the associated payment method is unverified, or has a queued
+      // amount, we should add the unverified funds flag
+      $payment_method = $ci->load->model_temp('PaymentMethod', true);
+      $payment_method->read($payment_method_id);
+      $invoice->action |= ($payment_method->is('inProgress')) ? Invoice::$_ACTION['flag_unverified'] : 0;
+
       $invoice->save();
 
       // Patch the transactions affected by this invoice.
@@ -1601,10 +1608,14 @@ class Ledger extends BaseModel
     $ci->load->model('Ledger_email', 'ledger_email');
 
     $payment_method_id = self::chargePaymentMethod($amount, $user_id, $payment_method);
-    if ($payment_method_id === false)
+    if (!$payment_method_id)
     {
       // send failure email to admin
-      $ci->ledger_email->failure($amount, $user_id, $payment_method, $currency, $note, $invoice_id, $parent_id);
+      if ($amount > 0)
+      {
+        $ci->ledger_email->failure($amount, $user_id, $payment_method, $currency, $note, $invoice_id, $parent_id);
+      }
+
       return false;
     }
 
@@ -3966,20 +3977,23 @@ class Ledger extends BaseModel
    * Set the duplicate CC static member variable if a duplicate credit
    * card is detected.
    *
+   * To support queued payments, $amount may be changed to include the
+   * queued payment amount.
+   *
    * @param double
    * @param integer
    * @param bool|integer|object|array
    * @return object|integer|false
    */
-  protected static function chargePaymentMethod($amount, $user_id, $payment_method = true)
+  protected static function chargePaymentMethod(&$amount, $user_id, $payment_method = true)
   {
-    self::$_duplicate_CC = false;
-
-    self::roundToTolerance($amount);
-    if (($amount <= 0) || empty($payment_method))
+    if (empty($payment_method))
     {
       return false;
     }
+
+    self::$_duplicate_CC = false;
+    self::roundToTolerance($amount);
 
     $ci = &get_instance();
 
@@ -3987,6 +4001,11 @@ class Ledger extends BaseModel
     // add a new payment method, and automatically charge that profile.
     if (is_array($payment_method))
     {
+      if (amount <= 0)
+      {
+        return false;
+      }
+
       $user = $ci->load->model_temp('htw_user', true);
 
       $user->read($user_id);
@@ -4038,6 +4057,12 @@ class Ledger extends BaseModel
       }
 
       if ((!is_object($payment_method)) || (!$payment_method->exists()))
+      {
+        return false;
+      }
+
+      // don't charge profile if there's nothing to charge
+      if ($amount + $payment_method->queued <= 0)
       {
         return false;
       }

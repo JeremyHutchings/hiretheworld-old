@@ -114,6 +114,17 @@
           }
 
         }
+        elseif ($financial->isAction('subsystem_payment') && $financial->isAction('flag_unverified'))
+        {
+          $description = '(QUEUED) ' . $financial->note;
+
+          $payment_method_id = $financial->paymentMethodId();
+          if ($payment_method_id)
+          {
+            $description .= ' ' . zenhelp(false, 'This amount will be charged to your credit card when you <a href="' . site_url('users/verifyPaymentMethod/' . $payment_method_id) . '">verify</a> it.');
+          }
+
+        }
         else
         {
           // Use the note field for design contests

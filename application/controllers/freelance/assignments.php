@@ -1414,7 +1414,7 @@ class Assignments extends CI_Controller
           if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
             // payment failed
-            $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
+            $this->invoice->setStatus('cancelled');
             $this->invoice->action |= Invoice::$_ACTION['flag_fail'] | Invoice::$_ACTION['rel_system'];
             $this->invoice->save();
 
@@ -1425,7 +1425,7 @@ class Assignments extends CI_Controller
             if ($escrow_ok)
             {
               // payment completed
-              $this->invoice->setStatus(Ledger::$_STATUS['completed']);
+              $this->invoice->setStatus('completed');
               $this->invoice->save();
             }
 
@@ -1510,7 +1510,7 @@ class Assignments extends CI_Controller
           if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
             // escrow funding failed
-            $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
+            $this->invoice->setStatus('cancelled');
             $this->invoice->action |= Invoice::$_ACTION['flag_fail'] | Invoice::$_ACTION['rel_system'];
             $this->invoice->save();
 
@@ -1521,7 +1521,7 @@ class Assignments extends CI_Controller
             if ($escrow_ok)
             {
               // escrow funding completed
-              $this->invoice->setStatus(Ledger::$_STATUS['completed']);
+              $this->invoice->setStatus('completed');
               $this->invoice->save();
             }
 
@@ -1755,7 +1755,7 @@ class Assignments extends CI_Controller
               $this->auth_user->hasAdmin()
             )
           {
-            $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
+            $this->invoice->setStatus('cancelled');
 
             if ($this->auth_user->owns($this->assignment->job()))
             {
