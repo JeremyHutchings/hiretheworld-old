@@ -297,6 +297,15 @@ function replaceDummyButtons()
   }
 }
 
+/**
+ * This function makes sure that the field in question contains only
+ * numeric data, and if it doesn't, erases all non-numeric characters.
+ */
+function validateNumericEntries()
+{
+  var value = $(this).val();
+  $(this).val(value.replace(/[^\d]/g,''));
+}
 
 /*
  * Here lies the on-document-ready function.  Abandon hope all ye who enter here
