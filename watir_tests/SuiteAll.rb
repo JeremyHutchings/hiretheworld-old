@@ -9,4 +9,4 @@ Dir[File.dirname(__FILE__) + '/Test*.rb'].each { |file| require file }
 $site = ARGV[1] unless ARGV[1].nil?
 
 # second argument lets you pick browser; defaults to firefox
-$browser = ARGV[0].intern unless ARGV[0].nil?
+$browser = ARGV[0] unless ARGV[0].nil?
