@@ -487,6 +487,7 @@ class TestPathToHired < Test::Unit::TestCase
     $b.div(:id, 'fallr').wait_until_present
     assert_true $b.div(:id, 'fallr').visible?
     $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    sleep 0.5
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
@@ -508,6 +509,7 @@ class TestPathToHired < Test::Unit::TestCase
     $b.div(:id, 'fallr').wait_until_present
     assert_true $b.div(:id, 'fallr').visible?
     $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    sleep 0.5
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
@@ -540,6 +542,7 @@ class TestPathToHired < Test::Unit::TestCase
     $b.div(:id, 'fallr').wait_until_present
     assert_true $b.div(:id, 'fallr').visible?
     $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    sleep 0.5
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 

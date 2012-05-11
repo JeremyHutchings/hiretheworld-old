@@ -79,6 +79,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.div(:id, 'fallr').wait_until_present
     assert_true $b.div(:id, 'fallr').visible?
     $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    sleep 0.5
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
@@ -96,6 +97,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     $b.div(:id, 'fallr').wait_until_present
     $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    sleep 0.5
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
@@ -318,6 +320,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     $b.div(:id, 'fallr').wait_until_present
     $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    sleep 0.5
     $b.link(:id, 'fallr-button-no').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
@@ -328,6 +331,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     $b.div(:id, 'fallr').wait_until_present
     $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    sleep 0.5
     $b.link(:id, 'fallr-button-button1').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
@@ -344,6 +348,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     $b.div(:id, 'fallr').wait_until_present
     $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    sleep 0.5
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
@@ -356,6 +361,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     $b.div(:id, 'fallr').wait_until_present
     $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    sleep 0.5
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
@@ -425,8 +431,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
 
     $b.text_field(:name, 'email_address').set('han_solo@mailinator.com')
-    $b.div(:id, 'copyright').click
-    $b.wait_until{ !$b.text_field(:name, 'email_address').class_name.include? "notok" }
+    $b.wait_until{ ($b.text_field(:name, 'email_address').class_name.include? "notok") == false }
     assert_false $b.text_field(:name, 'email_address').class_name.include? "notok"
 
   end
@@ -520,6 +525,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_new_project
     $b.div(:id, 'fallr').wait_until_present
     $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    sleep 0.5
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
@@ -548,6 +554,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     $b.div(:id, 'fallr').wait_until_present
     $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    sleep 0.5
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
     $b.link(:id, 'tab2').click
@@ -566,6 +573,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_new_project
     $b.div(:id, 'fallr').wait_until_present
     $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    sleep 0.5
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
     $b.link(:id, 'tab2').click
