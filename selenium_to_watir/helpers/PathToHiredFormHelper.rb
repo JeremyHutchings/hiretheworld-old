@@ -35,19 +35,15 @@ module PathToHiredFormHelper
       $b.radio(:id, 'private').set
     end
     if type.include? 'no_search_engine'
-      if !$b.radio(:id, 'feature[sej]').visible?
+      if !$b.radio(:id, 'feature[sej]').exists?
         $b.link(:id, 'advanced_options_toggle').click
       end
       $b.checkbox(:id, 'feature[sej]').set
     end
+    $b.div(:id, 'copyright').click
   end
 
   def form_fill_third_page type = 'free', logged_in = false
-
-    if type.include? 'different_billing'
-      #$driver.mouse.move_to $driver[:id, "different_billing"]
-      $b.checkbox(:id, "different_billing").set
-    end
 
     if( !logged_in )
       $b.text_field(:id, 'email').set('han_solo1@mailinator.com')
@@ -63,6 +59,11 @@ module PathToHiredFormHelper
 
     if( !logged_in )
       $b.text_field(:name, 'confirm_password').set('1234')
+    end
+
+    if type.include? 'different_billing'
+      #$driver.mouse.move_to $driver[:id, "different_billing"]
+      $b.checkbox(:name, "different_billing").set
     end
 
     if type.include? 'free' or type.include? 'different_billing'
@@ -106,7 +107,7 @@ module PathToHiredFormHelper
     if !type.include? 'autofill'
       if type.include? 'Canada'
         countryCode.select 'Canada'
-
+        $b.div(:id, 'ajax-loader').wait_while_present
         if type.include? 'free' or type.include? 'different_billing'
           province = $b.select_list(:name, 'registration_provinceCode')
         end
@@ -116,9 +117,10 @@ module PathToHiredFormHelper
         end
 
         province.select 'British Columbia'
+        $b.div(:id, 'ajax-loader').wait_while_present
       elsif type.include? 'US'
         countryCode.select 'United States'
-
+        $b.div(:id, 'ajax-loader').wait_while_present
         if type.include? 'free' or type.include? 'different_billing'
           province = $b.select_list(:name, 'registration_provinceCode')
         end
@@ -128,8 +130,10 @@ module PathToHiredFormHelper
         end
 
         province.select 'California'
+        $b.div(:id, 'ajax-loader').wait_while_present
       else
         countryCode.select 'Iran'
+        $b.div(:id, 'ajax-loader').wait_while_present
         if type.include? 'free' or type.include? 'different_billing'
           $b.text_field(:name, 'registration_state').set('Bermudian State')
         end
@@ -141,6 +145,7 @@ module PathToHiredFormHelper
 
     if type.include? 'different_billing'
       $b.select_list(:name, 'countryCode').select 'Antarctica'
+      $b.div(:id, 'ajax-loader').wait_while_present
       $b.text_field(:name, 'state').set('Zooropa')
     end
   end

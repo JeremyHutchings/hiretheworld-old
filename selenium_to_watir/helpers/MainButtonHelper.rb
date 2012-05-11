@@ -46,7 +46,7 @@ module MainButtonHelper
   end
 
   def multiselect_selected element, value
-    return $b.select_list(:id, element).selected_options.find { |option| option.text.downcase.include? value.downcase } != nil
+    return $b.select_list(:id, element).selected_options.find { |option| option.value.downcase.include? value.downcase } != nil
   end
   
 end
