@@ -1519,6 +1519,9 @@ class Project extends BaseProject
    */
   public function tax($item=null, $state = null)
   {
+    if( !$this->exists() )
+      return false;
+
     $tourney_tax = 0;
     $feature_tax = 0;
     $extension_tax = 0;
@@ -2290,6 +2293,9 @@ class Project extends BaseProject
    */
   public function getContestType()
   {
+    if( !$this->exists() )
+      return false;
+
     $query = 'SELECT `type` FROM categories c
         INNER JOIN dt_project_types pt ON pt.category_id = c.id
         INNER JOIN dt_projects p ON p.project_type_id = pt.id
@@ -2306,6 +2312,9 @@ class Project extends BaseProject
    */
   public function getContestTypeName()
   {
+    if( !$this->exists() )
+      return false;
+
     $query = 'SELECT pt.`name` FROM categories c
         INNER JOIN dt_project_types pt ON pt.category_id = c.id
         INNER JOIN dt_projects p ON p.project_type_id = pt.id

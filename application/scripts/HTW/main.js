@@ -297,6 +297,15 @@ function replaceDummyButtons()
   }
 }
 
+/**
+ * This function makes sure that the field in question contains only
+ * numeric data, and if it doesn't, erases all non-numeric characters.
+ */
+function validateNumericEntries()
+{
+  var value = $(this).val();
+  $(this).val(value.replace(/[^\d]/g,''));
+}
 
 /*
  * Here lies the on-document-ready function.  Abandon hope all ye who enter here
@@ -497,8 +506,14 @@ $(function() {
     return false;
   });
 
+  // prevent default for no-click
+  $('a.action.no-click').click(function(ev) {
+    ev.preventDefault();
+    return false;
+  });
+
   //disable clicking buttons multiple times.
-  $('a.action:not(.multi-click, .disabled)').click(function(ev){
+  $('a.action:not(.multi-click, .disabled, .no-click)').click(function(ev){
     var dummyButton = $('<a href="#" class="'+$(this).attr('class')+' current dummy-button"></a>');
     dummyButton.html($(this).html());
     $(this).before(dummyButton);

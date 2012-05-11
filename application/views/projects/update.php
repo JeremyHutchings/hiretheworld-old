@@ -71,6 +71,7 @@
       </div>
     </div>
   <? endif ?>
+  <? $dt_user = $this->load->model_temp('dt_user', true); ?>
   <? foreach ( $projects as $proj ): ?>
     <?
       $proj = $system_project->load($proj);
@@ -203,8 +204,10 @@
                 $remainingLabel = 'Date Ended';
                 $remainingTime = date('M j, Y', strtotime($proj->obj->end_date()));
               }
+
               // Hot or not public is set whenever unlock is set
-              $show_hon = ( $proj->obj->hot_or_not_public == 1 && $proj->obj->isHoNUnlocked() );
+              $dt_user->load($this->auth_user);
+              $show_hon = ( $proj->obj->isHoNUnlocked() && ($proj->obj->hot_or_not_public != NULL || ($proj->obj->hot_or_not_designers != NULL && $dt_user->designedFor($proj->obj))));
             ?>
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-time.png') ?>" alt="" />
@@ -267,7 +270,7 @@
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" alt="" />Applicants
             </div>
-            <div class="giant"><?= $proj->project_entries ?></div>
+            <div class="giant"><?= $proj->obj->numberOfCandidates('applied') ?></div>
           </div>
           <div class="span-2 last">
           <? if( !$this->auth_user->owns($proj->obj) ): ?>

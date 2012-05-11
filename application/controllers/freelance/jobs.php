@@ -686,7 +686,7 @@ class Jobs extends CI_Controller {
 
           if( $payment_confidence == false )
           {
-            $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please visit your <a href="' . site_url('financials/payments') . '">financials</a> page and verifiy your payment method.');
+            $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please visit your <a href="' . site_url('financials/payments') . '">financials</a> page and verify your payment method.');
           }
 
           if($moderation)
@@ -856,7 +856,7 @@ class Jobs extends CI_Controller {
       }
       else
         $this->session->set_usermsg(9, 'Posted project can not be deleted!');
-      redirect('freelance/jobs/mine/all');
+      redirect('freelance/jobs/mine/draft');
     }
     else
     {

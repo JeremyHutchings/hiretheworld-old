@@ -37,6 +37,14 @@ class Hotornot extends CI_Controller
           $user = $this->user->id;
           $old_user = $this->session->userdata('hon_' . $project->id);
 
+          // Connect the user
+          $this->load->model('UserConnection', 'userconnection', true);
+          $this->userconnection->primary_user_id = $project->owner_id;
+          $this->userconnection->secondary_user_id = $this->user->id;
+          $this->userconnection->medium = UserConnection::$_MEDIA['design_jury'];
+          $this->userconnection->setCreated();
+          $this->userconnection->save();
+
           if( $old_user )
           {
             $this->load->model_temp('entry');
@@ -113,9 +121,9 @@ class Hotornot extends CI_Controller
   public function registerUserEmail($id = 0, $code = null)
   {
     $this->project->read($id);
-    if( $this->project->exists() && !$this->project->winnersSelected() && $this->project->isHoNUnlocked() )
+    if( $this->project->exists() && $this->project->isHoNUnlocked() )
     {
-      if( $code === $this->project->code || $this->project->hot_or_not_public == 1 )
+      if( $code === $this->project->code || $this->project->hot_or_not_public != NULL )
       {
         $this->registerVoter($this->project);
         $data['response'] = true;
@@ -143,9 +151,9 @@ class Hotornot extends CI_Controller
   public function preview($id = null, $code = 0)
   {
     $this->project->read($id);
-    if( $this->project->exists() && !$this->project->winnersSelected() && $this->project->isHoNUnlocked() )
+    if( $this->project->exists() && $this->project->isHoNUnlocked() )
     {
-      if( $code === $this->project->code || $this->project->hot_or_not_public == 1 )
+      if( $code === $this->project->code || $this->project->hot_or_not_public != NULL )
       {
         $this->load->model('entry');
 
@@ -201,9 +209,9 @@ class Hotornot extends CI_Controller
   public function registerVote($id = null, $code = 0)
   {
     $this->project->read($id);
-    if( $this->project->exists() && !$this->project->winnersSelected() && $this->project->isHoNUnlocked() )
+    if( $this->project->exists() && $this->project->isHoNUnlocked() )
     {
-      if( $this->project->code === $code || $this->project->hot_or_not_public == 1 )
+      if( $this->project->code === $code || $this->project->hot_or_not_public != NULL )
       {
         if( $this->input->post('entry_id') && $this->input->post('rating') )
         {
@@ -248,9 +256,9 @@ class Hotornot extends CI_Controller
   public function done($id = null, $code = 0)
   {
     $this->project->read($id);
-    if( $this->project->exists() && !$this->project->winnersSelected() && $this->project->isHoNUnlocked() )
+    if( $this->project->exists() && $this->project->isHoNUnlocked() )
     {
-      if( $this->project->code === $code || $this->project->hot_or_not_public == 1 )
+      if( $this->project->code === $code || $this->project->hot_or_not_public != NULL )
       {
         $this->load->model('entry');
 
@@ -291,7 +299,7 @@ class Hotornot extends CI_Controller
   public function rate($id = null, $code = 0, $entry_id = 0)
   {
     $this->project->read($id);
-    if( $this->project->exists() && !$this->project->winnersSelected() && $this->project->isHoNUnlocked() )
+    if( $this->project->exists() && $this->project->isHoNUnlocked() )
     {
       // Show the preview page
       if($entry_id == 0)
@@ -300,7 +308,7 @@ class Hotornot extends CI_Controller
         return;
       }
 
-      if( $this->project->code === $code || $this->project->hot_or_not_public == 1 )
+      if( $this->project->code === $code || $this->project->hot_or_not_public != NULL )
       {
         $voter = $this->registerVoter($this->project);
 
@@ -399,10 +407,12 @@ class Hotornot extends CI_Controller
       $this->load->helper('share_helper');
       $this->load->helper('email');
 
+      $now = date('Y-m-d H:i:s');
+
       $entry_rating = ($this->input->post('rating') != false) ? $this->input->post('rating') : 0;
-      $friends = ($this->input->post('ask-friends') != false) ? 1 : 0;
-      $designers = ($this->input->post('ask-designers') != false) ? 1 : 0;
-      $public = ($this->input->post('ask-public') != false) ? 1 : 0;
+      $friends = ($this->input->post('ask-friends') != false) ? $now : NULL;
+      $designers = ($this->input->post('ask-designers') != false) ? $now : NULL;
+      $public = ($this->input->post('ask-public') != false) ? $now : NULL;
       $code = mt_rand(100,2000) . mt_rand(100,2000);
       $share_link = hot_or_not_share($this->project, $code);
 
@@ -413,11 +423,11 @@ class Hotornot extends CI_Controller
       // if this is the first time creating the code
       if( empty($this->project->code) )
       {
-        if( $designers == 1 )
+        if( $designers != NULL )
         {
           $this->load->model('htw_user', 'designer');
-          $designers = $this->project->designers();
-          foreach($designers as $designer_id)
+          $project_designers = $this->project->designers();
+          foreach($project_designers as $designer_id)
           {
             $this->designer->clear();
             $this->designer->read($designer_id->designer_id);
@@ -444,9 +454,9 @@ class Hotornot extends CI_Controller
       $this->project->hot_or_not_entry_rating = $entry_rating;
       $this->project->save();
 
-      $data['assets']['share_ref'] = 'hot-or-not-page';
+      $data['assets']['share_ref'] = 'graphic-design-jury';
       $data['assets']['share_link'] = $share_link;
-      $this->session->set_userdata('social_ref', 'hot-or-not-page');
+      $this->session->set_userdata('social_ref', 'graphic-design-jury');
       $data['share'] = $this->load->view('includes/social-widgets/social-widget-vert', $data, true);
     }
     else
@@ -472,9 +482,9 @@ class Hotornot extends CI_Controller
 
     $this->project->read($id);
 
-    if( $this->project->exists() && !$this->project->winnersSelected() && $this->project->isHoNUnlocked() )
+    if( $this->project->exists() && $this->project->isHoNUnlocked() )
     {
-      if( $this->project->code === $code || $this->project->hot_or_not_public == 1 )
+      if( $this->project->code === $code || $this->project->hot_or_not_public != NULL )
       {
         if( $page_number == 'null' )
         {
