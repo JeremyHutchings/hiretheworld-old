@@ -1347,6 +1347,9 @@ class PaymentMethod extends BaseModel
       $ci->db->where('id !=', $this->id);
     }
 
+    // don't consider deleted payment methods
+    $ci->db->where('deleted', 0);
+
     return true;
   }
 
