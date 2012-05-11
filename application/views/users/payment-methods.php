@@ -62,6 +62,8 @@
         <td>
           <? if ($paymentMethod->canDelete()): ?>
             <a href="<?= site_url('users/deletePaymentMethod/'.$paymentMethod->id.'/'.$orderNumber) ?>" title="delete" class="delete action tiny silver">delete</a>
+          <? elseif ($paymentMethod->queued > 0): ?>
+            Queued <?= zenhelp(false, 'Waiting for queued payments to clear.  The system will attempt to charge the queued amount of ' . money($paymentMethod->queued) . ' the next time this payment method is used.') ?>
           <? else: ?>
             <a href="<?= site_url('users/verifyPaymentMethod/' . $paymentMethod->id) ?>" class="action tiny" title="Complete verification">Complete Verification</a>
           <? endif ?>
