@@ -609,15 +609,15 @@ class TestDTPathToPayment < Test::Unit::TestCase
     if type.include? 'regular'
       assert_equal '98', $b.text_field(:name,'country_code').value
       assert_equal 'Bermudian State', $b.text_field(:name,'state').value
-      assert_true $b.select_list(:name,'country_id').selected?('Iran')
+      assert_equal 'Iran', $b.select_list(:name,'country_id').selected_options[0].text
     elsif type.include? 'Canada'
       assert_equal '1', $b.text_field(:name,'country_code').value
-      assert_true $b.select_list(:name,'country_id').selected?('Canada')
-      assert_true $b.select_list(:name,'state').selected?('British Columbia')
+      assert_equal 'Canada', $b.select_list(:name,'country_id').selected_options[0].text
+      assert_equal 'British Columbia', $b.select_list(:name,'state').selected_options[0].text
     elsif type.include? 'US'
       assert_equal '1', $b.text_field(:name,'country_code').value
-      assert_true $b.select_list(:name,'country_id').selected?('United States')
-      assert_true $b.select_list(:name,'state').selected?('California')
+      assert_equal 'United States', $b.select_list(:name,'country_id').selected_options[0].text
+      assert_equal 'California', $b.select_list(:name,'state').selected_options[0].text
     end
   end
 
