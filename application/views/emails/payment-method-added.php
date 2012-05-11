@@ -19,7 +19,7 @@
   </ol>
 
   <p>
-    It is important that your phone number and email address in your <a href="<?= site_url('settings') ?>">settings</a> are correct because we may need to contact you to finish validating your credit card.
+    It is important that your phone number and email address in your <a href="<?= email_url($email_address, 'settings') ?>">settings</a> are correct because we may need to contact you to finish validating your credit card.
   </p>
 <? endif ?>
 <p>

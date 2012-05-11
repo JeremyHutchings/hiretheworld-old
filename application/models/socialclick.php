@@ -41,9 +41,10 @@ class SocialClick extends BaseModel
     array('id'=>1, 'code'=>'pr', 'name'=>'profile', 'ref'=>array('contractor-browse', 'profile-page')),
     array('id'=>2, 'code'=>'dc', 'name'=>'design contest', 'ref'=>array('contest-gallery')),
     array('id'=>3, 'code'=>'fp', 'name'=>'project', 'ref'=>array('project-description')),
-    array('id'=>4, 'code'=>'de', 'name'=>'design entry', 'ref'=>array('single-entry', 'contest-gallery', 'hot-or-not-page')),
+    array('id'=>4, 'code'=>'de', 'name'=>'design entry', 'ref'=>array('single-entry', 'contest-gallery', 'graphic-design-jury')),
     array('id'=>5, 'code'=>'bl', 'name'=>'blog article', 'ref'=>array('single-article', 'article-list')),
     array('id'=>6, 'code'=>'rf', 'name'=>'referrals', 'ref'=>array('invite-your-friends')),
+    array('id'=>7, 'code'=>'dj', 'name'=>'design jury', 'ref'=>array('graphic-design-jury')),
   );
 
   // Any NON-DB Attribute MUST start with _
@@ -91,11 +92,14 @@ class SocialClick extends BaseModel
   public static function getReceiver( $url, $page )
   {
     $ci = &get_instance();
-    if( preg_match('/\/([^\/]+)\/?$/', $url, $matches) )
+    $page = self::getPage( $page );
+    if( $page->code != 'dj' && preg_match('/\/([^\/]+)\/?$/', $url, $matches) )
+      $id = $matches[1];
+    elseif( $page->code == 'dj' && preg_match('/.*\/contests\/[\w-]+\/(\d+)\/graphic-design-jury\/?(\d*)\/?[\w-]*\/?$/', $url, $matches) )
       $id = $matches[1];
     else
       return false;
-    switch( self::getPage( $page )->code )
+    switch( $page->code )
     {
       case 'pr':
         $user = $ci->load->model_temp('htw_user', true);
@@ -109,6 +113,11 @@ class SocialClick extends BaseModel
         return $entry->designer();
       break;
       case 'dc':
+        $contest = $ci->load->model_temp('project', true);
+        $contest->read( $id );
+        return $contest->owner();
+      break;
+      case 'dj':
         $contest = $ci->load->model_temp('project', true);
         $contest->read( $id );
         return $contest->owner();
@@ -147,6 +156,10 @@ class SocialClick extends BaseModel
     elseif( preg_match('/.*\/contests\/[\w-]+\/(\d+)\/?$/', $url, $matches) )
     {
       return self::getPage('dc');
+    }
+    elseif( preg_match('/.*\/contests\/[\w-]+\/(\d+)\/graphic-design-jury\/?(\d*)\/?[\w-]*\/?$/', $url, $matches) )
+    {
+      return self::getPage('dj');
     }
     elseif( preg_match('/.*\/projects\/[\w-]+\/view\/(\d+)\/?$/', $url, $matches) )
     {

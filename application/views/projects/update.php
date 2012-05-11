@@ -207,7 +207,7 @@
 
               // Hot or not public is set whenever unlock is set
               $dt_user->load($this->auth_user);
-              $show_hon = ( $proj->obj->isHoNUnlocked() && ($proj->obj->hot_or_not_public == 1 || ($proj->obj->hot_or_not_designers == 1 && $dt_user->designedFor($proj->obj))));
+              $show_hon = ( $proj->obj->isHoNUnlocked() && ($proj->obj->hot_or_not_public != NULL || ($proj->obj->hot_or_not_designers != NULL && $dt_user->designedFor($proj->obj))));
             ?>
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-time.png') ?>" alt="" />

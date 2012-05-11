@@ -54,7 +54,7 @@
         </div>
       <? elseif( !$project->ended() ): ?>
         <div id="entry-button" class="span-5">
-         <a href=<?= site_url('designtourney/entries/add/'.$project->id) ?> class="action <?= ($page == 'add') ? 'current' : '' ?>">Submit an Entry</a>
+         <a href=<?= site_url('designtourney/entries/add/'.$project->id) ?> class="action <?= ($page == 'add') ? 'current no-click' : '' ?>">Submit an Entry</a>
         </div>
       <? endif ?>
       <? if( !$this->auth_user->loggedIn() ): ?>
