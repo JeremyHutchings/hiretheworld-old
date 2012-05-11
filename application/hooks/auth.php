@@ -46,3 +46,47 @@ function load_user()
 
   }
 }
+
+/**
+ * mechanism for automatically verifying emails
+ *
+ * Function checks if the 'em' and 'ce' fields are available
+ * in the query string.  If so, it uses these fields to try and
+ * auto-verify the active user's email.
+ *
+ * @param void
+ * @return void
+ */
+function verifyUserEmail()
+{
+  $ci = & get_instance();
+  $get = $ci->input->get('em');
+  $sess = $ci->session->userdata('em');
+
+  if ($ci->auth_user->exists())
+  {
+    $em = "";
+
+    if (!empty($get))
+    {
+      $em = $get;
+    }
+    elseif (!empty($sess))
+    {
+      $em = $sess;
+      $ci->session->unset_userdata('em');
+    }
+
+    if (!$ci->auth_user->confirmed && $em === substr(hash_hmac('md5', $ci->auth_user->email_address, 'HireTheWorld'), 0, 6))
+    {
+      $array = array(md5($ci->auth_user->user_name), $ci->auth_user->id);
+      $data = implode('.', $array);
+      $ci->auth_user->activate($data);
+    }
+  }
+
+  elseif (!empty($get))
+  {
+    $ci->session->set_userdata('em', $get);
+  }
+}

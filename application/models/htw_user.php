@@ -3886,7 +3886,13 @@ class HTW_User extends BaseModel
           if($this->db->where('id', $inviter)->get('users')->num_rows > 0)
           {
             $this->db->query('INSERT IGNORE INTO users_referral_connections (inviter_id, invitee_id, created) VALUES('.$inviter.', '.$this->id.', NOW())');
-            $this->db->query('INSERT IGNORE INTO users_connections (primary_user_id, secondary_user_id, medium) VALUES('.$inviter.', '.$this->id.', 1)');
+
+            $this->load->model('UserConnection', 'userconnection', true);
+            $this->userconnection->primary_user_id = $inviter;
+            $this->userconnection->secondary_user_id = $this->id;
+            $this->userconnection->medium = UserConnection::$_MEDIA['referred'];
+            $this->userconnection->setCreated();
+            $this->userconnection->save();
           }
           $this->load->helper('cookie');
           delete_cookie('referral');

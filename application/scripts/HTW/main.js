@@ -506,8 +506,14 @@ $(function() {
     return false;
   });
 
+  // prevent default for no-click
+  $('a.action.no-click').click(function(ev) {
+    ev.preventDefault();
+    return false;
+  });
+
   //disable clicking buttons multiple times.
-  $('a.action:not(.multi-click, .disabled)').click(function(ev){
+  $('a.action:not(.multi-click, .disabled, .no-click)').click(function(ev){
     var dummyButton = $('<a href="#" class="'+$(this).attr('class')+' current dummy-button"></a>');
     dummyButton.html($(this).html());
     $(this).before(dummyButton);

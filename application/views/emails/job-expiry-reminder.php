@@ -4,7 +4,7 @@
 <p>
 This a reminder that your job posting: <?= $job->title ?> <?= (isset($expired) ?  'has expired.' : 'is set to expire in the next 24 hours.' ) ?> <?= ($numberOfApplicants ? 'You currently have <a href="'.site_url('freelance/jobs/applicants/').$job->id.'">'.$numberOfApplicants.' applicants</a>.' : '') ?></p>
 <p>
-Are you still waiting for that special applicant? If so, click <a href="<?= site_url('freelance/jobs/repost/'.$job->id) ?>">here</a> to renew your job to keep it visible for another <?=Job::$_EXPIRY_PERIOD ?> days.
+Are you still waiting for that special applicant? If so, click <a href="<?= email_url($email_address, 'freelance/jobs/repost/'.$job->id) ?>">here</a> to renew your job to keep it visible for another <?=Job::$_EXPIRY_PERIOD ?> days.
 </p>
 <p>
 Thanks!<br/>
