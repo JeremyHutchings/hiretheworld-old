@@ -4795,13 +4795,37 @@ class HTW_User extends BaseModel
   * on the user_token given the
   * token type
   */
-  public function autoShared( $type )
+  public function autoShared( $type, $url )
   {
     if( !$this->exists() )
       return false;
     $token = $this->token( $type );
     $this->db->where( 'user_id', $this->id )->where( 'type', self::$_TOKEN_TYPES[$type] )->where( 'deleted', 0 );
     $this->db->update( 'users_tokens', array('date_last_published'=>date('Y-m-d H:i:s')) );
+
+    // Save this as a social click
+    $ci = &get_instance();
+    $sc = $ci->load->model_temp('socialclick', true);
+    $ci->load->library('bitly');
+    if( $type == 'facebook' )
+      $type = 'fb';
+    elseif( $type == 'twitter_oauth' )
+      $type = 'tw';
+    elseif( $type == 'linkedin_oauth' )
+      $type = 'li';
+    // If the token type is not one of the above
+    // just exit;
+    else
+      return;
+    $url = $ci->bitly->expand( array($url) );
+    $sc->type = socialclick::getType($type)->id;
+    $sc->clicker_id = $this->id;
+    $sc->page = socialclick::getPageByUrl( $url )->id;
+    $sc->receiver_id = socialclick::getReceiver( $url, $sc->page )->id;
+    $sc->ref = 'auto-share';
+    $sc->link = $url;
+    $sc->created = date('Y-m-d H:i:s');
+    $sc->save();
   }
 
   /**
@@ -4857,7 +4881,7 @@ class HTW_User extends BaseModel
           $message_fb = 'Checkout the '.$project_types.' design '.$entries.' I submitted to '.$contests.' on HiretheWorld.com';
           $message_tw = 'Checkout the '.$project_types.' design '.$entries.' I submitted to '.$contests.' on @hiretheworld';
           $message_li = 'Checkout the '.$project_types.' design '.$entries.' I submitted to '.$contests.' on HiretheWorld.com';
-          $link = $ci->bitly->shorten( share_url($ci->project) );
+          $link = $ci->bitly->shorten( share_url($ci->entry) );
           $ret['fb']['link'] = $link;
           $ret['fb']['message'] = $message_fb;
           $ret['fb']['picture'] = $ci->entry->file()->thumb();
