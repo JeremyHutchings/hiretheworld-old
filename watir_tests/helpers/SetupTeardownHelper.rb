@@ -31,6 +31,7 @@ module SetupTeardownHelper
       $b = Watir::Browser.new :ie
       $b.goto $site
     end
+    $b.driver.manage.timeouts.implicit_wait = 10
   end
 
 end
