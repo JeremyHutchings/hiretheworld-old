@@ -2054,6 +2054,12 @@ class Projects extends CI_Controller {
 
     if( $step == 4 )
     {
+      if( !$this->project->exists() )
+      {
+        redirect('home');
+        exit;
+      }
+
       // #3333 reverted
       $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
