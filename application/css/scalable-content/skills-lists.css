@@ -20,3 +20,7 @@ ul.tagcloud li a.tagsize-9  { font-size: 190%; }
 ul.tagcloud li a.tagsize-10 { font-size: 200%; }
 ul.tagcloud li a.tagsize-11 { font-size: 210%; }
 ul.tagcloud li a.tagsize-12 { font-size: 220%; }
+
+div#keywords h2 {
+	text-align: left;
+}
