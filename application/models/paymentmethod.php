@@ -1218,6 +1218,7 @@ class PaymentMethod extends BaseModel
     $invoice = $ci->load->model_temp('invoice', true);
 
     $invoice->systemInvoice(-1 * $this->queued, $owner->id, null, null, 'Releasing queued payments');
+    $invoice->setActionFlag('flag_unverified_cleared');
     $invoice->save();
 
     // create balancing transaction

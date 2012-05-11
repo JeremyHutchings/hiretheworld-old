@@ -53,6 +53,12 @@
           continue;
         }
 
+        // skip cleared queued charges
+        if ($financial->isAction('flag_unverified_cleared'))
+        {
+          continue;
+        }
+
         $credit = 0;
         $debit = 0;
         $credit_class = '';
@@ -121,6 +127,7 @@
         {
           if ($financial->isAction('flag_unverified_cleared'))
           {
+            // this condition is not displayed any more...
             $description = '(CLEARED) ' . $financial->note;
             $description .= ' ' . zenhelp(false, 'This amount was formerly queued, but has now been cleared by another charge to your credit card.  This amount will not appear on your statement.');
           }
