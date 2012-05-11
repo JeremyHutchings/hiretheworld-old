@@ -1524,7 +1524,7 @@ class Ledger extends BaseModel
       // amount, we should add the unverified funds flag
       $payment_method = $ci->load->model_temp('PaymentMethod', true);
       $payment_method->read($payment_method_id);
-      $invoice->action |= ($payment_method->is('inProgress')) ? Invoice::$_ACTION['flag_unverified'] : 0;
+      $invoice->action |= ($payment_method->is('inProgress') || ($payment_method->queued > 0)) ? Invoice::$_ACTION['flag_unverified'] : 0;
 
       $invoice->save();
 

@@ -768,6 +768,7 @@ class HTW_User extends BaseModel
       (!$paymentMethod->deleted) &&
       (!$paymentMethod->external) &&
       $paymentMethod->is('active') &&
+      ($paymentMethod->queued == 0) &&
       (!$paymentMethod->isExpired())
     )
     {

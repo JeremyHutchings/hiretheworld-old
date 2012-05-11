@@ -25,10 +25,13 @@
       <th class="span-3">Credit</th>
       <th class="span-3">Debit</th>
     </tr>
-    <? $invoice_ids = array(); ?>
     <?
-       $total_credits = 0;
-       $total_debits = 0;
+      $ci = &get_instance();
+      $paymentMethod = $ci->load->model_temp('PaymentMethod', true);
+
+      $invoice_ids = array();
+      $total_credits = 0;
+      $total_debits = 0;
     ?>
 
     <? foreach( $financials as $financial ): $financial = $financialObject->load($financial); ?>
@@ -116,12 +119,30 @@
         }
         elseif ($financial->isAction('subsystem_payment') && $financial->isAction('flag_unverified'))
         {
-          $description = '(QUEUED) ' . $financial->note;
-
-          $payment_method_id = $financial->paymentMethodId();
-          if ($payment_method_id)
+          if ($financial->isAction('flag_unverified_cleared'))
           {
-            $description .= ' ' . zenhelp(false, 'This amount will be charged to your credit card when you <a href="' . site_url('users/verifyPaymentMethod/' . $payment_method_id) . '">verify</a> it.');
+            $description = '(CLEARED) ' . $financial->note;
+            $description .= ' ' . zenhelp(false, 'This amount was formerly queued, but has now been cleared by another charge to your credit card.  This amount will not appear on your statement.');
+          }
+          else
+          {
+            $description = '(QUEUED) ' . $financial->note;
+
+            $payment_method_id = $financial->paymentMethodId();
+            if ($payment_method_id)
+            {
+              $paymentMethod->read($payment_method_id);
+              if ($paymentMethod->is('active'))
+              {
+                $description .= ' ' . zenhelp(false, 'This amount will be charged to your credit card the next time you use it.');
+              }
+              elseif ($paymentMethod->is('inProgress'))
+              {
+                $description .= ' ' . zenhelp(false, 'This amount will be charged to your credit card when you <a href="' . site_url('users/verifyPaymentMethod/' . $payment_method_id) . '">verify</a> it.');
+              }
+
+            }
+
           }
 
         }

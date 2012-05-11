@@ -70,8 +70,8 @@ class Invoice extends BaseModel
   //   9  -
   //   A  -
   //   B  -
-  //   C  -
-  //   D  - unverified
+  //   C  - unverified
+  //   D  - unverified cleared
   //   E  - direct payment
   //   F  - failed
   //   0  - disputed
@@ -106,7 +106,8 @@ class Invoice extends BaseModel
     'rel_system'              => 0x00400000,  // system
 
     // flags
-    'flag_unverified'         => 0x00002000,  // an unverified payment method was used to fund this invoice
+    'flag_unverified'         => 0x00001000,  // an unverified payment method was used to fund this invoice
+    'flag_unverified_cleared' => 0x00002000,  // 'cleared' counterpart to flag_unverified
     'flag_direct_payment'     => 0x00004000,  // direct payment (vs. queued)
     'flag_fail'               => 0x00008000,  // invoice failed
     'flag_disputed'           => 0x00010000,  // disputed payment requests

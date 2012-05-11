@@ -573,6 +573,28 @@ class PaymentMethod extends BaseModel
       }
       else
       {
+        if ($this->queued > 0)
+        {
+          // If we happen to have a queued amount, it means that didn't
+          // manage the charge the payment method since it came out of
+          // inProgress.  Attempt to add $amount into the queue to be
+          // processed later.
+          $queued_amount = $this->queued;
+          if
+          (
+            ((!empty($this->queue_limit)) && (($queued_amount + $amount) < $this->queue_limit)) ||
+            (empty($this->queue_limit) && (($queued_amount + $amount) < self::$_QUEUE_LIMIT))
+          )
+          {
+            $this->queued += $amount;
+
+            // even if beanstream failed, report true (success) to the
+            // outside world because we've queued the payment
+            $status = true;
+          }
+
+        }
+
         $this->failed++;
         $this->save();
       }
@@ -1117,7 +1139,9 @@ class PaymentMethod extends BaseModel
 
     // clear the queued flag for invoices that use this payment method
     // id
-    $unverified_flag = Invoice::$_ACTION['flag_unverified'];
+    $flag_unverified = Invoice::$_ACTION['flag_unverified'];
+    $flag_unverified_cleared = Invoice::$_ACTION['flag_unverified_cleared'];
+
     $ci->db->query("
       UPDATE
         invoices AS i
@@ -1126,9 +1150,9 @@ class PaymentMethod extends BaseModel
       ON
         l.invoice_id = i.id
       SET
-        i.action = (i.action & ~{$unverified_flag})
+        i.action = (i.action | {$flag_unverified_cleared})
       WHERE
-        (l.payment_method_id = {$this->id}) AND (i.action & {$unverified_flag} > 0)
+        (l.payment_method_id = {$this->id}) AND (i.action & {$flag_unverified} > 0)
     ");
 
     // clear project_has_unverified_funds flag
