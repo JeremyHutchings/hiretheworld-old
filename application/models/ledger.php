@@ -1618,6 +1618,14 @@ class Ledger extends BaseModel
 
       return false;
     }
+    elseif ($amount <= 0)
+    {
+      // ChargePaymentMethod appears to have succeeded, but since
+      // $amount is 0, no ledger transaction can be made.  This should
+      // only be the case if we are calling fundUser with an initial
+      // amount of 0 to try to clear queued payments.
+      return array();
+    }
 
     // send success email to admin
     $ci->ledger_email->success($amount, $user_id, $payment_method, $currency, $note, $invoice_id, $parent_id);

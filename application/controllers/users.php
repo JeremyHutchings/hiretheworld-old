@@ -2217,6 +2217,52 @@ class Users extends CI_Controller {
 
   }
 
+  /**
+   * process payment method queue
+   *
+   * $id is the id of the payment method to proces.  This payment method
+   * must belong to $this->id.
+   *
+   * @param integer
+   */
+  public function processPaymentMethodQueue($id)
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->load->model('paymentmethod', 'paymentMethod', true);
+      if ($this->paymentMethod->read($id) && $this->paymentMethod->exists() && ($this->paymentMethod->user_id == $this->auth_user->id) && ($this->paymentMethod->queued > 0))
+      {
+        // clear the payment method queue by doing a fundUser with an
+        // amount of 0
+        // - fundUser will eventually call chargeProfile
+        $this->load->model_only('Ledger');
+        $transaction_ids = Ledger::fundUser(0, $this->paymentMethod->owner()->id, $this->paymentMethod->id, null, 'Funding queued payments');
+
+        if (empty($transaction_ids))
+        {
+          $this->session->set_usermsg(4, 'The attempt to clear the queued amount on this payment method failed.');
+        }
+        else
+        {
+          $this->session->set_usermsg(2, 'The queued amount on this payment method has been cleared.  This payment method is now fully active.');
+        }
+
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'This payment method can not be cleared.');
+      }
+
+      redirect('financials/payments/');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before viewing your payment methods.');
+      redirect('users/login');
+    }
+
+  }
+
   public function choosePrimaryPaymentMethod($id)
   {
     $this->load->model('paymentmethod', 'paymentMethod', true);
