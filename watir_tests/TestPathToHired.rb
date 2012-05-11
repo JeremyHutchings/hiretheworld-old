@@ -73,7 +73,7 @@ class TestPathToHired < Test::Unit::TestCase
   def test_free_job_logged_out
     browse_to_new_job
 
-    form_fill_first_page
+    p2hform_fill_first_page
     first_page_asserts
     $b.link(:id, 'from-job-description').click
     $b.link(:id, '7').wait_until_present
@@ -96,7 +96,7 @@ class TestPathToHired < Test::Unit::TestCase
   def test_deposit_job_logged_out
     browse_to_new_job
 
-    form_fill_first_page 'good hourly'
+    p2hform_fill_first_page 'good hourly'
     first_page_asserts
     $b.link(:id, 'from-job-description').click
     $b.link(:id, '8').wait_until_present
@@ -118,7 +118,7 @@ class TestPathToHired < Test::Unit::TestCase
   def test_deposit_job_logged_out_autofill
     browse_to_new_job
 
-    form_fill_first_page 'good hourly'
+    p2hform_fill_first_page 'good hourly'
     first_page_asserts
     $b.link(:id, 'from-job-description').click
     $b.link(:id, '8').wait_until_present
@@ -140,7 +140,7 @@ class TestPathToHired < Test::Unit::TestCase
   def test_deposit_job_logged_out_different_billing
     browse_to_new_job
 
-    form_fill_first_page 'good hourly'
+    p2hform_fill_first_page 'good hourly'
     first_page_asserts
     $b.link(:id, 'from-job-description').click
     $b.link(:id, '8').wait_until_present
@@ -161,7 +161,7 @@ class TestPathToHired < Test::Unit::TestCase
   def test_highlighted_job_logged_out
     browse_to_new_job
 
-    form_fill_first_page 'good per_unit'
+    p2hform_fill_first_page 'good per_unit'
     first_page_asserts
     $b.link(:id, 'from-job-description').click
     $b.link(:id, '9').wait_until_present
@@ -197,7 +197,7 @@ class TestPathToHired < Test::Unit::TestCase
   def test_highlighted_job_logged_out_autofill
     browse_to_new_job
 
-    form_fill_first_page 'good per_unit'
+    p2hform_fill_first_page 'good per_unit'
     first_page_asserts
     $b.link(:id, 'from-job-description').click
     $b.link(:id, '9').wait_until_present
@@ -233,7 +233,7 @@ class TestPathToHired < Test::Unit::TestCase
   def test_highlighted_job_logged_out_different_billing
     browse_to_new_job
 
-    form_fill_first_page 'good per_unit'
+    p2hform_fill_first_page 'good per_unit'
     first_page_asserts
     $b.link(:id, 'from-job-description').click
     $b.link(:id, '9').wait_until_present
@@ -271,7 +271,7 @@ class TestPathToHired < Test::Unit::TestCase
 
     browse_to_new_job
 
-    form_fill_first_page 'hourly'
+    p2hform_fill_first_page 'hourly'
     first_page_asserts
     $b.link(:id, 'from-job-description').click
 
@@ -294,7 +294,7 @@ class TestPathToHired < Test::Unit::TestCase
 
     browse_to_new_job
 
-    form_fill_first_page
+    p2hform_fill_first_page
     first_page_asserts
     $b.link(:id, 'from-job-description').click
     $b.link(:id, '8').wait_until_present
@@ -319,7 +319,7 @@ class TestPathToHired < Test::Unit::TestCase
 
     browse_to_new_job
 
-    form_fill_first_page
+    p2hform_fill_first_page
     first_page_asserts
     $b.link(:id, 'from-job-description').click
 
@@ -345,7 +345,7 @@ class TestPathToHired < Test::Unit::TestCase
 
     browse_to_new_job
 
-    form_fill_first_page
+    p2hform_fill_first_page
     first_page_asserts
     $b.link(:id, 'from-job-description').click
 
@@ -370,7 +370,7 @@ class TestPathToHired < Test::Unit::TestCase
 
     browse_to_new_job
 
-    form_fill_first_page 'good per_unit'
+    p2hform_fill_first_page 'good per_unit'
     first_page_asserts
     $b.link(:id, 'from-job-description').click
 
@@ -410,7 +410,7 @@ class TestPathToHired < Test::Unit::TestCase
 
     browse_to_new_job
 
-    form_fill_first_page
+    p2hform_fill_first_page
     first_page_asserts
     $b.link(:id, 'from-job-description').click
 
@@ -447,7 +447,7 @@ class TestPathToHired < Test::Unit::TestCase
 
     browse_to_new_job
 
-    form_fill_first_page
+    p2hform_fill_first_page
     first_page_asserts
     $b.link(:id, 'from-job-description').click
 
@@ -463,7 +463,7 @@ class TestPathToHired < Test::Unit::TestCase
   def test_register_mid_way
     browse_to_new_job
 
-    form_fill_first_page
+    p2hform_fill_first_page
     first_page_asserts
     $b.link(:id, 'from-job-description').click
 
@@ -475,7 +475,7 @@ class TestPathToHired < Test::Unit::TestCase
   def test_save_for_later
     browse_to_new_job
 
-    form_fill_first_page
+    p2hform_fill_first_page
     first_page_asserts
     $b.link(:id, 'save-for-later').click
     wait_for_ajax
@@ -534,7 +534,7 @@ class TestPathToHired < Test::Unit::TestCase
   def test_cookie
     browse_to_new_job
 
-    form_fill_first_page
+    p2hform_fill_first_page
     first_page_asserts
 
     browse_to_new_job
@@ -554,7 +554,7 @@ class TestPathToHired < Test::Unit::TestCase
     register_form_fill_lando
 
     browse_to_new_job
-    form_fill_first_page
+    p2hform_fill_first_page
     first_page_asserts
 
     browse_to_new_job
@@ -571,7 +571,7 @@ class TestPathToHired < Test::Unit::TestCase
   def test_private
     browse_to_new_job
 
-    form_fill_first_page 'private'
+    p2hform_fill_first_page 'private'
     first_page_asserts 'private'
     $b.link(:id, 'from-job-description').click
 
@@ -593,7 +593,7 @@ class TestPathToHired < Test::Unit::TestCase
   def test_no_search_engine
     browse_to_new_job
 
-    form_fill_first_page 'no_search_engine'
+    p2hform_fill_first_page 'no_search_engine'
     first_page_asserts 'no_search_engine'
     $b.link(:id, 'from-job-description').click
 

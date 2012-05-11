@@ -1,5 +1,5 @@
 module PathToHiredFormHelper
-  def form_fill_first_page type = 'good'
+  def p2hform_fill_first_page type = 'good'
     $b.text_field(:id, 'title').set('Magic/More Magic Job')
 
     $b.select_list(:name, 'category_id').select 'Graphic Design'
@@ -43,7 +43,7 @@ module PathToHiredFormHelper
     $b.div(:id, 'copyright').click
   end
 
-  def form_fill_third_page type = 'free', logged_in = false
+  def p2hform_fill_third_page type = 'free', logged_in = false
 
     if( !logged_in )
       $b.text_field(:id, 'email').set('han_solo1@mailinator.com')
