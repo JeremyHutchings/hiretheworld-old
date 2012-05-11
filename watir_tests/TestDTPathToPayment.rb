@@ -230,7 +230,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click_add_additional
 
     form_fill_mult_prize 'below_minimum'
-    sleep 1
+    $b.div(:class, 'reminder').wait_until_present
     #did we get a warning?
     assert_true $b.div(:class, 'reminder').visible?
 
@@ -416,16 +416,17 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     $b.text_field(:name, 'email_address').set('wtf@somedomainthatdoesntexist.com')
     $b.div(:id, 'copyright').click
-    sleep 0.5
+    $b.wait_until{ $b.text_field(:name, 'email_address').class_name.include? "notok" }
     assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
 
     $b.text_field(:name, 'email_address').set('wtf')
-    sleep 0.5
+    $b.div(:id, 'copyright').click
+    $b.wait_until{ $b.text_field(:name, 'email_address').class_name.include? "notok" }
     assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
 
     $b.text_field(:name, 'email_address').set('han_solo@mailinator.com')
-    sleep 0.5
     $b.div(:id, 'copyright').click
+    $b.wait_until{ !$b.text_field(:name, 'email_address').class_name.include? "notok" }
     assert_false $b.text_field(:name, 'email_address').class_name.include? "notok"
 
   end
@@ -454,7 +455,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
 
     $b.text_field(:name, 'email_address').set('han_solo@mailinator.com')
-    sleep 0.5
     $b.link(:id, 'from-start-contest').click
     wait_for_ajax
 
