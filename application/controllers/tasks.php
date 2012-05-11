@@ -1145,6 +1145,7 @@ class Tasks extends CI_Controller {
           }
         }
       }
+      $this->subscription->setProcessed(true);
     }
 
   }
