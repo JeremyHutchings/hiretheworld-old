@@ -633,14 +633,16 @@ class Subscription extends BaseModel
 
     $this->setModified();
 
-    if($set_processed_to_now)
+    if($set_processed_to_now === true)
     {
       $this->processed = $this->modified;
     }
-    else
+    elseif( $set_processed_to_now === false )
     {
       $this->processed = date('Y-m-d H:i:s', strtotime('-14 day'));
     }
+    else
+      $this->processed = $set_processed_to_now;
     return $this->save();
   }
 
