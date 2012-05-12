@@ -2941,34 +2941,15 @@ class HTW_User extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->model('SystemMessage');
+    $today = strtotime(date("Y-m-d G:i:s"));
+    $regd = strtotime($this->registration_date);
 
     $system_msgs = '';
 
-    // Hardcoded to return just email and payment method verfs for now
-    // Check the database for all system/admin messages in the future
-
-    if( !$this->hasCompleted('email') )
-    {
-      // add email verification sticky to queue
-      $system_msgs[] = SystemMessage::$_TYPES['email'];
-    }
-
-    if( !$this->hasVerifiedPaymentMethod() && count( $this->paymentMethods( 'inProgress' ) ) == 0 )
-    {
-      if( $this->childModel('fr_user')->numberOfJobs('active') > 0 )
-      {
-        // add payment method sticky
-        $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
-      }
-    }
-    elseif( count( $this->paymentMethods( 'inProgress' ) ) > 0 )
-    {
-      // add payment method needs verification sticky
-        $system_msgs[] = SystemMessage::$_TYPES['verify_payment_method'];
-    }
-
     if( !$this->minProfileCompleteness() and $this->mustSee('complete_profile') and $this->isProvider() )
+    {
       $system_msgs[] = SystemMessage::$_TYPES['complete_profile'];
+    }
 
     return $system_msgs;
   }
@@ -2986,7 +2967,7 @@ class HTW_User extends BaseModel
       $ci->load->model('SystemMessage');
       $message_id = SystemMessage::$_TYPES[$message]['id'];
     }
-    else 
+    else
       $message_id = $message;
 
     $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
@@ -3034,7 +3015,7 @@ class HTW_User extends BaseModel
       $ci->load->model('SystemMessage');
       $message_id = SystemMessage::$_TYPES[$message]['id'];
     }
-    else 
+    else
       $message_id = $message;
 
     return $this->db->select('*')->where(array('message_id' => $message_id, 'user_id' => $this->id))->limit(1)->order_by('id DESC')->get('users_system_messages')->row();
@@ -3936,6 +3917,20 @@ class HTW_User extends BaseModel
     if ( $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows == 0 )
       $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$source_id, 'description'=>$description ) );
       }
+
+  /**
+   * returns whether or not we should show this user the Email Verification message on the dashboard
+   *
+   * @param int $source_id: the id of the drop down selection
+   */
+  public function showEmailVerify()
+  {
+    if (!$this->hasCompleted('email') && strtotime(date("Y-m-d G:i:s")) > strtotime($this->registration_date) + 86400)
+    {
+      return true;
+    }
+    return false;
+  }
 
   /**
    * gets all the user filters for the currently logged in user

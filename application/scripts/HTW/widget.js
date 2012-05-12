@@ -27,7 +27,7 @@
       }
   });
 
-  // Heard About Us Message
+  // Yellow Box Messages ("How did you hear about us?")
   $('form#heard-system-message').find('select[name=heard_id]').live('change', function(ev)
     {
       if($(this).val() != "")
@@ -46,6 +46,12 @@
   $('form#heard-system-message').find('input[type=submit]').live('click', function(ev)
     {
       ev.preventDefault();
+
+      // will confirm email if no is clicked in email verification dialogue
+      if ($('form#heard-system-message').find('input[id="no"]').is(':checked')) {
+        confirmEmail();
+      }
+
       $(this).parents('form#heard-system-message').ajaxSubmit
       (
         {
@@ -61,5 +67,4 @@
       );
     }
   );
-
 });

@@ -312,8 +312,24 @@ Email='.$this->auth_user->email_address;
 
   }
 
+  // Verifies the user if "yes" is clicked on the "Have you been
+  // receiving our emails" dialogue.
+  public function verifyEmail()
+  {
+    $input = $this->input->post('value');
+
+    if ($input) {
+      $this->auth_user->activate(implode('.', array(md5($this->auth_user->user_name), $this->auth_user->id)));
+    }
+
+    else {
+      return;
+    }
+
+  }
+
   // Returns a json object of current location
-  // based on the current iplocation of the suer
+  // based on the current iplocation of the user
   public function getLocationByIP()
   {
     $this->load->library('ip_validation');
