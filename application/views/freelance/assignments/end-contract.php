@@ -39,8 +39,7 @@
       </div>
 
       <div class="span-24 prepend-top append-bottom last">
-        <span class="span-6-5 prepend-3 last header-lg align-right">Reason for closing the contract:</span>
-        <span class="required-spacer">*</span>
+        <span class="span-6-5 prepend-3 last header-lg align-right">Reason for completing the contract:</span>
         <div class="span-10">
           <? foreach ($reasons as $reason): ?>
             <? if ($reason->id != 4): // 4 stands for rejected by freelancer ?>
