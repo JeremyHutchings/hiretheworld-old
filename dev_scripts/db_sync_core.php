@@ -111,20 +111,19 @@
       {
         $flags[$value] = true;
       }
-      elseif (preg_match('/^alt=(.+)$/', $value, $matches))
+      elseif (preg_match('/^([^=]+)=(.+)$/', $value, $matches))
       {
-        define('DEV_DB_SUFFIX', $matches[1]);
-      }
-      else
-      {
-        foreach ($params as $pkey => &$pvalue)
-        {
-          if (preg_match("/$pkey=(.+)/", $value, $matches))
-          {
-            $pvalue = $matches[1];
-            break;
-          }
+        // handle parameters
+        $pkey = $matches[1];
+        $pvalue = $matches[2];
 
+        if ($pkey == 'alt')
+        {
+          define('DEV_DB_SUFFIX', $pvalue);
+        }
+        elseif (array_key_exists($pkey, $params))
+        {
+          $params[$pkey] = $pvalue;
         }
 
       }
