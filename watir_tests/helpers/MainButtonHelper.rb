@@ -57,6 +57,7 @@ module MainButtonHelper
     end
     rescue Timeout::Error => e
       puts "Page load timed out: #{e}"
+      $b.refresh
       retry
     end
   end
