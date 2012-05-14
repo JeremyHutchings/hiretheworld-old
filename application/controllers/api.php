@@ -95,6 +95,10 @@ class Api extends CI_Controller
 
   protected function authenticate()
   {
+
+    $loginLog = $this->api_user->logClassMessage(HTW_User::$_LOG_TYPES['virtual_office_login']);
+    $this->api_user->logSetClassSuccessor($loginLog->id, HTW_User::$_LOG_TYPES['virtual_office_login']);
+
     return new response(array(
       'success'   => true,
       'global_id' => $this->api_user->id
@@ -212,7 +216,7 @@ class Api extends CI_Controller
         $res = $this->file->upload('attachment', $this->$className, 'wdf', '*', false);
         if( $res['success'] and $this->file->isImage() )
         {
-          $this->file->createThumb(120);
+          $this->file->createThumb(120, 75);
           $res = true;
         }
         else $res = false;
@@ -234,10 +238,13 @@ class Api extends CI_Controller
   {
     $client_version = $this->input->post('version');
 
-    if(startsWith($_SERVER['HTTP_USER_AGENT'], 'Virtual Office Updater/Windows')) // Windows
+    $windows = 'Virtual Office Updater/Windows';
+    $osx = 'Virtual Office Updater/Mac OS X';
+
+    if(substr($_SERVER['HTTP_USER_AGENT'], 0, strlen($windows)) == $windows) // Windows
       $bucket = 'windows';
-    else if(startsWith($_SERVER['HTTP_USER_AGENT'], 'Virtual Office Updater/Mac OS X')) // Mac OS X
-      $bucket = 'osx'
+    else if(substr($_SERVER['HTTP_USER_AGENT'], 0, strlen($osx)) == $osx) // Mac OS X
+      $bucket = 'osx';
     else // X11 (Linux, BSD, Solaris, etc.) or non updater
       $bucket = 'x11';
 
@@ -269,19 +276,20 @@ class Api extends CI_Controller
       $id = $query[0]->id;
 
       $this->load->model('file');
-      $programLink = $this->file->get( array('source_id' => $id, 'type' => $this->file->type('client-software')->id, 'mime_type' => 'application/zip') );
+      $programLink = $this->file->get( array('source_id' => $id, 'type' => $this->file->type('client-software-windows')->id, 'mime_type' => 'application/zip') );
       $programLink = $this->file->load($programLink[0]);
       $programLinkName = $programLink->name;
       $programLink = $programLink->link();
 
-      $programSigLink = $this->file->get( array('source_id' => $id, 'type' => $this->file->type('client-software')->id, 'mime_type' => 'text/plain') );
+      $programSigLink = $this->file->get( array('source_id' => $id, 'type' => $this->file->type('client-software-windows')->id, 'mime_type' => 'text/plain') );
       $programSigLink = $this->file->load($programSigLink[0]);
       $programSigLinkName = $programSigLink->name;
       $programSigLink = $programSigLink->link();
 
       $updaterLink = '';
       $updaterSigLink = '';
-
+      $updaterLinkName = '';
+      $updaterSigLinkName = '';
 
       if($updateUpdater)
       {

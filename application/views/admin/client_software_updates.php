@@ -40,7 +40,7 @@
     <?= form_upload('updaterX11') ?>
   </div>
   <div class="prepend-top append-bottom">
-    <?= form_label('Windows Updater Signature File:', 'updaterSig') ?>
+    <?= form_label('X11 Updater Signature File:', 'updaterSig') ?>
     <br />
     <?= form_upload('updaterSigX11') ?>
   </div>
