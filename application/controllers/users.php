@@ -2351,7 +2351,7 @@ class Users extends CI_Controller {
       {
         $data = $this->ip_validation->data_ipgeo();
 
-        $this->withdrawalMethod->ip_addr = ip2long($ip_addr);
+        $this->withdrawalMethod->ip_addr = ip2long_u32($ip_addr);
         $this->withdrawalMethod->ip_lat = $data->lat;
         $this->withdrawalMethod->ip_long = $data->long;
       }
