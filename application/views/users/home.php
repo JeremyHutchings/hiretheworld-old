@@ -87,8 +87,10 @@
       <div class="widget-dropdown">
         <div>
           Have you been getting them?
-          <a href="#" class="action small" id="email-verify-yes">Yes</a>
-          <a href="#" class="action small multi-click" id="email-verify-no">No</a>
+          <div>
+            <a href="#" class="action small" id="email-verify-yes">Yes</a>
+            <a href="#" class="action small multi-click" id="email-verify-no">No</a>
+          </div>
         </div>
       </div>
       </div>
