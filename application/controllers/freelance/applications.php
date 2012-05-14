@@ -761,8 +761,24 @@ class Applications extends CI_Controller
 
       $this->load->model('notification', 'notification', true);
       $this->notification->jobOffer($this->job, $this->application);
+      $payArray = $this->auth_user->paymentMethods();
 
-      $this->session->set_usermsg(2, 'You have successfully sent a project offer to '.$this->application->provider()->displayName().'.');
+      if (empty($payArray))
+      {
+        $a = '<a href="' . site_url('/financials/payments/') . '">';
+        $this->session->set_usermsg(2, 'You have successfully sent a project offer to '.$this->application->provider()->displayName().'.  Please add and verify a '.$a.'payment method</a>, otherwise your freelancer will not be able to accept your offer.');
+      }
+
+      else if (!$this->auth_user->hasVerifiedPaymentMethod())
+      {
+        $a = '<a href="' . site_url('/financials/payments/') . '">';
+        $this->session->set_usermsg(2, 'You have successfully sent a project offer to '.$this->application->provider()->displayName().'.  Please verify a '.$a.'payment method</a>, otherwise your freelancer may not accept your offer.');
+      }
+
+      else
+      {
+        $this->session->set_usermsg(2, 'You have successfully sent a project offer to '.$this->application->provider()->displayName().'.');
+      }
     }
 
     redirect('freelance/jobs/applicants/'.$job_id);
