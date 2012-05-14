@@ -828,7 +828,7 @@ function get_assets($path)
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;
     case 'freelance/jobs/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/view.css', 'freelance/discussion-board.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/view.css', 'freelance/discussion-board.css', 'scalable-content/skills-lists.css'));
       $assets['scripts'] = array('freelance/jobs/view.js');
       break;
     case 'freelance/jobs/applicants':
@@ -884,7 +884,7 @@ function get_assets($path)
 
     /*assets for scalable content controller */
     case 'scalable-content/createPage':
-      $assets['style_sheets'] = array_merge($viewCSS, array('scalable-content/mkt.css', 'HTW/featured-in.css', 'HTW/frames.css','HTW/mini-profiles.css','HTW/project-posting.css','scalable-content/keyword-page.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('scalable-content/mkt.css', 'HTW/featured-in.css', 'HTW/frames.css','HTW/mini-profiles.css','HTW/project-posting.css','scalable-content/keyword-page.css', 'scalable-content/skills-lists.css'));
       $assets['scripts'] = array('HTW/project-posting.js','scalable-content/keyword-page.js');
       break;
     case 'scalable-content/skills':

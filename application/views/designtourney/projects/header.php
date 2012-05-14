@@ -84,7 +84,7 @@
     <? if( $project->published() ): ?>
       <li><a href="#" id="showStats" class="icon-statistics statistics">Show Statistics</a></li>
       <? if ( !$this->auth_user->owns($project) && $project->isHoNUnlocked() &&
-                (($project->hot_or_not_designers == 1 && $this->auth_user->designedFor($project)) || $project->hot_or_not_public == 1)
+                (($project->hot_or_not_designers != NULL && $this->auth_user->designedFor($project)) || $project->hot_or_not_public != NULL)
             ) : ?>
         <a href="<?= hot_or_not_share($project, '') ?>" class="action yellow small design-jury-btn">
           Design Jury Open <br/>
