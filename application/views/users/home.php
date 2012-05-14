@@ -81,12 +81,12 @@
       <div class="widget" id="heard-about-us-message">
       <div class="widget-header prepend-quarter">
         <h4>We've been sending you emails!</h4>
-        <div class="close-x">X</div>
+        <div class="close-x2">X</div>
         <span class="down-arrow"></span>
       </div>
       <div class="widget-dropdown">
         <div>Have you been getting them?
-        <?= form_open(site_url('ajax/verifyEmail'), 'id="heard-system-message"'); ?>
+        <?= form_open(site_url('ajax/verifyEmail'), 'id="email-system-message"'); ?>
         <?= form_label('Yes', 'yes'); ?>
         <?= form_radio(array('name' => 'value', 'value' => "yes", 'id' => "yes")); ?>
         <?= form_label('No', 'no'); ?>

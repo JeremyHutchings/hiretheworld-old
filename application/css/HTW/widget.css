@@ -52,6 +52,17 @@
   cursor: default;
 }
 
+/* properties of X for closing */
+.widget .close-x2 {
+  float: right;
+  font-family: sans-serif;
+  font-weight: 900;
+  padding: 3px 5px 1px 5px;
+  text-decoration: none;
+  color: #777;
+  cursor: default;
+}
+
 /* Blue Text */
 .widget .bluetext{
   display: inline;

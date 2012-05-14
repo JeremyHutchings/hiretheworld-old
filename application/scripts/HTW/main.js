@@ -79,7 +79,7 @@ function getTopMessages(ev) {
 }
 
 /*
- * Displays the confirmation email fallr.
+ * Displays the email confirmation fallr.
  */
 function confirmEmail() {
   $.get('/ajax/form', {

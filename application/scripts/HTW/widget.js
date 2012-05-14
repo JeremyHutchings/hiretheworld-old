@@ -13,6 +13,18 @@
     }
   );
 
+  $('.widget').find('.close-x2').click
+  (
+    function(ev)
+    {
+      ev.stopPropagation();
+      if($(this).parents('#heard-about-us-message').length == 1)
+      {
+        $(this).parents('#heard-about-us-message').css('display', 'none');
+      }
+    }
+  );
+
   $('.widget').children('.widget-header').click(
     function(ev){
       if ( $(this).next('.widget-dropdown').css('display') === 'block' )
@@ -46,12 +58,6 @@
   $('form#heard-system-message').find('input[type=submit]').live('click', function(ev)
     {
       ev.preventDefault();
-
-      // will confirm email if no is clicked in email verification dialogue
-      if ($('form#heard-system-message').find('input[id="no"]').is(':checked')) {
-        confirmEmail();
-      }
-
       $(this).parents('form#heard-system-message').ajaxSubmit
       (
         {
@@ -63,8 +69,29 @@
           {
             $('form#heard-system-message').parent().parent().hide();
           }
-        }
-      );
-    }
-  );
+        });
+    });
+
+    $('form#email-system-message').find('input[type=submit]').live('click', function(ev)
+    {
+      ev.preventDefault();
+
+      // will confirm email if no is clicked in email verification dialogue
+      if ($('form#email-system-message').find('input[id="no"]').is(':checked')) {
+        confirmEmail();
+      }
+
+      $(this).parents('form#email-system-message').ajaxSubmit
+      (
+        {
+          success: function(data)
+          {
+            $('form#email-system-message').parent().parent().hide();
+          },
+          error: function()
+          {
+            $('form#email-system-message').parent().parent().hide();
+          }
+        });
+    });
 });

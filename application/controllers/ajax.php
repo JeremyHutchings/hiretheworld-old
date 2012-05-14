@@ -318,7 +318,7 @@ Email='.$this->auth_user->email_address;
   {
     $input = $this->input->post('value');
 
-    if ($input) {
+    if ($input == "yes") {
       $this->auth_user->activate(implode('.', array(md5($this->auth_user->user_name), $this->auth_user->id)));
     }
 

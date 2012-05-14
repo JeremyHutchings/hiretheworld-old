@@ -2941,9 +2941,6 @@ class HTW_User extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->model('SystemMessage');
-    $today = strtotime(date("Y-m-d G:i:s"));
-    $regd = strtotime($this->registration_date);
-
     $system_msgs = '';
 
     if( !$this->minProfileCompleteness() and $this->mustSee('complete_profile') and $this->isProvider() )
