@@ -37,6 +37,7 @@
     $email_to = (array_key_exists('email_address', $data)) ? $data['email_address'] : $email_to = $data['user']->email_address;
     $email_to = trim($email_to);
     $ci->email->to($email_to);
+    $data['email_address'] = $email_to;
 
     // check to see if this is a valid address
     if (preg_match('/\.disabled$/', $email_to))
