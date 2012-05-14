@@ -6,7 +6,7 @@
    * - files are run in alphabetical order
    * - file names must NOT contain a '.' UNLESS
    *   - it comes just before the sql extension OR
-   *   - it is a environment-specific file
+   *   - it is an environment-specific file
    *
    * Currently recognized environment names are:
    * - local
@@ -22,6 +22,11 @@
    *
    * If a second argument is provided, that will be used as the suffix
    * to the database name.
+   *
+   * Options are given in the form opt_name=opt_value, and may be given
+   * in any order.  Recognized options are:
+   * - alt=xxx (same as second argument)
+   * - backup=yes|no
    *
    * The files in the sql subdirectory are moved to the 'sql/done'
    * subdirectory after they are run - only on the 'prod' environment.
@@ -52,8 +57,52 @@
 
   //////////////////////////////////////////////////////////////////////
 
+  $environment = '';
+  $alt = '';
+
+  $params = array(
+    'backup' => 'yes',
+  );
+
+  foreach ($argv as $index => $value)
+  {
+    if ($index)
+    {
+      if (preg_match('/^([^=]+)=(.+)$/', $value, $matches))
+      {
+        // handle parameters
+        $pkey = $matches[1];
+        $pvalue = $matches[2];
+
+        if ($pkey == 'alt')
+        {
+          define('DEV_DB_SUFFIX', $pvalue);
+        }
+        elseif (array_key_exists($pkey, $params))
+        {
+          $params[$pkey] = $pvalue;
+        }
+
+      }
+      else
+      {
+        // handle original arguments for backward compatiblity
+        if (empty($environment))
+        {
+          $environment = $value;
+        }
+        elseif (empty($alt))
+        {
+          $alt = $value;
+        }
+
+      }
+
+    }
+
+  }
+
   // get and verify environment name
-  $environment = (isset($argv[1])) ? $argv[1] : 'local';
   switch ($environment)
   {
     case 'dev' :
@@ -65,12 +114,12 @@
       $environment = 'local';
   }
 
-  $alt = '';
-  if (isset($argv[2]))
+  if ((!empty($alt)) && (!defined('DEV_DB_SUFFIX')))
   {
-    $alt = ':' . $argv[2];
     define('DEV_DB_SUFFIX', $argv[2]);
   }
+
+  $params = (object)$params;
 
   echo "using environment $environment$alt\n";
 
@@ -128,18 +177,22 @@
   }
 
   // backup database before running .sql scripts
-  $HOME = getenv("HOME");
-  if ($HOME)
+  if ($params->backup == 'yes')
   {
-    $backup_dir = "$HOME/$backup_dir";
-    if (!is_dir($backup_dir))
+    $HOME = getenv("HOME");
+    if ($HOME)
     {
-      mkdir($backup_dir);
+      $backup_dir = "$HOME/$backup_dir";
+      if (!is_dir($backup_dir))
+      {
+        mkdir($backup_dir);
+      }
+
+      $backup_file = "$backup_dir/" . date("Ymd_Hi") . "_{$db_database}.sql.bz2";
+      system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options --single-transaction $db_database | $BZIP > $backup_file");
+      echo "backed up database $db_database into $backup_file\n";
     }
 
-    $backup_file = "$backup_dir/" . date("Ymd_Hi") . "_{$db_database}.sql.bz2";
-    system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options --single-transaction $db_database | $BZIP > $backup_file");
-    echo "backed up database $db_database into $backup_file\n";
   }
 
   // db command to run
