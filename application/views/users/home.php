@@ -78,10 +78,10 @@
 
     <? /****************** Email Verification Notification *****************/ ?>
     <? if( $this->auth_user->showEmailVerify() ): ?>
-      <div class="widget" id="heard-about-us-message">
+      <div class="widget" id="email-verify-message">
       <div class="widget-header prepend-quarter">
         <h4>We've been sending you emails!</h4>
-        <div class="close-x2">X</div>
+        <div class="close-x">X</div>
         <span class="down-arrow"></span>
       </div>
       <div class="widget-dropdown">

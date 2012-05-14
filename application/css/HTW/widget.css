@@ -52,17 +52,6 @@
   cursor: default;
 }
 
-/* properties of X for closing */
-.widget .close-x2 {
-  float: right;
-  font-family: sans-serif;
-  font-weight: 900;
-  padding: 3px 5px 1px 5px;
-  text-decoration: none;
-  color: #777;
-  cursor: default;
-}
-
 /* Blue Text */
 .widget .bluetext{
   display: inline;
@@ -376,27 +365,32 @@
   margin: 12px 10px 25px 15px;
 }
 
-.widget#heard-about-us-message
+.widget#heard-about-us-message,
+.widget#email-verify-message
 {
   border-color: #fdbc04;
 }
 
-.widget#heard-about-us-message .widget-header
+.widget#heard-about-us-message .widget-header,
+.widget#email-verify-message .widget-header
 {
   background-color: #fdbc04;
 }
 
-.widget#heard-about-us-message .widget-dropdown div
+.widget#heard-about-us-message .widget-dropdown div,
+.widget#email-verify-message .widget-dropdown div
 {
   padding:10px 5px 10px 5px;
 }
 
-.widget#heard-about-us-message .widget-dropdown input
+.widget#heard-about-us-message .widget-dropdown input,
+.widget#email-verify-message .widget-dropdown input
 {
   margin-bottom: 0;
 }
 
-.widget#heard-about-us-message .widget-dropdown select
+.widget#heard-about-us-message .widget-dropdown select,
+.widget#email-verify-message .widget-dropdown select
 {
   margin-bottom: 14px;
   margin-left: 5px;

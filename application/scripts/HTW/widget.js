@@ -10,17 +10,10 @@
         $(this).parents('#heard-about-us-message').css('display', 'none');
         $.post($('#base_url').val()+'users/closeSystemMessage/8');
       }
-    }
-  );
 
-  $('.widget').find('.close-x2').click
-  (
-    function(ev)
-    {
-      ev.stopPropagation();
-      if($(this).parents('#heard-about-us-message').length == 1)
+      else if ($(this).parents('#email-verify-message').length == 1)
       {
-        $(this).parents('#heard-about-us-message').css('display', 'none');
+        $(this).parents('#email-verify-message').css('display', 'none');
       }
     }
   );
