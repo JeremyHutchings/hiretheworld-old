@@ -9,11 +9,19 @@ module SetupTeardownHelper
     db_password = db['local_test']['password']
     db_database = db['local_test']['database']
     $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database)
-    directorylist = %x[echo 'SET FOREIGN_KEY_CHECKS=0; call selenium_truncate; SET FOREIGN_KEY_CHECKS=1;' | mysql -uroot htw_test]
+    if RUBY_PLATFORM.downcase.include?("mswin")
+      directorylist = %x[echo SET FOREIGN_KEY_CHECKS=0; call selenium_truncate; SET FOREIGN_KEY_CHECKS=1; | mysql -uroot htw_test]
+    else
+      directorylist = %x[echo 'SET FOREIGN_KEY_CHECKS=0; call selenium_truncate; SET FOREIGN_KEY_CHECKS=1;' | mysql -uroot htw_test]
+    end
   end
 
   def make_browser
-    $browser = 'chrome' if $browser.nil?
+    if RUBY_PLATFORM.downcase.include?("mswin")
+      $browser = 'ie' if $browser.nil?
+    else
+      $browser = 'chrome' if $browser.nil?
+    end
     $site = 'http://test.localhost' if $site.nil?
     
     if $browser == 'headless'

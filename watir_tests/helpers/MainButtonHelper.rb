@@ -40,6 +40,7 @@ module MainButtonHelper
   end
 
   def auto_complete element, value
+    $b.text_field(:xpath => "//div[@id='" + element + "_chzn']/ul/li/input").click
     $b.text_field(:xpath => "//div[@id='" + element + "_chzn']/ul/li/input").set(value)
     sleep 0.5
     $b.li(:xpath, "//div[@id='" + element + "_chzn']/div/ul/li[contains(@class,'highlighted')]").click
