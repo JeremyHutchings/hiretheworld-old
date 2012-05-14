@@ -64,8 +64,12 @@
           ?>
         </td>
         <td>
-          <? if ($cur->is('inProgress') && (!$cur->deleted)): ?>
-            <a href="<?= site_url('admin/approvePaymentMethod/'.$cur->id) ?>" title="Approve Payment Method">[Approve]</a>
+          <? if (!$cur->deleted): ?>
+            <? if ($cur->is('inProgress')): ?>
+              <a href="<?= site_url('admin/approvePaymentMethod/'.$cur->id) ?>" title="Approve Payment Method">[Approve]</a>
+            <? elseif ($cur->is('locked')): ?>
+              <a href="<?= site_url('admin/unlockPaymentMethod/'.$cur->id) ?>" title="Unlock Payment Method">[Unlock]</a>
+            <? endif ?>
           <? endif ?>
         </td>
       </tr>

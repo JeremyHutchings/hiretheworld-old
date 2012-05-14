@@ -90,10 +90,19 @@ class PaymentMethod extends BaseModel
   var $avs_postal_match;
   /** @var string */
   var $fingerprint;
+  /** @var double */
+  var $queued;
+  /** @var double */
+  var $queue_limit;
+  /** @var integer */
+  var $failed;
+  /** @var integer */
+  var $fail_limit;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+
   /** @var static array */
   static $_TYPES = array(
     0  =>array('name' => 'Error', 'code' => '', 'external' => 0),
@@ -108,8 +117,18 @@ class PaymentMethod extends BaseModel
     9  =>array('name' => 'Paypal', 'code' => 'PP', 'external' => 1),
     10 =>array('name' => 'Unknown', 'code' => 'UN', 'external' => 1)
   );
+
   /** @var static array */
   static $_MONTHS = array('01'=>'01', '02'=>'02', '03'=>'03', '04'=>'04', '05'=>'05', '06'=>'06', '07'=>'07', '08'=>'08', '09'=>'09', '10'=>'10', '11'=>'11', '12'=>'12');
+
+  /** @var static double */
+  static $_QUEUE_LIMIT = 50000;
+
+  /** @var static integer */
+  static $_FAIL_LIMIT = 5;
+
+  /** @var static integer */
+  static $_VERIFICATION_TRIES_LIMIT = 3;
 
   /** @var static array */
   // the preRatio state is for ratio verification payment methods that
@@ -119,7 +138,8 @@ class PaymentMethod extends BaseModel
     'preRatio'    => 8,
     'inProgress'  => 4,
     'active'      => 2,
-    'expired'     => 16
+    'expired'     => 16,
+    'locked'      => 32,
   );
 
   static $_LOG_TYPES = array(
@@ -497,34 +517,160 @@ class PaymentMethod extends BaseModel
   }
 
   /**
+   * is this payment method over the queue limit for charge amounts?
+   *
+   * If $amount is given, return if this payment method will go over the
+   * queue limit if $amount is added to it.
+   *
+   * @param double
+   * @return bool
+   */
+  public function overQueueLimit($amount = 0)
+  {
+    $amount += (empty($this->ratio_amt_1)) ? 0 : $this->ratio_amt_1;
+    $amount += (empty($this->ratio_amt_2)) ? 0 : $this->ratio_amt_2;
+    $amount += $this->queued;
+    return
+      ((!empty($this->queue_limit)) && ($amount > $this->queue_limit)) ||
+      (empty($this->queue_limit) && ($amount > self::$_QUEUE_LIMIT));
+  }
+
+  /**
+   * is this payment method over the fail limit for charge attempts?
+   *
+   * If $next is true, return if this payment method will go over the
+   * fail limit on the next failed charge attempt.
+   *
+   * @param bool
+   * @return bool
+   */
+  public function overFailLimit($next = false)
+  {
+    $failed = ($next) ? $this->failed + 1 : $this->failed;
+    return
+      ((!empty($this->fail_limit)) && ($failed >= $this->fail_limit)) ||
+      (empty($this->fail_limit) && ($failed >= self::$_FAIL_LIMIT));
+  }
+
+  /**
    * chargeProfile
    *
    * Charges the user $amount, and returns 'true' if charging is
    * approved.  Do NOT try to charge the profile if the payment method
    * is not 'active'.
    *
-   * @param integer $amount
+   * If the payment method is active, return true if the charge
+   * succeeds, or false if there is some type of failure.
    *
-   * @return boolean
+   * If the amount is queued, return 1.  If the amount could have been
+   * queued, but wasn't (if a queue amount exists, but adding the new
+   * amount would bring it over limit), return 0.
+   *
+   * If the payment method is unverified (inProgress), attempt to queue
+   * the amount, so the above (0|1) return applies.
+   *
+   * $amount may be increased by any queued payment amount if the charge
+   * succeeds.  $amount will NOT be increased by the queued amount if
+   * the charge fails.
+   *
+   * @param double $amount
+   * @return boolean|0|1
    */
-  public function chargeProfile($amount)
+  public function chargeProfile(&$amount)
   {
-    if ((!$this->is('active')) || $this->isExpired())
+    // check expired in case the credit card is expired, and the status
+    // hasn't changed yet
+    if ((!$this->exists()) || $this->isExpired())
     {
       return false;
     }
 
-    $CI = &get_instance();
-    $CI->load->library('beanstream');
-    $CI->beanstream->amount = $amount;
-    $CI->beanstream->orderNumber = time();
-    $CI->beanstream->customerCode = $this->code;
-    $result = $CI->beanstream->chargeProfile();
-
-    if( array_key_exists('trnApproved', $result) and $result['trnApproved'] == 1 )
-      return true;
-    else
+    // If $amount + $this->queued == 0, return false because there is
+    // nothing to charge.
+    if ($amount + $this->queued <= 0)
+    {
       return false;
+    }
+
+    // if a credit card keeps on failing for some reason, there's
+    // probably something wrong with it that we should be looking into
+    if ($this->overFailLimit())
+    {
+      return false;
+    }
+
+    if ($this->is('active'))
+    {
+      // charge payment method
+      $ci = &get_instance();
+      $ci->load->library('beanstream');
+      $ci->beanstream->amount = $amount + $this->queued;
+      $ci->beanstream->orderNumber = time();
+      $ci->beanstream->customerCode = $this->code;
+      $result = $ci->beanstream->chargeProfile();
+
+      $status = (array_key_exists('trnApproved', $result) and $result['trnApproved'] == 1);
+      if ($status)
+      {
+        if ($this->queued > 0)
+        {
+          // because the charge succeeded, change $amount to reflect the
+          // actual amount that was charged to the payment method
+          $amount += $this->queued;
+          $this->processQueuedPayment();
+        }
+
+      }
+      else
+      {
+        if ($this->queued > 0)
+        {
+          // If we happen to have a queued amount, it means that we
+          // didn't manage to the charge the payment method since it
+          // came out of inProgress.  Attempt to add $amount into the
+          // queue to be processed later.
+          $status = 0;
+          if (!$this->overQueueLimit($amount))
+          {
+            $this->queued += $amount;
+
+            // even if beanstream failed, report 1 (success) to the
+            // outside world because we've queued the payment
+            $status = 1;
+          }
+
+        }
+
+        // lock the payment method if it fails too many times
+        $this->failed++;
+        if ($this->overFailLimit())
+        {
+          $this->status = self::$_STATUSES['locked'];
+        }
+
+        $this->save();
+      }
+
+      return $status;
+    }
+    elseif ($this->is('inProgress'))
+    {
+      // queue up payment unless over limit
+      if (!$this->overQueueLimit($amount))
+      {
+        $this->queued += $amount;
+        $this->save();
+
+        // report that the amount has been queued
+        return 1;
+      }
+
+      // amount could have been queued, but it wasn't
+      return 0;
+    }
+
+    // fail for any other statuses
+    return false;
   } // chargeProfile
 
   /**
@@ -548,7 +694,8 @@ class PaymentMethod extends BaseModel
   {
     return (
       (empty($this->ratio_amt_1) || ($this->ratio_amt_1 == 0)) &&
-      (empty($this->ratio_amt_2) || ($this->ratio_amt_2 == 0))
+      (empty($this->ratio_amt_2) || ($this->ratio_amt_2 == 0)) &&
+      (empty($this->queued)      || ($this->queued == 0))
     );
   }
 
@@ -799,13 +946,56 @@ class PaymentMethod extends BaseModel
    *
    * @return stdObject $type
    */
-
   public function type()
   {
     if( is_numeric ( $this->id ) )
       return (object)self::$_TYPES[ $this->type ];
 
     return (object)self::$_TYPES[ 10 ];
+  }
+
+  /**
+   * unlock this payment method
+   *
+   * If there are ratio amounts, unlock to the inProgress state, else
+   * unlock to the active state.  If the payment method is expired,
+   * unlock to expired, but this shouldn't do anything.
+   *
+   * If a payment method expires with a queued amount, we need to
+   * handle it manually for now.
+   */
+  public function unlock()
+  {
+    if ((!$this->exists()) || (!$this->is('locked')) || ($this->deleted))
+    {
+      return;
+    }
+
+    if ($this->isExpired())
+    {
+      $this->status = self::$_STATUSES['expired'];
+      $this->save();
+      return;
+    }
+
+    // the following cases require incrementing the fail_limit
+    if
+    (
+      (empty($this->ratio_amt_1) || ($this->ratio_amt_1 == 0)) &&
+      (empty($this->ratio_amt_2) || ($this->ratio_amt_2 == 0))
+    )
+    {
+      $this->status = self::$_STATUSES['active'];
+    }
+    else
+    {
+      $this->status = self::$_STATUSES['inProgress'];
+    }
+
+    $this->fail_limit = (empty($this->fail_limit)) ? self::$_FAIL_LIMIT : $this->fail_limit;
+    $this->fail_limit += self::$_FAIL_LIMIT;
+
+    $this->save();
   }
 
   /**
@@ -849,7 +1039,7 @@ class PaymentMethod extends BaseModel
     }
     elseif
     (
-      ($this->tried >= 3) ||
+      ($this->tried >= self::$_VERIFICATION_TRIES_LIMIT) ||
       empty($amount1) ||
       ($amount1 < 0) ||
       ($strict && empty($amount2)) ||
@@ -926,7 +1116,7 @@ class PaymentMethod extends BaseModel
 
       // if there is no primary payment method, make this the primary
       // payment method
-      $current_primary = $this->load->model_temp('paymentmethod', true);
+      $current_primary = $ci->load->model_temp('paymentmethod', true);
       $current_primary->readPrimary($this->user_id);
       if ((!$current_primary->exists()) || (!$current_primary->is('active')))
       {
@@ -944,17 +1134,29 @@ class PaymentMethod extends BaseModel
    */
   public function verifyRatioSuccess()
   {
+    if (!$this->exists())
+    {
+      return;
+    }
+
+    $ci = &get_instance();
     $owner = $this->owner();
 
-    // clear project_has_unverified_funds flag
-    if (!$owner->hasUnverifiedPaymentMethods())
+    // Try to charge the queued amount.  If the charge goes through
+    // successfully, any outstanding queued payments will be processed.
+    // - fundUser will eventually call chargeProfile
+    if ($this->queued > 0)
     {
-      $owner->clear_project_has_unverified_funds();
+      $ci->load->model_only('Ledger');
+      $transaction_ids = Ledger::fundUser(0, $owner->id, $this->id, null, 'Funding queued payments');
+
+      // we only need to attempt to clear queued payments, but don't
+      // care if that succeeds or not
     }
 
     // move contests in moderation to active
-    $ci = &get_instance();
     $ci->load->model('project', 'project', true);
+
     $ci->project->setOwner($owner);
     foreach ($ci->project->moderation() as $data)
     {
@@ -979,8 +1181,8 @@ class PaymentMethod extends BaseModel
         // copied from controllers/freelance/jobs/adminApprove
         if (!$job->private)
         {
-          $this->load->library('bitly');
-          $this->load->helper('twitter_helper');
+          $ci->load->library('bitly');
+          $ci->load->helper('twitter_helper');
 
           if($job->isFixed())
           {
@@ -1002,6 +1204,59 @@ class PaymentMethod extends BaseModel
     // if ratio verification completes, add relevant badges
     $owner->setBadge('has-paid');
     $owner->setBadge('verified-payment');
+  }
+
+  /**
+   * Should be run as part of chargeProfile.  Detects if queued payments
+   * exist, and tries to process them.
+   */
+  protected function processQueuedPayment()
+  {
+    $ci = &get_instance();
+
+    // try to charge the queued amount
+    $owner = $this->owner();
+
+    $ci->load->model_only('Ledger');
+    $invoice = $ci->load->model_temp('invoice', true);
+
+    $invoice->systemInvoice(-1 * $this->queued, $owner->id, null, null, 'Releasing queued payments');
+    $invoice->setActionFlag('flag_unverified_cleared');
+    $invoice->save();
+
+    // create balancing transaction
+    Ledger::transfer($this->queued, $owner->id, null, null, null, null, null, null, null, null, $invoice->note, $invoice->id);
+
+    $this->queued = 0;
+    $this->save();
+
+    $invoice->setStatus('completed');
+    $invoice->save();
+
+    // clear the queued flag for invoices that use this payment method
+    // id
+    $flag_unverified = Invoice::$_ACTION['flag_unverified'];
+    $flag_unverified_cleared = Invoice::$_ACTION['flag_unverified_cleared'];
+
+    $ci->db->query("
+      UPDATE
+        invoices AS i
+      INNER JOIN
+        ledger AS l
+      ON
+        l.invoice_id = i.id
+      SET
+        i.action = (i.action | {$flag_unverified_cleared})
+      WHERE
+        (l.payment_method_id = {$this->id}) AND (i.action & {$flag_unverified} > 0)
+    ");
+
+    // clear project_has_unverified_funds flag
+    if ((!$owner->hasUnverifiedPaymentMethods()) && (!$owner->hasQueuedPaymentMethods()))
+    {
+      $owner->clear_project_has_unverified_funds();
+    }
+
   }
 
   /**
@@ -1096,6 +1351,9 @@ class PaymentMethod extends BaseModel
       $ci->db->where('id !=', $this->id);
     }
 
+    // don't consider deleted payment methods
+    $ci->db->where('deleted', 0);
+
     return true;
   }
 
@@ -1187,6 +1445,7 @@ class PaymentMethod extends BaseModel
 
       $total += (empty($self->ratio_amt_1)) ? 0 : $self->ratio_amt_1;
       $total += (empty($self->ratio_amt_2)) ? 0 : $self->ratio_amt_2;
+      $total += (empty($self->queued))      ? 0 : $self->queued;
     }
 
     return Ledger::roundExternal($total);

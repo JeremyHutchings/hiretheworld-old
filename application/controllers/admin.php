@@ -1904,9 +1904,8 @@ class Admin extends CI_Controller {
   }
 
   /**
-  * Approve a paymentmethod
-  *
-  */
+   * Approve a paymentmethod
+   */
   function approvePaymentMethod($id)
   {
     if ($this->auth_user->isAdministrator())
@@ -1929,6 +1928,29 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
+  }
+
+  /**
+   * unlock payment method
+   */
+  function unlockPaymentMethod($id)
+  {
+    if ($this->auth_user->isAdministrator())
+    {
+      $this->load->model('paymentmethod', 'paymentMethod');
+      $this->paymentMethod->read($id);
+      $this->paymentMethod->unlock();
+
+      $this->session->set_usermsg(2, 'The payment method has been unlocked');
+
+      redirect($_SERVER['HTTP_REFERER']);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+
   }
 
   function affiliates()

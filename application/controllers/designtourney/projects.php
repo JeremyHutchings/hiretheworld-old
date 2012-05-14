@@ -1054,7 +1054,6 @@ class Projects extends CI_Controller {
         {
           $this->load->library('paypal_lib');
           if( $this->paypal_lib->validate_ipn() )
-          //if( true ) # @TODO REMOVE TEST LINE
           {
             $amount_paid = to_number( $this->paypal_lib->ipn_data['mc_gross'] );
 

@@ -768,6 +768,7 @@ class HTW_User extends BaseModel
       (!$paymentMethod->deleted) &&
       (!$paymentMethod->external) &&
       $paymentMethod->is('active') &&
+      ($paymentMethod->queued == 0) &&
       (!$paymentMethod->isExpired())
     )
     {
@@ -993,6 +994,17 @@ class HTW_User extends BaseModel
     $ci = &get_instance();
     $ci->load->model_only('SystemProject');
     SystemProject::clear_project_has_unverified_funds($this->id);
+  }
+
+  /**
+   * Return true if the user has payment methods with queued amounts
+   */
+  public function hasQueuedPaymentMethods()
+  {
+    $ci = &get_instance();
+
+    $ci->db->select('count(*) AS cnt')->where('user_id', $this->id)->where('queued >', 0);
+    return ($ci->db->get('payment_methods')->row()->cnt > 0);
   }
 
   /**
