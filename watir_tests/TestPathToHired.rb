@@ -1,11 +1,11 @@
 require "rubygems"
 gem "test-unit"
 require "test/unit"
-require "watir-webdriver"
 require "mysql"
 # include yaml and erb to parse the database configuration file.  We have to go into the db to assert things there
 require "yaml"
 require "erb"
+
 # require all the helper files, but...
 Dir[File.dirname(__FILE__) + '/helpers/*Helper.rb'].each {|file| require file }
 # ... include only the ones you will use.  Helper helper y'alls
@@ -14,6 +14,12 @@ include MainButtonHelper
 include FormFillHelper
 include PathToHiredFormHelper
 include P2HButtonHelper
+
+if windows?
+  require "watir"
+else
+  require "watir-webdriver"
+end
 
 class TestPathToHired < Test::Unit::TestCase
 
@@ -26,35 +32,35 @@ class TestPathToHired < Test::Unit::TestCase
   end
 
   def browse_to_new_job
-    load_link(10){ $b.goto $site + "/freelance/jobs/create" }
+    load_link($timeout_length){ $b.goto $site + "/freelance/jobs/create" }
   end
 
   def browse_to_register
-    load_link(10){ $b.goto $site + "/users/register" }
+    load_link($timeout_length){ $b.goto $site + "/users/register" }
   end
 
   def browse_to_login
-    load_link(10){ $b.goto $site + "/users/login" }
+    load_link($timeout_length){ $b.goto $site + "/users/login" }
   end
 
   def browse_to_logout
-    load_link(10){ $b.goto $site + "/users/logout" }
+    load_link($timeout_length){ $b.goto $site + "/users/logout" }
   end
 
   def browse_to_admin_jobs
-    load_link(10){ $b.goto $site + "/admin/jobs" }
+    load_link($timeout_length){ $b.goto $site + "/admin/jobs" }
   end
 
   def browse_to_jobs
-    load_link(10){ $b.goto $site + "/browse/OPEN" }
+    load_link($timeout_length){ $b.goto $site + "/browse/OPEN" }
   end
 
   def browse_home
-    load_link(10){ $b.goto $site + "/home/dashboard" }
+    load_link($timeout_length){ $b.goto $site + "/home/dashboard" }
   end
 
   def browse_to_settings
-    load_link(10){ $b.goto $site + "/users/contactInformation" }
+    load_link($timeout_length){ $b.goto $site + "/users/contactInformation" }
   end
 
   # teardown is run after every test
@@ -274,7 +280,7 @@ class TestPathToHired < Test::Unit::TestCase
     p2hform_fill_first_page 'hourly'
     p2hfirst_page_asserts
     $b.link(:id, 'from-job-description').click
-
+    $b.link(:id, '7').wait_until_present
     # Post a free job
     $b.link(:id, '7').click
     wait_for_ajax
@@ -494,6 +500,7 @@ class TestPathToHired < Test::Unit::TestCase
     p2hfirst_page_asserts
 
     $b.link(:id, 'from-job-description').click
+    $b.link(:id, '7').wait_until_present
 
     # Post a free job
     $b.link(:id, '7').click
@@ -516,6 +523,7 @@ class TestPathToHired < Test::Unit::TestCase
     p2hfirst_page_asserts
 
     $b.link(:id, 'from-job-description').click
+    $b.link(:id, '7').wait_until_present
 
     # Post a free job
     $b.link(:id, '7').click
@@ -574,6 +582,7 @@ class TestPathToHired < Test::Unit::TestCase
     p2hform_fill_first_page 'private'
     p2hfirst_page_asserts 'private'
     $b.link(:id, 'from-job-description').click
+    $b.link(:id, '7').wait_until_present
 
     # Post a free job
     $b.link(:id, '7').click
@@ -596,6 +605,7 @@ class TestPathToHired < Test::Unit::TestCase
     p2hform_fill_first_page 'no_search_engine'
     p2hfirst_page_asserts 'no_search_engine'
     $b.link(:id, 'from-job-description').click
+    $b.link(:id, '7').wait_until_present
 
     # Post a free job
     $b.link(:id, '7').click

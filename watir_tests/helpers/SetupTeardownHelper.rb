@@ -1,6 +1,15 @@
 
 module SetupTeardownHelper
 
+  def windows?
+    #add more platforms here if needed
+    if RUBY_PLATFORM.downcase.include?("i386")
+      return true
+    else
+      return false
+    end
+  end
+
   def prime_database
 
     db = YAML.load(ERB.new(File.read(File.dirname(__FILE__) + "/../config/database.yml")).result)
@@ -9,7 +18,7 @@ module SetupTeardownHelper
     db_password = db['local_test']['password']
     db_database = db['local_test']['database']
     $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database)
-    if RUBY_PLATFORM.downcase.include?("i386")
+    if windows?
       directorylist = %x[echo SET FOREIGN_KEY_CHECKS=0; call selenium_truncate; SET FOREIGN_KEY_CHECKS=1; | mysql -uroot htw_test]
     else
       directorylist = %x[echo 'SET FOREIGN_KEY_CHECKS=0; call selenium_truncate; SET FOREIGN_KEY_CHECKS=1;' | mysql -uroot htw_test]
@@ -17,7 +26,7 @@ module SetupTeardownHelper
   end
 
   def make_browser
-    if RUBY_PLATFORM.downcase.include?("i386")
+    if windows?
       $browser = 'ie' if $browser.nil?
     else
       $browser = 'chrome' if $browser.nil?
@@ -34,11 +43,13 @@ module SetupTeardownHelper
     elsif $browser == 'firefox'
       $b = Watir::Browser.new :ff
     elsif $browser == 'ie'
-      $b = Watir::Browser.new :ie
+      $b = Watir::Browser.new
     end
 
+    $timeout_length = 30
+
     begin
-      Timeout::timeout(10)  do
+      Timeout::timeout($timeout_length)  do
       $b.goto $site
     end
     rescue Timeout::Error => e

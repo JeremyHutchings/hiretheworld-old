@@ -1,7 +1,6 @@
 require "rubygems"
 gem "test-unit"
 require "test/unit"
-require "watir-webdriver"
 require "mysql"
 # include yaml and erb to parse the database configuration file.  We have to go into the db to assert things there
 require "yaml"
@@ -16,6 +15,12 @@ include FormFillHelper
 include PathToPaymentFormHelper
 include DTP2PButtonHelper
 
+if windows?
+  require "watir"
+else
+  require "watir-webdriver"
+end
+
 class TestDTPathToPayment < Test::Unit::TestCase
 
   # setup is run before every test
@@ -26,23 +31,23 @@ class TestDTPathToPayment < Test::Unit::TestCase
   end
 
   def browse_to_new_project
-    load_link(10){ $b.goto $site + "/designtourney/projects/new" }
+    load_link($timeout_length){ $b.goto $site + "/designtourney/projects/new" }
   end
 
   def browse_to_register
-    load_link(10){ $b.goto $site + "/users/register" }
+    load_link($timeout_length){ $b.goto $site + "/users/register" }
   end
 
   def browse_to_login
-    load_link(10){ $b.goto $site + "/users/login" }
+    load_link($timeout_length){ $b.goto $site + "/users/login" }
   end
 
   def browse_to_logout
-    load_link(10){ $b.goto $site + "/users/logout" }
+    load_link($timeout_length){ $b.goto $site + "/users/logout" }
   end
 
   def browse_to_settings
-    load_link(10){ $b.goto $site + "/users/contactInformation" }
+    load_link($timeout_length){ $b.goto $site + "/users/contactInformation" }
   end
 
   # teardown is run after every test

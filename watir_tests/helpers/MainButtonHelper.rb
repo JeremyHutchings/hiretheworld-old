@@ -32,7 +32,7 @@ module MainButtonHelper
   end
 
   def browse_to_logout
-    load_link(10){ $b.goto $site + "/users/logout" }
+    load_link($timeout_length){ $b.goto $site + "/users/logout" }
   end
 
   def wait_for_ajax
