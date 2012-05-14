@@ -56,16 +56,22 @@
           <? endif ?>
         <? elseif ($paymentMethod->is('expired')): ?>
           <strong><?= $paymentMethod->status() ?></strong>
+        <? elseif ($paymentMethod->is('locked')): ?>
+          <strong><?= $paymentMethod->status() ?></strong>
+          <?= zenhelp(false, 'This payment method has been locked because of too may failed charge attempts.  Please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).') ?>
         <? endif ?>
         </td>
         <td><?= format($paymentMethod->date) ?></td>
         <td>
-          <? if ($paymentMethod->canDelete()): ?>
-            <a href="<?= site_url('users/deletePaymentMethod/'.$paymentMethod->id.'/'.$orderNumber) ?>" title="delete" class="delete action tiny silver">delete</a>
+          <? if ($paymentMethod->is('locked')): ?>
+            <? // no action for locked ?>
+          <? elseif ($paymentMethod->canDelete()): ?>
+            <a href="<?= site_url('users/deletePaymentMethod/'.$paymentMethod->id.'/'.$orderNumber) ?>" title="Delete" class="delete action tiny silver">delete</a>
           <? elseif ($paymentMethod->queued > 0): ?>
-            Queued <?= zenhelp(false, 'Waiting for queued payments to clear.  The system will attempt to charge the queued amount of ' . money($paymentMethod->queued) . ' the next time this payment method is used.') ?>
+            <a href="<?= site_url('users/processPaymentMethodQueue/' . $paymentMethod->id) ?>" title="Process Queued Payments" class="action tiny">Clear Queue</a>
+            <?= zenhelp(false, 'Waiting for queued payments to clear.  You may attempt to clear the queued amount now, or wait for the system to attempt to charge the queued amount of ' . money($paymentMethod->queued) . ' the next time this payment method is used.') ?>
           <? else: ?>
-            <a href="<?= site_url('users/verifyPaymentMethod/' . $paymentMethod->id) ?>" class="action tiny" title="Complete verification">Complete Verification</a>
+            <a href="<?= site_url('users/verifyPaymentMethod/' . $paymentMethod->id) ?>" class="action tiny" title="Complete Verification">Complete Verification</a>
           <? endif ?>
         </td>
       </tr>

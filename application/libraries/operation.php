@@ -394,14 +394,14 @@ class Operation
       if( is_numeric($prize) )
       {
         $com += abs($prize) * project::$_TOURNEY_PERCENT;
-        $new_amount = abs($prize) - $com;
+        $new_amount = abs($prize) * (1 - project::$_TOURNEY_PERCENT);
         $total += $new_amount;
         if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $new_amount, $contest->owner_id, $global_project_id, Ledger::$_TYPE['prize'], null, 'Prize for '.$contest->name, $invoice->id ) ) === false )
         {
           $invoice->setActionFlag('flag_fail', true);
           return array('status' => false,'confidence' => false);
         }
-        $tax += $com * $contest->taxRate();
+        $tax += abs($prize) * project::$_TOURNEY_PERCENT * $contest->taxRate();
       }
     }
 
