@@ -197,4 +197,114 @@ class SocialClick extends BaseModel
     $this->deleted = 1;
     $this->save();
   }
+
+  /**
+  * Returns clicks from the database
+  * given the parameters
+  */
+  public static function clicks( $params = null )
+  {
+    $ci = & get_instance();
+    if( array_key_exists('by_page', $params) )
+      return $ci->db
+              ->select('count(*) as clicks, social_clicks.page')
+              ->where('deleted', 0)
+              ->where('page !=', 0)
+              ->group_by('page')
+              ->order_by('clicks DESC')
+              ->get('social_clicks')
+              ->result();
+    if( array_key_exists('clicker_id', $params) )
+    {
+      if( $params['clicker_id'] == 'logged_out')
+        $ci->db->where('clicker_id IS NULL', null);
+      else
+        $ci->db->where('clicker_id', $params['clicker_id']);
+      return $ci->db
+              ->select('IF(social_clicks.receiver_id = 0, \'HiretheWorld\',users.user_name) as owner_name', false)
+              ->select('social_clicks.*')
+              ->where('deleted', 0)
+              ->where('page !=', 0)
+              ->join('users', 'users.id = social_clicks.receiver_id', 'left')
+              ->order_by('social_clicks.page')
+              ->get('social_clicks')
+              ->result();
+    }
+    if( array_key_exists('receiver_id', $params) )
+    {
+      return $ci->db
+              ->select('IF(social_clicks.clicker_id IS NULL, \'Logged Out User\',users.user_name) as clicker_name', false)
+              ->select('social_clicks.*')
+              ->where('deleted', 0)
+              ->where('page !=', 0)
+              ->where('receiver_id', $params['receiver_id'])
+              ->join('users', 'users.id = social_clicks.clicker_id', 'left')
+              ->order_by('social_clicks.page')
+              ->get('social_clicks')
+              ->result();
+    }
+    if( array_key_exists('page', $params) )
+      return $ci->db
+              ->select('IF(social_clicks.clicker_id IS NULL, \'Logged Out Users\',users.user_name) as clicker_name', false)
+              ->select('count(*) as clicks')
+              ->select('social_clicks.clicker_id, social_clicks.ref, social_clicks.type')
+              ->where('deleted', 0)
+              ->where('page !=', 0)
+              ->where('page', $params['page'])
+              ->join('users', 'users.id = social_clicks.clicker_id', 'left')
+              ->group_by('clicker_id, ref, type')
+              ->order_by('clicks DESC, social_clicks.clicker_id, social_clicks.ref')
+              ->get('social_clicks')
+              ->result();
+    elseif( array_key_exists('clicker', $params) )
+      return $ci->db
+              ->where('deleted', 0)
+              ->where('page !=', 0)
+              ->select('COUNT(*) as clicks')
+              ->select('social_clicks.clicker_id, IF(social_clicks.clicker_id IS NULL, \'Logged Out Users\',users.user_name) as user_name', false)
+              ->join('users', 'users.id = social_clicks.clicker_id', 'left')
+              ->group_by('users.id')
+              ->order_by('clicks DESC')
+              ->get('social_clicks')
+              ->result();
+    elseif( array_key_exists('receiver', $params) )
+      return $ci->db
+              ->where('deleted', 0)
+              ->where('page !=', 0)
+              ->select('COUNT(*) as clicks')
+              ->select('social_clicks.receiver_id, IF(social_clicks.receiver_id = 0, \'HiretheWorld\',users.user_name) as user_name', false)
+              ->join('users', 'users.id = social_clicks.receiver_id', 'left')
+              ->group_by('users.id')
+              ->order_by('clicks DESC')
+              ->get('social_clicks')
+              ->result();
+  }
+
+  /**
+  * Returns totals given the
+  * parameter
+  */
+  public function totals( $type, $params = null )
+  {
+    $ci = & get_instance();
+    if( $type == 'clickers' )
+    {
+      if( !empty($params['page']) )
+        $ci->db->where('page', $params['page']);
+      return $ci->db
+              ->select('distinct clicker_id', false)
+              ->where('deleted', 0)
+              ->where('page !=', 0)
+              ->group_by('social_clicks.clicker_id')
+              ->get('social_clicks')
+              ->num_rows;
+    }
+    elseif( $type == 'clicks' )
+      return $ci->db
+              ->select('count(*) as total')
+              ->where('deleted', 0)
+              ->where('page !=', 0)
+              ->get('social_clicks')
+              ->row()->total;
+  }
 }

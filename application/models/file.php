@@ -327,16 +327,17 @@ class File extends BaseModel
    */
   public function thumb($thumbBucketName = null)
   {
+    if (!$this->exists())
+    {
+      return '';
+    }
+
     $ci = & get_instance();
     $ci->load->helper('s3_auth');
 
-    if( $this->hashed_name ) $name = $this->hashed_name;
-    else $name = $this->name;
-
-    if( empty($thumbBucketName) )
-      $thumbBucketName = 'thumb_bucket';
-
-    ( $this->type()->s3_acl == 'authenticated-read' )? $auth = true : $auth = false;
+    $name = (empty($this->hashed_name)) ? $this->name : $this->hashed_name;
+    $thumbBucketName = (empty($thumbBucketName)) ? 'thumb_bucket' : $thumbBucketName;
+    $auth = ($this->type()->s3_acl == 'authenticated-read');
 
     //if( $this->is('confirmed') )
       return get_link(config_item('container_bucket'), $this->type()->$thumbBucketName.'/'.$name, $auth);
