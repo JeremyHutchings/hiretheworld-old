@@ -436,7 +436,7 @@ class Subscription extends BaseModel
    *
    * @return array
    */
-  public static function getSubscribedUsers($message_types = null)
+  public static function getSubscribedUsers($message_types = null, $order_by = null)
   {
     $obj = new self();
     $table = $obj->_table;
@@ -450,6 +450,11 @@ class Subscription extends BaseModel
     if (!empty($message_types))
     {
       $ci->db->where_in('message_type', $message_types);
+    }
+
+    if( !empty($order_by) )
+    {
+      $ci->db->order_by( $order_by );
     }
 
     return extract_subelements_from_array($ci->db->get($table)->result(), 'user_id');

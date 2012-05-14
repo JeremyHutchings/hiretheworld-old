@@ -4858,7 +4858,8 @@ class HTW_User extends BaseModel
             if( !$ci->entry->exists() )
               $ci->entry->read( $data->entry_id );
 
-            $project_types[] = $data->project_type;
+            if( !in_array($data->project_type, $project_types) )
+              $project_types[] = $data->project_type;
           }
           else
             $num_entries--;
@@ -4910,7 +4911,8 @@ class HTW_User extends BaseModel
             if( !$ci->job->exists() )
               $ci->job->read( $data->job_id );
 
-            $job_types[] = $data->job_type;
+            if( !in_array($data->job_type, $job_types) )
+              $job_types[] = $data->job_type;
           }
           else
             $num_jobs--;
@@ -4964,7 +4966,8 @@ class HTW_User extends BaseModel
               if( !$ci->job->exists() )
                 $ci->job->read( $data->job_id );
 
-              $job_types[] = $data->job_type;
+              if( !in_array($data->job_type, $job_types) )
+                $job_types[] = $data->job_type;
               $num_jobs++;
             }
           }
@@ -4978,7 +4981,8 @@ class HTW_User extends BaseModel
                 $ci->entry->read( $data->entry_id );
               }
 
-              $project_types[] = $data->project_type;
+              if( !in_array($data->project_type, $project_types) )
+                $project_types[] = $data->project_type;
               $num_contests++;
             }
           }
@@ -5024,17 +5028,18 @@ class HTW_User extends BaseModel
           if( $ci->project->exists() )
           {
             $link = $ci->bitly->shorten( share_url($ci->project) );
+            set_OG_data($ci->project, $ret['fb']);
             $ret['fb']['picture'] = $ci->entry->file()->thumb();
           }
           else
           {
             $link = $ci->bitly->shorten( share_url($ci->job) );
+            set_OG_data($ci->job, $ret['fb']);
             $ret['fb']['picture'] = share_img_url();
           }
           $ret['fb']['link'] = $link;
           $ret['fb']['message'] = $message_fb;
 
-          set_OG_data($ci->job, $ret['fb']);
 
           $ret['tw']['message'] = $message_tw;
           $ret['tw']['link'] = $link;

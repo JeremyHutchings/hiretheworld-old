@@ -189,8 +189,7 @@ class Facebook extends BaseFacebook
     }
     catch(Exception $e)
     {
-      echo '<pre>';
-      var_dump($e);
+      error_log($e);
       return false;
     }
     return true;

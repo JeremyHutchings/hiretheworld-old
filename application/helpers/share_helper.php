@@ -139,7 +139,7 @@ function set_OG_data( $object, &$data )
         if( empty($object->unit_name) )
           $unit_name = 'unit';
         else
-          $unit_name = $object->unit_name;
+          $unit_name = str_ireplace('per', '', $object->unit_name);
         $data['og_description'] = 'This '.$project_type.' project is live and accepting applicants for a budget of '.money($object->budget).' per '. $unit_name;
       }
     }

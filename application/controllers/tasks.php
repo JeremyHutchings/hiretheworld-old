@@ -1085,6 +1085,8 @@ class Tasks extends CI_Controller {
   */
   public function processAutoShares( $verification =  null )
   {
+    // Process only 5 subscriptions at a time
+    $limit = 5;
     // UPC code of crystal light.
     //if( $verification != '6810006839' )
       //return;
@@ -1097,10 +1099,15 @@ class Tasks extends CI_Controller {
       $message_types[] = SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES[$action->log_index]);
     }
 
-    $user_ids = subscription::getSubscribedUsers( $message_types );
+    $user_ids = subscription::getSubscribedUsers( $message_types, 'processed ASC' );
+
+    $subs_processed = 0;
 
     foreach( $user_ids as $user_id )
     {
+      // If we've reached our limit then return
+      if( $subs_processed >= $limit )
+        return;
       // Get all the autoshare subscriptions for this user
       $subscriptions = subscription::getSubscriptions( $user_id, $message_types );
 
@@ -1108,6 +1115,7 @@ class Tasks extends CI_Controller {
       // appropriate network, if the user is still connected
       foreach( $subscriptions as $subs )
       {
+        $auto_share_data = array();
         $this->subscription->clear();
         $this->subscription->load( $subs );
 
@@ -1122,30 +1130,35 @@ class Tasks extends CI_Controller {
         {
           $auto_share_data = $this->auth_user->autoShareData( $log_entries, $subs->message_type );
 
-          if( $this->user->isConnected('facebook') )
+          if( count($auto_share_data) && $this->user->isConnected('facebook') )
           {
+            // Publish to facebook and save a social click
             if( $this->facebook->publish($auto_share_data['fb']) !== false )
               $this->user->autoShared('facebook', $auto_share_data['fb']['link']);
           }
-          if( $this->user->isConnected('twitter') )
+          if( count($auto_share_data) && $this->user->isConnected('twitter') )
           {
             if( $this->twitter->tweet($auto_share_data['tw']) !== false )
             {
+            // Publish to twitter and save a social click
               $this->user->autoShared('twitter_oauth', $auto_share_data['tw']['link']);
               $this->user->autoShared('twitter_secret', $auto_share_data['tw']['link']);
             }
           }
-          if( $this->user->isConnected('linkedin') )
+          if( count($auto_share_data) && $this->user->isConnected('linkedin') )
           {
             if( $this->linkedin->publish($auto_share_data['li']) !== false )
             {
+            // Publish to linkedin and save a social click
               $this->user->autoShared('linkedin_oauth', $auto_share_data['li']['link']);
               $this->user->autoShared('linkedin_secret', $auto_share_data['li']['link']);
             }
           }
         }
+        // Set the processed time
+        $this->subscription->setProcessed(true);
+        $subs_processed++;
       }
-      $this->subscription->setProcessed(true);
     }
 
   }

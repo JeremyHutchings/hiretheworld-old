@@ -224,7 +224,6 @@
 					if ( isset($this->_responses[$key]) )
 					{
 						$response = new tweetResponseOauth( (object) $this->_responses[$key] );
-						var_dump($response);exit;
 						if ( $response->__resp->code !== 200 )
 						{
 							throw new tweetException($response->__resp->code.' | Request Failed: '.$response->__resp->data->request.' - '.$response->__resp->data->error);
