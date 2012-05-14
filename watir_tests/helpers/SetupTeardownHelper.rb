@@ -20,17 +20,15 @@ module SetupTeardownHelper
       require 'headless'
       $headless = Headless.new
       $headless.start
-      $b = Watir::Browser.start 'www.google.com'
+      $b = Watir::Browser.new :chrome
     elsif $browser == 'chrome'
       $b = Watir::Browser.new :chrome
-      $b.goto $site
     elsif $browser == 'firefox'
       $b = Watir::Browser.new :ff
-      $b.goto $site
     elsif $browser == 'ie'
       $b = Watir::Browser.new :ie
-      $b.goto $site
     end
+    $b.goto $site
     $b.driver.manage.timeouts.implicit_wait = 10
   end
 
