@@ -80,68 +80,7 @@
           </div>
 
           <div id="cc-section" class="span-23 append-bottom">
-            <?
-              $count = 1;
-              $count_verified = 0;
-              $select_inprogress = (!$this->auth_user->hasVerifiedPaymentMethod());
-            ?>
-            <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObject->load( $paymentMethod ) ?>
-              <div class="span-23 last">
-                <div class="prepend-4 span-1">
-                  <?
-                    $radio_properties = array(
-                      'name' => 'payment_method_id',
-                      'id' => 'payment_method_id'.$count,
-                      'value' => $paymentMethod->id,
-                    );
-
-                    if ($paymentMethod->is('active') || $paymentMethod->is('inProgress'))
-                    {
-                      $count_verified++;
-                      $radio_properties['class'] = 'required';
-                    }
-                    else
-                    {
-                      $radio_properties['disabled'] = 'disabled';
-                    }
-
-                    if ($select_inprogress && $paymentMethod->is('inProgress'))
-                    {
-                      $radio_properties['checked'] = true;
-                      $select_inprogress = false;
-                    }
-                    else
-                    {
-                      $radio_properties['checked'] = $paymentMethod->isVerified() && $paymentMethod->isPrimary();
-                    }
-
-                    echo form_radio($radio_properties);
-                  ?>
-                </div>
-                <div class="span-17 last">
-                  <? if (isset($radio_properties['disabled'])): ?>
-                    <?= form_label('Unverified '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
-                    <?= zenhelp(false, 'This payment method is unverified.  You need to <a href="' . site_url('financials/payments') . '">complete verification</a> in order to continue using this payment method') ?>
-                  <? else: ?>
-                    <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
-                  <? endif ?>
-                </div>
-              </div>
-              <? $count++ ?>
-            <? endforeach ?>
-
-            <div class="span-23 prepend-top">
-              <div class="prepend-4 span-1">
-                <?= form_radio(array('name' => 'payment_method_id', 'id' => 'payment_method_id_new', 'value' => '', 'checked' => ($count_verified == 0), 'class' => 'required')) ?>
-              </div>
-              <div class="span-17 last">
-                <?= form_label('Add a new Visa or Master Card', 'payment_method_id_new') ?>
-              </div>
-            </div>
-
-            <div class="span-23" id="new-card">
-              <?= $this->load->view('forms/new_credit_card') ?>
-            </div>
+            <?= $this->load->view('forms/payment_methods.php') ?>
           </div>
 
           <div id="paypal-section" class="hide span-23">

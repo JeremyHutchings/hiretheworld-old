@@ -127,6 +127,9 @@ class PaymentMethod extends BaseModel
   /** @var static integer */
   static $_FAIL_LIMIT = 5;
 
+  /** @var static integer */
+  static $_VERIFICATION_TRIES_LIMIT = 3;
+
   /** @var static array */
   // the preRatio state is for ratio verification payment methods that
   // fail the second charge
@@ -947,7 +950,7 @@ class PaymentMethod extends BaseModel
     }
     elseif
     (
-      ($this->tried >= 3) ||
+      ($this->tried >= self::$_VERIFICATION_TRIES_LIMIT) ||
       empty($amount1) ||
       ($amount1 < 0) ||
       ($strict && empty($amount2)) ||

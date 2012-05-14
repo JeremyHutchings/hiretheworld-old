@@ -2140,6 +2140,41 @@ class Users extends CI_Controller {
 
   }
 
+
+  /**
+   *  AJAX function to read a payment method.
+   *
+   * @param  integer $id
+   */
+  public function pullPaymentMethod($id)
+  {
+    $success = false;
+
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->load->model('paymentmethod', 'paymentMethod', true);
+      if ($this->paymentMethod->read($id) && $this->paymentMethod->exists() && ($this->paymentMethod->user_id == $this->auth_user->id))
+      {
+        $success = true;
+
+        $data['card_type'] = $this->paymentMethod->cardType();
+        $data['card_tries'] = paymentMethod::$_VERIFICATION_TRIES_LIMIT - $this->paymentMethod->tried;
+        $data['card_identifier'] = $this->paymentMethod->identifier;
+        $data['payment_id'] = $this->paymentMethod->id;
+
+        if( ENVIRONMENT != 'production' )
+        {
+          $data['ratio_1'] = $this->paymentMethod->ratio_amt_1;
+          $data['ratio_2'] = $this->paymentMethod->ratio_amt_2;
+        }
+      }
+    }
+
+    $data['success'] = $success;
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
   /**
    * process verification amounts
    *
@@ -2149,8 +2184,10 @@ class Users extends CI_Controller {
    *
    * @param integer
    */
-  public function processVerifyPaymentMethod($id)
+  public function processVerifyPaymentMethod($id, $isAjax = false)
   {
+    $success = false;
+
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('paymentmethod', 'paymentMethod', true);
@@ -2163,16 +2200,21 @@ class Users extends CI_Controller {
         {
           $this->paymentMethod->verifyRatioSuccess();
 
-          $this->session->set_usermsg(2, 'This payment method has been verified.');
-          redirect('financials/payments');
-          return;
+          $success = true;
+
+          if( !$isAjax )
+          {
+            $this->session->set_usermsg(2, 'This payment method has been verified.');
+            redirect('financials/payments');
+            return;
+          }
         }
         else
         {
           $this->paymentMethod->tried++;
           $this->paymentMethod->save();
 
-          $tries_left = 3 - $this->paymentMethod->tried;
+          $tries_left = PaymentMethod::$_VERIFICATION_TRIES_LIMIT - $this->paymentMethod->tried;
           $tries_left_string = ($tries_left > 1) ? "$tries_left tries" : "1 try";
 
           $uname = $this->auth_user->user_name;
@@ -2199,22 +2241,38 @@ class Users extends CI_Controller {
 
           $this->load->helper('email');
           sendEmail($data, false);
-        }
 
+          if( $isAjax )
+          {
+            $ajax_data['tries_left'] = $tries_left;
+            $ajax_data['locked'] = $data['locked'];
+          }
+        }
       }
       else
       {
         $this->session->set_usermsg(4, 'This payment method can not be verified.');
       }
 
-      redirect('users/verifyPaymentMethod/' . $id);
+      if( !$isAjax )
+        redirect('users/verifyPaymentMethod/' . $id);
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in before viewing your payment methods.');
-      redirect('users/login');
+      if( !$isAjax)
+      {
+        $this->session->set_usermsg(9, 'Please log in before viewing your payment methods.');
+        redirect('users/login');
+      }
     }
 
+    // sanity check
+    if( $isAjax )
+    {
+      $ajax_data['success'] = $success;
+      $ajax_data['data'] = json_encode($ajax_data);
+      $this->load->view('ajax-response', $ajax_data);
+    }
   }
 
   public function choosePrimaryPaymentMethod($id)

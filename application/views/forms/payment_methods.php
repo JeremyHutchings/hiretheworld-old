@@ -1,5 +1,23 @@
 <? $ci = &get_instance(); $ci->load->model('paymentMethod'); ?>
 <div class="payment-methods" />
+  <div id="pmi-verify-form" class="hidden">
+    <h3>Verify Payment Method</h3>
+    <div class="pmi-fallr-error-container error hidden"></div>
+    <div class="pmi-fallr-verification-container">
+      When you added your payment method HiretheWorld made two charges to your credit card (<span class="pmi-fallr-card-type"></span> ending in <span class="pmi-fallr-card-identifier"></span>). Find these charges on your credit card statement or by calling your issuing institution and enter them into the fields below (in any order).
+      <br /><br />
+      <? if (ENVIRONMENT != 'production') : ?>
+        <div class="pmi-fallr-ratios">
+          Actual amounts are: <span class="pmi-fallr-ratio-1"></span>, <span class="pmi-fallr-ratio-2"></span>
+        </div>
+      <? endif ?>
+      <?= form_label('Amount 1','amt1') ?>
+      <?= form_input('amt1','','class="currency required"') ?>
+
+      <?= form_label('Amount 2','amt1') ?>
+      <?= form_input('amt2','','class="currency required"') ?>
+    </div>
+  </div>
   <? if( $this->auth_user->loggedIn() and count( $this->auth_user->paymentMethods() ) > 0 ): ?>
     <?
       $count = 1;
@@ -16,7 +34,7 @@
             'value' => $paymentMethod->id,
           );
 
-          if ($paymentMethod->is('active') || $paymentMethod->is('inProgress'))
+          if( ($paymentMethod->is('active') || $paymentMethod->is('inProgress')) && ($paymentMethod->tried < PaymentMethod::$_VERIFICATION_TRIES_LIMIT) )
           {
             $count_verified++;
             $radio_properties['class'] = 'required';
@@ -39,10 +57,15 @@
           echo form_radio($radio_properties);
         ?>
         <? if (isset($radio_properties['disabled'])): ?>
-          <?= form_label('Unverified '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
-          <?= zenhelp(false, 'This payment method is unverified.  You need to <a href="' . site_url('financials/payments') . '">complete verification</a> in order to continue using this payment method') ?>
+          <?= form_label($paymentMethod->cardType() . ' ending in ' . $paymentMethod->identifier . ' (locked)', 'payment_method_id'.$count) ?>
+          <?= zenhelp(false, 'This payment method has been locked for security reasons. Please contact the HiretheWorld team at 1-888-771-9675 or by sending a message to support@hiretheworld.com.') ?>
         <? else: ?>
-          <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
+          <? if( $paymentMethod->is('inProgress') ) : ?>
+            <?= form_label('Pay using unverified ' . $paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
+            <?= zenhelp(false, 'This payment method is unverified. ' . form_hidden('pmi-verify-payment-number', $count) . ' Click here to <a href="' . site_url('users/verifyPaymentMethod/' . $paymentMethod->id) . '" class="verify-btn">complete verification</a>.') ?>
+          <? else : ?>
+            <?= form_label('Pay using ' . $paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
+          <? endif ?>
         <? endif ?>
       </div>
       <? $count++ ?>
