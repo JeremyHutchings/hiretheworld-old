@@ -316,16 +316,15 @@ Email='.$this->auth_user->email_address;
   // receiving our emails" dialogue.
   public function verifyEmail()
   {
-    $input = $this->input->post('value');
-
-    if ($input == "yes") {
-      $this->auth_user->activate(implode('.', array(md5($this->auth_user->user_name), $this->auth_user->id)));
-    }
-
-    else {
+    if (!$this->auth_user->exists())
+    {
       return;
     }
 
+    $this->auth_user->activate(implode('.', array(md5($this->auth_user->user_name), $this->auth_user->id)));
+    $data['success'] = true;
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
   }
 
   // Returns a json object of current location

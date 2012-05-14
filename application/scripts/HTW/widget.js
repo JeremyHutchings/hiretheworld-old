@@ -72,26 +72,23 @@
         });
     });
 
-    $('form#email-system-message').find('input[type=submit]').live('click', function(ev)
+    $('#email-verify-yes').live('click', function(ev)
     {
       ev.preventDefault();
 
-      // will confirm email if no is clicked in email verification dialogue
-      if ($('form#email-system-message').find('input[id="no"]').is(':checked')) {
-        confirmEmail();
-      }
-
-      $(this).parents('form#email-system-message').ajaxSubmit
-      (
+      $.post($('#base_url').val()+'ajax/verifyEmail', function(response)
+      {
+        if (response.success)
         {
-          success: function(data)
-          {
-            $('form#email-system-message').parent().parent().hide();
-          },
-          error: function()
-          {
-            $('form#email-system-message').parent().parent().hide();
-          }
-        });
+          $('#email-verify-yes').closest('.widget').hide();
+        }
+      }, 'json');
+
+    });
+
+    $('#email-verify-no').live('click', function(ev)
+    {
+      ev.preventDefault();
+      confirmEmail();
     });
 });

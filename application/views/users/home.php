@@ -85,14 +85,10 @@
         <span class="down-arrow"></span>
       </div>
       <div class="widget-dropdown">
-        <div>Have you been getting them?
-        <?= form_open(site_url('ajax/verifyEmail'), 'id="email-system-message"'); ?>
-        <?= form_label('Yes', 'yes'); ?>
-        <?= form_radio(array('name' => 'value', 'value' => "yes", 'id' => "yes")); ?>
-        <?= form_label('No', 'no'); ?>
-        <?= form_radio(array('name' => 'value', 'value' => "no", 'id' => "no")); ?>
-        <?= form_submit('submit', 'Submit'); ?>
-        <?= form_close(); ?>
+        <div>
+          Have you been getting them?
+          <a href="#" class="action small" id="email-verify-yes">Yes</a>
+          <a href="#" class="action small multi-click" id="email-verify-no">No</a>
         </div>
       </div>
       </div>
