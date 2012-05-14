@@ -52,6 +52,10 @@ class WorkDiary extends BaseModel
     'rejected'  => 5    // Update has been rejected by the employer
   );
 
+  static $_LOG_TYPES = array(
+    'update'                      => 10,  // A new update has been made in the work diary
+  );
+
   /**
    * calls parent constructor to construct a table named countries
    */
@@ -121,7 +125,7 @@ class WorkDiary extends BaseModel
 
       $this->save();
 
-
+      $this->logClassMessage(WorkDiary::$_LOG_TYPES['update'], $this->type);
 
       // Update assignment's current percent completed
       if( $assignment->percent_complete != $this->percent_complete )

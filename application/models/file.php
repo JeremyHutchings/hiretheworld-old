@@ -184,7 +184,7 @@ class File extends BaseModel
       'code'                => 'client-installer-windows',
       'bucket'              => 'client-installer/windows',
       's3_acl'              => 'public-read'
-      )
+      ),
     array(
       'id'                  => 20,
       'purpose'             => 'client-software-osx',
@@ -205,7 +205,7 @@ class File extends BaseModel
       'code'                => 'client-installer-osx',
       'bucket'              => 'client-installer/osx',
       's3_acl'              => 'public-read'
-      )
+      ),
     array(
       'id'                  => 23,
       'purpose'             => 'client-software-x11',
@@ -509,6 +509,20 @@ class File extends BaseModel
 
   public function createThumb($size = 190, $watermark_image = null, $thumbBucketName = null)
   {
+    if(is_numeric($watermark_image))
+    {
+      $width = $size;
+      $height = $watermark_image;
+      $watermark_image = null;
+      $aspect = false;
+    }
+    else
+    {
+      $width = $size;
+      $height = $size;
+      $aspect = true;
+    }
+
     $CI = &get_instance();
     $CI->load->library('s3');
     $CI->load->library('image_lib');
@@ -530,9 +544,9 @@ class File extends BaseModel
     $image_config['quality'] = 100;
     $image_config['source_image'] = $location;
     $image_config['new_image'] = $thumb;
-    $image_config['width'] = $size;
-    $image_config['height'] = $size;
-    $image_config['maintain_ratio'] = true;
+    $image_config['width'] = $width;
+    $image_config['height'] = $height;
+    $image_config['maintain_ratio'] = $aspect;
 
     // Overlays the resized image onto a blank background
     if($watermark_image != null)
@@ -1012,7 +1026,7 @@ class File extends BaseModel
         'success' => false
       );
     }
-    
+
     file_put_contents('./application/tmp/'.$file_name, $file);
 
     $full_path = realpath('./application/tmp/'.$file_name);

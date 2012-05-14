@@ -3519,10 +3519,10 @@ class Admin extends CI_Controller {
 
         // Check for updater updates
         if(
-          (!empty($_FILES['updater']['updaterWindows'] || !empty($_FILES['updater']['updaterSigWindows'] ||
-          !empty($_FILES['updater']['updaterOSX') || !empty($_FILES['updater']['updaterSigOSX') ||
-          !empty($_FILES['updater']['updaterX11') || !empty($_FILES['updater']['updaterSigX11')))
-          $updater = 1;
+          (!empty($_FILES['updaterWindows']['name']) || !empty($_FILES['updaterSigWindows']['name']) ||
+          !empty($_FILES['updaterOSX']['name']) || !empty($_FILES['updaterSigOSX']['name']) ||
+          !empty($_FILES['updaterX11']['name']) || !empty($_FILES['updaterSigX11']['name'])))
+          $updater = true;
 
         // Check for reinstall
         if($this->input->post('reinstall'))
@@ -3536,9 +3536,9 @@ class Admin extends CI_Controller {
           exit();
         }
 
-        if($updater && (empty($_FILES['updaterSigWindows']['name']) || empty($_FILES['updater']['updaterSigOSX') || empty($_FILES['updater']['updaterSigX11')))
+        if($updater && (empty($_FILES['updaterSigWindows']['name']) || empty($_FILES['updaterSigOSX']['name']) || empty($_FILES['updaterSigX11']['name'])))
         {
-          $this->session->set_usermsg('1', 'A signature file was missing jar');
+          $this->session->set_usermsg('1', 'A signature file was missing.');
           redirect('admin/client_software_updates');
           exit();
         }
@@ -3577,14 +3577,14 @@ class Admin extends CI_Controller {
 
         // Upload Main Files
         $this->load->model('file');
-        $ret = $this->file->upload('main', $id, 'client-software');
+        $ret = $this->file->upload('main', $id, 'client-software-windows');
         if( !$ret['success'] )
         {
           $error = true;
           $this->session->set_usermsg('1', 'Upload Error - Main Jar: '.$ret['message']);
         }
 
-        $ret = $this->file->upload('mainSig', $id, 'client-software');
+        $ret = $this->file->upload('mainSig', $id, 'client-software-windows');
         if( !$ret['success'] )
         {
           $error = true;
@@ -3593,18 +3593,46 @@ class Admin extends CI_Controller {
 
         if($updater)
         {
-          $ret = $this->file->upload('updater', $id, 'client-updater');
+          $ret = $this->file->upload('updaterWindows', $id, 'client-updater-windows');
           if( !$ret['success'] )
           {
             $error = true;
-            $this->session->set_usermsg('1', 'Upload Error - Updater Jar: '.$ret['message']);
+            $this->session->set_usermsg('1', 'Upload Error - Windows Updater: '.$ret['message']);
           }
 
-          $ret = $this->file->upload('updaterSig', $id, 'client-updater');
+          $ret = $this->file->upload('updaterSigWindows', $id, 'client-updater-windows');
           if( !$ret['success'] )
           {
             $error = true;
-            $this->session->set_usermsg('1', 'Upload Error - Updater Jar Signature: '.$ret['message']);
+            $this->session->set_usermsg('1', 'Upload Error - Windows Updater Signature: '.$ret['message']);
+          }
+
+          $ret = $this->file->upload('updaterOSX', $id, 'client-updater-osx');
+          if( !$ret['success'] )
+          {
+            $error = true;
+            $this->session->set_usermsg('1', 'Upload Error - OS X Updater: '.$ret['message']);
+          }
+
+          $ret = $this->file->upload('updaterSigOSX', $id, 'client-updater-osx');
+          if( !$ret['success'] )
+          {
+            $error = true;
+            $this->session->set_usermsg('1', 'Upload Error - OS X Updater Signature: '.$ret['message']);
+          }
+
+          $ret = $this->file->upload('updaterX11', $id, 'client-updater-x11');
+          if( !$ret['success'] )
+          {
+            $error = true;
+            $this->session->set_usermsg('1', 'Upload Error - X11 Updater: '.$ret['message']);
+          }
+
+          $ret = $this->file->upload('updaterSigX11', $id, 'client-updater-x11');
+          if( !$ret['success'] )
+          {
+            $error = true;
+            $this->session->set_usermsg('1', 'Upload Error - X11 Updater Signature: '.$ret['message']);
           }
         }
 
