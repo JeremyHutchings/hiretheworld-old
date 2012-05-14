@@ -20,7 +20,7 @@ module SetupTeardownHelper
     if RUBY_PLATFORM.downcase.include?("i386")
       $browser = 'ie' if $browser.nil?
     else
-      $browser = 'firefox' if $browser.nil?
+      $browser = 'chrome' if $browser.nil?
     end
     $site = 'http://test.localhost' if $site.nil?
     
