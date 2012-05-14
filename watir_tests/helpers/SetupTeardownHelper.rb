@@ -20,7 +20,7 @@ module SetupTeardownHelper
     if RUBY_PLATFORM.downcase.include?("i386")
       $browser = 'ie' if $browser.nil?
     else
-      $browser = 'chrome' if $browser.nil?
+      $browser = 'firefox' if $browser.nil?
     end
     $site = 'http://test.localhost' if $site.nil?
     
@@ -36,8 +36,16 @@ module SetupTeardownHelper
     elsif $browser == 'ie'
       $b = Watir::Browser.new :ie
     end
-    $b.goto $site
-    $b.driver.manage.timeouts.implicit_wait = 10
+
+    begin
+      Timeout::timeout(10)  do
+      $b.goto $site
+    end
+    rescue Timeout::Error => e
+      puts "Page load timed out: #{e}"
+      retry
+    end
+    
   end
 
 end

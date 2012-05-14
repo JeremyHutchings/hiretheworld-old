@@ -11,8 +11,8 @@ Dir[File.dirname(__FILE__) + '/helpers/*Helper.rb'].each {|file| require file }
 # ... include only the ones you will use.  Helper helper y'alls
 include SetupTeardownHelper
 include MainButtonHelper
-include PathToHiredFormHelper
 include FormFillHelper
+include PathToHiredFormHelper
 include P2HButtonHelper
 
 class TestPathToHired < Test::Unit::TestCase
@@ -26,35 +26,35 @@ class TestPathToHired < Test::Unit::TestCase
   end
 
   def browse_to_new_job
-    $b.goto $site + "/freelance/jobs/create"
+    load_link(10){ $b.goto $site + "/freelance/jobs/create" }
   end
 
   def browse_to_register
-    $b.goto $site + "/users/register"
+    load_link(10){ $b.goto $site + "/users/register" }
   end
 
   def browse_to_login
-    $b.goto $site + "/users/login"
+    load_link(10){ $b.goto $site + "/users/login" }
   end
 
   def browse_to_logout
-    $b.goto $site + "/users/logout"
+    load_link(10){ $b.goto $site + "/users/logout" }
   end
 
   def browse_to_admin_jobs
-    $b.goto $site + "/admin/jobs"
+    load_link(10){ $b.goto $site + "/admin/jobs" }
   end
 
   def browse_to_jobs
-    $b.goto $site + "/browse/OPEN"
+    load_link(10){ $b.goto $site + "/browse/OPEN" }
   end
 
   def browse_home
-    $b.goto $site + "/home/dashboard"
+    load_link(10){ $b.goto $site + "/home/dashboard" }
   end
 
   def browse_to_settings
-    $b.goto $site + "/users/contactInformation"
+    load_link(10){ $b.goto $site + "/users/contactInformation" }
   end
 
   # teardown is run after every test

@@ -32,7 +32,7 @@ module MainButtonHelper
   end
 
   def browse_to_logout
-    $b.goto $site + "/users/logout"
+    load_link(10){ $b.goto $site + "/users/logout" }
   end
 
   def wait_for_ajax
@@ -48,6 +48,17 @@ module MainButtonHelper
 
   def multiselect_selected element, value
     return $b.select_list(:id, element).selected_options.find { |option| option.value.downcase.include? value.downcase } != nil
+  end
+
+  def load_link(waittime)
+    begin
+      Timeout::timeout(waittime)  do
+      yield
+    end
+    rescue Timeout::Error => e
+      puts "Page load timed out: #{e}"
+      retry
+    end
   end
   
 end

@@ -1,14 +1,14 @@
 module PathToHiredFormHelper
   def p2hform_fill_first_page type = 'good'
-    $b.text_field(:id, 'title').set('Magic/More Magic Job')
+    fill_input $b.text_field(:id, 'title'), 'Magic/More Magic Job'
 
     $b.select_list(:name, 'category_id').select 'Graphic Design'
 
     $b.select_list(:name, 'subcategory_id').select 'Logo Design'
 
-    $b.text_field(:id, 'description').set('Lorizzle ipsum dolizzle shizznit amet')
+    fill_input $b.text_field(:id, 'description'), 'Lorizzle ipsum dolizzle shizznit amet'
 
-    $b.text_field(:id, 'deliverables').set('ass adipiscing mofo. Nullam sapizzle velizzle, rizzle volutpizzle')
+    fill_input $b.text_field(:id, 'deliverables'), 'ass adipiscing mofo. Nullam sapizzle velizzle, rizzle volutpizzle'
 
     auto_complete 'skills', 'Photoshop'
     auto_complete 'skills', 'Adobe Illustrator'
@@ -21,12 +21,12 @@ module PathToHiredFormHelper
       $b.select_list(:id, 'workload').select '10 to 30 hours a week'
     elsif type.include? 'per_unit'
       $b.select_list(:id, 'choose_job_type').select 'Per Unit'
-      $b.text_field(:id, 'unit_name').set('Dinasour')
+      fill_input $b.text_field(:id, 'unit_name'), 'Dinasour'
     else
       $b.select_list(:id, 'choose_job_type').select 'Fixed Budget'
     end
 
-    $b.text_field(:id, 'budget_general').set('300.00')
+    fill_input $b.text_field(:id, 'budget_general'), '300.00'
 
     if type.include? 'private'
       if !$b.radio(:id, 'private').visible?
@@ -46,19 +46,19 @@ module PathToHiredFormHelper
   def p2hform_fill_third_page type = 'free', logged_in = false
 
     if( !logged_in )
-      $b.text_field(:id, 'email').set('han_solo1@mailinator.com')
+      fill_input $b.text_field(:id, 'email'), 'han_solo1@mailinator.com'
     end
 
     if( !logged_in )
-      $b.text_field(:xpath, "//div[contains(@class, 'registration-form')]//input[@name='user_name']").set('han_solo1')
+      fill_input $b.text_field(:xpath, "//div[contains(@class, 'registration-form')]//input[@name='user_name']"), 'han_solo1'
     end
 
     if( !logged_in )
-      $b.text_field(:xpath, "//div[contains(@class, 'registration-form')]//input[@name='password']").set('1234')
+      fill_input $b.text_field(:xpath, "//div[contains(@class, 'registration-form')]//input[@name='password']"), '1234'
     end
 
     if( !logged_in )
-      $b.text_field(:name, 'confirm_password').set('1234')
+      fill_input $b.text_field(:name, 'confirm_password'), '1234'
     end
 
     if type.include? 'different_billing'
@@ -67,38 +67,38 @@ module PathToHiredFormHelper
     end
 
     if type.include? 'free' or type.include? 'different_billing'
-      $b.text_field(:name, 'first_name').set('Han')
-      $b.text_field(:name, 'last_name').set('Solo')
+      fill_input $b.text_field(:name, 'first_name'), 'Han'
+      fill_input $b.text_field(:name, 'last_name'), 'Solo'
 
-      $b.text_field(:name, 'registration_area_code').set('778')
-      $b.text_field(:name, 'registration_number').set('1234567')
+      fill_input $b.text_field(:name, 'registration_area_code'), '778'
+      fill_input $b.text_field(:name, 'registration_number'), '1234567'
 
       countryCode = $b.select_list(:name, 'registration_countryCode')
     end
     if type.include? 'paid'
       if type.include? 'different_billing'
-        $b.text_field(:name, 'cardOwner').set('Not Name')
-        $b.text_field(:name, 'area_code').set('604')
-        $b.text_field(:name, 'number').set('7654321')
+        fill_input $b.text_field(:name, 'cardOwner'), 'Not Name'
+        fill_input $b.text_field(:name, 'area_code'), '604'
+        fill_input $b.text_field(:name, 'number'), '7654321'
       else
-        $b.text_field(:name, 'cardOwner').set('Han Solo')
-        $b.text_field(:name, 'area_code').set('778')
-        $b.text_field(:name, 'number').set('1234567')
+        fill_input $b.text_field(:name, 'cardOwner'), 'Han Solo'
+        fill_input $b.text_field(:name, 'area_code'), '778'
+        fill_input $b.text_field(:name, 'number'), '1234567'
       end
 
-      $b.text_field(:name, 'cardNumber').set('4030000010001234')
-      $b.text_field(:name, 'CVDNumber').set('123')
+      fill_input $b.text_field(:name, 'cardNumber'), '4030000010001234'
+      fill_input $b.text_field(:name, 'CVDNumber'), '123'
 
       $b.select_list(:name, 'expMonth').select '07'
 
       $b.select_list(:name, 'expYear').select '2015'
 
-      $b.text_field(:name, 'address1').set('123 Fake St.')
+      fill_input $b.text_field(:name, 'address1'), '123 Fake St.'
       if !type.include? 'autofill'
-        $b.text_field(:name, 'city').set('Vancouver')
+        fill_input $b.text_field(:name, 'city'), 'Vancouver'
       end
 
-      $b.text_field(:name, 'postalCode').set('V1V 2V2')
+      fill_input $b.text_field(:name, 'postalCode'), 'V1V 2V2'
       $b.checkbox(:name, 'agree').set
 
       countryCode = $b.select_list(:name, 'countryCode')
@@ -135,10 +135,10 @@ module PathToHiredFormHelper
         countryCode.select 'Iran'
         $b.div(:id, 'ajax-loader').wait_while_present
         if type.include? 'free' or type.include? 'different_billing'
-          $b.text_field(:name, 'registration_state').set('Bermudian State')
+          fill_input $b.text_field(:name, 'registration_state'), 'Bermudian State'
         end
         if type.include? 'paid'
-          $b.text_field(:name, 'state').set('Bermudian State')
+          fill_input $b.text_field(:name, 'state'), 'Bermudian State'
         end
       end
     end
@@ -146,7 +146,7 @@ module PathToHiredFormHelper
     if type.include? 'different_billing'
       $b.select_list(:name, 'countryCode').select 'Antarctica'
       $b.div(:id, 'ajax-loader').wait_while_present
-      $b.text_field(:name, 'state').set('Zooropa')
+      fill_input $b.text_field(:name, 'state'), 'Zooropa'
     end
   end
 end
