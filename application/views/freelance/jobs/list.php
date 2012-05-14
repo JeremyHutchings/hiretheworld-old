@@ -64,7 +64,7 @@
               <? // CURRENT JOB STATUS BAR ?>
               <span class="<?= $job->getStatusIcon() ?> icon-right status">Project is <?= $job->status() ?>
               <? if( $job->is('draft') ):  ?>
-              <a href = "<?= site_url('freelance/jobs/delete/'.$job->id) ?>">[delete]</a>
+                <a href = "<?= site_url('freelance/jobs/delete/'.$job->id) ?>">[delete]</a>
               <? endif ?>
               </span>
               <table class="statusbar small">
