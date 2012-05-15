@@ -1085,11 +1085,13 @@ class Tasks extends CI_Controller {
   */
   public function processAutoShares( $verification =  null )
   {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
     // Process only 5 subscriptions at a time
     $limit = 5;
-    // UPC code of crystal light.
-    //if( $verification != '6810006839' )
-      //return;
+
     $this->load->model( array('subscription', 'systemlog', 'project', 'job', 'entry') );
     $this->load->model('htw_user', 'user');
     $this->load->library('bitly');

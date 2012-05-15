@@ -528,8 +528,8 @@ class Settings extends CI_Controller {
         // if subscription doesn't already exist, then write it
         if( !$this->auth_user->isSharing($action) )
         {
-          $last_night = date('Y-m-d H:i:s', strtotime('today midnight'));
-          $this->subscription->add( $this->auth_user->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES[$action->log_index]), $this->auth_user->id, 1, $last_night );
+          $today = date('Y-m-d H:i:s', strtotime('today'));
+          $this->subscription->add( $this->auth_user->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES[$action->log_index]), $this->auth_user->id, 1, $today );
         }
       }
       else

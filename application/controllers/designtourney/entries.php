@@ -490,21 +490,21 @@ class Entries extends CI_Controller {
       {
         $this->entry->withdrawn = 1;
         $action = 'withdrawn';
+        $log_message = htw_user::$_LOG_TYPES['dc_entry_withdrawn'];
 
         $this->entry->file()->watermark('withdrawn', 'thumb');
-
-        // Log that the entry was withdrawn
-        $latest_log = systemlog::log( $this->auth_user->logGetGlobalClass(), 0, 'HTW_User', $this->auth_user->id, htw_user::$_LOG_TYPES['dc_entry_withdrawn'], json_encode(array('entry'=>$this->entry->id)), false, true );
       }
       else
       {
         $this->entry->deleted = 1;
-        // Log that the entry was deleted
-        $latest_log = systemlog::log( $this->auth_user->logGetGlobalClass(), 0, 'HTW_User', $this->auth_user->id, htw_user::$_LOG_TYPES['dc_entry_deleted'], json_encode(array('entry'=>$this->entry->id)), false, true );
         $action = 'deleted';
+        $log_message = htw_user::$_LOG_TYPES['dc_entry_deleted'];
       }
 
       $this->entry->save();
+
+      // Log that the entry was withdrawn or deleted
+      $latest_log = systemlog::log( $this->auth_user->logGetGlobalClass(), 0, 'HTW_User', $this->auth_user->id, $log_message, json_encode(array('entry'=>$this->entry->id)), false, true );
 
       // Set the successor for the new_entry log message to the deleted or withdrawn one
       SystemLog::setSuccessor($latest_log->id, 'HTW_User', $this->auth_user->id, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_dc_entry']));
