@@ -1207,6 +1207,28 @@ class PaymentMethod extends BaseModel
   }
 
   /**
+   * log bad attempt to verify payment method
+   *
+   * @param double
+   * @param double
+   */
+  public function logBadVerificationAttempt($amount1, $amount2)
+  {
+    if (!$this->exists())
+    {
+      return;
+    }
+
+    $ci = &get_instance();
+    $ci->db->insert('payment_method_tries', array(
+      'modified' => date('Y-m-d H:i:s'),
+      'payment_method_id' => $this->id,
+      'ratio_amt_1' => $amount1,
+      'ratio_amt_2' => $amount2
+    ));
+  }
+
+  /**
    * Should be run as part of chargeProfile.  Detects if queued payments
    * exist, and tries to process them.
    */

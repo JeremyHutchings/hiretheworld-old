@@ -2211,6 +2211,8 @@ class Users extends CI_Controller {
         }
         else
         {
+          $this->paymentMethod->logBadVerificationAttempt($this->input->post('amt1'), $this->input->post('amt2'));
+
           $this->paymentMethod->tried++;
           $this->paymentMethod->save();
 
