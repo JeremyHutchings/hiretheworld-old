@@ -147,7 +147,7 @@ class Entries extends CI_Controller {
     if( $this->input->post('originality') == 'clip-stock' and $this->input->post('url') )
     {
       $price = 0;
-      $disclaimer = 'I have used Clip Art and Stock images in my design.<br/>Source URLs are:<br/>';
+      $disclaimer = "I have used Clip Art and Stock images in my design.\nSource URLs are:\n";
 
       $urls = $this->input->post('url');
       $prices = $this->input->post('price');
@@ -165,7 +165,7 @@ class Entries extends CI_Controller {
           else
             $disclaimer .= ' ( Must be Purchased - Amount not specified )';
         }
-        $br = '<br/>';
+        $br = "\n";
       }
     }
 
