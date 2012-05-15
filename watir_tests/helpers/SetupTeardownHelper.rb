@@ -54,7 +54,7 @@ module SetupTeardownHelper
     end
     rescue Timeout::Error => e
       puts "Page load timed out: #{e}"
-      $b.refresh
+      $b.back
       retry
     end
   end
