@@ -2760,20 +2760,37 @@ class Project extends BaseProject
   }
 
   /**
-  * Set the project featured status to true if the budget type is Pro
-  *
-  * @return bool
-  */
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_visible()
+  {
+    // if an owner url page redirect exists, then we should not show the
+    // contest in browse
+    if ($this->owner_url_page_redirect)
+    {
+      return 0;
+    }
+
+    return parent::project_get_visible();
+  }
+
+  /**
+   * Set the project featured status to true if the budget type is Pro
+   *
+   * @return bool
+   */
   public function project_get_featured()
   {
     return $this->getBudgetNameFromID()->name == 'Pro';
   }
 
   /**
-  * Set the project highlight status to true if the budget type is Pro
-  *
-  * @return bool
-  */
+   * Set the project highlight status to true if the budget type is Pro
+   *
+   * @return bool
+   */
   public function project_get_display()
   {
     return $this->getBudgetNameFromID()->name == 'Pro';
