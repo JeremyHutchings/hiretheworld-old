@@ -8,7 +8,7 @@
       <div class="span-23">
         <? if( !$this->auth_user->loggedIn() ): ?>
           <h2>Last Step!</h2>
-        <? elseif( count( $this->auth_user->paymentMethods('active') ) === 0 && $job->budget_type_id !== '7'): ?>
+        <? elseif( count( $this->auth_user->paymentMethods('active') ) === 0 && $total > 0): ?>
           <h2>Payment Information</h2>
           <p>To verify your payment method, your card will be charged two amounts. This acts as a deposit toward your first project and allows your project to skip the moderation process. Click <a href="https://hiretheworld.zendesk.com/entries/21134383-payment-method-verification">here</a> to learn more about verification.</p>
         <? endif ?>
