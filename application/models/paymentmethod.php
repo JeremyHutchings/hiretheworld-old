@@ -690,7 +690,7 @@ class PaymentMethod extends BaseModel
     }
 
     $data = $CI->ip_validation->data_confidence();
-    $this->ip_addr = ip2long($ip_addr);
+    $this->ip_addr = ip2long_u32($ip_addr);
     $this->ip_lat = $data->ip_lat;
     $this->ip_long = $data->ip_long;
     $this->confidence = $data->confidence;
