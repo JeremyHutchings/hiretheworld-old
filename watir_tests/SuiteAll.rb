@@ -10,5 +10,3 @@ $site = ARGV[1] unless ARGV[1].nil?
 
 # second argument lets you pick browser; defaults to firefox
 $browser = ARGV[0] unless ARGV[0].nil?
-
-$record_errors = true
