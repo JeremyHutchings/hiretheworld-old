@@ -3523,7 +3523,10 @@ class HTW_User extends BaseModel
         $ret = false;
       }
       else
+      {
+        $ci->facebook->logged_in();
         return true;
+      }
     }
     if( $type == 'linkedin' || $type == 'one' )
     {
