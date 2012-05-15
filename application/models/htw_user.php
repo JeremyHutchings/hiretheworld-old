@@ -154,6 +154,7 @@ class HTW_User extends BaseModel
     'email_changed'                 => 56,  //User has successfully changed their email. New email in message text
     'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation. New email in message text
     'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
+    'payment_method_unverified'     => 107, //User doesn't hasn't verified their payment method
   );
 
   static $_PROFILE_SECTIONS = array(

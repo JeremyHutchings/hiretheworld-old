@@ -501,6 +501,9 @@ class PaymentMethod extends BaseModel
     $this->status = self::$_STATUSES['active'];
     $this->date = date('Y-m-d H:i:s');
     $this->save();
+
+    $this->load->model(array('Subscription','SystemLog'));
+    $this->Subscription->removeSubscription($this->user_id, 'HTW_user', SystemLog::getMessageOffset('HTW_user', HTW_user::$_LOG_TYPES['payment_method_unverified']), $this->id);
   }
 
   /**
@@ -514,6 +517,9 @@ class PaymentMethod extends BaseModel
     $this->status = self::$_STATUSES['active'];
     $this->date = date('Y-m-d H:i:s');
     $this->save();
+
+    $this->load->model(array('Subscription','SystemLog'));
+    $this->Subscription->removeSubscription($this->user_id, 'HTW_user', SystemLog::getMessageOffset('HTW_user', HTW_user::$_LOG_TYPES['payment_method_unverified']), $this->id);
   }
 
   /**
@@ -752,7 +758,13 @@ class PaymentMethod extends BaseModel
       else
         $this->status = self::$_STATUSES['inProgress'];
 
+      $this->load->model(array('Subscription','SystemLog','HTW_user'));
+      $this->HTW_user->read($this->user_id);
+      $this->Subscription->add($this->user_id, 'HTW_user', SystemLog::getMessageOffset('HTW_user', HTW_user::$_LOG_TYPES['payment_method_unverified']), $this->id, 1, true, Subscription::generateTrigger(1));
+      $this->user->logClassMessage(HTW_user::$_LOG_TYPES['payment_method_unverified']);
+
       $this->save();
+
       return true;
     }
 
@@ -930,6 +942,9 @@ class PaymentMethod extends BaseModel
         $this->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
         $this->db->limit(1)->where('expired >=', date('Y-m-d'))->where('status !=', self::$_STATUSES['expired'])->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status !='=>self::$_STATUSES['unverified']));
       }
+
+      $this->load->model(array('Subscription','SystemLog'));
+      $this->Subscription->removeSubscription($this->user_id, 'HTW_user', SystemLog::getMessageOffset('HTW_user', HTW_user::$_LOG_TYPES['payment_method_unverified']), $this->id);
 
       return true;
     }

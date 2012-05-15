@@ -718,7 +718,7 @@ class Tasks extends CI_Controller {
     file_put_contents('./mkt/static/includes/credibility_numbers/entries.txt', number_format($row->total));
 
     file_put_contents('./mkt/static/includes/credibility_numbers/entries-per-contest.txt', $this->project->averageEntryCount(true));
-    
+
     file_put_contents('./mkt/static/includes/credibility_numbers/designers-per-contest.txt', $this->project->averageDesignerCount(true));
   }
 
@@ -1077,5 +1077,35 @@ class Tasks extends CI_Controller {
       $this->operation->completeReferralPayment($invoice->id);
     }
 
+  }
+
+  function processPaymentVerificationEmail ($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+    {
+      return;
+    }
+
+    $this->load->helper('email');
+    $this->load->model('htw_user', 'user', true);
+    $this->load->model('paymentmethod', 'paymentmethod');
+    $this->load->model('subscription', 'subscription');
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 60, SystemLog::getMessageOffset('htw_user', htw_user::$_LOG_TYPES['payment_method_unverified']));
+
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->user->read($this->Subscription->user_id);
+      $data['user'] = $this->user;
+      $data['email_address'] = $this->user->email_address;
+      $data['subject'] = 'Please Verify Your Payment Method!';
+      $data['view'] = 'emails/payment-method-added';
+      $data['paymentMethod'] = $this->paymentmethod->read($this->Subscription->object_key);
+      sendEmail($data);
+    }
+
+    $this->Subscription->remove($this->Subscription->id);
   }
 }
