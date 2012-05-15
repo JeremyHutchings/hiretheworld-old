@@ -502,6 +502,7 @@ class PaymentMethod extends BaseModel
     $this->date = date('Y-m-d H:i:s');
     $this->save();
 
+    // remove subscription to email for verification
     $this->load->model(array('Subscription','SystemLog'));
     var_dump($this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id));
   }
@@ -518,6 +519,7 @@ class PaymentMethod extends BaseModel
     $this->date = date('Y-m-d H:i:s');
     $this->save();
 
+        // remove subscription to email for verification
     $this->load->model(array('Subscription','SystemLog'));
     var_dump($this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id));
   }
@@ -760,6 +762,7 @@ class PaymentMethod extends BaseModel
 
       $this->save();
 
+      // create subscription for verification email after 24 hours
       $this->load->model(array('Subscription','SystemLog'));
       $this->Subscription->add($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id, 1, true, Subscription::generateTrigger(1));
       $this->user->logClassMessage(htw_user::$_LOG_TYPES['payment_method_unverified']);
@@ -1128,9 +1131,9 @@ class PaymentMethod extends BaseModel
       $this->confidence = 1;
       $this->save();
 
+      // remove subscription to email for verification
       $this->load->model(array('Subscription','SystemLog'));
       var_dump($this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id));
-
 
       // if there is no primary payment method, make this the primary
       // payment method

@@ -1079,6 +1079,11 @@ class Tasks extends CI_Controller {
 
   }
 
+  /**
+   * processPaymentVerificationEmail
+   *
+   * Sends an email to people who have unverified payment methods that haven't verified them after 24 hours.
+   */
   function processPaymentVerificationEmail ($verification = null)
   {
     // UPC code of crystal light.
