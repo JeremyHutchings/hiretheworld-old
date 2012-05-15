@@ -1,4 +1,26 @@
 
+module Test
+  module Unit
+    class TestSuite
+      alias :old_run :run
+      def run(result, &progress_block)
+        old_run(result, &progress_block)
+        File.open('errors.log', 'w'){|f|
+          result.faults.each{|err|
+            case err
+              when Test::Unit::Error, Test::Unit::Failure
+                f << err.long_display
+                f << "\n===========\n"
+              #not in log file
+              when Test::Unit::Pending, Test::Unit::Notification, Test::Unit::Omission
+              end
+          }
+        }
+      end
+    end
+  end
+end
+
 module SetupTeardownHelper
 
   def windows?
@@ -54,7 +76,7 @@ module SetupTeardownHelper
     end
     rescue Timeout::Error => e
       puts "Page load timed out: #{e}"
-      $b.back
+      $b.goto 'about:blank'
       retry
     end
   end

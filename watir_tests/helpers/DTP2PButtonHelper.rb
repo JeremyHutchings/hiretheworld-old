@@ -2,19 +2,19 @@
 module DTP2PButtonHelper
 
   def click_logo_design
-    $b.link(:class, 'logo-design').click
+    load_link($timeout_length){ $b.link(:class, 'logo-design').click }
   end
 
   def click_print_design
-    $b.link(:id, '17').click
+    load_link($timeout_length){ $b.link(:id, '17').click }
   end
 
   def click_standard
-    $b.link(:id, 'continue-standard').click
+    load_link($timeout_length){ $b.link(:id, 'continue-standard').click }
   end
 
   def click_budget
-    $b.link(:id, 'continue-budget').click
+    load_link($timeout_length){ $b.link(:id, 'continue-budget').click }
   end
 
   def click_add_additional type = 'standard'
