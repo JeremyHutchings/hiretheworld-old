@@ -9,6 +9,7 @@
   //   - userpass=xxx: sets the user password field to something other than the default '1234'
   // - dumpnew: immediately dump a copy of the new database
   // - live: grab data from the live production db (instead of snapshot)
+  // - upgrade: calls db_upgrade_from_production.php with $local_group backup=no
   // - linkbase=xxx: replace https://www.hiretheworld.com with xxx
   // - localdb=xxx: use an alternate local database name
   // - localusr=xxx: use an alternate local user name
@@ -90,6 +91,7 @@
     'keepledger' => false,
     'dumpnew' => false,
     'live' => false,
+    'upgrade' => false,
   );
 
   $params = array(
@@ -111,20 +113,19 @@
       {
         $flags[$value] = true;
       }
-      elseif (preg_match('/^alt=(.+)$/', $value, $matches))
+      elseif (preg_match('/^([^=]+)=(.+)$/', $value, $matches))
       {
-        define('DEV_DB_SUFFIX', $matches[1]);
-      }
-      else
-      {
-        foreach ($params as $pkey => &$pvalue)
-        {
-          if (preg_match("/$pkey=(.+)/", $value, $matches))
-          {
-            $pvalue = $matches[1];
-            break;
-          }
+        // handle parameters
+        $pkey = $matches[1];
+        $pvalue = $matches[2];
 
+        if ($pkey == 'alt')
+        {
+          define('DEV_DB_SUFFIX', $pvalue);
+        }
+        elseif (array_key_exists($pkey, $params))
+        {
+          $params[$pkey] = $pvalue;
         }
 
       }
@@ -223,5 +224,10 @@
   if ($flags->dumpnew || (!empty($params->dumppath)))
   {
     dumpLocalDb($db_name_remote, $params->dumppath);
+  }
+
+  if ($flags->upgrade)
+  {
+    system("php $script_path/db_upgrade_from_production.php $local_group backup=no");
   }
 ?>

@@ -1,11 +1,11 @@
 <?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
-  
+
   function format_number($number,$decimal)
   {
     if( is_numeric($number) )
       return number_format($number,$decimal);
     else
-      return $number; 
+      return $number;
   }
 
   function money($number,$noDecimal = false)
@@ -22,7 +22,7 @@
       return $number;
     }
   }
-  
+
   function starRating($number)
   {
     $number = round($number,0);
@@ -34,7 +34,7 @@
     $number = round($number,0);
     return '<img src="/application/images/bars/bars-'.$number.'.png" alt="'.$number.' bars" />';
   }
-  
+
   function to_number(&$money)
   {
     $money = str_replace(',', '', $money);
@@ -72,4 +72,26 @@
     $result['cogs'] = $result['revenue'] - $result['taxes'] - $result['income'];
 
     return $result;
+  }
+
+  /**
+   * unsigned 32 bit version of ip2long
+   *
+   * Because php only has the signed integer type, we need to return a
+   * string for ip2long.  For 32 bit systems, ip2long may return what
+   * will look like a negative number.  Since the database type that
+   * stores ip addresses is an unsigned integer, trying to populate the
+   * field with an unsigned integer will result in an error.
+   *
+   * Return the string representation of an unsigned long.  If we don't
+   * need to manipulate the string in any way, if we pass the string
+   * straight through to mysql, it should parse it properly as an
+   * unsigned long.
+   *
+   * @param string
+   * @return string
+   */
+  function ip2long_u32($ip_addr)
+  {
+    return sprintf('%u', ip2long($ip_addr));
   }
