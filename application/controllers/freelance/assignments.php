@@ -242,16 +242,14 @@ class Assignments extends CI_Controller
 
     $this->load->model('paymentmethod', 'paymentMethod', true);
 
-    $unverified_payment_methods = $this->paymentMethod->get( array('user_id' => $employer_id, 'status' => PaymentMethod::$_STATUSES['inProgress']) );
-    $should_verify = false;
-
-    if( $assignment->application()->job()->type == 'h' )
+    $unverified_payment_methods = $assignment->client()->getUnverifiedPaymentMethods();
+    if ($assignment->application()->job()->type == 'h')
     {
-      $should_verify = count($unverified_payment_methods > 0);
+      $should_verify = (count($unverified_payment_methods) > 0);
     }
     else
     {
-      $should_verify = $assignment->systemProject()->project_has_unverified_funds !== 0;
+      $should_verify = ($assignment->systemProject()->project_has_unverified_funds !== 0);
     }
 
     $data['employer_id'] = $employer_id;

@@ -962,28 +962,55 @@ class HTW_User extends BaseModel
 
   /**
    * Return true if the user has unverified payment methods
+   *
+   * This includes expired (and optionally preRatio) payment methods
+   * that have not yet been verified, but does not include deleted
+   * payment methods.
    */
-  public function hasUnverifiedPaymentMethods()
+  public function hasUnverifiedPaymentMethods($includePreRatio = false)
+  {
+    return (count($this->getUnverifiedPaymentMethods($includePreRatio)) > 0);
+  }
+
+  /**
+   * return an array of unverified payment methods
+   *
+   * An unverified payment method is a payment method that has a non-
+   * null or a non-empty ratio_amt_* field.
+   *
+   * This includes expired (and optionally preRatio) payment methods
+   * that have not yet been verified, but does not include deleted
+   * payment methods.
+   *
+   * @param boolean
+   * @return array (of objects)
+   */
+  public function getUnverifiedPaymentMethods($includePreRatio = false)
   {
     $ci = &get_instance();
     $payment_method = $ci->load->model_temp('paymentmethod', true);
 
-    $results = $ci->db->where('user_id', $this->id)->get('payment_methods')->result();
+    $buf = array();
+
+    $results = $ci->db->where('user_id', $this->id)->where('deleted', 0)->get('payment_methods')->result();
     foreach ($results as $row)
     {
       $payment_method->load($row);
       if
       (
-        ((!empty($payment_method->ratio_amt_1)) && ($payment_method->ratio_amt_1 > 0)) ||
-        ((!empty($payment_method->ratio_amt_2)) && ($payment_method->ratio_amt_2 > 0))
+        ($includePreRatio || ($payment_method->status != PaymentMethod::$_STATUSES['preRatio'])) &&
+        (
+          ((!empty($payment_method->ratio_amt_1)) && ($payment_method->ratio_amt_1 > 0)) ||
+          ((!empty($payment_method->ratio_amt_2)) && ($payment_method->ratio_amt_2 > 0))
+        )
       )
       {
-        return true;
+        $buf[] = $row;
       }
 
     }
 
-    return false;
+    return $buf;
   }
 
   /**
