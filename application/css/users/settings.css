@@ -143,3 +143,34 @@
   background: #000000;
   color: #000000;
 }
+
+/* google+ box */
+#social-settings-page #gbox *{
+/*  border: 1px solid black;*/
+  margin:0;  /* reset */
+  padding:0;
+}
+#social-settings-page #gbox div {
+  background-color: #fff;
+  border: 2px solid #e5e6e6;
+  box-shadow: 4px 4px 4px #c1c1c1;
+  padding: 12px;
+}
+#social-settings-page #gbox p.head{
+  font-size: 130%;
+  color: #0266c8;
+  text-decoration: underline;
+}
+#social-settings-page #gbox p.sub{
+  color: #00933b;
+}
+#social-settings-page #gbox p.author{
+  color: #0266c8;
+}
+#social-settings-page #gbox img.avatar{
+  height: 50px;
+  width: 50px;
+  margin-right: 5px;
+  padding-right: 5px;
+  float: left;
+}

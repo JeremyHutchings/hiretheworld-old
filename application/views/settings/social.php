@@ -1,5 +1,7 @@
 <div id="social-settings-page">
-  <? $hidden = ( $this->auth_user->mustSee('social_connect_help') )? '' : 'hidden'; ?>
+  <? // show user help by default
+        $hidden = ( $this->auth_user->mustSee('social_connect_help') )? '' : 'show';
+  ?>
   <div class="span-19">
     <div class="frame grey <?= $hidden ?>" id="help-content">
       <h3>Why Connect?</h3>
@@ -11,14 +13,27 @@
       <p>
         We should let them know that we don't want to fill their profiles every time they do something on hiretheworld. We only want to do it once a day per specific action, therefore when are robots in the background sort through their daily activities, they may not be online.
       </p>
-      <a href="#" class="open-close-btn collapse">collapse</a>
+      <h3>Why Google+ Integration</h3>
+      <p>
+        Setting up your Hiretheworld account to play nice with Google+ adds a new layer of personalization to Google Search. In two simple steps, your Hiretheworld portfolio will display in Google search results in like fashion and worldly acclaim to those of professional bloggers and designers:
+      </p>
+      <div id="gbox" class="prepend-half span-15">
+        <div>
+          <p class="head">Profile</p>
+          <p class="sub">address</p>
+          <img class="avatar" src = "<?= $this->auth_user->avatar() ?>" />
+          <p class="author">by</p>
+          <p>description</p>
+        </div>
+      </div>
+      <a href="#" class="open-close-btn collapse">collapse</a>      
     </div>
     <div class="span-19 prepend-top">
       <h3 class="span-16 step">Step 1: Connect Your Account</h3>
       <?
-        // if the user doesn't need to see the social help , then
+        // if the user closes the social help , then
         // provide a way to get it back
-        $hidden = ( $this->auth_user->mustSee('social_connect_help') )? 'hidden' : '';
+          $hidden = ( $this->auth_user->mustSee('social_connect_help') )? : 'hidden';
       ?>
       <a href="#" id="why-connect" class="right <?= $hidden ?>">Why Connect?</a>
       <hr />
