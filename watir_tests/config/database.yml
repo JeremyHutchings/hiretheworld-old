@@ -1,0 +1,18 @@
+login: &login
+  username: root
+  password: ""
+
+<%= file = File.join("config", "dblogin.yml")
+    IO.read(file) if File.exist?(file) %>
+
+local:
+  adapter:  mysql
+  host:     localhost
+  database: htw
+  <<: *login
+
+local_test:
+  adapter:  mysql
+  host:     localhost
+  database: htw_test
+  <<: *login
