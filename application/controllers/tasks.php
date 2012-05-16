@@ -1119,7 +1119,7 @@ class Tasks extends CI_Controller {
       {
         // If 24 hours hasn't passed since the last time
         // we shared on behalf of this guy, then skip him
-        $eligible_time = empty( $subs->processed ) ? 0 : strtotime( $subs->processed + '24 hours' );
+        $eligible_time = empty( $subs->processed ) ? 0 : strtotime( '+24 hours', strtotime($subs->processed) );
         if( $eligible_time > time() )
           continue;
 
