@@ -67,6 +67,10 @@
           <? if (!$cur->deleted): ?>
             <? if ($cur->is('inProgress')): ?>
               <a href="<?= site_url('admin/approvePaymentMethod/'.$cur->id) ?>" title="Approve Payment Method">[Approve]</a>
+              <? if ($cur->tried >= PaymentMethod::$_VERIFICATION_TRIES_LIMIT): ?>
+                <br />
+                <a href="<?= site_url('admin/resetPaymentMethod/'.$cur->id) ?>" title="Reset Tries">[Reset Tries]</a>
+              <? endif ?>
             <? elseif ($cur->is('locked')): ?>
               <a href="<?= site_url('admin/unlockPaymentMethod/'.$cur->id) ?>" title="Unlock Payment Method">[Unlock]</a>
             <? endif ?>
