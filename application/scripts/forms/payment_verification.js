@@ -5,7 +5,7 @@ $(function()
   var current_payment_info = null;
   var current_payment_method_number = null;
 
-  var submit_verification = function(lock_page)
+  function submit_verification(lock_page)
   {
     var payment_info = current_payment_info;
     var payment_method_number = current_payment_method_number;
@@ -35,8 +35,6 @@ $(function()
           {
             var try_text = (parseInt(data.tries_left) > 1) ? 'tries' : 'try';
             msg = 'You have provided incorrect verification amounts.  You have ' + data.tries_left + ' ' + try_text + ' left.';
-
-            console.log('test');
 
             // Failed
             fallr.find('.pmi-fallr-error-container').fadeOut(0, function()
@@ -111,7 +109,7 @@ $(function()
     });
   }
 
-  var verify = function(payment_id, payment_method_number, lock_page)
+  function verify(payment_id, payment_method_number, lock_page)
   {
     $.ajax(
     {
@@ -171,7 +169,7 @@ $(function()
             }
           });
 
-          var fallr_active = !!($('#fallr-wrapper').length > 0);
+          var fallr_active = ($('#fallr-wrapper').length > 0);
           if( fallr_active )
           {
             $('#fallr').find('.pmi-fallr-card-type').html(payment_info.card_type);
@@ -229,7 +227,7 @@ $(function()
               {
                 $('.nav-footer').css(
                 {
-                  zIndex: 91,
+                  zIndex: zIndex + 1,
                   position: 'relative'
                 });
               }
@@ -238,7 +236,7 @@ $(function()
         }
         else
         {
-          // Trying to verify a bad payment method
+          $.fallr('hide');
         }
       }
     });
