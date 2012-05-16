@@ -2200,14 +2200,14 @@ class Users extends CI_Controller {
         {
           $this->paymentMethod->verifyRatioSuccess();
 
-          $success = true;
-
-          if( !$isAjax )
+          if (!$isAjax)
           {
             $this->session->set_usermsg(2, 'This payment method has been verified.');
             redirect('financials/payments');
             return;
           }
+
+          $success = true;
         }
         else
         {
@@ -2223,7 +2223,10 @@ class Users extends CI_Controller {
 
           if ($tries_left > 0)
           {
-            $this->session->set_usermsg(4, "You have provided incorrect verification amounts.  You have $tries_left_string left.");
+            if (!$isAjax)
+            {
+              $this->session->set_usermsg(4, "You have provided incorrect verification amounts.  You have $tries_left_string left.");
+            }
 
             $data['subject'] = 'Payment Verification Failure for user ' . $uname;
             $data['locked'] = 'They are not locked out.';
@@ -2241,40 +2244,42 @@ class Users extends CI_Controller {
           $data['cending'] = $this->paymentMethod->identifier;
           $data['exclude_footer'] = true;
 
-          $this->load->helper('email');
-          sendEmail($data, false);
-
-          if( $isAjax )
+          if ($isAjax)
           {
             $ajax_data['tries_left'] = $tries_left;
             $ajax_data['locked'] = $data['locked'];
           }
+
+          $this->load->helper('email');
+          sendEmail($data, false);
         }
+
       }
-      else
+      elseif (!$isAjax)
       {
         $this->session->set_usermsg(4, 'This payment method can not be verified.');
       }
 
-      if( !$isAjax )
-        redirect('users/verifyPaymentMethod/' . $id);
-    }
-    else
-    {
-      if( !$isAjax)
+      if (!$isAjax)
       {
-        $this->session->set_usermsg(9, 'Please log in before viewing your payment methods.');
-        redirect('users/login');
+        redirect('users/verifyPaymentMethod/' . $id);
       }
+
+    }
+    elseif (!$isAjax)
+    {
+      $this->session->set_usermsg(9, 'Please log in before viewing your payment methods.');
+      redirect('users/login');
     }
 
-    // sanity check
-    if( $isAjax )
+    // redirects don't return, so we need to check $isAjax
+    if ($isAjax)
     {
       $ajax_data['success'] = $success;
       $ajax_data['data'] = json_encode($ajax_data);
       $this->load->view('ajax-response', $ajax_data);
     }
+
   }
 
   /**
