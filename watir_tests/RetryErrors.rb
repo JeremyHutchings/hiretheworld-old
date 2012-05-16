@@ -1,3 +1,5 @@
+args = ""
+ARGV.each { |arg| args+=" "+arg }
 f = File.open("errors.log") or die "Unable to open file..."
 errors=[]  # start with an empty array
 f.each_line {|line|
@@ -11,7 +13,7 @@ if errors.length > 0
 		puts "Try number: "+try.to_s
 		errors.each_with_index{|name, i|
 			test = /(.+?)\((.+?)\)/.match(name)
-			if system "./runTests.sh "+test[2]+".rb nodb "+test[1] 
+			if system "./runTests.sh \""+test[2]+".rb"+args+"\" nodb "+test[1] 
 				errors[i] = false
 			end
 		}

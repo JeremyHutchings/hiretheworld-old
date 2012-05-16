@@ -5,8 +5,17 @@ require 'test/unit'
 # test suite automatically runs all tests that are required, no additional calls needed
 Dir[File.dirname(__FILE__) + '/Test*.rb'].each { |file| require file unless file.include? 'RetryErrors.rb'}
 
-# first command line argument lets you pick which site to use; defaults to localhost
-$site = ARGV[1] unless ARGV[1].nil?
+# check arguments for browser or headless specification
+ARGV.each { |arg|
+    if arg.downcase.include? 'chrome'
+        $browser = 'chrome'
+    elsif arg.downcase.include? 'firefox'
+        $browser = 'firefox'
+    elsif arg.downcase.include? 'ff'
+        $browser = 'firefox'
+    elsif arg.downcase.include? 'ie'
+        $browser = 'ie'
+    elsif arg.downcase.include? 'headless'
+        $headless = true 
+    end}
 
-# second argument lets you pick browser; defaults to firefox
-$browser = ARGV[0] unless ARGV[0].nil?

@@ -55,17 +55,17 @@ module SetupTeardownHelper
     end
     $site = 'http://test.localhost' if $site.nil?
     
-    if $browser == 'headless'
+    if $headless
       require 'headless'
       $headless = Headless.new
       $headless.start
-      $b = Watir::Browser.new :chrome
-    elsif $browser == 'chrome'
+    end
+    if $browser == 'chrome'
       $b = Watir::Browser.new :chrome
     elsif $browser == 'firefox'
       $b = Watir::Browser.new :ff
     elsif $browser == 'ie'
-      $b = Watir::Browser.new
+      $b = Watir::Browser.new :ie
     end
 
     $timeout_length = 30
@@ -76,7 +76,6 @@ module SetupTeardownHelper
     end
     rescue Timeout::Error => e
       puts "Page load timed out: #{e}"
-      $b.goto 'about:blank'
       retry
     end
   end

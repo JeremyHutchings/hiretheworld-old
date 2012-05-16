@@ -6,6 +6,20 @@ require "mysql"
 require "yaml"
 require "erb"
 
+# check arguments for browser or headless specification
+ARGV.each { |arg|
+    if arg.downcase.include? 'chrome'
+        $browser = 'chrome'
+    elsif arg.downcase.include? 'firefox'
+        $browser = 'firefox'
+    elsif arg.downcase.include? 'ff'
+        $browser = 'firefox'
+    elsif arg.downcase.include? 'ie'
+        $browser = 'ie'
+    elsif arg.downcase.include? 'headless'
+        $headless = true 
+    end}
+
 # require all the helper files, but...
 Dir[File.dirname(__FILE__) + '/helpers/*Helper.rb'].each {|file| require file }
 # ... include only the ones you will use.  Helper helper y'alls
@@ -53,7 +67,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
   # teardown is run after every test
   def teardown
     time = Time.new
-    #$driver.save_screenshot(File.dirname(__FILE__) + '/screenshots/' + @method_name + '_' + time.strftime('%Y%m%d_%H%M%S') + '.png');
+    $b.driver.save_screenshot(File.dirname(__FILE__) + '/screenshots/' + @method_name + '_' + time.strftime('%Y%m%d_%H%M%S') + '.png');
 
     $b.close
     if $browser == 'headless'
