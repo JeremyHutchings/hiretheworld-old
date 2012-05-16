@@ -289,13 +289,29 @@ class Scripts extends CI_Controller {
     exit;
   }
 
+  /**
+   * reverse a list of transaction ids
+   *
+   * manually populate elements inside $txids
+   */
   function reverseTransactions()
   {
     $this->load->model('ledger', 'ledger', true);
     $txids = array(32359);
 
-    var_dump(Ledger::reverseTransactionIds(32359));
-    var_dump($this->db->query('UPDATE ledger AS L INNER JOIN invoices AS I ON L.invoice_id = I.id SET I.action = I.action | 0x00008000, I.status = 2 WHERE L.transaction_id IN ('. join(',', $txids) .')'));
+    if (empty($txids))
+    {
+      return;
+    }
+
+    $count = Ledger::reverseTransactionIds(32359);
+    var_dump($count);
+
+    if ($count)
+    {
+      var_dump($this->db->query('UPDATE ledger AS L INNER JOIN invoices AS I ON L.invoice_id = I.id SET I.action = I.action | 0x00008000, I.status = 2 WHERE L.transaction_id IN ('. join(',', $txids) .')'));
+    }
+
   }
 
 }
