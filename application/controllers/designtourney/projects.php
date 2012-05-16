@@ -694,7 +694,7 @@ class Projects extends CI_Controller {
     }
     else
     {
-      if( !$this->auth_user->canView($this->project)and !$this->auth_user->loggedIn() and !$this->session->userdata('canVote'.$this->project->id) )
+      if( !$this->auth_user->canView($this->project) and !$this->auth_user->loggedIn() and !$this->session->userdata('canVote'.$this->project->id) )
       {
         $this->session->set_usermsg(9, 'You must be logged in to view the brief. If you have not signed up, please sign up.');
         redirect('users/login');  // checked message and aware of problems
@@ -708,9 +708,20 @@ class Projects extends CI_Controller {
           $this->project->changeStatus(project::$_STATUS['Wrap Up']);
         }
 
-        //If a redirect from closed has been requested, do that instead
-        if($this->project->winnersSelected() and !empty($this->project->owner_url) and $this->project->owner_url_page_redirect and !$this->auth_user->isAdministrator())
-          redirect($this->project->owner_url, 302);
+        // If a redirect from closed has been requested, do that instead
+        if
+        (
+          !$this->auth_user->isAdministrator() &&
+          !empty($this->project->owner_url) &&
+          $this->project->owner_url_page_redirect &&
+          (
+            (!$this->auth_user->loggedIn()) ||
+            $this->project->winnersSelected()
+          )
+        )
+        {
+          redirect($this->project->owner_url, false, false, 301);
+        }
 
         // administrators should see deleted
         $conditions = ($this->auth_user->isAdministrator()) ? null : array('dt_entries.deleted' => 0);
@@ -1054,7 +1065,6 @@ class Projects extends CI_Controller {
         {
           $this->load->library('paypal_lib');
           if( $this->paypal_lib->validate_ipn() )
-          //if( true ) # @TODO REMOVE TEST LINE
           {
             $amount_paid = to_number( $this->paypal_lib->ipn_data['mc_gross'] );
 

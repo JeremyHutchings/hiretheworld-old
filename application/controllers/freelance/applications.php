@@ -970,28 +970,37 @@ class Applications extends CI_Controller
       $upfrontPayment += $upfrontPayment * $this->application->terms()->feeRate() * $this->application->terms()->taxRate();
       $paymentMethod = $this->auth_user->primaryPaymentMethod();
 
-      if ((Ledger::ge(Ledger::userBalance($this->job->owner_id), $upfrontPayment)) || ($this->job->owner()->canVerifyBalance($upfrontPayment)))
-      {
-        $title = $this->input->post('provider_title');
+      $title = $this->input->post('provider_title');
 
-        if( $title ) $this->application->provider_title = $title;
-        $this->application->makeJobOffer();
+      if( $title ) $this->application->provider_title = $title;
+      $this->application->makeJobOffer();
 
-        if( $this->input->post('accept_applications') ) $this->job->openPosting();
-        else $this->job->closePosting();
+      if( $this->input->post('accept_applications') ) $this->job->openPosting();
+      else $this->job->closePosting();
 
-        $this->load->model('notification', 'notification', true);
-        $this->notification->jobOffer($this->job, $this->application);
+      $this->load->model('notification', 'notification', true);
+      $this->notification->jobOffer($this->job, $this->application);
+      //TODO Should be using functions in user model - Going to be superseded by CN
+      $payArray = array_merge($this->auth_user->paymentMethods(1), $this->auth_user->paymentMethods(2), $this->auth_user->paymentMethods(4), $this->auth_user->paymentMethods(32));
 
-        $this->session->set_usermsg(2, 'You have successfully sent a project offer to '.$this->application->provider()->displayName().'.');
-      }
-      else
+      if (empty($payArray))
       {
         $a = '<a href="' . site_url('/financials/payments/') . '">';
-        $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
+        $this->session->set_usermsg(2, 'You have successfully sent a project offer to '.$this->application->provider()->displayName().'.  Please add and verify a '.$a.'payment method</a>, otherwise your freelancer will not be able to accept your offer.');
       }
 
+      else if (!$this->auth_user->hasVerifiedPaymentMethod())
+      {
+        $a = '<a href="' . site_url('/financials/payments/') . '">';
+        $this->session->set_usermsg(2, 'You have successfully sent a project offer to '.$this->application->provider()->displayName().'.  Please verify a '.$a.'payment method</a>, otherwise your freelancer may not accept your offer.');
+      }
+
+      else
+      {
+        $this->session->set_usermsg(2, 'You have successfully sent a project offer to '.$this->application->provider()->displayName().'.');
+      }
     }
+
     redirect('freelance/jobs/applicants/'.$job_id);
   }
 

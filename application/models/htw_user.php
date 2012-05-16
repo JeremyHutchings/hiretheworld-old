@@ -154,6 +154,8 @@ class HTW_User extends BaseModel
     'email_changed'                 => 56,  //User has successfully changed their email. New email in message text
     'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation. New email in message text
     'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
+    'payment_method_unverified'     => 107, //User doesn't hasn't verified their payment method
+    'payment_method_verified'       => 108, //User has verified their payment method
   );
 
   static $_PROFILE_SECTIONS = array(
@@ -768,6 +770,7 @@ class HTW_User extends BaseModel
       (!$paymentMethod->deleted) &&
       (!$paymentMethod->external) &&
       $paymentMethod->is('active') &&
+      ($paymentMethod->queued == 0) &&
       (!$paymentMethod->isExpired())
     )
     {
@@ -962,28 +965,55 @@ class HTW_User extends BaseModel
 
   /**
    * Return true if the user has unverified payment methods
+   *
+   * This includes expired (and optionally preRatio) payment methods
+   * that have not yet been verified, but does not include deleted
+   * payment methods.
    */
-  public function hasUnverifiedPaymentMethods()
+  public function hasUnverifiedPaymentMethods($includePreRatio = false)
+  {
+    return (count($this->getUnverifiedPaymentMethods($includePreRatio)) > 0);
+  }
+
+  /**
+   * return an array of unverified payment methods
+   *
+   * An unverified payment method is a payment method that has a non-
+   * null or a non-empty ratio_amt_* field.
+   *
+   * This includes expired (and optionally preRatio) payment methods
+   * that have not yet been verified, but does not include deleted
+   * payment methods.
+   *
+   * @param boolean
+   * @return array (of objects)
+   */
+  public function getUnverifiedPaymentMethods($includePreRatio = false)
   {
     $ci = &get_instance();
     $payment_method = $ci->load->model_temp('paymentmethod', true);
 
-    $results = $ci->db->where('user_id', $this->id)->get('payment_methods')->result();
+    $buf = array();
+
+    $results = $ci->db->where('user_id', $this->id)->where('deleted', 0)->get('payment_methods')->result();
     foreach ($results as $row)
     {
       $payment_method->load($row);
       if
       (
-        ((!empty($payment_method->ratio_amt_1)) && ($payment_method->ratio_amt_1 > 0)) ||
-        ((!empty($payment_method->ratio_amt_2)) && ($payment_method->ratio_amt_2 > 0))
+        ($includePreRatio || ($payment_method->status != PaymentMethod::$_STATUSES['preRatio'])) &&
+        (
+          ((!empty($payment_method->ratio_amt_1)) && ($payment_method->ratio_amt_1 > 0)) ||
+          ((!empty($payment_method->ratio_amt_2)) && ($payment_method->ratio_amt_2 > 0))
+        )
       )
       {
-        return true;
+        $buf[] = $row;
       }
 
     }
 
-    return false;
+    return $buf;
   }
 
   /**
@@ -994,6 +1024,17 @@ class HTW_User extends BaseModel
     $ci = &get_instance();
     $ci->load->model_only('SystemProject');
     SystemProject::clear_project_has_unverified_funds($this->id);
+  }
+
+  /**
+   * Return true if the user has payment methods with queued amounts
+   */
+  public function hasQueuedPaymentMethods()
+  {
+    $ci = &get_instance();
+
+    $ci->db->select('count(*) AS cnt')->where('user_id', $this->id)->where('queued >', 0);
+    return ($ci->db->get('payment_methods')->row()->cnt > 0);
   }
 
   /**
@@ -2942,34 +2983,12 @@ class HTW_User extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->model('SystemMessage');
-
     $system_msgs = '';
 
-    // Hardcoded to return just email and payment method verfs for now
-    // Check the database for all system/admin messages in the future
-
-    if( !$this->hasCompleted('email') )
-    {
-      // add email verification sticky to queue
-      $system_msgs[] = SystemMessage::$_TYPES['email'];
-    }
-
-    if( !$this->hasVerifiedPaymentMethod() && count( $this->paymentMethods( 'inProgress' ) ) == 0 )
-    {
-      if( $this->childModel('fr_user')->numberOfJobs('active') > 0 )
-      {
-        // add payment method sticky
-        $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
-      }
-    }
-    elseif( count( $this->paymentMethods( 'inProgress' ) ) > 0 )
-    {
-      // add payment method needs verification sticky
-        $system_msgs[] = SystemMessage::$_TYPES['verify_payment_method'];
-    }
-
     if( !$this->minProfileCompleteness() and $this->mustSee('complete_profile') and $this->isProvider() )
+    {
       $system_msgs[] = SystemMessage::$_TYPES['complete_profile'];
+    }
 
     return $system_msgs;
   }
@@ -3946,6 +3965,20 @@ class HTW_User extends BaseModel
     if ( $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows == 0 )
       $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$source_id, 'description'=>$description ) );
       }
+
+  /**
+   * returns whether or not we should show this user the Email Verification message on the dashboard
+   *
+   * @param int $source_id: the id of the drop down selection
+   */
+  public function showEmailVerify()
+  {
+    if (!$this->hasCompleted('email') && strtotime(date("Y-m-d G:i:s")) > strtotime($this->registration_date) + 86400)
+    {
+      return true;
+    }
+    return false;
+  }
 
   /**
    * gets all the user filters for the currently logged in user

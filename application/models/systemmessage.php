@@ -14,11 +14,13 @@ class SystemMessage extends BaseModel
   // Any NON-DB Attribute MUST start with _
   var $_table;
   static $_TYPES = array(
+    // not used
     'email' => array(
       'id' => 1,
       'sticky'  => true,
-      'message' => 'You haven\'t confirmed your email yet! <a href="#" id="confirm-email">Remedy this now!</a>'
+      'message' => 'We\'ve been sending you emails.  Have you been receiving them?   <a href="#"> Yes</a> / <a href="#">No</a> '
     ),
+    // not used
     'payment_method' => array(
       'id' => 2,
       'sticky'  => true,
@@ -46,12 +48,13 @@ class SystemMessage extends BaseModel
       'sticky' => false,
       'message' => 'How did you hear about us?'
     ),
+    // not used
     'verify_payment_method' => array(
       'id' => 9,
       'sticky' => true,
       'message' => 'Please <a href="/financials/payments/">verify</a> your newly added payment method'
     ),
-    // This message gets recorded when a new user clicks 'Start Hiring' 
+    // This message gets recorded when a new user clicks 'Start Hiring'
     // or 'Start Working' on the new user's dashboard.
     // Acion field values have different meanings for this system message message:
     //  0 - none

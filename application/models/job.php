@@ -1712,12 +1712,12 @@ class Job extends BaseProject
    */
   public function deposit()
   {
-    if(count( $this->auth_user->paymentMethods('active') ) > 0 || count( $this->auth_user->paymentMethods('inProgress') ) > 0)
+    if(count( $this->owner()->paymentMethods('active') ) > 0 || count( $this->owner()->paymentMethods('inProgress') ) > 0)
       return 0;
 
-    $this->load->model('budget_types', 'budgetType', true);
-    $this->budgetType->read( $this->job->budget_type_id );
-    return $this->budgetType->deposit;
+    $budgetType = $this->load->model_temp('budget_types', true);
+    $budgetType->read( $this->budget_type_id );
+    return $budgetType->deposit;
   }
 
   /**

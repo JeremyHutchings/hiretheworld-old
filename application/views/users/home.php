@@ -76,6 +76,26 @@
       </div>
     <? endif ?>
 
+    <? /****************** Email Verification Notification *****************/ ?>
+    <? if( $this->auth_user->showEmailVerify() ): ?>
+      <div class="widget" id="email-verify-message">
+      <div class="widget-header prepend-quarter">
+        <h4>We've been sending you emails!</h4>
+        <div class="close-x">X</div>
+        <span class="down-arrow"></span>
+      </div>
+      <div class="widget-dropdown">
+        <div>
+          Have you been getting them?
+          <div>
+            <a href="#" class="action small" id="email-verify-yes">Yes</a>
+            <a href="#" class="action small multi-click" id="email-verify-no">No</a>
+          </div>
+        </div>
+      </div>
+      </div>
+    <? endif ?>
+
     <? /****************** Widget *****************/ ?>
     <? if ( count($cl_contests) > 0 or count($cl_jobs) > 0 or $this->auth_user->hasRole('client') ): ?>
 
