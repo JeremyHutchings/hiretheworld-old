@@ -85,7 +85,7 @@ class ProjectsPaymentMethod extends BaseModel
 
     // ip validation
     $this->ip_date = date('Y-m-d H:i:s');
-    $this->ip_addr = ip2long($ip_addr);
+    $this->ip_addr = ip2long_u32($ip_addr);
 
     if ($paymentMethod->ip_addr == $this->ip_addr)
     {
