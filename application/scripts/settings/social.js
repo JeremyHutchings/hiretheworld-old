@@ -24,6 +24,24 @@ $(function(){
     ev.preventDefault();
     setActions();
     $(this).submit();
+  });
+
+  // expanding and collapsing the
+  // help for social connect
+  $('.open-close-btn').click(function(ev) {
+    ev.preventDefault();
+    $('#help-content').hide('slow');
+    $('#why-connect').show();
+
+    var url = $('#base_url').val() + 'ajax/closeSocialHelp/';
+    $.get( url );
+  });
+
+  // Bring up the help content, if we click on why connect
+  $('#why-connect').click(function(ev) {
+    ev.preventDefault();
+    $('#help-content').show('slow');
+    $(this).hide();
   })
 });
 

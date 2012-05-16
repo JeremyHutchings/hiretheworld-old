@@ -419,6 +419,10 @@ class Settings extends CI_Controller {
         $this->session->set_usermsg(2, 'Awesome! We will begin sharing your work on Facebook.');
       else
         $this->session->set_usermsg(2, 'Connected to Facebook! Don\'t forget to tell us what you want shared' );
+
+      // Record that we don't need to see the connect explanation
+      if( $this->auth_user->mustSee('social_connect_help') )
+        $this->auth_user->recordSystemMessageAction('social_connect_help', 'relevant_action');
       redirect('home/blank?social_connect=true', true);
       return;
     }
@@ -453,6 +457,10 @@ class Settings extends CI_Controller {
         $this->session->set_usermsg(2, 'Awesome! We will begin sharing your work on Twitter.');
       else
         $this->session->set_usermsg(2, 'Connected to Twitter! Don\'t forget to tell us what you want shared' );
+
+      // Record that we don't need to see the connect explanation
+      if( $this->auth_user->mustSee('social_connect_help') )
+        $this->auth_user->recordSystemMessageAction('social_connect_help', 'relevant_action');
       redirect('home/blank?social_connect=true', true);
       return;
     }
@@ -499,6 +507,10 @@ class Settings extends CI_Controller {
         $this->session->set_usermsg(2, 'Awesome! We will begin sharing your work on your LinkedIn.');
       else
         $this->session->set_usermsg(2, 'Connected to LinkedIn! Don\'t forget to tell us what you want shared' );
+
+      // Record that we don't need to see the connect explanation
+      if( $this->auth_user->mustSee('social_connect_help') )
+        $this->auth_user->recordSystemMessageAction('social_connect_help', 'relevant_action');
       redirect('home/blank?social_connect=true', true);
       return;
     }

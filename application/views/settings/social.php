@@ -1,16 +1,27 @@
 <div id="social-settings-page">
+  <? $hidden = ( $this->auth_user->mustSee('social_connect_help') )? '' : 'hidden'; ?>
   <div class="span-19">
-    <div class="frame grey">
+    <div class="frame grey <?= $hidden ?>" id="help-content">
       <h3>Why Connect?</h3>
       <p>We should talk about hire me, and how this is good for freelancers.</p>
       <p>We should talk about how it's hard to get jobs as freelancers and how it's costly to advertise, so we'll do it fo them here.</p>
       <p>We should talka bout the social scoring system and how it will affect their rankings in search, featured skills page etc.</p>
       <hr />
       <h3>Why Facebook Offline Access</h3>
-      <p>We should let them know that we don't want to fill their profiles every time they do something on hiretheworld. We only want to do it once a day per specific action, therefore when are robots in the background sort through their daily activities, they may not be online.</p>
+      <p>
+        We should let them know that we don't want to fill their profiles every time they do something on hiretheworld. We only want to do it once a day per specific action, therefore when are robots in the background sort through their daily activities, they may not be online.
+      </p>
+      <a href="#" class="open-close-btn collapse">collapse</a>
     </div>
-    <div class="prepend-top">
-      <h3 class="span-18 append-bottom step">Step 1: Connect Your Account</h3>
+    <div class="span-19 prepend-top">
+      <h3 class="span-16 step">Step 1: Connect Your Account</h3>
+      <?
+        // if the user doesn't need to see the social help , then
+        // provide a way to get it back
+        $hidden = ( $this->auth_user->mustSee('social_connect_help') )? 'hidden' : '';
+      ?>
+      <a href="#" id="why-connect" class="right <?= $hidden ?>">Why Connect?</a>
+      <hr />
       <? // FACEBOOK ?>
       <? if( $this->auth_user->isConnected('facebook') ): ?>
         <p class="connected span-6">
@@ -47,10 +58,11 @@
         </a>
       <? endif ?>
     </div>
-    <div class="prepend-top span-18">
-      <h3 class="span-18 append-bottom step">Step 2: Tell Us What You Want to Share</h3>
+    <div class="prepend-top span-19">
+      <h3 class="span-18 step">Step 2: Tell Us What You Want to Share</h3>
+      <hr />
       <p>
-        We will <strong><em>Never Ever</em></strong> post to your Facebook, Twitter or LinkedIn account <strong><em>without your permission</em></strong>. You can set you permissions here:
+        We will <strong><em>Never Ever</em></strong> post to your Facebook, Twitter or LinkedIn account <strong><em>without your permission</em></strong>. You can set your permissions here:
       </p>
     </div>
     <form id="social-sharing" method="post" action="<?= site_url('settings/saveSocialSettings') ?>">
