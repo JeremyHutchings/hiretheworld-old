@@ -186,7 +186,7 @@
               Prize
             </div>
             <div class="giant"><?= money($proj->project_total, true) ?></div>
-          </div>
+            </div>
           <div class="span-4 v-divider">
             <?
               // only use the first bit of remaining time
@@ -251,14 +251,27 @@
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" alt="" />Budget
             </div>
-            <div class="giant">
-              <?= money($proj->obj->budget, true) ?>
-              <? if ( $proj->obj->isHourly() ): ?>
-                <span class="hourly">/hr</span>
-              <? elseif ($proj->obj->isPerUnit() ): ?>
-                <span class="hourly">/unit</span> <!-- has hourly class so it has the same visual style as /hr -->
-              <? endif ?>
-            </div>
+            <? $owner = $this->load->model_temp('htw_user', true);
+            $owner->read($proj->obj->owner_id);
+            if ($owner->hasVerifiedPaymentMethod()) :?>
+              <div class="green giant">
+                <?= money($proj->obj->budget, true) ?>
+                <? if ( $proj->obj->isHourly() ): ?>
+                  <span class="hourly">/hr</span>
+                <? elseif ($proj->obj->isPerUnit() ): ?>
+                  <span class="hourly">/unit</span> <!-- has hourly class so it has the same visual style as /hr -->
+                <? endif ?>
+                <img src="<?= site_url('application/images/badges/PV-badge.png') ?>" alt="Verified" title="Verified" class="payment-verified-icon" />
+            <? else: ?>
+              <div class="giant">
+                <?= money($proj->obj->budget, true) ?>
+                <? if ( $proj->obj->isHourly() ): ?>
+                  <span class="hourly">/hr</span>
+                <? elseif ($proj->obj->isPerUnit() ): ?>
+                  <span class="hourly">/unit</span> <!-- has hourly class so it has the same visual style as /hr -->
+                <? endif ?>
+            <? endif ?>
+              </div>
           </div>
           <div class="span-4 v-divider">
             <div class="small">

@@ -763,7 +763,7 @@ class PaymentMethod extends BaseModel
       $this->save();
 
       // create subscription for verification email after 24 hours
-      $this->load->model(array('Subscription','SystemLog', 'HTW_User'));
+      $this->load->model(array('Subscription','SystemLog','HTW_User'));
       $this->Subscription->add($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id, 1, true, Subscription::generateTrigger(1));
       $this->user->logClassMessage(htw_user::$_LOG_TYPES['payment_method_unverified']);
 
