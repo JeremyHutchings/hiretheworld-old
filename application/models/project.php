@@ -2768,7 +2768,7 @@ class Project extends BaseProject
   {
     // if an owner url page redirect exists, then we should not show the
     // contest in browse
-    if ($this->owner_url_page_redirect)
+    if (!empty($this->owner_url_page_redirect))
     {
       return 0;
     }
