@@ -88,9 +88,8 @@ div.add-credit-card-form div.checkbox input[type=checkbox]
 
 #fallr .pmi-fallr-success-container.success
 {
-  background: none repeat scroll 0 0 #E6EFC2;
-  border-color: #C6D880;
-  color: 1px solid #264409;
+  background: #E6EFC2 url("/application/images/icon/ok-small.png") no-repeat left center;
+  border: 1px solid #264409;
   line-height: 15px;
   font-weight: bold;
   padding: 8px 4px 8px 22px;
