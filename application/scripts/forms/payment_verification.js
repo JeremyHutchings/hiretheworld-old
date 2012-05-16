@@ -36,10 +36,13 @@ $(function()
             var try_text = (parseInt(data.tries_left) > 1) ? 'tries' : 'try';
             msg = 'You have provided incorrect verification amounts.  You have ' + data.tries_left + ' ' + try_text + ' left.';
 
+            console.log('test');
+
             // Failed
             fallr.find('.pmi-fallr-error-container').fadeOut(0, function()
             {
               $(this).html('Verification Failed: ' + msg).fadeIn('fast');
+              fallr.find('.pmi-fallr-success-container').fadeOut('fast');
             });
           }
           else
@@ -59,11 +62,12 @@ $(function()
                 .qtip('option', 'content.text', 'This payment method has been locked for security reasons. Please contact the HiretheWorld team at 1-888-771-9675 or by sending a message to support@hiretheworld.com.');
             }
 
-            fallr.find('.pmi-fallr-error-container').hide();
+            fallr.find('.pmi-fallr-error-container').fadeOut('fast');
+            fallr.find('.pmi-fallr-success-container').fadeOut('fast');
             fallr.find('.pmi-fallr-amount-fields').hide();
             fallr.find('.pmi-fallr-submit-btn').hide();
             fallr.find('.pmi-fallr-close-btn').html('Close');
-            fallr.find('.pmi-fallr-card-locked').show();
+            fallr.find('.pmi-fallr-card-locked').fadeIn('fast');
           }
         }
         else
@@ -88,8 +92,11 @@ $(function()
             dropdown.find('option[value="' + payment_info.payment_id + '"]').remove();
             if( dropdown.find('option').length > 0)
             {
-              fallr.find('.pmi-fallr-success-container').html('You have successfuly verified ' + payment_info.card_type + ' ending in ' + payment_info.card_identifier).show();
+              fallr.find('.pmi-fallr-success-container').html('You have successfuly verified ' + payment_info.card_type + ' ending in ' + payment_info.card_identifier).fadeIn('fast');
+              fallr.find('.pmi-fallr-error-container').fadeOut('fast');
+
               dropdown.find('option').first().attr('checked', true);
+              dropdown.change();
 
               fallr.find('input[name="amt1"]').val('');
               fallr.find('input[name="amt2"]').val('');
