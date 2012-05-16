@@ -8,11 +8,11 @@ module Test
         File.open('errors.log', 'w'){|f|
           result.faults.each{|err|
             case err
-              when Test::Unit::Error, Test::Unit::Failure
+              when Test::Unit::Error
                 f << err.test_name
                 f << "\n"
               #not in log file
-              when Test::Unit::Pending, Test::Unit::Notification, Test::Unit::Omission
+              when Test::Unit::Failure, Test::Unit::Pending, Test::Unit::Notification, Test::Unit::Omission
               end
           }
         }
