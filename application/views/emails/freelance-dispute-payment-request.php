@@ -5,9 +5,9 @@
 <p>Date: <?= $date ?></p>
 <p>Amount: <?= money($amount) ?></p>
 <p>Note: <?= $note ?></p>
-<p><a href="<?= site_url("freelance/assignments/payments/{$assignment->id}") ?>">Payment Page: <?= site_url("freelance/assignments/payments/{$assignment->id}") ?></a></p>
-<p><a href="<?= site_url("freelance/assignments/approveEscrowRequest/{$assignment->id}/$transaction_id") ?>">Approval Page: <?= site_url("freelance/assignments/approveEscrowRequest/{$assignment->id}/$transaction_id") ?></a></p>
-<p><a href="<?= site_url("freelance/assignments/cancelEscrowRequest/{$assignment->id}/$transaction_id") ?>">Cancel Payment: <?= site_url("freelance/assignments/cancelEscrowRequest/{$assignment->id}/$transaction_id") ?></a></p>
+<p><a href="<?= email_url($email_address, "freelance/assignments/payments/{$assignment->id}") ?>">Payment Page: <?= site_url("freelance/assignments/payments/{$assignment->id}") ?></a></p>
+<p><a href="<?= email_url($email_address, "freelance/assignments/approveEscrowRequest/{$assignment->id}/$transaction_id") ?>">Approval Page: <?= site_url("freelance/assignments/approveEscrowRequest/{$assignment->id}/$transaction_id") ?></a></p>
+<p><a href="<?= email_url($email_address, "freelance/assignments/cancelEscrowRequest/{$assignment->id}/$transaction_id") ?>">Cancel Payment: <?= site_url("freelance/assignments/cancelEscrowRequest/{$assignment->id}/$transaction_id") ?></a></p>
 <hr />
 <p>freelancer (<?= $freelancer_username ?>) email: <?= $freelancer_email ?></p>
 <p>employer (<?= $employer_username ?>) email: <?= $employer_email ?><p>

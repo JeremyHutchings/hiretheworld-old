@@ -28,7 +28,6 @@ function getTotalCreditCardCharge()
 // if we are past the first step or
 // if there exists text for at least one required field
 function saveJob( params ) {
-
   var url = $('#job-form').attr('action');
   var save = false;
 
@@ -416,7 +415,7 @@ $(function() {
   // When the radio button is checked
   $('select[id="choose_job_type"]').change(function(ev) {
     var element = $('ul.job_type');
-        $('div.price').show();
+    $('div.price').show();
     switch ($(this).val()) {
       case 'h':
         element = $('div.hourly');
@@ -441,6 +440,7 @@ $(function() {
         pricing_text = 'budget?';
         break;
     }
+
     $('.job_type select').removeClass('required').qtip('destroy');
     $('div.job_type').hide();
     element.find('select.job_type').addClass('required');
@@ -451,6 +451,7 @@ $(function() {
     element.show();
 
     setRequired();
+
   });
 
   $('select[id="choose_job_type"]').change();

@@ -9,3 +9,8 @@
 #facts a:hover {
 	text-decoration: underline;
 }
+
+#page-title
+{
+	margin-top: 10px;
+}

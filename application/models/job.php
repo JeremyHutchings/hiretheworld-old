@@ -174,10 +174,15 @@ class Job extends BaseProject
     return array();
   }
 
-  /**    * prepares an array of filters for get/count functions    *    *
-@param {array} $conditions : filters    *    * @return {array} : a prepared
-list of filters    */   protected static function parseConditions($conditions
-= null)   {     if ( !is_array($conditions) ) $conditions = array();
+  /**
+  * prepares an array of filters for get/count functions
+  *
+  * @param {array} $conditions : filters
+  * @return {array} : a prepared list of filters
+  */
+  protected static function parseConditions($conditions = null)
+  {
+    if ( !is_array($conditions) ) $conditions = array();
 
     $ci = &get_instance();
 

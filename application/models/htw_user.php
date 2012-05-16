@@ -2987,7 +2987,7 @@ class HTW_User extends BaseModel
       $ci->load->model('SystemMessage');
       $message_id = SystemMessage::$_TYPES[$message]['id'];
     }
-    else 
+    else
       $message_id = $message;
 
     $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
@@ -3035,7 +3035,7 @@ class HTW_User extends BaseModel
       $ci->load->model('SystemMessage');
       $message_id = SystemMessage::$_TYPES[$message]['id'];
     }
-    else 
+    else
       $message_id = $message;
 
     return $this->db->select('*')->where(array('message_id' => $message_id, 'user_id' => $this->id))->limit(1)->order_by('id DESC')->get('users_system_messages')->row();
@@ -3877,8 +3877,14 @@ class HTW_User extends BaseModel
         {
           if($this->db->where('id', $inviter)->get('users')->num_rows > 0)
           {
-            $this->db->query('INSERT IGNORE INTO users_referral_connections (inviter_id, invitee_id) VALUES('.$inviter.', '.$this->id.')');
-            $this->db->query('INSERT IGNORE INTO users_connections (primary_user_id, secondary_user_id, medium) VALUES('.$inviter.', '.$this->id.', 1)');
+            $this->db->query('INSERT IGNORE INTO users_referral_connections (inviter_id, invitee_id, created) VALUES('.$inviter.', '.$this->id.', NOW())');
+
+            $this->load->model('UserConnection', 'userconnection', true);
+            $this->userconnection->primary_user_id = $inviter;
+            $this->userconnection->secondary_user_id = $this->id;
+            $this->userconnection->medium = UserConnection::$_MEDIA['referred'];
+            $this->userconnection->setCreated();
+            $this->userconnection->save();
           }
           $this->load->helper('cookie');
           delete_cookie('referral');

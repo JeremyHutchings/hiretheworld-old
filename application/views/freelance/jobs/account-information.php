@@ -56,7 +56,7 @@
 
       <?= $this->load->view('forms/registration') ?>
 
-      <div class="span-16">By clicking Post My Project, you agree to the HiretheWorld <a href="#">terms of service</a>.</div>
+      <div class="span-16">By clicking Post My Project, you agree to the HiretheWorld <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">terms of service</a>.</div>
       <div class="span-16 align-left prepend-top append-bottom">
         <a href="#" class="action multi-click save silver" id="save-for-later">Save for later</a>
         <a href="#" id="post-job" class="action confirm">Post my Project!</a>

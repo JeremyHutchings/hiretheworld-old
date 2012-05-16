@@ -14,6 +14,12 @@ $hook['post_controller_constructor'][] = array(
                                 'function' => 'load_user',
                                 'filename' => 'auth.php',
                                 'filepath' => 'hooks',
-                                ); 
+                                );
+
+$hook['post_controller_constructor'][] = array(
+                                'function' => 'verifyUserEmail',
+                                'filename' => 'auth.php',
+                                'filepath' => 'hooks',
+                                );
 /* End of file hooks.php */
 /* Location: ./application/config/hooks.php */
