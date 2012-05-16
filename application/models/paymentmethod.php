@@ -503,8 +503,10 @@ class PaymentMethod extends BaseModel
     $this->save();
 
     // Remove subscription for unverified payment methods
-    $this->load->model(array('Subscription','SystemLog'));
-    var_dump($this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id));
+    $this->load->model(array('Subscription', 'SystemLog'));
+    $logId =$this->owner()->logClassMessage(htw_user::$_LOG_TYPES['payment_method_verified'])->id;
+    SystemLog::setSuccessor($logId, 'HTW_User', $this->user_id, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']));
+    $this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id);
   }
 
   /**
@@ -520,9 +522,10 @@ class PaymentMethod extends BaseModel
     $this->save();
 
     // Remove subscription for unverified payment methods
-    $this->load->model(array('Subscription','SystemLog'));
-    var_dump($this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id));
-  }
+    $this->load->model(array('Subscription', 'SystemLog'));
+    $logId =$this->owner()->logClassMessage(htw_user::$_LOG_TYPES['payment_method_verified'])->id;
+    SystemLog::setSuccessor($logId, 'HTW_User', $this->user_id, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']));
+    $this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id);  }
 
   /**
    * is this payment method over the queue limit for charge amounts?
@@ -764,9 +767,9 @@ class PaymentMethod extends BaseModel
 
       // create subscription for verification email after 24 hours
       $this->load->model(array('Subscription','SystemLog', 'HTW_User'));
+      $this->HTW_User->read($this->user_id);
       $this->Subscription->add($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id, 1, true, Subscription::generateTrigger(1));
-      $this->user->logClassMessage(htw_user::$_LOG_TYPES['payment_method_unverified']);
-
+      $this->HTW_User->logClassMessage(htw_user::$_LOG_TYPES['payment_method_unverified']);
       return true;
     }
 
@@ -946,9 +949,10 @@ class PaymentMethod extends BaseModel
       }
 
       // Remove subscription for unverified payment methods
-      $this->load->model(array('Subscription','SystemLog'));
+      $this->load->model(array('Subscription', 'SystemLog'));
+      $logId =$this->owner()->logClassMessage(htw_user::$_LOG_TYPES['payment_method_verified'])->id;
+      SystemLog::setSuccessor($logId, 'HTW_User', $this->user_id, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']));
       $this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id);
-
       return true;
     }
     else
@@ -1133,8 +1137,10 @@ class PaymentMethod extends BaseModel
       $this->save();
 
       // Remove subscription for unverified payment methods
-      $this->load->model(array('Subscription','SystemLog'));
-      var_dump($this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id));
+      $this->load->model(array('Subscription', 'SystemLog'));
+      $logId =$this->owner()->logClassMessage(htw_user::$_LOG_TYPES['payment_method_verified'])->id;
+      SystemLog::setSuccessor($logId, 'HTW_User', $this->user_id, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']));
+      $this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id);
 
       // if there is no primary payment method, make this the primary
       // payment method
