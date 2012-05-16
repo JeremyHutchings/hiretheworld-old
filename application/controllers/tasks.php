@@ -718,7 +718,7 @@ class Tasks extends CI_Controller {
     file_put_contents('./mkt/static/includes/credibility_numbers/entries.txt', number_format($row->total));
 
     file_put_contents('./mkt/static/includes/credibility_numbers/entries-per-contest.txt', $this->project->averageEntryCount(true));
-
+    
     file_put_contents('./mkt/static/includes/credibility_numbers/designers-per-contest.txt', $this->project->averageDesignerCount(true));
   }
 

@@ -502,7 +502,7 @@ class PaymentMethod extends BaseModel
     $this->date = date('Y-m-d H:i:s');
     $this->save();
 
-    // remove subscription to email for verification
+    // Remove subscription for unverified payment methods
     $this->load->model(array('Subscription','SystemLog'));
     var_dump($this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id));
   }
@@ -519,7 +519,7 @@ class PaymentMethod extends BaseModel
     $this->date = date('Y-m-d H:i:s');
     $this->save();
 
-        // remove subscription to email for verification
+    // Remove subscription for unverified payment methods
     $this->load->model(array('Subscription','SystemLog'));
     var_dump($this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id));
   }
@@ -945,6 +945,7 @@ class PaymentMethod extends BaseModel
         $this->db->limit(1)->where('expired >=', date('Y-m-d'))->where('status !=', self::$_STATUSES['expired'])->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status !='=>self::$_STATUSES['unverified']));
       }
 
+      // Remove subscription for unverified payment methods
       $this->load->model(array('Subscription','SystemLog'));
       $this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id);
 
@@ -1131,7 +1132,7 @@ class PaymentMethod extends BaseModel
       $this->confidence = 1;
       $this->save();
 
-      // remove subscription to email for verification
+      // Remove subscription for unverified payment methods
       $this->load->model(array('Subscription','SystemLog'));
       var_dump($this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id));
 
