@@ -501,6 +501,10 @@ class PaymentMethod extends BaseModel
     $this->status = self::$_STATUSES['active'];
     $this->date = date('Y-m-d H:i:s');
     $this->save();
+
+    // Remove subscription for unverified payment methods
+    $this->load->model(array('Subscription','SystemLog'));
+    var_dump($this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id));
   }
 
   /**
@@ -514,6 +518,10 @@ class PaymentMethod extends BaseModel
     $this->status = self::$_STATUSES['active'];
     $this->date = date('Y-m-d H:i:s');
     $this->save();
+
+    // Remove subscription for unverified payment methods
+    $this->load->model(array('Subscription','SystemLog'));
+    var_dump($this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id));
   }
 
   /**
@@ -753,6 +761,12 @@ class PaymentMethod extends BaseModel
         $this->status = self::$_STATUSES['inProgress'];
 
       $this->save();
+
+      // create subscription for verification email after 24 hours
+      $this->load->model(array('Subscription','SystemLog'));
+      $this->Subscription->add($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id, 1, true, Subscription::generateTrigger(1));
+      $this->user->logClassMessage(htw_user::$_LOG_TYPES['payment_method_unverified']);
+
       return true;
     }
 
@@ -930,6 +944,10 @@ class PaymentMethod extends BaseModel
         $this->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
         $this->db->limit(1)->where('expired >=', date('Y-m-d'))->where('status !=', self::$_STATUSES['expired'])->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status !='=>self::$_STATUSES['unverified']));
       }
+
+      // Remove subscription for unverified payment methods
+      $this->load->model(array('Subscription','SystemLog'));
+      $this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id);
 
       return true;
     }
@@ -1113,6 +1131,10 @@ class PaymentMethod extends BaseModel
       $this->status = self::$_STATUSES['active'];
       $this->confidence = 1;
       $this->save();
+
+      // Remove subscription for unverified payment methods
+      $this->load->model(array('Subscription','SystemLog'));
+      var_dump($this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id));
 
       // if there is no primary payment method, make this the primary
       // payment method

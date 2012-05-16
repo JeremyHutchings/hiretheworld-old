@@ -1078,4 +1078,51 @@ class Tasks extends CI_Controller {
     }
 
   }
+
+  /**
+   * processPaymentVerificationEmail
+   *
+   * Sends an email to people who have unverified payment methods that haven't verified them after 24 hours.
+   */
+  function processPaymentVerificationEmail ($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+    {
+      return;
+    }
+
+    $this->load->helper('email');
+    $this->load->model('htw_user', 'user', true);
+    $this->load->model('paymentmethod', 'paymentmethod');
+    $this->load->model('subscription', 'subscription');
+    $this->load->model('notification');
+    $this->load->model('systemlog');
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 10, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']));
+    $numProcessed = 0;
+
+    foreach($subscriptions as $subscription)
+    {
+      $this->subscription->load($subscription);
+      $this->user->read($this->subscription->user_id);
+
+      $data['user'] = $this->user;
+      $data['recipients'] = $this->user->email_address;
+      $data['subject'] = 'Please Verify Your Payment Method!';
+      $data['paymentMethod'] = $this->paymentmethod->read($this->subscription->object_key);
+      $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+      $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+      $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+      $data['reply_to']['name'] = 'HiretheWorld Team';
+      $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+
+      sendMassEmail('emails/payment-method-added', $data);
+      $numProcessed++;
+      $this->subscription->remove($this->subscription->id);
+    }
+
+    sendCronEmail(__FUNCTION__, $numProcessed);
+
+  }
 }
