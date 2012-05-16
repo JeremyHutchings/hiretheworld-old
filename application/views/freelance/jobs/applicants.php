@@ -261,7 +261,8 @@
                 <div class="term-title">Hours/week:</div>
                 <div class="term-value"><?= contract_terms::$_WORK_LOADS[$latest_terms->workload] ?></div>
               </div>
-              <? if( $latest_terms->project_timeline != 0 ) : ?>
+              <? // TURNING THIS OFF UNTIL WEEKLY CAP IS IMPLEMENTED // ?>
+              <? if( $latest_terms->project_timeline != 0 && false ) : ?>
                 <div class="term last">
                   <div class="term-title">Preapproved hourly increments:</div>
                   <div class="term-value"><?= $latest_terms->interval / 60000 ?></div>

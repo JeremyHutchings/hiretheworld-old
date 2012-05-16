@@ -233,7 +233,8 @@
               <div class="term-title">Hours/week:</div>
               <div class="term-value"><?= contract_terms::$_WORK_LOADS[$latest_terms->workload] ?></div>
             </div>
-            <? if( $latest_terms->project_timeline != 0 ) : ?>
+            <? // TURNING THIS OFF UNTIL WEEKLY CAP IS IMPLEMENTED // ?>
+            <? if( $latest_terms->project_timeline != 0 && false) : ?>
               <div class="term last">
                 <div class="term-title">Preapproved hourly increments:</div>
                 <div class="term-value"><?= $latest_terms->interval / 60000 ?></div>
@@ -243,7 +244,7 @@
             <? $increment = '/' . $latest_terms->getUnitName() ?>
             <div class="term">
               <div class="term-title">Rate:</div>
-              <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small"><?= $increment ?></span>' ?></div>
+              <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small">' .$increment . '</span>' ?></div>
             </div>
           <? else : ?>
             <div class="term">

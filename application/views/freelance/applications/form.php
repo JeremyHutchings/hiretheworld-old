@@ -225,6 +225,33 @@
               <?= zenhelp('delivery', 'Consider the scope of this project as well as your commitments to other projects when selecting your estimated delivery timeline.') ?>
             </div>
           </div>
+          <div class="term-row timeline-row billing-btn <?= !$job->isHourly() ? 'hidden' : '' ?>">
+            <div class="term-title header-xlg">Auto-billing options:</div>
+            <div class="term-value">
+              <input type="radio" name="auto-billing" id="standard" value="s" checked="checked" /><label for="standard">Standard Settings</label>
+              <input type="radio" name="auto-billing" id="custom" value="c" /><label for="custom">Custom Settings</label>
+            </div>
+          </div>
+
+          <div id="autobilling-container" class="hidden">
+            <div class="prepend-1">
+              <hr class="span-18"/>
+            </div>
+            <div class="term-row timeline-row">
+              <div class="term-title header-lg prepend-1">Auto-billing:</div>
+              <div class="term-value">
+                <? foreach( contract_terms::$_TIMELINE_SETTINGS as $val=>$name ) : ?>
+                  <input type="radio" class="not-required" value="<?= $val ?>" <?= $job->project_timeline == $val ? 'checked="checked"' : '' ?> id="timeline_<?= $val?>" name="project_timeline" /><label for="timeline_<?= $val ?>"><?= $name ?></label><br />
+                <? endforeach ?>
+              </div>
+            </div>
+            <div id="interval-row" class="term-row">
+              <div class="term-title header-lg prepend-1">Update Interval (in minutes):</div>
+              <div class="term-value">
+                <input type="text" name="interval" id="interval" maxlength="3" value="<?= round($job->interval / 60000, 0) ?>" />
+              </div>
+            </div>
+          </div>
           <div class="term-row">
             <div class="term-title header-xlg">
               <?= form_label('Include a note:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
@@ -256,28 +283,6 @@
               </div>
             </div>
             <br />
-          </div>
-          <div class="span-18 prepend-1">
-            <a href="#" class="billing-btn <?= !$job->isHourly() ? 'hidden' : '' ?>">Auto billing options</a>
-          </div>
-          <div id="autobilling-container" class="hidden">
-            <div class="prepend-1">
-              <hr class="span-18"/>
-            </div>
-            <div class="term-row timeline-row">
-              <div class="term-title header-xlg">Auto-billing:</div>
-              <div class="term-value">
-                <? foreach( contract_terms::$_TIMELINE_SETTINGS as $val=>$name ) : ?>
-                  <input type="radio" class="not-required" value="<?= $val ?>" <?= $job->project_timeline == $val ? 'checked="checked"' : '' ?> id="timeline_<?= $val?>" name="project_timeline" /><label for="timeline_<?= $val ?>"><?= $name ?></label><br />
-                <? endforeach ?>
-              </div>
-            </div>
-            <div id="interval-row" class="term-row">
-              <div class="term-title header-xlg">Update Interval (in minutes):</div>
-              <div class="term-value">
-                <input type="text" name="interval" id="interval" maxlength="3" value="<?= round($job->interval / 60000, 0) ?>" />
-              </div>
-            </div>
           </div>
         </div>
 

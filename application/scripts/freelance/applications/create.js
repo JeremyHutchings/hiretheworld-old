@@ -51,6 +51,16 @@ $(function(){
     max: 'Please enter a valid percentage'
   };
 
+  formValidator.rules.interval = {
+    min: 10,
+    max: 1000
+  };
+
+  formValidator.rules.deadline = {
+    date: true,
+    dpDate: true
+  };
+
   $('#deadline').datepicker(
   {
     minDate: $('input[name="min_date"]').val(),
@@ -256,11 +266,20 @@ $('select[name="job_type"]').change(function()
     }
   });
 
-  $('.billing-btn').click(function(ev)
+  $('input[name="auto-billing"]').click(function(ev)
   {
-    ev.preventDefault();
-
-    $('#autobilling-container').slideToggle();
+    if( $(this).val() == 's' )
+    {
+      // Default Settings
+      $('#autobilling-container').hide();
+      $('#timeline_0').attr('checked', false);
+      $('#timeline_1').attr('checked', true);
+      $('input[name="interval"]').val(10);
+    }
+    else
+    {
+      $('#autobilling-container').show();
+    }
   });
 
   //Expander code

@@ -112,6 +112,22 @@ $(function()
   	}
   });
 
+  $('input[name="auto-billing"]').click(function(ev)
+  {
+    if( $(this).val() == 's' )
+    {
+      // Default Settings
+      $('#autobilling-container').hide();
+      $('#timeline_0').attr('checked', false);
+      $('#timeline_1').attr('checked', true);
+      $('input[name="interval"]').val(10);
+    }
+    else
+    {
+      $('#autobilling-container').show();
+    }
+  });
+
   var max_bid = 50000;
   var min_bid = 10;
   var min_percent = 10;
@@ -152,14 +168,14 @@ $(function()
   };
 
   formValidator.rules.interval = {
-    min: 1,
+    min: 10,
     max: 1000
   };
 
   formValidator.rules.deadline = {
     date: true,
     dpDate: true
-  }
+  };
 
   $('form#contract-form').validate(formValidator);
 
