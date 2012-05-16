@@ -1142,11 +1142,22 @@ class PaymentMethod extends BaseModel
     $ci = &get_instance();
     $owner = $this->owner();
 
-    // Try to charge the queued amount.  If the charge goes through
-    // successfully, any outstanding queued payments will be processed.
-    // - fundUser will eventually call chargeProfile
-    if ($this->queued > 0)
+    if ($this->queued == 0)
     {
+      // If there are no queued payments, we still need to clear any
+      // unverified flags.
+      if ((!$owner->hasUnverifiedPaymentMethods()) && (!$owner->hasQueuedPaymentMethods()))
+      {
+        $owner->clear_project_has_unverified_funds();
+      }
+
+    }
+    else
+    {
+      // Try to charge the queued amount.  If the charge goes through
+      // successfully, any outstanding queued payments will be
+      // processed.
+      // - fundUser will eventually call chargeProfile
       $ci->load->model_only('Ledger');
       $transaction_ids = Ledger::fundUser(0, $owner->id, $this->id, null, 'Funding queued payments');
 
