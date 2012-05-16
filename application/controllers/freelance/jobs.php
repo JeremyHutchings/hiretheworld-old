@@ -690,9 +690,30 @@ class Jobs extends CI_Controller {
           }
 
           if($moderation)
-            $this->session->set_usermsg(2, 'Congratulations on posting your new job! We will be reviewing your project over the next little while to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once it is approved, it will be broadcast to thousands of potential candidates! In the meantime, be sure to confirm your email address and add a payment method to show candidates you\'re ready to start hiring!');
+          {
+            $btypes = $ci->db->select('id')->where('budget_types.name = "Basic"')->get('budget_types');
+            $size = sizeof($btypes);
+            $check = 0;
+
+            foreach ($btypes->result() as $row)
+            {
+              if ($this->job->budget_type_id == $row->id)  //if a basic job
+              {
+                $this->session->set_usermsg(2, 'Congratulations on posting your new job! We will be reviewing your project over the next little while to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once it is approved, it will be broadcast to thousands of potential candidates!');
+                $check++;
+              }
+
+              if ($size = $check && $this->job->budget_type_id !== $row->id)
+              {
+                $this->session->set_usermsg(2, 'Congratulations on posting your new job! We will be reviewing your project over the next little while to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once it is approved, it will be broadcast to thousands of potential candidates! In the meantime, be sure to add a payment method to show candidates you\'re ready to start hiring!');
+              }
+            }
+          }
+
           else
+          {
             $this->session->set_usermsg(2, 'Congratulations on posting a new project!');
+          }
 
           $this->session->add_event('Post Project', array('Category' => $this->job->subcategory()->category()->name, 'Subcategory' => $this->job->subcategory()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
         }
