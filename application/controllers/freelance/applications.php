@@ -761,7 +761,7 @@ class Applications extends CI_Controller
 
       $this->load->model('notification', 'notification', true);
       $this->notification->jobOffer($this->job, $this->application);
-      $payArray = $this->auth_user->paymentMethods();
+      $payArray = array_merge($this->auth_user->paymentMethods(1), $this->auth_user->paymentMethods(2), $this->auth_user->paymentMethods(4), $this->auth_user->paymentMethods(32));
 
       if (empty($payArray))
       {
