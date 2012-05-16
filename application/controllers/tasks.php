@@ -1117,6 +1117,12 @@ class Tasks extends CI_Controller {
       // appropriate network, if the user is still connected
       foreach( $subscriptions as $subs )
       {
+        // If 24 hours hasn't passed since the last time
+        // we shared on behalf of this guy, then skip him
+        $eligible_time = empty( $subs->processed ) ? 0 : strtotime( $subs->processed + '24 hours' );
+        if( $eligible_time > time() )
+          continue;
+
         $auto_share_data = array();
         $this->subscription->clear();
         $this->subscription->load( $subs );
