@@ -133,7 +133,7 @@ class ip_validation
     else
     {
       // ip address as string
-      $ip_addr = ip2long($ip_addr);
+      $ip_addr = ip2long_u32($ip_addr);
       if ($ip_addr !== false)
       {
         $this->ip_addr = $ip_addr;
@@ -325,19 +325,19 @@ class ip_validation
 
     if (
         is_null($ip_addr) ||
-        (($ip_addr >= ip2long('0.0.0.0')) && ($ip_addr <= ip2long('0.255.255.255'))) ||
-        (($ip_addr >= ip2long('10.0.0.0')) && ($ip_addr <= ip2long('10.255.255.255'))) ||
-        (($ip_addr >= ip2long('127.0.0.0')) && ($ip_addr <= ip2long('127.255.255.255'))) ||
-        (($ip_addr >= ip2long('169.254.0.0')) && ($ip_addr <= ip2long('169.254.255.255'))) ||
-        (($ip_addr >= ip2long('172.16.0.0')) && ($ip_addr <= ip2long('172.31.255.255'))) ||
-        (($ip_addr >= ip2long('192.0.0.0')) && ($ip_addr <= ip2long('192.0.0.255'))) ||
-        (($ip_addr >= ip2long('192.0.2.0')) && ($ip_addr <= ip2long('192.0.2.255'))) ||
-        (($ip_addr >= ip2long('192.88.99.0')) && ($ip_addr <= ip2long('192.88.99.255'))) ||
-        (($ip_addr >= ip2long('192.168.0.0')) && ($ip_addr <= ip2long('192.168.255.255'))) ||
-        (($ip_addr >= ip2long('198.18.0.0')) && ($ip_addr <= ip2long('198.19.255.255'))) ||
-        (($ip_addr >= ip2long('198.51.100.0')) && ($ip_addr <= ip2long('198.51.100.255'))) ||
-        (($ip_addr >= ip2long('203.0.113.0')) && ($ip_addr <= ip2long('203.0.113.255'))) ||
-        (($ip_addr >= ip2long('224.0.0.0')) && ($ip_addr <= ip2long('255.255.255.255')))
+        (($ip_addr >= ip2long_u32('0.0.0.0')) && ($ip_addr <= ip2long_u32('0.255.255.255'))) ||
+        (($ip_addr >= ip2long_u32('10.0.0.0')) && ($ip_addr <= ip2long_u32('10.255.255.255'))) ||
+        (($ip_addr >= ip2long_u32('127.0.0.0')) && ($ip_addr <= ip2long_u32('127.255.255.255'))) ||
+        (($ip_addr >= ip2long_u32('169.254.0.0')) && ($ip_addr <= ip2long_u32('169.254.255.255'))) ||
+        (($ip_addr >= ip2long_u32('172.16.0.0')) && ($ip_addr <= ip2long_u32('172.31.255.255'))) ||
+        (($ip_addr >= ip2long_u32('192.0.0.0')) && ($ip_addr <= ip2long_u32('192.0.0.255'))) ||
+        (($ip_addr >= ip2long_u32('192.0.2.0')) && ($ip_addr <= ip2long_u32('192.0.2.255'))) ||
+        (($ip_addr >= ip2long_u32('192.88.99.0')) && ($ip_addr <= ip2long_u32('192.88.99.255'))) ||
+        (($ip_addr >= ip2long_u32('192.168.0.0')) && ($ip_addr <= ip2long_u32('192.168.255.255'))) ||
+        (($ip_addr >= ip2long_u32('198.18.0.0')) && ($ip_addr <= ip2long_u32('198.19.255.255'))) ||
+        (($ip_addr >= ip2long_u32('198.51.100.0')) && ($ip_addr <= ip2long_u32('198.51.100.255'))) ||
+        (($ip_addr >= ip2long_u32('203.0.113.0')) && ($ip_addr <= ip2long_u32('203.0.113.255'))) ||
+        (($ip_addr >= ip2long_u32('224.0.0.0')) && ($ip_addr <= ip2long_u32('255.255.255.255')))
        )
     {
       return true;
