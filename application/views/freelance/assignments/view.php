@@ -1,9 +1,9 @@
 <div id="content" class="container prepend-top workroom">
-  <? if( $should_verify ) : ?>
-    <? if( $this->auth_user->owns($job) ) : ?>
+  <? if ($should_verify): ?>
+    <? if ($this->auth_user->owns($job)): ?>
       <? $data['in_workroom'] = true; ?>
       <?= $this->load->view('forms/payment_verification.php', $data) ?>
-    <? else : ?>
+    <? else: ?>
       <?= $this->load->view('freelance/assignments/unverified-warning.php') ?>
     <? endif ?>
   <? endif ?>

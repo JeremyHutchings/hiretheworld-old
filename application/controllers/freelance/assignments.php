@@ -249,7 +249,7 @@ class Assignments extends CI_Controller
     }
     else
     {
-      $should_verify = ($assignment->systemProject()->project_has_unverified_funds !== 0);
+      $should_verify = ($assignment->systemProject()->project_has_unverified_funds != 0);
     }
 
     $data['employer_id'] = $employer_id;
@@ -261,7 +261,7 @@ class Assignments extends CI_Controller
     $data['terms'] = $terms;
 
     $data['should_verify'] = $should_verify;
-    $data['unverified_payment_methods'] = ($this->auth_user->id === $employer_id) ? $unverified_payment_methods : array();
+    $data['unverified_payment_methods'] = ($this->auth_user->id == $employer_id) ? $unverified_payment_methods : array();
 
     $data['invoice'] = $this->invoice;
     $data['invoices'] = Invoice::projectInvoices($project_id);
