@@ -1931,6 +1931,30 @@ class Admin extends CI_Controller {
   }
 
   /**
+   * reset verification tries field in payment method
+   */
+  function resetPaymentMethod($id)
+  {
+    if ($this->auth_user->isAdministrator())
+    {
+      $this->load->model('paymentmethod', 'paymentMethod');
+      $this->paymentMethod->read($id);
+      $this->paymentMethod->tried = 0;
+      $this->paymentMethod->save();
+
+      $this->session->set_usermsg(2, 'The payment method has been reset');
+
+      redirect($_SERVER['HTTP_REFERER']);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+
+  }
+
+  /**
    * unlock payment method
    */
   function unlockPaymentMethod($id)

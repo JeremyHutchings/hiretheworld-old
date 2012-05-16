@@ -1170,11 +1170,22 @@ class PaymentMethod extends BaseModel
     $ci = &get_instance();
     $owner = $this->owner();
 
-    // Try to charge the queued amount.  If the charge goes through
-    // successfully, any outstanding queued payments will be processed.
-    // - fundUser will eventually call chargeProfile
-    if ($this->queued > 0)
+    if ($this->queued == 0)
     {
+      // If there are no queued payments, we still need to clear any
+      // unverified flags.
+      if ((!$owner->hasUnverifiedPaymentMethods()) && (!$owner->hasQueuedPaymentMethods()))
+      {
+        $owner->clear_project_has_unverified_funds();
+      }
+
+    }
+    else
+    {
+      // Try to charge the queued amount.  If the charge goes through
+      // successfully, any outstanding queued payments will be
+      // processed.
+      // - fundUser will eventually call chargeProfile
       $ci->load->model_only('Ledger');
       $transaction_ids = Ledger::fundUser(0, $owner->id, $this->id, null, 'Funding queued payments');
 
@@ -1232,6 +1243,28 @@ class PaymentMethod extends BaseModel
     // if ratio verification completes, add relevant badges
     $owner->setBadge('has-paid');
     $owner->setBadge('verified-payment');
+  }
+
+  /**
+   * log bad attempt to verify payment method
+   *
+   * @param double
+   * @param double
+   */
+  public function logBadVerificationAttempt($amount1, $amount2)
+  {
+    if (!$this->exists())
+    {
+      return;
+    }
+
+    $ci = &get_instance();
+    $ci->db->insert('payment_method_tries', array(
+      'modified' => date('Y-m-d H:i:s'),
+      'payment_method_id' => $this->id,
+      'ratio_amt_1' => $amount1,
+      'ratio_amt_2' => $amount2
+    ));
   }
 
   /**
