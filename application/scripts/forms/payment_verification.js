@@ -12,11 +12,11 @@ $(function()
 
     var fallr = $('#fallr');
 
-    var amt1 = fallr.find('input[name="amt1"]').val();
-    var amt2 = fallr.find('input[name="amt2"]').val();
-
     $.ajax(
     {
+      var amt1 = fallr.find('input[name="amt1"]').val();
+      var amt2 = fallr.find('input[name="amt2"]').val();
+
       url: base_url + 'users/processVerifyPaymentMethod/' + current_payment_id + '/true/',
       data: {amt1: amt1.replace(/[^\d\.]+/g, ''), amt2: amt2.replace(/[^\d\.]+/g, '')},
       type: 'post',
@@ -35,8 +35,6 @@ $(function()
           {
             var try_text = (parseInt(data.tries_left) > 1) ? 'tries' : 'try';
             msg = 'You have provided incorrect verification amounts.  You have ' + data.tries_left + ' ' + try_text + ' left.';
-
-            console.log('test');
 
             // Failed
             fallr.find('.pmi-fallr-error-container').fadeOut(0, function()
