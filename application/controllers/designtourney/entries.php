@@ -276,8 +276,23 @@ class Entries extends CI_Controller {
     }
     else
     {
-      $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->project = $this->entry->project();
+
+      // If a redirect from closed has been requested, do that instead
+      if
+      (
+        !$this->auth_user->isAdministrator() &&
+        !empty($this->project->owner_url) &&
+        $this->project->owner_url_page_redirect &&
+        (
+          (!$this->auth_user->loggedIn()) ||
+          $this->project->winnersSelected()
+        )
+      )
+      {
+        redirect($this->project->owner_url, false, false, 301);
+      }
+
       $this->load->helper('s3_auth');
       $this->load->model('comment', 'comment', true);
 

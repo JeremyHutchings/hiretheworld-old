@@ -16,6 +16,8 @@
 /phpunit_tests/artefacts/*
 /selenium_tests/config/dblogin.yml
 /selenium_tests/screenshots/*
+/watir_tests/config/dblogin.yml
+/watir_tests/screenshots/*
 /app_paths.php
 /index.php
 /robots.txt
