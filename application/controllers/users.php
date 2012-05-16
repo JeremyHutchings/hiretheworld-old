@@ -1327,6 +1327,15 @@ class Users extends CI_Controller {
       redirect('home');
       return;
     }
+
+    // check to see if the user is private
+    if ((!$this->auth_user->loggedIn()) && $this->user->private)
+    {
+      // private profiles should be 'not found'
+      show_404();
+      return;
+    }
+
     if ($this->auth_user->id === $this->user->id)
     {
       if($viewPublic)

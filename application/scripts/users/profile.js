@@ -42,9 +42,7 @@ function clearDraft()
 }
 
 $(function(){
-
   $('ul#tabs li#overview').addClass('current');
-
 
   $('#hire-me.action-tab').live('click', function(ev){
     ev.preventDefault();
@@ -159,6 +157,12 @@ $(function(){
         $('ul#tabs').find('li#'+name).addClass('current');
         $('#portfolio-sidebar-container').show();
       }
+
+      if ($('#profile-tabs-' + name).length == 0)
+      {
+        name = $('#active-profile-tab').html();
+      }
+
       $('div.page-container').hide();
       $('div#tabs-container').nextAll('div.page-container#'+name).show();
     }
