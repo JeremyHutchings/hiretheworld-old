@@ -12,11 +12,11 @@ $(function()
 
     var fallr = $('#fallr');
 
+    var amt1 = fallr.find('input[name="amt1"]').val();
+    var amt2 = fallr.find('input[name="amt2"]').val();
+
     $.ajax(
     {
-      var amt1 = fallr.find('input[name="amt1"]').val();
-      var amt2 = fallr.find('input[name="amt2"]').val();
-
       url: base_url + 'users/processVerifyPaymentMethod/' + current_payment_id + '/true/',
       data: {amt1: amt1.replace(/[^\d\.]+/g, ''), amt2: amt2.replace(/[^\d\.]+/g, '')},
       type: 'post',
